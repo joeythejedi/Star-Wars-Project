@@ -1,9 +1,14 @@
 {
   "name": "outer-rim-operations",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "A cinematic Star Wars mission planning game",
+  "description": "A real-time Clone Wars action game with persistent story campaigns",
   "type": "module",
-  "scripts": { "start": "node server.js", "test": "node --test" },
-  "engines": { "node": ">=20" }
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }
