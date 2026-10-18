@@ -1,48 +1,89 @@
 # Outer Rim — Shadows of the Clone Wars
 
-A browser action game with 15 unique story chapters across Anakin Skywalker’s and Maul’s separate Clone Wars timelines. Fight in real time, sabotage relays, survive extraction holdouts, and duel stronger opponents. Original SVG character art and canvas arenas; no dependencies, external assets, accounts, or API keys.
+A browser action game with **31 unique chapters**, five playable characters, episode-inspired tactical choices, and a persistent campaign record. All artwork and arenas are local SVG/canvas assets. No installation, external asset requests, account, or API key is required.
 
-## Play locally
+## Run
 
-Node.js 20 or newer:
+Requires Node.js 20 or newer:
 
 ```sh
 npm start
 ```
 
-Open the server on port 3000 (override with `PORT`). No installation step. Alternatively, publish the repository root with GitHub Pages; the game itself is entirely static.
+Open the server on port 3000 (override with `PORT`). The game itself is static and can also be served from the repository root with GitHub Pages.
 
-Choose a character, read the next briefing, deploy, then press the deployment button to begin. Anakin has higher vitality; Maul deals more damage.
+## Four paths
+
+- **Anakin:** eleven chapters including three optional episode-inspired operations: *Shadow of Malevolence*, *Cargo of Doom*, and *Landing at Point Rain*.
+- **Maul:** eight chapters, including an optional survival duel inspired by *The Phantom Apprentice*. Ahsoka cannot be killed; completing the challenge still leads to Maul’s canonical capture.
+- **Ahsoka:** six chapters inspired by *Storm Over Ryloth*, *Defenders of Peace*, *Padawan Lost / Wookiee Hunt*, *To Catch a Jedi / The Wrong Jedi*, *Old Friends Not Forgotten*, and *Shattered*.
+- **Padmé:** three chapters inspired by *Senate Spy*, *Hostage Crisis*, and *Heroes on Both Sides*. She has an aimed blaster and gadgets, never a saber or Force powers.
+- **Plagueis:** three chapters in a clearly labeled **What If? universe**, imagining that he survived Sidious’s betrayal. This is invented alternate history, not canon or an adaptation of the Legends novel. Its events never overwrite the canon record.
+
+Canon-inspired briefings identify their source episodes and distinguish original gameplay from established story events. Local tactics can change your route, objective, alarm state, and recorded outcome. Named deaths and established canonical endings stay fixed within the canon paths. The core Anakin/Maul conclusion unlocks a fixed *Revenge of the Sith* epilogue. Optional episode encounters do not invalidate older completed saves or erase a previously sealed epilogue.
+
+## Controls
 
 | Action | Desktop | Touch |
 | --- | --- | --- |
 | Move | WASD / arrows | Hold direction buttons |
-| Aim | Mouse, or automatic nearest-enemy aim without mouse | Automatic |
+| Aim reflected bolts | Move mouse over arena | Drag on arena to set aim |
 | Saber / debris | Space / left click | Hold SABER / DEBRIS |
-| Block / reflect | Shift / right click | Hold BLOCK |
+| Block | Shift / right click | Hold BLOCK |
 | Dash | Q | DASH |
-| Force pulse | E; costs 55 energy | FORCE |
-| Disable relay | Hold F nearby | Hold USE nearby |
+| Character ability / flight missile | E; cost varies | Labeled ability button |
+| Grab / throw power cell; Padmé decoy | R | GRAB / THROW or HOLODECOY |
+| Interact | Hold F near a control | Hold USE nearby |
 | Pause | P / Escape / button | Pause button |
 
-Enemies telegraph attacks with red rings. Blocks face your aim direction and reflect blaster bolts. Dash briefly prevents damage. Force pulses damage and push nearby enemies. Green pickups restore vitality and energy. Maul has no saber during his final escape; he uses debris instead.
+**Reflection requires aim.** Guarding without an explicit aim point absorbs blaster fire. With an aim point, a blocked bolt travels along your aim direction; it does not snap to the nearest enemy. Guard faces your current aim direction. Keyboard saber combat retains nearest-enemy facing when no explicit aim is set.
 
-Assaults end when all designated enemies fall; holdouts require 45 seconds of survival; sabotage requires disabling all three relays and reaching the green extraction marker. Defeats can be retried, but completed chapters cannot be replayed or farmed. First victories earn training points for vitality and damage upgrades.
+Each character plays differently:
 
-## Story and saves
+| Character | Primary | Special (E) | Distinctive trait |
+| --- | --- | --- | --- |
+| Anakin | Heavy saber strikes | Directional Force push | Harder reflected bolts; briefly timed guard recovers Force |
+| Maul | Wide cleaving saber strikes | Returning saber throw | Cannot attack or guard while the saber is away |
+| Ahsoka | Fast dual-saber strikes | Crosscut dash | Third-strike bonus and faster dash cooldown |
+| Plagueis | Dark-side bolts | Circular vitality siphon | Siphon heals only when it hits a target; invented What If? powers |
+| Padmé | Manually aimed blaster | Stun grenade | R deploys a holodecoy; cover reduces damage but does not reflect fire |
 
-Anakin’s path has eight chapters; Maul’s has seven. There are twelve distinct named settings and multiple arena layouts. Briefings distinguish original encounters from canonical events. Named deaths and the concluding events of Revenge of the Sith are permanent in the story record. The final chronicle unlocks after both paths are complete. No pre-war or Rebel-era characters are placed into playable Clone Wars encounters.
+Padmé spends gadget energy rather than Force. Her blaster does not auto-aim at the nearest enemy. Force users can grab a volatile power cell with R and press R again to throw it along their aim direction; explosions can hurt the player and allies. Ahsoka uses nonlethal Force in clone pursuit encounters. Characters have no lightsaber when the story requires them to be disarmed.
 
-Progress saves in localStorage under `outer-rim-campaign-v2`. Active encounters restart on refresh; completed chapters, training, and final consequences persist. Export/import a version 2 JSON save to change browsers or devices. Browser storage restrictions are reported in the UI. Old mission-console saves are left untouched; this new campaign has its own save format.
+## Missions and choices
 
-## Validate
+- **Assault:** clear a defined hostile detachment.
+- **Sabotage / recovery:** interact with the route’s controls or records, then reach extraction. Different routes have different numbers and placements of controls.
+- **Holdout:** survive until extraction.
+- **Duel:** fight a multi-phase opponent, or survive a specified encounter when the canonical opponent cannot die.
+- **Artillery lanes:** warning circles mark incoming strikes. Dash clear or sabotage the batteries.
+- **Damaged ships:** timed decompression pulls toward the breach. Some routes allow sealing it.
+- **Flight missions:** pilot a starfighter with aimed cannons, overheating, homing missiles, shields, rolls, asteroids, and ion-discharge hazards. Choose capital-ship strikes or a 60-second transport escort. Fly close and hold F to spend energy repairing the transport.
+- **Civilian escorts:** keep allies nearby so they follow; tap F to switch between follow and wait. At least two must reach extraction. Opponents can target them, and losing the required survivors fails the mission.
+- **Beacon defense:** protect an objective with its own integrity bar. Hold F nearby to spend energy repairing it. Its destruction fails the mission even if the player is alive.
+- **Moving security beams:** dash across a sweeping active beam; normal contact causes damage.
+- **Enemy roles:** snipers telegraph fast shots, shielded heavies resist basic damage, and melee units close for staff attacks.
+- **Quiet approaches:** patrol cones detect you. Attacking or using offensive Force raises the alarm and activates the garrison. The alarm state is recorded after victory.
+- **Shield positions:** standing inside the marked shield zone replenishes Force, and its shield absorbs incoming blaster fire while energy is available.
 
-```sh
-npm test
-```
+Examples: charge the center at Point Rain or flank its batteries; slip through Citadel maintenance locks or force a breakout; stabilize a damaged frigate or take its shorter emergency corridor; pressure Vizsla aggressively or build Force through counterattacks.
 
-Node tests exercise combat movement and collision, saber range, reflected projectiles, dash protection, energy use, sabotage extraction, survival timers, defeat, all mission setups, one-time rewards, separate chronology, save validation, upgrades, and persistent deaths. No build step.
+Cleared chapters cannot be replayed or farmed in the same chronicle. You can try different routes in a separate new chronicle, or change tactics when retrying an unfinished mission.
 
-Files: `campaign.js` owns content and progression; `arena.js` owns the simulation; `arena-view.js` renders and handles input; `campaign-ui.js` connects the campaign and combat screens; `app.js` handles navigation and the lore archive.
+## Stakes, continuity, and saves
 
-Original fan encounters are inspired by the films, The Clone Wars series/film, and Darth Maul—Son of Dathomir. This is an unofficial fan project, not affiliated with Lucasfilm or Disney. Star Wars characters and settings belong to their respective owners.
+Three campaign lives are shared across the current chronicle. A defeat, expired deadline, or abandoned deployment consumes one. At zero, the campaign is lost: deployment and training lock, and that defeat persists after refresh. Starting a new chronicle requires explicit confirmation and replaces the old record; export it first to retain a copy.
+
+Refreshing or closing a **deployed** mission counts as abandonment on the next visit. Leaving the preparation screen before pressing Deploy costs nothing. Pausing is safe while the page remains open. Browser-storage restrictions are reported in the UI.
+
+The War Journal preserves cleared chapters, chosen approaches, alarm outcomes, losses, and named consequences. Canon and Plagueis What If? consequences are labeled separately. Export/import version 2 JSON saves to move browsers or devices. Earlier mission-console saves remain untouched. Storage key: `outer-rim-campaign-v2`.
+
+## Development
+
+`campaign.js` owns content, chronology, route configurations, and saves. `arena.js` owns combat and objective simulation. `arena-view.js` renders arenas and handles input. `flight.js` owns starfighter simulation and rendering. `campaign-ui.js` connects deployment, route choices, combat, outcomes, and saves. `app.js` handles navigation, the journal, and lore context. No build step or packages.
+
+Existing automated checks were used for the earlier published snapshot. They have not been run for the subsequent local changes, per the requested workflow. Browser review covered the five-character roster, blaster and gadget controls, the returning saber throw, Force abilities, cockpit rendering, escort controls, source dialogs, alternate approaches, manual aim controls, artillery rendering, game-over persistence, and mobile layout; this is not a claim that every new route has been fully played through.
+
+**Publication:** the latest published code snapshot is commit `758c29f`. Campaign lives, the journal, episode routes, additional heroes, character-specific abilities, starfighter combat, escorts, and aimed reflection are subsequent local work and have not been pushed.
+
+Unofficial fan project, not affiliated with Lucasfilm or Disney. Star Wars characters and settings belong to their respective owners. Original gameplay and alternate-history material are identified as fan creations.
