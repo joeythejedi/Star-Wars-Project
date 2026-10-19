@@ -1,3 +1,4 @@
+import {clearLine} from './world.js';
 // Boss attacks use readable, committed telegraphs rather than generic melee loops.
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const delta=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
@@ -10,7 +11,7 @@ export function stepBoss(s,e,m,dt,{hurt,move}){
  if(identity==='maul'){e.saberOut=s.bullets.some(b=>b.bossSaber&&b.owner===e.id&&!b.friendly&&b.life>0);if(e.saberOut){e.guarding=false;move(e,-Math.cos(e.angle)*dt*60,-Math.sin(e.angle)*dt*60,s.obstacles,15);return;}}
  if(identity==='vizsla'){e.fuel=Math.min(100,(e.fuel??100)+dt*9);e.landing=Math.max(0,(e.landing||0)-dt);}
  if(e.stun>0){e.bossAction=null;e.climbing=false;e.windup=0;return;}
- if(e.rushTime>0){e.rushTime=Math.max(0,e.rushTime-dt);move(e,Math.cos(e.rushAngle)*dt*540,Math.sin(e.rushAngle)*dt*540,s.obstacles,15);if(dist(e,s)<48&&!e.rushHit){hurt(s,24,e.rushAngle+Math.PI,false);e.rushHit=true;}return;}
+ if(e.rushTime>0){e.rushTime=Math.max(0,e.rushTime-dt);move(e,Math.cos(e.rushAngle)*dt*540,Math.sin(e.rushAngle)*dt*540,s.obstacles,15);if(clearLine(e,s,s.obstacles)&&dist(e,s)<48&&!e.rushHit){hurt(s,24,e.rushAngle+Math.PI,false);e.rushHit=true;}return;}
  if(e.bossAction){const a=e.bossAction;a.remaining-=dt;e.windup=Math.max(0,a.remaining);e.windupMax=a.total;
   if(a.type==='climb'&&a.remaining>.35){e.climbing=true;const wall=e.x<450?32:868;move(e,Math.sign(wall-e.x)*dt*620,0,s.obstacles,15);}
   if(a.remaining>0)return;
@@ -18,8 +19,8 @@ export function stepBoss(s,e,m,dt,{hurt,move}){
   s.events.push(a.type==='lightning'?'enemy-lightning':['climb','debris'].includes(a.type)?'explosion':['thrust','counter','spin','whirl','saber'].includes(a.type)?'enemy-saber':'dash');
   const range=dist(e,s),angle=Math.atan2(s.y-e.y,s.x-e.x);
   if(a.type==='feint'){move(e,-Math.cos(a.angle)*90,-Math.sin(a.angle)*90,s.obstacles,15);e.bossAction={type:'thrust',total:.65,remaining:.65,angle:e.angle,x:s.x,y:s.y,label:descriptions.thrust};e.windup=.65;return;}
-  if(['thrust','counter'].includes(a.type)){if(range<195&&Math.abs(delta(angle,a.angle))<.35)hurt(s,a.type==='counter'?28:25,angle+Math.PI,false);}
-  else if(['spin','whirl','wave'].includes(a.type)){if(range<(a.type==='wave'?175:135))hurt(s,a.type==='whirl'?30:24,angle+Math.PI,a.type==='wave');}
+  if(['thrust','counter'].includes(a.type)){if(clearLine(e,s,s.obstacles)&&range<195&&Math.abs(delta(angle,a.angle))<.35)hurt(s,a.type==='counter'?28:25,angle+Math.PI,false);}
+  else if(['spin','whirl','wave'].includes(a.type)){if((a.type==='wave'||clearLine(e,s,s.obstacles))&&range<(a.type==='wave'?175:135))hurt(s,a.type==='whirl'?30:24,angle+Math.PI,a.type==='wave');}
   else if(a.type==='rush'){e.rushTime=.42;e.rushAngle=a.angle;e.rushHit=false;}
   else if(a.type==='climb'){e.x=a.x;e.y=a.y;if(identity==='vizsla'){e.fuel=Math.max(0,e.fuel-45);e.landing=2.5;e.exposed=2.5;}if(dist(e,s)<85)hurt(s,27,0,true);}
   else if(a.type==='debris'){s.enemyBombs.push({x:a.x,y:a.y,timer:.5,radius:80,exploded:false});}
@@ -33,7 +34,7 @@ export function stepBoss(s,e,m,dt,{hurt,move}){
  e.bossCycle=(e.bossCycle||0)+1;const sequence=patterns[identity],type=e.nextCounter?'counter':identity==='dooku'&&rage>1&&e.bossCycle%3===0?'feint':sequence[(e.bossCycle-1)%sequence.length];e.nextCounter=false;
  if(identity==='vizsla'&&type==='climb'&&(e.fuel||0)<40){e.cooldown=1;e.landing=2;e.exposed=2;return;}
  const total=(type==='counter'?.45:type==='climb'?1.15:type==='lightning'?.95:.8)/rage;
- e.bossAction={type,total,remaining:total,angle:e.angle,x:Math.max(65,Math.min(835,s.x)),y:Math.max(80,Math.min(480,s.y)),label:descriptions[type]};e.windup=total;e.windupMax=total;
+ const chosen=type==='lightning'&&s.lightningDisabled?'thrust':type;e.bossAction={type:chosen,total,remaining:total,angle:e.angle,x:Math.max(65,Math.min(835,s.x)),y:Math.max(80,Math.min(480,s.y)),label:descriptions[chosen]};e.windup=total;e.windupMax=total;
 }
 export function drawBossTelegraph(ctx,e,contrast=false){const a=e.bossAction;if(!a)return;ctx.save();ctx.strokeStyle=contrast?'#fff4a8':'#f4a17d';ctx.fillStyle=contrast?'#fff4a825':'#ed815b16';ctx.lineWidth=2;ctx.setLineDash(contrast?[3,3]:[6,5]);
  if(['climb','debris'].includes(a.type)){ctx.beginPath();ctx.arc(a.x,a.y,85,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.beginPath();ctx.moveTo(a.x-12,a.y);ctx.lineTo(a.x+12,a.y);ctx.moveTo(a.x,a.y-12);ctx.lineTo(a.x,a.y+12);ctx.stroke();}
@@ -41,5 +42,5 @@ export function drawBossTelegraph(ctx,e,contrast=false){const a=e.bossAction;if(
  else{ctx.beginPath();ctx.arc(e.x,e.y,a.type==='wave'?175:a.type==='lightning'?220:135,a.type==='lightning'?a.angle-.5:0,a.type==='lightning'?a.angle+.5:Math.PI*2);ctx.stroke();}
  ctx.restore();}
 
-export function stepBossHazards(s,dt,hurt){for(const lane of s.lightningLanes||[]){if(lane.warning>0)lane.warning-=dt;else{lane.life-=dt;if(lane.life>0&&Math.abs(s.x-lane.x)<32)hurt(s,18,0,true);}}s.lightningLanes=(s.lightningLanes||[]).filter(l=>l.life>0);}
+export function stepBossHazards(s,dt,hurt){for(const lane of s.lightningLanes||[]){if(lane.warning>0)lane.warning-=dt;else{lane.life-=dt;if(!s.grounded&&lane.life>0&&Math.abs(s.x-lane.x)<32)hurt(s,18,0,true);}}s.lightningLanes=(s.lightningLanes||[]).filter(l=>l.life>0);}
 export function drawBossHazards(ctx,s){for(const lane of s.lightningLanes||[]){ctx.fillStyle=lane.warning>0?'#c9a8ff18':'#c9a8ff55';ctx.strokeStyle='#d2b7ff';ctx.lineWidth=2;ctx.setLineDash(lane.warning>0?[8,5]:[]);ctx.fillRect(lane.x-32,25,64,510);ctx.strokeRect(lane.x-32,25,64,510);ctx.setLineDash([]);}}

@@ -1,3 +1,4 @@
+import {stepDeployment,deploymentDeadline} from './strategy.js';
 import { createArena } from './arena.js';
 import { getMission, getDifficulty, missionDeadline } from './campaign.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -20,8 +21,8 @@ export function createMinigame(...args){const s=createArena(...args),m=getMissio
 function lose(s,damage){s.hp=Math.max(0,s.hp-damage);s.events.push('hit');if(!s.hp){s.status='lost';s.failureReason='objective';}}
 export function stepMinigame(s,input,elapsed){
  if(s.status!=='active')return s;
- const dt=clamp(elapsed,0,.05),m=getMission(s.chapterId),difficulty=getDifficulty(s.difficultyId);s.time+=dt;s.events=[];
- if(s.time>=missionDeadline(m,s.difficultyId)){s.status='lost';s.failureReason='deadline';return s;}
+ const dt=clamp(elapsed,0,.05),m=getMission(s.chapterId),difficulty=getDifficulty(s.difficultyId);s.time+=dt;s.events=[];stepDeployment(s,dt);
+ if(s.time>=deploymentDeadline(missionDeadline(m,s.difficultyId),m,s.deadlineScale||1)){s.status='lost';s.failureReason='deadline';return s;}
  const direction=Math.sign(input.x||0),pressed=!!(input.attack||input.interact);
  if(s.game==='diplomacy'){
   if(input.special&&!s.evidenceHeld&&s.evidence>0){s.evidence--;const q=objections[(s.round+s.questionOffset)%objections.length];s.hint=s.responseOrder.indexOf(q.answer);s.events.push('decode');}s.evidenceHeld=!!input.special;

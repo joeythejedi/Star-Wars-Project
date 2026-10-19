@@ -1,3 +1,6 @@
+import {showcaseRoutes} from './showcase.js';
+import {specialChapters} from './special-content.js';
+import {cleanStrategy,settleDeployment,deploymentDeadline} from './strategy.js';
 import {enemyGuide,battleReport,cleanReport} from './field-guide.js';
 import {trainingMissions} from './training-content.js';
 import {techniqueFor} from './techniques.js';
@@ -119,6 +122,8 @@ function addOperation(operation){if(chapters.some(c=>c.id===operation.id))return
 for(const operation of newOperations)addOperation(operation);
 for(const id of ['geonosis','anakin-felucia','rex-christophsis','rex-anaxes','ventress-sullust','obiwan-geonosis'])chapters.find(c=>c.id===id).turretPoints=[{x:450,y:300}];
 for(const operation of operations){const before=operation.hero==='rex'?'rex-rishi':operation.hero==='padme'?'padme-hostages':'stygeon';chapters.splice(chapters.findIndex(c=>c.id===before),0,operation);}
+const specialAnchors={'maul-holotactics':'stygeon','ventress-recon':'ventress-ledger','obiwan-holotactics':'obiwan-citadel','plagueis-recon':'plagueis-throne'};
+for(const mission of [...specialChapters].reverse()){const index=chapters.findIndex(c=>specialAnchors[mission.id]?c.id===specialAnchors[mission.id]:c.hero===mission.hero);chapters.splice(index,0,mission);}
 export function heroChapters(heroId) { return chapters.filter(chapter => chapter.hero === heroId); }
 
 
@@ -202,12 +207,13 @@ const missionSettings = {
 for (const hero of heroes) hero.universe ||= 'canon';
 for (const chapter of chapters) {
  const [mode, difficulty, count, objective] = missionSettings[chapter.id]||[chapter.mode,chapter.difficulty,chapter.count,chapter.objective];
- Object.assign(chapter, { mode, difficulty, count, objective, deadline: mode === 'holdout' ? 60 : mode === 'duel' ? 95 : mode === 'sabotage' ? 100 : 110 });
+ Object.assign(chapter, { mode, difficulty, count, objective, deadline: chapter.deadline || (mode === 'holdout' ? 60 : mode === 'duel' ? 95 : mode === 'sabotage' ? 100 : 110) });
 }
 export const trainingCost = level => level + 2;
 export function cleanProgress(value) {
- const result = { hero: 'anakin', completed: [], levels: Object.fromEntries(heroes.map(hero => [hero.id, 0])), points: 0, epilogue: false, failures: [], resolve: 3, pendingRun: null, approaches: {}, difficulty: 'standard', disciplines:{},techniques:{},operations:{},discovered:[],fieldIntel:[] };
+ const result = { hero: 'anakin', completed: [], levels: Object.fromEntries(heroes.map(hero => [hero.id, 0])), points: 0, epilogue: false, failures: [], resolve: 3, pendingRun: null, approaches: {}, difficulty: 'standard', disciplines:{},techniques:{},operations:{},discovered:[],fieldIntel:[],fieldCheckpoints:{},strategy:cleanStrategy() };
  if (!value || typeof value !== 'object') return result;
+ result.strategy=cleanStrategy(value.strategy);
  result.difficulty=getDifficulty(value.difficulty).id; result.resolve=getDifficulty(result.difficulty).lives;
  if (heroes.some(h => h.id === value.hero)) result.hero = value.hero;
  if (Array.isArray(value.completed)) for (const hero of heroes) for (const chapter of heroChapters(hero.id)) {
@@ -220,16 +226,17 @@ export function cleanProgress(value) {
  }
  result.points = budget;result.discovered=Array.isArray(value.discovered)?[...new Set(value.discovered.filter(id=>Object.hasOwn(enemyGuide,id)))]:[];result.fieldIntel=Array.isArray(value.fieldIntel)?[...new Set(value.fieldIntel.filter(id=>typeof id==='string'&&id.length<90&&/^[a-z0-9-]+$/.test(id)))].slice(0,300):[];
  for(const h of heroes)if(result.levels[h.id]>=2&&techniqueFor(h.id,value.techniques?.[h.id]))result.techniques[h.id]=value.techniques[h.id];
+ for(const[id,c]of Object.entries(value.fieldCheckpoints||{})){const chapter=chapters.find(m=>m.id===id);const route=chapter?.routes?.find(r=>r.id===c?.routeId&&['cruiser','bridge'].includes(r.setpiece));if(route&&!result.completed.includes(id)&&Number.isInteger(c.stage))result.fieldCheckpoints[id]={routeId:route.id,stage:Math.max(0,Math.min(3,c.stage))};}
  result.operations=cleanOperationRecords(value.operations,result.completed);
  for(const hero of heroes)if(result.levels[hero.id]>=1&&getDiscipline(hero.id,value.disciplines?.[hero.id]))result.disciplines[hero.id]=value.disciplines[hero.id];
  for (const id of result.completed) {
   const candidate = value.approaches?.[id], mission = getMission(id, candidate?.routeId);
-  if (candidate && mission.routeId === candidate.routeId) result.approaches[id] = { routeId: mission.routeId, report:cleanReport(candidate.report), alarm: candidate.alarm === true, time: Number.isFinite(candidate.time) ? Math.max(0, Math.min(600, Math.round(candidate.time))) : 0, rescued:Number.isInteger(candidate.rescued)?Math.max(0,Math.min(3,candidate.rescued)):0, integrity:Number.isFinite(candidate.integrity)?Math.max(0,Math.min(240,Math.round(candidate.integrity))):0, commendations:Array.isArray(candidate.commendations)?[...new Set(candidate.commendations.filter(id=>Object.hasOwn(commendations,id)))]:[], deflections:Number.isInteger(candidate.deflections)?Math.max(0,Math.min(10000,candidate.deflections)):0 };
+  if (candidate && mission.routeId === candidate.routeId) result.approaches[id] = { routeId: mission.routeId, report:cleanReport(candidate.report), assisted:candidate.assisted===true, dialogueChoice:['shelter','route'].includes(candidate.dialogueChoice)?candidate.dialogueChoice:null, woundedRescued:candidate.woundedRescued===true, alarm: candidate.alarm === true, time: Number.isFinite(candidate.time) ? Math.max(0, Math.min(600, Math.round(candidate.time))) : 0, rescued:Number.isInteger(candidate.rescued)?Math.max(0,Math.min(3,candidate.rescued)):0, integrity:Number.isFinite(candidate.integrity)?Math.max(0,Math.min(240,Math.round(candidate.integrity))):0, commendations:Array.isArray(candidate.commendations)?[...new Set(candidate.commendations.filter(id=>Object.hasOwn(commendations,id)))]:[], deflections:Number.isInteger(candidate.deflections)?Math.max(0,Math.min(10000,candidate.deflections)):0 };
  }
  if (Array.isArray(value.failures)) result.failures = value.failures.filter(f => f && chapters.some(c => c.id === f.chapterId) && ['vitality', 'deadline', 'withdrawal', 'objective'].includes(f.reason)).slice(0, getDifficulty(result.difficulty).lives).map(f => ({ chapterId: f.chapterId, reason: f.reason }));
  result.resolve = Math.max(0, getDifficulty(result.difficulty).lives - result.failures.length);
  result.epilogue = isStoryComplete(result) && value.epilogue === true;
- if (value.pendingRun && canEnter(result, value.pendingRun.chapterId)) {
+ if (value.pendingRun && canEnter({...result,operations:{...result.operations,[value.pendingRun.chapterId]:{...result.operations[value.pendingRun.chapterId],failed:false}}}, value.pendingRun.chapterId)) {
   const chapter = chapters.find(c => c.id === value.pendingRun.chapterId);
   if (chapter.hero === value.pendingRun.heroId) result.pendingRun = { heroId: chapter.hero, chapterId: chapter.id };
  }
@@ -237,7 +244,7 @@ export function cleanProgress(value) {
 }
 export function canEnter(progress, chapterId) {
  const chapter = chapters.find(c => c.id === chapterId);
- if (!chapter || progress.resolve === 0 || progress.completed.includes(chapterId)) return false;
+ if (!chapter || progress.operations?.[chapterId]?.failed || progress.resolve === 0 || progress.completed.includes(chapterId)) return false;
  const previous = heroChapters(chapter.hero).slice(0, heroChapters(chapter.hero).indexOf(chapter)).filter(c => !c.optional).at(-1);
  return !previous || progress.completed.includes(previous.id);
 }
@@ -245,7 +252,9 @@ export function recordVictory(progress, battle) {
  if (battle.status !== 'won' || !canEnter(progress, battle.chapterId)) return progress;
  const chapter = chapters.find(c => c.id === battle.chapterId);
  if (chapter.hero !== battle.heroId) return progress;
- return { ...progress, completed: [...progress.completed, chapter.id], points: progress.points + chapter.reward, approaches: { ...progress.approaches, [chapter.id]: { routeId: battle.routeId || 'standard', report:battle.reportOverride||battleReport(battle), alarm: battle.alarm === true, time: Math.round(battle.time || 0), rescued:battle.allies?.filter(ally=>ally.safe).length||0, integrity:battle.beacon?.hp || (getMission(battle.chapterId,battle.routeId).flightGoal==='escort'?battle.convoy?.hp:0)||0, deflections:battle.deflections||0,commendations:earnCommendations(battle,getMission(battle.chapterId,battle.routeId)) } }, pendingRun: null };
+ delete progress.fieldCheckpoints[chapter.id];
+ settleDeployment(progress,battle,chapter,deploymentDeadline(missionDeadline(getMission(battle.chapterId,battle.routeId),battle.difficultyId),getMission(battle.chapterId,battle.routeId),battle.deadlineScale||1));
+ return { ...progress, completed: [...progress.completed, chapter.id], points: progress.points + chapter.reward, approaches: { ...progress.approaches, [chapter.id]: { routeId: battle.routeId || 'standard', report:battle.reportOverride||battleReport(battle),assisted:battle.assisted===true,dialogueChoice:battle.dialogueChoice||null,woundedRescued:battle.woundedRescued===true, alarm: battle.alarm === true, time: Math.round(battle.time || 0), rescued:battle.allies?.filter(ally=>ally.safe).length||0, integrity:battle.beacon?.hp || (getMission(battle.chapterId,battle.routeId).flightGoal==='escort'?battle.convoy?.hp:0)||0, deflections:battle.deflections||0,commendations:earnCommendations(battle,getMission(battle.chapterId,battle.routeId)) } }, pendingRun: null };
 }
 export function trainHero(progress, heroId) {
  if (progress.resolve === 0 || !heroes.some(h => h.id === heroId)) return progress;
@@ -281,7 +290,7 @@ export function storyConsequences(progress) {
 }
 
 export function recordDefeat(progress, battle) {
- if (battle.status !== 'lost' || !canEnter(progress, battle.chapterId)) return progress;
+ if (battle.status !== 'lost' || !canEnter({...progress,operations:{...progress.operations,[battle.chapterId]:{...progress.operations[battle.chapterId],failed:false}}}, battle.chapterId)) return progress;
  const chapter = chapters.find(c => c.id === battle.chapterId);
  if (chapter.hero !== battle.heroId) return progress;
  const reason = ['vitality', 'deadline', 'withdrawal', 'objective'].includes(battle.failureReason) ? battle.failureReason : 'vitality';
@@ -395,6 +404,7 @@ const combatStyles = { anakin: 'power', maul: 'saber-throw', ahsoka: 'dual-saber
 for (const hero of heroes) hero.combatStyle = combatStyles[hero.id];
 for (const chapter of chapters) { chapter.universe = heroes.find(h => h.id === chapter.hero).universe; if (chapter.hero === 'ahsoka') chapter.dashRecovery = .9; }
 for (const chapter of chapters) if (episodeDetails[chapter.id]) Object.assign(chapter, episodeDetails[chapter.id]);
+for(const [id,route]of Object.entries(showcaseRoutes)){const c=chapters.find(c=>c.id===id);c.routes=[...(c.routes||[]),route];}
 export function getMission(id, routeId) {
  const chapter = chapters.find(c => c.id === id)||operationStages.find(c=>c.id===id)||trainingMissions.find(c=>c.id===id);
  if (!chapter) throw new Error('Unknown mission');

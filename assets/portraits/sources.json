@@ -1,0 +1,37 @@
+[
+  {
+    "hero": "anakin",
+    "file": "assets/portraits/anakin.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/11.imageset/11.jpg",
+    "sha256": "69f29755c89b138234e5c93a7230f56a44a696e6aa33ab87f012344102622f68",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "obiwan",
+    "file": "assets/portraits/obiwan.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/10.imageset/10.jpg",
+    "sha256": "b483e9d5b42e7a22b2e9151b370248a0707e83a972abd397f537a36c66e6afef",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "padme",
+    "file": "assets/portraits/padme.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/35.imageset/35.jpg",
+    "sha256": "5141e5b2a6dbc85cd3ce4945102b84ebd652d0fcbdd9b4f49a222338d68c6812",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "maul",
+    "file": "assets/portraits/maul.png",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/44.imageset/44.png",
+    "sha256": "3db3bc23c48812dd551796ed71efda15283eff085cc1d759079caaa0d48ea9f0",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "dooku",
+    "file": "assets/portraits/dooku.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/67.imageset/67.jpg",
+    "sha256": "cbc487297336e5ad3d5562ae285fc2b7d39bdd29a85882c2c77b94c0d8ed4367",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  }
+]

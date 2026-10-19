@@ -1,13 +1,14 @@
+import {isInteraction} from './interactions.js';
 import { clearLine,rebuildWorld } from './world.js';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const turn=(a,b)=>Math.atan2(Math.sin(a-b),Math.cos(a-b));
 export function stepField(s,input,dt,{hurt}){
  const use=!!input.interact&&s.mountedTurret===null;
- for(const door of s.doors){if(!door.open&&use&&dist(s,{x:door.x+door.w/2,y:door.y+door.h/2})<90){door.progress=Math.min(1,door.progress+dt);if(door.progress>=1){door.open=true;rebuildWorld(s);s.events.push('decode');}}}
- if(use&&!s.useHeld){const station=s.medStations.find(p=>!p.used&&dist(s,p)<60);if(station&&s.hp<s.maxHp){station.used=true;s.hp=Math.min(s.maxHp,s.hp+50);s.events.push('heal');}
- const cache=s.intelCaches.find(p=>!p.collected&&dist(s,p)<55);if(cache){cache.collected=true;s.intelFound=(s.intelFound||0)+1;s.scanTime=15;s.events.push('decode');}
- const terminal=s.terminals.find(p=>!p.used&&dist(s,p)<55);if(terminal){terminal.used=true;s.lightsOff=true;s.events.push('decode');}}
- for(const bomb of s.sideBombs){if(bomb.done||bomb.exploded)continue;bomb.timer-=dt;if(use&&dist(s,bomb)<55){bomb.progress=Math.min(1,bomb.progress+dt);if(bomb.progress>=1){bomb.done=true;s.events.push('decode');}}if(bomb.timer<=0&&!bomb.done){bomb.exploded=true;s.events.push('explosion');if(dist(s,bomb)<95)hurt(s,25,Math.atan2(bomb.y-s.y,bomb.x-s.x),true);s.fires.push({x:bomb.x,y:bomb.y,radius:60,life:6});}}
+ for(const door of s.doors){if(!door.open&&use&&isInteraction(s,'door',door)){door.progress=Math.min(1,door.progress+dt);if(door.progress>=1){door.open=true;rebuildWorld(s);s.events.push('decode');}}}
+ if(use&&!s.useHeld){const station=s.medStations.find(p=>!p.used&&isInteraction(s,'medical',p));if(station&&s.hp<s.maxHp){station.used=true;s.hp=Math.min(s.maxHp,s.hp+50);s.events.push('heal');}
+ const cache=s.intelCaches.find(p=>!p.collected&&isInteraction(s,'intel',p));if(cache){cache.collected=true;s.intelFound=(s.intelFound||0)+1;s.scanTime=15;s.events.push('decode');}
+ const terminal=s.terminals.find(p=>!p.used&&isInteraction(s,'lights',p));if(terminal){terminal.used=true;s.lightsOff=true;s.events.push('decode');}}
+ for(const bomb of s.sideBombs){if(bomb.done||bomb.exploded)continue;bomb.timer-=dt;if(use&&isInteraction(s,'bomb',bomb)){bomb.progress=Math.min(1,bomb.progress+dt);if(bomb.progress>=1){bomb.done=true;s.events.push('decode');}}if(bomb.timer<=0&&!bomb.done){bomb.exploded=true;s.events.push('explosion');if(dist(s,bomb)<95)hurt(s,25,Math.atan2(bomb.y-s.y,bomb.x-s.x),true);s.fires.push({x:bomb.x,y:bomb.y,radius:60,life:6});}}
  if(s.sideBombs.length&&s.sideBombs.every(b=>b.done)&&!s.sideJobReward){s.sideJobReward=true;s.force=Math.min(100,s.force+30);s.pickups.push({x:s.x+20,y:s.y});s.events.push('decode');}
  for(const camera of s.cameras){if(camera.hp<=0){camera.active=false;continue;}camera.angle=Math.PI+Math.sin(s.time*.7)*.8;const a=Math.atan2(s.y-camera.y,s.x-camera.x);if(!s.lightsOff&&dist(s,camera)<260&&Math.abs(turn(a,camera.angle))<.45&&clearLine(s,camera,s.obstacles)){s.suspicion=Math.min(1,s.suspicion+dt*.8);if(s.suspicion>=1){s.alarm=true;s.events.push('alarm');}}}
  for(const fire of s.fires){fire.life-=dt;if(fire.life>0&&dist(s,fire)<fire.radius)hurt(s,10,Math.atan2(fire.y-s.y,fire.x-s.x),true);}s.fires=s.fires.filter(f=>f.life>0);s.scanTime=Math.max(0,(s.scanTime||0)-dt);

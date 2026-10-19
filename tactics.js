@@ -15,10 +15,24 @@ export function updateSquad(s,input,dt,{move,lineBlocked}){
 export function callSquad(s,names=[]){s.squad=(names.length?names:['Trooper One','Trooper Two']).slice(0,3).map((name,i)=>({name,x:s.x+(i%2?-1:1)*35,y:s.y+30,hp:90,maxHp:90,invulnerable:.5,cooldown:.2,side:i%2?-1:1,angle:s.angle}));}
 export function enemyTactics(s,e,target,dt,{move,lineBlocked}){
  if(e.kind==='commander'){e.commandClock=Math.max(0,(e.commandClock??3)-dt);if(!e.commandClock){s.spawnClock=Math.min(s.spawnClock,.15);e.commandClock=5;s.events.push('reinforcement-order');}}
- if(e.melee||e.windup)return;
+ if(e.melee||e.windup)return false;
+ if(e.tacticWarn>0)return true;
+ if(e.teamRole==='flank'&&e.flankPoint){navigate(e,e.flankPoint,s,dt,110,move,15);if(dist(e,e.flankPoint)<30)e.teamRole=null;return true;}
+ if(e.protectee&&!e.guardBroken){const a=Math.atan2(target.y-e.protectee.y,target.x-e.protectee.x),point={x:e.protectee.x+Math.cos(a)*60,y:e.protectee.y+Math.sin(a)*60};if(dist(e,point)>15)navigate(e,point,s,dt,90,move,15);e.guarding=true;return true;}
  if(e.kind==='commando'){const a=Math.atan2(e.y-target.y,e.x-target.x)+dt*(e.id%2?1:-1)*1.5;const p={x:target.x+Math.cos(a)*190,y:target.y+Math.sin(a)*190};const heading=Math.atan2(p.y-e.y,p.x-e.x);move(e,Math.cos(heading)*dt*95,Math.sin(heading)*dt*95,s.obstacles,15);return;}
  e.coverClock=Math.max(0,(e.coverClock||0)-dt);
  if(!e.coverClock&&(e.kind==='sniper'||e.hp/e.maxHp<.6)){const points=s.obstacles.flatMap(r=>[{x:r.x-23,y:r.y-23},{x:r.x+r.w+23,y:r.y-23},{x:r.x-23,y:r.y+r.h+23},{x:r.x+r.w+23,y:r.y+r.h+23}]);e.coverPoint=points.filter(p=>dist(p,target)>130&&!lineBlocked(p,target,s.obstacles)).sort((a,b)=>dist(a,e)-dist(b,e))[0];e.coverClock=3;}
  if(e.coverPoint&&dist(e,e.coverPoint)>18){const a=Math.atan2(e.coverPoint.y-e.y,e.coverPoint.x-e.x);navigate(e,e.coverPoint,s,dt,100,move,15);}
  else if(lineBlocked(e,target,s.obstacles)){const a=e.angle+(e.id%2?Math.PI/2:-Math.PI/2);move(e,Math.cos(a)*dt*95,Math.sin(a)*dt*95,s.obstacles,15);}
 }
+
+// Readable team plans; never adds enemies to finite encounters.
+export function stepEnemyTeam(s,dt){
+ const alive=s.enemies.filter(e=>!e.dead&&!e.boss);for(const e of alive){e.protector=null;e.tacticWarn=Math.max(0,(e.tacticWarn||0)-dt);e.tacticLife=Math.max(0,(e.tacticLife||0)-dt);if(!e.tacticLife&&e.teamRole==='flank')e.teamRole=null;}
+ for(const shield of alive.filter(e=>['heavy','droideka'].includes(e.kind))){const support=alive.filter(e=>e!==shield&&['sniper','repair','commander'].includes(e.kind)&&dist(e,shield)<180).sort((a,b)=>dist(a,shield)-dist(b,shield))[0];shield.protectee=support||null;if(support)support.protector=shield;}
+ const leader=alive.find(e=>e.kind==='commander');if(!leader){for(const e of alive)if(e.teamRole==='flank')e.teamRole=null;return;}
+ s.teamClock=Math.max(0,(s.teamClock??5)-dt);if(s.teamClock>0)return;s.teamClock=9;
+ for(const [i,e]of alive.filter(e=>e!==leader&&!e.melee&&!e.protectee).slice(0,s.difficultyId==='story'?1:2).entries()){const a=s.angle+(i?-1:1)*1.65;e.teamRole='flank';e.tacticWarn=1.2;e.tacticLife=7;e.flankPoint={x:Math.max(70,Math.min(830,s.x+Math.cos(a)*190)),y:Math.max(75,Math.min(485,s.y+Math.sin(a)*190))};e.windup=0;}
+}
+export function canStartAttack(s,e){const cap=s.difficultyId==='story'?1:['master','nightmare'].includes(s.difficultyId)?3:2;return !e.tacticWarn&&s.enemies.filter(u=>u!==e&&!u.dead&&!u.boss&&u.windup>0).length<cap;}
+export function drawTeamTactics(c,s){c.save();for(const e of s.enemies){if(e.dead)continue;if(e.protector?.guarding&&e.protector.guardBroken<=0){c.strokeStyle='#8bbfe566';c.setLineDash([4,6]);c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.protector.x,e.protector.y);c.stroke();c.setLineDash([]);c.fillStyle='#bbd9ec';c.font='7px monospace';c.fillText('SCREENED',e.x-20,e.y-37);}if(e.tacticWarn>0){c.strokeStyle='#e8c38b99';c.setLineDash([5,5]);c.beginPath();c.moveTo(e.x,e.y);c.lineTo(e.flankPoint.x,e.flankPoint.y);c.stroke();c.setLineDash([]);c.fillStyle='#e8c38b';c.font='8px monospace';c.fillText('FLANK ORDER',e.x-25,e.y-40);}}c.restore();}

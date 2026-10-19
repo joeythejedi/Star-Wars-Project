@@ -1,6 +1,32 @@
 # Outer Rim — Shadows of the Clone Wars
 
-A browser action game with **77 unique chapters**, nine playable characters, episode-inspired tactical choices, and a persistent campaign record. All artwork and arenas are local SVG/canvas assets. No installation, external asset requests, account, or API key is required.
+A browser action game with **87 unique chapters**, nine playable characters, episode-inspired tactical choices, and a persistent campaign record. Artwork uses local SVG/canvas assets plus five downloaded film portraits. No installation, external asset requests, account, or API key is required.
+
+## Downloaded portraits
+
+Anakin, Maul, Padmé, Obi-Wan and Dooku now use real film portraits in the banner, roster, Holocron, journal and field transmissions. The remaining four heroes keep their original artwork. Source URLs, hashes and copyright notes are recorded in [portrait credits](assets/portraits/CREDITS.md). No open licence was established for the third-party images. The files are local and unmodified, with no hotlinking. Included in release 6.2.
+
+## Additional scenery pass
+
+Original procedural floor panels, fasteners, scratches, outdoor stones and terrain traces add surface detail. Directional cover shadows, themed light spill and edge atmosphere give arenas more depth. Parries and takedowns gain short spark bursts when effects are enabled. Static scenery is cached, and set-piece floors keep their existing hazard markings. This scenery pass uses original procedural artwork; downloaded portraits are documented above.
+
+## Current combat and mission pass
+
+All nine heroes gain a ground-combat style action on **B**, with coordinated enemy teams, three mission set pieces, interactive boss arenas and safer retry checkpoints. See [controls, changes and review limits](COMBAT-DEPTH.md). Included in release 6.2. Sound was not changed in this pass.
+
+## Current play-feel and visual pass
+
+Seven rounds add **28 handling and presentation improvements**: a fixed 60 Hz simulation with interpolated rendering, buffered actions, cover-aware melee, committed dashes, contextual USE, better enemy routing, smoother flight and scope controls, fleet formations, tactical previews and analog touch movement. The arenas, ships, landscapes, characters and HUD have new original 2D art, lighting, animation and combat feedback.
+
+See [the seven-round checklist and review evidence](PRESENTATION-PASS.md). The 87-chapter count is unchanged. This pass and the expansion below are included in release 6.2.
+
+## Current expansion
+
+Four rounds of five add **20 features**, including ten original optional chapters across five new game types: shuttle landing, fleet command, scoped overwatch, signal reconnaissance and turn-based holotactics. Existing saves gain these optional chapters without losing completed ones.
+
+The operations desk adds supplies, equipment, contracts, sector support and irreversible dispatch choices. Ground encounters now include weather, organic surrender, wounded-trooper extraction and local conversations. Settings offer original reactive music and accessibility assists. Photo mode exports PNGs, while the recovered archive stores field fragments and plays mission reconstructions. Optional modifiers add a harder deployment for extra supplies.
+
+See [the full four-round checklist and review notes](DEVELOPMENT-ROUNDS.md). This expansion is included in **release 6.2**. Start the local server to try it. New operation controls appear in each briefing and during play.
 
 ## Run
 
@@ -161,7 +187,7 @@ Cleared chapters cannot be replayed or farmed in the same chronicle. You can try
 
 ## Stakes, continuity, and saves
 
-Campaign lives depend on difficulty: **Story: 5**, **Veteran: 3**, **Jedi Master: 2**, **Nightmare: 1**. Choose before the first deployment; rules lock for that chronicle. Difficulty also scales incoming damage, enemy health and movement, reinforcement pressure, and deadlines. Start an explicitly confirmed new chronicle to change difficulty after play begins. A defeat, expired deadline, or abandoned deployment consumes one. At zero, the campaign is lost: deployment and training lock, and that defeat persists after refresh. Starting a new chronicle requires explicit confirmation and replaces the old record; export it first to retain a copy.
+Campaign lives depend on difficulty: **Story: 5**, **Veteran: 3**, **Jedi Master: 2**, **Nightmare: 1**. Choose before the first deployment; rules lock for that chronicle. Difficulty also scales incoming damage, enemy health and movement, reinforcement pressure, and deadlines. Optional accessibility pace slows simulation and its timers together and labels assisted victories. Start an explicitly confirmed new chronicle to change difficulty after play begins. A defeat, expired deadline, or abandoned deployment consumes one. At zero, the campaign is lost: deployment and training lock, and that defeat persists after refresh. Starting a new chronicle requires explicit confirmation and replaces the old record; export it first to retain a copy.
 
 Refreshing or closing a **deployed** mission counts as abandonment on the next visit. Leaving the preparation screen before pressing Deploy costs nothing. Pausing is safe while the page remains open. Browser-storage restrictions are reported in the UI.
 
@@ -191,7 +217,7 @@ The lobby offers six safe practice drills, an encountered-enemy guide, chapter s
 
 ## Development
 
-`campaign.js` owns content, chronology, route configurations, and saves. `arena.js` owns combat and objective simulation. `arena-view.js` renders arenas and handles input. `flight.js` owns starfighter simulation and rendering. `campaign-ui.js` connects deployment, route choices, combat, outcomes, and saves. `operations-content.js` and `operation-progress.js` own connected adventures and checkpoint records. `bosses.js` owns boss patterns; `tactics.js` owns squad orders and enemy positioning. `combat-audio.js` synthesizes original effects. `mastery.js` owns combat disciplines and tactical advice. `minigames.js` owns negotiations, containment and speeder play. `app.js` handles navigation, the journal, and lore context. `world.js`, `field-systems.js` and `stealth.js` manage navigation and environments. `techniques.js` adds rank-II techniques, `training.js` runs safe drills, `bindings.js` manages controls, and `save-store.js` maintains the latest save mirror. No build step or packages.
+`campaign.js` owns content, chronology, route configurations, and saves. `arena.js` owns combat and objective simulation. `arena-view.js` renders arenas and handles input. `flight.js` owns starfighter simulation and rendering. `campaign-ui.js` connects deployment, route choices, combat, outcomes, and saves. `operations-content.js` and `operation-progress.js` own connected adventures and checkpoint records. `bosses.js` owns boss patterns; `tactics.js` owns squad orders and enemy positioning. `combat-audio.js` synthesizes original effects. `mastery.js` owns combat disciplines and tactical advice. `minigames.js` owns negotiations, containment and speeder play. `app.js` handles navigation, the journal, and lore context. `world.js`, `field-systems.js` and `stealth.js` manage navigation and environments. `techniques.js` adds rank-II techniques, `training.js` runs safe drills, `bindings.js` manages controls, and `save-store.js` maintains the latest save mirror. `strategy.js` and `strategy-ui.js` own supplies and logistics. `special-content.js`, `special-operations.js`, `special-tactics.js` and `special-view.js` own the new operation types. `living-world.js` manages weather and local encounters; `music.js` generates original accompaniment; `chronicle-tools.js` provides photos, fragments and timeline playback. `game-feel.js` and `interactions.js` support stable timing, input and contextual actions. `presentation.js`, `character-art.js`, `space-art.js`, `operation-art.js`, `tactical-art.js` and `battle-overlay.js` handle the new 2D presentation. No build step or packages.
 
 Automated test suites are not run for this release, per the requested workflow. Verification uses JavaScript syntax checks, whitespace checks and browser exploration. The latest browser review opened all 21 new-character missions, used their special controls, checked nine loaded roster portraits and mobile width, and found no page errors. Earlier reviews covered difficulty persistence, negotiation completion and saving, flight, containment, speeder controls and the existing roster. The adventure review also exercised stage transitions, irreversible choices, a named casualty across a failed-stage retry, safe checkpoint reloads, final rewards, later support and boss pattern cycling. Some reviews advanced local runtime objectives to inspect transitions; these are not full difficulty or end-to-end playthroughs of every mission.
 
