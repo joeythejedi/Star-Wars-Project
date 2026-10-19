@@ -1,6 +1,6 @@
 # Outer Rim — Shadows of the Clone Wars
 
-A browser action game with **31 unique chapters**, five playable characters, episode-inspired tactical choices, and a persistent campaign record. All artwork and arenas are local SVG/canvas assets. No installation, external asset requests, account, or API key is required.
+A browser action game with **69 unique chapters**, nine playable characters, episode-inspired tactical choices, and a persistent campaign record. All artwork and arenas are local SVG/canvas assets. No installation, external asset requests, account, or API key is required.
 
 ## Run
 
@@ -15,9 +15,9 @@ Open the server on port 3000 (override with `PORT`). The game itself is static a
 ## Four paths
 
 - **Anakin:** eleven chapters including three optional episode-inspired operations: *Shadow of Malevolence*, *Cargo of Doom*, and *Landing at Point Rain*.
-- **Maul:** eight chapters, including an optional survival duel inspired by *The Phantom Apprentice*. Ahsoka cannot be killed; completing the challenge still leads to Maul’s canonical capture.
-- **Ahsoka:** six chapters inspired by *Storm Over Ryloth*, *Defenders of Peace*, *Padawan Lost / Wookiee Hunt*, *To Catch a Jedi / The Wrong Jedi*, *Old Friends Not Forgotten*, and *Shattered*.
-- **Padmé:** three chapters inspired by *Senate Spy*, *Hostage Crisis*, and *Heroes on Both Sides*. She has an aimed blaster and gadgets, never a saber or Force powers.
+- **Maul:** nine chapters, including an optional survival duel inspired by *The Phantom Apprentice*. Ahsoka cannot be killed; completing the challenge still leads to Maul’s canonical capture.
+- **Ahsoka:** seven chapters inspired by *Storm Over Ryloth*, *Defenders of Peace*, *Padawan Lost / Wookiee Hunt*, *To Catch a Jedi / The Wrong Jedi*, *Old Friends Not Forgotten*, and *Shattered*.
+- **Padmé:** four chapters inspired by *Senate Spy*, *Hostage Crisis*, and *Heroes on Both Sides*. She has an aimed blaster and gadgets, never a saber or Force powers.
 - **Plagueis:** three chapters in a clearly labeled **What If? universe**, imagining that he survived Sidious’s betrayal. This is invented alternate history, not canon or an adaptation of the Legends novel. Its events never overwrite the canon record.
 
 Canon-inspired briefings identify their source episodes and distinguish original gameplay from established story events. Local tactics can change your route, objective, alarm state, and recorded outcome. Named deaths and established canonical endings stay fixed within the canon paths. The core Anakin/Maul conclusion unlocks a fixed *Revenge of the Sith* epilogue. Optional episode encounters do not invalidate older completed saves or erase a previously sealed epilogue.
@@ -42,13 +42,57 @@ Each character plays differently:
 
 | Character | Primary | Special (E) | Distinctive trait |
 | --- | --- | --- | --- |
+| Rex | Alternating dual DC-17 pistols | Squad cover fire | R field medkit costs 30 energy; cover never reflects bolts |
+| Obi-Wan | Defensive saber and primed ripostes | Defensive Force wave | Blocks prime a stronger counter; guard drains less energy |
+| Dooku | Narrow, long-reaching saber strikes | Forward lightning cone | Precise aim matters; disarmed Florrum chapter uses Force |
+| Ventress | Fast paired blades | Healing predator dash | Only successful dash hits restore vitality |
 | Anakin | Heavy saber strikes | Directional Force push | Harder reflected bolts; briefly timed guard recovers Force |
-| Maul | Wide cleaving saber strikes | Returning saber throw | Cannot attack or guard while the saber is away |
+| Maul | Double-bladed saber in every armed mission | Returning saber throw | Cannot attack or guard while the saber is away |
 | Ahsoka | Fast dual-saber strikes | Crosscut dash | Third-strike bonus and faster dash cooldown |
-| Plagueis | Dark-side bolts | Circular vitality siphon | Siphon heals only when it hits a target; invented What If? powers |
+| Plagueis | Short-range frontal Force lightning | Circular vitality siphon | Siphon heals only when it hits a target; invented What If? powers |
 | Padmé | Manually aimed blaster | Stun grenade | R deploys a holodecoy; cover reduces damage but does not reflect fire |
 
 Padmé spends gadget energy rather than Force. Her blaster does not auto-aim at the nearest enemy. Force users can grab a volatile power cell with R and press R again to throw it along their aim direction; explosions can hurt the player and allies. Ahsoka uses nonlethal Force in clone pursuit encounters. Characters have no lightsaber when the story requires them to be disarmed.
+
+## Combat presentation and disciplines
+
+Each hero has two combat disciplines unlocked at training rank I. Choose freely between deployments: stronger counters or Force pushes for Anakin, long saber throws or close combat for Maul, mobility or defense for Ahsoka, siphon healing or reach for Plagueis, and marksmanship or gadgets for Padmé. These bonuses apply to ground combat.
+
+Mission briefings and deployment screens include equipment-aware tactics and objective advice. Original text transmissions react to combat, damage, and objectives. Floating damage numbers, takedown streaks, enemy wind-up warnings, optional impact effects, fullscreen, and cached terrain backgrounds improve combat readability. Settings preserve sound, transmissions, and effects preferences; reduced-motion preferences disable impact effects by default.
+
+Character portraits and environments use original artwork. Episode context links to official sources; no third-party photos or video clips are bundled.
+
+## New character stories
+
+Rex’s six sequential chapters run through Christophsis, Rishi, Saleucami, Umbara, Fives’s investigation and Anaxes. Obi-Wan’s five run from Ryloth through Geonosis, the Citadel, Mandalore and Utapau. Dooku’s five cover Serenno, Florrum, Sullust, Oba Diah and his fixed final confrontation. Ventress’s five follow her betrayal, Dathomir, Quarzite, independent work and help for Ahsoka. Each has an original portrait, two rank-I disciplines, mission briefings and Holocron context.
+
+All local mission encounters are original interpretations around established events. Hevy, Waxer, Fives, Even Piell, Satine, Grievous and Dooku keep their established fates. Dooku’s final survival phase leads to his canonical death rather than an alternate escape. Ventress’s local beacon defense does not prevent the Nightsister massacre. Original squad-cover and healing mechanics are gameplay inventions.
+
+## Character minigames and expanded campaigns
+
+The roster now has Anakin 12, Maul 10, Ahsoka 10, Padmé 9, Plagueis 7, Rex 6, Obi-Wan 5, Dooku 5 and Ventress 5 chapters. New optional operations preserve existing save progression and completed missions.
+
+- **Padmé diplomacy (two chapters):** read a delegate’s concern, select a concrete response with A/D or arrows, and confirm with Space or F. Wrong responses cost confidence; four agreements win. Mouse selects cards and click confirms; touch can select a card then use CONFIRM.
+- **Plagueis containment:** balance a needle with A/D or arrows inside a moving blue band for 18 cumulative seconds. Space vents current but builds heat. Instability damages the apparatus.
+- **Ahsoka speeder delivery:** change lanes with A/D or arrows, jump low orange barriers with Space, and avoid tall red containers. Survive 40 seconds with the speeder intact.
+- **Ground operations:** Padmé recovers a medical shipment; Plagueis disables a covert erasure signal in his separate What If? universe.
+
+All minigames support pause, touch direction/action controls, campaign lives, deadlines, permanent completion and saved rewards. Maul’s double blade is a deliberate gameplay equipment choice across armed chapters; story-required disarmament remains. Plagueis’s primary attack reaches a 155-unit frontal cone and is blocked by cover; it produces no traveling dark bolts. His circular essence siphon remains fictional alternate-universe gameplay.
+
+## Difficulty choices
+
+Choose a tier with the comparison cards or rules selector before deploying. The choice persists after refresh and locks once the chronicle has deployments, victories or losses. Start a new chronicle to choose another tier.
+
+| Tier | Campaign lives | Incoming damage | Delegate response window | Containment band width | Speeder traffic interval |
+| --- | --- | --- | --- | --- | --- |
+| Story | 5 | 60% | 35 seconds | 34% | 1.4 seconds |
+| Veteran | 3 | 100% | 25 seconds | 26% | 1.15 seconds |
+| Jedi Master | 2 | 120% | 18 seconds | 22% | 0.95 seconds |
+| Nightmare | 1 | 140% | 12 seconds | 19% | 0.8 seconds |
+
+Difficulty also changes enemy health, movement, reinforcements, deadlines, decryption windows and mistake penalties. Containment field motion and speeder speed increase on harder tiers. Missing a diplomatic response window costs confidence. Timers stop while paused.
+
+Eight further operations add Felucia beacon defense for Anakin, freight-node capture for Maul, a transport escort and Ilum scanner mission for Ahsoka, a Naboo quarantine escort and manifest decryption for Padmé, and an archive fight plus faster 22-second containment experiment for Plagueis. These are original side encounters; the Naboo mission acknowledges the established Blue Shadow Virus events, while Plagueis stays in his separate invented universe.
 
 ## Missions and choices
 
@@ -62,7 +106,10 @@ Padmé spends gadget energy rather than Force. Her blaster does not auto-aim at 
 - **Civilian escorts:** keep allies nearby so they follow; tap F to switch between follow and wait. At least two must reach extraction. Opponents can target them, and losing the required survivors fails the mission.
 - **Beacon defense:** protect an objective with its own integrity bar. Hold F nearby to spend energy repairing it. Its destruction fails the mission even if the player is alive.
 - **Moving security beams:** dash across a sweeping active beam; normal contact causes damage.
-- **Enemy roles:** snipers telegraph fast shots, shielded heavies resist basic damage, and melee units close for staff attacks.
+- **Enemy roles:** snipers telegraph fast shots, shielded heavies resist basic damage, melee units close for staff attacks, grenadiers place warned explosives, jetpack fighters reposition, and droidekas use sustained shields and paired blaster streams. Droid and humanoid encounters use appropriate pools; clone opponents do not become droidekas.
+- **Pursuit:** chase a moving courier, slow them with Force, and tap USE within reach. The optional Ahsoka mission is inspired by *Lightsaber Lost*.
+- **Control points:** clear defenders and hold USE to capture nodes; captured guns provide supporting fire. Maul’s optional docks takeover is inspired by *Eminence*.
+- **Timed decryption:** at the console, tap USE when a moving marker reaches the blue window. Three successes unlock extraction; mistakes raise the alarm and consume time. Padmé’s optional archive encounter is inspired by *Pursuit of Peace*.
 - **Quiet approaches:** patrol cones detect you. Attacking or using offensive Force raises the alarm and activates the garrison. The alarm state is recorded after victory.
 - **Shield positions:** standing inside the marked shield zone replenishes Force, and its shield absorbs incoming blaster fire while energy is available.
 
@@ -72,7 +119,7 @@ Cleared chapters cannot be replayed or farmed in the same chronicle. You can try
 
 ## Stakes, continuity, and saves
 
-Three campaign lives are shared across the current chronicle. A defeat, expired deadline, or abandoned deployment consumes one. At zero, the campaign is lost: deployment and training lock, and that defeat persists after refresh. Starting a new chronicle requires explicit confirmation and replaces the old record; export it first to retain a copy.
+Campaign lives depend on difficulty: **Story: 5**, **Veteran: 3**, **Jedi Master: 2**, **Nightmare: 1**. Choose before the first deployment; rules lock for that chronicle. Difficulty also scales incoming damage, enemy health and movement, reinforcement pressure, and deadlines. Start an explicitly confirmed new chronicle to change difficulty after play begins. A defeat, expired deadline, or abandoned deployment consumes one. At zero, the campaign is lost: deployment and training lock, and that defeat persists after refresh. Starting a new chronicle requires explicit confirmation and replaces the old record; export it first to retain a copy.
 
 Refreshing or closing a **deployed** mission counts as abandonment on the next visit. Leaving the preparation screen before pressing Deploy costs nothing. Pausing is safe while the page remains open. Browser-storage restrictions are reported in the UI.
 
@@ -80,10 +127,10 @@ The War Journal preserves cleared chapters, chosen approaches, alarm outcomes, l
 
 ## Development
 
-`campaign.js` owns content, chronology, route configurations, and saves. `arena.js` owns combat and objective simulation. `arena-view.js` renders arenas and handles input. `flight.js` owns starfighter simulation and rendering. `campaign-ui.js` connects deployment, route choices, combat, outcomes, and saves. `app.js` handles navigation, the journal, and lore context. No build step or packages.
+`campaign.js` owns content, chronology, route configurations, and saves. `arena.js` owns combat and objective simulation. `arena-view.js` renders arenas and handles input. `flight.js` owns starfighter simulation and rendering. `campaign-ui.js` connects deployment, route choices, combat, outcomes, and saves. `mastery.js` owns combat disciplines and tactical advice. `minigames.js` owns negotiations, containment and speeder play. `app.js` handles navigation, the journal, and lore context. No build step or packages.
 
-Existing automated checks were used for the earlier published snapshot. They have not been run for the subsequent local changes, per the requested workflow. Browser review covered the five-character roster, blaster and gadget controls, the returning saber throw, Force abilities, cockpit rendering, escort controls, source dialogs, alternate approaches, manual aim controls, artillery rendering, game-over persistence, and mobile layout; this is not a claim that every new route has been fully played through.
+Automated test suites are not run for this release, per the requested workflow. Verification uses JavaScript syntax checks, whitespace checks and browser exploration. The latest browser review opened all 21 new-character missions, used their special controls, checked nine loaded roster portraits and mobile width, and found no page errors. Earlier reviews covered difficulty persistence, negotiation completion and saving, flight, containment, speeder controls and the existing roster. This is not a claim that all 69 missions have been fully played through.
 
-**Publication:** the latest published code snapshot is commit `758c29f`. Campaign lives, the journal, episode routes, additional heroes, character-specific abilities, starfighter combat, escorts, and aimed reflection are subsequent local work and have not been pushed.
+**Release 3.0:** nine characters, 69 chapters, four difficulty tiers, character disciplines and minigames, improved combat presentation, Maul’s double blade, and Plagueis’s short-range lightning. The previous published baseline was commit `8a3626f`.
 
 Unofficial fan project, not affiliated with Lucasfilm or Disney. Star Wars characters and settings belong to their respective owners. Original gameplay and alternate-history material are identified as fan creations.

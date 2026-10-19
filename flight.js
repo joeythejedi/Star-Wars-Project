@@ -1,22 +1,22 @@
-import { getMission, heroes } from './campaign.js';
+import { getMission, heroes, getDifficulty, missionDeadline } from './campaign.js';
 const W = 900, H = 560;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const turn = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
 function random(s) { s.seed = (s.seed * 1664525 + 1013904223) >>> 0; return s.seed / 4294967296; }
-export function createFlight(heroId, chapterId, level = 0, routeId) {
+export function createFlight(heroId, chapterId, level = 0, routeId, difficultyId = 'standard') {
  const mission = getMission(chapterId, routeId), hero = heroes.find(h => h.id === heroId);
  if (!Number.isInteger(level)||level<0||level>3||!hero || mission.hero !== heroId || mission.mode !== 'flight') throw new Error('Invalid flight mission');
  const maxHp = 180 + level * 25;
- return { kind:'flight', heroId, chapterId, routeId:mission.routeId, level, status:'active', hp:maxHp, maxHp, force:100, heat:0, overheated:false, x:450, y:440, angle:-Math.PI/2, time:0, cooldown:0, missileCooldown:0, dashCooldown:0, roll:0, invulnerable:0, block:false, hit:0, kills:0, deflections:0, manualAim:false, alarm:false, relays:[], enemies:[], bullets:[], missiles:[], asteroids:[], particles:[], events:[], spawnClock:1, rockClock:2.5, seed:7311, convoy:{x:450,y:370,hp:180,maxHp:180}, targets:mission.flightGoal==='strike'?[{x:230,y:105,hp:170,maxHp:170},{x:450,y:65,hp:200,maxHp:200},{x:670,y:105,hp:170,maxHp:170}]:[], ionActive:false, ionY:210, repairClock:0 };
+ return { kind:'flight', difficultyId:getDifficulty(difficultyId).id, heroId, chapterId, routeId:mission.routeId, level, status:'active', hp:maxHp, maxHp, force:100, heat:0, overheated:false, x:450, y:440, angle:-Math.PI/2, time:0, cooldown:0, missileCooldown:0, dashCooldown:0, roll:0, invulnerable:0, block:false, hit:0, kills:0, deflections:0, manualAim:false, alarm:false, relays:[], enemies:[], bullets:[], missiles:[], asteroids:[], particles:[], events:[], spawnClock:1, rockClock:2.5, seed:7311, convoy:{x:450,y:370,hp:180,maxHp:180}, targets:mission.flightGoal==='strike'?[{x:230,y:105,hp:170,maxHp:170},{x:450,y:65,hp:200,maxHp:200},{x:670,y:105,hp:170,maxHp:170}]:[], ionActive:false, ionY:210, repairClock:0 };
 }
 function burst(s,x,y,color) { for(let i=0;i<12;i++){const a=random(s)*Math.PI*2;s.particles.push({x,y,vx:Math.cos(a)*(50+random(s)*120),vy:Math.sin(a)*(50+random(s)*120),life:.6,color});} }
-function hurt(s, damage) { if(s.invulnerable>0)return; s.hp=Math.max(0,s.hp-damage);s.invulnerable=.5;s.hit=.2;s.events.push('hit'); if(!s.hp){s.status='lost';s.failureReason='vitality';} }
+function hurt(s, damage) { damage=Math.ceil(damage*getDifficulty(s.difficultyId).incoming); if(s.invulnerable>0)return; s.hp=Math.max(0,s.hp-damage);s.invulnerable=.5;s.hit=.2;s.events.push('hit'); if(!s.hp){s.status='lost';s.failureReason='vitality';} }
 function damageTarget(s,target,damage) { target.hp-=damage;burst(s,target.x,target.y,'#ffc189'); if(target.hp<=0&&!target.dead){target.dead=true;s.kills++;s.force=Math.min(100,s.force+5);s.events.push('enemy-down');} }
 export function stepFlight(s,input,elapsed) {
  if(s.status!=='active')return s;
- const dt=clamp(elapsed,0,.05),m=getMission(s.chapterId,s.routeId);s.time+=dt;s.events=[];
- if(s.time>=m.deadline){s.status='lost';s.failureReason='deadline';return s;}
+ const dt=clamp(elapsed,0,.05),m=getMission(s.chapterId,s.routeId),difficulty=getDifficulty(s.difficultyId);s.time+=dt;s.events=[];
+ if(s.time>=missionDeadline(m,s.difficultyId)){s.status='lost';s.failureReason='deadline';return s;}
  for(const key of ['cooldown','missileCooldown','dashCooldown','roll','invulnerable','hit','repairClock'])s[key]=Math.max(0,s[key]-dt);
  s.force=Math.min(100,s.force+dt*7);s.heat=Math.max(0,s.heat-dt*24);if(s.heat<35)s.overheated=false;
  let dx=input.x||0,dy=input.y||0,length=Math.hypot(dx,dy);if(length>1){dx/=length;dy/=length;}
@@ -35,10 +35,10 @@ export function stepFlight(s,input,elapsed) {
  }
  if(input.interact&&m.flightGoal==='escort'&&dist(s,s.convoy)<110&&!s.repairClock&&s.force>=25&&s.convoy.hp<s.convoy.maxHp){s.force-=25;s.convoy.hp=Math.min(s.convoy.maxHp,s.convoy.hp+25);s.repairClock=5;s.events.push('heal');}
  s.spawnClock-=dt;s.rockClock-=dt;
- if(s.spawnClock<=0&&s.enemies.length<7){const x=80+random(s)*740;s.enemies.push({x,y:-25,hp:42,maxHp:42,phase:random(s)*7,cooldown:.7+random(s),dead:false});s.spawnClock=m.flightGoal==='escort'?1.4:1.8;}
+ if(s.spawnClock<=0&&s.enemies.length<(difficulty.id==='nightmare'?9:difficulty.id==='story'?5:7)){const x=80+random(s)*740;s.enemies.push({x,y:-25,hp:Math.round(42*difficulty.enemyHealth),maxHp:Math.round(42*difficulty.enemyHealth),phase:random(s)*7,cooldown:.7+random(s),dead:false});s.spawnClock=(m.flightGoal==='escort'?1.4:1.8)*difficulty.pressure;}
  if(s.rockClock<=0){s.asteroids.push({x:50+random(s)*800,y:-35,r:18+random(s)*15,hp:45,vx:(random(s)-.5)*45,vy:75+random(s)*65});s.rockClock=2.8;}
- for(const e of s.enemies){if(e.dead)continue;e.y+=dt*75;e.x+=Math.sin(s.time*1.4+e.phase)*dt*65;e.cooldown-=dt;
-  if(e.cooldown<=0){const target=m.flightGoal==='escort'&&random(s)>.4?s.convoy:s,a=Math.atan2(target.y-e.y,target.x-e.x);s.bullets.push({x:e.x,y:e.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,friendly:false,life:4,damage:12});e.cooldown=1.5+random(s);}
+ for(const e of s.enemies){if(e.dead)continue;e.y+=dt*75*difficulty.enemySpeed;e.x+=Math.sin(s.time*1.4+e.phase)*dt*65;e.cooldown-=dt;
+  if(e.cooldown<=0){const target=m.flightGoal==='escort'&&random(s)>.4?s.convoy:s,a=Math.atan2(target.y-e.y,target.x-e.x);s.bullets.push({x:e.x,y:e.y,vx:Math.cos(a)*260,vy:Math.sin(a)*260,friendly:false,life:4,damage:12});e.cooldown=(1.5+random(s))*difficulty.pressure;}
   if(dist(e,s)<30){hurt(s,22);e.dead=true;burst(s,e.x,e.y,'#ffad87');}
  }
  for(const t of s.targets){if(t.dead)continue;t.cooldown=(t.cooldown||1)-dt;if(t.cooldown<=0){const a=Math.atan2(s.y-t.y,s.x-t.x);for(const spread of [-.2,0,.2])s.bullets.push({x:t.x,y:t.y,vx:Math.cos(a+spread)*225,vy:Math.sin(a+spread)*225,friendly:false,life:4,damage:14});t.cooldown=2.2;}}
@@ -47,7 +47,7 @@ export function stepFlight(s,input,elapsed) {
  for(const b of s.bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
   if(b.friendly){for(const t of [...s.enemies,...s.targets,...s.asteroids])if(!t.dead&&t.hp>0&&dist(b,t)<(t.r || (t.maxHp>100?30:21))){damageTarget(s,t,b.damage);b.life=0;break;}}
   else if(dist(b,s)<22){if(s.block&&s.force>=5){s.force-=5;s.events.push('parry');burst(s,b.x,b.y,'#9fd9ff');}else hurt(s,b.damage);b.life=0;}
-  else if(m.flightGoal==='escort'&&dist(b,s.convoy)<34){s.convoy.hp=Math.max(0,s.convoy.hp-b.damage);b.life=0;burst(s,s.convoy.x,s.convoy.y,'#f7b18c');}
+  else if(m.flightGoal==='escort'&&dist(b,s.convoy)<34){s.convoy.hp=Math.max(0,s.convoy.hp-Math.ceil(b.damage*difficulty.incoming));b.life=0;burst(s,s.convoy.x,s.convoy.y,'#f7b18c');}
  }
  s.ionActive=m.ionStorm&&s.time%12>8.7&&s.time%12<10.7;
  if(s.ionActive&&Math.abs(s.y-s.ionY)<28){hurt(s,30);s.force=Math.max(0,s.force-25*dt);}
