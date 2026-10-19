@@ -1,3 +1,4 @@
+import {drawLocationBackdrop} from './location-art.js';
 import {drawScenery} from './scenery.js';
 import {drawShowcase} from './showcase.js';
 import {drawBossArena} from './boss-arenas.js';
@@ -95,6 +96,7 @@ export class ArenaView {
   if(s.kind==='flight'){drawFlight(ctx,s,this.aim,{effects:this.effectsEnabled});return;}
   if(!this.backdrop){this.backdrop=document.createElement('canvas');this.backdrop.width=WIDTH;this.backdrop.height=HEIGHT;paintBackdrop(this.backdrop.getContext('2d'),chapter,palette);}
   ctx.drawImage(this.backdrop,0,0);
+  drawLocationBackdrop(ctx,chapter);
   drawScenery(ctx,s,chapter);
   drawShowcase(ctx,s);
   drawGroundDepth(ctx,s,chapter,this.visualClock,this.quality!=='high');

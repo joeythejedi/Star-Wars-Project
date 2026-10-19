@@ -1,10 +1,14 @@
 # Outer Rim — Shadows of the Clone Wars
 
-A browser action game with **87 unique chapters**, nine playable characters, episode-inspired tactical choices, and a persistent campaign record. Artwork uses local SVG/canvas assets plus five downloaded film portraits. No installation, external asset requests, account, or API key is required.
+A browser action game with **87 unique chapters**, nine playable characters, episode-inspired tactical choices, and a persistent campaign record. Artwork uses local SVG/canvas assets plus downloaded portraits for all nine heroes and four location landscapes. No installation, external asset requests, account, or API key is required.
 
-## Downloaded portraits
+## Portraits, locations and illustrated screens — 6.3
 
-Anakin, Maul, Padmé, Obi-Wan and Dooku now use real film portraits in the banner, roster, Holocron, journal and field transmissions. The remaining four heroes keep their original artwork. Source URLs, hashes and copyright notes are recorded in [portrait credits](assets/portraits/CREDITS.md). No open licence was established for the third-party images. The files are local and unmodified, with no hotlinking. Included in release 6.2.
+All nine heroes now have sourced portraits: film images for the original five, live-action Clone Wars-era promotional portraits for Ahsoka and Rex, and detailed community illustrations for Ventress and Plagueis. Original SVG files remain available. The card illustration crops use CSS `object-view-box`; browsers without support show the original card image.
+
+Geonosis, Coruscant and Naboo images appear in matching briefings and as dimmed arena scenery; Kamino joins them in the Holocron location gallery. Unmatched locations retain their original artwork. Set-piece hazard floors keep their existing rendering. The gallery opens full-size images without changing campaign state.
+
+Six rounds of three add **18 image placements**, followed by four more on mission results, the operations desk, saved-adventure shortcuts and the campaign-loss panel. See [the placement checklist and review](IMAGE-EXPANSION.md), [portrait sources](assets/portraits/CREDITS.md), and [landscape sources](assets/locations/CREDITS.md). Images are local, downloaded files remain unmodified, and no runtime hotlinking is required. Third-party images retain their owners’ copyright; no open image licence was established.
 
 ## Additional scenery pass
 

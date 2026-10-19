@@ -1,0 +1,38 @@
+[
+  {
+    "location": "geonosis",
+    "file": "assets/locations/geonosis.jpeg",
+    "source": "https://github.com/DanIvonneCaSan/StarWarsApp/blob/e7258cdc269dfc4fa26b6b4c7e6c4a2f1db82a03/assets/images/planets/Geonosis.jpeg",
+    "sha256": "923fbfa37f53625ad72df2d3675d67b9599f739e4682acdacd7ec0f143b22ed3",
+    "width": 768,
+    "height": 432,
+    "rights": "Third-party Star Wars imagery; copyright remains with the respective owners. No open image licence established."
+  },
+  {
+    "location": "kamino",
+    "file": "assets/locations/kamino.png",
+    "source": "https://github.com/DanIvonneCaSan/StarWarsApp/blob/e7258cdc269dfc4fa26b6b4c7e6c4a2f1db82a03/assets/images/planets/Kamino.png",
+    "sha256": "f55d20a7ed1103795b7f100368e5d901c35a83dbe41b9cd817addde7377662c2",
+    "width": 1920,
+    "height": 816,
+    "rights": "Third-party Star Wars imagery; copyright remains with the respective owners. No open image licence established."
+  },
+  {
+    "location": "naboo",
+    "file": "assets/locations/naboo.png",
+    "source": "https://github.com/DanIvonneCaSan/StarWarsApp/blob/e7258cdc269dfc4fa26b6b4c7e6c4a2f1db82a03/assets/images/planets/Naboo.png",
+    "sha256": "857ad42ce9157b87a1e686a360315fff6df11bb251f3991d732a5c3dcfc9fcde",
+    "width": 2400,
+    "height": 1200,
+    "rights": "Third-party Star Wars imagery; copyright remains with the respective owners. No open image licence established."
+  },
+  {
+    "location": "coruscant",
+    "file": "assets/locations/coruscant.jpeg",
+    "source": "https://github.com/MichaelLarocca/react-dynamic-elements-starwars-cards/blob/bfe38b94666c1dfb7effe84cdb48799e027b9611/src/images/locations/coruscant.jpeg",
+    "sha256": "cc874fb14a52aaab145f4655fd2ca939ed552ecc605917ad47f32c5a68eeff0c",
+    "width": 953,
+    "height": 536,
+    "rights": "Third-party Star Wars imagery; copyright remains with the respective owners. No open image licence established."
+  }
+]

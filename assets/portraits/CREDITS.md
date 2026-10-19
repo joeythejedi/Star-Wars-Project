@@ -1,14 +1,14 @@
 # Portrait sources
 
-Five unmodified image files were downloaded from the public collection
-[agdnicholson/starwars-characters](https://github.com/agdnicholson/starwars-characters),
-commit `26652d8d88c6153dcce54ae779b4d21d12f4536b`.
-Exact source URLs and SHA-256 hashes are recorded in [sources.json](sources.json).
+Exact source URLs, Git revisions and SHA-256 hashes are recorded in [sources.json](sources.json). All downloaded files are retained unmodified. Display framing uses CSS; there is no AI upscaling or invented photographic detail.
 
-These depict Anakin Skywalker, Obi-Wan Kenobi, Padmé Amidala, Darth Maul and Count Dooku. They are third-party Star Wars film imagery, not original project art, AI-generated images, or an official asset delivery to this project. Star Wars imagery and characters belong to their respective copyright holders, including Lucasfilm/Disney. The source repository did not establish an open licence for these images; public availability and attribution do not grant reuse permission. No licence to these images is granted by this fan project.
+| Subjects | Source collection | Image type / credit |
+| --- | --- | --- |
+| Anakin, Obi-Wan, Padmé, Maul, Dooku, Grievous, Sidious | [agdnicholson/starwars-characters](https://github.com/agdnicholson/starwars-characters) | Film imagery |
+| Young Ahsoka and Rex in Clone Wars armour | [MichaelLarocca/react-dynamic-elements-starwars-cards](https://github.com/MichaelLarocca/react-dynamic-elements-starwars-cards) | Live-action Ahsoka promotional portraits |
+| Asajj Ventress | [swccgpc/swccg-vkit-images](https://github.com/swccgpc/swccg-vkit-images) | Community card artwork credited on card to **Adam Fisher** |
+| Darth Plagueis | [swccgpc/swccg-vkit-images](https://github.com/swccgpc/swccg-vkit-images) | Community card artwork credited on card to **Merton Antal** |
 
-The other four characters retain their original SVG illustrations. All original SVGs are preserved. Portraits are loaded from local files, with no hotlinks or external requests while playing. CSS controls the displayed crop; the downloaded files have not been edited or upscaled.
+The two card illustrations are presented through a CSS view box covering their illustration regions. Browsers without `object-view-box` support display the full original card. Full downloaded card files retain their artist and copyright text. These are community illustrations, not film appearances or claims of official endorsement.
 
-## Integration review
-
-Browser review confirmed all nine roster portraits loaded, including all five downloaded files; journal portraits had zero load failures; the 390px mobile viewport had no horizontal overflow; and no page errors were reported. The local server now serves JPEG/PNG/WebP files with the appropriate MIME types, plus the linked credits and JSON manifest. JavaScript syntax and whitespace checks passed. Automated test suites were not run.
+Star Wars imagery and characters belong to their respective copyright holders, including Lucasfilm/Disney. Community artwork remains the respective artists’ work. Public availability and attribution do not establish reuse permission; no open image licence was established, and this project grants no image licence. All original SVGs are preserved. Images load from local files rather than remote hotlinks.

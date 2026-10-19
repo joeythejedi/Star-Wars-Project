@@ -33,5 +33,61 @@
     "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/67.imageset/67.jpg",
     "sha256": "cbc487297336e5ad3d5562ae285fc2b7d39bdd29a85882c2c77b94c0d8ed4367",
     "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "ahsoka",
+    "kind": "live-action television promotional portrait",
+    "file": "assets/portraits/ahsoka.jpg",
+    "source": "https://github.com/MichaelLarocca/react-dynamic-elements-starwars-cards/blob/bfe38b94666c1dfb7effe84cdb48799e027b9611/src/images/carousel/character/clone_wars_ahsoka.jpeg",
+    "sha256": "f68f422f35b5e4a92eb400e11e0c9f397459bf629401f573856beef670ef6480",
+    "width": 1080,
+    "height": 1350,
+    "rights": "Third-party Star Wars imagery; copyright remains with the respective owners. No open image licence established."
+  },
+  {
+    "hero": "rex",
+    "kind": "live-action television promotional portrait",
+    "file": "assets/portraits/rex.jpg",
+    "source": "https://github.com/MichaelLarocca/react-dynamic-elements-starwars-cards/blob/bfe38b94666c1dfb7effe84cdb48799e027b9611/src/images/carousel/character/rex.jpeg",
+    "sha256": "04cc7a20805befdda87617d94601308bbb508aab6a3f94c94cb2a565f0e02a11",
+    "width": 1080,
+    "height": 1350,
+    "rights": "Third-party Star Wars imagery; copyright remains with the respective owners. No open image licence established."
+  },
+  {
+    "hero": "grievous",
+    "file": "assets/portraits/grievous.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/79.imageset/79.jpg",
+    "sha256": "5a038faf804ba62eb300aaf1255c6930b18b78ac44e73553da9c0c379f5fade1",
+    "kind": "film portrait",
+    "rights": "Third-party Star Wars imagery. Copyright remains with the respective owners."
+  },
+  {
+    "hero": "sidious",
+    "file": "assets/portraits/sidious.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/21.imageset/21.jpg",
+    "sha256": "f8e4138f717594b25ced7e732b439395bff72bd1f17f558e5e5b4a521d35ce4d",
+    "kind": "film portrait",
+    "rights": "Third-party Star Wars imagery. Copyright remains with the respective owners."
+  },
+  {
+    "hero": "plagueis",
+    "file": "assets/portraits/plagueis.png",
+    "source": "https://github.com/swccgpc/swccg-vkit-images/blob/7c5c24e92b4504ae609b9a285e031d9e1522ddde/cards/standard/Darth%20Plagueis/image.png",
+    "sha256": "71700061118e6b09c2f5b18d6cc065f894dbaefeee04076b9493656e6d5588cd",
+    "width": 745,
+    "height": 1005,
+    "kind": "Community virtual-card illustration; artwork credited on card to Merton Antal",
+    "rights": "Card states image courtesy of Merton Antal and artwork neither affiliated with nor endorsed by Lucasfilm Ltd. No open image licence established. Original file retained unmodified; CSS presents the illustration region."
+  },
+  {
+    "hero": "ventress",
+    "file": "assets/portraits/ventress.png",
+    "source": "https://github.com/swccgpc/swccg-vkit-images/blob/7c5c24e92b4504ae609b9a285e031d9e1522ddde/cards/standard/Asajj%20Ventress/image.png",
+    "sha256": "0523ecb2eb966d1dfc598cbc1977e157853bcab91d69e194b33bf1389f8e466a",
+    "width": 745,
+    "height": 1005,
+    "kind": "Community virtual-card illustration; artwork credited on card to Adam Fisher",
+    "rights": "Card states image courtesy of Adam Fisher and artwork neither affiliated with nor endorsed by Lucasfilm Ltd. No open image licence established. Original file retained unmodified; CSS presents the illustration region."
   }
 ]
