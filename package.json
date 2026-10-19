@@ -1,14 +1,20 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.3.0",
+  "version": "6.4.0",
   "private": true,
   "description": "A Clone Wars action game with nine characters, 87 chapters, strategic logistics and persistent campaigns",
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "format": "prettier --write \"*.js\" \"*.css\" index.html package.json .prettierrc.json \"scripts/*.mjs\"",
+    "format:check": "prettier --check \"*.js\" \"*.css\" index.html package.json .prettierrc.json \"scripts/*.mjs\""
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "prettier": "3.6.2"
   }
 }

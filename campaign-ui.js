@@ -1,306 +1,1770 @@
-import {missionThumb,heroThumb,opponentDossier,setDialogArt,bossGallery,epiloguePortraits} from './image-ui.js';
-import {locationFor} from './location-art.js';
-import {portraitFor} from './portraits.js';
-import {checkpointStage,restoreFieldCheckpoint,showcaseStatus} from './showcase.js';
-import {heroStatus,heroSpecialCost} from './hero-combat.js';
-import {installChronicleTools} from './chronicle-tools.js';
-import {fieldStatus,resolveConversation} from './living-world.js';
-import {MusicDirector} from './music.js';
-const musicDirector=new MusicDirector();
-import {createSpecial,stepSpecial,specialObjective,specialControls} from './special-operations.js';
-import {renderStrategy} from './strategy-ui.js';
-import {applyDeployment,consumeEquipment,deploymentDeadline} from './strategy.js';
-import {loadChronicle,storeChronicle} from './save-store.js';
-import {enemyGuide,reportText,battleReport} from './field-guide.js';
-import {bindingNames,defaultBindings,cleanBindings,bindingOptions,keyLabel} from './bindings.js';
-import {drills,createTraining,stepTraining} from './training.js';
-import {techniques,techniqueFor} from './techniques.js';
+import { campaignShell } from './campaign-shell.js';
+import { renderEnemyReferences } from './enemy-reference.js';
+import { fieldReport, applyFieldReport, nextFieldReport } from './campaign-memory.js';
+import { signatureFor } from './hero-abilities.js';
+import { hasUnlimitedLives, difficultyLifeLabel, campaignLifeLabel } from './campaign.js';
+import {
+  missionThumb,
+  heroThumb,
+  opponentDossier,
+  setDialogArt,
+  bossGallery,
+  epiloguePortraits,
+} from './image-ui.js';
+import { locationFor } from './location-art.js';
+import { portraitFor } from './portraits.js';
+import { checkpointStage, restoreFieldCheckpoint, showcaseStatus } from './showcase.js';
+import { heroStatus, heroSpecialCost } from './hero-combat.js';
+import { installChronicleTools } from './chronicle-tools.js';
+import { fieldStatus, resolveConversation } from './living-world.js';
+import { MusicDirector } from './music.js';
+const musicDirector = new MusicDirector();
+import {
+  createSpecial,
+  stepSpecial,
+  specialObjective,
+  specialControls,
+} from './special-operations.js';
+import { renderStrategy } from './strategy-ui.js';
+import { applyDeployment, consumeEquipment, deploymentDeadline } from './strategy.js';
+import { loadChronicle, storeChronicle } from './save-store.js';
+import { enemyGuide, reportText, battleReport } from './field-guide.js';
+import {
+  bindingNames,
+  defaultBindings,
+  cleanBindings,
+  bindingOptions,
+  keyLabel,
+} from './bindings.js';
+import { drills, createTraining, stepTraining } from './training.js';
+import { techniques, techniqueFor } from './techniques.js';
 import { CombatAudio } from './combat-audio.js';
 import { operations, operationMission, operationStages } from './operations-content.js';
 import { stageCheckpoint, chooseOperation, supportFromOperations } from './operation-progress.js';
 import { commendations, missionChallenges } from './commendations.js';
 import { createMinigame, stepMinigame, minigameObjective, gameControls } from './minigames.js';
 import { disciplines, getDiscipline, missionComms, deploymentIntel } from './mastery.js';
-import { heroes, chapters, heroChapters, trainingCost, cleanProgress, canEnter, recordVictory, recordDefeat, trainHero, storyConsequences, getMission, isStoryComplete, difficulties, getDifficulty, missionDeadline } from './campaign.js';
+import {
+  heroes,
+  chapters,
+  heroChapters,
+  trainingCost,
+  cleanProgress,
+  canEnter,
+  recordVictory,
+  recordDefeat,
+  trainHero,
+  storyConsequences,
+  getMission,
+  isStoryComplete,
+  difficulties,
+  getDifficulty,
+  missionDeadline,
+} from './campaign.js';
 import { createArena, objectiveText, stepArena } from './arena.js';
 import { createFlight, stepFlight, flightObjective } from './flight.js';
 import { ArenaView } from './arena-view.js';
-const $ = id => document.getElementById(id), key = 'outer-rim-campaign-v2';
-let operationContext=null,practiceRequest=null,retryRequest=null;
-let progress = cleanProgress(null), persistence = true, view = null, selectedChapter, selectedRouteId;
-const loadedChronicle=loadChronicle(localStorage);progress=cleanProgress(loadedChronicle.value);
+const $ = (id) => document.getElementById(id),
+  key = 'outer-rim-campaign-v2';
+let operationContext = null,
+  practiceRequest = null,
+  retryRequest = null,
+  newCampaignWasPaused = null;
+let progress = cleanProgress(null),
+  persistence = true,
+  view = null,
+  selectedChapter,
+  selectedRouteId;
+const loadedChronicle = loadChronicle(localStorage);
+progress = cleanProgress(loadedChronicle.value);
 let interrupted = false;
 if (progress.pendingRun) {
- progress = recordDefeat(progress, { ...progress.pendingRun, status: 'lost', failureReason: 'withdrawal' }); interrupted = true;
- try { storeChronicle(localStorage,progress); } catch { persistence = false; }
+  progress = recordDefeat(progress, {
+    ...progress.pendingRun,
+    status: 'lost',
+    failureReason: 'withdrawal',
+  });
+  interrupted = true;
+  try {
+    storeChronicle(localStorage, progress);
+  } catch {
+    persistence = false;
+  }
 }
 const root = $('campaign-view');
-let preferences={effects:!matchMedia('(prefers-reduced-motion: reduce)').matches,comms:true,sound:false,contrast:false,volume:.6,shake:1,music:false,assistSpeed:1,toggleGuard:false,aimAssist:false,bindings:{...defaultBindings}};
-try{const p=JSON.parse(localStorage.getItem('outer-rim-preferences-v1'));if(p&&typeof p==='object')for(const key of ['effects','comms','sound','contrast','music'])if(typeof p[key]==='boolean')preferences[key]=p[key];}catch{}
-try{const p=JSON.parse(localStorage.getItem('outer-rim-preferences-v1'));if(p){if(Number.isFinite(p.volume))preferences.volume=Math.max(0,Math.min(1,p.volume));if(Number.isFinite(p.shake))preferences.shake=Math.max(0,Math.min(1,p.shake));preferences.bindings=cleanBindings(p.bindings);if([.6,.8,1].includes(p.assistSpeed))preferences.assistSpeed=p.assistSpeed;preferences.toggleGuard=p.toggleGuard===true;preferences.aimAssist=p.aimAssist===true;}}catch{}
-function savePreferences(){try{localStorage.setItem('outer-rim-preferences-v1',JSON.stringify(preferences));}catch{}}
-const nextChapter = () => heroChapters(progress.hero).find(c => canEnter(progress, c.id));
+let preferences = {
+  effects: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+  comms: true,
+  sound: false,
+  contrast: false,
+  volume: 0.6,
+  shake: 1,
+  music: false,
+  assistSpeed: 1,
+  toggleGuard: false,
+  aimAssist: false,
+  bindings: { ...defaultBindings },
+};
+try {
+  const p = JSON.parse(localStorage.getItem('outer-rim-preferences-v1'));
+  if (p && typeof p === 'object')
+    for (const key of ['effects', 'comms', 'sound', 'contrast', 'music'])
+      if (typeof p[key] === 'boolean') preferences[key] = p[key];
+} catch {}
+try {
+  const p = JSON.parse(localStorage.getItem('outer-rim-preferences-v1'));
+  if (p) {
+    if (Number.isFinite(p.volume)) preferences.volume = Math.max(0, Math.min(1, p.volume));
+    if (Number.isFinite(p.shake)) preferences.shake = Math.max(0, Math.min(1, p.shake));
+    preferences.bindings = cleanBindings(p.bindings);
+    if ([0.6, 0.8, 1].includes(p.assistSpeed)) preferences.assistSpeed = p.assistSpeed;
+    preferences.toggleGuard = p.toggleGuard === true;
+    preferences.aimAssist = p.aimAssist === true;
+  }
+} catch {}
+function savePreferences() {
+  try {
+    localStorage.setItem('outer-rim-preferences-v1', JSON.stringify(preferences));
+  } catch {}
+}
+const nextChapter = () => {
+  const path = heroChapters(progress.hero);
+  return (
+    path.find((c) => !c.optional && canEnter(progress, c.id)) ||
+    path.find((c) => canEnter(progress, c.id))
+  );
+};
 selectedChapter = nextChapter();
-root.innerHTML = `
-<div id="campaign-lobby"><section id="game-over-panel" class="game-over-panel" hidden><p class="eyebrow">CAMPAIGN LOST / CHRONICLE CLOSED</p><h2>The war has a cost.</h2><p>All campaign lives are gone. Further deployment is locked. The victories, losses, and canonical consequences of this chronicle remain recorded. Refreshing will not undo them.</p><p>This chronicle is lost. Canon-based characters keep their established fates; losing does not rewrite those events.</p><button class="primary" id="game-over-new">Begin a new chronicle →</button></section><section class="war-banner"><div class="war-banner-copy"><p class="eyebrow">A GALAXY DIVIDED <span>/</span> 22–19 BBY</p><h1>Shadows of the<br><em>Clone Wars.</em></h1><p>Legends of the war. More than one destiny.<br>Take up your saber. Live with what comes next.</p><div class="banner-tags"><span>${chapters.length} UNIQUE CHAPTERS</span><span>REAL-TIME COMBAT</span><span>A PERSISTENT STORY</span></div></div><div class="banner-art" aria-hidden="true"><img class="banner-maul" src="${portraitFor('maul')}" alt=""><img class="banner-anakin" src="${portraitFor('anakin')}" alt=""><span class="banner-art-label">THE CHOSEN ONE. THE SHADOW OF MANDALORE.</span></div></section>
-<div class="campaign-toolbar"><span><i class="status-dot"></i> CAMPAIGN RECORD <b>·</b> <span id="campaign-progress"></span></span><span class="resolve-display" id="resolve-display"></span><div><button class="text-button" id="campaign-guide-button">Combat controls</button><button class="text-button" id="chronicle-tools-button">Recovered archives</button><button class="text-button" id="field-guide-button">Enemy field guide</button><button class="text-button" id="training-hub-button">Safe training</button><button class="text-button" id="presentation-settings">Settings</button><button class="text-button" id="sound-toggle" aria-pressed="false">Sound: off</button></div></div>
-<section class="difficulty-panel"><div><p class="eyebrow">CAMPAIGN DIFFICULTY</p><p id="difficulty-description"></p></div><label>Rules of engagement<select id="difficulty-select">${difficulties.map(d=>`<option value="${d.id}">${d.name} · ${d.lives} lives</option>`).join('')}</select><small id="difficulty-lock-note"></small></label><div class="difficulty-options" id="difficulty-options" aria-label="Compare campaign difficulties"></div></section><section id="strategy-hub" class="strategy-hub"></section><section id="resume-adventures" class="resume-adventures"></section><div class="campaign-layout"><div class="champion-column"><div class="section-title"><p class="eyebrow">01 / CHOOSE YOUR PATH</p><span>Canon + What If?</span></div><div id="hero-roster"></div><div class="training-panel"><p class="eyebrow">THE TRAINING ROOM</p><h3 id="training-title"></h3><p id="training-copy"></p><div class="training-footer"><span><strong id="training-points"></strong><small>ABILITY POINTS</small></span><button class="secondary" id="train-hero"></button></div><div id="discipline-picker" class="discipline-picker"></div><div id="technique-picker" class="discipline-picker"></div><p class="training-hint">Rank I also unlocks a character discipline. Swap it between missions without spending points. First victories earn training points. Each rank adds 20 vitality (25 hull in flight) and improves saber and Force damage. Maximum rank III. Cleared missions stay cleared.</p></div><section class="story-ledger"><p class="eyebrow">THE WAR REMEMBERS</p><div id="consequence-list"></div></section></div>
-<div class="operations-column"><div class="section-title"><p class="eyebrow">02 / THE NEXT CHAPTER</p><span id="chapter-tally"></span></div><label class="chapter-search">Find a chapter<input id="chapter-search" type="search" placeholder="Title or location"><span><input id="hide-cleared" type="checkbox"> Hide cleared chapters</span></label><div class="chapter-track" id="chapter-track"></div><article id="chapter-briefing" class="chapter-briefing"></article><div class="campaign-note"><span class="note-icon">i</span><p>Original side encounters sit around established Clone Wars events. Canonical deaths and endings are fixed. Each chapter can be completed once; defeats consume one campaign life. The Jedi, Sith, clone and senator campaigns follow canon-based paths. Plagueis has a separate What If? universe. Its events never rewrite theirs.</p></div></div></div>
-<section id="epilogue-panel" class="epilogue-panel" hidden><p class="eyebrow">19 BBY / THE END OF THE WAR</p><h2>What survives the fire.</h2><p>Anakin and Maul’s core paths have reached Order 66. Open the final chronicle to record the fixed aftermath of Revenge of the Sith. This is a story conclusion, not a repeatable mission.</p><button id="read-epilogue" class="primary">Read the final chronicle →</button></section>
-<div class="save-tools"><span id="save-status" role="status">Story saves in this browser. Refreshing or closing a deployed mission costs one life.</span><div><button class="text-button" id="new-campaign">New chronicle</button><button class="text-button" id="export-save">Export save</button><label class="text-button import-save" for="import-save">Import save<input type="file" id="import-save" accept=".json,application/json"></label></div></div></div>
-<dialog id="field-conversation"><p class="eyebrow">LOCAL CONTACT / ORIGINAL SIDE ENCOUNTER</p><h2>A minute before the next wave.</h2><p>The local caretaker can lead you to a treatment shelter, or share a service route that delays the next patrol. This affects this deployment only.</p><button class="secondary" data-talk="shelter">Find shelter · heal 30 vitality</button><button class="secondary" data-talk="route">Use the service route · +35 energy, scan, delay reinforcements</button><p>Either choice earns five supplies if the chapter is won. Canonical outcomes remain fixed.</p></dialog><dialog id="enemy-field-guide"><form method="dialog"><button class="close" aria-label="Close field guide">×</button></form><p class="eyebrow">ENCOUNTERED OPPOSITION</p><h2>Know the threat.</h2><div id="enemy-guide-entries"></div></dialog><dialog id="training-hub"><form method="dialog"><button class="close" aria-label="Close training">×</button></form><p class="eyebrow">SAFE HOLOTRAINING</p><h2>Learn it before the battle.</h2><p class="dialog-copy">Practice never spends lives, grants ability points, or alters the story. Defense uses a Jedi; squad training uses Rex.</p><div id="training-drills"></div></dialog><dialog id="operation-dialog"><p class="eyebrow" id="operation-label"></p><h2 id="operation-title"></h2><p class="dialog-copy" id="operation-copy"></p><div id="operation-choices"></div><button class="primary" id="operation-next">Continue operation →</button><button class="text-button" id="operation-lobby">Save checkpoint and return to campaign</button></dialog><section id="battle-view" hidden aria-label="Real-time battle"><div class="battle-top"><div><p class="eyebrow" id="battle-location"></p><h2 id="battle-title"></h2></div><div class="battle-top-buttons"><button class="secondary" id="photo-mode-button">Photo mode</button><button class="secondary" id="fullscreen-battle">Fullscreen</button><button class="secondary" id="pause-battle">Pause [P]</button><button class="secondary" id="leave-battle">Leave</button></div></div><div class="live-hud"><div><span><span id="vitality-label">VITALITY</span> <strong id="live-hp"></strong></span><meter id="live-health" min="0" aria-label="Champion vitality"></meter></div><div><span><span id="energy-label">FORCE</span> <strong id="live-force"></strong></span><meter id="live-energy" min="0" max="100" aria-label="Force energy"></meter></div><div id="stamina-panel"><span>STAMINA <strong id="live-stamina"></strong></span><meter id="stamina-meter" min="0" max="100" aria-label="Combat stamina"></meter></div><span class="live-timer" id="live-time"></span></div><div class="live-canvas-wrap"><canvas id="arena-canvas" tabindex="0" aria-label="Real-time combat arena. Move with WASD or arrows, Space to attack, Shift to block, Q to dash, E for Force, F to interact. Touch controls below."></canvas><div class="pause-overlay" id="pause-overlay" hidden><p class="eyebrow">HOLOTACTICAL ENGAGEMENT</p><h2 id="pause-title">Ready to deploy?</h2><p id="pause-copy">Read your objective. Enemies telegraph their attacks with red warning rings. Aim deliberately while blocking to return blaster bolts.</p><button class="primary" id="resume-battle">Deploy →</button></div><div id="deploy-sting" class="deploy-sting" aria-hidden="true"><small id="sting-location"></small><strong id="sting-title"></strong></div><aside class="mission-comms" id="mission-comms" aria-live="polite"><img id="comms-portrait" alt=""><div><small id="comms-speaker"></small><p id="comms-line"></p></div></aside></div><div class="live-situation" id="live-situation"></div><div class="live-objective" id="live-objective" role="status"></div><div class="field-tools" id="field-tools"><button data-control="g">G · HEAVY ATTACK</button><button data-control="z">HOLD Z · CROUCH</button><button data-control="m">M · HOLOMAP</button><button data-control="b" id="hero-style-button">B · COMBAT STYLE</button><span id="hero-style-status"></span><span id="field-tools-status"></span></div><div class="field-tools" id="flight-tools" hidden><button data-control="b">HOLD B · BOOST</button><button data-control="h">H · FLARES</button><span id="flight-tools-status"></span></div><div class="squad-orders" id="squad-orders" hidden><span>REX / SQUAD ORDERS</span><button data-control="1">1 · ADVANCE</button><button data-control="2">2 · DEFEND</button><button data-control="3">3 · FOCUS AIM POINT</button><button data-control="4">4 · SUPPRESS</button><small id="squad-order-status"></small></div><div class="live-controls"><div class="direction-pad" aria-label="Movement controls"><button data-control="w" class="up" aria-label="Move up">↑</button><button data-control="a" class="left" aria-label="Move left">←</button><button data-control="s" class="down" aria-label="Move down">↓</button><button data-control="d" class="right" aria-label="Move right">→</button></div><div class="action-pad"><button data-control=" "><strong id="attack-label">SABER</strong><small>SPACE / CLICK</small></button><button data-control="shift"><strong id="block-label">BLOCK</strong><small>SHIFT / R-CLICK</small></button><button data-control="q"><strong id="dash-label">DASH</strong><small id="dash-hint">Q · 1.2s COOLDOWN</small></button><button data-control="e"><strong id="special-label">FORCE</strong><small id="special-hint">E · 55 ENERGY</small></button><button data-control="f"><strong id="use-label">USE</strong><small id="use-hint">HOLD F · AT RELAY</small></button><button data-control="r" id="utility-control"><strong id="utility-label">GRAB / THROW</strong><small id="utility-hint">R · AIM THEN THROW</small></button></div></div><p class="binding-legend" id="binding-legend"></p><p class="battle-help" id="battle-help">WASD / arrows to move · Mouse / arena drag to aim reflected bolts · Hold attack to swing · Green pickups restore vitality · P to pause</p><p id="battle-announcement" class="sr-only" aria-live="polite"></p></section>
-<dialog id="campaign-guide" aria-labelledby="guide-title"><form method="dialog"><button class="close" aria-label="Close combat guide">×</button></form><p class="eyebrow">FIELD GUIDE</p><h2 id="guide-title">This time, you fight.</h2><p class="dialog-copy">Select a character and enter an available chapter. Combat happens in real time. Desktop: move with WASD or arrows; mouse aims, or your champion automatically faces the nearest enemy without the mouse. Touch: hold movement and action buttons together; drag on the arena to set your aim point.</p><ol><li><strong>Space / click:</strong> swing your saber. You must be close. In Maul’s final escape, he has no saber; this action hurls nearby debris instead.</li><li><strong>Shift / right-click:</strong> block attacks in front of you. Deliberately aim with your mouse or by dragging the arena to return bolts along that aim direction. Without an aim point, your guard absorbs bolts; it does not auto-target enemies. Holding guard slowly drains Force.</li><li><strong>Q:</strong> dash through danger. A dash briefly makes you invulnerable. Cooldown: 1.2 seconds.</li><li><strong>E:</strong> use your character’s special ability. Read the displayed energy cost and cooldown before committing.</li><li><strong>Hold F near a relay:</strong> disable it. Sabotage missions end when all three relays are offline and you reach the green extraction zone.</li></ol><p class="dialog-copy"><strong>Choose your difficulty. Live with the stakes.</strong> Story grants five lives, Veteran three, Jedi Master two, and Nightmare one. Difficulty also changes response windows, containment precision and speeder traffic. Each defeat or abandoned deployment costs one life. Difficulty locks when your first mission starts. At zero, the campaign is over and deployment locks. Refreshing or closing a deployed mission counts as abandonment on your next visit. Pausing or viewing the journal keeps the mission open. Deadlines are real: finish before the countdown reaches zero. Pausing is safe. Only an explicit new chronicle starts a fresh campaign.</p><p class="dialog-copy"><strong>Character abilities:</strong> Obi-Wan blocks to prime ripostes. Dooku combines precise saber strikes with forward lightning. Ventress’s predator dash heals on successful hits. Rex uses alternating dual pistols, E calls covering fire, and R applies a field medkit.  Anakin uses a directional Force push and gains energy from a precisely timed guard. Maul throws and recalls his saber; he cannot swing or guard while it is away. Ahsoka uses fast dual strikes and a crosscut dash. Plagueis projects short-range Force lightning and uses a circular vitality siphon. Padmé has a blaster, a stun grenade, and a holodecoy—no saber or Force powers.</p><p class="dialog-copy"><strong>Flight missions:</strong> Space / click fires cannons; excessive firing overheats them. E launches a homing missile. Shift activates a shield; Q barrel-rolls; F repairs an escort transport when nearby. Destroy marked capital-ship batteries or keep your transport intact for 60 seconds.</p><p class="dialog-copy"><strong>Escort and defense:</strong> Stay near civilians so they follow; tap F to toggle follow/wait. At least two must reach the marked exit. Protect a beacon by drawing enemies away and spending energy with F to repair it. On foot, R grabs and throws a power cell; its explosion can hurt allies. Padmé uses R for a decoy instead.</p><p class="dialog-copy"><strong>Operations and checkpoints:</strong> Multi-stage adventures save completed stages. Defeat or abandoning a deployed stage costs one life and retries that stage. Between-stage checkpoints are safe to leave. Rescue or intelligence choices are permanent; original named losses do not return. Rex squad orders: 1 advance, 2 defend, 3 focus your aim point, or C to cycle. Call troopers with E. Boss warnings describe committed attacks: sidestep thrusts, leave landing marks, and watch both passes of thrown sabers.</p><p class="dialog-copy"><strong>Heavy turrets:</strong> Some battlefields contain a marked heavy cannon. Tap F nearby to mount, aim with mouse or drag, and hold attack to fire. Watch heat and release fire to cool down. Q dismounts; movement, guard and character abilities are unavailable while mounted. Optional commendations record strong mission performances in the War Journal.</p><p class="dialog-copy"><strong>Distinct minigames:</strong> Padmé negotiates by selecting responses with A/D and confirming with Space or F. Plagueis follows an erratically moving containment field with A/D; no vent button is needed. Droid-splicing missions use WASD to select circuit tiles, Space to rotate, and F to run the splice. Ahsoka switches speeder lanes with A/D and jumps low barriers with Space. Touch direction and action buttons provide the same controls. Each operation has real failure conditions and costs a campaign life on defeat.</p><p class="dialog-copy"><strong>New objectives:</strong> Capture nodes by clearing nearby enemies and holding USE; captured guns support you. In pursuits, catch up and tap USE next to the courier. At a decryption console, tap USE only when the moving marker enters the blue window. Misses consume time and raise the alarm.</p><p class="dialog-copy">Red rings warn of enemy attacks. Green pickups heal you. Assault missions require all enemies defeated; holdouts require 45 seconds of survival; duels pit you against a stronger opponent. Pause with P or the button. Cleared chapters cannot be replayed. Defeats retain your completed chapters but cost a campaign life; training improves your chances. Export your save to move your story to another device.</p></dialog>
-<dialog id="campaign-outcome" aria-labelledby="outcome-title"><form method="dialog"><button class="close" aria-label="Close mission outcome">×</button></form><div class="result-symbol" id="outcome-symbol"></div><p class="eyebrow" id="outcome-label"></p><h2 id="outcome-title"></h2><p class="dialog-copy" id="outcome-copy"></p><div class="outcome-reward" id="outcome-reward"></div><button class="secondary" id="retry-battle" hidden>Retry this route →</button><button class="primary" id="outcome-continue">Continue the story →</button></dialog>
-<dialog id="leave-confirm"><p class="eyebrow">TACTICAL WITHDRAWAL</p><h2>Abandon this mission?</h2><p class="dialog-copy">Leaving a deployed mission costs one campaign life. At zero lives, the campaign is lost. If you have not pressed Deploy yet, leaving costs nothing. Refreshing or closing a deployed mission also counts as abandonment. Pausing is safe while the page remains open.</p><div class="confirm-actions"><button class="secondary" id="stay-battle">Keep fighting</button><button class="secondary" id="confirm-leave">Abandon mission</button></div></dialog>
-<dialog id="presentation-dialog" aria-labelledby="presentation-title"><form method="dialog"><button class="close" aria-label="Close presentation settings">×</button></form><p class="eyebrow">PRESENTATION</p><h2 id="presentation-title">Your command console.</h2><label class="preference-row"><span>Impact effects<small>Short impact pauses and subtle camera movement. Off by default when reduced motion is requested.</small></span><input type="checkbox" id="effects-preference"></label><label class="preference-row"><span>Mission transmissions<small>Original game dialogue and tactical hints. These are not recordings or quotations from the episodes.</small></span><input type="checkbox" id="comms-preference"></label><label class="preference-row"><span>Synthesized sound effects<small>Optional weapon and impact sounds. Original synthesized effects; no recorded character voices.</small></span><input type="checkbox" id="sound-preference"></label><label class="preference-row"><span>High-contrast warnings<small>Brighter telegraphs with dashed shape cues.</small></span><input type="checkbox" id="contrast-preference"></label><label class="preference-row"><span>Sound volume</span><input id="volume-preference" type="range" min="0" max="1" step="0.05"></label><label class="preference-row"><span>Camera movement strength</span><input id="shake-preference" type="range" min="0" max="1" step="0.1"></label><div class="assist-settings"><h3>Accessibility assists</h3><p>These are recorded on deployments and do not change campaign lives or undo losses. Speed affects simulation and its timers together.</p><label>Combat pace<select id="assist-speed"><option value="1">100% · standard</option><option value="0.8">80% · more reaction time</option><option value="0.6">60% · relaxed pace</option></select></label><label>Tap to toggle guard<input type="checkbox" id="toggle-guard"></label><label>Gentle blaster aim assistance<input type="checkbox" id="aim-assist"></label></div><h3>Keyboard bindings</h3><p class="dialog-copy">Escape always pauses. Squad orders remain 1–4. Arrow keys remain movement controls.</p><label><input id="music-preference" type="checkbox"> Original reactive music (requires sound)</label><div id="keybinding-editor"></div><p id="binding-status" role="status"></p><button id="reset-bindings" class="secondary">Restore default bindings</button></dialog>
-<dialog id="episode-dialog" aria-labelledby="episode-title"><form method="dialog"><button class="close" aria-label="Close episode context">×</button></form><p class="eyebrow">SOURCE & GAMEPLAY INTERPRETATION</p><h2 id="episode-title"></h2><p class="dialog-copy" id="episode-copy"></p><div class="official-source-links"><a href="https://www.starwars.com/series/star-wars-the-clone-wars" target="_blank" rel="noopener noreferrer">Official Clone Wars guide ↗</a><a href="https://www.youtube.com/@StarWars" target="_blank" rel="noopener noreferrer">Official Star Wars video channel ↗</a></div></dialog>
-<dialog id="new-campaign-dialog" aria-labelledby="new-campaign-title"><p class="eyebrow">A DIFFERENT CHRONICLE</p><h2 id="new-campaign-title">Start from the beginning?</h2><p class="dialog-copy">This replaces your current story, training, losses, and completed chapters with a separate new campaign and a fresh difficulty-based life allocation. Export your current save first if you want to keep its record. Nothing is undone inside the old story; you are starting a new one.</p><label class="new-difficulty-label">Difficulty for the new chronicle<select id="new-difficulty">${difficulties.map(d=>`<option value="${d.id}" ${d.id==='standard'?'selected':''}>${d.name} · ${d.lives} lives — ${d.description}</option>`).join('')}</select></label><div class="confirm-actions"><button class="secondary" id="cancel-new">Keep this chronicle</button><button class="secondary" id="confirm-new">Start new campaign</button></div></dialog>
-<dialog id="epilogue-dialog" aria-labelledby="epilogue-title"><p class="eyebrow">19 BBY / FIXED CANONICAL AFTERMATH</p><h2 id="epilogue-title">An age ends.</h2><p class="dialog-copy">Anakin becomes Darth Vader. The Jedi Temple falls. On Mustafar, Obi-Wan defeats his former apprentice; Sidious saves Vader’s life and places him in the black suit.</p><p class="dialog-copy">On Polis Massa, Padmé gives birth to Luke and Leia, then dies. Their birth is an epilogue event, not a playable Clone Wars mission. Padmé will remain dead in your record. Bail Organa takes Leia; Obi-Wan brings Luke to Tatooine.</p><p class="dialog-copy">Maul has escaped the Tribunal. Ahsoka and Rex survive Order 66. The Republic has become the Empire. The Clone Wars are over.</p><button class="primary" id="finish-epilogue">Seal the chronicle →</button></dialog>`;
+root.innerHTML = campaignShell();
+// Global reset remains visible from the Journal and Holocron tabs too.
+document.body.append($('new-campaign-dialog'));
 let soundOn = preferences.sound;
-let commsState={seen:new Set(),queue:[],current:null,until:0};
-const setText=(id,value)=>{const element=$(id),text=String(value);if(element.textContent!==text)element.textContent=text;};
-function updateComms(state,mission){
- for(const line of missionComms(state,mission))if(!commsState.seen.has(line.id)){commsState.seen.add(line.id);commsState.queue.push(line);}
- commsState.queue.sort((a,b)=>b.priority-a.priority);
- if(!commsState.current||state.time>=commsState.until||(commsState.queue[0]?.priority||0)>commsState.current.priority){const next=commsState.queue.shift();if(next){commsState.current=next;commsState.until=state.time+4.5;setText('comms-line',next.text);}}
- $('mission-comms').hidden=!preferences.comms||!commsState.current||state.time>=commsState.until||!!view?.paused||mission.mode==='duel';
+let commsState = { seen: new Set(), queue: [], current: null, until: 0 };
+const setText = (id, value) => {
+  const element = $(id),
+    text = String(value);
+  if (element.textContent !== text) element.textContent = text;
+};
+function updateComms(state, mission) {
+  for (const line of missionComms(state, mission))
+    if (!commsState.seen.has(line.id)) {
+      commsState.seen.add(line.id);
+      commsState.queue.push(line);
+    }
+  commsState.queue.sort((a, b) => b.priority - a.priority);
+  if (
+    !commsState.current ||
+    state.time >= commsState.until ||
+    (commsState.queue[0]?.priority || 0) > commsState.current.priority
+  ) {
+    const next = commsState.queue.shift();
+    if (next) {
+      commsState.current = next;
+      commsState.until = state.time + 4.5;
+      setText('comms-line', next.text);
+    }
+  }
+  $('mission-comms').hidden =
+    !preferences.comms ||
+    !commsState.current ||
+    state.time >= commsState.until ||
+    !!view?.paused ||
+    mission.mode === 'duel';
 }
-const combatAudio=new CombatAudio();combatAudio.volume=preferences.volume;document.body.classList.toggle('high-contrast',preferences.contrast);
-function sound(type){if(soundOn)combatAudio.play(type);}
-function save() { document.dispatchEvent(new CustomEvent('outer-rim-progress', { detail: progress })); try { storeChronicle(localStorage,progress); persistence = true; } catch { persistence = false; } $('save-status').textContent = persistence ? 'Story saved. Refreshing or closing a deployed mission costs one life.' : 'Browser storage unavailable. Export your save before closing this page.'; }
+const combatAudio = new CombatAudio();
+combatAudio.volume = preferences.volume;
+document.body.classList.toggle('high-contrast', preferences.contrast);
+function sound(type) {
+  if (soundOn) combatAudio.play(type);
+}
+function save() {
+  document.dispatchEvent(new CustomEvent('outer-rim-progress', { detail: progress }));
+  try {
+    storeChronicle(localStorage, progress);
+    persistence = true;
+  } catch {
+    persistence = false;
+  }
+  $('save-status').textContent = persistence
+    ? hasUnlimitedLives(progress.difficulty)
+      ? 'Story saved. Unlimited lives; failed or abandoned missions can be retried.'
+      : 'Story saved. Refreshing or closing a deployed mission costs one life.'
+    : 'Browser storage unavailable. Export your save before closing this page.';
+}
 function renderLobby() {
- const difficulty=getDifficulty(progress.difficulty);
- const hero = heroes.find(h => h.id === progress.hero), level = progress.levels[hero.id], path = heroChapters(hero.id);
- if (!selectedChapter || selectedChapter.hero !== hero.id || !canEnter(progress, selectedChapter.id)) selectedChapter = nextChapter();
- root.style.setProperty('--hero-color', hero.color); root.dataset.difficulty=difficulty.id;
- $('campaign-progress').textContent = `${progress.completed.length} / ${chapters.length} CHAPTERS CLEARED`;
- $('resolve-display').textContent = `${'◆'.repeat(progress.resolve)}${'◇'.repeat(difficulty.lives - progress.resolve)} ${progress.resolve} / ${difficulty.lives} LIVES`;
- $('resolve-display').classList.toggle('critical', progress.resolve <= 1);
- $('game-over-panel').hidden = progress.resolve > 0;if(progress.resolve===0)setDialogArt($('game-over-panel'),{hero:hero.id},'game-over-portrait');
- $('difficulty-select').value=difficulty.id;
- const rulesLocked=!!progress.pendingRun||progress.completed.length>0||progress.failures.length>0;
- $('difficulty-select').disabled=rulesLocked;
- $('difficulty-description').textContent=difficulty.description;
- $('difficulty-options').innerHTML=difficulties.map(d=>`<button data-difficulty="${d.id}" aria-pressed="${difficulty.id===d.id}" ${rulesLocked?'disabled':''}><strong>${d.name}</strong><span>${d.lives} lives · ${Math.round(d.incoming*100)}% incoming damage</span><small>${d.responseWindow}s responses · ${Math.round(d.containmentWidth*200)}% containment band</small></button>`).join('');
- $('difficulty-options').querySelectorAll('button').forEach(button=>button.onclick=()=>{if(rulesLocked)return;progress=cleanProgress({...progress,difficulty:button.dataset.difficulty});save();renderLobby();});
+  const difficulty = getDifficulty(progress.difficulty);
+  const hero = heroes.find((h) => h.id === progress.hero),
+    level = progress.levels[hero.id],
+    path = heroChapters(hero.id);
+  if (
+    !selectedChapter ||
+    selectedChapter.hero !== hero.id ||
+    !canEnter(progress, selectedChapter.id)
+  )
+    selectedChapter = nextChapter();
+  root.style.setProperty('--hero-color', hero.color);
+  root.dataset.difficulty = difficulty.id;
+  $('campaign-progress').textContent =
+    `${progress.completed.length} / ${chapters.length} CHAPTERS CLEARED`;
+  $('resolve-display').textContent = difficulty.unlimitedLives
+    ? '∞ UNLIMITED LIVES'
+    : `${'◆'.repeat(progress.resolve)}${'◇'.repeat(difficulty.lives - progress.resolve)} ${progress.resolve} / ${difficulty.lives} LIVES`;
+  $('resolve-display').classList.toggle(
+    'critical',
+    !difficulty.unlimitedLives && progress.resolve <= 1
+  );
+  $('game-over-panel').hidden = progress.resolve > 0;
+  if (progress.resolve === 0)
+    setDialogArt($('game-over-panel'), { hero: hero.id }, 'game-over-portrait');
+  $('difficulty-select').value = difficulty.id;
+  const rulesLocked =
+    !!progress.pendingRun || progress.completed.length > 0 || progress.failures.length > 0;
+  $('difficulty-select').disabled = rulesLocked;
+  $('difficulty-description').textContent = difficulty.description;
+  $('difficulty-options').innerHTML = difficulties
+    .map(
+      (d) =>
+        `<button data-difficulty="${d.id}" aria-pressed="${difficulty.id === d.id}" ${rulesLocked ? 'disabled' : ''}><strong>${d.name}</strong><span>${difficultyLifeLabel(d.id)} · ${Math.round(d.incoming * 100)}% incoming damage</span><small>${d.responseWindow}s responses · ${Math.round(d.containmentWidth * 200)}% containment band</small></button>`
+    )
+    .join('');
+  $('difficulty-options')
+    .querySelectorAll('button')
+    .forEach(
+      (button) =>
+        (button.onclick = () => {
+          if (rulesLocked) return;
+          progress = cleanProgress({ ...progress, difficulty: button.dataset.difficulty });
+          save();
+          renderLobby();
+        })
+    );
 
- $('difficulty-lock-note').textContent=rulesLocked?'Locked for this chronicle. Start a new chronicle to change.':'Choose before your first deployment; it locks once you begin.';
- const cleared = path.filter(c => progress.completed.includes(c.id)).length;
- $('chapter-tally').textContent = `${cleared} / ${path.length} · ${Math.round(cleared / path.length * 100)}% complete`;
- $('hero-roster').innerHTML = heroes.map(h => `<button class="hero-card ${h.id === hero.id ? 'selected' : ''}" title="${h.name} · ${h.faction}" data-hero="${h.id}" aria-pressed="${h.id === hero.id}" style="--card-color:${h.color}"><img src="${portraitFor(h.id)}" alt=""><span class="hero-card-copy"><small>${h.title}</small><strong>${h.name}</strong><span>${h.faction}</span><span class="hero-rank">${progress.levels[h.id] ? `RANK ${['','I','II','III'][progress.levels[h.id]]}` : 'UNTRAINED'} <b>${h.id === hero.id ? 'SELECTED' : 'SELECT'}</b></span></span></button>`).join('');
- $('hero-roster').querySelectorAll('button').forEach(button => button.onclick = () => { progress.hero = button.dataset.hero; selectedRouteId = undefined; selectedChapter = nextChapter(); save(); renderLobby(); $('hero-roster').querySelector(`[data-hero="${progress.hero}"]`).focus({ preventScroll: true }); });
- const choices=disciplines[hero.id]||[];
- $('discipline-picker').innerHTML='<p class="eyebrow">GROUND DISCIPLINE / '+(level>=1?'CHOOSE YOUR STYLE':'UNLOCKS AT RANK I')+'</p>'+choices.map(choice=>`<button data-discipline="${choice.id}" aria-pressed="${progress.disciplines[hero.id]===choice.id}" ${level<1||!progress.resolve?'disabled':''}><strong>${choice.name}</strong><span>${choice.description}</span></button>`).join('');
- $('discipline-picker').querySelectorAll('button').forEach(button=>button.onclick=()=>{if(level<1||!progress.resolve)return;progress={...progress,disciplines:{...progress.disciplines,[hero.id]:button.dataset.discipline}};save();renderLobby();$('discipline-picker').querySelector(`[data-discipline="${button.dataset.discipline}"]`).focus({preventScroll:true});});
- $('technique-picker').innerHTML='<p class="eyebrow">ADVANCED TECHNIQUE / RANK II</p>'+Object.entries(techniques).filter(([id,t])=>t.heroes.includes(hero.id)).map(([id,t])=>`<button data-technique="${id}" aria-pressed="${progress.techniques[hero.id]===id}" ${level<2||!progress.resolve?'disabled':''}><strong>${t.name}</strong><span>${t.description}</span></button>`).join('');$('technique-picker').querySelectorAll('button').forEach(b=>b.onclick=()=>{progress.techniques[hero.id]=b.dataset.technique;save();renderLobby();});
- $('resume-adventures').innerHTML=Object.entries(progress.operations).filter(([id,r])=>!r.finished&&canEnter(progress,id)).map(([id,r])=>`<button class="secondary" data-resume="${id}">${heroThumb(getMission(id).hero,'resume-image')}Resume ${getMission(id).title} · Stage ${r.stage+1}</button>`).join('');$('resume-adventures').querySelectorAll('button').forEach(b=>b.onclick=()=>{selectedChapter=chapters.find(c=>c.id===b.dataset.resume);progress.hero=selectedChapter.hero;save();renderLobby();startBattle();});
- $('training-title').textContent = `${hero.name} · Rank ${['0','I','II','III'][level]}`; $('training-copy').textContent = hero.lore; $('training-points').textContent = progress.points;
- $('train-hero').textContent = level >= 3 ? 'Fully trained' : `Train · ${trainingCost(level)} AP`; $('train-hero').disabled = progress.resolve === 0 || level >= 3 || progress.points < trainingCost(level);
- $('chapter-track').innerHTML = path.map((chapter, index) => { const done = progress.completed.includes(chapter.id), available = canEnter(progress, chapter.id); return `<button class="chapter-node ${chapter === selectedChapter ? 'selected' : ''} ${done ? 'cleared' : ''}" ${available ? '' : 'disabled'} data-chapter="${chapter.id}" aria-label="${index + 1}. ${chapter.location}: ${chapter.title}, ${done ? 'completed, permanently cleared' : available ? 'available' : 'locked'}">${missionThumb(chapter,'chapter-image')}<span>${done ? '✓' : String(index + 1).padStart(2,'0')}</span><small>${chapter.location}</small><b>${done ? 'CLEARED' : progress.operations?.[chapter.id]?.failed?'FAILED':available ? 'AVAILABLE' : 'LOCKED'}</b></button>`; }).join('');
- applyChapterFilter();
- $('chapter-track').querySelectorAll('button:not(:disabled)').forEach(button => button.onclick = () => { selectedChapter = chapters.find(c => c.id === button.dataset.chapter); selectedRouteId = undefined; renderLobby(); });
- if (selectedChapter) { const chapter = getMission(selectedChapter.id, selectedRouteId); selectedRouteId = chapter.routeId; $('chapter-briefing').innerHTML = `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter)?' has-location-photo':''}" ${locationFor(chapter)?`style="--location-image:url('${locationFor(chapter).file}')"`: ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapter.mode.toUpperCase()}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map(route => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id,'route-image')}<strong>${route.name}</strong><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode==='operation'?operationBriefing(chapter):''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode==='special'?specialControls[chapter.game]:deploymentIntel(hero,chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode==='special'?chapter.objective:deploymentIntel(hero,chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(chapter).map(id=>`<div><strong>◇ ${commendations[id].name}</strong><span>${commendations[id].description}</span></div>`).join('')}</details>${chapter.turretPoints?.length?'<p class="turret-briefing">HEAVY TURRET AVAILABLE · Tap F nearby to mount. Aim and fire; release fire to cool. Q dismounts. You cannot move, guard, or use abilities while mounted.</p>':''}<div class="mission-objective"><small>YOUR OBJECTIVE</small><strong>${chapter.objective}</strong></div><div class="briefing-facts"><span>OPPOSITION<strong>${chapter.enemy}</strong></span><span>FIRST VICTORY<strong>+${chapter.reward} ability points</strong></span></div><button class="primary" id="enter-battle">Deploy to ${chapter.location.toLowerCase()} →</button><p class="champion-ready">${hero.name} · ${chapter.mode==='special'?({fleet:230,holotactics:9})[chapter.game]||100:chapter.mode==='minigame'?100:chapter.mode==='flight'?(180+level*25):(getDiscipline(hero.id,progress.disciplines[hero.id])?.healthBonus||0)+Math.round((hero.health * 1.6 + level * 20) * (chapter.vitalityScale || 1))} vitality · ${chapter.mode==='operation'?'Per-stage deadlines · saved checkpoints':missionDeadline(chapter,progress.difficulty)+'s deadline'} · ${['special','minigame'].includes(chapter.mode)?'Special operation controls':chapter.mode==='flight'?'Starfighter equipped':hero.id==='rex'?'Dual DC-17 pistols + squad support':hero.id==='padme'?'Blaster + gadgets':hero.id==='plagueis'?'Dark-side sorcery':chapter.forceOnly?'Force-only escape':chapter.doubleBlade?'Double-bladed saber equipped':'Lightsaber equipped'}</p></div>`; $('enter-battle').onclick = startBattle;
- if ($('episode-context')) $('episode-context').onclick = () => { setDialogArt($('episode-dialog'),getMission(selectedChapter.id,selectedRouteId));$('episode-title').textContent = selectedChapter.source; $('episode-copy').textContent = selectedChapter.context; $('episode-dialog').showModal(); };
- $('chapter-briefing').querySelectorAll('[data-route]').forEach(button => button.onclick = () => { selectedRouteId = button.dataset.route; renderLobby(); $('chapter-briefing').querySelector(`[data-route="${selectedRouteId}"]`).focus({preventScroll:true}); });
- }
- else $('chapter-briefing').innerHTML = progress.resolve === 0 ? '<div class="path-complete"><p class="eyebrow">DEPLOYMENT LOCKED</p><h2>This campaign is over.</h2><p>Your chronicle remains in the War Journal. Start a separate new chronicle to play again.</p></div>' : `<div class="path-complete"><p class="eyebrow">PATH COMPLETE</p><h2>${hero.name}’s chronicle is sealed.</h2><p>No mission repeats. Choose the other character to follow the remaining path${progress.completed.length === chapters.length ? ', or read the final chronicle below' : ''}.</p></div>`;
- renderStrategy($('strategy-hub'),progress,selectedChapter?getMission(selectedChapter.id,selectedRouteId):null,chapters,()=>{save();renderLobby();});
- const facts = storyConsequences(progress).filter(fact => (fact.universe || 'canon') === hero.universe);
- $('consequence-list').replaceChildren();
- if (!facts.length) { const p = document.createElement('p'); p.textContent = 'Your record is still unwritten. Major events and permanent losses will appear here as the story unfolds.'; $('consequence-list').append(p); }
- for (const fact of facts) { const article = document.createElement('article'); article.innerHTML = '<div><strong></strong><span></span></div><p></p>'; article.querySelector('strong').textContent = fact.name; article.querySelector('span').textContent = fact.status; article.querySelector('p').textContent = fact.detail; $('consequence-list').append(article); }
- $('epilogue-panel').hidden = !isStoryComplete(progress) || progress.epilogue || progress.resolve === 0 || hero.universe !== 'canon';
- document.dispatchEvent(new CustomEvent('outer-rim-progress', { detail: progress }));
+  $('difficulty-lock-note').textContent = rulesLocked
+    ? 'Locked for this chronicle. Start a new chronicle to change.'
+    : 'Choose before your first deployment; it locks once you begin.';
+  const cleared = path.filter((c) => progress.completed.includes(c.id)).length;
+  $('start-guide').querySelector('h2').textContent = progress.completed.length
+    ? 'Continue your campaign.'
+    : 'Your first mission starts here.';
+  $('review-next-mission').disabled = !selectedChapter;
+  $('review-next-mission').textContent = selectedChapter
+    ? 'Review ' + selectedChapter.title + ' →'
+    : 'Choose another character';
+  $('chapter-tally').textContent =
+    `${cleared} / ${path.length} · ${Math.round((cleared / path.length) * 100)}% complete`;
+  $('hero-roster').innerHTML = heroes
+    .map(
+      (h) =>
+        `<button class="hero-card ${h.id === hero.id ? 'selected' : ''}" title="${h.name} · ${h.faction}" data-hero="${h.id}" aria-pressed="${h.id === hero.id}" style="--card-color:${h.color}"><img src="${portraitFor(h.id)}" alt=""><span class="hero-card-copy"><small>${h.title}</small><strong>${h.name}</strong><span>${h.faction}</span><span class="hero-rank">${progress.levels[h.id] ? `RANK ${['', 'I', 'II', 'III'][progress.levels[h.id]]}` : 'UNTRAINED'} <b>${h.id === hero.id ? 'SELECTED' : 'SELECT'}</b></span></span></button>`
+    )
+    .join('');
+  $('hero-roster')
+    .querySelectorAll('button')
+    .forEach(
+      (button) =>
+        (button.onclick = () => {
+          progress.hero = button.dataset.hero;
+          selectedRouteId = undefined;
+          selectedChapter = nextChapter();
+          save();
+          renderLobby();
+          $('hero-roster')
+            .querySelector(`[data-hero="${progress.hero}"]`)
+            .focus({ preventScroll: true });
+        })
+    );
+  const choices = disciplines[hero.id] || [];
+  $('discipline-picker').innerHTML =
+    '<p class="eyebrow">GROUND DISCIPLINE / ' +
+    (level >= 1 ? 'CHOOSE YOUR STYLE' : 'UNLOCKS AT RANK I') +
+    '</p>' +
+    choices
+      .map(
+        (choice) =>
+          `<button data-discipline="${choice.id}" aria-pressed="${progress.disciplines[hero.id] === choice.id}" ${level < 1 || !progress.resolve ? 'disabled' : ''}><strong>${choice.name}</strong><span>${choice.description}</span></button>`
+      )
+      .join('');
+  $('discipline-picker')
+    .querySelectorAll('button')
+    .forEach(
+      (button) =>
+        (button.onclick = () => {
+          if (level < 1 || !progress.resolve) return;
+          progress = {
+            ...progress,
+            disciplines: { ...progress.disciplines, [hero.id]: button.dataset.discipline },
+          };
+          save();
+          renderLobby();
+          $('discipline-picker')
+            .querySelector(`[data-discipline="${button.dataset.discipline}"]`)
+            .focus({ preventScroll: true });
+        })
+    );
+  $('technique-picker').innerHTML =
+    '<p class="eyebrow">ADVANCED TECHNIQUE / RANK II</p>' +
+    Object.entries(techniques)
+      .filter(([id, t]) => t.heroes.includes(hero.id))
+      .map(
+        ([id, t]) =>
+          `<button data-technique="${id}" aria-pressed="${progress.techniques[hero.id] === id}" ${level < 2 || !progress.resolve ? 'disabled' : ''}><strong>${t.name}</strong><span>${t.description}</span></button>`
+      )
+      .join('');
+  $('technique-picker')
+    .querySelectorAll('button')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          progress.techniques[hero.id] = b.dataset.technique;
+          save();
+          renderLobby();
+        })
+    );
+  $('resume-adventures').innerHTML = Object.entries(progress.operations)
+    .filter(([id, r]) => !r.finished && canEnter(progress, id))
+    .map(
+      ([id, r]) =>
+        `<button class="secondary" data-resume="${id}">${heroThumb(getMission(id).hero, 'resume-image')}Resume ${getMission(id).title} · Stage ${r.stage + 1}</button>`
+    )
+    .join('');
+  $('resume-adventures')
+    .querySelectorAll('button')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          selectedChapter = chapters.find((c) => c.id === b.dataset.resume);
+          progress.hero = selectedChapter.hero;
+          save();
+          renderLobby();
+          startBattle();
+        })
+    );
+  $('training-title').textContent = `${hero.name} · Rank ${['0', 'I', 'II', 'III'][level]}`;
+  $('training-copy').textContent = hero.lore;
+  $('training-points').textContent = progress.points;
+  $('train-hero').textContent = level >= 3 ? 'Fully trained' : `Train · ${trainingCost(level)} AP`;
+  $('train-hero').disabled =
+    progress.resolve === 0 || level >= 3 || progress.points < trainingCost(level);
+  $('chapter-track').innerHTML = path
+    .map((chapter, index) => {
+      const done = progress.completed.includes(chapter.id),
+        available = canEnter(progress, chapter.id);
+      return `<button class="chapter-node ${chapter === selectedChapter ? 'selected' : ''} ${done ? 'cleared' : ''}" ${available ? '' : 'disabled'} data-chapter="${chapter.id}" aria-label="${index + 1}. ${chapter.location}: ${chapter.title}, ${done ? 'completed, permanently cleared' : available ? 'available' : 'locked'}">${missionThumb(chapter, 'chapter-image')}<span class="chapter-number">${done ? '✓' : String(index + 1).padStart(2, '0')}</span><strong class="chapter-title">${chapter.title}</strong><small>${chapter.location} · ${chapter.optional ? 'OPTIONAL' : 'MAIN STORY'}</small><b>${done ? 'CLEARED' : progress.operations?.[chapter.id]?.failed ? 'FAILED' : chapter === selectedChapter ? 'SELECTED' : available ? 'PLAYABLE' : 'FINISH EARLIER STORY'}</b></button>`;
+    })
+    .join('');
+  applyChapterFilter();
+  $('chapter-track')
+    .querySelectorAll('button:not(:disabled)')
+    .forEach(
+      (button) =>
+        (button.onclick = () => {
+          selectedChapter = chapters.find((c) => c.id === button.dataset.chapter);
+          selectedRouteId = undefined;
+          renderLobby();
+        })
+    );
+  if (selectedChapter) {
+    const chapter = getMission(selectedChapter.id, selectedRouteId);
+    selectedRouteId = chapter.routeId;
+    $('chapter-briefing').innerHTML =
+      `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${locationFor(chapter).file}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapter.mode.toUpperCase()}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}${fieldReport(progress, chapter) ? `<details class="field-report"><summary>Previous field report</summary><p>${fieldReport(progress, chapter).text}</p></details>` : ''}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
+        chapter
+      )
+        .map(
+          (id) =>
+            `<div><strong>◇ ${commendations[id].name}</strong><span>${commendations[id].description}</span></div>`
+        )
+        .join(
+          ''
+        )}</details>${chapter.turretPoints?.length ? '<p class="turret-briefing">HEAVY TURRET AVAILABLE · Tap F nearby to mount. Aim and fire; release fire to cool. Q dismounts. You cannot move, guard, or use abilities while mounted.</p>' : ''}<div class="mission-objective"><small>YOUR OBJECTIVE</small><strong>${chapter.objective}</strong></div><div class="briefing-facts"><span>OPPOSITION<strong>${chapter.enemy}</strong></span><span>FIRST VICTORY<strong>+${chapter.reward} ability points</strong></span></div><button class="primary" id="enter-battle">Prepare mission →</button><p class="champion-ready">${hero.name} · ${chapter.mode === 'special' ? { fleet: 230, holotactics: 9 }[chapter.game] || 100 : chapter.mode === 'minigame' ? 100 : chapter.mode === 'flight' ? 180 + level * 25 : (getDiscipline(hero.id, progress.disciplines[hero.id])?.healthBonus || 0) + Math.round((hero.health * 1.6 + level * 20) * (chapter.vitalityScale || 1))} vitality · ${chapter.mode === 'operation' ? 'Per-stage deadlines · saved checkpoints' : missionDeadline(chapter, progress.difficulty) + 's deadline'} · ${['special', 'minigame'].includes(chapter.mode) ? 'Special operation controls' : chapter.mode === 'flight' ? 'Starfighter equipped' : hero.id === 'rex' ? 'Dual DC-17 pistols + squad support' : hero.id === 'padme' ? 'Blaster + gadgets' : hero.id === 'plagueis' ? 'Dark-side sorcery' : chapter.forceOnly ? 'Force-only escape' : chapter.doubleBlade ? 'Double-bladed saber equipped' : 'Lightsaber equipped'}</p></div>`;
+    $('enter-battle').onclick = startBattle;
+    if ($('episode-context'))
+      $('episode-context').onclick = () => {
+        setDialogArt($('episode-dialog'), getMission(selectedChapter.id, selectedRouteId));
+        $('episode-title').textContent = selectedChapter.source;
+        $('episode-copy').textContent = selectedChapter.context;
+        $('episode-dialog').showModal();
+      };
+    $('chapter-briefing')
+      .querySelectorAll('[data-route]')
+      .forEach(
+        (button) =>
+          (button.onclick = () => {
+            selectedRouteId = button.dataset.route;
+            renderLobby();
+            $('chapter-briefing')
+              .querySelector(`[data-route="${selectedRouteId}"]`)
+              .focus({ preventScroll: true });
+          })
+      );
+  } else
+    $('chapter-briefing').innerHTML =
+      progress.resolve === 0
+        ? '<div class="path-complete"><p class="eyebrow">DEPLOYMENT LOCKED</p><h2>This campaign is over.</h2><p>Your chronicle remains in the War Journal. Start a separate new chronicle to play again.</p></div>'
+        : `<div class="path-complete"><p class="eyebrow">PATH COMPLETE</p><h2>${hero.name}’s chronicle is sealed.</h2><p>No mission repeats. Choose the other character to follow the remaining path${progress.completed.length === chapters.length ? ', or read the final chronicle below' : ''}.</p></div>`;
+  renderStrategy(
+    $('strategy-hub'),
+    progress,
+    selectedChapter ? getMission(selectedChapter.id, selectedRouteId) : null,
+    chapters,
+    () => {
+      save();
+      renderLobby();
+    }
+  );
+  const facts = storyConsequences(progress).filter(
+    (fact) => (fact.universe || 'canon') === hero.universe
+  );
+  $('consequence-list').replaceChildren();
+  if (!facts.length) {
+    const p = document.createElement('p');
+    p.textContent =
+      'Your record is still unwritten. Major events and permanent losses will appear here as the story unfolds.';
+    $('consequence-list').append(p);
+  }
+  for (const fact of facts) {
+    const article = document.createElement('article');
+    article.innerHTML = '<div><strong></strong><span></span></div><p></p>';
+    article.querySelector('strong').textContent = fact.name;
+    article.querySelector('span').textContent = fact.status;
+    article.querySelector('p').textContent = fact.detail;
+    $('consequence-list').append(article);
+  }
+  $('epilogue-panel').hidden =
+    !isStoryComplete(progress) ||
+    progress.epilogue ||
+    progress.resolve === 0 ||
+    hero.universe !== 'canon';
+  document.dispatchEvent(new CustomEvent('outer-rim-progress', { detail: progress }));
 }
-$('difficulty-select').onchange=()=>{if(progress.pendingRun||progress.completed.length||progress.failures.length)return;progress=cleanProgress({...progress,difficulty:$('difficulty-select').value});save();renderLobby();};
-$('train-hero').onclick = () => { progress = trainHero(progress, progress.hero); save(); renderLobby(); };
+document.querySelectorAll('[data-start-step]').forEach(
+  (button) =>
+    (button.onclick = () => {
+      const target = $(button.dataset.startStep),
+        focus = target.matches('select')
+          ? target
+          : target.querySelector('.chapter-node.selected') ||
+            target.querySelector('button:not(:disabled)');
+      (focus || target).scrollIntoView({ block: 'center' });
+      focus?.focus({ preventScroll: true });
+    })
+);
+$('optional-tutorial').onclick = () => {
+  practiceRequest = { hero: progress.hero, lesson: 'basics' };
+  startBattle();
+};
+$('review-next-mission').onclick = () => {
+  $('chapter-briefing').scrollIntoView({ block: 'start' });
+  $('enter-battle')?.focus({ preventScroll: true });
+};
+$('difficulty-select').onchange = () => {
+  if (progress.pendingRun || progress.completed.length || progress.failures.length) return;
+  progress = cleanProgress({ ...progress, difficulty: $('difficulty-select').value });
+  save();
+  renderLobby();
+};
+$('train-hero').onclick = () => {
+  progress = trainHero(progress, progress.hero);
+  save();
+  renderLobby();
+};
 $('campaign-guide-button').onclick = () => $('campaign-guide').showModal();
-$('sound-toggle').textContent=`Sound: ${soundOn?'on':'off'}`;$('sound-toggle').setAttribute('aria-pressed',String(soundOn));
-$('presentation-settings').onclick=()=>{for(const key of ['effects','comms','sound','contrast','music'])$(`${key}-preference`).checked=preferences[key];$('volume-preference').value=preferences.volume;$('shake-preference').value=preferences.shake;renderBindings();$('assist-speed').value=preferences.assistSpeed;$('toggle-guard').checked=preferences.toggleGuard;$('aim-assist').checked=preferences.aimAssist;$('presentation-dialog').showModal();};
-for(const key of ['effects','comms','sound','contrast','music'])$(`${key}-preference`).onchange=()=>{preferences[key]=$(`${key}-preference`).checked;soundOn=preferences.sound;savePreferences();document.body.classList.toggle('high-contrast',preferences.contrast);if(view){view.effectsEnabled=preferences.effects;view.contrast=preferences.contrast;}$('sound-toggle').textContent=`Sound: ${soundOn?'on':'off'}`;$('sound-toggle').setAttribute('aria-pressed',String(soundOn));};
-$('sound-toggle').onclick = () => { soundOn = !soundOn; preferences.sound=soundOn;savePreferences(); $('sound-toggle').textContent = `Sound: ${soundOn ? 'on' : 'off'}`; $('sound-toggle').setAttribute('aria-pressed', String(soundOn)); if (soundOn) sound('parry'); };
-let lastAnnouncement = '', pausedBeforeLeave = false, deployed = false;
+$('sound-toggle').textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
+$('sound-toggle').setAttribute('aria-pressed', String(soundOn));
+$('presentation-settings').onclick = () => {
+  for (const key of ['effects', 'comms', 'sound', 'contrast', 'music'])
+    $(`${key}-preference`).checked = preferences[key];
+  $('volume-preference').value = preferences.volume;
+  $('shake-preference').value = preferences.shake;
+  renderBindings();
+  $('assist-speed').value = preferences.assistSpeed;
+  $('toggle-guard').checked = preferences.toggleGuard;
+  $('aim-assist').checked = preferences.aimAssist;
+  $('presentation-dialog').showModal();
+};
+for (const key of ['effects', 'comms', 'sound', 'contrast', 'music'])
+  $(`${key}-preference`).onchange = () => {
+    preferences[key] = $(`${key}-preference`).checked;
+    soundOn = preferences.sound;
+    savePreferences();
+    document.body.classList.toggle('high-contrast', preferences.contrast);
+    if (view) {
+      view.effectsEnabled = preferences.effects;
+      view.contrast = preferences.contrast;
+    }
+    $('sound-toggle').textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
+    $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
+  };
+$('sound-toggle').onclick = () => {
+  soundOn = !soundOn;
+  preferences.sound = soundOn;
+  savePreferences();
+  $('sound-toggle').textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
+  $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
+  if (soundOn) sound('parry');
+};
+let lastAnnouncement = '',
+  pausedBeforeLeave = false,
+  deployed = false;
 function startBattle() {
- if (!practiceRequest&&(!selectedChapter || !canEnter(progress, selectedChapter.id))) return;
- const parent=practiceRequest?getMission(`training-${practiceRequest.hero}-${practiceRequest.lesson}`):getMission(selectedChapter.id,selectedRouteId);
- operationContext=parent.mode==='operation'?{id:parent.id,stage:progress.operations?.[parent.id]?.stage||0}:null;
- if(operationContext&&!operationMission(parent,progress.operations?.[parent.id])){showOperationTransition(parent);return;}
- const chapter = operationContext?getMission(operationMission(parent,progress.operations?.[parent.id])):parent, hero = heroes.find(h=>h.id===(practiceRequest?.hero||progress.hero)), flight=chapter.mode==='flight',mini=chapter.mode==='minigame',special=chapter.mode==='special';
- const state = practiceRequest?createTraining(practiceRequest.hero,practiceRequest.lesson):(special?createSpecial:mini?createMinigame:flight?createFlight:createArena)(progress.hero,chapter.id,progress.levels[progress.hero],chapter.routeId,progress.difficulty,progress.disciplines[progress.hero]);
- if(state.intelCaches&&progress.fieldIntel.includes(state.chapterId))for(const c of state.intelCaches)c.collected=true;
- state.techniqueId=state.level>=2&&techniqueFor(hero.id,progress.techniques[hero.id])?progress.techniques[hero.id]:null;
- const support=state.practice?null:supportFromOperations(progress,progress.hero);
- if(support&&state.kind!=='minigame'){state.campaignSupport=support;if(support.kind==='intel'){if(progress.hero==='padme'){state.force=100;state.equipmentRegen=4;}else state.reinforcementScale=1.35;}else if(progress.hero==='maul'){state.maxHp+=25;state.hp+=25;}else if(progress.hero==='rex'&&state.kind==='flight'&&state.convoy){state.convoy.hp+=30*support.count;state.convoy.maxHp+=30*support.count;state.campaignSupport={...support,text:'Rescued fire team reinforces the transport hull.'};}else if(progress.hero==='rex'){state.veteranSupport=true;state.supportNames=progress.operations?.['rex-ember']?.survivors||[];}else if(progress.hero==='padme')state.pickups?.push({x:450,y:380});}
- if(operationContext&&progress.operations?.[operationContext.id]?.alarm&&!chapter.stealth){state.reinforcementScale=(state.reinforcementScale||1)*.8;state.campaignAlarm=true;}
- if(chapter.allyNames)for(const ally of state.allies){ally.name=chapter.allyNames[ally.id];if(progress.operations?.[operationContext?.id]?.casualties?.includes(ally.name))ally.hp=0;}
- restoreFieldCheckpoint(state,progress.fieldCheckpoints[chapter.id]);
- applyDeployment(progress,state,chapter,chapters);state.assisted=preferences.assistSpeed<1||preferences.toggleGuard||preferences.aimAssist;
- deployed = false; commsState={seen:new Set(),queue:[],current:null,until:0};document.body.classList.add('in-battle');
- setDialogArt($('pause-overlay'),chapter,'pause-scene');let prep=$('pause-overlay').querySelector('.prep-portrait');if(!prep){prep=document.createElement('img');prep.className='prep-portrait';$('pause-overlay').querySelector('h2').before(prep);}prep.src=portraitFor(hero.id);prep.alt=hero.name;
- $('comms-portrait').src=portraitFor(hero.id);$('comms-speaker').textContent='FIELD TRANSMISSION / '+hero.name.toUpperCase();
- $('campaign-lobby').hidden = true; $('battle-view').hidden = false;
- $('battle-location').textContent = `${chapter.universe === 'canon' ? 'CANON-INSPIRED' : 'WHAT IF?'} / ${chapter.location} / ${chapter.routeName} / ${getDifficulty(progress.difficulty).name.toUpperCase()}`; $('battle-title').textContent = chapter.title+(operationContext?` · Stage ${operationContext.stage+1}/${parent.stages.length}`:'');
- $('attack-label').textContent = flight?'CANNONS':hero.id==='rex'?'DUAL DC-17':hero.id==='padme'?'BLASTER':hero.id==='plagueis'?'LIGHTNING':chapter.forceOnly?'DEBRIS':['ahsoka','ventress'].includes(hero.id)?'DUAL SABERS':'SABER';
- $('attack-label').dataset.base=$('attack-label').textContent;
- $('vitality-label').textContent=flight?'HULL':'VITALITY';
- $('energy-label').textContent=flight||hero.combatStyle==='blaster'?'ENERGY':'FORCE';
- $('block-label').textContent=flight?'SHIELD':hero.combatStyle==='blaster'?'TAKE COVER':'BLOCK';
- $('dash-label').textContent=flight||hero.combatStyle==='blaster'?'ROLL':'DASH';
- $('dash-hint').textContent=`Q · ${flight?1.8:getDiscipline(hero.id,state.disciplineId)?.dashRecovery||chapter.dashRecovery||(hero.id==='padme'?.9:1.2)}s COOLDOWN`;
- $('dash-label').dataset.base=$('dash-label').textContent;$('dash-hint').dataset.base=$('dash-hint').textContent;
- $('special-label').textContent=flight?'MISSILE':({anakin:'FORCE PUSH',maul:chapter.forceOnly?'FORCE':'SABER THROW',ahsoka:chapter.forceOnly?'REPULSE':'CROSSCUT',plagueis:'SIPHON',padme:'STUN GRENADE',rex:'SQUAD COVER',obiwan:'FORCE WAVE',dooku:'LIGHTNING',ventress:'PREDATOR DASH'})[hero.id];
- $('special-hint').textContent=flight?'E · 35 ENERGY':`E · ${getDiscipline(hero.id,state.disciplineId)?.specialCost||(hero.combatStyle==='blaster'?45:55)} ${hero.combatStyle==='blaster'?'ENERGY':'FORCE'}`;
- $('use-label').textContent=['decrypt','pursuit'].includes(chapter.mode)?'TAP USE':chapter.mode==='control'?'CAPTURE':chapter.mode==='escort'?'FOLLOW / WAIT':chapter.protectObjective||flight?'REPAIR':'USE';
- $('use-hint').textContent=chapter.mode==='decrypt'?'TAP F · BLUE WINDOW':chapter.mode==='pursuit'?'TAP F · NEAR COURIER':chapter.mode==='control'?'HOLD F · CLEAR NODE':chapter.mode==='escort'?'TAP F · NEAR ALLIES':chapter.protectObjective||flight?'HOLD F · NEAR TARGET':'HOLD F · AT CONTROL';
- $('utility-control').hidden=flight;
- $('utility-label').textContent=hero.id==='rex'?'FIELD MEDKIT':hero.id==='padme'?'HOLODECOY':'GRAB / THROW';
- $('utility-hint').textContent=hero.id==='rex'?'R · 30 ENERGY / 12s':hero.id==='padme'?'R · 20 ENERGY / 8s':'R · PICK UP / THROW';
- $('live-health').setAttribute('aria-label',flight?'Starfighter hull integrity':'Champion vitality');
- $('live-energy').setAttribute('aria-label',flight?'Starfighter energy':hero.combatStyle==='blaster'?'Equipment energy':'Force energy');
- $('battle-help').textContent=flight?'WASD / arrows to fly · Mouse / drag to aim · Hold fire, but watch cannon heat · Q rolls · E missiles · Shift shield · F repairs nearby transport · P pauses':hero.id==='rex'?'WASD / arrows to move · Mouse / drag aims dual pistols · Shift cover · E calls squad fire support · R field medkit (30 energy) · Q roll · F controls / escort':hero.id==='padme'?'WASD / arrows to move · Mouse / drag to aim your blaster · Shift reduces incoming damage · E stun grenade · R holodecoy · Q roll · F controls / escort commands':'WASD / arrows to move · Mouse / drag to aim reflected bolts · E character ability · R grab a power cell, then press again to throw · Explosions can hurt you and allies · P pauses';
- document.querySelectorAll('.action-pad button').forEach(button=>button.hidden=mini&&![' ','f'].includes(button.dataset.control));
- $('field-tools').hidden=mini||flight;$('flight-tools').hidden=!flight;$('stamina-panel').hidden=mini||flight;
- $('utility-control').hidden=mini||flight;$('squad-orders').hidden=mini||flight||hero.id!=='rex';
- if(mini){$('attack-label').textContent=chapter.game==='diplomacy'?'CONFIRM':chapter.game==='splice'?'ROTATE':chapter.game==='containment'?'TRACK':'JUMP';document.querySelector('[data-control="f"]').hidden=!['diplomacy','splice'].includes(chapter.game);document.querySelector('[data-control=" "]').hidden=chapter.game==='containment';document.querySelector('[data-control="e"]').hidden=chapter.game!=='diplomacy';if(chapter.game==='diplomacy')$('special-label').textContent='REVIEW EVIDENCE';$('use-label').textContent=chapter.game==='splice'?'RUN SPLICE':'CONFIRM';$('use-hint').textContent=chapter.game==='splice'?'F · CHECK CIRCUIT':'F · SELECTED RESPONSE';$('vitality-label').textContent=chapter.game==='diplomacy'?'CONFIDENCE':'INTEGRITY';$('energy-label').textContent=chapter.game==='containment'?'TRACKING':chapter.game==='splice'?'ACCESS':'READINESS';$('battle-help').textContent=gameControls[chapter.game];$('mission-comms').hidden=true;}
- if(special){const keys=({lander:[' ','e'],fleet:[' ','f','r','e','q'],overwatch:[' ','r','shift'],recon:[' ','f','e'],holotactics:[' ','f','e']})[state.game];document.querySelectorAll('.action-pad button').forEach(b=>b.hidden=!keys.includes(b.dataset.control));$('field-tools').hidden=true;$('flight-tools').hidden=true;$('stamina-panel').hidden=true;$('squad-orders').hidden=true;if(state.game==='fleet'){$('dash-label').textContent='SELECT ALL';$('dash-hint').textContent='Q · GROUP COMMAND';}$('utility-control').hidden=!keys.includes('r');$('energy-label').textContent=({lander:'FUEL',fleet:'REPAIR ENERGY',overwatch:'FOCUS',recon:'COOLING',holotactics:'REPAIRS'})[state.game];$('vitality-label').textContent=({lander:'HULL',fleet:'TRANSPORT',overwatch:'CONVOY',recon:'SIGNAL SECURITY',holotactics:'PIECE VITALITY'})[state.game];$('attack-label').textContent=({lander:'BRAKE',fleet:'SELECT SHIP',overwatch:'FIRE',recon:'SCAN',holotactics:'SELECT PIECE'})[state.game];$('special-label').textContent=({lander:'GEAR',fleet:'REPAIR',overwatch:'—',recon:'PULSE',holotactics:'REPAIR'})[state.game];$('use-label').textContent=({lander:'—',fleet:'MOVE ORDER',overwatch:'—',recon:'UPLOAD',holotactics:'MOVE / ATTACK'})[state.game];$('utility-label').textContent=state.game==='overwatch'?'RELOAD':'FOCUS FIRE';$('block-label').textContent=state.game==='overwatch'?'STEADY':'—';$('battle-help').textContent=specialControls[state.game];$('special-hint').textContent='E';$('use-hint').textContent='F';$('utility-hint').textContent='R';$('mission-comms').hidden=true;}
- if(!mini&&!special)$('battle-help').textContent+=' · Holding F / USE locks movement and guard';
- $('binding-legend').textContent=Object.entries(bindingNames).filter(([k])=>preferences.bindings[k]!==k).map(([k,name])=>name+': '+keyLabel(preferences.bindings[k])).join(' · ');
- $('arena-canvas').setAttribute('aria-label',mini?gameControls[chapter.game]:$('battle-help').textContent);
- $('live-health').max = state.maxHp; lastAnnouncement = '';
- view = new ArenaView($('arena-canvas'), state, {assistSpeed:preferences.assistSpeed,toggleGuard:preferences.toggleGuard,aimAssist:preferences.aimAssist,bindings:preferences.bindings,contrast:preferences.contrast,shakeScale:preferences.shake,effectsEnabled:preferences.effects, simulate:state.practice?stepTraining:special?stepSpecial:mini?stepMinigame:flight?stepFlight:stepArena, update: updateBattle, finish: finishBattle, pause: paused => {if(!paused&&!state.introPlayed){state.introPlayed=true;$('sting-location').textContent=chapter.location;$('sting-title').textContent=chapter.title;if(preferences.effects){$('deploy-sting').classList.remove('play');void $('deploy-sting').offsetWidth;$('deploy-sting').classList.add('play');}} if (!paused && !deployed&&!state.practice) { deployed = true; consumeEquipment(progress,state); progress = { ...progress, pendingRun: { heroId: state.heroId, chapterId: operationContext?.id||state.chapterId } }; save(); } $('pause-overlay').hidden = !paused;$('mission-comms').hidden=paused||!preferences.comms; $('pause-battle').textContent = paused ? 'Resume [P]' : 'Pause [P]'; } });
- $('pause-title').textContent = 'Ready to deploy?'; $('pause-copy').textContent = (special?specialControls[chapter.game]+'. ':'')+chapter.objective + ' ' + (special?specialControls[chapter.game]:mini?gameControls[chapter.game]:deploymentIntel(hero,chapter).equipment) + (state.practice?' SAFE PRACTICE: no lives or story changes.':' One campaign life is at stake. Failure, abandonment, or closing this deployed mission costs a life. Read the controls below.'); if(state.equipmentNote)$('pause-copy').textContent+=' '+state.equipmentNote;$('resume-battle').textContent = 'Deploy →'; view.setPaused(true);
- $('battle-view').scrollIntoView({ block: 'start', behavior: 'instant' }); $('resume-battle').focus({ preventScroll: true });
+  if (!practiceRequest && (!selectedChapter || !canEnter(progress, selectedChapter.id))) return;
+  const parent = practiceRequest
+    ? getMission(`training-${practiceRequest.hero}-${practiceRequest.lesson}`)
+    : getMission(selectedChapter.id, selectedRouteId);
+  operationContext =
+    parent.mode === 'operation'
+      ? { id: parent.id, stage: progress.operations?.[parent.id]?.stage || 0 }
+      : null;
+  if (operationContext && !operationMission(parent, progress.operations?.[parent.id])) {
+    showOperationTransition(parent);
+    return;
+  }
+  const chapter = operationContext
+      ? getMission(operationMission(parent, progress.operations?.[parent.id]))
+      : parent,
+    hero = heroes.find((h) => h.id === (practiceRequest?.hero || progress.hero)),
+    flight = chapter.mode === 'flight',
+    mini = chapter.mode === 'minigame',
+    special = chapter.mode === 'special';
+  const state = practiceRequest
+    ? createTraining(practiceRequest.hero, practiceRequest.lesson)
+    : (special ? createSpecial : mini ? createMinigame : flight ? createFlight : createArena)(
+        progress.hero,
+        chapter.id,
+        progress.levels[progress.hero],
+        chapter.routeId,
+        progress.difficulty,
+        progress.disciplines[progress.hero]
+      );
+  if (state.intelCaches && progress.fieldIntel.includes(state.chapterId))
+    for (const c of state.intelCaches) c.collected = true;
+  state.techniqueId =
+    state.level >= 2 && techniqueFor(hero.id, progress.techniques[hero.id])
+      ? progress.techniques[hero.id]
+      : null;
+  const support = state.practice ? null : supportFromOperations(progress, progress.hero);
+  if (support && state.kind !== 'minigame') {
+    state.campaignSupport = support;
+    if (support.kind === 'intel') {
+      if (progress.hero === 'padme') {
+        state.force = 100;
+        state.equipmentRegen = 4;
+      } else state.reinforcementScale = 1.35;
+    } else if (progress.hero === 'maul') {
+      state.maxHp += 25;
+      state.hp += 25;
+    } else if (progress.hero === 'rex' && state.kind === 'flight' && state.convoy) {
+      state.convoy.hp += 30 * support.count;
+      state.convoy.maxHp += 30 * support.count;
+      state.campaignSupport = {
+        ...support,
+        text: 'Rescued fire team reinforces the transport hull.',
+      };
+    } else if (progress.hero === 'rex') {
+      state.veteranSupport = true;
+      state.supportNames = progress.operations?.['rex-ember']?.survivors || [];
+    } else if (progress.hero === 'padme') state.pickups?.push({ x: 450, y: 380 });
+  }
+  if (operationContext && progress.operations?.[operationContext.id]?.alarm && !chapter.stealth) {
+    state.reinforcementScale = (state.reinforcementScale || 1) * 0.8;
+    state.campaignAlarm = true;
+  }
+  if (chapter.allyNames)
+    for (const ally of state.allies) {
+      ally.name = chapter.allyNames[ally.id];
+      if (progress.operations?.[operationContext?.id]?.casualties?.includes(ally.name)) ally.hp = 0;
+    }
+  restoreFieldCheckpoint(state, progress.fieldCheckpoints[chapter.id]);
+  applyDeployment(progress, state, chapter, chapters);
+  if (!state.practice) applyFieldReport(state, fieldReport(progress, chapter));
+  state.assisted = preferences.assistSpeed < 1 || preferences.toggleGuard || preferences.aimAssist;
+  deployed = false;
+  commsState = { seen: new Set(), queue: [], current: null, until: 0 };
+  document.body.classList.add('in-battle');
+  setDialogArt($('pause-overlay'), chapter, 'pause-scene');
+  let prep = $('pause-overlay').querySelector('.prep-portrait');
+  if (!prep) {
+    prep = document.createElement('img');
+    prep.className = 'prep-portrait';
+    $('pause-overlay').querySelector('h2').before(prep);
+  }
+  prep.src = portraitFor(hero.id);
+  prep.alt = hero.name;
+  $('comms-portrait').src = portraitFor(hero.id);
+  $('comms-speaker').textContent = 'FIELD TRANSMISSION / ' + hero.name.toUpperCase();
+  $('campaign-lobby').hidden = true;
+  $('battle-view').hidden = false;
+  $('battle-location').textContent =
+    `${chapter.universe === 'canon' ? 'CANON-INSPIRED' : 'WHAT IF?'} / ${chapter.location} / ${chapter.routeName} / ${getDifficulty(progress.difficulty).name.toUpperCase()}`;
+  $('battle-title').textContent =
+    chapter.title +
+    (operationContext ? ` · Stage ${operationContext.stage + 1}/${parent.stages.length}` : '');
+  $('attack-label').textContent = flight
+    ? 'CANNONS'
+    : hero.id === 'rex'
+      ? 'DUAL DC-17'
+      : hero.id === 'padme'
+        ? 'BLASTER'
+        : hero.id === 'plagueis'
+          ? 'LIGHTNING'
+          : chapter.forceOnly
+            ? 'DEBRIS'
+            : ['ahsoka', 'ventress'].includes(hero.id)
+              ? 'DUAL SABERS'
+              : 'SABER';
+  $('attack-label').dataset.base = $('attack-label').textContent;
+  $('vitality-label').textContent = flight ? 'HULL' : 'VITALITY';
+  $('energy-label').textContent = flight || hero.combatStyle === 'blaster' ? 'ENERGY' : 'FORCE';
+  $('block-label').textContent = flight
+    ? 'SHIELD'
+    : hero.combatStyle === 'blaster'
+      ? 'TAKE COVER'
+      : 'BLOCK';
+  $('dash-label').textContent = flight
+    ? 'ROLL'
+    : signatureFor(hero.id, chapter, state.disciplineId).name.toUpperCase();
+  $('dash-hint').textContent =
+    `Q · ${flight ? 1.8 : signatureFor(hero.id, chapter, state.disciplineId).cooldown}s COOLDOWN`;
+  $('dash-label').dataset.base = $('dash-label').textContent;
+  $('dash-hint').dataset.base = $('dash-hint').textContent;
+  $('special-label').textContent = flight
+    ? 'MISSILE'
+    : {
+        anakin: 'FORCE PUSH',
+        maul: chapter.forceOnly ? 'FORCE' : 'SABER THROW',
+        ahsoka: chapter.forceOnly ? 'REPULSE' : 'CROSSCUT',
+        plagueis: 'SIPHON',
+        padme: 'STUN GRENADE',
+        rex: 'SQUAD COVER',
+        obiwan: 'FORCE WAVE',
+        dooku: 'LIGHTNING',
+        ventress: 'PREDATOR STRIKE',
+      }[hero.id];
+  $('special-hint').textContent = flight
+    ? 'E · 35 ENERGY'
+    : `E · ${getDiscipline(hero.id, state.disciplineId)?.specialCost || (hero.combatStyle === 'blaster' ? 45 : 55)} ${hero.combatStyle === 'blaster' ? 'ENERGY' : 'FORCE'}`;
+  $('use-label').textContent = ['decrypt', 'pursuit'].includes(chapter.mode)
+    ? 'TAP USE'
+    : chapter.mode === 'control'
+      ? 'CAPTURE'
+      : chapter.mode === 'escort'
+        ? 'FOLLOW / WAIT'
+        : chapter.protectObjective || flight
+          ? 'REPAIR'
+          : 'USE';
+  $('use-hint').textContent =
+    chapter.mode === 'decrypt'
+      ? 'TAP F · BLUE WINDOW'
+      : chapter.mode === 'pursuit'
+        ? 'TAP F · NEAR COURIER'
+        : chapter.mode === 'control'
+          ? 'HOLD F · CLEAR NODE'
+          : chapter.mode === 'escort'
+            ? 'TAP F · NEAR ALLIES'
+            : chapter.protectObjective || flight
+              ? 'HOLD F · NEAR TARGET'
+              : 'HOLD F · AT CONTROL';
+  $('utility-control').hidden = flight;
+  $('utility-label').textContent =
+    hero.id === 'rex' ? 'FIELD MEDKIT' : hero.id === 'padme' ? 'HOLODECOY' : 'GRAB / THROW';
+  $('utility-hint').textContent =
+    hero.id === 'rex'
+      ? 'R · 30 ENERGY / 12s'
+      : hero.id === 'padme'
+        ? 'R · 20 ENERGY / 8s'
+        : 'R · PICK UP / THROW';
+  $('live-health').setAttribute(
+    'aria-label',
+    flight ? 'Starfighter hull integrity' : 'Champion vitality'
+  );
+  $('live-energy').setAttribute(
+    'aria-label',
+    flight
+      ? 'Starfighter energy'
+      : hero.combatStyle === 'blaster'
+        ? 'Equipment energy'
+        : 'Force energy'
+  );
+  $('battle-help').textContent = flight
+    ? 'WASD / arrows to fly · Mouse / drag to aim · Hold fire, but watch cannon heat · Q rolls · E missiles · Shift shield · F repairs nearby transport · P pauses'
+    : hero.id === 'rex'
+      ? 'WASD / arrows to move · Mouse / drag aims dual pistols · Shift cover · E calls squad fire support · R field medkit (30 energy) · Q roll · F controls / escort'
+      : hero.id === 'padme'
+        ? 'WASD / arrows to move · Mouse / drag to aim your blaster · Shift reduces incoming damage · E stun grenade · R holodecoy · Q roll · F controls / escort commands'
+        : 'WASD / arrows to move · Mouse / drag to aim reflected bolts · E character ability · R grab a power cell, then press again to throw · Explosions can hurt you and allies · P pauses';
+  document
+    .querySelectorAll('.action-pad button')
+    .forEach((button) => (button.hidden = mini && ![' ', 'f'].includes(button.dataset.control)));
+  $('field-tools').hidden = mini || flight;
+  $('flight-tools').hidden = !flight;
+  $('stamina-panel').hidden = mini || flight;
+  $('utility-control').hidden = mini || flight;
+  $('squad-orders').hidden = mini || flight || hero.id !== 'rex';
+  if (mini) {
+    $('attack-label').textContent =
+      chapter.game === 'diplomacy'
+        ? 'CONFIRM'
+        : chapter.game === 'splice'
+          ? 'ROTATE'
+          : chapter.game === 'containment'
+            ? 'TRACK'
+            : 'JUMP';
+    document.querySelector('[data-control="f"]').hidden = !['diplomacy', 'splice'].includes(
+      chapter.game
+    );
+    document.querySelector('[data-control=" "]').hidden = chapter.game === 'containment';
+    document.querySelector('[data-control="e"]').hidden = chapter.game !== 'diplomacy';
+    if (chapter.game === 'diplomacy') $('special-label').textContent = 'REVIEW EVIDENCE';
+    $('use-label').textContent = chapter.game === 'splice' ? 'RUN SPLICE' : 'CONFIRM';
+    $('use-hint').textContent =
+      chapter.game === 'splice' ? 'F · CHECK CIRCUIT' : 'F · SELECTED RESPONSE';
+    $('vitality-label').textContent = chapter.game === 'diplomacy' ? 'CONFIDENCE' : 'INTEGRITY';
+    $('energy-label').textContent =
+      chapter.game === 'containment'
+        ? 'TRACKING'
+        : chapter.game === 'splice'
+          ? 'ACCESS'
+          : 'READINESS';
+    $('battle-help').textContent = gameControls[chapter.game];
+    $('mission-comms').hidden = true;
+  }
+  if (special) {
+    const keys = {
+      lander: [' ', 'e'],
+      fleet: [' ', 'f', 'r', 'e', 'q'],
+      overwatch: [' ', 'r', 'shift'],
+      recon: [' ', 'f', 'e'],
+      holotactics: [' ', 'f', 'e'],
+    }[state.game];
+    document
+      .querySelectorAll('.action-pad button')
+      .forEach((b) => (b.hidden = !keys.includes(b.dataset.control)));
+    $('field-tools').hidden = true;
+    $('flight-tools').hidden = true;
+    $('stamina-panel').hidden = true;
+    $('squad-orders').hidden = true;
+    if (state.game === 'fleet') {
+      $('dash-label').textContent = 'SELECT ALL';
+      $('dash-hint').textContent = 'Q · GROUP COMMAND';
+    }
+    $('utility-control').hidden = !keys.includes('r');
+    $('energy-label').textContent = {
+      lander: 'FUEL',
+      fleet: 'REPAIR ENERGY',
+      overwatch: 'FOCUS',
+      recon: 'COOLING',
+      holotactics: 'REPAIRS',
+    }[state.game];
+    $('vitality-label').textContent = {
+      lander: 'HULL',
+      fleet: 'TRANSPORT',
+      overwatch: 'CONVOY',
+      recon: 'SIGNAL SECURITY',
+      holotactics: 'PIECE VITALITY',
+    }[state.game];
+    $('attack-label').textContent = {
+      lander: 'BRAKE',
+      fleet: 'SELECT SHIP',
+      overwatch: 'FIRE',
+      recon: 'SCAN',
+      holotactics: 'SELECT PIECE',
+    }[state.game];
+    $('special-label').textContent = {
+      lander: 'GEAR',
+      fleet: 'REPAIR',
+      overwatch: '—',
+      recon: 'PULSE',
+      holotactics: 'REPAIR',
+    }[state.game];
+    $('use-label').textContent = {
+      lander: '—',
+      fleet: 'MOVE ORDER',
+      overwatch: '—',
+      recon: 'UPLOAD',
+      holotactics: 'MOVE / ATTACK',
+    }[state.game];
+    $('utility-label').textContent = state.game === 'overwatch' ? 'RELOAD' : 'FOCUS FIRE';
+    $('block-label').textContent = state.game === 'overwatch' ? 'STEADY' : '—';
+    $('battle-help').textContent = specialControls[state.game];
+    $('special-hint').textContent = 'E';
+    $('use-hint').textContent = 'F';
+    $('utility-hint').textContent = 'R';
+    $('mission-comms').hidden = true;
+  }
+  if (!mini && !special)
+    $('battle-help').textContent += ' · Holding F / USE locks movement and guard';
+  $('binding-legend').textContent = Object.entries(bindingNames)
+    .filter(([k]) => preferences.bindings[k] !== k)
+    .map(([k, name]) => name + ': ' + keyLabel(preferences.bindings[k]))
+    .join(' · ');
+  $('arena-canvas').setAttribute(
+    'aria-label',
+    mini ? gameControls[chapter.game] : $('battle-help').textContent
+  );
+  $('live-health').max = state.maxHp;
+  lastAnnouncement = '';
+  view = new ArenaView($('arena-canvas'), state, {
+    assistSpeed: preferences.assistSpeed,
+    toggleGuard: preferences.toggleGuard,
+    aimAssist: preferences.aimAssist,
+    bindings: preferences.bindings,
+    contrast: preferences.contrast,
+    shakeScale: preferences.shake,
+    effectsEnabled: preferences.effects,
+    simulate: state.practice
+      ? stepTraining
+      : special
+        ? stepSpecial
+        : mini
+          ? stepMinigame
+          : flight
+            ? stepFlight
+            : stepArena,
+    update: updateBattle,
+    finish: finishBattle,
+    pause: (paused) => {
+      if (!paused && !state.introPlayed) {
+        state.introPlayed = true;
+        $('sting-location').textContent = chapter.location;
+        $('sting-title').textContent = chapter.title;
+        if (preferences.effects) {
+          $('deploy-sting').classList.remove('play');
+          void $('deploy-sting').offsetWidth;
+          $('deploy-sting').classList.add('play');
+        }
+      }
+      if (!paused && !deployed && !state.practice) {
+        deployed = true;
+        consumeEquipment(progress, state);
+        progress = {
+          ...progress,
+          pendingRun: { heroId: state.heroId, chapterId: operationContext?.id || state.chapterId },
+        };
+        save();
+      }
+      $('pause-overlay').hidden = !paused;
+      $('mission-comms').hidden = paused || !preferences.comms;
+      $('pause-battle').textContent = paused ? 'Resume [P]' : 'Pause [P]';
+    },
+  });
+  $('pause-title').textContent = 'Ready to deploy?';
+  $('pause-copy').textContent =
+    (special ? specialControls[chapter.game] + '. ' : '') +
+    chapter.objective +
+    ' ' +
+    (special
+      ? specialControls[chapter.game]
+      : mini
+        ? gameControls[chapter.game]
+        : deploymentIntel(hero, chapter).equipment) +
+    (state.practice
+      ? ' SAFE PRACTICE: no lives or story changes.'
+      : hasUnlimitedLives(progress.difficulty)
+        ? ' STORY MODE: unlimited lives. A failed or abandoned mission can be retried. Story choices and named casualties still persist.'
+        : ' One campaign life is at stake. Failure, abandonment, or closing this deployed mission costs a life. Read the controls below.');
+  if (state.equipmentNote) $('pause-copy').textContent += ' ' + state.equipmentNote;
+  if (!state.kind)
+    $('pause-copy').textContent +=
+      ' Q · ' + signatureFor(hero.id, chapter, state.disciplineId).description;
+  $('resume-battle').textContent = 'Deploy →';
+  view.setPaused(true);
+  $('battle-view').scrollIntoView({ block: 'start', behavior: 'instant' });
+  $('resume-battle').focus({ preventScroll: true });
 }
 function updateBattle(state) {
- if(!state.practice&&state.setpiece?.ordered){const stage=checkpointStage(state),old=progress.fieldCheckpoints[state.chapterId];if(stage>(old?.routeId===state.routeId?old.stage:0)){progress.fieldCheckpoints[state.chapterId]={routeId:state.routeId,stage};save();}}
+  if (!state.practice && state.setpiece?.ordered) {
+    const stage = checkpointStage(state),
+      old = progress.fieldCheckpoints[state.chapterId];
+    if (stage > (old?.routeId === state.routeId ? old.stage : 0)) {
+      progress.fieldCheckpoints[state.chapterId] = { routeId: state.routeId, stage };
+      save();
+    }
+  }
 
- const fill=(key,value)=>document.querySelector(`[data-control="${key}"]`)?.style.setProperty('--ready-fill',String(Math.max(0,Math.min(1,value))));state.dashPeak=Math.max(state.dashPeak||1.2,state.dashCooldown||0);state.specialPeak=Math.max(state.specialPeak||1,state.specialCooldown||state.missileCooldown||0);fill('q',1-(state.dashCooldown||0)/state.dashPeak);fill('e',1-(state.specialCooldown||state.missileCooldown||0)/state.specialPeak);if(Number.isFinite(state.stamina))fill('g',state.stamina/30);
+  const fill = (key, value) =>
+    document
+      .querySelector(`[data-control="${key}"]`)
+      ?.style.setProperty('--ready-fill', String(Math.max(0, Math.min(1, value))));
+  state.dashPeak = Math.max(state.dashPeak || 1.2, state.dashCooldown || 0);
+  state.specialPeak = Math.max(
+    state.specialPeak || 1,
+    state.specialCooldown || state.missileCooldown || 0
+  );
+  fill('q', 1 - (state.dashCooldown || 0) / state.dashPeak);
+  fill('e', 1 - (state.specialCooldown || state.missileCooldown || 0) / state.specialPeak);
+  if (Number.isFinite(state.stamina)) fill('g', state.stamina / 30);
 
- musicDirector.update(combatAudio,state,preferences.sound&&preferences.music,preferences.volume);
- if(state.status==='active'&&!state.kind&&state.conversation?.requested&&!state.conversation.resolved)showFieldConversation(state);
- if(!state.practice){const found=state.enemies.map(e=>e.kind).filter(id=>Object.hasOwn(enemyGuide,id)&&!progress.discovered.includes(id));const intel=state.intelFound>0&&!progress.fieldIntel.includes(state.chapterId);if(found.length||intel){progress.discovered=[...new Set([...progress.discovered,...found])];if(intel)progress.fieldIntel.push(state.chapterId);save();}}
+  musicDirector.update(
+    combatAudio,
+    state,
+    preferences.sound && preferences.music,
+    preferences.volume
+  );
+  if (
+    state.status === 'active' &&
+    !state.kind &&
+    state.conversation?.requested &&
+    !state.conversation.resolved
+  )
+    showFieldConversation(state);
+  if (!state.practice) {
+    const found = state.enemies
+      .map((e) => e.kind)
+      .filter((id) => Object.hasOwn(enemyGuide, id) && !progress.discovered.includes(id));
+    const intel = state.intelFound > 0 && !progress.fieldIntel.includes(state.chapterId);
+    if (found.length || intel) {
+      progress.discovered = [...new Set([...progress.discovered, ...found])];
+      if (intel) progress.fieldIntel.push(state.chapterId);
+      save();
+    }
+  }
 
- if(state.stamina!==undefined){setText('live-stamina',Math.round(state.stamina));$('stamina-meter').value=state.stamina;}
- if(!state.kind){setText('hero-style-status',heroStatus(state));if(state.heroId==='padme'){setText('special-label',state.gadget.toUpperCase());}$('hero-style-button').disabled=state.heroId==='maul'&&(!!getMission(state.chapterId,state.routeId).forceOnly||!!state.saber);}
- if(!state.kind)setText('field-tools-status',`${state.mapName||''}${state.crouching?' · CROUCHED':''}${getMission(state.chapterId).stealth?' · SUSPICION '+Math.round(state.suspicion*100)+'%':''}`);
- if(state.heroId==='rex'&&state.squad?.some(u=>u.hp<=0&&['Ivo','Kest','Venn'].includes(u.name))){const r=progress.operations?.['rex-ember'];if(r){const casualties=[...new Set([...(r.casualties||[]),...state.squad.filter(u=>u.hp<=0&&['Ivo','Kest','Venn'].includes(u.name)).map(u=>u.name)])];if(casualties.length!==(r.casualties||[]).length){progress={...progress,operations:{...progress.operations,'rex-ember':{...r,casualties,survivors:r.survivors.filter(n=>!casualties.includes(n))}}};save();}}}
+  if (state.stamina !== undefined) {
+    setText('live-stamina', Math.round(state.stamina));
+    $('stamina-meter').value = state.stamina;
+  }
+  if (!state.kind) {
+    setText('hero-style-status', heroStatus(state));
+    if (state.heroId === 'padme') {
+      setText('special-label', state.gadget.toUpperCase());
+    }
+    $('hero-style-button').disabled =
+      state.heroId === 'maul' &&
+      (!!getMission(state.chapterId, state.routeId).forceOnly || !!state.saber);
+  }
+  if (!state.kind)
+    setText(
+      'field-tools-status',
+      `${state.mapName || ''}${state.crouching ? ' · CROUCHED' : ''}${getMission(state.chapterId).stealth ? ' · SUSPICION ' + Math.round(state.suspicion * 100) + '%' : ''}`
+    );
+  if (
+    state.heroId === 'rex' &&
+    state.squad?.some((u) => u.hp <= 0 && ['Ivo', 'Kest', 'Venn'].includes(u.name))
+  ) {
+    const r = progress.operations?.['rex-ember'];
+    if (r) {
+      const casualties = [
+        ...new Set([
+          ...(r.casualties || []),
+          ...state.squad
+            .filter((u) => u.hp <= 0 && ['Ivo', 'Kest', 'Venn'].includes(u.name))
+            .map((u) => u.name),
+        ]),
+      ];
+      if (casualties.length !== (r.casualties || []).length) {
+        progress = {
+          ...progress,
+          operations: {
+            ...progress.operations,
+            'rex-ember': {
+              ...r,
+              casualties,
+              survivors: r.survivors.filter((n) => !casualties.includes(n)),
+            },
+          },
+        };
+        save();
+      }
+    }
+  }
 
- if(operationContext&&state.allies?.some(a=>a.name&&a.hp<=0)){const r=progress.operations?.[operationContext.id]||{stage:operationContext.stage,choice:null,survivors:[],alarm:false};const deaths=[...new Set([...(r.casualties||[]),...state.allies.filter(a=>a.name&&a.hp<=0).map(a=>a.name)])];if(deaths.length!==(r.casualties||[]).length){progress={...progress,operations:{...progress.operations,[operationContext.id]:{...r,casualties:deaths}}};save();}}
+  if (operationContext && state.allies?.some((a) => a.name && a.hp <= 0)) {
+    const r = progress.operations?.[operationContext.id] || {
+      stage: operationContext.stage,
+      choice: null,
+      survivors: [],
+      alarm: false,
+    };
+    const deaths = [
+      ...new Set([
+        ...(r.casualties || []),
+        ...state.allies.filter((a) => a.name && a.hp <= 0).map((a) => a.name),
+      ]),
+    ];
+    if (deaths.length !== (r.casualties || []).length) {
+      progress = {
+        ...progress,
+        operations: { ...progress.operations, [operationContext.id]: { ...r, casualties: deaths } },
+      };
+      save();
+    }
+  }
 
- setText('live-hp',`${Math.ceil(state.hp)}/${state.maxHp}`);$('live-health').max=state.maxHp; $('live-health').value = state.hp;
- setText('live-force',Math.floor(state.force)); $('live-energy').value = state.force;
- const currentMission = getMission(state.chapterId, state.routeId), deadline = deploymentDeadline(missionDeadline(currentMission,state.difficultyId),currentMission,state.deadlineScale||1), remaining = Math.max(0, Math.ceil(deadline - state.time));
- setText('live-time',state.practice?'PRACTICE':`${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2,'0')}`);
- $('live-time').classList.toggle('critical', remaining <= 20);
- $('live-time').setAttribute('aria-label', `${remaining} seconds until mission failure`);
- if(state.heroId==='rex'&&state.kind!=='minigame'){for(const [i,button]of [...$('squad-orders').querySelectorAll('button')].entries()){const selected=['advance','defend','focus','suppress'][i]===(state.squadOrder||'advance');button.setAttribute('aria-pressed',String(selected));}}
- if(state.heroId==='rex'&&state.kind!=='minigame')setText('squad-order-status',`${(state.squadOrder||'advance').toUpperCase()} · ${(state.squad||[]).filter(u=>u.hp>0).length} TROOPERS ACTIVE`);
- if(state.kind==='flight')setText('flight-tools-status',`BOOST ${Math.round(state.boostFuel)}% · LOCK ${Math.round(state.lockProgress*100)}% · FLARES ${state.flareCooldown>0?Math.ceil(state.flareCooldown)+'s':'READY'}`);
- const warnings = [];if(state.setpiece)warnings.push(showcaseStatus(state));if(state.restoredStage)warnings.push('CONTROL CHECKPOINT '+state.restoredStage+' RESTORED');if(!state.kind){const action=state.interactionTarget;const names={turret:'MOUNT',door:'OPEN DOOR',medical:'HEAL',intel:'RECOVER',lights:'LIGHTS',bomb:'DISARM',relay:'CONTROL',casualty:state.casualty?.carried?'PUT DOWN':'CARRY',fragment:'COLLECT',contact:'TALK',surrender:'SECURE',courier:'CAPTURE',console:'DECRYPT',beacon:'REPAIR',escort:state.follow?'WAIT':'FOLLOW',boss:'ACTIVATE'};setText('use-label',action?names[action.type]||'USE':'USE');setText('use-hint',action?action.label:'F · NEAREST CONTEXT ACTION');document.querySelector('[data-control="f"]').setAttribute('aria-label',action?.label||'Use nearest object');if(action)warnings.push(action.label);}if(!state.kind&&fieldStatus(state))warnings.push(fieldStatus(state));
- if(state.enemyMissiles?.length)warnings.push('MISSILE LOCK · H FLARES / Q ROLL / B BOOST');
- if(state.assisted)warnings.push('ACCESSIBILITY ASSISTS ACTIVE');if(state.equipmentId&&state.equipmentId!=='none')warnings.push('EQUIPMENT: '+state.equipmentId.toUpperCase()+(state.patchUsed?' · PATCH USED':''));if(state.contract&&state.contract!=='none')warnings.push('CONTRACT: '+state.contract.toUpperCase());if(state.modifier&&state.modifier!=='none')warnings.push('MODIFIER: '+state.modifier.toUpperCase());
- if(state.stamina<25)warnings.push('LOW STAMINA · PAUSE ATTACKS TO RECOVER');if(state.heavy>0)warnings.push('HEAVY ATTACK COMMITTED');if(state.sideJobReward)warnings.push('OPTIONAL BOMBS DISARMED · SUPPLIES SECURED');
- if(state.campaignAlarm)warnings.push('OUTPOST ALARM PERSISTS · REINFORCEMENTS ACCELERATED');
- if(state.enemies.some(e=>e.kind==='commander'))warnings.push('COMMAND UNIT · ACCELERATED REINFORCEMENTS');
- if(state.campaignSupport)warnings.push(state.campaignSupport.text);
- if(operationContext)warnings.push(`OPERATION STAGE ${operationContext.stage+1} · CHECKPOINT SAVED BEFORE THIS STAGE`);
- if(state.jammed>0)warnings.push(`ION DISRUPTION · ABILITIES LOCKED ${state.jammed.toFixed(1)}s`);
- const turret=!state.kind&&state.mountedTurret!==null?state.turrets[state.mountedTurret]:null;
- if(!['minigame','special'].includes(state.kind))setText('attack-label',turret?'HEAVY CANNON':$('attack-label').dataset.base);
- if(!['minigame','special'].includes(state.kind)){setText('dash-label',turret?'DISMOUNT':$('dash-label').dataset.base);setText('dash-hint',turret?'Q · LEAVE TURRET':$('dash-hint').dataset.base);}
- if(turret)warnings.push(turret.overheated?'CANNON OVERHEATED · RELEASE FIRE':`CANNON HEAT ${Math.round(turret.heat)}% · AIM + FIRE · Q DISMOUNTS`);
- if(state.turrets?.length&&!turret)warnings.push('HEAVY TURRET · TAP F NEARBY TO MOUNT');
- if(state.interacting&&state.kind!=='minigame')warnings.push('USE HELD · MOVEMENT + GUARD LOCKED');
- if(state.kind==='special'){setText('live-situation',specialControls[state.game]);setText('live-objective',specialObjective(state));$('mission-comms').hidden=true;for(const event of state.events)if(['swing','hit','decode','enemy-shot','enemy-down'].includes(event))sound(event==='swing'?'blaster':event);return;}
- if(state.kind==='minigame'){setText('live-situation',gameControls[state.game]);setText('live-objective',minigameObjective(state));$('mission-comms').hidden=true;if(state.game==='diplomacy')setText('special-hint',`E · ${state.evidence} EVIDENCE REVIEWS`);if(state.events.includes('decode')||state.events.includes('parry'))sound('decode');if(state.events.includes('alarm'))sound('hit');return;}
- if(state.kind==='flight'){warnings.push(state.overheated?'CANNONS OVERHEATED · LET THEM COOL':`CANNON HEAT ${Math.floor(state.heat)}%`);warnings.push(currentMission.flightGoal==='escort'?`TRANSPORT INTEGRITY ${state.convoy.hp}/${state.convoy.maxHp}`:`BATTERIES REMAINING ${state.targets.filter(t=>!t.dead).length}`);if(state.ionActive)warnings.push('ION DISCHARGE · KEEP CLEAR OF THE BAND');}
- else {
- if(state.console)warnings.push(state.console.feedback>0?(state.console.accepted?'INPUT ACCEPTED':'INPUT REJECTED · TIME LOST'):`DECRYPTION INPUTS ${state.console.segments}/3`);
- if(state.courier)warnings.push(state.courier.slow>0?'COURIER SLOWED':'COURIER MOVING · CUT OFF THE ROUTE');
- if(state.beacon)warnings.push(`BEACON INTEGRITY ${state.beacon.hp}/${state.beacon.maxHp}`);
- if(currentMission.mode==='escort')warnings.push(`${state.allies.filter(a=>a.hp>0&&!a.safe).length} ALLIES IN THE FIELD`);
- if(currentMission.hazard==='security-sweep')warnings.push(state.sweepActive?'SECURITY BEAM ACTIVE · DASH ACROSS':'SECURITY SWEEP RECHARGING');
- if(state.riposte>0)warnings.push('RIPOSTE READY · RELEASE GUARD AND STRIKE');
- if(state.saber)warnings.push('SABER IN FLIGHT · GUARD UNAVAILABLE');
- if(state.decoys.length)warnings.push('HOLODECOY ACTIVE · DRAW THEIR ATTENTION');
- if(state.heldBarrel)warnings.push('POWER CELL HELD · R TO THROW');
- if (currentMission.stealth) warnings.push(state.alarm ? 'ALARM RAISED · GARRISON ACTIVE' : 'UNDETECTED · AVOID PATROL CONES');
- if (currentMission.hazard === 'breach') warnings.push(state.breachActive ? 'HULL BREACH · MOVE AGAINST THE PULL' : 'BULKHEAD PRESSURE STABLE');
- if (currentMission.hazard === 'artillery') warnings.push(state.relays.length && state.relays.every(r => r.progress >= 1) ? 'ARTILLERY SILENCED' : 'ARTILLERY ACTIVE · WATCH RED IMPACT ZONES');
- if(!turret){if(!['padme','rex'].includes(state.heroId))warnings.push(`${state.deflections} BOLTS RETURNED · ${state.manualAim ? 'MANUAL AIM SET' : 'SET AIM TO RETURN FIRE'}`);else if(state.heroId==='rex')warnings.push(`DUAL PISTOLS · ${state.squadTime>0?'SQUAD COVER '+Math.ceil(state.squadTime)+'s':'E CALLS COVER FIRE'} · MEDKIT ${state.medkitCooldown>0?Math.ceil(state.medkitCooldown)+'s':state.hp>=state.maxHp?'FULL HEALTH':state.force<30?'NEEDS 30 ENERGY':'READY'}`);else warnings.push(`BLASTER ${state.manualAim?'AIM SET':'AIM WITH MOUSE / DRAG'} · STUN + DECOY GADGETS`);}
- }
- setText('live-situation',warnings.join(' / '));
- updateComms(state,currentMission);
- const cost=state.kind==='flight'?35:heroSpecialCost(state,getDiscipline(state.heroId,state.disciplineId)||{}),cooldown=state.kind==='flight'?state.missileCooldown:state.specialCooldown;
- const ready=(state.kind!=='flight'||state.lockProgress>=1)&&!state.jammed&&!turret&&state.force>=cost&&!cooldown&&!state.saber;document.querySelector('[data-control="e"]').dataset.ready=String(ready);
- setText('special-hint',state.kind==='flight'&&state.lockProgress<1?'AIM OVER TARGET TO LOCK':state.jammed?'ION DISRUPTION':turret?'DISMOUNT TO USE':ready?`E · ${cost} ${state.kind==='flight'||['padme','rex'].includes(state.heroId)?'ENERGY':'FORCE'}`:state.saber?'WAIT FOR SABER':cooldown>0?`READY IN ${cooldown.toFixed(1)}s`:`NEEDS ${Math.ceil(cost-state.force)} ENERGY`);
- const text = state.practice?getMission(state.chapterId).objective:state.kind==='flight'?flightObjective(state):objectiveText(state); if ($('live-objective').textContent !== text) $('live-objective').textContent = text;
- const announcement = `${Math.ceil(state.hp / 25)}:${state.kills}:${state.relays.filter(r => r.progress >= 1).length}`;
- if (announcement !== lastAnnouncement) { $('battle-announcement').textContent = `Vitality ${state.hp} of ${state.maxHp}. ${text}`; lastAnnouncement = announcement; }
- for(const event of ['explosion','hit','parry','enemy-hit','dash','decode','enemy-shot'])if(state.events.includes(event))sound(event);
- if(state.events.includes('enemy-lightning'))sound('lightning');if(state.events.includes('enemy-saber'))sound('saber');
- if(state.events.includes('squad-order'))sound('order');
- if(state.events.includes('force'))sound(state.heroId==='dooku'?'lightning':'force');
- if(state.events.includes('swing'))sound(state.mountedTurret!==null||state.kind==='flight'||['rex','padme'].includes(state.heroId)?'blaster':state.heroId==='plagueis'?'lightning':getMission(state.chapterId,state.routeId).forceOnly?'force':'saber');
+  setText('live-hp', `${Math.ceil(state.hp)}/${state.maxHp}`);
+  $('live-health').max = state.maxHp;
+  $('live-health').value = state.hp;
+  setText('live-force', Math.floor(state.force));
+  $('live-energy').value = state.force;
+  const currentMission = getMission(state.chapterId, state.routeId),
+    deadline = deploymentDeadline(
+      missionDeadline(currentMission, state.difficultyId),
+      currentMission,
+      state.deadlineScale || 1
+    ),
+    remaining = Math.max(0, Math.ceil(deadline - state.time));
+  setText(
+    'live-time',
+    state.practice
+      ? 'PRACTICE'
+      : `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`
+  );
+  $('live-time').classList.toggle('critical', remaining <= 20);
+  $('live-time').setAttribute('aria-label', `${remaining} seconds until mission failure`);
+  if (state.heroId === 'rex' && state.kind !== 'minigame') {
+    for (const [i, button] of [...$('squad-orders').querySelectorAll('button')].entries()) {
+      const selected =
+        ['advance', 'defend', 'focus', 'suppress'][i] === (state.squadOrder || 'advance');
+      button.setAttribute('aria-pressed', String(selected));
+    }
+  }
+  if (state.heroId === 'rex' && state.kind !== 'minigame')
+    setText(
+      'squad-order-status',
+      `${(state.squadOrder || 'advance').toUpperCase()} · ${(state.squad || []).filter((u) => u.hp > 0).length} TROOPERS ACTIVE`
+    );
+  if (state.kind === 'flight')
+    setText(
+      'flight-tools-status',
+      `BOOST ${Math.round(state.boostFuel)}% · LOCK ${Math.round(state.lockProgress * 100)}% · FLARES ${state.flareCooldown > 0 ? Math.ceil(state.flareCooldown) + 's' : 'READY'}`
+    );
+  const warnings = [];
+  if (state.setpiece) warnings.push(showcaseStatus(state));
+  if (state.restoredStage) warnings.push('CONTROL CHECKPOINT ' + state.restoredStage + ' RESTORED');
+  if (!state.kind) {
+    const action = state.interactionTarget;
+    const names = {
+      turret: 'MOUNT',
+      door: 'OPEN DOOR',
+      medical: 'HEAL',
+      intel: 'RECOVER',
+      lights: 'LIGHTS',
+      bomb: 'DISARM',
+      relay: 'CONTROL',
+      casualty: state.casualty?.carried ? 'PUT DOWN' : 'CARRY',
+      fragment: 'COLLECT',
+      contact: 'TALK',
+      surrender: 'SECURE',
+      courier: 'CAPTURE',
+      console: 'DECRYPT',
+      beacon: 'REPAIR',
+      escort: state.follow ? 'WAIT' : 'FOLLOW',
+      boss: 'ACTIVATE',
+    };
+    setText('use-label', action ? names[action.type] || 'USE' : 'USE');
+    setText('use-hint', action ? action.label : 'F · NEAREST CONTEXT ACTION');
+    document
+      .querySelector('[data-control="f"]')
+      .setAttribute('aria-label', action?.label || 'Use nearest object');
+    if (action) warnings.push(action.label);
+  }
+  if (!state.kind && fieldStatus(state)) warnings.push(fieldStatus(state));
+  if (state.enemyMissiles?.length) warnings.push('MISSILE LOCK · H FLARES / Q ROLL / B BOOST');
+  if (state.assisted) warnings.push('ACCESSIBILITY ASSISTS ACTIVE');
+  if (state.equipmentId && state.equipmentId !== 'none')
+    warnings.push(
+      'EQUIPMENT: ' + state.equipmentId.toUpperCase() + (state.patchUsed ? ' · PATCH USED' : '')
+    );
+  if (state.contract && state.contract !== 'none')
+    warnings.push('CONTRACT: ' + state.contract.toUpperCase());
+  if (state.modifier && state.modifier !== 'none')
+    warnings.push('MODIFIER: ' + state.modifier.toUpperCase());
+  if (state.stamina < 25) warnings.push('LOW STAMINA · PAUSE ATTACKS TO RECOVER');
+  if (state.heavy > 0) warnings.push('HEAVY ATTACK COMMITTED');
+  if (state.sideJobReward) warnings.push('OPTIONAL BOMBS DISARMED · SUPPLIES SECURED');
+  if (state.campaignAlarm) warnings.push('OUTPOST ALARM PERSISTS · REINFORCEMENTS ACCELERATED');
+  if (state.enemies.some((e) => e.kind === 'commander'))
+    warnings.push('COMMAND UNIT · ACCELERATED REINFORCEMENTS');
+  if (state.campaignSupport) warnings.push(state.campaignSupport.text);
+  if (operationContext)
+    warnings.push(
+      `OPERATION STAGE ${operationContext.stage + 1} · CHECKPOINT SAVED BEFORE THIS STAGE`
+    );
+  if (state.jammed > 0)
+    warnings.push(`ION DISRUPTION · ABILITIES LOCKED ${state.jammed.toFixed(1)}s`);
+  const turret =
+    !state.kind && state.mountedTurret !== null ? state.turrets[state.mountedTurret] : null;
+  if (!['minigame', 'special'].includes(state.kind))
+    setText('attack-label', turret ? 'HEAVY CANNON' : $('attack-label').dataset.base);
+  if (!['minigame', 'special'].includes(state.kind)) {
+    setText('dash-label', turret ? 'DISMOUNT' : $('dash-label').dataset.base);
+    const signature = !state.kind
+      ? signatureFor(state.heroId, getMission(state.chapterId, state.routeId), state.disciplineId)
+      : null;
+    setText(
+      'dash-hint',
+      turret
+        ? 'Q · LEAVE TURRET'
+        : state.dashCooldown > 0
+          ? `READY IN ${state.dashCooldown.toFixed(1)}s`
+          : signature && state.force < signature.energy
+            ? `NEEDS ${signature.energy} ENERGY`
+            : $('dash-hint').dataset.base
+    );
+    document.querySelector('[data-control="q"]').dataset.ready = String(
+      !state.dashCooldown && (!signature || state.force >= signature.energy) && !state.interacting
+    );
+  }
+  if (turret)
+    warnings.push(
+      turret.overheated
+        ? 'CANNON OVERHEATED · RELEASE FIRE'
+        : `CANNON HEAT ${Math.round(turret.heat)}% · AIM + FIRE · Q DISMOUNTS`
+    );
+  if (state.turrets?.length && !turret) warnings.push('HEAVY TURRET · TAP F NEARBY TO MOUNT');
+  if (state.interacting && state.kind !== 'minigame')
+    warnings.push('USE HELD · MOVEMENT + GUARD LOCKED');
+  if (state.kind === 'special') {
+    setText('live-situation', specialControls[state.game]);
+    setText('live-objective', specialObjective(state));
+    $('mission-comms').hidden = true;
+    for (const event of state.events)
+      if (['swing', 'hit', 'decode', 'enemy-shot', 'enemy-down'].includes(event))
+        sound(event === 'swing' ? 'blaster' : event);
+    return;
+  }
+  if (state.kind === 'minigame') {
+    setText('live-situation', gameControls[state.game]);
+    setText('live-objective', minigameObjective(state));
+    $('mission-comms').hidden = true;
+    if (state.game === 'diplomacy')
+      setText('special-hint', `E · ${state.evidence} EVIDENCE REVIEWS`);
+    if (state.events.includes('decode') || state.events.includes('parry')) sound('decode');
+    if (state.events.includes('alarm')) sound('hit');
+    return;
+  }
+  if (state.kind === 'flight') {
+    warnings.push(
+      state.overheated
+        ? 'CANNONS OVERHEATED · LET THEM COOL'
+        : `CANNON HEAT ${Math.floor(state.heat)}%`
+    );
+    warnings.push(
+      currentMission.flightGoal === 'escort'
+        ? `TRANSPORT INTEGRITY ${state.convoy.hp}/${state.convoy.maxHp}`
+        : `BATTERIES REMAINING ${state.targets.filter((t) => !t.dead).length}`
+    );
+    if (state.ionActive) warnings.push('ION DISCHARGE · KEEP CLEAR OF THE BAND');
+  } else {
+    if (state.console)
+      warnings.push(
+        state.console.feedback > 0
+          ? state.console.accepted
+            ? 'INPUT ACCEPTED'
+            : 'INPUT REJECTED · TIME LOST'
+          : `DECRYPTION INPUTS ${state.console.segments}/3`
+      );
+    if (state.courier)
+      warnings.push(
+        state.courier.slow > 0 ? 'COURIER SLOWED' : 'COURIER MOVING · CUT OFF THE ROUTE'
+      );
+    if (state.beacon) warnings.push(`BEACON INTEGRITY ${state.beacon.hp}/${state.beacon.maxHp}`);
+    if (currentMission.mode === 'escort')
+      warnings.push(
+        `${state.allies.filter((a) => a.hp > 0 && !a.safe).length} ALLIES IN THE FIELD`
+      );
+    if (currentMission.hazard === 'security-sweep')
+      warnings.push(
+        state.sweepActive ? 'SECURITY BEAM ACTIVE · DASH ACROSS' : 'SECURITY SWEEP RECHARGING'
+      );
+    if (state.riposte > 0) warnings.push('RIPOSTE READY · RELEASE GUARD AND STRIKE');
+    if (state.saber) warnings.push('SABER IN FLIGHT · GUARD UNAVAILABLE');
+    if (state.decoys.length) warnings.push('HOLODECOY ACTIVE · DRAW THEIR ATTENTION');
+    if (state.heldBarrel) warnings.push('POWER CELL HELD · R TO THROW');
+    if (currentMission.stealth)
+      warnings.push(
+        state.alarm ? 'ALARM RAISED · GARRISON ACTIVE' : 'UNDETECTED · AVOID PATROL CONES'
+      );
+    if (currentMission.hazard === 'breach')
+      warnings.push(
+        state.breachActive ? 'HULL BREACH · MOVE AGAINST THE PULL' : 'BULKHEAD PRESSURE STABLE'
+      );
+    if (currentMission.hazard === 'artillery')
+      warnings.push(
+        state.relays.length && state.relays.every((r) => r.progress >= 1)
+          ? 'ARTILLERY SILENCED'
+          : 'ARTILLERY ACTIVE · WATCH RED IMPACT ZONES'
+      );
+    if (!turret) {
+      if (!['padme', 'rex'].includes(state.heroId))
+        warnings.push(
+          `${state.deflections} BOLTS RETURNED · ${state.manualAim ? 'MANUAL AIM SET' : 'SET AIM TO RETURN FIRE'}`
+        );
+      else if (state.heroId === 'rex')
+        warnings.push(
+          `DUAL PISTOLS · ${state.squadTime > 0 ? 'SQUAD COVER ' + Math.ceil(state.squadTime) + 's' : 'E CALLS COVER FIRE'} · MEDKIT ${state.medkitCooldown > 0 ? Math.ceil(state.medkitCooldown) + 's' : state.hp >= state.maxHp ? 'FULL HEALTH' : state.force < 30 ? 'NEEDS 30 ENERGY' : 'READY'}`
+        );
+      else
+        warnings.push(
+          `BLASTER ${state.manualAim ? 'AIM SET' : 'AIM WITH MOUSE / DRAG'} · STUN + DECOY GADGETS`
+        );
+    }
+  }
+  setText('live-situation', warnings.join(' / '));
+  updateComms(state, currentMission);
+  const cost =
+      state.kind === 'flight'
+        ? 35
+        : heroSpecialCost(state, getDiscipline(state.heroId, state.disciplineId) || {}),
+    cooldown = state.kind === 'flight' ? state.missileCooldown : state.specialCooldown;
+  const ready =
+    (state.kind !== 'flight' || state.lockProgress >= 1) &&
+    !state.jammed &&
+    !turret &&
+    state.force >= cost &&
+    !cooldown &&
+    !state.saber;
+  document.querySelector('[data-control="e"]').dataset.ready = String(ready);
+  setText(
+    'special-hint',
+    state.kind === 'flight' && state.lockProgress < 1
+      ? 'AIM OVER TARGET TO LOCK'
+      : state.jammed
+        ? 'ION DISRUPTION'
+        : turret
+          ? 'DISMOUNT TO USE'
+          : ready
+            ? `E · ${cost} ${state.kind === 'flight' || ['padme', 'rex'].includes(state.heroId) ? 'ENERGY' : 'FORCE'}`
+            : state.saber
+              ? 'WAIT FOR SABER'
+              : cooldown > 0
+                ? `READY IN ${cooldown.toFixed(1)}s`
+                : `NEEDS ${Math.ceil(cost - state.force)} ENERGY`
+  );
+  const text = state.practice
+    ? state.trainingHint || getMission(state.chapterId).objective
+    : state.kind === 'flight'
+      ? flightObjective(state)
+      : objectiveText(state);
+  if ($('live-objective').textContent !== text) $('live-objective').textContent = text;
+  const announcement = `${Math.ceil(state.hp / 25)}:${state.kills}:${state.relays.filter((r) => r.progress >= 1).length}`;
+  if (announcement !== lastAnnouncement) {
+    $('battle-announcement').textContent = `Vitality ${state.hp} of ${state.maxHp}. ${text}`;
+    lastAnnouncement = announcement;
+  }
+  for (const event of ['explosion', 'hit', 'parry', 'enemy-hit', 'dash', 'decode', 'enemy-shot'])
+    if (state.events.includes(event)) sound(event);
+  if (state.events.includes('enemy-lightning')) sound('lightning');
+  if (state.events.includes('enemy-saber')) sound('saber');
+  if (state.events.includes('squad-order')) sound('order');
+  if (state.events.includes('force')) sound(state.heroId === 'dooku' ? 'lightning' : 'force');
+  if (state.events.includes('swing'))
+    sound(
+      state.mountedTurret !== null ||
+        state.kind === 'flight' ||
+        ['rex', 'padme'].includes(state.heroId)
+        ? 'blaster'
+        : state.heroId === 'plagueis'
+          ? 'lightning'
+          : getMission(state.chapterId, state.routeId).forceOnly
+            ? 'force'
+            : 'saber'
+    );
 }
-$('resume-battle').onclick = () => { if (view) { $('pause-title').textContent = 'Battle paused'; $('resume-battle').textContent = 'Resume →'; view.setPaused(false); $('arena-canvas').focus({ preventScroll: true }); } };
-$('pause-battle').onclick = () => { if (view) { $('pause-title').textContent = 'Battle paused'; $('pause-copy').textContent = 'Take a breath. The battlefield will wait.'; $('resume-battle').textContent = 'Resume →'; view.setPaused(!view.paused); } };
-function finishBattle(state) {
- view.destroy();setDialogArt($('campaign-outcome'),getMission(state.chapterId,state.routeId),'outcome-scene');$('retry-battle').hidden=true;if(state.practice){$('outcome-symbol').textContent='◇';$('outcome-label').textContent='TRAINING COMPLETE';$('outcome-title').textContent='Ready for the field.';$('outcome-copy').textContent=drills[state.trainingLesson].copy;$('outcome-reward').textContent='NO LIVES SPENT · NO CAMPAIGN REWARDS';if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}).finally(()=>$('campaign-outcome').showModal());else $('campaign-outcome').showModal();return;} const context=operationContext, stageMission=getMission(state.chapterId,state.routeId), chapter = getMission(context?.id||state.chapterId,context?undefined:state.routeId), won = state.status === 'won';
- if(context&&!won&&stageMission.mode==='escort'&&state.allies.filter(a=>a.hp>0).length<2){progress=stageCheckpoint(progress,context.id,state);}
- const result=context?{...state,chapterId:context.id,routeId:'standard'}:state;
- if(context&&won){progress=stageCheckpoint(progress,context.id,state);result.reportOverride=progress.operations[context.id].metrics;save();deployed=false;if(context.stage<chapter.stages.length-1){showOperationTransition(chapter);return;}}
- progress = won ? recordVictory(progress, result) : recordDefeat(progress, result); save();
- if(context&&!won)$('save-status').textContent=progress.operations[context.id]?.failed?'The optional rescue operation is permanently lost. Named casualties remain recorded. Other campaign paths are still available.':'Stage failed. One life lost. Earlier checkpoints and your irreversible choice are retained.';
-
- $('outcome-symbol').textContent = won ? '✦' : '↶'; $('outcome-label').textContent = won ? 'CHAPTER SEALED' : progress.resolve === 0 ? 'CAMPAIGN LOST' : 'MISSION FAILED';
- $('outcome-title').textContent = won ? 'The story moves forward.' : progress.resolve === 0 ? 'No lives remain.' : state.failureReason === 'deadline' ? 'The window has closed.' : 'The war takes its toll.';
- $('outcome-report')?.remove();const metrics=document.createElement('p');metrics.id='outcome-report';metrics.className='mission-metrics';metrics.textContent=reportText(result.reportOverride||battleReport(state));$('outcome-copy').after(metrics);
- $('outcome-copy').textContent = won ? [chapter.routeOutcome, chapter.stealth ? (state.alarm ? 'The alarm was raised during the operation.' : 'You escaped without raising the alarm.') : '', chapter.victory].filter(Boolean).join(' ') : (state.failureReason === 'deadline' ? 'The mission deadline expired. Reinforcements sealed the route and the operation failed. ' : state.failureReason === 'objective' ? 'The protected objective was lost before the operation could be completed. ' : state.failureReason === 'withdrawal' ? 'You abandoned the deployed operation. The objective was lost. ' : '') + (context?(progress.operations[context.id]?.failed?'This optional rescue is permanently failed because too few named survivors remain. Continue another path; there is no unwinnable retry. ':'Retrying resumes this stage checkpoint. Earlier stages and your route choice are retained. '):'') + 'The encounter is not yet complete. Adapt your approach, protect vulnerable allies, use your character’s tools, and keep clear of incoming attacks. You can train your champion before retrying. Completed chapters and story consequences remain, but one campaign life has been lost.';
- const medals=progress.approaches[context?.id||state.chapterId]?.commendations||[];const retryId=context?.id||state.chapterId;$('retry-battle').hidden=won||!canEnter(progress,retryId);$('retry-battle').onclick=()=>{retryRequest={chapterId:retryId,routeId:context?undefined:state.routeId};$('campaign-outcome').close();};
- $('outcome-reward').textContent = won ? `${medals.length?'COMMENDATIONS: '+medals.map(id=>commendations[id].name).join(' · ')+' / ':''}+${chapter.reward} ABILITY POINTS · +${result.suppliesAward||25} SUPPLIES · THIS MISSION WILL NOT REPEAT` : `${progress.resolve} / ${getDifficulty(progress.difficulty).lives} CAMPAIGN LIVES REMAIN${progress.resolve === 0 ? ' · GAME OVER' : ' · TRAIN BEFORE RETRYING'}`;
- if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}).finally(()=>$('campaign-outcome').showModal());else $('campaign-outcome').showModal();
-}
-$('fullscreen-battle').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('battle-view').requestFullscreen();}catch{$('battle-announcement').textContent='Fullscreen is unavailable in this browser. You can continue in the normal view.';}};
-function returnToLobby() { if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});document.body.classList.remove('in-battle'); if (view) view.destroy(); view = null; $('battle-view').hidden = true; $('campaign-lobby').hidden = false; operationContext=null;practiceRequest=null;selectedChapter = nextChapter(); renderLobby(); $('campaign-tab').focus({ preventScroll: true }); }
-$('outcome-continue').onclick = () => $('campaign-outcome').close(); $('campaign-outcome').addEventListener('close',()=>{const retry=retryRequest;retryRequest=null;returnToLobby();if(retry){selectedChapter=chapters.find(c=>c.id===retry.chapterId);selectedRouteId=retry.routeId;startBattle();}});
-$('leave-battle').onclick = async () => { if(document.fullscreenElement)try{await document.exitFullscreen();}catch{} if (view) { pausedBeforeLeave = view.paused; view.setPaused(true); } $('leave-confirm').showModal(); };
-$('stay-battle').onclick = () => $('leave-confirm').close();
-$('leave-confirm').addEventListener('close', () => { if (view && !view.stopped) view.setPaused(pausedBeforeLeave); });
-$('confirm-leave').onclick = () => {
- if (deployed && view && view.state.status === 'active') {
-  const state = view.state; state.status = 'lost'; state.failureReason = 'withdrawal';
-  view.destroy(); $('leave-confirm').close(); finishBattle(state);
- } else { returnToLobby(); $('leave-confirm').close(); }
+$('resume-battle').onclick = () => {
+  if (view) {
+    $('pause-title').textContent = 'Battle paused';
+    $('resume-battle').textContent = 'Resume →';
+    view.setPaused(false);
+    $('arena-canvas').focus({ preventScroll: true });
+  }
 };
-$('new-campaign').onclick = $('game-over-new').onclick = () => $('new-campaign-dialog').showModal();
+$('pause-battle').onclick = () => {
+  if (view) {
+    $('pause-title').textContent = 'Battle paused';
+    $('pause-copy').textContent = 'Take a breath. The battlefield will wait.';
+    $('resume-battle').textContent = 'Resume →';
+    view.setPaused(!view.paused);
+  }
+};
+function finishBattle(state) {
+  view.destroy();
+  setDialogArt($('campaign-outcome'), getMission(state.chapterId, state.routeId), 'outcome-scene');
+  $('retry-battle').hidden = true;
+  if (state.practice) {
+    $('outcome-symbol').textContent = '◇';
+    $('outcome-label').textContent = 'TRAINING COMPLETE';
+    $('outcome-title').textContent = 'Ready for the field.';
+    $('outcome-copy').textContent = drills[state.trainingLesson].copy;
+    $('outcome-reward').textContent = 'NO LIVES SPENT · NO CAMPAIGN REWARDS';
+    if (document.fullscreenElement)
+      document
+        .exitFullscreen()
+        .catch(() => {})
+        .finally(() => $('campaign-outcome').showModal());
+    else $('campaign-outcome').showModal();
+    return;
+  }
+  const context = operationContext,
+    stageMission = getMission(state.chapterId, state.routeId),
+    chapter = getMission(context?.id || state.chapterId, context ? undefined : state.routeId),
+    won = state.status === 'won';
+  if (
+    context &&
+    !won &&
+    stageMission.mode === 'escort' &&
+    state.allies.filter((a) => a.hp > 0).length < 2
+  ) {
+    progress = stageCheckpoint(progress, context.id, state);
+  }
+  const result = context ? { ...state, chapterId: context.id, routeId: 'standard' } : state;
+  if (context && won) {
+    progress = stageCheckpoint(progress, context.id, state);
+    result.reportOverride = progress.operations[context.id].metrics;
+    save();
+    deployed = false;
+    if (context.stage < chapter.stages.length - 1) {
+      showOperationTransition(chapter);
+      return;
+    }
+  }
+  progress = won ? recordVictory(progress, result) : recordDefeat(progress, result);
+  save();
+  if (context && !won)
+    $('save-status').textContent = progress.operations[context.id]?.failed
+      ? 'The optional rescue operation is permanently lost. Named casualties remain recorded. Other campaign paths are still available.'
+      : hasUnlimitedLives(progress.difficulty)
+        ? 'Stage failed. Unlimited lives; earlier checkpoints and your irreversible choice are retained.'
+        : 'Stage failed. One life lost. Earlier checkpoints and your irreversible choice are retained.';
+
+  $('outcome-symbol').textContent = won ? '✦' : '↶';
+  $('outcome-label').textContent = won
+    ? 'CHAPTER SEALED'
+    : progress.resolve === 0
+      ? 'CAMPAIGN LOST'
+      : 'MISSION FAILED';
+  $('outcome-title').textContent = won
+    ? 'The story moves forward.'
+    : progress.resolve === 0
+      ? 'No lives remain.'
+      : state.failureReason === 'deadline'
+        ? 'The window has closed.'
+        : 'The war takes its toll.';
+  $('outcome-report')?.remove();
+  const metrics = document.createElement('p');
+  metrics.id = 'outcome-report';
+  metrics.className = 'mission-metrics';
+  metrics.textContent = reportText(result.reportOverride || battleReport(state));
+  $('outcome-copy').after(metrics);
+  $('outcome-copy').textContent = won
+    ? [
+        chapter.routeOutcome,
+        chapter.stealth
+          ? state.alarm
+            ? 'The alarm was raised during the operation.'
+            : 'You escaped without raising the alarm.'
+          : '',
+        chapter.victory,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : (state.failureReason === 'deadline'
+        ? 'The mission deadline expired. Reinforcements sealed the route and the operation failed. '
+        : state.failureReason === 'objective'
+          ? 'The protected objective was lost before the operation could be completed. '
+          : state.failureReason === 'withdrawal'
+            ? 'You abandoned the deployed operation. The objective was lost. '
+            : '') +
+      (context
+        ? progress.operations[context.id]?.failed
+          ? 'This optional rescue is permanently failed because too few named survivors remain. Continue another path; there is no unwinnable retry. '
+          : 'Retrying resumes this stage checkpoint. Earlier stages and your route choice are retained. '
+        : '') +
+      (hasUnlimitedLives(progress.difficulty)
+        ? 'Story mode has unlimited lives. Retry this mission or choose another available chapter. Completed chapters, choices and permanent casualties are retained.'
+        : 'The encounter is not yet complete. Adapt your approach, protect vulnerable allies, use your character’s tools, and keep clear of incoming attacks. You can train your champion before retrying. Completed chapters and story consequences remain, but one campaign life has been lost.');
+  if (won && nextFieldReport(state)) $('outcome-copy').textContent += ' ' + nextFieldReport(state);
+  const medals = progress.approaches[context?.id || state.chapterId]?.commendations || [];
+  const retryId = context?.id || state.chapterId;
+  $('retry-battle').hidden = won || !canEnter(progress, retryId);
+  $('retry-battle').onclick = () => {
+    retryRequest = { chapterId: retryId, routeId: context ? undefined : state.routeId };
+    $('campaign-outcome').close();
+  };
+  $('outcome-reward').textContent = won
+    ? `${medals.length ? 'COMMENDATIONS: ' + medals.map((id) => commendations[id].name).join(' · ') + ' / ' : ''}+${chapter.reward} ABILITY POINTS · +${result.suppliesAward || 25} SUPPLIES · THIS MISSION WILL NOT REPEAT`
+    : `${campaignLifeLabel(progress).toUpperCase()}${progress.resolve === 0 ? ' · GAME OVER' : ' · TRAIN BEFORE RETRYING'}`;
+  if (document.fullscreenElement)
+    document
+      .exitFullscreen()
+      .catch(() => {})
+      .finally(() => $('campaign-outcome').showModal());
+  else $('campaign-outcome').showModal();
+}
+$('fullscreen-battle').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await $('battle-view').requestFullscreen();
+  } catch {
+    $('battle-announcement').textContent =
+      'Fullscreen is unavailable in this browser. You can continue in the normal view.';
+  }
+};
+function returnToLobby() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  document.body.classList.remove('in-battle');
+  if (view) view.destroy();
+  view = null;
+  $('battle-view').hidden = true;
+  $('campaign-lobby').hidden = false;
+  operationContext = null;
+  practiceRequest = null;
+  selectedChapter = nextChapter();
+  renderLobby();
+  $('campaign-tab').focus({ preventScroll: true });
+}
+$('outcome-continue').onclick = () => $('campaign-outcome').close();
+$('campaign-outcome').addEventListener('close', () => {
+  const retry = retryRequest;
+  retryRequest = null;
+  returnToLobby();
+  if (retry) {
+    selectedChapter = chapters.find((c) => c.id === retry.chapterId);
+    selectedRouteId = retry.routeId;
+    startBattle();
+  }
+});
+$('leave-battle').onclick = async () => {
+  if (document.fullscreenElement)
+    try {
+      await document.exitFullscreen();
+    } catch {}
+  if (view) {
+    pausedBeforeLeave = view.paused;
+    view.setPaused(true);
+  }
+  $('leave-confirm').querySelector('.dialog-copy').textContent = hasUnlimitedLives(
+    progress.difficulty
+  )
+    ? 'Story mode has unlimited lives. Leaving ends this attempt; you can retry. Saved choices and named casualties remain. If you have not deployed yet, no mission loss is recorded.'
+    : 'Leaving a deployed mission costs one campaign life. At zero lives, the campaign is lost. If you have not pressed Deploy yet, leaving costs nothing. Pausing is safe while the page remains open.';
+  $('leave-confirm').showModal();
+};
+$('stay-battle').onclick = () => $('leave-confirm').close();
+$('leave-confirm').addEventListener('close', () => {
+  if (view && !view.stopped) view.setPaused(pausedBeforeLeave);
+});
+$('confirm-leave').onclick = () => {
+  if (deployed && view && view.state.status === 'active') {
+    const state = view.state;
+    state.status = 'lost';
+    state.failureReason = 'withdrawal';
+    view.destroy();
+    $('leave-confirm').close();
+    finishBattle(state);
+  } else {
+    returnToLobby();
+    $('leave-confirm').close();
+  }
+};
+function openNewCampaign() {
+  newCampaignWasPaused = view && !view.stopped ? view.paused : null;
+  if (view && !view.stopped) view.setPaused(true);
+  $('new-difficulty').value = progress.difficulty;
+  $('new-campaign-dialog').showModal();
+}
+for (const id of [
+  'new-campaign',
+  'new-campaign-top',
+  'new-campaign-battle',
+  'game-over-new',
+  'outcome-new',
+])
+  $(id).onclick = openNewCampaign;
+$('new-campaign-dialog').addEventListener('close', () => {
+  const paused = newCampaignWasPaused;
+  newCampaignWasPaused = null;
+  if (view && !view.stopped && paused !== null) view.setPaused(paused);
+});
 $('cancel-new').onclick = () => $('new-campaign-dialog').close();
-$('confirm-new').onclick = () => { progress = cleanProgress({difficulty:$('new-difficulty').value}); selectedChapter = nextChapter(); save(); renderLobby(); $('new-campaign-dialog').close(); };
-$('read-epilogue').onclick = () => {if(!$('epilogue-dialog').querySelector('.epilogue-portraits'))$('epilogue-title').insertAdjacentHTML('afterend',epiloguePortraits());$('epilogue-dialog').showModal();};
-$('finish-epilogue').onclick = () => { if (isStoryComplete(progress)) { progress.epilogue = true; save(); renderLobby(); } $('epilogue-dialog').close(); };
-$('export-save').onclick = () => { const blob = new Blob([JSON.stringify({ version: 2, progress }, null, 2)], { type: 'application/json' }), url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = 'outer-rim-story-save.json'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); $('save-status').textContent = 'Save exported. Keep this file to continue your story on another device.'; };
-$('import-save').onchange = async event => { const file = event.target.files[0]; if (!file) return; try { if (file.size > 2000000) throw new Error(); const data = JSON.parse(await file.text()); if (data.version !== 2 || !data.progress || !Array.isArray(data.progress.completed) || !data.progress.levels) throw new Error(); progress = cleanProgress(data.progress); selectedChapter = nextChapter(); save(); renderLobby(); $('save-status').textContent = persistence ? 'Story save imported. Your cleared chapters and consequences are restored.' : 'Imported for this session. Browser storage unavailable; keep your exported save.'; } catch { $('save-status').textContent = 'Could not import this file. Choose a version 2 Outer Rim story save. Your progress is unchanged.'; } event.target.value = ''; };
+$('confirm-new').onclick = () => {
+  newCampaignWasPaused = null;
+  if (view) view.destroy();
+  view = null;
+  deployed = false;
+  practiceRequest = null;
+  operationContext = null;
+  retryRequest = null;
+  selectedRouteId = undefined;
+  progress = cleanProgress({ difficulty: $('new-difficulty').value });
+  selectedChapter = nextChapter();
+  save();
+  for (const dialog of document.querySelectorAll('dialog[open]'))
+    if (dialog.id !== 'new-campaign-dialog') dialog.close();
+  returnToLobby();
+  $('new-campaign-dialog').close();
+  $('campaign-tab').click();
+  $('difficulty-select').focus();
+};
+$('read-epilogue').onclick = () => {
+  if (!$('epilogue-dialog').querySelector('.epilogue-portraits'))
+    $('epilogue-title').insertAdjacentHTML('afterend', epiloguePortraits());
+  $('epilogue-dialog').showModal();
+};
+$('finish-epilogue').onclick = () => {
+  if (isStoryComplete(progress)) {
+    progress.epilogue = true;
+    save();
+    renderLobby();
+  }
+  $('epilogue-dialog').close();
+};
+$('export-save').onclick = () => {
+  const blob = new Blob([JSON.stringify({ version: 2, progress }, null, 2)], {
+      type: 'application/json',
+    }),
+    url = URL.createObjectURL(blob),
+    a = document.createElement('a');
+  a.href = url;
+  a.download = 'outer-rim-story-save.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  $('save-status').textContent =
+    'Save exported. Keep this file to continue your story on another device.';
+};
+$('import-save').onchange = async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 2000000) throw new Error();
+    const data = JSON.parse(await file.text());
+    if (
+      data.version !== 2 ||
+      !data.progress ||
+      !Array.isArray(data.progress.completed) ||
+      !data.progress.levels
+    )
+      throw new Error();
+    progress = cleanProgress(data.progress);
+    selectedChapter = nextChapter();
+    save();
+    renderLobby();
+    $('save-status').textContent = persistence
+      ? 'Story save imported. Your cleared chapters and consequences are restored.'
+      : 'Imported for this session. Browser storage unavailable; keep your exported save.';
+  } catch {
+    $('save-status').textContent =
+      'Could not import this file. Choose a version 2 Outer Rim story save. Your progress is unchanged.';
+  }
+  event.target.value = '';
+};
 renderLobby();
 
-if (interrupted) $('save-status').textContent = `The previous deployed mission was interrupted. One campaign life was lost. ${progress.resolve} / ${getDifficulty(progress.difficulty).lives} lives remain.`;
+if (interrupted)
+  $('save-status').textContent = hasUnlimitedLives(progress.difficulty)
+    ? 'The previous deployed mission was interrupted. Story mode has unlimited lives; you can retry.'
+    : `The previous deployed mission was interrupted. One campaign life was lost. ${campaignLifeLabel(progress)}.`;
 
-function operationBriefing(operation){const r=progress.operations?.[operation.id]||{stage:0};return `<div class="operation-plan"><p class="eyebrow">MULTI-STAGE ADVENTURE / CHECKPOINT ${r.stage+1}</p>${operation.stages.map((entry,i)=>`<p class="${i<r.stage?'stage-done':i===r.stage?'stage-current':''}"><b>${i<r.stage?'✓':i+1}</b> ${entry.mission?missionThumb(getMission(entry.mission),'stage-image'):heroThumb(operation.hero,'stage-image')} ${entry.mission?getMission(entry.mission).title:'IRREVERSIBLE CHOICE: people or intelligence'}</p>`).join('')}<small>Defeat costs a life and retries the current stage. Between-stage checkpoints are safe to leave. Choices cannot be changed after confirmation.</small>${r.choice?`<p>COMMITTED ROUTE: ${operation.choices[r.choice].name}</p>`:''}</div>`;}
-function showOperationTransition(operation){setDialogArt($('operation-dialog'),operation);deployed=false;$('operation-label').textContent='CHECKPOINT SAVED / '+operation.title;const r=progress.operations?.[operation.id]||{stage:0};const choosing=r.stage===operation.choiceAfter+1&&!r.choice;$('operation-title').textContent=choosing?'One route. Real consequences.':'Stage secured.';$('operation-copy').textContent=choosing?operation.choicePrompt:'Your checkpoint is saved. Continuing starts a new deployment at the next stage; leaving here costs no life.';$('operation-choices').innerHTML=choosing?Object.entries(operation.choices).map(([id,c])=>`<button class="operation-choice" data-operation-choice="${id}"><strong>${c.name}</strong><span>${c.description}</span><small>Confirm this permanent choice →</small></button>`).join(''):'';$('operation-next').hidden=choosing;$('operation-next').onclick=()=>{$('operation-dialog').close();selectedChapter=chapters.find(c=>c.id===operation.id);startBattle();};$('operation-choices').querySelectorAll('button').forEach(button=>button.onclick=()=>{progress=chooseOperation(progress,operation.id,button.dataset.operationChoice);save();showOperationTransition(operation);});$('operation-lobby').onclick=()=>{$('operation-dialog').close();returnToLobby();};if(!$('operation-dialog').open){if(document.fullscreenElement)document.exitFullscreen().catch(()=>{}).finally(()=>$('operation-dialog').showModal());else $('operation-dialog').showModal();}}
+function operationBriefing(operation) {
+  const r = progress.operations?.[operation.id] || { stage: 0 };
+  return `<div class="operation-plan"><p class="eyebrow">MULTI-STAGE ADVENTURE / CHECKPOINT ${r.stage + 1}</p>${operation.stages.map((entry, i) => `<p class="${i < r.stage ? 'stage-done' : i === r.stage ? 'stage-current' : ''}"><b>${i < r.stage ? '✓' : i + 1}</b> ${entry.mission ? missionThumb(getMission(entry.mission), 'stage-image') : heroThumb(operation.hero, 'stage-image')} ${entry.mission ? getMission(entry.mission).title : 'IRREVERSIBLE CHOICE: people or intelligence'}</p>`).join('')}<small>${hasUnlimitedLives(progress.difficulty) ? 'Story mode has unlimited lives; defeat retries the current stage.' : 'Defeat costs a life and retries the current stage.'} Between-stage checkpoints are safe to leave. Choices cannot be changed after confirmation.</small>${r.choice ? `<p>COMMITTED ROUTE: ${operation.choices[r.choice].name}</p>` : ''}</div>`;
+}
+function showOperationTransition(operation) {
+  setDialogArt($('operation-dialog'), operation);
+  deployed = false;
+  $('operation-label').textContent = 'CHECKPOINT SAVED / ' + operation.title;
+  const r = progress.operations?.[operation.id] || { stage: 0 };
+  const choosing = r.stage === operation.choiceAfter + 1 && !r.choice;
+  $('operation-title').textContent = choosing ? 'One route. Real consequences.' : 'Stage secured.';
+  $('operation-copy').textContent = choosing
+    ? operation.choicePrompt
+    : 'Your checkpoint is saved. Continuing starts a new deployment at the next stage; leaving here costs no life.';
+  $('operation-choices').innerHTML = choosing
+    ? Object.entries(operation.choices)
+        .map(
+          ([id, c]) =>
+            `<button class="operation-choice" data-operation-choice="${id}"><strong>${c.name}</strong><span>${c.description}</span><small>Confirm this permanent choice →</small></button>`
+        )
+        .join('')
+    : '';
+  $('operation-next').hidden = choosing;
+  $('operation-next').onclick = () => {
+    $('operation-dialog').close();
+    selectedChapter = chapters.find((c) => c.id === operation.id);
+    startBattle();
+  };
+  $('operation-choices')
+    .querySelectorAll('button')
+    .forEach(
+      (button) =>
+        (button.onclick = () => {
+          progress = chooseOperation(progress, operation.id, button.dataset.operationChoice);
+          save();
+          showOperationTransition(operation);
+        })
+    );
+  $('operation-lobby').onclick = () => {
+    $('operation-dialog').close();
+    returnToLobby();
+  };
+  if (!$('operation-dialog').open) {
+    if (document.fullscreenElement)
+      document
+        .exitFullscreen()
+        .catch(() => {})
+        .finally(() => $('operation-dialog').showModal());
+    else $('operation-dialog').showModal();
+  }
+}
 
-$('operation-dialog').addEventListener('cancel',event=>{event.preventDefault();$('operation-dialog').close();returnToLobby();});
+$('operation-dialog').addEventListener('cancel', (event) => {
+  event.preventDefault();
+  $('operation-dialog').close();
+  returnToLobby();
+});
 
-$('training-hub-button').onclick=()=>{$('training-drills').innerHTML=Object.entries(drills).map(([id,d])=>`<button class="operation-choice" data-drill="${id}">${heroThumb(id==='squad'?'rex':id==='reflect'&&['rex','padme'].includes(progress.hero)?'anakin':progress.hero,'drill-image')}<strong>${d.name}</strong><span>${d.copy}</span></button>`).join('');$('training-drills').querySelectorAll('button').forEach(button=>button.onclick=()=>{let hero=progress.hero;const lesson=button.dataset.drill;if(lesson==='squad')hero='rex';if(lesson==='reflect'&&['rex','padme'].includes(hero))hero='anakin';practiceRequest={hero,lesson};$('training-hub').close();startBattle();});$('training-hub').showModal();};
+$('training-hub-button').onclick = () => {
+  $('training-drills').innerHTML = Object.entries(drills)
+    .map(
+      ([id, d]) =>
+        `<button class="operation-choice" data-drill="${id}">${heroThumb(id === 'squad' ? 'rex' : id === 'reflect' && ['rex', 'padme'].includes(progress.hero) ? 'anakin' : progress.hero, 'drill-image')}<strong>${d.name}</strong><span>${d.copy}</span></button>`
+    )
+    .join('');
+  $('training-drills')
+    .querySelectorAll('button')
+    .forEach(
+      (button) =>
+        (button.onclick = () => {
+          let hero = progress.hero;
+          const lesson = button.dataset.drill;
+          if (lesson === 'squad') hero = 'rex';
+          if (lesson === 'reflect' && ['rex', 'padme'].includes(hero)) hero = 'anakin';
+          practiceRequest = { hero, lesson };
+          $('training-hub').close();
+          startBattle();
+        })
+    );
+  $('training-hub').showModal();
+};
 
-function applyChapterFilter(){const query=$('chapter-search').value.toLowerCase().trim();for(const button of $('chapter-track').querySelectorAll('button')){const m=getMission(button.dataset.chapter);button.hidden=!!(query&&!`${m.title} ${m.location}`.toLowerCase().includes(query))||$('hide-cleared').checked&&progress.completed.includes(m.id);}}
-$('chapter-search').oninput=applyChapterFilter;$('hide-cleared').onchange=applyChapterFilter;
-$('field-guide-button').onclick=()=>{$('enemy-guide-entries').innerHTML=Object.entries(enemyGuide).map(([id,e])=>`<article class="guide-entry"><h3>${progress.discovered.includes(id)?e.name:'Unidentified opposition'}</h3><p>${progress.discovered.includes(id)?e.counter:'Encounter this unit in the field to record its tactics.'}</p></article>`).join('');$('enemy-guide-entries').insertAdjacentHTML('beforeend',bossGallery());$('enemy-field-guide').showModal();};
-function renderBindings(){$('keybinding-editor').innerHTML=Object.entries(bindingNames).map(([key,name])=>`<label>${name}<select data-bind="${key}">${bindingOptions.map(value=>`<option value="${value}" ${preferences.bindings[key]===value?'selected':''}>${keyLabel(value)}</option>`).join('')}</select></label>`).join('');$('keybinding-editor').querySelectorAll('select').forEach(select=>select.onchange=()=>{const values={...preferences.bindings,[select.dataset.bind]:select.value};if(new Set(Object.values(values)).size!==Object.values(values).length){$('binding-status').textContent='That key is assigned to another action. Change its existing assignment first.';renderBindings();return;}preferences.bindings=values;if(view){view.bindings=values;view.keys.clear();view.taps.clear();}savePreferences();$('binding-status').textContent='Bindings saved.';});}
-$('reset-bindings').onclick=()=>{preferences.bindings={...defaultBindings};if(view)view.bindings=preferences.bindings;savePreferences();renderBindings();};
-$('volume-preference').oninput=()=>{preferences.volume=Number($('volume-preference').value);combatAudio.volume=preferences.volume;savePreferences();};$('shake-preference').oninput=()=>{preferences.shake=Number($('shake-preference').value);if(view)view.shakeScale=preferences.shake;savePreferences();};
-if(loadedChronicle.recovered)$('save-status').textContent='Recovered the latest valid chronicle from its automatic backup. Pending deployments still cost a life.';
+function applyChapterFilter() {
+  const query = $('chapter-search').value.toLowerCase().trim();
+  for (const button of $('chapter-track').querySelectorAll('button')) {
+    const m = getMission(button.dataset.chapter);
+    button.hidden =
+      !!(query && !`${m.title} ${m.location}`.toLowerCase().includes(query)) ||
+      ($('hide-cleared').checked && progress.completed.includes(m.id));
+  }
+}
+$('chapter-search').oninput = applyChapterFilter;
+$('hide-cleared').onchange = applyChapterFilter;
+$('field-guide-button').onclick = () => {
+  $('enemy-guide-entries').innerHTML = Object.entries(enemyGuide)
+    .map(
+      ([id, e]) =>
+        `<article class="guide-entry" data-enemy-reference="${id}"><h3>${progress.discovered.includes(id) ? e.name : 'Unidentified opposition'}</h3><p>${progress.discovered.includes(id) ? e.counter : 'Encounter this unit in the field to record its tactics.'}</p></article>`
+    )
+    .join('');
+  renderEnemyReferences($('enemy-guide-entries'), progress.discovered);
+  $('enemy-guide-entries').insertAdjacentHTML('beforeend', bossGallery());
+  $('enemy-field-guide').showModal();
+};
+function renderBindings() {
+  $('keybinding-editor').innerHTML = Object.entries(bindingNames)
+    .map(
+      ([key, name]) =>
+        `<label>${name}<select data-bind="${key}">${bindingOptions.map((value) => `<option value="${value}" ${preferences.bindings[key] === value ? 'selected' : ''}>${keyLabel(value)}</option>`).join('')}</select></label>`
+    )
+    .join('');
+  $('keybinding-editor')
+    .querySelectorAll('select')
+    .forEach(
+      (select) =>
+        (select.onchange = () => {
+          const values = { ...preferences.bindings, [select.dataset.bind]: select.value };
+          if (new Set(Object.values(values)).size !== Object.values(values).length) {
+            $('binding-status').textContent =
+              'That key is assigned to another action. Change its existing assignment first.';
+            renderBindings();
+            return;
+          }
+          preferences.bindings = values;
+          if (view) {
+            view.bindings = values;
+            view.keys.clear();
+            view.taps.clear();
+          }
+          savePreferences();
+          $('binding-status').textContent = 'Bindings saved.';
+        })
+    );
+}
+$('reset-bindings').onclick = () => {
+  preferences.bindings = { ...defaultBindings };
+  if (view) view.bindings = preferences.bindings;
+  savePreferences();
+  renderBindings();
+};
+$('volume-preference').oninput = () => {
+  preferences.volume = Number($('volume-preference').value);
+  combatAudio.volume = preferences.volume;
+  savePreferences();
+};
+$('shake-preference').oninput = () => {
+  preferences.shake = Number($('shake-preference').value);
+  if (view) view.shakeScale = preferences.shake;
+  savePreferences();
+};
+if (loadedChronicle.recovered)
+  $('save-status').textContent =
+    'Recovered the latest valid chronicle from its automatic backup. ' +
+    (hasUnlimitedLives(progress.difficulty)
+      ? 'Story mode has unlimited lives.'
+      : 'Pending deployments still cost a life.');
 
-function showFieldConversation(state){if($('field-conversation').open)return;setDialogArt($('field-conversation'),getMission(state.chapterId,state.routeId));$('field-conversation').querySelector('h2').textContent='A minute before the next wave.';$('field-conversation').querySelector('p:not(.eyebrow)').textContent='The local caretaker can lead you to a treatment shelter, or share a service route that delays the next patrol. This affects this deployment only.';$('field-conversation').querySelector('[data-talk="route"]').textContent='Use the service route · +35 energy, scan, delay reinforcements';$('field-conversation').querySelector('[data-talk="shelter"]').textContent='Find shelter · heal 30 vitality';if(state.setpiece?.type==='evac'){$('field-conversation').querySelector('h2').textContent='Twelve seconds without gunfire.';$('field-conversation').querySelector('p:not(.eyebrow)').textContent='A local security officer offers a twelve-second ceasefire in return for the seized cargo manifest. Attacking breaks the agreement. Or retain the manifest and take medical supplies.';$('field-conversation').querySelector('[data-talk="route"]').textContent='Surrender the manifest · twelve-second ceasefire';$('field-conversation').querySelector('[data-talk="shelter"]').textContent='Keep the manifest · heal 30 vitality';}view.setPaused(true);$('field-conversation').querySelectorAll('[data-talk]').forEach(b=>b.onclick=()=>{resolveConversation(state,b.dataset.talk);$('field-conversation').close();view.setPaused(false);});$('field-conversation').showModal();}
-$('field-conversation').addEventListener('cancel',e=>{e.preventDefault();if(view){view.state.conversation.requested=false;$('field-conversation').close();}});
+function showFieldConversation(state) {
+  if ($('field-conversation').open) return;
+  setDialogArt($('field-conversation'), getMission(state.chapterId, state.routeId));
+  $('field-conversation').querySelector('h2').textContent = 'A minute before the next wave.';
+  $('field-conversation').querySelector('p:not(.eyebrow)').textContent =
+    'The local caretaker can lead you to a treatment shelter, or share a service route that delays the next patrol. This affects this deployment only.';
+  $('field-conversation').querySelector('[data-talk="route"]').textContent =
+    'Use the service route · +35 energy, scan, delay reinforcements';
+  $('field-conversation').querySelector('[data-talk="shelter"]').textContent =
+    'Find shelter · heal 30 vitality';
+  if (state.setpiece?.type === 'evac') {
+    $('field-conversation').querySelector('h2').textContent = 'Twelve seconds without gunfire.';
+    $('field-conversation').querySelector('p:not(.eyebrow)').textContent =
+      'A local security officer offers a twelve-second ceasefire in return for the seized cargo manifest. Attacking breaks the agreement. Or retain the manifest and take medical supplies.';
+    $('field-conversation').querySelector('[data-talk="route"]').textContent =
+      'Surrender the manifest · twelve-second ceasefire';
+    $('field-conversation').querySelector('[data-talk="shelter"]').textContent =
+      'Keep the manifest · heal 30 vitality';
+  }
+  view.setPaused(true);
+  $('field-conversation')
+    .querySelectorAll('[data-talk]')
+    .forEach(
+      (b) =>
+        (b.onclick = () => {
+          resolveConversation(state, b.dataset.talk);
+          $('field-conversation').close();
+          view.setPaused(false);
+        })
+    );
+  $('field-conversation').showModal();
+}
+$('field-conversation').addEventListener('cancel', (e) => {
+  e.preventDefault();
+  if (view) {
+    view.state.conversation.requested = false;
+    $('field-conversation').close();
+  }
+});
 
-const chronicleTools=installChronicleTools({getProgress:()=>progress,getView:()=>view});$('chronicle-tools-button').onclick=chronicleTools.openArchive;$('photo-mode-button').onclick=chronicleTools.openPhoto;
-for(const [id,key] of [['assist-speed','assistSpeed'],['toggle-guard','toggleGuard'],['aim-assist','aimAssist']])$(id).onchange=()=>{preferences[key]=key==='assistSpeed'?Number($(id).value):$(id).checked;if(view){view[key]=preferences[key];view.guardLatched=false;view.state.assisted=true;}savePreferences();};
+const chronicleTools = installChronicleTools({ getProgress: () => progress, getView: () => view });
+$('chronicle-tools-button').onclick = chronicleTools.openArchive;
+$('photo-mode-button').onclick = chronicleTools.openPhoto;
+for (const [id, key] of [
+  ['assist-speed', 'assistSpeed'],
+  ['toggle-guard', 'toggleGuard'],
+  ['aim-assist', 'aimAssist'],
+])
+  $(id).onchange = () => {
+    preferences[key] = key === 'assistSpeed' ? Number($(id).value) : $(id).checked;
+    if (view) {
+      view[key] = preferences[key];
+      view.guardLatched = false;
+      view.state.assisted = true;
+    }
+    savePreferences();
+  };

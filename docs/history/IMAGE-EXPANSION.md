@@ -21,8 +21,8 @@ Locations without a downloaded landscape use their protagonist portrait in recor
 
 ## Sources and presentation
 
-- [Portrait credits](assets/portraits/CREDITS.md) and [revision-pinned source manifest](assets/portraits/sources.json).
-- [Landscape credits](assets/locations/CREDITS.md) and [revision-pinned source manifest](assets/locations/sources.json).
+- [Portrait credits](../../assets/portraits/CREDITS.md) and [revision-pinned source manifest](../../assets/portraits/sources.json).
+- [Landscape credits](../../assets/locations/CREDITS.md) and [revision-pinned source manifest](../../assets/locations/sources.json).
 - All imagery is local; no remote hotlink is required during play.
 - Noncritical thumbnails use lazy loading and asynchronous decoding. Ground location images are shared through an in-memory cache.
 - Card illustration framing uses CSS `object-view-box`; unsupported browsers show the original full card rather than a broken image.
@@ -35,3 +35,9 @@ JavaScript syntax checks and `git diff --check` passed. All 15 sourced portrait/
 Chromium browser exploration opened the nine-character roster, four-location gallery and Geonosis full-size viewer; the four-opponent reference gallery; six training-drill portraits; Geonosis briefing and deployed arena; mobile preparation/pause; photo preview; mission withdrawal and result; an adventure checkpoint/choice dialog; and the six-character epilogue strip. It reported zero failed requests and zero page errors. Loaded roster, gallery and guide images had no decode failures. The 390px viewport had no horizontal overflow.
 
 A separate browser inspection used temporary saved records to inspect completed-chapter and mission-loss thumbnails, recovered fragment imagery, timeline selection/playback, source-context images, three route portraits, the Dooku dossier, a saved-adventure shortcut and the closed-chronicle portrait. It reported no page errors; the closed-chronicle mobile layout had no horizontal overflow. These seeded-record inspections are UI transition reviews, not earned playthroughs or proof of gameplay balance. This pass did not change sound or campaign simulation rules.
+
+## Local follow-up: portrait inspection
+
+Nine keyboard-accessible Holocron portrait buttons open the artwork viewer. Zoom and fit controls provide scrollable inspection; card illustrations also offer their full source, including original credits. The viewer selects the portrait or location source manifest as appropriate and displays the source pixel dimensions. Closing returns focus to the opener. Downloaded image failures fall back to original local SVG artwork without retry loops; subsequent loads can recover. No campaign behavior changes.
+
+The Chromium review opened the Plagueis portrait, switched to the full source, zoomed and scrolled, closed with Escape and verified restored focus, opened a mobile portrait and Geonosis landscape, and simulated a missing Anakin download. The fallback SVG loaded, no page errors occurred, and the 390px viewport had no horizontal overflow. JavaScript syntax and whitespace checks passed. This follow-up remains local and unpushed.

@@ -1,10 +1,49 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0c1014"><meta name="description" content="A Clone Wars tactical fan game. Play nine characters including Rex, Obi-Wan, Dooku and Ventress across 87 chapters, master real-time lightsaber combat, and explore a lore holocron."><title>Outer Rim — Shadows of the Clone Wars</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c1014'/%3E%3Cpath d='M50 12L86 80H14Z' fill='none' stroke='%23e9b872' stroke-width='7'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="campaign.css"><link rel="stylesheet" href="visual.css"></head>
-<body>
-<a href="#main" class="skip-link">Skip to game</a>
-<header><a class="brand" href="./" aria-label="Outer Rim home"><span class="brand-mark" aria-hidden="true">◭</span><span>OUTER RIM<small>CLONE WARS CHRONICLES</small></span></a><nav aria-label="Main navigation"><button class="nav-active" id="campaign-tab" aria-current="page">Campaign</button><button id="journal-tab">War Journal</button><button id="codex-tab">The Holocron</button></nav><div class="connection"><i></i> HOLOTACTICAL ARCHIVE <span> // </span><time id="clock"></time></div></header>
-<main id="main"><section id="campaign-view" aria-label="Clone Wars campaign"></section><section id="journal-view" aria-label="Persistent war journal" hidden></section><section id="codex-view" aria-label="Lore holocron" hidden></section></main>
-<footer><span>OUTER RIM <b>·</b> UNOFFICIAL STAR WARS FAN PROJECT</span><button id="help-button">How to play <span>?</span></button><span>CLONE WARS CHRONICLES <span class="gold" aria-hidden="true">✦</span></span></footer>
-<script type="module" src="app.js"></script><script type="module" src="campaign-ui.js"></script>
-</body></html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1014" />
+    <meta
+      name="description"
+      content="A Clone Wars tactical fan game. Play nine characters including Rex, Obi-Wan, Dooku and Ventress across 87 chapters, master real-time lightsaber combat, and explore a lore holocron."
+    />
+    <title>Outer Rim — Shadows of the Clone Wars</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c1014'/%3E%3Cpath d='M50 12L86 80H14Z' fill='none' stroke='%23e9b872' stroke-width='7'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="campaign.css" />
+    <link rel="stylesheet" href="visual.css" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to game</a>
+    <header>
+      <a class="brand" href="./" aria-label="Outer Rim home"
+        ><span class="brand-mark" aria-hidden="true">◭</span
+        ><span>OUTER RIM<small>CLONE WARS CHRONICLES</small></span></a
+      >
+      <nav aria-label="Main navigation">
+        <button class="nav-active" id="campaign-tab" aria-current="page">Campaign</button
+        ><button id="journal-tab">War Journal</button><button id="codex-tab">The Holocron</button
+        ><button id="new-campaign-top">New campaign</button>
+      </nav>
+      <div class="connection">
+        <i></i> HOLOTACTICAL ARCHIVE <span> // </span><time id="clock"></time>
+      </div>
+    </header>
+    <main id="main">
+      <section id="campaign-view" aria-label="Clone Wars campaign"></section>
+      <section id="journal-view" aria-label="Persistent war journal" hidden></section>
+      <section id="codex-view" aria-label="Lore holocron" hidden></section>
+    </main>
+    <footer>
+      <span>OUTER RIM <b>·</b> UNOFFICIAL STAR WARS FAN PROJECT</span
+      ><button id="help-button">How to play <span>?</span></button
+      ><span>CLONE WARS CHRONICLES <span class="gold" aria-hidden="true">✦</span></span>
+    </footer>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="campaign-ui.js"></script>
+  </body>
+</html>
