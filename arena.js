@@ -37,7 +37,7 @@ export function createArena(heroId, chapterId, level = 0, routeId, difficultyId 
  if (!hero || !chapter || chapter.hero !== heroId || !Number.isInteger(level) || level < 0 || level > 3) throw new Error('Invalid arena setup');
  const discipline=level>=1?getDiscipline(heroId,disciplineId):null;
  const maxHp = (discipline?.healthBonus||0)+Math.round((hero.health * 1.6 + level * 20) * (chapter.vitalityScale || 1));
- return { heroId, chapterId, level, disciplineId:discipline?.id||null, riposte:0,squadTime:0,squadClock:0,medkitCooldown:0,lightning:0, texts:[], streak:0, maxStreak:0, streakClock:0, difficultyId:getDifficulty(difficultyId).id, enemyBombs:[], courier:chapter.mode==='pursuit'?{x:110,y:100,waypoint:0,slow:0,captured:false}:null, console:chapter.mode==='decrypt'?{x:450,y:135,segments:0,misses:0,feedback:0,accepted:false}:null, combo:0, guardTime:0, specialCooldown:0, decoyCooldown:0, crosscut:0, crosscutHits:[], saber:null, grenades:[], decoys:[], allies: chapter.mode === 'escort' ? [0,1,2].map(i=>({x:100+i*25,y:470,hp:100,maxHp:100,waypoint:0,safe:false,id:i,invulnerable:0})) : [], follow:true, useHeld:false, grabHeld:false, repairCooldown:0, beacon:chapter.protectObjective?{x:450,y:235,hp:240,maxHp:240,invulnerable:0}:null, barrels: [{x:350,y:300,vx:0,vy:0,held:false,dead:false},{x:745,y:340,vx:0,vy:0,held:false,dead:false}], heldBarrel:null, sweepX:0, sweepActive:false, routeId: chapter.routeId, manualAim: false, deflections: 0, alarm: false, strikes: [], artilleryClock: 2.5, breachActive: false, status: 'active', time: 0, hp: maxHp, maxHp, force: 100, x: 450, y: 420, angle: -Math.PI / 2, swing: 0, cooldown: 0, dash: 0, dashCooldown: 0, invulnerable: 0, push: 0, block: false, kills: 0, spawned: 0, spawnClock: 0, hit: 0, enemies: [], bullets: [], particles: [], pickups: [], relays: ['sabotage','control'].includes(chapter.mode) ? (chapter.relayPoints || relayLayouts[chapter.id] || []).map(relay => ({ ...relay, progress: 0, contested:false, fireClock:0 })) : [], obstacles: layouts[chapter.backdrop] || layouts.city, extraction: { ...(chapter.exit || extractionPoints[chapter.id] || { x: 450, y: 495 }) }, events: [], seed: chapterId.split('').reduce((sum, letter) => sum + letter.charCodeAt(0), 0) };
+ return { heroId, chapterId, level, disciplineId:discipline?.id||null, mountedTurret:null,turretKills:0,turretExitHeld:false,turrets:(chapter.turretPoints||[]).map(p=>({...p,heat:0,overheated:false,cooldown:0})),riposte:0,squadTime:0,squadClock:0,medkitCooldown:0,lightning:0, texts:[], streak:0, maxStreak:0, streakClock:0, difficultyId:getDifficulty(difficultyId).id, enemyBombs:[], courier:chapter.mode==='pursuit'?{x:110,y:100,waypoint:0,slow:0,captured:false}:null, console:chapter.mode==='decrypt'?{x:450,y:135,segments:0,misses:0,feedback:0,accepted:false}:null, combo:0, guardTime:0, specialCooldown:0, decoyCooldown:0, crosscut:0, crosscutHits:[], saber:null, grenades:[], decoys:[], allies: chapter.mode === 'escort' ? [0,1,2].map(i=>({x:100+i*25,y:470,hp:100,maxHp:100,waypoint:0,safe:false,id:i,invulnerable:0})) : [], follow:true, useHeld:false, grabHeld:false, repairCooldown:0, beacon:chapter.protectObjective?{x:450,y:235,hp:240,maxHp:240,invulnerable:0}:null, barrels: [{x:350,y:300,vx:0,vy:0,held:false,dead:false},{x:745,y:340,vx:0,vy:0,held:false,dead:false}], heldBarrel:null, sweepX:0, sweepActive:false, routeId: chapter.routeId, manualAim: false, deflections: 0, alarm: false, strikes: [], artilleryClock: 2.5, breachActive: false, status: 'active', time: 0, hp: maxHp, maxHp, force: 100, x: 450, y: 420, angle: -Math.PI / 2, swing: 0, cooldown: 0, dash: 0, dashCooldown: 0, invulnerable: 0, push: 0, block: false, kills: 0, spawned: 0, spawnClock: 0, hit: 0, enemies: [], bullets: [], particles: [], pickups: [], relays: ['sabotage','control'].includes(chapter.mode) ? (chapter.relayPoints || relayLayouts[chapter.id] || []).map(relay => ({ ...relay, progress: 0, contested:false, fireClock:0 })) : [], obstacles: layouts[chapter.backdrop] || layouts.city, extraction: { ...(chapter.exit || extractionPoints[chapter.id] || { x: 450, y: 495 }) }, events: [], seed: chapterId.split('').reduce((sum, letter) => sum + letter.charCodeAt(0), 0) };
 }
 function random(state) { state.seed = (state.seed * 1664525 + 1013904223) >>> 0; return state.seed / 4294967296; }
 function blocked(x, y, radius, obstacles) {
@@ -103,21 +103,28 @@ export function stepArena(state, input, elapsed) {
  if (state.time >= missionDeadline(chapter,state.difficultyId)) { state.status = 'lost'; state.failureReason = 'deadline'; state.events.push('deadline'); return state; }
  for (const key of ['cooldown', 'dash', 'dashCooldown', 'invulnerable', 'swing', 'push', 'hit', 'repairCooldown', 'specialCooldown', 'decoyCooldown', 'crosscut','lightning','squadTime','squadClock','medkitCooldown','riposte']) state[key] = Math.max(0, state[key] - dt);
  state.force = Math.min(100, state.force + dt * 5);
- let mx = clamp(input.x || 0, -1, 1), my = clamp(input.y || 0, -1, 1), magnitude = Math.hypot(mx, my);
+ for(const turret of state.turrets){turret.cooldown=Math.max(0,turret.cooldown-dt);turret.heat=Math.max(0,turret.heat-dt*20);if(turret.heat<30)turret.overheated=false;}
+ let dismounted=false;
+ if(state.mountedTurret!==null&&input.dash&&!state.turretExitHeld){state.mountedTurret=null;state.dash=0;state.crosscut=0;dismounted=true;state.events.push('dismount');}
+ state.turretExitHeld=!!input.dash;
+ if(state.mountedTurret===null&&!dismounted&&input.interact&&!state.useHeld&&!state.saber&&!state.heldBarrel){const index=state.turrets.findIndex(t=>distance(t,state)<55);if(index>=0){state.mountedTurret=index;state.x=state.turrets[index].x;state.y=state.turrets[index].y;state.dash=0;state.crosscut=0;state.events.push('mount');}}
+ const mounted=state.mountedTurret!==null;
+ state.interacting=!!input.interact;
+ let mx = (state.interacting||mounted)?0:clamp(input.x || 0, -1, 1), my = (state.interacting||mounted)?0:clamp(input.y || 0, -1, 1), magnitude = Math.hypot(mx, my);
  if (magnitude > 1) { mx /= magnitude; my /= magnitude; }
  state.manualAim = !!input.aim;
  const nearest = state.enemies.filter(e => !e.dead).sort((a, b) => distance(a, state) - distance(b, state))[0];
  if (input.aim) state.angle = Math.atan2(input.aim.y - state.y, input.aim.x - state.x);
- else if (nearest && hero.combatStyle !== 'blaster') state.angle = Math.atan2(nearest.y - state.y, nearest.x - state.x);
+ else if (nearest && !mounted && hero.combatStyle !== 'blaster') state.angle = Math.atan2(nearest.y - state.y, nearest.x - state.x);
  else if (magnitude) state.angle = Math.atan2(my, mx);
- state.block = !!input.block && !state.saber && (hero.combatStyle==='blaster'||state.force>3);
+ state.block = !mounted && !state.interacting && !!input.block && !state.saber && (hero.combatStyle==='blaster'||state.force>3);
  state.guardTime=state.block?state.guardTime+dt:0;
  if (state.block&&hero.combatStyle!=='blaster') state.force = Math.max(0, state.force - dt * (discipline.guardDrain||(hero.id==='obiwan'?4:8)));
- if (input.dash && state.dashCooldown === 0) { state.dash = .18; state.invulnerable = .25; state.dashCooldown = discipline.dashRecovery||chapter.dashRecovery || (hero.id==='padme'?.9:1.2); state.events.push('dash'); }
- const speed = state.dash > 0 ? 620 : state.block ? 120 : 215;
+ if (!mounted && !dismounted && !state.interacting && input.dash && state.dashCooldown === 0) { state.dash = .18; state.invulnerable = .25; state.dashCooldown = discipline.dashRecovery||chapter.dashRecovery || (hero.id==='padme'?.9:1.2); state.events.push('dash'); }
+ const speed = (state.interacting||mounted)?0:state.dash > 0 ? 620 : state.block ? 120 : 215;
  if (state.dash > 0 && !magnitude) { mx = Math.cos(state.angle); my = Math.sin(state.angle); }
  move(state, mx * speed * dt, my * speed * dt, state.obstacles);
- if(input.grab&&!state.grabHeld) {
+ if(!mounted&&input.grab&&!state.grabHeld) {
   if(hero.id==='rex'){
    if(state.force>=30&&!state.medkitCooldown&&state.hp<state.maxHp){const healed=Math.min(state.maxHp-state.hp,discipline.medkitHeal||35);state.hp+=healed;state.force-=30;state.medkitCooldown=12;state.texts.push({x:state.x,y:state.y-30,text:'+'+healed,color:'#bdedc7',life:.9});state.events.push('heal');}
   }else if(hero.combatStyle==='blaster'){
@@ -126,7 +133,8 @@ export function stepArena(state, input, elapsed) {
   else if(state.force>=10){const b=state.barrels.filter(b=>!b.dead&&!b.held&&!b.thrown&&distance(b,state)<155).sort((a,b)=>distance(a,state)-distance(b,state))[0];if(b){state.force-=10;b.held=true;state.heldBarrel=b;if(chapter.stealth)state.alarm=true;}}
  }
  state.grabHeld=!!input.grab;
- if (input.attack && state.cooldown === 0 && !state.block && !state.saber) {
+ if(mounted&&input.attack){const turret=state.turrets[state.mountedTurret];if(!turret.overheated&&!turret.cooldown){turret.cooldown=.14;turret.heat=Math.min(100,turret.heat+11);turret.overheated=turret.heat>=100;state.bullets.push({x:state.x+Math.cos(state.angle)*40,y:state.y+Math.sin(state.angle)*40,vx:Math.cos(state.angle)*710,vy:Math.sin(state.angle)*710,friendly:true,life:1.4,damage:32,playerShot:true,turret:true,color:'#ffd68f'});state.events.push('swing');}}
+ if (!mounted && input.attack && state.cooldown === 0 && !state.block && !state.saber) {
   state.cooldown=hero.id==='rex'?(discipline.attackSpeed||.15):hero.combatStyle==='blaster'?.22:hero.combatStyle==='siphon'?.4:discipline.attackSpeed||chapter.attackSpeed||(['ahsoka','ventress'].includes(hero.id)?.22:.32);
   state.swing=.22;state.combo=(state.combo+1)%3;state.events.push('swing');
   if(chapter.stealth&&!state.alarm){state.alarm=true;state.events.push('alarm');}
@@ -147,7 +155,7 @@ export function stepArena(state, input, elapsed) {
   }
  }
  const specialCost=discipline.specialCost||(hero.combatStyle==='blaster'?45:55);
- if(input.special&&state.force>=specialCost&&!state.specialCooldown&&!state.saber){
+ if(!mounted&&input.special&&!(state.interacting&&['dual-saber','assassin'].includes(hero.combatStyle)&&!chapter.forceOnly)&&state.force>=specialCost&&!state.specialCooldown&&!state.saber){
   if(chapter.stealth&&!state.alarm){state.alarm=true;state.events.push('alarm');}
   state.force-=specialCost;state.events.push('force');
   if(hero.id==='rex'){state.squadTime=discipline.squadDuration||8;state.squadClock=0;state.specialCooldown=12;
@@ -156,7 +164,7 @@ export function stepArena(state, input, elapsed) {
   }else if(hero.combatStyle==='saber-throw'&&!chapter.forceOnly){
    state.saber={x:state.x,y:state.y,angle:state.angle,phase:'out',travel:0,life:3,hit:[]};state.specialCooldown=.5;
   }else if(['dual-saber','assassin'].includes(hero.combatStyle)&&!chapter.forceOnly){
-   state.dash=.32;state.invulnerable=.4;state.crosscut=.4;state.crosscutHits=[];state.specialCooldown=2;
+   if(!state.interacting){state.dash=.32;state.invulnerable=.4;state.crosscut=.4;}state.crosscutHits=[];state.specialCooldown=2;
   }else if(hero.id==='dooku'){state.lightning=.5;state.specialCooldown=3;for(const enemy of state.enemies)if(!enemy.dead&&distance(enemy,state)<(discipline.lightningReach||230)&&Math.abs(angleDiff(Math.atan2(enemy.y-state.y,enemy.x-state.x),state.angle))<.6&&!lineBlocked(state,enemy,state.obstacles)){hitEnemy(state,enemy,hero.specialDamage*2+state.level*8,true);enemy.stun=discipline.lightningStun||1.3;}
   }else{
    state.push=.45;let victims=0;
@@ -239,7 +247,7 @@ export function stepArena(state, input, elapsed) {
   }
   if(!bullet.friendly&&bullet.life>0) for(const ally of [...state.decoys,...state.allies,...(state.beacon?[state.beacon]:[])])if(ally.hp>0&&!ally.safe&&distance(bullet,ally)<(ally===state.beacon?28:18)){hurtAlly(state,ally,bullet.damage||12);bullet.life=0;break;}
   if(bullet.friendly&&bullet.life>0)for(const barrel of state.barrels)if(!barrel.dead&&!barrel.held&&distance(bullet,barrel)<20){explodeBarrel(state,barrel);bullet.life=0;break;}
-  if (bullet.friendly&&bullet.life>0) for (const enemy of state.enemies) if (!enemy.dead && distance(bullet, enemy) < 22) { hitEnemy(state, enemy, bullet.damage || discipline.reflectionDamage || (hero.id==='anakin'?55:40)); bullet.life = 0; break; }
+  if (bullet.friendly&&bullet.life>0) for (const enemy of state.enemies) if (!enemy.dead && distance(bullet, enemy) < 22) { hitEnemy(state, enemy, bullet.damage || discipline.reflectionDamage || (hero.id==='anakin'?55:40));if(bullet.turret&&enemy.dead)state.turretKills++; bullet.life = 0; break; }
  }
  state.bullets = state.bullets.filter(b => b.life > 0);
  for(const b of state.barrels){if(b.dead)continue;if(b.held){b.x=state.x+Math.cos(state.angle)*38;b.y=state.y+Math.sin(state.angle)*38;}else if(b.thrown){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<20||b.x>WIDTH-20||b.y<20||b.y>HEIGHT-20||blocked(b.x,b.y,14,state.obstacles)||state.enemies.some(e=>!e.dead&&distance(e,b)<30))explodeBarrel(state,b);}}
@@ -259,7 +267,7 @@ export function stepArena(state, input, elapsed) {
  }
  state.useHeld=!!input.interact;
  for(const bomb of state.enemyBombs){bomb.timer-=dt;if(bomb.timer<=0&&!bomb.exploded){bomb.exploded=true;sparks(state,bomb.x,bomb.y,'#f4a57c',20);if(distance(bomb,state)<bomb.radius)damagePlayer(state,30,0,true);for(const ally of state.allies)if(ally.hp>0&&!ally.safe&&distance(ally,bomb)<bomb.radius)hurtAlly(state,ally,20);}}state.enemyBombs=state.enemyBombs.filter(b=>b.timer>-.25);
- if(state.beacon){state.beacon.invulnerable=Math.max(0,state.beacon.invulnerable-dt);if(input.interact&&distance(state,state.beacon)<90&&state.force>=25&&!state.repairCooldown&&state.beacon.hp>0&&state.beacon.hp<state.beacon.maxHp){state.force-=25;state.beacon.hp=Math.min(state.beacon.maxHp,state.beacon.hp+35);state.repairCooldown=4;state.events.push('heal');}}
+ if(state.beacon){state.beacon.invulnerable=Math.max(0,state.beacon.invulnerable-dt);if(!mounted&&input.interact&&distance(state,state.beacon)<90&&state.force>=25&&!state.repairCooldown&&state.beacon.hp>0&&state.beacon.hp<state.beacon.maxHp){state.force-=25;state.beacon.hp=Math.min(state.beacon.maxHp,state.beacon.hp+35);state.repairCooldown=4;state.events.push('heal');}}
  if(chapter.hazard==='security-sweep'){const phase=state.time%9;state.sweepActive=phase>2&&phase<6;state.sweepX=80+Math.max(0,phase-2)/4*740;if(state.sweepActive&&Math.abs(state.x-state.sweepX)<20)damagePlayer(state,20,0,true);}
  if (chapter.hazard === 'artillery') {
   const silenced = chapter.mode === 'sabotage' && state.relays.every(r => r.progress >= 1);

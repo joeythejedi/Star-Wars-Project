@@ -38,6 +38,7 @@ export function missionComms(state,mission){
   lines.push({id:'transport',when:mission.flightGoal==='escort'&&state.convoy.hp<state.convoy.maxHp*.5,text:'The transport is taking heavy fire. Stay near it and use the repair link.',priority:4});
   lines.push({id:'ion',when:state.ionActive,text:'Ion discharge. Get clear of the illuminated band.',priority:4});
  }else{
+  lines.push({id:'turret',when:state.turrets?.length>0,text:'Heavy cannon nearby. Tap USE to mount; watch its heat and dismount before you are surrounded.',priority:2});
   lines.push({id:'droideka',when:state.enemies.some(e=>e.kind==='droideka'),text:name==='rex'?'Shielded droid. Keep cover and work around its firing line.':name==='padme'?'A shielded droid. Stun it before committing to a shot.':'Shielded droid. Break its guard with your ability before closing in.',priority:2});
   lines.push({id:'grenadier',when:state.enemies.some(e=>e.kind==='grenadier'),text:'Grenadier. Move out of the marked blast zone.',priority:2});
   lines.push({id:'alarm',when:mission.stealth&&state.alarm,text:'We have been detected. The quiet route is gone; the objective is still there.',priority:3});

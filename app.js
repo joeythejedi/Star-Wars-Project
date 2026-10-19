@@ -1,3 +1,4 @@
+import { commendations } from './commendations.js';
 import { heroes, chapters, cleanProgress, storyConsequences, getMission, getDifficulty } from './campaign.js';
 const $ = id => document.getElementById(id);
 function showView(view) {
@@ -43,6 +44,7 @@ function renderJournal() {
    article.querySelector('h3').textContent = chapter.title;
    const approach = progress.approaches[chapter.id], mission = getMission(chapter.id, approach?.routeId);
    article.querySelector('.journal-story').textContent = [approach?.rescued?`${approach.rescued} people escorted to safety.`:'',approach?.integrity?`Protected objective integrity: ${approach.integrity}.`:'',approach?.deflections?`${approach.deflections} aimed bolts returned.`:'',approach ? `Approach: ${mission.routeName}. ${mission.routeOutcome} ${mission.stealth ? (approach.alarm ? 'Alarm raised.' : 'No alarm raised.') : ''}` : '', chapter.victory].filter(Boolean).join(' ');
+   if(approach?.commendations?.length){const badges=document.createElement('p');badges.className='commendation-badges';badges.textContent=approach.commendations.map(id=>'✦ '+commendations[id].name).join(' · ');article.append(badges);}
    $(`journal-${hero.id}`).append(article);
   }
  }

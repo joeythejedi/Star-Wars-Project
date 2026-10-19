@@ -1,0 +1,61 @@
+/* Cinematic presentation. All illustrations are local, original SVG artwork. */
+body{background:radial-gradient(ellipse at 85% 0,#1b30424d,transparent 48%),#0b1017}
+header{background:#0b111ae8;border-bottom-color:#91b2c325;box-shadow:0 8px 35px #0002}
+.war-banner{background-image:linear-gradient(90deg,#0a111bf5 10%,#0b1423c7 50%,#0b142345),url('assets/scene-hangar.svg');background-size:cover;background-position:center;border-color:#7798ad4d;box-shadow:0 20px 70px #0003,inset 0 0 80px #101e3380;border-radius:5px}
+.war-banner:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,#050a1499,transparent 35%);z-index:1}
+.war-banner-copy{padding-block:48px}.war-banner h1{letter-spacing:-2px;text-shadow:0 4px 25px #0006}.banner-tags span{border:1px solid #b6cfdf25;padding:7px 9px;background:#10203277;border-radius:2px}
+.banner-art img{filter:drop-shadow(0 0 22px #89b9da15)}
+.campaign-layout{grid-template-columns:minmax(340px,1fr) minmax(0,1.65fr);gap:30px}
+#hero-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#hero-roster .hero-card{display:flex;flex-direction:column;height:205px;margin:0;border-radius:4px;border-color:#9eb3c32b;background:radial-gradient(ellipse at 50% 15%,color-mix(in srgb,var(--card-color) 15%,transparent),transparent 80%),#111b28;transition:transform .2s,border-color .2s,box-shadow .2s}
+#hero-roster .hero-card:before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--card-color);opacity:.2}
+#hero-roster .hero-card:hover{transform:translateY(-3px);border-color:var(--card-color);box-shadow:0 8px 24px #0004}
+#hero-roster .hero-card.selected{border-color:var(--card-color);box-shadow:inset 0 0 25px color-mix(in srgb,var(--card-color) 10%,transparent),0 0 15px #0003}
+#hero-roster .hero-card.selected:before{opacity:1}
+#hero-roster .hero-card img{width:100%;height:127px;flex:none;object-fit:cover;object-position:50% 20%;mask-image:linear-gradient(#000 80%,transparent);transition:transform .3s}
+#hero-roster .hero-card:hover img{transform:scale(1.04)}
+#hero-roster .hero-card-copy{padding:0 9px 9px;gap:5px;justify-content:flex-start;flex:1;width:100%}
+#hero-roster .hero-card-copy>small,#hero-roster .hero-card-copy>span:not(.hero-rank){display:none}
+#hero-roster .hero-card-copy>strong{font-size:12px;line-height:1.25;letter-spacing:0;margin:0;color:#e1ebf3;font-weight:500;min-height:30px}
+#hero-roster .hero-rank{font-size:6px;color:#9baec0;letter-spacing:.5px;margin-top:auto;display:flex;justify-content:space-between;gap:3px;width:100%}
+#hero-roster .hero-rank b{font-size:6px;color:var(--card-color)}
+.training-panel,.story-ledger,.chapter-briefing,.difficulty-panel{border-radius:4px;box-shadow:0 12px 30px #0002}
+.training-panel{background:linear-gradient(130deg,#1c2d3b88,#111a26)}
+.chapter-briefing{display:block}.briefing-landscape{height:230px!important;min-height:0;position:relative;background-image:linear-gradient(0deg,#08101bee,transparent 80%),url('assets/scene-city.svg')!important;background-size:cover!important;background-position:50% 40%!important;border-bottom:1px solid #66839c66}
+.briefing-landscape.desert,.briefing-landscape.canyon{background-image:linear-gradient(0deg,#16121aee,transparent 80%),url('assets/scene-desert.svg')!important}
+.briefing-landscape.jungle,.briefing-landscape.village,.briefing-landscape.witch,.briefing-landscape.swamp{background-image:linear-gradient(0deg,#081a1cee,transparent 80%),url('assets/scene-jungle.svg')!important}
+.briefing-landscape.flagship,.briefing-landscape.frigate,.briefing-landscape.venator,.briefing-landscape.prison,.briefing-landscape.vault,.briefing-landscape.space{background-image:linear-gradient(0deg,#08101bee,transparent 80%),url('assets/scene-hangar.svg')!important}
+.briefing-landscape.witch{background-blend-mode:normal,luminosity;background-color:#482a51}
+.briefing-terrain,.briefing-moon,.briefing-landscape>span{display:none}
+.briefing-caption{position:absolute;left:25px;right:25px;bottom:22px;display:flex;flex-direction:column;gap:9px;text-shadow:0 2px 15px #000}
+.briefing-caption small{color:#a8c0d3;font:7px monospace;letter-spacing:2px}.briefing-caption strong{font:500 clamp(18px,2vw,28px)/1.1 Arial,sans-serif;color:#e0ebf3;letter-spacing:.8px}.briefing-caption span{font:9px monospace;color:#c7ac81}
+.briefing-copy{background:linear-gradient(135deg,#18253555,transparent 70%)}
+.chapter-node{border-radius:3px;background:linear-gradient(145deg,#152333,#101922);transition:border-color .2s,background .2s}
+.chapter-node.selected{background:linear-gradient(130deg,#284156,#172639);box-shadow:inset 0 2px 0 var(--hero-color)}
+.chapter-node:disabled{opacity:.5}.chapter-node.cleared{opacity:.8;background:linear-gradient(135deg,#1e302b55,#101922)}
+.primary{background:linear-gradient(120deg,#f0d29c,#d5a968);box-shadow:0 4px 20px #d8ad7320;border-radius:2px}
+.live-canvas-wrap{border:1px solid #738fa45c;border-radius:6px;overflow:hidden;box-shadow:0 15px 55px #0007,0 0 0 4px #17263766}
+.live-hud{background:linear-gradient(110deg,#182b3a,#111d2b);border-radius:5px 5px 0 0}
+.live-hud meter{height:7px;border-radius:10px;overflow:hidden}.live-hud meter::-webkit-meter-bar{background:#253446;border:0}.live-hud meter::-webkit-meter-optimum-value{background:linear-gradient(90deg,#6b9fcb,#b0d6f2)}
+.live-objective{border-left:2px solid var(--hero-color);background:linear-gradient(90deg,#22364b,#142131);color:#d4e4ee}
+.mission-comms{border-radius:4px;border-left:2px solid var(--hero-color);background:linear-gradient(110deg,#152b3cf5,#0b1727ed);backdrop-filter:blur(8px)}
+.pause-overlay{background:radial-gradient(ellipse at center,#0d1d2ef5,#060d17ee);backdrop-filter:blur(5px)}
+.action-pad button{border-radius:3px;box-shadow:inset 0 1px 0 #d5ebff0c}
+.action-pad [data-ready=true]{box-shadow:inset 0 2px 0 #a3cadd,0 0 12px #7ab0cd12}
+.lore-card{border-radius:4px;background:linear-gradient(135deg,#1b2b3d,#101822);overflow:hidden}.lore-card img{filter:drop-shadow(0 5px 15px #0003)}
+@media(min-width:1500px){#hero-roster .hero-card{height:235px}#hero-roster .hero-card img{height:155px}#hero-roster .hero-card-copy>strong{font-size:14px}}
+@media(max-width:950px){.campaign-layout{grid-template-columns:minmax(280px,1fr) minmax(0,1.35fr);gap:20px}#hero-roster .hero-card{height:183px}#hero-roster .hero-card img{height:105px}#hero-roster .hero-card-copy>strong{font-size:11px}}
+@media(max-width:740px){.campaign-layout{grid-template-columns:1fr}.war-banner-copy{padding-block:30px}.banner-tags{gap:5px;flex-wrap:wrap}.banner-tags span{padding:5px;font-size:6px}.war-banner h1{letter-spacing:-1.5px}#hero-roster .hero-card{height:200px}#hero-roster .hero-card img{height:124px}#hero-roster .hero-card-copy>strong{font-size:12px}.briefing-landscape{height:205px!important}.briefing-caption{left:20px;bottom:20px}.briefing-caption strong{font-size:23px}.live-canvas-wrap{box-shadow:0 8px 25px #0005}}
+@media(prefers-reduced-motion:reduce){#hero-roster .hero-card:hover,#hero-roster .hero-card:hover img{transform:none}}
+
+/* Keep all nine cards uniform, overriding the older five-character layout. */
+#hero-roster>.hero-card:last-child:nth-child(odd){grid-column:auto;flex-direction:column;height:205px}
+#hero-roster>.hero-card:last-child:nth-child(odd)>img{width:100%;height:127px;mask-image:linear-gradient(#000 80%,transparent)}
+#hero-roster>.hero-card:last-child:nth-child(odd)>.hero-card-copy{padding:0 9px 9px;justify-content:flex-start;min-height:0}
+#hero-roster .hero-card-copy{min-height:0!important;flex:1 1 auto}
+#hero-roster .hero-card-copy .hero-rank{display:flex!important;visibility:visible}
+@media(min-width:1500px){#hero-roster>.hero-card:last-child:nth-child(odd){height:235px}#hero-roster>.hero-card:last-child:nth-child(odd)>img{height:155px}}
+@media(max-width:950px){#hero-roster>.hero-card:last-child:nth-child(odd){height:183px}#hero-roster>.hero-card:last-child:nth-child(odd)>img{height:105px}}
+@media(max-width:740px){#hero-roster>.hero-card:last-child:nth-child(odd){height:200px}#hero-roster>.hero-card:last-child:nth-child(odd)>img{height:124px}}
+
+.field-challenges{border:1px solid #7392a438;border-radius:3px;padding:14px 16px;margin:18px 0;color:#a5bbc9;background:#17263544}.field-challenges summary{font:9px monospace;color:#ddc08f;cursor:pointer;letter-spacing:1px}.field-challenges>p{font-size:10px!important;line-height:1.7}.field-challenges>div{display:flex;flex-direction:column;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid #8198aa20}.field-challenges strong{font-size:11px;color:#d5e3ee;font-weight:500}.field-challenges span{font-size:10px;line-height:1.7}.commendation-badges{color:#e0bf88!important;font-size:10px!important;line-height:1.8}.turret-briefing{font:10px/1.8 monospace!important;color:#b9d4e1!important;border-left:2px solid #adcbdf;padding-left:12px}

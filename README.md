@@ -36,6 +36,8 @@ Canon-inspired briefings identify their source episodes and distinguish original
 | Interact | Hold F near a control | Hold USE nearby |
 | Pause | P / Escape / button | Pause button |
 
+**Holding F / USE locks movement and guard.** On foot you cannot walk, dash, or block while holding USE; in flight you cannot steer, roll, or shield while holding repair. Releasing USE restores those controls. Minigame response selection keeps its own controls.
+
 **Reflection requires aim.** Guarding without an explicit aim point absorbs blaster fire. With an aim point, a blocked bolt travels along your aim direction; it does not snap to the nearest enemy. Guard faces your current aim direction. Keyboard saber combat retains nearest-enemy facing when no explicit aim is set.
 
 Each character plays differently:
@@ -61,6 +63,16 @@ Each hero has two combat disciplines unlocked at training rank I. Choose freely 
 Mission briefings and deployment screens include equipment-aware tactics and objective advice. Original text transmissions react to combat, damage, and objectives. Floating damage numbers, takedown streaks, enemy wind-up warnings, optional impact effects, fullscreen, and cached terrain backgrounds improve combat readability. Settings preserve sound, transmissions, and effects preferences; reduced-motion preferences disable impact effects by default.
 
 Character portraits and environments use original artwork. Episode context links to official sources; no third-party photos or video clips are bundled.
+
+## Turrets and commendations
+
+Six battlefields offer manually controlled heavy turrets: Anakin’s Geonosis and Felucia, Rex’s Christophsis and Anaxes, Ventress’s Sullust and Obi-Wan’s Geonosis. Tap F nearby to mount, aim with mouse/drag and fire with Space/click. Heat builds while firing and cools when released; an overheated cannon recovers below 30% heat. Q dismounts. Mounted players cannot move, guard or use character abilities, and still take damage.
+
+Optional commendations reward winning with 60% vitality/hull, returning five bolts, saving all three civilians, staying undetected, scoring four turret defeats, or completing a negotiation with full confidence. Applicable goals appear in each briefing. Cosmetic distinctions appear on victory and persist in the War Journal and exported saves; they add no training points and cannot be farmed by replaying cleared chapters.
+
+## Visual presentation
+
+The local visual update adds a compact nine-character portrait grid, cinematic mission panorama illustrations (desert, city, jungle and starship), clearer HUD panels, character sleeves and boots, and richer cached battlefield surfaces. Desert contours, forest roots, crystal inlays, deck lighting and beveled cover distinguish environments. Flight includes a shaded planet and more detailed spacecraft. Optional ambient motes follow the existing effects preference; reduced-motion defaults remain respected. `visual.css` holds presentation overrides, and all four panorama illustrations are original local SVGs.
 
 ## New character stories
 
@@ -131,6 +143,6 @@ The War Journal preserves cleared chapters, chosen approaches, alarm outcomes, l
 
 Automated test suites are not run for this release, per the requested workflow. Verification uses JavaScript syntax checks, whitespace checks and browser exploration. The latest browser review opened all 21 new-character missions, used their special controls, checked nine loaded roster portraits and mobile width, and found no page errors. Earlier reviews covered difficulty persistence, negotiation completion and saving, flight, containment, speeder controls and the existing roster. This is not a claim that all 69 missions have been fully played through.
 
-**Release 3.0:** nine characters, 69 chapters, four difficulty tiers, character disciplines and minigames, improved combat presentation, Maul’s double blade, and Plagueis’s short-range lightning. The previous published baseline was commit `8a3626f`.
+**Release 3.1:** nine characters, 69 chapters, four difficulty tiers, character disciplines and minigames, improved combat presentation, Maul’s double blade, and Plagueis’s short-range lightning. This release also adds the visual overhaul, the F / USE movement lock, manually controlled turrets and persistent commendations. The previous published baseline was commit `518dae0`.
 
 Unofficial fan project, not affiliated with Lucasfilm or Disney. Star Wars characters and settings belong to their respective owners. Original gameplay and alternate-history material are identified as fan creations.
