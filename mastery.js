@@ -38,6 +38,8 @@ export function missionComms(state,mission){
   lines.push({id:'transport',when:mission.flightGoal==='escort'&&state.convoy.hp<state.convoy.maxHp*.5,text:'The transport is taking heavy fire. Stay near it and use the repair link.',priority:4});
   lines.push({id:'ion',when:state.ionActive,text:'Ion discharge. Get clear of the illuminated band.',priority:4});
  }else{
+  lines.push({id:'repair-droid',when:state.enemies.some(e=>e.kind==='repair'),text:'Repair unit in the line. It can undo your damage to nearby droids.',priority:3});
+  lines.push({id:'ion-trooper',when:state.enemies.some(e=>e.kind==='disruptor'),text:'Ion rounds. Guard or avoid them; a hit drains energy and disrupts abilities.',priority:3});
   lines.push({id:'turret',when:state.turrets?.length>0,text:'Heavy cannon nearby. Tap USE to mount; watch its heat and dismount before you are surrounded.',priority:2});
   lines.push({id:'droideka',when:state.enemies.some(e=>e.kind==='droideka'),text:name==='rex'?'Shielded droid. Keep cover and work around its firing line.':name==='padme'?'A shielded droid. Stun it before committing to a shot.':'Shielded droid. Break its guard with your ability before closing in.',priority:2});
   lines.push({id:'grenadier',when:state.enemies.some(e=>e.kind==='grenadier'),text:'Grenadier. Move out of the marked blast zone.',priority:2});
@@ -54,7 +56,7 @@ export function missionComms(state,mission){
 
 // Short deployment advice follows the actual mission rules and equipped character.
 export function deploymentIntel(hero, mission) {
- const equipment = mission.mode === 'minigame' ? ({diplomacy:'Choose a response with A/D or arrows, then confirm with Space or F. Every wrong or late answer costs confidence.',containment:'Use A/D or arrows to balance the current. Hold Space to vent; release before overheating. Harder tiers narrow the field and accelerate its movement.',speeder:'Change lanes with A/D or arrows. Space jumps low barriers; tall containers must be avoided.'})[mission.game] : mission.mode === 'flight' ? 'Cannons build heat. Fire in bursts; reserve energy for shields and transport repairs.' : mission.forceOnly ? 'You are disarmed. Use Force and thrown power cells; saber attacks are unavailable.' : ({
+ const equipment = mission.mode==='operation'?'A connected adventure with saved stage checkpoints. Every deployed failure still costs a campaign life. Choices persist across retries.':mission.mode === 'minigame' ? ({diplomacy:'Choose a response with A/D or arrows, then confirm with Space or F. Every wrong or late answer costs confidence.',containment:'Use only A/D or arrows to follow the erratic blue field with the gold needle. Expect hesitations and sudden reversals.',splice:'Use WASD or arrows to select a tile, Space to rotate it and F to run the splice. Connect IN to OUT; wrong submissions cost integrity.',speeder:'Change lanes with A/D or arrows. Space jumps low barriers; tall containers must be avoided.'})[mission.game] : mission.mode === 'flight' ? 'Cannons build heat. Fire in bursts; reserve energy for shields and transport repairs.' : mission.forceOnly ? 'You are disarmed. Use Force and thrown power cells; saber attacks are unavailable.' : ({
   anakin:'Face incoming fire while guarding. Aim returned bolts yourself; a freshly raised guard rewards good timing.',
   maul:'Your thrown saber leaves you unable to guard or swing until it returns. Throw from a safe position.',
   ahsoka:'Stay mobile. Crosscut passes through enemies; avoid ending your dash inside a firing lane.',

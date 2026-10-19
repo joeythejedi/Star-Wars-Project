@@ -1,6 +1,6 @@
 # Outer Rim — Shadows of the Clone Wars
 
-A browser action game with **69 unique chapters**, nine playable characters, episode-inspired tactical choices, and a persistent campaign record. All artwork and arenas are local SVG/canvas assets. No installation, external asset requests, account, or API key is required.
+A browser action game with **77 unique chapters**, nine playable characters, episode-inspired tactical choices, and a persistent campaign record. All artwork and arenas are local SVG/canvas assets. No installation, external asset requests, account, or API key is required.
 
 ## Run
 
@@ -12,7 +12,7 @@ npm start
 
 Open the server on port 3000 (override with `PORT`). The game itself is static and can also be served from the repository root with GitHub Pages.
 
-## Four paths
+## Campaign paths
 
 - **Anakin:** eleven chapters including three optional episode-inspired operations: *Shadow of Malevolence*, *Cargo of Doom*, and *Landing at Point Rain*.
 - **Maul:** nine chapters, including an optional survival duel inspired by *The Phantom Apprentice*. Ahsoka cannot be killed; completing the challenge still leads to Maul’s canonical capture.
@@ -64,6 +64,36 @@ Mission briefings and deployment screens include equipment-aware tactics and obj
 
 Character portraits and environments use original artwork. Episode context links to official sources; no third-party photos or video clips are bundled.
 
+## Connected adventures, checkpoints and lasting choices
+
+Three optional operations connect multiple game types under one chapter and one final reward:
+
+- **Rex / Operation Ember:** stealth infiltration → droid splice → rescue the fire team or decode targeting intelligence → beacon defense → gunship escort flight.
+- **Padmé / Glass Lantern:** negotiation → courier-droid splice → save relief workers or their supplier’s ledger → defend the extraction beacon.
+- **Maul / Black Market:** capture freight nodes → enforcer duel → free a mechanic or steal defense codes → capital-ship strike escape.
+
+Each cleared stage saves a checkpoint and clears the pending deployment. Leaving or refreshing at the checkpoint is safe. Defeat or abandonment during deployment still spends a life and resumes at the current stage; reaching zero ends the campaign. Initial deployment and each new stage begin with a fresh loadout. Earlier stages grant no repeatable rewards. Completing the operation grants its chapter reward exactly once.
+
+People-versus-intelligence choices commit immediately and cannot be changed on retry. Original named side characters have persistent fates: casualties in an escort remain dead after failure, reload and retry. If too few remain to complete a rescue, its failure spends a life and advances the operation after retreat instead of restoring the dead or trapping the checkpoint. The rescue’s lost people and missed intelligence remain lost. Rescued Rex troopers offer support and reinforce the evacuation transport; Padmé’s surviving relief workers supply a medical pickup; Maul’s rescued mechanic adds 25 vitality/hull. Intel slows future Rex/Maul reinforcements or accelerates Padmé’s equipment recharge. Raised infiltration alarms increase later operation pressure. The journal records checkpoint, route, survivors and losses. Existing version-2 saves are retained and accept the optional new operation records.
+
+## Boss identities and squad tactics
+
+Dooku guards and punishes reckless attacks with a quick Makashi counter, then alternates narrow thrusts and lightning fans. Grievous climbs toward a wall, leaps onto a marked landing zone, whirls four blades and charges. A new optional Ahsoka duel faces Maul’s spinning attacks, returning double saber, thrown debris and rushes, ending in his established capture. Sidious, Anakin, Ahsoka, Vizsla and the enforcer use their own attack sequences. Committed warnings show where to dodge; cover intercepts lightning; Force guard breaks interrupt bosses.
+
+Rex’s E calls actual supporting troopers with their own positions, health and firing lines. Press **1 advance**, **2 defend**, **3 focus the aim point**, or **C** to cycle. Touch has corresponding buttons. Defend holds the selected location; focus chooses enemies near the marked aim point. Supporting troopers can be hit and eliminated. Rescued named veterans killed in later battles stay dead. Ranged enemies seek usable cover or firing angles, commandos flank, and command units accelerate remaining reinforcements and nearby attacks without changing finite assault objectives.
+
+## Combat feedback
+
+Enable Sound in the toolbar or settings for original synthesized blaster, saber, lightning, impact, guard, explosion, dash and squad-order effects. Audio has no third-party recordings. Muzzle flashes, saber trails, hit reactions, debris, directional damage arrows and clearer boss warnings complement the existing optional hit pause and camera effects. Reduced-motion/effects preferences remain respected.
+
+## Droid splicing and enemy roles
+
+Four optional circuit-splicing chapters belong to Rex, Ahsoka, Padmé and Ventress. Select a tile with WASD/arrows (or point at it), rotate with Space/click, and run the splice with F. Connect the left input to the right output through three scrambled layers. Powered segments light up as the route progresses. Wrong submissions damage interface integrity; deadlines and campaign lives still apply. Every generated layout has a complete solution. Finishing without losing integrity earns the Clean bypass commendation. The missions are original side tasks and preserve existing saves and canonical outcomes.
+
+- Commando droids intermittently fade, flank and fire three-shot bursts after a warning.
+- Repair droids restore nearby damaged droids, with visible green links. They cannot heal through cover or repair bosses.
+- Ion disruptors fire energy-draining rounds. A damaging hit removes 25 energy and disables special/utility abilities for 1.6 seconds; guarding prevents that secondary effect, and a manually reflected ion round stuns its target. Humanoid encounters use ion-equipped troops rather than adding repair or commando droids to clone squads.
+
 ## Turrets and commendations
 
 Six battlefields offer manually controlled heavy turrets: Anakin’s Geonosis and Felucia, Rex’s Christophsis and Anaxes, Ventress’s Sullust and Obi-Wan’s Geonosis. Tap F nearby to mount, aim with mouse/drag and fire with Space/click. Heat builds while firing and cools when released; an overheated cannon recovers below 30% heat. Q dismounts. Mounted players cannot move, guard or use character abilities, and still take damage.
@@ -82,10 +112,10 @@ All local mission encounters are original interpretations around established eve
 
 ## Character minigames and expanded campaigns
 
-The roster now has Anakin 12, Maul 10, Ahsoka 10, Padmé 9, Plagueis 7, Rex 6, Obi-Wan 5, Dooku 5 and Ventress 5 chapters. New optional operations preserve existing save progression and completed missions.
+The roster now has Anakin 12, Maul 11, Ahsoka 12, Padmé 11, Plagueis 7, Rex 8, Obi-Wan 5, Dooku 5 and Ventress 6 chapters. New optional operations preserve existing save progression and completed missions.
 
 - **Padmé diplomacy (two chapters):** read a delegate’s concern, select a concrete response with A/D or arrows, and confirm with Space or F. Wrong responses cost confidence; four agreements win. Mouse selects cards and click confirms; touch can select a card then use CONFIRM.
-- **Plagueis containment:** balance a needle with A/D or arrows inside a moving blue band for 18 cumulative seconds. Space vents current but builds heat. Instability damages the apparatus.
+- **Plagueis containment:** move the gold needle with A/D or arrows to follow a blue field that hesitates, accelerates and reverses unpredictably. Stay inside for 18 cumulative seconds (22 in the cooling-array mission). There is no vent button. Instability damages the apparatus.
 - **Ahsoka speeder delivery:** change lanes with A/D or arrows, jump low orange barriers with Space, and avoid tall red containers. Survive 40 seconds with the speeder intact.
 - **Ground operations:** Padmé recovers a medical shipment; Plagueis disables a covert erasure signal in his separate What If? universe.
 
@@ -137,12 +167,34 @@ Refreshing or closing a **deployed** mission counts as abandonment on the next v
 
 The War Journal preserves cleared chapters, chosen approaches, alarm outcomes, losses, and named consequences. Canon and Plagueis What If? consequences are labeled separately. Export/import version 2 JSON saves to move browsers or devices. Earlier mission-console saves remain untouched. Storage key: `outer-rim-campaign-v2`.
 
+## Expanded combat and exploration
+
+Six connected-room layouts add service alleys, archive wings, cargo crossings, ruins, reactor trenches and skybridges. Squadmates, searching enemies and escorted allies can route around obstacles. Shoot or heavy-strike cover to destroy it; hold F near a blast door to open it. Medical stations heal once, intel caches persist, and optional bombs can be disarmed before their timers expire. EMP capacitors stun nearby enemies; ordinary exploding cells leave temporary fire. Stealth routes add shootable cameras and lighting terminals.
+
+| New action | Default key |
+| --- | --- |
+| Committed heavy attack | G |
+| Crouch / move quietly | Hold Z |
+| Tactical holomap (battle continues) | M |
+| Rex suppressive-fire command | 4 (C cycles all four orders) |
+| Flight afterburners | Hold B |
+| Missile countermeasure flares | H |
+| Review diplomatic evidence (two uses) | E |
+
+Attacks, dashes and guard use stamina. Heavy attacks have a visible wind-up and can be interrupted by damage. Raise guard just before impact for a timed parry. Rank II unlocks a choice of compatible advanced techniques, including Maul's manual saber recall, chained lightning, piercing bolts and dash decoys.
+
+Bosses now have posture and stagger openings. Dooku feints at low health, Grievous loses armor plates to guard breakers, Maul is vulnerable while his saber returns, Sidious warns ground-lightning lanes, and Vizsla must recover jetpack fuel after exposed landings.
+
+In flight, keep aim on a subsystem until its lock ring fills before firing E missiles. Destroying weapons slows capital gunfire, shields protect other subsystems, and engines affect fighter reinforcements. Afterburners consume regenerating fuel; flares clear incoming missiles with an energy cost and cooldown. Advanced droid splices warn before ICE rotates a circuit. Diplomatic responses change position between rounds; evidence hints identify a supported response.
+
+The lobby offers six safe practice drills, an encountered-enemy guide, chapter search and saved-adventure shortcuts. Practice changes no lives, rewards or story outcomes. Settings include remappable action keys, high-contrast warnings, sound volume and camera shake strength. The battle legend displays remapped controls; in-world labels use their default keys. Victory reports and the journal record combat statistics. An automatic mirror of the latest save can recover a corrupt main record; pending deployments still cost a life, and this recovery does not offer older checkpoints to undo losses.
+
 ## Development
 
-`campaign.js` owns content, chronology, route configurations, and saves. `arena.js` owns combat and objective simulation. `arena-view.js` renders arenas and handles input. `flight.js` owns starfighter simulation and rendering. `campaign-ui.js` connects deployment, route choices, combat, outcomes, and saves. `mastery.js` owns combat disciplines and tactical advice. `minigames.js` owns negotiations, containment and speeder play. `app.js` handles navigation, the journal, and lore context. No build step or packages.
+`campaign.js` owns content, chronology, route configurations, and saves. `arena.js` owns combat and objective simulation. `arena-view.js` renders arenas and handles input. `flight.js` owns starfighter simulation and rendering. `campaign-ui.js` connects deployment, route choices, combat, outcomes, and saves. `operations-content.js` and `operation-progress.js` own connected adventures and checkpoint records. `bosses.js` owns boss patterns; `tactics.js` owns squad orders and enemy positioning. `combat-audio.js` synthesizes original effects. `mastery.js` owns combat disciplines and tactical advice. `minigames.js` owns negotiations, containment and speeder play. `app.js` handles navigation, the journal, and lore context. `world.js`, `field-systems.js` and `stealth.js` manage navigation and environments. `techniques.js` adds rank-II techniques, `training.js` runs safe drills, `bindings.js` manages controls, and `save-store.js` maintains the latest save mirror. No build step or packages.
 
-Automated test suites are not run for this release, per the requested workflow. Verification uses JavaScript syntax checks, whitespace checks and browser exploration. The latest browser review opened all 21 new-character missions, used their special controls, checked nine loaded roster portraits and mobile width, and found no page errors. Earlier reviews covered difficulty persistence, negotiation completion and saving, flight, containment, speeder controls and the existing roster. This is not a claim that all 69 missions have been fully played through.
+Automated test suites are not run for this release, per the requested workflow. Verification uses JavaScript syntax checks, whitespace checks and browser exploration. The latest browser review opened all 21 new-character missions, used their special controls, checked nine loaded roster portraits and mobile width, and found no page errors. Earlier reviews covered difficulty persistence, negotiation completion and saving, flight, containment, speeder controls and the existing roster. The adventure review also exercised stage transitions, irreversible choices, a named casualty across a failed-stage retry, safe checkpoint reloads, final rewards, later support and boss pattern cycling. Some reviews advanced local runtime objectives to inspect transitions; these are not full difficulty or end-to-end playthroughs of every mission.
 
-**Release 3.1:** nine characters, 69 chapters, four difficulty tiers, character disciplines and minigames, improved combat presentation, Maul’s double blade, and Plagueis’s short-range lightning. This release also adds the visual overhaul, the F / USE movement lock, manually controlled turrets and persistent commendations. The previous published baseline was commit `518dae0`.
+**Release 5.0:** nine characters, 77 chapters, connected adventures, permanent choices and casualties, droid splicing, expanded enemies, squad tactics, original combat audio, and the 36 improvements listed in [EXPANSION.md](EXPANSION.md).
 
 Unofficial fan project, not affiliated with Lucasfilm or Disney. Star Wars characters and settings belong to their respective owners. Original gameplay and alternate-history material are identified as fan creations.
