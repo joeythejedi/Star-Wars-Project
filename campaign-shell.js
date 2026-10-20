@@ -30,7 +30,8 @@ export function campaignShell() {
 <span class="banner-art-label">THE CHOSEN ONE. THE SHADOW OF MANDALORE.</span>
 </div>
 </section>
-<section class="geonosis-launch"><div><p class="eyebrow">MAIN MODE / THIRD-PERSON 3D</p><h2>Deploy to the frontlines.</h2><p>Fight as Anakin with a lightsaber, or defend the uplink as Captain Rex. Explore twelve planets with keyboard and mouse.</p></div><a href="geonosis.html">Play 3D Frontlines →</a></section>
+<section class="geonosis-launch"><div><p class="eyebrow">FREEPLAY / EVERY CHAPTER UNLOCKED</p><h2>Choose any mission.</h2><p>Replay any hero, chapter and route without changing your story campaign.</p></div><a href="freeplay.html">Open Freeplay →</a></section>
+<section class="geonosis-launch"><div><p class="eyebrow">OPTIONAL / FREE BATTLE SIMULATOR</p><h2>Try a standalone battle.</h2><p>Story chapters now mix 3D battles, 2D encounters, flight and specialist missions. The separate simulator does not advance the chronicle.</p></div><a href="geonosis.html">Open battle simulator →</a></section>
 <div class="campaign-toolbar">
 <span>
 <i class="status-dot">

@@ -1,6 +1,100 @@
+import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
   {
+    id: 'dathomir',
+    name: 'Dathomir',
+    biome: 'darkwood',
+    sky: '#7c3e39',
+    ground: '#645149',
+    title: 'Refuge in the red mist',
+    rex: 'Refuge signal',
+    mode: 'defence',
+    foes: ['droid', 'heavy', 'commando'],
+    story: 'A shadowed refuge among the twisted trees and Nightsister ruins.',
+  },
+  {
+    id: 'serenno',
+    name: 'Serenno',
+    biome: 'palace',
+    sky: '#a5b4b7',
+    ground: '#aaa690',
+    title: 'The private archive',
+    rex: 'Archive cordon',
+    mode: 'sabotage',
+    foes: ['probe'],
+    story: 'A walled archive courtyard beneath Serenno’s palatial towers.',
+  },
+  {
+    id: 'muunilinst',
+    name: 'Muunilinst',
+    biome: 'bank',
+    sky: '#9eb2a1',
+    ground: '#91a698',
+    title: 'The shadow vault',
+    rex: 'The banking district',
+    mode: 'recovery',
+    foes: ['security', 'probe'],
+    story: 'Colonnades, vault approaches and pale green banking towers.',
+  },
+  {
+    id: 'ilum',
+    name: 'Ilum',
+    biome: 'cave',
+    sky: '#597888',
+    ground: '#b3cdd5',
+    title: 'Scanners in the frost',
+    rex: 'Frozen signal',
+    mode: 'sabotage',
+    foes: ['security', 'probe'],
+    story: 'Ice caverns and blue kyber outcrops border a remote supply landing.',
+  },
+
+  {
+    id: 'teth',
+    name: 'Teth',
+    biome: 'monastery',
+    sky: '#998bad',
+    ground: '#9b8172',
+    title: 'Monastery signal',
+    rex: 'Cliffside relay',
+    mode: 'recovery',
+    foes: ['stap', 'commando', 'rocket'],
+    hazard: 'ion',
+    story:
+      'Recover a Separatist transmission from the cliffside monastery. Intermittent power discharges sweep the service terraces.',
+  },
+  {
+    id: 'skako-minor',
+    name: 'Skako Minor',
+    biome: 'marsh',
+    sky: '#809b78',
+    ground: '#697866',
+    title: 'The signal beneath',
+    rex: 'Extraction in the mist',
+    mode: 'sabotage',
+    foes: ['rocket', 'heavy', 'stap'],
+    hazard: 'gas',
+    story:
+      'Sabotage a Techno Union listening post hidden in the mist. Vented industrial gas leaves dangerous pockets around the equipment.',
+  },
+  {
+    id: 'mandalore',
+    name: 'Mandalore',
+    biome: 'urban',
+    sky: '#879aaa',
+    ground: '#7c8d98',
+    title: 'The sealed archive',
+    rex: 'Evacuation channel',
+    mode: 'defence',
+    foes: ['commando', 'rocket', 'droideka'],
+    hazard: 'ion',
+    story:
+      'Protect a civilian evacuation frequency in a contested city district. These original operations take place during the Clone Wars, before the Empire.',
+  },
+
+  {
+    hazard: 'storm',
     id: 'kamino',
     name: 'Kamino',
     biome: 'ocean',
@@ -34,10 +128,11 @@ export const planets = [
     title: 'Crystal corridor',
     rex: 'Convoy signals',
     mode: 'sabotage',
-    foes: ['heavy', 'sniper', 'droid'],
+    foes: ['heavy', 'sniper', 'stap'],
     story: 'Cut the Separatist targeting grid concealed between the crystal towers.',
   },
   {
+    hazard: 'spores',
     id: 'felucia',
     name: 'Felucia',
     biome: 'fungal',
@@ -134,6 +229,7 @@ export const planets = [
     story: 'Recover navigation fragments scattered around a downed Separatist transport.',
   },
   {
+    hazard: 'ion',
     id: 'anaxes',
     name: 'Anaxes',
     biome: 'industrial',
@@ -147,8 +243,9 @@ export const planets = [
   },
 ];
 export const currentPlanet =
-  planets.find((p) => p.id === new URLSearchParams(location.search).get('planet')) ||
-  planets.find((p) => p.id === 'geonosis');
+  planets.find(
+    (p) => p.id === (storyDeployment?.planet || new URLSearchParams(location.search).get('planet'))
+  ) || planets.find((p) => p.id === 'geonosis');
 export function operation(planet, hero) {
   const mode =
     planet.id === 'kamino' && hero === 'rex'
@@ -160,7 +257,14 @@ export function operation(planet, hero) {
         : planet.mode;
   return {
     mode,
-    title: hero === 'rex' ? planet.rex : planet.title,
+    title:
+      hero === 'rex'
+        ? planet.rex
+        : hero === 'ahsoka'
+          ? `Shadow route: ${planet.title.toLowerCase()}`
+          : hero === 'obiwan'
+            ? `Guardian: ${planet.title.toLowerCase()}`
+            : planet.title,
     verb:
       mode === 'recovery'
         ? 'Recover data cores'
@@ -173,6 +277,11 @@ export function operation(planet, hero) {
   };
 }
 export const enemyNames = {
+  security: 'Security droid',
+  probe: 'Probe droid',
+  mandalorian: 'Maul-loyal Mandalorian',
+  rocket: 'B1 rocket trooper',
+  stap: 'STAP rider',
   droid: 'B1 battle droid',
   heavy: 'B2 super battle droid',
   boss: 'IG-100 MagnaGuard',

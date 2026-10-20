@@ -10,7 +10,7 @@
     <canvas id="battlefield" aria-label="Third-person Clone Wars battlefield"></canvas>
     <div id="vignette"></div>
     <header>
-      <a href="classic.html">← 2D side campaign</a
+      <a href="freeplay.html">Freeplay</a><a href="classic.html">← Story campaign</a
       ><span>OUTER RIM OPERATIONS <b>/</b> <span id="theatre-name">GEONOSIS</span></span
       ><label class="quality-label"
         >Graphics
@@ -25,30 +25,22 @@
     <section id="briefing" class="panel">
       <p class="eyebrow" id="theatre-eyebrow">CLONE WARS / 3D OPERATIONS</p>
       <h1>Front<br /><em>lines.</em></h1>
-      <p class="intro">Two soldiers. Twelve worlds. Choose your next Clone Wars operation.</p>
+      <p class="intro" id="roster-intro">
+        Two soldiers. Twelve worlds. Choose your next Clone Wars operation.
+      </p>
       <label class="planet-picker"
         >DEPLOYMENT THEATRE
         <select id="planet-select" aria-label="Choose planet"></select
       ></label>
       <h2 id="mission-title"></h2>
-      <div class="roster">
-        <button data-hero="anakin" class="hero selected" aria-pressed="true">
-          <img src="assets/portraits/anakin.jpg" alt="Anakin Skywalker" /><span
-            ><strong>Anakin Skywalker</strong><small>SABER ASSAULT / FORCE PUSH</small></span
-          ></button
-        ><button data-hero="rex" class="hero" aria-pressed="false">
-          <img src="assets/portraits/rex.jpg" alt="Captain Rex" /><span
-            ><strong>Captain Rex</strong><small>BLASTER DEFENCE / GRENADES</small></span
-          >
-        </button>
-      </div>
+      <div class="roster" id="hero-roster"></div>
       <p id="mission-copy">
         Breach the foundry approach. Disable three shield relays, defeat the MagnaGuard commander,
         then reach the gunship.
       </p>
       <p id="enemy-intel" class="note"></p>
       <button id="deploy" class="primary">Deploy as Anakin →</button>
-      <p class="note">
+      <p class="note" id="deployment-note">
         Original operations inspired by the Clone Wars. Victories are saved in this browser.
         Separate from the 2D campaign; you can retry any operation freely.
       </p>
@@ -63,6 +55,7 @@
       <div id="reticle"><i></i></div>
       <div id="navigation-cue" aria-label="Objective direction"></div>
       <div id="combat-notice"></div>
+      <div id="hazard-status" role="status"></div>
       <div id="incoming-direction" aria-hidden="true"></div>
       <div id="prompt"></div>
       <div class="telemetry">
@@ -83,16 +76,16 @@
       <h2>Catch your breath.</h2>
       <p>
         WASD to move. Move the mouse to look. Left click to attack. Right click to guard with Anakin
-        or aim with Rex. Space jumps; Anakin can press it again in mid-air to double jump.
+        or aim with Rex. Space jumps; Force users can press it again in mid-air to double jump.
       </p>
       <p>
-        Anakin: E sends nearby droids flying; hold F at a relay to disable it. Rex: E throws a
-        grenade at the reticle; R reloads; hold F near the uplink to repair it. Holding F stops
-        movement and guarding.
+        Anakin: E sends nearby droids flying. Ahsoka: E makes an acrobatic crossing with a close
+        saber strike. Obi-Wan: E activates a frontal Soresu ward; hold F at a relay to disable it.
+        Rex: E throws a grenade at the reticle; R reloads; hold F near the uplink to repair it.
+        Holding F stops movement and guarding.
       </p>
       <button id="resume" class="primary">Resume →</button
-      ><button id="restart">Restart mission</button
-      ><a href="classic.html">2D campaign & minigames</a>
+      ><button id="restart">Restart mission</button><a href="classic.html">Story campaign</a>
     </section>
     <section id="result" class="modal" hidden>
       <p class="eyebrow" id="result-label"></p>
@@ -100,7 +93,7 @@
       <p id="result-copy"></p>
       <button id="retry" class="primary">Play again →</button
       ><button id="choose">Choose another character</button
-      ><a href="classic.html">2D campaign & minigames</a>
+      ><a href="classic.html">Story campaign</a>
     </section>
     <div id="error" class="modal" hidden>
       <h2>3D rendering is unavailable.</h2>

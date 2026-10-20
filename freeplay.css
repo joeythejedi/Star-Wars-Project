@@ -1,0 +1,73 @@
+main {
+  max-width: 1320px;
+  margin: 48px auto;
+  padding: 0 32px;
+}
+h1 {
+  font-size: clamp(36px, 5vw, 68px);
+  margin: 12px 0;
+}
+.filters {
+  display: flex;
+  gap: 24px;
+  align-items: end;
+  padding: 28px 0;
+  border-bottom: 1px solid #35424b;
+  margin-bottom: 28px;
+}
+.filters label {
+  display: grid;
+  gap: 8px;
+}
+select,
+input {
+  background: #131e27;
+  color: #f4e9d6;
+  border: 1px solid #52616c;
+  padding: 12px;
+  border-radius: 4px;
+  font: inherit;
+}
+.mission-library {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.mission-card {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid #34414b;
+  background: #101a22;
+  border-radius: 8px;
+}
+.mission-card img {
+  width: 130px;
+  object-fit: cover;
+  object-position: top;
+}
+.mission-card > div {
+  padding: 24px;
+  flex: 1;
+  min-width: 0;
+}
+.mission-card h2 {
+  font-size: 24px;
+  margin: 12px 0;
+}
+.mission-card p {
+  line-height: 1.6;
+}
+.mission-card select {
+  width: 100%;
+  margin: 12px 0;
+}
+.launch {
+  display: block;
+  padding: 14px 0;
+  color: #f4cc86;
+  font-weight: bold;
+}
+#count {
+  margin-left: auto;
+  color: #b5c4d0;
+}

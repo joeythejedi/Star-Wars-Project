@@ -5,7 +5,7 @@ import { THREE, material, mesh, box } from './frontlines-primitives.js';
 export function dressPlanet(scene, planet, obstacles, floorAt = () => 0) {
   addBattlefieldDetail(scene, planet);
   const group = new THREE.Group();
-  if (planet.biome === 'ocean') {
+  if (['ocean', 'monastery', 'urban', 'marsh'].includes(planet.biome)) {
     scene.add(group);
     return group;
   }
@@ -22,7 +22,7 @@ export function dressPlanet(scene, planet, obstacles, floorAt = () => 0) {
     const side = i % 2 === 0 ? -1 : 1,
       x = side * (29 + ((i * 13) % 25)),
       z = -65 + ((i * 17) % 110);
-    if (['forest', 'fungal', 'alien', 'scrub'].includes(type)) {
+    if (['forest', 'fungal', 'alien', 'scrub', 'marsh'].includes(type)) {
       const h = type === 'forest' ? 18 + (i % 5) * 3 : 4 + (i % 5);
       const trunk = mesh(new THREE.CylinderGeometry(0.5, 1.2, h, 7), stone, group, x, h / 2, z);
       if (type === 'forest') {

@@ -1,3 +1,4 @@
+import { campaignURL, freeplayURL, chapterPresentation } from './frontlines-campaign.js';
 import { campaignShell } from './campaign-shell.js';
 import { renderEnemyReferences } from './enemy-reference.js';
 import { fieldReport, applyFieldReport, nextFieldReport } from './campaign-memory.js';
@@ -75,7 +76,20 @@ let progress = cleanProgress(null),
   view = null,
   selectedChapter,
   selectedRouteId;
-const loadedChronicle = loadChronicle(localStorage);
+const freeplayParams = new URLSearchParams(location.search);
+const freeplayChapter = chapters.find((c) => c.id === freeplayParams.get('freeplay'));
+const freeplayMode = !!freeplayChapter;
+// Freeplay uses a disposable in-memory chronicle, including multi-stage operations.
+const freeplayPath = freeplayChapter ? heroChapters(freeplayChapter.hero) : [];
+const loadedChronicle = freeplayMode
+  ? {
+      value: {
+        hero: freeplayChapter.hero,
+        difficulty: 'story',
+        completed: freeplayPath.slice(0, freeplayPath.indexOf(freeplayChapter)).map((c) => c.id),
+      },
+    }
+  : loadChronicle(localStorage);
 progress = cleanProgress(loadedChronicle.value);
 let interrupted = false;
 if (progress.pendingRun) {
@@ -134,7 +148,9 @@ const nextChapter = () => {
     path.find((c) => canEnter(progress, c.id))
   );
 };
-selectedChapter = nextChapter();
+selectedChapter = freeplayChapter || nextChapter();
+if (freeplayMode)
+  selectedRouteId = getMission(freeplayChapter.id, freeplayParams.get('route')).routeId;
 root.innerHTML = campaignShell();
 // Global reset remains visible from the Journal and Holocron tabs too.
 document.body.append($('new-campaign-dialog'));
@@ -178,6 +194,11 @@ function sound(type) {
   if (soundOn) combatAudio.play(type);
 }
 function save() {
+  if (freeplayMode) {
+    $('save-status').textContent =
+      'Freeplay · campaign save unchanged. Choose any mission from the Freeplay library.';
+    return;
+  }
   document.dispatchEvent(new CustomEvent('outer-rim-progress', { detail: progress }));
   try {
     storeChronicle(localStorage, progress);
@@ -349,7 +370,7 @@ function renderLobby() {
     .map((chapter, index) => {
       const done = progress.completed.includes(chapter.id),
         available = canEnter(progress, chapter.id);
-      return `<button class="chapter-node ${chapter === selectedChapter ? 'selected' : ''} ${done ? 'cleared' : ''}" ${available ? '' : 'disabled'} data-chapter="${chapter.id}" aria-label="${index + 1}. ${chapter.location}: ${chapter.title}, ${done ? 'completed, permanently cleared' : available ? 'available' : 'locked'}">${missionThumb(chapter, 'chapter-image')}<span class="chapter-number">${done ? '✓' : String(index + 1).padStart(2, '0')}</span><strong class="chapter-title">${chapter.title}</strong><small>${chapter.location} · ${chapter.optional ? 'OPTIONAL' : 'MAIN STORY'}</small><b>${done ? 'CLEARED' : progress.operations?.[chapter.id]?.failed ? 'FAILED' : chapter === selectedChapter ? 'SELECTED' : available ? 'PLAYABLE' : 'FINISH EARLIER STORY'}</b></button>`;
+      return `<button class="chapter-node ${chapter === selectedChapter ? 'selected' : ''} ${done ? 'cleared' : ''}" ${available ? '' : 'disabled'} data-chapter="${chapter.id}" aria-label="${index + 1}. ${chapter.location}: ${chapter.title}, ${done ? 'completed, permanently cleared' : available ? 'available' : 'locked'}">${missionThumb(chapter, 'chapter-image')}<span class="chapter-number">${done ? '✓' : String(index + 1).padStart(2, '0')}</span><strong class="chapter-title">${chapter.title}</strong><small>${chapter.location} · ${chapterPresentation(getMission(chapter.id))} · ${chapter.optional ? 'OPTIONAL' : 'MAIN STORY'}</small><b>${done ? 'CLEARED' : progress.operations?.[chapter.id]?.failed ? 'FAILED' : chapter === selectedChapter ? 'SELECTED' : available ? 'PLAYABLE' : 'FINISH EARLIER STORY'}</b></button>`;
     })
     .join('');
   applyChapterFilter();
@@ -367,7 +388,7 @@ function renderLobby() {
     const chapter = getMission(selectedChapter.id, selectedRouteId);
     selectedRouteId = chapter.routeId;
     $('chapter-briefing').innerHTML =
-      `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${locationFor(chapter).file}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapter.mode.toUpperCase()}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}${fieldReport(progress, chapter) ? `<details class="field-report"><summary>Previous field report</summary><p>${fieldReport(progress, chapter).text}</p></details>` : ''}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
+      `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${locationFor(chapter).file}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapterPresentation(chapter)}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}${fieldReport(progress, chapter) ? `<details class="field-report"><summary>Previous field report</summary><p>${fieldReport(progress, chapter).text}</p></details>` : ''}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><small>${chapterPresentation(getMission(chapter.id, route.id))}</small><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
         chapter
       )
         .map(
@@ -511,6 +532,13 @@ function startBattle() {
   const parent = practiceRequest
     ? getMission(`training-${practiceRequest.hero}-${practiceRequest.lesson}`)
     : getMission(selectedChapter.id, selectedRouteId);
+  const threeD =
+    !practiceRequest &&
+    (freeplayMode ? campaignURL(parent) && freeplayURL(parent) : campaignURL(parent));
+  if (threeD) {
+    location.href = threeD;
+    return;
+  }
   operationContext =
     parent.mode === 'operation'
       ? { id: parent.id, stage: progress.operations?.[parent.id]?.stage || 0 }
@@ -1768,3 +1796,25 @@ for (const [id, key] of [
     }
     savePreferences();
   };
+
+if (freeplayMode) {
+  document.body.classList.add('freeplay-session');
+  const banner = document.createElement('section');
+  banner.className = 'geonosis-launch';
+  banner.innerHTML =
+    '<div><p class="eyebrow">FREEPLAY / DISPOSABLE SESSION</p><h2>Play your own way.</h2><p>Unlimited lives. Campaign saves and permanent story consequences are untouched.</p></div><a href="freeplay.html">Choose another mission →</a>';
+  root.prepend(banner);
+  for (const id of [
+    'new-campaign-top',
+    'new-campaign',
+    'new-campaign-battle',
+    'outcome-new',
+    'export-save',
+    'chronicle-tools-button',
+  ]) {
+    const element = $(id);
+    if (element) element.hidden = true;
+  }
+  document.querySelector('label.import-save')?.setAttribute('hidden', '');
+  save();
+}

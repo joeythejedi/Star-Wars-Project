@@ -2957,3 +2957,11 @@ footer {
 .geonosis-launch a:hover {
   background: #f4d4a4;
 }
+
+.approach-option small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: #d8bc84;
+  margin: 6px 0;
+}

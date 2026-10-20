@@ -2,7 +2,7 @@ import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, wornMaterial } from './frontlines-models.js';
 
 export function createTerrain(scene, planet) {
-  const elevated = planet.id === 'kamino' || planet.id === 'cato-neimoidia';
+  const elevated = ['kamino', 'cato-neimoidia', 'teth', 'mygeeto'].includes(planet.id);
   const surfaces = elevated
     ? [
         { x: 0, z: 27, w: 24, d: 32 },
@@ -35,7 +35,10 @@ export function createTerrain(scene, planet) {
     animated = [];
   if (!elevated) return { floorAt, elevated, obstacles, animate() {} };
   const kamino = planet.id === 'kamino';
-  const deck = wornMaterial(kamino ? '#a1b4c0' : '#7f827a', 0.55),
+  const deck = wornMaterial(
+      kamino ? '#a1b4c0' : planet.id === 'teth' ? '#a78f7d' : '#7f827a',
+      planet.id === 'teth' ? 0.05 : 0.55
+    ),
     dark = material('#374b59', { metalness: 0.65 }),
     white = wornMaterial('#d4dcdf', 0.35),
     light = material('#b3e5ef', { emissive: '#72b9da', emissiveIntensity: 1.7 });

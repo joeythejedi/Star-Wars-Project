@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Outer Rim — Freeplay</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="freeplay.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="classic.html">◭ OUTER RIM</a>
+      <nav>
+        <a href="classic.html">Story campaign</a><a href="geonosis.html">Custom 3D battle</a>
+      </nav>
+    </header>
+    <main>
+      <p class="eyebrow">FREEPLAY / ALL CHAPTERS UNLOCKED</p>
+      <h1>The galaxy is yours.</h1>
+      <p>
+        Choose any mission and route. Replay as often as you like. Your story campaign stays
+        untouched.
+      </p>
+      <div class="filters">
+        <label
+          >Hero<select id="hero">
+            <option value="">All heroes</option>
+          </select></label
+        ><label
+          >Find a mission<input
+            id="search"
+            type="search"
+            placeholder="Title, planet or mission type" /></label
+        ><span id="count" aria-live="polite"></span>
+      </div>
+      <div id="missions" class="mission-library"></div>
+    </main>
+    <script type="module" src="freeplay.js"></script>
+  </body>
+</html>

@@ -1,3 +1,14 @@
+import {
+  isStoryRequest,
+  isFreeplayRequest,
+  storyChapter,
+  storyDeployment,
+  loadStory,
+  beginStory,
+  finishStory,
+} from './frontlines-campaign.js';
+import { createHazards } from './frontlines-hazards.js';
+import { heroes } from './frontlines-heroes.js';
 import { createNavigator } from './frontlines-terrain.js';
 import { planets, currentPlanet, operation, enemyNames } from './frontlines-content.js';
 import { THREE, createWorld, material, mesh } from './geonosis-world.js';
@@ -5,6 +16,14 @@ import { createActor, animateActor } from './geonosis-actors.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');
+$('hero-roster').innerHTML = Object.entries(heroes)
+  .map(
+    ([id, hero]) =>
+      `<button data-hero="${id}" class="hero" aria-pressed="false"><img src="${hero.portrait}" alt="${hero.name}"><span><strong>${hero.name}</strong><small>${hero.style}</small></span></button>`
+  )
+  .join('');
+$('roster-intro').textContent =
+  `${Object.keys(heroes).length} heroes. ${planets.length} worlds. Choose your next Clone Wars operation.`;
 $('planet-select').innerHTML = planets
   .map(
     (p) =>
@@ -19,6 +38,27 @@ $('theatre-eyebrow').textContent =
   `CLONE WARS / ${currentPlanet.name.toUpperCase()} / 3D OPERATIONS`;
 $('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / LIVE OPERATION`;
 
+let storyState = null,
+  storyError = '';
+if (isStoryRequest) {
+  try {
+    storyState = loadStory();
+    if (!storyState.available)
+      storyError =
+        'This chapter is locked, already cleared, or not a 3D route. Return to the story campaign.';
+  } catch (error) {
+    storyError = error.message;
+  }
+}
+if (isStoryRequest || isFreeplayRequest) {
+  document.body.classList.add('story-deployment');
+  $('planet-select').disabled = true;
+  $('roster-intro').textContent = storyChapter
+    ? `${storyChapter.era} · STORY CHAPTER`
+    : 'STORY DEPLOYMENT UNAVAILABLE';
+  $('choose').textContent = isFreeplayRequest ? 'Freeplay library' : 'Return to story';
+  if (isFreeplayRequest) $('roster-intro').textContent = 'FREEPLAY / CAMPAIGN UNCHANGED';
+}
 let world;
 try {
   world = createWorld(canvas);
@@ -31,6 +71,7 @@ if (world) boot(world);
 
 function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, dust, terrain }) {
   const navigator = createNavigator(terrain.floorAt, blocked);
+  const hazards = createHazards(scene, currentPlanet, terrain);
   const keys = new Set(),
     enemies = [],
     bolts = [],
@@ -47,10 +88,21 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       if (object.isMesh) object.material.needsUpdate = true;
     });
   });
-  let hero = new URLSearchParams(location.search).get('hero') === 'rex' ? 'rex' : 'anakin',
+  let hero =
+      storyChapter?.hero ||
+      (Object.hasOwn(heroes, new URLSearchParams(location.search).get('hero'))
+        ? new URLSearchParams(location.search).get('hero')
+        : 'anakin'),
     actor = createActor(hero, scene),
     state = 'menu';
-  let mission = operation(currentPlanet, hero),
+  let profile = heroes[hero],
+    ward = 0;
+  let heroLevel = 0,
+    maxHp = 100;
+  let storyRunActive = false,
+    difficulty = { incoming: 1, enemyHealth: 1, enemySpeed: 1, deadline: 1 },
+    combatStats = { shots: 0, hits: 0, damageTaken: 0, parries: 0 };
+  let mission = storyDeployment ? { ...storyDeployment } : operation(currentPlanet, hero),
     jumps = 0;
   let hp = 100,
     energy = 100,
@@ -85,16 +137,33 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     return element;
   });
   function updateMarkers() {
-    const targets =
-      mission.mode !== 'defence'
-        ? relays
-            .filter((r) => r.active)
-            .map((r, i) => ({
-              position: r.group.position,
-              name: mission.verb.toUpperCase(),
-              height: 5.4,
-            }))
-        : [{ position: uplink.position, name: 'REPUBLIC UPLINK', height: 4.5 }];
+    const targets = !['defence', 'elimination'].includes(mission.mode)
+      ? relays
+          .filter((r) => r.active)
+          .map((r, i) => ({
+            position: r.group.position,
+            name: mission.verb.toUpperCase(),
+            height: 5.4,
+          }))
+      : [
+          {
+            position: uplink.position,
+            name: storyDeployment ? mission.label.toUpperCase() : 'REPUBLIC UPLINK',
+            height: 4.5,
+          },
+        ];
+    if (mission.mode === 'elimination') {
+      targets.length = 0;
+      const nearest = enemies
+        .filter((e) => !e.dead)
+        .sort(
+          (a, b) =>
+            a.root.position.distanceTo(actor.root.position) -
+            b.root.position.distanceTo(actor.root.position)
+        )[0];
+      if (nearest)
+        targets.push({ position: nearest.root.position, name: 'CLEAR THE APPROACH', height: 3 });
+    }
     if ($('objective').textContent.includes('gunship'))
       targets.splice(0, targets.length, {
         position: new THREE.Vector3(0, 0, 35),
@@ -186,16 +255,20 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     }
     for (const effect of effects) {
       scene.remove(effect.mesh);
-      effect.mesh.geometry.dispose();
-      effect.mesh.material.dispose();
+      if (effect.owner) effect.owner.weapon.visible = true;
+      effect.mesh.traverse((object) => {
+        if (object.geometry) object.geometry.dispose();
+        if (object.material) object.material.dispose();
+      });
     }
     enemies.length = bolts.length = effects.length = 0;
   }
   function select(next) {
-    hero = next;
-    mission = operation(currentPlanet, hero);
+    hero = (isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next;
+    profile = heroes[hero];
+    mission = storyDeployment ? { ...storyDeployment } : operation(currentPlanet, hero);
     relays.forEach((relay) => {
-      relay.group.visible = mission.mode !== 'defence';
+      relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
     });
     uplink.visible = mission.mode === 'defence';
     releaseActor(actor);
@@ -206,7 +279,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       button.classList.toggle('selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
-    $('deploy').textContent = `Deploy as ${hero === 'anakin' ? 'Anakin' : 'Rex'} →`;
+    $('deploy').textContent = `Deploy as ${profile.short} →`;
     let completed = false;
     try {
       completed = !!JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}')[
@@ -215,18 +288,84 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     } catch {}
     $('mission-title').textContent = `${mission.title}${completed ? ' · COMPLETED' : ''}`;
     $('mission-copy').textContent =
-      `${currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : `${mission.verb} at three marked locations${mission.mode === 'assault' ? ', then defeat the MagnaGuard commander' : ''}.`}${mission.deadline ? ' Sabotage must finish within four minutes.' : ''} Then extract to the gunship.${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Anakin can double jump.' : ''}`;
+      `${currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : `${mission.verb} at three marked locations${mission.mode === 'assault' ? ', then defeat the MagnaGuard commander' : ''}.`}${mission.deadline ? ' Sabotage must finish within four minutes.' : ''} Then extract to the gunship.${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
+    if (isStoryRequest) {
+      $('mission-title').textContent = storyChapter?.title || 'Unavailable chapter';
+      $('mission-copy').textContent =
+        storyError ||
+        `${storyChapter.briefing} 3D objective: ${mission.label}. ${storyState?.interrupted ? 'The previous deployment was interrupted and recorded. ' : ''}Story progress, lives and consequences use the same campaign save. Leaving or refreshing after deployment records a defeat.`;
+      $('deploy').disabled = !!storyError;
+      document.querySelectorAll('[data-hero]').forEach((button) => {
+        button.disabled = true;
+        button.hidden = button.dataset.hero !== hero;
+      });
+    }
+    if (isFreeplayRequest) {
+      $('mission-title').textContent = storyChapter?.title || 'Unavailable mission';
+      $('mission-copy').textContent = storyChapter
+        ? `${storyChapter.briefing} Objective: ${mission.label}. Freeplay leaves your campaign untouched.`
+        : 'Choose a valid mission from the Freeplay library.';
+      $('deploy').disabled = !storyDeployment;
+      document.querySelectorAll('[data-hero]').forEach((button) => {
+        button.disabled = true;
+        button.hidden = button.dataset.hero !== hero;
+      });
+    }
+    $('deployment-note').textContent = isFreeplayRequest
+      ? 'Freeplay: replay freely. Campaign progress, lives and consequences are untouched.'
+      : isStoryRequest
+        ? 'This chapter updates the same story chronicle. Named losses and completed chapters remain permanent.'
+        : `${hero === 'plagueis' ? 'Plagueis is a separate What If continuity. ' : ''}Standalone simulator: these results do not advance the story campaign.`;
+    const tips = {
+      droideka: 'Hit rolling forms or disrupt shields.',
+      rocket: 'Leave red impact circles.',
+      stap: 'Hover riders strafe and cross gaps.',
+      spider: 'Move out of targeting circles.',
+    };
     $('enemy-intel').textContent =
-      `Enemy intel: ${[...new Set(currentPlanet.foes)].map((kind) => enemyNames[kind]).join(' · ')}. Droidekas: break shields with sustained fire or Force push. Spider droids: move when their red targeting beam appears.`;
+      `Enemy intel: ${[...new Set(mission.foes || currentPlanet.foes)].map((kind) => enemyNames[kind]).join(' · ')}. ${(
+        mission.foes || currentPlanet.foes
+      )
+        .map((kind) => tips[kind] || '')
+        .filter(Boolean)
+        .join(' ')}`;
   }
   function start() {
+    if (isStoryRequest) {
+      try {
+        if (storyRunActive) {
+          finishStory(false, { time: elapsed, hp, stats: combatStats }, 'withdrawal');
+          storyRunActive = false;
+        }
+        const context = beginStory();
+        difficulty = context.difficulty;
+        heroLevel = context.level;
+        maxHp = 100 + heroLevel * 8;
+        storyRunActive = true;
+      } catch (error) {
+        state = 'menu';
+        document.exitPointerLock?.();
+        $('briefing').hidden = false;
+        $('pause-panel').hidden = true;
+        $('result').hidden = true;
+        $('mission-copy').textContent = error.message;
+        $('deploy').disabled = true;
+        return;
+      }
+    }
+    combatStats = { shots: 0, hits: 0, damageTaken: 0, parries: 0 };
+
     clearTransient();
     navigator.clear();
+    hazards.reset();
     select(hero);
-    hp = energy = uplinkHP = 100;
+    hp = maxHp;
+    energy = uplinkHP = 100;
+    $('health').max = maxHp;
     ammo = 24;
     reload = cooldown = ability = attack = elapsed = 0;
     velocityY = 0;
+    ward = 0;
     jumps = 0;
     coyote = 0.12;
     jumpBuffer = 0;
@@ -242,7 +381,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     for (const relay of relays) {
       relay.active = true;
       relay.progress = 0;
-      relay.group.visible = mission.mode !== 'defence';
+      relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
       relay.core.material.emissive.set('#24b9e2');
       relay.ring.material.emissive.set('#24b9e2');
     }
@@ -250,17 +389,32 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     $('briefing').hidden = $('pause-panel').hidden = $('result').hidden = true;
     $('hud').hidden = false;
     state = 'playing';
+    $('hazard-status').textContent = '';
     keys.clear();
-    if (mission.mode !== 'defence')
-      for (const [x, z, type] of [
-        [-15, -3, 'droid'],
-        [-22, -12, 'droid'],
-        [15, -10, 'heavy'],
-        [22, -24, 'droid'],
-        [-7, -35, 'droid'],
-        [6, -44, 'heavy'],
-      ])
-        spawn(x, z, currentPlanet.foes[enemies.length % currentPlanet.foes.length]);
+    if (mission.mode !== 'defence') {
+      const points = [
+        [-15, -3],
+        [-22, -12],
+        [15, -10],
+        [22, -24],
+        [-7, -35],
+        [6, -44],
+        [-10, -25],
+        [12, -32],
+        [-3, -18],
+        [4, -9],
+        [-18, -37],
+        [20, -40],
+      ];
+      for (let i = 0; i < (mission.count || 6); i++) {
+        const [x, z] = points[i % points.length];
+        spawn(
+          x,
+          z,
+          (mission.foes || currentPlanet.foes)[i % (mission.foes || currentPlanet.foes).length]
+        );
+      }
+    }
     requestPointer();
     updateCamera(1);
     update(0);
@@ -288,7 +442,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   }
   function finish(won, reason) {
     if (state !== 'playing') return;
-    if (won) {
+    if (won && !isStoryRequest && !isFreeplayRequest) {
       try {
         const record = JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}');
         record[`${currentPlanet.id}:${hero}`] = {
@@ -301,14 +455,54 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         /* Storage can be disabled; the mission still completes. */
       }
     }
+    let storyResult = null;
+    if (isStoryRequest) {
+      try {
+        storyResult = finishStory(
+          won,
+          {
+            hp: Math.max(0, hp),
+            time: elapsed,
+            kills,
+            stats: combatStats,
+            maxHp,
+            beacon: { hp: uplinkHP },
+          },
+          won ? undefined : hp <= 0 ? 'vitality' : uplinkHP <= 0 ? 'objective' : 'deadline'
+        );
+        storyRunActive = false;
+      } catch (error) {
+        reason = error.message;
+      }
+    }
     state = 'ended';
     mouseDown = aiming = false;
     document.exitPointerLock?.();
     $('result').hidden = false;
+    if (isFreeplayRequest) $('choose').textContent = 'Choose another mission →';
     $('result-label').textContent = won ? 'OPERATION COMPLETE' : 'OPERATION LOST';
     $('result-title').textContent = won ? 'The gunship is waiting.' : 'The line has fallen.';
     $('result-copy').textContent =
       `${reason} ${kills} droids neutralised · ${Math.floor(elapsed / 60)}m ${Math.floor(elapsed % 60)}s. Retry freely or choose the other mission.`;
+    if (isFreeplayRequest && won) {
+      $('result-copy').textContent = [
+        storyChapter.routeOutcome,
+        storyChapter.victory,
+        'Freeplay complete. Your campaign is unchanged.',
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
+    if (isStoryRequest) {
+      $('result-label').textContent = storyResult
+        ? won
+          ? 'CHAPTER SEALED'
+          : 'MISSION FAILED'
+        : 'RESULT NOT SAVED';
+      $('result-copy').textContent = storyResult?.narrative || reason;
+      $('retry').hidden = !storyResult?.canRetry;
+      $('choose').textContent = won ? 'Continue the story →' : 'Return to campaign';
+    }
   }
   document
     .querySelectorAll('[data-hero]')
@@ -319,6 +513,14 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   $('resume').onclick = resume;
   $('pause').onclick = pause;
   $('choose').onclick = () => {
+    if (isFreeplayRequest) {
+      location.href = 'freeplay.html';
+      return;
+    }
+    if (isStoryRequest) {
+      location.href = 'classic.html';
+      return;
+    }
     state = 'menu';
     clearTransient();
     $('result').hidden = $('hud').hidden = true;
@@ -339,7 +541,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     keys.add(event.code);
     if (event.repeat) return;
     if (event.code === 'Space' && !tryJump()) jumpBuffer = 0.14;
-    if (event.code === 'KeyR' && hero === 'rex') beginReload();
+    if (event.code === 'KeyR' && !profile.force) beginReload();
     if (event.code === 'KeyE') useAbility();
   });
   addEventListener('keyup', (event) => {
@@ -347,8 +549,8 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     if (event.code === 'Space' && velocityY > 3.5) velocityY = Math.max(3.5, velocityY * 0.65);
   });
   function tryJump() {
-    if (keys.has('KeyF') || jumps >= (hero === 'anakin' ? 2 : 1)) return false;
-    velocityY = hero === 'anakin' ? 8 : 6.2;
+    if (keys.has('KeyF') || jumps >= (profile.force ? 2 : 1)) return false;
+    velocityY = profile.force ? 8 : 6.2;
     jumps++;
     coyote = 0;
     jumpBuffer = 0;
@@ -404,6 +606,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       arrivalZ = -34;
     }
     enemy.root.position.set(arrivalX, 0, arrivalZ);
+    enemy.hp *= difficulty.enemyHealth;
     enemy.cooldown = 1 + Math.random();
     enemies.push(enemy);
   }
@@ -437,6 +640,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   }
   function damageEnemy(enemy, amount) {
     if (enemy.dead) return;
+    combatStats.hits++;
     if (enemy.shield > 0) {
       enemy.shield = Math.max(0, enemy.shield - amount);
       hitTime = 0.12;
@@ -455,24 +659,27 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       combatNotice(`${enemyNames[enemy.kind].toUpperCase()} DOWN`);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffc777', 1.3);
       if (kills % 3 === 0) {
-        hp = Math.min(100, hp + 10);
+        hp = Math.min(maxHp, hp + 10);
         energy = Math.min(100, energy + 15);
       }
     }
   }
-  function harm(amount, source) {
+  function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
-    const guarding = hero === 'anakin' && aiming && !keys.has('KeyF') && energy > 1;
+    const guarding = profile.force && (aiming || ward > 0) && !keys.has('KeyF') && energy > 1;
     const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const toward = source.clone().sub(actor.root.position).normalize();
-    if (guarding && facing.dot(toward) > 0.25) {
-      energy = Math.max(0, energy - amount * 0.6);
+    if (!bypassGuard && guarding && facing.dot(toward) > 0.25) {
+      energy = Math.max(0, energy - amount * (hero === 'obiwan' ? 0.25 : 0.6));
+      combatStats.parries++;
       combatNotice('GUARDED');
       pulse(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), '#65d6ff', 0.8);
       return;
     }
     const sourceAngle = Math.atan2(toward.x, -toward.z) + yaw;
     $('incoming-direction').style.transform = `translate(-50%,-50%) rotate(${sourceAngle}rad)`;
+    amount *= difficulty.incoming;
+    combatStats.damageTaken += amount;
     hp -= amount;
     hurt = 0.5;
     if (hp <= 0)
@@ -480,7 +687,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         false,
         hero === 'rex'
           ? 'Rex was overwhelmed before extraction.'
-          : `Anakin was overwhelmed on ${currentPlanet.name}.`
+          : `${profile.short} was overwhelmed on ${currentPlanet.name}.`
       );
   }
   function beginReload() {
@@ -497,7 +704,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     const hits = raycaster.intersectObjects(objects, false).filter((hit) => hit.distance > 1);
     return hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
-  function fireBolt(origin, target, friendly = false, damage = 8) {
+  function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8) {
     pulse(origin, friendly ? '#8edcff' : '#ffb378', 0.18);
     const direction = target.clone().sub(origin).normalize();
     const object = mesh(
@@ -511,8 +718,16 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   }
   function attackNow() {
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
-    if (hero === 'anakin') {
-      cooldown = 0.43;
+    if (profile.weapon === 'lightning') {
+      if (energy < 2) return;
+      energy -= 2;
+      cooldown = profile.swing;
+      attack = 0.2;
+      lightningStrike(profile.damage * (1 + heroLevel * 0.1), 6, false);
+      return;
+    }
+    if (profile.force) {
+      cooldown = profile.swing;
       attack = 0.38;
       actor.root.rotation.y = yaw;
       const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -521,7 +736,10 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         const delta = enemy.root.position.clone().sub(actor.root.position);
         const distance = delta.length();
         if (distance < 3.5 && facing.dot(delta.normalize()) > -0.1) {
-          damageEnemy(enemy, enemy.kind === 'boss' ? 34 : 55);
+          damageEnemy(
+            enemy,
+            enemy.kind === 'boss' ? profile.damage * 0.65 : profile.damage * (1 + heroLevel * 0.1)
+          );
           enemy.root.position.addScaledVector(facing, 0.65);
         }
       }
@@ -530,7 +748,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           .clone()
           .addScaledVector(facing, 1.8)
           .add(new THREE.Vector3(0, 1.5, 0)),
-        '#8bddff',
+        profile.color,
         0.65
       );
     } else {
@@ -539,6 +757,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         return;
       }
       ammo--;
+      combatStats.shots++;
       cooldown = aiming ? 0.16 : 0.23;
       attack = 0.15;
       actor.weapon.updateWorldMatrix(true, false);
@@ -546,16 +765,152 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       const target = aimPoint();
       if (!aiming)
         target.add(new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.2, 0));
-      fireBolt(origin, target, true);
+      fireBolt(origin, target, true, profile.damage * (1 + heroLevel * 0.1));
       recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
     }
   }
+  function lightningStrike(damage, range, breakShields) {
+    const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.6, 0)),
+      forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+    const target = origin.clone().addScaledVector(forward, range),
+      vertices = [];
+    let last = origin;
+    for (let i = 1; i <= 9; i++) {
+      const t = i / 9,
+        next = origin
+          .clone()
+          .lerp(target, t)
+          .add(
+            new THREE.Vector3(
+              (Math.random() - 0.5) * 0.5,
+              (Math.random() - 0.5) * 0.4,
+              (Math.random() - 0.5) * 0.3
+            )
+          );
+      vertices.push(...last.toArray(), ...next.toArray());
+      last = next;
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    const beam = new THREE.LineSegments(
+      geometry,
+      new THREE.LineBasicMaterial({ color: '#b2baff', transparent: true, opacity: 1 })
+    );
+    scene.add(beam);
+    effects.push({ mesh: beam, life: 0.2, max: 0.2, size: 1, fixed: true });
+    for (const enemy of enemies) {
+      const delta = enemy.root.position.clone().sub(actor.root.position);
+      if (!enemy.dead && delta.length() < range && forward.dot(delta.normalize()) > 0.55) {
+        if (breakShields) {
+          enemy.shield = 0;
+          enemy.shieldDelay = 5;
+        }
+        damageEnemy(enemy, damage);
+        enemy.stun = 0.6;
+      }
+    }
+  }
+  function throwSaber() {
+    const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
+      target = aimPoint(),
+      delta = target.clone().sub(origin);
+    if (delta.length() > 15) target.copy(origin).addScaledVector(delta.normalize(), 15);
+    const group = new THREE.Group();
+    scene.add(group);
+    group.position.copy(origin);
+    mesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 0.5, 10),
+      material('#b6b9bc', { metalness: 0.8 }),
+      group
+    );
+    for (const sign of [-1, 1])
+      mesh(
+        new THREE.CylinderGeometry(0.035, 0.035, 1.6, 10),
+        material('#ffd8d1', { emissive: profile.color, emissiveIntensity: 4 }),
+        group,
+        0,
+        sign * 1.05,
+        0
+      );
+    const owner = actor;
+    owner.weapon.visible = false;
+    effects.push({
+      mesh: group,
+      life: 1.1,
+      max: 1.1,
+      size: 1,
+      thrown: true,
+      origin,
+      target,
+      hits: new Set(),
+      owner,
+    });
+  }
   function useAbility() {
-    if (ability > 0 || energy < 35 || keys.has('KeyF')) return;
-    energy -= 35;
-    ability = hero === 'rex' ? 7 : 5;
+    if (ability > 0 || energy < profile.cost || keys.has('KeyF')) return;
+    energy -= profile.cost;
+    ability = profile.cooldown;
     const origin = actor.root.position.clone();
-    if (hero === 'anakin') {
+    if (hero === 'maul') {
+      throwSaber();
+      combatNotice('SABER THROW');
+      return;
+    }
+    if (hero === 'dooku') {
+      attack = 0.3;
+      lightningStrike(60, 8, true);
+      combatNotice('FORCE LIGHTNING');
+      return;
+    }
+    if (hero === 'ventress' || hero === 'plagueis') {
+      let hits = 0;
+      const radius = hero === 'plagueis' ? 6 : 3.5;
+      for (const enemy of enemies)
+        if (!enemy.dead && enemy.root.position.distanceTo(actor.root.position) < radius) {
+          damageEnemy(enemy, hero === 'plagueis' ? 50 : 65);
+          enemy.stun = 1;
+          hits++;
+        }
+      hp = Math.min(maxHp, hp + Math.min(25, hits * 10));
+      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), profile.color, radius);
+      if (hero === 'plagueis') {
+        const ring = mesh(
+          new THREE.TorusGeometry(1, 0.035, 8, 48),
+          new THREE.MeshBasicMaterial({ color: profile.color, transparent: true, opacity: 0.7 }),
+          scene,
+          origin.x,
+          0.08 + origin.y,
+          origin.z
+        );
+        ring.rotation.x = Math.PI / 2;
+        effects.push({ mesh: ring, life: 0.8, max: 0.8, size: radius });
+      }
+      combatNotice(profile.ability.toUpperCase());
+      return;
+    }
+    if (hero === 'obiwan') {
+      ward = 5;
+      combatNotice('SORESU WARD · FACE INCOMING FIRE');
+      return;
+    }
+    if (hero === 'ahsoka') {
+      const side = keys.has('KeyA') ? -1 : keys.has('KeyD') ? 1 : 0;
+      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const direction = side
+        ? new THREE.Vector3(Math.cos(yaw) * side, 0, -Math.sin(yaw) * side)
+        : forward;
+      for (let i = 0; i < 12; i++) move(actor.root, direction.x * 0.35, direction.z * 0.35);
+      velocityY = Math.max(velocityY, 5);
+      jumps = Math.max(1, jumps);
+      ward = 0.45;
+      for (const enemy of enemies)
+        if (!enemy.dead && enemy.root.position.distanceTo(actor.root.position) < 3)
+          damageEnemy(enemy, 45);
+      pulse(actor.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#a8fca4', 2);
+      combatNotice('ACROBATIC CROSSING');
+      return;
+    }
+    if (profile.force) {
       const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#b5e7ff', 7);
       for (const enemy of enemies) {
@@ -590,6 +945,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         grenade: true,
         origin: grenade.position.clone(),
         target,
+        stunGrenade: hero === 'padme',
       });
     }
   }
@@ -601,7 +957,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       obstacles.some(
         (o) =>
           height < o.h &&
-          (!o.relay || mission.mode !== 'defence') &&
+          (!o.relay || !['defence', 'elimination'].includes(mission.mode)) &&
           (!o.uplink || mission.mode === 'defence') &&
           Math.abs(x - o.x) < o.w + r &&
           Math.abs(z - o.z) < o.d + r
@@ -611,16 +967,19 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   function move(root, dx, dz, allowFall = false) {
     const safe = (x, z) =>
       !blocked(x, z, 0.45, root.position.y) &&
-      (root === actor.root || allowFall || terrain.floorAt(x, z, 0.35) !== null);
+      (root === actor.root ||
+        root.userData.flying ||
+        allowFall ||
+        terrain.floorAt(x, z, 0.35) !== null);
     if (safe(root.position.x + dx, root.position.z)) root.position.x += dx;
     if (safe(root.position.x, root.position.z + dz)) root.position.z += dz;
   }
   function updateCamera(dt) {
     const p = actor.root.position;
-    const distance = hero === 'rex' && aiming ? 4 : 6.4;
+    const distance = !profile.force && aiming ? 4 : 6.4;
     cameraTarget.set(p.x, p.y + 1.7, p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
-      hero === 'rex' ? 0.7 : 0.4
+      !profile.force ? 0.7 : 0.4
     );
     desiredCamera
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
@@ -644,7 +1003,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
-      aiming && hero === 'rex' ? 48 : 62,
+      aiming && !profile.force ? 48 : 62,
       1 - Math.exp(-10 * dt)
     );
     camera.updateProjectionMatrix();
@@ -662,8 +1021,9 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         continue;
       }
       if (
-        terrain.floorAt(enemy.root.position.x, enemy.root.position.z) === null ||
-        enemy.root.position.y < 0
+        !enemy.root.userData.flying &&
+        (terrain.floorAt(enemy.root.position.x, enemy.root.position.z) === null ||
+          enemy.root.position.y < 0)
       ) {
         enemy.fallVelocity -= dt * 19;
         enemy.root.position.y += enemy.fallVelocity * dt;
@@ -675,10 +1035,10 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       }
       enemy.cooldown -= dt;
       enemy.shieldDelay -= dt;
-      if (enemy.kind === 'spider' && enemy.telegraph > 0) {
+      if ((enemy.kind === 'spider' || enemy.kind === 'rocket') && enemy.telegraph > 0) {
         enemy.telegraph -= dt;
         if (enemy.telegraph <= 0 && actor.root.position.distanceTo(enemy.targetPoint) < 3.5) {
-          harm(24, enemy.root.position);
+          harm(enemy.kind === 'rocket' ? 32 : 24, enemy.targetPoint, true);
           pulse(enemy.targetPoint, '#fa7d47', 3);
         }
       }
@@ -699,7 +1059,12 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         enemy.root.userData.shield.visible = enemy.shield > 0 && !enemy.rolling;
       }
       delta.normalize();
-      if (terrain.elevated && range > 3)
+      if (
+        (terrain.elevated ||
+          blocked(enemy.root.position.x + delta.x * 2, enemy.root.position.z + delta.z * 2)) &&
+        range > 3 &&
+        !enemy.root.userData.flying
+      )
         delta.copy(navigator.direction(enemy.root.position, target));
       enemy.root.rotation.y = Math.atan2(-delta.x, -delta.z);
       if (enemy.stun > 0) {
@@ -709,11 +1074,10 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       const melee = enemy.kind === 'boss' || enemy.kind === 'commando';
       let moving = 0;
       if (range > (melee ? 2.5 : enemy.kind === 'sniper' ? 25 : 11)) {
-        move(
-          enemy.root,
-          delta.x *
-            dt *
-            (enemy.kind === 'commando'
+        const speed =
+          (enemy.kind === 'stap'
+            ? 5
+            : enemy.kind === 'commando'
               ? 5.2
               : melee
                 ? 4.3
@@ -721,19 +1085,8 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
                   ? enemy.rolling
                     ? 6
                     : 1.2
-                  : 2.1),
-          delta.z *
-            dt *
-            (enemy.kind === 'commando'
-              ? 5.2
-              : melee
-                ? 4.3
-                : enemy.kind === 'droideka'
-                  ? enemy.rolling
-                    ? 6
-                    : 1.2
-                  : 2.1)
-        );
+                  : 2.1) * difficulty.enemySpeed;
+        move(enemy.root, delta.x * dt * speed, delta.z * dt * speed);
         moving = 1;
       }
       // Separate clustered units without letting them pass through barricades.
@@ -763,10 +1116,28 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           );
         raycaster.far = Infinity;
         if (!cover) {
-          if (enemy.kind === 'spider') {
+          if (enemy.kind === 'spider' || enemy.kind === 'rocket') {
             enemy.targetPoint = player.clone();
+            enemy.targetPoint.y = 0;
             enemy.telegraph = 1.25;
             enemy.cooldown = 4;
+            if (enemy.kind === 'rocket') {
+              const missile = mesh(
+                new THREE.ConeGeometry(0.12, 0.6, 8),
+                material('#a6a999', { emissive: '#73351d' }),
+                scene,
+                ...origin.toArray()
+              );
+              effects.push({
+                mesh: missile,
+                life: 1.25,
+                max: 1.25,
+                size: 1,
+                ordnance: true,
+                origin: origin.clone(),
+                target: enemy.targetPoint.clone(),
+              });
+            }
             const warning = mesh(
               new THREE.TorusGeometry(3.5, 0.06, 5, 40),
               new THREE.MeshBasicMaterial({ color: '#ff4133', transparent: true }),
@@ -784,7 +1155,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           } else {
             aim.x += (Math.random() - 0.5) * (enemy.kind === 'sniper' ? 0.3 : 1.7);
             aim.z += (Math.random() - 0.5) * 1.7;
-            if (enemy.kind === 'droideka') {
+            if (enemy.kind === 'droideka' || enemy.kind === 'stap') {
               const side = new THREE.Vector3(
                 Math.cos(enemy.root.rotation.y),
                 0,
@@ -822,7 +1193,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           enemy.cooldown = 0.2;
         }
       }
-      if (enemy.kind === 'umbaran' && range < 18)
+      if ((enemy.kind === 'umbaran' || enemy.kind === 'stap') && range < 22)
         move(enemy.root, Math.cos(time) * delta.z * dt * 2, -Math.cos(time) * delta.x * dt * 2);
       animateActor(enemy, time, moving, enemy.cooldown > 1.1 ? 0.3 : 0);
     }
@@ -848,10 +1219,12 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
             ...(mission.mode === 'defence' ? [{ root: uplink, uplink: true }] : []),
           ];
       for (const target of targets) {
-        const center = target.root.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+        const center = target.root.position
+          .clone()
+          .add(new THREE.Vector3(0, target.kind === 'stap' ? 2.0 : 1.2, 0));
         const sphere = new THREE.Sphere(
           center,
-          target.uplink ? 1.7 : target.shield > 0 ? 1.25 : 0.95
+          target.uplink ? 1.7 : target.shield > 0 ? 1.43 : target.kind === 'stap' ? 1.25 : 0.95
         );
         const point = raycaster.ray.intersectSphere(sphere, new THREE.Vector3());
         if (point) {
@@ -868,8 +1241,8 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       if (impact) {
         if (impact.player) {
           const guarded =
-            hero === 'anakin' &&
-            aiming &&
+            profile.force &&
+            (aiming || ward > 0) &&
             !keys.has('KeyF') &&
             energy > 1 &&
             new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).dot(
@@ -881,7 +1254,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
             fireBolt(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), target, true);
           }
         } else if (impact.uplink) uplinkHP -= 3;
-        else if (impact !== 'wall') damageEnemy(impact, 26);
+        else if (impact !== 'wall') damageEnemy(impact, bolt.damage);
         pulse(bolt.mesh.position.clone(), bolt.friendly ? '#83d8ff' : '#ffab70', 0.4);
       }
       if (impact || bolt.life <= 0) {
@@ -896,7 +1269,15 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     let prompt = '';
     const position = actor.root.position;
     const working = keys.has('KeyF');
-    if (mission.mode !== 'defence') {
+    if (mission.mode === 'elimination') {
+      const remaining = enemies.filter((enemy) => !enemy.dead).length;
+      $('objective').textContent = remaining
+        ? `${mission.label} · ${remaining} remaining`
+        : 'Approach clear · reach the gunship';
+      $('status').textContent = storyChapter?.location || currentPlanet.name;
+      if (!remaining && position.distanceTo(new THREE.Vector3(0, 0, 35)) < 5)
+        finish(true, 'The approach is clear.');
+    } else if (mission.mode !== 'defence') {
       const active = relays.filter((r) => r.active);
       $('objective').textContent = active.length
         ? `${mission.verb} · ${3 - active.length}/3`
@@ -919,7 +1300,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
                 spawn(
                   relay.group.position.x + 5,
                   relay.group.position.z - 5,
-                  currentPlanet.foes[0]
+                  (mission.foes || currentPlanet.foes)[0]
                 );
               }
               pulse(relay.group.position.clone().add(new THREE.Vector3(0, 2, 0)), '#8de3ff', 3);
@@ -927,7 +1308,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           }
         }
       }
-      if (mission.deadline && active.length && elapsed >= mission.deadline) {
+      if (mission.deadline && active.length && elapsed >= mission.deadline * difficulty.deadline) {
         finish(false, 'The control network completed its emergency lockdown.');
         return;
       }
@@ -949,7 +1330,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           `${mission.title} complete. The Republic secured its objective on ${currentPlanet.name}.`
         );
       $('status').textContent =
-        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline - elapsed))}s` : ''} · ${hero === 'anakin' ? 'E Force push / Space twice: double jump' : 'E grenade / R reload'}`;
+        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - elapsed))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: double jump` : 'E grenade / R reload'}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
       if (living === 0 && wave < mission.waves) {
@@ -962,15 +1343,19 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
             spawn(
               side * (12 + Math.random() * 13),
               -12 - Math.random() * 26,
-              currentPlanet.foes[i % currentPlanet.foes.length]
+              (mission.foes || currentPlanet.foes)[i % (mission.foes || currentPlanet.foes).length]
             );
           }
         }
       }
-      const complete = wave === mission.waves && living === 0;
+      const complete = mission.duration
+        ? elapsed >= mission.duration
+        : wave === mission.waves && living === 0;
       $('objective').textContent = complete
         ? 'Uplink transmitted · reach the gunship'
-        : `Protect the Republic uplink · wave ${Math.max(1, wave)}/${mission.waves}`;
+        : mission.duration
+          ? `${mission.label} · ${Math.max(0, Math.ceil(mission.duration - elapsed))}s`
+          : `Protect the Republic uplink · wave ${Math.max(1, wave)}/${mission.waves}`;
       $('status').textContent =
         `Uplink integrity ${Math.max(0, Math.ceil(uplinkHP))}% · ${living} hostiles${living === 0 && !complete ? ` · reinforcements in ${Math.ceil(waveDelay)}s` : ''}`;
       if (position.distanceTo(uplink.position) < 4 && !complete) {
@@ -1011,6 +1396,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   }
   function update(dt) {
     elapsed += dt;
+    ward = Math.max(0, ward - dt);
     coyote = Math.max(0, coyote - dt);
     jumpBuffer = Math.max(0, jumpBuffer - dt);
     recoil *= Math.exp(-12 * dt);
@@ -1022,7 +1408,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     attack = Math.max(0, attack - dt);
     hitTime = Math.max(0, hitTime - dt);
     hurt = Math.max(0, hurt - dt);
-    energy = Math.min(100, energy + dt * (aiming && hero === 'anakin' ? 1 : 5));
+    energy = Math.min(100, energy + dt * (aiming && profile.force ? 1 : 5));
     if (reload > 0) {
       reload -= dt;
       if (reload <= 0) ammo = 24;
@@ -1034,7 +1420,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     if (moving && !working) {
       x /= moving;
       z /= moving;
-      const speed = (hero === 'anakin' ? 7 : 6) * (aiming ? 0.53 : 1);
+      const speed = profile.speed * (aiming ? 0.53 : 1);
       move(
         actor.root,
         (x * Math.cos(yaw) + z * Math.sin(yaw)) * speed * dt,
@@ -1048,7 +1434,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       for (const obstacle of obstacles) {
         if (
           (obstacle.relay && mission.mode === 'defence') ||
-          (obstacle.uplink && mission.mode !== 'defence')
+          (obstacle.uplink && !['defence', 'elimination'].includes(mission.mode))
         )
           continue;
         if (
@@ -1086,24 +1472,31 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       actor,
       time,
       working ? 0 : moving,
-      attack / (hero === 'anakin' ? 0.38 : 0.15),
-      aiming && !working
+      attack / (profile.force ? 0.38 : 0.15),
+      (aiming || ward > 0) && !working
     );
     updateEnemies(dt);
     updateBolts(dt);
     updateMission(dt);
+    if (state === 'playing')
+      $('hazard-status').textContent = hazards.update(
+        dt,
+        { position: actor.root.position, profile },
+        harm,
+        enemies,
+        damageEnemy
+      );
     updateCamera(dt);
     updateMarkers();
-    $('hero-name').textContent = hero === 'anakin' ? 'ANAKIN SKYWALKER' : 'CAPTAIN REX';
+    $('hero-name').textContent = profile.name.toUpperCase();
     $('health').value = Math.max(0, hp);
     $('health-label').textContent = `${Math.max(0, Math.ceil(hp))} HP`;
-    $('resource-name').textContent = hero === 'anakin' ? 'FORCE' : 'ABILITY ENERGY';
+    $('resource-name').textContent = profile.force ? 'FORCE' : 'ABILITY ENERGY';
     $('resource').value = energy;
     $('resource-label').textContent = `${Math.ceil(energy)}%`;
-    $('combat-state').textContent =
-      hero === 'rex'
-        ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `Grenade ${ability.toFixed(1)}s` : 'E grenade ready'}`
-        : `${ability > 0 ? `Force push ${ability.toFixed(1)}s` : 'E Force push ready'}  /  ${working ? 'INTERACTING' : aiming ? 'GUARDING' : 'SABER READY'}`;
+    $('combat-state').textContent = !profile.force
+      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ready`}`
+      : `${ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ready`}  /  ${working ? 'INTERACTING' : aiming ? 'GUARDING' : 'SABER READY'}`;
     $('reticle').classList.toggle('hit', hitTime > 0);
     $('damage').style.opacity = String(hurt * 0.65);
   }
@@ -1123,24 +1516,58 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       for (let i = effects.length - 1; i >= 0; i--) {
         const effect = effects[i];
         effect.life -= dt;
-        if (effect.grenade) {
+        if (effect.thrown) {
+          const t = 1 - effect.life / effect.max,
+            arc = t < 0.5 ? t * 2 : (1 - t) * 2;
+          effect.mesh.position.lerpVectors(effect.origin, effect.target, arc);
+          effect.mesh.rotation.z += dt * 19;
+          for (const enemy of enemies)
+            if (
+              !enemy.dead &&
+              !effect.hits.has(enemy) &&
+              enemy.root.position
+                .clone()
+                .add(new THREE.Vector3(0, 1, 0))
+                .distanceTo(effect.mesh.position) < 2
+            ) {
+              effect.hits.add(enemy);
+              damageEnemy(enemy, 65);
+            }
+        } else if (effect.ordnance) {
+          const previousPosition = effect.mesh.position.clone();
+          const t = Math.min(1, 1 - effect.life / effect.max);
+          effect.mesh.position.lerpVectors(effect.origin, effect.target, t);
+          effect.mesh.position.y += Math.sin(t * Math.PI) * 2;
+          const direction = effect.mesh.position.clone().sub(previousPosition);
+          if (direction.lengthSq() > 0.00001)
+            effect.mesh.quaternion.setFromUnitVectors(
+              new THREE.Vector3(0, 1, 0),
+              direction.normalize()
+            );
+          if (effect.life <= 0) pulse(effect.target, '#ffb56e', 4);
+        } else if (effect.grenade) {
           const t = 1 - effect.life / effect.max;
           effect.mesh.position.lerpVectors(effect.origin, effect.target, t);
           effect.mesh.position.y += Math.sin(t * Math.PI) * 4;
           if (effect.life <= 0) {
             pulse(effect.target, '#ffb85c', 5);
             for (const enemy of enemies)
-              if (!enemy.dead && enemy.root.position.distanceTo(effect.target) < 6)
-                damageEnemy(enemy, 100);
+              if (!enemy.dead && enemy.root.position.distanceTo(effect.target) < 6) {
+                damageEnemy(enemy, effect.stunGrenade ? 15 : 100);
+                if (effect.stunGrenade) enemy.stun = 4;
+              }
           }
-        } else if (!effect.warning) {
+        } else if (!effect.warning && !effect.fixed) {
           effect.mesh.scale.setScalar((1 - effect.life / effect.max) * effect.size + 0.1);
           effect.mesh.material.opacity = (effect.life / effect.max) * 0.8;
         }
         if (effect.life <= 0) {
           scene.remove(effect.mesh);
-          effect.mesh.geometry.dispose();
-          effect.mesh.material.dispose();
+          if (effect.owner) effect.owner.weapon.visible = true;
+          effect.mesh.traverse((object) => {
+            if (object.geometry) object.geometry.dispose();
+            if (object.material) object.material.dispose();
+          });
           effects.splice(i, 1);
         }
       }

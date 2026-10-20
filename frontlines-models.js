@@ -1,3 +1,4 @@
+import { heroes } from './frontlines-heroes.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
 export function ellipsoid(parent, surface, size, position, segments = 16) {
@@ -71,13 +72,45 @@ export function buildHero(kind, scene) {
     body = new THREE.Group();
   root.add(body);
   scene.add(root);
-  const rex = kind === 'rex';
+  const rex = kind === 'rex',
+    ahsoka = kind === 'ahsoka',
+    obiwan = kind === 'obiwan',
+    maul = kind === 'maul',
+    dooku = kind === 'dooku',
+    ventress = kind === 'ventress',
+    plagueis = kind === 'plagueis',
+    padme = kind === 'padme';
   const white = wornMaterial('#e3e6df', 0.23),
     blue = wornMaterial('#3c6e9e', 0.18),
     black = wornMaterial('#1c2127', 0.1),
-    cloth = wornMaterial('#38312d', 0, true),
+    cloth = wornMaterial(
+      padme
+        ? '#d4d3c4'
+        : obiwan
+          ? '#c6b799'
+          : ahsoka
+            ? '#65404a'
+            : ventress
+              ? '#4a3442'
+              : plagueis
+                ? '#24272e'
+                : '#38312d',
+      0,
+      true
+    ),
     leather = wornMaterial('#352a25', 0.05, true),
-    skin = material('#c3987c', { roughness: 0.8 });
+    skin = material(
+      maul
+        ? '#b64336'
+        : ventress
+          ? '#c5c7c2'
+          : plagueis
+            ? '#929e9e'
+            : ahsoka
+              ? '#c77c4d'
+              : '#c3987c',
+      { roughness: 0.8 }
+    );
   const surface = rex ? white : cloth;
   // Rounded torso with separate armour/robe layers, instead of a rectangular body.
   const chest = mesh(
@@ -204,7 +237,7 @@ export function buildHero(kind, scene) {
       kama.rotation.y = side * 0.35;
     }
   } else {
-    ellipsoid(head, skin, [0.23, 0.3, 0.23], [0, 0, 0], 24);
+    ellipsoid(head, skin, plagueis ? [0.18, 0.43, 0.19] : [0.23, 0.3, 0.23], [0, 0, 0], 24);
     ellipsoid(head, skin, [0.185, 0.15, 0.19], [0, -0.16, -0.035]);
     ellipsoid(head, skin, [0.045, 0.085, 0.07], [0, -0.02, -0.224]);
     for (const side of [-1, 1]) {
@@ -214,36 +247,170 @@ export function buildHero(kind, scene) {
       rod(head, leather, [side * 0.035, 0.085, -0.22], [side * 0.14, 0.09, -0.19], 0.018);
     }
     rod(head, material('#8c6154'), [-0.06, -0.14, -0.205], [0.06, -0.14, -0.205], 0.009);
-    rod(head, material('#c0a28d'), [0.11, 0.13, -0.211], [0.09, -0.01, -0.235], 0.006);
-    const hair = wornMaterial('#493428', 0, true);
-    ellipsoid(head, hair, [0.25, 0.19, 0.245], [0, 0.19, 0.035]);
-    for (let i = 0; i < 13; i++) {
-      const angle = (i / 13) * Math.PI * 2;
-      const lock = ellipsoid(
+    if (kind === 'anakin')
+      rod(head, material('#c0a28d'), [0.11, 0.13, -0.211], [0.09, -0.01, -0.235], 0.006);
+    if (ahsoka) {
+      const ivory = wornMaterial('#e4ded2'),
+        stripe = wornMaterial('#496b87');
+      for (const side of [-1, 1]) {
+        const horn = mesh(
+          new THREE.ConeGeometry(0.13, 0.5, 16),
+          ivory,
+          head,
+          side * 0.15,
+          0.38,
+          0.04
+        );
+        horn.rotation.z = side * -0.18;
+        stripedTail(
+          head,
+          [
+            [side * 0.2, 0.18, 0.03],
+            [side * 0.26, -0.2, 0.12],
+            [side * 0.22, -0.58, 0.15],
+          ],
+          0.11
+        );
+      }
+      stripedTail(
         head,
-        hair,
-        [0.07, 0.15, 0.075],
-        [Math.sin(angle) * 0.19, 0.08 + Math.cos(angle) * 0.04, Math.cos(angle) * 0.18 + 0.04]
-      );
-      lock.rotation.z = Math.sin(angle) * 0.35;
-    }
-    for (const side of [-1, 1]) {
-      const tabard = panel(
-        body,
-        leather,
         [
-          [-0.1, 0.4],
-          [-0.13, -0.73],
-          [0.13, -0.73],
-          [0.11, 0.4],
+          [0, 0.13, 0.22],
+          [0, -0.28, 0.3],
+          [0, -0.75, 0.32],
         ],
-        0.025,
-        [side * 0.18, 1.52, -0.235]
+        0.13
       );
-      tabard.rotation.z = side * -0.11;
+      panel(
+        head,
+        ivory,
+        [
+          [-0.13, 0.15],
+          [0, 0.06],
+          [0.13, 0.15],
+          [0, 0.23],
+        ],
+        0.01,
+        [0, 0, -0.235]
+      );
+      for (const side of [-1, 1])
+        panel(
+          head,
+          ivory,
+          [
+            [-0.04, 0.06],
+            [0, 0],
+            [0.04, 0.06],
+          ],
+          0.01,
+          [side * 0.13, -0.025, -0.22]
+        );
+    } else if (maul || ventress || plagueis) {
+      if (maul) {
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * Math.PI * 2;
+          const horn = mesh(
+            new THREE.ConeGeometry(0.035, 0.14, 10),
+            material('#d2c7a7'),
+            head,
+            Math.sin(a) * 0.19,
+            0.24 + Math.cos(a) * 0.02,
+            Math.cos(a) * 0.16
+          );
+          horn.rotation.z = -Math.sin(a) * 0.5;
+        }
+        for (const side of [-1, 1]) {
+          panel(
+            head,
+            black,
+            [
+              [-0.04, 0.19],
+              [0.025, 0.02],
+              [0.07, -0.14],
+              [-0.01, -0.1],
+            ],
+            0.012,
+            [side * 0.09, 0, -0.225]
+          );
+          panel(
+            head,
+            black,
+            [
+              [-0.055, 0.04],
+              [0.055, 0.04],
+              [0.025, -0.11],
+              [-0.035, -0.07],
+            ],
+            0.01,
+            [side * 0.16, 0.03, -0.17]
+          );
+        }
+      } else if (ventress) {
+        for (const side of [-1, 1])
+          for (let i = 0; i < 3; i++)
+            rod(
+              head,
+              black,
+              [side * 0.1, 0.14 - i * 0.035, -0.21],
+              [side * 0.18, 0.13 - i * 0.035, -0.16],
+              0.007
+            );
+      } else {
+        head.position.y = 2.32;
+        ellipsoid(head, skin, [0.11, 0.18, 0.15], [0, -0.22, -0.1]);
+      }
+    } else {
+      const hair = wornMaterial(
+        dooku ? '#b7b5a9' : padme ? '#433029' : obiwan ? '#7b5138' : '#493428',
+        0,
+        true
+      );
+      ellipsoid(head, hair, [0.25, 0.19, 0.245], [0, 0.19, 0.035]);
+      for (let i = 0; i < (obiwan ? 9 : 13); i++) {
+        const angle = (i / (obiwan ? 9 : 13)) * Math.PI * 2;
+        const lock = ellipsoid(
+          head,
+          hair,
+          [0.07, 0.15, 0.075],
+          [Math.sin(angle) * 0.19, 0.08 + Math.cos(angle) * 0.04, Math.cos(angle) * 0.18 + 0.04]
+        );
+        lock.rotation.z = Math.sin(angle) * 0.35;
+      }
+
+      if (padme) {
+        ellipsoid(head, hair, [0.18, 0.17, 0.15], [0, 0.08, 0.23]);
+      }
+      if (obiwan || dooku) {
+        const beard = wornMaterial(dooku ? '#c0beb2' : '#845c40');
+        ellipsoid(head, beard, [0.19, 0.14, 0.1], [0, -0.16, -0.15]);
+        ellipsoid(head, skin, [0.045, 0.07, 0.07], [0, -0.02, -0.224]);
+      }
     }
+    if (!ahsoka && !padme)
+      for (const side of [-1, 1]) {
+        const tabard = panel(
+          body,
+          leather,
+          [
+            [-0.1, 0.4],
+            [-0.13, -0.73],
+            [0.13, -0.73],
+            [0.11, 0.4],
+          ],
+          0.025,
+          [side * 0.18, 1.52, -0.235]
+        );
+        tabard.rotation.z = side * -0.11;
+      }
     const skirt = mesh(
-      new THREE.CylinderGeometry(0.27, 0.39, 0.68, 14, 1, true),
+      new THREE.CylinderGeometry(
+        0.27,
+        padme ? 0.28 : ahsoka ? 0.31 : 0.39,
+        padme ? 0.16 : ahsoka ? 0.43 : 0.68,
+        14,
+        1,
+        true
+      ),
       cloth,
       body,
       0,
@@ -297,7 +464,12 @@ export function buildHero(kind, scene) {
     elbows.push(elbow);
     ellipsoid(elbow, black, [0.09, 0.08, 0.1], [0, 0, 0]);
     mesh(new THREE.CapsuleGeometry(0.095, 0.19, 4, 12), rex ? white : leather, elbow, 0, -0.15, 0);
-    ellipsoid(elbow, rex || side === 1 ? black : skin, [0.085, 0.1, 0.09], [0, -0.36, -0.01]);
+    ellipsoid(
+      elbow,
+      rex || (kind === 'anakin' && side === 1) ? black : skin,
+      [0.085, 0.1, 0.09],
+      [0, -0.36, -0.01]
+    );
     if (rex) {
       ellipsoid(arm, blue, [0.17, 0.1, 0.185], [side * 0.04, -0.01, 0]);
       box(elbow, blue, [0.11, 0.12, 0.02], [0, -0.16, -0.105]);
@@ -308,14 +480,14 @@ export function buildHero(kind, scene) {
   weapon.position.set(0, -0.74, -0.06);
   let blade;
   const silver = material('#959c9f', { metalness: 0.85, roughness: 0.25 });
-  if (!rex) {
+  if (heroes[kind].force && heroes[kind].weapon !== 'lightning') {
     rod(weapon, silver, [0, 0, 0.13], [0, 0, -0.2], 0.045);
     for (let i = 0; i < 5; i++)
       rod(weapon, black, [-0.028, 0, 0.08 - i * 0.04], [-0.028, 0, 0.06 - i * 0.04], 0.022);
     rod(weapon, silver, [0, 0, -0.2], [0, 0, -0.28], 0.065);
     blade = rod(
       weapon,
-      material('#d4f5ff', { emissive: '#63c6ff', emissiveIntensity: 4 }),
+      material('#d4f5ff', { emissive: heroes[kind].color, emissiveIntensity: 4 }),
       [0, 0, -0.28],
       [0, 0, -2.05],
       0.025
@@ -323,7 +495,7 @@ export function buildHero(kind, scene) {
     const halo = rod(
       weapon,
       new THREE.MeshBasicMaterial({
-        color: '#43baff',
+        color: heroes[kind].color,
         transparent: true,
         opacity: 0.24,
         depthWrite: false,
@@ -333,8 +505,8 @@ export function buildHero(kind, scene) {
       0.065
     );
     halo.castShadow = false;
-    weapon.add(new THREE.PointLight('#56bdff', 1.5, 3));
-  } else {
+    weapon.add(new THREE.PointLight(heroes[kind].color, 1.5, 3));
+  } else if (!heroes[kind].force) {
     box(weapon, black, [0.12, 0.15, 0.38], [0, 0.02, -0.12]);
     rod(weapon, silver, [0, 0.04, -0.26], [0, 0.04, -0.57], 0.035);
     box(weapon, black, [0.1, 0.16, 0.12], [0, -0.1, 0.01]);
@@ -342,6 +514,55 @@ export function buildHero(kind, scene) {
     // Rex's second DC-17 stays holstered until a dedicated dual-wield stance exists.
     box(body, black, [0.12, 0.3, 0.13], [-0.31, 0.9, 0.01]);
   }
+  let offhand = null;
+  if (ahsoka || ventress) {
+    offhand = weapon.clone(true);
+    arms[0].add(offhand);
+    offhand.scale.setScalar(ventress ? 0.95 : 0.72);
+    offhand.rotation.y = Math.PI;
+  }
+  if (maul) {
+    rod(weapon, silver, [0, 0, 0.1], [0, 0, 0.35], 0.05);
+    rod(
+      weapon,
+      material('#ffded9', { emissive: heroes.maul.color, emissiveIntensity: 4 }),
+      [0, 0, 0.35],
+      [0, 0, 2.0],
+      0.028
+    );
+    rod(
+      weapon,
+      new THREE.MeshBasicMaterial({
+        color: heroes.maul.color,
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+      }),
+      [0, 0, 0.35],
+      [0, 0, 2.0],
+      0.065
+    );
+  }
+  if (dooku || plagueis) {
+    const cape = panel(
+      body,
+      wornMaterial(dooku ? '#5a483a' : '#22262c', 0, true),
+      [
+        [-0.38, 0.4],
+        [-0.51, -1.15],
+        [0.51, -1.15],
+        [0.38, 0.4],
+      ],
+      0.015,
+      [0, 1.6, 0.24]
+    );
+    cape.rotation.x = -0.08;
+  }
+  if (obiwan)
+    for (const arm of arms) {
+      ellipsoid(arm, white, [0.16, 0.14, 0.17], [0, -0.02, 0]);
+      ellipsoid(arm, white, [0.1, 0.19, 0.11], [0, -0.53, 0]);
+    }
   consolidateRig(body);
   addContactShadow(root);
   return {
@@ -354,6 +575,8 @@ export function buildHero(kind, scene) {
     weapon,
     kind,
     blade,
+    offhand,
+    isForce: heroes[kind].force,
     phase: 0,
     hp: 100,
     cooldown: 0,
@@ -371,6 +594,7 @@ export function consolidateRig(parent) {
       child.isMesh &&
       !child.userData.dynamic &&
       !child.material.isShaderMaterial &&
+      !child.material.vertexColors &&
       !child.material.transparent
     ) {
       const list = buckets.get(child.material) || [];
@@ -428,4 +652,31 @@ export function addContactShadow(root, radius = 0.55) {
   shadow.castShadow = shadow.receiveShadow = false;
   shadow.userData.noCombatCollision = true;
   root.userData.contactShadow = shadow;
+}
+
+function stripedTail(parent, points, radius) {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(...p)));
+  const geometry = new THREE.TubeGeometry(curve, 32, radius, 12, false),
+    positions = geometry.attributes.position,
+    uv = geometry.attributes.uv,
+    colors = [];
+  const white = new THREE.Color('#e2ded4'),
+    blue = new THREE.Color('#486c89');
+  for (let i = 0; i < positions.count; i++) {
+    const t = uv.getX(i),
+      center = curve.getPointAt(t),
+      factor = 1 - t * 0.58;
+    const point = new THREE.Vector3()
+      .fromBufferAttribute(positions, i)
+      .sub(center)
+      .multiplyScalar(factor)
+      .add(center);
+    positions.setXYZ(i, point.x, point.y, point.z);
+    const band =
+      Math.sin((t + Math.sin(uv.getY(i) * Math.PI * 2) * 0.025) * Math.PI * 10) > 0 ? white : blue;
+    colors.push(band.r, band.g, band.b);
+  }
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.computeVertexNormals();
+  mesh(geometry, material('#ffffff', { vertexColors: true, roughness: 0.7 }), parent);
 }

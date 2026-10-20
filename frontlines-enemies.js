@@ -27,7 +27,7 @@ export function createEnemy(kind, scene) {
     steel = wornMaterial('#687982', 0.7),
     copper = wornMaterial('#8c7456', 0.65),
     red = material('#e96f46', { emissive: '#c63e21', emissiveIntensity: 2 });
-  const skin = ['droid', 'sniper'].includes(kind) ? tan : steel;
+  const skin = ['droid', 'sniper', 'rocket', 'stap', 'security'].includes(kind) ? tan : steel;
   const legs = [],
     arms = [],
     knees = [],
@@ -41,7 +41,17 @@ export function createEnemy(kind, scene) {
     rod(pivot, skin, [0, 0, 0], [0, -length, 0], thickness);
     return pivot;
   }
-  if (kind === 'droideka') {
+  if (kind === 'probe') {
+    ellipsoid(body, steel, [0.48, 0.32, 0.48], [0, 1.7, 0]);
+    for (const side of [-1, 1]) {
+      ellipsoid(body, red, [0.08, 0.08, 0.04], [side * 0.18, 1.75, -0.45]);
+      rod(body, dark, [side * 0.3, 1.55, 0], [side * 0.6, 0.8, -0.1], 0.045);
+    }
+    rod(body, steel, [0, 1.9, 0], [0, 2.6, 0], 0.02);
+    arms.push(new THREE.Group(), new THREE.Group());
+    legs.push(new THREE.Group(), new THREE.Group());
+    root.userData.flying = true;
+  } else if (kind === 'droideka') {
     // Curved armoured back, high sensor stalk and three radial, two-section legs.
     const arch = mesh(
       new THREE.TorusGeometry(0.68, 0.13, 10, 24, Math.PI * 1.45),
@@ -130,9 +140,9 @@ export function createEnemy(kind, scene) {
     arms.push(new THREE.Group(), new THREE.Group());
   } else {
     const heavy = kind === 'heavy',
-      thin = kind === 'droid' || kind === 'sniper',
+      thin = ['droid', 'sniper', 'rocket', 'stap', 'security'].includes(kind),
       commando = kind === 'commando',
-      human = kind === 'umbaran';
+      human = kind === 'umbaran' || kind === 'mandalorian';
     if (thin) {
       const torso = mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.65, 8), tan, body, 0, 1.48, 0);
       torso.scale.z = 0.65;
@@ -291,11 +301,76 @@ export function createEnemy(kind, scene) {
       box(weapon, dark, [0.08, 0.12, 0.15], [0, -0.1, 0]);
       if (kind === 'sniper') rod(weapon, steel, [0, 0.15, -0.2], [0, 0.15, -0.6], 0.045);
     }
+    if (kind === 'mandalorian') {
+      const armor = material('#5a5d64', { metalness: 0.45 }),
+        visor = material('#171b21');
+      ellipsoid(body, armor, [0.27, 0.31, 0.25], [0, 2.22, 0]);
+      box(body, visor, [0.42, 0.08, 0.04], [0, 2.24, -0.245]);
+      box(body, visor, [0.065, 0.24, 0.04], [0, 2.13, -0.25]);
+      for (const side of [-1, 1])
+        mesh(
+          new THREE.ConeGeometry(0.04, 0.13, 8),
+          material('#a98e6a'),
+          body,
+          side * 0.16,
+          2.52,
+          -0.07
+        );
+      box(body, dark, [0.48, 0.5, 0.24], [0, 1.61, 0.3]);
+    }
     if (human) {
       box(body, steel, [0.45, 0.55, 0.19], [0, 1.6, 0.24]);
       for (const side of [-1, 1])
         rod(body, dark, [side * 0.15, 2.05, -0.07], [side * 0.22, 1.72, -0.23], 0.03);
     }
+  }
+  if (kind === 'rocket') {
+    for (const part of [...weapon.children]) {
+      weapon.remove(part);
+      part.geometry?.dispose();
+    }
+    rod(weapon, steel, [0, 0, 0.35], [0, 0, -1.05], 0.12);
+    rod(weapon, dark, [0, 0, -0.85], [0, 0, -1.12], 0.16);
+    box(weapon, dark, [0.05, 0.12, 0.28], [0, 0.15, -0.35]);
+    box(body, material('#c9b353'), [0.32, 0.1, 0.19], [0, 1.76, -0.15]);
+    for (const side of [-1, 1])
+      rod(body, dark, [side * 0.2, 1.2, 0.35], [side * 0.2, 1.85, 0.35], 0.08);
+  }
+  if (kind === 'stap') {
+    box(body, steel, [0.9, 0.15, 0.52], [0, 0.34, -0.1]);
+    panel(
+      body,
+      steel,
+      [
+        [-0.15, 0],
+        [-0.3, 0.75],
+        [0, 1.4],
+        [0.3, 0.75],
+        [0.15, 0],
+      ],
+      0.18,
+      [0, 0.35, -0.6]
+    );
+    for (const side of [-1, 1]) {
+      rod(body, dark, [side * 0.15, 0.35, -0.1], [side * 0.4, 1.25, -0.45], 0.055);
+      rod(body, steel, [side * 0.45, 0.8, -0.65], [side * 0.45, 0.8, -1.1], 0.065);
+      const fan = mesh(
+        new THREE.TorusGeometry(0.22, 0.07, 8, 16),
+        dark,
+        body,
+        side * 0.55,
+        0.6,
+        -0.3
+      );
+      fan.rotation.x = Math.PI / 2;
+      ellipsoid(
+        body,
+        material('#78c5ef', { emissive: '#28679f', emissiveIntensity: 1 }),
+        [0.1, 0.04, 0.1],
+        [side * 0.55, 0.56, -0.3]
+      );
+    }
+    root.userData.flying = true;
   }
   consolidateRig(body);
   addContactShadow(root, kind === 'droideka' || kind === 'spider' ? 1 : 0.5);
@@ -313,9 +388,20 @@ export function createEnemy(kind, scene) {
     kind,
     phase: Math.random() * 6,
     hp:
-      { boss: 260, heavy: 115, droideka: 160, commando: 75, sniper: 45, spider: 150, umbaran: 65 }[
-        kind
-      ] || 45,
+      {
+        probe: 55,
+        security: 50,
+        mandalorian: 85,
+        rocket: 70,
+        stap: 90,
+        boss: 260,
+        heavy: 115,
+        droideka: 160,
+        commando: 75,
+        sniper: 45,
+        spider: 150,
+        umbaran: 65,
+      }[kind] || 45,
     cooldown: 0,
     stun: 0,
     dead: false,

@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Clone Wars fan game. **Frontlines**, the main mode, is a third-person 3D action game with Anakin and Rex operations across twelve planets. The preserved 2D side campaign includes nine characters, 87 chapters, starfighters and specialist minigames. Plagueis belongs to a separate What If story.
+A laptop-first Clone Wars story game with nine heroes and 87 chapters. The chronicle mixes third-person 3D battles, 2D encounters, starfighter levels and specialist minigames. Existing chapter order, route choices, rewards and permanent consequences are shared across those modes. Plagueis remains a separate What If continuity.
 
 ## Run locally
 
@@ -10,56 +10,47 @@ Install Node.js 20 or newer, then run:
 npm start
 ```
 
-Open `http://localhost:3000`. Set `PORT` to use another port. There is no build step or external runtime service. The 3D mode bundles Three.js locally. For development tools, run `npm ci`.
+Open `http://localhost:3000`. Set `PORT` to use another port. No build step or external runtime service is required. Three.js and image assets are local. Run `npm ci` for development tools.
 
-## Play Frontlines (main mode)
+## Continue the story
 
-The home page opens 3D Frontlines. Choose a planet and Anakin or Rex, read the operation and enemy intel, then deploy. There are 24 operations across four objective types: shield assaults, timed sabotage, data recovery and uplink defence. Completed operations are marked in the briefing; completion records persist in this browser under `outer-rim-3d-record`. All operations are available immediately and retries are unlimited.
+The home page opens the campaign hub. Choose a difficulty, hero and available chapter, review the briefing and route, then deploy. Chapter and route labels show **3D story mission**, **2D story mission**, **starfighter** or **specialist mission**. Some routes within one chapter use different modes. For example, Padmé’s diplomatic route stays 2D while her blaster extraction is 3D.
 
-WASD moves; mouse looks; left click attacks; right click guards (Anakin) or aims (Rex). E uses Force push or a grenade. Space jumps; Anakin can jump again in mid-air. Hold Space for height or release it for a shorter hop. Brief jump buffering and ledge grace make platform movement more forgiving. F interacts and locks movement and guarding. R reloads Rex's blaster. Esc pauses and releases the mouse. Use the graphics selector for laptop performance.
+Twenty authored chapters/routes now have 3D encounters. They use their existing titles, era, briefing, opposition, objectives and canonical aftermath. Clear a supply corridor, hold an evacuation beacon for its stated duration, secure identification relays, sabotage archive nodes or recover evidence. They do not all run the same relay/boss mission. Flight, slicing, dialogue, negotiations, complex rescue operations and remaining encounters keep their original gameplay. See [the 3D chapter list](docs/3d-chapters.md).
 
-The ten new theatres alongside Geonosis are Christophsis, Felucia, Umbara, Rishi, Ryloth, Kashyyyk, Mygeeto, Cato Neimoidia, Saleucami and Anaxes. They have biome-specific geometry, light, colours and cover layouts. These are original Clone Wars-era operations, not exact episode reenactments; Anakin's Umbara operation depicts the opening assault, before his departure.
+3D victory clears that existing chapter, awards its existing reward and unlocks the next part of the same story. Cleared chapters cannot be replayed for more rewards. Named deaths and route consequences remain in the chronicle. Story difficulty has unlimited lives; other difficulties keep their finite life limits in both 2D and 3D. Reloading or leaving a deployed story mission records one defeat. Pausing is safe while the page stays open. Finishing the same result twice cannot award the chapter twice.
 
-Enemies include B1s, B2s, BX commandos, droidekas, OOM marksmen, dwarf spider droids, IG-100 MagnaGuards and Umbaran militia. Droideka shields regenerate after a break in damage; Force push disrupts them. Move out of a spider droid's red warning circle before its strike lands. Marksmen punish open sightlines and commandos rush into melee.
+## 3D controls and heroes
 
-## Play the 2D side campaign
+WASD moves; mouse looks; left click attacks; right click guards or aims. Space jumps; Force users can jump a second time. Hold Space for height or release it for a short hop. E uses the selected hero’s ability. F interacts and locks movement, attacks and guarding. R reloads a blaster. Esc pauses and releases the mouse. Controls for 2D, flight and specialist levels appear in their own briefings.
 
-Choose **2D side campaign** from Frontlines, or open `/classic.html`. Its existing campaign records and minigames remain available.
+- **Anakin:** powerful blue saber and Force push.
+- **Obi-Wan:** defensive saber style and frontal Soresu ward.
+- **Ahsoka:** paired green sabers and an acrobatic crossing.
+- **Rex:** aimed blaster fire and grenades; helmet filtration reduces gas damage.
+- **Maul:** a double-bladed red saber and returning saber throw.
+- **Dooku:** precise red-saber strikes and forward Force lightning.
+- **Ventress:** paired red blades and a close predator counter that restores vitality.
+- **Plagueis:** short forward lightning and a draining Force circle; no saber or dark projectiles. What If only.
+- **Padmé:** blaster and stun grenade; no saber or Force powers.
 
+Hero training improves 3D vitality and primary damage. Campaign difficulty scales incoming damage, enemy durability, movement and mission deadlines. Changing heroes in the campaign preserves each character’s separate chapter path.
 
-1. Choose a difficulty. **Story has unlimited lives**; Veteran has three, Jedi Master two, and Nightmare one.
-2. Choose a character, then a mission. Main-story missions are recommended before optional chapters.
-3. Select **Prepare mission**, read the controls, then **Deploy**.
+## Planet presentation
 
-The optional tutorial and specialist-enemy practice are available without spending lives, changing the story or awarding campaign rewards. Training can be left whenever you want.
+The 3D scenes are original stylized interpretations of the Star Wars locations, with planet-specific silhouettes and materials. Felucia uses giant blue/orange pitcher and umbrella plants, veined fronds, buttress roots, leaf litter and a layered canopy. Geonosis has terracotta hives and stone arches; Christophsis has faceted emerald crystal towers; Kashyyyk has towering wroshyr trees and buttress roots; Umbara has luminous dark vegetation; Dathomir has red mist, dead trees and sanctuary ruins. Ilum, Serenno and Muunilinst add ice caverns, palace courts and banking colonnades. Other theatres retain their own architecture, coastlines, plants and industrial landmarks.
 
-| Key | Ground action |
-| --- | --- |
-| WASD / arrows | Move |
-| Mouse | Aim |
-| Space / left click | Primary attack |
-| Shift / right click | Guard |
-| Q | Character signature ability |
-| E | Special ability |
-| R | Utility |
-| G | Heavy attack |
-| F | Interact; movement and guard lock while held |
-| B | Character combat style |
-| Z / M / P | Crouch / holomap / pause |
+Kamino, Cato Neimoidia, Teth and Mygeeto have raised walkways and fatal open edges. Follow the deck lights and bridges. Amber rings warn before lightning, ion discharges, toxic vents or spore clouds activate. Move clear: guarding does not stop environmental damage. Droidekas roll unshielded before deploying; rocket troopers mark impact areas; STAPs and probes can cross gaps. Story encounters choose opposition that fits their chapter rather than blindly using a planet’s simulator enemy pool.
 
-Q is no longer a shared ground dash. Ahsoka evades; Anakin grips, Obi-Wan braces, Dooku disarms, Maul counters with a saber ward, Ventress deploys a smoke veil, Plagueis crushes, Rex suppresses and Padmé fires a precision shot. Maul uses a vault on the broken-skybridge route and a Force shove when disarmed. Flight and minigame controls appear in their briefings. Bindings can be changed in Settings.
+## Freeplay
 
-## Models, terrain and fall hazards
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 87 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, then launch. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
-Anakin has layered robes and tabards, a modelled face, hair locks and articulated limbs. Rex uses segmented clone armour with a Phase II T-visor helmet, blue markings, jaig-eye motifs, rangefinder and kama. Enemy rigs include B1 backpack/neck assemblies, recessed-head B2 armour and wrist weapons, BX faceplates and vibroblades, MagnaGuard capes/electrostaves, jointed spider legs and droideka shells, sensors and twin cannons. They remain original stylized procedural models, not film scans.
+## Optional battle simulator
 
-Droidekas roll to close distance with their shields down, then deploy to fire paired bolts and recharge their shields. Use the unshielded approach window, sustained fire or Force push. Kamino adds two operations, bringing the total to 24. Its platforms have deck lights, selected railings, wet metal, domed structures, moving ocean waves and rain. **Kamino and Cato Neimoidia have fatal unrailed edges.** Follow the bridges; falling ends the operation and permits a free retry. Anakin can recover some bad jumps with his second jump; Rex cannot double jump. Force push can knock droids over an exposed edge.
+`geonosis.html` without a chapter parameter is a standalone simulator with all nine heroes and nineteen theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
-Battlefields also have layered rock formations, industrial pipes and cranes, building façades, roots, ferns, fungi, crystal clusters, debris, scorch marks and detailed relay/uplink hardware. Graphics quality remains adjustable for laptops. A direction cue points toward the nearest objective or extraction even when it is behind you. Hit, shield and elimination notices, directional damage indicators, muzzle sparks and a returning recoil kick make combat easier to read.
-
-## Rendering requirements
-
-Frontlines requires WebGL 2 and a keyboard/mouse browser with pointer lock; hardware acceleration is recommended. Three.js is bundled locally. The characters, scenery and effects use original procedural low-poly geometry rather than film-quality models. The 3D and 2D modes keep separate records. Performance and combat balance still need broader hardware and player feedback.
+The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
 ## Campaigns and saves
 

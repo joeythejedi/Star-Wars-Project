@@ -451,3 +451,88 @@ header > span {
   background: #ff7860;
   box-shadow: 0 0 12px #ff442b;
 }
+
+.roster {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.roster .hero {
+  width: 100%;
+  height: 110px;
+}
+.roster .hero strong {
+  font-size: 11px;
+}
+.roster .hero small {
+  font-size: 7px;
+  letter-spacing: 0.4px;
+}
+.roster .hero span {
+  padding: 24px 6px 8px;
+}
+
+#hazard-status {
+  position: fixed;
+  bottom: 90px;
+  right: 30px;
+  max-width: 370px;
+  padding: 13px 17px;
+  background: #302316e8;
+  border-left: 3px solid #f5b875;
+  font-size: 11px;
+  color: #ffdaad;
+  letter-spacing: 1px;
+  text-shadow: 0 2px 4px #000;
+  pointer-events: none;
+}
+#hazard-status:empty {
+  display: none;
+}
+
+@media (max-height: 800px) {
+  .panel {
+    padding: 20px;
+  }
+  .panel h1 {
+    font-size: 40px;
+    margin: 10px 0;
+  }
+  .panel .hero {
+    height: 90px;
+  }
+  .panel .intro {
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  .panel #mission-copy {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .panel .roster {
+    margin: 10px 0;
+  }
+  .panel .note {
+    margin-top: 12px;
+  }
+}
+
+.roster {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.roster .hero {
+  height: 90px;
+}
+.story-deployment .roster {
+  display: block;
+}
+.story-deployment .roster .hero:not([hidden]) {
+  width: 170px;
+  height: 90px;
+}
+.story-deployment #planet-select:disabled {
+  opacity: 0.8;
+}
+.story-deployment .note {
+  font-size: 10px;
+}

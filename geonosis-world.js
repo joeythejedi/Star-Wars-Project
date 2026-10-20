@@ -1,3 +1,5 @@
+import { createPlanetIdentity } from './frontlines-planets.js';
+import { createAtmosphere } from './frontlines-atmosphere.js';
 import { wornMaterial, consolidateRig, rod } from './frontlines-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 export { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -19,20 +21,33 @@ export function createWorld(canvas) {
   renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(currentPlanet.sky);
-  scene.fog = new THREE.FogExp2(currentPlanet.sky, currentPlanet.biome === 'ocean' ? 0.012 : 0.008);
+  scene.fog = new THREE.FogExp2(
+    currentPlanet.sky,
+    ['ocean', 'marsh'].includes(currentPlanet.biome) ? 0.012 : 0.008
+  );
   const terrain = createTerrain(scene, currentPlanet);
+  const atmosphere = createAtmosphere(scene, currentPlanet);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(atmosphere.reflectionScene, 0.06).texture;
+  scene.environmentIntensity = 0.4;
+  pmrem.dispose();
+  atmosphere.disposeReflection();
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 240);
   scene.add(
     new THREE.HemisphereLight(
-      currentPlanet.biome === 'alien' ? '#717cbc' : '#fce1ba',
+      currentPlanet.id === 'felucia'
+        ? '#a1d7b4'
+        : currentPlanet.biome === 'alien'
+          ? '#717cbc'
+          : '#fce1ba',
       '#414546',
-      currentPlanet.biome === 'alien' ? 1.5 : 2.6
+      currentPlanet.biome === 'alien' ? 1.5 : currentPlanet.id === 'felucia' ? 1.8 : 2.6
     )
   );
   const sun = new THREE.DirectionalLight(
     currentPlanet.biome === 'alien'
       ? '#8e98df'
-      : ['ocean', 'ice', 'city'].includes(currentPlanet.biome)
+      : ['ocean', 'ice', 'city', 'urban', 'marsh'].includes(currentPlanet.biome)
         ? '#d6e6f1'
         : '#ffdcaa',
     currentPlanet.biome === 'alien' ? 1.2 : 3.8
@@ -55,6 +70,19 @@ export function createWorld(canvas) {
     grain = (grain * 16807) % 2147483647;
     context.fillStyle = i % 2 ? '#b6a48c55' : '#f9ead044';
     context.fillRect(x, grain % 256, 1, 1);
+  }
+
+  if (['felucia', 'kashyyyk', 'dathomir'].includes(currentPlanet.id)) {
+    for (let i = 0; i < 1400; i++) {
+      grain = (grain * 16807) % 2147483647;
+      const x = grain % 256;
+      grain = (grain * 16807) % 2147483647;
+      const z = grain % 256;
+      context.fillStyle = ['#494d3855', '#8b795c77', '#d1bb8a66', '#70805b66'][i % 4];
+      context.beginPath();
+      context.ellipse(x, z, 2 + (i % 5), 0.7 + (i % 3), i * 0.7, 0, Math.PI * 2);
+      context.fill();
+    }
   }
   const texture = new THREE.CanvasTexture(textureCanvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
@@ -84,12 +112,29 @@ export function createWorld(canvas) {
     texture.dispose();
   }
   const rock = wornMaterial(currentPlanet.biome === 'desert' ? '#91583c' : currentPlanet.ground),
-    metal = wornMaterial(currentPlanet.biome === 'ocean' ? '#aebbc0' : '#696b61', 0.45),
+    metal = wornMaterial(
+      currentPlanet.biome === 'ocean'
+        ? '#aebbc0'
+        : currentPlanet.biome === 'urban'
+          ? '#939c9c'
+          : '#696b61',
+      0.45
+    ),
     dark = material('#393b38');
   const obstacles = [...terrain.obstacles];
+  const identity = createPlanetIdentity(scene, currentPlanet, obstacles);
   let seed = 713;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  for (let i = 0; i < (terrain.elevated ? 0 : currentPlanet.biome === 'desert' ? 70 : 12); i++) {
+  for (
+    let i = 0;
+    i <
+    (identity || terrain.elevated || ['urban', 'marsh'].includes(currentPlanet.biome)
+      ? 0
+      : currentPlanet.biome === 'desert'
+        ? 70
+        : 12);
+    i++
+  ) {
     const angle = random() * Math.PI * 2,
       radius = 65 + random() * 55;
     const height = 8 + random() * 38;
@@ -115,6 +160,29 @@ export function createWorld(canvas) {
   const addCover = (x, z, w = 4, d = 2, h = 1.7) => {
     const cover = new THREE.Group();
     scene.add(cover);
+    if (currentPlanet.id === 'felucia' || currentPlanet.id === 'kashyyyk') {
+      const bark = wornMaterial('#5b6350');
+      const log = mesh(
+        new THREE.CylinderGeometry(h * 0.42, h * 0.48, w, 12),
+        bark,
+        cover,
+        x,
+        h * 0.45,
+        z
+      );
+      log.rotation.z = Math.PI / 2;
+      for (let i = 0; i < 4; i++)
+        rod(
+          cover,
+          dark,
+          [x - w * 0.4 + i * w * 0.25, h * 0.8, z],
+          [x - w * 0.3 + i * w * 0.25, h * 0.95, z + d * 0.35],
+          0.08
+        );
+      consolidateRig(cover);
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
     box(cover, metal, [w, h, d], [x, h / 2, z]);
     box(cover, dark, [w + 0.15, 0.15, d + 0.15], [x, h, z]);
     for (const edge of [-1, 1])
@@ -139,6 +207,21 @@ export function createWorld(canvas) {
     consolidateRig(cover);
     obstacles.push({ x, z, w: w / 2, d: d / 2, h });
   };
+  const theatreCover = {
+    urban: [
+      [-9, 14, 6, 1.3, 1.2],
+      [10, 6, 5, 1.3, 1.2],
+      [-8, -6, 4, 1.3, 1.2],
+      [9, -25, 5, 1.3, 1.2],
+      [-12, -33, 5, 1.3, 1.2],
+    ],
+    marsh: [
+      [-9, 13, 3, 3, 1.6],
+      [10, -2, 5, 2, 1.8],
+      [-11, -18, 3, 3, 2],
+      [8, -34, 4, 2, 1.5],
+    ],
+  };
   for (const [x, z, w, d, h] of terrain.elevated
     ? [
         [-8, 22, 3, 2, 1.3],
@@ -147,7 +230,7 @@ export function createWorld(canvas) {
         [21, -22, 3, 2, 1.4],
         [-6, -46, 3, 2, 1.4],
       ]
-    : [
+    : theatreCover[currentPlanet.biome] || [
         [-7, 17, 5, 2, 1.6],
         [8, 13, 4, 2, 1.5],
         [-13, 1, 3, 3, 2.2],
@@ -296,7 +379,7 @@ export function createWorld(canvas) {
   );
   dust.visible = currentPlanet.biome !== 'ocean';
   scene.add(dust);
-  dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
+  if (!identity) dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
