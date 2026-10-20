@@ -52,3 +52,11 @@ Downloaded assets remain local and their source manifests record provenance. Com
 A new mission usually needs content in `campaign.js`, an existing or new layout in `world.js`, and a briefing. Add a simulation subsystem only when its behavior is actually new. A new enemy should have a clear cue, a counter, a field-guide entry and a way to practise against it.
 
 `campaign-ui.js` and `arena.js` remain the orchestration layers. Prefer extracting a coherent subsystem over introducing another large conditional block there.
+
+## Separate 3D prototype
+
+`geonosis.html` is a standalone entry point launched from `campaign-shell.js`. It intentionally has no dependency on campaign state or local storage. `geonosis-world.js` owns the renderer, static terrain, cover, relays and uplink; `geonosis-actors.js` creates and poses procedural character rigs; `geonosis.js` coordinates camera/input, combat, objectives and temporary mission state. `geonosis.css` styles only the standalone page.
+
+Three.js r180 is vendored under `vendor/three` with its MIT licence. There is no CDN request or build step. Static colliders are tagged by mission so invisible objectives cannot block movement. Camera and projectile raycasts filter hidden scene branches. Actor resources and transient effects are disposed on restart; static scene resources persist for the lifetime of the page.
+
+The prototype's Anakin and Rex operations have independent victory/defeat loops and unlimited retries. Do not connect them to campaign saves without an explicit outcome and continuity design. It currently uses variable frame timing with a capped simulation step; pause stops mission time and clears held inputs. Hardware-specific performance and combat balancing still need player feedback.

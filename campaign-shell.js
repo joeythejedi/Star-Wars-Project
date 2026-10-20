@@ -30,6 +30,7 @@ export function campaignShell() {
 <span class="banner-art-label">THE CHOSEN ONE. THE SHADOW OF MANDALORE.</span>
 </div>
 </section>
+<section class="geonosis-launch"><div><p class="eyebrow">NEW / THIRD-PERSON 3D PROTOTYPE</p><h2>Deploy to Geonosis.</h2><p>Fight as Anakin with a lightsaber, or defend the uplink as Captain Rex. A separate 3D operation for keyboard and mouse.</p></div><a href="geonosis.html">Launch 3D Geonosis →</a></section>
 <div class="campaign-toolbar">
 <span>
 <i class="status-dot">

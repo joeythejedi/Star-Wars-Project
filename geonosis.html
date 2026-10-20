@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Geonosis · Outer Rim Operations</title>
+    <link rel="stylesheet" href="geonosis.css" />
+  </head>
+  <body>
+    <canvas id="battlefield" aria-label="Third-person Geonosis battlefield"></canvas>
+    <div id="vignette"></div>
+    <header>
+      <a href="index.html">← Campaign</a><span>OUTER RIM OPERATIONS <b>/</b> GEONOSIS</span
+      ><label class="quality-label"
+        >Graphics
+        <select id="quality" aria-label="Graphics quality">
+          <option value="balanced">Balanced</option>
+          <option value="high">High</option>
+          <option value="performance">Performance</option>
+        </select></label
+      >
+      <button id="pause">Pause / controls · Esc</button>
+    </header>
+    <section id="briefing" class="panel">
+      <p class="eyebrow">SEPARATIST TERRITORY · 22 BBY · 3D PROTOTYPE</p>
+      <h1>Into the<br /><em>dust.</em></h1>
+      <p class="intro">Two soldiers. One battlefield. Choose your mission on Geonosis.</p>
+      <div class="roster">
+        <button data-hero="anakin" class="hero selected" aria-pressed="true">
+          <img src="assets/portraits/anakin.jpg" alt="Anakin Skywalker" /><span
+            ><strong>Anakin Skywalker</strong><small>SABER ASSAULT / FORCE PUSH</small></span
+          ></button
+        ><button data-hero="rex" class="hero" aria-pressed="false">
+          <img src="assets/portraits/rex.jpg" alt="Captain Rex" /><span
+            ><strong>Captain Rex</strong><small>BLASTER DEFENCE / GRENADES</small></span
+          >
+        </button>
+      </div>
+      <p id="mission-copy">
+        Breach the foundry approach. Disable three shield relays, defeat the MagnaGuard commander,
+        then reach the gunship.
+      </p>
+      <button id="deploy" class="primary">Deploy as Anakin →</button>
+      <p class="note">
+        An original battle scenario inspired by the Clone Wars. Separate from your campaign;
+        progress here lasts until you leave or retry.
+      </p>
+    </section>
+    <section id="hud" hidden>
+      <div class="mission">
+        <p class="eyebrow">GEONOSIS / LIVE OPERATION</p>
+        <h2 id="objective"></h2>
+        <p id="status"></p>
+      </div>
+      <div id="markers" aria-hidden="true"></div>
+      <div id="reticle"><i></i></div>
+      <div id="prompt"></div>
+      <div class="telemetry">
+        <div><span id="hero-name"></span><b id="health-label"></b></div>
+        <meter id="health" min="0" max="100" value="100"></meter>
+        <div><span id="resource-name"></span><b id="resource-label"></b></div>
+        <meter id="resource" min="0" max="100" value="100"></meter>
+        <p id="combat-state"></p>
+      </div>
+      <div class="controls">
+        WASD move · Mouse look · Left click attack · Right click guard / aim · E ability · R reload
+        · F interact · Space jump · Esc pause
+      </div>
+      <div id="damage"></div>
+    </section>
+    <section id="pause-panel" class="modal" hidden>
+      <p class="eyebrow">OPERATION PAUSED</p>
+      <h2>Catch your breath.</h2>
+      <p>
+        WASD to move. Move the mouse to look. Left click to attack. Right click to guard with Anakin
+        or aim with Rex. Space jumps.
+      </p>
+      <p>
+        Anakin: E sends nearby droids flying; hold F at a relay to disable it. Rex: E throws a
+        grenade at the reticle; R reloads; hold F near the uplink to repair it. Holding F stops
+        movement and guarding.
+      </p>
+      <button id="resume" class="primary">Resume →</button
+      ><button id="restart">Restart mission</button><a href="index.html">Return to campaign</a>
+    </section>
+    <section id="result" class="modal" hidden>
+      <p class="eyebrow" id="result-label"></p>
+      <h2 id="result-title"></h2>
+      <p id="result-copy"></p>
+      <button id="retry" class="primary">Play again →</button
+      ><button id="choose">Choose another character</button
+      ><a href="index.html">Return to campaign</a>
+    </section>
+    <div id="error" class="modal" hidden>
+      <h2>3D rendering is unavailable.</h2>
+      <p>
+        This mode needs WebGL 2. Try a current Chrome, Edge or Firefox with hardware acceleration
+        enabled.
+      </p>
+      <a href="index.html">Return to the campaign</a>
+    </div>
+    <script type="module" src="geonosis.js"></script>
+  </body>
+</html>

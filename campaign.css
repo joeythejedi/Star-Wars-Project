@@ -2922,3 +2922,38 @@ footer {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.geonosis-launch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding: 25px 30px;
+  margin: 22px 0;
+  border: 1px solid #b99b6655;
+  border-radius: 8px;
+  background:
+    linear-gradient(110deg, #25232aee, #624331c9),
+    url('assets/locations/geonosis.jpeg') center/cover;
+}
+.geonosis-launch h2 {
+  margin: 5px 0 10px;
+  color: #f4d4a4;
+}
+.geonosis-launch p {
+  max-width: 650px;
+  font-size: 13px;
+  color: #d1c7b9;
+}
+.geonosis-launch a {
+  white-space: nowrap;
+  padding: 14px 20px;
+  border-radius: 4px;
+  background: #e2b77b;
+  color: #241d15;
+  font-weight: bold;
+  text-decoration: none;
+}
+.geonosis-launch a:hover {
+  background: #f4d4a4;
+}

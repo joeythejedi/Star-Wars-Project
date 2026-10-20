@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first, single-player Clone Wars fan game built with JavaScript and Canvas 2D. Nine characters have separate campaigns across 87 chapters. Plagueis belongs to a separate What If story.
+A laptop-first, single-player Clone Wars fan game built with JavaScript and Canvas 2D, with a separate Three.js third-person prototype. Nine characters have separate campaigns across 87 chapters. Plagueis belongs to a separate What If story.
 
 ## Run locally
 
@@ -10,7 +10,7 @@ Install Node.js 20 or newer, then run:
 npm start
 ```
 
-Open `http://localhost:3000`. Set `PORT` to use another port. There is no build step or runtime dependency. For development tools, run `npm ci`.
+Open `http://localhost:3000`. Set `PORT` to use another port. There is no build step or external runtime service. The 3D prototype bundles Three.js locally. For development tools, run `npm ci`.
 
 ## Start playing
 
@@ -35,6 +35,17 @@ The optional tutorial and specialist-enemy practice are available without spendi
 | Z / M / P | Crouch / holomap / pause |
 
 Q is no longer a shared ground dash. Ahsoka evades; Anakin grips, Obi-Wan braces, Dooku disarms, Maul counters with a saber ward, Ventress deploys a smoke veil, Plagueis crushes, Rex suppresses and Padmé fires a precision shot. Maul uses a vault on the broken-skybridge route and a Force shove when disarmed. Flight and minigame controls appear in their briefings. Bindings can be changed in Settings.
+
+## Third-person Geonosis prototype
+
+Choose **Launch 3D Geonosis** in the campaign lobby, or open `/geonosis.html` on the running server. This standalone prototype does not read or write campaign saves.
+
+- **Anakin:** slash with a blue lightsaber, guard and aim reflected bolts, and use Force push. Disable three relays, defeat the MagnaGuard commander and return to the gunship.
+- **Rex:** aim and fire a blaster, reload, and throw grenades. Defend and repair the Republic uplink through three waves, then extract.
+
+WASD moves; the mouse turns the camera after clicking **Deploy**. Left click attacks; right click guards or aims. E uses the character ability, R reloads Rex's blaster, Space jumps, and holding F interacts while locking movement and guard. Esc pauses and releases the mouse. Click **Resume** to recapture it. Defeats allow unlimited retries. Use the graphics selector if your laptop needs a lighter rendering mode.
+
+Requires WebGL 2 and a keyboard/mouse browser with pointer lock; hardware acceleration is recommended. The environment, animated characters and effects use original procedural geometry. This is an initial low-poly playable prototype, with two original battle scenarios inspired by the era rather than recreations of a specific episode. It has no campaign progression, voice acting or cinematic character assets yet.
 
 ## Campaigns and saves
 
