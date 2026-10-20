@@ -1,8 +1,24 @@
+import { createNavigator } from './frontlines-terrain.js';
+import { planets, currentPlanet, operation, enemyNames } from './frontlines-content.js';
 import { THREE, createWorld, material, mesh } from './geonosis-world.js';
 import { createActor, animateActor } from './geonosis-actors.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');
+$('planet-select').innerHTML = planets
+  .map(
+    (p) =>
+      `<option value="${p.id}" ${p.id === currentPlanet.id ? 'selected' : ''}>${p.name}</option>`
+  )
+  .join('');
+$('planet-select').onchange = () => {
+  location.href = `geonosis.html?planet=${$('planet-select').value}&hero=${document.querySelector('[data-hero].selected')?.dataset.hero || 'anakin'}`;
+};
+$('theatre-name').textContent = currentPlanet.name.toUpperCase();
+$('theatre-eyebrow').textContent =
+  `CLONE WARS / ${currentPlanet.name.toUpperCase()} / 3D OPERATIONS`;
+$('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / LIVE OPERATION`;
+
 let world;
 try {
   world = createWorld(canvas);
@@ -13,7 +29,8 @@ try {
 }
 if (world) boot(world);
 
-function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, dust }) {
+function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, dust, terrain }) {
+  const navigator = createNavigator(terrain.floorAt, blocked);
   const keys = new Set(),
     enemies = [],
     bolts = [],
@@ -30,9 +47,11 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       if (object.isMesh) object.material.needsUpdate = true;
     });
   });
-  let hero = 'anakin',
+  let hero = new URLSearchParams(location.search).get('hero') === 'rex' ? 'rex' : 'anakin',
     actor = createActor(hero, scene),
     state = 'menu';
+  let mission = operation(currentPlanet, hero),
+    jumps = 0;
   let hp = 100,
     energy = 100,
     ammo = 24,
@@ -53,6 +72,10 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     kills = 0,
     hitTime = 0,
     hurt = 0;
+  let coyote = 0.12,
+    jumpBuffer = 0,
+    recoil = 0,
+    noticeTime = 0;
   let previous = performance.now(),
     time = 0;
   const markers = Array.from({ length: 4 }, () => {
@@ -63,10 +86,14 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   });
   function updateMarkers() {
     const targets =
-      hero === 'anakin'
+      mission.mode !== 'defence'
         ? relays
             .filter((r) => r.active)
-            .map((r, i) => ({ position: r.group.position, name: 'SHIELD RELAY', height: 5.4 }))
+            .map((r, i) => ({
+              position: r.group.position,
+              name: mission.verb.toUpperCase(),
+              height: 5.4,
+            }))
         : [{ position: uplink.position, name: 'REPUBLIC UPLINK', height: 4.5 }];
     if ($('objective').textContent.includes('gunship'))
       targets.splice(0, targets.length, {
@@ -74,6 +101,25 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         name: 'EXTRACTION',
         height: 7,
       });
+    const nearest = [...targets].sort(
+      (a, b) =>
+        actor.root.position.distanceTo(a.position) - actor.root.position.distanceTo(b.position)
+    )[0];
+    if (nearest) {
+      const delta = nearest.position.clone().sub(actor.root.position);
+      const angle = Math.atan2(delta.x, -delta.z) + yaw;
+      const relative = Math.atan2(Math.sin(angle), Math.cos(angle));
+      const direction =
+        Math.abs(relative) > 2.35
+          ? '↓ TURN BACK'
+          : relative > 0.4
+            ? '→ RIGHT'
+            : relative < -0.4
+              ? '← LEFT'
+              : '↑ AHEAD';
+      $('navigation-cue').textContent =
+        `${direction} · ${nearest.name} · ${Math.round(delta.length())}m`;
+    } else $('navigation-cue').textContent = 'CLEAR THE COMMANDER';
     markers.forEach((element, i) => {
       const target = targets[i];
       if (!target) {
@@ -101,7 +147,9 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     if (o.isMesh) terrainMeshes.push(o);
   });
   // Only static geometry is used to prevent the camera or shots crossing cover.
-  const collisionMeshes = terrainMeshes.filter((o) => !isDescendant(o, actor.root));
+  const collisionMeshes = terrainMeshes.filter(
+    (o) => !o.userData.noCombatCollision && !isDescendant(o, actor.root)
+  );
   function visible(object) {
     for (let p = object; p; p = p.parent) if (!p.visible) return false;
     return true;
@@ -122,7 +170,12 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       }
     });
     for (const geometry of geometries) geometry.dispose();
-    for (const surface of materials) surface.dispose();
+    const textures = new Set();
+    for (const surface of materials) {
+      for (const value of Object.values(surface)) if (value?.isTexture) textures.add(value);
+      surface.dispose();
+    }
+    for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
     for (const enemy of enemies) releaseActor(enemy);
@@ -140,6 +193,11 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   }
   function select(next) {
     hero = next;
+    mission = operation(currentPlanet, hero);
+    relays.forEach((relay) => {
+      relay.group.visible = mission.mode !== 'defence';
+    });
+    uplink.visible = mission.mode === 'defence';
     releaseActor(actor);
     actor = createActor(hero, scene);
     actor.root.position.set(0, 0, 24);
@@ -149,18 +207,31 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       button.setAttribute('aria-pressed', String(selected));
     });
     $('deploy').textContent = `Deploy as ${hero === 'anakin' ? 'Anakin' : 'Rex'} →`;
+    let completed = false;
+    try {
+      completed = !!JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}')[
+        `${currentPlanet.id}:${hero}`
+      ];
+    } catch {}
+    $('mission-title').textContent = `${mission.title}${completed ? ' · COMPLETED' : ''}`;
     $('mission-copy').textContent =
-      hero === 'anakin'
-        ? 'Breach the foundry approach. Disable three shield relays, defeat the MagnaGuard commander, then reach the gunship.'
-        : 'Hold the Republic uplink through three droid waves. Repair the transmitter under fire, then extract to the gunship.';
+      `${currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : `${mission.verb} at three marked locations${mission.mode === 'assault' ? ', then defeat the MagnaGuard commander' : ''}.`}${mission.deadline ? ' Sabotage must finish within four minutes.' : ''} Then extract to the gunship.${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Anakin can double jump.' : ''}`;
+    $('enemy-intel').textContent =
+      `Enemy intel: ${[...new Set(currentPlanet.foes)].map((kind) => enemyNames[kind]).join(' · ')}. Droidekas: break shields with sustained fire or Force push. Spider droids: move when their red targeting beam appears.`;
   }
   function start() {
     clearTransient();
+    navigator.clear();
     select(hero);
     hp = energy = uplinkHP = 100;
     ammo = 24;
     reload = cooldown = ability = attack = elapsed = 0;
     velocityY = 0;
+    jumps = 0;
+    coyote = 0.12;
+    jumpBuffer = 0;
+    recoil = 0;
+    noticeTime = 0;
     yaw = 0;
     pitch = 0.12;
     wave = 0;
@@ -171,16 +242,16 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     for (const relay of relays) {
       relay.active = true;
       relay.progress = 0;
-      relay.group.visible = hero === 'anakin';
+      relay.group.visible = mission.mode !== 'defence';
       relay.core.material.emissive.set('#24b9e2');
       relay.ring.material.emissive.set('#24b9e2');
     }
-    uplink.visible = hero === 'rex';
+    uplink.visible = mission.mode === 'defence';
     $('briefing').hidden = $('pause-panel').hidden = $('result').hidden = true;
     $('hud').hidden = false;
     state = 'playing';
     keys.clear();
-    if (hero === 'anakin')
+    if (mission.mode !== 'defence')
       for (const [x, z, type] of [
         [-15, -3, 'droid'],
         [-22, -12, 'droid'],
@@ -189,9 +260,10 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         [-7, -35, 'droid'],
         [6, -44, 'heavy'],
       ])
-        spawn(x, z, type);
+        spawn(x, z, currentPlanet.foes[enemies.length % currentPlanet.foes.length]);
     requestPointer();
     updateCamera(1);
+    update(0);
   }
   function requestPointer() {
     const result = canvas.requestPointerLock?.();
@@ -202,6 +274,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   function pause() {
     if (state !== 'playing') return;
     state = 'paused';
+    jumpBuffer = 0;
     keys.clear();
     mouseDown = aiming = false;
     $('pause-panel').hidden = false;
@@ -214,6 +287,20 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     requestPointer();
   }
   function finish(won, reason) {
+    if (state !== 'playing') return;
+    if (won) {
+      try {
+        const record = JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}');
+        record[`${currentPlanet.id}:${hero}`] = {
+          title: mission.title,
+          kills,
+          seconds: Math.round(elapsed),
+        };
+        localStorage.setItem('outer-rim-3d-record', JSON.stringify(record));
+      } catch {
+        /* Storage can be disabled; the mission still completes. */
+      }
+    }
     state = 'ended';
     mouseDown = aiming = false;
     document.exitPointerLock?.();
@@ -251,12 +338,28 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     if (state !== 'playing') return;
     keys.add(event.code);
     if (event.repeat) return;
-    if (event.code === 'Space' && actor.root.position.y <= 0.01 && !keys.has('KeyF'))
-      velocityY = hero === 'anakin' ? 8 : 5.3;
+    if (event.code === 'Space' && !tryJump()) jumpBuffer = 0.14;
     if (event.code === 'KeyR' && hero === 'rex') beginReload();
     if (event.code === 'KeyE') useAbility();
   });
-  addEventListener('keyup', (event) => keys.delete(event.code));
+  addEventListener('keyup', (event) => {
+    keys.delete(event.code);
+    if (event.code === 'Space' && velocityY > 3.5) velocityY = Math.max(3.5, velocityY * 0.65);
+  });
+  function tryJump() {
+    if (keys.has('KeyF') || jumps >= (hero === 'anakin' ? 2 : 1)) return false;
+    velocityY = hero === 'anakin' ? 8 : 6.2;
+    jumps++;
+    coyote = 0;
+    jumpBuffer = 0;
+    if (jumps === 2) pulse(actor.root.position.clone(), '#91d7ff', 1.5);
+    return true;
+  }
+  function combatNotice(text) {
+    noticeTime = 0.65;
+    $('combat-notice').textContent = text;
+  }
+
   addEventListener('blur', pause);
   document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement && state === 'playing') pause();
@@ -282,21 +385,66 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
   });
   function spawn(x, z, kind = 'droid') {
     const enemy = createActor(kind, scene);
-    enemy.root.position.set(x, 0, z);
+    // Reinforcement routes may overlap a theatre's cover. Find a free arrival point.
+    let arrivalX = x,
+      arrivalZ = z;
+    for (
+      let attempt = 0;
+      (blocked(arrivalX, arrivalZ, 0.7) || terrain.floorAt(arrivalX, arrivalZ, 0.6) === null) &&
+      attempt < 80;
+      attempt++
+    ) {
+      const angle = attempt * 2.4,
+        radius = 1 + attempt * 0.3;
+      arrivalX = THREE.MathUtils.clamp(x + Math.cos(angle) * radius, -47, 47);
+      arrivalZ = THREE.MathUtils.clamp(z + Math.sin(angle) * radius, -51, 41);
+    }
+    if (terrain.floorAt(arrivalX, arrivalZ, 0.4) === null || blocked(arrivalX, arrivalZ, 0.6)) {
+      arrivalX = 0;
+      arrivalZ = -34;
+    }
+    enemy.root.position.set(arrivalX, 0, arrivalZ);
     enemy.cooldown = 1 + Math.random();
     enemies.push(enemy);
   }
   function pulse(position, color, size = 1) {
-    const object = mesh(
-      new THREE.IcosahedronGeometry(1, 1),
-      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, wireframe: true }),
-      scene,
-      ...position.toArray()
+    const vertices = [];
+    for (let i = 0; i < 20; i++) {
+      const direction = new THREE.Vector3(
+        Math.random() - 0.5,
+        Math.random() - 0.35,
+        Math.random() - 0.5
+      ).normalize();
+      vertices.push(
+        direction.x * 0.45,
+        direction.y * 0.45,
+        direction.z * 0.45,
+        direction.x,
+        direction.y,
+        direction.z
+      );
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+    const object = new THREE.LineSegments(
+      geometry,
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })
     );
-    effects.push({ mesh: object, life: 0.5, max: 0.5, size });
+    object.position.copy(position);
+    scene.add(object);
+    const life = size < 0.4 ? 0.12 : 0.4;
+    effects.push({ mesh: object, life, max: life, size });
   }
   function damageEnemy(enemy, amount) {
     if (enemy.dead) return;
+    if (enemy.shield > 0) {
+      enemy.shield = Math.max(0, enemy.shield - amount);
+      hitTime = 0.12;
+      combatNotice(enemy.shield > 0 ? 'SHIELD HIT' : 'SHIELD DISRUPTED');
+      enemy.shieldDelay = 5;
+      pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#72a9ff', 1.5);
+      return;
+    }
     enemy.hp -= amount;
     enemy.stun = 0.18;
     hitTime = 0.12;
@@ -304,6 +452,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       enemy.dead = true;
       enemy.deathTime = 1.4;
       kills++;
+      combatNotice(`${enemyNames[enemy.kind].toUpperCase()} DOWN`);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffc777', 1.3);
       if (kills % 3 === 0) {
         hp = Math.min(100, hp + 10);
@@ -318,9 +467,12 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     const toward = source.clone().sub(actor.root.position).normalize();
     if (guarding && facing.dot(toward) > 0.25) {
       energy = Math.max(0, energy - amount * 0.6);
+      combatNotice('GUARDED');
       pulse(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), '#65d6ff', 0.8);
       return;
     }
+    const sourceAngle = Math.atan2(toward.x, -toward.z) + yaw;
+    $('incoming-direction').style.transform = `translate(-50%,-50%) rotate(${sourceAngle}rad)`;
     hp -= amount;
     hurt = 0.5;
     if (hp <= 0)
@@ -328,7 +480,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         false,
         hero === 'rex'
           ? 'Rex was overwhelmed before extraction.'
-          : 'Anakin could not break the foundry defence.'
+          : `Anakin was overwhelmed on ${currentPlanet.name}.`
       );
   }
   function beginReload() {
@@ -340,12 +492,13 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     for (const enemy of enemies)
       if (!enemy.dead)
         enemy.root.traverse((o) => {
-          if (o.isMesh) objects.push(o);
+          if (o.isMesh && !o.userData.noCombatCollision) objects.push(o);
         });
     const hits = raycaster.intersectObjects(objects, false).filter((hit) => hit.distance > 1);
     return hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
-  function fireBolt(origin, target, friendly = false) {
+  function fireBolt(origin, target, friendly = false, damage = 8) {
+    pulse(origin, friendly ? '#8edcff' : '#ffb378', 0.18);
     const direction = target.clone().sub(origin).normalize();
     const object = mesh(
       new THREE.CylinderGeometry(0.045, 0.045, 0.9, 6),
@@ -354,7 +507,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       ...origin.toArray()
     );
     object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
-    bolts.push({ mesh: object, direction, friendly, life: 2.5, speed: friendly ? 95 : 25 });
+    bolts.push({ mesh: object, direction, friendly, life: 2.5, damage, speed: friendly ? 95 : 32 });
   }
   function attackNow() {
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
@@ -388,13 +541,13 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       ammo--;
       cooldown = aiming ? 0.16 : 0.23;
       attack = 0.15;
-      const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.6, 0));
+      actor.weapon.updateWorldMatrix(true, false);
+      const origin = actor.weapon.localToWorld(new THREE.Vector3(0, 0.04, -0.58));
       const target = aimPoint();
       if (!aiming)
         target.add(new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.2, 0));
       fireBolt(origin, target, true);
-      pulse(origin, '#87ceff', 0.18);
-      pitch = Math.min(0.85, pitch + 0.009);
+      recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
     }
   }
   function useAbility() {
@@ -408,9 +561,11 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       for (const enemy of enemies) {
         const delta = enemy.root.position.clone().sub(origin);
         if (!enemy.dead && delta.length() < 10 && facing.dot(delta.normalize()) > 0) {
+          enemy.shield = 0;
+          enemy.shieldDelay = 6;
           damageEnemy(enemy, 45);
           enemy.stun = 2;
-          move(enemy.root, delta.x * 3, delta.z * 3);
+          move(enemy.root, delta.x * 3, delta.z * 3, true);
         }
       }
     } else {
@@ -438,23 +593,27 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       });
     }
   }
-  function blocked(x, z, r = 0.5) {
+  function blocked(x, z, r = 0.5, height = 0) {
     return (
       Math.abs(x) > 49 ||
       z < -54 ||
       z > 43 ||
       obstacles.some(
         (o) =>
-          (!o.relay || hero === 'anakin') &&
-          (!o.uplink || hero === 'rex') &&
+          height < o.h &&
+          (!o.relay || mission.mode !== 'defence') &&
+          (!o.uplink || mission.mode === 'defence') &&
           Math.abs(x - o.x) < o.w + r &&
           Math.abs(z - o.z) < o.d + r
       )
     );
   }
-  function move(root, dx, dz) {
-    if (!blocked(root.position.x + dx, root.position.z)) root.position.x += dx;
-    if (!blocked(root.position.x, root.position.z + dz)) root.position.z += dz;
+  function move(root, dx, dz, allowFall = false) {
+    const safe = (x, z) =>
+      !blocked(x, z, 0.45, root.position.y) &&
+      (root === actor.root || allowFall || terrain.floorAt(x, z, 0.35) !== null);
+    if (safe(root.position.x + dx, root.position.z)) root.position.x += dx;
+    if (safe(root.position.x, root.position.z + dz)) root.position.z += dz;
   }
   function updateCamera(dt) {
     const p = actor.root.position;
@@ -479,7 +638,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     camera.position.lerp(desiredCamera, 1 - Math.exp(-12 * dt));
     const forward = new THREE.Vector3(
       -Math.sin(yaw) * Math.cos(pitch),
-      -Math.sin(pitch),
+      -Math.sin(pitch - recoil),
       -Math.cos(yaw) * Math.cos(pitch)
     );
     camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
@@ -495,28 +654,86 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       if (enemy.dead) {
         enemy.deathTime -= dt;
         enemy.root.rotation.z = THREE.MathUtils.lerp(enemy.root.rotation.z, 1.5, dt * 5);
-        enemy.root.position.y = Math.max(-0.5, enemy.root.position.y - dt * 0.4);
+        if (terrain.floorAt(enemy.root.position.x, enemy.root.position.z) === null) {
+          enemy.fallVelocity -= dt * 19;
+          enemy.root.position.y += enemy.fallVelocity * dt;
+        } else enemy.root.position.y -= dt * 0.4;
         if (enemy.deathTime <= 0) enemy.root.visible = false;
         continue;
       }
+      if (
+        terrain.floorAt(enemy.root.position.x, enemy.root.position.z) === null ||
+        enemy.root.position.y < 0
+      ) {
+        enemy.fallVelocity -= dt * 19;
+        enemy.root.position.y += enemy.fallVelocity * dt;
+        if (enemy.root.position.y < -13) {
+          enemy.shield = 0;
+          damageEnemy(enemy, 10000);
+        }
+        continue;
+      }
       enemy.cooldown -= dt;
+      enemy.shieldDelay -= dt;
+      if (enemy.kind === 'spider' && enemy.telegraph > 0) {
+        enemy.telegraph -= dt;
+        if (enemy.telegraph <= 0 && actor.root.position.distanceTo(enemy.targetPoint) < 3.5) {
+          harm(24, enemy.root.position);
+          pulse(enemy.targetPoint, '#fa7d47', 3);
+        }
+      }
       enemy.stun -= dt;
       const player = actor.root.position;
       const distance = enemy.root.position.distanceTo(player);
-      const target = hero === 'rex' && distance > 12 ? uplink.position : player;
+      const target = mission.mode === 'defence' && distance > 12 ? uplink.position : player;
       const delta = target.clone().sub(enemy.root.position);
       delta.y = 0;
       const range = delta.length();
+      if (enemy.kind === 'droideka') {
+        enemy.rolling = range > 15 && enemy.stun <= 0;
+        if (enemy.rolling) {
+          enemy.shield = 0;
+          enemy.shieldDelay = Math.max(enemy.shieldDelay, 0.8);
+          enemy.cooldown = Math.max(enemy.cooldown, 0.8);
+        } else if (enemy.shieldDelay <= 0) enemy.shield = Math.min(90, enemy.shield + dt * 35);
+        enemy.root.userData.shield.visible = enemy.shield > 0 && !enemy.rolling;
+      }
       delta.normalize();
+      if (terrain.elevated && range > 3)
+        delta.copy(navigator.direction(enemy.root.position, target));
       enemy.root.rotation.y = Math.atan2(-delta.x, -delta.z);
       if (enemy.stun > 0) {
         animateActor(enemy, time, 0);
         continue;
       }
-      const melee = enemy.kind === 'boss';
+      const melee = enemy.kind === 'boss' || enemy.kind === 'commando';
       let moving = 0;
-      if (range > (melee ? 2.5 : 11)) {
-        move(enemy.root, delta.x * dt * (melee ? 4.3 : 2.1), delta.z * dt * (melee ? 4.3 : 2.1));
+      if (range > (melee ? 2.5 : enemy.kind === 'sniper' ? 25 : 11)) {
+        move(
+          enemy.root,
+          delta.x *
+            dt *
+            (enemy.kind === 'commando'
+              ? 5.2
+              : melee
+                ? 4.3
+                : enemy.kind === 'droideka'
+                  ? enemy.rolling
+                    ? 6
+                    : 1.2
+                  : 2.1),
+          delta.z *
+            dt *
+            (enemy.kind === 'commando'
+              ? 5.2
+              : melee
+                ? 4.3
+                : enemy.kind === 'droideka'
+                  ? enemy.rolling
+                    ? 6
+                    : 1.2
+                  : 2.1)
+        );
         moving = 1;
       }
       // Separate clustered units without letting them pass through barricades.
@@ -528,7 +745,11 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
             move(enemy.root, d.x * dt, d.z * dt);
           }
         }
-      if (enemy.cooldown <= 0 && range < (melee ? 3.2 : 32)) {
+      if (
+        !enemy.rolling &&
+        enemy.cooldown <= 0 &&
+        range < (melee ? 3.2 : enemy.kind === 'sniper' ? 65 : 32)
+      ) {
         const origin = enemy.root.position.clone().add(new THREE.Vector3(0, 1.7, 0));
         const aim = target.clone().add(new THREE.Vector3(0, 1.3, 0));
         raycaster.set(origin, aim.clone().sub(origin).normalize());
@@ -542,21 +763,67 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           );
         raycaster.far = Infinity;
         if (!cover) {
-          if (melee) {
+          if (enemy.kind === 'spider') {
+            enemy.targetPoint = player.clone();
+            enemy.telegraph = 1.25;
+            enemy.cooldown = 4;
+            const warning = mesh(
+              new THREE.TorusGeometry(3.5, 0.06, 5, 40),
+              new THREE.MeshBasicMaterial({ color: '#ff4133', transparent: true }),
+              scene,
+              enemy.targetPoint.x,
+              0.1,
+              enemy.targetPoint.z
+            );
+            warning.rotation.x = Math.PI / 2;
+            effects.push({ mesh: warning, life: 1.25, max: 1.25, size: 1, warning: true });
+          } else if (melee) {
             harm(19, enemy.root.position);
             enemy.cooldown = 1.25;
             pulse(origin, '#da8dff', 2);
           } else {
-            aim.x += (Math.random() - 0.5) * 1.7;
+            aim.x += (Math.random() - 0.5) * (enemy.kind === 'sniper' ? 0.3 : 1.7);
             aim.z += (Math.random() - 0.5) * 1.7;
-            fireBolt(origin, aim);
-            enemy.cooldown = enemy.kind === 'heavy' ? 0.7 : 1.7;
+            if (enemy.kind === 'droideka') {
+              const side = new THREE.Vector3(
+                Math.cos(enemy.root.rotation.y),
+                0,
+                -Math.sin(enemy.root.rotation.y)
+              );
+              for (const sign of [-1, 1])
+                fireBolt(
+                  enemy.root.position
+                    .clone()
+                    .add(new THREE.Vector3(0, 1.4, 0))
+                    .addScaledVector(side, sign * 0.73),
+                  aim,
+                  false,
+                  6
+                );
+            } else {
+              fireBolt(
+                origin,
+                aim,
+                false,
+                enemy.kind === 'sniper' ? 18 : enemy.kind === 'heavy' ? 10 : 8
+              );
+            }
+            enemy.cooldown =
+              enemy.kind === 'droideka'
+                ? 0.3
+                : enemy.kind === 'heavy'
+                  ? 0.65
+                  : enemy.kind === 'sniper'
+                    ? 2.5
+                    : 1.7;
           }
         } else {
           move(enemy.root, delta.z * dt * 2, -delta.x * dt * 2);
           enemy.cooldown = 0.2;
         }
       }
+      if (enemy.kind === 'umbaran' && range < 18)
+        move(enemy.root, Math.cos(time) * delta.z * dt * 2, -Math.cos(time) * delta.x * dt * 2);
       animateActor(enemy, time, moving, enemy.cooldown > 1.1 ? 0.3 : 0);
     }
   }
@@ -578,11 +845,14 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         ? enemies.filter((e) => !e.dead)
         : [
             { root: actor.root, player: true },
-            ...(hero === 'rex' ? [{ root: uplink, uplink: true }] : []),
+            ...(mission.mode === 'defence' ? [{ root: uplink, uplink: true }] : []),
           ];
       for (const target of targets) {
         const center = target.root.position.clone().add(new THREE.Vector3(0, 1.2, 0));
-        const sphere = new THREE.Sphere(center, target.uplink ? 1.7 : 0.72);
+        const sphere = new THREE.Sphere(
+          center,
+          target.uplink ? 1.7 : target.shield > 0 ? 1.25 : 0.95
+        );
         const point = raycaster.ray.intersectSphere(sphere, new THREE.Vector3());
         if (point) {
           const distance = old.distanceTo(point);
@@ -605,7 +875,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
             new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).dot(
               old.clone().sub(actor.root.position).normalize()
             ) > 0.25;
-          harm(8, old);
+          harm(bolt.damage, old);
           if (guarded) {
             const target = aimPoint();
             fireBolt(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), target, true);
@@ -626,10 +896,10 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
     let prompt = '';
     const position = actor.root.position;
     const working = keys.has('KeyF');
-    if (hero === 'anakin') {
+    if (mission.mode !== 'defence') {
       const active = relays.filter((r) => r.active);
       $('objective').textContent = active.length
-        ? `Disable shield relays · ${3 - active.length}/3`
+        ? `${mission.verb} · ${3 - active.length}/3`
         : enemies.some((e) => e.kind === 'boss' && !e.dead)
           ? 'Defeat the MagnaGuard commander'
           : 'Return to the gunship';
@@ -637,36 +907,52 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
         relay.ring.rotation.z += dt;
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
-          prompt = `Hold F · disable relay ${Math.floor((relay.progress / 2.5) * 100)}%`;
+          prompt = `Hold F · ${mission.verb.toLowerCase()} ${Math.floor((relay.progress / mission.seconds) * 100)}%`;
           if (working) {
             relay.progress += dt;
-            if (relay.progress >= 2.5) {
+            if (relay.progress >= mission.seconds) {
               relay.active = false;
               relay.core.material.emissive.set('#282a29');
               relay.ring.material.emissive.set('#282a29');
               energy = Math.min(100, energy + 20);
+              if (currentPlanet.id !== 'geonosis') {
+                spawn(
+                  relay.group.position.x + 5,
+                  relay.group.position.z - 5,
+                  currentPlanet.foes[0]
+                );
+              }
               pulse(relay.group.position.clone().add(new THREE.Vector3(0, 2, 0)), '#8de3ff', 3);
             }
           }
         }
       }
+      if (mission.deadline && active.length && elapsed >= mission.deadline) {
+        finish(false, 'The control network completed its emergency lockdown.');
+        return;
+      }
       if (!active.length && !commander) {
         commander = true;
-        spawn(0, -35, 'boss');
-        spawn(-8, -30, 'droid');
-        spawn(8, -30, 'droid');
+        if (mission.mode === 'assault') {
+          spawn(0, -35, 'boss');
+          spawn(-8, -30, 'commando');
+          spawn(8, -30, 'droid');
+        }
       }
       if (
         commander &&
         !enemies.some((e) => e.kind === 'boss' && !e.dead) &&
         position.distanceTo(new THREE.Vector3(0, 0, 35)) < 5
       )
-        finish(true, 'The shield network is down. The Republic can breach the foundry.');
+        finish(
+          true,
+          `${mission.title} complete. The Republic secured its objective on ${currentPlanet.name}.`
+        );
       $('status').textContent =
-        `${enemies.filter((e) => !e.dead).length} hostile units · E: Force push · Guard reflects bolts toward your aim`;
+        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline - elapsed))}s` : ''} · ${hero === 'anakin' ? 'E Force push / Space twice: double jump' : 'E grenade / R reload'}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
-      if (living === 0 && wave < 3) {
+      if (living === 0 && wave < mission.waves) {
         waveDelay -= dt;
         if (waveDelay <= 0) {
           wave++;
@@ -676,15 +962,15 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
             spawn(
               side * (12 + Math.random() * 13),
               -12 - Math.random() * 26,
-              i % 4 === 0 ? 'heavy' : 'droid'
+              currentPlanet.foes[i % currentPlanet.foes.length]
             );
           }
         }
       }
-      const complete = wave === 3 && living === 0;
+      const complete = wave === mission.waves && living === 0;
       $('objective').textContent = complete
         ? 'Uplink transmitted · reach the gunship'
-        : `Protect the Republic uplink · wave ${Math.max(1, wave)}/3`;
+        : `Protect the Republic uplink · wave ${Math.max(1, wave)}/${mission.waves}`;
       $('status').textContent =
         `Uplink integrity ${Math.max(0, Math.ceil(uplinkHP))}% · ${living} hostiles${living === 0 && !complete ? ` · reinforcements in ${Math.ceil(waveDelay)}s` : ''}`;
       if (position.distanceTo(uplink.position) < 4 && !complete) {
@@ -706,10 +992,31 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       !$('objective').textContent.includes('gunship')
     )
       prompt = 'Extraction locked · complete your objective first';
+    if (!prompt && terrain.elevated && terrain.floorAt(position.x, position.z, 1.25) === null)
+      prompt = 'PLATFORM EDGE · watch your footing';
+    if (!prompt) {
+      const target = enemies
+        .filter((e) => !e.dead)
+        .find((e) => {
+          const point = e.root.position
+            .clone()
+            .add(new THREE.Vector3(0, 1.4, 0))
+            .project(camera);
+          return point.z < 1 && Math.abs(point.x) < 0.08 && Math.abs(point.y) < 0.1;
+        });
+      if (target)
+        prompt = `${enemyNames[target.kind]} · ${Math.ceil(target.hp)} HP${target.shield > 0 ? ` · shield ${Math.ceil(target.shield)}` : ''}`;
+    }
     $('prompt').textContent = prompt;
   }
   function update(dt) {
     elapsed += dt;
+    coyote = Math.max(0, coyote - dt);
+    jumpBuffer = Math.max(0, jumpBuffer - dt);
+    recoil *= Math.exp(-12 * dt);
+    noticeTime = Math.max(0, noticeTime - dt);
+    $('combat-notice').style.opacity = String(Math.min(1, noticeTime * 4));
+    $('incoming-direction').style.opacity = String(hurt * 1.8);
     cooldown = Math.max(0, cooldown - dt);
     ability = Math.max(0, ability - dt);
     attack = Math.max(0, attack - dt);
@@ -735,9 +1042,45 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
       );
     }
     actor.root.rotation.y = yaw;
+    let floor = terrain.floorAt(actor.root.position.x, actor.root.position.z);
+    // Landing on low cover uses the same dimensions as horizontal collision.
+    if (floor !== null)
+      for (const obstacle of obstacles) {
+        if (
+          (obstacle.relay && mission.mode === 'defence') ||
+          (obstacle.uplink && mission.mode !== 'defence')
+        )
+          continue;
+        if (
+          actor.root.position.y >= obstacle.h - 0.01 &&
+          Math.abs(actor.root.position.x - obstacle.x) < obstacle.w &&
+          Math.abs(actor.root.position.z - obstacle.z) < obstacle.d
+        )
+          floor = Math.max(floor, obstacle.h);
+      }
+    if (floor !== null && Math.abs(actor.root.position.y - floor) < 0.03 && velocityY <= 0)
+      coyote = 0.12;
+    if (floor === null && actor.root.position.y <= 0 && jumps === 0 && coyote <= 0) jumps = 1;
+    const lastY = actor.root.position.y;
     velocityY -= dt * 19;
-    actor.root.position.y = Math.max(0, actor.root.position.y + velocityY * dt);
-    if (actor.root.position.y === 0) velocityY = 0;
+    actor.root.position.y += velocityY * dt;
+    if (floor !== null && velocityY <= 0 && lastY >= floor && actor.root.position.y <= floor) {
+      actor.root.position.y = floor;
+      velocityY = 0;
+      jumps = 0;
+      coyote = 0.12;
+      if (jumpBuffer > 0) tryJump();
+    }
+    if (actor.root.position.y < -13) {
+      hp = 0;
+      $('health').value = 0;
+      $('health-label').textContent = '0 HP';
+      finish(
+        false,
+        `You fell from the ${currentPlanet.name} walkways. Watch the illuminated deck edges and unrailed gaps.`
+      );
+      return;
+    }
     if (mouseDown) attackNow();
     animateActor(
       actor,
@@ -790,7 +1133,7 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
               if (!enemy.dead && enemy.root.position.distanceTo(effect.target) < 6)
                 damageEnemy(enemy, 100);
           }
-        } else {
+        } else if (!effect.warning) {
           effect.mesh.scale.setScalar((1 - effect.life / effect.max) * effect.size + 0.1);
           effect.mesh.material.opacity = (effect.life / effect.max) * 0.8;
         }
@@ -801,6 +1144,15 @@ function boot({ renderer, scene, camera, obstacles, relays, uplink, extraction, 
           effects.splice(i, 1);
         }
       }
+    }
+    if (state === 'playing' || state === 'menu') terrain.animate(time);
+    for (const unit of [actor, ...enemies]) {
+      const shadow = unit.root.userData.contactShadow;
+      if (!shadow) continue;
+      const floor = terrain.floorAt(unit.root.position.x, unit.root.position.z);
+      shadow.visible = floor !== null && unit.root.position.y >= 0;
+      shadow.position.y = -unit.root.position.y + 0.025;
+      shadow.material.opacity = Math.max(0.12, 0.7 - unit.root.position.y * 0.12);
     }
     extraction.material.emissiveIntensity = 1 + Math.sin(time * 2) * 0.3;
     renderer.render(scene, camera);

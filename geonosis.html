@@ -3,14 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Geonosis · Outer Rim Operations</title>
+    <title>Frontlines · Outer Rim Operations</title>
     <link rel="stylesheet" href="geonosis.css" />
   </head>
   <body>
-    <canvas id="battlefield" aria-label="Third-person Geonosis battlefield"></canvas>
+    <canvas id="battlefield" aria-label="Third-person Clone Wars battlefield"></canvas>
     <div id="vignette"></div>
     <header>
-      <a href="index.html">← Campaign</a><span>OUTER RIM OPERATIONS <b>/</b> GEONOSIS</span
+      <a href="classic.html">← 2D side campaign</a
+      ><span>OUTER RIM OPERATIONS <b>/</b> <span id="theatre-name">GEONOSIS</span></span
       ><label class="quality-label"
         >Graphics
         <select id="quality" aria-label="Graphics quality">
@@ -22,9 +23,14 @@
       <button id="pause">Pause / controls · Esc</button>
     </header>
     <section id="briefing" class="panel">
-      <p class="eyebrow">SEPARATIST TERRITORY · 22 BBY · 3D PROTOTYPE</p>
-      <h1>Into the<br /><em>dust.</em></h1>
-      <p class="intro">Two soldiers. One battlefield. Choose your mission on Geonosis.</p>
+      <p class="eyebrow" id="theatre-eyebrow">CLONE WARS / 3D OPERATIONS</p>
+      <h1>Front<br /><em>lines.</em></h1>
+      <p class="intro">Two soldiers. Twelve worlds. Choose your next Clone Wars operation.</p>
+      <label class="planet-picker"
+        >DEPLOYMENT THEATRE
+        <select id="planet-select" aria-label="Choose planet"></select
+      ></label>
+      <h2 id="mission-title"></h2>
       <div class="roster">
         <button data-hero="anakin" class="hero selected" aria-pressed="true">
           <img src="assets/portraits/anakin.jpg" alt="Anakin Skywalker" /><span
@@ -40,20 +46,24 @@
         Breach the foundry approach. Disable three shield relays, defeat the MagnaGuard commander,
         then reach the gunship.
       </p>
+      <p id="enemy-intel" class="note"></p>
       <button id="deploy" class="primary">Deploy as Anakin →</button>
       <p class="note">
-        An original battle scenario inspired by the Clone Wars. Separate from your campaign;
-        progress here lasts until you leave or retry.
+        Original operations inspired by the Clone Wars. Victories are saved in this browser.
+        Separate from the 2D campaign; you can retry any operation freely.
       </p>
     </section>
     <section id="hud" hidden>
       <div class="mission">
-        <p class="eyebrow">GEONOSIS / LIVE OPERATION</p>
+        <p class="eyebrow" id="live-planet">GEONOSIS / LIVE OPERATION</p>
         <h2 id="objective"></h2>
         <p id="status"></p>
       </div>
       <div id="markers" aria-hidden="true"></div>
       <div id="reticle"><i></i></div>
+      <div id="navigation-cue" aria-label="Objective direction"></div>
+      <div id="combat-notice"></div>
+      <div id="incoming-direction" aria-hidden="true"></div>
       <div id="prompt"></div>
       <div class="telemetry">
         <div><span id="hero-name"></span><b id="health-label"></b></div>
@@ -73,7 +83,7 @@
       <h2>Catch your breath.</h2>
       <p>
         WASD to move. Move the mouse to look. Left click to attack. Right click to guard with Anakin
-        or aim with Rex. Space jumps.
+        or aim with Rex. Space jumps; Anakin can press it again in mid-air to double jump.
       </p>
       <p>
         Anakin: E sends nearby droids flying; hold F at a relay to disable it. Rex: E throws a
@@ -81,7 +91,8 @@
         movement and guarding.
       </p>
       <button id="resume" class="primary">Resume →</button
-      ><button id="restart">Restart mission</button><a href="index.html">Return to campaign</a>
+      ><button id="restart">Restart mission</button
+      ><a href="classic.html">2D campaign & minigames</a>
     </section>
     <section id="result" class="modal" hidden>
       <p class="eyebrow" id="result-label"></p>
@@ -89,7 +100,7 @@
       <p id="result-copy"></p>
       <button id="retry" class="primary">Play again →</button
       ><button id="choose">Choose another character</button
-      ><a href="index.html">Return to campaign</a>
+      ><a href="classic.html">2D campaign & minigames</a>
     </section>
     <div id="error" class="modal" hidden>
       <h2>3D rendering is unavailable.</h2>
@@ -97,7 +108,7 @@
         This mode needs WebGL 2. Try a current Chrome, Edge or Firefox with hardware acceleration
         enabled.
       </p>
-      <a href="index.html">Return to the campaign</a>
+      <a href="classic.html">Return to the campaign</a>
     </div>
     <script type="module" src="geonosis.js"></script>
   </body>

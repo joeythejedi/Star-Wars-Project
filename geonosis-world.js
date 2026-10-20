@@ -1,19 +1,10 @@
-import * as THREE from './vendor/three/three.module.js';
+import { wornMaterial, consolidateRig, rod } from './frontlines-models.js';
+import { THREE, material, mesh, box } from './frontlines-primitives.js';
+export { THREE, material, mesh, box } from './frontlines-primitives.js';
+import { currentPlanet } from './frontlines-content.js';
+import { dressPlanet } from './frontlines-environment.js';
+import { createTerrain } from './frontlines-terrain.js';
 
-export { THREE };
-export const material = (color, extra = {}) =>
-  new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
-export function mesh(geometry, surface, parent, x = 0, y = 0, z = 0) {
-  const object = new THREE.Mesh(geometry, surface);
-  object.position.set(x, y, z);
-  object.castShadow = true;
-  object.receiveShadow = true;
-  parent.add(object);
-  return object;
-}
-export function box(parent, surface, size, position) {
-  return mesh(new THREE.BoxGeometry(...size), surface, parent, ...position);
-}
 export function createWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -27,11 +18,25 @@ export function createWorld(canvas) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#ba7955');
-  scene.fog = new THREE.FogExp2('#ba7955', 0.008);
+  scene.background = new THREE.Color(currentPlanet.sky);
+  scene.fog = new THREE.FogExp2(currentPlanet.sky, currentPlanet.biome === 'ocean' ? 0.012 : 0.008);
+  const terrain = createTerrain(scene, currentPlanet);
   const camera = new THREE.PerspectiveCamera(62, 1, 0.1, 240);
-  scene.add(new THREE.HemisphereLight('#fce1ba', '#614b47', 2.6));
-  const sun = new THREE.DirectionalLight('#ffdcaa', 3.8);
+  scene.add(
+    new THREE.HemisphereLight(
+      currentPlanet.biome === 'alien' ? '#717cbc' : '#fce1ba',
+      '#414546',
+      currentPlanet.biome === 'alien' ? 1.5 : 2.6
+    )
+  );
+  const sun = new THREE.DirectionalLight(
+    currentPlanet.biome === 'alien'
+      ? '#8e98df'
+      : ['ocean', 'ice', 'city'].includes(currentPlanet.biome)
+        ? '#d6e6f1'
+        : '#ffdcaa',
+    currentPlanet.biome === 'alien' ? 1.2 : 3.8
+  );
   sun.position.set(-35, 65, 25);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -54,7 +59,7 @@ export function createWorld(canvas) {
   const texture = new THREE.CanvasTexture(textureCanvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(65, 65);
-  const sand = material('#c59e77', { map: texture, bumpMap: texture, bumpScale: 0.1 });
+  const sand = material('#ffffff', { map: texture, bumpMap: texture, bumpScale: 0.1 });
   const ground = new THREE.PlaneGeometry(260, 260, 45, 45);
   ground.rotateX(-Math.PI / 2);
   const points = ground.attributes.position;
@@ -62,8 +67,9 @@ export function createWorld(canvas) {
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i),
       z = points.getZ(i);
-    points.setY(i, -0.12 + Math.sin(x * 0.12) * Math.cos(z * 0.1) * 0.1);
-    const c = new THREE.Color('#be8656').multiplyScalar(
+    const edge = Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - 53) / 18);
+    points.setY(i, -0.12 + Math.sin(x * 0.12) * Math.cos(z * 0.1) * (0.1 + Math.min(edge, 2) * 3));
+    const c = new THREE.Color(currentPlanet.ground).multiplyScalar(
       0.83 + Math.sin(x * 2 + z * 3) * 0.07 + Math.sin(z * 0.16) * 0.08
     );
     colors.push(c.r, c.g, c.b);
@@ -71,46 +77,88 @@ export function createWorld(canvas) {
   ground.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   ground.computeVertexNormals();
   sand.vertexColors = true;
-  mesh(ground, sand, scene).castShadow = false;
-  const rock = material('#91583c'),
-    metal = material('#695e50'),
+  if (!terrain.elevated) mesh(ground, sand, scene).castShadow = false;
+  else {
+    ground.dispose();
+    sand.dispose();
+    texture.dispose();
+  }
+  const rock = wornMaterial(currentPlanet.biome === 'desert' ? '#91583c' : currentPlanet.ground),
+    metal = wornMaterial(currentPlanet.biome === 'ocean' ? '#aebbc0' : '#696b61', 0.45),
     dark = material('#393b38');
-  const obstacles = [];
+  const obstacles = [...terrain.obstacles];
   let seed = 713;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < (terrain.elevated ? 0 : currentPlanet.biome === 'desert' ? 70 : 12); i++) {
     const angle = random() * Math.PI * 2,
       radius = 65 + random() * 55;
     const height = 8 + random() * 38;
     const spire = mesh(
-      new THREE.CylinderGeometry(0.5 + random() * 1.5, 3 + random() * 9, height, 7, 5),
+      new THREE.CylinderGeometry(0.5 + random() * 1.5, 3 + random() * 9, height, 10, 12),
       rock,
       scene,
       Math.sin(angle) * radius,
       height / 2 - 1,
       Math.cos(angle) * radius
     );
+    const vertices = spire.geometry.attributes.position;
+    for (let j = 0; j < vertices.count; j++) {
+      const y = vertices.getY(j),
+        x = vertices.getX(j),
+        z = vertices.getZ(j);
+      const strata = 1 + Math.sin(y * 1.8) * 0.06 + Math.sin(y * 0.37) * 0.1;
+      vertices.setXYZ(j, x * strata + Math.sin(y * 0.09) * height * 0.04, y, z * strata);
+    }
+    spire.geometry.computeVertexNormals();
     spire.rotation.z = (random() - 0.5) * 0.23;
   }
   const addCover = (x, z, w = 4, d = 2, h = 1.7) => {
-    box(scene, metal, [w, h, d], [x, h / 2, z]);
-    box(scene, dark, [w + 0.15, 0.15, d + 0.15], [x, h, z]);
+    const cover = new THREE.Group();
+    scene.add(cover);
+    box(cover, metal, [w, h, d], [x, h / 2, z]);
+    box(cover, dark, [w + 0.15, 0.15, d + 0.15], [x, h, z]);
     for (const edge of [-1, 1])
-      box(scene, dark, [0.14, h, d + 0.08], [x + edge * w * 0.35, h / 2, z]);
+      box(cover, dark, [0.14, h, d + 0.08], [x + edge * w * 0.35, h / 2, z]);
+    for (const side of [-1, 1]) {
+      box(cover, dark, [w * 0.62, h * 0.45, 0.035], [x, h * 0.52, z + side * (d / 2 + 0.02)]);
+      for (const corner of [-1, 1])
+        box(
+          cover,
+          metal,
+          [0.1, 0.1, 0.06],
+          [x + corner * w * 0.4, h * 0.8, z + side * (d / 2 + 0.05)]
+        );
+      const stripe = box(
+        cover,
+        material('#bda364'),
+        [w * 0.3, 0.07, 0.04],
+        [x, h * 0.25, z + side * (d / 2 + 0.04)]
+      );
+      stripe.rotation.z = 0.05;
+    }
+    consolidateRig(cover);
     obstacles.push({ x, z, w: w / 2, d: d / 2, h });
   };
-  for (const [x, z, w, d, h] of [
-    [-7, 17, 5, 2, 1.6],
-    [8, 13, 4, 2, 1.5],
-    [-13, 1, 3, 3, 2.2],
-    [7, -5, 5, 2, 1.7],
-    [-4, -16, 4, 2, 1.6],
-    [19, -22, 4, 3, 2],
-    [-20, -26, 5, 2, 1.8],
-    [2, -31, 5, 2, 1.6],
-  ])
+  for (const [x, z, w, d, h] of terrain.elevated
+    ? [
+        [-8, 22, 3, 2, 1.3],
+        [8, 31, 3, 2, 1.3],
+        [-22, -13, 3, 2, 1.4],
+        [21, -22, 3, 2, 1.4],
+        [-6, -46, 3, 2, 1.4],
+      ]
+    : [
+        [-7, 17, 5, 2, 1.6],
+        [8, 13, 4, 2, 1.5],
+        [-13, 1, 3, 3, 2.2],
+        [7, -5, 5, 2, 1.7],
+        [-4, -16, 4, 2, 1.6],
+        [19, -22, 4, 3, 2],
+        [-20, -26, 5, 2, 1.8],
+        [2, -31, 5, 2, 1.6],
+      ])
     addCover(x, z, w, d, h);
-  for (let i = 0; i < 65; i++) {
+  for (let i = 0; i < (terrain.elevated ? 0 : 65); i++) {
     const x = (random() - 0.5) * 125,
       z = (random() - 0.5) * 125;
     const stone = mesh(
@@ -123,12 +171,14 @@ export function createWorld(canvas) {
     );
     stone.scale.y = 0.5;
   }
-  // Distant foundry silhouettes frame the playable approach.
-  for (const x of [-38, 38]) {
-    mesh(new THREE.CylinderGeometry(6, 9, 25, 8), dark, scene, x, 11, -62);
-    for (let i = 0; i < 4; i++) box(scene, metal, [3, 4, 3], [x + (i - 1.5) * 5, 26, -62]);
+  if (['desert', 'industrial'].includes(currentPlanet.biome)) {
+    // Distant foundry silhouettes frame the playable approach.
+    for (const x of [-38, 38]) {
+      mesh(new THREE.CylinderGeometry(6, 9, 25, 8), dark, scene, x, 11, -62);
+      for (let i = 0; i < 4; i++) box(scene, metal, [3, 4, 3], [x + (i - 1.5) * 5, 26, -62]);
+    }
+    box(scene, dark, [45, 5, 7], [0, 3, -65]);
   }
-  box(scene, dark, [45, 5, 7], [0, 3, -65]);
   const relayMaterial = material('#455256');
   const glow = material('#47d4e8', { emissive: '#24b9e2', emissiveIntensity: 2 });
   const relays = [
@@ -139,16 +189,25 @@ export function createWorld(canvas) {
     const group = new THREE.Group();
     group.position.set(x, 0, z);
     scene.add(group);
-    box(group, relayMaterial, [2, 3, 2], [0, 1.5, 0]);
+    box(group, relayMaterial, [1.6, 2.4, 1.6], [0, 1.2, 0]);
+    box(group, dark, [2.0, 0.18, 2.0], [0, 0.12, 0]);
+    for (const side of [-1, 1]) {
+      box(group, metal, [0.12, 3.6, 0.12], [side * 0.67, 1.95, 0.66]);
+      for (let i = 0; i < 5; i++)
+        box(group, dark, [0.85, 0.055, 0.035], [0, 0.6 + i * 0.16, side * 0.81]);
+      box(group, metal, [0.2, 2.1, 0.12], [side * 0.62, 1.3, -0.84]);
+    }
+    box(group, metal, [1.8, 0.17, 1.8], [0, 2.45, 0]);
+    box(group, glow, [0.42, 0.23, 0.025], [0, 1.95, -0.82]);
     const core = mesh(
-      new THREE.CylinderGeometry(0.4, 0.4, 3.4, 12),
+      new THREE.CylinderGeometry(0.18, 0.18, 1.15, 16),
       glow.clone(),
       group,
       0,
-      3.1,
+      3.05,
       0
     );
-    const ring = mesh(new THREE.TorusGeometry(1.7, 0.08, 6, 32), glow.clone(), group, 0, 4.2, 0);
+    const ring = mesh(new THREE.TorusGeometry(0.45, 0.025, 8, 32), glow.clone(), group, 0, 3.55, 0);
     ring.rotation.x = Math.PI / 2;
     obstacles.push({ x, z, w: 1, d: 1, h: 4, relay: true });
     return { group, core, ring, active: true, progress: 0 };
@@ -157,9 +216,32 @@ export function createWorld(canvas) {
   scene.add(uplink);
   uplink.position.set(0, 0, 18);
   box(uplink, relayMaterial, [3, 2, 2], [0, 1, 0]);
-  const dish = mesh(new THREE.ConeGeometry(1.6, 0.5, 16, 1, true), glow, uplink, 0, 3, 0);
-  dish.rotation.z = 0.5;
-  box(uplink, metal, [0.15, 3, 0.15], [0, 2.5, 0]);
+  const dishRig = new THREE.Group();
+  dishRig.position.set(0, 3, 0);
+  dishRig.rotation.z = 0.35;
+  uplink.add(dishRig);
+  const dishPoints = Array.from(
+    { length: 15 },
+    (_, i) => new THREE.Vector2((i / 14) * 1.3, Math.pow(i / 14, 2) * 0.45)
+  );
+  mesh(
+    new THREE.LatheGeometry(dishPoints, 32),
+    material('#b9c7ce', { metalness: 0.65, roughness: 0.3, side: THREE.DoubleSide }),
+    dishRig
+  );
+  rod(dishRig, metal, [0, 0, 0], [0, 0.95, 0], 0.04);
+  for (let i = 0; i < 3; i++) {
+    const a = (i * Math.PI * 2) / 3;
+    rod(dishRig, metal, [Math.sin(a) * 1.2, 0.38, Math.cos(a) * 1.2], [0, 0.9, 0], 0.025);
+  }
+  mesh(new THREE.SphereGeometry(0.1, 10, 8), glow, dishRig, 0, 0.95, 0);
+  rod(uplink, metal, [0, 1.5, 0], [0, 3, 0], 0.08);
+  box(uplink, dark, [2.2, 1.25, 0.05], [0, 1.1, 1.02]);
+  for (const side of [-1, 1]) {
+    box(uplink, glow, [0.55, 0.35, 0.02], [side * 0.57, 1.35, 1.06]);
+    for (let i = 0; i < 3; i++)
+      box(uplink, metal, [0.12, 0.06, 0.03], [side * (0.3 + i * 0.18), 0.85, 1.07]);
+  }
   obstacles.push({ x: 0, z: 18, w: 1.5, d: 1, h: 2, uplink: true });
   const ship = new THREE.Group();
   scene.add(ship);
@@ -200,9 +282,21 @@ export function createWorld(canvas) {
   dustGeometry.setAttribute('position', new THREE.Float32BufferAttribute(dustPositions, 3));
   const dust = new THREE.Points(
     dustGeometry,
-    new THREE.PointsMaterial({ color: '#f5c899', size: 0.09, transparent: true, opacity: 0.5 })
+    new THREE.PointsMaterial({
+      color:
+        currentPlanet.biome === 'ice'
+          ? '#ffffff'
+          : currentPlanet.biome === 'alien'
+            ? '#97cfff'
+            : '#f5c899',
+      size: 0.09,
+      transparent: true,
+      opacity: 0.5,
+    })
   );
+  dust.visible = currentPlanet.biome !== 'ocean';
   scene.add(dust);
+  dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
@@ -210,5 +304,5 @@ export function createWorld(canvas) {
   };
   resize();
   addEventListener('resize', resize);
-  return { renderer, scene, camera, obstacles, relays, uplink, extraction, dust };
+  return { renderer, scene, camera, obstacles, relays, uplink, extraction, dust, terrain };
 }

@@ -2,7 +2,7 @@
 
 Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` serves local files and correct asset MIME types; GitHub Pages can serve the same static checkout.
 
-## Follow one mission
+## Follow one 2D side mission
 
 1. `campaign-shell.js` supplies the campaign UI structure.
 2. `campaign-ui.js` loads progress, renders choices, prepares a simulation and connects controls, pause and outcomes.
@@ -53,10 +53,22 @@ A new mission usually needs content in `campaign.js`, an existing or new layout 
 
 `campaign-ui.js` and `arena.js` remain the orchestration layers. Prefer extracting a coherent subsystem over introducing another large conditional block there.
 
-## Separate 3D prototype
+## Main 3D mode
 
-`geonosis.html` is a standalone entry point launched from `campaign-shell.js`. It intentionally has no dependency on campaign state or local storage. `geonosis-world.js` owns the renderer, static terrain, cover, relays and uplink; `geonosis-actors.js` creates and poses procedural character rigs; `geonosis.js` coordinates camera/input, combat, objectives and temporary mission state. `geonosis.css` styles only the standalone page.
+`index.html` opens `geonosis.html`, the main Frontlines entry point. `classic.html` preserves the old 2D entry and its campaign saves. The 3D mode has no dependency on 2D campaign state. Its completion summaries use the separate `outer-rim-3d-record` storage key. `geonosis-world.js` owns the renderer, static terrain, cover, relays and uplink; `geonosis-actors.js` creates and poses procedural character rigs; `geonosis.js` coordinates camera/input, combat, objectives and temporary mission state. `geonosis.css` styles only the standalone page.
 
 Three.js r180 is vendored under `vendor/three` with its MIT licence. There is no CDN request or build step. Static colliders are tagged by mission so invisible objectives cannot block movement. Camera and projectile raycasts filter hidden scene branches. Actor resources and transient effects are disposed on restart; static scene resources persist for the lifetime of the page.
 
-The prototype's Anakin and Rex operations have independent victory/defeat loops and unlimited retries. Do not connect them to campaign saves without an explicit outcome and continuity design. It currently uses variable frame timing with a capped simulation step; pause stops mission time and clears held inputs. Hardware-specific performance and combat balancing still need player feedback.
+Frontlines' Anakin and Rex operations have independent victory/defeat loops and unlimited retries. Do not connect them to campaign saves without an explicit outcome and continuity design. It currently uses variable frame timing with a capped simulation step; pause stops mission time and clears held inputs. Hardware-specific performance and combat balancing still need player feedback.
+
+`frontlines-content.js` defines twelve theatres and derives the 24 character operations. `frontlines-environment.js` adds biome landmarks and cover, while `frontlines-enemies.js` owns enemy silhouettes and combat stats. `geonosis.js` coordinates the four objective loops, shield damage, spider telegraphs, mission-specific colliders and jump limits. New theatres must supply an id, biome, palette, enemy pool and mission type; do not add canon deaths to these replayable operations.
+
+`frontlines-primitives.js` contains shared Three.js geometry helpers, keeping environment dressing and actor construction independent of the world bootstrap. Reinforcement arrivals are adjusted away from cover to avoid trapped units. Force jumps reset only on landing, with a two-jump limit for Anakin and one for Rex.
+
+## Art and elevated terrain
+
+`frontlines-models.js` owns rounded/outlined model parts, procedural worn surfaces and hero construction. Rigid details are consolidated by material within each animated joint to reduce draw calls without flattening the skeleton. Actors own their generated textures; replacement disposes these along with materials and geometry. `frontlines-enemies.js` builds recognizable mechanical rigs, while `geonosis-actors.js` poses biped, spider and droideka rigs separately.
+
+`frontlines-detail.js` adds noninteractive biome detail. `frontlines-terrain.js` defines the union of walkable platform rectangles on Kamino and Cato Neimoidia, draws corresponding decks, and supplies `floorAt`. Surface queries check the union at seams so connected platforms remain traversable. Player gravity lands on valid deck surfaces or low cover, permits double-jump recovery and ends a mission below the fall threshold. Walking off a ledge consumes the ground jump. Normal enemy movement avoids unsupported edges and uses cached reverse breadth-first navigation fields; Force knockback can bypass that edge avoidance and trigger an enemy fall. Ocean waves and rain animate only while the scene is active. Decorative ocean geometry does not participate in combat raycasts.
+
+The navigation cue uses objective bearings independently of projected world markers, so extraction behind the camera stays discoverable. Jump input has a short landing buffer and ledge grace; releasing Space cuts upward velocity. These helpers preserve Anakin's two-jump limit, Rex's single jump and F interaction locking. Combat notices distinguish shield hits and kills; the damage indicator uses the source bearing, and recoil decays back to the player's selected pitch rather than permanently shifting aim.

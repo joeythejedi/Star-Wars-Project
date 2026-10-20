@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first, single-player Clone Wars fan game built with JavaScript and Canvas 2D, with a separate Three.js third-person prototype. Nine characters have separate campaigns across 87 chapters. Plagueis belongs to a separate What If story.
+A laptop-first Clone Wars fan game. **Frontlines**, the main mode, is a third-person 3D action game with Anakin and Rex operations across twelve planets. The preserved 2D side campaign includes nine characters, 87 chapters, starfighters and specialist minigames. Plagueis belongs to a separate What If story.
 
 ## Run locally
 
@@ -10,9 +10,22 @@ Install Node.js 20 or newer, then run:
 npm start
 ```
 
-Open `http://localhost:3000`. Set `PORT` to use another port. There is no build step or external runtime service. The 3D prototype bundles Three.js locally. For development tools, run `npm ci`.
+Open `http://localhost:3000`. Set `PORT` to use another port. There is no build step or external runtime service. The 3D mode bundles Three.js locally. For development tools, run `npm ci`.
 
-## Start playing
+## Play Frontlines (main mode)
+
+The home page opens 3D Frontlines. Choose a planet and Anakin or Rex, read the operation and enemy intel, then deploy. There are 24 operations across four objective types: shield assaults, timed sabotage, data recovery and uplink defence. Completed operations are marked in the briefing; completion records persist in this browser under `outer-rim-3d-record`. All operations are available immediately and retries are unlimited.
+
+WASD moves; mouse looks; left click attacks; right click guards (Anakin) or aims (Rex). E uses Force push or a grenade. Space jumps; Anakin can jump again in mid-air. Hold Space for height or release it for a shorter hop. Brief jump buffering and ledge grace make platform movement more forgiving. F interacts and locks movement and guarding. R reloads Rex's blaster. Esc pauses and releases the mouse. Use the graphics selector for laptop performance.
+
+The ten new theatres alongside Geonosis are Christophsis, Felucia, Umbara, Rishi, Ryloth, Kashyyyk, Mygeeto, Cato Neimoidia, Saleucami and Anaxes. They have biome-specific geometry, light, colours and cover layouts. These are original Clone Wars-era operations, not exact episode reenactments; Anakin's Umbara operation depicts the opening assault, before his departure.
+
+Enemies include B1s, B2s, BX commandos, droidekas, OOM marksmen, dwarf spider droids, IG-100 MagnaGuards and Umbaran militia. Droideka shields regenerate after a break in damage; Force push disrupts them. Move out of a spider droid's red warning circle before its strike lands. Marksmen punish open sightlines and commandos rush into melee.
+
+## Play the 2D side campaign
+
+Choose **2D side campaign** from Frontlines, or open `/classic.html`. Its existing campaign records and minigames remain available.
+
 
 1. Choose a difficulty. **Story has unlimited lives**; Veteran has three, Jedi Master two, and Nightmare one.
 2. Choose a character, then a mission. Main-story missions are recommended before optional chapters.
@@ -36,16 +49,17 @@ The optional tutorial and specialist-enemy practice are available without spendi
 
 Q is no longer a shared ground dash. Ahsoka evades; Anakin grips, Obi-Wan braces, Dooku disarms, Maul counters with a saber ward, Ventress deploys a smoke veil, Plagueis crushes, Rex suppresses and Padmé fires a precision shot. Maul uses a vault on the broken-skybridge route and a Force shove when disarmed. Flight and minigame controls appear in their briefings. Bindings can be changed in Settings.
 
-## Third-person Geonosis prototype
+## Models, terrain and fall hazards
 
-Choose **Launch 3D Geonosis** in the campaign lobby, or open `/geonosis.html` on the running server. This standalone prototype does not read or write campaign saves.
+Anakin has layered robes and tabards, a modelled face, hair locks and articulated limbs. Rex uses segmented clone armour with a Phase II T-visor helmet, blue markings, jaig-eye motifs, rangefinder and kama. Enemy rigs include B1 backpack/neck assemblies, recessed-head B2 armour and wrist weapons, BX faceplates and vibroblades, MagnaGuard capes/electrostaves, jointed spider legs and droideka shells, sensors and twin cannons. They remain original stylized procedural models, not film scans.
 
-- **Anakin:** slash with a blue lightsaber, guard and aim reflected bolts, and use Force push. Disable three relays, defeat the MagnaGuard commander and return to the gunship.
-- **Rex:** aim and fire a blaster, reload, and throw grenades. Defend and repair the Republic uplink through three waves, then extract.
+Droidekas roll to close distance with their shields down, then deploy to fire paired bolts and recharge their shields. Use the unshielded approach window, sustained fire or Force push. Kamino adds two operations, bringing the total to 24. Its platforms have deck lights, selected railings, wet metal, domed structures, moving ocean waves and rain. **Kamino and Cato Neimoidia have fatal unrailed edges.** Follow the bridges; falling ends the operation and permits a free retry. Anakin can recover some bad jumps with his second jump; Rex cannot double jump. Force push can knock droids over an exposed edge.
 
-WASD moves; the mouse turns the camera after clicking **Deploy**. Left click attacks; right click guards or aims. E uses the character ability, R reloads Rex's blaster, Space jumps, and holding F interacts while locking movement and guard. Esc pauses and releases the mouse. Click **Resume** to recapture it. Defeats allow unlimited retries. Use the graphics selector if your laptop needs a lighter rendering mode.
+Battlefields also have layered rock formations, industrial pipes and cranes, building façades, roots, ferns, fungi, crystal clusters, debris, scorch marks and detailed relay/uplink hardware. Graphics quality remains adjustable for laptops. A direction cue points toward the nearest objective or extraction even when it is behind you. Hit, shield and elimination notices, directional damage indicators, muzzle sparks and a returning recoil kick make combat easier to read.
 
-Requires WebGL 2 and a keyboard/mouse browser with pointer lock; hardware acceleration is recommended. The environment, animated characters and effects use original procedural geometry. This is an initial low-poly playable prototype, with two original battle scenarios inspired by the era rather than recreations of a specific episode. It has no campaign progression, voice acting or cinematic character assets yet.
+## Rendering requirements
+
+Frontlines requires WebGL 2 and a keyboard/mouse browser with pointer lock; hardware acceleration is recommended. Three.js is bundled locally. The characters, scenery and effects use original procedural low-poly geometry rather than film-quality models. The 3D and 2D modes keep separate records. Performance and combat balance still need broader hardware and player feedback.
 
 ## Campaigns and saves
 
