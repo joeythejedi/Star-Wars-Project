@@ -70,7 +70,14 @@ export function wornMaterial(color, metalness = 0, cloth = false) {
 export function buildHero(kind, scene) {
   const root = new THREE.Group(),
     body = new THREE.Group();
-  root.add(body);
+  // Rotate acrobatics about the waist without moving the collision root or camera.
+  const flipPivot = new THREE.Group(),
+    modelOffset = new THREE.Group();
+  flipPivot.position.y = 1.1;
+  modelOffset.position.y = -1.1;
+  root.add(flipPivot);
+  flipPivot.add(modelOffset);
+  modelOffset.add(body);
   scene.add(root);
   const rex = kind === 'rex',
     ahsoka = kind === 'ahsoka',
@@ -79,6 +86,7 @@ export function buildHero(kind, scene) {
     dooku = kind === 'dooku',
     ventress = kind === 'ventress',
     plagueis = kind === 'plagueis',
+    plo = kind === 'plo',
     padme = kind === 'padme';
   const white = wornMaterial('#e3e6df', 0.23),
     blue = wornMaterial('#3c6e9e', 0.18),
@@ -236,6 +244,31 @@ export function buildHero(kind, scene) {
       );
       kama.rotation.y = side * 0.35;
     }
+  } else if (plo) {
+    const orange = wornMaterial('#b98048'),
+      mask = wornMaterial('#869ca0', 0.65);
+    ellipsoid(head, orange, [0.28, 0.34, 0.26], [0, 0, 0], 24);
+    for (const side of [-1, 1]) {
+      const brow = ellipsoid(head, orange, [0.13, 0.16, 0.13], [side * 0.18, 0.16, -0.07]);
+      brow.rotation.z = side * -0.4;
+      ellipsoid(head, black, [0.12, 0.08, 0.075], [side * 0.14, 0.02, -0.25]);
+      const lens = mesh(
+        new THREE.TorusGeometry(0.085, 0.025, 8, 16),
+        mask,
+        head,
+        side * 0.14,
+        0.02,
+        -0.31
+      );
+      lens.scale.x = 1.25;
+      rod(head, mask, [side * 0.12, -0.13, -0.28], [side * 0.24, -0.19, -0.12], 0.055);
+      mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.2, 10), mask, head, side * 0.22, -0.19, -0.12);
+      rod(head, orange, [side * 0.27, 0.08, 0], [side * 0.32, -0.04, -0.05], 0.045);
+    }
+    ellipsoid(head, mask, [0.13, 0.13, 0.1], [0, -0.14, -0.28]);
+    for (let i = 0; i < 4; i++)
+      box(head, black, [0.15, 0.015, 0.015], [0, -0.2 + i * 0.035, -0.37]);
+    box(body, wornMaterial('#c4b79a'), [0.32, 0.5, 0.045], [0, 1.64, -0.25]);
   } else {
     ellipsoid(head, skin, plagueis ? [0.18, 0.43, 0.19] : [0.23, 0.3, 0.23], [0, 0, 0], 24);
     ellipsoid(head, skin, [0.185, 0.15, 0.19], [0, -0.16, -0.035]);
@@ -567,6 +600,7 @@ export function buildHero(kind, scene) {
   addContactShadow(root);
   return {
     root,
+    flipPivot,
     body,
     arms,
     legs,

@@ -27,7 +27,7 @@ export const techniques = {
   },
   counterpulse: {
     name: 'Guardian pulse',
-    heroes: ['obiwan', 'anakin'],
+    heroes: ['obiwan', 'anakin', 'plo'],
     description: 'A timed parry staggers close attackers and restores stamina.',
   },
   recall: {
@@ -47,7 +47,7 @@ export const techniques = {
   },
   precision: {
     name: 'Measured finish',
-    heroes: ['dooku', 'obiwan', 'ahsoka', 'anakin'],
+    heroes: ['dooku', 'obiwan', 'ahsoka', 'anakin', 'plo'],
     description: 'Heavy attacks during a stagger window restore half their stamina cost.',
   },
 };

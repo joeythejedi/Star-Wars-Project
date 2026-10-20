@@ -1,6 +1,12 @@
 import { notice } from './hero-combat.js';
 
 const abilities = {
+  plo: {
+    name: 'Wolfpack rally',
+    cooldown: 9,
+    energy: 20,
+    description: 'Heal nearby allies and interrupt pursuers without moving the rescue position.',
+  },
   anakin: {
     name: 'Force grip',
     cooldown: 5,
@@ -122,7 +128,17 @@ export function useSignature(state, input, mission, api) {
     state.decoys.push({ x: state.x, y: state.y, hp: 30, maxHp: 30, invulnerable: 0, life: 3 });
   state.stats.signatureUses = (state.stats.signatureUses || 0) + 1;
   notice(state, ability.name.toUpperCase());
-  if (state.heroId === 'ahsoka' || ability.name === 'Force vault') {
+  if (state.heroId === 'plo') {
+    for (const ally of state.allies || [])
+      if (ally.hp > 0 && Math.hypot(ally.x - state.x, ally.y - state.y) < 230)
+        ally.hp = Math.min(ally.maxHp || 100, ally.hp + 25);
+    for (const enemy of targets) {
+      enemy.stun = Math.max(enemy.stun, 1.2);
+      enemy.windup = 0;
+      enemy.suppressed = 4;
+    }
+    state.force = Math.min(100, state.force + 5);
+  } else if (state.heroId === 'ahsoka' || ability.name === 'Force vault') {
     const length = Math.hypot(input.x || 0, input.y || 0);
     state.dashX = length ? (input.x || 0) / length : Math.cos(state.angle);
     state.dashY = length ? (input.y || 0) / length : Math.sin(state.angle);

@@ -127,7 +127,31 @@ export function drawEnemyTorso(c, e, m, time) {
   c.restore();
 }
 export function drawHeroDetails(c, s) {
-  if (s.heroId === 'maul') {
+  if (s.heroId === 'plo') {
+    c.strokeStyle = '#aebfc0';
+    c.lineWidth = 2;
+    for (const side of [-1, 1]) {
+      c.fillStyle = '#1d3037';
+      c.beginPath();
+      c.ellipse(7, side * 4.5, 3.2, 2.7, 0, 0, TAU);
+      c.fill();
+      c.stroke();
+      c.fillStyle = '#be874f';
+      c.beginPath();
+      c.moveTo(-5, side * 8);
+      c.lineTo(-2, side * 14);
+      c.lineTo(3, side * 9);
+      c.fill();
+    }
+    c.fillStyle = '#8ca5ab';
+    c.fillRect(10, -3, 5, 6);
+    c.strokeStyle = '#344c56';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.moveTo(12, -2);
+    c.lineTo(12, 2);
+    c.stroke();
+  } else if (s.heroId === 'maul') {
     c.fillStyle = '#1b1622';
     for (const side of [-1, 1]) {
       c.beginPath();

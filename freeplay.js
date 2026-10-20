@@ -1,4 +1,4 @@
-import { chapters, heroes, getMission } from './campaign.js';
+import { chapters, heroes, getMission, difficulties } from './campaign.js';
 import { freeplayURL, chapterPresentation } from './frontlines-campaign.js';
 import { portraitFor } from './portraits.js';
 const roster = document.getElementById('hero');
@@ -45,6 +45,10 @@ function render() {
       launch.href = freeplayURL(mission);
       launch.textContent = `Play · ${chapterPresentation(mission).replace(' STORY MISSION', '').replace(' MISSION', '')} →`;
     };
+    launch.onclick = (event) => {
+      event.preventDefault();
+      chooseDifficulty(getMission(chapter.id, route.value));
+    };
     route.onchange = update;
     update();
     content.append(eyebrow, title, briefing);
@@ -57,3 +61,26 @@ function render() {
 roster.onchange = render;
 search.oninput = render;
 render();
+
+function chooseDifficulty(mission) {
+  const seed = Math.floor(Math.random() * 2147483646) + 1;
+  document.getElementById('freeplay-selected').textContent =
+    `${heroes.find((h) => h.id === mission.hero).name} · ${mission.title} · ${mission.routeName}`;
+  const grid = document.getElementById('freeplay-rules');
+  const launch = document.getElementById('launch-freeplay');
+  grid.replaceChildren();
+  for (const rules of difficulties) {
+    const button = document.createElement('button');
+    button.className = 'difficulty-card';
+    button.innerHTML = `<strong>${rules.name}</strong><span>${Math.round(rules.incoming * 100)}% incoming damage · ${Math.round(rules.enemyHealth * 100)}% enemy health. ${rules.unlimitedLives ? 'Gentler combat.' : 'Unlimited Freeplay replays.'}</span>`;
+    button.setAttribute('aria-pressed', String(rules.id === 'story'));
+    button.onclick = () => {
+      launch.href = freeplayURL(mission, rules.id, seed);
+      for (const sibling of grid.children)
+        sibling.setAttribute('aria-pressed', String(sibling === button));
+    };
+    grid.append(button);
+  }
+  launch.href = freeplayURL(mission, 'story', seed);
+  document.getElementById('freeplay-difficulty').showModal();
+}

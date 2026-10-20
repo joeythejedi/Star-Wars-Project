@@ -2,6 +2,7 @@ import { drawHeroDetails } from './character-art.js';
 
 const TAU = Math.PI * 2;
 const outfits = {
+  plo: '#88745b',
   anakin: '#66554a',
   obiwan: '#c7b797',
   maul: '#38323e',
@@ -12,7 +13,13 @@ const outfits = {
   dooku: '#594a3e',
   plagueis: '#343a46',
 };
-const skins = { maul: '#c95b4e', ahsoka: '#eaa06c', ventress: '#d4d5d0', plagueis: '#aeb6a9' };
+const skins = {
+  plo: '#bd8249',
+  maul: '#c95b4e',
+  ahsoka: '#eaa06c',
+  ventress: '#d4d5d0',
+  plagueis: '#aeb6a9',
+};
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 function ellipse(c, x, y, rx, ry, color) {
   c.fillStyle = color;

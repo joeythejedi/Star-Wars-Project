@@ -10,8 +10,10 @@
     <canvas id="battlefield" aria-label="Third-person Clone Wars battlefield"></canvas>
     <div id="vignette"></div>
     <header>
-      <a href="freeplay.html">Freeplay</a><a href="classic.html">← Story campaign</a
-      ><span>OUTER RIM OPERATIONS <b>/</b> <span id="theatre-name">GEONOSIS</span></span
+      <nav aria-label="Game modes">
+        <a href="freeplay.html">Freeplay</a><a href="classic.html">Story campaign</a>
+      </nav>
+      <span>OUTER RIM OPERATIONS <b>/</b> <span id="theatre-name">GEONOSIS</span></span
       ><label class="quality-label"
         >Graphics
         <select id="quality" aria-label="Graphics quality">
@@ -39,6 +41,7 @@
         then reach the gunship.
       </p>
       <p id="enemy-intel" class="note"></p>
+      <details id="landmark-guide"></details>
       <button id="deploy" class="primary">Deploy as Anakin →</button>
       <p class="note" id="deployment-note">
         Original operations inspired by the Clone Wars. Victories are saved in this browser.
@@ -52,6 +55,13 @@
         <p id="status"></p>
       </div>
       <div id="markers" aria-hidden="true"></div>
+      <aside id="tactical-map">
+        <canvas
+          id="map-canvas"
+          aria-label="Tactical map: pale arrow is you, gold dots are objectives, green is extraction"
+        ></canvas
+        ><span>M · Tactical map</span>
+      </aside>
       <div id="reticle"><i></i></div>
       <div id="navigation-cue" aria-label="Objective direction"></div>
       <div id="combat-notice"></div>
@@ -64,10 +74,11 @@
         <div><span id="resource-name"></span><b id="resource-label"></b></div>
         <meter id="resource" min="0" max="100" value="100"></meter>
         <p id="combat-state"></p>
+        <p id="map-benefits" role="status"></p>
       </div>
       <div class="controls">
         WASD move · Mouse look · Left click attack · Right click guard / aim · E ability · R reload
-        · F interact · Space jump · Esc pause
+        · F interact · Space jump · M map · Esc pause
       </div>
       <div id="damage"></div>
     </section>
@@ -75,8 +86,11 @@
       <p class="eyebrow">OPERATION PAUSED</p>
       <h2>Catch your breath.</h2>
       <p>
-        WASD to move. Move the mouse to look. Left click to attack. Right click to guard with Anakin
-        or aim with Rex. Space jumps; Force users can press it again in mid-air to double jump.
+        WASD to move. Move the mouse to look. Left click to attack. Hold right click with a
+        lightsaber to deflect incoming bolts toward your reticle. Press it just before impact for a
+        perfect parry: stronger bolt returns and a stagger against nearby melee attackers. Blaster
+        heroes use right click to aim. Space jumps; Force users can press it again in mid-air for a
+        front-flip double jump.
       </p>
       <p>
         Anakin: E sends nearby droids flying. Ahsoka: E makes an acrobatic crossing with a close

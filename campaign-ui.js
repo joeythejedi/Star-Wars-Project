@@ -85,7 +85,7 @@ const loadedChronicle = freeplayMode
   ? {
       value: {
         hero: freeplayChapter.hero,
-        difficulty: 'story',
+        difficulty: getDifficulty(freeplayParams.get('difficulty') || 'story').id,
         completed: freeplayPath.slice(0, freeplayPath.indexOf(freeplayChapter)).map((c) => c.id),
       },
     }
@@ -152,6 +152,18 @@ selectedChapter = freeplayChapter || nextChapter();
 if (freeplayMode)
   selectedRouteId = getMission(freeplayChapter.id, freeplayParams.get('route')).routeId;
 root.innerHTML = campaignShell();
+if (!freeplayMode) {
+  const intro = document.createElement('section');
+  intro.className = 'linear-story-intro';
+  intro.innerHTML =
+    '<p class="eyebrow">STORY MODE / YOUR NEXT CHAPTER</p><h1>Continue your story.</h1><p id="story-summary"></p><a href="index.html?mode=story">Choose character / new story</a><button id="toggle-campaign-tools" class="text-button" aria-expanded="false">Campaign tools &amp; chapter archive</button>';
+  $('campaign-lobby').prepend(intro);
+  $('toggle-campaign-tools').onclick = (event) => {
+    const open = document.body.classList.toggle('campaign-tools-open');
+    event.currentTarget.setAttribute('aria-expanded', String(open));
+  };
+}
+
 // Global reset remains visible from the Journal and Holocron tabs too.
 document.body.append($('new-campaign-dialog'));
 let soundOn = preferences.sound;
@@ -195,6 +207,7 @@ function sound(type) {
 }
 function save() {
   if (freeplayMode) {
+    progress.resolve = getDifficulty(progress.difficulty).lives || 1;
     $('save-status').textContent =
       'Freeplay · campaign save unchanged. Choose any mission from the Freeplay library.';
     return;
@@ -213,6 +226,14 @@ function save() {
     : 'Browser storage unavailable. Export your save before closing this page.';
 }
 function renderLobby() {
+  if (!freeplayMode) {
+    document.body.classList.add('linear-story');
+    const summary = $('story-summary');
+    if (summary) {
+      const hero = heroes.find((h) => h.id === progress.hero);
+      summary.textContent = `${hero.name} · ${getDifficulty(progress.difficulty).name} · ${heroChapters(hero.id).filter((c) => !c.optional && progress.completed.includes(c.id)).length} main chapters completed`;
+    }
+  }
   const difficulty = getDifficulty(progress.difficulty);
   const hero = heroes.find((h) => h.id === progress.hero),
     level = progress.levels[hero.id],
@@ -225,8 +246,9 @@ function renderLobby() {
     selectedChapter = nextChapter();
   root.style.setProperty('--hero-color', hero.color);
   root.dataset.difficulty = difficulty.id;
-  $('campaign-progress').textContent =
-    `${progress.completed.length} / ${chapters.length} CHAPTERS CLEARED`;
+  $('campaign-progress').textContent = freeplayMode
+    ? 'FREEPLAY / CAMPAIGN UNCHANGED'
+    : `${path.filter((c) => !c.optional && progress.completed.includes(c.id)).length} / ${path.filter((c) => !c.optional).length} MAIN STORY CHAPTERS CLEARED`;
   $('resolve-display').textContent = difficulty.unlimitedLives
     ? '∞ UNLIMITED LIVES'
     : `${'◆'.repeat(progress.resolve)}${'◇'.repeat(difficulty.lives - progress.resolve)} ${progress.resolve} / ${difficulty.lives} LIVES`;
@@ -534,7 +556,9 @@ function startBattle() {
     : getMission(selectedChapter.id, selectedRouteId);
   const threeD =
     !practiceRequest &&
-    (freeplayMode ? campaignURL(parent) && freeplayURL(parent) : campaignURL(parent));
+    (freeplayMode
+      ? campaignURL(parent) && freeplayURL(parent, progress.difficulty, freeplayParams.get('seed'))
+      : campaignURL(parent));
   if (threeD) {
     location.href = threeD;
     return;
@@ -1408,9 +1432,20 @@ function finishBattle(state) {
     retryRequest = { chapterId: retryId, routeId: context ? undefined : state.routeId };
     $('campaign-outcome').close();
   };
+  $('outcome-continue').textContent = freeplayMode
+    ? 'Back to mission'
+    : won
+      ? 'Next story chapter →'
+      : 'Back to briefing';
   $('outcome-reward').textContent = won
     ? `${medals.length ? 'COMMENDATIONS: ' + medals.map((id) => commendations[id].name).join(' · ') + ' / ' : ''}+${chapter.reward} ABILITY POINTS · +${result.suppliesAward || 25} SUPPLIES · THIS MISSION WILL NOT REPEAT`
     : `${campaignLifeLabel(progress).toUpperCase()}${progress.resolve === 0 ? ' · GAME OVER' : ' · TRAIN BEFORE RETRYING'}`;
+  if (freeplayMode) {
+    $('outcome-reward').textContent = 'FREEPLAY · NO CAMPAIGN CHANGES · REPLAY ANY MISSION';
+    if (!won)
+      $('outcome-copy').textContent =
+        'This attempt ended. Retry at the selected difficulty, or return to Freeplay to choose any character and mission. Your campaign is untouched.';
+  }
   if (document.fullscreenElement)
     document
       .exitFullscreen()
@@ -1440,7 +1475,13 @@ function returnToLobby() {
   renderLobby();
   $('campaign-tab').focus({ preventScroll: true });
 }
-$('outcome-continue').onclick = () => $('campaign-outcome').close();
+$('outcome-continue').onclick = () => {
+  if (freeplayMode) {
+    location.href = 'freeplay.html';
+    return;
+  }
+  $('campaign-outcome').close();
+};
 $('campaign-outcome').addEventListener('close', () => {
   const retry = retryRequest;
   retryRequest = null;
@@ -1460,11 +1501,11 @@ $('leave-battle').onclick = async () => {
     pausedBeforeLeave = view.paused;
     view.setPaused(true);
   }
-  $('leave-confirm').querySelector('.dialog-copy').textContent = hasUnlimitedLives(
-    progress.difficulty
-  )
-    ? 'Story mode has unlimited lives. Leaving ends this attempt; you can retry. Saved choices and named casualties remain. If you have not deployed yet, no mission loss is recorded.'
-    : 'Leaving a deployed mission costs one campaign life. At zero lives, the campaign is lost. If you have not pressed Deploy yet, leaving costs nothing. Pausing is safe while the page remains open.';
+  $('leave-confirm').querySelector('.dialog-copy').textContent = freeplayMode
+    ? 'Leave this Freeplay attempt? Your story campaign will stay unchanged.'
+    : hasUnlimitedLives(progress.difficulty)
+      ? 'Story mode has unlimited lives. Leaving ends this attempt; you can retry. Saved choices and named casualties remain. If you have not deployed yet, no mission loss is recorded.'
+      : 'Leaving a deployed mission costs one campaign life. At zero lives, the campaign is lost. If you have not pressed Deploy yet, leaving costs nothing. Pausing is safe while the page remains open.';
   $('leave-confirm').showModal();
 };
 $('stay-battle').onclick = () => $('leave-confirm').close();
@@ -1485,6 +1526,10 @@ $('confirm-leave').onclick = () => {
   }
 };
 function openNewCampaign() {
+  if (!freeplayMode) {
+    location.href = 'index.html?mode=story&new=1';
+    return;
+  }
   newCampaignWasPaused = view && !view.stopped ? view.paused : null;
   if (view && !view.stopped) view.setPaused(true);
   $('new-difficulty').value = progress.difficulty;
@@ -1801,9 +1846,11 @@ if (freeplayMode) {
   document.body.classList.add('freeplay-session');
   const banner = document.createElement('section');
   banner.className = 'geonosis-launch';
+  banner.id = 'freeplay-session-intro';
   banner.innerHTML =
-    '<div><p class="eyebrow">FREEPLAY / DISPOSABLE SESSION</p><h2>Play your own way.</h2><p>Unlimited lives. Campaign saves and permanent story consequences are untouched.</p></div><a href="freeplay.html">Choose another mission →</a>';
-  root.prepend(banner);
+    '<div><p class="eyebrow">FREEPLAY / DISPOSABLE SESSION</p><h2>Play your own way.</h2><p>Your selected difficulty changes the combat. Replay freely; campaign saves and permanent consequences are untouched.</p></div><a href="freeplay.html">Choose another mission →</a>';
+  banner.querySelector('h2').textContent = `Freeplay · ${getDifficulty(progress.difficulty).name}`;
+  $('campaign-lobby').prepend(banner);
   for (const id of [
     'new-campaign-top',
     'new-campaign',

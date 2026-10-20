@@ -6,12 +6,14 @@
     <title>Outer Rim — Freeplay</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="freeplay.css" />
+    <link rel="stylesheet" href="start.css" />
   </head>
   <body>
     <header>
-      <a class="brand" href="classic.html">◭ OUTER RIM</a>
+      <a class="brand" href="index.html">◭ OUTER RIM</a>
       <nav>
-        <a href="classic.html">Story campaign</a><a href="geonosis.html">Custom 3D battle</a>
+        <a href="index.html">Main menu</a> <a href="classic.html">Story campaign</a
+        ><a href="geonosis.html">Custom 3D battle</a>
       </nav>
     </header>
     <main>
@@ -19,7 +21,7 @@
       <h1>The galaxy is yours.</h1>
       <p>
         Choose any mission and route. Replay as often as you like. Your story campaign stays
-        untouched.
+        untouched. 3D missions remix their layout on each new launch; Retry keeps the same layout.
       </p>
       <div class="filters">
         <label
@@ -35,6 +37,14 @@
       </div>
       <div id="missions" class="mission-library"></div>
     </main>
+    <dialog id="freeplay-difficulty">
+      <form method="dialog"><button class="text-button">← Missions</button></form>
+      <p class="eyebrow">FREEPLAY / 2. DIFFICULTY → 3. PLAY</p>
+      <h2 id="freeplay-selected"></h2>
+      <p>Combat difficulty applies to this mission only. Your campaign stays untouched.</p>
+      <div id="freeplay-rules" class="difficulty-grid"></div>
+      <a id="launch-freeplay" class="launch">Play mission →</a>
+    </dialog>
     <script type="module" src="freeplay.js"></script>
   </body>
 </html>

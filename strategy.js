@@ -137,6 +137,7 @@ export function cleanStrategy(value = {}) {
       if ([0, 1].includes(v.dispatch?.[d.id])) result.accounts[u].dispatch[d.id] = v.dispatch[d.id];
   }
   for (const hero of [
+    'plo',
     'anakin',
     'maul',
     'ahsoka',
@@ -215,7 +216,7 @@ export function applyDeployment(p, s, m, chapters) {
     s.deadlineScale = 1;
     return;
   }
-  const id = canEquip(p, s.heroId, m) ? p.strategy.loadouts[s.heroId] : 'none',
+  const id = canEquip(p, s.heroId, m) ? p.strategy.loadouts[s.heroId] || 'none' : 'none',
     e = equipment[id];
   s.equipmentId =
     balance(p, s.heroId, chapters) >= e.cost && !(id === 'scanner' && s.kind === 'flight')

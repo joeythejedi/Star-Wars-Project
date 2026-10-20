@@ -28,6 +28,13 @@ export const locations = [
     tint: '#9bc9d8',
     description: 'Ocean platforms and the birthplace of the clone army.',
   },
+  {
+    id: 'mustafar',
+    name: 'Mustafar',
+    file: 'assets/locations/mustafar.png',
+    tint: '#d46d36',
+    description: 'Original in-game view of the suspended lava refinery and its service gantries.',
+  },
 ];
 export function locationFor(m) {
   const name = (m.location || '').toLowerCase();
@@ -35,6 +42,7 @@ export function locationFor(m) {
   if (name.includes('coruscant') || name.includes('senate')) return locations[1];
   if (name.includes('naboo')) return locations[2];
   if (name.includes('kamino')) return locations[3];
+  if (name.includes('mustafar')) return locations.find((p) => p.id === 'mustafar');
   return null;
 }
 const loaded = new Map();

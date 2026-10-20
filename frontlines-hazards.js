@@ -1,7 +1,17 @@
+import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid } from './frontlines-models.js';
 
 const types = {
+  heat: {
+    label: 'THERMAL EXHAUST',
+    period: 10,
+    warning: 2,
+    active: 2.5,
+    radius: 3.2,
+    damage: 24,
+    color: '#ff7929',
+  },
   ion: {
     label: 'ION DISCHARGE',
     period: 9,
@@ -47,22 +57,18 @@ export function createHazards(scene, planet, terrain) {
   if (!config)
     return {
       reset() {},
+      suppress() {},
       update() {
         return '';
       },
     };
+  let suppressed = 0;
   let clock = 0,
     stormCycle = -1;
   const locations =
     type === 'storm'
       ? [[0, 0]]
-      : terrain.elevated
-        ? [[0, -17]]
-        : [
-            [-10, 4],
-            [12, -15],
-            [-9, -30],
-          ];
+      : layout.nodes.slice(0, terrain.elevated ? 1 : 3).map(([x, z]) => [x + 3, z + 3]);
   const zones = locations.map(([x, z], index) => {
     const root = new THREE.Group();
     root.position.set(x, 0, z);
@@ -115,6 +121,7 @@ export function createHazards(scene, planet, terrain) {
   });
   function reset() {
     clock = 0;
+    suppressed = 0;
     stormCycle = -1;
     for (const zone of zones) {
       zone.tick = 0;
@@ -125,8 +132,17 @@ export function createHazards(scene, planet, terrain) {
   reset();
   return {
     reset,
+    suppress(duration) {
+      suppressed = Math.max(suppressed, duration);
+    },
     update(dt, player, onHit, enemies, onEnemyHit) {
       clock += dt;
+      if (suppressed > 0) {
+        suppressed = Math.max(0, suppressed - dt);
+        for (const zone of zones)
+          zone.ring.visible = zone.field.visible = zone.beam.visible = false;
+        return `ENVIRONMENT VENTS SUPPRESSED · ${Math.ceil(suppressed)}s`;
+      }
       if (clock < 4) return '';
       const cycle = Math.floor((clock - 4) / config.period);
       if (type === 'storm' && cycle !== stormCycle) {

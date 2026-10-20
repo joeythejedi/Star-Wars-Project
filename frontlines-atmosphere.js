@@ -7,6 +7,10 @@ export function createAtmosphere(scene, planet) {
   const base = new THREE.Color(planet.sky),
     upper = base.clone().multiplyScalar(night ? 0.45 : storm ? 0.72 : 0.64),
     horizon = base.clone().lerp(new THREE.Color('#ead8bb'), night ? 0.04 : 0.22);
+  if (planet.id === 'mustafar') {
+    upper.set('#1c0a08');
+    horizon.set('#8b321a');
+  }
   const sky = mesh(
     new THREE.SphereGeometry(180, 24, 16),
     new THREE.ShaderMaterial({
@@ -15,7 +19,7 @@ export function createAtmosphere(scene, planet) {
       uniforms: {
         upper: { value: upper },
         horizon: { value: horizon },
-        cloud: { value: storm ? 0.14 : 0.045 },
+        cloud: { value: planet.id === 'mustafar' ? 0.018 : storm ? 0.14 : 0.045 },
       },
       vertexShader: `varying vec3 vDirection;void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `uniform vec3 upper;uniform vec3 horizon;uniform float cloud;varying vec3 vDirection;void main(){vec3 d=normalize(vDirection);float t=pow(max(d.y,0.),.6);vec3 c=mix(horizon,upper,t);float bands=sin(d.x*16.+sin(d.z*23.))*sin(d.z*17.+d.y*41.);c+=vec3(bands*cloud*max(0.,1.-abs(d.y-.3)*2.));gl_FragColor=vec4(c,1.);}`,
@@ -68,7 +72,7 @@ export function createAtmosphere(scene, planet) {
       trim = material('#bcc4c4');
     for (const side of [-1, 1])
       for (let i = 0; i < 6; i++) {
-        const x = side * (30 + (i % 2) * 9),
+        const x = side * (64 + (i % 2) * 12),
           z = -65 + i * 20,
           h = 16 + (i % 3) * 9;
         box(haze, blue, [10, h, 11], [x, h / 2, z]);

@@ -1,4 +1,18 @@
 export const heroes = {
+  plo: {
+    name: 'Plo Koon',
+    short: 'Plo',
+    portrait: 'assets/plo.svg',
+    force: true,
+    speed: 6.7,
+    swing: 0.43,
+    damage: 48,
+    color: '#78cfff',
+    ability: 'Force shelter',
+    cooldown: 14,
+    cost: 45,
+    style: 'GUARDIAN / RESCUE SHELTER',
+  },
   anakin: {
     name: 'Anakin Skywalker',
     short: 'Anakin',

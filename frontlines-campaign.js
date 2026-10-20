@@ -11,18 +11,59 @@ import { loadChronicle, storeChronicle } from './save-store.js';
 
 // Only these authored chapters use 3D. Other routes retain their original mechanics.
 const deployments = {
+  'plo-rishi': {
+    planet: 'rishi',
+    mode: 'sabotage',
+    label: 'Open the rescue frequencies',
+    foes: ['assassin', 'droid', 'commander'],
+    deadline: 180,
+  },
+  'plo-ilum': {
+    planet: 'ilum',
+    mode: 'sabotage',
+    label: 'Disable intruder scanners',
+    foes: ['security', 'probe'],
+    deadline: 180,
+  },
+  'plo-felucia': {
+    planet: 'felucia',
+    mode: 'defence',
+    duration: 50,
+    label: 'Protect the medical evacuation beacon',
+    foes: ['repair', 'heavy', 'crab'],
+  },
+  'plo-anaxes': {
+    planet: 'anaxes',
+    mode: 'defence',
+    duration: 50,
+    label: 'Hold the recovery loading line',
+    foes: ['repair', 'commander', 'heavy'],
+  },
+  'plo-kamino': {
+    planet: 'kamino',
+    mode: 'recovery',
+    label: 'Recover isolated transfer records',
+    foes: ['assassin', 'sniper-droideka', 'droid'],
+  },
+  'obiwan-mustafar': {
+    planet: 'mustafar',
+    mode: 'elimination',
+    count: 1,
+    label: 'Win the duel phase',
+    foes: ['fallen-anakin'],
+  },
   geonosis: {
     planet: 'geonosis',
     mode: 'elimination',
     count: 8,
     label: 'Clear the gunship approach',
-    foes: ['droid', 'heavy'],
+    foes: ['droid', 'geonosian', 'commander', 'heavy'],
   },
   christophsis: {
     planet: 'christophsis',
     mode: 'sabotage',
     label: 'Disable shield feeds',
-    foes: ['droideka', 'droid'],
+    foes: ['droideka', 'repair', 'sniper-droideka', 'droid'],
     deadline: 150,
   },
   teth: {
@@ -30,14 +71,14 @@ const deployments = {
     mode: 'defence',
     duration: 45,
     label: 'Hold the monastery extraction beacon',
-    foes: ['droid', 'rocket', 'stap'],
+    foes: ['droid', 'rocket', 'stap', 'commander'],
   },
   'anakin-felucia': {
     planet: 'felucia',
     mode: 'defence',
     duration: 50,
     label: 'Keep the relief beacon transmitting',
-    foes: ['heavy', 'rocket', 'commando'],
+    foes: ['heavy', 'crab', 'repair', 'commando'],
   },
   umbara: {
     planet: 'umbara',
@@ -51,7 +92,7 @@ const deployments = {
     mode: 'defence',
     duration: 45,
     label: 'Protect the damaged extraction beacon',
-    foes: ['droid', 'heavy', 'rocket'],
+    foes: ['geonosian', 'commander', 'heavy', 'rocket'],
   },
   'obiwan-mandalore': {
     planet: 'mandalore',
@@ -94,7 +135,7 @@ const deployments = {
     mode: 'defence',
     duration: 45,
     label: 'Keep the refuge beacon alive',
-    foes: ['droid', 'heavy', 'spider'],
+    foes: ['droid', 'repair', 'crab', 'spider'],
   },
   'dooku-serenno': {
     planet: 'serenno',
@@ -130,13 +171,13 @@ const deployments = {
     mode: 'elimination',
     count: 10,
     label: 'Clear the 501st supply corridor',
-    foes: ['droid', 'heavy', 'droideka'],
+    foes: ['droid', 'repair', 'sniper-droideka', 'heavy'],
   },
   'rex-rishi': {
     planet: 'rishi',
     mode: 'sabotage',
     label: 'Disable the outpost jammers',
-    foes: ['commando', 'droid'],
+    foes: ['assassin', 'commando', 'droid'],
     deadline: 150,
   },
   'rex-umbara': {
@@ -151,7 +192,7 @@ const deployments = {
     mode: 'elimination',
     count: 12,
     label: 'Clear Echo’s recovery corridor',
-    foes: ['heavy', 'rocket', 'droideka'],
+    foes: ['heavy', 'repair', 'commander', 'droideka'],
   },
 };
 export function campaignDeployment(chapter) {
@@ -183,11 +224,22 @@ export function campaignURL(chapter) {
     ? `geonosis.html?${new URLSearchParams({ chapter: chapter.id, route: chapter.routeId, hero: chapter.hero, planet: config.planet })}`
     : null;
 }
-export function freeplayURL(chapter) {
+export function freeplayURL(
+  chapter,
+  difficulty = 'story',
+  seed = Math.floor(Math.random() * 2147483646) + 1
+) {
   const config = campaignDeployment(chapter);
   return config
-    ? `geonosis.html?${new URLSearchParams({ practiceChapter: chapter.id, route: chapter.routeId, hero: chapter.hero, planet: config.planet })}`
-    : `classic.html?${new URLSearchParams({ freeplay: chapter.id, route: chapter.routeId })}`;
+    ? `geonosis.html?${new URLSearchParams({
+        practiceChapter: chapter.id,
+        difficulty,
+        seed,
+        route: chapter.routeId,
+        hero: chapter.hero,
+        planet: config.planet,
+      })}`
+    : `classic.html?${new URLSearchParams({ freeplay: chapter.id, difficulty, seed, route: chapter.routeId })}`;
 }
 const params = new URLSearchParams(location.search),
   requested = params.get('chapter') || params.get('practiceChapter');

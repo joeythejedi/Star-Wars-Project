@@ -11,6 +11,9 @@ export function createHeroCombat(hero) {
     styleNotice: '',
     styleNoticeTime: 0,
     combatClock: 0,
+    shelterTime: 0,
+    shelterX: 0,
+    shelterY: 0,
     focusTarget: null,
     rhythm: 0,
     rhythmClock: 0,
@@ -20,6 +23,7 @@ export function createHeroCombat(hero) {
 }
 export function stepHeroCombat(s, input, dt, m) {
   s.forceOnly = !!m.forceOnly;
+  s.shelterTime = Math.max(0, (s.shelterTime || 0) - dt);
   s.resolve = Math.max(0, s.resolve - dt);
   s.styleNoticeTime = Math.max(0, s.styleNoticeTime - dt);
   s.combatClock = Math.max(0, s.combatClock - dt);
@@ -37,6 +41,13 @@ export function stepHeroCombat(s, input, dt, m) {
         s.stamina = Math.min(100, s.stamina + 35);
         notice(s, 'CONTROL RESTORED · SIX-SECOND DEFENSIVE WINDOW');
       } else notice(s, 'Build 60 aggression before regaining control.');
+    } else if (s.heroId === 'plo') {
+      if (s.shelterTime > 0 && s.combatClock === 0 && s.stamina >= 25) {
+        s.shelterTime = Math.min(10, s.shelterTime + 3);
+        s.stamina -= 25;
+        s.combatClock = 8;
+        notice(s, 'SHELTER EXTENDED · HOLD THE RESCUE POSITION');
+      } else notice(s, 'E places a shelter; B extends it at a stamina cost.');
     } else if (s.heroId === 'padme') {
       const modes = ['stun', 'smoke', 'tripwire'];
       s.gadget = modes[(modes.indexOf(s.gadget) + 1) % modes.length];
@@ -157,6 +168,10 @@ export function castPadmeGadget(s) {
 export function heroStatus(s) {
   if (s.heroId === 'maul' && s.forceOnly) return 'SABERLESS ESCAPE · FORCE AND DEBRIS';
   const text = {
+    plo:
+      s.shelterTime > 0
+        ? 'FORCE SHELTER ' + Math.ceil(s.shelterTime) + 's · B EXTENDS'
+        : 'E SHELTER / Q WOLFPACK RALLY',
     maul:
       s.stance === 'precision'
         ? 'PRECISION · 120 REACH / NARROW ARC'
@@ -180,6 +195,15 @@ export function heroStatus(s) {
 }
 export function drawHeroSystems(c, s) {
   c.save();
+  if (s.shelterTime > 0) {
+    c.fillStyle = '#72cce822';
+    c.strokeStyle = '#a6efff';
+    c.lineWidth = 2;
+    c.beginPath();
+    c.arc(s.shelterX, s.shelterY, 135, 0, Math.PI * 2);
+    c.fill();
+    c.stroke();
+  }
   for (const p of s.smoke) {
     const g = c.createRadialGradient(p.x, p.y, 8, p.x, p.y, p.radius);
     g.addColorStop(0, '#a6c6ce42');

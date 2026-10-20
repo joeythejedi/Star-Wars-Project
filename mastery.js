@@ -1,4 +1,21 @@
 export const disciplines = {
+  plo: [
+    {
+      id: 'guardian',
+      name: 'Shelter keeper',
+      description: 'An additional 20 vitality and economical guard support rescue play.',
+      healthBonus: 20,
+      guardDrain: 4,
+    },
+    {
+      id: 'wolfpack',
+      name: 'Wolfpack rally',
+      description:
+        'A longer riposte window and stronger counters reward defending a rescue position.',
+      riposteWindow: 3,
+      riposteMultiplier: 3.2,
+    },
+  ],
   obiwan: [
     {
       id: 'soresu',
@@ -317,6 +334,7 @@ export function deploymentIntel(hero, mission) {
           : mission.forceOnly
             ? 'You are disarmed. Use Force and thrown power cells; saber attacks are unavailable.'
             : {
+                plo: 'E creates Force shelter around a rescue position. Q rallies nearby allies; B extends an active shelter. Environmental damage still needs to be avoided.',
                 anakin:
                   'Face incoming fire while guarding. Aim returned bolts yourself; a freshly raised guard rewards good timing.',
                 maul: 'Your thrown saber leaves you unable to guard or swing until it returns. Throw from a safe position.',

@@ -5,16 +5,60 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta
       name="description"
-      content="Third-person Clone Wars operations across fifteen planets. Play as Anakin, Rex, Ahsoka or Obi-Wan."
+      content="Choose your Clone Wars story or replay any mission in Freeplay."
     />
-    <title>Outer Rim · Clone Wars Chronicle</title>
-    <script>
-      location.replace('classic.html' + location.search + location.hash);
-    </script>
+    <title>Outer Rim — Choose your adventure</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="start.css" />
   </head>
   <body>
-    <h1>Outer Rim: Frontlines</h1>
-    <p><a href="geonosis.html">3D battle simulator</a></p>
-    <p><a href="classic.html">Continue the mixed-mode story campaign</a></p>
+    <header>
+      <a class="brand" href="index.html">◭ OUTER RIM</a>
+      <nav><a href="index.html">Main menu</a></nav>
+    </header>
+    <main class="start-menu">
+      <section id="mode-step">
+        <p class="eyebrow">OUTER RIM / CLONE WARS</p>
+        <h1>Choose your adventure.</h1>
+        <p>Follow a character’s story, or jump straight into any mission.</p>
+        <div class="mode-grid">
+          <button id="story-mode" class="mode-card">
+            <span>01 / STORY MODE</span>
+            <h2>Live the story.</h2>
+            <p>
+              Choose a character and difficulty. Play their chapters in order, with lasting
+              consequences.
+            </p>
+            <b>Choose character →</b></button
+          ><a href="freeplay.html" class="mode-card"
+            ><span>02 / FREEPLAY MODE</span>
+            <h2>Your galaxy. Your rules.</h2>
+            <p>
+              All characters, all missions and every route. Pick a mission, then its difficulty.
+            </p>
+            <b>Choose mission →</b></a
+          >
+        </div>
+        <a id="continue-story" class="continue-story" href="classic.html" hidden></a>
+      </section>
+      <section id="character-step" hidden>
+        <button id="back-modes" class="text-button">← Modes</button>
+        <p class="eyebrow">STORY MODE / 1. CHARACTER → 2. DIFFICULTY → 3. PLAY</p>
+        <h1>Whose story will you follow?</h1>
+        <p>Each hero has a separate story path. Plagueis follows a What If continuity.</p>
+        <div id="characters" class="character-grid"></div>
+      </section>
+      <section id="difficulty-step" hidden>
+        <button id="back-characters" class="text-button">← Characters</button>
+        <p class="eyebrow">STORY MODE / 2. DIFFICULTY → 3. PLAY</p>
+        <h1 id="difficulty-heading">Choose your difficulty.</h1>
+        <p id="story-save-note"></p>
+        <div id="difficulties" class="difficulty-grid"></div>
+        <p id="menu-error" role="alert"></p>
+        <button id="play-story" class="primary">Play story →</button
+        ><button id="start-fresh" class="text-button" hidden>Start a new chronicle instead</button>
+      </section>
+    </main>
+    <script type="module" src="start.js"></script>
   </body>
 </html>

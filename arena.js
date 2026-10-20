@@ -296,6 +296,8 @@ function random(state) {
   return state.seed / 4294967296;
 }
 function hurtAlly(state, ally, damage) {
+  if (state.shelterTime > 0 && Math.hypot(ally.x - state.shelterX, ally.y - state.shelterY) < 135)
+    damage *= 0.2;
   damage = Math.ceil(damage * getDifficulty(state.difficultyId).incoming);
   if (ally.invulnerable > 0 || ally.safe) return;
   ally.hp = Math.max(0, ally.hp - damage);
@@ -460,6 +462,12 @@ function damagePlayer(state, damage, sourceAngle, unblockable = false) {
       (state.heroId === 'anakin' && state.aggression >= 70 ? 1.2 : 1)
   );
   if (state.invulnerable > 0) return false;
+  if (
+    !unblockable &&
+    state.shelterTime > 0 &&
+    Math.hypot(state.x - state.shelterX, state.y - state.shelterY) < 135
+  )
+    damage *= 0.2;
   const hero = heroes.find((h) => h.id === state.heroId),
     discipline = getDiscipline(state.heroId, state.disciplineId) || {};
   if (!unblockable && hero.combatStyle === 'blaster' && state.block)
@@ -1085,7 +1093,12 @@ export function stepArena(state, input, elapsed) {
     }
     state.force -= specialCost;
     state.events.push('force');
-    if (hero.id === 'rex') {
+    if (hero.id === 'plo') {
+      state.shelterTime = 6;
+      state.shelterX = state.x;
+      state.shelterY = state.y;
+      state.specialCooldown = 14;
+    } else if (hero.id === 'rex') {
       state.squadTime = discipline.squadDuration || 8;
       state.squadClock = 0;
       state.specialCooldown = 12;

@@ -1,3 +1,4 @@
+import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig, wornMaterial } from './frontlines-models.js';
 
@@ -14,7 +15,7 @@ const sculpt = (radius, height, segments = 10) => {
   geometry.computeVertexNormals();
   return geometry;
 };
-export function createPlanetIdentity(scene, planet, obstacles) {
+export function createPlanetIdentity(scene, planet, obstacles, arrangement = layout) {
   const supported = [
     'felucia',
     'geonosis',
@@ -42,13 +43,9 @@ export function createPlanetIdentity(scene, planet, obstacles) {
     dark = material('#263b37'),
     leaf = material('#547b46', { side: THREE.DoubleSide, roughness: 0.9 });
   const avoid = (x, z) =>
-    [
-      [0, 24],
-      [0, 35],
-      [-19, -9],
-      [18, -18],
-      [0, -43],
-    ].some(([a, b]) => Math.hypot(x - a, z - b) < 6);
+    [arrangement.spawn, arrangement.exit, arrangement.uplink, ...arrangement.nodes].some(
+      ([a, b]) => Math.hypot(x - a, z - b) < 7
+    ) || arrangement.decks.length > 0;
   function trunk(x, z, height, radius, surface) {
     mesh(
       new THREE.CylinderGeometry(radius * 0.6, radius, height, 12),

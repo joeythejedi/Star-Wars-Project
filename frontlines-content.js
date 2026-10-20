@@ -2,6 +2,20 @@ import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
   {
+    id: 'mustafar',
+    name: 'Mustafar',
+    biome: 'volcanic',
+    sky: '#50231b',
+    ground: '#3b302c',
+    title: 'Refinery over the fire',
+    rex: 'The cooling line',
+    mode: 'sabotage',
+    foes: ['mining', 'repair', 'crab'],
+    hazard: 'heat',
+    story:
+      'Lava rivers surround a suspended ore refinery. Service bridges, ore skiffs, coolant machinery and heat vents divide the approaches. Standalone deployments are simulations; the story confrontation follows Obi-Wan’s established journey.',
+  },
+  {
     id: 'dathomir',
     name: 'Dathomir',
     biome: 'darkwood',
@@ -242,6 +256,25 @@ export const planets = [
     story: 'Sever the foundry control network before it redirects its production to the enemy.',
   },
 ];
+const reinforcements = {
+  geonosis: ['geonosian', 'commander'],
+  felucia: ['crab', 'repair'],
+  christophsis: ['sniper-droideka', 'repair'],
+  umbara: ['assassin'],
+  ryloth: ['commander', 'crab'],
+  kashyyyk: ['crab', 'assassin'],
+  anaxes: ['repair', 'commander'],
+  'skako-minor': ['repair', 'assassin'],
+  kamino: ['assassin', 'sniper-droideka'],
+  mygeeto: ['sniper-droideka'],
+  rishi: ['assassin'],
+  saleucami: ['repair'],
+  teth: ['commander'],
+  'cato-neimoidia': ['sniper-droideka'],
+  mustafar: ['mining', 'crab', 'repair'],
+};
+for (const planet of planets)
+  planet.foes = [...new Set([...(reinforcements[planet.id] || []), ...planet.foes])];
 export const currentPlanet =
   planets.find(
     (p) => p.id === (storyDeployment?.planet || new URLSearchParams(location.search).get('planet'))
@@ -277,6 +310,14 @@ export function operation(planet, hero) {
   };
 }
 export const enemyNames = {
+  commander: 'OOM command droid',
+  repair: 'B1 field repair droid',
+  assassin: 'BX infiltration assassin',
+  'sniper-droideka': 'Droideka marksman',
+  crab: 'LM-432 crab droid',
+  geonosian: 'Geonosian sonic warrior',
+  mining: 'Mustafar mining security droid',
+  'fallen-anakin': 'Anakin Skywalker, fallen Jedi',
   security: 'Security droid',
   probe: 'Probe droid',
   mandalorian: 'Maul-loyal Mandalorian',

@@ -1,3 +1,4 @@
+import { ploHero, ploChapters, mustafarChapter } from './plo-content.js';
 import { showcaseRoutes } from './showcase.js';
 import { specialChapters } from './special-content.js';
 import { cleanStrategy, settleDeployment, deploymentDeadline } from './strategy.js';
@@ -127,6 +128,7 @@ export function missionDeadline(mission, difficultyId) {
 }
 // Campaign chronology, one-time progression, and persistent consequences.
 export const heroes = [
+  ploHero,
   {
     id: 'obiwan',
     name: 'Obi-Wan Kenobi',
@@ -262,6 +264,7 @@ export const heroes = [
   },
 ];
 export const chapters = [
+  ...ploChapters,
   {
     id: 'geonosis',
     hero: 'anakin',
@@ -1805,6 +1808,7 @@ const missionSettings = {
     'Use the Force: disable 3 containment relays, then reach the shuttle.',
   ],
 };
+chapters.push(mustafarChapter);
 for (const hero of heroes) hero.universe ||= 'canon';
 for (const chapter of chapters) {
   const [mode, difficulty, count, objective] = missionSettings[chapter.id] || [
@@ -2177,6 +2181,22 @@ export function storyConsequences(progress) {
         detail: 'The Galactic Empire replaces the Republic. The Clone Wars are over.',
       }
     );
+  if (progress.completed.includes('plo-cato'))
+    facts.push({
+      name: 'Plo Koon',
+      status: 'Dead',
+      detail: 'Shot down by his clone wingmen over Cato Neimoidia when Order 66 is issued.',
+    });
+  if (
+    progress.completed.includes('obiwan-mustafar') &&
+    !facts.some((f) => f.name === 'Anakin Skywalker')
+  )
+    facts.push({
+      name: 'Anakin Skywalker',
+      status: 'Darth Vader',
+      detail:
+        'Defeated on Mustafar and later survives in the suit of Darth Vader. The duel does not kill him.',
+    });
   return facts;
 }
 

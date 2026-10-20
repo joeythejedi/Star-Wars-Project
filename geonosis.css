@@ -536,3 +536,60 @@ header > span {
 .story-deployment .note {
   font-size: 10px;
 }
+
+#tactical-map {
+  position: absolute;
+  right: 24px;
+  bottom: 66px;
+  width: 190px;
+  border: 1px solid #7c9ba077;
+  background: #07121ce8;
+  border-radius: 8px;
+  overflow: hidden;
+  pointer-events: none;
+}
+#map-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#tactical-map span {
+  display: block;
+  padding: 8px;
+  color: #b8d1d9;
+  text-align: center;
+  font-size: 11px;
+}
+#tactical-map.expanded {
+  width: min(52vh, 480px);
+}
+
+header {
+  gap: 16px;
+}
+header nav {
+  display: flex;
+  gap: 16px;
+  flex-shrink: 0;
+}
+header > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+#landmark-guide {
+  color: #b6cbd2;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 16px 0;
+}
+#landmark-guide summary {
+  cursor: pointer;
+  color: #e3c28e;
+}
+#map-benefits {
+  color: #9fdfd6;
+  font-size: 11px;
+  min-height: 14px;
+}

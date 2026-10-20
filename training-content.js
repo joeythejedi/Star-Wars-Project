@@ -34,6 +34,7 @@ export const drills = {
 };
 export const trainingMissions = [];
 for (const hero of [
+  'plo',
   'anakin',
   'maul',
   'ahsoka',

@@ -71,3 +71,17 @@ input {
   margin-left: auto;
   color: #b5c4d0;
 }
+
+#freeplay-difficulty {
+  width: min(900px, 85vw);
+  max-height: 85vh;
+  overflow: auto;
+  padding: 32px;
+  color: #f3e8d5;
+  background: #101a22;
+  border: 1px solid #627385;
+  border-radius: 12px;
+}
+#freeplay-difficulty::backdrop {
+  background: #000c;
+}

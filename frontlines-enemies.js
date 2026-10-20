@@ -1,3 +1,5 @@
+import { enemyVariants, decorateVariant } from './frontlines-variants.js';
+import { buildHero } from './frontlines-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import {
   ellipsoid,
@@ -17,7 +19,7 @@ function shieldMaterial() {
     fragmentShader: `uniform vec3 tint;varying vec3 vNormal;varying vec3 vView;void main(){float edge=pow(1.-abs(dot(normalize(vNormal),normalize(vView))),2.6);gl_FragColor=vec4(tint,.035+edge*.5);}`,
   });
 }
-export function createEnemy(kind, scene) {
+function createBaseEnemy(kind, scene) {
   const root = new THREE.Group(),
     body = new THREE.Group();
   root.add(body);
@@ -411,4 +413,28 @@ export function createEnemy(kind, scene) {
     rolling: false,
     fallVelocity: 0,
   };
+}
+
+export function createEnemy(kind, scene) {
+  const variant = enemyVariants[kind];
+  let enemy;
+  if (kind === 'fallen-anakin') {
+    enemy = buildHero('anakin', scene);
+    Object.assign(enemy, {
+      kind: 'boss',
+      shield: 0,
+      shieldDelay: 0,
+      telegraph: 0,
+      fallVelocity: 0,
+      rolling: false,
+      cooldown: 0,
+    });
+  } else enemy = createBaseEnemy(variant?.base || kind, scene);
+  decorateVariant(enemy, kind);
+  if (enemy.kind === 'droideka')
+    enemy.root.userData.deployedParts = enemy.body.children.filter(
+      (part) => part !== enemy.root.userData.wheel && part !== enemy.root.userData.shield
+    );
+  enemy.maxHp = enemy.hp;
+  return enemy;
 }

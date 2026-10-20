@@ -1,0 +1,195 @@
+export const ploHero = {
+  id: 'plo',
+  name: 'Plo Koon',
+  title: 'THE WOLFPACK’S GUARDIAN',
+  faction: 'Kel Dor Jedi Master · Republic',
+  color: '#76cdea',
+  health: 125,
+  attack: 17,
+  combatStyle: 'guardian',
+  special: 'Force shelter',
+  specialText:
+    'Place a protective field around yourself and nearby allies. Q rallies the rescue team; B extends a shelter at a stamina cost.',
+  specialDamage: 20,
+  lore: 'Plo Koon fights to bring people home. His blue lightsaber rewards patient counters; E creates a temporary Force shelter that protects a small area, while Q rallies and heals nearby allies. In 3D, aim E to place the shelter ahead of you, including around an evacuation beacon. His Kel Dor mask and goggles are life-support equipment. The Wolfpack campaign follows original rescue encounters around established events; Order 66 on Cato Neimoidia remains his fixed ending.',
+};
+const base = {
+  hero: 'plo',
+  health: 95,
+  attack: 13,
+  pattern: ['strike', 'guard', 'heavy'],
+  reward: 3,
+  difficulty: 2,
+  deadline: 160,
+  count: 10,
+  backdrop: 'hangar',
+};
+export const ploChapters = [
+  {
+    ...base,
+    id: 'plo-abregado',
+    act: 'I',
+    location: 'ABREGADO SYSTEM',
+    title: 'No one left behind',
+    mode: 'flight',
+    flightGoal: 'escort',
+    flightEscortTime: 60,
+    escortHull: 160,
+    backdrop: 'space',
+    era: '22 BBY · Rising Malevolence',
+    objective: 'Keep the rescue shuttle intact through the debris field.',
+    briefing:
+      'After the Malevolence destroys his fleet, Plo refuses to abandon the survivors. This original rescue flight follows the recovery of the escape pods; protect a shuttle crossing the wreckage. The established rescue by Anakin and Ahsoka is unchanged.',
+    victory:
+      'The shuttle reaches the recovery screen. The Wolfpack’s survivors return to the fleet, and Plo’s refusal to abandon them becomes the heart of this story.',
+  },
+  {
+    ...base,
+    id: 'plo-rishi',
+    act: 'I',
+    location: 'RISHI',
+    title: 'The brothers’ signal',
+    mode: 'sabotage',
+    objective: 'Disable three signal jammers and reopen the rescue frequency.',
+    era: '22 BBY · Original Wolfpack rescue',
+    briefing:
+      'A damaged Republic transport broadcasts from the coastal outpost perimeter. Open its rescue channel before commando droids triangulate the signal. This side encounter is separate from Hevy’s established sacrifice at Rishi Station.',
+    victory:
+      'The rescue frequency opens. A Wolfpack shuttle retrieves the crew; Hevy’s sacrifice elsewhere on Rishi is not undone.',
+  },
+  {
+    ...base,
+    id: 'plo-ilum',
+    act: 'I',
+    location: 'ILUM',
+    title: 'A light in the storm',
+    mode: 'sabotage',
+    objective: 'Disable the scanners before the supply party is located.',
+    backdrop: 'snow',
+    era: 'Early war · Original Jedi supply mission',
+    briefing:
+      'A small Jedi supply party is stranded beyond a frozen scanner cordon. Use the ice galleries to isolate the scanners and open a safe retreat. A shelter can protect you while holding a control, but it will not stop environmental discharges.',
+    victory:
+      'The scanners go silent and the supply party reaches cover. Plo reminds the team that keeping people alive is the purpose of the mission.',
+  },
+  {
+    ...base,
+    id: 'plo-ryloth',
+    act: 'II',
+    location: 'RYLOTH',
+    title: 'A corridor for everyone',
+    mode: 'escort',
+    count: 12,
+    objective: 'Bring at least two refugees to the shelter.',
+    backdrop: 'desert',
+    era: 'During the war · Original relief operation',
+    briefing:
+      'A relief column is pinned between a damaged settlement and a Separatist checkpoint. Use Force shelter to cover the refugees, and rally them with Q rather than chasing every hostile patrol.',
+    victory:
+      'The surviving refugees reach shelter. The mission records those who were saved; it does not replace the liberation of Ryloth shown in the wider campaign.',
+  },
+  {
+    ...base,
+    id: 'plo-felucia',
+    act: 'II',
+    location: 'FELUCIA',
+    title: 'Roots of the rescue',
+    mode: 'holdout',
+    count: 14,
+    protectObjective: true,
+    objective: 'Keep the medical evacuation beacon transmitting for fifty seconds.',
+    backdrop: 'jungle',
+    era: 'During the war · Original Wolfpack relief sortie',
+    briefing:
+      'A medical shuttle cannot land until its beacon clears the jungle interference. Protect the beacon between the root lanes. Place Force shelter over it when the droids close in, and use the spring caps to reposition.',
+    victory:
+      'The beacon holds long enough for the medical shuttle to descend. The evacuation becomes a hard-won local success rather than a change to Felucia’s eventual fate.',
+  },
+  {
+    ...base,
+    id: 'plo-obadiah',
+    act: 'III',
+    location: 'OBA DIAH',
+    title: 'The lost lightsaber',
+    mode: 'minigame',
+    game: 'splice',
+    count: 3,
+    objective: 'Connect and run three archive-recovery circuits.',
+    backdrop: 'wreck',
+    era: '19 BBY · The Lost One',
+    briefing:
+      'Plo’s investigation of Sifo-Dyas’s crashed shuttle uncovers a lightsaber and a trail of unanswered questions. Recover the damaged recorder through three circuit layers. The later investigation by Obi-Wan and Anakin retains its established outcome.',
+    victory:
+      'The damaged recorder is recovered and the lightsaber is reported to the Council. The evidence raises questions; this local recovery does not expose the entire Sith plan.',
+  },
+  {
+    ...base,
+    id: 'plo-anaxes',
+    act: 'III',
+    location: 'ANAXES',
+    title: 'Wolves at the loading line',
+    mode: 'holdout',
+    protectObjective: true,
+    objective: 'Defend the recovery beacon for fifty seconds.',
+    backdrop: 'industrial',
+    era: 'Late war · Original fleet-support encounter',
+    briefing:
+      'A loading gantry is the last safe approach to a stranded Republic team. Repair droids keep the attacking formation alive. Break their support network, use the cargo drop carefully, and shelter the recovery beacon.',
+    victory:
+      'The loading line remains open and the stranded team boards its shuttle. The campaign to recover Echo follows its established course elsewhere on Anaxes.',
+  },
+  {
+    ...base,
+    id: 'plo-kamino',
+    act: 'III',
+    location: 'KAMINO',
+    title: 'Across the storm decks',
+    mode: 'sabotage',
+    objective: 'Recover three storm-isolated transfer records, then extract.',
+    backdrop: 'ocean',
+    era: 'Late war · Original Wolfpack logistics mission',
+    briefing:
+      'Storm damage has cut the transfer records between landing pads. Recover the isolated archives and return to the shuttle. Deploy the service bridge for a shorter return; open deck edges and lightning remain dangerous even inside a Force shelter.',
+    victory:
+      'The transfer records reach the Republic shuttle. The storm closes behind the Wolfpack, leaving the squad ready for its final patrol.',
+  },
+  {
+    ...base,
+    id: 'plo-cato',
+    act: 'IV',
+    location: 'CATO NEIMOIDIA',
+    title: 'One final patrol',
+    mode: 'flight',
+    flightGoal: 'strike',
+    count: 10,
+    reward: 5,
+    backdrop: 'space',
+    era: '19 BBY · Before Order 66',
+    objective: 'Disable the Separatist picket ship’s shields, bridge and engines.',
+    briefing:
+      'Fly Plo’s last local patrol before Order 66. Disable a Separatist picket ship to open the patrol corridor before the order is issued. Winning the patrol cannot avert his established death when his clone wingmen turn on him.',
+    victory:
+      'The interception screen is cleared. Later, Order 66 reaches the clone pilots: Plo Koon’s fighter is shot down over Cato Neimoidia. His death is permanent in the chronicle; the Wolfpack’s earlier rescues remain part of what he leaves behind.',
+  },
+];
+export const mustafarChapter = {
+  ...base,
+  id: 'obiwan-mustafar',
+  hero: 'obiwan',
+  act: 'IV',
+  location: 'MUSTAFAR',
+  title: 'The last crossing',
+  mode: 'duel',
+  difficulty: 3,
+  count: 1,
+  reward: 5,
+  deadline: 240,
+  backdrop: 'forge',
+  enemy: 'Anakin Skywalker, fallen Jedi',
+  era: '19 BBY · Revenge of the Sith',
+  objective: 'Defeat the duel phase and reach the extraction gantry.',
+  briefing:
+    'Obi-Wan confronts Anakin amid Mustafar’s refinery and lava channels. This playable duel compresses a section of their established confrontation. Use the gantries, read the blue-saber wind-up and avoid the lava. The outcome on the high ground and Anakin’s survival as Darth Vader remain fixed.',
+  victory:
+    'Obi-Wan wins the confrontation. Anakin is gravely injured on the lava bank and later survives as Darth Vader. Obi-Wan departs with Padmé; her later death and the twins’ birth remain the established aftermath. A successful duel does not rewrite those events.',
+};

@@ -2,7 +2,7 @@
   "name": "outer-rim-operations",
   "version": "6.4.0",
   "private": true,
-  "description": "A Clone Wars action game with nine characters, 87 chapters, strategic logistics and persistent campaigns",
+  "description": "A Clone Wars action game with ten characters, 97 chapters, strategic logistics and persistent campaigns",
   "type": "module",
   "scripts": {
     "start": "node server.js",

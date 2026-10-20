@@ -1,21 +1,18 @@
+import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, wornMaterial } from './frontlines-models.js';
 
-export function createTerrain(scene, planet) {
-  const elevated = ['kamino', 'cato-neimoidia', 'teth', 'mygeeto'].includes(planet.id);
-  const surfaces = elevated
-    ? [
-        { x: 0, z: 27, w: 24, d: 32 },
-        { x: 0, z: -12, w: 8, d: 46 },
-        { x: -19, z: -9, w: 16, d: 18 },
-        { x: -10, z: -9, w: 14, d: 6 },
-        { x: 18, z: -18, w: 16, d: 18 },
-        { x: 9, z: -18, w: 14, d: 6 },
-        { x: 0, z: -43, w: 24, d: 20 },
-      ]
-    : [];
+export function createTerrain(scene, planet, arrangement = layout) {
+  const elevated = arrangement.decks.length > 0;
+  const surfaces = arrangement.decks.map((s) => ({ ...s }));
+  const kamino = planet.id === 'kamino';
+  const circular = (s) => kamino && s.w >= 16 && s.d >= 16;
   const inside = (x, z) =>
-    surfaces.some((s) => Math.abs(x - s.x) <= s.w / 2 && Math.abs(z - s.z) <= s.d / 2);
+    surfaces.some((s) =>
+      circular(s)
+        ? ((x - s.x) / (s.w / 2)) ** 2 + ((z - s.z) / (s.d / 2)) ** 2 <= 1
+        : Math.abs(x - s.x) <= s.w / 2 && Math.abs(z - s.z) <= s.d / 2
+    );
   const floorAt = (x, z, margin = 0) =>
     !elevated
       ? 0
@@ -33,27 +30,67 @@ export function createTerrain(scene, planet) {
   scene.add(group);
   const obstacles = [],
     animated = [];
-  if (!elevated) return { floorAt, elevated, obstacles, animate() {} };
-  const kamino = planet.id === 'kamino';
+  const addSurface = (surface) => {
+    if (!surfaces.includes(surface)) surfaces.push(surface);
+  };
+  const removeSurface = (surface) => {
+    const index = surfaces.indexOf(surface);
+    if (index >= 0) surfaces.splice(index, 1);
+  };
+  if (!elevated) return { floorAt, elevated, obstacles, addSurface, removeSurface, animate() {} };
   const deck = wornMaterial(
-      kamino ? '#a1b4c0' : planet.id === 'teth' ? '#a78f7d' : '#7f827a',
+      kamino
+        ? '#a1b4c0'
+        : planet.id === 'mustafar'
+          ? '#514a43'
+          : planet.id === 'teth'
+            ? '#a78f7d'
+            : '#7f827a',
       planet.id === 'teth' ? 0.05 : 0.55
     ),
     dark = material('#374b59', { metalness: 0.65 }),
     white = wornMaterial('#d4dcdf', 0.35),
-    light = material('#b3e5ef', { emissive: '#72b9da', emissiveIntensity: 1.7 });
+    light = material(planet.id === 'mustafar' ? '#ff9a4a' : '#b3e5ef', {
+      emissive: planet.id === 'mustafar' ? '#ff6522' : '#72b9da',
+      emissiveIntensity: 1.7,
+    });
   for (const surface of surfaces) {
-    box(group, deck, [surface.w, 1, surface.d], [surface.x, -0.53, surface.z]);
-    box(group, dark, [surface.w + 0.15, 0.16, surface.d + 0.15], [surface.x, -0.9, surface.z]);
+    if (circular(surface)) {
+      const pad = mesh(
+        new THREE.CylinderGeometry(surface.w / 2, surface.w / 2, 1, 48),
+        deck,
+        group,
+        surface.x,
+        -0.53,
+        surface.z
+      );
+      pad.scale.z = surface.d / surface.w;
+      const rim = mesh(
+        new THREE.TorusGeometry(surface.w / 2 - 0.5, 0.08, 6, 64),
+        light,
+        group,
+        surface.x,
+        0.025,
+        surface.z
+      );
+      rim.rotation.x = Math.PI / 2;
+      rim.scale.y = surface.d / surface.w;
+    } else box(group, deck, [surface.w, 1, surface.d], [surface.x, -0.53, surface.z]);
+    if (!circular(surface))
+      box(group, dark, [surface.w + 0.15, 0.16, surface.d + 0.15], [surface.x, -0.9, surface.z]);
     for (let z = -surface.d / 2 + 2; z < surface.d / 2; z += 3) {
-      box(group, dark, [surface.w, 0.014, 0.018], [surface.x, 0.005, surface.z + z]);
+      const width = circular(surface)
+        ? surface.w * Math.sqrt(1 - (z / (surface.d / 2)) ** 2)
+        : surface.w;
+      box(group, dark, [width, 0.014, 0.018], [surface.x, 0.005, surface.z + z]);
     }
-    for (const side of [-1, 1]) {
-      const x = surface.x + side * (surface.w / 2 - 0.25);
-      box(group, material('#d0ad66'), [0.13, 0.015, surface.d - 0.5], [x, 0.01, surface.z]);
-      for (let z = -surface.d / 2 + 2; z < surface.d / 2; z += 5)
-        box(group, light, [0.14, 0.025, 0.75], [x, 0.025, surface.z + z]);
-    }
+    if (!circular(surface))
+      for (const side of [-1, 1]) {
+        const x = surface.x + side * (surface.w / 2 - 0.25);
+        box(group, material('#d0ad66'), [0.13, 0.015, surface.d - 0.5], [x, 0.01, surface.z]);
+        for (let z = -surface.d / 2 + 2; z < surface.d / 2; z += 5)
+          box(group, light, [0.14, 0.025, 0.75], [x, 0.025, surface.z + z]);
+      }
     if (surface.w >= 16) {
       mesh(new THREE.CylinderGeometry(1.3, 2.5, 18, 12), dark, group, surface.x, -10, surface.z);
       for (const side of [-1, 1])
@@ -67,18 +104,18 @@ export function createTerrain(scene, planet) {
     }
   }
   // Rails protect selected edges; broken/unrailed spans intentionally remain hazardous.
-  for (const [x, z, w, d] of [
-    [-11.6, 30, 0.14, 21],
-    [11.6, 30, 0.14, 21],
-    [-26.6, -9, 0.14, 17],
-    [25.6, -18, 0.14, 17],
-    [-11.6, -44, 0.14, 17],
-    [11.6, -44, 0.14, 17],
-  ]) {
-    for (let t = -d / 2; t <= d / 2; t += 2.5)
-      rod(group, white, [x, 0, z + t], [x, 1, z + t], 0.035);
-    rod(group, white, [x, 1, z - d / 2], [x, 1, z + d / 2], 0.045);
-    obstacles.push({ x, z, w: 0.16, d: d / 2, h: 1.1 });
+  for (const surface of surfaces.filter((s) => !circular(s) && s.w >= 16 && s.d >= 16)) {
+    const x = surface.x - surface.w / 2 + 0.2,
+      z = surface.z,
+      d = surface.d - 2;
+    for (let t = -d / 2; t < d / 2; t += 2.5) {
+      const segmentZ = z + t + 1.25;
+      // Leave junctions open where another deck meets this edge.
+      if (floorAt(x - 0.8, segmentZ, 0.1) !== null) continue;
+      rod(group, white, [x, 0, segmentZ - 1.2], [x, 1, segmentZ - 1.2], 0.035);
+      rod(group, white, [x, 1, segmentZ - 1.2], [x, 1, segmentZ + 1.2], 0.045);
+      obstacles.push({ x, z: segmentZ, w: 0.16, d: 1.2, h: 1.1 });
+    }
   }
   for (const side of [-1, 1]) {
     const x = side * 50,
@@ -159,6 +196,9 @@ export function createTerrain(scene, planet) {
     floorAt,
     elevated,
     obstacles,
+    addSurface,
+    removeSurface,
+    killHeight: planet.id === 'mustafar' ? -6 : -13,
     animate(time) {
       animated.forEach((update) => update(time));
     },
