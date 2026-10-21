@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Clone Wars action game with twelve heroes, 48 main story missions and 24 distinct 3D theatres. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
+A laptop-first Star Wars action game centred on the Clone Wars, with fifteen heroes, 60 main story missions and 27 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
 
 ## Run locally
 
@@ -24,6 +24,14 @@ The optional **planet-hopping tutorial** is available below Story and Freeplay o
 
 3D victory clears that existing chapter, awards its existing reward and unlocks the next part of the same story. Cleared chapters cannot be replayed for more rewards. Named deaths and route consequences remain in the chronicle. Story difficulty has unlimited lives; other difficulties keep their finite life limits in both 2D and 3D. Reloading or leaving a deployed story mission records one defeat. Pausing is safe while the page stays open. Finishing the same result twice cannot award the chapter twice.
 
+## Combat and mission checkpoints
+
+Blaster hits follow body capsules; high hits on unshielded targets deal a precision bonus. Saber damage lands during the swing and solid cover blocks the strike. Bolts cannot start beyond cover that the firing weapon clips into. Standard troops telegraph their shots, reload after six rounds, and alternate covering advances. Close passing friendly shots suppress them. The target readout identifies wind-ups, suppression and reload openings. Press **V** to swap camera shoulder; the camera pulls in immediately when scenery obstructs it.
+
+Regular missions save checkpoints at operation stages, completed objectives and defence waves. **Retry from checkpoint** preserves cleared relays, living enemy health and positions, squad casualties, destroyed cover, terminal hacks and reinforcement timing. A retry restores at least half health, 50 energy and a full magazine. **Restart from beginning** clears the checkpoint. Checkpoints last for the current mission page only; leaving or reloading still follows campaign defeat rules. Bosses and tutorial exercises restart their authored encounters. Finite campaign lives still count each defeat.
+
+Coruscant follows an ordered rooftop signal trail and ends with an upload on the east roof. The freight train follows coupling, cargo and governor consoles before a held-F emergency decoupling. Venator operations release fighters and end with a flight-control perimeter defence. Radio captions report stages, objectives and critical health without adding sound. Distant battle traffic is decorative. The Venator has cooler bay lighting, machinery barriers, deck markings, maintenance grates, bay signs and a holographic control table. High graphics is the default; Balanced and Performance remain available.
+
 ## 3D controls and heroes
 
 WASD moves; hold Shift to sprint with smooth acceleration. Aiming, attacking, reloading or interacting stops sprinting. Mouse looks; left click attacks; right click guards or aims. Space jumps; Force users can jump a second time with a front flip. The animation turns around the waist without rotating the collision root or camera. Hold Space for height or release it for a short hop. E uses the selected hero’s ability. F interacts and locks movement, attacks and guarding. R reloads a blaster. When a squad is present, 1 rallies it, 2 holds its current position and 3 focuses a visible aimed enemy. Hold F near a downed squadmate for 2.5 seconds to revive them. Hold right click with a lightsaber to deflect frontal blaster bolts toward the reticle. Press just before impact for a timed parry, a stronger returned bolt or a stagger against a nearby melee attacker. Plagueis guards with a Force barrier. M expands the tactical map. Esc pauses and releases the mouse. Controls for 2D, flight and specialist levels appear in their own briefings.
@@ -38,6 +46,9 @@ WASD moves; hold Shift to sprint with smooth acceleration. Aiming, attacking, re
 - **Dooku:** precise red-saber strikes and forward Force lightning.
 - **Ventress:** paired red blades and a close predator counter that restores vitality.
 - **Plagueis:** forward lightning, a Force barrier, passive healing and a draining Force circle; no dark projectiles. What If only.
+- **Cad Bane:** alternating dual pistols and rocket-boot evasion; a Clone Wars bounty story.
+- **Jango Fett:** dual WESTAR blasters and six-second jetpack flight. Hold Space to climb, release to descend. His campaign is explicitly pre-war.
+- **Savage Opress:** a heavy double saber and a shield-breaking seismic slam; his Mandalore ending remains fixed.
 - **Sidious:** long-range lightning and a lethal close-range saber whirlwind.
 - **Padmé:** blaster and stun grenade; no saber or Force powers.
 
@@ -57,17 +68,17 @@ Kamino, Cato Neimoidia, Teth and Mygeeto have raised walkways and fatal open edg
 
 ## Playable map layouts
 
-All twenty-four worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
+All twenty-seven worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
 
 Story layouts use stable seeds. Freeplay launches supply a seed which varies cover placement, lane widths, ground objective placement and mirrored orientation. The same URL and Retry keep the same arrangement; launching again from the mission library makes a fresh variation. These are authored maps with seeded variations, rather than unrestricted procedural worlds.
 
 ## Freeplay
 
-Open **Freeplay** from the campaign hub or `freeplay.html`. All 151 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 163 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all twelve heroes and twenty-four theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all fifteen heroes and twenty-seven theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
@@ -90,7 +101,7 @@ The first command checks module syntax; the second checks formatting. Functional
 
 ## Artwork and credits
 
-All twelve heroes use sourced local portraits, including a 960 × 960 live-action Plo Koon portrait. Most landscapes are sourced local files; Mustafar uses an original in-game scene capture; arena characters, environments and effects are rendered by the game. The Holocron has an enlarged portrait viewer, full source-card views and a location gallery. The game makes no external asset requests while playing.
+The original twelve heroes use sourced local portraits, including a 960 × 960 live-action Plo Koon portrait. Most landscapes are sourced local files; Mustafar uses an original in-game scene capture; arena characters, environments and effects are rendered by the game. The Holocron has an enlarged portrait viewer, full source-card views and a location gallery. The game makes no external asset requests while playing.
 
 See [portrait credits](assets/portraits/CREDITS.md), [location credits](assets/locations/CREDITS.md) and their revision-pinned source manifests. Third-party artwork retains its owners' copyright; this project grants no licence to those images. Original SVG fallback artwork remains in `assets`.
 
@@ -109,3 +120,24 @@ Republic commanders and Padmé receive three-person clone escorts in regular mis
 Ranged enemies use cover, peek, flank and retreat when badly hurt or shaken by nearby losses. Damaged mechanical troops spark and may lose an arm. Locomotion adds sprint lean, turning weight, airborne leg poses, landing compression and three alternating saber swings. Boss patterns now include Grievous’s climb/pounce, Maul’s follow-up sweeps, Dooku’s counterguard, Obi-Wan’s push, Anakin’s pull/heavy strike, Sidious’s repeated lightning impacts, tactical-droid escorts and security blast zones. Their HUD identifies recovery windows and counterplay.
 
 See [6.7 adventure notes](docs/release-6.7.md) for the new systems and validation.
+
+## Reinforcements and frontier theatres
+
+Opening enemies are separated into a nearby approach group and patrols around the objective areas. Further arrivals are delayed, individually signalled and selected away from the player and recent spawn sites. Objective captures trigger responses from different locations. Difficulty changes both the opening group and pressure:
+
+| Combat difficulty | Opening group | Active cap | Objective response |
+| ----------------- | ------------- | ---------- | ------------------ |
+| Easy              | 4             | 7          | 2                  |
+| Medium            | 5             | 10         | 3                  |
+| Hard              | 6             | 13         | 4                  |
+| Nightmare         | 8             | 17         | 5                  |
+
+Defence waves also arrive in stages; named bosses and tutorials retain authored deployments. Successful field challenges reduce queued reinforcements and suppress the next response for 25 seconds. Failed challenges raise an alarm and bring an additional response; Abort leaves the objective unfinished without raising that alarm.
+
+Coruscant has upper relay roofs eight metres above the lower terraces and animated traffic below. The Venator hangar has six-metre service galleries, a solid hangar ceiling and fighters that launch as objectives are secured. Hold F at a service lift to ride between floors; release F before using it again. Nearby following squadmates travel with you. Jango can also fly directly to upper platforms.
+
+The Ord Mantell freight express uses five separate cars, narrow couplings, moving scenery and periodic tunnel sections. Gaps and open edges remain dangerous. Freeplay’s **Custom 3D battle** lets any hero visit all three new theatres; Jango, Bane and Savage also introduce them through their own stories.
+
+Where there is safe room, terrain adds shootable cover, explosive barrels and hackable terminals. Destroyed cover stops blocking movement and shots. Capturing a terminal disrupts reinforcements and authorizes a short support window; on Geonosis, Anaxes, Ryloth and Felucia, a visible six-legged support walker fires its cannon. Other theatres receive supporting fire from above. Cad Bane, Jango and Savage have original local SVG portraits and distinct procedural models, alongside additional costume and face details across the roster.
+
+See [6.8 frontier notes](docs/release-6.8.md) for module ownership and validation.

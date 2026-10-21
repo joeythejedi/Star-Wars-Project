@@ -48,7 +48,12 @@ for (const hero of heroes) {
   const name = document.createElement('strong');
   name.textContent = hero.name;
   const detail = document.createElement('span');
-  detail.textContent = hero.id === 'plagueis' ? 'What If story' : '3 operations + boss finale';
+  detail.textContent =
+    hero.id === 'plagueis'
+      ? 'What If story'
+      : hero.id === 'jango'
+        ? 'Pre-war bounty contracts'
+        : '3 operations + boss finale';
   card.append(image, name, detail);
   card.onclick = () => {
     selectedHero = hero;

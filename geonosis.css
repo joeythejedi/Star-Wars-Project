@@ -862,3 +862,28 @@ body:has(#tutorial-panel:not([hidden])) #squad-panel {
 body:has(#boss-status:not([hidden])) #navigation-cue {
   top: 225px;
 }
+
+.battle-radio {
+  position: absolute;
+  left: 50%;
+  bottom: 108px;
+  transform: translateX(-50%);
+  width: min(560px, 48vw);
+  padding: 12px 18px;
+  border-left: 3px solid #79dfec;
+  background: linear-gradient(90deg, #07131fef, #101d2cd9);
+  box-shadow: 0 8px 30px #0006;
+  pointer-events: none;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.battle-radio strong {
+  display: block;
+  color: #8fe4ef;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  margin-bottom: 3px;
+}
+.battle-radio span {
+  color: #e1ebf2;
+}

@@ -1,3 +1,4 @@
+import { dressHangar } from './hangar-presentation.js';
 import { registerScenery } from './frontlines-collision.js';
 import { buildBarrier } from './frontlines-architecture.js';
 import { createDistinctLandmarks } from './frontlines-scenery.js';
@@ -20,7 +21,7 @@ export function createWorld(canvas) {
     antialias: true,
     powerPreference: 'high-performance',
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -77,6 +78,19 @@ export function createWorld(canvas) {
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, far: 150 });
   sun.shadow.bias = -0.0008;
   scene.add(sun);
+  if (currentPlanet.id === 'venator') {
+    scene.fog.density = 0.003;
+    scene.background.set('#111e32');
+    scene.fog.color.set('#182a40');
+    sun.intensity = 1.3;
+    sun.color.set('#9ab3d1');
+    scene.children
+      .filter((o) => o.isHemisphereLight)
+      .forEach((o) => {
+        o.intensity = 0.85;
+      });
+    dressHangar(scene);
+  }
   const textureCanvas = document.createElement('canvas');
   textureCanvas.width = textureCanvas.height = 256;
   const context = textureCanvas.getContext('2d');
@@ -390,7 +404,10 @@ export function createWorld(canvas) {
     );
     stone.scale.y = 0.5;
   }
-  if (['desert', 'industrial'].includes(currentPlanet.biome)) {
+  if (
+    ['desert', 'industrial'].includes(currentPlanet.biome) &&
+    currentPlanet.id !== 'ord-mantell-train'
+  ) {
     // Distant foundry silhouettes frame the playable approach.
     for (const x of [-38, 38]) {
       mesh(new THREE.CylinderGeometry(6, 9, 25, 8), dark, scene, x, 11, -62);
@@ -431,26 +448,52 @@ export function createWorld(canvas) {
   scene.add(uplink);
   uplink.position.set(layout.uplink[0], 0, layout.uplink[1]);
   box(uplink, relayMaterial, [3, 2, 2], [0, 1, 0]);
-  const dishRig = new THREE.Group();
-  dishRig.position.set(0, 3, 0);
-  dishRig.rotation.z = 0.35;
-  uplink.add(dishRig);
-  const dishPoints = Array.from(
-    { length: 15 },
-    (_, i) => new THREE.Vector2((i / 14) * 1.3, Math.pow(i / 14, 2) * 0.45)
-  );
-  mesh(
-    new THREE.LatheGeometry(dishPoints, 32),
-    material('#b9c7ce', { metalness: 0.65, roughness: 0.3, side: THREE.DoubleSide }),
-    dishRig
-  );
-  rod(dishRig, metal, [0, 0, 0], [0, 0.95, 0], 0.04);
-  for (let i = 0; i < 3; i++) {
-    const a = (i * Math.PI * 2) / 3;
-    rod(dishRig, metal, [Math.sin(a) * 1.2, 0.38, Math.cos(a) * 1.2], [0, 0.9, 0], 0.025);
+  if (currentPlanet.id === 'venator') {
+    const holo = material('#64d5ff', {
+      emissive: '#379aca',
+      emissiveIntensity: 1.2,
+      transparent: true,
+      opacity: 0.45,
+      depthWrite: false,
+    });
+    const projection = mesh(
+      new THREE.ConeGeometry(0.85, 1.3, 6, 1, true),
+      holo,
+      uplink,
+      0,
+      2.65,
+      0
+    );
+    projection.rotation.z = Math.PI;
+    projection.userData.noCombatCollision = true;
+    for (const y of [2.3, 2.9]) {
+      const ring = mesh(new THREE.TorusGeometry(0.7, 0.025, 6, 32), glow, uplink, 0, y, 0);
+      ring.rotation.x = Math.PI / 2;
+      ring.userData.noCombatCollision = true;
+    }
+    box(uplink, metal, [3.1, 0.15, 2.1], [0, 2, 0]);
+  } else {
+    const dishRig = new THREE.Group();
+    dishRig.position.set(0, 3, 0);
+    dishRig.rotation.z = 0.35;
+    uplink.add(dishRig);
+    const dishPoints = Array.from(
+      { length: 15 },
+      (_, i) => new THREE.Vector2((i / 14) * 1.3, Math.pow(i / 14, 2) * 0.45)
+    );
+    mesh(
+      new THREE.LatheGeometry(dishPoints, 32),
+      material('#b9c7ce', { metalness: 0.65, roughness: 0.3, side: THREE.DoubleSide }),
+      dishRig
+    );
+    rod(dishRig, metal, [0, 0, 0], [0, 0.95, 0], 0.04);
+    for (let i = 0; i < 3; i++) {
+      const a = (i * Math.PI * 2) / 3;
+      rod(dishRig, metal, [Math.sin(a) * 1.2, 0.38, Math.cos(a) * 1.2], [0, 0.9, 0], 0.025);
+    }
+    mesh(new THREE.SphereGeometry(0.1, 10, 8), glow, dishRig, 0, 0.95, 0);
+    rod(uplink, metal, [0, 1.5, 0], [0, 3, 0], 0.08);
   }
-  mesh(new THREE.SphereGeometry(0.1, 10, 8), glow, dishRig, 0, 0.95, 0);
-  rod(uplink, metal, [0, 1.5, 0], [0, 3, 0], 0.08);
   box(uplink, dark, [2.2, 1.25, 0.05], [0, 1.1, 1.02]);
   for (const side of [-1, 1]) {
     box(uplink, glow, [0.55, 0.35, 0.02], [side * 0.57, 1.35, 1.06]);

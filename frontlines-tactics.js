@@ -5,6 +5,7 @@ export function createEnemyTactics(obstacles, api) {
   function prepare(enemy) {
     enemy.tacticRole = ['cover', 'flank', 'advance'][serial++ % 3];
     enemy.tacticSide = serial % 2 ? -1 : 1;
+    enemy.fireTeam = serial % 2;
     enemy.underFire = enemy.shaken = 0;
     enemy.tacticDelay = 0;
   }
@@ -95,7 +96,18 @@ export function createEnemyTactics(obstacles, api) {
       }
     }
     const goal = enemy.tacticGoal;
-    if (!goal) return null;
+    if (!goal) {
+      // Alternating teams bound forward while the other team provides covering fire.
+      if (distance > 10 && distance < 30 && enemy.underFire <= 0) {
+        const advancing = Math.floor(time / 4) % 2 === enemy.fireTeam;
+        return {
+          direction: advancing ? api.direction(p, player) : new THREE.Vector3(),
+          moving: advancing,
+          canFire: !advancing,
+        };
+      }
+      return null;
+    }
     const duck = enemy.underFire > 0 || (time + enemy.phase) % 2.8 < 1.3;
     const destination = enemy.takingCover && !duck && enemy.tacticPeek ? enemy.tacticPeek : goal;
     const settled = p.distanceTo(destination) < 1.2;

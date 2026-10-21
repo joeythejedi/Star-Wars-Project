@@ -1,3 +1,4 @@
+import { dressFrontierHero } from './frontier-art.js';
 import { heroes } from './frontlines-heroes.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
@@ -578,10 +579,10 @@ export function buildHero(kind, scene) {
     );
   }
   let offhand = null;
-  if (ahsoka || ventress) {
+  if (ahsoka || ventress || kind === 'cadbane' || kind === 'jango') {
     offhand = weapon.clone(true);
     arms[0].add(offhand);
-    offhand.scale.setScalar(ventress ? 0.95 : 0.72);
+    offhand.scale.setScalar(ventress || kind === 'cadbane' || kind === 'jango' ? 0.95 : 0.72);
     offhand.rotation.y = Math.PI;
   }
   if (maul) {
@@ -697,6 +698,7 @@ export function buildHero(kind, scene) {
     );
     lattice.castShadow = false;
   }
+  dressFrontierHero(kind, head, body, arms, weapon);
   consolidateRig(body);
   addContactShadow(root);
   return {

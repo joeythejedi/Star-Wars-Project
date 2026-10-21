@@ -1,8 +1,10 @@
+import { frontierWorlds } from './frontier-content.js';
 import { storyBosses } from './frontlines-bosses.js';
 import { cloneVariants, cloneRosterFor } from './frontlines-clones.js';
 import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
+  ...frontierWorlds,
   {
     id: 'mustafar',
     name: 'Mustafar',

@@ -100,6 +100,20 @@ export function createSquad(scene, api) {
     }
     let nearbyDown = null;
     members.forEach((unit, i) => {
+      const floor = api.floor?.(unit.root.position);
+      if (floor !== undefined && (floor === null || unit.root.position.y > floor + 0.02)) {
+        unit.fallVelocity = (unit.fallVelocity || 0) - dt * 19;
+        unit.root.position.y += unit.fallVelocity * dt;
+        if (floor !== null && unit.root.position.y < floor) {
+          unit.root.position.y = floor;
+          unit.fallVelocity = 0;
+        }
+        if (unit.root.position.y < -13) {
+          unit.hp = 0;
+          unit.down = true;
+          unit.root.visible = false;
+        }
+      }
       unit.cooldown -= dt;
       unit.stun = Math.max(0, unit.stun - dt);
       if (unit.down) {
@@ -176,6 +190,9 @@ export function createSquad(scene, api) {
     command,
     harm,
     update,
+    get order() {
+      return order;
+    },
     get active() {
       return members.length > 0;
     },

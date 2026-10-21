@@ -1,5 +1,26 @@
 // Each theatre has two playable landmarks and a deliberate visual treatment.
 export const mapFeatures = {
+  coruscant: {
+    features: [
+      ['bridge', 'Skybridge emergency link'],
+      ['power', 'Traffic-grid junction'],
+    ],
+    visuals: ['Layered skyline', 'Air traffic and rooftop lifts'],
+  },
+  'ord-mantell-train': {
+    features: [
+      ['coolant', 'Brake pressure valve'],
+      ['power', 'Freight power cell'],
+    ],
+    visuals: ['Moving freight cars', 'Passing desert pylons'],
+  },
+  venator: {
+    features: [
+      ['gate', 'Hangar blast shutter'],
+      ['coolant', 'Launch coolant line'],
+    ],
+    visuals: ['Starfighter launch deck', 'Upper service galleries'],
+  },
   'invisible-hand': {
     features: [
       ['gate', 'Command-deck security door'],

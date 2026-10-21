@@ -3,6 +3,9 @@ import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 import { overlapsBody } from './frontlines-collision.js';
 
 const populations = {
+  coruscant: ['Coruscant commuter', 'civilian'],
+  venator: ['Hangar technician', 'worker'],
+  'ord-mantell-train': ['Freight crew', 'worker'],
   geonosis: ['Geonosian worker', 'worker'],
   felucia: ['Felucian marsh grazer', 'grazer'],
   kashyyyk: ['Wookiee villager', 'wookiee'],

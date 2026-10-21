@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+  <defs>
+    <linearGradient id="b" x2="1" y2="1">
+      <stop stop-color="#1d3346" />
+      <stop offset="1" stop-color="#11151d" />
+    </linearGradient>
+  </defs>
+  <rect width="320" height="400" fill="url(#b)" />
+  <circle cx="160" cy="180" r="132" fill="none" stroke="#d4ae37" stroke-opacity=".25" />
+  <path d="M39 355Q48 258 119 258H201Q275 258 281 355" fill="#34383d" />
+  <path
+    d="M108 158Q110 119 160 120Q210 119 212 158L205 227Q196 261 160 266Q122 261 115 227Z"
+    fill="#d4ae37"
+  />
+  <path
+    d="M129 153L145 210L131 244M191 153L175 210L189 244"
+    stroke="#26282c"
+    stroke-width="16"
+    fill="none"
+  />
+  <path
+    d="M110 143L99 105L125 127M143 130L143 88L160 124M180 129L196 90L198 143M210 149L230 122L219 168"
+    fill="#d8c9a4"
+  />
+  <path d="M21 365H299" stroke="#d4ae37" />
+  <text
+    x="160"
+    y="388"
+    text-anchor="middle"
+    font-family="Arial,sans-serif"
+    font-weight="bold"
+    font-size="18"
+    fill="#e8e4d9"
+  >
+    SAVAGE OPRESS
+  </text>
+</svg>

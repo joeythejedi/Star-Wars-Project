@@ -41,6 +41,10 @@ export function animateActor(
     actor.body.position.y = Math.sin(time * 7) * moving * 0.04;
     return;
   }
+  actor.body.userData.jetFlames?.forEach((flame) => {
+    flame.visible = !!(actor.jetting || actor.rocketBooting);
+    flame.scale.y = 1 + Math.sin(time * 36) * 0.2;
+  });
   actor.body.rotation.y = 0;
   actor.body.rotation.z = actor.stun > 0 ? Math.sin(time * 22) * 0.1 : 0;
   const stride = Math.sin(time * 10 + actor.phase) * Math.min(moving, 1) * 0.65;
@@ -101,6 +105,10 @@ export function animateActor(
       0,
       actor.kind === 'rex' ? 0.62 : 0
     );
+    if (actor.offhand && ['cadbane', 'jango'].includes(actor.kind)) {
+      actor.arms[0].rotation.set(sight + kick * 0.17, 0, kick * 0.035);
+      actor.offhand.rotation.set(-sight, 0, 0);
+    }
     actor.weapon.rotation.set(-sight + kick * 0.09, 0, 0);
     actor.weapon.position.set(0, -0.74, -0.06 + kick * 0.065);
     actor.body.rotation.x = -kick * 0.025;

@@ -20,7 +20,7 @@ export function createTacticalMap(canvas, terrain, obstacles) {
       }
     ink.fillStyle = '#74817e';
     for (const o of obstacles) {
-      if (o.disabled || o.relay || o.uplink) continue;
+      if (o.disabled || o.relay || o.uplink || (o.minY || 0) > 3) continue;
       const [x, z] = point(o.x - o.w, o.z - o.d);
       ink.fillRect(x, z, o.w * 4.8, o.d * 4.8);
     }

@@ -153,3 +153,21 @@ The [map upgrade ledger](map-upgrades.md) records the two landmarks and visual t
 - `frontlines-grievous.js` builds and animates Grievous’s four independent saber arms. `grievous-content.js` contains his story and canonical ending.
 
 Keep the scene root at the identity transform: gameplay coordinates, terrain queries and camera placement share that space. Three.js `scene.add(object)` returns the scene, so set light transforms on the light itself.
+
+## Frontier battles and reinforcement ownership
+
+`frontier-content.js` contains the three additional world definitions, three hero profiles and their story arcs. `frontier-art.js` dresses their articulated rigs before rigid meshes are consolidated. Jango’s chapters are labelled pre-war in content and menus; Savage’s established death is recorded through the campaign consequence system.
+
+`frontlines-reinforcements.js` owns difficulty population budgets, separated arrival selection, queued wind-ups, patrol timing and objective response groups. It consumes validated arrival points and live hostile counts from the encounter. Tutorials and named bosses bypass the director. Mission completion considers pending arrivals for elimination encounters and wave defence, so a temporary gap between groups cannot finish a mission early.
+
+`frontier-battlefield.js` owns elevated platforms, service lifts, solid destructible props, terrain terminals, air traffic, freight movement, tunnel sections, fighter launches and support fire. Platforms retain vertical collision bounds. Lift travel updates the actor and pad together; a held F cannot immediately trigger a return trip. Nearby following squadmates transfer to the destination gallery and avoid stepping off its edges. The tactical map excludes overhead geometry from its ground obstacle fill.
+
+The battlefield’s visible collision meshes join the existing raycast set. Destroying a prop disables both its movement collider and raycast geometry, including child meshes. Optional props reserve objective space and avoid narrow passages. Field challenges resume in the same encounter: success suppresses reinforcements, failure raises an alarm, and captured terrain terminals additionally activate support. Support uses normal friendly projectiles, so scenery can intercept it.
+
+### Combat and mission presentation
+
+- `battle-accuracy.js` intersects vertical actor capsules and shield volumes for swept blaster collision.
+- `battle-objectives.js` owns the three frontier theatres' final stages and console order, without changing campaign saves.
+- `battle-atmosphere.js` owns decorative traffic and event-driven radio captions; it does not deal damage or obstruct movement.
+- `hangar-presentation.js` adds flat deck markings, wall signs and local bay lights without adding movement colliders.
+- `geonosis.js` captures in-memory checkpoint data after stage changes. Sortie, terrain-prop, reinforcement and objective controllers expose snapshot/restore methods. Campaign life accounting still goes through `finishStory` and `beginStory`; checkpoint retries cannot bypass it.

@@ -70,22 +70,19 @@ export function createSortie(scene, layout, obstacles, api) {
     active = enabled;
     phase = enabled ? 'landing' : 'operations';
     clock = charge = boarding = opening = collapseClock = 0;
-    entry = opposition.slice(0, 4);
+    entry = [...opposition]
+      .sort(
+        (a, b) =>
+          Math.hypot(a.root.position.x - layout.spawn[0], a.root.position.z - layout.spawn[1]) -
+          Math.hypot(b.root.position.x - layout.spawn[0], b.root.position.z - layout.spawn[1])
+      )
+      .slice(0, 2);
     root.visible = enabled;
     panel.hidden = !enabled;
     transport.visible = true;
     transport.position.set(layout.spawn[0], 8, layout.spawn[1] + 5);
     transport.rotation.y = layout.heading;
     if (!enabled) return;
-    entry.forEach((enemy, i) => {
-      const forward = new THREE.Vector3(-Math.sin(layout.heading), 0, -Math.cos(layout.heading));
-      const target = new THREE.Vector3(layout.spawn[0], 0, layout.spawn[1]).addScaledVector(
-        forward,
-        8 + i * 2
-      );
-      target.x += (i % 2 ? 1 : -1) * 3;
-      enemy.root.position.copy(api.arrival(target));
-    });
 
     hull.color.set(mission.enemyFaction === 'republic' ? '#7e919b' : '#c9c8b5');
     red.color.set(mission.enemyFaction === 'republic' ? '#365d7f' : '#733f35');
@@ -298,6 +295,22 @@ export function createSortie(scene, layout, obstacles, api) {
     };
   }
   return {
+    snapshot() {
+      return { phase, clock, charge, boarding, opening, collapseClock };
+    },
+    restore(saved) {
+      ({ phase, clock, charge, boarding, opening, collapseClock } = saved);
+      if (door && ['operations', 'escape'].includes(phase)) {
+        door.visible = false;
+        collider.disabled = true;
+        opening = 0;
+      }
+      transport.visible = phase === 'escape';
+      if (phase === 'escape') transport.position.set(layout.exit[0], 1.2, layout.exit[1] + 5);
+      api.objectivesVisible(phase === 'operations' || phase === 'escape');
+      syncTransport();
+      api.routesChanged();
+    },
     reset,
     update,
     target,

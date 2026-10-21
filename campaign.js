@@ -1,3 +1,4 @@
+import { frontierCampaignHeroes } from './frontier-content.js';
 import { sidiousHero, mainStoryChapters } from './story-content.js';
 import { grievousHero, grievousChapters } from './grievous-content.js';
 import { ploHero, ploChapters, mustafarChapter } from './plo-content.js';
@@ -130,6 +131,7 @@ export function missionDeadline(mission, difficultyId) {
 }
 // Campaign chronology, one-time progression, and persistent consequences.
 export const heroes = [
+  ...frontierCampaignHeroes,
   sidiousHero,
   grievousHero,
   ploHero,
@@ -2226,6 +2228,14 @@ export function storyConsequences(progress) {
     if (progress.completed.includes(`story-${hero}-finale`) && !facts.some((f) => f.name === name))
       facts.push({ name, status, detail });
   const finales = {
+    'story-savage-finale': [
+      { name: 'Savage Opress', status: 'Dead', detail: 'Killed by Sidious on Mandalore.' },
+      {
+        name: 'Darth Maul',
+        status: 'Captured',
+        detail: 'Captured by Sidious after Savage’s death.',
+      },
+    ],
     'story-anakin-finale': [
       {
         name: 'Count Dooku',

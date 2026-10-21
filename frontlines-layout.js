@@ -1,7 +1,9 @@
+import { frontierLayouts } from './frontier-content.js';
 import { currentPlanet } from './frontlines-content.js';
 
 // Playable layouts, separate from distant scenery. Coordinates are metres (x, z).
 const theatres = {
+  ...frontierLayouts,
   'invisible-hand': {
     name: 'Flagship command-deck approach',
     spawn: [0, 32],
@@ -486,6 +488,9 @@ export function createLayout(id, variant = 0) {
     covers.push([x, z, 3 + random() * 3, 1.5, 1.2 + random() * 0.8]);
   }
   const sites = {
+    coruscant: ['West relay roof', 'East data terrace', 'Traffic control roof'],
+    venator: ['Port service gallery', 'Starboard service gallery', 'Hangar master station'],
+    'ord-mantell-train': ['Rear cargo vault', 'Security carriage', 'Locomotive control'],
     mustafar: ['West ore processor', 'East coolant manifold', 'Refinery control gantry'],
     geonosis: ['Collapsed hive', 'Foundry trench', 'Spire pass'],
     felucia: ['Pitcher grove', 'Fallen root crossing', 'Spore hollow'],

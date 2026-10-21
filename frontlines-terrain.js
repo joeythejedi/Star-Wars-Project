@@ -40,19 +40,21 @@ export function createTerrain(scene, planet, arrangement = layout) {
   };
   if (!elevated) return { floorAt, elevated, obstacles, addSurface, removeSurface, animate() {} };
   const deck = wornMaterial(
-      planet.id === 'kashyyyk'
-        ? '#735335'
-        : planet.id === 'naboo'
-          ? '#c6b797'
-          : planet.id === 'rodia'
-            ? '#60806c'
-            : kamino
-              ? '#a1b4c0'
-              : planet.id === 'mustafar'
-                ? '#514a43'
-                : planet.id === 'teth'
-                  ? '#a78f7d'
-                  : '#7f827a',
+      ['coruscant', 'venator', 'ord-mantell-train'].includes(planet.id)
+        ? '#687d8d'
+        : planet.id === 'kashyyyk'
+          ? '#735335'
+          : planet.id === 'naboo'
+            ? '#c6b797'
+            : planet.id === 'rodia'
+              ? '#60806c'
+              : kamino
+                ? '#a1b4c0'
+                : planet.id === 'mustafar'
+                  ? '#514a43'
+                  : planet.id === 'teth'
+                    ? '#a78f7d'
+                    : '#7f827a',
       planet.id === 'teth' ? 0.05 : 0.55
     ),
     dark = material(planet.id === 'kashyyyk' ? '#463626' : '#374b59', { metalness: 0.65 }),

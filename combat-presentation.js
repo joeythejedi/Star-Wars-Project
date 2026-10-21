@@ -89,7 +89,8 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
             actor.kind === 'sidious' ? -1.8 : -1.95,
             actor.sabers ? (i % 2 ? '#70e98f' : '#78bfff') : profile.color
           );
-        if (actor.kind === 'maul') addRibbon(actor.weapon, 0.35, 2, profile.color);
+        if (actor.kind === 'maul' || actor.kind === 'savage')
+          addRibbon(actor.weapon, 0.35, 2, profile.color);
       }
     }
     actor.root.updateMatrixWorld(true);
@@ -153,8 +154,18 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
     if (!selected) return;
     $('target-name').textContent = enemyNames[selected.variant || selected.kind] || 'Hostile';
     $('target-health').value = Math.max(0, selected.hp / selected.maxHp);
-    $('target-shield').hidden = !(selected.shield > 0);
-    $('target-shield').textContent = selected.shield > 0 ? 'SHIELDED' : '';
+    const intent =
+      selected.shield > 0
+        ? 'SHIELDED'
+        : selected.reloadClock > 0
+          ? 'RELOADING · OPENING'
+          : selected.attackPrimed || selected.castTime > 0
+            ? 'ATTACK WIND-UP'
+            : selected.underFire > 0
+              ? 'SUPPRESSED'
+              : '';
+    $('target-shield').hidden = !intent;
+    $('target-shield').textContent = intent;
     $('target-health').setAttribute('aria-label', `${Math.ceil(selected.hp)} health remaining`);
   }
 

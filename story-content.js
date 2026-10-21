@@ -1,3 +1,4 @@
+import { frontierArcs } from './frontier-content.js';
 export const sidiousHero = {
   id: 'sidious',
   name: 'Darth Sidious',
@@ -14,6 +15,7 @@ export const sidiousHero = {
   lore: 'Sidious hides behind the office of Chancellor Palpatine. His original covert operations lead to his established confrontation with Maul on Mandalore. His lightning reaches 32 metres; a short saber whirlwind clears nearby hostiles. These secret encounters do not publicly expose his identity.',
 };
 const arcs = {
+  ...frontierArcs,
   anakin: {
     maps: ['geonosis', 'christophsis', 'felucia'],
     titles: ['A path through the foundry', 'Behind the shield', 'Bring them home'],
@@ -112,9 +114,11 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     title: arc.titles[i],
     location: planet.replaceAll('-', ' ').toUpperCase(),
     era:
-      hero === 'plagueis'
-        ? 'What If · Invented alternate continuity'
-        : 'Clone Wars · Original local encounter around established events',
+      hero === 'jango'
+        ? 'Pre-war · Original bounty contract'
+        : hero === 'plagueis'
+          ? 'What If · Invented alternate continuity'
+          : 'Clone Wars · Original local encounter around established events',
     mode: missions[i][0],
     reward: 3,
     health: 100,
@@ -137,7 +141,9 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
       deadline: i === 0 ? 240 : 0,
       challenge: missions[i][2],
       enemyFaction:
-        ['dooku', 'grievous'].includes(hero) || (hero === 'ventress' && planet !== 'dathomir')
+        ['dooku', 'grievous'].includes(hero) ||
+        (hero === 'cadbane' && planet === 'venator') ||
+        (hero === 'ventress' && planet !== 'dathomir')
           ? 'republic'
           : 'separatist',
     },
@@ -151,7 +157,11 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     title: arc.boss[2],
     location: arc.boss[0].replaceAll('-', ' ').toUpperCase(),
     era:
-      hero === 'plagueis' ? 'What If · Invented alternate continuity' : 'Clone Wars · Boss finale',
+      hero === 'jango'
+        ? 'Pre-war · Kamino'
+        : hero === 'plagueis'
+          ? 'What If · Invented alternate continuity'
+          : 'Clone Wars · Boss finale',
     mode: 'duel',
     reward: 6,
     health: 100,

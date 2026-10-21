@@ -3,6 +3,26 @@ import { rod, wornMaterial } from './frontlines-models.js';
 
 // Facades stay inside their collision footprint; ornament projects above head height.
 export function buildBarrier(group, planet, wall) {
+  if (planet.id === 'venator') {
+    const casing = wornMaterial('#657584', 0.55),
+      trim = material('#9ba9b0', { metalness: 0.7 }),
+      dark = material('#182631');
+    box(group, casing, [wall.w, wall.h, wall.d], [wall.x, wall.h / 2, wall.z]);
+    for (const side of [-1, 1]) {
+      for (let z = -wall.d / 2 + 1; z < wall.d / 2; z += 2.5) {
+        box(
+          group,
+          trim,
+          [0.08, wall.h - 0.25, 0.16],
+          [wall.x + (side * wall.w) / 2, wall.h / 2, wall.z + z]
+        );
+        for (let y = 0.8; y < wall.h - 0.8; y += 0.3)
+          box(group, dark, [0.09, 0.08, 1.5], [wall.x + (side * wall.w) / 2, y, wall.z + z]);
+      }
+      box(group, trim, [wall.w, 0.2, 0.08], [wall.x, wall.h - 0.2, wall.z + (side * wall.d) / 2]);
+    }
+    return true;
+  }
   const palettes = {
     'invisible-hand': ['#4c5664', '#aab6c1'],
     serenno: ['#c4b696', '#5c6851'],

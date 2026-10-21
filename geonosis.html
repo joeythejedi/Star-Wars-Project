@@ -18,7 +18,7 @@
         >Graphics
         <select id="quality" aria-label="Graphics quality">
           <option value="balanced">Balanced</option>
-          <option value="high">High</option>
+          <option value="high" selected>High</option>
           <option value="performance">Performance</option>
         </select></label
       >
@@ -62,6 +62,7 @@
         <p class="eyebrow" id="live-planet">GEONOSIS / LIVE OPERATION</p>
         <h2 id="objective"></h2>
         <p id="status"></p>
+        <p id="arrival-status" aria-live="polite"></p>
       </div>
       <aside id="sortie-status" hidden></aside>
       <aside id="squad-panel" hidden>
@@ -150,8 +151,13 @@
       </p>
       <p id="pause-ability" class="note"></p>
       <button id="skip-lesson" hidden>Skip this lesson →</button
-      ><button id="resume" class="primary">Resume →</button
-      ><button id="restart">Restart mission</button><a href="index.html?mode=story">Story mode</a>
+      ><button id="resume" class="primary">Resume →</button>
+      <p>
+        V swaps camera shoulder. Enemy wind-ups signal incoming attacks; reloads leave an opening.
+        Checkpoints last until you leave this mission page.
+      </p>
+      <button id="restart">Restart from beginning</button
+      ><a href="index.html?mode=story">Story mode</a>
     </section>
     <section id="result" class="modal" hidden>
       <p class="eyebrow" id="result-label"></p>

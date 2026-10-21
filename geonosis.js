@@ -1,3 +1,8 @@
+import { actorIntersection } from './battle-accuracy.js';
+import { createBattleObjectives } from './battle-objectives.js';
+import { createBattleAtmosphere } from './battle-atmosphere.js';
+import { createReinforcements } from './frontlines-reinforcements.js';
+import { createFrontierBattlefield } from './frontier-battlefield.js';
 import { bossTactics } from './frontlines-bosses.js';
 import { createSquad } from './frontlines-squad.js';
 import { createEnemyTactics } from './frontlines-tactics.js';
@@ -152,6 +157,8 @@ function boot({
     regenDelay = 0,
     grievousDefense = 0,
     sidiousSpin = 0,
+    jetTime = 0,
+    evadeTime = 0,
     defenceElapsed = 0;
   let storyRunActive = false,
     difficulty = getBattleDifficulty('hard'),
@@ -252,13 +259,20 @@ function boot({
         : baseReadyToExtract();
   }
   function baseReadyToExtract() {
-    if (mission.mode === 'elimination') return !enemies.some((enemy) => !enemy.dead);
+    if (!battleObjectives.complete) return false;
+    if (mission.mode === 'elimination')
+      return (
+        !enemies.some((enemy) => !enemy.dead) &&
+        (!reinforcements.active || reinforcements.pending === 0)
+      );
     if (mission.mode === 'defence')
       return (
         (!mission.challenge || beaconChallengeComplete) &&
         (mission.duration
           ? defenceElapsed >= mission.duration
-          : wave === mission.waves && !enemies.some((enemy) => !enemy.dead))
+          : wave === mission.waves &&
+            !enemies.some((enemy) => !enemy.dead) &&
+            reinforcements.pending === 0)
       );
     return (
       relays.every((relay) => !relay.active) &&
@@ -269,7 +283,7 @@ function boot({
   function updateMarkers() {
     const targets = !['defence', 'elimination'].includes(mission.mode)
       ? relays
-          .filter((r) => r.active)
+          .filter((r) => r.active && battleObjectives.available(r))
           .map((r, i) => ({
             position: r.group.position,
             name: r.name.toUpperCase(),
@@ -300,18 +314,24 @@ function boot({
         name: 'TRAINING TERMINAL · HOLD F',
         height: 4,
       });
+    const finalTarget = battleObjectives.target();
+    if (finalTarget) targets.splice(0, targets.length, finalTarget);
     const sortieTarget = sortie.target();
     if (sortieTarget) targets.splice(0, targets.length, sortieTarget);
+    const liftTarget = targets[0] && frontier.liftFor(targets[0].position, actor.root.position);
+    if (liftTarget) targets.unshift(liftTarget);
     if (readyToExtract() && !sortieTarget)
       targets.splice(0, targets.length, {
         position: new THREE.Vector3(layout.exit[0], 0, layout.exit[1]),
         name: 'EXTRACTION',
         height: 7,
       });
-    const nearest = [...targets].sort(
-      (a, b) =>
-        actor.root.position.distanceTo(a.position) - actor.root.position.distanceTo(b.position)
-    )[0];
+    const nearest =
+      liftTarget ||
+      [...targets].sort(
+        (a, b) =>
+          actor.root.position.distanceTo(a.position) - actor.root.position.distanceTo(b.position)
+      )[0];
     if (nearest) {
       const delta = nearest.position.clone().sub(actor.root.position);
       const angle = Math.atan2(delta.x, -delta.z) + yaw;
@@ -361,7 +381,11 @@ function boot({
     for (let p = object; p; p = p.parent) if (!p.visible) return false;
     return true;
   }
-  const staticMeshes = () => [...collisionMeshes.filter(visible), ...(sortie?.meshes || [])];
+  const staticMeshes = () => [
+    ...collisionMeshes.filter(visible),
+    ...(sortie?.meshes || []),
+    ...(frontier?.meshes || []),
+  ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   function clearShot(from, to) {
     const origin = from.clone().add(new THREE.Vector3(0, 1.4, 0)),
@@ -382,16 +406,37 @@ function boot({
         x = point.x + Math.cos(angle) * radius,
         z = point.z + Math.sin(angle) * radius;
       if (!blocked(x, z, 0.6) && terrain.floorAt(x, z, 0.6) !== null)
-        return new THREE.Vector3(x, 0, z);
+        return new THREE.Vector3(x, frontier?.heightAt(x, z) || 0, z);
     }
     return actor.root.position.clone();
+  }
+  function supportAt(position) {
+    let floor = terrain.floorAt(position.x, position.z);
+    if (floor === null) return null;
+    for (const o of obstacles)
+      if (
+        obstacleActive(o) &&
+        o.h <= position.y + 0.02 &&
+        Math.abs(position.x - o.x) < o.w &&
+        Math.abs(position.z - o.z) < o.d
+      )
+        floor = Math.max(floor, o.h);
+    return floor;
   }
   const squad = createSquad(scene, {
     player: () => actor.root.position,
     heading: () => yaw,
+    floor: supportAt,
     arrival: freeArrival,
     dispose: releaseActor,
-    move,
+    move(root, dx, dz) {
+      if (root.position.y > 4) {
+        const next = root.position.clone().add(new THREE.Vector3(dx, 0, dz)),
+          support = supportAt(next);
+        if (support === null || support < root.position.y - 1.5) return;
+      }
+      move(root, dx, dz);
+    },
     direction: (p, t) => navigator.direction(p, t),
     clear: clearShot,
     fire: fireBolt,
@@ -407,6 +452,87 @@ function boot({
     $('objective').textContent = title;
     $('status').textContent = detail;
   }
+  const reinforcements = createReinforcements({
+    player: () => actor.root.position,
+    points: () => layout.encounters,
+    living: () => enemies.filter((e) => !e.dead),
+    safe: (p) => !blocked(p.x, p.z, 0.7, p.y) && terrain.floorAt(p.x, p.z, 0.7) !== null,
+    arrival: freeArrival,
+    spawn,
+    visible: (p) => clearShot(actor.root.position, p),
+    notice: combatNotice,
+    warn(point, life) {
+      const ring = mesh(
+        new THREE.TorusGeometry(1.2, 0.05, 5, 28),
+        new THREE.MeshBasicMaterial({ color: '#ffbb74', transparent: true, opacity: 0.8 }),
+        scene,
+        point.x,
+        point.y + 0.1,
+        point.z
+      );
+      ring.rotation.x = Math.PI / 2;
+      effects.push({ mesh: ring, life, max: life, size: 1, warning: true });
+      combatNotice('HOSTILE ARRIVAL · AMBER SIGNAL');
+    },
+  });
+  const frontier = createFrontierBattlefield(scene, currentPlanet, layout, obstacles, relays, {
+    safe: (x, z) => !blocked(x, z, 0.8) && terrain.floorAt(x, z, 0.8) !== null,
+    player: () => actor.root.position,
+    enemies: () => enemies,
+    damage: damageEnemy,
+    fire: fireBolt,
+    harm,
+    pulse,
+    notice: combatNotice,
+    liftArrived(lift, height) {
+      if (squad.order !== 'follow') return;
+      const platform = frontier.platforms.find(
+        (p) => p.height === height && Math.hypot(p.x - lift.position.x, p.z - lift.position.z) < 15
+      );
+      for (const [i, unit] of squad.members.entries())
+        if (
+          !unit.down &&
+          Math.hypot(
+            unit.root.position.x - lift.position.x,
+            unit.root.position.z - lift.position.z
+          ) < 10
+        ) {
+          const x = platform ? platform.x + (i - 1) * 3 : lift.position.x + (i - 1) * 1.2,
+            z = platform ? platform.z + 3 : lift.position.z;
+          if (!blocked(x, z, 0.5, height)) unit.root.position.set(x, height, z);
+        }
+    },
+    ride(x, y, z) {
+      actor.root.position.set(x, y, z);
+      velocityY = 0;
+    },
+    routes: () => {
+      navigator.clear();
+      tacticalMap.refresh();
+    },
+    challenge: beginFieldChallenge,
+    reinforcements: (won) => reinforcements.challenge(won),
+  });
+  const battleAtmosphere = createBattleAtmosphere(scene, currentPlanet.id);
+  const battleObjectives = createBattleObjectives(
+    currentPlanet.id,
+    !tutorialLesson && !mission.boss && mission.mode !== 'elimination',
+    relays,
+    uplink,
+    mission.mode,
+    {
+      reinforce: (count, near) => reinforcements.schedule(count, near, 2),
+      finalStage() {
+        if (currentPlanet.id === 'venator') for (let i = 0; i < 4; i++) frontier.objective();
+      },
+      radio: battleAtmosphere.radio,
+      text: missionText,
+      prompt: (text) => {
+        $('prompt').textContent = text;
+      },
+      pulse,
+    }
+  );
   const sortie = createSortie(scene, layout, obstacles, {
     notice: combatNotice,
     text: missionText,
@@ -428,11 +554,7 @@ function boot({
       uplink.visible = show && mission.mode === 'defence';
     },
     reinforce(i) {
-      const point = layout.encounters[(i + 4) % layout.encounters.length];
-      return spawn(
-        ...point,
-        (mission.foes || currentPlanet.foes)[i % (mission.foes || currentPlanet.foes).length]
-      );
+      if (i === 0 || i === 3) reinforcements.schedule(reinforcements.rules.objective, null, 2);
     },
     debris(point) {
       spawnDebris(point);
@@ -455,22 +577,31 @@ function boot({
     mouseDown = aiming = false;
     if (won) {
       tutorial.event('interact');
-      if (target === 'beacon') beaconChallengeComplete = true;
-      else if (target) {
+      if (!target?.fieldProp && !tutorialLesson) reinforcements.challenge(true);
+      if (target?.fieldProp) frontier.complete(target, true);
+      else if (target === 'beacon') beaconChallengeComplete = true;
+      else if (target && !target.fieldProp) {
         target.challengeComplete = true;
         target.forceComplete = true;
         target.progress = mission.seconds;
       }
     } else {
-      if (target && target !== 'beacon') target.progress = 0;
+      if (target && target !== 'beacon' && !target.fieldProp) target.progress = 0;
+      if (reason !== 'abort' && !tutorialLesson) reinforcements.challenge(false);
       if (reason !== 'abort') harm(15, actor.root.position.clone(), true);
     }
     combatNotice(
       won
-        ? 'FIELD OBJECTIVE COMPLETE'
+        ? target?.fieldProp
+          ? 'TERRAIN CONTROL SECURED · SUPPORT ONLINE'
+          : tutorialLesson
+            ? 'FIELD OBJECTIVE COMPLETE'
+            : 'FIELD OBJECTIVE COMPLETE · RESPONSE DISRUPTED'
         : reason === 'abort'
           ? 'OBJECTIVE UNFINISHED'
-          : 'FIELD CHALLENGE FAILED · TRY AGAIN'
+          : tutorialLesson
+            ? 'FIELD CHALLENGE FAILED · TRY AGAIN'
+            : 'FIELD CHALLENGE FAILED · ALARM / RESPONSE INBOUND'
     );
     if (state === 'playing') requestPointer();
   });
@@ -561,6 +692,8 @@ function boot({
       tutorialLesson?.hero ||
       ((isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next);
     profile = heroes[hero];
+    $('theatre-eyebrow').textContent =
+      `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
     mission = tutorialLesson
       ? tutorialMission()
       : storyDeployment
@@ -638,7 +771,136 @@ function boot({
         .filter(Boolean)
         .join(' ')}`;
   }
-  function start() {
+  let checkpoint = null,
+    checkpointKey = '',
+    checkpointDelay = 0,
+    saberPending = false;
+  let shoulderSide = 1;
+  function saveCheckpoint() {
+    if (tutorialLesson || mission.boss || actor.root.position.y < 0 || velocityY !== 0)
+      return false;
+    checkpoint = {
+      position: actor.root.position.toArray(),
+      yaw,
+      elapsed,
+      operationStartedAt,
+      hp,
+      energy,
+      ammo,
+      kills,
+      uplinkHP,
+      defenceElapsed,
+      wave,
+      waveDelay,
+      commander,
+      beaconChallengeComplete,
+      stats: { ...combatStats },
+      relays: relays.map((r) => ({
+        active: r.active,
+        progress: r.progress,
+        challengeComplete: r.challengeComplete,
+      })),
+      enemies: enemies
+        .filter((e) => !e.dead)
+        .map((e) => ({
+          kind: e.variant || e.kind,
+          position: e.root.position.toArray(),
+          hp: e.hp,
+          maxHp: e.maxHp,
+          shield: e.shield,
+          objectiveBoss: e.objectiveBoss,
+        })),
+      squad: squad.members.map((u) => ({
+        hp: u.hp,
+        down: u.down,
+        position: u.root.position.toArray(),
+      })),
+      frontier: frontier.snapshot(),
+      sortie: sortie.snapshot(),
+      reinforcements: reinforcements.snapshot(),
+      objectives: battleObjectives.snapshot(),
+    };
+    combatNotice('CHECKPOINT SECURED · OBJECTIVES AND TERRAIN SAVED');
+    return true;
+  }
+  function restoreCheckpoint(saved) {
+    clearTransient();
+    frontier.restore(saved.frontier);
+    sortie.reset(!!storyChapter?.storyMain && !mission.boss, mission, []);
+    squad.reset(hero, !mission.boss && (!tutorialLesson || tutorialIndex === 3));
+    ({
+      yaw,
+      elapsed,
+      operationStartedAt,
+      kills,
+      uplinkHP,
+      defenceElapsed,
+      wave,
+      waveDelay,
+      commander,
+      beaconChallengeComplete,
+    } = saved);
+    hp = Math.max(saved.hp, maxHp * 0.5);
+    energy = Math.max(saved.energy, 50);
+    ammo = 24;
+    combatStats = { ...saved.stats };
+    actor.root.position.fromArray(saved.position);
+    velocityY = jumps = 0;
+    saved.relays.forEach((data, i) => {
+      Object.assign(relays[i], data);
+      relays[i].core.material.emissive.set(data.active ? '#24b9e2' : '#282a29');
+      relays[i].ring.material.emissive.set(data.active ? '#24b9e2' : '#282a29');
+    });
+    for (const data of saved.enemies) {
+      const e = spawn(data.position[0], data.position[2], data.kind);
+      e.root.position.fromArray(data.position);
+      Object.assign(e, {
+        hp: data.hp,
+        maxHp: data.maxHp,
+        shield: data.shield,
+        objectiveBoss: data.objectiveBoss,
+      });
+    }
+    saved.squad.forEach((data, i) => {
+      const u = squad.members[i];
+      if (!u) return;
+      u.hp = data.hp;
+      u.down = data.down;
+      u.root.position.fromArray(data.position);
+    });
+    frontier.restore(saved.frontier);
+    sortie.restore(saved.sortie);
+    reinforcements.restore(saved.reinforcements);
+    battleObjectives.restore(saved.objectives);
+    battleAtmosphere.radio(
+      'FIELD CONTROL',
+      'Checkpoint restored. Cleared objectives and destroyed cover remain cleared.'
+    );
+    navigator.clear();
+  }
+  function checkpointUpdate(dt) {
+    if (
+      tutorialLesson ||
+      mission.boss ||
+      (sortie.active && !['operations', 'escape'].includes(sortie.phase))
+    )
+      return;
+    const key = `${sortie.phase}:${relays.filter((r) => !r.active).length}:${beaconChallengeComplete}:${wave}:${battleObjectives.complete}`;
+    if (key !== checkpointKey) {
+      checkpointKey = key;
+      checkpointDelay = 0.8;
+    }
+    if (checkpointDelay > 0) {
+      checkpointDelay = Math.max(0, checkpointDelay - dt);
+      if (!checkpointDelay && !saveCheckpoint()) checkpointDelay = 0.25;
+    }
+  }
+  function start(fromCheckpoint = false) {
+    const saved = fromCheckpoint === true ? checkpoint : null;
+    if (!saved) checkpoint = null;
+    checkpointKey = '';
+    checkpointDelay = 0;
+    saberPending = false;
     if (isStoryRequest) {
       try {
         if (storyRunActive) {
@@ -663,6 +925,10 @@ function boot({
 
     clearTransient();
     ambient.reset();
+    frontier.reset();
+    battleObjectives.reset();
+    battleAtmosphere.reset();
+    jetTime = evadeTime = 0;
     tutorial.reset();
     actor.motionPose = null;
     beaconChallengeComplete = false;
@@ -675,7 +941,7 @@ function boot({
     fieldPosition = null;
     lurePoint = null;
     select(hero);
-    maxHp = Math.round((100 + heroLevel * 8) * difficulty.health);
+    maxHp = Math.round(((profile.health || 100) + heroLevel * 8) * difficulty.health);
     hp = maxHp;
     regenDelay = grievousDefense = sidiousSpin = defenceElapsed = 0;
     energy = uplinkHP = 100;
@@ -713,13 +979,22 @@ function boot({
     state = 'playing';
     $('hazard-status').textContent = '';
     keys.clear();
-    if (mission.mode !== 'defence' || (storyChapter?.storyMain && !mission.boss)) {
-      const points = layout.encounters;
+    reinforcements.reset(
+      difficulty.id,
+      mission.foes || currentPlanet.foes,
+      !tutorialLesson && !mission.boss,
+      {
+        mode: mission.mode,
+        count: mission.count,
+        duration: mission.duration,
+        approach: !!storyChapter?.storyMain,
+      }
+    );
+    if (tutorialLesson || mission.boss) {
       for (let i = 0; i < (mission.count || 6); i++) {
-        const [x, z] = points[i % points.length];
+        const point = layout.encounters[(i * 3) % layout.encounters.length];
         spawn(
-          x,
-          z,
+          ...point,
           (mission.foes || currentPlanet.foes)[i % (mission.foes || currentPlanet.foes).length]
         );
       }
@@ -750,6 +1025,7 @@ function boot({
     }
     sortie.reset(!!storyChapter?.storyMain && !mission.boss, mission, enemies);
     squad.reset(hero, !mission.boss && (!tutorialLesson || tutorialIndex === 3));
+    if (saved) restoreCheckpoint(saved);
     requestPointer();
     camera.position.copy(actor.root.position).add(new THREE.Vector3(0.4, 2.7, 6.4));
     updateCamera(1);
@@ -811,11 +1087,13 @@ function boot({
         reason = error.message;
       }
     }
+    if (won) checkpoint = null;
     if (won && tutorialLesson) tutorial.finish();
     state = 'ended';
     mouseDown = aiming = false;
     document.exitPointerLock?.();
     $('result').hidden = false;
+    $('retry').textContent = !won && checkpoint ? 'Retry from checkpoint →' : 'Play again →';
     if (isFreeplayRequest) $('choose').textContent = 'Choose another mission →';
     $('result-label').textContent = won ? 'OPERATION COMPLETE' : 'OPERATION LOST';
     $('result-title').textContent = won ? 'The gunship is waiting.' : 'The line has fallen.';
@@ -848,13 +1126,16 @@ function boot({
       $('result-copy').textContent = storyResult?.narrative || reason;
       $('retry').hidden = !storyResult?.canRetry;
       $('choose').textContent = won ? 'Continue the story →' : 'Return to campaign';
+      if (!won && checkpoint && storyResult?.canRetry)
+        $('result-copy').textContent +=
+          ' Retry from your last mission checkpoint; this defeat still counts toward campaign lives.';
     }
   }
   document
     .querySelectorAll('[data-hero]')
     .forEach((button) => button.addEventListener('click', () => select(button.dataset.hero)));
   $('deploy').onclick = start;
-  $('retry').onclick = start;
+  $('retry').onclick = () => start(true);
   $('restart').onclick = start;
   $('resume').onclick = resume;
   $('pause').onclick = pause;
@@ -907,6 +1188,10 @@ function boot({
     if (event.code === 'Space' && !tryJump()) jumpBuffer = 0.14;
     if (event.code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
     if (event.code === 'KeyE') useAbility();
+    if (event.code === 'KeyV' && !event.repeat) {
+      shoulderSide *= -1;
+      combatNotice(shoulderSide > 0 ? 'RIGHT SHOULDER' : 'LEFT SHOULDER');
+    }
   });
   addEventListener('keyup', (event) => {
     keys.delete(event.code);
@@ -1127,6 +1412,10 @@ function boot({
   }
   function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
+    if (hero === 'cadbane' && evadeTime > 0 && !bypassGuard) {
+      combatNotice('ROCKET-BOOT EVASION');
+      return 'absorbed';
+    }
     if (grievousDefense > 0) {
       combatNotice('WHIRLING DEFENSE · INVULNERABLE');
       return 'absorbed';
@@ -1254,20 +1543,9 @@ function boot({
       cooldown = profile.swing;
       attack = 0.38;
       actor.combo = ((actor.combo || 0) + 1) % 3;
+      saberPending = true;
       actor.root.rotation.y = yaw;
       const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-      for (const enemy of enemies) {
-        if (enemy.dead) continue;
-        const delta = enemy.root.position.clone().sub(actor.root.position);
-        const distance = delta.length();
-        if (distance < 3.5 && facing.dot(delta.normalize()) > -0.1) {
-          damageEnemy(
-            enemy,
-            enemy.kind === 'boss' ? profile.damage * 0.65 : profile.damage * (1 + heroLevel * 0.1)
-          );
-          move(enemy.root, facing.x * 0.65, facing.z * 0.65, true);
-        }
-      }
       pulse(
         actor.root.position
           .clone()
@@ -1285,8 +1563,18 @@ function boot({
       combatStats.shots++;
       cooldown = aiming ? 0.16 : 0.23;
       attack = 0.15;
-      actor.weapon.updateWorldMatrix(true, false);
-      const origin = actor.weapon.localToWorld(new THREE.Vector3(0, 0.04, -0.58));
+      const firingWeapon =
+        actor.offhand && ['cadbane', 'jango'].includes(hero) && ammo % 2
+          ? actor.offhand
+          : actor.weapon;
+      firingWeapon.updateWorldMatrix(true, false);
+      const origin = firingWeapon.localToWorld(new THREE.Vector3(0, 0.04, -0.58));
+      const chest = actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+      raycaster.set(chest, origin.clone().sub(chest).normalize());
+      raycaster.far = chest.distanceTo(origin);
+      const muzzleWall = raycaster.intersectObjects(staticMeshes(), false)[0];
+      raycaster.far = Infinity;
+      if (muzzleWall) origin.copy(chest);
       const target = aimPoint();
       if (!aiming)
         target.add(new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.2, 0));
@@ -1398,6 +1686,43 @@ function boot({
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown;
     const origin = actor.root.position.clone();
+    if (hero === 'jango') {
+      jetTime = 6;
+      combatNotice('JETPACK ONLINE · HOLD SPACE TO CLIMB');
+      return;
+    }
+    if (hero === 'cadbane') {
+      const x = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
+        z = (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0);
+      const direction = new THREE.Vector3(
+        x * Math.cos(yaw) + (x || z ? z : -1) * Math.sin(yaw),
+        0,
+        -x * Math.sin(yaw) + (x || z ? z : -1) * Math.cos(yaw)
+      ).normalize();
+      move(actor.root, direction.x * 6, direction.z * 6);
+      velocityY = 6;
+      evadeTime = 1.2;
+      combatNotice('ROCKET BOOTS · EVADE AND REPOSITION');
+      return;
+    }
+    if (hero === 'savage') {
+      for (const enemy of enemies) {
+        const d = enemy.root.position.clone().sub(origin),
+          range = d.length();
+        if (!enemy.dead && range < 8) {
+          enemy.shield = 0;
+          enemy.shieldDelay = 6;
+          damageEnemy(enemy, 105);
+          enemy.stun = 1.5;
+          d.y = 0;
+          d.normalize();
+          enemy.forceMotion = { velocity: d.multiplyScalar(14), remaining: 0.5, allowFall: true };
+        }
+      }
+      pulse(origin, '#ffb34f', 8);
+      combatNotice('SEISMIC FURY · SHIELDS SHATTERED');
+      return;
+    }
     if (hero === 'sidious') {
       sidiousSpin = 1;
       actor.spinning = true;
@@ -1585,7 +1910,15 @@ function boot({
       z > 43 ||
       obstacles.some(
         (o) =>
-          obstacleActive(o) && overlapsBody(o, x, z, r, height, hero === 'grievous' ? 2.9 : 2.4)
+          obstacleActive(o) &&
+          overlapsBody(
+            o,
+            x,
+            z,
+            r,
+            height,
+            hero === 'grievous' ? 2.9 : hero === 'savage' ? 2.8 : 2.4
+          )
       )
     );
   }
@@ -1607,7 +1940,7 @@ function boot({
     const distance = !(profile.force || profile.melee) && aiming ? 4 : 6.4;
     cameraTarget.set(p.x, p.y + 1.7, p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
-      !(profile.force || profile.melee) ? 0.7 : 0.4
+      shoulderSide * (!(profile.force || profile.melee) ? 0.7 : 0.4)
     );
     desiredCamera
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
@@ -1623,6 +1956,18 @@ function boot({
         .addScaledVector(delta.normalize(), Math.max(0.6, hit.distance - 0.3));
     raycaster.far = Infinity;
     camera.position.lerp(desiredCamera, 1 - Math.exp(-12 * dt));
+    // Pull in immediately when cover crosses the camera; ease back out after it clears.
+    const cameraRay = camera.position.clone().sub(cameraTarget);
+    raycaster.set(cameraTarget, cameraRay.clone().normalize());
+    raycaster.far = cameraRay.length();
+    const obstruction = raycaster
+      .intersectObjects(staticMeshes(), false)
+      .find((h) => h.distance > 0.25);
+    if (obstruction)
+      camera.position
+        .copy(cameraTarget)
+        .addScaledVector(cameraRay.normalize(), Math.max(0.3, obstruction.distance - 0.2));
+    raycaster.far = Infinity;
     const forward = new THREE.Vector3(
       -Math.sin(yaw) * Math.cos(pitch),
       -Math.sin(pitch - recoil),
@@ -1672,6 +2017,31 @@ function boot({
         }
         continue;
       }
+      if (
+        !enemy.root.userData.flying &&
+        !enemy.climbing &&
+        enemy.castKind !== 'pounce' &&
+        enemy.root.position.y > 0
+      ) {
+        let support = terrain.floorAt(enemy.root.position.x, enemy.root.position.z) || 0;
+        for (const o of obstacles)
+          if (
+            obstacleActive(o) &&
+            enemy.root.position.y >= o.h - 0.05 &&
+            Math.abs(enemy.root.position.x - o.x) < o.w &&
+            Math.abs(enemy.root.position.z - o.z) < o.d
+          )
+            support = Math.max(support, o.h);
+        if (enemy.root.position.y > support + 0.02) {
+          enemy.fallVelocity -= dt * 19;
+          enemy.root.position.y = Math.max(
+            support,
+            enemy.root.position.y + enemy.fallVelocity * dt
+          );
+        } else enemy.fallVelocity = 0;
+      }
+      enemy.reloadClock = Math.max(0, (enemy.reloadClock || 0) - dt);
+      if (!enemy.reloadClock && enemy.magazine === 0) enemy.magazine = 6;
       enemy.cooldown -= dt * (enemy.rallied > 0 ? 1.4 : 1);
       enemy.rallied = Math.max(0, (enemy.rallied || 0) - dt);
       enemy.shieldDelay -= dt;
@@ -1725,7 +2095,8 @@ function boot({
         (terrain.elevated ||
           blocked(enemy.root.position.x + delta.x * 2, enemy.root.position.z + delta.z * 2)) &&
         range > 3 &&
-        !enemy.root.userData.flying
+        !enemy.root.userData.flying &&
+        enemy.root.position.y < 0.5
       )
         delta.copy(navigator.direction(enemy.root.position, target));
       const facingYaw = Math.atan2(-delta.x, -delta.z);
@@ -1862,6 +2233,7 @@ function boot({
         !enemy.castLock &&
         (!tactic || tactic.canFire) &&
         enemy.cooldown <= 0 &&
+        !enemy.reloadClock &&
         !(concealment > 0 && distance > 8) &&
         range <
           (enemy.fireRange ??
@@ -1888,6 +2260,30 @@ function boot({
           );
         raycaster.far = Infinity;
         if (!cover) {
+          const standardAttack =
+            !enemy.variant &&
+            !enemy.objectiveBoss &&
+            !enemy.training &&
+            !['spider', 'rocket', 'droideka', 'stap'].includes(enemy.kind);
+          if (standardAttack && !enemy.attackPrimed) {
+            enemy.attackPrimed = true;
+            enemy.cooldown = melee ? 0.5 : enemy.kind === 'sniper' ? 0.85 : 0.38;
+            enemy.lockedAim = aim.clone();
+            pulse(origin, melee ? '#e7a2ff' : '#ffc273', 0.45);
+            if (enemy.kind === 'sniper') {
+              const line = new THREE.Line(
+                new THREE.BufferGeometry().setFromPoints([origin, aim]),
+                new THREE.LineBasicMaterial({ color: '#ff725e', transparent: true, opacity: 0.65 })
+              );
+              scene.add(line);
+              effects.push({ mesh: line, life: 0.85, max: 0.85, size: 1, fixed: true });
+            }
+            continue;
+          }
+          if (standardAttack) {
+            enemy.attackPrimed = false;
+            if (enemy.lockedAim) aim.copy(enemy.lockedAim);
+          }
           if (variantAttack(enemy, origin, aim, variantAPI)) {
             // Authored variant wind-ups resolve on a later update.
           } else if (enemy.kind === 'spider' || enemy.kind === 'rocket') {
@@ -1954,6 +2350,10 @@ function boot({
                 enemy.kind === 'sniper' ? 18 : enemy.kind === 'heavy' ? 10 : 8
               );
             }
+            if (standardAttack) {
+              enemy.magazine = (enemy.magazine ?? 6) - 1;
+              if (!enemy.magazine) enemy.reloadClock = 2.6;
+            }
             enemy.cooldown =
               enemy.kind === 'droideka'
                 ? 0.3
@@ -1976,7 +2376,8 @@ function boot({
         time,
         moving,
         enemy.faction === 'republic' ? enemy.firing / 0.15 : enemy.cooldown > 1.1 ? 0.3 : 0,
-        enemy.duelGuard || enemy.defending
+        enemy.duelGuard || enemy.defending,
+        enemy.reloadClock > 0 ? 1 - enemy.reloadClock / 2.6 : -1
       );
       if (enemy.crouching) {
         enemy.body.position.y -= 0.35;
@@ -2007,7 +2408,7 @@ function boot({
       const wall = raycaster.intersectObjects(staticMeshes(), false).find((h) => h.distance > 0.01);
       if (wall) {
         nearest = wall.distance;
-        impact = 'wall';
+        impact = wall.object.userData.fieldProp || 'wall';
       }
       const targets = bolt.friendly
         ? enemies.filter((e) => !e.dead)
@@ -2021,14 +2422,7 @@ function boot({
               : []),
           ];
       for (const target of targets) {
-        const center = target.root.position
-          .clone()
-          .add(new THREE.Vector3(0, target.kind === 'stap' ? 2.0 : 1.2, 0));
-        const sphere = new THREE.Sphere(
-          center,
-          target.uplink ? 1.7 : target.shield > 0 ? 1.43 : target.kind === 'stap' ? 1.25 : 0.95
-        );
-        const point = raycaster.ray.intersectSphere(sphere, new THREE.Vector3());
+        const point = actorIntersection(raycaster.ray, target);
         if (point) {
           const distance = old.distanceTo(point);
           if (distance <= nearest) {
@@ -2038,6 +2432,14 @@ function boot({
         }
       }
       raycaster.far = Infinity;
+      if (bolt.friendly)
+        for (const e of enemies) {
+          if (e.dead || e.objectiveBoss) continue;
+          const torso = e.root.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+          const along = torso.clone().sub(old).dot(bolt.direction);
+          if (along >= 0 && along <= nearest && raycaster.ray.distanceToPoint(torso) < 1.7)
+            enemyTactics.hit(e);
+        }
       bolt.mesh.position.addScaledVector(bolt.direction, nearest);
       bolt.life -= dt;
       if (impact) {
@@ -2055,6 +2457,8 @@ function boot({
                 : 'BOLT DEFLECTED · AIM WITH RETICLE'
             );
           }
+        } else if (impact.fieldProp) {
+          if (bolt.friendly) frontier.hit(impact, bolt.damage);
         } else if (impact.ally) {
           squad.harm(impact, bolt.damage);
         } else if (impact.uplink) {
@@ -2062,7 +2466,14 @@ function boot({
             !(shelterTime > 0 && shelterPosition && uplink.position.distanceTo(shelterPosition) < 5)
           )
             uplinkHP -= 3;
-        } else if (impact !== 'wall') damageEnemy(impact, bolt.damage);
+        } else if (impact !== 'wall') {
+          const precision =
+            bolt.friendly &&
+            !(impact.shield > 0) &&
+            bolt.mesh.position.y - impact.root.position.y > 1.85;
+          damageEnemy(impact, bolt.damage * (precision ? 1.35 : 1));
+          if (precision) combatNotice('PRECISION HIT');
+        }
         pulse(bolt.mesh.position.clone(), bolt.friendly ? '#83d8ff' : '#ffab70', 0.4);
       }
       if (impact || bolt.life <= 0) {
@@ -2074,6 +2485,7 @@ function boot({
     }
   }
   function completeObjective(won, reason) {
+    if (won && !battleObjectives.complete) return;
     if (won && sortie.active && sortie.phase !== 'escape') {
       sortie.update(0, mission, actor.root.position, false, true);
       return;
@@ -2081,6 +2493,18 @@ function boot({
     finish(won, reason);
   }
   function updateMission(dt) {
+    const nativeBusy =
+      relays.some(
+        (r) => r.active && r.group.visible && r.group.position.distanceTo(actor.root.position) < 3.7
+      ) ||
+      (uplink.visible && uplink.position.distanceTo(actor.root.position) < 4);
+    const fieldPrompt = frontier.update(dt, keys.has('KeyF'), nativeBusy);
+    if (state !== 'playing') return;
+    if (fieldPrompt) {
+      $('prompt').textContent = fieldPrompt;
+      if (keys.has('KeyF')) return;
+    }
+
     if (
       tutorial.update(dt, {
         position: actor.root.position,
@@ -2095,11 +2519,27 @@ function boot({
       return;
     if (sortie.update(dt, mission, actor.root.position, keys.has('KeyF'), baseReadyToExtract()))
       return;
+    if (
+      battleObjectives.update(
+        dt,
+        actor.root.position,
+        keys.has('KeyF'),
+        (!sortie.active || sortie.phase === 'operations') &&
+          (mission.mode !== 'defence' ||
+            ((!mission.challenge || beaconChallengeComplete) &&
+              (mission.duration
+                ? defenceElapsed >= mission.duration
+                : wave === mission.waves &&
+                  !enemies.some((e) => !e.dead) &&
+                  !reinforcements.pending)))
+      )
+    )
+      return;
     let prompt = '';
     const position = actor.root.position;
     const working = keys.has('KeyF');
     if (mission.mode === 'elimination') {
-      const remaining = enemies.filter((enemy) => !enemy.dead).length;
+      const remaining = enemies.filter((enemy) => !enemy.dead).length + reinforcements.pending;
       $('objective').textContent = remaining
         ? `${mission.label} · ${remaining} remaining`
         : 'Approach clear · reach the gunship';
@@ -2117,6 +2557,7 @@ function boot({
           ? `Defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}`
           : 'Return to the gunship';
       for (const relay of active) {
+        if (!battleObjectives.available(relay)) continue;
         relay.ring.rotation.z += dt;
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
@@ -2144,13 +2585,8 @@ function boot({
               relay.core.material.emissive.set('#282a29');
               relay.ring.material.emissive.set('#282a29');
               energy = Math.min(100, energy + 20);
-              if (currentPlanet.id !== 'geonosis') {
-                spawn(
-                  relay.group.position.x + 5,
-                  relay.group.position.z - 5,
-                  (mission.foes || currentPlanet.foes)[0]
-                );
-              }
+              reinforcements.objective(relay.group.position);
+              frontier.objective();
               pulse(relay.group.position.clone().add(new THREE.Vector3(0, 2, 0)), '#8de3ff', 3);
             }
           }
@@ -2173,14 +2609,7 @@ function boot({
           );
           captain.objectiveBoss = true;
           if (mission.enemyFaction === 'republic') captain.hp = captain.maxHp = 340;
-          spawn(
-            ...layout.encounters[9],
-            mission.enemyFaction === 'republic' ? 'clone-arc' : 'commando'
-          );
-          spawn(
-            ...layout.encounters[10],
-            mission.enemyFaction === 'republic' ? 'clone-medic' : 'droid'
-          );
+          reinforcements.schedule(2, null, 2);
         }
       }
       if (
@@ -2193,29 +2622,26 @@ function boot({
           `${mission.title} complete. Your forces secured the objective on ${currentPlanet.name}.`
         );
       $('status').textContent =
-        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : 'E grenade / R reload'}`;
+        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : `E ${profile.ability} / R reload`}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
-      if (living === 0 && wave < mission.waves) {
+      if (living === 0 && reinforcements.pending === 0 && wave < mission.waves) {
         waveDelay -= dt;
         if (waveDelay <= 0) {
           wave++;
           waveDelay = 5;
-          for (let i = 0; i < 3 + wave * 2; i++) {
-            const arrival = layout.encounters[(i + wave * 3) % layout.encounters.length];
-            spawn(
-              arrival[0],
-              arrival[1],
-              (mission.foes || currentPlanet.foes)[i % (mission.foes || currentPlanet.foes).length]
-            );
-          }
+          reinforcements.schedule(
+            Math.min(reinforcements.rules.cap, reinforcements.rules.objective + wave),
+            null,
+            1.5
+          );
         }
       }
       const complete =
         (!mission.challenge || beaconChallengeComplete) &&
         (mission.duration
           ? defenceElapsed >= mission.duration
-          : wave === mission.waves && living === 0);
+          : wave === mission.waves && living === 0 && reinforcements.pending === 0);
       $('objective').textContent =
         mission.challenge && !beaconChallengeComplete
           ? 'Connect the uplink · hold F at the beacon'
@@ -2321,9 +2747,11 @@ function boot({
       },
     });
     if (featurePrompt && !prompt.startsWith('Hold F')) prompt = featurePrompt;
+    if (fieldPrompt && !nativeBusy) prompt = fieldPrompt;
     $('prompt').textContent = prompt;
   }
   function update(dt) {
+    const working = keys.has('KeyF');
     elapsed += dt;
     if (
       mission.mode === 'defence' &&
@@ -2331,6 +2759,10 @@ function boot({
       (!mission.challenge || beaconChallengeComplete)
     )
       defenceElapsed += dt;
+    jetTime = Math.max(0, jetTime - dt);
+    evadeTime = Math.max(0, evadeTime - dt);
+    actor.jetting = jetTime > 0;
+    actor.rocketBooting = evadeTime > 0;
     sidiousSpin = Math.max(0, sidiousSpin - dt);
     if (hero === 'sidious') {
       actor.spinning = sidiousSpin > 0;
@@ -2373,6 +2805,27 @@ function boot({
     cooldown = Math.max(0, cooldown - dt);
     ability = Math.max(0, ability - dt);
     attack = Math.max(0, attack - dt);
+    if (saberPending && attack <= 0.23) {
+      saberPending = false;
+      if (!working) {
+        frontier.melee(actor.root.position);
+        const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+        for (const enemy of enemies) {
+          if (enemy.dead || !clearShot(actor.root.position, enemy.root.position)) continue;
+          const delta = enemy.root.position.clone().sub(actor.root.position);
+          if (
+            delta.length() < (hero === 'savage' || hero === 'maul' ? 3.5 : 3.1) &&
+            facing.dot(delta.normalize()) > 0.15
+          ) {
+            damageEnemy(
+              enemy,
+              enemy.objectiveBoss ? profile.damage * 0.65 : profile.damage * (1 + heroLevel * 0.1)
+            );
+            move(enemy.root, facing.x * 0.5, facing.z * 0.5, true);
+          }
+        }
+      }
+    }
     hitTime = Math.max(0, hitTime - dt);
     hurt = Math.max(0, hurt - dt);
     energy = Math.min(100, energy + dt * (aiming && profile.force ? 1 : 5));
@@ -2380,7 +2833,6 @@ function boot({
       reload = Math.max(0, reload - dt);
       if (reload <= 0) ammo = 24;
     }
-    const working = keys.has('KeyF');
     let x = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
       z = (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0);
     const moving = Math.hypot(x, z);
@@ -2430,10 +2882,13 @@ function boot({
     if (floor === null && actor.root.position.y <= 0 && jumps === 0 && coyote <= 0) jumps = 1;
     let landedThisFrame = false;
     const lastY = actor.root.position.y;
-    velocityY -= dt * 19;
+    if (jetTime > 0) {
+      velocityY = THREE.MathUtils.damp(velocityY, keys.has('Space') ? 5.5 : -2.5, 8, dt);
+      energy = Math.max(0, energy - dt * 3);
+    } else velocityY -= dt * 19;
     actor.root.position.y += velocityY * dt;
     if (velocityY > 0) {
-      const height = hero === 'grievous' ? 2.9 : 2.4;
+      const height = hero === 'grievous' ? 2.9 : hero === 'savage' ? 2.8 : 2.4;
       for (const obstacle of obstacles)
         if (
           obstacleActive(obstacle) &&
@@ -2503,9 +2958,18 @@ function boot({
     });
     const squadPrompt = squad.update(dt, enemies, working, time);
     ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
+    reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
     updateEnemies(dt);
     updateBolts(dt);
     updateMission(dt);
+    if (state === 'playing') {
+      checkpointUpdate(dt);
+      battleAtmosphere.update(dt, {
+        phase: sortie.active ? sortie.phase : 'operations',
+        completed: relays.filter((r) => !r.active).length,
+        health: hp / maxHp,
+      });
+    }
     if (state !== 'playing') return;
     if (squadPrompt && !$('prompt').textContent.includes('Hold F'))
       $('prompt').textContent = squadPrompt;
@@ -2548,6 +3012,13 @@ function boot({
       $('boss-health').max = activeBoss.maxHp;
       $('boss-health').value = Math.max(0, activeBoss.hp);
     }
+    $('arrival-status').textContent = reinforcements.active
+      ? reinforcements.alarm > 0
+        ? 'ALARM · ENEMY RESPONSE ACCELERATING'
+        : reinforcements.pending > 0
+          ? `REINFORCEMENT SIGNAL · ${reinforcements.pending} ARRIVALS PENDING`
+          : ''
+      : '';
     $('hero-name').textContent = `${profile.name.toUpperCase()} · ${difficulty.name.toUpperCase()}`;
     $('health').value = Math.max(0, hp);
     $('health-label').textContent = `${Math.max(0, Math.ceil(hp))} HP`;
@@ -2555,6 +3026,8 @@ function boot({
     $('resource').value = energy;
     $('resource-label').textContent = `${Math.ceil(energy)}%`;
     $('map-benefits').textContent = [
+      jetTime > 0 ? `JETPACK ${jetTime.toFixed(1)}s · HOLD SPACE TO CLIMB` : '',
+      evadeTime > 0 ? `ROCKET EVASION ${evadeTime.toFixed(1)}s` : '',
       fieldWard > 0
         ? `${fieldPosition && actor.root.position.distanceTo(fieldPosition) < 4.5 ? 'SHELTER' : 'RETURN TO SHELTER'} ${Math.ceil(fieldWard)}s`
         : '',

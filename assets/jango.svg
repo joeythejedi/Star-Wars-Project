@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400">
+  <defs>
+    <linearGradient id="b" x2="1" y2="1">
+      <stop stop-color="#1d3346" />
+      <stop offset="1" stop-color="#11151d" />
+    </linearGradient>
+  </defs>
+  <rect width="320" height="400" fill="url(#b)" />
+  <circle cx="160" cy="180" r="132" fill="none" stroke="#a4b6c4" stroke-opacity=".25" />
+  <path d="M39 355Q48 258 119 258H201Q275 258 281 355" fill="#34383d" />
+  <path
+    d="M108 158Q110 119 160 120Q210 119 212 158L205 227Q196 261 160 266Q122 261 115 227Z"
+    fill="#a4b6c4"
+  />
+  <path d="M102 172H218M160 172V244" stroke="#202936" stroke-width="20" />
+  <path d="M103 151H217" stroke="#2865a1" stroke-width="14" />
+  <path d="M231 196V91H214" fill="none" stroke="#a8b7bd" stroke-width="9" />
+  <path d="M21 365H299" stroke="#a4b6c4" />
+  <text
+    x="160"
+    y="388"
+    text-anchor="middle"
+    font-family="Arial,sans-serif"
+    font-weight="bold"
+    font-size="18"
+    fill="#e8e4d9"
+  >
+    JANGO FETT
+  </text>
+</svg>

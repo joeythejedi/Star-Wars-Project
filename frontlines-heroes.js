@@ -1,4 +1,6 @@
+import { frontierHeroProfiles } from './frontier-content.js';
 export const heroes = {
+  ...frontierHeroProfiles,
   sidious: {
     name: 'Darth Sidious',
     short: 'Sidious',
