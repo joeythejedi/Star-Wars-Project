@@ -1,6 +1,6 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.6.0",
+  "version": "6.6.1",
   "private": true,
   "description": "A Clone Wars action game with twelve heroes, 48 main story missions and 24 distinct 3D worlds",
   "type": "module",

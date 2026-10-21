@@ -75,6 +75,32 @@
         <strong id="boss-name"></strong><progress id="boss-health" value="1" max="1"></progress>
       </aside>
       <div id="reticle"><i></i></div>
+      <div id="hit-confirm" aria-hidden="true"></div>
+      <aside id="target-readout" hidden>
+        <strong id="target-name"></strong><span id="target-shield" hidden></span>
+        <progress id="target-health" max="1" value="1" aria-label="Target health"></progress>
+      </aside>
+      <aside id="action-readout">
+        <div id="weapon-readout" hidden>
+          <span id="weapon-label"></span>
+          <progress
+            id="weapon-progress"
+            max="1"
+            value="1"
+            aria-label="Ammunition or reload progress"
+          ></progress>
+        </div>
+        <div id="ability-readout">
+          <span id="ability-label"></span><b id="ability-state"></b>
+          <progress
+            id="ability-progress"
+            max="1"
+            value="1"
+            aria-label="Ability readiness"
+          ></progress>
+        </div>
+        <span id="sprint-state" hidden>SPRINTING · RELEASE SHIFT TO WALK</span>
+      </aside>
       <div id="navigation-cue" aria-label="Objective direction"></div>
       <div id="combat-notice"></div>
       <div id="hazard-status" role="status"></div>
@@ -89,8 +115,8 @@
         <p id="map-benefits" role="status"></p>
       </div>
       <div class="controls">
-        WASD move · Mouse look · Left click attack · Right click guard / aim · E ability · R reload
-        · F interact · Space jump · M map · Esc pause
+        WASD move · Shift sprint · Mouse look · Left click attack · Right click guard / aim · E
+        ability · R reload · F interact · Space jump · M map · Esc pause
       </div>
       <div id="damage"></div>
     </section>
@@ -98,11 +124,12 @@
       <p class="eyebrow">OPERATION PAUSED</p>
       <h2>Catch your breath.</h2>
       <p>
-        WASD to move. Move the mouse to look. Left click to attack. Hold right click with a
-        lightsaber to deflect incoming bolts toward your reticle. Press it just before impact for a
-        perfect parry: stronger bolt returns and a stagger against nearby melee attackers. Blaster
-        heroes use right click to aim. Space jumps; Force users can press it again in mid-air for a
-        front-flip double jump.
+        WASD to move; hold Shift to sprint. Aiming, attacking and interacting stop sprinting. Move
+        the mouse to look. Left click to attack. Hold right click with a lightsaber to deflect
+        incoming bolts toward your reticle. Press it just before impact for a perfect parry:
+        stronger bolt returns and a stagger against nearby melee attackers. Blaster heroes use right
+        click to aim. Space jumps; Force users can press it again in mid-air for a front-flip double
+        jump.
       </p>
       <p>
         Anakin: E pulls enemies into saber range. Ahsoka: E makes an acrobatic crossing with a close

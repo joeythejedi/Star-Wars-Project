@@ -1,3 +1,4 @@
+import { createCombatPresentation } from './combat-presentation.js';
 import { createFieldChallenges } from './field-challenges.js';
 import { createAmbientLife } from './frontlines-life.js';
 import { heroChapters, getMission } from './campaign.js';
@@ -182,6 +183,8 @@ function boot({
     ability = 0,
     attack = 0,
     elapsed = 0;
+  let sprinting = false,
+    locomotionSpeed = 0;
   let yaw = 0,
     pitch = 0.12,
     mouseDown = false,
@@ -387,6 +390,7 @@ function boot({
     for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
+    combatPresentation.reset();
     for (const enemy of enemies) releaseActor(enemy);
     for (const bolt of bolts) {
       scene.remove(bolt.mesh);
@@ -542,6 +546,8 @@ function boot({
     $('health').max = maxHp;
     ammo = 24;
     reload = cooldown = ability = attack = elapsed = 0;
+    sprinting = false;
+    locomotionSpeed = 0;
     velocityY = 0;
     ward = parryWindow = parryRecovery = 0;
     jumps = 0;
@@ -819,6 +825,7 @@ function boot({
     const life = size < 0.4 ? 0.12 : 0.4;
     effects.push({ mesh: object, life, max: life, size });
   }
+  const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
   function damageEnemy(enemy, amount) {
     if (enemy.dead) return;
     amount *= difficulty.damage * (powerBoost > 0 ? 1.35 : 1);
@@ -828,6 +835,7 @@ function boot({
       hitTime = 0.12;
       combatNotice(enemy.shield > 0 ? 'SHIELD HIT' : 'SHIELD DISRUPTED');
       enemy.shieldDelay = 5;
+      combatPresentation.hit(enemy, true);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#72a9ff', 1.5);
       return;
     }
@@ -853,6 +861,7 @@ function boot({
         energy = Math.min(100, energy + 15);
       }
     }
+    combatPresentation.hit(enemy);
   }
   function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
@@ -1340,7 +1349,7 @@ function boot({
     camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
-      aiming && !(profile.force || profile.melee) ? 48 : 62,
+      aiming && !(profile.force || profile.melee) ? 48 : sprinting ? 68 : 62,
       1 - Math.exp(-10 * dt)
     );
     camera.updateProjectionMatrix();
@@ -1948,10 +1957,27 @@ function boot({
     let x = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
       z = (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0);
     const moving = Math.hypot(x, z);
+    sprinting = !!(
+      moving &&
+      !working &&
+      !aiming &&
+      !mouseDown &&
+      attack <= 0 &&
+      reload <= 0 &&
+      (keys.has('ShiftLeft') || keys.has('ShiftRight'))
+    );
+    const targetSpeed = profile.speed * (aiming ? 0.53 : sprinting ? 1.55 : 1);
+    locomotionSpeed = THREE.MathUtils.damp(
+      locomotionSpeed,
+      moving && !working ? targetSpeed : 0,
+      16,
+      dt
+    );
+    if (working) locomotionSpeed = 0;
     if (moving && !working) {
       x /= moving;
       z /= moving;
-      const speed = profile.speed * (aiming ? 0.53 : 1);
+      const speed = locomotionSpeed;
       move(
         actor.root,
         (x * Math.cos(yaw) + z * Math.sin(yaw)) * speed * dt,
@@ -2020,7 +2046,7 @@ function boot({
     animateActor(
       actor,
       time,
-      working ? 0 : moving,
+      working ? 0 : moving * (sprinting ? 1.4 : 1),
       attack / (profile.force || profile.melee ? 0.38 : 0.15),
       (aiming || ward > 0) && !working,
       reload > 0 ? 1 - reload / 1.65 : -1
@@ -2056,6 +2082,17 @@ function boot({
       );
     updateCamera(dt);
     updateMarkers();
+    combatPresentation.update(dt, {
+      actor,
+      profile,
+      enemies,
+      attacking: !working && (attack > 0 || sidiousSpin > 0 || grievousDefense > 0),
+      reload,
+      ammo,
+      ability,
+      energy,
+      sprinting,
+    });
     tacticalMap.update(actor.root.position, yaw, relays, uplink, mission.mode, readyToExtract());
     const activeBoss = enemies.find((e) => e.objectiveBoss && !e.dead);
     $('boss-status').hidden = !activeBoss;
@@ -2083,8 +2120,8 @@ function boot({
       .filter(Boolean)
       .join(' · ');
     $('combat-state').textContent = !(profile.force || profile.melee)
-      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ready`}`
-      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ready`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? 'SABER READY' : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
+      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
+      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? 'SABER READY' : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
     $('reticle').classList.toggle('hit', hitTime > 0);
     $('damage').style.opacity = String(hurt * 0.65);
   }

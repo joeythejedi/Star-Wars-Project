@@ -10,6 +10,8 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 4. `geonosis.js` coordinates input, combat and objectives. `field-challenges.js` temporarily owns input and pauses combat during F interactions.
 5. `frontlines-bosses.js` provides warned boss attacks and second phases. `story-complete.js` presents the final aftermath.
 
+`combat-presentation.js` owns temporary hit flashes, bounded blade ribbons, an occlusion-checked target readout and action meters. It consumes combat state and never applies damage or changes cooldowns. Reset it before disposing actors.
+
 `frontlines-collision.js` registers solid scenery before rendering meshes are merged. Colliders preserve vertical bounds and segment arches so openings remain usable. `frontlines-life.js` owns non-hostile ambient actors and their moving colliders; they are separate from combat targets.
 
 ## Follow one 2D side mission

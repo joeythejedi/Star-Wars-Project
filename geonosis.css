@@ -561,7 +561,12 @@ header > span {
   font-size: 11px;
 }
 #tactical-map.expanded {
-  width: min(52vh, 480px);
+  width: min(45vh, 400px);
+  left: 50%;
+  top: 90px;
+  right: auto;
+  bottom: auto;
+  transform: translateX(-50%);
 }
 
 header {
@@ -671,4 +676,108 @@ img[src$='portraits/plo.jpg'] {
   height: 12px;
   margin-top: 8px;
   accent-color: #d48979;
+}
+
+#target-readout {
+  position: fixed;
+  top: calc(50% + 42px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  text-align: center;
+  font-size: 11px;
+  text-shadow: 0 2px 4px #000;
+  pointer-events: none;
+}
+#target-name {
+  display: block;
+  letter-spacing: 1px;
+}
+#target-shield {
+  color: #8acaff;
+  font-size: 9px;
+}
+#target-readout progress {
+  width: 100%;
+  height: 5px;
+  accent-color: #efad86;
+}
+#action-readout {
+  position: fixed;
+  right: 238px;
+  bottom: 75px;
+  width: 260px;
+  padding: 14px 16px;
+  border-right: 2px solid #8cc9df;
+  background: linear-gradient(110deg, #101a25aa, #101a25ed);
+  pointer-events: none;
+}
+#action-readout div {
+  margin: 4px 0 12px;
+}
+#action-readout span,
+#action-readout b {
+  font-size: 11px;
+  letter-spacing: 0.7px;
+}
+#ability-state {
+  display: block;
+  color: #e9ba82;
+  font-weight: 400;
+  margin-top: 4px;
+}
+#action-readout progress {
+  width: 100%;
+  height: 6px;
+  display: block;
+  margin-top: 7px;
+  accent-color: #8ac8dd;
+}
+#ability-readout[data-ready='true'] #ability-state {
+  color: #9be6b1;
+}
+#ability-readout[data-ready='true'] progress {
+  accent-color: #9be6b1;
+}
+#weapon-readout[data-reloading='true'] progress {
+  accent-color: #e9ba82;
+}
+#sprint-state {
+  color: #b7d5df;
+  font-size: 9px !important;
+}
+#hit-confirm {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: 42px;
+  height: 42px;
+  transform: translate(-50%, -21px);
+  color: #fff2d5;
+  font-size: 9px;
+  text-align: center;
+  padding-top: 48px;
+  box-sizing: content-box;
+  opacity: 0;
+  pointer-events: none;
+}
+#hit-confirm::before,
+#hit-confirm::after {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 20px;
+  width: 34px;
+  height: 2px;
+  background: linear-gradient(to right, currentColor 0 25%, transparent 25% 75%, currentColor 75%);
+  transform: rotate(45deg);
+}
+#hit-confirm::after {
+  transform: rotate(-45deg);
+}
+#hit-confirm[data-kind='shield'] {
+  color: #8acaff;
+}
+#hit-confirm[data-kind='defeat'] {
+  color: #ffc179;
 }
