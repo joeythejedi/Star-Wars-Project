@@ -1,3 +1,4 @@
+import { cloneRosterFor } from './frontlines-clones.js';
 import {
   chapters,
   getMission,
@@ -11,8 +12,52 @@ import { loadChronicle, storeChronicle } from './save-store.js';
 
 // Only these authored chapters use 3D. Other routes retain their original mechanics.
 const deployments = {
+  'grievous-geonosis': {
+    planet: 'geonosis',
+    mode: 'sabotage',
+    label: 'Reclaim the foundry links',
+    foes: cloneRosterFor('geonosis'),
+    enemyFaction: 'republic',
+  },
+  'grievous-naboo': {
+    planet: 'naboo',
+    mode: 'sabotage',
+    label: 'Sever the garden relays',
+    foes: cloneRosterFor('naboo'),
+    enemyFaction: 'republic',
+  },
+  'grievous-kamino': {
+    planet: 'kamino',
+    mode: 'sabotage',
+    label: 'Disable peripheral defense stations',
+    foes: cloneRosterFor('kamino'),
+    enemyFaction: 'republic',
+  },
+  'grievous-malastare': {
+    planet: 'malastare',
+    mode: 'recovery',
+    label: 'Recover the fuel records',
+    foes: cloneRosterFor('malastare'),
+    enemyFaction: 'republic',
+  },
+  'grievous-kashyyyk': {
+    planet: 'kashyyyk',
+    mode: 'sabotage',
+    label: 'Cut the canopy relays',
+    foes: cloneRosterFor('kashyyyk'),
+    enemyFaction: 'republic',
+  },
+  'grievous-utapau': {
+    planet: 'utapau',
+    mode: 'elimination',
+    count: 10,
+    label: 'Clear the evacuation gantry',
+    foes: cloneRosterFor('utapau'),
+    enemyFaction: 'republic',
+  },
+
   'plo-rishi': {
-    planet: 'rishi',
+    planet: 'rodia',
     mode: 'sabotage',
     label: 'Open the rescue frequencies',
     foes: ['assassin', 'droid', 'commander'],
@@ -141,7 +186,8 @@ const deployments = {
     planet: 'serenno',
     mode: 'sabotage',
     label: 'Isolate compromised archive nodes',
-    foes: ['probe'],
+    enemyFaction: 'republic',
+    foes: cloneRosterFor('serenno'),
     deadline: 140,
   },
   'plagueis-vault': {
@@ -172,13 +218,6 @@ const deployments = {
     count: 10,
     label: 'Clear the 501st supply corridor',
     foes: ['droid', 'repair', 'sniper-droideka', 'heavy'],
-  },
-  'rex-rishi': {
-    planet: 'rishi',
-    mode: 'sabotage',
-    label: 'Disable the outpost jammers',
-    foes: ['assassin', 'commando', 'droid'],
-    deadline: 150,
   },
   'rex-umbara': {
     planet: 'umbara',

@@ -108,3 +108,15 @@ The [map upgrade ledger](map-upgrades.md) records the two landmarks and visual t
 `frontlines-variants.js` supplies eight additional enemy profiles, equipment and interruptible special behaviours. Units retain a base rig kind and a separate variant id so droideka rolling/shields and other existing animation paths keep working. The controller supplies shared projectile, damage, collision and movement operations. Support auras expire; repair beams respect each recipient's difficulty-scaled maximum vitality.
 
 `plo-content.js` contains Plo Koon's hero definition and nine authored chapters, plus Obi-Wan's Mustafar finale. Plo's new strategy loadout, disciplines, techniques, training drills, portrait and Holocron entry use the existing systems. In 2D, shelter and rally support nearby allies; in 3D, a stationary Force dome absorbs ordinary attacks inside its radius and can protect an evacuation beacon. It does not prevent environmental damage or falls. The final patrol permanently records Plo's established Order 66 death. New content is added without resetting existing chronicles.
+
+## 3D combat and worlds
+
+`geonosis.js` owns the active 3D encounter. `frontlines-campaign.js` maps authored story chapters into 3D and handles campaign leases; `frontlines-difficulty.js` defines the independent 3D health and damage presets.
+
+- `frontlines-layout.js` defines walkable topology, deployment points and seeded Freeplay variants. `frontlines-terrain.js` builds those surfaces and provides the same floor query used by movement and navigation.
+- `frontlines-planets.js` and `frontlines-scenery.js` build planet identities; `frontlines-architecture.js` builds distinct solid barrier facades. Scenery added inside a playable lane needs a matching collider and clear objective approaches.
+- `frontlines-features.js` owns interactions. `frontlines-landmarks.js` decorates their two authored landmarks per planet.
+- `frontlines-clones.js` contains the ten Republic enemy configurations, articulated models and specialist tactics. `frontlines-variants.js` dispatches variant behavior; `frontlines-enemies.js` constructs enemy rigs.
+- `frontlines-grievous.js` builds and animates Grievous’s four independent saber arms. `grievous-content.js` contains his story and canonical ending.
+
+Keep the scene root at the identity transform: gameplay coordinates, terrain queries and camera placement share that space. Three.js `scene.add(object)` returns the scene, so set light transforms on the light itself.

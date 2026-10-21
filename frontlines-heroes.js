@@ -1,8 +1,25 @@
 export const heroes = {
+  grievous: {
+    name: 'General Grievous',
+    short: 'Grievous',
+    portrait: 'assets/portraits/grievous.jpg',
+    force: false,
+    melee: true,
+    speed: 7.2,
+    swing: 0.32,
+    damage: 58,
+    color: '#91e8b2',
+    ability: 'Whirling defense',
+    cost: 45,
+    cooldown: 18,
+    abilityDescription:
+      'E: six seconds of complete invulnerability to attacks while spinning four sabers. Nearby enemies take 24 base damage per second. Costs 45 energy; 18-second cooldown. One jump only; falling remains fatal.',
+    style: 'FOUR SABERS / INVULNERABLE DEFENSE',
+  },
   plo: {
     name: 'Plo Koon',
     short: 'Plo',
-    portrait: 'assets/plo.svg',
+    portrait: 'assets/portraits/plo.jpg',
     force: true,
     speed: 6.7,
     swing: 0.43,
@@ -22,7 +39,9 @@ export const heroes = {
     swing: 0.43,
     damage: 55,
     color: '#63c6ff',
-    ability: 'Force push',
+    ability: 'Force pull',
+    abilityDescription:
+      'E: pull enemies in front within 18 m into saber range. Costs 35 energy; 5-second cooldown.',
     cooldown: 5,
     cost: 35,
     style: 'POWER / FORCE PUSH',
@@ -64,10 +83,12 @@ export const heroes = {
     swing: 0.48,
     damage: 50,
     color: '#6bc7ff',
-    ability: 'Soresu ward',
+    ability: 'Force push',
+    abilityDescription:
+      'E: launch enemies in front back 13 m. Solid cover stops them; open platform edges are dangerous. Costs 40 energy; 12-second cooldown.',
     cooldown: 12,
     cost: 40,
-    style: 'DEFENCE / SORESU WARD',
+    style: 'DEFENCE / FORCE PUSH',
   },
 };
 Object.assign(heroes, {
@@ -95,6 +116,10 @@ Object.assign(heroes, {
     damage: 65,
     color: '#ff5c56',
     ability: 'Force lightning',
+    lightningDamage: 130,
+    lightningRange: 18,
+    abilityDescription:
+      'E: blast enemies in front within 18 m for 130 base damage, breaking shields. Costs 35 energy; 8-second cooldown.',
     cooldown: 8,
     cost: 35,
     style: 'PRECISION / LIGHTNING',
@@ -109,6 +134,8 @@ Object.assign(heroes, {
     damage: 42,
     color: '#ff5954',
     ability: 'Predator strike',
+    abilityDescription:
+      'E: hit every enemy within 3.5 m for 65 base damage and stun for 1 second. Heal 10 HP per hit, up to 25 HP. Costs 35 energy; 8-second cooldown.',
     cooldown: 8,
     cost: 35,
     style: 'PAIRED BLADES / COUNTER',
@@ -121,9 +148,12 @@ Object.assign(heroes, {
     weapon: 'lightning',
     speed: 6,
     swing: 0.24,
-    damage: 18,
+    damage: 42,
+    lightningRange: 14,
     color: '#b3a1ff',
     ability: 'Essence circle',
+    abilityDescription:
+      'Left click: 14 m lightning, 42 base damage per pulse. Hold right click: Force barrier, draining energy to absorb attacks from any direction. Regenerate 2.5 HP per second after 5 seconds without taking damage. E: drain enemies within 6 m and heal up to 25 HP.',
     cooldown: 9,
     cost: 40,
     style: 'WHAT IF / FORCE SORCERY',

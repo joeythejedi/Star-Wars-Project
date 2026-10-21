@@ -4,7 +4,8 @@ import { currentPlanet } from './frontlines-content.js';
 const theatres = {
   mustafar: {
     name: 'Lava refinery ring',
-    spawn: [-26, 31],
+    spawn: [-26, 23],
+    uplink: [-26, 25],
     exit: [-26, 36],
     nodes: [
       [-24, -8],
@@ -105,19 +106,29 @@ const theatres = {
     ],
   },
   kashyyyk: {
-    name: 'Wroshyr grove ring',
-    spawn: [0, 33],
-    exit: [30, 28],
+    name: 'Wookiee canopy village',
+    spawn: [-12, 30],
+    uplink: [0, 26],
+    heading: Math.PI / 2,
+    exit: [0, 36],
     nodes: [
-      [-28, 0],
-      [25, -15],
-      [-8, -43],
+      [-26, 8],
+      [26, -7],
+      [0, -43],
     ],
-    walls: [
-      [0, -9, 17, 18, 18],
-      [-21, 15, 8, 12, 11],
-      [26, -37, 10, 12, 13],
+    decks: [
+      [0, 30, 22, 18],
+      [-26, 8, 22, 22],
+      [26, -7, 22, 22],
+      [0, -43, 26, 20],
+      [-13, 30, 26, 6],
+      [13, 30, 26, 6],
+      [-26, -9, 6, 78],
+      [26, -9, 6, 78],
+      [-13, -43, 26, 6],
+      [13, -43, 26, 6],
     ],
+    walls: [],
   },
   dathomir: {
     name: 'Ruined cloister',
@@ -242,19 +253,88 @@ const theatres = {
       [26, -32, 15, 15, 15],
     ],
   },
-  rishi: {
-    name: 'Coastal outpost perimeter',
+  rodia: {
+    name: 'Dome city swamp causeways',
+    spawn: [0, 31],
+    exit: [0, 36],
+    nodes: [
+      [-26, 2],
+      [25, -14],
+      [0, -43],
+    ],
+    decks: [
+      [0, 30, 23, 19],
+      [-26, 2, 23, 24],
+      [25, -14, 24, 22],
+      [0, -43, 27, 20],
+      [-13, 30, 26, 7],
+      [-26, 16, 7, 30],
+      [13, 30, 26, 7],
+      [25, 7, 7, 47],
+      [-26, -18, 7, 43],
+      [-13, -38, 26, 7],
+      [12, -43, 26, 7],
+      [25, -28, 7, 34],
+    ],
+    walls: [],
+  },
+  utapau: {
+    name: 'Pau City broken gantries',
     spawn: [-27, 31],
+    exit: [-27, 36],
+    nodes: [
+      [-27, -5],
+      [26, -15],
+      [0, -44],
+    ],
+    decks: [
+      [-27, 29, 21, 24],
+      [-27, 10, 7, 36],
+      [-27, -8, 23, 23],
+      [-2, -9, 50, 7],
+      [26, -15, 23, 23],
+      [26, -31, 7, 34],
+      [13, -44, 26, 7],
+      [0, -44, 24, 18],
+    ],
+    walls: [[20, -16, 3, 9, 4]],
+  },
+  naboo: {
+    name: 'Theed canal gardens',
+    spawn: [-29, 31],
+    exit: [29, 31],
+    nodes: [
+      [-28, -11],
+      [27, -9],
+      [0, -44],
+    ],
+    decks: [
+      [-27, 0, 25, 86],
+      [27, 0, 25, 86],
+      [0, -44, 79, 20],
+      [0, 29, 40, 9],
+      [0, -9, 40, 8],
+    ],
+    walls: [
+      [-29, 10, 12, 4, 3],
+      [29, 12, 12, 4, 3],
+      [-13, -43, 4, 8, 4],
+    ],
+  },
+  malastare: {
+    name: 'Dug methane refinery',
+    spawn: [-27, 32],
     exit: [28, 31],
     nodes: [
-      [-26, -17],
-      [27, -14],
+      [-25, -18],
+      [27, -15],
       [0, -44],
     ],
     walls: [
-      [0, -8, 22, 29, 7],
-      [-20, 9, 11, 6, 3],
-      [23, -34, 11, 9, 5],
+      [0, 0, 18, 34, 5],
+      [-31, 9, 9, 6, 4],
+      [25, -34, 13, 5, 7],
+      [-9, -33, 6, 16, 4],
     ],
   },
   kamino: {
@@ -374,7 +454,8 @@ export function createLayout(id, variant = 0) {
         }
       }
   }
-  const reserved = [spawn, exit, [spawn[0], spawn[1] - 6], ...nodes];
+  const uplink = source.uplink ? point(source.uplink) : [spawn[0], spawn[1] - 6];
+  const reserved = [spawn, exit, uplink, ...nodes];
   const covers = [];
   for (let i = 0; i < 20; i++) {
     const x = Math.round((random() - 0.5) * 68),
@@ -396,7 +477,7 @@ export function createLayout(id, variant = 0) {
     christophsis: ['West crystal avenue', 'East transit court', 'Shield district'],
     umbara: ['Lower ridge', 'Dark switchback', 'Upper ridge'],
     ryloth: ['Village approach', 'Canyon fork', 'Sandstone pass'],
-    kashyyyk: ['West buttress', 'Wroshyr clearing', 'Canopy footpath'],
+    kashyyyk: ['West longhouse', 'Suspended village', 'High canopy lookout'],
     dathomir: ['Broken cloister', 'Nightsister shrine', 'Refuge gate'],
     ilum: ['West ice gallery', 'Kyber chamber', 'Frozen passage'],
     serenno: ['West garden', 'Palace terrace', 'Archive gate'],
@@ -405,7 +486,10 @@ export function createLayout(id, variant = 0) {
     anaxes: ['West loading lane', 'East loading lane', 'Foundry gate'],
     'skako-minor': ['Pipe service lane', 'Refinery manifold', 'Cooling works'],
     mandalore: ['West alley', 'Plaza approach', 'Transit gate'],
-    rishi: ['Coastal rocks', 'Outpost perimeter', 'Landing beacon'],
+    rodia: ['Swamp pump island', 'Dome-city access', 'Mangrove transmitter'],
+    utapau: ['West service gantry', 'Droid staging platform', 'Sinkhole control deck'],
+    naboo: ['West garden court', 'Eastern colonnade', 'Palace terrace'],
+    malastare: ['West fuel pump', 'Pipeline exchange', 'Refinery terminal'],
     kamino: ['West storm deck', 'East landing pad', 'Cloning tower approach'],
     'cato-neimoidia': ['West suspended court', 'East bank span', 'Vault bridge'],
     mygeeto: ['West bank crossing', 'East tram bridge', 'Northern interchange'],
@@ -419,7 +503,8 @@ export function createLayout(id, variant = 0) {
     spawn,
     exit,
     nodes,
-    uplink: [spawn[0], spawn[1] - 6],
+    uplink,
+    heading: (source.heading || 0) * (mirrored ? -1 : 1),
     walls,
     decks,
     covers,

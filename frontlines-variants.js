@@ -1,6 +1,8 @@
+import { cloneVariants, stepClone, cloneAttack } from './frontlines-clones.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from './frontlines-models.js';
 export const enemyVariants = {
+  ...cloneVariants,
   commander: {
     base: 'droid',
     name: 'OOM command droid',
@@ -170,6 +172,10 @@ function beam(api, origin, target, colour, duration = 0.6) {
 }
 export function stepEnemyVariant(enemy, dt, api) {
   const id = enemy.variant;
+  if (cloneVariants[id]) {
+    stepClone(enemy, dt, api);
+    return;
+  }
   if (!id) return;
   enemy.tacticClock -= dt;
 
@@ -269,6 +275,7 @@ export function stepEnemyVariant(enemy, dt, api) {
   }
 }
 export function variantAttack(enemy, origin, aim, api) {
+  if (cloneVariants[enemy.variant]) return cloneAttack(enemy, origin, aim, api);
   const id = enemy.variant;
   if (!['sniper-droideka', 'crab', 'geonosian', 'mining', 'fallen-anakin', 'assassin'].includes(id))
     return false;

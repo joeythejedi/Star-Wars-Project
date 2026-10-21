@@ -82,8 +82,11 @@ export function createVolcano(scene, planet) {
     [-20, -10],
     [20, -18],
     [0, -42],
-  ])
-    scene.add(new THREE.PointLight('#ff6c20', 22, 48, 2)).position.set(x, -3, z);
+  ]) {
+    const light = new THREE.PointLight('#ff6c20', 22, 48, 2);
+    light.position.set(x, -3, z);
+    scene.add(light);
+  }
   const skiffs = [];
   for (let i = 0; i < 3; i++) {
     const root = new THREE.Group();

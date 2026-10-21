@@ -1,11 +1,24 @@
+import { buildGrievous, animateGrievous } from './frontlines-grievous.js';
 import { heroes } from './frontlines-heroes.js';
 import { buildHero } from './frontlines-models.js';
 import { createEnemy } from './frontlines-enemies.js';
 
 export function createActor(kind, scene) {
+  if (kind === 'grievous') return buildGrievous(scene);
   return heroes[kind] ? buildHero(kind, scene) : createEnemy(kind, scene);
 }
-export function animateActor(actor, time, moving, attacking = 0, guarding = false) {
+export function animateActor(
+  actor,
+  time,
+  moving,
+  attacking = 0,
+  guarding = false,
+  reloadProgress = -1
+) {
+  if (actor.kind === 'grievous') {
+    animateGrievous(actor, time, moving, attacking, guarding);
+    return;
+  }
   if (actor.kind === 'droideka') {
     actor.root.userData.wheel.visible = actor.rolling;
     actor.root.userData.wheel.rotation.x = -time * 9;
@@ -63,4 +76,40 @@ export function animateActor(actor, time, moving, attacking = 0, guarding = fals
       ? -0.65
       : 0;
   if (actor.isForce && !attacking && !guarding) actor.arms[1].rotation.z = -0.35;
+  if (actor.powerCell) {
+    const smooth = (t) => {
+      t = Math.max(0, Math.min(1, t));
+      return t * t * (3 - 2 * t);
+    };
+    const kick = attacking > 0 ? Math.exp(-(1 - attacking) * 10) : 0;
+    const breathing = Math.sin(time * 2.8) * 0.012;
+    const sight = guarding ? 1.08 : 0.95;
+    actor.arms[1].rotation.set(sight + kick * 0.19 + breathing, 0, -kick * 0.035);
+    actor.arms[0].rotation.set(
+      actor.kind === 'rex' ? 0.92 : -stride * 0.35,
+      0,
+      actor.kind === 'rex' ? 0.62 : 0
+    );
+    actor.weapon.rotation.set(-sight + kick * 0.09, 0, 0);
+    actor.weapon.position.set(0, -0.74, -0.06 + kick * 0.065);
+    actor.body.rotation.x = -kick * 0.025;
+    actor.powerCell.position.set(0, -0.12, 0.01);
+    actor.powerCell.visible = true;
+    actor.muzzleFlash.visible = attacking > 0.74 && reloadProgress < 0;
+    if (reloadProgress >= 0) {
+      const t = Math.min(1, reloadProgress);
+      const lower = smooth(t / 0.18) * (1 - smooth((t - 0.78) / 0.22));
+      const remove = smooth((t - 0.2) / 0.17);
+      const insert = smooth((t - 0.53) / 0.2);
+      const cellTravel = remove * (1 - insert);
+      const seat = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 0.72) / 0.12)));
+      actor.arms[1].rotation.set(sight - lower * 0.55 + seat * 0.05, 0, -lower * 0.15);
+      actor.weapon.rotation.set(-sight + lower * 0.45, lower * 0.2, lower * 0.3);
+      actor.arms[0].rotation.set(lower * 1.05, 0, lower * 0.85);
+      actor.elbows[0].rotation.x = -lower * 0.75;
+      actor.powerCell.position.set(-cellTravel * 0.22, -0.12 - cellTravel * 0.3, 0.01);
+      actor.powerCell.visible = t < 0.4 || t > 0.51;
+      actor.muzzleFlash.visible = false;
+    }
+  }
 }

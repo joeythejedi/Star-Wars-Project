@@ -89,5 +89,15 @@
     "height": 1005,
     "kind": "Community virtual-card illustration; artwork credited on card to Adam Fisher",
     "rights": "Card states image courtesy of Adam Fisher and artwork neither affiliated with nor endorsed by Lucasfilm Ltd. No open image licence established. Original file retained unmodified; CSS presents the illustration region."
+  },
+  {
+    "hero": "plo",
+    "file": "assets/portraits/plo.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/58.imageset/58.jpg",
+    "sha256": "dc4d9a6e7ee4f19a9016bc2281d8efbf53f1e6e3a699e6f94f102b85251c2c14",
+    "kind": "Live-action Plo Koon promotional portrait",
+    "width": 960,
+    "height": 960,
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence established. Original file retained unmodified."
   }
 ]

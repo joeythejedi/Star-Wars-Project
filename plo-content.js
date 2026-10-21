@@ -47,15 +47,15 @@ export const ploChapters = [
     ...base,
     id: 'plo-rishi',
     act: 'I',
-    location: 'RISHI',
+    location: 'RODIA',
     title: 'The brothers’ signal',
     mode: 'sabotage',
     objective: 'Disable three signal jammers and reopen the rescue frequency.',
     era: '22 BBY · Original Wolfpack rescue',
     briefing:
-      'A damaged Republic transport broadcasts from the coastal outpost perimeter. Open its rescue channel before commando droids triangulate the signal. This side encounter is separate from Hevy’s established sacrifice at Rishi Station.',
+      'A damaged Republic transport broadcasts from a raised medical outpost on Rodia. Open its rescue channel before commando droids triangulate the signal. This original rescue takes place on Rodia’s swamp walkways, outside the dome city.',
     victory:
-      'The rescue frequency opens. A Wolfpack shuttle retrieves the crew; Hevy’s sacrifice elsewhere on Rishi is not undone.',
+      'The rescue frequency opens. A Wolfpack shuttle retrieves the crew; the evacuation does not change the wider war.',
   },
   {
     ...base,

@@ -29,7 +29,6 @@ export function createPlanetIdentity(scene, planet, obstacles, arrangement = lay
     'mygeeto',
     'saleucami',
     'ryloth',
-    'rishi',
     'anaxes',
     'cato-neimoidia',
   ];
@@ -254,7 +253,7 @@ export function createPlanetIdentity(scene, planet, obstacles, arrangement = lay
       const x = (i % 2 ? -1 : 1) * (30 + random() * 35),
         z = -60 + random() * 110,
         h = 45 + random() * 30;
-      trunk(x, z, h, 4 + random() * 2, bark);
+      mesh(new THREE.CylinderGeometry(4, 6, h + 50, 12), bark, solid, x, -25, z);
       for (let j = 0; j < 5; j++) {
         const a = j * 1.3;
         rod(soft, bark, [x, 5, z], [x + Math.sin(a) * 10, 0.1, z + Math.cos(a) * 10], 1, 0.25);
@@ -316,8 +315,9 @@ export function createPlanetIdentity(scene, planet, obstacles, arrangement = lay
     const ice = material('#93bdce', { metalness: 0.28, roughness: 0.25 }),
       glow = material('#5dcbf2', { emissive: '#277baf', emissiveIntensity: 0.7 });
     for (let i = 0; i < 28; i++) {
-      const x = (i % 2 ? -1 : 1) * (30 + random() * 20),
+      const x = (i % 2 ? -1 : 1) * (64 + random() * 20),
         z = -60 + random() * 110;
+      // Tall scenery stays outside the playable cave and objective approaches.
       mesh(sculpt(5 + random() * 6, 22 + random() * 15, 7), ice, solid, x, 8, z);
       for (let j = 0; j < 3; j++) {
         const crystal = mesh(
@@ -331,9 +331,41 @@ export function createPlanetIdentity(scene, planet, obstacles, arrangement = lay
         crystal.rotation.z = (j - 1) * 0.3;
       }
     }
+    // Interior crystals share their visible bounds with movement collision.
+    for (let i = 0; i < 24; i++) {
+      const x = (i % 2 ? -1 : 1) * (12 + random() * 32),
+        z = -49 + random() * 82,
+        radius = 0.7 + random() * 0.6,
+        height = 2.5 + random() * 2;
+      if (
+        avoid(x, z) ||
+        obstacles.some(
+          (o) => Math.abs(x - o.x) < o.w + radius + 2 && Math.abs(z - o.z) < o.d + radius + 2
+        )
+      )
+        continue;
+      const crystal = mesh(
+        new THREE.ConeGeometry(radius, height, 6),
+        glow,
+        solid,
+        x,
+        height / 2,
+        z
+      );
+      crystal.geometry.computeBoundingBox();
+      const bounds = crystal.geometry.boundingBox;
+      obstacles.push({
+        x,
+        z,
+        w: Math.max(Math.abs(bounds.min.x), bounds.max.x),
+        d: Math.max(Math.abs(bounds.min.z), bounds.max.z),
+        h: height,
+        ice: true,
+      });
+    }
     for (let i = 0; i < 8; i++) {
       const a = mesh(
-        new THREE.TorusGeometry(23, 4, 10, 32, Math.PI),
+        new THREE.TorusGeometry(58, 4, 10, 32, Math.PI),
         ice,
         solid,
         0,
@@ -440,34 +472,6 @@ export function createPlanetIdentity(scene, planet, obstacles, arrangement = lay
           box(soft, shade, [1.3, 2.6, 0.03], [x - side * 6, 1.3, z + 8.55]);
         }
       }
-  }
-  if (planet.id === 'rishi') {
-    const stone = wornMaterial('#777d6c'),
-      steel = material('#768589', { metalness: 0.5 });
-    for (const side of [-1, 1])
-      for (let i = 0; i < 8; i++)
-        mesh(
-          sculpt(6 + random() * 5, 12 + random() * 12),
-          stone,
-          solid,
-          side * (36 + random() * 25),
-          3,
-          -62 + i * 14
-        );
-    box(solid, steel, [18, 8, 12], [-39, 4, -16]);
-    box(solid, dark, [12, 1, 0.1], [-39, 6, -9.9]);
-    rod(solid, steel, [-39, 8, -16], [-39, 18, -16], 0.12);
-    const dish = mesh(new THREE.SphereGeometry(2.5, 20, 12, 0, Math.PI), steel, soft, -39, 18, -16);
-    dish.rotation.x = 0.8;
-    const sea = mesh(
-      new THREE.PlaneGeometry(100, 260),
-      material('#527c8c', { metalness: 0.65, roughness: 0.3 }),
-      soft,
-      95,
-      -3,
-      0
-    );
-    sea.rotation.x = -Math.PI / 2;
   }
   if (planet.id === 'anaxes') {
     const factory = material('#8d9295', { metalness: 0.45 }),

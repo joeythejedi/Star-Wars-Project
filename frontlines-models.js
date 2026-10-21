@@ -511,7 +511,7 @@ export function buildHero(kind, scene) {
   const weapon = new THREE.Group();
   arms[1].add(weapon);
   weapon.position.set(0, -0.74, -0.06);
-  let blade;
+  let blade, muzzleFlash, powerCell;
   const silver = material('#959c9f', { metalness: 0.85, roughness: 0.25 });
   if (heroes[kind].force && heroes[kind].weapon !== 'lightning') {
     rod(weapon, silver, [0, 0, 0.13], [0, 0, -0.2], 0.045);
@@ -546,6 +546,33 @@ export function buildHero(kind, scene) {
     box(weapon, black, [0.06, 0.05, 0.18], [0, 0.12, -0.12]);
     // Rex's second DC-17 stays holstered until a dedicated dual-wield stance exists.
     box(body, black, [0.12, 0.3, 0.13], [-0.31, 0.9, 0.01]);
+  }
+  if (!heroes[kind].force) {
+    muzzleFlash = mesh(
+      new THREE.SphereGeometry(0.09, 8, 6),
+      new THREE.MeshBasicMaterial({
+        color: '#bdf5ff',
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+      weapon,
+      0,
+      0.04,
+      -0.62
+    );
+    muzzleFlash.scale.set(0.65, 0.65, 2.8);
+    muzzleFlash.visible = false;
+    muzzleFlash.userData.noCombat = true;
+    powerCell = box(weapon, silver, [0.09, 0.16, 0.1], [0, -0.12, 0.01]);
+    powerCell.userData.dynamic = true;
+    box(
+      powerCell,
+      material('#73dafa', { emissive: '#3bbfff', emissiveIntensity: 1 }),
+      [0.045, 0.025, 0.105],
+      [0, -0.025, 0]
+    );
   }
   let offhand = null;
   if (ahsoka || ventress) {
@@ -596,6 +623,37 @@ export function buildHero(kind, scene) {
       ellipsoid(arm, white, [0.16, 0.14, 0.17], [0, -0.02, 0]);
       ellipsoid(arm, white, [0.1, 0.19, 0.11], [0, -0.53, 0]);
     }
+  let forceBarrier;
+  if (plagueis) {
+    forceBarrier = mesh(
+      new THREE.SphereGeometry(1.35, 24, 16),
+      new THREE.MeshBasicMaterial({
+        color: '#ad9cff',
+        transparent: true,
+        opacity: 0.17,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+      root,
+      0,
+      1.25,
+      0
+    );
+    forceBarrier.visible = false;
+    forceBarrier.userData.noCombatCollision = true;
+    const lattice = mesh(
+      new THREE.IcosahedronGeometry(1.37, 1),
+      new THREE.MeshBasicMaterial({
+        color: '#d1c4ff',
+        transparent: true,
+        opacity: 0.3,
+        wireframe: true,
+        depthWrite: false,
+      }),
+      forceBarrier
+    );
+    lattice.castShadow = false;
+  }
   consolidateRig(body);
   addContactShadow(root);
   return {
@@ -607,6 +665,9 @@ export function buildHero(kind, scene) {
     knees,
     elbows,
     weapon,
+    muzzleFlash,
+    powerCell,
+    forceBarrier,
     kind,
     blade,
     offhand,

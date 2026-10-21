@@ -74,6 +74,104 @@ export function paintGround(context, planet) {
       context.stroke();
     }
   }
+  // Planet-specific street and soil patterns remain visible at combat distance.
+  if (planet.id === 'mandalore') {
+    context.strokeStyle = '#354d5b88';
+    context.lineWidth = 3;
+    for (let y = -64; y < 320; y += 48)
+      for (let x = -64; x < 320; x += 48) {
+        context.beginPath();
+        context.moveTo(x, y - 24);
+        context.lineTo(x + 24, y);
+        context.lineTo(x, y + 24);
+        context.lineTo(x - 24, y);
+        context.closePath();
+        context.stroke();
+      }
+  } else if (planet.id === 'muunilinst') {
+    context.strokeStyle = '#e1d6ad99';
+    context.lineWidth = 3;
+    for (let x = 12; x < 256; x += 48) {
+      context.strokeRect(x, 8, 30, 240);
+    }
+  } else if (planet.id === 'serenno') {
+    context.strokeStyle = '#617c5c88';
+    context.lineWidth = 5;
+    for (let y = 32; y < 256; y += 64)
+      for (let x = 32; x < 256; x += 64) {
+        context.beginPath();
+        context.arc(x, y, 22, 0, Math.PI * 2);
+        context.stroke();
+      }
+  } else if (planet.id === 'anaxes') {
+    context.strokeStyle = '#d4b36999';
+    context.lineWidth = 7;
+    for (let y = 24; y < 256; y += 100) {
+      context.beginPath();
+      context.moveTo(0, y);
+      context.lineTo(256, y);
+      context.stroke();
+    }
+  } else if (planet.id === 'skako-minor') {
+    context.fillStyle = '#304c3b77';
+    for (let x = 0; x < 256; x += 12) context.fillRect(x, 0, 5, 256);
+  } else if (planet.id === 'christophsis') {
+    context.strokeStyle = '#90c5ccaa';
+    context.lineWidth = 2;
+    for (let i = 0; i < 24; i++) {
+      const x = random() * 256,
+        y = random() * 256;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x + 25, y + 35);
+      context.lineTo(x + 8, y + 65);
+      context.stroke();
+    }
+  } else if (planet.id === 'dathomir') {
+    context.strokeStyle = '#a1746b66';
+    context.lineWidth = 2;
+    for (let i = 0; i < 12; i++) {
+      context.beginPath();
+      context.arc(random() * 256, random() * 256, 10 + random() * 23, 0, Math.PI * 1.5);
+      context.stroke();
+    }
+  } else if (planet.id === 'felucia') {
+    context.strokeStyle = '#b5c47977';
+    context.lineWidth = 3;
+    for (let i = 0; i < 25; i++) {
+      context.beginPath();
+      context.arc(random() * 256, random() * 256, 5 + random() * 13, 0, Math.PI * 2);
+      context.stroke();
+    }
+  } else if (planet.id === 'saleucami') {
+    context.strokeStyle = '#716d4e88';
+    context.lineWidth = 2;
+    for (let i = 0; i < 90; i++) {
+      const x = random() * 256,
+        y = random() * 256;
+      context.beginPath();
+      context.moveTo(x, y);
+      context.lineTo(x - 3, y - 8);
+      context.moveTo(x, y);
+      context.lineTo(x + 4, y - 6);
+      context.stroke();
+    }
+  } else if (planet.id === 'malastare') {
+    for (let i = 0; i < 25; i++) {
+      context.fillStyle = i % 2 ? '#2f392c88' : '#9d9d4166';
+      context.beginPath();
+      context.ellipse(
+        random() * 256,
+        random() * 256,
+        5 + random() * 15,
+        3 + random() * 7,
+        random() * 6,
+        0,
+        Math.PI * 2
+      );
+      context.fill();
+    }
+  }
   for (let i = 0; i < 6000; i++) {
     context.fillStyle = i % 2 ? '#ffffff16' : '#00000012';
     context.fillRect(random() * 256, random() * 256, 1, 1);

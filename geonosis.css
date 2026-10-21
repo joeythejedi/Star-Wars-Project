@@ -593,3 +593,22 @@ header > span {
   font-size: 11px;
   min-height: 14px;
 }
+
+img[src$='portraits/plo.jpg'] {
+  object-view-box: inset(15% 2% 25% 45%);
+  object-position: 77% 25%;
+}
+
+.enemy-reference summary {
+  cursor: pointer;
+  color: #d6c4a5;
+  font-size: 13px;
+  margin: 12px 0;
+}
+#ability-detail,
+#combat-difficulty-detail {
+  font-size: 12px;
+  color: #d2c8b8;
+  border-left: 2px solid #bba174;
+  padding-left: 12px;
+}

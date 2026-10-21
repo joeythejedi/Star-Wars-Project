@@ -1,3 +1,4 @@
+import { cloneVariants, buildCloneEnemy } from './frontlines-clones.js';
 import { enemyVariants, decorateVariant } from './frontlines-variants.js';
 import { buildHero } from './frontlines-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -416,6 +417,7 @@ function createBaseEnemy(kind, scene) {
 }
 
 export function createEnemy(kind, scene) {
+  if (cloneVariants[kind]) return buildCloneEnemy(kind, scene);
   const variant = enemyVariants[kind];
   let enemy;
   if (kind === 'fallen-anakin') {

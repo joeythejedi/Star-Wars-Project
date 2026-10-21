@@ -3,7 +3,7 @@ import { stepEnemyVariant, variantAttack, enemyVariants } from './frontlines-var
 import { createWorldFeatures } from './frontlines-features.js';
 import { createTacticalMap } from './frontlines-map.js';
 import { layout } from './frontlines-layout.js';
-import { getDifficulty } from './campaign.js';
+import { battleDifficulties, getBattleDifficulty } from './frontlines-difficulty.js';
 import {
   isStoryRequest,
   isFreeplayRequest,
@@ -128,12 +128,40 @@ function boot({
     parryWindow = 0,
     parryRecovery = 0;
   let heroLevel = 0,
-    maxHp = 100;
+    maxHp = 100,
+    regenDelay = 0,
+    grievousDefense = 0;
   let storyRunActive = false,
-    difficulty = isFreeplayRequest
-      ? getDifficulty(new URLSearchParams(location.search).get('difficulty') || 'story')
-      : { incoming: 1, enemyHealth: 1, enemySpeed: 1, deadline: 1 },
+    difficulty = getBattleDifficulty('hard'),
     combatStats = { shots: 0, hits: 0, damageTaken: 0, parries: 0 };
+  const battleParams = new URLSearchParams(location.search);
+  let savedBattleDifficulty = '';
+  try {
+    savedBattleDifficulty = localStorage.getItem('outer-rim-3d-difficulty') || '';
+  } catch {}
+  difficulty = getBattleDifficulty(
+    battleParams.get('combatDifficulty') ||
+      savedBattleDifficulty ||
+      (isStoryRequest ? storyState?.progress?.difficulty : battleParams.get('difficulty')) ||
+      'hard'
+  );
+  $('combat-difficulty').innerHTML = battleDifficulties
+    .map((d) => `<option value="${d.id}">${d.name}</option>`)
+    .join('');
+  $('combat-difficulty').value = difficulty.id;
+  function describeDifficulty() {
+    $('combat-difficulty-detail').textContent =
+      `${difficulty.description}. Applies to 3D combat; campaign lives stay as selected.`;
+  }
+  $('combat-difficulty').onchange = () => {
+    difficulty = getBattleDifficulty($('combat-difficulty').value);
+    try {
+      localStorage.setItem('outer-rim-3d-difficulty', difficulty.id);
+    } catch {}
+    describeDifficulty();
+    select(hero);
+  };
+  describeDifficulty();
   let mission = storyDeployment ? { ...storyDeployment } : operation(currentPlanet, hero),
     jumps = 0;
   actor.flipElapsed = null;
@@ -187,7 +215,7 @@ function boot({
     return (
       relays.every((relay) => !relay.active) &&
       commander &&
-      !enemies.some((enemy) => enemy.kind === 'boss' && !enemy.dead)
+      !enemies.some((enemy) => (enemy.kind === 'boss' || enemy.objectiveBoss) && !enemy.dead)
     );
   }
   function updateMarkers() {
@@ -317,6 +345,27 @@ function boot({
     }
     enemies.length = bolts.length = effects.length = 0;
   }
+  function placeAtSpawn() {
+    const [x, z] = layout.spawn;
+    const safe = (a, b) =>
+      terrain.floorAt(a, b, 1) !== null &&
+      !blocked(a, b, 0.6, 0) &&
+      Math.hypot(a - layout.exit[0], b - layout.exit[1]) >= 12;
+    let destination = safe(x, z) ? [x, z] : null;
+    // Keep retries and mirrored layouts on a clear, supported part of the landing deck.
+    for (let radius = 1; !destination && radius <= 12; radius++) {
+      for (let angle = -Math.PI / 2; angle < Math.PI * 1.5; angle += Math.PI / 8) {
+        const a = x + Math.cos(angle) * radius,
+          b = z + Math.sin(angle) * radius;
+        if (safe(a, b)) {
+          destination = [a, b];
+          break;
+        }
+      }
+    }
+    if (!destination) throw new Error('No safe landing point is available for this map.');
+    actor.root.position.set(destination[0], terrain.floorAt(...destination), destination[1]);
+  }
   function select(next) {
     hero = (isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next;
     profile = heroes[hero];
@@ -327,13 +376,17 @@ function boot({
     uplink.visible = mission.mode === 'defence';
     releaseActor(actor);
     actor = createActor(hero, scene);
-    actor.root.position.set(layout.spawn[0], 0, layout.spawn[1]);
+    placeAtSpawn();
     document.querySelectorAll('[data-hero]').forEach((button) => {
       const selected = button.dataset.hero === hero;
       button.classList.toggle('selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
     $('deploy').textContent = `Deploy as ${profile.short} →`;
+    $('ability-detail').textContent =
+      profile.abilityDescription ||
+      `E — ${profile.ability}: costs ${profile.cost} energy; ${profile.cooldown}-second cooldown.`;
+    $('pause-ability').textContent = $('ability-detail').textContent;
     let completed = false;
     try {
       completed = !!JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}')[
@@ -342,7 +395,7 @@ function boot({
     } catch {}
     $('mission-title').textContent = `${mission.title}${completed ? ' · COMPLETED' : ''}`;
     $('mission-copy').textContent =
-      `${currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : `${mission.verb} at three marked locations${mission.mode === 'assault' ? ', then defeat the MagnaGuard commander' : ''}.`}${mission.deadline ? ' Sabotage must finish within four minutes.' : ''} Then extract to the gunship.${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
+      `${currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : `${mission.verb} at three marked locations${mission.mode === 'assault' ? `, then defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}` : ''}.`}${mission.deadline ? ' Sabotage must finish within four minutes.' : ''} Then extract to the gunship.${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
     if (isStoryRequest) {
       $('mission-title').textContent = storyChapter?.title || 'Unavailable chapter';
       $('mission-copy').textContent =
@@ -394,9 +447,7 @@ function boot({
           storyRunActive = false;
         }
         const context = beginStory();
-        difficulty = context.difficulty;
         heroLevel = context.level;
-        maxHp = 100 + heroLevel * 8;
         storyRunActive = true;
       } catch (error) {
         state = 'menu';
@@ -421,7 +472,9 @@ function boot({
     fieldPosition = null;
     lurePoint = null;
     select(hero);
+    maxHp = Math.round((100 + heroLevel * 8) * difficulty.health);
     hp = maxHp;
+    regenDelay = grievousDefense = 0;
     energy = uplinkHP = 100;
     $('health').max = maxHp;
     ammo = 24;
@@ -433,7 +486,7 @@ function boot({
     jumpBuffer = 0;
     recoil = 0;
     noticeTime = 0;
-    yaw = 0;
+    yaw = layout.heading;
     pitch = 0.12;
     wave = 0;
     waveDelay = 2;
@@ -465,6 +518,7 @@ function boot({
       }
     }
     requestPointer();
+    camera.position.copy(actor.root.position).add(new THREE.Vector3(0.4, 2.7, 6.4));
     updateCamera(1);
     update(0);
   }
@@ -532,7 +586,7 @@ function boot({
     $('result-label').textContent = won ? 'OPERATION COMPLETE' : 'OPERATION LOST';
     $('result-title').textContent = won ? 'The gunship is waiting.' : 'The line has fallen.';
     $('result-copy').textContent =
-      `${reason} ${kills} droids neutralised · ${Math.floor(elapsed / 60)}m ${Math.floor(elapsed % 60)}s. Retry freely or choose the other mission.`;
+      `${reason} ${kills} enemies neutralised · ${Math.floor(elapsed / 60)}m ${Math.floor(elapsed % 60)}s. Retry freely or choose the other mission.`;
     if (isFreeplayRequest && won) {
       $('result-copy').textContent = [
         storyChapter.routeOutcome,
@@ -591,7 +645,7 @@ function boot({
     if (event.repeat) return;
     if (event.code === 'KeyM') tacticalMap.toggle();
     if (event.code === 'Space' && !tryJump()) jumpBuffer = 0.14;
-    if (event.code === 'KeyR' && !profile.force) beginReload();
+    if (event.code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
     if (event.code === 'KeyE') useAbility();
   });
   addEventListener('keyup', (event) => {
@@ -671,6 +725,7 @@ function boot({
     enemy.maxHp = enemy.hp;
     enemy.cooldown = 1 + Math.random();
     enemies.push(enemy);
+    return enemy;
   }
   function pulse(position, color, size = 1) {
     const vertices = [];
@@ -702,7 +757,7 @@ function boot({
   }
   function damageEnemy(enemy, amount) {
     if (enemy.dead) return;
-    amount *= powerBoost > 0 ? 1.35 : 1;
+    amount *= difficulty.damage * (powerBoost > 0 ? 1.35 : 1);
     combatStats.hits++;
     if (enemy.shield > 0) {
       enemy.shield = Math.max(0, enemy.shield - amount);
@@ -737,6 +792,10 @@ function boot({
   }
   function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
+    if (grievousDefense > 0) {
+      combatNotice('WHIRLING DEFENSE · INVULNERABLE');
+      return 'absorbed';
+    }
     if (
       !bypassGuard &&
       shelterTime > 0 &&
@@ -746,6 +805,13 @@ function boot({
       energy = Math.min(100, energy + amount * 0.25);
       combatNotice('FORCE SHELTER · ABSORBED');
       return 'absorbed';
+    }
+    if (!bypassGuard && hero === 'plagueis' && aiming && !keys.has('KeyF') && energy > 0) {
+      const absorbed = Math.min(amount, energy / 0.7);
+      energy = Math.max(0, energy - absorbed * 0.7);
+      amount -= absorbed;
+      combatNotice(energy > 0 ? 'FORCE BARRIER · ABSORBED' : 'FORCE BARRIER · ENERGY DEPLETED');
+      if (amount <= 0) return 'absorbed';
     }
     const guarding = !!actor.blade && (aiming || ward > 0) && !keys.has('KeyF') && energy > 1;
     const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
@@ -785,6 +851,7 @@ function boot({
         : 1);
     combatStats.damageTaken += amount;
     hp -= amount;
+    regenDelay = 5;
     hurt = 0.5;
     if (hp <= 0)
       finish(
@@ -795,7 +862,10 @@ function boot({
       );
   }
   function beginReload() {
-    if (reload <= 0 && ammo < 24) reload = 1.65;
+    if (!(profile.force || profile.melee) && reload <= 0 && ammo < 24) {
+      reload = 1.65;
+      attack = 0;
+    }
   }
   function aimPoint() {
     raycaster.setFromCamera(new THREE.Vector2(0, 0), camera);
@@ -836,10 +906,10 @@ function boot({
       energy -= 2;
       cooldown = profile.swing;
       attack = 0.2;
-      lightningStrike(profile.damage * (1 + heroLevel * 0.1), 6, false);
+      lightningStrike(profile.damage * (1 + heroLevel * 0.1), profile.lightningRange, false);
       return;
     }
-    if (profile.force) {
+    if (profile.force || profile.melee) {
       cooldown = profile.swing;
       attack = 0.38;
       actor.root.rotation.y = yaw;
@@ -885,44 +955,65 @@ function boot({
   function lightningStrike(damage, range, breakShields) {
     const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.6, 0)),
       forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    const target = origin.clone().addScaledVector(forward, range),
-      vertices = [];
-    let last = origin;
-    for (let i = 1; i <= 9; i++) {
-      const t = i / 9,
-        next = origin
-          .clone()
-          .lerp(target, t)
-          .add(
+    const vertices = [];
+    const clearDistance = (point) => {
+      const delta = point.clone().sub(origin),
+        distance = delta.length();
+      raycaster.set(origin, delta.normalize());
+      raycaster.far = distance;
+      const hit = raycaster.intersectObjects(staticMeshes(), false).find((h) => h.distance > 0.2);
+      raycaster.far = Infinity;
+      return hit ? hit.distance : distance;
+    };
+    const end = origin.clone().addScaledVector(forward, range);
+    const target = origin.clone().addScaledVector(forward, Math.min(range, clearDistance(end)));
+    function arc(endpoint) {
+      let last = origin;
+      for (let i = 1; i <= 14; i++) {
+        const next = origin.clone().lerp(endpoint, i / 14);
+        if (i < 14)
+          next.add(
             new THREE.Vector3(
+              (Math.random() - 0.5) * 0.65,
               (Math.random() - 0.5) * 0.5,
-              (Math.random() - 0.5) * 0.4,
-              (Math.random() - 0.5) * 0.3
+              (Math.random() - 0.5) * 0.4
             )
           );
-      vertices.push(...last.toArray(), ...next.toArray());
-      last = next;
+        vertices.push(...last.toArray(), ...next.toArray());
+        last = next;
+      }
+    }
+    for (let i = 0; i < 3; i++) arc(target);
+    for (const enemy of enemies) {
+      const point = enemy.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+      const delta = point.clone().sub(origin),
+        distance = delta.length();
+      if (
+        enemy.dead ||
+        distance > range ||
+        forward.dot(delta.normalize()) <= 0.55 ||
+        clearDistance(point) < distance - 0.5
+      )
+        continue;
+      if (breakShields) {
+        enemy.shield = 0;
+        enemy.shieldDelay = 5;
+      }
+      damageEnemy(enemy, damage);
+      enemy.stun = 0.8;
+      arc(point);
+      pulse(point, '#a9bfff', 0.4);
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
     const beam = new THREE.LineSegments(
       geometry,
-      new THREE.LineBasicMaterial({ color: '#b2baff', transparent: true, opacity: 1 })
+      new THREE.LineBasicMaterial({ color: '#c1caff', transparent: true, opacity: 1 })
     );
     scene.add(beam);
     effects.push({ mesh: beam, life: 0.2, max: 0.2, size: 1, fixed: true });
-    for (const enemy of enemies) {
-      const delta = enemy.root.position.clone().sub(actor.root.position);
-      if (!enemy.dead && delta.length() < range && forward.dot(delta.normalize()) > 0.55) {
-        if (breakShields) {
-          enemy.shield = 0;
-          enemy.shieldDelay = 5;
-        }
-        damageEnemy(enemy, damage);
-        enemy.stun = 0.6;
-      }
-    }
   }
+
   function throwSaber() {
     const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
       target = aimPoint(),
@@ -964,6 +1055,12 @@ function boot({
     energy -= profile.cost;
     ability = profile.cooldown;
     const origin = actor.root.position.clone();
+    if (hero === 'grievous') {
+      grievousDefense = 6;
+      actor.defending = true;
+      combatNotice('WHIRLING DEFENSE · 6 SECONDS INVULNERABLE');
+      return;
+    }
     if (hero === 'plo') {
       const target = aimPoint();
       target.y = 0;
@@ -997,7 +1094,11 @@ function boot({
     }
     if (hero === 'dooku') {
       attack = 0.3;
-      lightningStrike(60, 8, true);
+      lightningStrike(
+        profile.lightningDamage * (1 + heroLevel * 0.1),
+        profile.lightningRange,
+        true
+      );
       combatNotice('FORCE LIGHTNING');
       return;
     }
@@ -1010,7 +1111,8 @@ function boot({
           enemy.stun = 1;
           hits++;
         }
-      hp = Math.min(maxHp, hp + Math.min(25, hits * 10));
+      const healed = Math.min(maxHp - hp, Math.min(25, hits * 10));
+      hp += healed;
       pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), profile.color, radius);
       if (hero === 'plagueis') {
         const ring = mesh(
@@ -1024,12 +1126,41 @@ function boot({
         ring.rotation.x = Math.PI / 2;
         effects.push({ mesh: ring, life: 0.8, max: 0.8, size: radius });
       }
-      combatNotice(profile.ability.toUpperCase());
+      combatNotice(
+        `${profile.ability.toUpperCase()} · ${hits} HIT · +${Math.round(healed)} HP${hits === 0 ? ' · MOVE CLOSER' : ''}`
+      );
       return;
     }
-    if (hero === 'obiwan') {
-      ward = 5;
-      combatNotice('SORESU WARD · FACE INCOMING FIRE');
+    if (hero === 'obiwan' || hero === 'anakin') {
+      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      let affected = 0;
+      for (const enemy of enemies) {
+        const delta = enemy.root.position.clone().sub(origin);
+        delta.y = 0;
+        const distance = delta.length();
+        if (
+          enemy.dead ||
+          distance < 0.2 ||
+          distance > (hero === 'obiwan' ? 13 : 18) ||
+          forward.dot(delta.clone().normalize()) < 0.15
+        )
+          continue;
+        const direction = delta.normalize();
+        const travel = hero === 'obiwan' ? 13 : Math.max(0, distance - 2.5);
+        if (hero === 'anakin') direction.negate();
+        enemy.shield = 0;
+        enemy.shieldDelay = 6;
+        damageEnemy(enemy, hero === 'obiwan' ? 35 : 20);
+        enemy.stun = 1.25;
+        enemy.forceMotion = {
+          velocity: direction.multiplyScalar(travel / 0.55),
+          remaining: 0.55,
+          allowFall: hero === 'obiwan',
+        };
+        affected++;
+      }
+      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#b5e7ff', hero === 'obiwan' ? 13 : 18);
+      combatNotice(`${profile.ability.toUpperCase()} · ${affected} TARGETS`);
       return;
     }
     if (hero === 'ahsoka') {
@@ -1049,20 +1180,7 @@ function boot({
       combatNotice('ACROBATIC CROSSING');
       return;
     }
-    if (profile.force) {
-      const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#b5e7ff', 7);
-      for (const enemy of enemies) {
-        const delta = enemy.root.position.clone().sub(origin);
-        if (!enemy.dead && delta.length() < 10 && facing.dot(delta.normalize()) > 0) {
-          enemy.shield = 0;
-          enemy.shieldDelay = 6;
-          damageEnemy(enemy, 45);
-          enemy.stun = 2;
-          move(enemy.root, delta.x * 3, delta.z * 3, true);
-        }
-      }
-    } else {
+    {
       const target = aimPoint();
       const delta = target.clone().sub(origin);
       if (delta.length() > 22) target.copy(origin).add(delta.normalize().multiplyScalar(22));
@@ -1116,10 +1234,10 @@ function boot({
   }
   function updateCamera(dt) {
     const p = actor.root.position;
-    const distance = !profile.force && aiming ? 4 : 6.4;
+    const distance = !(profile.force || profile.melee) && aiming ? 4 : 6.4;
     cameraTarget.set(p.x, p.y + 1.7, p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
-      !profile.force ? 0.7 : 0.4
+      !(profile.force || profile.melee) ? 0.7 : 0.4
     );
     desiredCamera
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
@@ -1143,7 +1261,7 @@ function boot({
     camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
-      aiming && !profile.force ? 48 : 62,
+      aiming && !(profile.force || profile.melee) ? 48 : 62,
       1 - Math.exp(-10 * dt)
     );
     camera.updateProjectionMatrix();
@@ -1159,6 +1277,12 @@ function boot({
         } else enemy.root.position.y -= dt * 0.4;
         if (enemy.deathTime <= 0) enemy.root.visible = false;
         continue;
+      }
+      if (enemy.forceMotion?.remaining > 0) {
+        const motion = enemy.forceMotion,
+          step = Math.min(dt, motion.remaining);
+        move(enemy.root, motion.velocity.x * step, motion.velocity.z * step, motion.allowFall);
+        motion.remaining = Math.max(0, motion.remaining - step);
       }
       if (
         !enemy.root.userData.flying &&
@@ -1370,7 +1494,12 @@ function boot({
       }
       if ((enemy.kind === 'umbaran' || enemy.kind === 'stap') && range < 22)
         move(enemy.root, Math.cos(time) * delta.z * dt * 2, -Math.cos(time) * delta.x * dt * 2);
-      animateActor(enemy, time, moving, enemy.cooldown > 1.1 ? 0.3 : 0);
+      animateActor(
+        enemy,
+        time,
+        moving,
+        enemy.faction === 'republic' ? enemy.firing / 0.15 : enemy.cooldown > 1.1 ? 0.3 : 0
+      );
     }
   }
   function updateBolts(dt) {
@@ -1462,8 +1591,8 @@ function boot({
       const active = relays.filter((r) => r.active);
       $('objective').textContent = active.length
         ? `${mission.verb} · ${3 - active.length}/3`
-        : enemies.some((e) => e.kind === 'boss' && !e.dead)
-          ? 'Defeat the MagnaGuard commander'
+        : enemies.some((e) => (e.kind === 'boss' || e.objectiveBoss) && !e.dead)
+          ? `Defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}`
           : 'Return to the gunship';
       for (const relay of active) {
         relay.ring.rotation.z += dt;
@@ -1496,22 +1625,33 @@ function boot({
       if (!active.length && !commander) {
         commander = true;
         if (mission.mode === 'assault') {
-          spawn(...layout.encounters[8], 'boss');
-          spawn(...layout.encounters[9], 'commando');
-          spawn(...layout.encounters[10], 'droid');
+          const captain = spawn(
+            ...layout.encounters[8],
+            mission.enemyFaction === 'republic' ? 'clone-commando' : 'boss'
+          );
+          captain.objectiveBoss = true;
+          if (mission.enemyFaction === 'republic') captain.hp = captain.maxHp = 340;
+          spawn(
+            ...layout.encounters[9],
+            mission.enemyFaction === 'republic' ? 'clone-arc' : 'commando'
+          );
+          spawn(
+            ...layout.encounters[10],
+            mission.enemyFaction === 'republic' ? 'clone-medic' : 'droid'
+          );
         }
       }
       if (
         commander &&
-        !enemies.some((e) => e.kind === 'boss' && !e.dead) &&
+        !enemies.some((e) => (e.kind === 'boss' || e.objectiveBoss) && !e.dead) &&
         position.distanceTo(new THREE.Vector3(layout.exit[0], 0, layout.exit[1])) < 5
       )
         finish(
           true,
-          `${mission.title} complete. The Republic secured its objective on ${currentPlanet.name}.`
+          `${mission.title} complete. Your forces secured the objective on ${currentPlanet.name}.`
         );
       $('status').textContent =
-        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - elapsed))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : 'E grenade / R reload'}`;
+        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - elapsed))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : 'E grenade / R reload'}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
       if (living === 0 && wave < mission.waves) {
@@ -1536,7 +1676,7 @@ function boot({
         ? 'Uplink transmitted · reach the gunship'
         : mission.duration
           ? `${mission.label} · ${Math.max(0, Math.ceil(mission.duration - elapsed))}s`
-          : `Protect the Republic uplink · wave ${Math.max(1, wave)}/${mission.waves}`;
+          : `Protect the uplink · wave ${Math.max(1, wave)}/${mission.waves}`;
       $('status').textContent =
         `Uplink integrity ${Math.max(0, Math.ceil(uplinkHP))}% · ${living} hostiles${living === 0 && !complete ? ` · reinforcements in ${Math.ceil(waveDelay)}s` : ''}`;
       if (position.distanceTo(uplink.position) < 4 && !complete) {
@@ -1546,11 +1686,11 @@ function boot({
           energy = Math.max(0, energy - dt * 12);
         }
       }
-      if (uplinkHP <= 0) finish(false, 'The droids destroyed the Republic uplink.');
+      if (uplinkHP <= 0) finish(false, 'Enemy forces destroyed the uplink.');
       if (complete && position.distanceTo(new THREE.Vector3(layout.exit[0], 0, layout.exit[1])) < 5)
         finish(
           true,
-          'The transmission is away. Republic reinforcements have the foundry coordinates.'
+          'The transmission is away. Allied reinforcements have the extraction coordinates.'
         );
     }
     if (
@@ -1627,6 +1767,26 @@ function boot({
   }
   function update(dt) {
     elapsed += dt;
+    grievousDefense = Math.max(0, grievousDefense - dt);
+    if (hero === 'grievous') {
+      actor.defending = grievousDefense > 0;
+      if (actor.defending)
+        for (const enemy of enemies)
+          if (!enemy.dead && enemy.root.position.distanceTo(actor.root.position) < 3.5) {
+            damageEnemy(enemy, 24 * dt);
+            enemy.stun = Math.max(enemy.stun, 0.1);
+          }
+    }
+    regenDelay = Math.max(0, regenDelay - dt);
+    if (hero === 'plagueis' && regenDelay === 0 && hp > 0) hp = Math.min(maxHp, hp + dt * 2.5);
+    if (actor.forceBarrier) {
+      const blocking = aiming && !keys.has('KeyF') && energy > 0;
+      actor.forceBarrier.visible = blocking;
+      if (blocking) {
+        energy = Math.max(0, energy - dt * 10);
+        actor.forceBarrier.material.opacity = 0.14 + Math.sin(time * 12) * 0.035;
+      }
+    }
     shelterTime = Math.max(0, shelterTime - dt);
     fieldWard = Math.max(0, fieldWard - dt);
     powerBoost = Math.max(0, powerBoost - dt);
@@ -1648,7 +1808,7 @@ function boot({
     hurt = Math.max(0, hurt - dt);
     energy = Math.min(100, energy + dt * (aiming && profile.force ? 1 : 5));
     if (reload > 0) {
-      reload -= dt;
+      reload = Math.max(0, reload - dt);
       if (reload <= 0) ammo = 24;
     }
     const working = keys.has('KeyF');
@@ -1712,8 +1872,9 @@ function boot({
       actor,
       time,
       working ? 0 : moving,
-      attack / (profile.force ? 0.38 : 0.15),
-      (aiming || ward > 0) && !working
+      attack / (profile.force || profile.melee ? 0.38 : 0.15),
+      (aiming || ward > 0) && !working,
+      reload > 0 ? 1 - reload / 1.65 : -1
     );
     if (actor.flipElapsed !== null && actor.flipElapsed !== undefined) {
       actor.flipElapsed += dt;
@@ -1745,7 +1906,7 @@ function boot({
     updateCamera(dt);
     updateMarkers();
     tacticalMap.update(actor.root.position, yaw, relays, uplink, mission.mode, readyToExtract());
-    $('hero-name').textContent = profile.name.toUpperCase();
+    $('hero-name').textContent = `${profile.name.toUpperCase()} · ${difficulty.name.toUpperCase()}`;
     $('health').value = Math.max(0, hp);
     $('health-label').textContent = `${Math.max(0, Math.ceil(hp))} HP`;
     $('resource-name').textContent = profile.force ? 'FORCE' : 'ABILITY ENERGY';
@@ -1762,9 +1923,9 @@ function boot({
     ]
       .filter(Boolean)
       .join(' · ');
-    $('combat-state').textContent = !profile.force
+    $('combat-state').textContent = !(profile.force || profile.melee)
       ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ready`}`
-      : `${ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ready`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? 'SABER READY' : 'FORCE READY'}`;
+      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ready`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? 'SABER READY' : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
     $('reticle').classList.toggle('hit', hitTime > 0);
     $('damage').style.opacity = String(hurt * 0.65);
   }
@@ -1774,10 +1935,10 @@ function boot({
     time += dt;
     if (state === 'playing') update(dt);
     if (state === 'menu') {
-      actor.root.position.set(layout.spawn[0], 0, layout.spawn[1]);
       animateActor(actor, time, 0);
-      camera.position.set(layout.spawn[0] + 11, 6, layout.spawn[1] + 8);
-      camera.lookAt(layout.spawn[0], 1.5, layout.spawn[1] - 9);
+      const landing = actor.root.position;
+      camera.position.set(landing.x + 11, landing.y + 6, landing.z + 8);
+      camera.lookAt(landing.x, landing.y + 1.5, landing.z - 9);
     }
     if (state === 'playing' || state === 'menu') {
       dust.rotation.y += dt * 0.008;

@@ -1,3 +1,4 @@
+import { grievousHero, grievousChapters } from './grievous-content.js';
 import { ploHero, ploChapters, mustafarChapter } from './plo-content.js';
 import { showcaseRoutes } from './showcase.js';
 import { specialChapters } from './special-content.js';
@@ -128,6 +129,7 @@ export function missionDeadline(mission, difficultyId) {
 }
 // Campaign chronology, one-time progression, and persistent consequences.
 export const heroes = [
+  grievousHero,
   ploHero,
   {
     id: 'obiwan',
@@ -264,6 +266,7 @@ export const heroes = [
   },
 ];
 export const chapters = [
+  ...grievousChapters,
   ...ploChapters,
   {
     id: 'geonosis',
@@ -927,7 +930,7 @@ chapters.push(
     act: 'I',
     location: 'SERENNO PRIVATE ARCHIVE',
     title: 'The count keeps his secrets',
-    enemy: 'Intruding Republic probe droids',
+    enemy: 'Republic clone archive-raiding team',
     reward: 3,
     backdrop: 'vault',
     relayPoints: [
@@ -937,7 +940,7 @@ chapters.push(
     ],
     era: 'Early war · Original Separatist side operation',
     briefing:
-      'An original intrusion threatens Dooku’s private supply records. Disable three compromised archive nodes and leave before the Republic probes transmit their findings. Your saber is precise; lightning only reaches opponents in front of you.',
+      'An original intrusion threatens Dooku’s private supply records. Disable three compromised archive nodes and leave before the Republic clone raiding team transmits its findings. Your saber is precise; lightning only reaches opponents in front of you.',
     victory:
       'The local archive is secured. The hidden identity of Darth Sidious remains concealed in the wider war.',
   },
@@ -2196,6 +2199,13 @@ export function storyConsequences(progress) {
       status: 'Darth Vader',
       detail:
         'Defeated on Mustafar and later survives in the suit of Darth Vader. The duel does not kill him.',
+    });
+  if (progress.completed.includes('grievous-utapau'))
+    facts.push({
+      name: 'General Grievous',
+      status: 'Dead',
+      detail:
+        'Killed by Obi-Wan Kenobi on Utapau. Completing the local encounter does not change his death.',
     });
   return facts;
 }

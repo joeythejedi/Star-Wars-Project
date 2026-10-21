@@ -39,16 +39,22 @@ export function createTerrain(scene, planet, arrangement = layout) {
   };
   if (!elevated) return { floorAt, elevated, obstacles, addSurface, removeSurface, animate() {} };
   const deck = wornMaterial(
-      kamino
-        ? '#a1b4c0'
-        : planet.id === 'mustafar'
-          ? '#514a43'
-          : planet.id === 'teth'
-            ? '#a78f7d'
-            : '#7f827a',
+      planet.id === 'kashyyyk'
+        ? '#735335'
+        : planet.id === 'naboo'
+          ? '#c6b797'
+          : planet.id === 'rodia'
+            ? '#60806c'
+            : kamino
+              ? '#a1b4c0'
+              : planet.id === 'mustafar'
+                ? '#514a43'
+                : planet.id === 'teth'
+                  ? '#a78f7d'
+                  : '#7f827a',
       planet.id === 'teth' ? 0.05 : 0.55
     ),
-    dark = material('#374b59', { metalness: 0.65 }),
+    dark = material(planet.id === 'kashyyyk' ? '#463626' : '#374b59', { metalness: 0.65 }),
     white = wornMaterial('#d4dcdf', 0.35),
     light = material(planet.id === 'mustafar' ? '#ff9a4a' : '#b3e5ef', {
       emissive: planet.id === 'mustafar' ? '#ff6522' : '#72b9da',
@@ -78,7 +84,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
     } else box(group, deck, [surface.w, 1, surface.d], [surface.x, -0.53, surface.z]);
     if (!circular(surface))
       box(group, dark, [surface.w + 0.15, 0.16, surface.d + 0.15], [surface.x, -0.9, surface.z]);
-    for (let z = -surface.d / 2 + 2; z < surface.d / 2; z += 3) {
+    for (let z = -surface.d / 2 + 2; z < surface.d / 2; z += planet.id === 'kashyyyk' ? 0.65 : 3) {
       const width = circular(surface)
         ? surface.w * Math.sqrt(1 - (z / (surface.d / 2)) ** 2)
         : surface.w;

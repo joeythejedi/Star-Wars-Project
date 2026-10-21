@@ -1,3 +1,4 @@
+import { cloneVariants, cloneRosterFor } from './frontlines-clones.js';
 import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
@@ -171,16 +172,17 @@ export const planets = [
     story: 'Hold a captured relay against Umbaran counterattacks in the luminous darkness.',
   },
   {
-    id: 'rishi',
-    name: 'Rishi',
-    biome: 'coast',
-    sky: '#89b6be',
-    ground: '#87916a',
-    title: 'Listening post',
-    rex: 'All stations alert',
-    mode: 'defence',
-    foes: ['commando', 'droid', 'sniper'],
-    story: 'Keep an outer-rim warning station transmitting while infiltrators close in.',
+    id: 'rodia',
+    name: 'Rodia',
+    biome: 'marsh',
+    sky: '#71996d',
+    ground: '#506644',
+    title: 'Dome city blackout',
+    rex: 'Swamp relay rescue',
+    mode: 'sabotage',
+    foes: ['assassin', 'probe', 'heavy'],
+    hazard: 'gas',
+    story: 'Cross raised walkways over green swamp water to restore the dome-city relay network.',
   },
   {
     id: 'ryloth',
@@ -256,6 +258,48 @@ export const planets = [
     story: 'Sever the foundry control network before it redirects its production to the enemy.',
   },
 ];
+planets.push(
+  {
+    id: 'utapau',
+    name: 'Utapau',
+    biome: 'sinkhole',
+    sky: '#bda78e',
+    ground: '#8b745d',
+    title: 'Below the rim',
+    rex: 'Gantry assault',
+    mode: 'elimination',
+    foes: ['commando', 'heavy', 'rocket'],
+    story:
+      'Fight around broken sinkhole gantries, suspended roads and the ribbed walls of Pau City.',
+  },
+  {
+    id: 'naboo',
+    name: 'Naboo',
+    biome: 'garden',
+    sky: '#a3c5d2',
+    ground: '#8da064',
+    title: 'Palace waterworks',
+    rex: 'Garden perimeter',
+    mode: 'sabotage',
+    foes: ['droid', 'security', 'droideka'],
+    story:
+      'Follow cream-stone palace colonnades, cross canal bridges and breach the garden relay courts.',
+  },
+  {
+    id: 'malastare',
+    name: 'Malastare',
+    biome: 'fuel',
+    sky: '#aa955c',
+    ground: '#625735',
+    title: 'Fuel under pressure',
+    rex: 'Pipeline lockdown',
+    mode: 'recovery',
+    foes: ['mining', 'heavy', 'spider'],
+    hazard: 'gas',
+    story:
+      'Cut through methane-processing lanes, fuel pipelines and venting pump stations under a sulfurous sky.',
+  }
+);
 const reinforcements = {
   geonosis: ['geonosian', 'commander'],
   felucia: ['crab', 'repair'],
@@ -267,7 +311,7 @@ const reinforcements = {
   'skako-minor': ['repair', 'assassin'],
   kamino: ['assassin', 'sniper-droideka'],
   mygeeto: ['sniper-droideka'],
-  rishi: ['assassin'],
+  rodia: ['assassin'],
   saleucami: ['repair'],
   teth: ['commander'],
   'cato-neimoidia': ['sniper-droideka'],
@@ -277,7 +321,12 @@ for (const planet of planets)
   planet.foes = [...new Set([...(reinforcements[planet.id] || []), ...planet.foes])];
 export const currentPlanet =
   planets.find(
-    (p) => p.id === (storyDeployment?.planet || new URLSearchParams(location.search).get('planet'))
+    (p) =>
+      p.id ===
+      (storyDeployment?.planet ||
+        (new URLSearchParams(location.search).get('planet') === 'rishi'
+          ? 'rodia'
+          : new URLSearchParams(location.search).get('planet')))
   ) || planets.find((p) => p.id === 'geonosis');
 export function operation(planet, hero) {
   const mode =
@@ -290,6 +339,12 @@ export function operation(planet, hero) {
         : planet.mode;
   return {
     mode,
+    enemyFaction: ['dooku', 'ventress', 'plagueis', 'grievous'].includes(hero)
+      ? 'republic'
+      : 'separatist',
+    foes: ['dooku', 'ventress', 'plagueis', 'grievous'].includes(hero)
+      ? cloneRosterFor(planet.id)
+      : planet.foes,
     title:
       hero === 'rex'
         ? planet.rex
@@ -310,6 +365,7 @@ export function operation(planet, hero) {
   };
 }
 export const enemyNames = {
+  ...Object.fromEntries(Object.entries(cloneVariants).map(([id, config]) => [id, config.name])),
   commander: 'OOM command droid',
   repair: 'B1 field repair droid',
   assassin: 'BX infiltration assassin',

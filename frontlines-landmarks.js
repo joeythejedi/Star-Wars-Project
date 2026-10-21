@@ -325,18 +325,77 @@ export function decorateLandmark(root, id, index) {
     );
     diamond.scale.z = 0.16;
     if (index === 1) box(root, civic, [5, 0.2, 3.5], [0, 3.5, 0]);
-  } else if (id === 'rishi') {
-    const outpost = material('#a6a190');
+  } else if (id === 'rodia') {
+    const copper = material('#a39854', { metalness: 0.55 });
     if (index === 0) {
-      for (let i = 0; i < 4; i++)
-        rod(root, metal, [Math.sin(i * 1.57) * 1.5, 0, Math.cos(i * 1.57) * 1.5], [0, 6, 0], 0.07);
-      mesh(new THREE.TorusGeometry(1.5, 0.12, 8, 28), outpost, root, 0, 6, 0);
-      halo('#dc8074', 6, 1.2);
-    } else
-      for (let i = 0; i < 4; i++) {
-        box(root, outpost, [0.7, 1.7, 0.7], [(i - 1.5) * 0.9, 0.85, -0.7]);
-        box(root, lit('#83c5dc'), [0.4, 0.6, 0.04], [(i - 1.5) * 0.9, 1.2, -1.08]);
+      mesh(
+        new THREE.SphereGeometry(2.4, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+        material('#82d5a4', { transparent: true, opacity: 0.3, depthWrite: false }),
+        root,
+        0,
+        2,
+        0
+      );
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        rod(root, copper, [Math.cos(a) * 2.4, 2, Math.sin(a) * 2.4], [0, 5, 0], 0.08);
       }
+      halo('#7bdc9c', 2.1, 2.4);
+    } else {
+      for (const side of [-1, 1])
+        mesh(new THREE.CylinderGeometry(0.6, 0.7, 3.2, 12), copper, root, side * 1.6, 1.6, 0);
+      rod(root, copper, [-1.6, 3, 0], [1.6, 3, 0], 0.22);
+      motes('#a6dd86', 2, 4);
+    }
+  } else if (id === 'utapau') {
+    const limestone = material('#a48e71');
+    for (let i = 0; i < 5; i++) box(root, limestone, [0.35, 5, 0.4], [(i - 2) * 0.7, 2.5, -1]);
+    if (index === 0)
+      for (const side of [-1, 1]) rod(root, metal, [side * 2, 0, 0], [side * 2, 6, -2], 0.1);
+    else {
+      halo('#d9b375', 3.5, 1.5);
+      box(root, metal, [3.4, 0.5, 2], [0, 2.5, 0]);
+    }
+  } else if (id === 'naboo') {
+    const marble = material('#cfbea0'),
+      copper = material('#8c977b');
+    if (index === 0) {
+      mesh(new THREE.CylinderGeometry(2.6, 2.9, 0.5, 24), marble, root, 0, 0.25, 0);
+      const bowl = mesh(new THREE.TorusGeometry(2.3, 0.25, 8, 32), marble, root, 0, 0.65, 0);
+      bowl.rotation.x = Math.PI / 2;
+      rod(root, marble, [0, 0.5, 0], [0, 3.7, 0], 0.3);
+      motes('#acd8e4', 1.7, 3.7);
+    } else {
+      arch(marble, 5, 5);
+      for (const side of [-1, 1]) domeFin(side);
+    }
+    function domeFin(side) {
+      mesh(
+        new THREE.SphereGeometry(0.8, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+        copper,
+        root,
+        side * 2.5,
+        5,
+        0
+      );
+    }
+  } else if (id === 'malastare') {
+    const pipe = material('#9a8c44', { metalness: 0.6 });
+    for (const side of [-1, 1]) {
+      mesh(new THREE.CylinderGeometry(0.55, 0.65, 4.5, 12), pipe, root, side * 1.6, 2.25, 0);
+      const valve = mesh(
+        new THREE.TorusGeometry(0.65, 0.09, 8, 20),
+        metal,
+        root,
+        side * 1.6,
+        2.5,
+        -0.7
+      );
+      updates.push((t) => (valve.rotation.z = t * 0.35));
+    }
+    rod(root, pipe, [-1.6, 3.8, 0], [1.6, 3.8, 0], 0.28);
+    if (index === 0) motes('#adb66c', 2, 5);
+    else halo('#a9d6bd', 4, 2);
   } else if (id === 'kamino') {
     const white = material('#d5e3e6', { metalness: 0.4 });
     if (index === 0) {

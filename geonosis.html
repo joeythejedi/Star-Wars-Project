@@ -34,13 +34,22 @@
         >DEPLOYMENT THEATRE
         <select id="planet-select" aria-label="Choose planet"></select
       ></label>
+      <label class="planet-picker" for="combat-difficulty"
+        >3D DIFFICULTY
+        <select id="combat-difficulty" aria-describedby="combat-difficulty-detail"></select>
+      </label>
+      <p id="combat-difficulty-detail" class="note"></p>
       <h2 id="mission-title"></h2>
       <div class="roster" id="hero-roster"></div>
       <p id="mission-copy">
         Breach the foundry approach. Disable three shield relays, defeat the MagnaGuard commander,
         then reach the gunship.
       </p>
-      <p id="enemy-intel" class="note"></p>
+      <p id="ability-detail" class="note"></p>
+      <details class="enemy-reference">
+        <summary>Enemy types and tactics</summary>
+        <p id="enemy-intel" class="note"></p>
+      </details>
       <details id="landmark-guide"></details>
       <button id="deploy" class="primary">Deploy as Anakin →</button>
       <p class="note" id="deployment-note">
@@ -93,11 +102,12 @@
         front-flip double jump.
       </p>
       <p>
-        Anakin: E sends nearby droids flying. Ahsoka: E makes an acrobatic crossing with a close
-        saber strike. Obi-Wan: E activates a frontal Soresu ward; hold F at a relay to disable it.
-        Rex: E throws a grenade at the reticle; R reloads; hold F near the uplink to repair it.
+        Anakin: E pulls enemies into saber range. Ahsoka: E makes an acrobatic crossing with a close
+        saber strike. Obi-Wan: E pushes enemies back thirteen metres; hold F at a relay to disable
+        it. Rex: E throws a grenade at the reticle; R reloads; hold F near the uplink to repair it.
         Holding F stops movement and guarding.
       </p>
+      <p id="pause-ability" class="note"></p>
       <button id="resume" class="primary">Resume →</button
       ><button id="restart">Restart mission</button><a href="classic.html">Story campaign</a>
     </section>

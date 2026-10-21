@@ -1,5 +1,26 @@
 // Each theatre has two playable landmarks and a deliberate visual treatment.
 export const mapFeatures = {
+  utapau: {
+    features: [
+      ['bridge', 'Emergency gantry span'],
+      ['power', 'Pau City maintenance cell'],
+    ],
+    visuals: ['Broken suspended gantry', 'Ribbed wall service terminal'],
+  },
+  naboo: {
+    features: [
+      ['heal', 'Palace garden fountain'],
+      ['gate', 'Royal service gate'],
+    ],
+    visuals: ['Cream stone fountain', 'Copper-trimmed garden gate'],
+  },
+  malastare: {
+    features: [
+      ['blast', 'Methane release manifold'],
+      ['coolant', 'Pressure relief station'],
+    ],
+    visuals: ['Dug refinery valves', 'Sulfurous fuel stacks'],
+  },
   geonosis: {
     features: [
       ['gate', 'Foundry blast shutter'],
@@ -104,12 +125,15 @@ export const mapFeatures = {
       'Mandalorian diamond reliefs and blue shelter dome',
     ],
   },
-  rishi: {
+  rodia: {
     features: [
-      ['lure', 'Outpost alarm dish'],
-      ['power', 'Emergency battery bank'],
+      ['lure', 'Dome-city decoy beacon'],
+      ['power', 'Swamp pump power cell'],
     ],
-    visuals: ['Coastal antenna and red pulse rings', 'Outpost generator racks and floodlights'],
+    visuals: [
+      'Green dome beacon and warm pulse rings',
+      'Raised Rodian pump racks and green floodlights',
+    ],
   },
   kamino: {
     features: [

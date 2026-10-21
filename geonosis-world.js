@@ -1,3 +1,5 @@
+import { buildBarrier } from './frontlines-architecture.js';
+import { createDistinctLandmarks } from './frontlines-scenery.js';
 import { createVolcano } from './frontlines-volcano.js';
 import { mapFeatures } from './map-features.js';
 import { paintGround } from './frontlines-ground.js';
@@ -149,12 +151,16 @@ export function createWorld(canvas) {
     dark = material('#393b38');
   const obstacles = [...terrain.obstacles];
   const identity = createPlanetIdentity(scene, currentPlanet, obstacles);
+  const expandedIdentity = createDistinctLandmarks(scene, currentPlanet, obstacles, layout);
   let seed = 713;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   for (
     let i = 0;
     i <
-    (identity || terrain.elevated || ['urban', 'marsh'].includes(currentPlanet.biome)
+    (identity ||
+    expandedIdentity ||
+    terrain.elevated ||
+    ['urban', 'marsh'].includes(currentPlanet.biome)
       ? 0
       : currentPlanet.biome === 'desert'
         ? 70
@@ -242,6 +248,9 @@ export function createWorld(canvas) {
     'umbara',
     'ryloth',
     'dathomir',
+    'utapau',
+    'teth',
+    'saleucami',
   ].includes(currentPlanet.id);
   const gates = [];
   const gateWall = mapFeatures[currentPlanet.id]?.features.some(([type]) => type === 'gate')
@@ -347,7 +356,7 @@ export function createWorld(canvas) {
         );
         crown.scale.y = currentPlanet.id === 'ilum' ? 2 : 0.65;
       }
-    } else {
+    } else if (!buildBarrier(group, currentPlanet, wall)) {
       box(group, surface, [wall.w, wall.h, wall.d], [wall.x, wall.h / 2, wall.z]);
       const window = material('#7eafc1', { emissive: '#426676', emissiveIntensity: 0.4 });
       for (let y = 2; y < wall.h; y += 3) {
@@ -500,7 +509,7 @@ export function createWorld(canvas) {
   );
   dust.visible = currentPlanet.biome !== 'ocean';
   scene.add(dust);
-  if (!identity) dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
+  if (!identity && !expandedIdentity) dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
