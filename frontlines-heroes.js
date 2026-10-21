@@ -1,4 +1,22 @@
 export const heroes = {
+  sidious: {
+    name: 'Darth Sidious',
+    short: 'Sidious',
+    portrait: 'assets/portraits/sidious.jpg',
+    force: true,
+    weapon: 'lightning',
+    speed: 6.7,
+    swing: 0.22,
+    damage: 55,
+    lightningRange: 32,
+    color: '#ba9aff',
+    ability: 'Sith whirlwind',
+    cost: 60,
+    cooldown: 20,
+    abilityDescription:
+      'Left click: 32 m lightning. E: spin a hidden red lightsaber and defeat every hostile within 8 m. Costs 60 energy; 20-second cooldown. Non-hostile bystanders are spared.',
+    style: 'LONG-RANGE LIGHTNING / SITH WHIRLWIND',
+  },
   grievous: {
     name: 'General Grievous',
     short: 'Grievous',
@@ -44,7 +62,7 @@ export const heroes = {
       'E: pull enemies in front within 18 m into saber range. Costs 35 energy; 5-second cooldown.',
     cooldown: 5,
     cost: 35,
-    style: 'POWER / FORCE PUSH',
+    style: 'POWER / FORCE PULL',
   },
   rex: {
     filter: 0.5,

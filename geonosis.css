@@ -612,3 +612,63 @@ img[src$='portraits/plo.jpg'] {
   border-left: 2px solid #bba174;
   padding-left: 12px;
 }
+
+.field-challenge {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #070e17e8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.field-challenge-card {
+  width: min(900px, 94vw);
+  max-height: 95vh;
+  overflow: auto;
+  border: 1px solid #7f9ead;
+  background: #14212b;
+  padding: 24px;
+  box-shadow: 0 20px 100px #000b;
+  border-radius: 8px;
+}
+.field-challenge-card h2 {
+  font-size: 28px;
+  margin: 8px 0;
+}
+.field-challenge-card p {
+  line-height: 1.5;
+  color: #ced9df;
+}
+.field-challenge-card canvas {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  display: block;
+  border: 1px solid #3a5363;
+  background: #0c1722;
+}
+.field-challenge-card button {
+  margin-right: 12px;
+  margin-top: 12px;
+}
+
+#boss-status {
+  position: fixed;
+  top: 100px;
+  left: 35%;
+  width: 34%;
+  padding: 12px 18px;
+  background: #121b24dd;
+  border: 1px solid #bd8f74;
+  border-radius: 5px;
+  text-align: center;
+  font-size: 13px;
+}
+#boss-health {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin-top: 8px;
+  accent-color: #d48979;
+}

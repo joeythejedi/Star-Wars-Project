@@ -2,6 +2,21 @@ import { currentPlanet } from './frontlines-content.js';
 
 // Playable layouts, separate from distant scenery. Coordinates are metres (x, z).
 const theatres = {
+  'invisible-hand': {
+    name: 'Flagship command-deck approach',
+    spawn: [0, 32],
+    exit: [28, 32],
+    nodes: [
+      [-28, -11],
+      [28, -12],
+      [0, -44],
+    ],
+    walls: [
+      [-15, -8, 8, 28, 7],
+      [15, -26, 8, 28, 7],
+      [-32, -34, 9, 6, 5],
+    ],
+  },
   mustafar: {
     name: 'Lava refinery ring',
     spawn: [-26, 23],

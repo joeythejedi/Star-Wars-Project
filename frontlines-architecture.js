@@ -4,6 +4,7 @@ import { rod, wornMaterial } from './frontlines-models.js';
 // Facades stay inside their collision footprint; ornament projects above head height.
 export function buildBarrier(group, planet, wall) {
   const palettes = {
+    'invisible-hand': ['#4c5664', '#aab6c1'],
     serenno: ['#c4b696', '#5c6851'],
     muunilinst: ['#b7c1b1', '#7c927f'],
     mandalore: ['#768f96', '#c6bba1'],

@@ -1,3 +1,4 @@
+import { registerScenery } from './frontlines-collision.js';
 import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig, wornMaterial } from './frontlines-models.js';
@@ -479,7 +480,8 @@ export function createPlanetIdentity(scene, planet, obstacles, arrangement = lay
       red = material('#a46571');
     for (const side of [-1, 1])
       for (let i = 0; i < 5; i++) {
-        const x = side * (35 + (i % 2) * 12),
+        // Decorative factories stay beyond the playable boundary, including their overhangs.
+        const x = side * (68 + (i % 2) * 16),
           z = -65 + i * 25;
         box(solid, factory, [17, 12, 19], [x, 6, z]);
         box(soft, doors, [10, 8, 0.1], [x, 4, z + 9.6]);
@@ -502,6 +504,33 @@ export function createPlanetIdentity(scene, planet, obstacles, arrangement = lay
           );
         }
       }
+  }
+  const removed = registerScenery(solid, obstacles, arrangement, { clearObjectives: true });
+  // Clear the matching roof, trim and foliage when a decorative base obstructs an objective.
+  if (removed.length) {
+    const parts = [];
+    for (const group of [solid, soft])
+      group.traverse((o) => {
+        if (o.isMesh) parts.push(o);
+      });
+    for (const part of parts) {
+      const bounds = new THREE.Box3().setFromObject(part),
+        center = bounds.getCenter(new THREE.Vector3());
+      if (
+        removed.some(
+          (b) =>
+            center.x > b.min.x - 1 &&
+            center.x < b.max.x + 1 &&
+            center.z > b.min.z - 1 &&
+            center.z < b.max.z + 1
+        )
+      ) {
+        part.removeFromParent();
+        part.geometry.dispose();
+        for (let i = obstacles.length - 1; i >= 0; i--)
+          if (obstacles[i].sceneryId === part.id) obstacles.splice(i, 1);
+      }
+    }
   }
   consolidateRig(solid);
   consolidateRig(soft);

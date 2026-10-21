@@ -1,3 +1,4 @@
+import { sidiousHero, mainStoryChapters } from './story-content.js';
 import { grievousHero, grievousChapters } from './grievous-content.js';
 import { ploHero, ploChapters, mustafarChapter } from './plo-content.js';
 import { showcaseRoutes } from './showcase.js';
@@ -129,6 +130,7 @@ export function missionDeadline(mission, difficultyId) {
 }
 // Campaign chronology, one-time progression, and persistent consequences.
 export const heroes = [
+  sidiousHero,
   grievousHero,
   ploHero,
   {
@@ -198,12 +200,12 @@ export const heroes = [
     color: '#72bfff',
     health: 115,
     attack: 18,
-    special: 'Force surge',
-    specialText: 'An explosive Force push that scatters nearby enemies.',
+    special: 'Force pull',
+    specialText: 'A directional Force pull that brings enemies closer into lightsaber range.',
     specialDamage: 34,
     heal: 0,
     quote: 'The front line needs more than a plan. It needs someone willing to act.',
-    lore: 'A frontline general with high vitality. Anakin uses a directional Force push, harder-hitting reflected bolts, and a short perfect-guard window that restores extra Force. Close distance and control the angle of the fight.',
+    lore: 'A frontline general with high vitality. Anakin uses a directional Force pull, harder-hitting reflected bolts, and a short perfect-guard window that restores extra Force. Close distance and control the angle of the fight.',
   },
   {
     id: 'maul',
@@ -266,6 +268,7 @@ export const heroes = [
   },
 ];
 export const chapters = [
+  ...mainStoryChapters,
   ...grievousChapters,
   ...ploChapters,
   {
@@ -1631,7 +1634,8 @@ for (const mission of [...specialChapters].reverse()) {
   chapters.splice(index, 0, mission);
 }
 export function heroChapters(heroId) {
-  return chapters.filter((chapter) => chapter.hero === heroId);
+  const path = chapters.filter((chapter) => chapter.hero === heroId);
+  return path.some((c) => c.storyMain) ? path.filter((c) => c.storyMain) : path;
 }
 
 const missionSettings = {
@@ -1979,6 +1983,7 @@ export function canEnter(progress, chapterId) {
   const chapter = chapters.find((c) => c.id === chapterId);
   if (
     !chapter ||
+    (!chapter.storyMain && mainStoryChapters.some((c) => c.hero === chapter.hero)) ||
     progress.operations?.[chapterId]?.failed ||
     progress.resolve === 0 ||
     progress.completed.includes(chapterId)
@@ -2207,6 +2212,45 @@ export function storyConsequences(progress) {
       detail:
         'Killed by Obi-Wan Kenobi on Utapau. Completing the local encounter does not change his death.',
     });
+  const endings = {
+    dooku: ['Count Dooku', 'Dead', 'Executed by Anakin aboard the Invisible Hand.'],
+    grievous: ['General Grievous', 'Dead', 'Killed by Obi-Wan on Utapau.'],
+    plo: ['Plo Koon', 'Dead', 'Shot down over Cato Neimoidia when Order 66 is issued.'],
+    maul: [
+      'Darth Maul',
+      'Captured',
+      'Sidious captures Maul; winning the playable phase does not overthrow him.',
+    ],
+  };
+  for (const [hero, [name, status, detail]] of Object.entries(endings))
+    if (progress.completed.includes(`story-${hero}-finale`) && !facts.some((f) => f.name === name))
+      facts.push({ name, status, detail });
+  const finales = {
+    'story-anakin-finale': [
+      {
+        name: 'Count Dooku',
+        status: 'Dead',
+        detail: 'Defeated and executed aboard the Invisible Hand.',
+      },
+    ],
+    'story-obiwan-finale': [
+      { name: 'General Grievous', status: 'Dead', detail: 'Killed by Obi-Wan on Utapau.' },
+    ],
+    'story-sidious-finale': [
+      { name: 'Darth Maul', status: 'Captured', detail: 'Captured by Sidious on Mandalore.' },
+      {
+        name: 'Savage Opress',
+        status: 'Dead',
+        detail: 'Killed by Sidious during the wider confrontation.',
+      },
+    ],
+    'story-ahsoka-finale': [
+      { name: 'Darth Maul', status: 'Captured', detail: 'Captured during the Siege of Mandalore.' },
+    ],
+  };
+  for (const [id, events] of Object.entries(finales))
+    if (progress.completed.includes(id))
+      for (const fact of events) if (!facts.some((f) => f.name === fact.name)) facts.push(fact);
   return facts;
 }
 

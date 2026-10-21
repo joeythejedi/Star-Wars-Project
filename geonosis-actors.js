@@ -75,6 +75,10 @@ export function animateActor(
     : actor.isForce
       ? -0.65
       : 0;
+  if (actor.kind === 'sidious' && actor.spinning) {
+    actor.arms[1].rotation.set(1.2, 0, time * 20);
+    actor.weapon.rotation.set(0, time * 24, 0);
+  }
   if (actor.isForce && !attacking && !guarding) actor.arms[1].rotation.z = -0.35;
   if (actor.powerCell) {
     const smooth = (t) => {

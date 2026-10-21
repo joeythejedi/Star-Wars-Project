@@ -97,8 +97,7 @@ export const disciplines = {
     {
       id: 'frontline',
       name: 'Frontline general',
-      description:
-        '+25 vitality. Your directional Force push covers a wider angle and pushes enemies farther.',
+      description: '+25 vitality. Your directional Force pull draws enemies into lightsaber range.',
       healthBonus: 25,
       pushArc: 1.5,
       pushDistance: 145,

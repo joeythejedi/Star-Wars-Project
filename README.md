@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Clone Wars story game with eleven heroes and 103 chapters. The chronicle mixes third-person 3D battles, 2D encounters, starfighter levels and specialist minigames. Existing chapter order, route choices, rewards and permanent consequences are shared across those modes. Plagueis remains a separate What If continuity.
+A laptop-first Clone Wars action game with twelve heroes, 48 main story missions and 24 distinct 3D theatres. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
 
 ## Run locally
 
@@ -14,35 +14,36 @@ Open `http://localhost:3000`. Set `PORT` to use another port. No build step or e
 
 ## Continue the story
 
-The home page presents two modes. Choose **Story → character → difficulty → Play story**. The story screen leads with the next main chapter; review its route and deploy. After victory, continue to the next chapter. The character picker can also continue another hero within the existing chronicle. Difficulty stays fixed once a chronicle has begun; starting a new chronicle is explicitly labelled as replacing the current save. The chapter archive, optional missions, training and management tools sit behind **Campaign tools & chapter archive**. Chapter and route labels show **3D story mission**, **2D story mission**, **starfighter** or **specialist mission**. Some routes within one chapter use different modes. For example, Padmé’s diplomatic route stays 2D while her blaster extraction is 3D.
+Choose **Story → character → difficulty → Play story**. Play leads directly into the next 3D mission. Each character has three operations followed by a named boss, with no repeated map within that character’s four-mission arc. Victory offers the next mission; the finale leads to a story completion screen. These original local encounters preserve established character endings; Plagueis is explicitly What If.
 
-Thirty-one authored chapters/routes now have 3D encounters. They use their existing titles, era, briefing, opposition, objectives and canonical aftermath. Clear a supply corridor, hold an evacuation beacon for its stated duration, secure identification relays, sabotage archive nodes or recover evidence. They do not all run the same relay/boss mission. Flight, slicing, dialogue, negotiations, complex rescue operations and remaining encounters keep their original gameplay. See [the 3D chapter list](docs/3d-chapters.md).
+Holding F at selected objectives opens a short field challenge: droid slicing, a tracking needle, a maze, a circuit puzzle, a starfighter interception or a 2D duel. The 3D battle pauses while the challenge is open. Success completes the interaction; failure leaves it available for another attempt and costs health. Abort returns without completing it. Defence missions begin their hold timer after the uplink challenge succeeds. See [the story mission list](docs/3d-chapters.md).
 
 3D victory clears that existing chapter, awards its existing reward and unlocks the next part of the same story. Cleared chapters cannot be replayed for more rewards. Named deaths and route consequences remain in the chronicle. Story difficulty has unlimited lives; other difficulties keep their finite life limits in both 2D and 3D. Reloading or leaving a deployed story mission records one defeat. Pausing is safe while the page stays open. Finishing the same result twice cannot award the chapter twice.
 
 ## 3D controls and heroes
 
-WASD moves; mouse looks; left click attacks; right click guards or aims. Space jumps; Force users can jump a second time with a front flip. The animation turns around the waist without rotating the collision root or camera. Hold Space for height or release it for a short hop. E uses the selected hero’s ability. F interacts and locks movement, attacks and guarding. R reloads a blaster. Hold right click with a lightsaber to deflect frontal blaster bolts toward the reticle. Press just before impact for a timed parry, a stronger returned bolt or a stagger against a nearby melee attacker. Plagueis has no lightsaber guard. M expands the tactical map. Esc pauses and releases the mouse. Controls for 2D, flight and specialist levels appear in their own briefings.
+WASD moves; mouse looks; left click attacks; right click guards or aims. Space jumps; Force users can jump a second time with a front flip. The animation turns around the waist without rotating the collision root or camera. Hold Space for height or release it for a short hop. E uses the selected hero’s ability. F interacts and locks movement, attacks and guarding. R reloads a blaster. Hold right click with a lightsaber to deflect frontal blaster bolts toward the reticle. Press just before impact for a timed parry, a stronger returned bolt or a stagger against a nearby melee attacker. Plagueis guards with a Force barrier. M expands the tactical map. Esc pauses and releases the mouse. Controls for 2D, flight and specialist levels appear in their own briefings.
 
-- **Plo Koon:** blue saber, placed Force shelter, a nine-chapter Wolfpack story and fixed Cato Neimoidia ending. His 2D rally heals nearby allies; shelter extension supports patient rescue play.
+- **Plo Koon:** blue saber, placed Force shelter, a four-mission Wolfpack story and fixed Cato Neimoidia ending. His 2D rally heals nearby allies; shelter extension supports patient rescue play.
 - **Anakin:** powerful blue saber; 3D E pulls enemies into saber range.
-- **Grievous:** four sabers, six seconds of invulnerable whirling defense, one jump and a six-chapter Separatist story ending at Utapau.
-- **Obi-Wan:** defensive saber style and frontal Soresu ward.
+- **Grievous:** four sabers, six seconds of invulnerable whirling defense, one jump and a four-mission Separatist story ending at Utapau.
+- **Obi-Wan:** defensive saber style and a 13-metre Force push.
 - **Ahsoka:** paired green sabers and an acrobatic crossing.
 - **Rex:** aimed blaster fire and grenades; helmet filtration reduces gas damage.
 - **Maul:** a double-bladed red saber and returning saber throw.
 - **Dooku:** precise red-saber strikes and forward Force lightning.
 - **Ventress:** paired red blades and a close predator counter that restores vitality.
-- **Plagueis:** short forward lightning and a draining Force circle; no saber or dark projectiles. What If only.
+- **Plagueis:** forward lightning, a Force barrier, passive healing and a draining Force circle; no dark projectiles. What If only.
+- **Sidious:** long-range lightning and a lethal close-range saber whirlwind.
 - **Padmé:** blaster and stun grenade; no saber or Force powers.
 
 Hero training improves 3D vitality and primary damage. Campaign difficulty scales incoming damage, enemy durability, movement and mission deadlines. Changing heroes in the campaign preserves each character’s separate chapter path.
 
 ## Planet presentation
 
-Every world now has two playable landmarks and a distinct visual treatment. See the [map-by-map upgrade ledger](docs/map-upgrades.md) for all forty landmarks and the specific changes on each planet. Shutters open real gaps in barriers; service bridges update walkable surfaces and enemy routes. Other landmarks include spring caps, sap traps, healing shelters, fountains, pressure valves, cargo drops, signal decoys, security beams and warned natural hazards. Utilities recharge; Retry restores all temporary state.
+Every world now has two playable landmarks and a distinct visual treatment. See the [map-by-map upgrade ledger](docs/map-upgrades.md) for the authored landmarks and the specific changes on each planet. Shutters open real gaps in barriers; service bridges update walkable surfaces and enemy routes. Other landmarks include spring caps, sap traps, healing shelters, fountains, pressure valves, cargo drops, signal decoys, security beams and warned natural hazards. Utilities recharge; Retry restores all temporary state.
 
-**Mustafar** adds a twentieth world: an animated lava field, basalt skyline, lavafalls, suspended refinery decks, ore hoppers, distant moving skiffs, coolant vessels, warm process lighting and embers. Its service crossing and coolant purge offer tactical choices. Falling into lava is fatal. Obi-Wan’s final chapter stages the confrontation with fallen Anakin and records the established aftermath. Other deployments there remain simulations.
+**Mustafar** offers: an animated lava field, basalt skyline, lavafalls, suspended refinery decks, ore hoppers, distant moving skiffs, coolant vessels, warm process lighting and embers. Its service crossing and coolant purge offer tactical choices. Falling into lava is fatal. Obi-Wan’s final chapter stages the confrontation with fallen Anakin and records the established aftermath. Other deployments there remain simulations.
 
 Eight additional 3D opponents add repair, command, camouflage, charged sniping, pincer charges, sonic fans, thermal cutters and a counterguard duel. Read their briefing intel and [enemy counterplay](docs/enemy-variants.md).
 
@@ -52,17 +53,17 @@ Kamino, Cato Neimoidia, Teth and Mygeeto have raised walkways and fatal open edg
 
 ## Playable map layouts
 
-All twenty worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
+All twenty-four worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
 
 Story layouts use stable seeds. Freeplay launches supply a seed which varies cover placement, lane widths, ground objective placement and mirrored orientation. The same URL and Retry keep the same arrangement; launching again from the mission library makes a fresh variation. These are authored maps with seeded variations, rather than unrestricted procedural worlds.
 
 ## Freeplay
 
-Open **Freeplay** from the campaign hub or `freeplay.html`. All 97 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 151 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all eleven heroes and twenty-three theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all twelve heroes and twenty-four theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
@@ -74,7 +75,7 @@ Defeats and abandoned deployments remain recorded. Story has no life limit; othe
 
 ## Development
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), then [the architecture guide](docs/architecture.md). The [6.5 combat and worlds notes](docs/release-6.5.md) and [Frontlines expansion notes](docs/release-frontlines.md) cover the current map, enemy and character changes. The older [6.4 notes](docs/release-6.4.md) document the earlier 2D work. Earlier development notes are archived in [docs/history](docs/history).
+Start with [CONTRIBUTING.md](CONTRIBUTING.md), then [the architecture guide](docs/architecture.md). The [6.6 story and field challenge notes](docs/release-6.6.md), [6.5 combat and worlds notes](docs/release-6.5.md) and [Frontlines expansion notes](docs/release-frontlines.md) cover the current map, enemy and character changes. The older [6.4 notes](docs/release-6.4.md) document the earlier 2D work. Earlier development notes are archived in [docs/history](docs/history).
 
 ```sh
 npm run check
@@ -85,7 +86,7 @@ The first command checks module syntax; the second checks formatting. Functional
 
 ## Artwork and credits
 
-All eleven heroes use sourced local portraits, including a 960 × 960 live-action Plo Koon portrait. Most landscapes are sourced local files; Mustafar uses an original in-game scene capture; arena characters, environments and effects are rendered by the game. The Holocron has an enlarged portrait viewer, full source-card views and a location gallery. The game makes no external asset requests while playing.
+All twelve heroes use sourced local portraits, including a 960 × 960 live-action Plo Koon portrait. Most landscapes are sourced local files; Mustafar uses an original in-game scene capture; arena characters, environments and effects are rendered by the game. The Holocron has an enlarged portrait viewer, full source-card views and a location gallery. The game makes no external asset requests while playing.
 
 See [portrait credits](assets/portraits/CREDITS.md), [location credits](assets/locations/CREDITS.md) and their revision-pinned source manifests. Third-party artwork retains its owners' copyright; this project grants no licence to those images. Original SVG fallback artwork remains in `assets`.
 
@@ -94,3 +95,5 @@ This is an unofficial fan project, not affiliated with Lucasfilm or Disney. Star
 3D deployment briefings offer Easy (4× health, 1.5× damage), Medium (1.5× health, normal damage), Hard (normal health and damage), and Nightmare (0.5× health, 0.8× damage). The selection is remembered locally and applies to all 3D missions; campaign lives and minigames retain their campaign rules.
 
 The 3D roster replaces Rishi with Rodia and adds Utapau, Naboo and Malastare. Kashyyyk uses suspended Wookiee walkways and enterable huts. Dooku, Grievous and simulator Ventress fight ten specialist clone variants; Ventress’s authored Dathomir defense still faces Grievous’s droids.
+
+The Invisible Hand adds a flagship command deck for Anakin and Dooku’s finales. Every map has non-combatant civilians, workers or wildlife that flee nearby fighting. Solid scenery uses height-aware collision, including overhead structures; decorative Anaxes factories sit outside the playable lanes.

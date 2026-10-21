@@ -1,5 +1,12 @@
 // Each theatre has two playable landmarks and a deliberate visual treatment.
 export const mapFeatures = {
+  'invisible-hand': {
+    features: [
+      ['gate', 'Command-deck security door'],
+      ['coolant', 'Reactor isolation valve'],
+    ],
+    visuals: ['Armored bulkhead control', 'Coolant pipes and blue reactor rings'],
+  },
   utapau: {
     features: [
       ['bridge', 'Emergency gantry span'],

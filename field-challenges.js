@@ -1,0 +1,483 @@
+const kinds = {
+  splice: [
+    'Droid slicing',
+    'Click each conduit to rotate it. Align the gold wires with the faint blue sockets, then press Enter.',
+  ],
+  flight: [
+    'Starfighter interception',
+    'A / D or arrow keys to steer. Hold Space to fire. Destroy 8 fighters; dodge incoming fire.',
+  ],
+  precision: [
+    'Stabilize the field regulator',
+    'A / D or arrow keys move the gold needle. Follow the erratic blue band until the stability meter fills.',
+  ],
+  maze: [
+    'Service-tunnel escape',
+    'WASD or arrow keys move through the passage. Reach the green exit.',
+  ],
+  puzzle: [
+    'Security light grid',
+    'Click a square (or press 1–9) to toggle it and its neighbors. Turn every light off.',
+  ],
+  duel: [
+    'Close-quarters encounter',
+    'A / D move. J or left click strikes. Hold K to block the warned attack. Defeat the guard.',
+  ],
+};
+export function createFieldChallenges(onResult) {
+  const panel = document.createElement('section');
+  panel.className = 'field-challenge';
+  panel.hidden = true;
+  panel.innerHTML =
+    '<div class="field-challenge-card" role="dialog" aria-modal="true" aria-labelledby="field-title"><p class="eyebrow">FIELD OBJECTIVE / BATTLE PAUSED</p><h2 id="field-title"></h2><p id="field-instructions"></p><canvas width="800" height="440" tabindex="0" aria-label="Interactive field challenge"></canvas><p id="field-progress" role="status"></p><button class="primary" id="field-begin">Begin challenge</button><button id="field-abort">Return to battle · objective unfinished</button></div>';
+  document.body.append(panel);
+  const canvas = panel.querySelector('canvas'),
+    ctx = canvas.getContext('2d'),
+    keys = new Set();
+  let active = false,
+    running = false,
+    kind = 'splice',
+    elapsed = 0,
+    previous = 0,
+    raf = 0,
+    seed = 1,
+    data = {};
+  const status = panel.querySelector('#field-progress');
+  const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  function finish(won, reason = won ? 'complete' : 'failed') {
+    if (!active) return;
+    active = running = false;
+    cancelAnimationFrame(raf);
+    panel.hidden = true;
+    keys.clear();
+    onResult(won, reason);
+  }
+  function click(event) {
+    if (!active || !running) return;
+    const bounds = canvas.getBoundingClientRect(),
+      x = ((event.clientX - bounds.left) * 800) / bounds.width,
+      y = ((event.clientY - bounds.top) * 440) / bounds.height;
+    if (kind === 'splice') {
+      const index = Math.round((x - 210) / 190);
+      if (index >= 0 && index < 3 && Math.abs(y - 210) < 70)
+        data.turns[index] = (data.turns[index] + 1) % 4;
+    }
+    if (kind === 'puzzle') {
+      const col = Math.floor((x - 250) / 100),
+        row = Math.floor((y - 70) / 100);
+      if (col >= 0 && col < 3 && row >= 0 && row < 3) toggle(row * 3 + col);
+    }
+    if (kind === 'duel') keys.add('Mouse0');
+  }
+  function toggle(index) {
+    const x = index % 3,
+      y = Math.floor(index / 3);
+    for (const [dx, dy] of [
+      [0, 0],
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ]) {
+      const a = x + dx,
+        b = y + dy;
+      if (a >= 0 && a < 3 && b >= 0 && b < 3) data.lights[b * 3 + a] = !data.lights[b * 3 + a];
+    }
+  }
+  function key(event, down) {
+    if (!active) return;
+    if (event.ctrlKey || event.metaKey || ['Tab', 'F5'].includes(event.code)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (event.code === 'Escape' && down) {
+      finish(false, 'abort');
+      return;
+    }
+    down ? keys.add(event.code) : keys.delete(event.code);
+    if (down && !running && (event.code === 'Enter' || event.code === 'Space'))
+      panel.querySelector('#field-begin').click();
+    if (down && !event.repeat && running) {
+      if (
+        kind === 'splice' &&
+        event.code === 'Enter' &&
+        data.turns.every((v, i) => v === data.target[i])
+      )
+        finish(true);
+      if (kind === 'puzzle' && /^Digit[1-9]$/.test(event.code))
+        toggle(Number(event.code.slice(5)) - 1);
+    }
+  }
+  window.addEventListener('keydown', (e) => key(e, true), true);
+  window.addEventListener('keyup', (e) => key(e, false), true);
+  canvas.addEventListener('pointerdown', click);
+  window.addEventListener('pointerup', () => keys.delete('Mouse0'));
+  panel.querySelector('#field-abort').onclick = () => finish(false, 'abort');
+  panel.querySelector('#field-begin').onclick = () => {
+    running = true;
+    panel.querySelector('#field-begin').hidden = true;
+    canvas.focus();
+    previous = performance.now();
+    raf = requestAnimationFrame(frame);
+  };
+  function initialize() {
+    data = {};
+    elapsed = 0;
+    if (kind === 'splice') {
+      data.target = Array.from({ length: 3 }, () => Math.floor(random() * 4));
+      data.turns = data.target.map((v) => (v + 1 + Math.floor(random() * 3)) % 4);
+    }
+    if (kind === 'precision') {
+      data.needle = 0.5;
+      data.stable = 0;
+    }
+    if (kind === 'puzzle') {
+      data.lights = Array(9).fill(false);
+      for (let i = 0; i < 6; i++) toggle(Math.floor(random() * 9));
+      if (data.lights.every((v) => !v)) toggle(4);
+    }
+    if (kind === 'maze') {
+      data.x = 0;
+      data.y = 0;
+      data.tick = 0;
+      data.cells = Array.from({ length: 77 }, () => [true, true, true, true]);
+      const seen = new Set([0]),
+        stack = [0];
+      while (stack.length) {
+        const n = stack.at(-1),
+          x = n % 11,
+          y = Math.floor(n / 11),
+          moves = [
+            [1, 0, 1, 3],
+            [-1, 0, 3, 1],
+            [0, 1, 2, 0],
+            [0, -1, 0, 2],
+          ].filter(
+            ([dx, dy]) =>
+              x + dx >= 0 &&
+              x + dx < 11 &&
+              y + dy >= 0 &&
+              y + dy < 7 &&
+              !seen.has((y + dy) * 11 + x + dx)
+          );
+        if (!moves.length) {
+          stack.pop();
+          continue;
+        }
+        const [dx, dy, a, b] = moves[Math.floor(random() * moves.length)],
+          next = (y + dy) * 11 + x + dx;
+        data.cells[n][a] = false;
+        data.cells[next][b] = false;
+        seen.add(next);
+        stack.push(next);
+      }
+    }
+    if (kind === 'flight') {
+      Object.assign(data, {
+        x: 400,
+        shots: [],
+        incoming: [],
+        kills: 0,
+        lives: 3,
+        fire: 0,
+        spawn: 1,
+        invulnerable: 0,
+        targetX: 400,
+        respawn: 0,
+        lastKillX: 400,
+      });
+    }
+    if (kind === 'duel')
+      Object.assign(data, {
+        x: 220,
+        enemyX: 580,
+        hp: 60,
+        enemyHP: 100,
+        attack: 0,
+        enemyClock: 2,
+        warning: 0,
+        flash: 0,
+      });
+  }
+  function text(message, x, y, size = 18, color = '#e3ecf3') {
+    ctx.fillStyle = color;
+    ctx.font = `${size}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.fillText(message, x, y);
+  }
+  function frame(now) {
+    if (!running) return;
+    const dt = Math.min(0.04, (now - previous) / 1000);
+    previous = now;
+    elapsed += dt;
+    ctx.fillStyle = '#0c1722';
+    ctx.fillRect(0, 0, 800, 440);
+    ctx.strokeStyle = '#344957';
+    ctx.lineWidth = 2;
+    const left = keys.has('KeyA') || keys.has('ArrowLeft'),
+      right = keys.has('KeyD') || keys.has('ArrowRight');
+    let progress = '',
+      limit = kind === 'maze' ? 65 : kind === 'puzzle' ? 65 : kind === 'flight' ? 55 : 40;
+    if (kind === 'splice') {
+      for (let i = 0; i < 3; i++) {
+        const x = 210 + i * 190,
+          y = 210;
+        ctx.strokeStyle = '#355c77';
+        ctx.lineWidth = 12;
+        ctx.beginPath();
+        ctx.moveTo(x - 75, y);
+        ctx.lineTo(x + 75, y);
+        ctx.stroke();
+        const angle = (data.target[i] * Math.PI) / 2;
+        ctx.strokeStyle = '#5ea4c3';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(angle) * 55, y - Math.sin(angle) * 55);
+        ctx.lineTo(x + Math.cos(angle) * 55, y + Math.sin(angle) * 55);
+        ctx.stroke();
+        ctx.fillStyle = '#70cad9';
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(angle) * 55, y + Math.sin(angle) * 55, 7, 0, Math.PI * 2);
+        ctx.fill();
+        const a = (data.turns[i] * Math.PI) / 2;
+        ctx.strokeStyle = data.turns[i] === data.target[i] ? '#8fe3a6' : '#eac16d';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(x, y, 68, 0, Math.PI * 2);
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.cos(a) * 55, y + Math.sin(a) * 55);
+        ctx.stroke();
+        text(String(i + 1), x, y - 90);
+      }
+      progress = `${data.turns.filter((v, i) => v === data.target[i]).length}/3 circuits aligned · Enter to connect`;
+    }
+    if (kind === 'precision') {
+      data.needle = Math.max(
+        0,
+        Math.min(1, data.needle + (Number(right) - Number(left)) * dt * 0.63)
+      );
+      const target =
+        0.5 +
+        Math.sin(elapsed * 2.1) * 0.21 +
+        Math.sin(elapsed * 5.2) * 0.08 +
+        Math.sin(elapsed * 1.13 + 2) * 0.12;
+      const good = Math.abs(data.needle - target) < 0.065;
+      data.stable = Math.max(0, data.stable + dt * (good ? 1 : -0.23));
+      ctx.fillStyle = '#263d50';
+      ctx.fillRect(80, 180, 640, 70);
+      ctx.fillStyle = '#60adc0';
+      ctx.fillRect(80 + (target - 0.065) * 640, 180, 0.13 * 640, 70);
+      ctx.fillStyle = '#edc975';
+      ctx.fillRect(80 + data.needle * 640 - 3, 165, 6, 100);
+      ctx.fillStyle = '#8bcea5';
+      ctx.fillRect(80, 310, 640 * Math.min(1, data.stable / 6), 12);
+      progress = `Stable ${data.stable.toFixed(1)} / 6 seconds`;
+      if (data.stable >= 6) return finish(true);
+    }
+    if (kind === 'puzzle') {
+      for (let i = 0; i < 9; i++) {
+        const x = 250 + (i % 3) * 100,
+          y = 70 + Math.floor(i / 3) * 100;
+        ctx.fillStyle = data.lights[i] ? '#e3bc6b' : '#253b48';
+        ctx.fillRect(x + 5, y + 5, 90, 90);
+        text(String(i + 1), x + 50, y + 60, 22, data.lights[i] ? '#17242e' : '#91acba');
+      }
+      progress = `${data.lights.filter(Boolean).length} lights remaining`;
+      if (data.lights.every((v) => !v)) return finish(true);
+    }
+    if (kind === 'maze') {
+      data.tick -= dt;
+      if (data.tick <= 0) {
+        const dx = Number(right) - Number(left),
+          dy =
+            Number(keys.has('KeyS') || keys.has('ArrowDown')) -
+            Number(keys.has('KeyW') || keys.has('ArrowUp')),
+          n = data.y * 11 + data.x;
+        let dir = dx === 1 ? 1 : dx === -1 ? 3 : dy === 1 ? 2 : dy === -1 ? 0 : -1;
+        if (dir >= 0 && !data.cells[n][dir]) {
+          data.x += [0, 1, 0, -1][dir];
+          data.y += [-1, 0, 1, 0][dir];
+        }
+        data.tick = 0.12;
+      }
+      ctx.strokeStyle = '#a2b8c6';
+      for (let i = 0; i < 77; i++) {
+        const x = 125 + (i % 11) * 50,
+          y = 35 + Math.floor(i / 11) * 50;
+        ctx.beginPath();
+        if (data.cells[i][0]) {
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + 50, y);
+        }
+        if (data.cells[i][1]) {
+          ctx.moveTo(x + 50, y);
+          ctx.lineTo(x + 50, y + 50);
+        }
+        if (data.cells[i][2]) {
+          ctx.moveTo(x, y + 50);
+          ctx.lineTo(x + 50, y + 50);
+        }
+        if (data.cells[i][3]) {
+          ctx.moveTo(x, y);
+          ctx.lineTo(x, y + 50);
+        }
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#6edda4';
+      ctx.fillRect(630, 340, 35, 35);
+      ctx.fillStyle = '#f2c875';
+      ctx.beginPath();
+      ctx.arc(150 + data.x * 50, 60 + data.y * 50, 12, 0, Math.PI * 2);
+      ctx.fill();
+      progress = 'Reach the green service exit';
+      if (data.x === 10 && data.y === 6) return finish(true);
+    }
+    if (kind === 'flight') {
+      data.x = Math.max(35, Math.min(765, data.x + (Number(right) - Number(left)) * dt * 390));
+      data.fire -= dt;
+      data.spawn -= dt;
+      data.respawn = Math.max(0, data.respawn - dt);
+      data.invulnerable = Math.max(0, data.invulnerable - dt);
+      data.targetX = 400 + Math.sin(elapsed * 1.35 + data.kills * 1.7) * 260;
+      for (let i = 0; i < 60; i++) {
+        ctx.fillStyle = '#829aa3';
+        ctx.fillRect((i * 131) % 800, (i * 53 + elapsed * 45) % 440, 2, 2);
+      }
+      if (keys.has('Space') && data.fire <= 0) {
+        data.fire = 0.16;
+        data.shots.push({ x: data.x, y: 350 });
+      }
+      if (data.spawn <= 0 && data.respawn <= 0) {
+        data.spawn = 0.85;
+        data.incoming.push({ x: data.targetX, y: 75, vx: (data.x - data.targetX) / 1.3 });
+      }
+      ctx.fillStyle = '#dd7869';
+      if (data.respawn <= 0) {
+        ctx.fillRect(data.targetX - 22, 55, 44, 18);
+        ctx.fillRect(data.targetX - 32, 45, 7, 38);
+        ctx.fillRect(data.targetX + 25, 45, 7, 38);
+      } else {
+        ctx.fillStyle = '#e8bd72';
+        ctx.beginPath();
+        ctx.arc(data.lastKillX, 65, 35 * (1 - data.respawn / 0.55) + 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      for (const shot of data.shots) {
+        shot.y -= dt * 600;
+        ctx.fillStyle = '#85d5ff';
+        ctx.fillRect(shot.x - 2, shot.y, 4, 16);
+        if (
+          data.respawn <= 0 &&
+          Math.abs(shot.x - data.targetX) < 34 &&
+          Math.abs(shot.y - 65) < 24
+        ) {
+          shot.y = -100;
+          data.kills++;
+          data.lastKillX = data.targetX;
+          data.respawn = 0.55;
+        }
+      }
+      for (const shot of data.incoming) {
+        shot.y += dt * 260;
+        shot.x += shot.vx * dt;
+        ctx.fillStyle = '#ff8271';
+        ctx.fillRect(shot.x, shot.y, 4, 15);
+        if (
+          Math.abs(shot.x - data.x) < 25 &&
+          Math.abs(shot.y - 365) < 25 &&
+          data.invulnerable <= 0
+        ) {
+          data.lives--;
+          data.invulnerable = 1;
+          shot.y = 500;
+        }
+      }
+      data.shots = data.shots.filter((s) => s.y > -30);
+      data.incoming = data.incoming.filter((s) => s.y < 470);
+      ctx.fillStyle = data.invulnerable > 0 ? '#ffd691' : '#a4d1df';
+      ctx.beginPath();
+      ctx.moveTo(data.x, 335);
+      ctx.lineTo(data.x - 26, 390);
+      ctx.lineTo(data.x, 376);
+      ctx.lineTo(data.x + 26, 390);
+      ctx.closePath();
+      ctx.fill();
+      progress = `Fighters ${Math.min(8, data.kills)}/8 · Shields ${data.lives}/3`;
+      if (data.kills >= 8) return finish(true);
+      if (data.lives <= 0) return finish(false);
+    }
+    if (kind === 'duel') {
+      data.attack = Math.max(0, data.attack - dt);
+      data.flash = Math.max(0, data.flash - dt);
+      data.x = Math.max(60, Math.min(740, data.x + (Number(right) - Number(left)) * dt * 200));
+      data.enemyClock -= dt;
+      if (Math.abs(data.enemyX - data.x) > 70)
+        data.enemyX += Math.sign(data.x - data.enemyX) * dt * 95;
+      if ((keys.has('KeyJ') || keys.has('Mouse0')) && data.attack <= 0) {
+        data.attack = 0.35;
+        data.flash = 0.15;
+        if (Math.abs(data.enemyX - data.x) < 110) data.enemyHP -= 15;
+      }
+      if (data.enemyClock < 0.7) data.warning = Math.max(0.01, data.enemyClock);
+      if (data.enemyClock <= 0) {
+        if (Math.abs(data.enemyX - data.x) < 115 && !keys.has('KeyK')) data.hp -= 15;
+        data.enemyClock = 1.9;
+        data.warning = 0;
+      }
+      ctx.fillStyle = '#344654';
+      ctx.fillRect(0, 360, 800, 80);
+      for (const [x, color] of [
+        [data.x, '#8dc6e7'],
+        [data.enemyX, data.warning ? '#ffc36b' : '#ce796d'],
+      ]) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x - 16, 240, 32, 110);
+        ctx.beginPath();
+        ctx.arc(x, 220, 20, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (keys.has('KeyK')) {
+        ctx.strokeStyle = '#85d7e5';
+        ctx.beginPath();
+        ctx.arc(data.x, 280, 45, -Math.PI / 2, Math.PI / 2);
+        ctx.stroke();
+      }
+      if (data.flash > 0) {
+        ctx.strokeStyle = '#d7f8ff';
+        ctx.beginPath();
+        ctx.moveTo(data.x, 280);
+        ctx.lineTo(data.enemyX, 260);
+        ctx.stroke();
+      }
+      progress = `Your health ${Math.max(0, data.hp)} · Guard ${Math.max(0, data.enemyHP)}`;
+      if (data.warning) text('INCOMING STRIKE — BLOCK OR MOVE', 400, 90, 20, '#ffd18c');
+      if (data.enemyHP <= 0) return finish(true);
+      if (data.hp <= 0) return finish(false);
+    }
+    text(`${Math.max(0, Math.ceil(limit - elapsed))}s`, 740, 28, 18);
+    status.textContent = progress;
+    if (elapsed >= limit) return finish(false);
+    raf = requestAnimationFrame(frame);
+  }
+  return {
+    open(type, token = 1) {
+      kind = kinds[type] ? type : 'splice';
+      seed = token || 1;
+      active = true;
+      running = false;
+      keys.clear();
+      initialize();
+      panel.querySelector('#field-title').textContent = kinds[kind][0];
+      panel.querySelector('#field-instructions').textContent = kinds[kind][1];
+      panel.querySelector('#field-begin').hidden = false;
+      status.textContent =
+        'Complete this field objective to resume the battle. Escape returns without completing it.';
+      ctx.fillStyle = '#0c1722';
+      ctx.fillRect(0, 0, 800, 440);
+      panel.hidden = false;
+      panel.querySelector('#field-begin').focus();
+    },
+    get active() {
+      return active;
+    },
+  };
+}

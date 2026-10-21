@@ -235,7 +235,18 @@ const deployments = {
   },
 };
 export function campaignDeployment(chapter) {
-  const config = deployments[chapter.id];
+  const config = chapter.deployment
+    ? {
+        ...chapter.deployment,
+        foes:
+          chapter.deployment.foes ||
+          (chapter.deployment.enemyFaction === 'republic'
+            ? cloneRosterFor(chapter.deployment.planet)
+            : chapter.hero === 'ventress' && chapter.deployment.planet === 'dathomir'
+              ? ['droid', 'repair', 'crab']
+              : ['droid', 'heavy', 'commando']),
+      }
+    : deployments[chapter.id];
   if (!config || (config.routes && !config.routes.includes(chapter.routeId))) return null;
   return {
     ...config,

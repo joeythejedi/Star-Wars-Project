@@ -1,5 +1,6 @@
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
+  sidious: 'jpg',
   grievous: 'jpg',
   plo: 'jpg',
   anakin: 'jpg',

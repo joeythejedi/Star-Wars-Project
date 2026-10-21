@@ -1,3 +1,4 @@
+import { registerScenery } from './frontlines-collision.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, wornMaterial, consolidateRig } from './frontlines-models.js';
 
@@ -39,6 +40,7 @@ export function createDistinctLandmarks(scene, planet, obstacles, layout) {
   }
   function solidBox(surface, size, position) {
     const part = box(group, surface, size, position);
+    part.userData.noMovementCollision = true;
     obstacles.push({
       x: position[0],
       z: position[2],
@@ -66,7 +68,28 @@ export function createDistinctLandmarks(scene, planet, obstacles, layout) {
     box(group, glow('#dfad54'), [0.15, 0.3, 0.15], [x - 1.3, 2, z + 2.8]);
     box(group, wood, [2, 0.6, 0.8], [x, 0.3, z - 1.6]);
   }
-  if (planet.id === 'kashyyyk') {
+  if (planet.id === 'invisible-hand') {
+    const hull = material('#46515e', { metalness: 0.7 }),
+      window = material('#111c30', { emissive: '#15243d', emissiveIntensity: 0.6 });
+    box(group, hull, [110, 2, 125], [0, 17, -5]);
+    for (const side of [-1, 1]) {
+      box(group, hull, [3, 25, 125], [side * 54, 10, -5]);
+      for (let z = -55; z < 45; z += 14) {
+        rod(group, metal, [side * 51, 0, z], [side * 51, 17, z], 0.5);
+        box(group, glow('#9abade'), [0.2, 12, 1], [side * 50, 8, z]);
+      }
+    }
+    box(group, hull, [110, 6, 4], [0, 14, -65]);
+    box(group, window, [100, 20, 1], [0, 5, -64]);
+    for (const x of [-40, -20, 0, 20, 40]) rod(group, metal, [x, 0, -62], [x, 15, -62], 0.4);
+    for (let i = 0; i < 90; i++)
+      ellipsoid(
+        group,
+        glow('#bdccf7'),
+        [0.04, 0.04, 0.04],
+        [Math.sin(i * 2.4) * 48, 2 + (i % 11), -63]
+      );
+  } else if (planet.id === 'kashyyyk') {
     for (const [x, z] of [
       [-31, 9],
       [31, -6],
@@ -159,7 +182,7 @@ export function createDistinctLandmarks(scene, planet, obstacles, layout) {
       road.rotation.x = Math.PI / 2;
     }
     for (let i = 0; i < 8; i++)
-      rod(group, metal, [-65, -20 + i * 5, -40], [65, -20 + i * 5, -40], 0.17);
+      rod(group, metal, [-65, -20 + i * 5, -66], [65, -20 + i * 5, -66], 0.17);
   } else if (planet.id === 'naboo') {
     water('#487f84');
     for (const side of [-1, 1]) {
@@ -381,6 +404,7 @@ export function createDistinctLandmarks(scene, planet, obstacles, layout) {
     }
     rod(group, brass, [0, 32, -88], [0, 48, -88], 0.3);
   }
+  registerScenery(group, obstacles, layout);
   consolidateRig(group);
-  return ['rodia', 'utapau', 'naboo', 'malastare'].includes(planet.id);
+  return ['rodia', 'utapau', 'naboo', 'malastare', 'invisible-hand'].includes(planet.id);
 }

@@ -1,7 +1,9 @@
+import { registerScenery } from './frontlines-collision.js';
+import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, rod, wornMaterial, consolidateRig } from './frontlines-models.js';
 
-export function addBattlefieldDetail(scene, planet) {
+export function addBattlefieldDetail(scene, planet, obstacles = []) {
   const group = new THREE.Group();
   scene.add(group);
   const stone = wornMaterial(planet.ground),
@@ -129,5 +131,6 @@ export function addBattlefieldDetail(scene, planet) {
       }
     }
   }
+  registerScenery(group, obstacles, layout, { clearObjectives: true });
   consolidateRig(group);
 }

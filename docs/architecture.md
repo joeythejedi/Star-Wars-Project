@@ -2,6 +2,16 @@
 
 Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` serves local files and correct asset MIME types; GitHub Pages can serve the same static checkout.
 
+## Follow a main story mission
+
+1. `start.js` selects Story, hero and difficulty, then launches the next deployment directly.
+2. `story-content.js` owns the twelve four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
+3. `frontlines-campaign.js` maps the selected chapter to a 3D deployment and settles its outcome through the existing save system.
+4. `geonosis.js` coordinates input, combat and objectives. `field-challenges.js` temporarily owns input and pauses combat during F interactions.
+5. `frontlines-bosses.js` provides warned boss attacks and second phases. `story-complete.js` presents the final aftermath.
+
+`frontlines-collision.js` registers solid scenery before rendering meshes are merged. Colliders preserve vertical bounds and segment arches so openings remain usable. `frontlines-life.js` owns non-hostile ambient actors and their moving colliders; they are separate from combat targets.
+
 ## Follow one 2D side mission
 
 1. `campaign-shell.js` supplies the campaign UI structure.
@@ -12,24 +22,24 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 
 ## Module owners
 
-| Area | Start here | Responsibility |
-| --- | --- | --- |
-| Characters, chapters, difficulty | `campaign.js` | Content, chronology, normalization, entry rules, rewards and lives |
-| Ground simulation | `arena.js` | Player actions, damage, projectiles and objectives |
-| Shared collision | `arena-geometry.js`, `world.js` | Movement, line of sight, cover, pathfinding and map layouts |
-| Character Q actions | `hero-abilities.js` | Metadata, activation, resources, effects and signature indicators |
-| Character styles | `hero-combat.js` | B actions, aggression, focus, gadgets and style bonuses |
-| Enemy decisions | `enemy-ai.js`, `tactics.js` | Ordinary behavior, coordinated teams and attack limits |
-| Specialist enemies and terrain | `battlefield.js` | Spider beams, mortar salvos, MagnaGuard counters, footing and conduits |
-| Bosses and set pieces | `bosses.js`, `boss-arenas.js`, `showcase.js` | Boss patterns, interactive arenas and bespoke routes |
-| Ground rendering | `arena-view.js`, `hero-renderer.js`, `character-art.js` | Scene composition, animated characters and silhouettes |
-| Presentation | `presentation.js`, `scenery.js`, `battle-overlay.js` | Feedback, materials, cached surfaces and HUD overlays |
-| Field continuity | `campaign-memory.js` | Previous choices, follow-up reports and local deployment support |
-| Training | `training.js`, `training-content.js` | Safe drills, optional first steps and stage-specific instructions |
-| Operations and resources | `operations-content.js`, `operation-progress.js`, `strategy.js` | Stage checkpoints, logistics, survivors and irreversible choices |
-| Assets and image UI | `portraits.js`, `location-art.js`, `image-ui.js` | Source selection, galleries, zoom and local fallbacks |
-| Journal and navigation | `app.js` | Tabs, Holocron, permanent records and consequences |
-| Timing and input | `game-feel.js`, `bindings.js`, `interactions.js` | Fixed-step support, input buffers, bindings and contextual use |
+| Area                             | Start here                                                      | Responsibility                                                         |
+| -------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Characters, chapters, difficulty | `campaign.js`                                                   | Content, chronology, normalization, entry rules, rewards and lives     |
+| Ground simulation                | `arena.js`                                                      | Player actions, damage, projectiles and objectives                     |
+| Shared collision                 | `arena-geometry.js`, `world.js`                                 | Movement, line of sight, cover, pathfinding and map layouts            |
+| Character Q actions              | `hero-abilities.js`                                             | Metadata, activation, resources, effects and signature indicators      |
+| Character styles                 | `hero-combat.js`                                                | B actions, aggression, focus, gadgets and style bonuses                |
+| Enemy decisions                  | `enemy-ai.js`, `tactics.js`                                     | Ordinary behavior, coordinated teams and attack limits                 |
+| Specialist enemies and terrain   | `battlefield.js`                                                | Spider beams, mortar salvos, MagnaGuard counters, footing and conduits |
+| Bosses and set pieces            | `bosses.js`, `boss-arenas.js`, `showcase.js`                    | Boss patterns, interactive arenas and bespoke routes                   |
+| Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-art.js`         | Scene composition, animated characters and silhouettes                 |
+| Presentation                     | `presentation.js`, `scenery.js`, `battle-overlay.js`            | Feedback, materials, cached surfaces and HUD overlays                  |
+| Field continuity                 | `campaign-memory.js`                                            | Previous choices, follow-up reports and local deployment support       |
+| Training                         | `training.js`, `training-content.js`                            | Safe drills, optional first steps and stage-specific instructions      |
+| Operations and resources         | `operations-content.js`, `operation-progress.js`, `strategy.js` | Stage checkpoints, logistics, survivors and irreversible choices       |
+| Assets and image UI              | `portraits.js`, `location-art.js`, `image-ui.js`                | Source selection, galleries, zoom and local fallbacks                  |
+| Journal and navigation           | `app.js`                                                        | Tabs, Holocron, permanent records and consequences                     |
+| Timing and input                 | `game-feel.js`, `bindings.js`, `interactions.js`                | Fixed-step support, input buffers, bindings and contextual use         |
 
 ## State and saves
 

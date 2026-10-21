@@ -1,3 +1,4 @@
+import { registerScenery } from './frontlines-collision.js';
 import { buildBarrier } from './frontlines-architecture.js';
 import { createDistinctLandmarks } from './frontlines-scenery.js';
 import { createVolcano } from './frontlines-volcano.js';
@@ -32,8 +33,9 @@ export function createWorld(canvas) {
     ['ocean', 'marsh'].includes(currentPlanet.biome) ? 0.012 : 0.008
   );
   const terrain = createTerrain(scene, currentPlanet);
-  const volcano = createVolcano(scene, currentPlanet);
-  const atmosphere = createAtmosphere(scene, currentPlanet);
+  const obstacles = [...terrain.obstacles];
+  const volcano = createVolcano(scene, currentPlanet, obstacles);
+  const atmosphere = createAtmosphere(scene, currentPlanet, obstacles);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(atmosphere.reflectionScene, 0.06).texture;
   scene.environmentIntensity = 0.4;
@@ -149,7 +151,6 @@ export function createWorld(canvas) {
       0.45
     ),
     dark = material('#393b38');
-  const obstacles = [...terrain.obstacles];
   const identity = createPlanetIdentity(scene, currentPlanet, obstacles);
   const expandedIdentity = createDistinctLandmarks(scene, currentPlanet, obstacles, layout);
   let seed = 713;
@@ -372,6 +373,7 @@ export function createWorld(canvas) {
         }
       }
     }
+    registerScenery(group, obstacles, layout);
     consolidateRig(group);
     obstacles.push({ x: wall.x, z: wall.z, w: wall.w / 2, d: wall.d / 2, h: wall.h });
   }

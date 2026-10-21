@@ -1,3 +1,4 @@
+import { storyBosses } from './frontlines-bosses.js';
 import { cloneVariants, cloneRosterFor } from './frontlines-clones.js';
 import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
@@ -260,6 +261,18 @@ export const planets = [
 ];
 planets.push(
   {
+    id: 'invisible-hand',
+    name: 'Invisible Hand',
+    biome: 'ship',
+    sky: '#101723',
+    ground: '#48515b',
+    title: 'The flagship command deck',
+    rex: 'Boarding corridor',
+    mode: 'elimination',
+    foes: ['security', 'heavy', 'commando'],
+    story: 'Fight through the Separatist flagship’s command-deck approach above Coruscant.',
+  },
+  {
     id: 'utapau',
     name: 'Utapau',
     biome: 'sinkhole',
@@ -339,10 +352,10 @@ export function operation(planet, hero) {
         : planet.mode;
   return {
     mode,
-    enemyFaction: ['dooku', 'ventress', 'plagueis', 'grievous'].includes(hero)
+    enemyFaction: ['dooku', 'ventress', 'plagueis', 'grievous', 'sidious'].includes(hero)
       ? 'republic'
       : 'separatist',
-    foes: ['dooku', 'ventress', 'plagueis', 'grievous'].includes(hero)
+    foes: ['dooku', 'ventress', 'plagueis', 'grievous', 'sidious'].includes(hero)
       ? cloneRosterFor(planet.id)
       : planet.foes,
     title:
@@ -365,6 +378,7 @@ export function operation(planet, hero) {
   };
 }
 export const enemyNames = {
+  ...Object.fromEntries(Object.entries(storyBosses).map(([id, c]) => [id, c.name])),
   ...Object.fromEntries(Object.entries(cloneVariants).map(([id, config]) => [id, config.name])),
   commander: 'OOM command droid',
   repair: 'B1 field repair droid',

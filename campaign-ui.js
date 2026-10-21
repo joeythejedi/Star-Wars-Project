@@ -682,7 +682,7 @@ function startBattle() {
   $('special-label').textContent = flight
     ? 'MISSILE'
     : {
-        anakin: 'FORCE PUSH',
+        anakin: 'FORCE PULL',
         maul: chapter.forceOnly ? 'FORCE' : 'SABER THROW',
         ahsoka: chapter.forceOnly ? 'REPULSE' : 'CROSSCUT',
         plagueis: 'SIPHON',

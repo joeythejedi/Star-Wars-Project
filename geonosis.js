@@ -1,3 +1,9 @@
+import { createFieldChallenges } from './field-challenges.js';
+import { createAmbientLife } from './frontlines-life.js';
+import { heroChapters, getMission } from './campaign.js';
+import { loadChronicle } from './save-store.js';
+import { campaignURL } from './frontlines-campaign.js';
+import { overlapsBody } from './frontlines-collision.js';
 import { mapFeatures, featureHelp } from './map-features.js';
 import { stepEnemyVariant, variantAttack, enemyVariants } from './frontlines-variants.js';
 import { createWorldFeatures } from './frontlines-features.js';
@@ -130,7 +136,9 @@ function boot({
   let heroLevel = 0,
     maxHp = 100,
     regenDelay = 0,
-    grievousDefense = 0;
+    grievousDefense = 0,
+    sidiousSpin = 0,
+    defenceElapsed = 0;
   let storyRunActive = false,
     difficulty = getBattleDifficulty('hard'),
     combatStats = { shots: 0, hits: 0, damageTaken: 0, parries: 0 };
@@ -209,9 +217,12 @@ function boot({
   function readyToExtract() {
     if (mission.mode === 'elimination') return !enemies.some((enemy) => !enemy.dead);
     if (mission.mode === 'defence')
-      return mission.duration
-        ? elapsed >= mission.duration
-        : wave === mission.waves && !enemies.some((enemy) => !enemy.dead);
+      return (
+        (!mission.challenge || beaconChallengeComplete) &&
+        (mission.duration
+          ? defenceElapsed >= mission.duration
+          : wave === mission.waves && !enemies.some((enemy) => !enemy.dead))
+      );
     return (
       relays.every((relay) => !relay.active) &&
       commander &&
@@ -306,6 +317,53 @@ function boot({
     return true;
   }
   const staticMeshes = () => collisionMeshes.filter(visible);
+  const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
+  let challengeTarget = null,
+    beaconChallengeComplete = false;
+  const fieldChallenges = createFieldChallenges((won, reason) => {
+    const target = challengeTarget;
+    challengeTarget = null;
+    state = 'playing';
+    keys.clear();
+    mouseDown = aiming = false;
+    if (won) {
+      if (target === 'beacon') beaconChallengeComplete = true;
+      else if (target) {
+        target.challengeComplete = true;
+        target.forceComplete = true;
+        target.progress = mission.seconds;
+      }
+    } else {
+      if (target && target !== 'beacon') target.progress = 0;
+      if (reason !== 'abort') harm(15, actor.root.position.clone(), true);
+    }
+    combatNotice(
+      won
+        ? 'FIELD OBJECTIVE COMPLETE'
+        : reason === 'abort'
+          ? 'OBJECTIVE UNFINISHED'
+          : 'FIELD CHALLENGE FAILED · TRY AGAIN'
+    );
+    if (state === 'playing') requestPointer();
+  });
+  function beginFieldChallenge(target, type) {
+    if (state !== 'playing') return;
+    challengeTarget = target;
+    state = 'challenge';
+    keys.clear();
+    mouseDown = aiming = false;
+    document.exitPointerLock?.();
+    const token = [
+      ...`${currentPlanet.id}:${typeof target === 'string' ? target : relays.indexOf(target)}:${layout.variant}`,
+    ].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
+    fieldChallenges.open(type, token);
+  }
+  function storyDestination() {
+    const progress = loadChronicle(localStorage).value;
+    if (progress.resolve === 0) return 'index.html?new=1&mode=story';
+    const next = heroChapters(hero).find((c) => !progress.completed.includes(c.id));
+    return next ? campaignURL(getMission(next.id)) : `story-complete.html?hero=${hero}`;
+  }
   function isDescendant(object, parent) {
     for (let p = object; p; p = p.parent) if (p === parent) return true;
     return false;
@@ -397,7 +455,10 @@ function boot({
     $('mission-copy').textContent =
       `${currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : `${mission.verb} at three marked locations${mission.mode === 'assault' ? `, then defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}` : ''}.`}${mission.deadline ? ' Sabotage must finish within four minutes.' : ''} Then extract to the gunship.${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
     if (isStoryRequest) {
-      $('mission-title').textContent = storyChapter?.title || 'Unavailable chapter';
+      const storyPath = heroChapters(hero),
+        storyIndex = storyPath.findIndex((c) => c.id === storyChapter?.id);
+      $('mission-title').textContent =
+        `${storyIndex >= 0 ? `${storyIndex + 1} / ${storyPath.length} · ` : ''}${storyChapter?.title || 'Unavailable chapter'}`;
       $('mission-copy').textContent =
         storyError ||
         `${storyChapter.briefing} 3D objective: ${mission.label}. ${storyState?.interrupted ? 'The previous deployment was interrupted and recorded. ' : ''}Story progress, lives and consequences use the same campaign save. Leaving or refreshing after deployment records a defeat.`;
@@ -463,6 +524,8 @@ function boot({
     combatStats = { shots: 0, hits: 0, damageTaken: 0, parries: 0 };
 
     clearTransient();
+    ambient.reset();
+    beaconChallengeComplete = false;
     navigator.clear();
     hazards.reset();
     worldFeatures.reset();
@@ -474,7 +537,7 @@ function boot({
     select(hero);
     maxHp = Math.round((100 + heroLevel * 8) * difficulty.health);
     hp = maxHp;
-    regenDelay = grievousDefense = 0;
+    regenDelay = grievousDefense = sidiousSpin = defenceElapsed = 0;
     energy = uplinkHP = 100;
     $('health').max = maxHp;
     ammo = 24;
@@ -496,6 +559,7 @@ function boot({
     for (const relay of relays) {
       relay.active = true;
       relay.progress = 0;
+      relay.challengeComplete = false;
       relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
       relay.core.material.emissive.set('#24b9e2');
       relay.ring.material.emissive.set('#24b9e2');
@@ -621,7 +685,7 @@ function boot({
       return;
     }
     if (isStoryRequest) {
-      location.href = 'classic.html';
+      location.href = storyDestination();
       return;
     }
     state = 'menu';
@@ -923,7 +987,7 @@ function boot({
             enemy,
             enemy.kind === 'boss' ? profile.damage * 0.65 : profile.damage * (1 + heroLevel * 0.1)
           );
-          enemy.root.position.addScaledVector(facing, 0.65);
+          move(enemy.root, facing.x * 0.65, facing.z * 0.65, true);
         }
       }
       pulse(
@@ -1055,6 +1119,21 @@ function boot({
     energy -= profile.cost;
     ability = profile.cooldown;
     const origin = actor.root.position.clone();
+    if (hero === 'sidious') {
+      sidiousSpin = 1;
+      actor.spinning = true;
+      actor.weapon.visible = true;
+      let hits = 0;
+      for (const enemy of enemies)
+        if (!enemy.dead && enemy.root.position.distanceTo(origin) < 8) {
+          enemy.shield = 0;
+          damageEnemy(enemy, 1000000);
+          hits++;
+        }
+      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#ff6470', 8);
+      combatNotice(`SITH WHIRLWIND · ${hits} HOSTILES DEFEATED`);
+      return;
+    }
     if (hero === 'grievous') {
       grievousDefense = 6;
       actor.defending = true;
@@ -1213,12 +1292,9 @@ function boot({
       z > 43 ||
       obstacles.some(
         (o) =>
-          !o.disabled &&
-          height < o.h &&
+          overlapsBody(o, x, z, r, height, hero === 'grievous' ? 2.9 : 2.4) &&
           (!o.relay || !['defence', 'elimination'].includes(mission.mode)) &&
-          (!o.uplink || mission.mode === 'defence') &&
-          Math.abs(x - o.x) < o.w + r &&
-          Math.abs(z - o.z) < o.d + r
+          (!o.uplink || mission.mode === 'defence')
       )
     );
   }
@@ -1229,8 +1305,11 @@ function boot({
         root.userData.flying ||
         allowFall ||
         terrain.floorAt(x, z, 0.35) !== null);
-    if (safe(root.position.x + dx, root.position.z)) root.position.x += dx;
-    if (safe(root.position.x, root.position.z + dz)) root.position.z += dz;
+    const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dz)) / 0.25));
+    for (let i = 0; i < steps; i++) {
+      if (safe(root.position.x + dx / steps, root.position.z)) root.position.x += dx / steps;
+      if (safe(root.position.x, root.position.z + dz / steps)) root.position.z += dz / steps;
+    }
   }
   function updateCamera(dt) {
     const p = actor.root.position;
@@ -1269,6 +1348,11 @@ function boot({
   function updateEnemies(dt) {
     for (const enemy of enemies) {
       if (enemy.dead) {
+        if (enemy.objectiveBoss && mission.boss) {
+          enemy.body.rotation.x = 0.6;
+          enemy.defending = false;
+          continue;
+        }
         enemy.deathTime -= dt;
         enemy.root.rotation.z = THREE.MathUtils.lerp(enemy.root.rotation.z, 1.5, dt * 5);
         if (terrain.floorAt(enemy.root.position.x, enemy.root.position.z) === null) {
@@ -1352,9 +1436,19 @@ function boot({
         harm,
         pulse,
         fire: fireBolt,
+        lineOfSight(origin, target) {
+          const delta = target.clone().sub(origin);
+          raycaster.set(origin, delta.clone().normalize());
+          raycaster.far = delta.length();
+          const blocked = raycaster
+            .intersectObjects(staticMeshes(), false)
+            .some((hit) => hit.distance > 0.3);
+          raycaster.far = Infinity;
+          return !blocked;
+        },
       };
       stepEnemyVariant(enemy, dt, variantAPI);
-      const melee = enemy.kind === 'boss' || enemy.kind === 'commando';
+      const melee = enemy.kind === 'boss' || enemy.kind === 'grievous' || enemy.kind === 'commando';
       let moving = 0;
       if (range > (enemy.stopRange ?? (melee ? 2.5 : enemy.kind === 'sniper' ? 25 : 11))) {
         const speed =
@@ -1599,10 +1693,26 @@ function boot({
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
           prompt = `${relay.name} · Hold F · ${mission.verb.toLowerCase()} ${Math.floor((relay.progress / mission.seconds) * 100)}%`;
-          if (working) {
+          if (working || relay.forceComplete) {
             relay.progress += dt;
+            const index = relays.indexOf(relay),
+              sideTypes = ['splice', 'flight', 'precision', 'maze', 'puzzle', 'duel'];
+            const type =
+              index === 0 && mission.challenge
+                ? mission.challenge
+                : sideTypes[(index + currentPlanet.id.length + layout.variant) % sideTypes.length];
+            const hasChallenge = !!mission.challenge || (index + currentPlanet.id.length) % 3 === 0;
+            if (
+              hasChallenge &&
+              !relay.challengeComplete &&
+              relay.progress >= Math.min(1, mission.seconds)
+            ) {
+              beginFieldChallenge(relay, type);
+              return;
+            }
             if (relay.progress >= mission.seconds) {
               relay.active = false;
+              relay.forceComplete = false;
               relay.core.material.emissive.set('#282a29');
               relay.ring.material.emissive.set('#282a29');
               energy = Math.min(100, energy + 20);
@@ -1669,18 +1779,30 @@ function boot({
           }
         }
       }
-      const complete = mission.duration
-        ? elapsed >= mission.duration
-        : wave === mission.waves && living === 0;
-      $('objective').textContent = complete
-        ? 'Uplink transmitted · reach the gunship'
-        : mission.duration
-          ? `${mission.label} · ${Math.max(0, Math.ceil(mission.duration - elapsed))}s`
-          : `Protect the uplink · wave ${Math.max(1, wave)}/${mission.waves}`;
+      const complete =
+        (!mission.challenge || beaconChallengeComplete) &&
+        (mission.duration
+          ? defenceElapsed >= mission.duration
+          : wave === mission.waves && living === 0);
+      $('objective').textContent =
+        mission.challenge && !beaconChallengeComplete
+          ? 'Connect the uplink · hold F at the beacon'
+          : complete
+            ? 'Uplink transmitted · reach the gunship'
+            : mission.duration
+              ? `${mission.label} · ${Math.max(0, Math.ceil(mission.duration - defenceElapsed))}s`
+              : `Protect the uplink · wave ${Math.max(1, wave)}/${mission.waves}`;
       $('status').textContent =
         `Uplink integrity ${Math.max(0, Math.ceil(uplinkHP))}% · ${living} hostiles${living === 0 && !complete ? ` · reinforcements in ${Math.ceil(waveDelay)}s` : ''}`;
       if (position.distanceTo(uplink.position) < 4 && !complete) {
-        prompt = 'Hold F · repair uplink (consumes ability energy)';
+        prompt =
+          mission.challenge && !beaconChallengeComplete
+            ? 'Hold F · establish uplink through a field challenge'
+            : 'Hold F · repair uplink (consumes ability energy)';
+        if (working && mission.challenge && !beaconChallengeComplete) {
+          beginFieldChallenge('beacon', mission.challenge);
+          return;
+        }
         if (working && energy > 0 && uplinkHP < 100) {
           uplinkHP = Math.min(100, uplinkHP + dt * 9);
           energy = Math.max(0, energy - dt * 12);
@@ -1700,6 +1822,10 @@ function boot({
       prompt = 'Extraction locked · complete your objective first';
     if (!prompt && terrain.elevated && terrain.floorAt(position.x, position.z, 1.25) === null)
       prompt = 'PLATFORM EDGE · watch your footing';
+    if (!prompt) {
+      const civilian = ambient.civilians.find((c) => c.root.position.distanceTo(position) < 3.5);
+      if (civilian) prompt = `${civilian.name} · NON-COMBATANT · ${civilian.mood.toUpperCase()}`;
+    }
     if (!prompt) {
       const target = enemies
         .filter((e) => !e.dead)
@@ -1767,6 +1893,13 @@ function boot({
   }
   function update(dt) {
     elapsed += dt;
+    if (mission.mode === 'defence' && (!mission.challenge || beaconChallengeComplete))
+      defenceElapsed += dt;
+    sidiousSpin = Math.max(0, sidiousSpin - dt);
+    if (hero === 'sidious') {
+      actor.spinning = sidiousSpin > 0;
+      actor.weapon.visible = actor.spinning || aiming;
+    }
     grievousDefense = Math.max(0, grievousDefense - dt);
     if (hero === 'grievous') {
       actor.defending = grievousDefense > 0;
@@ -1836,6 +1969,7 @@ function boot({
         )
           continue;
         if (
+          !obstacle.disabled &&
           actor.root.position.y >= obstacle.h - 0.01 &&
           Math.abs(actor.root.position.x - obstacle.x) < obstacle.w &&
           Math.abs(actor.root.position.z - obstacle.z) < obstacle.d
@@ -1848,6 +1982,21 @@ function boot({
     const lastY = actor.root.position.y;
     velocityY -= dt * 19;
     actor.root.position.y += velocityY * dt;
+    if (velocityY > 0) {
+      const height = hero === 'grievous' ? 2.9 : 2.4;
+      for (const obstacle of obstacles)
+        if (
+          !obstacle.disabled &&
+          obstacle.minY > 0 &&
+          lastY + height <= obstacle.minY + 0.01 &&
+          actor.root.position.y + height >= obstacle.minY &&
+          Math.abs(actor.root.position.x - obstacle.x) < obstacle.w + 0.4 &&
+          Math.abs(actor.root.position.z - obstacle.z) < obstacle.d + 0.4
+        ) {
+          actor.root.position.y = obstacle.minY - height;
+          velocityY = 0;
+        }
+    }
     if (floor !== null && velocityY <= 0 && lastY >= floor && actor.root.position.y <= floor) {
       actor.root.position.y = floor;
       velocityY = 0;
@@ -1892,9 +2041,11 @@ function boot({
         actor.flipPivot.rotation.x = 0;
       }
     }
+    ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
     updateEnemies(dt);
     updateBolts(dt);
     updateMission(dt);
+    if (state === 'challenge') return;
     if (state === 'playing')
       $('hazard-status').textContent = hazards.update(
         dt,
@@ -1906,6 +2057,14 @@ function boot({
     updateCamera(dt);
     updateMarkers();
     tacticalMap.update(actor.root.position, yaw, relays, uplink, mission.mode, readyToExtract());
+    const activeBoss = enemies.find((e) => e.objectiveBoss && !e.dead);
+    $('boss-status').hidden = !activeBoss;
+    if (activeBoss) {
+      $('boss-name').textContent =
+        `${enemyNames[activeBoss.variant] || 'Commander'} · ${activeBoss.phaseTwo ? 'PHASE II' : 'PHASE I'}`;
+      $('boss-health').max = activeBoss.maxHp;
+      $('boss-health').value = Math.max(0, activeBoss.hp);
+    }
     $('hero-name').textContent = `${profile.name.toUpperCase()} · ${difficulty.name.toUpperCase()}`;
     $('health').value = Math.max(0, hp);
     $('health-label').textContent = `${Math.max(0, Math.ceil(hp))} HP`;

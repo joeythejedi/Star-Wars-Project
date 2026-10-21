@@ -1,6 +1,8 @@
+import { registerScenery } from './frontlines-collision.js';
+import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod } from './frontlines-models.js';
-export function createVolcano(scene, planet) {
+export function createVolcano(scene, planet, obstacles = []) {
   if (planet.id !== 'mustafar') return { animate() {} };
   const group = new THREE.Group();
   scene.add(group);
@@ -90,6 +92,7 @@ export function createVolcano(scene, planet) {
   const skiffs = [];
   for (let i = 0; i < 3; i++) {
     const root = new THREE.Group();
+    root.userData.dynamic = true;
     group.add(root);
     box(root, steel, [5, 0.6, 4], [0, 0, 0]);
     for (const side of [-1, 1]) box(root, glow, [0.2, 0.15, 3.5], [side * 2.3, 0.4, 0]);
@@ -105,6 +108,7 @@ export function createVolcano(scene, planet) {
     new THREE.PointsMaterial({ color: '#ffb24c', size: 0.12, transparent: true, opacity: 0.8 })
   );
   group.add(embers);
+  registerScenery(group, obstacles, layout, { clearObjectives: true });
   return {
     animate(time) {
       lavaMaterial.uniforms.time.value = time;

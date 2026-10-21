@@ -1,3 +1,4 @@
+import { registerScenery } from './frontlines-collision.js';
 import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, wornMaterial } from './frontlines-models.js';
@@ -198,6 +199,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
       rain.position.y = -((time * 13) % 18);
     });
   }
+  registerScenery(group, obstacles, arrangement);
   return {
     floorAt,
     elevated,

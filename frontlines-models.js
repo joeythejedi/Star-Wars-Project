@@ -86,6 +86,7 @@ export function buildHero(kind, scene) {
     dooku = kind === 'dooku',
     ventress = kind === 'ventress',
     plagueis = kind === 'plagueis',
+    sidious = kind === 'sidious',
     plo = kind === 'plo',
     padme = kind === 'padme';
   const white = wornMaterial('#e3e6df', 0.23),
@@ -100,8 +101,8 @@ export function buildHero(kind, scene) {
             ? '#65404a'
             : ventress
               ? '#4a3442'
-              : plagueis
-                ? '#24272e'
+              : plagueis || sidious
+                ? '#16171e'
                 : '#38312d',
       0,
       true
@@ -112,11 +113,13 @@ export function buildHero(kind, scene) {
         ? '#b64336'
         : ventress
           ? '#c5c7c2'
-          : plagueis
-            ? '#929e9e'
-            : ahsoka
-              ? '#c77c4d'
-              : '#c3987c',
+          : sidious
+            ? '#b9b4aa'
+            : plagueis
+              ? '#929e9e'
+              : ahsoka
+                ? '#c77c4d'
+                : '#c3987c',
       { roughness: 0.8 }
     );
   const surface = rex ? white : cloth;
@@ -603,7 +606,47 @@ export function buildHero(kind, scene) {
       0.065
     );
   }
-  if (dooku || plagueis) {
+  if (sidious) {
+    const hood = mesh(
+      new THREE.SphereGeometry(0.39, 24, 16, 0, Math.PI),
+      cloth,
+      head,
+      0,
+      0.08,
+      0.03
+    );
+    hood.scale.y = 1.15;
+    for (let i = 0; i < 4; i++)
+      rod(
+        head,
+        leather,
+        [-0.13, 0.08 + i * 0.035, -0.225],
+        [0.13, 0.08 + i * 0.035, -0.225],
+        0.006
+      );
+    rod(weapon, silver, [0, 0, 0.1], [0, 0, -0.2], 0.05);
+    blade = rod(
+      weapon,
+      material('#ffe4e4', { emissive: '#ff3030', emissiveIntensity: 3 }),
+      [0, 0, -0.24],
+      [0, 0, -1.8],
+      0.03
+    );
+    rod(
+      weapon,
+      new THREE.MeshBasicMaterial({
+        color: '#ff4545',
+        transparent: true,
+        opacity: 0.25,
+        depthWrite: false,
+      }),
+      [0, 0, -0.24],
+      [0, 0, -1.8],
+      0.08
+    );
+    weapon.visible = false;
+  }
+  if (dooku || plagueis || sidious) {
     const cape = panel(
       body,
       wornMaterial(dooku ? '#5a483a' : '#22262c', 0, true),

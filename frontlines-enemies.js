@@ -1,3 +1,5 @@
+import { storyBosses, prepareBoss } from './frontlines-bosses.js';
+import { buildGrievous } from './frontlines-grievous.js';
 import { cloneVariants, buildCloneEnemy } from './frontlines-clones.js';
 import { enemyVariants, decorateVariant } from './frontlines-variants.js';
 import { buildHero } from './frontlines-models.js';
@@ -417,6 +419,17 @@ function createBaseEnemy(kind, scene) {
 }
 
 export function createEnemy(kind, scene) {
+  if (storyBosses[kind]) {
+    const config = storyBosses[kind];
+    const enemy =
+      config.hero === 'grievous'
+        ? buildGrievous(scene)
+        : config.hero
+          ? buildHero(config.hero, scene)
+          : createBaseEnemy(config.base, scene);
+    if (config.hero !== 'grievous') enemy.kind = 'boss';
+    return prepareBoss(enemy, kind);
+  }
   if (cloneVariants[kind]) return buildCloneEnemy(kind, scene);
   const variant = enemyVariants[kind];
   let enemy;

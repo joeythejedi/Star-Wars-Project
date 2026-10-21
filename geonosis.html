@@ -11,7 +11,7 @@
     <div id="vignette"></div>
     <header>
       <nav aria-label="Game modes">
-        <a href="freeplay.html">Freeplay</a><a href="classic.html">Story campaign</a>
+        <a href="freeplay.html">Freeplay</a><a href="index.html?mode=story">Story mode</a>
       </nav>
       <span>OUTER RIM OPERATIONS <b>/</b> <span id="theatre-name">GEONOSIS</span></span
       ><label class="quality-label"
@@ -71,6 +71,9 @@
         ></canvas
         ><span>M · Tactical map</span>
       </aside>
+      <aside id="boss-status" hidden>
+        <strong id="boss-name"></strong><progress id="boss-health" value="1" max="1"></progress>
+      </aside>
       <div id="reticle"><i></i></div>
       <div id="navigation-cue" aria-label="Objective direction"></div>
       <div id="combat-notice"></div>
@@ -109,7 +112,7 @@
       </p>
       <p id="pause-ability" class="note"></p>
       <button id="resume" class="primary">Resume →</button
-      ><button id="restart">Restart mission</button><a href="classic.html">Story campaign</a>
+      ><button id="restart">Restart mission</button><a href="index.html?mode=story">Story mode</a>
     </section>
     <section id="result" class="modal" hidden>
       <p class="eyebrow" id="result-label"></p>
@@ -117,7 +120,7 @@
       <p id="result-copy"></p>
       <button id="retry" class="primary">Play again →</button
       ><button id="choose">Choose another character</button
-      ><a href="classic.html">Story campaign</a>
+      ><a href="index.html?mode=story">Story mode</a>
     </section>
     <div id="error" class="modal" hidden>
       <h2>3D rendering is unavailable.</h2>

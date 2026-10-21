@@ -1,4 +1,12 @@
-import { heroes, difficulties, cleanProgress, getDifficulty } from './campaign.js';
+import { campaignURL } from './frontlines-campaign.js';
+import {
+  heroes,
+  difficulties,
+  cleanProgress,
+  getDifficulty,
+  heroChapters,
+  getMission,
+} from './campaign.js';
 import { loadChronicle, storeChronicle } from './save-store.js';
 import { portraitFor } from './portraits.js';
 const $ = (id) => document.getElementById(id);
@@ -24,6 +32,10 @@ $('back-characters').onclick = () => show('character');
 if (saved) {
   const hero = heroes.find((h) => h.id === saved.hero);
   $('continue-story').hidden = false;
+  const next = heroChapters(saved.hero).find((c) => !saved.completed.includes(c.id));
+  $('continue-story').href = next
+    ? campaignURL(getMission(next.id))
+    : `story-complete.html?hero=${saved.hero}`;
   $('continue-story').textContent =
     `Continue ${hero?.name || 'your story'} · ${getDifficulty(saved.difficulty).name} →`;
 }
@@ -36,7 +48,7 @@ for (const hero of heroes) {
   const name = document.createElement('strong');
   name.textContent = hero.name;
   const detail = document.createElement('span');
-  detail.textContent = hero.id === 'plagueis' ? 'What If story' : 'Clone Wars story';
+  detail.textContent = hero.id === 'plagueis' ? 'What If story' : '3 operations + boss finale';
   card.append(image, name, detail);
   card.onclick = () => {
     selectedHero = hero;
@@ -87,7 +99,10 @@ $('play-story').onclick = () => {
         : cleanProgress({ difficulty: selectedDifficulty });
     progress.hero = selectedHero.id;
     storeChronicle(localStorage, progress);
-    location.href = 'classic.html';
+    const next = heroChapters(selectedHero.id).find((c) => !progress.completed.includes(c.id));
+    location.href = next
+      ? campaignURL(getMission(next.id))
+      : `story-complete.html?hero=${selectedHero.id}`;
   } catch {
     $('menu-error').textContent =
       'The story save could not be written. Enable browser storage before starting.';

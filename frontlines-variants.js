@@ -1,8 +1,18 @@
+import { storyBosses, stepBoss, bossAttack } from './frontlines-bosses.js';
 import { cloneVariants, stepClone, cloneAttack } from './frontlines-clones.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from './frontlines-models.js';
 export const enemyVariants = {
   ...cloneVariants,
+  ...Object.fromEntries(
+    Object.entries(storyBosses).map(([id, c]) => [
+      id,
+      {
+        ...c,
+        tip: 'Watch the amber wind-up. Strike during recovery; the boss attacks faster below half health.',
+      },
+    ])
+  ),
   commander: {
     base: 'droid',
     name: 'OOM command droid',
@@ -172,6 +182,10 @@ function beam(api, origin, target, colour, duration = 0.6) {
 }
 export function stepEnemyVariant(enemy, dt, api) {
   const id = enemy.variant;
+  if (storyBosses[id]) {
+    stepBoss(enemy, dt, api);
+    return;
+  }
   if (cloneVariants[id]) {
     stepClone(enemy, dt, api);
     return;
@@ -275,6 +289,7 @@ export function stepEnemyVariant(enemy, dt, api) {
   }
 }
 export function variantAttack(enemy, origin, aim, api) {
+  if (storyBosses[enemy.variant]) return bossAttack(enemy, origin, aim, api);
   if (cloneVariants[enemy.variant]) return cloneAttack(enemy, origin, aim, api);
   const id = enemy.variant;
   if (!['sniper-droideka', 'crab', 'geonosian', 'mining', 'fallen-anakin', 'assassin'].includes(id))

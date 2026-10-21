@@ -1,7 +1,9 @@
+import { registerScenery } from './frontlines-collision.js';
+import { layout } from './frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, consolidateRig, rod } from './frontlines-models.js';
 
-export function createAtmosphere(scene, planet) {
+export function createAtmosphere(scene, planet, obstacles = []) {
   const night = planet.biome === 'alien',
     storm = planet.biome === 'ocean';
   const base = new THREE.Color(planet.sky),
@@ -121,6 +123,7 @@ export function createAtmosphere(scene, planet) {
         pool.rotation.x = -Math.PI / 2;
       }
   }
+  registerScenery(haze, obstacles, layout, { clearObjectives: true });
   consolidateRig(haze);
   haze.traverse((object) => {
     object.userData.noCombatCollision = true;

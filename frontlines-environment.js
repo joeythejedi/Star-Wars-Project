@@ -1,9 +1,11 @@
+import { registerScenery } from './frontlines-collision.js';
+import { layout } from './frontlines-layout.js';
 import { addBattlefieldDetail } from './frontlines-detail.js';
 import { consolidateRig } from './frontlines-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
 export function dressPlanet(scene, planet, obstacles, floorAt = () => 0) {
-  addBattlefieldDetail(scene, planet);
+  addBattlefieldDetail(scene, planet, obstacles);
   const group = new THREE.Group();
   if (['ocean', 'monastery', 'urban', 'marsh'].includes(planet.biome)) {
     scene.add(group);
@@ -145,6 +147,7 @@ export function dressPlanet(scene, planet, obstacles, floorAt = () => 0) {
     for (const x of [-27, 27])
       for (let i = 0; i < 4; i++)
         mesh(new THREE.CylinderGeometry(1, 1, 18, 10), steel, group, x, 9, -15 - i * 10);
+  registerScenery(group, obstacles, layout, { clearObjectives: true });
   consolidateRig(group);
   return group;
 }
