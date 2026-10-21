@@ -73,6 +73,19 @@ export const storyBosses = {
     colour: '#8caec8',
   },
 };
+export const bossTactics = {
+  'boss-grievous': 'CLIMB / POUNCE · Leave the amber landing ring; punish the recovery.',
+  'boss-maul': 'DOUBLE SWEEP · Keep moving through the follow-up; counter after the final sweep.',
+  'boss-dooku': 'COUNTER DUELIST · Bait his guard, parry the riposte, then strike during recovery.',
+  'boss-obiwan':
+    'SORESU / PUSH · Circle his frontal guard; leave the push radius before it resolves.',
+  'boss-anakin':
+    'PULL / HEAVY STRIKE · Break line of sight against the pull; leave the overhead warning.',
+  'boss-sidious': 'LIGHTNING STORM · Three separate strikes; move away from each marked impact.',
+  'boss-tactical':
+    'COMMAND BURST · Repair escorts arrive at half health; break their support first.',
+  'boss-security': 'AREA DENIAL · Leave the marked blast zones, then close during the reload.',
+};
 export function prepareBoss(enemy, id) {
   const c = storyBosses[id];
   Object.assign(enemy, {
@@ -91,76 +104,185 @@ export function prepareBoss(enemy, id) {
     telegraph: 0,
     fallVelocity: 0,
     rolling: false,
+    attackCycle: 0,
+    recovery: 0,
+    castLock: false,
+    duelGuard: false,
+    riposte: false,
+    followUps: 0,
+    reinforced: false,
   });
   return enemy;
 }
-export function bossAttack(enemy, origin, aim, api) {
-  if (!storyBosses[enemy.variant]) return false;
-  enemy.castTime = enemy.phaseTwo ? 0.65 : 1;
-  enemy.castTarget = aim.clone();
-  enemy.cooldown = enemy.phaseTwo ? 2.1 : 3.2;
-  const radius = enemy.variant === 'boss-grievous' ? 5 : 3.2;
+function warning(api, position, radius, life, color = '#ffab66') {
   const ring = mesh(
-    new THREE.TorusGeometry(radius, 0.07, 6, 40),
-    new THREE.MeshBasicMaterial({ color: '#ffab66', transparent: true, opacity: 0.85 }),
+    new THREE.TorusGeometry(radius, 0.075, 6, 40),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false }),
     api.scene,
-    aim.x,
+    position.x,
     0.12,
-    aim.z
+    position.z
   );
   ring.rotation.x = Math.PI / 2;
-  api.effects.push({
-    mesh: ring,
-    life: enemy.castTime,
-    max: enemy.castTime,
-    size: 1,
-    warning: true,
-  });
+  api.effects.push({ mesh: ring, life, max: life, size: 1, warning: true });
+}
+function beginCast(enemy, aim, api, kind, duration, radius) {
+  enemy.castKind = kind;
+  enemy.castTime = duration;
+  enemy.castDuration = duration;
+  enemy.castTarget = aim.clone();
+  enemy.castTarget.y = 0;
+  enemy.castOrigin = enemy.root.position.clone();
+  if (kind === 'pounce')
+    enemy.perch = api.perch ? api.perch(enemy.root.position) : enemy.root.position.clone();
+  enemy.castLock = true;
+  enemy.duelGuard = false;
+  enemy.cooldown = duration + 1;
+  warning(api, enemy.castTarget, radius, duration, kind === 'storm' ? '#c19eff' : '#ffab66');
+}
+export function bossAttack(enemy, origin, aim, api) {
+  const id = enemy.variant;
+  if (!storyBosses[id]) return false;
+  if (enemy.castTime > 0 || enemy.recovery > 0) return true;
+  enemy.attackCycle++;
+  const faster = enemy.phaseTwo ? 0.8 : 1;
+  if (id === 'boss-grievous')
+    beginCast(enemy, aim, api, enemy.attackCycle % 2 ? 'pounce' : 'spin', 1.6 * faster, 5);
+  else if (id === 'boss-maul') {
+    enemy.followUps = enemy.phaseTwo ? 2 : 1;
+    beginCast(enemy, aim, api, 'sweep', 1.05 * faster, 3.8);
+  } else if (id === 'boss-dooku') {
+    beginCast(
+      enemy,
+      aim,
+      api,
+      enemy.riposte ? 'riposte' : enemy.attackCycle % 2 ? 'thrust' : 'lightning',
+      enemy.riposte ? 0.65 : 1.2,
+      3
+    );
+    enemy.riposte = false;
+  } else if (id === 'boss-obiwan')
+    beginCast(enemy, enemy.root.position, api, 'push', 1.2 * faster, 7);
+  else if (id === 'boss-anakin')
+    beginCast(enemy, aim, api, enemy.attackCycle % 2 ? 'pull' : 'overhead', 1.2 * faster, 3.6);
+  else if (id === 'boss-sidious') {
+    enemy.followUps = 2;
+    beginCast(enemy, aim, api, 'storm', 1.2 * faster, 3.1);
+  } else if (id === 'boss-security')
+    beginCast(enemy, aim, api, enemy.attackCycle % 2 ? 'mines' : 'burst', 1.25, 3.5);
+  else beginCast(enemy, aim, api, 'burst', 1.1, 3.2);
   return true;
+}
+function lightning(enemy, api, target) {
+  const origin = enemy.root.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+  const end = target.clone();
+  end.y = 1.3;
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([origin, end]),
+    new THREE.LineBasicMaterial({ color: '#c9b6ff', transparent: true, opacity: 1 })
+  );
+  api.scene.add(line);
+  api.effects.push({ mesh: line, life: 0.25, max: 0.25, size: 1, fixed: true });
+  if (api.player.distanceTo(target) < 3.1 && api.lineOfSight(origin, end))
+    api.harm(enemy.phaseTwo ? 33 : 25, enemy.root.position);
 }
 export function stepBoss(enemy, dt, api) {
   const id = enemy.variant;
   if (!storyBosses[id]) return;
+  enemy.recovery = Math.max(0, enemy.recovery - dt);
+  enemy.castLock = enemy.castTime > 0 || enemy.recovery > 0;
+  enemy.duelGuard = ['boss-dooku', 'boss-obiwan'].includes(id) && !enemy.castLock;
   if (!enemy.phaseTwo && enemy.hp < enemy.maxHp * 0.5) {
     enemy.phaseTwo = true;
-    enemy.stun = 0;
     api.pulse(enemy.root.position.clone(), '#f2b675', 5);
-    enemy.cooldown = 0.5;
-  }
-  if (enemy.castTime > 0) {
-    enemy.castTime -= dt;
-    if (enemy.castTime <= 0) {
-      const origin = enemy.root.position.clone().add(new THREE.Vector3(0, 1.5, 0));
-      if (['boss-tactical', 'boss-security'].includes(id)) {
-        for (const dx of [-1, 0, 1]) {
-          const target = enemy.castTarget.clone();
-          target.x += dx;
-          api.fire(origin, target, false, enemy.phaseTwo ? 15 : 11);
-        }
-      } else if (id === 'boss-sidious' || id === 'boss-dooku') {
-        const line = new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints([origin, enemy.castTarget]),
-          new THREE.LineBasicMaterial({ color: '#b9acff', transparent: true, opacity: 1 })
-        );
-        api.scene.add(line);
-        api.effects.push({ mesh: line, life: 0.25, max: 0.25, size: 1, fixed: true });
-        if (
-          api.player.distanceTo(enemy.castTarget) < 3 &&
-          (!api.lineOfSight || api.lineOfSight(origin, enemy.castTarget))
-        )
-          api.harm(enemy.phaseTwo ? 38 : 28, enemy.root.position);
-      } else {
-        const delta = enemy.castTarget.clone().sub(enemy.root.position);
-        delta.y = 0;
-        const length = Math.min(id === 'boss-maul' ? 9 : 6, delta.length());
-        delta.normalize();
-        for (let i = 0; i < 12; i++)
-          api.move(enemy.root, (delta.x * length) / 12, (delta.z * length) / 12);
-        if (api.player.distanceTo(enemy.root.position) < (id === 'boss-grievous' ? 5 : 3.3))
-          api.harm(enemy.phaseTwo ? 36 : 25, enemy.root.position);
-      }
-      enemy.cooldown = enemy.phaseTwo ? 1.1 : 1.8;
+    if (id === 'boss-tactical' && !enemy.reinforced) {
+      enemy.reinforced = true;
+      for (const [i, kind] of ['repair', 'commander'].entries())
+        api.spawn(enemy.root.position.x + (i ? 4 : -4), enemy.root.position.z + 4, kind);
     }
   }
-  if (enemy.kind === 'grievous') enemy.defending = enemy.castTime > 0;
+  if (enemy.riposte && enemy.castTime <= 0 && enemy.recovery <= 0) enemy.cooldown = 0;
+  if (enemy.castTime <= 0) return;
+  enemy.castTime = Math.max(0, enemy.castTime - dt);
+  const progress = 1 - enemy.castTime / enemy.castDuration;
+  enemy.climbing = enemy.castKind === 'pounce' && progress < 0.55;
+  if (enemy.castKind === 'pounce') {
+    if (progress < 0.35) {
+      const delta = enemy.perch.clone().sub(enemy.root.position);
+      delta.y = 0;
+      api.move(enemy.root, delta.x * Math.min(1, dt * 8), delta.z * Math.min(1, dt * 8));
+    }
+    enemy.root.position.y = Math.sin(progress * Math.PI) * 4.5;
+    if (progress > 0.55) {
+      const delta = enemy.castTarget.clone().sub(enemy.root.position);
+      delta.y = 0;
+      api.move(enemy.root, delta.x * Math.min(1, dt * 8), delta.z * Math.min(1, dt * 8));
+    }
+  }
+  if (id === 'boss-grievous') enemy.defending = enemy.castKind === 'spin';
+  if (enemy.castTime > 0) return;
+  enemy.climbing = false;
+  if (enemy.castKind === 'pounce' && api.safeLanding)
+    enemy.root.position.copy(api.safeLanding(enemy.root.position));
+  enemy.root.position.y = 0;
+  const kind = enemy.castKind,
+    origin = enemy.root.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+  if (kind === 'pounce' || kind === 'spin') {
+    api.pulse(enemy.root.position.clone(), '#edb278', 5);
+    if (api.player.distanceTo(enemy.root.position) < 5)
+      api.harm(enemy.phaseTwo ? 38 : 28, enemy.root.position, true);
+  } else if (['sweep', 'thrust', 'riposte', 'overhead'].includes(kind)) {
+    const delta = enemy.castTarget.clone().sub(enemy.root.position);
+    delta.y = 0;
+    const length = Math.min(kind === 'sweep' ? 8 : 6, delta.length());
+    delta.normalize();
+    for (let i = 0; i < 12; i++)
+      api.move(enemy.root, (delta.x * length) / 12, (delta.z * length) / 12);
+    if (
+      api.player.distanceTo(enemy.root.position) < (kind === 'overhead' ? 3.8 : 3.3) &&
+      api.lineOfSight(origin, api.player.clone().add(new THREE.Vector3(0, 1.3, 0)))
+    )
+      api.harm(enemy.phaseTwo ? 34 : 24, enemy.root.position, kind === 'overhead');
+  } else if (kind === 'push') {
+    if (api.player.distanceTo(enemy.root.position) < 7) {
+      api.displacePlayer(enemy.root.position, -9);
+      api.harm(18, enemy.root.position, true);
+    }
+    api.pulse(enemy.root.position.clone(), '#a7d8ff', 7);
+  } else if (kind === 'pull') {
+    if (
+      api.player.distanceTo(enemy.root.position) < 18 &&
+      api.lineOfSight(origin, api.player.clone().add(new THREE.Vector3(0, 1.3, 0)))
+    )
+      api.displacePlayer(
+        enemy.root.position,
+        Math.min(6, Math.max(0, api.player.distanceTo(enemy.root.position) - 3))
+      );
+  } else if (kind === 'lightning' || kind === 'storm') lightning(enemy, api, enemy.castTarget);
+  else if (kind === 'mines') {
+    if (api.player.distanceTo(enemy.castTarget) < 3.5) api.harm(30, enemy.castTarget, true);
+    api.pulse(enemy.castTarget, '#ff8e55', 4);
+  } else
+    for (const dx of [-1, 0, 1]) {
+      const target = enemy.castTarget.clone();
+      target.x += dx;
+      target.y = 1.3;
+      api.fire(origin, target, false, enemy.phaseTwo ? 15 : 11);
+    }
+  if (enemy.followUps > 0) {
+    enemy.followUps--;
+    beginCast(
+      enemy,
+      api.player,
+      api,
+      kind === 'storm' ? 'storm' : 'sweep',
+      kind === 'storm' ? 0.9 : 0.72,
+      kind === 'storm' ? 3.1 : 3.8
+    );
+    return;
+  }
+  enemy.recovery = id === 'boss-dooku' ? 2.1 : id === 'boss-grievous' ? 1.7 : 1.2;
+  enemy.cooldown = enemy.recovery + (enemy.phaseTwo ? 0.35 : 0.8);
+  enemy.defending = false;
+  enemy.castLock = true;
 }

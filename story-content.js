@@ -126,7 +126,7 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     enemy: ['dooku', 'grievous'].includes(hero)
       ? 'Republic clone detachment'
       : 'Hostile security detail',
-    briefing: `${arc.titles[i]}. ${missions[i][1]}. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
+    briefing: `${arc.titles[i]}. ${missions[i][1]}. Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
     victory:
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {
@@ -136,7 +136,10 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
       duration: i === 2 ? 50 : undefined,
       deadline: i === 0 ? 240 : 0,
       challenge: missions[i][2],
-      enemyFaction: ['dooku', 'grievous'].includes(hero) ? 'republic' : 'separatist',
+      enemyFaction:
+        ['dooku', 'grievous'].includes(hero) || (hero === 'ventress' && planet !== 'dathomir')
+          ? 'republic'
+          : 'separatist',
     },
   })),
   {

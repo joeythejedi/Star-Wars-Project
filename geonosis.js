@@ -1,3 +1,15 @@
+import { bossTactics } from './frontlines-bosses.js';
+import { createSquad } from './frontlines-squad.js';
+import { createEnemyTactics } from './frontlines-tactics.js';
+import { animateLocomotion, applyCombatPose } from './frontlines-motion.js';
+import { createSortie } from './frontlines-sortie.js';
+import {
+  createTutorial,
+  tutorialLesson,
+  tutorialIndex,
+  tutorialLessons,
+  tutorialURL,
+} from './frontlines-tutorial.js';
 import { createCombatPresentation } from './combat-presentation.js';
 import { createFieldChallenges } from './field-challenges.js';
 import { createAmbientLife } from './frontlines-life.js';
@@ -124,6 +136,7 @@ function boot({
     });
   });
   let hero =
+      tutorialLesson?.hero ||
       storyChapter?.hero ||
       (Object.hasOwn(heroes, new URLSearchParams(location.search).get('hero'))
         ? new URLSearchParams(location.search).get('hero')
@@ -171,7 +184,20 @@ function boot({
     select(hero);
   };
   describeDifficulty();
-  let mission = storyDeployment ? { ...storyDeployment } : operation(currentPlanet, hero),
+  const tutorialMission = () => ({
+    ...operation(currentPlanet, hero),
+    title: tutorialLesson.title,
+    mode: 'elimination',
+    label: tutorialLesson.title,
+    foes: tutorialLesson.foes,
+    count: tutorialLesson.foes.length,
+    deadline: 0,
+  });
+  let mission = tutorialLesson
+      ? tutorialMission()
+      : storyDeployment
+        ? { ...storyDeployment }
+        : operation(currentPlanet, hero),
     jumps = 0;
   actor.flipElapsed = null;
   actor.flipPivot.rotation.x = 0;
@@ -184,7 +210,8 @@ function boot({
     attack = 0,
     elapsed = 0;
   let sprinting = false,
-    locomotionSpeed = 0;
+    locomotionSpeed = 0,
+    operationStartedAt = 0;
   let yaw = 0,
     pitch = 0.12,
     mouseDown = false,
@@ -218,6 +245,13 @@ function boot({
     return element;
   });
   function readyToExtract() {
+    return tutorialLesson
+      ? false
+      : sortie.active
+        ? sortie.phase === 'escape'
+        : baseReadyToExtract();
+  }
+  function baseReadyToExtract() {
     if (mission.mode === 'elimination') return !enemies.some((enemy) => !enemy.dead);
     if (mission.mode === 'defence')
       return (
@@ -260,7 +294,15 @@ function boot({
       if (nearest)
         targets.push({ position: nearest.root.position, name: 'CLEAR THE APPROACH', height: 3 });
     }
-    if (readyToExtract())
+    if (tutorialLesson?.checks.some(([key]) => key === 'interact'))
+      targets.splice(0, targets.length, {
+        position: relays[0].group.position,
+        name: 'TRAINING TERMINAL · HOLD F',
+        height: 4,
+      });
+    const sortieTarget = sortie.target();
+    if (sortieTarget) targets.splice(0, targets.length, sortieTarget);
+    if (readyToExtract() && !sortieTarget)
       targets.splice(0, targets.length, {
         position: new THREE.Vector3(layout.exit[0], 0, layout.exit[1]),
         name: 'EXTRACTION',
@@ -319,8 +361,90 @@ function boot({
     for (let p = object; p; p = p.parent) if (!p.visible) return false;
     return true;
   }
-  const staticMeshes = () => collisionMeshes.filter(visible);
+  const staticMeshes = () => [...collisionMeshes.filter(visible), ...(sortie?.meshes || [])];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
+  function clearShot(from, to) {
+    const origin = from.clone().add(new THREE.Vector3(0, 1.4, 0)),
+      target = to.clone().add(new THREE.Vector3(0, 1.4, 0));
+    const direction = target.clone().sub(origin);
+    raycaster.set(origin, direction.clone().normalize());
+    raycaster.far = direction.length();
+    const blocked = raycaster
+      .intersectObjects(staticMeshes(), false)
+      .some((h) => h.distance > 0.35);
+    raycaster.far = Infinity;
+    return !blocked;
+  }
+  function freeArrival(point) {
+    for (let attempt = 0; attempt < 80; attempt++) {
+      const radius = attempt * 0.18,
+        angle = attempt * 2.4,
+        x = point.x + Math.cos(angle) * radius,
+        z = point.z + Math.sin(angle) * radius;
+      if (!blocked(x, z, 0.6) && terrain.floorAt(x, z, 0.6) !== null)
+        return new THREE.Vector3(x, 0, z);
+    }
+    return actor.root.position.clone();
+  }
+  const squad = createSquad(scene, {
+    player: () => actor.root.position,
+    heading: () => yaw,
+    arrival: freeArrival,
+    dispose: releaseActor,
+    move,
+    direction: (p, t) => navigator.direction(p, t),
+    clear: clearShot,
+    fire: fireBolt,
+    notice: combatNotice,
+    canFire: () => !tutorialLesson || tutorialIndex !== 3 || tutorial.has('focus'),
+  });
+  const enemyTactics = createEnemyTactics(obstacles, {
+    safe: (p) => !blocked(p.x, p.z, 0.6) && terrain.floorAt(p.x, p.z, 0.6) !== null,
+    clear: clearShot,
+    direction: (p, t) => navigator.direction(p, t),
+  });
+  function missionText(title, detail) {
+    $('objective').textContent = title;
+    $('status').textContent = detail;
+  }
+  const sortie = createSortie(scene, layout, obstacles, {
+    notice: combatNotice,
+    text: missionText,
+    prompt: (text) => ($('prompt').textContent = text),
+    pulse,
+    harm,
+    finish,
+    routesChanged: () => {
+      navigator.clear();
+      tacticalMap.refresh();
+    },
+    operationStarted() {
+      operationStartedAt = elapsed;
+    },
+    arrival: freeArrival,
+    objectivesVisible(show) {
+      for (const relay of relays)
+        relay.group.visible = show && !['defence', 'elimination'].includes(mission.mode);
+      uplink.visible = show && mission.mode === 'defence';
+    },
+    reinforce(i) {
+      const point = layout.encounters[(i + 4) % layout.encounters.length];
+      return spawn(
+        ...point,
+        (mission.foes || currentPlanet.foes)[i % (mission.foes || currentPlanet.foes).length]
+      );
+    },
+    debris(point) {
+      spawnDebris(point);
+    },
+  });
+  const tutorial = createTutorial({
+    text: missionText,
+    prompt: (text) => ($('prompt').textContent = text),
+    terminal: () => relays[0],
+    challenge: beginFieldChallenge,
+    finish,
+  });
   let challengeTarget = null,
     beaconChallengeComplete = false;
   const fieldChallenges = createFieldChallenges((won, reason) => {
@@ -330,6 +454,7 @@ function boot({
     keys.clear();
     mouseDown = aiming = false;
     if (won) {
+      tutorial.event('interact');
       if (target === 'beacon') beaconChallengeComplete = true;
       else if (target) {
         target.challengeComplete = true;
@@ -391,6 +516,9 @@ function boot({
   }
   function clearTransient() {
     combatPresentation.reset();
+    squad.reset(hero, false);
+    sortie.reset(false, mission, []);
+    navigator.clear();
     for (const enemy of enemies) releaseActor(enemy);
     for (const bolt of bolts) {
       scene.remove(bolt.mesh);
@@ -429,9 +557,15 @@ function boot({
     actor.root.position.set(destination[0], terrain.floorAt(...destination), destination[1]);
   }
   function select(next) {
-    hero = (isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next;
+    hero =
+      tutorialLesson?.hero ||
+      ((isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next);
     profile = heroes[hero];
-    mission = storyDeployment ? { ...storyDeployment } : operation(currentPlanet, hero);
+    mission = tutorialLesson
+      ? tutorialMission()
+      : storyDeployment
+        ? { ...storyDeployment }
+        : operation(currentPlanet, hero);
     relays.forEach((relay) => {
       relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
     });
@@ -529,6 +663,8 @@ function boot({
 
     clearTransient();
     ambient.reset();
+    tutorial.reset();
+    actor.motionPose = null;
     beaconChallengeComplete = false;
     navigator.clear();
     hazards.reset();
@@ -548,6 +684,7 @@ function boot({
     reload = cooldown = ability = attack = elapsed = 0;
     sprinting = false;
     locomotionSpeed = 0;
+    operationStartedAt = 0;
     velocityY = 0;
     ward = parryWindow = parryRecovery = 0;
     jumps = 0;
@@ -576,7 +713,7 @@ function boot({
     state = 'playing';
     $('hazard-status').textContent = '';
     keys.clear();
-    if (mission.mode !== 'defence') {
+    if (mission.mode !== 'defence' || (storyChapter?.storyMain && !mission.boss)) {
       const points = layout.encounters;
       for (let i = 0; i < (mission.count || 6); i++) {
         const [x, z] = points[i % points.length];
@@ -587,6 +724,32 @@ function boot({
         );
       }
     }
+    if (tutorialLesson) {
+      enemies.forEach((enemy, i) => {
+        let point = null;
+        for (let attempt = 0; attempt < 100; attempt++) {
+          const angle = layout.heading + Math.sin(attempt * 2.4) * 1.5,
+            radius = 5 + i * 1.5 + (attempt % 5);
+          const candidate = actor.root.position
+            .clone()
+            .add(new THREE.Vector3(-Math.sin(angle) * radius, 0, -Math.cos(angle) * radius));
+          if (
+            !blocked(candidate.x, candidate.z, 0.8) &&
+            terrain.floorAt(candidate.x, candidate.z, 0.8) !== null &&
+            clearShot(actor.root.position, candidate)
+          ) {
+            point = candidate;
+            break;
+          }
+        }
+        enemy.root.position.copy(
+          point || freeArrival(actor.root.position.clone().add(new THREE.Vector3(0, 0, -5)))
+        );
+      });
+      relays[0].group.visible = tutorialLesson.checks.some(([key]) => key === 'interact');
+    }
+    sortie.reset(!!storyChapter?.storyMain && !mission.boss, mission, enemies);
+    squad.reset(hero, !mission.boss && (!tutorialLesson || tutorialIndex === 3));
     requestPointer();
     camera.position.copy(actor.root.position).add(new THREE.Vector3(0.4, 2.7, 6.4));
     updateCamera(1);
@@ -615,7 +778,7 @@ function boot({
   }
   function finish(won, reason) {
     if (state !== 'playing') return;
-    if (won && !isStoryRequest && !isFreeplayRequest) {
+    if (won && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
       try {
         const record = JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}');
         record[`${currentPlanet.id}:${hero}`] = {
@@ -648,6 +811,7 @@ function boot({
         reason = error.message;
       }
     }
+    if (won && tutorialLesson) tutorial.finish();
     state = 'ended';
     mouseDown = aiming = false;
     document.exitPointerLock?.();
@@ -665,6 +829,15 @@ function boot({
       ]
         .filter(Boolean)
         .join(' ');
+    }
+    if (tutorialLesson) {
+      $('result-label').textContent = won ? 'LESSON COMPLETE' : 'TRAINING RETRY';
+      $('result-title').textContent = won ? tutorialLesson.title : 'Try the exercise again';
+      $('result-copy').textContent = won
+        ? 'Continue to the next character and planet, or practise this lesson again. Your story save is unchanged.'
+        : 'Training has unlimited retries. You can also skip a lesson from the pause menu.';
+      $('choose').textContent =
+        tutorialIndex < tutorialLessons.length - 1 ? 'Next lesson →' : 'Finish training →';
     }
     if (isStoryRequest) {
       $('result-label').textContent = storyResult
@@ -685,7 +858,15 @@ function boot({
   $('restart').onclick = start;
   $('resume').onclick = resume;
   $('pause').onclick = pause;
+  $('skip-lesson').hidden = !tutorialLesson;
+  $('skip-lesson').onclick = () => {
+    location.href = tutorialURL(tutorialIndex + 1);
+  };
   $('choose').onclick = () => {
+    if (tutorialLesson) {
+      location.href = tutorialURL(tutorialIndex + 1);
+      return;
+    }
     if (isFreeplayRequest) {
       location.href = 'freeplay.html';
       return;
@@ -713,7 +894,16 @@ function boot({
     if (state !== 'playing') return;
     keys.add(event.code);
     if (event.repeat) return;
-    if (event.code === 'KeyM') tacticalMap.toggle();
+    if (event.code === 'KeyM') {
+      tacticalMap.toggle();
+      tutorial.event('map');
+    }
+    if (['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
+      const target = aimedEnemy();
+      squad.command(event.code, target);
+      if (event.code !== 'Digit3' || target)
+        tutorial.event({ Digit1: 'rally', Digit2: 'hold', Digit3: 'focus' }[event.code]);
+    }
     if (event.code === 'Space' && !tryJump()) jumpBuffer = 0.14;
     if (event.code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
     if (event.code === 'KeyE') useAbility();
@@ -726,6 +916,7 @@ function boot({
     if (keys.has('KeyF') || jumps >= (profile.force ? 2 : 1)) return false;
     velocityY = profile.force ? 8 : 6.2;
     jumps++;
+    tutorial.event(jumps === 2 ? 'double' : 'jump');
     coyote = 0;
     jumpBuffer = 0;
     if (jumps === 2) {
@@ -791,11 +982,54 @@ function boot({
         ) || layout.spawn;
     }
     enemy.root.position.set(arrivalX, 0, arrivalZ);
+    enemyTactics.prepare(enemy);
+    if (tutorialLesson) {
+      enemy.hp = Math.min(enemy.hp, enemy.objectiveBoss ? 420 : 55);
+      enemy.training = true;
+    }
     enemy.hp *= difficulty.enemyHealth;
     enemy.maxHp = enemy.hp;
     enemy.cooldown = 1 + Math.random();
     enemies.push(enemy);
     return enemy;
+  }
+  function aimedEnemy() {
+    const point = aimPoint();
+    return enemies
+      .filter((e) => !e.dead && clearShot(actor.root.position, e.root.position))
+      .sort(
+        (a, b) =>
+          a.root.position.distanceToSquared(point) - b.root.position.distanceToSquared(point)
+      )
+      .find((e) => e.root.position.distanceTo(point) < 3);
+  }
+  function spawnDebris(position, source = null) {
+    const chunk = source
+      ? source.clone(true)
+      : mesh(new THREE.BoxGeometry(0.5, 0.35, 0.6), material('#6c665c'), scene);
+    if (source) {
+      source.updateWorldMatrix(true, false);
+      source.getWorldPosition(chunk.position);
+      source.getWorldQuaternion(chunk.quaternion);
+      source.getWorldScale(chunk.scale);
+      scene.add(chunk);
+      chunk.traverse((o) => {
+        if (o.geometry) o.geometry = o.geometry.clone();
+        if (o.material)
+          o.material = Array.isArray(o.material)
+            ? o.material.map((m) => m.clone())
+            : o.material.clone();
+      });
+    } else chunk.position.copy(position).y += 0.5 * 19 * 1.5 ** 2 + 3 * 1.5;
+    effects.push({
+      mesh: chunk,
+      life: source ? 1.5 : 2,
+      max: source ? 1.5 : 2,
+      size: 1,
+      fixed: true,
+      debris: true,
+      velocity: new THREE.Vector3(Math.random() * 2 - 1, source ? 3 : -3, Math.random() * 2 - 1),
+    });
   }
   function pulse(position, color, size = 1) {
     const vertices = [];
@@ -830,6 +1064,20 @@ function boot({
     if (enemy.dead) return;
     amount *= difficulty.damage * (powerBoost > 0 ? 1.35 : 1);
     combatStats.hits++;
+    enemyTactics.hit(enemy);
+    if (enemy.objectiveBoss && enemy.duelGuard && enemy.castTime <= 0 && enemy.recovery <= 0) {
+      const toward = actor.root.position.clone().sub(enemy.root.position).normalize(),
+        facing = new THREE.Vector3(
+          -Math.sin(enemy.root.rotation.y),
+          0,
+          -Math.cos(enemy.root.rotation.y)
+        );
+      if (facing.dot(toward) > 0.15) {
+        amount *= 0.2;
+        enemy.riposte = true;
+        combatNotice('DUELIST GUARD · BAIT THE ATTACK, THEN COUNTER');
+      }
+    }
     if (enemy.shield > 0) {
       enemy.shield = Math.max(0, enemy.shield - amount);
       hitTime = 0.12;
@@ -843,17 +1091,31 @@ function boot({
       amount *= 0.25;
       combatNotice('COUNTERGUARD · WAIT FOR THE OPENING');
     }
-    if (enemy.castTime > 0 && enemy.variant !== 'fallen-anakin') {
+    if (enemy.castTime > 0 && !enemy.objectiveBoss && enemy.variant !== 'fallen-anakin') {
       enemy.castTime = 0;
       enemy.cooldown = Math.max(enemy.cooldown, 1.1);
     }
     enemy.hp -= amount;
-    enemy.stun = 0.18;
+    if (
+      !enemy.objectiveBoss &&
+      !enemy.lostPart &&
+      enemy.hp > 0 &&
+      enemy.hp < enemy.maxHp * 0.4 &&
+      ['droid', 'security', 'heavy'].includes(enemy.kind) &&
+      enemy.arms?.[0]
+    ) {
+      enemy.lostPart = true;
+      spawnDebris(enemy.root.position, enemy.arms[0]);
+      enemy.arms[0].visible = false;
+      enemy.cooldown += 0.4;
+    }
+    enemy.stun = enemy.objectiveBoss && enemy.castTime > 0 ? 0 : 0.18;
     hitTime = 0.12;
     if (enemy.hp <= 0) {
       enemy.dead = true;
       enemy.deathTime = 1.4;
       kills++;
+      enemyTactics.casualty(enemy, enemies);
       combatNotice(`${(enemyNames[enemy.variant || enemy.kind] || enemy.kind).toUpperCase()} DOWN`);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffc777', 1.3);
       if (kills % 3 === 0) {
@@ -902,6 +1164,11 @@ function boot({
             source.distanceTo(actor.root.position) < 4
           ) {
             enemy.stun = Math.max(enemy.stun, 1.2);
+            if (enemy.objectiveBoss) {
+              enemy.castTime = 0;
+              enemy.recovery = 2;
+              enemy.duelGuard = false;
+            }
             if (enemy.variant === 'fallen-anakin') {
               enemy.counterguard = false;
               enemy.stanceTime = 3;
@@ -937,6 +1204,7 @@ function boot({
   function beginReload() {
     if (!(profile.force || profile.melee) && reload <= 0 && ammo < 24) {
       reload = 1.65;
+      tutorial.event('reload');
       attack = 0;
     }
   }
@@ -985,6 +1253,7 @@ function boot({
     if (profile.force || profile.melee) {
       cooldown = profile.swing;
       attack = 0.38;
+      actor.combo = ((actor.combo || 0) + 1) % 3;
       actor.root.rotation.y = yaw;
       const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       for (const enemy of enemies) {
@@ -1126,6 +1395,7 @@ function boot({
   function useAbility() {
     if (ability > 0 || energy < profile.cost || keys.has('KeyF')) return;
     energy -= profile.cost;
+    if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown;
     const origin = actor.root.position.clone();
     if (hero === 'sidious') {
@@ -1248,6 +1518,7 @@ function boot({
         affected++;
       }
       pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#b5e7ff', hero === 'obiwan' ? 13 : 18);
+      if (affected > 0) tutorial.event('ability');
       combatNotice(`${profile.ability.toUpperCase()} · ${affected} TARGETS`);
       return;
     }
@@ -1294,6 +1565,19 @@ function boot({
       });
     }
   }
+  function obstacleActive(obstacle) {
+    return (
+      !obstacle.disabled &&
+      (!obstacle.relay ||
+        relays.some(
+          (r) =>
+            r.group.visible &&
+            Math.abs(r.group.position.x - obstacle.x) < 0.1 &&
+            Math.abs(r.group.position.z - obstacle.z) < 0.1
+        )) &&
+      (!obstacle.uplink || uplink.visible)
+    );
+  }
   function blocked(x, z, r = 0.5, height = 0) {
     return (
       Math.abs(x) > 49 ||
@@ -1301,9 +1585,7 @@ function boot({
       z > 43 ||
       obstacles.some(
         (o) =>
-          overlapsBody(o, x, z, r, height, hero === 'grievous' ? 2.9 : 2.4) &&
-          (!o.relay || !['defence', 'elimination'].includes(mission.mode)) &&
-          (!o.uplink || mission.mode === 'defence')
+          obstacleActive(o) && overlapsBody(o, x, z, r, height, hero === 'grievous' ? 2.9 : 2.4)
       )
     );
   }
@@ -1403,10 +1685,27 @@ function boot({
       enemy.stun -= dt;
       const player = actor.root.position;
       const distance = enemy.root.position.distanceTo(player);
-      const target =
-        lureTime > 0 && lurePoint
+      const allyTarget = !enemy.objectiveBoss
+        ? squad.members
+            .filter(
+              (u) =>
+                !u.down &&
+                u.root.position.distanceTo(enemy.root.position) < Math.min(18, distance * 0.85)
+            )
+            .sort(
+              (a, b) =>
+                a.root.position.distanceToSquared(enemy.root.position) -
+                b.root.position.distanceToSquared(enemy.root.position)
+            )[0]
+        : null;
+      const target = allyTarget
+        ? allyTarget.root.position
+        : lureTime > 0 && lurePoint
           ? lurePoint
-          : mission.mode === 'defence' && distance > 12
+          : mission.mode === 'defence' &&
+              uplink.visible &&
+              (!sortie.active || sortie.phase === 'operations') &&
+              distance > 12
             ? uplink.position
             : player;
       const delta = target.clone().sub(enemy.root.position);
@@ -1429,7 +1728,15 @@ function boot({
         !enemy.root.userData.flying
       )
         delta.copy(navigator.direction(enemy.root.position, target));
-      enemy.root.rotation.y = Math.atan2(-delta.x, -delta.z);
+      const facingYaw = Math.atan2(-delta.x, -delta.z);
+      if (enemy.objectiveBoss) {
+        const turn = Math.atan2(
+          Math.sin(facingYaw - enemy.root.rotation.y),
+          Math.cos(facingYaw - enemy.root.rotation.y)
+        );
+        const rate = enemy.variant === 'boss-maul' ? 5 : 2.6;
+        enemy.root.rotation.y += THREE.MathUtils.clamp(turn, -rate * dt, rate * dt);
+      } else enemy.root.rotation.y = facingYaw;
       if (enemy.stun > 0) {
         animateActor(enemy, time, 0);
         continue;
@@ -1444,6 +1751,49 @@ function boot({
         move,
         harm,
         pulse,
+        spawn,
+        safeLanding: freeArrival,
+        perch(position) {
+          for (const o of [...obstacles]
+            .filter(
+              (o) =>
+                obstacleActive(o) &&
+                !o.ambient &&
+                o.h > 3 &&
+                (o.minY || 0) < 1 &&
+                Math.hypot(o.x - position.x, o.z - position.z) < 14
+            )
+            .sort(
+              (a, b) =>
+                Math.hypot(a.x - position.x, a.z - position.z) -
+                Math.hypot(b.x - position.x, b.z - position.z)
+            )) {
+            const dx = position.x - o.x,
+              dz = position.z - o.z,
+              point = new THREE.Vector3();
+            if (Math.abs(dx) / Math.max(0.1, o.w) > Math.abs(dz) / Math.max(0.1, o.d))
+              point.set(
+                o.x + Math.sign(dx || 1) * (o.w + 0.8),
+                0,
+                THREE.MathUtils.clamp(position.z, o.z - o.d, o.z + o.d)
+              );
+            else
+              point.set(
+                THREE.MathUtils.clamp(position.x, o.x - o.w, o.x + o.w),
+                0,
+                o.z + Math.sign(dz || 1) * (o.d + 0.8)
+              );
+            if (!blocked(point.x, point.z, 0.6) && terrain.floorAt(point.x, point.z, 0.6) !== null)
+              return point;
+          }
+          return position.clone();
+        },
+        displacePlayer(point, amount) {
+          const delta = point.clone().sub(actor.root.position);
+          delta.y = 0;
+          delta.normalize();
+          move(actor.root, delta.x * amount, delta.z * amount, true);
+        },
         fire: fireBolt,
         lineOfSight(origin, target) {
           const delta = target.clone().sub(origin);
@@ -1457,9 +1807,29 @@ function boot({
         },
       };
       stepEnemyVariant(enemy, dt, variantAPI);
+      const separation = enemy.root.position.clone().sub(player);
+      separation.y = 0;
+      const personalSpace = enemy.objectiveBoss ? 1.8 : 1.35;
+      if (
+        !enemy.root.userData.flying &&
+        Math.abs(enemy.root.position.y - player.y) < 2 &&
+        separation.length() < personalSpace
+      ) {
+        const overlap = personalSpace - separation.length();
+        if (separation.lengthSq() < 0.001) separation.set(-Math.sin(yaw), 0, -Math.cos(yaw));
+        separation.normalize();
+        move(enemy.root, separation.x * overlap, separation.z * overlap);
+      }
       const melee = enemy.kind === 'boss' || enemy.kind === 'grievous' || enemy.kind === 'commando';
+      const tactic = enemyTactics.update(enemy, dt, target, time);
+      if (tactic) delta.copy(tactic.direction);
       let moving = 0;
-      if (range > (enemy.stopRange ?? (melee ? 2.5 : enemy.kind === 'sniper' ? 25 : 11))) {
+      if (
+        !enemy.castLock &&
+        (tactic
+          ? tactic.moving
+          : range > (enemy.stopRange ?? (melee ? 2.5 : enemy.kind === 'sniper' ? 25 : 11)))
+      ) {
         const speed =
           (enemy.variantSpeed ??
             (enemy.kind === 'stap'
@@ -1489,6 +1859,8 @@ function boot({
         }
       if (
         !enemy.rolling &&
+        !enemy.castLock &&
+        (!tactic || tactic.canFire) &&
         enemy.cooldown <= 0 &&
         !(concealment > 0 && distance > 8) &&
         range <
@@ -1551,7 +1923,8 @@ function boot({
             warning.rotation.x = Math.PI / 2;
             effects.push({ mesh: warning, life: 1.25, max: 1.25, size: 1, warning: true });
           } else if (melee) {
-            harm(19, enemy.root.position);
+            if (allyTarget) squad.harm(allyTarget, 19);
+            else harm(19, enemy.root.position);
             enemy.cooldown = 1.25;
             pulse(origin, '#da8dff', 2);
           } else {
@@ -1595,14 +1968,31 @@ function boot({
           enemy.cooldown = 0.2;
         }
       }
+
       if ((enemy.kind === 'umbaran' || enemy.kind === 'stap') && range < 22)
         move(enemy.root, Math.cos(time) * delta.z * dt * 2, -Math.cos(time) * delta.x * dt * 2);
       animateActor(
         enemy,
         time,
         moving,
-        enemy.faction === 'republic' ? enemy.firing / 0.15 : enemy.cooldown > 1.1 ? 0.3 : 0
+        enemy.faction === 'republic' ? enemy.firing / 0.15 : enemy.cooldown > 1.1 ? 0.3 : 0,
+        enemy.duelGuard || enemy.defending
       );
+      if (enemy.crouching) {
+        enemy.body.position.y -= 0.35;
+        enemy.knees?.forEach((k) => (k.rotation.x += 0.65));
+      }
+      if (
+        enemy.hp < enemy.maxHp * 0.4 &&
+        !enemy.objectiveBoss &&
+        ['droid', 'heavy', 'security'].includes(enemy.kind)
+      ) {
+        enemy.sparkClock = (enemy.sparkClock || 0) - dt;
+        if (enemy.sparkClock <= 0) {
+          enemy.sparkClock = 0.8;
+          pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#f6a85b', 0.3);
+        }
+      }
     }
   }
   function updateBolts(dt) {
@@ -1623,7 +2013,12 @@ function boot({
         ? enemies.filter((e) => !e.dead)
         : [
             { root: actor.root, player: true },
-            ...(mission.mode === 'defence' ? [{ root: uplink, uplink: true }] : []),
+            ...squad.members.filter((u) => !u.down),
+            ...(mission.mode === 'defence' &&
+            uplink.visible &&
+            (!sortie.active || sortie.phase === 'operations')
+              ? [{ root: uplink, uplink: true }]
+              : []),
           ];
       for (const target of targets) {
         const center = target.root.position
@@ -1649,6 +2044,7 @@ function boot({
         if (impact.player) {
           const outcome = harm(bolt.damage, old, !!bolt.unblockable);
           if (outcome === 'guarded' || outcome === 'parried') {
+            tutorial.event('deflect');
             const target = aimPoint();
             fireBolt(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), target, true);
             const reflected = bolts[bolts.length - 1];
@@ -1659,6 +2055,8 @@ function boot({
                 : 'BOLT DEFLECTED · AIM WITH RETICLE'
             );
           }
+        } else if (impact.ally) {
+          squad.harm(impact, bolt.damage);
         } else if (impact.uplink) {
           if (
             !(shelterTime > 0 && shelterPosition && uplink.position.distanceTo(shelterPosition) < 5)
@@ -1675,7 +2073,28 @@ function boot({
       }
     }
   }
+  function completeObjective(won, reason) {
+    if (won && sortie.active && sortie.phase !== 'escape') {
+      sortie.update(0, mission, actor.root.position, false, true);
+      return;
+    }
+    finish(won, reason);
+  }
   function updateMission(dt) {
+    if (
+      tutorial.update(dt, {
+        position: actor.root.position,
+        yaw,
+        sprinting,
+        aiming,
+        stats: combatStats,
+        enemies,
+        working: keys.has('KeyF'),
+      })
+    )
+      return;
+    if (sortie.update(dt, mission, actor.root.position, keys.has('KeyF'), baseReadyToExtract()))
+      return;
     let prompt = '';
     const position = actor.root.position;
     const working = keys.has('KeyF');
@@ -1689,7 +2108,7 @@ function boot({
         !remaining &&
         position.distanceTo(new THREE.Vector3(layout.exit[0], 0, layout.exit[1])) < 5
       )
-        finish(true, 'The approach is clear.');
+        completeObjective(true, 'The approach is clear.');
     } else if (mission.mode !== 'defence') {
       const active = relays.filter((r) => r.active);
       $('objective').textContent = active.length
@@ -1737,7 +2156,11 @@ function boot({
           }
         }
       }
-      if (mission.deadline && active.length && elapsed >= mission.deadline * difficulty.deadline) {
+      if (
+        mission.deadline &&
+        active.length &&
+        elapsed - operationStartedAt >= mission.deadline * difficulty.deadline
+      ) {
         finish(false, 'The control network completed its emergency lockdown.');
         return;
       }
@@ -1765,12 +2188,12 @@ function boot({
         !enemies.some((e) => (e.kind === 'boss' || e.objectiveBoss) && !e.dead) &&
         position.distanceTo(new THREE.Vector3(layout.exit[0], 0, layout.exit[1])) < 5
       )
-        finish(
+        completeObjective(
           true,
           `${mission.title} complete. Your forces secured the objective on ${currentPlanet.name}.`
         );
       $('status').textContent =
-        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - elapsed))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : 'E grenade / R reload'}`;
+        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : 'E grenade / R reload'}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
       if (living === 0 && wave < mission.waves) {
@@ -1819,7 +2242,7 @@ function boot({
       }
       if (uplinkHP <= 0) finish(false, 'Enemy forces destroyed the uplink.');
       if (complete && position.distanceTo(new THREE.Vector3(layout.exit[0], 0, layout.exit[1])) < 5)
-        finish(
+        completeObjective(
           true,
           'The transmission is away. Allied reinforcements have the extraction coordinates.'
         );
@@ -1902,7 +2325,11 @@ function boot({
   }
   function update(dt) {
     elapsed += dt;
-    if (mission.mode === 'defence' && (!mission.challenge || beaconChallengeComplete))
+    if (
+      mission.mode === 'defence' &&
+      (!sortie.active || sortie.phase === 'operations') &&
+      (!mission.challenge || beaconChallengeComplete)
+    )
       defenceElapsed += dt;
     sidiousSpin = Math.max(0, sidiousSpin - dt);
     if (hero === 'sidious') {
@@ -1989,11 +2416,7 @@ function boot({
     // Landing on low cover uses the same dimensions as horizontal collision.
     if (floor !== null)
       for (const obstacle of obstacles) {
-        if (
-          (obstacle.relay && mission.mode === 'defence') ||
-          (obstacle.uplink && !['defence', 'elimination'].includes(mission.mode))
-        )
-          continue;
+        if (!obstacleActive(obstacle)) continue;
         if (
           !obstacle.disabled &&
           actor.root.position.y >= obstacle.h - 0.01 &&
@@ -2005,6 +2428,7 @@ function boot({
     if (floor !== null && Math.abs(actor.root.position.y - floor) < 0.03 && velocityY <= 0)
       coyote = 0.12;
     if (floor === null && actor.root.position.y <= 0 && jumps === 0 && coyote <= 0) jumps = 1;
+    let landedThisFrame = false;
     const lastY = actor.root.position.y;
     velocityY -= dt * 19;
     actor.root.position.y += velocityY * dt;
@@ -2012,7 +2436,7 @@ function boot({
       const height = hero === 'grievous' ? 2.9 : 2.4;
       for (const obstacle of obstacles)
         if (
-          !obstacle.disabled &&
+          obstacleActive(obstacle) &&
           obstacle.minY > 0 &&
           lastY + height <= obstacle.minY + 0.01 &&
           actor.root.position.y + height >= obstacle.minY &&
@@ -2024,6 +2448,7 @@ function boot({
         }
     }
     if (floor !== null && velocityY <= 0 && lastY >= floor && actor.root.position.y <= floor) {
+      landedThisFrame = velocityY < -2;
       actor.root.position.y = floor;
       velocityY = 0;
       jumps = 0;
@@ -2067,11 +2492,23 @@ function boot({
         actor.flipPivot.rotation.x = 0;
       }
     }
+    applyCombatPose(actor, attack / 0.38, aiming);
+    animateLocomotion(actor, dt, {
+      moving: working ? 0 : moving,
+      sprinting,
+      vertical: velocityY,
+      grounded: floor !== null && Math.abs(actor.root.position.y - floor) < 0.03,
+      landing: landedThisFrame,
+      yaw,
+    });
+    const squadPrompt = squad.update(dt, enemies, working, time);
     ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
     updateEnemies(dt);
     updateBolts(dt);
     updateMission(dt);
-    if (state === 'challenge') return;
+    if (state !== 'playing') return;
+    if (squadPrompt && !$('prompt').textContent.includes('Hold F'))
+      $('prompt').textContent = squadPrompt;
     if (state === 'playing')
       $('hazard-status').textContent = hazards.update(
         dt,
@@ -2099,6 +2536,15 @@ function boot({
     if (activeBoss) {
       $('boss-name').textContent =
         `${enemyNames[activeBoss.variant] || 'Commander'} · ${activeBoss.phaseTwo ? 'PHASE II' : 'PHASE I'}`;
+      $('boss-tactic').textContent = bossTactics[activeBoss.variant] || '';
+      $('boss-window').textContent =
+        activeBoss.castTime > 0
+          ? `${(activeBoss.castKind || 'attack').replaceAll('-', ' ').toUpperCase()} · MOVE CLEAR`
+          : activeBoss.recovery > 0
+            ? 'RECOVERY · COUNTER NOW'
+            : activeBoss.duelGuard
+              ? 'FRONTAL GUARD · BAIT OR FLANK'
+              : 'WATCH THE NEXT ATTACK';
       $('boss-health').max = activeBoss.maxHp;
       $('boss-health').value = Math.max(0, activeBoss.hp);
     }
@@ -2141,7 +2587,17 @@ function boot({
       for (let i = effects.length - 1; i >= 0; i--) {
         const effect = effects[i];
         effect.life -= dt;
-        if (effect.thrown) {
+        if (effect.debris) {
+          effect.velocity.y -= dt * 19;
+          effect.mesh.position.addScaledVector(effect.velocity, dt);
+          effect.mesh.rotation.x += dt * 4;
+          effect.mesh.rotation.z += dt * 2;
+          const floor = terrain.floorAt(effect.mesh.position.x, effect.mesh.position.z);
+          if (floor !== null && effect.mesh.position.y < floor + 0.2) {
+            effect.mesh.position.y = floor + 0.2;
+            effect.velocity.set(0, 0, 0);
+          }
+        } else if (effect.thrown) {
           const t = 1 - effect.life / effect.max,
             arc = t < 0.5 ? t * 2 : (1 - t) * 2;
           effect.mesh.position.lerpVectors(effect.origin, effect.target, arc);
@@ -2212,5 +2668,16 @@ function boot({
     requestAnimationFrame(frame);
   }
   select(hero);
+  if (tutorialLesson) {
+    $('mission-title').textContent =
+      `Tutorial ${tutorialIndex + 1}/${tutorialLessons.length} · ${tutorialLesson.title}`;
+    $('mission-copy').textContent =
+      tutorialLesson.text +
+      ' Optional training: no story progress or campaign lives are changed. Pause at any time to skip a lesson.';
+    $('hero-roster').hidden = true;
+    $('planet-select').disabled = true;
+    $('deployment-note').textContent =
+      'Each lesson switches hero and planet. Finish the checklist to continue.';
+  }
   requestAnimationFrame(frame);
 }

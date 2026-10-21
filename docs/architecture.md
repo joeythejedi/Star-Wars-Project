@@ -14,6 +14,27 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 
 `frontlines-collision.js` registers solid scenery before rendering meshes are merged. Colliders preserve vertical bounds and segment arches so openings remain usable. `frontlines-life.js` owns non-hostile ambient actors and their moving colliders; they are separate from combat targets.
 
+## 3D encounter controllers
+
+`geonosis.js` remains the encounter coordinator. Controllers receive narrow callbacks; they do not write campaign outcomes directly.
+
+| Module                   | Owns                                                                                                             |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `frontlines-sortie.js`   | Insertion, approach, shutter breach, objective handoff and timed extraction; moving transport and door collision |
+| `frontlines-squad.js`    | Eligible hero detachments, formation movement, rally/hold/focus orders, damage and reviving                      |
+| `frontlines-tactics.js`  | Ranged cover/peek/flank goals and temporary suppression/casualty reactions                                       |
+| `frontlines-motion.js`   | Locomotion weight, airborne/landing poses and alternating saber strikes                                          |
+| `frontlines-bosses.js`   | Named boss wind-ups, follow-ups, guards, recovery windows and second phases                                      |
+| `frontlines-tutorial.js` | Six isolated lessons, checklists, completion records and hero/planet transition URLs                             |
+
+The sortie director pauses the ordinary objective engine during its approach and escape. Native victory checks hand off to extraction rather than bypassing boarding. The objective deadline begins when the operation stage starts; defence timers additionally wait for their uplink challenge. All directors pause with the encounter during field challenges and the pause menu.
+
+Squads are separate from hostiles and non-combatants. Friendly bolts target enemies; hostile bolts can hit the player, squadmates and an active defence uplink. Boss finales disable allied detachments. Dispose temporary squad rigs and presentation effects when resetting an encounter.
+
+Navigation uses direct supported paths where possible, then shared reverse path fields. The bounded cache evicts old fields individually so formation and flanking goals do not repeatedly flush every unit’s route. Opening doors and bridges invalidates the cache. Dynamic scenery must keep its movement colliders and raycast geometry in step with its transform.
+
+Tutorial URLs cannot settle campaign progress. Their validated lesson index controls hero, planet, objectives and next-lesson navigation; completion uses `outer-rim-training-v1` separately from the chronicle.
+
 ## Follow one 2D side mission
 
 1. `campaign-shell.js` supplies the campaign UI structure.

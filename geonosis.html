@@ -63,6 +63,16 @@
         <h2 id="objective"></h2>
         <p id="status"></p>
       </div>
+      <aside id="sortie-status" hidden></aside>
+      <aside id="squad-panel" hidden>
+        <strong></strong>
+        <p></p>
+        <small></small>
+      </aside>
+      <aside id="tutorial-panel" hidden>
+        <strong></strong>
+        <ul></ul>
+      </aside>
       <div id="markers" aria-hidden="true"></div>
       <aside id="tactical-map">
         <canvas
@@ -72,7 +82,8 @@
         ><span>M · Tactical map</span>
       </aside>
       <aside id="boss-status" hidden>
-        <strong id="boss-name"></strong><progress id="boss-health" value="1" max="1"></progress>
+        <strong id="boss-name"></strong><small id="boss-window"></small
+        ><progress id="boss-health" value="1" max="1"></progress><small id="boss-tactic"></small>
       </aside>
       <div id="reticle"><i></i></div>
       <div id="hit-confirm" aria-hidden="true"></div>
@@ -116,7 +127,7 @@
       </div>
       <div class="controls">
         WASD move · Shift sprint · Mouse look · Left click attack · Right click guard / aim · E
-        ability · R reload · F interact · Space jump · M map · Esc pause
+        ability · R reload · F interact · 1/2/3 squad · Space jump · M map · Esc pause
       </div>
       <div id="damage"></div>
     </section>
@@ -138,7 +149,8 @@
         Holding F stops movement and guarding.
       </p>
       <p id="pause-ability" class="note"></p>
-      <button id="resume" class="primary">Resume →</button
+      <button id="skip-lesson" hidden>Skip this lesson →</button
+      ><button id="resume" class="primary">Resume →</button
       ><button id="restart">Restart mission</button><a href="index.html?mode=story">Story mode</a>
     </section>
     <section id="result" class="modal" hidden>

@@ -1,4 +1,4 @@
-import { storyBosses, stepBoss, bossAttack } from './frontlines-bosses.js';
+import { storyBosses, stepBoss, bossAttack, bossTactics } from './frontlines-bosses.js';
 import { cloneVariants, stepClone, cloneAttack } from './frontlines-clones.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from './frontlines-models.js';
@@ -9,7 +9,7 @@ export const enemyVariants = {
       id,
       {
         ...c,
-        tip: 'Watch the amber wind-up. Strike during recovery; the boss attacks faster below half health.',
+        tip: bossTactics[id],
       },
     ])
   ),

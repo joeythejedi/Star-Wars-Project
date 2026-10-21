@@ -244,7 +244,12 @@ export function createNavigator(floorAt, blocked) {
           }
     }
     const id = key(tx, tz);
-    if (cache.has(id)) return cache.get(id);
+    if (cache.has(id)) {
+      const cached = cache.get(id);
+      cache.delete(id);
+      cache.set(id, cached);
+      return cached;
+    }
     const distances = new Map([[id, 0]]),
       queue = [[tx, tz]];
     for (let i = 0; i < queue.length; i++) {
@@ -265,7 +270,9 @@ export function createNavigator(floorAt, blocked) {
         }
       }
     }
-    if (cache.size > 12) cache.clear();
+    // Squad formations and flanking units have different goals. Evict one old field,
+    // rather than forcing every unit to rebuild its path on the next frame.
+    if (cache.size >= 32) cache.delete(cache.keys().next().value);
     cache.set(id, distances);
     return distances;
   }
@@ -275,10 +282,12 @@ export function createNavigator(floorAt, blocked) {
     },
     direction(position, target) {
       const direct = new THREE.Vector3(target.x - position.x, 0, target.z - position.z);
-      if (direct.length() < 3) {
+      const length = direct.length();
+      if (length < 40) {
         let clear = true;
-        for (let t = 0; t <= 1; t += 0.1)
-          if (!safe(position.x + direct.x * t, position.z + direct.z * t)) {
+        const samples = Math.max(1, Math.ceil(length / 0.75));
+        for (let i = 0; i <= samples; i++)
+          if (!safe(position.x + (direct.x * i) / samples, position.z + (direct.z * i) / samples)) {
             clear = false;
             break;
           }

@@ -17,6 +17,12 @@ export function animateActor(
 ) {
   if (actor.kind === 'grievous') {
     animateGrievous(actor, time, moving, attacking, guarding);
+    if (actor.climbing) {
+      actor.arms.forEach((arm, i) => {
+        arm.rotation.x = 1.1 + Math.sin(time * 12 + i) * 0.25;
+      });
+      actor.knees?.forEach((k) => (k.rotation.x = 0.9));
+    }
     return;
   }
   if (actor.kind === 'droideka') {
@@ -35,6 +41,7 @@ export function animateActor(
     actor.body.position.y = Math.sin(time * 7) * moving * 0.04;
     return;
   }
+  actor.body.rotation.y = 0;
   actor.body.rotation.z = actor.stun > 0 ? Math.sin(time * 22) * 0.1 : 0;
   const stride = Math.sin(time * 10 + actor.phase) * Math.min(moving, 1) * 0.65;
   actor.legs[0].rotation.x = stride;
