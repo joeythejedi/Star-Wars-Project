@@ -16,7 +16,7 @@
 | Savage Opress    | Secrets of the count          | Standard deployment | serenno           | recovery · Recover the three field records |
 | Savage Opress    | Spoils for the syndicate      | Standard deployment | ord-mantell-train | defence · Hold the evacuation uplink       |
 | Savage Opress    | The master arrives            | Standard deployment | mandalore         | elimination · Defeat the final boss phase  |
-| Anakin Skywalker | A path through the foundry    | Standard deployment | geonosis          | sabotage · Sever the three control links   |
+| Anakin Skywalker | A path through the foundry    | Furnace Nine assault | geonosis-foundry | foundry · Breach, slice, cross, duel and evacuate |
 | Anakin Skywalker | Behind the shield             | Standard deployment | christophsis      | recovery · Recover the three field records |
 | Anakin Skywalker | Bring them home               | Standard deployment | felucia           | defence · Hold the evacuation uplink       |
 | Anakin Skywalker | The last duel with the count  | Standard deployment | invisible-hand    | elimination · Defeat the final boss phase  |

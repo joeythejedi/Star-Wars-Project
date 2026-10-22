@@ -33,12 +33,15 @@ export function createTerrain(scene, planet, arrangement = layout) {
     animated = [];
   const addSurface = (surface) => {
     if (!surfaces.includes(surface)) surfaces.push(surface);
+    surface.parts?.forEach((p) => (p.visible = true));
   };
   const removeSurface = (surface) => {
     const index = surfaces.indexOf(surface);
     if (index >= 0) surfaces.splice(index, 1);
+    surface.parts?.forEach((p) => (p.visible = false));
   };
-  if (!elevated) return { floorAt, elevated, obstacles, addSurface, removeSurface, animate() {} };
+  if (!elevated)
+    return { floorAt, elevated, surfaces, obstacles, addSurface, removeSurface, animate() {} };
   const deck = wornMaterial(
       ['coruscant', 'venator', 'ord-mantell-train'].includes(planet.id)
         ? '#687d8d'
@@ -64,6 +67,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
       emissiveIntensity: 1.7,
     });
   for (const surface of surfaces) {
+    const firstPart = group.children.length;
     if (circular(surface)) {
       const pad = mesh(
         new THREE.CylinderGeometry(surface.w / 2, surface.w / 2, 1, 48),
@@ -111,6 +115,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
           0.18
         );
     }
+    surface.parts = group.children.slice(firstPart);
   }
   // Rails protect selected edges; broken/unrailed spans intentionally remain hazardous.
   for (const surface of surfaces.filter((s) => !circular(s) && s.w >= 16 && s.d >= 16)) {
@@ -204,11 +209,12 @@ export function createTerrain(scene, planet, arrangement = layout) {
   registerScenery(group, obstacles, arrangement);
   return {
     floorAt,
+    surfaces,
     elevated,
     obstacles,
     addSurface,
     removeSurface,
-    killHeight: planet.id === 'mustafar' ? -6 : -13,
+    killHeight: planet.id === 'mustafar' ? -6 : planet.id === 'geonosis-foundry' ? -8 : -13,
     animate(time) {
       animated.forEach((update) => update(time));
     },

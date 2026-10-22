@@ -16,7 +16,8 @@ export function createReinforcements(api) {
     serial = 0,
     alarm = 0,
     settings = {},
-    suppressedUntil = 0;
+    suppressedUntil = 0,
+    breatherUntil = 0;
   const recent = [];
   function position(near = null, initial = false) {
     const player = api.player(),
@@ -71,7 +72,7 @@ export function createReinforcements(api) {
     roster = foes;
     queue = [];
     recent.length = 0;
-    clock = serial = alarm = suppressedUntil = 0;
+    clock = serial = alarm = suppressedUntil = breatherUntil = 0;
     nextPatrol = rules.interval;
     if (!enabled) return;
     // A small separated opening group. The rest arrives over time, never as one pile.
@@ -97,7 +98,7 @@ export function createReinforcements(api) {
     if (clock < suppressedUntil) count = Math.max(1, Math.ceil(count / 2));
     for (let i = 0; i < count && queue.length < rules.cap; i++)
       queue.push({
-        at: clock + delay + i * rules.delay,
+        at: Math.max(clock + delay + i * rules.delay, breatherUntil),
         near: near?.clone(),
         kind: roster[serial++ % roster.length],
         point: null,
@@ -105,8 +106,22 @@ export function createReinforcements(api) {
       });
   }
   function objective(point) {
-    schedule(rules.objective, point, 2 + Math.random() * 2);
-    nextPatrol = Math.max(nextPatrol, clock + 8);
+    const rest =
+      rules === reinforcementRules.easy
+        ? 10
+        : rules === reinforcementRules.medium
+          ? 8
+          : rules === reinforcementRules.hard
+            ? 6
+            : 4;
+    breatherUntil = clock + rest;
+    // Already announced arrivals finish; unannounced reserves wait through the recovery window.
+    queue.forEach((item) => {
+      if (!item.point) item.at = Math.max(item.at, breatherUntil);
+    });
+    schedule(rules.objective, point, rest);
+    nextPatrol = Math.max(nextPatrol, breatherUntil + 8);
+    api.notice(`OBJECTIVE SECURED · RESERVES RESPOND IN ${rest}s`);
   }
   function challenge(won) {
     if (won) {
@@ -128,6 +143,8 @@ export function createReinforcements(api) {
     alarm = Math.max(0, alarm - dt);
     if (
       clock >= nextPatrol &&
+      clock >= breatherUntil &&
+      api.living().length + queue.length < rules.cap &&
       !ready &&
       phase !== 'escape' &&
       phase !== 'landing' &&
@@ -147,6 +164,7 @@ export function createReinforcements(api) {
       }
       item.warning = 1.5;
       api.warn(item.point, item.warning);
+      api.transport?.(item.point, item.kind);
       return;
     }
     item.warning -= dt;
@@ -168,11 +186,13 @@ export function createReinforcements(api) {
         serial,
         alarm,
         suppressedUntil,
+        breatherUntil,
         queue: queue.map((q) => ({ ...q, near: q.near?.toArray(), point: null, warning: 0 })),
       };
     },
     restore(saved) {
       ({ clock, nextPatrol, serial, alarm, suppressedUntil } = saved);
+      breatherUntil = saved.breatherUntil ?? 0;
       queue = saved.queue.map((q) => ({
         ...q,
         near: q.near ? new THREE.Vector3(...q.near) : null,
@@ -184,6 +204,9 @@ export function createReinforcements(api) {
     schedule,
     objective,
     challenge,
+    get breathing() {
+      return Math.max(0, breatherUntil - clock);
+    },
     get pending() {
       return queue.length;
     },

@@ -38,7 +38,7 @@ export function createWorld(canvas) {
   const volcano = createVolcano(scene, currentPlanet, obstacles);
   const atmosphere = createAtmosphere(scene, currentPlanet, obstacles);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(atmosphere.reflectionScene, 0.06).texture;
+  scene.environment = pmrem.fromScene(atmosphere.reflectionScene, 0.03).texture;
   scene.environmentIntensity = 0.4;
   pmrem.dispose();
   atmosphere.disposeReflection();
@@ -78,6 +78,19 @@ export function createWorld(canvas) {
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, far: 150 });
   sun.shadow.bias = -0.0008;
   scene.add(sun);
+  if (currentPlanet.id === 'geonosis-foundry') {
+    sun.intensity = 2.4;
+    sun.color.set('#efb17a');
+    sun.shadow.mapSize.set(2048, 2048);
+    scene.children
+      .filter((o) => o.isHemisphereLight)
+      .forEach((o) => {
+        o.intensity = 1.35;
+        o.color.set('#93abc1');
+        o.groundColor.set('#6b3523');
+      });
+    scene.fog.density = 0.006;
+  }
   if (currentPlanet.id === 'venator') {
     scene.fog.density = 0.003;
     scene.background.set('#111e32');
@@ -504,6 +517,7 @@ export function createWorld(canvas) {
   const ship = new THREE.Group();
   scene.add(ship);
   ship.position.set(layout.exit[0], 0, layout.exit[1]);
+  if (currentPlanet.id === 'geonosis-foundry') ship.visible = false;
   const white = material('#d2d1bc'),
     red = material('#8a3d32');
   box(ship, white, [4, 2.2, 10], [0, 3.5, 0]);

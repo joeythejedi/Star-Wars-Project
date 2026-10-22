@@ -120,11 +120,11 @@ export const frontierHeroProfiles = {
     swing: 0.22,
     damage: 25,
     color: '#ffb66c',
-    ability: 'Rocket-boot evade',
+    ability: 'Rocket-boot boost',
     cost: 35,
     cooldown: 11,
     abilityDescription:
-      'E: a short rocket-boot burst in your movement direction, with 1.2 seconds of blaster evasion. Dual LL-30 pistols; R reloads both power cells.',
+      'E: boost forward and upward at high speed for one second, then fall into a normal landing. Evades blaster fire during the burst. Dual LL-30 pistols; R reloads both power cells.',
     style: 'DUAL BLASTERS / ROCKET BOOTS',
   },
   jango: {

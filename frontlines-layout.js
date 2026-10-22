@@ -1,8 +1,10 @@
+import { foundryLayout } from './foundry-content.js';
 import { frontierLayouts } from './frontier-content.js';
 import { currentPlanet } from './frontlines-content.js';
 
 // Playable layouts, separate from distant scenery. Coordinates are metres (x, z).
 const theatres = {
+  'geonosis-foundry': foundryLayout,
   ...frontierLayouts,
   'invisible-hand': {
     name: 'Flagship command-deck approach',
@@ -437,6 +439,7 @@ const theatres = {
   },
 };
 export function createLayout(id, variant = 0) {
+  if (id === 'geonosis-foundry') variant = 0;
   const source = theatres[id] || theatres.geonosis;
   let state = [...`${id}:${variant}`].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) || 1;
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -487,6 +490,18 @@ export function createLayout(id, variant = 0) {
       continue;
     covers.push([x, z, 3 + random() * 3, 1.5, 1.2 + random() * 0.8]);
   }
+  if (id === 'geonosis-foundry')
+    covers.splice(
+      0,
+      covers.length,
+      [-34, 30, 3, 1.5, 1.2],
+      [-16, 25, 3, 1.5, 1.3],
+      [-28, -9, 2, 1.4, 1.1],
+      [-12, -20, 1.8, 1.2, 1.2],
+      [21, -33, 3, 1.5, 1.2],
+      [38, -20, 3, 1.2, 1.3],
+      [33, 10, 2, 1.4, 1.2]
+    );
   const sites = {
     coruscant: ['West relay roof', 'East data terrace', 'Traffic control roof'],
     venator: ['Port service gallery', 'Starboard service gallery', 'Hangar master station'],

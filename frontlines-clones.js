@@ -119,6 +119,10 @@ export function cloneRosterFor(planet) {
 export function buildCloneEnemy(id, scene) {
   const config = cloneVariants[id],
     enemy = buildHero('rex', scene);
+  if (enemy.offhand) {
+    enemy.offhand.parent.remove(enemy.offhand);
+    enemy.offhand = null;
+  }
   Object.assign(enemy, {
     kind: 'clone',
     variant: id,

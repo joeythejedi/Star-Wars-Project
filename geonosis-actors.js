@@ -1,11 +1,18 @@
+import { poseEnemyReaction } from './enemy-reactions.js';
+import { loadCharacterArt, animateCharacterArt } from './character-assets.js';
+import { installCharacterSkin } from './character-skin.js';
+import { refineCharacterMotion } from './character-motion.js';
 import { buildGrievous, animateGrievous } from './frontlines-grievous.js';
 import { heroes } from './frontlines-heroes.js';
 import { buildHero } from './frontlines-models.js';
 import { createEnemy } from './frontlines-enemies.js';
 
-export function createActor(kind, scene) {
+export function createActor(kind, scene, { authored = true } = {}) {
   if (kind === 'grievous') return buildGrievous(scene);
-  return heroes[kind] ? buildHero(kind, scene) : createEnemy(kind, scene);
+  const actor = heroes[kind] ? buildHero(kind, scene) : createEnemy(kind, scene);
+  installCharacterSkin(actor);
+  if (authored) loadCharacterArt(actor);
+  return actor;
 }
 export function animateActor(
   actor,
@@ -17,6 +24,7 @@ export function animateActor(
 ) {
   if (actor.kind === 'grievous') {
     animateGrievous(actor, time, moving, attacking, guarding);
+    poseEnemyReaction(actor);
     if (actor.climbing) {
       actor.arms.forEach((arm, i) => {
         arm.rotation.x = 1.1 + Math.sin(time * 12 + i) * 0.25;
@@ -32,6 +40,8 @@ export function animateActor(
       part.visible = !actor.rolling;
     });
     actor.body.position.y = actor.rolling ? 0 : Math.sin(time * 2) * 0.018;
+    actor.body.rotation.set(0, 0, 0);
+    poseEnemyReaction(actor);
     return;
   }
   if (actor.kind === 'spider') {
@@ -39,21 +49,43 @@ export function animateActor(
       leg.rotation.x = Math.sin(time * 7 + (i * Math.PI) / 2) * moving * 0.16;
     });
     actor.body.position.y = Math.sin(time * 7) * moving * 0.04;
+    actor.body.rotation.set(0, 0, 0);
+    poseEnemyReaction(actor);
     return;
   }
+  const gait = (actor.gait ||= {
+    x: actor.root.position.x,
+    z: actor.root.position.z,
+    time,
+    phase: actor.phase,
+    weight: 0,
+  });
+  const dt = Math.max(0, Math.min(0.05, time - gait.time));
+  const travelled = Math.hypot(actor.root.position.x - gait.x, actor.root.position.z - gait.z);
+  gait.x = actor.root.position.x;
+  gait.z = actor.root.position.z;
+  gait.time = time;
+  // Travel, rather than elapsed time, drives footfalls; blocked actors stop stepping.
+  const speed = dt > 0 ? Math.min(12, travelled / dt) : 0;
+  gait.weight +=
+    ((moving && speed > 0.1 ? Math.min(1.4, speed / 6) : 0) - gait.weight) *
+    (1 - Math.exp(-dt * 16));
+  if (travelled < 2) gait.phase += travelled * 2.1;
+  moving = gait.weight;
   actor.body.userData.jetFlames?.forEach((flame) => {
     flame.visible = !!(actor.jetting || actor.rocketBooting);
     flame.scale.y = 1 + Math.sin(time * 36) * 0.2;
   });
+  actor.body.rotation.x = 0;
   actor.body.rotation.y = 0;
   actor.body.rotation.z = actor.stun > 0 ? Math.sin(time * 22) * 0.1 : 0;
-  const stride = Math.sin(time * 10 + actor.phase) * Math.min(moving, 1) * 0.65;
+  const stride = Math.sin(gait.phase) * Math.min(moving, 1) * 0.65;
   actor.legs[0].rotation.x = stride;
   actor.legs[1].rotation.x = -stride;
   actor.legs.slice(2).forEach((leg, i) => {
     leg.rotation.x = i % 2 ? stride : -stride;
   });
-  actor.body.position.y = Math.abs(Math.sin(time * 10 + actor.phase)) * 0.05 * Math.min(moving, 1);
+  actor.body.position.y = Math.abs(Math.sin(gait.phase)) * 0.05 * Math.min(moving, 1);
   if (actor.kind === 'stap') {
     actor.body.position.y = 0.65 + Math.sin(time * 3) * 0.12;
     actor.legs.forEach((leg) => {
@@ -62,7 +94,7 @@ export function animateActor(
   }
   actor.knees?.forEach((joint, i) => {
     joint.rotation.x =
-      Math.max(0, Math.sin(time * 10 + actor.phase + i * Math.PI)) * Math.min(moving, 1) * 0.55;
+      -Math.max(0, -Math.sin(gait.phase + i * Math.PI)) * Math.min(moving, 1) * 0.85;
   });
   actor.elbows?.forEach((joint, i) => {
     joint.rotation.x = attacking && i === 1 ? -0.25 : -0.1;
@@ -97,24 +129,31 @@ export function animateActor(
       return t * t * (3 - 2 * t);
     };
     const kick = attacking > 0 ? Math.exp(-(1 - attacking) * 10) : 0;
+    const dual = actor.offhand && ['cadbane', 'jango', 'rex'].includes(actor.kind);
+    const rightKick = dual && actor.firingHand === 0 ? 0 : kick;
+    const leftKick = dual && actor.firingHand === 0 ? kick : 0;
     const breathing = Math.sin(time * 2.8) * 0.012;
     const sight = guarding ? 1.08 : 0.95;
-    actor.arms[1].rotation.set(sight + kick * 0.19 + breathing, 0, -kick * 0.035);
+    actor.arms[1].rotation.set(sight + rightKick * 0.19 + breathing, 0, -rightKick * 0.035);
     actor.arms[0].rotation.set(
       actor.kind === 'rex' ? 0.92 : -stride * 0.35,
       0,
       actor.kind === 'rex' ? 0.62 : 0
     );
-    if (actor.offhand && ['cadbane', 'jango'].includes(actor.kind)) {
-      actor.arms[0].rotation.set(sight + kick * 0.17, 0, kick * 0.035);
-      actor.offhand.rotation.set(-sight, 0, 0);
+    if (dual) {
+      actor.arms[0].rotation.set(sight + leftKick * 0.17, 0, leftKick * 0.035);
+      actor.offhand.rotation.set(-sight + leftKick * 0.09, 0, 0);
+      actor.offhand.position.z = -0.06 + leftKick * 0.065;
+      const flash = actor.offhand.getObjectByName('muzzle-flash');
+      if (flash) flash.visible = actor.firingHand === 0 && attacking > 0.74 && reloadProgress < 0;
     }
-    actor.weapon.rotation.set(-sight + kick * 0.09, 0, 0);
-    actor.weapon.position.set(0, -0.74, -0.06 + kick * 0.065);
+    actor.weapon.rotation.set(-sight + rightKick * 0.09, 0, 0);
+    actor.weapon.position.set(0, actor.weaponGripY ?? -0.74, -0.06 + rightKick * 0.065);
     actor.body.rotation.x = -kick * 0.025;
     actor.powerCell.position.set(0, -0.12, 0.01);
     actor.powerCell.visible = true;
-    actor.muzzleFlash.visible = attacking > 0.74 && reloadProgress < 0;
+    actor.muzzleFlash.visible =
+      (!dual || actor.firingHand !== 0) && attacking > 0.74 && reloadProgress < 0;
     if (reloadProgress >= 0) {
       const t = Math.min(1, reloadProgress);
       const lower = smooth(t / 0.18) * (1 - smooth((t - 0.78) / 0.22));
@@ -131,4 +170,6 @@ export function animateActor(
       actor.muzzleFlash.visible = false;
     }
   }
+  refineCharacterMotion(actor, time, moving, attacking, guarding, reloadProgress);
+  animateCharacterArt(actor, time, moving, attacking, guarding, reloadProgress);
 }

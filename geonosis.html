@@ -93,6 +93,13 @@
       <aside id="target-readout" hidden>
         <strong id="target-name"></strong><span id="target-shield" hidden></span>
         <progress id="target-health" max="1" value="1" aria-label="Target health"></progress>
+        <progress
+          id="target-guard"
+          max="100"
+          value="100"
+          aria-label="Target guard"
+          hidden
+        ></progress>
       </aside>
       <aside id="action-readout">
         <div id="weapon-readout" hidden>
@@ -130,7 +137,8 @@
       </div>
       <div class="controls">
         WASD move · Shift sprint · Mouse look · Left click attack · Right click guard / aim · E
-        ability · R reload · F interact · 1/2/3 squad · Space jump · M map · Esc pause
+        ability · Q heavy · T duel focus · R reload · F interact · 1/2/3 squad · Space jump · M map
+        · Esc pause
       </div>
       <div id="damage"></div>
     </section>
@@ -150,6 +158,12 @@
       <details id="control-settings"></details>
       <details class="play-help">
         <summary>How to play · checkpoint rules</summary>
+        <p>
+          Lightsabers: left click chains light strikes. Q commits a slower heavy strike that damages
+          enemy guard. While guarding, move the mouse left, right or up to match the staff warning,
+          then time your right click for a directional parry. Give your stance meter time to recover
+          if your guard breaks.
+        </p>
         <p>
           WASD to move; hold Shift to sprint. Aiming, attacking and interacting stop sprinting. Move
           the mouse to look. Left click to attack. Hold right click with a lightsaber to deflect

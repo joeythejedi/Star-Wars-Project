@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with fifteen heroes, 60 main story missions and 27 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
+A laptop-first Star Wars action game centred on the Clone Wars, with fifteen heroes, 60 main story missions and 28 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
 
 ## Run locally
 
@@ -52,7 +52,7 @@ WASD moves; hold Shift to sprint with smooth acceleration. Aiming, attacking, re
 - **Dooku:** precise red-saber strikes and forward Force lightning.
 - **Ventress:** paired red blades and a close predator counter that restores vitality.
 - **Plagueis:** forward lightning, a Force barrier, passive healing and a draining Force circle; no dark projectiles. What If only.
-- **Cad Bane:** alternating dual pistols and rocket-boot evasion; a Clone Wars bounty story.
+- **Cad Bane:** alternating dual pistols and a one-second aerial rocket boost; a Clone Wars bounty story.
 - **Jango Fett:** dual WESTAR blasters and six-second jetpack flight. Hold Space to climb, release to descend. His campaign is explicitly pre-war.
 - **Savage Opress:** a heavy double saber and a shield-breaking seismic slam; his Mandalore ending remains fixed.
 - **Sidious:** long-range lightning and a lethal close-range saber whirlwind.
@@ -74,7 +74,7 @@ Kamino, Cato Neimoidia, Teth and Mygeeto have raised walkways and fatal open edg
 
 ## Playable map layouts
 
-All twenty-seven worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
+All twenty-eight worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
 
 Story layouts use stable seeds. Freeplay launches supply a seed which varies cover placement, lane widths, ground objective placement and mirrored orientation. The same URL and Retry keep the same arrangement; launching again from the mission library makes a fresh variation. These are authored maps with seeded variations, rather than unrestricted procedural worlds.
 
@@ -84,7 +84,7 @@ Open **Freeplay** from the campaign hub or `freeplay.html`. All 163 chapters are
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all fifteen heroes and twenty-seven theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all fifteen heroes and twenty-eight theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
@@ -147,3 +147,23 @@ The Ord Mantell freight express uses five separate cars, narrow couplings, movin
 Where there is safe room, terrain adds shootable cover, explosive barrels and hackable terminals. Destroyed cover stops blocking movement and shots. Capturing a terminal disrupts reinforcements and authorizes a short support window; on Geonosis, Anaxes, Ryloth and Felucia, a visible six-legged support walker fires its cannon. Other theatres receive supporting fire from above. Cad Bane, Jango and Savage have original local SVG portraits and distinct procedural models, alongside additional costume and face details across the roster.
 
 See [6.8 frontier notes](docs/release-6.8.md) for module ownership and validation.
+
+## Furnace Nine and combat update
+
+Anakin’s first story operation now enters Geonosis’s Furnace Nine. Freeplay also offers the operation with Rex. Breach the blast door, stop the assembly presses through a slicing challenge, cross a collapsing bridge, defeat the IG-100 guardian and reach the gunship before the evacuation deadline. Moving presses, doors, coolant equipment and the bridge change actual collision and support surfaces.
+
+Lightsaber users have light chains and a Q heavy strike. Hold right mouse and move the mouse left, right or upward to match a melee attack’s guard direction. Heavy strikes break enemy posture; exhausting your own posture briefly breaks your guard. Existing custom control bindings remain supported.
+
+Most humanoids now use original sixteen-bone skinned geometry with articulated wrists, ankles, torso and pelvis. Grievous retains his separate four-arm rig. Coordinated escorts cover wounded leaders; outdoor reinforcement waves can arrive aboard visible transports. Cinematic staging, animated molten metal and impact camera motion complete the foundry presentation. No audio was added.
+
+Cad Bane’s rocket boots provide one second of fast forward/upward thrust, followed by gravity and a normal landing. Troops leave cover after four seconds and spend three seconds exposed. Ordinary enemies that neither engage nor close distance for twenty seconds recover onto a supported, clear approach when one is available, retaining their health. Boss choreography and the foundry’s gated encounters are excluded from relocation.
+
+The refinement pass adds buffered saber inputs, distinct wind-up/cut/recovery poses, distance-driven footfalls, alternating pistol recoil, finite retreat orders and droideka-supported flanking. Furnace Nine’s doors now rise physically, its bridge fails during traversal and falls in pieces, and the guardian’s second-phase ground slam can be jumped. A more detailed shared gunship, factory surface textures and a five-stage operation display complete this pass. The models remain original procedural art.
+
+## Battle craft update
+
+Lightsaber characters can press **T** for optional duel focus and use the mouse wheel to switch visible opponents. Camera clearance accounts for its width, and nearby threats behind the player receive a directional warning. Ordinary infantry injuries can impair movement or shooting.
+
+Furnace Nine now offers optional dispatch jamming, a trooper rescue and power sabotage before the central console slice. Each changes the guardian encounter; the field report records preparation. Retry returns to a safe stage entrance with a short protection window and preserves support choices, cleared objectives, terrain and enemy health. Standard mission objectives also provide difficulty-scaled recovery windows before unannounced reserves arrive.
+
+Developers can open [the character workshop](art-studio.html) to preview rigs, export GLBs and validate edited character art. See [the authoring workflow](docs/character-art.md). The original procedural models remain the default; the workshop is an art pipeline, not a claim that externally authored production characters are already included.

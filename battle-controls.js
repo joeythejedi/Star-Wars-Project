@@ -8,6 +8,8 @@ const actions = {
   ShiftLeft: 'Sprint',
   KeyF: 'Interact',
   KeyE: 'Ability',
+  KeyQ: 'Heavy saber strike',
+  KeyT: 'Toggle duel focus',
   KeyR: 'Reload',
   KeyM: 'Tactical map',
   KeyV: 'Camera shoulder',
@@ -29,10 +31,26 @@ export function createBattleControls(panel, onChange) {
     const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
     if (
       saved &&
-      Object.keys(actions).every((k) => valid(saved[k])) &&
-      new Set(Object.values(saved)).size === Object.keys(actions).length
-    )
-      bindings = saved;
+      Object.values(saved).every(valid) &&
+      new Set(Object.values(saved)).size === Object.values(saved).length
+    ) {
+      const used = new Set(Object.values(saved));
+      for (const code of Object.keys(actions)) {
+        if (valid(saved[code])) bindings[code] = saved[code];
+        else {
+          const free = [
+            code,
+            'KeyX',
+            'KeyC',
+            'KeyB',
+            'KeyZ',
+            ...Array.from({ length: 26 }, (_, i) => `Key${String.fromCharCode(65 + i)}`),
+          ].find((k) => !used.has(k));
+          bindings[code] = free || code;
+          used.add(bindings[code]);
+        }
+      }
+    }
   } catch {
     /* Default keys remain available. */
   }
@@ -131,7 +149,7 @@ export function createBattleControls(panel, onChange) {
         let entry = originals.get(node);
         if (!entry || node.nodeValue !== entry.rendered) entry = { original: node.nodeValue };
         entry.rendered = entry.original.replace(
-          /\b(WASD|Shift|Space|F|E|R|M|V|1\/2\/3)\b/g,
+          /\b(WASD|Shift|Space|F|E|Q|R|M|V|T|1\/2\/3)\b/g,
           (token) => {
             if (token === 'WASD')
               return ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((k) => label(bindings[k])).join('/');

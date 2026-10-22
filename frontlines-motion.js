@@ -4,6 +4,7 @@ export function animateLocomotion(
   dt,
   { moving, sprinting, vertical, grounded, landing, yaw }
 ) {
+  actor.artAirborne = !grounded;
   const pose = (actor.motionPose ||= { lean: 0, turn: 0, yaw, landing: 0 });
   const turn = Math.atan2(Math.sin(yaw - pose.yaw), Math.cos(yaw - pose.yaw));
   pose.yaw = yaw;

@@ -153,17 +153,25 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
     $('target-readout').hidden = !selected;
     if (!selected) return;
     $('target-name').textContent = enemyNames[selected.variant || selected.kind] || 'Hostile';
+    $('target-guard').hidden = !selected.maxGuard;
+    $('target-guard').value = selected.guard ?? 100;
     $('target-health').value = Math.max(0, selected.hp / selected.maxHp);
     const intent =
       selected.shield > 0
         ? 'SHIELDED'
-        : selected.reloadClock > 0
-          ? 'RELOADING · OPENING'
-          : selected.attackPrimed || selected.castTime > 0
-            ? 'ATTACK WIND-UP'
-            : selected.underFire > 0
-              ? 'SUPPRESSED'
-              : '';
+        : selected.guardBroken > 0
+          ? 'GUARD BROKEN · STRIKE'
+          : selected.meleeWindup > 0
+            ? selected.attackTell || `${selected.strikeSide?.toUpperCase()} STAFF STRIKE`
+            : selected.reloadClock > 0
+              ? 'RELOADING · OPENING'
+              : selected.unitOrder
+                ? selected.unitOrder.label
+                : selected.attackPrimed || selected.castTime > 0
+                  ? 'ATTACK WIND-UP'
+                  : selected.underFire > 0
+                    ? 'SUPPRESSED'
+                    : '';
     $('target-shield').hidden = !intent;
     $('target-shield').textContent = intent;
     $('target-health').setAttribute('aria-label', `${Math.ceil(selected.hp)} health remaining`);

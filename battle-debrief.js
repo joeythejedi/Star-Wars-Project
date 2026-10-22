@@ -12,6 +12,14 @@ export function renderBattleDebrief(root, battle) {
     ['Mission time', `${Math.floor(elapsed / 60)}m ${Math.floor(elapsed % 60)}s`],
     ['Hostiles neutralised', kills],
     ['Objectives secured', objectives],
+    ...(battle.support
+      ? [
+          [
+            'Support objectives',
+            `${['relay', 'rescue', 'power'].filter((k) => battle.support[k]).length} / 3`,
+          ],
+        ]
+      : []),
     ['Blaster accuracy', accuracy],
     ['Precision hits', stats.precisionHits || 0],
     ['Perfect parries', stats.parries],

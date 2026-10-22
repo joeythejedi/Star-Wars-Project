@@ -18,7 +18,7 @@ export const tutorialLessons = [
     hero: 'anakin',
     planet: 'kamino',
     title: 'A Jedi on the storm decks',
-    text: 'Practise jumps, guard and aimed bolt returns. Stay inside the illuminated deck edges.',
+    text: 'Practise jumps, guard and aimed bolt returns. Optional: T focuses a visible opponent; the mouse wheel switches targets. Stay inside the illuminated deck edges.',
     checks: [
       ['jump', 'Jump · Space'],
       ['double', 'Double jump · Space again in the air'],

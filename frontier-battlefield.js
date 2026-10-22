@@ -36,6 +36,7 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     return { mesh: o, collider };
   }
   function safeProp(x, z) {
+    if (planet.id === 'geonosis-foundry') return false;
     return (
       Math.abs(x) < 45 &&
       z > -50 &&

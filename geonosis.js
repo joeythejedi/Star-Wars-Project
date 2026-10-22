@@ -1,3 +1,13 @@
+import { findCheckpointLanding, checkpointPolicy } from './battle-checkpoint-safety.js';
+import { reactToDamage } from './enemy-reactions.js';
+import { createBattleTargeting, constrainCamera } from './battle-targeting.js';
+import { createBattleCoordination } from './battle-coordination.js';
+import { createDeploymentTransports } from './deployment-transports.js';
+import { createBattleDirection } from './battle-direction.js';
+import { createSaberCombat } from './saber-combat.js';
+import { updateCharacterSkin } from './character-skin.js';
+import { stepAnimationFeedback } from './character-motion.js';
+import { createFoundryMission } from './foundry-mission.js';
 import { projectWaypoint } from './battle-waypoints.js';
 import { createBattleControls } from './battle-controls.js';
 import { readBattlePreferences, saveBattlePreferences } from './battle-preferences.js';
@@ -138,6 +148,12 @@ function boot({
     bolts = [],
     effects = [];
   const raycaster = new THREE.Raycaster();
+  const deploymentTransports = createDeploymentTransports(
+    scene,
+    currentPlanet.id,
+    (p) => !blocked(p.x, p.z, 5, p.y + 5)
+  );
+  const battleDirection = createBattleDirection(camera, renderer, currentPlanet.id);
   const preferences = readBattlePreferences();
   const controls = createBattleControls($('control-settings'), () => {
     keys.clear();
@@ -190,10 +206,12 @@ function boot({
   let heroLevel = 0,
     maxHp = 100,
     regenDelay = 0,
+    resumeProtection = 0,
     grievousDefense = 0,
     sidiousSpin = 0,
     jetTime = 0,
     evadeTime = 0,
+    rocketDirection = new THREE.Vector3(),
     defenceElapsed = 0;
   let storyRunActive = false,
     difficulty = getBattleDifficulty('hard'),
@@ -302,6 +320,7 @@ function boot({
         : baseReadyToExtract();
   }
   function baseReadyToExtract() {
+    if (foundry.enabled) return foundry.complete;
     if (!battleObjectives.complete) return false;
     if (mission.mode === 'elimination')
       return (
@@ -359,6 +378,8 @@ function boot({
       });
     const finalTarget = battleObjectives.target();
     if (finalTarget) targets.splice(0, targets.length, finalTarget);
+    const foundryTarget = foundry.target();
+    if (foundryTarget) targets.splice(0, targets.length, foundryTarget);
     const sortieTarget = sortie.target();
     if (sortieTarget) targets.splice(0, targets.length, sortieTarget);
     const liftTarget = targets[0] && frontier.liftFor(targets[0].position, actor.root.position);
@@ -432,6 +453,7 @@ function boot({
     ...collisionMeshes.filter(visible),
     ...(sortie?.meshes || []),
     ...(frontier?.meshes || []),
+    ...(foundry?.meshes || []),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   function clearShot(from, to) {
@@ -487,12 +509,34 @@ function boot({
     direction: (p, t) => navigator.direction(p, t),
     clear: clearShot,
     fire: fireBolt,
+    damage: damageEnemy,
     notice: combatNotice,
     canFire: () => !tutorialLesson || tutorialIndex !== 3 || tutorial.has('focus'),
+  });
+  const saber = createSaberCombat({
+    scene,
+    enemies: () => enemies,
+    player: () => actor.root.position,
+    actor: () => actor,
+    notice: combatNotice,
+    pulse,
+    clear: clearShot,
+    effect: (effect) => effects.push(effect),
   });
   const enemyTactics = createEnemyTactics(obstacles, {
     safe: (p) => !blocked(p.x, p.z, 0.6) && terrain.floorAt(p.x, p.z, 0.6) !== null,
     clear: clearShot,
+    direction: (p, t) => navigator.direction(p, t),
+  });
+  const targeting = createBattleTargeting(camera, {
+    player: () => actor.root.position,
+    enemies: () => enemies,
+    clear: clearShot,
+    notice: combatNotice,
+  });
+  const coordination = createBattleCoordination({
+    clear: clearShot,
+    safe: (p) => !blocked(p.x, p.z, 0.7, p.y) && terrain.floorAt(p.x, p.z, 0.7) !== null,
     direction: (p, t) => navigator.direction(p, t),
   });
   function missionText(title, detail) {
@@ -506,6 +550,7 @@ function boot({
     safe: (p) => !blocked(p.x, p.z, 0.7, p.y) && terrain.floorAt(p.x, p.z, 0.7) !== null,
     arrival: freeArrival,
     spawn,
+    transport: deploymentTransports.arrive,
     visible: (p) => clearShot(actor.root.position, p),
     notice: combatNotice,
     warn(point, life) {
@@ -561,6 +606,71 @@ function boot({
     reinforcements: (won) => reinforcements.challenge(won),
   });
   const battleAtmosphere = createBattleAtmosphere(scene, currentPlanet.id);
+  const foundry = createFoundryMission(
+    scene,
+    currentPlanet.id === 'geonosis-foundry',
+    terrain,
+    obstacles,
+    {
+      spawn,
+      difficulty: () => difficulty.id,
+      move,
+      direction: (p, target) => navigator.direction(p, target),
+      heal(amount, cap) {
+        if (hp < maxHp * cap) hp = Math.min(maxHp * cap, hp + amount);
+      },
+      rescue() {
+        hp = Math.min(maxHp, hp + maxHp * 0.2);
+        energy = Math.min(100, energy + 20);
+        ammo = 24;
+        for (const unit of squad.members) {
+          if (
+            unit.root.position.y < 0 ||
+            terrain.floorAt(unit.root.position.x, unit.root.position.z) === null
+          )
+            continue;
+          unit.hp = Math.min(unit.maxHp, unit.hp + 45);
+          unit.down = false;
+        }
+      },
+      cameraReset() {
+        camera.position.copy(actor.root.position).add(new THREE.Vector3(0.4, 2.7, 6.4));
+        updateCamera(1);
+      },
+      ride(x, y, z) {
+        actor.root.position.set(x, y, z);
+        velocityY = 0;
+      },
+      enemies: () => enemies,
+      harm,
+      damage: damageEnemy,
+      text: missionText,
+      notice: combatNotice,
+      radio: battleAtmosphere.radio,
+      pulse,
+      finish,
+      prompt: (text) => {
+        $('prompt').textContent = text;
+      },
+      challenge: beginFieldChallenge,
+      routes() {
+        navigator.clear();
+        tacticalMap.refresh();
+      },
+      warn(point, life, onExpire) {
+        const warning = mesh(
+          new THREE.TorusGeometry(3, 0.065, 6, 40),
+          new THREE.MeshBasicMaterial({ color: '#ffab58', transparent: true }),
+          scene,
+          point.x,
+          0.1,
+          point.z
+        );
+        warning.rotation.x = Math.PI / 2;
+        effects.push({ mesh: warning, life, max: life, size: 1, warning: true, onExpire });
+      },
+    }
+  );
   const battleObjectives = createBattleObjectives(
     currentPlanet.id,
     !tutorialLesson && !mission.boss && mission.mode !== 'elimination',
@@ -625,7 +735,8 @@ function boot({
     if (won) {
       tutorial.event('interact');
       if (!target?.fieldProp && !tutorialLesson) reinforcements.challenge(true);
-      if (target?.fieldProp) frontier.complete(target, true);
+      if (target?.foundryConsole) foundry.completeChallenge(true);
+      else if (target?.fieldProp) frontier.complete(target, true);
       else if (target === 'beacon') beaconChallengeComplete = true;
       else if (target && !target.fieldProp) {
         target.challengeComplete = true;
@@ -675,11 +786,14 @@ function boot({
     return false;
   }
   function releaseActor(unit) {
+    unit.artDisposed = true;
+    unit.authoredArt?.release();
+    unit.skin?.skeleton.dispose();
     scene.remove(unit.root);
     const geometries = new Set(),
       materials = new Set();
     unit.root.traverse((object) => {
-      if (object.isMesh) {
+      if (object.isMesh && !object.userData.sharedArt) {
         geometries.add(object.geometry);
         materials.add(object.material);
       }
@@ -693,6 +807,8 @@ function boot({
     for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
+    attackBuffer = null;
+    targeting.reset();
     combatPresentation.reset();
     squad.reset(hero, false);
     sortie.reset(false, mission, []);
@@ -738,6 +854,7 @@ function boot({
     hero =
       tutorialLesson?.hero ||
       ((isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next);
+    if (foundry.enabled && !['anakin', 'rex'].includes(hero)) hero = 'anakin';
     profile = heroes[hero];
     $('theatre-eyebrow').textContent =
       `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
@@ -810,6 +927,16 @@ function boot({
     };
     for (const kind of mission.foes || currentPlanet.foes)
       if (enemyVariants[kind]) tips[kind] = enemyVariants[kind].tip;
+    if (foundry.enabled && !storyError) {
+      $('mission-title').textContent = isStoryRequest
+        ? '1 / 4 · A path through the foundry'
+        : 'Furnace Nine · cinematic operation';
+      $('mission-copy').textContent =
+        'An original Clone Wars operation with Anakin and Rex. Breach the loading yard, slice the press controls, cross the collapsing gantry, break the MagnaGuard’s guard and reach the gunship. Hold F at marked consoles. Q performs a heavy saber strike; move the mouse left, right or up while guarding to match staff attacks. Press Enter to skip the opening scene.';
+      document
+        .querySelectorAll('[data-hero]')
+        .forEach((b) => (b.hidden = !['anakin', 'rex'].includes(b.dataset.hero)));
+    }
     $('enemy-intel').textContent =
       `Enemy intel: ${[...new Set(mission.foes || currentPlanet.foes)].map((kind) => enemyNames[kind]).join(' · ')}. ${(
         mission.foes || currentPlanet.foes
@@ -821,11 +948,13 @@ function boot({
   let checkpoint = null,
     checkpointKey = '',
     checkpointDelay = 0,
-    saberPending = false;
+    saberPending = false,
+    currentStrike = null,
+    attackBuffer = null;
   let shoulderSide = 1;
   function checkpointContext() {
     return {
-      build: '6.10',
+      build: '6.12',
       planet: currentPlanet.id,
       hero,
       difficulty: difficulty.id,
@@ -850,8 +979,9 @@ function boot({
     $('deploy').textContent = checkpoint
       ? 'Start mission from beginning'
       : `Deploy as ${profile.short} →`;
+    controls.refreshHints($('briefing'));
     $('checkpoint-note').textContent = checkpoint
-      ? 'Saved checkpoint found. Resume preserves objectives, terrain and campaign life rules.'
+      ? `Checkpoint: ${checkpoint.foundry?.stage || 'current operation'}. ${checkpointPolicy}`
       : '';
   }
   function saveCheckpoint() {
@@ -893,6 +1023,11 @@ function boot({
           maxHp: e.maxHp,
           shield: e.shield,
           objectiveBoss: e.objectiveBoss,
+          foundryUnit: e.foundryUnit,
+          foundryDefender: e.foundryDefender,
+          foundryBoss: e.foundryBoss,
+          legDamage: e.legDamage || 0,
+          armDamage: e.armDamage || 0,
         })),
       squad: squad.members.map((u) => ({
         hp: u.hp,
@@ -903,6 +1038,7 @@ function boot({
       sortie: sortie.snapshot(),
       reinforcements: reinforcements.snapshot(),
       objectives: battleObjectives.snapshot(),
+      foundry: foundry.snapshot(),
     };
     const params = new URLSearchParams(location.search);
     params.set('hero', hero);
@@ -924,8 +1060,12 @@ function boot({
   function restoreCheckpoint(saved) {
     clearTransient();
     frontier.restore(saved.frontier);
-    sortie.reset(!!storyChapter?.storyMain && !mission.boss, mission, []);
-    squad.reset(hero, !mission.boss && (!tutorialLesson || tutorialIndex === 3));
+    sortie.reset(!!storyChapter?.storyMain && !mission.boss && !foundry.enabled, mission, []);
+    squad.reset(
+      hero,
+      !mission.boss && (!tutorialLesson || tutorialIndex === 3),
+      foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null
+    );
     ({
       yaw,
       elapsed,
@@ -957,6 +1097,13 @@ function boot({
         maxHp: data.maxHp,
         shield: data.shield,
         objectiveBoss: data.objectiveBoss,
+        foundryUnit: data.foundryUnit,
+        foundryDefender: data.foundryDefender,
+        foundryBoss: data.foundryBoss,
+        legDamage: data.legDamage || 0,
+        armDamage: data.armDamage || 0,
+        legImpaired: (data.legDamage || 0) > data.maxHp * 0.22,
+        armImpaired: (data.armDamage || 0) > data.maxHp * 0.22,
       });
     }
     saved.squad.forEach((data, i) => {
@@ -970,6 +1117,32 @@ function boot({
     sortie.restore(saved.sortie);
     reinforcements.restore(saved.reinforcements);
     battleObjectives.restore(saved.objectives);
+    foundry.restore(saved.foundry);
+    const preferred = foundry.enabled ? foundry.checkpointAnchor() : actor.root.position.clone();
+    const fallback = new THREE.Vector3(layout.spawn[0], 0, layout.spawn[1]);
+    const landingRules = {
+      enemies: () => enemies,
+      supported: (p) => {
+        const height = supportAt(p);
+        return height !== null && Math.abs(height - p.y) < 0.15;
+      },
+      blocked: (p) => blocked(p.x, p.z, 0.65, p.y),
+    };
+    const landing = findCheckpointLanding(preferred, fallback, landingRules);
+    actor.root.position.copy(landing);
+    squad.members.forEach((unit, i) => {
+      if (!unit.down)
+        unit.root.position.copy(
+          findCheckpointLanding(
+            landing.clone().add(new THREE.Vector3(i % 2 ? -2.5 : 2.5, 0, 2 + i)),
+            landing,
+            landingRules
+          )
+        );
+    });
+    resumeProtection = 2.5;
+    enemies.forEach((e) => (e.cooldown = Math.max(e.cooldown, 2.5)));
+    updateCamera(1);
     battleAtmosphere.radio(
       'FIELD CONTROL',
       'Checkpoint restored. Cleared objectives and destroyed cover remain cleared.'
@@ -980,10 +1153,11 @@ function boot({
     if (
       tutorialLesson ||
       mission.boss ||
+      foundry.cinematic ||
       (sortie.active && !['operations', 'escape'].includes(sortie.phase))
     )
       return;
-    const key = `${sortie.phase}:${relays.filter((r) => !r.active).length}:${beaconChallengeComplete}:${wave}:${battleObjectives.complete}`;
+    const key = `${sortie.phase}:${relays.filter((r) => !r.active).length}:${beaconChallengeComplete}:${wave}:${battleObjectives.complete}:${foundry.stage}:${foundry.supportKey}`;
     if (key !== checkpointKey) {
       checkpointKey = key;
       checkpointDelay = 0.8;
@@ -1002,6 +1176,9 @@ function boot({
     checkpointKey = '';
     checkpointDelay = 0;
     saberPending = false;
+    currentStrike = null;
+    saber.reset();
+    resumeProtection = 0;
     if (isStoryRequest) {
       try {
         if (storyRunActive) {
@@ -1036,6 +1213,9 @@ function boot({
     frontier.reset();
     battleObjectives.reset();
     battleAtmosphere.reset();
+    battleDirection.reset();
+    coordination.reset();
+    deploymentTransports.reset();
     jetTime = evadeTime = 0;
     tutorial.reset();
     actor.motionPose = null;
@@ -1090,7 +1270,7 @@ function boot({
     reinforcements.reset(
       difficulty.id,
       mission.foes || currentPlanet.foes,
-      !tutorialLesson && !mission.boss,
+      !tutorialLesson && !mission.boss && !foundry.enabled,
       {
         mode: mission.mode,
         count: mission.count,
@@ -1131,8 +1311,17 @@ function boot({
       });
       relays[0].group.visible = tutorialLesson.checks.some(([key]) => key === 'interact');
     }
-    sortie.reset(!!storyChapter?.storyMain && !mission.boss, mission, enemies);
-    squad.reset(hero, !mission.boss && (!tutorialLesson || tutorialIndex === 3));
+    sortie.reset(!!storyChapter?.storyMain && !mission.boss && !foundry.enabled, mission, enemies);
+    squad.reset(
+      hero,
+      !mission.boss && (!tutorialLesson || tutorialIndex === 3),
+      foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null
+    );
+    foundry.reset();
+    if (foundry.enabled) {
+      for (const relay of relays) relay.group.visible = false;
+      uplink.visible = false;
+    }
     if (saved) restoreCheckpoint(saved);
     requestPointer();
     camera.position.copy(actor.root.position).add(new THREE.Vector3(0.4, 2.7, 6.4));
@@ -1149,6 +1338,7 @@ function boot({
     if (state !== 'playing') return;
     state = 'paused';
     jumpBuffer = 0;
+    attackBuffer = null;
     keys.clear();
     mouseDown = aiming = false;
     $('pause-panel').hidden = false;
@@ -1210,8 +1400,9 @@ function boot({
       kills,
       hp,
       maxHp,
-      objectives:
-        mission.mode === 'defence'
+      objectives: foundry.enabled
+        ? foundry.completedStages + (won ? 1 : 0)
+        : mission.mode === 'defence'
           ? beaconChallengeComplete || baseReadyToExtract()
             ? 1
             : 0
@@ -1220,6 +1411,7 @@ function boot({
               ? 1
               : 0
             : relays.filter((r) => !r.active).length,
+      support: foundry.enabled ? foundry.snapshot().support : null,
       won,
     });
     $('result').hidden = false;
@@ -1258,7 +1450,7 @@ function boot({
       $('choose').textContent = won ? 'Continue the story →' : 'Return to campaign';
       if (!won && checkpoint && storyResult?.canRetry)
         $('result-copy').textContent +=
-          ' Retry from your last mission checkpoint; this defeat still counts toward campaign lives.';
+          ` Retry from ${checkpoint.foundry?.stage || 'your last checkpoint'}. ${checkpointPolicy}`;
     }
   }
   document.querySelectorAll('[data-hero]').forEach((button) =>
@@ -1297,6 +1489,11 @@ function boot({
   };
   addEventListener('keydown', (event) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.code === 'Enter' && foundry.cinematic && state === 'playing') {
+      event.preventDefault();
+      foundry.skip();
+      return;
+    }
     const code = controls.code(event.code);
     if (code && state === 'playing') event.preventDefault();
     if (event.code === 'Escape') {
@@ -1304,7 +1501,7 @@ function boot({
       else if (state === 'paused') resume();
       return;
     }
-    if (state !== 'playing') return;
+    if (state !== 'playing' || foundry.cinematic) return;
     if (!code) return;
     keys.add(code);
     if (event.repeat) return;
@@ -1321,6 +1518,8 @@ function boot({
     if (code === 'Space' && !tryJump()) jumpBuffer = 0.14;
     if (code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
     if (code === 'KeyE') useAbility();
+    if (code === 'KeyQ') requestAttack(true);
+    if (code === 'KeyT' && !keys.has('KeyF')) targeting.toggle(yaw, !!actor.blade);
     if (code === 'KeyV' && !event.repeat) {
       shoulderSide *= -1;
       combatNotice(shoulderSide > 0 ? 'RIGHT SHOULDER' : 'LEFT SHOULDER');
@@ -1353,14 +1552,33 @@ function boot({
   document.addEventListener('pointerlockchange', () => {
     if (!document.pointerLockElement && state === 'playing') pause();
   });
+  canvas.addEventListener(
+    'wheel',
+    (event) => {
+      if (
+        state !== 'playing' ||
+        !targeting.target ||
+        keys.has('KeyF') ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      event.preventDefault();
+      targeting.cycle(yaw, event.deltaY);
+    },
+    { passive: false }
+  );
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   canvas.addEventListener('mousedown', (event) => {
-    if (state !== 'playing') return;
+    if (state !== 'playing' || foundry.cinematic) return;
     if (document.pointerLockElement !== canvas) {
       requestPointer();
       return;
     }
-    if (event.button === 0) mouseDown = true;
+    if (event.button === 0) {
+      mouseDown = true;
+      requestAttack(false);
+    }
     if (event.button === 2) {
       if (!aiming && actor.blade && parryRecovery <= 0 && !keys.has('KeyF')) {
         parryWindow = 0.22;
@@ -1375,7 +1593,8 @@ function boot({
   });
   addEventListener('mousemove', (event) => {
     if (state !== 'playing' || document.pointerLockElement !== canvas) return;
-    yaw -= event.movementX * 0.0025 * preferences.sensitivity;
+    if (aiming && actor.blade) saber.mouse(event.movementX, event.movementY);
+    if (!targeting.target) yaw -= event.movementX * 0.0025 * preferences.sensitivity;
     pitch = THREE.MathUtils.clamp(
       pitch + event.movementY * 0.002 * preferences.sensitivity * (preferences.invertY ? -1 : 1),
       -0.45,
@@ -1483,12 +1702,20 @@ function boot({
     effects.push({ mesh: object, life, max: life, size });
   }
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
-  function damageEnemy(enemy, amount) {
+  function damageEnemy(enemy, amount, options = {}) {
     if (enemy.dead) return;
+    if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
+      saber.chipGuard(enemy, amount * 0.6);
     amount *= difficulty.damage * (powerBoost > 0 ? 1.35 : 1);
     combatStats.hits++;
     enemyTactics.hit(enemy);
-    if (enemy.objectiveBoss && enemy.duelGuard && enemy.castTime <= 0 && enemy.recovery <= 0) {
+    if (
+      !options.guardResolved &&
+      enemy.objectiveBoss &&
+      enemy.duelGuard &&
+      enemy.castTime <= 0 &&
+      enemy.recovery <= 0
+    ) {
       const toward = actor.root.position.clone().sub(enemy.root.position).normalize(),
         facing = new THREE.Vector3(
           -Math.sin(enemy.root.rotation.y),
@@ -1497,6 +1724,7 @@ function boot({
         );
       if (facing.dot(toward) > 0.15) {
         amount *= 0.2;
+        options = { ...options, blocked: true };
         enemy.riposte = true;
         combatNotice('DUELIST GUARD · BAIT THE ATTACK, THEN COUNTER');
       }
@@ -1512,12 +1740,16 @@ function boot({
     }
     if (enemy.variant === 'fallen-anakin' && enemy.counterguard) {
       amount *= 0.25;
+      options = { ...options, blocked: true };
       combatNotice('COUNTERGUARD · WAIT FOR THE OPENING');
     }
     if (enemy.castTime > 0 && !enemy.objectiveBoss && enemy.variant !== 'fallen-anakin') {
       enemy.castTime = 0;
       enemy.cooldown = Math.max(enemy.cooldown, 1.1);
     }
+    enemy.impactPose = 0.22;
+    enemy.impactSide = -(enemy.impactSide || 1);
+    reactToDamage(enemy, amount, options, actor.root.position);
     enemy.hp -= amount;
     if (
       !enemy.objectiveBoss &&
@@ -1532,12 +1764,16 @@ function boot({
       enemy.arms[0].visible = false;
       enemy.cooldown += 0.4;
     }
-    enemy.stun = enemy.objectiveBoss && enemy.castTime > 0 ? 0 : 0.18;
+    enemy.stun = Math.max(
+      enemy.stun || 0,
+      (enemy.objectiveBoss && enemy.castTime > 0) || options.blocked ? 0 : 0.18
+    );
     hitTime = 0.12;
     if (enemy.hp <= 0) {
       enemy.dead = true;
       enemy.deathTime = 1.4;
       kills++;
+      if (enemy.objectiveBoss) battleDirection.impact(1.5);
       enemyTactics.casualty(enemy, enemies);
       combatNotice(`${(enemyNames[enemy.variant || enemy.kind] || enemy.kind).toUpperCase()} DOWN`);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffc777', 1.3);
@@ -1550,6 +1786,7 @@ function boot({
   }
   function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
+    if (resumeProtection > 0) return 'absorbed';
     if (hero === 'cadbane' && evadeTime > 0 && !bypassGuard) {
       combatNotice('ROCKET-BOOT EVASION');
       return 'absorbed';
@@ -1575,12 +1812,22 @@ function boot({
       combatNotice(energy > 0 ? 'FORCE BARRIER · ABSORBED' : 'FORCE BARRIER · ENERGY DEPLETED');
       if (amount <= 0) return 'absorbed';
     }
-    const guarding = !!actor.blade && (aiming || ward > 0) && !keys.has('KeyF') && energy > 1;
+    const guarding =
+      !!actor.blade &&
+      attack <= 0.05 &&
+      saber.canGuard &&
+      (aiming || ward > 0) &&
+      !keys.has('KeyF') &&
+      energy > 1;
     const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const toward = source.clone().sub(actor.root.position).normalize();
-    if (!bypassGuard && guarding && facing.dot(toward) > 0.25) {
+    const guardResult =
+      !bypassGuard && guarding && facing.dot(toward) > 0.25
+        ? saber.defend(amount, source, parryWindow)
+        : null;
+    if (guardResult && !guardResult.broken) {
       energy = Math.max(0, energy - amount * (hero === 'obiwan' ? 0.25 : 0.6));
-      const perfect = parryWindow > 0;
+      const perfect = guardResult.perfect;
       if (perfect) {
         combatStats.parries++;
         energy = Math.min(100, energy + 8);
@@ -1618,6 +1865,7 @@ function boot({
         : 1);
     combatStats.damageTaken += amount;
     hp -= amount;
+    battleDirection.impact(0.7);
     regenDelay = 5;
     hurt = 0.5;
     if (hp <= 0)
@@ -1667,8 +1915,20 @@ function boot({
     bolts.push(bolt);
     return bolt;
   }
-  function attackNow() {
+  function requestAttack(heavy = false) {
+    if (keys.has('KeyF') || reload > 0) return;
+    if (actor.blade && (cooldown > 0 || saberPending || attack > 0.08)) {
+      attackBuffer = { heavy, remaining: 0.32 };
+      return;
+    }
+    attackNow(heavy);
+  }
+  function attackNow(heavy = false) {
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
+    if (heavy && !actor.blade) {
+      combatNotice('HEAVY STRIKES REQUIRE A LIGHTSABER');
+      return;
+    }
     if (profile.weapon === 'lightning') {
       if (energy < 2) return;
       energy -= 2;
@@ -1678,8 +1938,14 @@ function boot({
       return;
     }
     if (profile.force || profile.melee) {
-      cooldown = profile.swing;
-      attack = 0.38;
+      if (saberPending || attack > 0.08) return;
+      attackBuffer = null;
+      currentStrike = saber.begin(heavy);
+      if (!currentStrike) return;
+      actor.artHeavy = currentStrike.heavy;
+      actor.artChain = currentStrike.chain;
+      cooldown = Math.max(profile.swing, currentStrike.duration + 0.03);
+      attack = currentStrike.duration;
       actor.combo = ((actor.combo || 0) + 1) % 3;
       saberPending = true;
       actor.root.rotation.y = yaw;
@@ -1702,9 +1968,10 @@ function boot({
       cooldown = aiming ? 0.16 : 0.23;
       attack = 0.15;
       const firingWeapon =
-        actor.offhand && ['cadbane', 'jango'].includes(hero) && ammo % 2
+        actor.offhand && ['cadbane', 'jango', 'rex'].includes(hero) && ammo % 2
           ? actor.offhand
           : actor.weapon;
+      actor.firingHand = firingWeapon === actor.offhand ? 0 : 1;
       firingWeapon.updateWorldMatrix(true, false);
       const origin = firingWeapon.localToWorld(new THREE.Vector3(0, 0.04, -0.58));
       const chest = actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
@@ -1838,10 +2105,10 @@ function boot({
         0,
         -x * Math.sin(yaw) + (x || z ? z : -1) * Math.cos(yaw)
       ).normalize();
-      move(actor.root, direction.x * 6, direction.z * 6);
-      velocityY = 6;
-      evadeTime = 1.2;
-      combatNotice('ROCKET BOOTS · EVADE AND REPOSITION');
+      rocketDirection.copy(direction);
+      velocityY = 11;
+      evadeTime = 1;
+      combatNotice('ROCKET BOOTS · ONE-SECOND AERIAL BOOST');
       return;
     }
     if (hero === 'savage') {
@@ -2075,8 +2342,14 @@ function boot({
     }
   }
   function updateCamera(dt) {
+    if (foundry.frame(camera, dt)) return;
     const p = actor.root.position;
-    const distance = !(profile.force || profile.melee) && aiming ? 4 : 6.4;
+    const focus = targeting.target;
+    const distance = focus
+      ? Math.min(8.5, 6.4 + focus.root.position.distanceTo(p) * 0.08)
+      : !(profile.force || profile.melee) && aiming
+        ? 4
+        : 6.4;
     cameraTarget.set(p.x, p.y + 1.7, p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
       shoulderSide * (!(profile.force || profile.melee) ? 0.7 : 0.4)
@@ -2085,34 +2358,21 @@ function boot({
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
       .add(cameraTarget)
       .add(shoulder);
-    const delta = desiredCamera.clone().sub(cameraTarget);
-    raycaster.set(cameraTarget, delta.clone().normalize());
-    raycaster.far = delta.length();
-    const hit = raycaster.intersectObjects(staticMeshes(), false).find((h) => h.distance > 0.25);
-    if (hit)
-      desiredCamera
-        .copy(cameraTarget)
-        .addScaledVector(delta.normalize(), Math.max(0.6, hit.distance - 0.3));
-    raycaster.far = Infinity;
+    const cameraMeshes = staticMeshes();
+    constrainCamera(cameraTarget, desiredCamera, cameraMeshes, raycaster);
     camera.position.lerp(desiredCamera, 1 - Math.exp(-12 * dt));
-    // Pull in immediately when cover crosses the camera; ease back out after it clears.
-    const cameraRay = camera.position.clone().sub(cameraTarget);
-    raycaster.set(cameraTarget, cameraRay.clone().normalize());
-    raycaster.far = cameraRay.length();
-    const obstruction = raycaster
-      .intersectObjects(staticMeshes(), false)
-      .find((h) => h.distance > 0.25);
-    if (obstruction)
-      camera.position
-        .copy(cameraTarget)
-        .addScaledVector(cameraRay.normalize(), Math.max(0.3, obstruction.distance - 0.2));
-    raycaster.far = Infinity;
+    constrainCamera(cameraTarget, camera.position, cameraMeshes, raycaster);
     const forward = new THREE.Vector3(
       -Math.sin(yaw) * Math.cos(pitch),
       -Math.sin(pitch - recoil),
       -Math.cos(yaw) * Math.cos(pitch)
     );
-    camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
+    if (focus) {
+      const look = cameraTarget
+        .clone()
+        .lerp(focus.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)), 0.32);
+      camera.lookAt(look);
+    } else camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
       aiming && !(profile.force || profile.melee) ? 48 : sprinting ? 68 : 62,
@@ -2120,8 +2380,75 @@ function boot({
     );
     camera.updateProjectionMatrix();
   }
+  function recoverInactiveEnemy(enemy, dt) {
+    if (
+      enemy.dead ||
+      enemy.training ||
+      enemy.objectiveBoss ||
+      foundry.enabled ||
+      enemy.root.userData.flying ||
+      enemy.climbing ||
+      enemy.forceMotion?.remaining > 0
+    )
+      return;
+    const position = enemy.root.position;
+    const distance = position.distanceTo(actor.root.position);
+    const last = enemy.engagementWatch;
+    const engaged =
+      enemy.underFire > 0 ||
+      enemy.castTime > 0 ||
+      (enemy.cooldown > 0.3 && enemy.cooldown > (last?.cooldown ?? Infinity) + 0.3);
+    if (!last || engaged || distance < last.distance - 1.5) {
+      enemy.engagementWatch = { distance, cooldown: enemy.cooldown, idle: 0 };
+      return;
+    }
+    last.cooldown = enemy.cooldown;
+    last.idle += dt;
+    if (last.idle < 20) return;
+    enemy.coverAge = 4;
+    enemy.exposedTime = 6;
+    enemy.tacticDelay = 0;
+    enemy.tacticGoal = null;
+    enemy.unitOrder = null;
+    // Keep the same unit and health; recover only onto an open, supported approach.
+    for (let i = 0; i < 32; i++) {
+      const angle = yaw + i * 2.4;
+      const radius = 14 + (i % 4) * 2;
+      const x = actor.root.position.x + Math.sin(angle) * radius;
+      const z = actor.root.position.z + Math.cos(angle) * radius;
+      const floor = terrain.floorAt(x, z, 0.8);
+      if (
+        floor === null ||
+        Math.abs(floor - actor.root.position.y) > 1.5 ||
+        blocked(x, z, 0.8, floor) ||
+        enemies.some(
+          (other) =>
+            other !== enemy &&
+            !other.dead &&
+            Math.hypot(other.root.position.x - x, other.root.position.z - z) < 2.5
+        )
+      )
+        continue;
+      const point = new THREE.Vector3(x, floor, z);
+      if (!clearShot(point, actor.root.position)) continue;
+      pulse(position.clone(), '#ffb66c', 1);
+      position.copy(point);
+      pulse(point, '#ffb66c', 1.5);
+      enemy.cooldown = Math.max(enemy.cooldown, 1.5);
+      enemy.fallVelocity = 0;
+      break;
+    }
+    enemy.engagementWatch = {
+      distance: position.distanceTo(actor.root.position),
+      cooldown: enemy.cooldown,
+      idle: 0,
+    };
+  }
   function updateEnemies(dt) {
+    coordination.update(enemies, actor.root.position, time);
     for (const enemy of enemies) {
+      stepAnimationFeedback(enemy, dt);
+      recoverInactiveEnemy(enemy, dt);
       if (enemy.dead) {
         if (enemy.objectiveBoss && mission.boss) {
           enemy.body.rotation.x = 0.6;
@@ -2317,6 +2644,13 @@ function boot({
         },
       };
       stepEnemyVariant(enemy, dt, variantAPI);
+      saber.updateEnemy(
+        enemy,
+        dt,
+        allyTarget
+          ? { ...variantAPI, player: target, harm: (amount) => squad.harm(allyTarget, amount) }
+          : variantAPI
+      );
       const separation = enemy.root.position.clone().sub(player);
       separation.y = 0;
       const personalSpace = enemy.objectiveBoss ? 1.8 : 1.35;
@@ -2331,7 +2665,7 @@ function boot({
         move(enemy.root, separation.x * overlap, separation.z * overlap);
       }
       const melee = enemy.kind === 'boss' || enemy.kind === 'grievous' || enemy.kind === 'commando';
-      const tactic = enemyTactics.update(enemy, dt, target, time);
+      const tactic = coordination.directive(enemy) || enemyTactics.update(enemy, dt, target, time);
       if (tactic) delta.copy(tactic.direction);
       let moving = 0;
       if (
@@ -2354,6 +2688,7 @@ function boot({
                       : 1.2
                     : 2.1)) *
           difficulty.enemySpeed *
+          (enemy.legImpaired ? 0.65 : 1) *
           (enemy.rallied > 0 ? 1.3 : 1);
         move(enemy.root, delta.x * dt * speed, delta.z * dt * speed);
         moving = 1;
@@ -2368,6 +2703,7 @@ function boot({
           }
         }
       if (
+        !enemy.saberManaged &&
         !enemy.rolling &&
         !enemy.castLock &&
         (!tactic || tactic.canFire) &&
@@ -2463,7 +2799,10 @@ function boot({
             enemy.cooldown = 1.25;
             pulse(origin, '#da8dff', 2);
           } else {
-            aim.x += (Math.random() - 0.5) * (enemy.kind === 'sniper' ? 0.3 : 1.7);
+            aim.x +=
+              (Math.random() - 0.5) *
+              (enemy.kind === 'sniper' ? 0.3 : 1.7) *
+              (enemy.armImpaired ? 2.5 : 1);
             aim.z += (Math.random() - 0.5) * 1.7;
             if (enemy.kind === 'droideka' || enemy.kind === 'stap') {
               const side = new THREE.Vector3(
@@ -2501,6 +2840,7 @@ function boot({
                   : enemy.kind === 'sniper'
                     ? 2.5
                     : 1.7;
+            if (enemy.armImpaired) enemy.cooldown *= 1.35;
           }
         } else {
           move(enemy.root, delta.z * dt * 2, -delta.x * dt * 2);
@@ -2518,6 +2858,11 @@ function boot({
         enemy.duelGuard || enemy.defending,
         enemy.reloadClock > 0 ? 1 - enemy.reloadClock / 2.6 : -1
       );
+      if (enemy.saberManaged && enemy.meleeWindup > 0) {
+        enemy.arms[1].rotation.z =
+          enemy.strikeSide === 'left' ? 1.1 : enemy.strikeSide === 'right' ? -1.1 : 0;
+        enemy.arms[1].rotation.x = enemy.strikeSide === 'high' ? 2.1 : 1.1;
+      }
       if (enemy.crouching) {
         enemy.body.position.y -= 0.35;
         enemy.knees?.forEach((k) => (k.rotation.x += 0.65));
@@ -2547,7 +2892,9 @@ function boot({
       const wall = raycaster.intersectObjects(staticMeshes(), false).find((h) => h.distance > 0.01);
       if (wall) {
         nearest = wall.distance;
-        impact = wall.object.userData.fieldProp || 'wall';
+        impact = wall.object.userData.foundryControl
+          ? { foundryObject: wall.object }
+          : wall.object.userData.fieldProp || 'wall';
       }
       const targets = bolt.friendly
         ? enemies.filter((e) => !e.dead)
@@ -2596,6 +2943,8 @@ function boot({
                 : 'BOLT DEFLECTED · AIM WITH RETICLE'
             );
           }
+        } else if (impact.foundryObject) {
+          if (bolt.friendly) foundry.controlHit(impact.foundryObject, bolt.damage);
         } else if (impact.fieldProp) {
           if (bolt.friendly) frontier.hit(impact, bolt.damage);
         } else if (impact.ally) {
@@ -2614,7 +2963,9 @@ function boot({
             combatStats.blasterHits = (combatStats.blasterHits || 0) + 1;
             if (precision) combatStats.precisionHits = (combatStats.precisionHits || 0) + 1;
           }
-          damageEnemy(impact, bolt.damage * (precision ? 1.35 : 1));
+          damageEnemy(impact, bolt.damage * (precision ? 1.35 : 1), {
+            hitPoint: bolt.mesh.position.clone(),
+          });
           if (precision) combatNotice('PRECISION HIT');
         }
         pulse(bolt.mesh.position.clone(), bolt.friendly ? '#83d8ff' : '#ffab70', 0.4);
@@ -2636,6 +2987,7 @@ function boot({
     finish(won, reason);
   }
   function updateMission(dt) {
+    if (foundry.update(dt, actor.root.position, keys.has('KeyF'))) return;
     const nativeBusy =
       relays.some(
         (r) => r.active && r.group.visible && r.group.position.distanceTo(actor.root.position) < 3.7
@@ -2894,8 +3246,23 @@ function boot({
     $('prompt').textContent = prompt;
   }
   function update(dt) {
+    if (foundry.cinematic) {
+      for (const unit of [actor, ...squad.members]) animateActor(unit, time, 0);
+      foundry.update(dt, actor.root.position, false);
+      foundry.frame(camera, dt);
+      return;
+    }
     const working = keys.has('KeyF');
+    yaw = targeting.update(dt, yaw, !!actor.blade && !working);
+    if (working) attackBuffer = null;
+    else if (attackBuffer) {
+      attackBuffer.remaining -= dt;
+      if (attackBuffer.remaining <= 0) attackBuffer = null;
+    }
+    stepAnimationFeedback(actor, dt);
+    saber.step(dt, actor, aiming && !working && attack <= 0.05);
     elapsed += dt;
+    resumeProtection = Math.max(0, resumeProtection - dt);
     if (
       mission.mode === 'defence' &&
       (!sortie.active || sortie.phase === 'operations') &&
@@ -2948,7 +3315,9 @@ function boot({
     cooldown = Math.max(0, cooldown - dt);
     ability = Math.max(0, ability - dt);
     attack = Math.max(0, attack - dt);
-    if (saberPending && attack <= 0.23) {
+    if (attackBuffer && cooldown <= 0 && !saberPending && attack <= 0.08)
+      attackNow(attackBuffer.heavy);
+    if (saberPending && currentStrike && attack <= currentStrike.impactAt) {
       saberPending = false;
       if (!working) {
         frontier.melee(actor.root.position);
@@ -2957,13 +3326,22 @@ function boot({
           if (enemy.dead || !clearShot(actor.root.position, enemy.root.position)) continue;
           const delta = enemy.root.position.clone().sub(actor.root.position);
           if (
-            delta.length() < (hero === 'savage' || hero === 'maul' ? 3.5 : 3.1) &&
-            facing.dot(delta.normalize()) > 0.15
+            delta.length() <
+              Math.max(currentStrike.reach, hero === 'savage' || hero === 'maul' ? 3.5 : 0) &&
+            facing.dot(delta.normalize()) > currentStrike.arc
           ) {
             damageEnemy(
               enemy,
-              enemy.objectiveBoss ? profile.damage * 0.65 : profile.damage * (1 + heroLevel * 0.1)
+              saber.damage(
+                enemy,
+                currentStrike,
+                (enemy.objectiveBoss
+                  ? profile.damage * 0.65
+                  : profile.damage * (1 + heroLevel * 0.1)) * currentStrike.multiplier
+              ),
+              { guardResolved: true, heavy: currentStrike.heavy, blocked: enemy.lastGuardedStrike }
             );
+            battleDirection.strike(currentStrike.heavy, enemy.guardBroken > 0);
             move(enemy.root, facing.x * 0.5, facing.z * 0.5, true);
           }
         }
@@ -2996,7 +3374,7 @@ function boot({
       dt
     );
     if (working) locomotionSpeed = 0;
-    if (moving && !working) {
+    if (moving && !working && evadeTime <= 0) {
       x /= moving;
       z /= moving;
       const speed = locomotionSpeed;
@@ -3006,6 +3384,8 @@ function boot({
         (-x * Math.sin(yaw) + z * Math.cos(yaw)) * speed * dt
       );
     }
+    if (evadeTime > 0 && !working)
+      move(actor.root, rocketDirection.x * 14 * dt, rocketDirection.z * 14 * dt, true);
     actor.root.rotation.y = yaw;
     let floor = terrain.floorAt(actor.root.position.x, actor.root.position.z);
     // Landing on low cover uses the same dimensions as horizontal collision.
@@ -3025,7 +3405,9 @@ function boot({
     if (floor === null && actor.root.position.y <= 0 && jumps === 0 && coyote <= 0) jumps = 1;
     let landedThisFrame = false;
     const lastY = actor.root.position.y;
-    if (jetTime > 0) {
+    if (evadeTime > 0 && !working) {
+      velocityY = 11;
+    } else if (jetTime > 0) {
       velocityY = THREE.MathUtils.damp(velocityY, keys.has('Space') ? 5.5 : -2.5, 8, dt);
       energy = Math.max(0, energy - dt * 3);
     } else velocityY -= dt * 19;
@@ -3070,8 +3452,8 @@ function boot({
       actor,
       time,
       working ? 0 : moving * (sprinting ? 1.4 : 1),
-      attack / (profile.force || profile.melee ? 0.38 : 0.15),
-      (aiming || ward > 0) && !working,
+      attack / (profile.force || profile.melee ? currentStrike?.duration || 0.38 : 0.15),
+      (aiming || ward > 0) && !working && (!actor.blade || attack <= 0.05),
       reload > 0 ? 1 - reload / 1.65 : -1
     );
     if (actor.flipElapsed !== null && actor.flipElapsed !== undefined) {
@@ -3090,7 +3472,8 @@ function boot({
         actor.flipPivot.rotation.x = 0;
       }
     }
-    applyCombatPose(actor, attack / 0.38, aiming);
+    applyCombatPose(actor, attack / (currentStrike?.duration || 0.38), aiming && attack <= 0.05);
+    saber.pose(actor, attack, currentStrike, aiming && !working && attack <= 0.05);
     animateLocomotion(actor, dt, {
       moving: working ? 0 : moving,
       sprinting,
@@ -3108,7 +3491,11 @@ function boot({
     if (state === 'playing') {
       checkpointUpdate(dt);
       battleAtmosphere.update(dt, {
-        phase: sortie.active ? sortie.phase : 'operations',
+        phase: foundry.enabled
+          ? `foundry-${foundry.stage}`
+          : sortie.active
+            ? sortie.phase
+            : 'operations',
         completed: relays.filter((r) => !r.active).length,
         health: hp / maxHp,
       });
@@ -3125,6 +3512,8 @@ function boot({
         damageEnemy
       );
     updateCamera(dt);
+    deploymentTransports.update(dt);
+    battleDirection.update(dt, foundry.enabled ? foundry.stage : sortie.phase, hp / maxHp);
     markerClock -= dt;
     if (markerClock <= 0) {
       updateMarkers();
@@ -3141,21 +3530,31 @@ function boot({
       energy,
       sprinting,
     });
-    tacticalMap.update(actor.root.position, yaw, relays, uplink, mission.mode, readyToExtract());
+    const mapRelays =
+      foundry.enabled && foundry.target()
+        ? [{ active: true, group: { position: foundry.target().position } }]
+        : relays;
+    tacticalMap.update(actor.root.position, yaw, mapRelays, uplink, mission.mode, readyToExtract());
     const activeBoss = enemies.find((e) => e.objectiveBoss && !e.dead);
     $('boss-status').hidden = !activeBoss;
     if (activeBoss) {
       $('boss-name').textContent =
-        `${enemyNames[activeBoss.variant] || 'Commander'} · ${activeBoss.phaseTwo ? 'PHASE II' : 'PHASE I'}`;
-      $('boss-tactic').textContent = bossTactics[activeBoss.variant] || '';
+        `${activeBoss.foundryBoss ? 'FURNACE GUARDIAN · IG-100' : enemyNames[activeBoss.variant] || 'Commander'} · ${activeBoss.phaseTwo ? 'PHASE II' : 'PHASE I'}`;
+      $('boss-tactic').textContent = activeBoss.foundryBoss
+        ? 'Q HEAVY STRIKES BREAK ITS GUARD · COOLANT CONSOLE STAGGERS IT'
+        : bossTactics[activeBoss.variant] || '';
       $('boss-window').textContent =
-        activeBoss.castTime > 0
-          ? `${(activeBoss.castKind || 'attack').replaceAll('-', ' ').toUpperCase()} · MOVE CLEAR`
-          : activeBoss.recovery > 0
-            ? 'RECOVERY · COUNTER NOW'
-            : activeBoss.duelGuard
-              ? 'FRONTAL GUARD · BAIT OR FLANK'
-              : 'WATCH THE NEXT ATTACK';
+        activeBoss.guardBroken > 0
+          ? 'GUARD BROKEN · COUNTER NOW'
+          : activeBoss.meleeWindup > 0
+            ? `${activeBoss.strikeSide.toUpperCase()} STAFF STRIKE · MATCH YOUR GUARD`
+            : activeBoss.castTime > 0
+              ? `${(activeBoss.castKind || 'attack').replaceAll('-', ' ').toUpperCase()} · MOVE CLEAR`
+              : activeBoss.recovery > 0
+                ? 'RECOVERY · COUNTER NOW'
+                : activeBoss.duelGuard
+                  ? 'FRONTAL GUARD · BAIT OR FLANK'
+                  : 'WATCH THE NEXT ATTACK';
       $('boss-health').max = activeBoss.maxHp;
       $('boss-health').value = Math.max(0, activeBoss.hp);
     }
@@ -3173,8 +3572,9 @@ function boot({
     $('resource').value = energy;
     $('resource-label').textContent = `${Math.ceil(energy)}%`;
     $('map-benefits').textContent = [
+      resumeProtection > 0 ? `RESUME PROTECTION ${resumeProtection.toFixed(1)}s` : '',
       jetTime > 0 ? `JETPACK ${jetTime.toFixed(1)}s · HOLD SPACE TO CLIMB` : '',
-      evadeTime > 0 ? `ROCKET EVASION ${evadeTime.toFixed(1)}s` : '',
+      evadeTime > 0 ? `ROCKET BOOST ${evadeTime.toFixed(1)}s` : '',
       fieldWard > 0
         ? `${fieldPosition && actor.root.position.distanceTo(fieldPosition) < 4.5 ? 'SHELTER' : 'RETURN TO SHELTER'} ${Math.ceil(fieldWard)}s`
         : '',
@@ -3192,7 +3592,8 @@ function boot({
     $('damage').style.opacity = String(hurt * 0.65);
   }
   function frame(now) {
-    const dt = Math.min((now - previous) / 1000, 0.04);
+    const realDt = Math.min((now - previous) / 1000, 0.04);
+    const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
     previous = now;
     time += dt;
     if (state === 'playing') update(dt);
@@ -3263,6 +3664,7 @@ function boot({
           effect.mesh.material.opacity = (effect.life / effect.max) * 0.8;
         }
         if (effect.life <= 0) {
+          effect.onExpire?.();
           scene.remove(effect.mesh);
           if (effect.owner) effect.owner.weapon.visible = true;
           effect.mesh.traverse((object) => {
@@ -3286,6 +3688,7 @@ function boot({
     volcano?.animate(time);
     controls.refreshHints($('hud'));
     if (state === 'paused') controls.refreshHints($('pause-panel'));
+    for (const unit of [actor, ...enemies, ...squad.members]) updateCharacterSkin(unit);
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }

@@ -5,7 +5,7 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 ## Follow a main story mission
 
 1. `start.js` selects Story, hero and difficulty, then launches the next deployment directly.
-2. `story-content.js` owns the twelve four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
+2. `story-content.js` owns the fifteen four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
 3. `frontlines-campaign.js` maps the selected chapter to a 3D deployment and settles its outcome through the existing save system.
 4. `geonosis.js` coordinates input, combat and objectives. `field-challenges.js` temporarily owns input and pauses combat during F interactions.
 5. `frontlines-bosses.js` provides warned boss attacks and second phases. `story-complete.js` presents the final aftermath.
@@ -55,7 +55,7 @@ Tutorial URLs cannot settle campaign progress. Their validated lesson index cont
 | Enemy decisions                  | `enemy-ai.js`, `tactics.js`                                     | Ordinary behavior, coordinated teams and attack limits                 |
 | Specialist enemies and terrain   | `battlefield.js`                                                | Spider beams, mortar salvos, MagnaGuard counters, footing and conduits |
 | Bosses and set pieces            | `bosses.js`, `boss-arenas.js`, `showcase.js`                    | Boss patterns, interactive arenas and bespoke routes                   |
-| Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-art.js`         | Scene composition, animated characters and silhouettes                 |
+| Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-assets.js`         | Scene composition, animated characters and silhouettes                 |
 | Presentation                     | `presentation.js`, `scenery.js`, `battle-overlay.js`            | Feedback, materials, cached surfaces and HUD overlays                  |
 | Field continuity                 | `campaign-memory.js`                                            | Previous choices, follow-up reports and local deployment support       |
 | Training                         | `training.js`, `training-content.js`                            | Safe drills, optional first steps and stage-specific instructions      |
@@ -179,3 +179,22 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 - `battle-preferences.js` validates saved graphics and mouse settings. Storage failures retain working defaults and in-memory settings.
 - `battle-waypoints.js` projects destinations onto the visible viewport or its inset edge. The coordinator prioritises the next destination and labels floor changes.
 - `battle-debrief.js` renders the final report as text and a definition list. Player-fired bolts carry an explicit tag so allied fire and ability damage cannot inflate accuracy.
+
+## Character and authored encounter systems
+
+- `character-skin.js` batches original actor geometry into skinned meshes; `character-motion.js` layers torso, gait and impact motion onto the existing pose API.
+- `saber-combat.js` owns strike definitions, posture, directional parries and staff guard breaks. `geonosis.js` resolves their actual damage and collision.
+- `foundry-content.js` fixes Furnace Nine’s footprint. `foundry-mission.js` owns its ordered stages, physical doors/presses/bridge and checkpoint state. `foundry-presentation.js` supplies its original scenery and molten-metal shader.
+- `battle-coordination.js` coordinates escorts, while `deployment-transports.js` visualizes safe outdoor arrivals. `battle-direction.js` owns cinematic banners and camera feedback.
+- `frontlines-tactics.js` bounds cover time. The inactivity recovery in `geonosis.js` retains existing enemy identities and health rather than awarding kills or replacing units.
+
+`fleet-models.js` builds the shared original Republic gunship used by foundry extraction and reinforcement transports. Its fixed geometry is merged by material to limit draw calls. Actor gait state lives on the actor and advances with distance travelled; input buffering and authoritative damage remain in `geonosis.js`. Presentation impact timing is bounded and reset on deployment.
+
+## Battle craft and art workflow
+
+- `battle-targeting.js` owns optional duel focus, rear-threat indicators and swept camera clearance. Gameplay retains authoritative movement, attack aim and collision.
+- `enemy-reactions.js` classifies visible reactions and ordinary infantry limb damage. Health, shield and guard resolution happen before it is called; restored checkpoints retain impairment data.
+- `foundry-support.js` owns optional preparation, a rescued non-hostile trooper, support HUD and saved outcomes. `foundry-mission.js` applies those choices to the guardian encounter.
+- `battle-checkpoint-safety.js` selects supported retry positions and centralizes the displayed retry policy. `battle-checkpoint-store.js` validates persisted state.
+- `character-art-contract.js` is the shared workshop/runtime validator. `character-art-bake.js` exports named clips from the original pose system. `character-assets.js` loads manifest entries, shares validated templates and owns clip blending; actor disposal releases instances without disposing shared resources still in use.
+- `art-studio.html` is a developer workshop, separate from Story and Freeplay. The authoring contract is in `docs/character-art.md`. Third-party glTF helpers are vendored locally under `vendor/three/addons/` with the existing Three.js MIT licence.

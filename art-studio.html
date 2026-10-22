@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Character workshop · Outer Rim Operations</title>
+    <link rel="stylesheet" href="art-studio.css" />
+  </head>
+  <body>
+    <header>
+      <a href="index.html">← Game</a>
+      <h1>Character workshop</h1>
+      <p>Preview, export and validate original character art.</p>
+    </header>
+    <main>
+      <section class="viewport">
+        <canvas id="preview" aria-label="Interactive character preview"></canvas>
+        <p>Drag to orbit · Wheel to zoom</p>
+      </section>
+      <aside>
+        <label
+          >Character
+          <select id="character"></select></label
+        ><label
+          >Animation
+          <select id="clip"></select
+        ></label>
+        <label
+          >Preview speed <input id="speed" type="range" min="0" max="1.5" step="0.05" value="1"
+        /></label>
+        <label
+          >Lighting
+          <select id="lighting">
+            <option value="studio">Studio</option>
+            <option value="warm">Foundry</option>
+            <option value="cool">Moonlight</option>
+          </select></label
+        >
+        <label class="check"><input id="skeleton" type="checkbox" /> Show skeleton</label>
+        <button id="export" type="button">Export rig + animations (.glb)</button>
+        <label class="upload"
+          >Preview an authored GLB <input id="import" type="file" accept=".glb"
+        /></label>
+        <button id="original" type="button" hidden>Return to original character</button>
+        <output id="report" aria-live="polite"></output>
+        <p class="note">
+          Export a starting rig, refine it in Blender, then validate the self-contained GLB here.
+          Keep named joints and clips. Add approved files to
+          <code>assets/models/manifest.json</code> to use them in the game.
+        </p>
+        <a href="docs/character-art.md">Authoring contract and workflow →</a>
+      </aside>
+    </main>
+    <script type="module" src="art-studio.js"></script>
+  </body>
+</html>

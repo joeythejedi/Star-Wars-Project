@@ -1,5 +1,9 @@
 // Each theatre has two playable landmarks and a deliberate visual treatment.
 export const mapFeatures = {
+  'geonosis-foundry': {
+    features: [],
+    visuals: ['Assembly presses and service gantries', 'Furnace glow and collapsing catwalk'],
+  },
   coruscant: {
     features: [
       ['bridge', 'Skybridge emergency link'],

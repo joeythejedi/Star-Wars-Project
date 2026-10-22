@@ -279,8 +279,8 @@ export function buildHero(kind, scene) {
     ellipsoid(head, skin, [0.045, 0.085, 0.07], [0, -0.02, -0.224]);
     for (const side of [-1, 1]) {
       ellipsoid(head, skin, [0.045, 0.075, 0.045], [side * 0.23, -0.025, 0]);
-      ellipsoid(head, material('#ece5d7'), [0.06, 0.022, 0.018], [side * 0.086, 0.035, -0.22]);
-      ellipsoid(head, material('#5e7e8b'), [0.018, 0.02, 0.012], [side * 0.086, 0.035, -0.236]);
+      ellipsoid(head, material('#ece5d7'), [0.045, 0.015, 0.009], [side * 0.086, 0.035, -0.225]);
+      ellipsoid(head, material('#5e7e8b'), [0.012, 0.013, 0.008], [side * 0.086, 0.035, -0.234]);
       rod(head, leather, [side * 0.035, 0.085, -0.22], [side * 0.14, 0.09, -0.19], 0.018);
     }
     rod(head, material('#8c6154'), [-0.06, -0.14, -0.205], [0.06, -0.14, -0.205], 0.009);
@@ -507,6 +507,27 @@ export function buildHero(kind, scene) {
       [0.085, 0.1, 0.09],
       [0, -0.36, -0.01]
     );
+    const glove = rex || (kind === 'anakin' && side === 1) ? black : skin;
+    for (let finger = 0; finger < 3; finger++) {
+      const grip = mesh(
+        new THREE.CapsuleGeometry(0.021, 0.07, 3, 8),
+        glove,
+        elbow,
+        0,
+        -0.325 - finger * 0.025,
+        -0.075
+      );
+      grip.rotation.z = Math.PI / 2;
+    }
+    const thumb = mesh(
+      new THREE.CapsuleGeometry(0.024, 0.065, 3, 8),
+      glove,
+      elbow,
+      -side * 0.066,
+      -0.335,
+      -0.045
+    );
+    thumb.rotation.z = side * 0.6;
     if (rex) {
       ellipsoid(arm, blue, [0.17, 0.1, 0.185], [side * 0.04, -0.01, 0]);
       box(elbow, blue, [0.11, 0.12, 0.02], [0, -0.16, -0.105]);
@@ -548,7 +569,7 @@ export function buildHero(kind, scene) {
     rod(weapon, silver, [0, 0.04, -0.26], [0, 0.04, -0.57], 0.035);
     box(weapon, black, [0.1, 0.16, 0.12], [0, -0.1, 0.01]);
     box(weapon, black, [0.06, 0.05, 0.18], [0, 0.12, -0.12]);
-    // Rex's second DC-17 stays holstered until a dedicated dual-wield stance exists.
+    // The holster remains part of Rex's equipment even while the paired pistols are drawn.
     box(body, black, [0.12, 0.3, 0.13], [-0.31, 0.9, 0.01]);
   }
   if (!heroes[kind].force) {
@@ -566,6 +587,7 @@ export function buildHero(kind, scene) {
       0.04,
       -0.62
     );
+    muzzleFlash.name = 'muzzle-flash';
     muzzleFlash.scale.set(0.65, 0.65, 2.8);
     muzzleFlash.visible = false;
     muzzleFlash.userData.noCombat = true;
@@ -579,7 +601,7 @@ export function buildHero(kind, scene) {
     );
   }
   let offhand = null;
-  if (ahsoka || ventress || kind === 'cadbane' || kind === 'jango') {
+  if (ahsoka || ventress || rex || kind === 'cadbane' || kind === 'jango') {
     offhand = weapon.clone(true);
     arms[0].add(offhand);
     offhand.scale.setScalar(ventress || kind === 'cadbane' || kind === 'jango' ? 0.95 : 0.72);
@@ -699,12 +721,21 @@ export function buildHero(kind, scene) {
     lattice.castShadow = false;
   }
   dressFrontierHero(kind, head, body, arms, weapon);
+  elbows[1].add(weapon);
+  weapon.position.y = -0.35;
+  if (offhand) {
+    elbows[0].add(offhand);
+    offhand.position.set(0, -0.35, -0.06);
+  }
+
   consolidateRig(body);
   addContactShadow(root);
   return {
     root,
     flipPivot,
     body,
+    head,
+    weaponGripY: -0.35,
     arms,
     legs,
     knees,
@@ -791,6 +822,7 @@ export function addContactShadow(root, radius = 0.55) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.castShadow = shadow.receiveShadow = false;
   shadow.userData.noCombatCollision = true;
+  shadow.name = 'ContactShadow';
   root.userData.contactShadow = shadow;
 }
 

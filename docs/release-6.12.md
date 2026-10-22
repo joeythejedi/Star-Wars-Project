@@ -1,0 +1,12 @@
+# 6.12 — Battle craft and character workflow
+
+This update improves battle readability, preparation and recovery without adding more planets or heroes.
+
+- Optional saber duel focus: T acquires/releases a visible opponent, and the mouse wheel switches targets. Focus breaks on death, excessive distance or sustained occlusion. Nearby attacking enemies behind the player generate a restrained directional warning. Camera collision samples its width and upper edge to reduce wall clipping.
+- Distinct blocked-hit, injury, stagger and knockback poses. Ordinary infantry can suffer leg damage that slows movement or arm damage that worsens aim and firing intervals; those injuries persist through checkpoints. Flanking hits are distinguished from actual guarded strikes.
+- Three optional Furnace Nine support objectives. Jamming dispatch prevents guardian escort waves; rescuing the pinned trooper restores field supplies and provides limited medical support during the duel; sabotaging power starts the guardian at 75% health. Skipping preparation remains playable. Escort arrivals are warned, difficulty-scaled and capped.
+- Checkpoint resumes find supported, unobstructed locations separated from enemies. Foundry retries use the current stage entrance; surviving squadmates regroup safely. Resume grants 2.5 seconds of protection and explains retained progress and resupply. Corrupt foundry checkpoint data is rejected. Campaign life rules remain unchanged.
+- A character workshop exports the original humanoid rigs and twelve named clips to GLB, previews edited imports, validates the art contract and supports optional authored assets through a local manifest. The shared rig now preserves its waist-pivot offset: bones align with source joints during large animation poses. Grievous retains his specialised rig.
+- Standard objectives grant 10/8/6/4-second reserve recovery windows on Easy/Medium/Hard/Nightmare. Already announced arrivals can finish; patrols do not keep stacking a reserve queue while the existing force is already at its budget. Health, damage and campaign-life difficulty multipliers are unchanged.
+
+Browser validation covers targeting and camera clearance, functional injuries, optional objective outcomes, checkpoint recovery, finite campaign lives, rig alignment across fourteen humanoids, a GLB export/import round trip and loading that asset into the game. The original procedural character art remains the default; no externally authored production models are bundled. Audio remains deferred.

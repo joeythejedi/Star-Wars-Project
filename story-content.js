@@ -17,7 +17,7 @@ export const sidiousHero = {
 const arcs = {
   ...frontierArcs,
   anakin: {
-    maps: ['geonosis', 'christophsis', 'felucia'],
+    maps: ['geonosis-foundry', 'christophsis', 'felucia'],
     titles: ['A path through the foundry', 'Behind the shield', 'Bring them home'],
     boss: ['invisible-hand', 'boss-dooku', 'The last duel with the count'],
     ending:
@@ -135,7 +135,7 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {
       planet,
-      mode: missions[i][0],
+      mode: hero === 'anakin' && i === 0 ? 'foundry' : missions[i][0],
       label: missions[i][1],
       duration: i === 2 ? 50 : undefined,
       deadline: i === 0 ? 240 : 0,

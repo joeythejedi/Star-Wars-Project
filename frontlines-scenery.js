@@ -4,6 +4,7 @@ import { rod, ellipsoid, wornMaterial, consolidateRig } from './frontlines-model
 
 // Large silhouettes sit beyond the arena. Enterable structures below use real wall colliders.
 export function createDistinctLandmarks(scene, planet, obstacles, layout) {
+  if (planet.id === 'geonosis-foundry') return true;
   if (['coruscant', 'venator', 'ord-mantell-train'].includes(planet.id)) return true;
   const group = new THREE.Group();
   scene.add(group);

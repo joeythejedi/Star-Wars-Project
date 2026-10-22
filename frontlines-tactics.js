@@ -8,6 +8,7 @@ export function createEnemyTactics(obstacles, api) {
     enemy.fireTeam = serial % 2;
     enemy.underFire = enemy.shaken = 0;
     enemy.tacticDelay = 0;
+    enemy.coverAge = enemy.exposedTime = 0;
   }
   function hit(enemy) {
     enemy.underFire = 2.5;
@@ -63,6 +64,13 @@ export function createEnemyTactics(obstacles, api) {
     enemy.underFire = Math.max(0, (enemy.underFire || 0) - dt);
     enemy.shaken = Math.max(0, (enemy.shaken || 0) - dt);
     enemy.crouching = false;
+    enemy.exposedTime = Math.max(0, (enemy.exposedTime || 0) - dt);
+    enemy.coverAge = enemy.takingCover ? (enemy.coverAge || 0) + dt : 0;
+    if (enemy.coverAge >= 4) {
+      enemy.exposedTime = 3;
+      enemy.coverAge = 0;
+      enemy.tacticDelay = 0;
+    }
     if (
       enemy.training ||
       enemy.objectiveBoss ||
@@ -79,7 +87,10 @@ export function createEnemyTactics(obstacles, api) {
       enemy.tacticGoal = null;
       enemy.tacticPeek = null;
       enemy.takingCover = false;
-      if (enemy.underFire > 0 || enemy.shaken > 0 || wounded || enemy.tacticRole === 'cover')
+      if (
+        enemy.exposedTime <= 0 &&
+        (enemy.underFire > 0 || enemy.shaken > 0 || wounded || enemy.tacticRole === 'cover')
+      )
         enemy.tacticGoal = coverFor(enemy, player);
       enemy.takingCover = !!enemy.tacticGoal;
       if (!enemy.tacticGoal && enemy.tacticRole === 'flank' && distance > 7 && distance < 30) {
@@ -90,11 +101,20 @@ export function createEnemyTactics(obstacles, api) {
           .addScaledVector(toward, 2);
         if (api.safe(point)) enemy.tacticGoal = point;
       }
-      if ((wounded && distance < 8) || (enemy.shaken > 0 && !enemy.tacticGoal)) {
+      if (
+        enemy.exposedTime <= 0 &&
+        ((wounded && distance < 8) || (enemy.shaken > 0 && !enemy.tacticGoal))
+      ) {
         const away = p.clone().sub(player).normalize().multiplyScalar(5).add(p);
         if (api.safe(away)) enemy.tacticGoal = away;
       }
     }
+    if (enemy.exposedTime > 0)
+      return {
+        direction: distance > 7 ? api.direction(p, player) : new THREE.Vector3(),
+        moving: distance > 7,
+        canFire: true,
+      };
     const goal = enemy.tacticGoal;
     if (!goal) {
       // Alternating teams bound forward while the other team provides covering fire.

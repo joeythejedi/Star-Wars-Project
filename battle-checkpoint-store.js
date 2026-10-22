@@ -2,6 +2,17 @@ const storageKey = 'outer-rim-3d-checkpoint-v2';
 const vector = (value) =>
   Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
 const finiteFields = (value, fields) => value && fields.every((key) => Number.isFinite(value[key]));
+function validFoundry(value) {
+  if (value === null || value === undefined) return true;
+  return (
+    ['assault', 'assembly', 'crossing', 'guardian', 'escape'].includes(value.stage) &&
+    finiteFields(value, ['clock', 'charge', 'bridgeClock', 'extraction']) &&
+    ['stopped', 'bridgeGone', 'vented'].every((k) => typeof value[k] === 'boolean') &&
+    (!value.support ||
+      (['relay', 'rescue', 'power'].every((k) => typeof value.support[k] === 'boolean') &&
+        finiteFields(value.support, ['medicClock', 'powerHp'])))
+  );
+}
 function validCheckpoint(value) {
   return (
     finiteFields(value, [
@@ -17,6 +28,7 @@ function validCheckpoint(value) {
       'wave',
       'waveDelay',
     ]) &&
+    validFoundry(value.foundry) &&
     vector(value.position) &&
     value.position[1] >= 0 &&
     value.stats &&
@@ -77,7 +89,8 @@ export function latestBattleCheckpoint() {
 export function readBattleCheckpoint(context, propCount) {
   const record = latestBattleCheckpoint();
   return record?.key === JSON.stringify(context) &&
-    record.checkpoint.frontier.props.length === propCount
+    record.checkpoint.frontier.props.length === propCount &&
+    (context.planet !== 'geonosis-foundry' || record.checkpoint.foundry)
     ? record.checkpoint
     : null;
 }

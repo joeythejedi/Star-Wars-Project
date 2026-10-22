@@ -26,7 +26,7 @@ export function createSquad(scene, api) {
       .multiplyScalar([-3.5, 3.5, -5][index])
       .addScaledVector(forward, [1.5, 1.5, -1][index]);
   }
-  function reset(hero, enabled) {
+  function reset(hero, enabled, companion = null) {
     for (const unit of members) api.dispose(unit);
     members.length = 0;
     order = 'follow';
@@ -37,12 +37,17 @@ export function createSquad(scene, api) {
     const [name, kind] = detachments[hero];
     title = name;
     for (let i = 0; i < 3; i++) {
-      const unit = createActor(kind, scene);
+      const unit = createActor(i === 0 && companion ? companion : kind, scene);
       const point = api.arrival(api.player().clone().add(formation(i, api.heading())));
       unit.root.position.copy(point);
       Object.assign(unit, {
         ally: true,
-        name: `${kind === 'droid' ? 'Unit' : 'Trooper'} ${i + 1}`,
+        name:
+          i === 0 && companion
+            ? companion === 'rex'
+              ? 'Captain Rex'
+              : 'Anakin Skywalker'
+            : `${kind === 'droid' ? 'Unit' : 'Trooper'} ${i + 1}`,
         hp: 90,
         maxHp: 90,
         cooldown: 0.5 + i * 0.3,
@@ -139,6 +144,7 @@ export function createSquad(scene, api) {
       let destination = anchor.clone().add(formation(i, api.heading()));
       if (order === 'focus' && enemy && unit.root.position.distanceTo(enemy.root.position) > 17)
         destination.copy(enemy.root.position).lerp(player, 0.35);
+      if (unit.blade && enemy && order !== 'hold') destination.copy(enemy.root.position);
       const distance = unit.root.position.distanceTo(destination);
       let moving = 0;
       if (distance > 1.8 && unit.stun <= 0) {
@@ -157,12 +163,16 @@ export function createSquad(scene, api) {
       ) {
         const direction = enemy.root.position.clone().sub(unit.root.position);
         unit.root.rotation.y = Math.atan2(-direction.x, -direction.z);
-        api.fire(
-          unit.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
-          enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)),
-          true,
-          7
-        );
+        if (unit.blade) {
+          if (direction.length() < 3.2) api.damage?.(enemy, 24);
+        } else {
+          api.fire(
+            unit.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
+            enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)),
+            true,
+            7
+          );
+        }
         unit.cooldown = 1.2 + i * 0.13;
         unit.firing = 0.15;
       }
