@@ -479,6 +479,9 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     complete,
     heightAt,
     liftFor,
+    get riding() {
+      return !!riding;
+    },
     props,
     lifts,
     platforms,

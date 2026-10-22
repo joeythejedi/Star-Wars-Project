@@ -303,8 +303,10 @@ export const isStoryRequest = params.has('chapter');
 const leaseKey = 'outer-rim-3d-story-lease';
 let lease = null;
 export function loadStory() {
-  let progress = cleanProgress(loadChronicle(localStorage).value),
+  const stored = loadChronicle(localStorage).value;
+  let progress = cleanProgress(stored),
     interrupted = false;
+  if (stored && !stored.campaignId) storeChronicle(localStorage, progress);
   if (isStoryRequest && progress.pendingRun) {
     progress = recordDefeat(progress, {
       ...progress.pendingRun,

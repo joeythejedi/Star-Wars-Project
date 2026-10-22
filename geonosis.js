@@ -1,3 +1,12 @@
+import { projectWaypoint } from './battle-waypoints.js';
+import { createBattleControls } from './battle-controls.js';
+import { readBattlePreferences, saveBattlePreferences } from './battle-preferences.js';
+import { renderBattleDebrief } from './battle-debrief.js';
+import {
+  readBattleCheckpoint,
+  writeBattleCheckpoint,
+  clearBattleCheckpoint,
+} from './battle-checkpoint-store.js';
 import { actorIntersection } from './battle-accuracy.js';
 import { createBattleObjectives } from './battle-objectives.js';
 import { createBattleAtmosphere } from './battle-atmosphere.js';
@@ -129,7 +138,27 @@ function boot({
     bolts = [],
     effects = [];
   const raycaster = new THREE.Raycaster();
-  $('quality').addEventListener('change', () => {
+  const preferences = readBattlePreferences();
+  const controls = createBattleControls($('control-settings'), () => {
+    keys.clear();
+    controls.refreshHints(document.body);
+  });
+  $('mouse-sensitivity').value = preferences.sensitivity;
+  $('invert-look').checked = preferences.invertY;
+  function applyPreferences() {
+    $('sensitivity-value').textContent = `${Number(preferences.sensitivity).toFixed(1)}×`;
+    saveBattlePreferences(preferences);
+  }
+  $('mouse-sensitivity').oninput = () => {
+    preferences.sensitivity = Number($('mouse-sensitivity').value);
+    applyPreferences();
+  };
+  $('invert-look').onchange = () => {
+    preferences.invertY = $('invert-look').checked;
+    applyPreferences();
+  };
+  $('quality').value = preferences.quality;
+  function applyQuality() {
     const quality = $('quality').value;
     renderer.setPixelRatio(
       Math.min(devicePixelRatio, quality === 'high' ? 1.5 : quality === 'performance' ? 0.75 : 1)
@@ -137,9 +166,15 @@ function boot({
     renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = quality !== 'performance';
     scene.traverse((object) => {
-      if (object.isMesh) object.material.needsUpdate = true;
+      if (object.isMesh)
+        for (const surface of Array.isArray(object.material) ? object.material : [object.material])
+          surface.needsUpdate = true;
     });
-  });
+    preferences.quality = quality;
+    applyPreferences();
+  }
+  $('quality').addEventListener('change', applyQuality);
+  applyQuality();
   let hero =
       tutorialLesson?.hero ||
       storyChapter?.hero ||
@@ -162,7 +197,14 @@ function boot({
     defenceElapsed = 0;
   let storyRunActive = false,
     difficulty = getBattleDifficulty('hard'),
-    combatStats = { shots: 0, hits: 0, damageTaken: 0, parries: 0 };
+    combatStats = {
+      shots: 0,
+      hits: 0,
+      damageTaken: 0,
+      parries: 0,
+      blasterHits: 0,
+      precisionHits: 0,
+    };
   const battleParams = new URLSearchParams(location.search);
   let savedBattleDifficulty = '';
   try {
@@ -189,6 +231,7 @@ function boot({
     } catch {}
     describeDifficulty();
     select(hero);
+    offerCheckpoint();
   };
   describeDifficulty();
   const tutorialMission = () => ({
@@ -353,20 +396,24 @@ function boot({
         element.hidden = true;
         return;
       }
-      const projected = target.position
-        .clone()
-        .add(new THREE.Vector3(0, target.height, 0))
-        .project(camera);
-      element.hidden =
-        projected.z > 1 ||
-        projected.z < -1 ||
-        Math.abs(projected.x) > 0.95 ||
-        Math.abs(projected.y) > 0.85;
-      element.style.left = `${((projected.x + 1) * innerWidth) / 2}px`;
-      element.style.top = `${((1 - projected.y) * innerHeight) / 2}px`;
-      element.textContent = `${target.name} · ${Math.round(actor.root.position.distanceTo(target.position))}m`;
+      const position = target.position.clone().add(new THREE.Vector3(0, target.height, 0));
+      const point = projectWaypoint(position, camera, innerWidth, innerHeight);
+      const height = target.position.y - actor.root.position.y;
+      const floorHint =
+        Math.abs(height) > 2
+          ? ` · ${height > 0 ? '↑ ABOVE' : '↓ BELOW'} ${Math.round(Math.abs(height))}m`
+          : '';
+      element.hidden = point.edge && target !== nearest;
+      element.classList.toggle('edge', point.edge);
+      element.classList.toggle('primary-waypoint', target === nearest);
+      element.style.setProperty('--waypoint-angle', `${point.angle}rad`);
+      element.style.left = `${point.x}px`;
+      element.style.top = `${point.y}px`;
+      element.textContent = `${target.name} · ${Math.round(actor.root.position.distanceTo(target.position))}m${floorHint}`;
+      element.title = 'Follow the marker; use service lifts for objectives on upper floors.';
     });
   }
+  let markerClock = 0;
   const cameraTarget = new THREE.Vector3(),
     desiredCamera = new THREE.Vector3();
   const terrainMeshes = [];
@@ -776,8 +823,45 @@ function boot({
     checkpointDelay = 0,
     saberPending = false;
   let shoulderSide = 1;
+  function checkpointContext() {
+    return {
+      build: '6.10',
+      planet: currentPlanet.id,
+      hero,
+      difficulty: difficulty.id,
+      chapter: storyChapter?.id || mission.title,
+      route: battleParams.get('route') || '',
+      mode: isStoryRequest ? 'story' : 'freeplay',
+      campaignId: isStoryRequest ? loadChronicle(localStorage).value?.campaignId : null,
+      geometry: JSON.stringify([
+        layout.spawn,
+        layout.nodes,
+        layout.covers,
+        frontier.props.map((p) => [p.type, ...p.position.toArray()]),
+      ]),
+    };
+  }
+  function offerCheckpoint() {
+    checkpoint =
+      tutorialLesson || mission.boss || storyError
+        ? null
+        : readBattleCheckpoint(checkpointContext(), frontier.props.length);
+    $('resume-checkpoint').hidden = !checkpoint;
+    $('deploy').textContent = checkpoint
+      ? 'Start mission from beginning'
+      : `Deploy as ${profile.short} →`;
+    $('checkpoint-note').textContent = checkpoint
+      ? 'Saved checkpoint found. Resume preserves objectives, terrain and campaign life rules.'
+      : '';
+  }
   function saveCheckpoint() {
-    if (tutorialLesson || mission.boss || actor.root.position.y < 0 || velocityY !== 0)
+    if (
+      tutorialLesson ||
+      mission.boss ||
+      frontier.riding ||
+      actor.root.position.y < 0 ||
+      velocityY !== 0
+    )
       return false;
     checkpoint = {
       position: actor.root.position.toArray(),
@@ -820,7 +904,21 @@ function boot({
       reinforcements: reinforcements.snapshot(),
       objectives: battleObjectives.snapshot(),
     };
-    combatNotice('CHECKPOINT SECURED · OBJECTIVES AND TERRAIN SAVED');
+    const params = new URLSearchParams(location.search);
+    params.set('hero', hero);
+    params.set('planet', currentPlanet.id);
+    params.set('combatDifficulty', difficulty.id);
+    const persisted = writeBattleCheckpoint(
+      checkpointContext(),
+      checkpoint,
+      `${profile.name} · ${mission.title}`,
+      `geonosis.html?${params}`
+    );
+    combatNotice(
+      persisted
+        ? 'CHECKPOINT SAVED · SAFE TO RETURN LATER'
+        : 'CHECKPOINT IN MEMORY · BROWSER STORAGE UNAVAILABLE'
+    );
     return true;
   }
   function restoreCheckpoint(saved) {
@@ -897,7 +995,10 @@ function boot({
   }
   function start(fromCheckpoint = false) {
     const saved = fromCheckpoint === true ? checkpoint : null;
-    if (!saved) checkpoint = null;
+    if (!saved) {
+      checkpoint = null;
+      clearBattleCheckpoint(checkpointContext());
+    }
     checkpointKey = '';
     checkpointDelay = 0;
     saberPending = false;
@@ -921,7 +1022,14 @@ function boot({
         return;
       }
     }
-    combatStats = { shots: 0, hits: 0, damageTaken: 0, parries: 0 };
+    combatStats = {
+      shots: 0,
+      hits: 0,
+      damageTaken: 0,
+      parries: 0,
+      blasterHits: 0,
+      precisionHits: 0,
+    };
 
     clearTransient();
     ambient.reset();
@@ -1049,6 +1157,7 @@ function boot({
   function resume() {
     if (state !== 'paused') return;
     state = 'playing';
+    controls.cancel();
     $('pause-panel').hidden = true;
     requestPointer();
   }
@@ -1087,11 +1196,32 @@ function boot({
         reason = error.message;
       }
     }
-    if (won) checkpoint = null;
+    if (won) {
+      checkpoint = null;
+      clearBattleCheckpoint(checkpointContext());
+    }
     if (won && tutorialLesson) tutorial.finish();
     state = 'ended';
     mouseDown = aiming = false;
     document.exitPointerLock?.();
+    renderBattleDebrief($('battle-debrief'), {
+      stats: combatStats,
+      elapsed,
+      kills,
+      hp,
+      maxHp,
+      objectives:
+        mission.mode === 'defence'
+          ? beaconChallengeComplete || baseReadyToExtract()
+            ? 1
+            : 0
+          : mission.mode === 'elimination'
+            ? baseReadyToExtract()
+              ? 1
+              : 0
+            : relays.filter((r) => !r.active).length,
+      won,
+    });
     $('result').hidden = false;
     $('retry').textContent = !won && checkpoint ? 'Retry from checkpoint →' : 'Play again →';
     if (isFreeplayRequest) $('choose').textContent = 'Choose another mission →';
@@ -1131,10 +1261,14 @@ function boot({
           ' Retry from your last mission checkpoint; this defeat still counts toward campaign lives.';
     }
   }
-  document
-    .querySelectorAll('[data-hero]')
-    .forEach((button) => button.addEventListener('click', () => select(button.dataset.hero)));
+  document.querySelectorAll('[data-hero]').forEach((button) =>
+    button.addEventListener('click', () => {
+      select(button.dataset.hero);
+      offerCheckpoint();
+    })
+  );
   $('deploy').onclick = start;
+  $('resume-checkpoint').onclick = () => start(true);
   $('retry').onclick = () => start(true);
   $('restart').onclick = start;
   $('resume').onclick = resume;
@@ -1162,40 +1296,40 @@ function boot({
     $('briefing').hidden = false;
   };
   addEventListener('keydown', (event) => {
-    if (
-      ['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyF'].includes(event.code) &&
-      state === 'playing'
-    )
-      event.preventDefault();
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const code = controls.code(event.code);
+    if (code && state === 'playing') event.preventDefault();
     if (event.code === 'Escape') {
       if (state === 'playing') pause();
       else if (state === 'paused') resume();
       return;
     }
     if (state !== 'playing') return;
-    keys.add(event.code);
+    if (!code) return;
+    keys.add(code);
     if (event.repeat) return;
-    if (event.code === 'KeyM') {
+    if (code === 'KeyM') {
       tacticalMap.toggle();
       tutorial.event('map');
     }
-    if (['Digit1', 'Digit2', 'Digit3'].includes(event.code)) {
+    if (['Digit1', 'Digit2', 'Digit3'].includes(code)) {
       const target = aimedEnemy();
-      squad.command(event.code, target);
-      if (event.code !== 'Digit3' || target)
-        tutorial.event({ Digit1: 'rally', Digit2: 'hold', Digit3: 'focus' }[event.code]);
+      squad.command(code, target);
+      if (code !== 'Digit3' || target)
+        tutorial.event({ Digit1: 'rally', Digit2: 'hold', Digit3: 'focus' }[code]);
     }
-    if (event.code === 'Space' && !tryJump()) jumpBuffer = 0.14;
-    if (event.code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
-    if (event.code === 'KeyE') useAbility();
-    if (event.code === 'KeyV' && !event.repeat) {
+    if (code === 'Space' && !tryJump()) jumpBuffer = 0.14;
+    if (code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
+    if (code === 'KeyE') useAbility();
+    if (code === 'KeyV' && !event.repeat) {
       shoulderSide *= -1;
       combatNotice(shoulderSide > 0 ? 'RIGHT SHOULDER' : 'LEFT SHOULDER');
     }
   });
   addEventListener('keyup', (event) => {
-    keys.delete(event.code);
-    if (event.code === 'Space' && velocityY > 3.5) velocityY = Math.max(3.5, velocityY * 0.65);
+    const code = controls.code(event.code);
+    keys.delete(code);
+    if (code === 'Space' && velocityY > 3.5) velocityY = Math.max(3.5, velocityY * 0.65);
   });
   function tryJump() {
     if (keys.has('KeyF') || jumps >= (profile.force ? 2 : 1)) return false;
@@ -1241,8 +1375,12 @@ function boot({
   });
   addEventListener('mousemove', (event) => {
     if (state !== 'playing' || document.pointerLockElement !== canvas) return;
-    yaw -= event.movementX * 0.0025;
-    pitch = THREE.MathUtils.clamp(pitch + event.movementY * 0.002, -0.45, 0.85);
+    yaw -= event.movementX * 0.0025 * preferences.sensitivity;
+    pitch = THREE.MathUtils.clamp(
+      pitch + event.movementY * 0.002 * preferences.sensitivity * (preferences.invertY ? -1 : 1),
+      -0.45,
+      0.85
+    );
   });
   function spawn(x, z, kind = 'droid') {
     const enemy = createActor(kind, scene);
@@ -1578,7 +1716,8 @@ function boot({
       const target = aimPoint();
       if (!aiming)
         target.add(new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.2, 0));
-      fireBolt(origin, target, true, profile.damage * (1 + heroLevel * 0.1));
+      const shot = fireBolt(origin, target, true, profile.damage * (1 + heroLevel * 0.1));
+      shot.playerShot = true;
       recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
     }
   }
@@ -2471,6 +2610,10 @@ function boot({
             bolt.friendly &&
             !(impact.shield > 0) &&
             bolt.mesh.position.y - impact.root.position.y > 1.85;
+          if (bolt.playerShot) {
+            combatStats.blasterHits = (combatStats.blasterHits || 0) + 1;
+            if (precision) combatStats.precisionHits = (combatStats.precisionHits || 0) + 1;
+          }
           damageEnemy(impact, bolt.damage * (precision ? 1.35 : 1));
           if (precision) combatNotice('PRECISION HIT');
         }
@@ -2982,7 +3125,11 @@ function boot({
         damageEnemy
       );
     updateCamera(dt);
-    updateMarkers();
+    markerClock -= dt;
+    if (markerClock <= 0) {
+      updateMarkers();
+      markerClock = 0.08;
+    }
     combatPresentation.update(dt, {
       actor,
       profile,
@@ -3137,10 +3284,14 @@ function boot({
     }
     extraction.material.emissiveIntensity = 1 + Math.sin(time * 2) * 0.3;
     volcano?.animate(time);
+    controls.refreshHints($('hud'));
+    if (state === 'paused') controls.refreshHints($('pause-panel'));
     renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
   select(hero);
+  offerCheckpoint();
+  controls.refreshHints(document.body);
   if (tutorialLesson) {
     $('mission-title').textContent =
       `Tutorial ${tutorialIndex + 1}/${tutorialLessons.length} · ${tutorialLesson.title}`;

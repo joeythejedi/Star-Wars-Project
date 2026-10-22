@@ -1,3 +1,4 @@
+import { latestBattleCheckpoint } from './battle-checkpoint-store.js';
 import { campaignURL } from './frontlines-campaign.js';
 import {
   heroes,
@@ -11,6 +12,16 @@ import { loadChronicle, storeChronicle } from './save-store.js';
 import { portraitFor } from './portraits.js';
 const $ = (id) => document.getElementById(id);
 const saved = loadChronicle(localStorage).value;
+const savedCheckpoint = latestBattleCheckpoint();
+if (
+  savedCheckpoint &&
+  (!savedCheckpoint.campaignId ||
+    (savedCheckpoint.campaignId === saved?.campaignId && saved.resolve > 0))
+) {
+  $('continue-checkpoint').href = savedCheckpoint.url;
+  $('continue-checkpoint').textContent = `Resume 3D checkpoint · ${savedCheckpoint.title} →`;
+  $('continue-checkpoint').hidden = false;
+}
 let selectedHero = null,
   selectedDifficulty = 'story';
 let fresh = new URLSearchParams(location.search).get('new') === '1';

@@ -171,3 +171,11 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 - `battle-atmosphere.js` owns decorative traffic and event-driven radio captions; it does not deal damage or obstruct movement.
 - `hangar-presentation.js` adds flat deck markings, wall signs and local bay lights without adding movement colliders.
 - `geonosis.js` captures in-memory checkpoint data after stage changes. Sortie, terrain-prop, reinforcement and objective controllers expose snapshot/restore methods. Campaign life accounting still goes through `finishStory` and `beginStory`; checkpoint retries cannot bypass it.
+
+### Player preferences and recovery
+
+- `battle-checkpoint-store.js` validates versioned browser checkpoint records and matches context before restoring them. The campaign carries a stable `campaignId`; normalisation preserves it and new chronicles generate a new one. Legacy stories acquire an ID when loaded for 3D deployment.
+- `battle-controls.js` maps physical keys to existing gameplay action codes, prevents duplicate bindings through swaps, and refreshes hints from their original wording. Key capture runs before gameplay input and reserves Escape for cancellation or pause.
+- `battle-preferences.js` validates saved graphics and mouse settings. Storage failures retain working defaults and in-memory settings.
+- `battle-waypoints.js` projects destinations onto the visible viewport or its inset edge. The coordinator prioritises the next destination and labels floor changes.
+- `battle-debrief.js` renders the final report as text and a definition list. Player-fired bolts carry an explicit tag so allied fire and ability damage cannot inflate accuracy.

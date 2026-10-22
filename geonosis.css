@@ -887,3 +887,101 @@ body:has(#boss-status:not([hidden])) #navigation-cue {
 .battle-radio span {
   color: #e1ebf2;
 }
+
+.modal {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.controls-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.controls-grid button {
+  margin: 0;
+  padding: 8px 10px;
+  font-size: 12px;
+  text-align: left;
+}
+#control-settings {
+  margin: 18px 0;
+  padding: 12px;
+  border: 1px solid #537181;
+  border-radius: 6px;
+}
+#control-settings summary {
+  cursor: pointer;
+  color: #b8e3ee;
+}
+.look-settings {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+.look-settings input[type='range'] {
+  display: block;
+  width: 220px;
+  margin-top: 8px;
+}
+.look-settings output {
+  color: #8cdae7;
+}
+.debrief {
+  padding: 12px 18px;
+  margin: 18px 0;
+  background: #0c1c27;
+  border: 1px solid #355060;
+  border-radius: 6px;
+}
+.debrief h3 {
+  margin: 0 0 10px;
+  color: #93dce6;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.debrief dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 22px;
+  margin: 0;
+  font-size: 13px;
+}
+.debrief dt {
+  color: #adc0cb;
+}
+.debrief dd {
+  margin: 0;
+  color: #fff0cb;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.commendations {
+  color: #efcc7d;
+  font-size: 12px;
+}
+.world-marker {
+  max-width: 225px;
+  white-space: normal;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: #09141dbd;
+  transform: translate(-50%, -50%);
+}
+.world-marker.primary-waypoint {
+  color: #a6f4f3;
+  border: 1px solid #68c9d4;
+  background: #0c2431e8;
+}
+.world-marker.edge {
+  max-width: 155px;
+  font-size: 9px;
+}
+.world-marker.edge:before {
+  content: '➤';
+  transform: rotate(var(--waypoint-angle));
+  font-size: 20px;
+}

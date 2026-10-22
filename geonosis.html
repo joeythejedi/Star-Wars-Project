@@ -51,6 +51,8 @@
         <p id="enemy-intel" class="note"></p>
       </details>
       <details id="landmark-guide"></details>
+      <button id="resume-checkpoint" hidden>Resume saved checkpoint →</button>
+      <p id="checkpoint-note" class="note"></p>
       <button id="deploy" class="primary">Deploy as Anakin →</button>
       <p class="note" id="deployment-note">
         Original operations inspired by the Clone Wars. Victories are saved in this browser.
@@ -134,28 +136,40 @@
     </section>
     <section id="pause-panel" class="modal" hidden>
       <p class="eyebrow">OPERATION PAUSED</p>
-      <h2>Catch your breath.</h2>
-      <p>
-        WASD to move; hold Shift to sprint. Aiming, attacking and interacting stop sprinting. Move
-        the mouse to look. Left click to attack. Hold right click with a lightsaber to deflect
-        incoming bolts toward your reticle. Press it just before impact for a perfect parry:
-        stronger bolt returns and a stagger against nearby melee attackers. Blaster heroes use right
-        click to aim. Space jumps; Force users can press it again in mid-air for a front-flip double
-        jump.
-      </p>
-      <p>
-        Anakin: E pulls enemies into saber range. Ahsoka: E makes an acrobatic crossing with a close
-        saber strike. Obi-Wan: E pushes enemies back thirteen metres; hold F at a relay to disable
-        it. Rex: E throws a grenade at the reticle; R reloads; hold F near the uplink to repair it.
-        Holding F stops movement and guarding.
-      </p>
+      <h2>Operation paused.</h2>
       <p id="pause-ability" class="note"></p>
       <button id="skip-lesson" hidden>Skip this lesson →</button
       ><button id="resume" class="primary">Resume →</button>
-      <p>
-        V swaps camera shoulder. Enemy wind-ups signal incoming attacks; reloads leave an opening.
-        Checkpoints last until you leave this mission page.
-      </p>
+      <div class="look-settings">
+        <label
+          >Mouse sensitivity <output id="sensitivity-value">1.0×</output
+          ><input id="mouse-sensitivity" type="range" min="0.4" max="2" step="0.1" value="1"
+        /></label>
+        <label><input id="invert-look" type="checkbox" /> Invert vertical look</label>
+      </div>
+      <details id="control-settings"></details>
+      <details class="play-help">
+        <summary>How to play · checkpoint rules</summary>
+        <p>
+          WASD to move; hold Shift to sprint. Aiming, attacking and interacting stop sprinting. Move
+          the mouse to look. Left click to attack. Hold right click with a lightsaber to deflect
+          incoming bolts toward your reticle. Press it just before impact for a perfect parry:
+          stronger bolt returns and a stagger against nearby melee attackers. Blaster heroes use
+          right click to aim. Space jumps; Force users can press it again in mid-air for a
+          front-flip double jump.
+        </p>
+        <p>
+          Anakin: E pulls enemies into saber range. Ahsoka: E makes an acrobatic crossing with a
+          close saber strike. Obi-Wan: E pushes enemies back thirteen metres; hold F at a relay to
+          disable it. Rex: E throws a grenade at the reticle; R reloads; hold F near the uplink to
+          repair it. Holding F stops movement and guarding.
+        </p>
+        <p>
+          V swaps camera shoulder. Enemy wind-ups signal incoming attacks; reloads leave an opening.
+          Checkpoints are saved in this browser. Reloading a story deployment still records a
+          defeat; Resume respects your remaining campaign lives.
+        </p>
+      </details>
       <button id="restart">Restart from beginning</button
       ><a href="index.html?mode=story">Story mode</a>
     </section>
@@ -163,6 +177,7 @@
       <p class="eyebrow" id="result-label"></p>
       <h2 id="result-title"></h2>
       <p id="result-copy"></p>
+      <div id="battle-debrief"></div>
       <button id="retry" class="primary">Play again →</button
       ><button id="choose">Choose another character</button
       ><a href="index.html?mode=story">Story mode</a>

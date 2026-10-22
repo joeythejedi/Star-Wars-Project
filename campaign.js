@@ -1839,6 +1839,11 @@ for (const chapter of chapters) {
 export const trainingCost = (level) => level + 2;
 export function cleanProgress(value) {
   const result = {
+    campaignId:
+      typeof value?.campaignId === 'string' && value.campaignId.length < 100
+        ? value.campaignId
+        : globalThis.crypto?.randomUUID?.() ||
+          `campaign-${Date.now()}-${Math.random().toString(36).slice(2)}`,
     hero: 'anakin',
     completed: [],
     levels: Object.fromEntries(heroes.map((hero) => [hero.id, 0])),

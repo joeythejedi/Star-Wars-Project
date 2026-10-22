@@ -1,0 +1,11 @@
+# 6.10 — Recovery, controls and mission clarity
+
+Five player-facing improvements:
+
+1. **Persistent checkpoints.** Regular 3D checkpoints survive reloads and can be reopened from the main menu or resumed from the briefing. Context includes mission, route, hero, combat difficulty, generated layout, build and campaign identity. A fresh start or victory clears that mission's checkpoint. Boss finales and tutorial exercises retain full restarts. Story reloads still consume campaign lives, and exhausted or replaced chronicles cannot resume old progress. Corrupt or incompatible data is ignored. Storage failure keeps the existing in-memory checkpoint.
+2. **Saved graphics and mouse preferences.** Graphics quality, mouse sensitivity and inverted vertical look persist. The selected preset is applied on page load, including shadow and render-resolution settings.
+3. **Clearer objective navigation.** The primary destination remains at an inset screen edge when offscreen or behind the camera. Labels identify objectives above or below the player. Service lifts retain priority for upper floors. Other offscreen markers are hidden to keep the primary direction readable.
+4. **Mission debriefs.** The result screen reports mission time, hostiles neutralised, secured objectives, vitality, damage taken, perfect parries, precision hits and blaster accuracy, with a few performance commendations. Accuracy tracks direct player-fired bolts separately from allied fire, abilities and deflections.
+5. **Remappable keyboard actions.** The pause menu supports rebinding movement, sprint, jump, interaction, ability, reload, tactical map, shoulder swap and squad commands. Conflicting keys swap, Escape cancels capture, and defaults can be restored. Bindings persist and control hints update. Mouse attack/aim and Escape stay fixed.
+
+Temporary browser review checks checkpoint recovery after reload, destroyed cover and cleared objectives, story life accounting and campaign isolation, saved preferences, a rebound ability during gameplay, offscreen/behind-camera projection, debrief calculations, and corrupt or mismatched checkpoint rejection. Source syntax, formatting and whitespace checks also run. No permanent automated gameplay tests were added.
