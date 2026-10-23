@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#0c1722" />
+    <title>Outer Rim — Fleet command</title>
+    <link rel="stylesheet" href="hub.css" />
+  </head>
+  <body>
+    <canvas
+      id="ship-view"
+      aria-label="Walkable ship hub. Use WASD or arrow keys to move and F to interact."
+    ></canvas>
+    <header class="ship-header">
+      <a href="index.html">◭ OUTER RIM</a>
+      <div>
+        <small id="ship-faction"></small>
+        <h1 id="ship-name"></h1>
+      </div>
+      <label
+        >On deck
+        <select id="avatar" aria-label="Character on deck"></select></label
+      ><button id="ship-help">Controls / help</button>
+    </header>
+    <aside id="ship-status" class="ship-card">
+      <p class="eyebrow">HOME BETWEEN THE STARS</p>
+      <h2 id="welcome">Welcome aboard.</h2>
+      <p id="return-copy">Walk to a station or use the deck directory below.</p>
+      <p id="balance"></p>
+      <p id="storage-note" role="status"></p>
+    </aside>
+    <p id="interact-prompt" hidden></p>
+    <nav id="deck-directory" aria-label="Ship stations"></nav>
+    <dialog id="ship-dialog" aria-labelledby="dialog-heading">
+      <header>
+        <div>
+          <p class="eyebrow" id="dialog-label">FLEET SERVICES</p>
+          <h2 id="dialog-heading"></h2>
+        </div>
+        <button id="close-dialog" aria-label="Return to deck">Back to deck · Esc</button>
+      </header>
+      <div id="dialog-content"></div>
+    </dialog>
+    <div id="ship-transition" role="status" aria-live="polite" hidden>
+      <p class="eyebrow">FLEET TRANSFER</p>
+      <h2>Crossing to the other command ship…</h2>
+      <p>The two hubs have separate mission rosters. Transfers are a simulation convenience.</p>
+    </div>
+    <p id="hub-error" hidden role="alert"></p>
+    <script type="module" src="hub.js"></script>
+  </body>
+</html>

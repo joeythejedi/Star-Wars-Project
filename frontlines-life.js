@@ -5,6 +5,7 @@ import { createNavigator } from './frontlines-terrain.js';
 import { wildlifeProfile, buildWildlife } from './frontlines-wildlife.js';
 
 const populations = {
+  'jedi-temple': ['Temple archivist', 'civilian'],
   'geonosis-foundry': ['Assembly service droid', 'droid'],
   coruscant: ['Coruscant commuter', 'civilian'],
   venator: ['Hangar technician', 'worker'],

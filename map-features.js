@@ -1,5 +1,15 @@
 // Each theatre has two playable landmarks and a deliberate visual treatment.
 export const mapFeatures = {
+  'jedi-temple': {
+    features: [
+      ['power', 'Archive security grid'],
+      ['coolant', 'Temple emergency reservoir'],
+    ],
+    visuals: [
+      'Five-spire skyline and processional colonnade',
+      'Blue archive stacks and bronze floor inlays',
+    ],
+  },
   'geonosis-foundry': {
     features: [],
     visuals: ['Assembly presses and service gantries', 'Furnace glow and collapsing catwalk'],

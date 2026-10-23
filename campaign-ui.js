@@ -1,3 +1,4 @@
+import { fleetBonuses, settleFleetMission, recordCharacterReturn } from './fleet-state.js';
 import { playLegacyDeparture } from './legacy-mission-cinema.js';
 import { campaignURL, freeplayURL, chapterPresentation } from './frontlines-campaign.js';
 import { campaignShell } from './campaign-shell.js';
@@ -78,6 +79,10 @@ let progress = cleanProgress(null),
   selectedChapter,
   selectedRouteId;
 const freeplayParams = new URLSearchParams(location.search);
+const hubSide = ['light', 'dark'].includes(freeplayParams.get('hub'))
+  ? freeplayParams.get('hub')
+  : null;
+const shipBonuses = fleetBonuses();
 const freeplayChapter = chapters.find((c) => c.id === freeplayParams.get('freeplay'));
 const freeplayMode = !!freeplayChapter;
 // Freeplay uses a disposable in-memory chronicle, including multi-stage operations.
@@ -565,7 +570,10 @@ function startBattle() {
       ? campaignURL(parent) && freeplayURL(parent, progress.difficulty, freeplayParams.get('seed'))
       : campaignURL(parent));
   if (threeD) {
-    location.href = threeD;
+    const url = new URL(threeD, location.href);
+    if (hubSide) url.searchParams.set('hub', hubSide);
+    if (freeplayParams.has('fleet')) url.searchParams.set('fleet', freeplayParams.get('fleet'));
+    location.href = url.href;
     return;
   }
   operationContext =
@@ -593,6 +601,12 @@ function startBattle() {
         progress.difficulty,
         progress.disciplines[progress.hero]
       );
+  if (shipBonuses.health !== 1) {
+    state.maxHp = Math.round(state.maxHp * shipBonuses.health);
+    state.hp = state.maxHp;
+  }
+  state.fleetDamage = shipBonuses.damage;
+  state.fleetCooldown = shipBonuses.cooldown;
   if (state.intelCaches && progress.fieldIntel.includes(state.chapterId))
     for (const c of state.intelCaches) c.collected = true;
   state.techniqueId =
@@ -1451,6 +1465,16 @@ function finishBattle(state) {
       $('outcome-copy').textContent =
         'This attempt ended. Retry at the selected difficulty, or return to Freeplay to choose any character and mission. Your campaign is untouched.';
   }
+  if (hubSide) {
+    try {
+      if (freeplayParams.has('fleet')) settleFleetMission(won);
+      else recordCharacterReturn(state.chapterId, state.heroId, won);
+    } catch {
+      $('outcome-copy').textContent += ' Fleet result could not be saved.';
+    }
+    $('outcome-continue').textContent = 'Return to ship →';
+    if (freeplayParams.has('fleet')) $('retry-battle').hidden = true;
+  }
   const reveal = () => {
     if (document.fullscreenElement)
       document
@@ -1492,6 +1516,10 @@ function returnToLobby() {
   $('campaign-tab').focus({ preventScroll: true });
 }
 $('outcome-continue').onclick = () => {
+  if (hubSide) {
+    location.href = `hub.html?side=${hubSide}&return=1`;
+    return;
+  }
   if (freeplayMode) {
     location.href = 'freeplay.html';
     return;
@@ -1880,4 +1908,12 @@ if (freeplayMode) {
   }
   document.querySelector('label.import-save')?.setAttribute('hidden', '');
   save();
+}
+
+if (hubSide) {
+  const home = document.createElement('a');
+  home.href = `hub.html?side=${hubSide}`;
+  home.className = 'text-button';
+  home.textContent = '← Return to ship';
+  document.querySelector('header nav')?.prepend(home);
 }

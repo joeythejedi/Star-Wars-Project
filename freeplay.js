@@ -20,7 +20,7 @@ function render() {
   document.getElementById('count').textContent = `${visible.length} / ${chapters.length} missions`;
   library.replaceChildren();
   let operationCount = 0;
-  const republic = ['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme'];
+  const republic = ['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme', 'yoda'];
   if (!roster.value || republic.includes(roster.value))
     for (const [planet, operation] of Object.entries(squadOperations)) {
       if (

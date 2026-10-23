@@ -1,3 +1,4 @@
+import { yodaHero } from './temple-content.js';
 import { frontierCampaignHeroes } from './frontier-content.js';
 import { sidiousHero, mainStoryChapters } from './story-content.js';
 import { grievousHero, grievousChapters } from './grievous-content.js';
@@ -131,6 +132,7 @@ export function missionDeadline(mission, difficultyId) {
 }
 // Campaign chronology, one-time progression, and persistent consequences.
 export const heroes = [
+  yodaHero,
   ...frontierCampaignHeroes,
   sidiousHero,
   grievousHero,

@@ -5,7 +5,7 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 ## Follow a main story mission
 
 1. `start.js` selects Story, hero and difficulty, then launches the next deployment directly.
-2. `story-content.js` owns the fifteen four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
+2. `story-content.js` owns the sixteen four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
 3. `frontlines-campaign.js` maps the selected chapter to a 3D deployment and settles its outcome through the existing save system.
 4. `geonosis.js` coordinates input, combat and objectives. `field-challenges.js` temporarily owns input and pauses combat during F interactions.
 5. `frontlines-bosses.js` provides warned boss attacks and second phases. `story-complete.js` presents the final aftermath.
@@ -225,3 +225,13 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 `battle-objectives.js` provides ordered relays and final authorization for regular missions, plus final transmissions after defence or elimination. Primary encounter readiness is separate from final-stage completion to avoid circular extraction requirements. Trigger state and partial progress use the existing objective checkpoint fields; restoring a triggered stage must not schedule its reinforcement group twice.
 
 `legacy-mission-cinema.js` supplies canvas arrival/departure presentation for `ArenaView` and campaign reports. Arrival frames run before simulation, while practice bypasses them. `finishBattle` settles results before departure, and its completion callback only opens the existing report. Freeplay bypasses campaign-entry restrictions without relaxing Story unlocks or writing a campaign save.
+
+## Fleet hubs and connected operation
+
+`hub.html` / `hub.js` own station panels, faction mission selection, crew conversations and deployment navigation. `hub-world.js` owns the two ship interiors, player movement, solid-prop bounds, crew rigs and transport motion. `homecoming-poses.js` supplies distinct victory and defeat gestures for all sixteen heroes. The station directory mirrors walk-up interactions. Dialogs freeze walking; movement can interrupt a return pose. Render delta is clamped at zero as well as the maximum, because a first animation-frame timestamp may predate expensive scene initialization.
+
+`fleet-state.js` owns a versioned save separate from `save-store.js`. The connected Republic route references eight existing chapter IDs, changes heroes between chapters, locks difficulty and advances only on a matching pending deployment. Every launch stores a unique ID, route and resume URL. Settlement clears that pending record before any return film and can only reward it once. Revision checks reject stale hub writes from another tab. Withdrawals count as losses for finite fleet campaigns. Character stories retain their original saves and report a presentation-only return record to the hub. Upgrades use separate credits and are captured when a valid hub deployment loads; normal Story and Freeplay URLs retain their existing balance.
+
+`crew-personalities.js` contains crew definitions and offline intent-based dialogue. `hub.js` writes bounded local chat history and uses text nodes for messages. Closing a conversation aborts a hosted request. `crew-service.js` is an optional Node-only endpoint used by `server.js`; the browser never receives a provider credential. The endpoint allows only known crew IDs, filters conversation roles, checks Origin, bounds body/history/output, times out provider calls and limits per-address requests. Static hosting uses the explicitly labelled offline personalities. AI dialogue never calls gameplay or save mutation tools.
+
+`temple-content.js` supplies Yoda’s metadata, combat profile, four-part arc and the Temple layout without importing rendering modules. His camera, movement height, enemy aim height and projectile capsule follow the small rig. `jedi-temple.js` owns archive shelves, columns, medallions and the skyline. Solid geometry records its movement bounds before batching; lights and distant scenery remain presentation. Existing world geometry uses a Temple-specific stone treatment for walls and cover. Temple arrival and departure use indoor entry/exit presentation and Coruscant’s orbital appearance.

@@ -1,9 +1,11 @@
+import { templeLayout } from './temple-content.js';
 import { foundryLayout } from './foundry-content.js';
 import { frontierLayouts } from './frontier-content.js';
 import { currentPlanet } from './frontlines-content.js';
 
 // Playable layouts, separate from distant scenery. Coordinates are metres (x, z).
 const theatres = {
+  'jedi-temple': templeLayout,
   'geonosis-foundry': foundryLayout,
   ...frontierLayouts,
   'invisible-hand': {
@@ -503,6 +505,7 @@ export function createLayout(id, variant = 0) {
       [33, 10, 2, 1.4, 1.2]
     );
   const sites = {
+    'jedi-temple': ['West archive stacks', 'Restricted records gallery', 'Council approach'],
     coruscant: ['West relay roof', 'East data terrace', 'Traffic control roof'],
     venator: ['Port service gallery', 'Starboard service gallery', 'Hangar master station'],
     'ord-mantell-train': ['Rear cargo vault', 'Security carriage', 'Locomotive control'],

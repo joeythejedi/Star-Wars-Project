@@ -122,7 +122,7 @@ function damageTarget(s, target, damage) {
     s.targets.some((t) => t.subsystem === 'shield' && !t.dead)
   )
     damage *= 0.65;
-  target.hp -= damage;
+  target.hp -= damage * (s.fleetDamage || 1);
   burst(s, target.x, target.y, '#ffc189');
   if (target.hp <= 0 && !target.dead) {
     target.dead = true;

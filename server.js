@@ -1,3 +1,4 @@
+import { serveCrew } from './crew-service.js';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -20,6 +21,10 @@ http
   .createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+      if (pathname === '/api/crew') {
+        await serveCrew(req, res);
+        return;
+      }
       const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
       if (!file.startsWith(root) || !Object.hasOwn(types, path.extname(file))) {
         res.writeHead(404).end('Not found');

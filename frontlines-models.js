@@ -80,7 +80,8 @@ export function buildHero(kind, scene) {
   flipPivot.add(modelOffset);
   modelOffset.add(body);
   scene.add(root);
-  const rex = kind === 'rex',
+  const yoda = kind === 'yoda',
+    rex = kind === 'rex',
     ahsoka = kind === 'ahsoka',
     obiwan = kind === 'obiwan',
     maul = kind === 'maul',
@@ -94,33 +95,37 @@ export function buildHero(kind, scene) {
     blue = wornMaterial('#3c6e9e', 0.18),
     black = wornMaterial('#1c2127', 0.1),
     cloth = wornMaterial(
-      padme
-        ? '#d4d3c4'
-        : obiwan
-          ? '#c6b799'
-          : ahsoka
-            ? '#65404a'
-            : ventress
-              ? '#4a3442'
-              : plagueis || sidious
-                ? '#16171e'
-                : '#38312d',
+      yoda
+        ? '#c5b994'
+        : padme
+          ? '#d4d3c4'
+          : obiwan
+            ? '#c6b799'
+            : ahsoka
+              ? '#65404a'
+              : ventress
+                ? '#4a3442'
+                : plagueis || sidious
+                  ? '#16171e'
+                  : '#38312d',
       0,
       true
     ),
     leather = wornMaterial('#352a25', 0.05, true),
     skin = material(
-      maul
-        ? '#b64336'
-        : ventress
-          ? '#c5c7c2'
-          : sidious
-            ? '#b9b4aa'
-            : plagueis
-              ? '#929e9e'
-              : ahsoka
-                ? '#c77c4d'
-                : '#c3987c',
+      yoda
+        ? '#8eaa6e'
+        : maul
+          ? '#b64336'
+          : ventress
+            ? '#c5c7c2'
+            : sidious
+              ? '#b9b4aa'
+              : plagueis
+                ? '#929e9e'
+                : ahsoka
+                  ? '#c77c4d'
+                  : '#c3987c',
       { roughness: 0.8 }
     );
   const surface = rex ? white : cloth;
@@ -395,6 +400,19 @@ export function buildHero(kind, scene) {
       } else {
         head.position.y = 2.32;
         ellipsoid(head, skin, [0.11, 0.18, 0.15], [0, -0.22, -0.1]);
+      }
+    } else if (yoda) {
+      head.scale.setScalar(1.35);
+      for (const side of [-1, 1]) {
+        const ear = ellipsoid(head, skin, [0.38, 0.09, 0.055], [side * 0.45, 0.02, 0]);
+        ear.rotation.z = side * 0.18;
+        rod(
+          head,
+          material('#697f54'),
+          [side * 0.08, 0.15, -0.21],
+          [side * 0.19, 0.11, -0.19],
+          0.018
+        );
       }
     } else {
       const hair = wornMaterial(
@@ -728,6 +746,11 @@ export function buildHero(kind, scene) {
     offhand.position.set(0, -0.35, -0.06);
   }
 
+  if (yoda) {
+    modelOffset.scale.setScalar(0.48);
+    flipPivot.position.y = 0.53;
+    modelOffset.position.y = -0.53;
+  }
   consolidateRig(body);
   addContactShadow(root);
   return {

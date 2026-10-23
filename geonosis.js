@@ -1,3 +1,10 @@
+import {
+  fleetBonuses,
+  fleetMissionContext,
+  loadFleet,
+  settleFleetMission,
+  recordCharacterReturn,
+} from './fleet-state.js';
 import { updateObjectiveSignals } from './objective-signals.js';
 import { createMissionMoments } from './mission-moments.js';
 import { createMissionArrival } from './mission-arrival.js';
@@ -72,6 +79,10 @@ import { createActor, animateActor } from './geonosis-actors.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');
+const shipParams = new URLSearchParams(location.search);
+const hubSide = ['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null;
+const shipBonuses = fleetBonuses();
+const fleetDeployment = fleetMissionContext();
 $('hero-roster').innerHTML = Object.entries(heroes)
   .map(
     ([id, hero]) =>
@@ -120,7 +131,11 @@ if (isStoryRequest || isFreeplayRequest) {
     ? `${storyChapter.era} · STORY CHAPTER`
     : 'STORY DEPLOYMENT UNAVAILABLE';
   $('choose').textContent = isFreeplayRequest ? 'Freeplay library' : 'Return to story';
-  if (isFreeplayRequest) $('roster-intro').textContent = 'FREEPLAY / CAMPAIGN UNCHANGED';
+  if (isFreeplayRequest)
+    $('roster-intro').textContent =
+      fleetDeployment?.pending.mode === 'story'
+        ? 'FLEET STORY / CONNECTED CAMPAIGN'
+        : 'FREEPLAY / CAMPAIGN UNCHANGED';
 }
 let world;
 try {
@@ -1371,7 +1386,9 @@ function boot({
     fieldPosition = null;
     lurePoint = null;
     select(hero);
-    maxHp = Math.round(((profile.health || 100) + heroLevel * 8) * difficulty.health);
+    maxHp = Math.round(
+      ((profile.health || 100) + heroLevel * 8) * difficulty.health * shipBonuses.health
+    );
     hp = maxHp;
     regenDelay = grievousDefense = sidiousSpin = defenceElapsed = 0;
     energy = uplinkHP = 100;
@@ -1655,6 +1672,36 @@ function boot({
         $('result-copy').textContent +=
           ` Retry from ${checkpoint.foundry?.stage || 'your last checkpoint'}. ${checkpointPolicy}`;
     }
+    if (hubSide) {
+      try {
+        if (shipParams.has('fleet')) {
+          const result = settleFleetMission(won);
+          if (!result) {
+            $('result-label').textContent = 'FLEET SAVE CHANGED';
+            $('result-copy').textContent =
+              'This deployment was replaced or settled in another tab. No duplicate reward was applied. Return to the ship for your current fleet status.';
+          }
+          if (result?.mode === 'story') {
+            const fleet = loadFleet();
+            $('result-label').textContent = won ? 'FLEET CHAPTER COMPLETE' : 'FLEET OPERATION LOST';
+            $('result-title').textContent = won
+              ? 'Your crew is waiting.'
+              : 'Regroup aboard your ship.';
+            $('result-copy').textContent = won
+              ? `${reason} The fleet story has advanced. Return to the briefing table for the next character’s chapter.`
+              : `${reason} ${fleet.story.lives === null ? 'Story mode has unlimited retries.' : `${fleet.story.lives} fleet lives remain.`} Return to the ship to refit or retry.`;
+          }
+        } else if (isStoryRequest && storyResult) recordCharacterReturn(storyChapter.id, hero, won);
+      } catch {
+        $('result-copy').textContent +=
+          ' Fleet progress could not be saved. Keep this tab open and enable browser storage.';
+      }
+      $('choose').textContent = 'Return to ship →';
+      if (shipParams.has('fleet')) {
+        $('retry').textContent = 'Back to mission briefing →';
+        $('retry').hidden = won;
+      }
+    }
     if (won && !tutorialLesson) {
       squadOperation.celebrate();
       keys.clear();
@@ -1681,8 +1728,18 @@ function boot({
   );
   $('deploy').onclick = start;
   $('resume-checkpoint').onclick = () => start(true);
-  $('retry').onclick = () => start(true);
-  $('restart').onclick = start;
+  $('retry').onclick = () =>
+    shipParams.has('fleet')
+      ? (location.href = `hub.html?side=${hubSide}&return=1&panel=briefing`)
+      : start(true);
+  $('restart').onclick = () => {
+    if (shipParams.has('fleet')) {
+      try {
+        settleFleetMission(false);
+      } catch {}
+      location.href = `hub.html?side=${hubSide}&return=1`;
+    } else start();
+  };
   $('resume').onclick = resume;
   $('pause').onclick = pause;
   $('skip-lesson').hidden = !tutorialLesson;
@@ -1690,6 +1747,10 @@ function boot({
     location.href = tutorialURL(tutorialIndex + 1);
   };
   $('choose').onclick = () => {
+    if (hubSide) {
+      location.href = `hub.html?side=${hubSide}&return=1`;
+      return;
+    }
     if (tutorialLesson) {
       location.href = tutorialURL(tutorialIndex + 1);
       return;
@@ -1951,7 +2012,7 @@ function boot({
     if (enemy.dead) return;
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
       saber.chipGuard(enemy, amount * 0.6);
-    amount *= difficulty.damage * (powerBoost > 0 ? 1.35 : 1);
+    amount *= difficulty.damage * shipBonuses.damage * (powerBoost > 0 ? 1.35 : 1);
     combatStats.hits++;
     enemyTactics.hit(enemy);
     if (
@@ -2338,8 +2399,21 @@ function boot({
     if (ability > 0 || energy < profile.cost || keys.has('KeyF')) return;
     energy -= profile.cost;
     if (hero !== 'obiwan') tutorial.event('ability');
-    ability = profile.cooldown;
+    ability = profile.cooldown * shipBonuses.cooldown;
     const origin = actor.root.position.clone();
+    if (hero === 'yoda') {
+      let affected = 0;
+      for (const enemy of enemies) {
+        if (enemy.dead || enemy.root.position.distanceTo(origin) > 12) continue;
+        enemy.stun = enemy.kind === 'boss' || enemy.objectiveBoss ? 1 : 4;
+        damageEnemy(enemy, 30);
+        affected++;
+      }
+      hp = Math.min(maxHp, hp + 25);
+      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#a4ed8d', 12);
+      combatNotice(`LIVING FORCE · ${affected} HOSTILES STILLED · HEALTH RESTORED`);
+      return;
+    }
     if (hero === 'jango') {
       jetTime = 6;
       combatNotice('JETPACK ONLINE · HOLD SPACE TO CLIMB');
@@ -2557,28 +2631,20 @@ function boot({
       (!obstacle.uplink || uplink.visible)
     );
   }
-  function blocked(x, z, r = 0.5, height = 0) {
+  function playerHeight() {
+    return hero === 'yoda' ? 1.3 : hero === 'grievous' ? 2.9 : hero === 'savage' ? 2.8 : 2.4;
+  }
+  function blocked(x, z, r = 0.5, height = 0, bodyHeight = 2.4) {
     return (
       Math.abs(x) > 49 ||
       z < -54 ||
       z > 43 ||
-      obstacles.some(
-        (o) =>
-          obstacleActive(o) &&
-          overlapsBody(
-            o,
-            x,
-            z,
-            r,
-            height,
-            hero === 'grievous' ? 2.9 : hero === 'savage' ? 2.8 : 2.4
-          )
-      )
+      obstacles.some((o) => obstacleActive(o) && overlapsBody(o, x, z, r, height, bodyHeight))
     );
   }
   function move(root, dx, dz, allowFall = false) {
     const safe = (x, z) =>
-      !blocked(x, z, 0.45, root.position.y) &&
+      !blocked(x, z, 0.45, root.position.y, root === actor.root ? playerHeight() : 2.4) &&
       (root === actor.root ||
         root.userData.flying ||
         allowFall ||
@@ -2598,7 +2664,7 @@ function boot({
       : !(profile.force || profile.melee) && aiming
         ? 4
         : 6.4;
-    cameraTarget.set(p.x, p.y + 1.7, p.z);
+    cameraTarget.set(p.x, p.y + (hero === 'yoda' ? 1.05 : 1.7), p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
       shoulderSide * (!(profile.force || profile.melee) ? 0.7 : 0.4)
     );
@@ -2976,7 +3042,9 @@ function boot({
                     : 32))
       ) {
         const origin = enemy.root.position.clone().add(new THREE.Vector3(0, 1.7, 0));
-        const aim = target.clone().add(new THREE.Vector3(0, 1.3, 0));
+        const aim = target
+          .clone()
+          .add(new THREE.Vector3(0, hero === 'yoda' && target === player ? 0.75 : 1.3, 0));
         raycaster.set(origin, aim.clone().sub(origin).normalize());
         raycaster.far = origin.distanceTo(aim);
         const cover = raycaster
@@ -3152,7 +3220,7 @@ function boot({
       const targets = bolt.friendly
         ? enemies.filter((e) => !e.dead)
         : [
-            { root: actor.root, player: true },
+            { root: actor.root, player: true, kind: hero },
             ...squad.members.filter((u) => !u.down),
             ...(squadOperation.escort && !squadOperation.escort.down
               ? [squadOperation.escort]
@@ -3194,7 +3262,11 @@ function boot({
           if (outcome === 'guarded' || outcome === 'parried') {
             tutorial.event('deflect');
             const target = aimPoint();
-            fireBolt(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), target, true);
+            fireBolt(
+              actor.root.position.clone().add(new THREE.Vector3(0, hero === 'yoda' ? 0.8 : 1.5, 0)),
+              target,
+              true
+            );
             const reflected = bolts[bolts.length - 1];
             reflected.damage = Math.max(26, bolt.damage) * (outcome === 'parried' ? 2 : 1);
             combatNotice(
@@ -3709,7 +3781,7 @@ function boot({
     } else velocityY -= dt * 19;
     actor.root.position.y += velocityY * dt;
     if (velocityY > 0) {
-      const height = hero === 'grievous' ? 2.9 : hero === 'savage' ? 2.8 : 2.4;
+      const height = playerHeight();
       for (const obstacle of obstacles)
         if (
           obstacleActive(obstacle) &&
@@ -4096,6 +4168,17 @@ function boot({
   $('mission-copy').after(signalKey);
   select(hero);
   offerCheckpoint();
+  if (shipParams.has('fleet') && !fleetDeployment) {
+    $('deploy').disabled = true;
+    $('resume-checkpoint').hidden = true;
+    $('mission-copy').textContent =
+      'This fleet deployment has already ended or was replaced. Return to your ship to launch a fresh mission.';
+    const home = document.createElement('a');
+    home.href = `hub.html?side=${hubSide || 'light'}`;
+    home.textContent = 'Return to ship →';
+    home.className = 'secondary';
+    $('mission-copy').after(home);
+  }
   controls.refreshHints(document.body);
   if (tutorialLesson) {
     $('mission-title').textContent =

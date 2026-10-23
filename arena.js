@@ -348,7 +348,7 @@ function sparks(state, x, y, color, count = 8) {
   }
 }
 function hitEnemy(state, enemy, damage, breakGuard = false) {
-  damage *= outgoingMultiplier(state, enemy);
+  damage *= outgoingMultiplier(state, enemy) * (state.fleetDamage || 1);
   if (
     enemy.protector &&
     !enemy.protector.dead &&

@@ -95,7 +95,10 @@ export function createOrbitalView(planet, aspect = 16 / 9) {
   const orbitalCamera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
   const globe = mesh(
     new THREE.SphereGeometry(2.5, 48, 32),
-    new THREE.MeshStandardMaterial({ map: globeTexture(planet), roughness: 0.9 }),
+    new THREE.MeshStandardMaterial({
+      map: globeTexture(planet.id === 'jedi-temple' ? { ...planet, id: 'coruscant' } : planet),
+      roughness: 0.9,
+    }),
     orbit,
     1,
     0,
@@ -147,7 +150,7 @@ export function createMissionArrival(scene, camera, planet, layout, api) {
     units = [],
     anchor = null,
     done = null;
-  const indoor = ['ilum', 'invisible-hand'].includes(planet.id);
+  const indoor = ['ilum', 'invisible-hand', 'jedi-temple'].includes(planet.id);
   function disposeCraft() {
     if (!craft) return;
     scene.remove(craft);

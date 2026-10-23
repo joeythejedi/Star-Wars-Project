@@ -1,3 +1,4 @@
+import { sideFor } from './fleet-state.js';
 import { latestBattleCheckpoint } from './battle-checkpoint-store.js';
 import { campaignURL } from './frontlines-campaign.js';
 import {
@@ -11,6 +12,14 @@ import {
 import { loadChronicle, storeChronicle } from './save-store.js';
 import { portraitFor } from './portraits.js';
 const $ = (id) => document.getElementById(id);
+const shipParams = new URLSearchParams(location.search);
+const hubSide = ['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null;
+function destination(url) {
+  if (!hubSide) return url;
+  const result = new URL(url, location.href);
+  result.searchParams.set('hub', hubSide);
+  return result.href;
+}
 const saved = loadChronicle(localStorage).value;
 const savedCheckpoint = latestBattleCheckpoint();
 if (
@@ -40,17 +49,17 @@ function show(step) {
 $('story-mode').onclick = () => show('character');
 $('back-modes').onclick = () => show('mode');
 $('back-characters').onclick = () => show('character');
-if (saved) {
+if (saved && (!hubSide || sideFor(saved.hero) === hubSide)) {
   const hero = heroes.find((h) => h.id === saved.hero);
   $('continue-story').hidden = false;
   const next = heroChapters(saved.hero).find((c) => !saved.completed.includes(c.id));
-  $('continue-story').href = next
-    ? campaignURL(getMission(next.id))
-    : `story-complete.html?hero=${saved.hero}`;
+  $('continue-story').href = destination(
+    next ? campaignURL(getMission(next.id)) : `story-complete.html?hero=${saved.hero}`
+  );
   $('continue-story').textContent =
     `Continue ${hero?.name || 'your story'} · ${getDifficulty(saved.difficulty).name} →`;
 }
-for (const hero of heroes) {
+for (const hero of heroes.filter((h) => !hubSide || sideFor(h.id) === hubSide)) {
   const card = document.createElement('button');
   card.className = 'character-card';
   const image = document.createElement('img');
@@ -116,12 +125,19 @@ $('play-story').onclick = () => {
     progress.hero = selectedHero.id;
     storeChronicle(localStorage, progress);
     const next = heroChapters(selectedHero.id).find((c) => !progress.completed.includes(c.id));
-    location.href = next
-      ? campaignURL(getMission(next.id))
-      : `story-complete.html?hero=${selectedHero.id}`;
+    location.href = destination(
+      next ? campaignURL(getMission(next.id)) : `story-complete.html?hero=${selectedHero.id}`
+    );
   } catch {
     $('menu-error').textContent =
       'The story save could not be written. Enable browser storage before starting.';
   }
 };
 if (new URLSearchParams(location.search).get('mode') === 'story') show('character');
+
+if (hubSide) {
+  const home = document.createElement('a');
+  home.href = `hub.html?side=${hubSide}`;
+  home.textContent = '← Return to ship';
+  document.querySelector('header nav').append(home);
+}

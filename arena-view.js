@@ -398,7 +398,10 @@ export class ArenaView {
           };
       }
       this.previousPoses = capturePoses(this.state);
+      const previousAbility = this.state.specialCooldown || 0;
       this.simulate(this.state, input, STEP * this.assistSpeed);
+      if (this.state.specialCooldown > previousAbility)
+        this.state.specialCooldown *= this.state.fleetCooldown || 1;
       this.accumulator = Math.max(0, this.accumulator - STEP);
       stepped = true;
       this.taps.clear();

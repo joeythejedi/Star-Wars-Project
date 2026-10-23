@@ -4,7 +4,7 @@ export { squadOperations } from './squad-operation-content.js';
 import { THREE, material, box, mesh } from './frontlines-primitives.js';
 import { createActor } from './geonosis-actors.js';
 
-const republic = new Set(['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme']);
+const republic = new Set(['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme', 'yoda']);
 export function createSquadOperation(scene, planet, layout, api) {
   const definition = squadOperations[planet];
   const root = new THREE.Group();

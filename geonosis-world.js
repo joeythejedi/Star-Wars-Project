@@ -1,3 +1,4 @@
+import { buildJediTemple } from './jedi-temple.js';
 import { dressHangar } from './hangar-presentation.js';
 import { registerScenery } from './frontlines-collision.js';
 import { buildBarrier } from './frontlines-architecture.js';
@@ -178,7 +179,10 @@ export function createWorld(canvas) {
       0.45
     ),
     dark = material('#393b38');
-  const identity = createPlanetIdentity(scene, currentPlanet, obstacles);
+  const identity =
+    currentPlanet.id === 'jedi-temple'
+      ? buildJediTemple(scene, obstacles, layout)
+      : createPlanetIdentity(scene, currentPlanet, obstacles);
   const expandedIdentity = createDistinctLandmarks(scene, currentPlanet, obstacles, layout);
   let seed = 713;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -238,6 +242,26 @@ export function createWorld(canvas) {
           [x - w * 0.4 + i * w * 0.25, h * 0.8, z],
           [x - w * 0.3 + i * w * 0.25, h * 0.95, z + d * 0.35],
           0.08
+        );
+      consolidateRig(cover);
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
+    if (currentPlanet.id === 'jedi-temple') {
+      const stone = material('#bfae8d', { roughness: 0.68 });
+      box(cover, stone, [w, h, d], [x, h / 2, z]);
+      box(
+        cover,
+        material('#87704a', { metalness: 0.5 }),
+        [w + 0.06, 0.14, d + 0.06],
+        [x, h - 0.1, z]
+      );
+      for (const side of [-1, 1])
+        box(
+          cover,
+          material('#9ccddd', { emissive: '#537d8e', emissiveIntensity: 0.6 }),
+          [w * 0.45, 0.12, 0.02],
+          [x, h * 0.6, z + side * (d / 2 + 0.015)]
         );
       consolidateRig(cover);
       obstacles.push({ x, z, w: w / 2, d: d / 2, h });
@@ -384,6 +408,16 @@ export function createWorld(canvas) {
         );
         crown.scale.y = currentPlanet.id === 'ilum' ? 2 : 0.65;
       }
+    } else if (currentPlanet.id === 'jedi-temple') {
+      const stone = material('#c4b394', { roughness: 0.7 });
+      box(group, stone, [wall.w, wall.h, wall.d], [wall.x, wall.h / 2, wall.z]);
+      for (const y of [0.4, wall.h - 0.5])
+        box(
+          group,
+          material('#8c744d', { metalness: 0.45 }),
+          [wall.w + 0.08, 0.18, wall.d + 0.08],
+          [wall.x, y, wall.z]
+        );
     } else if (!buildBarrier(group, currentPlanet, wall)) {
       box(group, surface, [wall.w, wall.h, wall.d], [wall.x, wall.h / 2, wall.z]);
       const window = material('#7eafc1', { emissive: '#426676', emissiveIntensity: 0.4 });

@@ -1,6 +1,27 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with fifteen heroes, 60 main story missions and 28 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
+A laptop-first Star Wars action game centred on the Clone Wars, with sixteen heroes, 64 main story missions and 29 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
+
+## Fleet command
+
+Open **Fleet command** from the main menu, or visit `hub.html`. The original Venator **Dawnwatch** serves Republic characters; the Separatist cruiser **Obsidian** serves Sith, Separatist and independent characters. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station or crew member. The deck directory also opens every service directly. **Escape** returns from a panel to the deck.
+
+- **Briefing table:** an eight-chapter Republic fleet operation changes playable characters as the story advances, from Yoda’s Temple investigation through Anakin’s foundry assault to Rex’s final tactical relay. These are original connective events around existing missions, preserving established fates. The cruiser provides the opposing characters’ individual campaigns. Both ships link to their faction’s character-story selection.
+- **Armoury:** spend fleet credits on three ranks each of field conditioning (+12% health), weapon calibration (+8% damage) and ability drills (8% shorter hero-ability cooldown). Bonuses apply to hub-launched deployments. The existing character-story training console remains accessible here with its own saved points, disciplines and equipment.
+- **Simulation deck:** choose an allied character, mission, route and difficulty. A briefing appears before departure. Simulations award 35 fleet credits on success without changing story outcomes; fleet chapters award 120. The transfer shuttle switches hubs without merging factions or continuities.
+- **Crew quarters:** three named crew members per ship have distinct personalities, typed conversations and remembered chat history. Offline dialogue covers controls, missions, equipment, planets and the last result. It is labelled as written, topic-based dialogue, not unrestricted AI.
+
+Ship departures lead into the mission’s existing planet introduction. On return, the transport docks and the selected character performs a brief success celebration or disappointed shuffle; movement interrupts it. Fleet results settle before the return animation, so skipping or revisiting the hub cannot award the result twice. A pending deployment can be resumed, or explicitly withdrawn at the briefing table. Fleet difficulty locks after the first launch; Story has unlimited retries and the other settings have 3, 2 or 1 lives.
+
+Fleet progress uses a separate `outer-rim-fleet-v1` browser save. Existing character-story chronicles and permanent consequences remain independent. Starting a new fleet operation resets its chapters and lives after an explicit in-game confirmation, retaining credits, upgrades and conversations.
+
+**Yoda** joins the roster with four 3D chapters, a small original rig, green saber, agile movement and **Living Force**: E immobilizes nearby hostiles and restores health, with shorter stagger against bosses. The new **Jedi Temple** map has a processional colonnade, twin archive galleries, bronze floor inlays, five-spire skyline and civilian archivists. Pillars, shelves and cover have matching collision bounds; objective approaches stay open.
+
+### Optional AI crew dialogue
+
+The game works on static hosting without a key. To enable open-ended AI roleplay on a private Node server, set `OPENAI_API_KEY` in the server environment and restart `npm start`; optionally set `CREW_MODEL` (default `gpt-4.1-mini`). Never put a key in browser files or commit it. GitHub Pages cannot run this server endpoint.
+
+`GET /api/crew` reports availability; `POST /api/crew` sends bounded conversation history to the configured provider. The browser identifies AI replies and falls back to offline dialogue when unavailable. The endpoint keeps the key server-side, disables provider response storage, checks same-origin browser requests, caps request size and output, times out requests and limits each connection address to twelve calls per minute. These limits do not replace authentication: keep an AI-enabled server private or add access control before exposing it publicly. No external AI service is configured by this checkout.
 
 ## Mission presentation
 
@@ -100,7 +121,7 @@ Kamino, Cato Neimoidia, Teth and Mygeeto have raised walkways and fatal open edg
 
 ## Playable map layouts
 
-All twenty-eight worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
+All twenty-nine worlds have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
 
 Story layouts use stable seeds. Freeplay launches supply a seed which varies cover placement, lane widths, ground objective placement and mirrored orientation. The same URL and Retry keep the same arrangement; launching again from the mission library makes a fresh variation. These are authored maps with seeded variations, rather than unrestricted procedural worlds.
 
@@ -110,7 +131,7 @@ Open **Freeplay** from the campaign hub or `freeplay.html`. All 163 chapters are
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all fifteen heroes and twenty-eight theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all sixteen heroes and twenty-nine theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 

@@ -10,9 +10,16 @@ export function actorIntersection(ray, target) {
       new THREE.Vector3()
     );
   }
-  const radius = target.kind === 'droideka' ? 0.95 : target.kind === 'heavy' ? 0.64 : 0.52;
+  const radius =
+    target.kind === 'yoda'
+      ? 0.34
+      : target.kind === 'droideka'
+        ? 0.95
+        : target.kind === 'heavy'
+          ? 0.64
+          : 0.52;
   const bottom = base.y + radius,
-    top = base.y + (target.kind === 'grievous' ? 2.45 : 1.95);
+    top = base.y + (target.kind === 'yoda' ? 0.85 : target.kind === 'grievous' ? 2.45 : 1.95);
   const points = [bottom, top]
     .map((y) =>
       ray.intersectSphere(

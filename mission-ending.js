@@ -11,7 +11,7 @@ export function createMissionEnding(scene, camera, planet, terrain, api) {
   panel.innerHTML =
     '<p class="eyebrow">OPERATION SECURED</p><h2></h2><p class="ending-copy"></p><button type="button">Continue to field report · Enter</button>';
   document.body.append(panel);
-  const indoor = ['invisible-hand', 'ilum', 'venator'].includes(planet.id);
+  const indoor = ['invisible-hand', 'ilum', 'venator', 'jedi-temple'].includes(planet.id);
   let active = false,
     time = 0,
     craft = null,
