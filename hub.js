@@ -1,3 +1,4 @@
+import { mountShipTraining } from './ship-training.js';
 import { getBattleDifficulty } from './frontlines-difficulty.js';
 import { createHubWorld, hubStations } from './hub-world.js';
 import { crewRoster, localCrewReply } from './crew-personalities.js';
@@ -26,6 +27,8 @@ if (!roster.some((h) => h.id === state.hero))
 let currentChat = null,
   request = null,
   aiEnabled = false,
+  aiProtected = false,
+  crewCode = '',
   world = null,
   drag = false,
   lastX = 0,
@@ -177,12 +180,15 @@ function deploy(chapter, difficulty, mode) {
     if (!persist()) return;
     close();
     beginTravel();
-    world?.depart();
     $('ship-transition').classList.add('launch-film');
     $('ship-transition').querySelector('h2').textContent =
       'Departure cleared · next stop, the mission.';
     $('ship-transition').hidden = false;
-    setTimeout(() => (location.href = url), 1800);
+    if (world)
+      world.depart(() => {
+        location.href = url;
+      });
+    else location.href = url;
   } catch (error) {
     notify(error.message);
   }
@@ -336,14 +342,9 @@ function armoury() {
     grid.append(card);
   }
   content.append(grid);
-  content.append(
-    node(
-      'p',
-      'Original character campaigns keep their own ability points, disciplines and techniques. Use the character-training console below to manage that existing equipment without spending fleet credits.',
-      'subtle'
-    ),
-    link('Open character-story training console →', `classic.html?hub=${state.side}`)
-  );
+  const training = node('section');
+  content.append(training);
+  mountShipTraining(training, state.side, notify);
 }
 function freeplay() {
   const content = open('Simulation deck', 'FREEPLAY / FACTION ROSTER');
@@ -464,8 +465,14 @@ function transfer() {
       if (!persist()) return;
       close();
       beginTravel();
+      $('ship-transition').classList.add('launch-film');
       $('ship-transition').hidden = false;
-      setTimeout(() => (location.href = `hub.html?side=${other}`), 1400);
+      const destination = `hub.html?side=${other}&transfer=1`;
+      if (world)
+        world.depart(() => {
+          location.href = destination;
+        });
+      else location.href = destination;
     })
   );
 }
@@ -516,6 +523,35 @@ function talk(person) {
         : 'Offline personality: written, topic-based dialogue. Hosted AI is optional; this is not unrestricted AI chat.'
     )
   );
+  if (aiEnabled && aiProtected) {
+    const access = node('form', undefined, 'crew-access');
+    const code = node('input');
+    code.type = 'password';
+    code.maxLength = 256;
+    code.autocomplete = 'current-password';
+    code.placeholder = 'Crew access code';
+    code.setAttribute('aria-label', 'Crew access code');
+    const unlock = node('button', 'Use crew code');
+    unlock.type = 'submit';
+    access.append(
+      node(
+        'p',
+        'Enter the crew password you chose in hosting settings. Never enter your Google API key here.'
+      ),
+      code,
+      unlock
+    );
+    access.onsubmit = (event) => {
+      event.preventDefault();
+      crewCode = code.value.trim();
+      code.value = '';
+      try {
+        sessionStorage.setItem('outer-rim-crew-code', crewCode);
+      } catch {}
+      status.textContent = 'Crew code saved for this tab. Send a message to connect.';
+    };
+    profile.append(access);
+  }
   const history = (state.chats[person.id] ||= []);
   function append(message) {
     const bubble = node('div', message.content, 'chat-message');
@@ -562,7 +598,10 @@ function talk(person) {
       try {
         const response = await fetch('/api/crew', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            ...(crewCode ? { 'x-crew-code': crewCode } : {}),
+          },
           signal: controller.signal,
           body: JSON.stringify({
             crew: person.id,
@@ -571,6 +610,13 @@ function talk(person) {
             context: JSON.stringify(context()),
           }),
         });
+        if (response.status === 401) {
+          crewCode = '';
+          try {
+            sessionStorage.removeItem('outer-rim-crew-code');
+          } catch {}
+          throw Error('Crew code required');
+        }
         if (!response.ok) throw Error('Unavailable');
         const result = await response.json();
         if (typeof result.reply !== 'string') throw Error('Invalid reply');
@@ -588,7 +634,9 @@ function talk(person) {
     status.textContent = hosted
       ? 'AI roleplay · no game actions performed'
       : aiEnabled
-        ? 'AI unavailable · offline shipboard reply'
+        ? aiProtected && !crewCode
+          ? 'Crew access code needed · offline shipboard reply'
+          : 'AI unavailable · offline shipboard reply'
         : 'Offline shipboard reply';
     send.disabled = false;
     suggestions.querySelectorAll('button').forEach((b) => (b.disabled = false));
@@ -696,10 +744,30 @@ $('ship-view').addEventListener('pointerup', () => (drag = false));
 $('ship-view').addEventListener('pointercancel', () => (drag = false));
 refreshStatus();
 persist();
+try {
+  crewCode = sessionStorage.getItem('outer-rim-crew-code') || '';
+} catch {}
 fetch('/api/crew')
   .then((r) => (r.ok ? r.json() : null))
-  .then((data) => (aiEnabled = !!data?.enabled))
+  .then((data) => {
+    aiEnabled = !!data?.enabled;
+    aiProtected = !!data?.protected;
+  })
   .catch(() => {});
+let homecomingInProgress = false;
+function dock(onDone) {
+  homecomingInProgress = true;
+  $('ship-transition').classList.add('launch-film');
+  $('ship-transition').hidden = false;
+  const complete = () => {
+    homecomingInProgress = false;
+    $('ship-transition').hidden = true;
+    onDone?.();
+    if (params.get('panel') === 'briefing') briefing();
+  };
+  if (world) world.arrive(complete);
+  else complete();
+}
 if (params.has('return') && state.last) {
   let seen = false;
   try {
@@ -707,15 +775,14 @@ if (params.has('return') && state.last) {
     sessionStorage.setItem('fleet-return-seen', state.last.id);
   } catch {}
   if (!seen) {
-    world?.arrive();
-    setTimeout(() => world?.celebrate(state.last), 1500);
-    $('ship-transition').classList.add('launch-film');
-    $('ship-transition').hidden = false;
     $('ship-transition').querySelector('h2').textContent = state.last.won
       ? 'Transport docked · welcome home.'
       : 'Recovery shuttle docked · regroup.';
-    setTimeout(() => ($('ship-transition').hidden = true), 1400);
+    dock(() => world?.celebrate(state.last));
   }
+} else if (params.has('transfer')) {
+  $('ship-transition').querySelector('h2').textContent = 'Transfer complete · welcome aboard.';
+  dock();
 }
 let previous = performance.now();
 function frame(now) {
@@ -726,4 +793,4 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-if (params.get('panel') === 'briefing') setTimeout(briefing, 1600);
+if (params.get('panel') === 'briefing' && !homecomingInProgress) briefing();

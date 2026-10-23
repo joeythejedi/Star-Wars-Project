@@ -295,7 +295,11 @@ export function createHubWorld(canvas, side, hero, onNear) {
       const t = Math.min(1, flight.time / 1.6);
       craft.position.z = flight.arriving ? -48 + t * 28 : -20 - t * 45;
       craft.position.y = flight.arriving ? 5 - t * 4 : 1 + t * 7;
-      if (t === 1) flight = null;
+      if (t === 1) {
+        const done = flight.done;
+        flight = null;
+        done?.();
+      }
     }
     let moving = 0;
     const p = actor.root.position;
@@ -381,11 +385,11 @@ export function createHubWorld(canvas, side, hero, onNear) {
     crew,
     stations,
     safe,
-    depart() {
-      flight = { time: 0, arriving: false };
+    depart(done) {
+      flight = { time: 0, arriving: false, done };
     },
-    arrive() {
-      flight = { time: 0, arriving: true };
+    arrive(done) {
+      flight = { time: 0, arriving: true, done };
     },
     get near() {
       return currentNear;

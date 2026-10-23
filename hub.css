@@ -509,3 +509,116 @@ body:has(dialog[open]) #interact-prompt {
   background: #392f29;
   color: #f1ceb1;
 }
+
+.character-training {
+  border-top: 1px solid var(--edge);
+  margin-top: 28px;
+  padding-top: 26px;
+}
+.character-training h3 {
+  font-size: 24px;
+}
+.character-training h4 {
+  color: var(--gold);
+  margin-bottom: 12px;
+}
+.training-balance {
+  margin-top: 15px;
+  color: var(--gold);
+}
+.training-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.training-choices button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.training-choices button span {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.training-choices button[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #34372e;
+}
+.ship-strategy {
+  margin-top: 25px;
+  padding: 22px;
+  background: #0b1926;
+  border: 1px solid var(--edge);
+}
+.ship-strategy .strategy-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+.ship-strategy .desk-portrait {
+  width: 60px;
+  height: 78px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.ship-strategy p,
+.ship-strategy small {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+.ship-strategy .strategy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.ship-strategy label {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  font-size: 13px;
+}
+.ship-strategy select {
+  width: 100%;
+}
+.ship-strategy details {
+  margin-top: 20px;
+}
+.ship-strategy summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.ship-strategy .sector-map {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.ship-strategy .sector-node {
+  padding: 14px;
+  border: 1px solid var(--edge);
+}
+.ship-strategy .dispatch-inbox article {
+  margin: 16px 0;
+  padding: 12px;
+  border: 1px solid var(--edge);
+}
+
+.crew-access {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.crew-access input {
+  width: 100%;
+  padding: 10px;
+  color: inherit;
+  background: #091722;
+  border: 1px solid var(--edge);
+}
+.crew-access p {
+  font-size: 12px;
+}

@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: outer-rim-fleet
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/crew
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CREW_ACCESS_CODE
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash-lite
