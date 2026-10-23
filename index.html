@@ -3,77 +3,50 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta
-      name="description"
-      content="Choose your Clone Wars story or replay any mission in Freeplay."
-    />
-    <title>Outer Rim — Choose your adventure</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="start.css" />
+    <meta name="theme-color" content="#0c1722" />
+    <title>Outer Rim — Fleet command</title>
+    <link rel="stylesheet" href="hub.css" />
   </head>
   <body>
-    <header>
-      <a class="brand" href="index.html">◭ OUTER RIM</a>
-      <nav><a href="index.html">Main menu</a></nav>
+    <canvas
+      id="ship-view"
+      aria-label="Walkable ship hub. Use WASD or arrow keys to move and F to interact."
+    ></canvas>
+    <header class="ship-header">
+      <a href="index.html">◭ OUTER RIM</a>
+      <div>
+        <small id="ship-faction"></small>
+        <h1 id="ship-name"></h1>
+      </div>
+      <button id="ship-help">Controls / help</button>
     </header>
-    <main class="start-menu">
-      <section id="mode-step">
-        <p class="eyebrow">OUTER RIM / CLONE WARS</p>
-        <h1>Choose your adventure.</h1>
-        <p>Follow a character’s story, or jump straight into any mission.</p>
-        <a class="continue-story" href="hub.html"
-          ><strong>NEW · Fleet command</strong><br />Board your ship · connected story, crew,
-          upgrades and Freeplay →</a
-        >
-        <div class="mode-grid">
-          <button id="story-mode" class="mode-card">
-            <span>01 / STORY MODE</span>
-            <h2>Live the story.</h2>
-            <p>
-              Choose a character and difficulty. Play three 3D operations and a final boss battle,
-              with lasting consequences.
-            </p>
-            <b>Choose character →</b></button
-          ><a href="freeplay.html" class="mode-card"
-            ><span>02 / FREEPLAY MODE</span>
-            <h2>Your galaxy. Your rules.</h2>
-            <p>
-              All characters, all missions and every route. Pick a mission, then its difficulty.
-            </p>
-            <b>Choose mission →</b></a
-          >
+    <aside id="ship-status" class="ship-card">
+      <p class="eyebrow">HOME BETWEEN THE STARS</p>
+      <h2 id="welcome">Welcome aboard.</h2>
+      <p id="return-copy">
+        WASD · walk &nbsp; Drag · look &nbsp; F · interact<br />Next mission is at the blue table
+        ahead.
+      </p>
+      <p id="balance"></p>
+      <p id="storage-note" role="status"></p>
+    </aside>
+    <p id="interact-prompt" hidden></p>
+    <dialog id="ship-dialog" aria-labelledby="dialog-heading">
+      <header>
+        <div>
+          <p class="eyebrow" id="dialog-label">FLEET SERVICES</p>
+          <h2 id="dialog-heading"></h2>
         </div>
-        <p>
-          <a
-            class="text-button"
-            href="geonosis.html?tutorial=0&amp;hero=rex&amp;planet=geonosis&amp;combatDifficulty=easy"
-            >Optional tutorial · learn with different heroes across the galaxy →</a
-          >
-        </p>
-        <a id="continue-checkpoint" class="continue-story" hidden></a>
-        <a id="continue-story" class="continue-story" href="classic.html" hidden></a>
-      </section>
-      <section id="character-step" hidden>
-        <button id="back-modes" class="text-button">← Modes</button>
-        <p class="eyebrow">STORY MODE / 1. CHARACTER → 2. DIFFICULTY → 3. PLAY</p>
-        <h1>Whose story will you follow?</h1>
-        <p>
-          Each character has three 3D operations and a boss finale. Side objectives contain short
-          minigames. Plagueis follows a What If continuity.
-        </p>
-        <div id="characters" class="character-grid"></div>
-      </section>
-      <section id="difficulty-step" hidden>
-        <button id="back-characters" class="text-button">← Characters</button>
-        <p class="eyebrow">STORY MODE / 2. DIFFICULTY → 3. PLAY</p>
-        <h1 id="difficulty-heading">Choose your difficulty.</h1>
-        <p id="story-save-note"></p>
-        <div id="difficulties" class="difficulty-grid"></div>
-        <p id="menu-error" role="alert"></p>
-        <button id="play-story" class="primary">Play story →</button
-        ><button id="start-fresh" class="text-button" hidden>Start a new chronicle instead</button>
-      </section>
-    </main>
-    <script type="module" src="start.js"></script>
+        <button id="close-dialog" aria-label="Return to deck">Back to deck · Esc</button>
+      </header>
+      <div id="dialog-content"></div>
+    </dialog>
+    <div id="ship-transition" role="status" aria-live="polite" hidden>
+      <p class="eyebrow">FLEET TRANSFER</p>
+      <h2>Crossing to the other command ship…</h2>
+      <p>Freeplay retains each character’s era and continuity.</p>
+    </div>
+    <p id="hub-error" hidden role="alert"></p>
+    <script type="module" src="hub.js"></script>
   </body>
 </html>

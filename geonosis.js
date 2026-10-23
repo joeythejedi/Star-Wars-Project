@@ -1,3 +1,4 @@
+import { createMissionHUD } from './mission-hud.js';
 import {
   fleetBonuses,
   fleetMissionContext,
@@ -141,6 +142,7 @@ let world;
 try {
   world = createWorld(canvas);
 } catch (error) {
+  document.documentElement.classList.remove('ship-deployment');
   $('error').hidden = false;
   $('briefing').hidden = true;
   console.error(error);
@@ -179,6 +181,9 @@ function boot({
   const preferences = readBattlePreferences();
   const controls = createBattleControls($('control-settings'), () => {
     keys.clear();
+    if (shipParams.get('autodeploy') === '1' && fleetDeployment)
+      start(shipParams.has('resume') && !!checkpoint);
+    document.documentElement.classList.remove('ship-deployment');
     controls.refreshHints(document.body);
   });
   $('mouse-sensitivity').value = preferences.sensitivity;
@@ -422,21 +427,6 @@ function boot({
         (a, b) =>
           actor.root.position.distanceTo(a.position) - actor.root.position.distanceTo(b.position)
       )[0];
-    if (nearest) {
-      const delta = nearest.position.clone().sub(actor.root.position);
-      const angle = Math.atan2(delta.x, -delta.z) + yaw;
-      const relative = Math.atan2(Math.sin(angle), Math.cos(angle));
-      const direction =
-        Math.abs(relative) > 2.35
-          ? '↓ TURN BACK'
-          : relative > 0.4
-            ? '→ RIGHT'
-            : relative < -0.4
-              ? '← LEFT'
-              : '↑ AHEAD';
-      $('navigation-cue').textContent =
-        `${direction} · ${nearest.name} · ${Math.round(delta.length())}m`;
-    } else $('navigation-cue').textContent = 'CLEAR THE COMMANDER';
     markers.forEach((element, i) => {
       const target = targets[i];
       if (!target) {
@@ -450,7 +440,13 @@ function boot({
         Math.abs(height) > 2
           ? ` · ${height > 0 ? '↑ ABOVE' : '↓ BELOW'} ${Math.round(Math.abs(height))}m`
           : '';
-      element.hidden = point.edge && target !== nearest;
+      const delta = target.position.clone().sub(actor.root.position);
+      delta.y = 0;
+      const facing = camera.getWorldDirection(new THREE.Vector3());
+      facing.y = 0;
+      const lookingToward =
+        delta.clone().normalize().dot(facing.normalize()) > Math.cos(Math.PI / 3);
+      element.hidden = target !== nearest || delta.length() < 9 || lookingToward;
       element.classList.toggle('edge', point.edge);
       element.classList.toggle('primary-waypoint', target === nearest);
       element.style.setProperty('--waypoint-angle', `${point.angle}rad`);
@@ -1047,7 +1043,7 @@ function boot({
         ? '1 / 4 · A path through the foundry'
         : 'Furnace Nine · cinematic operation';
       $('mission-copy').textContent =
-        'An original Clone Wars operation with Anakin and Rex. Breach the loading yard, slice the press controls, cross the collapsing gantry, break the MagnaGuard’s guard and reach the gunship. Hold F at marked consoles. Q performs a heavy saber strike; move the mouse left, right or up while guarding to match staff attacks. Press Enter to skip the opening scene.';
+        'An original Clone Wars operation with Anakin and Rex. Breach the loading yard, slice the press controls, cross the collapsing gantry, break the MagnaGuard’s guard and reach the gunship. Hold F at marked consoles. Finish three light strikes to pressure enemy guard; move the mouse left, right or up while guarding to match staff attacks. Press Enter to skip the opening scene.';
       document
         .querySelectorAll('[data-hero]')
         .forEach((b) => (b.hidden = !['anakin', 'rex'].includes(b.dataset.hero)));
@@ -1076,7 +1072,9 @@ function boot({
       chapter: storyChapter?.id || mission.title,
       route: battleParams.get('route') || '',
       mode: isStoryRequest ? 'story' : 'freeplay',
-      campaignId: isStoryRequest ? loadChronicle(localStorage).value?.campaignId : null,
+      campaignId:
+        fleetDeployment?.pending.id ||
+        (isStoryRequest ? loadChronicle(localStorage).value?.campaignId : null),
       geometry: JSON.stringify([
         layout.spawn,
         layout.nodes,
@@ -1814,7 +1812,7 @@ function boot({
     if (code === 'Space' && !tryJump()) jumpBuffer = 0.14;
     if (code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
     if (code === 'KeyE') useAbility();
-    if (code === 'KeyQ') requestAttack(true);
+
     if (code === 'KeyT' && !keys.has('KeyF')) targeting.toggle(yaw, !!actor.blade);
     if (code === 'KeyV' && !event.repeat) {
       shoulderSide *= -1;
@@ -1881,7 +1879,7 @@ function boot({
     }
     if (event.button === 0) {
       mouseDown = true;
-      requestAttack(false);
+      requestAttack();
     }
     if (event.button === 2) {
       if (!aiming && actor.blade && parryRecovery <= 0 && !keys.has('KeyF')) {
@@ -2224,20 +2222,16 @@ function boot({
     bolts.push(bolt);
     return bolt;
   }
-  function requestAttack(heavy = false) {
+  function requestAttack() {
     if (keys.has('KeyF') || reload > 0) return;
     if (actor.blade && (cooldown > 0 || saberPending || attack > 0.08)) {
-      attackBuffer = { heavy, remaining: 0.32 };
+      attackBuffer = { remaining: 0.32 };
       return;
     }
-    attackNow(heavy);
+    attackNow();
   }
-  function attackNow(heavy = false) {
+  function attackNow() {
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
-    if (heavy && !actor.blade) {
-      combatNotice('HEAVY STRIKES REQUIRE A LIGHTSABER');
-      return;
-    }
     if (profile.weapon === 'lightning') {
       if (energy < 2) return;
       energy -= 2;
@@ -2249,7 +2243,7 @@ function boot({
     if (profile.force || profile.melee) {
       if (saberPending || attack > 0.08) return;
       attackBuffer = null;
-      currentStrike = saber.begin(heavy);
+      currentStrike = saber.begin();
       if (!currentStrike) return;
       actor.artHeavy = currentStrike.heavy;
       actor.artChain = currentStrike.chain;
@@ -2397,21 +2391,19 @@ function boot({
   }
   function useAbility() {
     if (ability > 0 || energy < profile.cost || keys.has('KeyF')) return;
+    if (hero === 'yoda' && hp >= maxHp) {
+      combatNotice('FORCE HEAL · HEALTH ALREADY FULL');
+      return;
+    }
     energy -= profile.cost;
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown * shipBonuses.cooldown;
     const origin = actor.root.position.clone();
     if (hero === 'yoda') {
-      let affected = 0;
-      for (const enemy of enemies) {
-        if (enemy.dead || enemy.root.position.distanceTo(origin) > 12) continue;
-        enemy.stun = enemy.kind === 'boss' || enemy.objectiveBoss ? 1 : 4;
-        damageEnemy(enemy, 30);
-        affected++;
-      }
-      hp = Math.min(maxHp, hp + 25);
-      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#a4ed8d', 12);
-      combatNotice(`LIVING FORCE · ${affected} HOSTILES STILLED · HEALTH RESTORED`);
+      const restored = Math.min(maxHp - hp, maxHp * 0.2);
+      hp += restored;
+      pulse(origin.clone().add(new THREE.Vector3(0, 0.7, 0)), '#a4ed8d', 2.5);
+      combatNotice(`FORCE HEAL · +${Math.round(restored)} HEALTH`);
       return;
     }
     if (hero === 'jango') {
@@ -3683,8 +3675,7 @@ function boot({
     cooldown = Math.max(0, cooldown - dt);
     ability = Math.max(0, ability - dt);
     attack = Math.max(0, attack - dt);
-    if (attackBuffer && cooldown <= 0 && !saberPending && attack <= 0.08)
-      attackNow(attackBuffer.heavy);
+    if (attackBuffer && cooldown <= 0 && !saberPending && attack <= 0.08) attackNow();
     if (saberPending && currentStrike && attack <= currentStrike.impactAt) {
       saberPending = false;
       if (!working) {
@@ -4033,8 +4024,9 @@ function boot({
     $('reticle').classList.toggle('hit', hitTime > 0);
     $('damage').style.opacity = String(hurt * 0.65);
   }
+  const missionHUD = createMissionHUD();
   function frame(now) {
-    const realDt = Math.min((now - previous) / 1000, 0.04);
+    const realDt = Math.max(0, Math.min((now - previous) / 1000, 0.04));
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
     previous = now;
     time += dt;
@@ -4128,6 +4120,13 @@ function boot({
     }
     extraction.material.emissiveIntensity = 1 + Math.sin(time * 2) * 0.3;
     volcano?.animate(time);
+    missionHUD.update(
+      arrivalScene.active || moments.active || missionEnding.active || foundry.cinematic
+        ? 0
+        : realDt,
+      state === 'playing',
+      relays.map((r) => (r.active ? '1' : '0')).join('')
+    );
     controls.refreshHints($('hud'));
     if (state === 'paused') controls.refreshHints($('pause-panel'));
     for (const unit of [
@@ -4179,6 +4178,9 @@ function boot({
     home.className = 'secondary';
     $('mission-copy').after(home);
   }
+  if (shipParams.get('autodeploy') === '1' && fleetDeployment)
+    start(shipParams.has('resume') && !!checkpoint);
+  document.documentElement.classList.remove('ship-deployment');
   controls.refreshHints(document.body);
   if (tutorialLesson) {
     $('mission-title').textContent =

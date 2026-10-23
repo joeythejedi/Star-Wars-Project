@@ -14,3 +14,5 @@ The two card illustrations are presented through a CSS view box covering their i
 Star Wars imagery and characters belong to their respective copyright holders, including Lucasfilm/Disney. Community artwork remains the respective artists’ work. Public availability and attribution do not establish reuse permission; no open image licence was established, and this project grants no image licence. All original SVGs are preserved. Images load from local files rather than remote hotlinks.
 
 Plo Koon uses a 960 × 960 live-action promotional portrait from the Star Wars Characters collection. His original local vector portrait [assets/plo.svg](../plo.svg) remains available as a fallback.
+
+Yoda and Jango Fett use unmodified film portraits from the Star Wars Characters collection. Cad Bane uses community card artwork credited to **Victor Gomez / Flickr**; Savage Opress uses community artwork credited to **Darth Serberus / theforce.net**. The complete credited cards are retained; the game frames the illustration with CSS. Exact source revisions and file hashes are in the manifest.

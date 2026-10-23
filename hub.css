@@ -148,33 +148,10 @@ small {
 #storage-note {
   color: #efae91;
 }
-#deck-directory {
-  position: fixed;
-  bottom: 22px;
-  left: 24px;
-  right: 24px;
-  display: flex;
-  justify-content: center;
-  gap: 8px;
-}
-#deck-directory button {
-  min-width: 150px;
-  background: #0b1b2cea;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  align-items: flex-start;
-  font-size: 13px;
-  border-top: 2px solid var(--station-color, #93cadd);
-}
-#deck-directory button small {
-  font-size: 9px;
-  letter-spacing: 0.5px;
-  color: var(--muted);
-}
+
 #interact-prompt {
   position: fixed;
-  bottom: 113px;
+  bottom: 36px;
   left: 50%;
   transform: translateX(-50%);
   padding: 13px 24px;
@@ -469,11 +446,7 @@ dialog > header .eyebrow {
     width: 250px;
     padding: 18px;
   }
-  #deck-directory button {
-    min-width: 115px;
-    padding: 10px;
-    font-size: 12px;
-  }
+
   .service-grid {
     grid-template-columns: 1fr 1fr;
   }
@@ -621,4 +594,45 @@ body:has(dialog[open]) #interact-prompt {
 }
 .crew-access p {
   font-size: 12px;
+}
+
+/* The deck stays visible while services open only at their stations. */
+[hidden] {
+  display: none !important;
+}
+#ship-status {
+  transition: opacity 1s;
+  pointer-events: none;
+}
+.settled-deck #ship-status {
+  opacity: 0;
+}
+.ship-header {
+  padding: 14px 24px;
+}
+.ship-header h1 {
+  font-size: 17px;
+}
+.ship-header > a {
+  display: none;
+}
+.mission-controls {
+  flex-wrap: wrap;
+}
+
+img[src$='portraits/cadbane.png'] {
+  object-view-box: inset(26% 12% 35% 12%);
+  object-position: 50% 40%;
+}
+img[src$='portraits/savage.png'] {
+  object-view-box: inset(26% 12% 35% 12%);
+  object-position: 50% 30%;
+}
+img[src$='portraits/yoda.jpg'] {
+  object-position: 62% 35%;
+}
+
+img[src$='portraits/plagueis.png'],
+img[src$='portraits/ventress.png'] {
+  object-view-box: inset(26% 12% 35% 12%);
 }

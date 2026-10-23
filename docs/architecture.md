@@ -4,7 +4,7 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 
 ## Follow a main story mission
 
-1. `start.js` selects Story, hero and difficulty, then launches the next deployment directly.
+1. `index.html` opens `hub.js` and the walkable `hub-world.js`. `fleet-state.js` owns the fixed fleet story and selects its next hero/chapter. Freeplay filters all chapters independently. Ship launches carry a pending fleet lease and deploy directly; outcomes settle once before returning to the ship. Original per-character chronicles remain separate.
 2. `story-content.js` owns the sixteen four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
 3. `frontlines-campaign.js` maps the selected chapter to a 3D deployment and settles its outcome through the existing save system.
 4. `geonosis.js` coordinates input, combat and objectives. `field-challenges.js` temporarily owns input and pauses combat during F interactions.
@@ -242,3 +242,5 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 Ship transport completion now owns its arrival/departure callbacks. The crew celebration starts only after the rendered docking sequence finishes, rather than a wall-clock timeout; navigating to the next scene likewise waits for the shuttle's departure.
 
 `crew-provider.js` adapts the validated conversation to Gemini or OpenAI server requests. Gemini uses an API-key header, role-mapped contents and system instructions. `CREW_ACCESS_CODE` optionally gates AI calls with a server-side timing-safe comparison; the Render blueprint requires this separate password. The browser retains that password only for the tab session and never accepts a provider key. Provider responses remain presentation-only. See `docs/ai-setup.md` for the no-code deployment flow and billing limits.
+
+`mission-hud.js` times transient objective and stage displays without changing combat. `ship-crew-models.js` builds the four original crew rigs; `crew-personalities.js` defines their identities, server instructions and offline replies. Crew providers remain server-side. `portraits.js` is the central sourced-portrait lookup.

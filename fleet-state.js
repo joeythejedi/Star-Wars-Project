@@ -91,10 +91,11 @@ export const fleetUpgrades = [
 ];
 const defaults = () => ({
   version: 1,
+  deckVersion: 2,
   revision: 0,
   side: 'light',
-  hero: 'anakin',
-  credits: 120,
+  hero: 'yoda',
+  credits: 0,
   upgrades: { health: 0, damage: 0, recovery: 0 },
   story: { step: 0, difficulty: 'story', lives: null, started: false },
   pending: null,
@@ -109,9 +110,9 @@ export function loadFleet(storage = browserStorage()) {
     if (!raw || raw.version !== 1) return base;
     base.revision = Number.isSafeInteger(raw.revision) && raw.revision >= 0 ? raw.revision : 0;
     base.side = raw.side === 'dark' ? 'dark' : 'light';
-    base.hero = chapters.some((c) => c.hero === raw.hero) ? raw.hero : 'anakin';
+    base.hero = chapters.some((c) => c.hero === raw.hero) ? raw.hero : 'yoda';
     base.credits =
-      Number.isSafeInteger(raw.credits) && raw.credits >= 0 ? Math.min(raw.credits, 1000000) : 120;
+      Number.isSafeInteger(raw.credits) && raw.credits >= 0 ? Math.min(raw.credits, 1000000) : 0;
     for (const key of Object.keys(base.upgrades))
       base.upgrades[key] = Math.max(0, Math.min(3, Math.trunc(raw.upgrades?.[key]) || 0));
     base.story.step = Math.max(0, Math.min(fleetStory.length, Math.trunc(raw.story?.step) || 0));
@@ -147,9 +148,20 @@ export function loadFleet(storage = browserStorage()) {
             )
             .slice(-16)
             .map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }));
+    if (
+      !raw.deckVersion &&
+      !base.pending &&
+      !base.last &&
+      !base.story.started &&
+      !Object.values(base.upgrades).some(Boolean) &&
+      base.credits === 120
+    )
+      base.credits = 0;
   } catch {
     /* A damaged fleet save never changes the character-story chronicle. */
   }
+  if (!base.pending && !base.last && !base.story.started && base.side === 'light')
+    base.hero = 'yoda';
   return base;
 }
 export function saveFleet(state, storage = browserStorage()) {
@@ -178,11 +190,10 @@ export function launchFleetMission(state, chapter, difficulty, mode = 'freeplay'
     typeof chapter === 'object' ? chapter.routeId : undefined
   );
   chapter = mission?.id;
-  if (!mission || sideFor(mission.hero) !== state.side)
-    throw Error('Choose a character from this ship’s roster.');
+  if (!mission) throw Error('Choose a valid mission.');
   if (state.pending) throw Error('Return from or abandon your current deployment first.');
   if (mode === 'story') {
-    if (state.side !== 'light' || fleetStory[state.story.step]?.chapter !== chapter)
+    if (fleetStory[state.story.step]?.chapter !== chapter)
       throw Error('Follow the next fleet story chapter.');
     if (state.story.started && state.story.lives === 0)
       throw Error('This fleet campaign has ended. Start a new operation at the briefing table.');
@@ -194,6 +205,7 @@ export function launchFleetMission(state, chapter, difficulty, mode = 'freeplay'
     difficulty = state.story.difficulty;
   }
   state.hero = mission.hero;
+  state.side = sideFor(mission.hero);
   const id = crypto.randomUUID();
   state.pending = {
     id,
@@ -211,6 +223,7 @@ export function launchFleetMission(state, chapter, difficulty, mode = 'freeplay'
       { story: 'easy', standard: 'medium', master: 'hard', nightmare: 'nightmare' }[difficulty] ||
         'hard'
     );
+  url.searchParams.set('autodeploy', '1');
   url.searchParams.set('fleet', id);
   url.searchParams.set('hub', state.side);
   return url.pathname.split('/').pop() + url.search;

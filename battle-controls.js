@@ -8,7 +8,6 @@ const actions = {
   ShiftLeft: 'Sprint',
   KeyF: 'Interact',
   KeyE: 'Ability',
-  KeyQ: 'Heavy saber strike',
   KeyT: 'Toggle duel focus',
   KeyR: 'Reload',
   KeyM: 'Tactical map',

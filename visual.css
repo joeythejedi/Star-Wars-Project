@@ -2278,3 +2278,15 @@ img[src$='portraits/plo.jpg'] {
   padding: 10px 20px;
   cursor: pointer;
 }
+
+img[src$='portraits/cadbane.png'] {
+  object-view-box: inset(26% 12% 35% 12%);
+  object-position: 50% 40%;
+}
+img[src$='portraits/savage.png'] {
+  object-view-box: inset(26% 12% 35% 12%);
+  object-position: 50% 30%;
+}
+img[src$='portraits/yoda.jpg'] {
+  object-position: 62% 35%;
+}

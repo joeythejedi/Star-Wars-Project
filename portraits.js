@@ -1,5 +1,9 @@
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
+  yoda: 'jpg',
+  jango: 'jpg',
+  cadbane: 'png',
+  savage: 'png',
   sidious: 'jpg',
   grievous: 'jpg',
   plo: 'jpg',
@@ -24,8 +28,12 @@ export function portraitAlt(id, name) {
       ? `Illustrated portrait of ${name}, artwork credited to Merton Antal`
       : id === 'ventress'
         ? `Illustrated portrait of ${name}, artwork credited to Adam Fisher`
-        : ['ahsoka', 'rex'].includes(id)
-          ? `Live-action Clone Wars-era portrait of ${name}`
-          : `Film portrait of ${name}`
+        : id === 'cadbane'
+          ? `Portrait of ${name}, community card artwork credited to Victor Gomez`
+          : id === 'savage'
+            ? `Portrait of ${name}, community card artwork credited to Darth Serberus`
+            : ['ahsoka', 'rex'].includes(id)
+              ? `Live-action Clone Wars-era portrait of ${name}`
+              : `Film portrait of ${name}`
     : `Original illustration of ${name}`;
 }

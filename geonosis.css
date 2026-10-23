@@ -1355,3 +1355,62 @@ body:has(#boss-status:not([hidden])) #navigation-cue {
 .objective-key span:nth-child(3) {
   color: #75e8a3;
 }
+
+/* Keep the view clear. Esc opens the full controls and settings. */
+#navigation-cue,
+#combat-state,
+#map-benefits,
+#hud .controls {
+  display: none !important;
+}
+#tactical-map:not(.expanded) {
+  display: none;
+}
+.transient-hud {
+  opacity: 0;
+  transition: opacity 0.65s ease;
+  pointer-events: none;
+}
+.transient-hud.transient-visible {
+  opacity: 1;
+}
+body:not(.battle-playing) > header {
+  opacity: 1;
+  pointer-events: auto;
+}
+body.battle-playing > header:not(.transient-visible) {
+  pointer-events: none;
+}
+
+img[src$='portraits/cadbane.png'] {
+  object-view-box: inset(26% 12% 35% 12%);
+  object-position: 50% 40%;
+}
+img[src$='portraits/savage.png'] {
+  object-view-box: inset(26% 12% 35% 12%);
+  object-position: 50% 30%;
+}
+img[src$='portraits/yoda.jpg'] {
+  object-position: 62% 35%;
+}
+
+.deployment-loading {
+  display: none;
+}
+.ship-deployment #briefing,
+.ship-deployment body > header {
+  visibility: hidden;
+}
+.ship-deployment .deployment-loading {
+  display: block;
+  position: fixed;
+  inset: 45% 0 auto;
+  text-align: center;
+  z-index: 30;
+  color: #e8c992;
+  letter-spacing: 0.12em;
+}
+
+#squad-panel > p {
+  display: none;
+}

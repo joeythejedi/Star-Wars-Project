@@ -1,4 +1,9 @@
-import { fleetBonuses, settleFleetMission, recordCharacterReturn } from './fleet-state.js';
+import {
+  fleetBonuses,
+  settleFleetMission,
+  recordCharacterReturn,
+  fleetMissionContext,
+} from './fleet-state.js';
 import { playLegacyDeparture } from './legacy-mission-cinema.js';
 import { campaignURL, freeplayURL, chapterPresentation } from './frontlines-campaign.js';
 import { campaignShell } from './campaign-shell.js';
@@ -1916,4 +1921,9 @@ if (hubSide) {
   home.className = 'text-button';
   home.textContent = '← Return to ship';
   document.querySelector('header nav')?.prepend(home);
+}
+
+if (freeplayMode && freeplayParams.get('autodeploy') === '1' && fleetMissionContext()) {
+  startBattle();
+  view?.setPaused(false);
 }

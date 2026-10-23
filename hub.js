@@ -1,6 +1,5 @@
-import { mountShipTraining } from './ship-training.js';
 import { getBattleDifficulty } from './frontlines-difficulty.js';
-import { createHubWorld, hubStations } from './hub-world.js';
+import { createHubWorld } from './hub-world.js';
 import { crewRoster, localCrewReply } from './crew-personalities.js';
 import {
   loadFleet,
@@ -22,8 +21,7 @@ const $ = (id) => document.getElementById(id),
 state.side =
   params.get('side') === 'dark' ? 'dark' : params.get('side') === 'light' ? 'light' : state.side;
 const roster = heroes.filter((h) => sideFor(h.id) === state.side);
-if (!roster.some((h) => h.id === state.hero))
-  state.hero = state.side === 'light' ? 'anakin' : 'maul';
+if (!roster.some((h) => h.id === state.hero)) state.hero = state.side === 'light' ? 'yoda' : 'maul';
 let currentChat = null,
   request = null,
   aiEnabled = false,
@@ -61,11 +59,6 @@ function button(text, action) {
   b.onclick = action;
   return b;
 }
-function link(text, href) {
-  const a = node('a', text);
-  a.href = href;
-  return a;
-}
 function notify(text) {
   if ($('ship-dialog').open) {
     document.getElementById('service-error')?.remove();
@@ -81,7 +74,7 @@ function notify(text) {
 }
 function refreshStatus() {
   $('ship-name').textContent =
-    state.side === 'light' ? 'Venator · Dawnwatch' : 'Separatist cruiser · Obsidian';
+    state.side === 'light' ? 'Venator · Dawnwatch' : 'Separatist dreadnought · Obsidian';
   $('ship-faction').textContent =
     state.side === 'light' ? 'REPUBLIC / FLEET COMMAND' : 'SEPARATIST / INDEPENDENT OPERATIVES';
   $('balance').textContent =
@@ -95,7 +88,7 @@ function refreshStatus() {
 }
 function beginTravel() {
   traveling = true;
-  for (const element of document.querySelectorAll('.ship-header, #ship-status, #deck-directory'))
+  for (const element of document.querySelectorAll('.ship-header, #ship-status'))
     element.inert = true;
 }
 function close() {
@@ -104,12 +97,17 @@ function close() {
   currentChat = null;
   keys.clear();
   $('ship-dialog').close();
+  $('ship-view').focus({ preventScroll: true });
 }
 $('close-dialog').onclick = close;
-$('ship-dialog').addEventListener('cancel', () => {
-  request?.abort();
-  currentChat = null;
+$('ship-view').tabIndex = 0;
+$('ship-dialog').addEventListener('close', () => {
   keys.clear();
+  $('ship-view').focus({ preventScroll: true });
+});
+$('ship-dialog').addEventListener('cancel', (event) => {
+  event.preventDefault();
+  close();
 });
 function open(title, label = 'FLEET SERVICES') {
   request?.abort();
@@ -157,6 +155,7 @@ function pendingActions(container) {
           ),
         location.href
       );
+      url.searchParams.set('resume', '1');
       url.searchParams.set('fleet', pending.id);
       url.searchParams.set('hub', pending.side);
       location.href = url.href;
@@ -196,22 +195,12 @@ function deploy(chapter, difficulty, mode) {
 function briefing() {
   const content = open('The next operation', 'COMMAND / STORY DEPLOYMENT');
   if (pendingActions(content)) return;
-  if (state.side === 'dark') {
-    content.append(
-      node('h3', 'Choose an operative’s story'),
-      node(
-        'p',
-        'The connected fleet story follows the Republic crew. This cruiser offers the separate Sith, Separatist and bounty-hunter stories. Plagueis remains a What If continuity and Jango’s contracts remain pre-war.',
-        'subtle'
-      ),
-      link('Choose character and story difficulty →', `index.html?mode=story&side=dark&hub=dark`)
-    );
-  } else if (state.story.step >= fleetStory.length) {
+  if (state.story.step >= fleetStory.length) {
     content.append(
       node('h3', 'The fleet operation is complete.'),
       node(
         'p',
-        'The crew made it home. The operation log keeps the chapters you cleared; individual character stories and Freeplay remain available.',
+        'The crew made it home. The operation log keeps the chapters you cleared; Freeplay remains available.',
         'subtle'
       )
     );
@@ -256,21 +245,13 @@ function briefing() {
     const rulesNote = node('p', undefined, 'subtle');
     function describeRules() {
       const lives = state.story.started ? state.story.lives : getDifficulty(difficulty.value).lives;
-      rulesNote.textContent = `${getBattleDifficulty(difficulty.value).description}. ${state.story.started ? 'Difficulty locked for this operation. ' : ''}${lives === null ? 'Unlimited story lives.' : `${lives} fleet lives remaining.`} Progress follows the fleet, switching characters between chapters. Character-story saves stay separate.`;
+      rulesNote.textContent = `${getBattleDifficulty(difficulty.value).description}. ${state.story.started ? 'Difficulty locked for this operation. ' : ''}${lives === null ? 'Unlimited story lives.' : `${lives} fleet lives remaining.`} Progress follows the fleet, switching characters between chapters. `;
     }
     difficulty.onchange = describeRules;
     describeRules();
     content.append(actions, rulesNote);
   }
-  const other = node('div', undefined, 'panel-actions');
-  other.append(
-    link(
-      'Individual character stories →',
-      `index.html?mode=story&side=${state.side}&hub=${state.side}`
-    ),
-    button('Operation log', showLog)
-  );
-  content.append(other);
+  content.append(button('Operation log', showLog));
   if (state.story.started) {
     const reset = button('Start a new fleet operation…', () => {
       const confirm = node('div', undefined, 'reset-confirm');
@@ -342,12 +323,9 @@ function armoury() {
     grid.append(card);
   }
   content.append(grid);
-  const training = node('section');
-  content.append(training);
-  mountShipTraining(training, state.side, notify);
 }
 function freeplay() {
-  const content = open('Simulation deck', 'FREEPLAY / FACTION ROSTER');
+  const content = open('Freeplay', 'SIMULATIONS / ALL CHARACTERS');
   if (pendingActions(content)) return;
   content.append(
     node(
@@ -363,19 +341,31 @@ function freeplay() {
     list = node('div', undefined, 'mission-list'),
     count = node('p', undefined, 'subtle');
   character.setAttribute('aria-label', 'Freeplay character');
-  roster.forEach((h) => character.add(new Option(h.name, h.id)));
-  character.value = state.hero;
+  character.add(new Option('All characters', 'all'));
+  heroes.forEach((h) => character.add(new Option(h.name, h.id)));
+  character.value = 'all';
+  const type = node('select');
+  type.setAttribute('aria-label', 'Mission type');
+  for (const [id, label] of [
+    ['all', 'All missions'],
+    ['boss', 'Boss fights only'],
+    ['field', 'Field missions'],
+  ])
+    type.add(new Option(label, id));
   search.placeholder = 'Search missions or planets';
   search.setAttribute('aria-label', 'Search missions');
-  controls.append(character, difficulty, search);
+  controls.append(character, type, difficulty, search);
   content.append(controls, count, list);
   function render() {
     list.replaceChildren();
     const query = search.value.toLowerCase();
     const visible = chapters.filter(
-      (c) => c.hero === character.value && `${c.title} ${c.location}`.toLowerCase().includes(query)
+      (c) =>
+        (character.value === 'all' || c.hero === character.value) &&
+        (type.value === 'all' || (type.value === 'boss') === !!c.deployment?.boss) &&
+        `${c.title} ${c.location}`.toLowerCase().includes(query)
     );
-    count.textContent = `${visible.length} missions · ${state.side === 'light' ? 'Republic' : 'Separatist and independent'} roster`;
+    count.textContent = `${visible.length} missions · story progress is preserved`;
     for (const chapter of visible) {
       const mission = getMission(chapter.id),
         tile = button('', () => missionBriefing(chapter, difficulty.value));
@@ -396,6 +386,7 @@ function freeplay() {
     if (!visible.length) list.append(node('p', 'No missions match. Try another search.', 'subtle'));
   }
   character.onchange = render;
+  type.onchange = render;
   search.oninput = render;
   render();
 }
@@ -454,10 +445,10 @@ function transfer() {
   const content = open('Transfer to the other ship', 'TRANSIT / TWO COMMAND HUBS'),
     other = state.side === 'light' ? 'dark' : 'light';
   content.append(
-    node('h3', other === 'dark' ? 'Separatist cruiser · Obsidian' : 'Venator · Dawnwatch'),
+    node('h3', other === 'dark' ? 'Separatist dreadnought · Obsidian' : 'Venator · Dawnwatch'),
     node(
       'p',
-      'The other ship has its own crew and faction roster. This transfer is a Freeplay convenience, not a claim that these characters cooperate in the story. Fleet progress and equipment stay saved.',
+      'The other ship is an opposing-faction simulation deck. Your Republic crew stays in contact through its communications system. This transfer is a Freeplay convenience, not a claim that these characters cooperate in the story. Fleet progress and equipment stay saved.',
       'subtle'
     ),
     button('Board transfer shuttle →', () => {
@@ -476,23 +467,24 @@ function transfer() {
     })
   );
 }
-function crewMenu() {
-  const content = open('The people aboard', 'CREW / CONVERSATIONS'),
-    grid = node('div', undefined, 'service-grid');
-  for (const person of crewRoster[state.side]) {
-    const card = node('article', undefined, 'service-card');
-    card.append(
-      node('p', person.role, 'eyebrow'),
-      node('h3', person.name),
-      node('p', person.greeting),
-      button('Talk →', () => talk(person))
-    );
-    grid.append(card);
-  }
-  content.append(grid);
-}
 function context() {
-  return { last: state.last, next: fleetStory[state.story.step] };
+  const next = fleetStory[state.story.step];
+  return {
+    last: state.last
+      ? {
+          won: state.last.won,
+          mission: getMission(state.last.chapter)?.title,
+          hero: state.last.hero,
+        }
+      : null,
+    next: next ? { title: next.title, text: next.text } : null,
+    ship: state.side === 'light' ? 'Venator Dawnwatch' : 'Dreadnought Obsidian simulator',
+    recent: state.history.slice(-4).map((r) => ({
+      mission: getMission(r.chapter)?.title,
+      outcome: r.won ? 'success' : 'lost',
+      hero: r.hero,
+    })),
+  };
 }
 function talk(person) {
   const content = open(person.name, 'CREW / SHIPBOARD DIALOGUE');
@@ -651,12 +643,12 @@ function help() {
     node('h3', 'WASD or arrow keys · move'),
     node(
       'p',
-      'Shift runs. Hold and drag on the deck to turn the camera. F talks to nearby crew or opens a station. Escape closes a panel. The deck directory gives direct access to every service, so you never have to hunt for a terminal.'
+      'Shift runs. Hold and drag on the deck to turn the camera. F talks to nearby crew or opens a station. Escape closes a panel. Walk to the illuminated Next mission, Freeplay and Upgrade stations.'
     ),
     node('h3', 'One fleet, several perspectives'),
     node(
       'p',
-      'The Republic briefing table starts a linear fleet story that changes playable characters between chapters. Individual character campaigns stay available separately. The simulation deck offers missions from this ship’s faction roster. Ship transfers, repeat simulations and welcome-home dances do not change established lore.'
+      'The Republic briefing table starts a linear fleet story that changes playable characters between chapters. The story chooses your leader and mission. Freeplay offers every character and mission without changing the story. Ship transfers, repeat simulations and welcome-home dances do not change established lore.'
     ),
     node('h3', 'Crew conversations'),
     node(
@@ -665,25 +657,7 @@ function help() {
     )
   );
 }
-const services = { briefing, armoury, freeplay, transfer, crew: crewMenu };
-for (const station of [
-  ...hubStations,
-  { id: 'crew', name: 'Crew quarters', detail: 'Talk to the crew', color: '#a9c4d7' },
-]) {
-  const b = button(station.name, () => {
-    world?.focus(station.id);
-    services[station.id]();
-  });
-  b.style.setProperty('--station-color', station.color);
-  b.append(node('small', station.detail));
-  $('deck-directory').append(b);
-}
-for (const hero of roster) $('avatar').add(new Option(hero.name, hero.id));
-$('avatar').value = state.hero;
-$('avatar').onchange = () => {
-  state.hero = $('avatar').value;
-  if (persist()) location.href = `hub.html?side=${state.side}`;
-};
+const services = { briefing, armoury, freeplay, transfer };
 $('ship-help').onclick = help;
 try {
   world = createHubWorld($('ship-view'), state.side, state.hero, (near) => {
@@ -692,7 +666,7 @@ try {
   });
 } catch (error) {
   $('hub-error').textContent =
-    `The ship renderer could not start: ${error.message}. The deck directory still provides all ship services.`;
+    `The ship renderer could not start: ${error.message}. Try reloading with hardware acceleration enabled.`;
   $('hub-error').hidden = false;
 }
 addEventListener('keydown', (event) => {
@@ -744,6 +718,7 @@ $('ship-view').addEventListener('pointerup', () => (drag = false));
 $('ship-view').addEventListener('pointercancel', () => (drag = false));
 refreshStatus();
 persist();
+setTimeout(() => document.body.classList.add('settled-deck'), 7000);
 try {
   crewCode = sessionStorage.getItem('outer-rim-crew-code') || '';
 } catch {}
@@ -793,4 +768,5 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 
-if (params.get('panel') === 'briefing' && !homecomingInProgress) briefing();
+if (!homecomingInProgress && params.get('panel') === 'briefing') briefing();
+if (params.get('panel') === 'freeplay') freeplay();

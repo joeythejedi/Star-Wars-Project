@@ -8,28 +8,27 @@ export const yodaHero = {
   health: 90,
   attack: 23,
   combatStyle: 'saber',
-  special: 'Living Force',
-  specialDamage: 30,
+  special: 'Force Heal',
+  specialDamage: 0,
   specialText:
-    'E stills nearby enemies for four seconds and restores 25 health. Bosses resist the effect. Agile saber combat and a front-flip double jump.',
+    'E restores 20% of your maximum health. Agile saber combat and a front-flip double jump.',
   lore: 'Grand Master Yoda leads the Jedi through the Clone Wars. His Temple operations are original security and evacuation encounters before Order 66; his survival and exile remain unchanged.',
 };
 export const yodaProfile = {
   name: 'Yoda',
   short: 'Yoda',
-  portrait: 'assets/yoda.svg',
+  portrait: 'assets/portraits/yoda.jpg',
   force: true,
   health: 90,
   speed: 7.8,
   swing: 0.32,
   damage: 44,
   color: '#91ef86',
-  ability: 'Living Force',
+  ability: 'Force Heal',
   cost: 45,
   cooldown: 16,
-  abilityDescription:
-    'E: immobilize hostiles within 12 m for four seconds and recover 25 health. Bosses resist: one second of stagger. Costs 45 energy; 16-second cooldown.',
-  style: 'ATARU / LIVING FORCE',
+  abilityDescription: 'E: restore 20% of your maximum health. Costs 45 energy; 16-second cooldown.',
+  style: 'ATARU / FORCE HEAL',
 };
 export const yodaArc = {
   maps: ['jedi-temple', 'kashyyyk', 'ilum'],

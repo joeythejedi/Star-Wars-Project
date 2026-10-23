@@ -34,32 +34,32 @@ export function createSaberCombat(api) {
       hint.textContent =
         lockout > 0
           ? 'GUARD BROKEN · CREATE DISTANCE'
-          : `GUARD ${direction.toUpperCase()} · Q heavy strike · ${chain ? `CHAIN ${chain}/3` : 'LEFT CLICK light strike'}`;
+          : `GUARD ${direction.toUpperCase()} · ${chain ? `CHAIN ${chain}/3` : 'READY'}`;
     }
   }
   function mouse(dx, dy) {
     if (Math.hypot(dx, dy) < 3) return;
     direction = Math.abs(dy) > Math.abs(dx) ? 'high' : dx < 0 ? 'left' : 'right';
   }
-  function begin(heavy) {
-    const cost = heavy ? 22 : 5;
+  function begin() {
+    const cost = 5;
     if (lockout > 0 || posture < cost) {
       api.notice('STANCE EXHAUSTED · CREATE DISTANCE');
       return null;
     }
     posture -= cost;
     recovery = 0.35;
-    chain = heavy ? 0 : (chain % 3) + 1;
+    chain = (chain % 3) + 1;
     chainWindow = 1.1;
     return {
-      heavy,
+      heavy: false,
       chain,
-      duration: heavy ? 0.72 : 0.38,
-      impactAt: heavy ? 0.31 : 0.23,
-      multiplier: heavy ? 1.65 : 1 + (chain - 1) * 0.12,
-      guardDamage: heavy ? 60 : chain === 3 ? 28 : 18,
-      reach: heavy ? 3.5 : 3.1,
-      arc: heavy ? 0.4 : 0.15,
+      duration: 0.38,
+      impactAt: 0.23,
+      multiplier: 1 + (chain - 1) * 0.12,
+      guardDamage: chain === 3 ? 45 : 18,
+      reach: 3.1,
+      arc: 0.15,
     };
   }
   function attackerAt(source) {
@@ -124,11 +124,9 @@ export function createSaberCombat(api) {
       return amount * 0.9;
     }
     enemy.lastGuardedStrike = true;
-    api.notice(
-      strike.heavy ? 'HEAVY STRIKE · GUARD DAMAGED' : 'STAFF GUARD · USE A HEAVY STRIKE OR FLANK'
-    );
+    api.notice('STAFF GUARD · PARRY, FLANK OR FINISH A COMBO');
     api.pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.6, 0)), '#d7c5ff', 0.7);
-    return amount * (strike.heavy ? 0.4 : 0.12);
+    return amount * 0.12;
   }
   function updateEnemy(enemy, dt, ctx) {
     if (!meleeKinds.has(enemy.kind)) return;

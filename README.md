@@ -4,18 +4,18 @@ A laptop-first Star Wars action game centred on the Clone Wars, with sixteen her
 
 ## Fleet command
 
-Open **Fleet command** from the main menu, or visit `hub.html`. The original Venator **Dawnwatch** serves Republic characters; the Separatist cruiser **Obsidian** serves Sith, Separatist and independent characters. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station or crew member. The deck directory also opens every service directly. **Escape** returns from a panel to the deck.
+The game opens directly aboard the 3D **Venator Dawnwatch**, with Yoda leading the first story chapter. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station or crew member. **Escape** returns from a panel to the deck. There is no starting character menu.
 
-- **Briefing table:** an eight-chapter Republic fleet operation changes playable characters as the story advances, from Yoda’s Temple investigation through Anakin’s foundry assault to Rex’s final tactical relay. These are original connective events around existing missions, preserving established fates. The cruiser provides the opposing characters’ individual campaigns. Both ships link to their faction’s character-story selection.
-- **Armoury:** spend fleet credits on three ranks each of field conditioning (+12% health), weapon calibration (+8% damage) and ability drills (8% shorter hero-ability cooldown). Bonuses apply to hub-launched deployments. The same ship station now directly manages existing character-story ranks, disciplines, techniques, equipment and sector support, with its own saved points and supplies.
-- **Simulation deck:** choose an allied character, mission, route and difficulty. A briefing appears before departure. Simulations award 35 fleet credits on success without changing story outcomes; fleet chapters award 120. The transfer shuttle switches hubs without merging factions or continuities.
-- **Crew quarters:** three named crew members per ship have distinct personalities, typed conversations and remembered chat history. Offline dialogue covers controls, missions, equipment, planets and the last result. It is labelled as written, topic-based dialogue, not unrestricted AI.
+- **Next mission:** continue the fixed eight-chapter Republic fleet operation. The story assigns characters and missions, from Yoda’s Temple investigation through Anakin’s foundry assault to Rex’s final tactical relay. Difficulty is chosen before the first chapter; deployment goes straight into the mission introduction.
+- **Upgrade:** spend earned fleet credits on three ranks each of field conditioning (+12% health), weapon calibration (+8% damage) and ability drills (8% shorter cooldown). New players start with zero credits. Story victories award 120; Freeplay victories award 35. Existing character-story saves remain independent.
+- **Freeplay:** filter all characters and missions by character, boss/field mission, search text and difficulty. Choose a route before departure. Simulations do not advance the fixed story. Dark-side characters return to the **Separatist dreadnought Obsidian**. The transfer shuttle also changes decks.
+- **Crew:** talk to Republic clone sergeant **Rook**, green Twi’lek pilot **Tala Venn**, serious operations officer **Commander Varo**, and pink Togruta communications specialist **Nima Sorel**. Tala and Nima are original adult characters with playful, nonexplicit banter. Varo reads the saved fleet situation and recent outcomes. The opposing deck is a Freeplay simulator; contacts retain their allegiances. Typed conversations remember their history; hosted AI is optional and offline replies are clearly labelled.
 
 Ship departures lead into the mission’s existing planet introduction. On return, the transport docks and the selected character performs a brief success celebration or disappointed shuffle; movement interrupts it. Fleet results settle before the return animation, so skipping or revisiting the hub cannot award the result twice. A pending deployment can be resumed, or explicitly withdrawn at the briefing table. Fleet difficulty locks after the first launch; Story has unlimited retries and the other settings have 3, 2 or 1 lives.
 
 Fleet progress uses a separate `outer-rim-fleet-v1` browser save. Existing character-story chronicles and permanent consequences remain independent. Starting a new fleet operation resets its chapters and lives after an explicit in-game confirmation, retaining credits, upgrades and conversations.
 
-**Yoda** joins the roster with four 3D chapters, a small original rig, green saber, agile movement and **Living Force**: E immobilizes nearby hostiles and restores health, with shorter stagger against bosses. The new **Jedi Temple** map has a processional colonnade, twin archive galleries, bronze floor inlays, five-spire skyline and civilian archivists. Pillars, shelves and cover have matching collision bounds; objective approaches stay open.
+**Yoda** joins the roster with four 3D chapters, a small original rig, green saber, agile movement and **Force Heal**: E restores 20% of maximum health, without damaging or stunning enemies. The new **Jedi Temple** map has a processional colonnade, twin archive galleries, bronze floor inlays, five-spire skyline and civilian archivists. Pillars, shelves and cover have matching collision bounds; objective approaches stay open.
 
 ### Optional AI crew dialogue
 
@@ -27,7 +27,7 @@ The static game works without an API key. For Google AI Studio, set `GEMINI_API_
 
 ## Mission presentation
 
-3D missions now show a stage tracker and brief, skippable camera cutaways when objectives change, relays are secured, reinforcements advance or a boss enters its critical phase. Combat and mission timers pause during these shots; **Enter** or the continue button returns control. Tutorials retain their teaching flow, and checkpoint retries bypass the arrival film.
+3D missions show objective notices for five seconds and a stage tracker for three seconds on each new stage. Health and Force remain visible; controls are available through Esc. The waypoint hides when close or generally facing its target. Missions also show and brief, skippable camera cutaways when objectives change, relays are secured, reinforcements advance or a boss enters its critical phase. Combat and mission timers pause during these shots; **Enter** or the continue button returns control. Tutorials retain their teaching flow, and checkpoint retries bypass the arrival film.
 
 Relay lights have a consistent meaning: **amber** is ready, **red** is locked and **green** is secured. Completed relays flash green before settling into a steady glow. Regular relay missions progress in order, then require a final extraction authorization. Defence and elimination missions also have a final transmission or corridor confirmation; authored squad operations and boss encounters retain their own stages.
 
@@ -129,7 +129,7 @@ Story layouts use stable seeds. Freeplay launches supply a seed which varies cov
 
 ## Freeplay
 
-Open **Freeplay** from the campaign hub or `freeplay.html`. All 163 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 167 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
 ## Optional battle simulator
 
@@ -193,7 +193,7 @@ Coruscant has upper relay roofs eight metres above the lower terraces and animat
 
 The Ord Mantell freight express uses five separate cars, narrow couplings, moving scenery and periodic tunnel sections. Gaps and open edges remain dangerous. Freeplay’s **Custom 3D battle** lets any hero visit all three new theatres; Jango, Bane and Savage also introduce them through their own stories.
 
-Where there is safe room, terrain adds shootable cover, explosive barrels and hackable terminals. Destroyed cover stops blocking movement and shots. Capturing a terminal disrupts reinforcements and authorizes a short support window; on Geonosis, Anaxes, Ryloth and Felucia, a visible six-legged support walker fires its cannon. Other theatres receive supporting fire from above. Cad Bane, Jango and Savage have original local SVG portraits and distinct procedural models, alongside additional costume and face details across the roster.
+Where there is safe room, terrain adds shootable cover, explosive barrels and hackable terminals. Destroyed cover stops blocking movement and shots. Capturing a terminal disrupts reinforcements and authorizes a short support window; on Geonosis, Anaxes, Ryloth and Felucia, a visible six-legged support walker fires its cannon. Other theatres receive supporting fire from above. Cad Bane, Jango, Savage and Yoda have locally stored sourced portraits and distinct procedural models, alongside additional costume and face details across the roster.
 
 See [6.8 frontier notes](docs/release-6.8.md) for module ownership and validation.
 
@@ -201,7 +201,7 @@ See [6.8 frontier notes](docs/release-6.8.md) for module ownership and validatio
 
 Anakin’s first story operation now enters Geonosis’s Furnace Nine. Freeplay also offers the operation with Rex. Breach the blast door, stop the assembly presses through a slicing challenge, cross a collapsing bridge, defeat the IG-100 guardian and reach the gunship before the evacuation deadline. Moving presses, doors, coolant equipment and the bridge change actual collision and support surfaces.
 
-Lightsaber users have light chains and a Q heavy strike. Hold right mouse and move the mouse left, right or upward to match a melee attack’s guard direction. Heavy strikes break enemy posture; exhausting your own posture briefly breaks your guard. Existing custom control bindings remain supported.
+Lightsaber users have three-hit light chains; the third strike deals extra guard pressure. Hold right mouse and move the mouse left, right or upward to match a melee attack’s guard direction. Combos, flanking and directional parries break enemy posture; exhausting your own posture briefly breaks your guard. Existing custom control bindings remain supported.
 
 Most humanoids now use original sixteen-bone skinned geometry with articulated wrists, ankles, torso and pelvis. Grievous retains his separate four-arm rig. Coordinated escorts cover wounded leaders; outdoor reinforcement waves can arrive aboard visible transports. Cinematic staging, animated molten metal and impact camera motion complete the foundry presentation. No audio was added.
 

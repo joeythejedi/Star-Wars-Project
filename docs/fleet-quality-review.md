@@ -1,6 +1,6 @@
 # Fleet update review
 
-The fleet update is implemented locally. It has not been pushed or deployed, and no live API key is configured.
+This is the historical 6.17 review. The entry flow, crew, healing and HUD were subsequently revised; see [6.18](release-6.18.md) for the current implementation and checks. This older review used no live API key.
 
 | Requested feature | Actual implementation and review |
 | --- | --- |

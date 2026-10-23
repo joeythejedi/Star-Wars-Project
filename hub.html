@@ -18,20 +18,19 @@
         <small id="ship-faction"></small>
         <h1 id="ship-name"></h1>
       </div>
-      <label
-        >On deck
-        <select id="avatar" aria-label="Character on deck"></select></label
-      ><button id="ship-help">Controls / help</button>
+      <button id="ship-help">Controls / help</button>
     </header>
     <aside id="ship-status" class="ship-card">
       <p class="eyebrow">HOME BETWEEN THE STARS</p>
       <h2 id="welcome">Welcome aboard.</h2>
-      <p id="return-copy">Walk to a station or use the deck directory below.</p>
+      <p id="return-copy">
+        WASD · walk &nbsp; Drag · look &nbsp; F · interact<br />Next mission is at the blue table
+        ahead.
+      </p>
       <p id="balance"></p>
       <p id="storage-note" role="status"></p>
     </aside>
     <p id="interact-prompt" hidden></p>
-    <nav id="deck-directory" aria-label="Ship stations"></nav>
     <dialog id="ship-dialog" aria-labelledby="dialog-heading">
       <header>
         <div>
@@ -45,7 +44,7 @@
     <div id="ship-transition" role="status" aria-live="polite" hidden>
       <p class="eyebrow">FLEET TRANSFER</p>
       <h2>Crossing to the other command ship…</h2>
-      <p>The two hubs have separate mission rosters. Transfers are a simulation convenience.</p>
+      <p>Freeplay retains each character’s era and continuity.</p>
     </div>
     <p id="hub-error" hidden role="alert"></p>
     <script type="module" src="hub.js"></script>

@@ -20,7 +20,7 @@ const stages = {
   ],
   guardian: [
     'Defeat the furnace guardian',
-    'Break its guard with heavy strikes, parry its staff, or shoot the cooling controls to vent the arena.',
+    'Pressure its guard with three-hit combos, parry its staff, or shoot the cooling controls to vent the arena.',
   ],
   escape: [
     'Reach the gunship',

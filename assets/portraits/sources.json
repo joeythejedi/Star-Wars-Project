@@ -99,5 +99,33 @@
     "width": 960,
     "height": 960,
     "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence established. Original file retained unmodified."
+  },
+  {
+    "hero": "yoda",
+    "file": "assets/portraits/yoda.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/20.imageset/20.jpg",
+    "sha256": "7793394eea0f79f1d44f2643555c51727b61ba7c2a55c37707e8e16ca5b71e78",
+    "rights": "Star Wars imagery belongs to its respective owners. Community artwork retains the credit shown on the original card. No open reuse licence established."
+  },
+  {
+    "hero": "jango",
+    "file": "assets/portraits/jango.jpg",
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/69.imageset/69.jpg",
+    "sha256": "794f35c81d808ea022145e689b570d90bc3ee0b3592e32eefae96d6400f16ec1",
+    "rights": "Star Wars imagery belongs to its respective owners. Community artwork retains the credit shown on the original card. No open reuse licence established."
+  },
+  {
+    "hero": "cadbane",
+    "file": "assets/portraits/cadbane.png",
+    "source": "https://github.com/swccgpc/swccg-vkit-images/blob/7c5c24e92b4504ae609b9a285e031d9e1522ddde/cards/standard/Cad%20Bane/image.png",
+    "sha256": "ef4c3fbac623a6e90fb92d537f297f5203412a9f43d16830c5a5ed3b47c7e311",
+    "rights": "Star Wars imagery belongs to its respective owners. Community artwork retains the credit shown on the original card. No open reuse licence established."
+  },
+  {
+    "hero": "savage",
+    "file": "assets/portraits/savage.png",
+    "source": "https://github.com/swccgpc/swccg-vkit-images/blob/7c5c24e92b4504ae609b9a285e031d9e1522ddde/cards/standard/Savage%20Opress/image.png",
+    "sha256": "95ac2cb78d728333b921089e3e146b53734992798d56b64b11fcd22d9788715c",
+    "rights": "Star Wars imagery belongs to its respective owners. Community artwork retains the credit shown on the original card. No open reuse licence established."
   }
 ]

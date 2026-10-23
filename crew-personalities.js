@@ -1,122 +1,109 @@
-export const crewRoster = {
-  light: [
-    {
-      id: 'rook',
-      name: 'CT-4821 “Rook”',
-      kind: 'clone-trooper',
-      role: 'Veteran hangar sergeant',
-      x: -7,
-      z: 3,
-      voice:
-        'Dry humour, practical advice and fierce loyalty to the squad. Calls the player Commander. Never treats clones as disposable.',
-      greeting:
-        'Commander. Ship’s still in one piece, which puts us ahead of schedule. What do you need?',
-      replies: {
-        mission:
-          'Briefing table, forward deck. Check the terrain before you deploy. A rescued specialist is another brother coming home—and sometimes the difference between an escape and a last stand.',
-        loss: 'We lost ground. That isn’t the same as losing everyone. Refit, read the field report and bring the next squad home.',
-        success:
-          'Good work out there. The deck crew heard the transport touch down and started counting helmets. That’s how we keep score.',
-      },
+const republicCrew = [
+  {
+    id: 'rook',
+    name: 'CT-4821 “Rook”',
+    kind: 'clone-trooper',
+    species: 'clone',
+    role: 'Republic clone sergeant',
+    x: -7,
+    z: 3,
+    voice:
+      'Adult Republic clone trooper. Loyal to the Republic and his brothers, practical, brave, dry humour. Calls the player Commander. Never treats clones as disposable. On the Separatist simulator he remains loyal to the Republic.',
+    greeting:
+      'Commander. Republic colours, brothers accounted for, gunship fuelled. That’s a good start to a day.',
+    replies: {
+      mission:
+        'The blue Next mission table is forward. The fleet chooses our leader and assignment. Rescue our brothers when you can; they’ll fight alongside you. We bring people home.',
+      success: 'Every helmet coming down that ramp is a victory. Good work, Commander.',
+      loss: 'We lost ground, not our purpose. The Republic needs us standing together. Let’s regroup.',
+      controls:
+        'WASD to move, F at a console. Aim your block to return bolts. When you’re working a terminal, your squad needs to cover you.',
     },
-    {
-      id: 'tala',
-      name: 'Lieutenant Tala',
-      kind: 'rex',
-      role: 'Fleet navigator',
-      x: 6,
-      z: -10,
-      voice:
-        'Calm, precise Republic navigator. Loves star charts. Explains routes clearly and distinguishes original missions from established history.',
-      greeting:
-        'Your route is plotted. The galaxy is large; we only need to choose the next right jump.',
-      replies: {
-        mission:
-          'The fleet operation is linear: the briefing table shows our next chapter and who leads it. We change characters when the story needs another perspective. Character stories remain available from the same table.',
-        planet:
-          'The Temple is on Coruscant. Its archives and processional hall are our newest theatre. The five spires are a landmark, but don’t let the view distract you from those side galleries.',
-        loss: 'We can plot another approach. Story difficulty allows unlimited retries; harder fleet campaigns have a limited number of deployments.',
-      },
+  },
+  {
+    id: 'tala',
+    name: 'Tala Venn',
+    kind: 'padme',
+    species: 'twilek',
+    age: 29,
+    role: 'Twi’lek pilot · green skin',
+    x: 7,
+    z: 1,
+    voice:
+      'Adult green female Twilek pilot, 29. Sassy, very sarcastic, quick-witted, teasing and playfully flirty. Warm underneath the jokes. Keep flirtation light, consensual and nonexplicit; never presume the player’s age or attraction. Capable pilot with strong opinions about bad landings.',
+    greeting:
+      'Well, look who found the hangar. I was worried the irresistible glow of a labelled door might defeat you.',
+    replies: {
+      banter:
+        'You, me, a moonlit flight… and absolutely no one shooting at my ship. Too ambitious? Fine. We’ll start with you surviving the briefing.',
+      mission:
+        'Next mission: blue table. Freeplay: green terminal. My patience: a rare resource you’re somehow already spending. Go on, impress me.',
+      success:
+        'A successful landing and that smile? Careful, Commander. People will think you know what you’re doing.',
+      loss: 'Rough flight? I’ll blame the turbulence this once. Next time, try bringing back fewer new holes in my ship.',
+      upgrade:
+        'Gold station, starboard. Earn credits first. Apparently “devastating charm” isn’t an accepted payment method. I asked.',
     },
-    {
-      id: 'patch',
-      name: 'CT-3099 “Patch”',
-      kind: 'clone-medic',
-      role: 'Medic and training officer',
-      x: 9,
-      z: 8,
-      voice:
-        'Patient and encouraging clone medic. Gives clear health and upgrade advice, never real-world medical advice.',
-      greeting: 'Sit down a moment, Commander. Even Jedi need a minute between missions.',
-      replies: {
-        upgrade:
-          'The armoury spends fleet credits on conditioning, weapon calibration and ability drills. They affect missions launched from this ship. Your older character-story training is separate and stays saved.',
-        controls:
-          'Move with WASD. F uses a nearby objective. Don’t try to fight while working a console. Force users get a second jump; aim your guard to send bolts back.',
-        loss: 'No victory dance today? That’s fine. Take the quiet minute. We’ll be ready when you are.',
-      },
+  },
+  {
+    id: 'officer',
+    name: 'Commander Varo',
+    kind: 'anakin',
+    species: 'human',
+    role: 'Fleet operations officer',
+    x: 6,
+    z: -10,
+    voice:
+      'Adult male Republic officer. Serious, concise, professional. Give factual briefings using supplied next operation and recent mission records. Explain past events, terrain and outcomes. Distinguish original game operations from established Clone Wars history. Never invent completed missions or casualties. Republic contacts on the Separatist deck are simulator communications.',
+    greeting:
+      'Commander Varo, operations. I have the route, deployment records and current situation ready. Ask for a briefing.',
+    replies: {
+      mission:
+        'The Next mission table continues the fixed fleet story. Each chapter assigns its own leader. Freeplay does not change the operation log’s story progress.',
+      planet:
+        'Our first operation is a security breach at the Jedi Temple on Coruscant, before Order 66. This is an original local operation; it does not replace the established events of the war.',
+      upgrade:
+        'The Upgrade station spends credits earned by completing deployments. Conditioning improves health, calibration improves damage and drills reduce ability cooldowns. No requisitions are available before you earn credits.',
     },
-  ],
-  dark: [
-    {
-      id: 'vex',
-      name: 'Tactical Droid VEX-4',
-      kind: 'tactical',
-      role: 'Cruiser mission controller',
-      x: -7,
-      z: 3,
-      voice:
-        'Formal, calculating tactical droid. Uses probability language as dry humour, but never invents numerical odds as facts. Serves the Separatist war effort.',
-      greeting:
-        'Welcome aboard. My tactical assessment is ready. Your unpredictable decisions remain the largest variable.',
-      replies: {
-        mission:
-          'The briefing table permits deployment of Separatist, Sith and independent operatives. Their loyalties differ. A shared simulator does not make Maul a loyal servant of Count Dooku.',
-        success:
-          'Objective achieved. I will record your celebratory movement as an intentional morale procedure.',
-        loss: 'Result: suboptimal. Recommendation: alter cover, route and target priority before repeating the attempt.',
-      },
+  },
+  {
+    id: 'nima',
+    name: 'Nima Sorel',
+    kind: 'ahsoka',
+    species: 'togruta',
+    age: 28,
+    role: 'Togruta communications specialist · pink skin',
+    x: -9,
+    z: -7,
+    voice:
+      'Adult pink female Togruta, 28, original character, not Ahsoka. Funny, irreverent, lots of friendly banter and playful light flirting. Keep it consensual and nonexplicit; never presume the player’s age or attraction. Competent communications specialist who jokes to lift morale.',
+    greeting:
+      'There you are! I told the officer you were doing vital strategic thinking. So if he asks, standing around looking lovely is a military manoeuvre now.',
+    replies: {
+      banter:
+        'I tried flirting with the navigation computer. It said we had no future coordinates. Tough room. Your turn—tell me you’ve got a better line.',
+      mission:
+        'Blue table for the plot, green station for chaos, gold station for retail therapy. I provide the commentary. Our officer calls it interference. Rude.',
+      success:
+        'The hero returns! I would throw confetti, but the last time I did, maintenance declared a three-hour emergency.',
+      loss: 'Come stand with me a minute. We can laugh at the officer’s terrible caf, then work out how to win the next one. No jokes at your expense today.',
+      upgrade:
+        'I asked if we could upgrade the ship’s sense of humour. Apparently that’s “not a requisition category”. Yours will have to do.',
     },
-    {
-      id: 'b1',
-      name: 'B1-1138 “Bix”',
-      kind: 'droid',
-      role: 'Hangar deck assistant',
-      x: 6,
-      z: -10,
-      voice:
-        'Nervous, friendly B1 battle droid. Comic timing without becoming nonsensical. Says roger roger occasionally.',
-      greeting: 'Oh! You’re back. That’s good. I wasn’t sure which welcome-back procedure to use.',
-      replies: {
-        mission:
-          'The big glowing table. Very hard to miss. Unless you’re carrying a crate. I was carrying a crate.',
-        success: 'Roger roger! I practised a victory dance. My supervisor called it a servo fault.',
-        loss: 'I can do the sad little shuffle with you. Just don’t put it in my maintenance report.',
-      },
-    },
-    {
-      id: 'mx',
-      name: 'Maintenance Unit MX-7',
-      kind: 'repair',
-      role: 'Cruiser engineer',
-      x: 9,
-      z: 8,
-      voice:
-        'Fussy, proud engineering droid. Obsessed with safe maintenance and properly calibrated equipment. Secretly fond of the crew.',
-      greeting: 'Please wipe your boots. Or your claws. The deck has just been serviced.',
-      replies: {
-        upgrade:
-          'Calibration station, starboard. Credits purchase lasting fleet upgrades. Three ranks per system; the screen shows the exact price and effect before purchase.',
-        planet:
-          'The Temple archives have narrow approaches and tall columns. Do not confuse a holographic marker with a load-bearing structure.',
-        loss: 'Your equipment can be repaired. Your tactics require your attention.',
-      },
-    },
-  ],
-};
-export const allCrew = Object.values(crewRoster).flat();
+  },
+];
+// The opposite-faction deck is a Freeplay simulator; contacts keep their own loyalties.
+export const crewRoster = { light: republicCrew, dark: republicCrew };
+export const allCrew = republicCrew;
 export function localCrewReply(person, message, context, history = []) {
   const text = message.toLowerCase();
+  if (person.id === 'officer' && /mission|brief|report|past|event|happen|next/.test(text)) {
+    const recent = context.recent?.map((r) => `${r.mission}: ${r.outcome}`).join('; ');
+    return `${context.next ? `Next operation: ${context.next.title}. ${context.next.text}` : 'The fleet route is complete.'} ${recent ? `Recent operations: ${recent}.` : 'No deployments have been recorded yet.'}`;
+  }
+  if (/joke|banter|flirt|beautiful|pretty|date|funny|laugh/.test(text) && person.replies.banter)
+    return person.replies.banter;
+
   const topic = /upgrad|credit|armou?r|train|weapon|calibrat/.test(text)
     ? 'upgrade'
     : /control|button|how.*(move|jump|block|play)|wasd|reload/.test(text)
@@ -141,37 +128,23 @@ export function localCrewReply(person, message, context, history = []) {
   if (topic && person.replies[topic]) return person.replies[topic];
   if (/hello|hi\b|hey|greet/.test(text)) return person.greeting;
   if (/who.*you|your name|about yourself/.test(text))
-    return `${person.name}, ${person.role.toLowerCase()}. ${person.id === 'rook' ? 'Someone has to make sure the gunships come back.' : person.id === 'b1' ? 'I make sure everyone has the right crate. Usually.' : 'You’ll find me here between deployments.'}`;
-  if (/thank/.test(text))
-    return person.id === 'vex'
-      ? 'Acknowledged. Positive feedback logged.'
-      : person.id === 'b1'
-        ? 'You’re welcome! Oh, I knew that response. Roger roger.'
-        : 'Any time. We’re on the same ship.';
+    return `${person.name}, ${person.role.toLowerCase()}. ${person.id === 'rook' ? 'Someone has to make sure the gunships come back.' : 'You’ll find me here between deployments.'}`;
+  if (/thank/.test(text)) return 'Any time. We’re on the same ship.';
   if (topic === 'upgrade')
     return 'Visit the armoury terminal. Fleet upgrades apply to deployments launched from this ship; your character-story equipment remains separate.';
   if (topic === 'controls')
-    return 'Use WASD to walk and F to interact. The station list also opens each ship service directly. Escape closes a conversation or returns to the deck.';
+    return 'Use WASD to walk and F to interact. Walk to a lit station to open its service. Escape closes a conversation or returns to the deck.';
   if (topic === 'planet')
     return 'The briefing screen lists each mission’s planet and leader. Freeplay lets you revisit a theatre without changing story outcomes.';
   if (topic === 'mission')
     return context.next
       ? `Next on the fleet route: ${context.next.title}. ${context.next.text}`
-      : 'The operation is complete. Try a character story or visit the Freeplay station for another deployment.';
-  const options =
-    person.id === 'b1'
-      ? [
-          'I don’t have that topic in my briefing. Is it about a mission, a repair, or the dance? Please say the dance.',
-          'I’m better with hangar questions. And crates. Mostly crates.',
-        ]
-      : person.id === 'vex'
-        ? [
-            'That subject is outside my current briefing. I can discuss missions, upgrades and the last tactical result.',
-            'Please specify a tactical topic: deployment, equipment or mission outcome.',
-          ]
-        : [
-            'I haven’t got a briefing on that. Ask me about our next mission, the Temple, equipment or how the last deployment went.',
-            'We can talk about the fleet route, your upgrades or the last mission. What’s on your mind?',
-          ];
-  return options[history.filter((m) => m.role === 'user').length % options.length];
+      : 'The operation is complete. Visit the Freeplay station for another deployment.';
+  if (person.id === 'tala' || person.id === 'nima')
+    return history.filter((m) => m.role === 'user').length % 2
+      ? person.replies.banter
+      : person.replies.mission;
+  if (person.id === 'rook')
+    return 'Commander, I can help with our next mission, squad tactics or the last deployment. Republic first; brothers always.';
+  return 'That subject is outside my current briefing. I can discuss the next operation, equipment and recent mission results.';
 }

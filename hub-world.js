@@ -4,20 +4,21 @@ import { createActor, animateActor } from './geonosis-actors.js';
 import { updateCharacterSkin } from './character-skin.js';
 import { buildRepublicGunship } from './fleet-models.js';
 import { consolidateRig } from './frontlines-models.js';
+import { createCrewActor } from './ship-crew-models.js';
 import { crewRoster } from './crew-personalities.js';
 
 export const hubStations = [
   {
     id: 'briefing',
-    name: 'Briefing table',
-    detail: 'Fleet story & character deployments',
+    name: 'Next mission',
+    detail: 'Continue the story',
     x: 0,
     z: -12,
     color: '#8cdbf3',
   },
   {
     id: 'armoury',
-    name: 'Armoury',
+    name: 'Upgrade',
     detail: 'Permanent fleet upgrades',
     x: 13,
     z: 8,
@@ -25,8 +26,8 @@ export const hubStations = [
   },
   {
     id: 'freeplay',
-    name: 'Simulation deck',
-    detail: 'Choose any allied mission',
+    name: 'Freeplay',
+    detail: 'All characters · all missions',
     x: -13,
     z: 8,
     color: '#9bd5ba',
@@ -262,14 +263,50 @@ export function createHubWorld(canvas, side, hero, onNear) {
         station.globe = globe;
       }
   }
+  // Low consoles furnish the walls without crossing the routes to services or crew.
+  for (const side of [-1, 1]) {
+    for (const z of [-9, 7, 20]) {
+      solid(metal, 2.2, 1.3, 2.8, side * 21, 0.65, z);
+      const screen = box(
+        architecture,
+        material(dark ? '#80cead' : '#73b7de', {
+          emissive: dark ? '#26745b' : '#245b84',
+          emissiveIntensity: 0.8,
+        }),
+        [0.035, 0.48, 1.8],
+        [side * 19.87, 1.35, z]
+      );
+      screen.rotation.z = -side * 0.2;
+      for (let i = 0; i < 4; i++)
+        box(architecture, light, [0.04, 0.018, 0.22], [side * 19.8, 1.02, z - 0.6 + i * 0.4]);
+    }
+  }
+  // Flush deck markings guide the first walk to the story table.
+  for (let z = 5; z > -9; z -= 3) {
+    const arrow = new THREE.Shape();
+    arrow.moveTo(-0.2, 0.25);
+    arrow.lineTo(0, -0.18);
+    arrow.lineTo(0.2, 0.25);
+    arrow.lineTo(0, 0.05);
+    arrow.closePath();
+    const marker = mesh(
+      new THREE.ShapeGeometry(arrow),
+      new THREE.MeshBasicMaterial({ color: dark ? '#8abfa1' : '#83b7d1', side: THREE.DoubleSide }),
+      architecture,
+      0,
+      0.025,
+      z
+    );
+    marker.rotation.x = Math.PI / 2;
+  }
   consolidateRig(architecture);
   const actor = createActor(hero, scene);
   actor.root.position.set(0, 0, 10);
   if (actor.weapon) actor.weapon.visible = false;
   if (actor.offhand) actor.offhand.visible = false;
-  actor.root.rotation.y = Math.PI;
+  actor.root.rotation.y = 0;
   const crew = crewRoster[side].map((person) => {
-    const unit = createActor(person.kind, scene);
+    const unit = createCrewActor(person, scene);
     unit.weapon && (unit.weapon.visible = false);
     unit.root.position.set(person.x, 0, person.z);
     unit.root.rotation.y = Math.PI;
@@ -366,12 +403,12 @@ export function createHubWorld(canvas, side, hero, onNear) {
       onNear(next);
     }
     const target = p.clone().add(new THREE.Vector3(0, 1.2, 0));
-    const desired = p.clone().add(new THREE.Vector3(Math.sin(yaw) * 12, 9, Math.cos(yaw) * 12));
+    const desired = p.clone().add(new THREE.Vector3(Math.sin(yaw) * 9, 5.6, Math.cos(yaw) * 9));
     camera.position.lerp(desired, 1 - Math.exp(-dt * 5));
     camera.lookAt(target);
     renderer.render(scene, camera);
   }
-  camera.position.set(0, 9, 22);
+  camera.position.set(0, 5.6, 19);
   camera.lookAt(0, 1.2, 10);
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
