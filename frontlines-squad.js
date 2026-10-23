@@ -23,10 +23,10 @@ export function createSquad(scene, api) {
     const right = new THREE.Vector3(Math.cos(heading), 0, -Math.sin(heading)),
       forward = new THREE.Vector3(-Math.sin(heading), 0, -Math.cos(heading));
     return right
-      .multiplyScalar([-3.5, 3.5, -5][index])
-      .addScaledVector(forward, [1.5, 1.5, -1][index]);
+      .multiplyScalar([-3.5, 3.5, -5][index % 3])
+      .addScaledVector(forward, [1.5, 1.5, -1][index % 3] - Math.floor(index / 3) * 3);
   }
-  function reset(hero, enabled, companion = null) {
+  function reset(hero, enabled, companion = null, count = 3) {
     for (const unit of members) api.dispose(unit);
     members.length = 0;
     order = 'follow';
@@ -36,7 +36,7 @@ export function createSquad(scene, api) {
     if (panel.hidden) return;
     const [name, kind] = detachments[hero];
     title = name;
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < count; i++) {
       const unit = createActor(i === 0 && companion ? companion : kind, scene);
       const point = api.arrival(api.player().clone().add(formation(i, api.heading())));
       unit.root.position.copy(point);
@@ -196,6 +196,22 @@ export function createSquad(scene, api) {
   }
   return {
     members,
+    enlist(unit) {
+      if (members.includes(unit) || members.length >= 5) return false;
+      Object.assign(unit, { ally: true, hp: 90, maxHp: 90, cooldown: 0.5, down: false });
+      unit.root.visible = true;
+      unit.body.rotation.x = 0;
+      members.push(unit);
+      draw();
+      return true;
+    },
+    recruit(kind, name, position) {
+      const unit = createActor(kind, scene);
+      unit.name = name;
+      unit.root.position.copy(position);
+      this.enlist(unit);
+      return unit;
+    },
     reset,
     command,
     harm,

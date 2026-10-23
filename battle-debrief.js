@@ -37,6 +37,16 @@ export function renderBattleDebrief(root, battle) {
   if (stats.parries >= 3) commendations.push('Parry specialist');
   if (stats.precisionHits >= 3) commendations.push('Precision shooter');
   root.append(title, table);
+  if (battle.consequences?.length) {
+    const consequences = document.createElement('ul');
+    consequences.className = 'debrief-consequences';
+    for (const text of battle.consequences) {
+      const item = document.createElement('li');
+      item.textContent = text;
+      consequences.append(item);
+    }
+    root.append(consequences);
+  }
   if (commendations.length) {
     const badges = document.createElement('p');
     badges.className = 'commendations';

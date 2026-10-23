@@ -1,13 +1,15 @@
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 import { overlapsBody } from './frontlines-collision.js';
+import { createNavigator } from './frontlines-terrain.js';
+import { wildlifeProfile, buildWildlife } from './frontlines-wildlife.js';
 
 const populations = {
   'geonosis-foundry': ['Assembly service droid', 'droid'],
   coruscant: ['Coruscant commuter', 'civilian'],
   venator: ['Hangar technician', 'worker'],
   'ord-mantell-train': ['Freight crew', 'worker'],
-  geonosis: ['Geonosian worker', 'worker'],
+  geonosis: ['Assembly service droid', 'droid'],
   felucia: ['Felucian marsh grazer', 'grazer'],
   kashyyyk: ['Wookiee villager', 'wookiee'],
   ryloth: ['Twi’lek civilian', 'twilek'],
@@ -27,7 +29,7 @@ const populations = {
   saleucami: ['Homestead settler', 'civilian'],
   anaxes: ['Shipyard engineer', 'worker'],
   utapau: ['Pau’an dock worker', 'tall'],
-  malastare: ['Dug maintenance worker', 'critter'],
+  malastare: ['Circuit technician', 'worker'],
   mustafar: ['Mining service droid', 'droid'],
   'invisible-hand': ['Non-combat service droid', 'droid'],
 };
@@ -118,27 +120,34 @@ function buildBystander(scene, kind, index) {
 }
 export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
   const [name, kind] = populations[planet.id] || ['Local worker', 'worker'];
+  const fauna = wildlifeProfile(planet.id);
   let seed = [...planet.id].reduce((n, c) => n * 7 + c.charCodeAt(0), 17) >>> 0;
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
-  const staticBlocked = (x, z, r = 0.35) =>
+  const staticBlocked = (x, z, r = 0.4) =>
     obstacles.some((o) => !o.ambient && overlapsBody(o, x, z, r, 0, 2.3));
+  const anchors = [layout.spawn, layout.exit, layout.uplink, ...layout.nodes];
   const safe = (x, z) =>
     Math.abs(x) < 45 &&
     z > -50 &&
     z < 39 &&
-    terrain.floorAt(x, z, 0.5) !== null &&
+    terrain.floorAt(x, z, 0.6) !== null &&
     !staticBlocked(x, z);
+  const awayFromObjectives = (x, z) => anchors.every(([a, b]) => Math.hypot(a - x, b - z) > 4);
+  const navigation = createNavigator(terrain.floorAt, staticBlocked);
   const civilians = [];
-  for (let i = 0; i < 6; i++) {
+  let clock = 0,
+    routeClock = 0,
+    interaction = null;
+  const noises = [];
+  for (let i = 0; i < (fauna ? 9 : 6); i++) {
+    const animal = !!fauna && (i >= 4 || ['grazer', 'critter'].includes(kind));
     let point = null;
-    for (let attempt = 0; attempt < 180; attempt++) {
+    for (let attempt = 0; attempt < 200; attempt++) {
       const x = -40 + random() * 80,
         z = -46 + random() * 80;
       if (
         safe(x, z) &&
-        [layout.spawn, layout.exit, layout.uplink, ...layout.nodes].every(
-          ([a, b]) => Math.hypot(a - x, b - z) > 5
-        ) &&
+        awayFromObjectives(x, z) &&
         civilians.every((c) => Math.hypot(c.home.x - x, c.home.z - z) > 2)
       ) {
         point = new THREE.Vector3(x, 0, z);
@@ -146,121 +155,252 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       }
     }
     if (!point) continue;
-    const rig = buildBystander(scene, kind, i),
-      collider = {
-        x: point.x,
-        z: point.z,
-        w: 0.23,
-        d: 0.23,
-        h: ['tall', 'wookiee'].includes(kind)
-          ? 2.8
-          : ['grazer', 'critter', 'droid'].includes(kind)
-            ? 1
-            : 2.1,
-        ambient: true,
-      };
-    rig.root.position.copy(point);
+    const rig = animal ? buildWildlife(scene, fauna) : buildBystander(scene, kind, i);
+    const collider = {
+      x: point.x,
+      z: point.z,
+      w: 0.3,
+      d: 0.3,
+      h: animal ? 1.2 : 2.8,
+      ambient: true,
+    };
     obstacles.push(collider);
+    rig.root.position.copy(point);
     civilians.push({
       ...rig,
       home: point.clone(),
       target: point.clone(),
       collider,
+      animal,
+      name: animal ? fauna[0] : name,
       mood: 'idle',
-      timer: 2 + random() * 3,
+      timer: 1 + random() * 3,
       phase: random() * 6,
-      name,
+      alarmUntil: 0,
+      rethink: 0,
+      stuck: 0,
+      helped: false,
+      progress: 0,
     });
   }
-  function move(c, dx, dz) {
-    const p = c.root.position;
-    if (safe(p.x + dx, p.z)) p.x += dx;
-    if (safe(p.x, p.z + dz)) p.z += dz;
-    c.collider.x = p.x;
-    c.collider.z = p.z;
+  function protectedFrom(point, threat) {
+    const delta = threat.clone().sub(point),
+      length = delta.length();
+    if (!length) return false;
+    for (let t = 0.5; t < length - 0.5; t += 0.5) {
+      const x = point.x + (delta.x * t) / length,
+        z = point.z + (delta.z * t) / length;
+      if (staticBlocked(x, z, 0.05)) return true;
+    }
+    return false;
+  }
+  function shelter(c, threat) {
+    let best = null,
+      score = -Infinity;
+    // Sample actual back faces of cover as well as open escape positions.
+    const candidates = obstacles
+      .filter(
+        (o) =>
+          !o.ambient &&
+          !o.disabled &&
+          o.h > 1 &&
+          Math.hypot(o.x - c.root.position.x, o.z - c.root.position.z) < 16
+      )
+      .slice(0, 28)
+      .map((o) => {
+        const d = new THREE.Vector3(o.x - threat.x, 0, o.z - threat.z).normalize();
+        return new THREE.Vector3(o.x + d.x * (o.w + 1.1), 0, o.z + d.z * (o.d + 1.1));
+      });
+    for (let i = 0; i < 18; i++) {
+      const a = random() * Math.PI * 2,
+        r = 5 + random() * 10;
+      candidates.push(
+        c.root.position.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r))
+      );
+    }
+    for (const p of candidates) {
+      if (!safe(p.x, p.z) || !awayFromObjectives(p.x, p.z)) continue;
+      const value =
+        p.distanceTo(threat) -
+        p.distanceTo(c.root.position) * 0.35 +
+        (protectedFrom(p, threat) ? 18 : 0);
+      if (value > score) {
+        best = p;
+        score = value;
+      }
+    }
+    if (best) c.target.copy(best);
+    c.mood = 'fleeing';
+    c.rethink = 2;
+  }
+  function noise(point, radius = 22) {
+    // Coalesce automatic fire rather than allocating an event for every bolt.
+    const nearby = noises.find((n) => n.point.distanceTo(point) < 5);
+    if (nearby) {
+      nearby.until = clock + 1;
+      nearby.radius = Math.max(radius, nearby.radius);
+    } else {
+      if (noises.length >= 12) noises.shift();
+      noises.push({ point: point.clone(), radius, until: clock + 1 });
+    }
+  }
+  function reset() {
+    noises.length = 0;
+    clock = routeClock = 0;
+    interaction = null;
+    navigation.clear();
+    for (const c of civilians) {
+      // Other battlefield controllers may have placed machinery since construction.
+      if (!safe(c.home.x, c.home.z)) {
+        const alternate = anchors
+          .flatMap(([x, z]) => [
+            [x + 6, z],
+            [x - 6, z],
+            [x, z + 6],
+            [x, z - 6],
+          ])
+          .find(([x, z]) => safe(x, z) && awayFromObjectives(x, z));
+        if (alternate) c.home.set(alternate[0], 0, alternate[1]);
+      }
+      c.root.visible = safe(c.home.x, c.home.z);
+      c.root.position.copy(c.home);
+      c.target.copy(c.home);
+      c.body.position.y = 0;
+      c.body.rotation.x = 0;
+      c.mood = 'idle';
+      c.timer = 1;
+      c.alarmUntil = 0;
+      c.helped = false;
+      c.progress = 0;
+      c.collider.disabled = !c.root.visible;
+      c.collider.x = c.home.x;
+      c.collider.z = c.home.z;
+    }
+  }
+  function update(dt, player, enemies, combat = false) {
+    clock += dt;
+    routeClock -= dt;
+    if (routeClock <= 0) {
+      navigation.clear();
+      routeClock = 3;
+    }
+    if (combat) noise(player, 20);
+    for (let i = noises.length - 1; i >= 0; i--) if (noises[i].until < clock) noises.splice(i, 1);
+    for (const c of civilians) {
+      if (!c.root.visible) continue;
+      c.timer -= dt;
+      c.rethink -= dt;
+      const p = c.root.position;
+      const enemy = enemies.find((e) => !e.dead && e.root.position.distanceTo(p) < 8);
+      const heard = noises.find((n) => n.point.distanceTo(p) < n.radius);
+      const startled = c.animal && player.distanceTo(p) < 3;
+      const threat = enemy?.root.position || heard?.point || (startled ? player : null);
+      if (threat) {
+        c.alarmUntil = clock + 10;
+        if (c.rethink <= 0 && (c.mood !== 'hiding' || !protectedFrom(p, threat)))
+          shelter(c, threat);
+      }
+      if (c.mood === 'hiding' && clock > c.alarmUntil) {
+        c.mood = 'returning';
+        c.target.copy(c.home);
+        c.timer = 4;
+      }
+      if (c.mood === 'idle' && c.timer <= 0) {
+        const leader = c.animal ? civilians.find((other) => other.animal && other !== c) : null;
+        const center =
+          leader && leader.root.position.distanceTo(c.home) < 9 ? leader.root.position : c.home;
+        const x = center.x + (random() - 0.5) * 6,
+          z = center.z + (random() - 0.5) * 6;
+        if (safe(x, z) && awayFromObjectives(x, z)) c.target.set(x, 0, z);
+        c.timer = 4 + random() * 5;
+      }
+      const distance = p.distanceTo(c.target);
+      if (distance > 0.45 && c.mood !== 'hiding') {
+        const direction = navigation.direction(p, c.target),
+          speed = c.mood === 'fleeing' ? (c.animal ? 4.8 : 3.6) : 0.85;
+        const before = p.clone(),
+          step = dt * speed;
+        if (safe(p.x + direction.x * step, p.z)) p.x += direction.x * step;
+        if (safe(p.x, p.z + direction.z * step)) p.z += direction.z * step;
+        c.root.rotation.y = Math.atan2(-direction.x, -direction.z);
+        c.phase += dt * (c.mood === 'fleeing' ? 14 : 5);
+        c.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(c.phase + (i % 2) * Math.PI) * 0.48));
+        c.stuck = p.distanceToSquared(before) < 0.000001 ? c.stuck + dt : 0;
+        if (c.stuck > 2) {
+          c.target.copy(p);
+          c.mood = 'hiding';
+          c.stuck = 0;
+          c.alarmUntil = Math.max(c.alarmUntil, clock + 3);
+        }
+      } else if (c.mood === 'fleeing') c.mood = 'hiding';
+      else if (c.mood === 'returning') c.mood = 'idle';
+      c.body.rotation.x =
+        c.mood === 'hiding'
+          ? 0.22
+          : c.animal && distance < 0.5
+            ? Math.sin(clock * 1.4 + c.phase) * 0.12
+            : 0;
+      c.body.position.y = c.mood === 'hiding' ? -0.16 : 0;
+      c.collider.x = p.x;
+      c.collider.z = p.z;
+    }
+  }
+  function assist(dt, player, working, busy = false) {
+    const c =
+      !busy &&
+      civilians.find(
+        (c) =>
+          !c.animal &&
+          c.root.visible &&
+          !c.helped &&
+          player.distanceTo(c.root.position) < 2.8 &&
+          clock > c.alarmUntil
+      );
+    if (interaction && interaction !== c) interaction.progress = 0;
+    interaction = c || null;
+    if (!c) return null;
+    c.target.copy(c.root.position);
+    c.progress = working ? Math.min(1.5, c.progress + dt) : 0;
+    if (c.progress >= 1.5) {
+      c.helped = true;
+      c.mood = 'hiding';
+      c.alarmUntil = clock + 99999;
+      return { complete: true, name: c.name };
+    }
+    return {
+      prompt: `Hold F · secure ${c.name.toLowerCase()} · ${Math.floor((c.progress / 1.5) * 100)}%`,
+    };
   }
   return {
     civilians,
-    reset() {
-      for (const c of civilians) {
-        c.root.position.copy(c.home);
-        c.target.copy(c.home);
-        c.mood = 'idle';
-        c.timer = 1;
-        c.collider.x = c.home.x;
-        c.collider.z = c.home.z;
-      }
+    reset,
+    update,
+    noise,
+    assist,
+    get rescued() {
+      return civilians.filter((c) => c.helped).length;
     },
-    update(dt, player, enemies, combat = false) {
-      for (const c of civilians) {
-        c.timer -= dt;
-        const p = c.root.position,
-          near = player.distanceTo(p),
-          threat =
-            near < 5 ||
-            (combat && near < 20) ||
-            enemies.some((e) => !e.dead && e.root.position.distanceTo(p) < 6);
-        if (threat && c.mood !== 'hiding' && (c.mood !== 'fleeing' || c.timer <= 0)) {
-          let best = null,
-            score = -Infinity;
-          for (let attempt = 0; attempt < 24; attempt++) {
-            const a = random() * Math.PI * 2,
-              r = 6 + random() * 9,
-              x = p.x + Math.cos(a) * r,
-              z = p.z + Math.sin(a) * r;
-            if (!safe(x, z)) continue;
-            const cover = obstacles.some(
-              (o) => !o.ambient && o.h > 1 && Math.hypot(o.x - x, o.z - z) < 5
-            );
-            const s = Math.hypot(x - player.x, z - player.z) + (cover ? 8 : 0);
-            if (s > score) {
-              score = s;
-              best = new THREE.Vector3(x, 0, z);
-            }
-          }
-          if (best) {
-            c.target.copy(best);
-            c.mood = 'fleeing';
-            c.timer = 3;
-          }
-        }
-        if (c.mood === 'hiding' && c.timer <= 0 && near > 9) {
-          c.mood = 'idle';
-          c.timer = 4;
-        }
-        if (c.mood === 'idle' && c.timer <= 0) {
-          const x = c.home.x + (random() - 0.5) * 7,
-            z = c.home.z + (random() - 0.5) * 7;
-          if (safe(x, z)) c.target.set(x, 0, z);
-          c.timer = 4 + random() * 4;
-        }
-        const delta = c.target.clone().sub(p);
-        delta.y = 0;
-        const distance = delta.length();
-        if (distance > 0.3 && c.mood !== 'hiding') {
-          delta.normalize();
-          const speed = c.mood === 'fleeing' ? 3.7 : 1;
-          const before = p.clone();
-          move(c, delta.x * dt * speed, delta.z * dt * speed);
-          c.root.rotation.y = Math.atan2(-delta.x, -delta.z);
-          c.phase += dt * (c.mood === 'fleeing' ? 13 : 6);
-          c.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(c.phase + i * Math.PI) * 0.5));
-          if (p.distanceTo(before) < 0.001 && c.timer <= 0) {
-            c.target.copy(p);
-            c.mood = 'hiding';
-            c.timer = 4;
-          }
-        } else if (c.mood === 'fleeing') {
+    snapshot() {
+      return civilians.map((c) => ({ helped: c.helped, position: c.root.position.toArray() }));
+    },
+    restore(saved) {
+      if (!Array.isArray(saved)) return;
+      saved.slice(0, civilians.length).forEach((s, i) => {
+        const c = civilians[i];
+        if (s.helped === true) c.helped = true;
+        if (
+          Array.isArray(s.position) &&
+          s.position.length === 3 &&
+          s.position.every(Number.isFinite) &&
+          safe(s.position[0], s.position[2])
+        )
+          c.root.position.fromArray(s.position);
+        if (c.helped) {
           c.mood = 'hiding';
-          c.timer = 5;
+          c.target.copy(c.root.position);
+          c.alarmUntil = clock + 99999;
         }
-        c.body.rotation.x = c.mood === 'hiding' ? 0.3 : 0;
-        c.body.position.y = c.mood === 'hiding' ? -0.18 : 0;
-        if (near < 3 && c.mood === 'hiding') {
-          c.mood = 'idle';
-          c.timer = 0;
-        }
-      }
+      });
     },
   };
 }

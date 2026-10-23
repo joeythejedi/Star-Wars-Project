@@ -2,6 +2,16 @@
 
 A laptop-first Star Wars action game centred on the Clone Wars, with fifteen heroes, 60 main story missions and 28 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
 
+## Living battlefields and squad operations
+
+Freeplay now lists **Breakwater (Kamino)**, **Green Lantern (Felucia)** and **Last Watch (Venator)** above the chapter library. Choose a Republic hero and combat difficulty in the briefing. These original operations also replace the standard objective loop on those maps for Republic heroes in non-boss story chapters. Other factions and boss finales keep their existing missions.
+
+Each operation has four connected stages, a field minigame, two optional stranded clones who can join your squad, and an extraction. Kamino restores storm power and holds a landing beacon; Felucia recovers antidote records and breaks a crab-droid cordon; Venator releases a lockdown, isolates the reactor feed and defends launch control. Hold **F** beside a marked survivor for two seconds to recruit them. Their health, casualties and recruitment survive mission checkpoints. **1** rallies, **2** holds position and **3** focuses your aimed target. Fallen squadmates can be revived with F.
+
+Outdoor habitats have original stylized grazers, beetles, gelagrubs or gliders. Nearby shots and enemies send inhabitants along supported routes toward cover; they wait for ten quiet seconds before returning. Quiet non-combatants can be secured with F for a one-time medical resupply. They remain non-hostile and cannot be targeted by friendly fire. Scorch marks, wreckage and debris remain through the mission and checkpoints; smoke and cosmetic geometry have bounded budgets and never block objectives or movement.
+
+Shutter breaches use the selected hero: Force lifting or motor overload costs energy and bypasses the alarm; Rex and Padmé slice a real field challenge; hunters cut quickly but alert reinforcements. Enemy weapon attachments and charge lights distinguish marksmen, ordnance, support and command roles. Victories commit the result before a skippable extraction/secured-position scene. Press Enter to see the field report immediately; its consequences describe completed rescues and the actual breach outcome.
+
 ## Run locally
 
 Install Node.js 20 or newer, then run:
@@ -18,7 +28,7 @@ Choose **Story → character → difficulty → Play story**. Play leads directl
 
 Holding F at selected objectives opens a short field challenge: droid slicing, a tracking needle, a maze, a circuit puzzle, a starfighter interception or a 2D duel. The 3D battle pauses while the challenge is open. Success completes the interaction; failure leaves it available for another attempt and costs health. Abort returns without completing it. Defence missions begin their hold timer after the uplink challenge succeeds. See [the story mission list](docs/3d-chapters.md).
 
-Regular main-story missions now have an insertion, an approach fight, the existing field objective and a timed extraction. Sabotage operations add a physical shutter breach. Hold F to plant the charge; the shutter descends and its collision follows the opening. Once the objective is complete, incoming strikes show amber warning circles. Reach the transport and hold F to board before its window closes. Boss finales remain separate encounters.
+Regular main-story missions now have an insertion, an approach fight, the existing field objective and a timed extraction. Sabotage operations add a physical shutter breach. Hold F to use the hero’s breach method; the shutter’s collision follows its opening. Once the objective is complete, incoming strikes show amber warning circles. Reach the transport and hold F to board before its window closes. Boss finales remain separate encounters.
 
 The optional **planet-hopping tutorial** is available below Story and Freeplay on the home screen. Six exercises switch between Rex, Anakin, Obi-Wan and Ahsoka across Geonosis, Kamino, Ryloth, Anaxes, Felucia and Utapau. Checklists teach the controls through play. Pause to skip an exercise; Retry repeats it. Tutorial results use their own browser record and never change campaign progress or lives.
 

@@ -29,6 +29,24 @@ function validCheckpoint(value) {
       'waveDelay',
     ]) &&
     validFoundry(value.foundry) &&
+    (!value.squadOperation ||
+      (Number.isInteger(value.squadOperation.stage) &&
+        value.squadOperation.stage >= 0 &&
+        value.squadOperation.stage <= 3 &&
+        finiteFields(value.squadOperation, ['hold', 'rescued', 'wave']) &&
+        Array.isArray(value.squadOperation.captives) &&
+        value.squadOperation.captives.length <= 2 &&
+        value.squadOperation.captives.every(
+          (c) => typeof c.joined === 'boolean' && vector(c.position)
+        ))) &&
+    (!value.ambient ||
+      (Array.isArray(value.ambient) &&
+        value.ambient.length <= 12 &&
+        value.ambient.every((c) => typeof c.helped === 'boolean' && vector(c.position)))) &&
+    (!value.aftermath ||
+      (Array.isArray(value.aftermath) &&
+        value.aftermath.length <= 72 &&
+        value.aftermath.every((r) => vector(r.position)))) &&
     vector(value.position) &&
     value.position[1] >= 0 &&
     value.stats &&
@@ -42,7 +60,7 @@ function validCheckpoint(value) {
       (e) => typeof e.kind === 'string' && vector(e.position) && finiteFields(e, ['hp', 'maxHp'])
     ) &&
     Array.isArray(value.squad) &&
-    value.squad.length <= 3 &&
+    value.squad.length <= 5 &&
     value.squad.every(
       (u) => vector(u.position) && Number.isFinite(u.hp) && typeof u.down === 'boolean'
     ) &&

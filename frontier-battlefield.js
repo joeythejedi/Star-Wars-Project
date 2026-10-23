@@ -300,6 +300,7 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     p.active = false;
     p.mesh.visible = false;
     p.collider.disabled = true;
+    api.destroyed?.(p);
     api.routes();
     if (p.type === 'cover') {
       api.pulse(p.position.clone().add(new THREE.Vector3(0, 1, 0)), '#abb7c1', 2);

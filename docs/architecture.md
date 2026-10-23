@@ -55,7 +55,7 @@ Tutorial URLs cannot settle campaign progress. Their validated lesson index cont
 | Enemy decisions                  | `enemy-ai.js`, `tactics.js`                                     | Ordinary behavior, coordinated teams and attack limits                 |
 | Specialist enemies and terrain   | `battlefield.js`                                                | Spider beams, mortar salvos, MagnaGuard counters, footing and conduits |
 | Bosses and set pieces            | `bosses.js`, `boss-arenas.js`, `showcase.js`                    | Boss patterns, interactive arenas and bespoke routes                   |
-| Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-assets.js`         | Scene composition, animated characters and silhouettes                 |
+| Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-art.js`         | Scene composition, animated characters and silhouettes                 |
 | Presentation                     | `presentation.js`, `scenery.js`, `battle-overlay.js`            | Feedback, materials, cached surfaces and HUD overlays                  |
 | Field continuity                 | `campaign-memory.js`                                            | Previous choices, follow-up reports and local deployment support       |
 | Training                         | `training.js`, `training-content.js`                            | Safe drills, optional first steps and stage-specific instructions      |
@@ -198,3 +198,13 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 - `battle-checkpoint-safety.js` selects supported retry positions and centralizes the displayed retry policy. `battle-checkpoint-store.js` validates persisted state.
 - `character-art-contract.js` is the shared workshop/runtime validator. `character-art-bake.js` exports named clips from the original pose system. `character-assets.js` loads manifest entries, shares validated templates and owns clip blending; actor disposal releases instances without disposing shared resources still in use.
 - `art-studio.html` is a developer workshop, separate from Story and Freeplay. The authoring contract is in `docs/character-art.md`. Third-party glTF helpers are vendored locally under `vendor/three/addons/` with the existing Three.js MIT licence.
+
+## Living battlefields
+
+`frontlines-life.js` owns non-combatant state, supported navigation, threat memory and optional assistance. `frontlines-wildlife.js` supplies habitat profiles and original fauna rigs. Combat reports noise at shot origins and destructible props. NPCs deliberately stay outside aim/camera collision geometry; their movement colliders follow their positions. Shelter scoring checks occlusion rather than just proximity to a wall. Clearing a route invalidates cached navigation periodically, and every movement step still checks current geometry.
+
+`battlefield-aftermath.js` owns at most 72 cosmetic records and eight smoke emitters in a single point cloud. Batched wreckage cannot obstruct movement or aiming. Checkpoints store bounded descriptors, not scene objects. `enemy-readability.js` attaches role cues to existing weapon transforms; it does not alter damage or attack timing. `breach-methods.js` defines costs and consequences; `frontlines-sortie.js` owns the physical shutter and delegates slicing to the shared field challenge.
+
+`squad-operation-content.js` holds lightweight operation definitions, usable by Freeplay without loading Three.js. `squad-operations.js` owns stages, defenders, rescue actors and extraction on Kamino, Felucia and Venator. It replaces the regular objective director only for eligible Republic heroes, outside tutorials and boss finales. Rescuing transfers the actual actor into `frontlines-squad.js`; the operation must not dispose transferred actors. The squad owns their combat and cleanup. Checkpoints persist recruitment, the expanded squad, stage timers and tagged defenders. Restoring a stage must reuse its saved defenders rather than spawning a second wave.
+
+`mission-ending.js` is presentation after settlement. Campaign results commit exactly once in `finish`, before the skippable scene. Nearby survivors move only over supported, unobstructed ground. Republic gunships appear outdoors; Separatist players receive an original shuttle; indoor missions retain the secured-position view. Enter, Escape or Space skips without settling the mission again.

@@ -1,3 +1,4 @@
+import { squadOperations } from './squad-operation-content.js';
 import { chapters, heroes, getMission, difficulties } from './campaign.js';
 import { freeplayURL, chapterPresentation } from './frontlines-campaign.js';
 import { portraitFor } from './portraits.js';
@@ -18,6 +19,37 @@ function render() {
   });
   document.getElementById('count').textContent = `${visible.length} / ${chapters.length} missions`;
   library.replaceChildren();
+  let operationCount = 0;
+  const republic = ['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme'];
+  if (!roster.value || republic.includes(roster.value))
+    for (const [planet, operation] of Object.entries(squadOperations)) {
+      if (!`${planet} ${operation.title} squad rescue`.toLowerCase().includes(query)) continue;
+      operationCount++;
+      const hero = roster.value || 'rex';
+      const card = document.createElement('article');
+      card.className = 'mission-card';
+      const portrait = document.createElement('img');
+      portrait.src = portraitFor(hero);
+      portrait.alt = '';
+      portrait.loading = 'lazy';
+      const content = document.createElement('div'),
+        eyebrow = document.createElement('p'),
+        title = document.createElement('h2'),
+        copy = document.createElement('p'),
+        launch = document.createElement('a');
+      eyebrow.className = 'eyebrow';
+      eyebrow.textContent = `NEW SQUAD OPERATION · ${planet.toUpperCase()}`;
+      title.textContent = operation.title;
+      copy.textContent = operation.intro;
+      launch.className = 'launch';
+      launch.textContent = 'Choose difficulty & deploy →';
+      launch.href = `geonosis.html?hero=${hero}&planet=${planet}`;
+      content.append(eyebrow, title, copy, launch);
+      card.append(portrait, content);
+      library.append(card);
+    }
+  document.getElementById('count').textContent =
+    `${visible.length} chapters + ${operationCount} squad operations`;
   for (const chapter of visible) {
     const hero = heroes.find((h) => h.id === chapter.hero);
     const card = document.createElement('article');

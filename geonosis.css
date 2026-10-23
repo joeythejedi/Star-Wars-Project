@@ -1210,3 +1210,29 @@ body:has(#boss-status:not([hidden])) #navigation-cue {
   line-height: 1.35;
   color: #90aab6;
 }
+
+.mission-ending {
+  position: fixed;
+  inset: auto auto 3rem 3rem;
+  width: min(36rem, calc(100vw - 6rem));
+  padding: 1.4rem 1.8rem;
+  background: linear-gradient(110deg, #0b1926f5, #0b1926cb);
+  border-left: 3px solid #d9b977;
+  box-shadow: 0 16px 60px #0008;
+  color: #edf3f4;
+  z-index: 30;
+}
+.mission-ending[hidden] {
+  display: none;
+}
+.mission-ending h2 {
+  margin: 0.3rem 0 0.7rem;
+  font-size: 1.8rem;
+}
+.mission-ending .ending-copy {
+  color: #c3d0d8;
+  line-height: 1.5;
+}
+.mission-ending button {
+  margin-top: 0.5rem;
+}

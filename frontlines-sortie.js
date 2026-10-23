@@ -1,8 +1,12 @@
+import { breachMethod } from './breach-methods.js';
 import { THREE, box, material } from './frontlines-primitives.js';
 
 // The objective engine still owns the operation. This director owns its approach and escape.
 export function createSortie(scene, layout, obstacles, api) {
   const root = new THREE.Group();
+  let method = breachMethod('rex'),
+    breachOutcome = null,
+    challengePending = false;
   scene.add(root);
   let active = false,
     phase = 'operations',
@@ -66,6 +70,9 @@ export function createSortie(scene, layout, obstacles, api) {
   }
   function reset(enabled, mission, opposition) {
     clear();
+    method = breachMethod(api.hero());
+    breachOutcome = null;
+    challengePending = false;
     for (const { collider } of transportColliders) collider.disabled = true;
     active = enabled;
     phase = enabled ? 'landing' : 'operations';
@@ -162,9 +169,10 @@ export function createSortie(scene, layout, obstacles, api) {
     }
     if (opening > 0 && door) {
       opening = Math.max(0, opening - dt);
-      door.position.y = -4 * (1 - opening);
+      door.position.y = (method.id === 'force' ? 4.2 : -4) * (1 - opening);
+      collider.minY = Math.max(0, door.position.y);
       collider.h = Math.max(0, door.position.y + 3.8);
-      collider.disabled = collider.h < 0.3;
+      collider.disabled = opening < 0.08;
       if (!opening) {
         door.visible = false;
         api.routesChanged();
@@ -186,7 +194,7 @@ export function createSortie(scene, layout, obstacles, api) {
         'Clear the marked approach before the objective becomes available.'
       );
       if (!living.length) {
-        if (door) setPhase('breach', 'APPROACH CLEAR · PLANT A BREACH CHARGE');
+        if (door) setPhase('breach', `APPROACH CLEAR · ${method.label.toUpperCase()}`);
         else {
           setPhase('operations', 'APPROACH CLEAR · PROCEED TO THE OBJECTIVE');
           api.objectivesVisible(true);
@@ -195,25 +203,22 @@ export function createSortie(scene, layout, obstacles, api) {
       return true;
     }
     if (phase === 'breach') {
-      api.text(
-        'Breach the control-room shutter',
-        'Reach the gold charge point. Hold F to plant the charge, then stand clear.'
-      );
+      api.text('Breach the control-room shutter', method.instruction);
       const near =
         position.distanceTo(new THREE.Vector3(layout.nodes[0][0], 0, layout.nodes[0][1] + 1)) < 3.5;
       api.prompt(
         near
-          ? `Hold F · plant breach charge · ${Math.floor((charge / 2.5) * 100)}%`
-          : 'Follow the breach marker'
+          ? `Hold F · ${method.label} · ${Math.floor((charge / method.seconds) * 100)}%${method.cost ? ` · ${method.cost} energy` : ''}`
+          : 'Follow the shutter marker'
       );
-      if (near && working) charge += dt;
-      if (charge >= 2.5) {
-        api.pulse(door.position.clone().add(new THREE.Vector3(0, 1.5, 0)), '#ffba75', 4);
-        opening = 1;
-        api.routesChanged();
-        setPhase('operations', 'BREACH OPEN · COMPLETE THE FIELD OBJECTIVE');
-        api.objectivesVisible(true);
-        for (let i = 0; i < 3; i++) api.reinforce(i);
+      if (near && working && !challengePending) charge = Math.min(method.seconds, charge + dt);
+      else if (!near || !working) charge = 0;
+      if (charge >= method.seconds && !challengePending) {
+        if (method.id === 'slice') {
+          challengePending = true;
+          api.challenge({ sortieBreach: true }, 'splice');
+        } else if (api.spendEnergy(method.cost)) openBreach();
+        else api.prompt(`Need ${method.cost} energy to ${method.label.toLowerCase()}`);
       }
       return true;
     }
@@ -272,6 +277,24 @@ export function createSortie(scene, layout, obstacles, api) {
     }
     return false;
   }
+  function openBreach() {
+    if (phase !== 'breach') return;
+    breachOutcome = { method: method.id, label: method.label, quiet: method.quiet };
+    api.pulse(
+      door.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
+      method.quiet ? '#87d4f1' : '#ffba75',
+      method.quiet ? 1.5 : 4
+    );
+    opening = 1;
+    api.routesChanged();
+    setPhase(
+      'operations',
+      method.quiet ? 'SHUTTER OPEN · ALARM BYPASSED' : 'BREACH OPEN · ALARM TRIGGERED'
+    );
+    api.objectivesVisible(true);
+    if (method.quiet) api.quietBreach();
+    else for (let i = 0; i < 3; i++) api.reinforce(i);
+  }
   function target() {
     if (!active || phase === 'operations') return null;
     if (phase === 'landing' || phase === 'secure') {
@@ -290,16 +313,17 @@ export function createSortie(scene, layout, obstacles, api) {
         0,
         phase === 'breach' ? layout.nodes[0][1] + 1 : layout.exit[1]
       ),
-      name: phase === 'breach' ? 'BREACH CHARGE' : 'BOARD TRANSPORT · HOLD F',
+      name: phase === 'breach' ? method.label.toUpperCase() : 'BOARD TRANSPORT · HOLD F',
       height: 4,
     };
   }
   return {
     snapshot() {
-      return { phase, clock, charge, boarding, opening, collapseClock };
+      return { phase, clock, charge, boarding, opening, collapseClock, breachOutcome };
     },
     restore(saved) {
       ({ phase, clock, charge, boarding, opening, collapseClock } = saved);
+      breachOutcome = saved.breachOutcome || null;
       if (door && ['operations', 'escape'].includes(phase)) {
         door.visible = false;
         collider.disabled = true;
@@ -310,6 +334,14 @@ export function createSortie(scene, layout, obstacles, api) {
       api.objectivesVisible(phase === 'operations' || phase === 'escape');
       syncTransport();
       api.routesChanged();
+    },
+    completeBreach(won) {
+      challengePending = false;
+      charge = 0;
+      if (won) openBreach();
+    },
+    get breachOutcome() {
+      return breachOutcome;
     },
     reset,
     update,
