@@ -335,6 +335,19 @@ export function createSortie(scene, layout, obstacles, api) {
       syncTransport();
       api.routesChanged();
     },
+    openingVisible(show) {
+      root.visible = active && show;
+    },
+    completeArrival() {
+      if (!active) return;
+      root.visible = true;
+      if (phase === 'landing') {
+        setPhase('secure', 'LANDING COMPLETE · SECURE THE APPROACH');
+        transport.position.y = 45;
+        transport.visible = false;
+        syncTransport();
+      }
+    },
     completeBreach(won) {
       challengePending = false;
       charge = 0;

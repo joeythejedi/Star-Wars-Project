@@ -1236,3 +1236,122 @@ body:has(#boss-status:not([hidden])) #navigation-cue {
 .mission-ending button {
   margin-top: 0.5rem;
 }
+
+.mission-arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+.mission-arrival[hidden] {
+  display: none;
+}
+.arrival-top,
+.arrival-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8vh;
+  background: #03070b;
+}
+.arrival-top {
+  top: 0;
+}
+.arrival-bottom {
+  bottom: 0;
+}
+.arrival-caption {
+  position: absolute;
+  left: 4vw;
+  bottom: 14vh;
+  max-width: 66vw;
+  padding: 1rem 1.5rem;
+  border-left: 3px solid #e6c17d;
+  background: linear-gradient(90deg, #071420eb, #07142030);
+}
+.arrival-caption h2 {
+  margin: 0.35rem 0;
+  color: #f3ece0;
+  font-size: clamp(24px, 3vw, 42px);
+}
+.arrival-caption .eyebrow {
+  color: #e6c17d;
+}
+.arrival-detail {
+  color: #a6c5d4;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.mission-arrival button {
+  position: absolute;
+  right: 3vw;
+  bottom: 10vh;
+  pointer-events: auto;
+  background: #0b1926e8;
+}
+
+.mission-moment {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  pointer-events: none;
+}
+.mission-moment[hidden] {
+  display: none;
+}
+.moment-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 7vh;
+  background: #04090d;
+}
+.moment-bar.top {
+  top: 0;
+}
+.moment-bar.bottom {
+  bottom: 0;
+}
+.moment-title {
+  position: absolute;
+  left: 4vw;
+  bottom: 13vh;
+  padding: 16px 24px;
+  border-left: 3px solid #78d6b0;
+  background: linear-gradient(90deg, #081a24ee, #081a2444);
+}
+.moment-title small {
+  color: #83c9d7;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+}
+.moment-title h2 {
+  margin: 0.4rem 0;
+  color: #f4eddc;
+  font-size: 28px;
+}
+.mission-moment button {
+  position: absolute;
+  bottom: 9vh;
+  right: 3vw;
+  pointer-events: auto;
+}
+.mission-cutaway #hud {
+  visibility: hidden;
+}
+
+.objective-key {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  margin: 12px 0;
+}
+.objective-key span:nth-child(1) {
+  color: #e8bc70;
+}
+.objective-key span:nth-child(2) {
+  color: #e8897d;
+}
+.objective-key span:nth-child(3) {
+  color: #75e8a3;
+}

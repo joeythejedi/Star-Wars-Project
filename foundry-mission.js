@@ -66,6 +66,18 @@ export function createFoundryMission(scene, enabled, terrain, obstacles, api) {
     consolePoint = new THREE.Vector3(-20, 0, -10),
     arena = new THREE.Vector3(29, 0, -25),
     exit = new THREE.Vector3(31, 0, 31);
+  const signalNodes = enabled ? [control, consolePoint, new THREE.Vector3(40, 0, -30)] : [];
+  const signalLights = signalNodes.map((point) => {
+    const group = new THREE.Group();
+    root.add(group);
+    group.position.copy(point);
+    const surface = material('#e8bc70', { emissive: '#e8bc70', emissiveIntensity: 1 });
+    const core = mesh(new THREE.SphereGeometry(0.13, 8, 6), surface.clone(), group, 0, 1.5, 0);
+    const ring = mesh(new THREE.TorusGeometry(0.65, 0.035, 5, 32), surface, group, 0, 0.08, 0);
+    ring.rotation.x = -Math.PI / 2;
+    group.traverse((o) => (o.userData.noCombatCollision = true));
+    return { group, core, ring };
+  });
   function solid(size, at, surface = steel) {
     const object = box(root, surface, size, at);
     const collider = {
@@ -636,6 +648,29 @@ export function createFoundryMission(scene, enabled, terrain, obstacles, api) {
         bridgeParts.forEach((p) => (p.visible = false));
       }
       api.routes();
+    },
+    get signals() {
+      return signalLights.map((s, i) => ({
+        ...s,
+        status:
+          i === 0
+            ? stage === 'intro'
+              ? 'locked'
+              : stage === 'assault'
+                ? 'ready'
+                : 'complete'
+            : i === 1
+              ? ['intro', 'assault'].includes(stage)
+                ? 'locked'
+                : stage === 'assembly'
+                  ? 'ready'
+                  : 'complete'
+              : vented
+                ? 'complete'
+                : stage === 'guardian'
+                  ? 'ready'
+                  : 'locked',
+      }));
     },
     get meshes() {
       if (!enabled) return [];

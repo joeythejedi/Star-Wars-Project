@@ -1,3 +1,4 @@
+import { playLegacyDeparture } from './legacy-mission-cinema.js';
 import { campaignURL, freeplayURL, chapterPresentation } from './frontlines-campaign.js';
 import { campaignShell } from './campaign-shell.js';
 import { renderEnemyReferences } from './enemy-reference.js';
@@ -241,7 +242,7 @@ function renderLobby() {
   if (
     !selectedChapter ||
     selectedChapter.hero !== hero.id ||
-    !canEnter(progress, selectedChapter.id)
+    (!freeplayMode && !canEnter(progress, selectedChapter.id))
   )
     selectedChapter = nextChapter();
   root.style.setProperty('--hero-color', hero.color);
@@ -550,7 +551,11 @@ let lastAnnouncement = '',
   pausedBeforeLeave = false,
   deployed = false;
 function startBattle() {
-  if (!practiceRequest && (!selectedChapter || !canEnter(progress, selectedChapter.id))) return;
+  if (
+    !practiceRequest &&
+    (!selectedChapter || (!freeplayMode && !canEnter(progress, selectedChapter.id)))
+  )
+    return;
   const parent = practiceRequest
     ? getMission(`training-${practiceRequest.hero}-${practiceRequest.lesson}`)
     : getMission(selectedChapter.id, selectedRouteId);
@@ -1427,7 +1432,7 @@ function finishBattle(state) {
   if (won && nextFieldReport(state)) $('outcome-copy').textContent += ' ' + nextFieldReport(state);
   const medals = progress.approaches[context?.id || state.chapterId]?.commendations || [];
   const retryId = context?.id || state.chapterId;
-  $('retry-battle').hidden = won || !canEnter(progress, retryId);
+  $('retry-battle').hidden = won || (!freeplayMode && !canEnter(progress, retryId));
   $('retry-battle').onclick = () => {
     retryRequest = { chapterId: retryId, routeId: context ? undefined : state.routeId };
     $('campaign-outcome').close();
@@ -1446,12 +1451,23 @@ function finishBattle(state) {
       $('outcome-copy').textContent =
         'This attempt ended. Retry at the selected difficulty, or return to Freeplay to choose any character and mission. Your campaign is untouched.';
   }
-  if (document.fullscreenElement)
-    document
-      .exitFullscreen()
-      .catch(() => {})
-      .finally(() => $('campaign-outcome').showModal());
-  else $('campaign-outcome').showModal();
+  const reveal = () => {
+    if (document.fullscreenElement)
+      document
+        .exitFullscreen()
+        .catch(() => {})
+        .finally(() => $('campaign-outcome').showModal());
+    else $('campaign-outcome').showModal();
+  };
+  if (won) {
+    const depart = () => playLegacyDeparture(chapter, state.kind, reveal);
+    if (document.fullscreenElement)
+      document
+        .exitFullscreen()
+        .catch(() => {})
+        .finally(depart);
+    else depart();
+  } else reveal();
 }
 $('fullscreen-battle').onclick = async () => {
   try {

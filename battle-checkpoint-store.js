@@ -13,6 +13,47 @@ function validFoundry(value) {
         finiteFields(value.support, ['medicClock', 'powerHp'])))
   );
 }
+function validOperationFinale(value) {
+  if (value === null || value === undefined) return true;
+  if (['artillery', 'prisms', 'brakes'].includes(value.type))
+    return (
+      finiteFields(value, ['clock', 'completed']) &&
+      value.clock >= 0 &&
+      value.clock <= 150 &&
+      Number.isInteger(value.completed) &&
+      value.completed >= 0 &&
+      value.completed <= 3 &&
+      Array.isArray(value.turns) &&
+      value.turns.length === 3 &&
+      value.turns.every((v) => Number.isInteger(v) && v >= 0 && v < 4) &&
+      Array.isArray(value.destroyed) &&
+      value.destroyed.length <= 3 &&
+      value.destroyed.every((v) => typeof v === 'boolean') &&
+      (!value.strike ||
+        (vector(value.strike.point) &&
+          Number.isFinite(value.strike.remaining) &&
+          value.strike.remaining >= 0 &&
+          value.strike.remaining <= 1.2))
+    );
+  return (
+    ['escort', 'network', 'demolition'].includes(value.type) &&
+    Array.isArray(value.armed) &&
+    value.armed.length === (value.type === 'escort' ? 0 : 3) &&
+    value.armed.every((v) => typeof v === 'boolean') &&
+    finiteFields(value, ['fuse', 'ambush']) &&
+    value.fuse >= 0 &&
+    value.fuse <= 150 &&
+    Number.isInteger(value.ambush) &&
+    value.ambush >= 0 &&
+    value.ambush <= 2 &&
+    (!value.escort ||
+      (vector(value.escort.position) &&
+        finiteFields(value.escort, ['hp', 'maxHp', 'distance']) &&
+        value.escort.hp >= 0 &&
+        value.escort.maxHp > 0 &&
+        value.escort.hp <= value.escort.maxHp))
+  );
+}
 function validCheckpoint(value) {
   return (
     finiteFields(value, [
@@ -34,6 +75,7 @@ function validCheckpoint(value) {
         value.squadOperation.stage >= 0 &&
         value.squadOperation.stage <= 3 &&
         finiteFields(value.squadOperation, ['hold', 'rescued', 'wave']) &&
+        validOperationFinale(value.squadOperation.finale) &&
         Array.isArray(value.squadOperation.captives) &&
         value.squadOperation.captives.length <= 2 &&
         value.squadOperation.captives.every(

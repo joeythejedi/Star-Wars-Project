@@ -17,7 +17,8 @@ export function createSquad(scene, api) {
     focus = null,
     hold = null,
     title = '',
-    revive = 0;
+    revive = 0,
+    medicalClock = 0;
   const panel = document.getElementById('squad-panel');
   function formation(index, heading) {
     const right = new THREE.Vector3(Math.cos(heading), 0, -Math.sin(heading)),
@@ -31,7 +32,7 @@ export function createSquad(scene, api) {
     members.length = 0;
     order = 'follow';
     focus = hold = null;
-    revive = 0;
+    revive = medicalClock = 0;
     panel.hidden = !enabled || !detachments[hero];
     if (panel.hidden) return;
     const [name, kind] = detachments[hero];
@@ -99,6 +100,27 @@ export function createSquad(scene, api) {
   function update(dt, enemies, working, time) {
     if (!members.length) return '';
     const player = api.player();
+    medicalClock = Math.max(0, medicalClock - dt);
+    if (medicalClock === 0) {
+      const medic = members.find((u) => !u.down && u.variant === 'clone-medic');
+      if (medic) {
+        let treated = false;
+        for (const unit of members)
+          if (
+            !unit.down &&
+            unit.hp < unit.maxHp &&
+            unit.root.position.distanceTo(medic.root.position) < 8
+          ) {
+            unit.hp = Math.min(unit.maxHp, unit.hp + 18);
+            treated = true;
+          }
+        if (medic.root.position.distanceTo(player) < 8) treated = api.heal?.(8) || treated;
+        if (treated) {
+          medicalClock = 10;
+          api.notice('SQUAD MEDIC · FIELD TREATMENT');
+        }
+      }
+    }
     if (focus?.dead) {
       focus = null;
       order = 'follow';
@@ -170,10 +192,10 @@ export function createSquad(scene, api) {
             unit.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)),
             enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)),
             true,
-            7
+            unit.variant === 'clone-marksman' ? 16 : unit.variant === 'clone-heavy' ? 11 : 7
           );
         }
-        unit.cooldown = 1.2 + i * 0.13;
+        unit.cooldown = (unit.variant === 'clone-marksman' ? 2.2 : 1.2) + i * 0.13;
         unit.firing = 0.15;
       }
       unit.firing = Math.max(0, (unit.firing || 0) - dt);
@@ -198,7 +220,13 @@ export function createSquad(scene, api) {
     members,
     enlist(unit) {
       if (members.includes(unit) || members.length >= 5) return false;
-      Object.assign(unit, { ally: true, hp: 90, maxHp: 90, cooldown: 0.5, down: false });
+      const health =
+        unit.variant === 'clone-heavy'
+          ? 150
+          : unit.variant === 'clone-medic' || unit.variant === 'clone-marksman'
+            ? 80
+            : 90;
+      Object.assign(unit, { ally: true, hp: health, maxHp: health, cooldown: 0.5, down: false });
       unit.root.visible = true;
       unit.body.rotation.x = 0;
       members.push(unit);

@@ -42,6 +42,24 @@ export function createBattleDirection(camera, renderer, planet) {
   }
   return {
     announce,
+    operation(labels, current) {
+      const key = labels.join('|');
+      if (progress.dataset.labels !== key) {
+        progress.replaceChildren();
+        for (const label of labels) {
+          const item = document.createElement('li');
+          item.textContent = label;
+          progress.append(item);
+        }
+        progress.dataset.labels = key;
+      }
+      progress.hidden = false;
+      [...progress.children].forEach((item, i) => {
+        item.dataset.state = i < current ? 'complete' : i === current ? 'active' : 'pending';
+        if (i === current) item.setAttribute('aria-current', 'step');
+        else item.removeAttribute('aria-current');
+      });
+    },
     strike(heavy, guardBroken) {
       hitStop = Math.max(hitStop, guardBroken ? 0.065 : heavy ? 0.045 : 0.025);
       if (!reducedMotion) kick = Math.min(0.2, kick + (heavy ? 0.09 : 0.035));

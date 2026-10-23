@@ -23,7 +23,12 @@ function render() {
   const republic = ['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme'];
   if (!roster.value || republic.includes(roster.value))
     for (const [planet, operation] of Object.entries(squadOperations)) {
-      if (!`${planet} ${operation.title} squad rescue`.toLowerCase().includes(query)) continue;
+      if (
+        !`${planet} ${operation.title} ${operation.intro} ${operation.finale || ''} squad rescue`
+          .toLowerCase()
+          .includes(query)
+      )
+        continue;
       operationCount++;
       const hero = roster.value || 'rex';
       const card = document.createElement('article');
@@ -38,7 +43,16 @@ function render() {
         copy = document.createElement('p'),
         launch = document.createElement('a');
       eyebrow.className = 'eyebrow';
-      eyebrow.textContent = `NEW SQUAD OPERATION · ${planet.toUpperCase()}`;
+      const finaleLabel =
+        {
+          artillery: 'ARTILLERY DESIGNATOR',
+          prisms: 'CRYSTAL RELAYS',
+          brakes: 'RUNAWAY TRAIN',
+          escort: 'LIVE ESCORT',
+          demolition: 'TIMED DEMOLITION',
+          network: 'SHIELD NETWORK',
+        }[operation.finale] || 'SQUAD OPERATION';
+      eyebrow.textContent = `${finaleLabel} · ${planet.toUpperCase()}`;
       title.textContent = operation.title;
       copy.textContent = operation.intro;
       launch.className = 'launch';

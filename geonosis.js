@@ -1,3 +1,6 @@
+import { updateObjectiveSignals } from './objective-signals.js';
+import { createMissionMoments } from './mission-moments.js';
+import { createMissionArrival } from './mission-arrival.js';
 import { createSquadOperation, squadOperations } from './squad-operations.js';
 import { createMissionEnding } from './mission-ending.js';
 import { createBattlefieldAftermath } from './battlefield-aftermath.js';
@@ -324,8 +327,10 @@ function boot({
         : baseReadyToExtract();
   }
   function baseReadyToExtract() {
+    return battleObjectives.complete && primaryReadyToExtract();
+  }
+  function primaryReadyToExtract() {
     if (foundry.enabled) return foundry.complete;
-    if (!battleObjectives.complete) return false;
     if (mission.mode === 'elimination')
       return (
         !enemies.some((enemy) => !enemy.dead) &&
@@ -464,7 +469,23 @@ function boot({
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   const aftermath = createBattlefieldAftermath(scene, terrain);
-  const missionEnding = createMissionEnding(scene, camera, currentPlanet.id, terrain, {
+  const arrivalScene = createMissionArrival(scene, camera, currentPlanet, layout, {
+    camera: (target, desired) => constrainCamera(target, desired, staticMeshes(), raycaster),
+  });
+  const moments = createMissionMoments(camera, {
+    camera: (target, desired) => constrainCamera(target, desired, staticMeshes(), raycaster),
+    airborne: () => Math.abs(actor.root.position.y) > 0.2,
+    clearInput() {
+      keys.clear();
+      mouseDown = aiming = false;
+    },
+    done() {
+      keys.clear();
+      mouseDown = aiming = false;
+    },
+  });
+  const missionEnding = createMissionEnding(scene, camera, currentPlanet, terrain, {
+    direction: (p, target) => navigator.direction(p, target),
     safe: (x, z) => !obstacles.some((o) => !o.ambient && overlapsBody(o, x, z, 0.4, 0, 2)),
     camera: (target, desired) => constrainCamera(target, desired, staticMeshes(), raycaster),
     done: () => {
@@ -526,6 +547,11 @@ function boot({
     fire: fireBolt,
     damage: damageEnemy,
     notice: combatNotice,
+    heal(amount) {
+      if (hp >= maxHp) return false;
+      hp = Math.min(maxHp, hp + amount);
+      return true;
+    },
     canFire: () => !tutorialLesson || tutorialIndex !== 3 || tutorial.has('focus'),
   });
   const saber = createSaberCombat({
@@ -692,7 +718,7 @@ function boot({
   );
   const battleObjectives = createBattleObjectives(
     currentPlanet.id,
-    !tutorialLesson && !mission.boss && mission.mode !== 'elimination',
+    !tutorialLesson && !mission.boss && !foundry.enabled,
     relays,
     uplink,
     mission.mode,
@@ -748,6 +774,17 @@ function boot({
     hero: () => hero,
     player: () => actor.root.position,
     excluded: () => !!tutorialLesson || !!mission.boss,
+    playing: () => state === 'playing',
+    difficulty: () => difficulty.id,
+    aimPoint,
+    damage: damageEnemy,
+    pulse,
+    trainSpeed: (speed) => frontier.setTrainSpeed(speed),
+    escortHealth: () => Math.round(180 * Math.sqrt(difficulty.health)),
+    specialist: (role) => squad.members.some((u) => !u.down && u.variant === role),
+    direction: (p, target) => navigator.direction(p, target),
+    move,
+    clear: clearShot,
     arrival: freeArrival,
     spawn,
     enemies: () => enemies,
@@ -1017,7 +1054,7 @@ function boot({
   let shoulderSide = 1;
   function checkpointContext() {
     return {
-      build: '6.13',
+      build: '6.16',
       planet: currentPlanet.id,
       hero,
       difficulty: difficulty.id,
@@ -1090,11 +1127,13 @@ function boot({
           foundryDefender: e.foundryDefender,
           foundryBoss: e.foundryBoss,
           operationUnit: !!e.operationUnit,
+          operationLeader: !!e.operationLeader,
+          operationTarget: e.operationTarget || null,
           legDamage: e.legDamage || 0,
           armDamage: e.armDamage || 0,
         })),
       squad: squad.members.map((u) => ({
-        kind: u.kind,
+        kind: u.variant || u.kind,
         name: u.name,
         maxHp: u.maxHp,
         hp: u.hp,
@@ -1176,6 +1215,8 @@ function boot({
         foundryDefender: data.foundryDefender,
         foundryBoss: data.foundryBoss,
         operationUnit: !!data.operationUnit,
+        operationLeader: !!data.operationLeader,
+        operationTarget: data.operationTarget || null,
         legDamage: data.legDamage || 0,
         armDamage: data.armDamage || 0,
         legImpaired: (data.legDamage || 0) > data.maxHp * 0.22,
@@ -1187,13 +1228,22 @@ function boot({
         squad.members[i] ||
         (squadOperation.eligible()
           ? squad.recruit(
-              'clone-trooper',
+              [
+                'clone-heavy',
+                'clone-engineer',
+                'clone-medic',
+                'clone-marksman',
+                'clone-trooper',
+              ].includes(data.kind)
+                ? data.kind
+                : 'clone-trooper',
               data.name || `Rescued trooper ${i}`,
               new THREE.Vector3().fromArray(data.position)
             )
           : null);
       if (!u) return;
-      u.hp = data.hp;
+      u.maxHp = Number.isFinite(data.maxHp) ? data.maxHp : u.maxHp;
+      u.hp = Math.min(u.maxHp, data.hp);
       u.down = data.down;
       u.root.position.fromArray(data.position);
     });
@@ -1297,6 +1347,8 @@ function boot({
     };
 
     clearTransient();
+    moments.reset();
+    arrivalScene.reset();
     missionEnding.reset();
     aftermath.reset();
     frontier.reset();
@@ -1423,6 +1475,35 @@ function boot({
       uplink.visible = false;
     }
     if (saved) restoreCheckpoint(saved);
+    if (!saved && !tutorialLesson && !foundry.enabled) {
+      $('hud').hidden = true;
+      sortie.openingVisible(false);
+      arrivalScene.start({
+        hero: actor,
+        allies: squad.members,
+        title: squadOperation.active ? squadOperation.title : mission.title,
+        separatist:
+          mission.enemyFaction === 'republic' ||
+          [
+            'maul',
+            'ventress',
+            'savage',
+            'plagueis',
+            'sidious',
+            'dooku',
+            'grievous',
+            'jango',
+            'cadbane',
+          ].includes(hero),
+        onDone() {
+          keys.clear();
+          mouseDown = aiming = false;
+          sortie.completeArrival();
+          $('hud').hidden = false;
+          updateCamera(1);
+        },
+      });
+    }
     requestPointer();
     camera.position.copy(actor.root.position).add(new THREE.Vector3(0.4, 2.7, 6.4));
     updateCamera(1);
@@ -1453,6 +1534,7 @@ function boot({
   }
   function finish(won, reason) {
     if (state !== 'playing') return;
+    moments.skip();
     if (won && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
       try {
         const record = JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}');
@@ -1515,6 +1597,7 @@ function boot({
               : relays.filter((r) => !r.active).length,
       support: foundry.enabled ? foundry.snapshot().support : null,
       consequences: [
+        squadOperation.report,
         squadOperation.active
           ? `${squadOperation.title}: ${squadOperation.rescued} stranded clones joined the squad.`
           : null,
@@ -1573,6 +1656,7 @@ function boot({
           ` Retry from ${checkpoint.foundry?.stage || 'your last checkpoint'}. ${checkpointPolicy}`;
     }
     if (won && !tutorialLesson) {
+      squadOperation.celebrate();
       keys.clear();
       $('result').hidden = true;
       $('hud').hidden = true;
@@ -1581,7 +1665,7 @@ function boot({
         relay.ring.material.emissive.set('#20352f');
       }
       missionEnding.start({
-        allies: squad.members,
+        allies: [...squad.members, ...(squadOperation.escort ? [squadOperation.escort] : [])],
         civilians: ambient.civilians,
         player: actor,
         separatist: mission.enemyFaction === 'republic',
@@ -1630,6 +1714,16 @@ function boot({
       missionEnding.skip();
       return;
     }
+    if (event.code === 'Enter' && moments.active && state === 'playing') {
+      event.preventDefault();
+      moments.skip();
+      return;
+    }
+    if (event.code === 'Enter' && arrivalScene.active && state === 'playing') {
+      event.preventDefault();
+      arrivalScene.skip();
+      return;
+    }
     if (event.code === 'Enter' && foundry.cinematic && state === 'playing') {
       event.preventDefault();
       foundry.skip();
@@ -1642,7 +1736,7 @@ function boot({
       else if (state === 'paused') resume();
       return;
     }
-    if (state !== 'playing' || foundry.cinematic) return;
+    if (state !== 'playing' || foundry.cinematic || arrivalScene.active || moments.active) return;
     if (!code) return;
     keys.add(code);
     if (event.repeat) return;
@@ -1711,7 +1805,15 @@ function boot({
   );
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
   canvas.addEventListener('mousedown', (event) => {
-    if (state !== 'playing' || foundry.cinematic) return;
+    if (state === 'playing' && moments.active) {
+      moments.skip();
+      return;
+    }
+    if (state === 'playing' && arrivalScene.active) {
+      arrivalScene.skip();
+      return;
+    }
+    if (state !== 'playing' || foundry.cinematic || arrivalScene.active || moments.active) return;
     if (document.pointerLockElement !== canvas) {
       requestPointer();
       return;
@@ -1733,7 +1835,8 @@ function boot({
     if (event.button === 2) aiming = false;
   });
   addEventListener('mousemove', (event) => {
-    if (state !== 'playing' || document.pointerLockElement !== canvas) return;
+    if (state !== 'playing' || arrivalScene.active || document.pointerLockElement !== canvas)
+      return;
     if (aiming && actor.blade) saber.mouse(event.movementX, event.movementY);
     if (!targeting.target) yaw -= event.movementX * 0.0025 * preferences.sensitivity;
     pitch = THREE.MathUtils.clamp(
@@ -2667,7 +2770,12 @@ function boot({
       const player = actor.root.position;
       const distance = enemy.root.position.distanceTo(player);
       const allyTarget = !enemy.objectiveBoss
-        ? squad.members
+        ? [
+            ...squad.members,
+            ...(squadOperation.escort && !squadOperation.escort.down
+              ? [squadOperation.escort]
+              : []),
+          ]
             .filter(
               (u) =>
                 !u.down &&
@@ -3046,6 +3154,9 @@ function boot({
         : [
             { root: actor.root, player: true },
             ...squad.members.filter((u) => !u.down),
+            ...(squadOperation.escort && !squadOperation.escort.down
+              ? [squadOperation.escort]
+              : []),
             ...(mission.mode === 'defence' &&
             uplink.visible &&
             (!sortie.active || sortie.phase === 'operations')
@@ -3198,14 +3309,7 @@ function boot({
         dt,
         actor.root.position,
         keys.has('KeyF'),
-        (!sortie.active || sortie.phase === 'operations') &&
-          (mission.mode !== 'defence' ||
-            ((!mission.challenge || beaconChallengeComplete) &&
-              (mission.duration
-                ? defenceElapsed >= mission.duration
-                : wave === mission.waves &&
-                  !enemies.some((e) => !e.dead) &&
-                  !reinforcements.pending)))
+        (!sortie.active || sortie.phase === 'operations') && primaryReadyToExtract()
       )
     )
       return;
@@ -3428,12 +3532,22 @@ function boot({
     $('prompt').textContent = prompt;
   }
   function update(dt) {
+    if (moments.active) {
+      moments.update(dt);
+      return;
+    }
+    if (arrivalScene.active) {
+      frontier.advance(dt);
+      arrivalScene.update(dt);
+      return;
+    }
     if (foundry.cinematic) {
       for (const unit of [actor, ...squad.members]) animateActor(unit, time, 0);
       foundry.update(dt, actor.root.position, false);
       foundry.frame(camera, dt);
       return;
     }
+    frontier.advance(dt);
     const working = keys.has('KeyF');
     yaw = targeting.update(dt, yaw, !!actor.blade && !working);
     if (working) attackBuffer = null;
@@ -3698,8 +3812,76 @@ function boot({
         damageEnemy
       );
     updateCamera(dt);
+    if (state === 'playing' && !tutorialLesson) {
+      const final = battleObjectives.snapshot(),
+        boss = enemies.find((e) => (e.objectiveBoss || e.kind === 'boss') && !e.dead),
+        focus =
+          squadOperation.target()?.position ||
+          foundry.target()?.position ||
+          battleObjectives.target()?.position ||
+          boss?.root.position ||
+          relays.find((r) => r.active && battleObjectives.available(r))?.group.position ||
+          extraction.position;
+      moments.observe({
+        stage: squadOperation.active
+          ? `squad-${squadOperation.stage}`
+          : foundry.enabled
+            ? `foundry-${foundry.stage}`
+            : sortie.active
+              ? sortie.phase
+              : 'operations',
+        title: squadOperation.active
+          ? `STAGE ${squadOperation.stage + 1} · ${squadOperation.stage === 3 ? 'EXTRACTION' : squadOperations[currentPlanet.id].controls[squadOperation.stage]}`
+          : foundry.enabled
+            ? `FURNACE NINE · ${foundry.stage.toUpperCase()}`
+            : sortie.phase === 'escape'
+              ? 'EXTRACTION WINDOW OPEN'
+              : 'NEW ORDERS · ' + sortie.phase.toUpperCase(),
+        wave,
+        relays: relays.filter((r) => !r.active).length,
+        final: final.complete ? 'complete' : final.triggered ? 'active' : 'pending',
+        boss: boss && boss.hp < boss.maxHp * 0.5 ? 'critical' : 'guarded',
+        focus,
+        location: currentPlanet.name,
+      });
+    }
     deploymentTransports.update(dt);
     battleDirection.update(dt, foundry.enabled ? foundry.stage : sortie.phase, hp / maxHp);
+    if (!tutorialLesson && !foundry.enabled) {
+      const final = battleObjectives.snapshot(),
+        count = relays.filter((r) => !r.active).length;
+      const labels = squadOperation.active
+        ? ['Approach', 'Control site', 'Special operation', 'Extraction']
+        : mission.mode === 'defence'
+          ? ['Uplink', 'Hold perimeter', 'Final transmission', 'Extraction']
+          : mission.mode === 'elimination'
+            ? ['Clear approach', 'Confirm corridor', 'Final authorization', 'Extraction']
+            : ['Access', 'Isolation', 'Mission objective', 'Final authorization', 'Extraction'];
+      const current = squadOperation.active
+        ? squadOperation.stage
+        : mission.mode === 'defence'
+          ? !beaconChallengeComplete && mission.challenge
+            ? 0
+            : !primaryReadyToExtract()
+              ? 1
+              : final.complete
+                ? 3
+                : 2
+          : mission.mode === 'elimination'
+            ? final.complete && primaryReadyToExtract()
+              ? 3
+              : final.triggered
+                ? 2
+                : enemies.some((e) => !e.dead)
+                  ? 0
+                  : 1
+            : count < 3
+              ? count
+              : final.complete
+                ? 4
+                : 3;
+      battleDirection.operation(labels, current);
+    }
     markerClock -= dt;
     if (markerClock <= 0) {
       updateMarkers();
@@ -3791,7 +3973,7 @@ function boot({
       camera.position.set(landing.x + 11, landing.y + 6, landing.z + 8);
       camera.lookAt(landing.x, landing.y + 1.5, landing.z - 9);
     }
-    if (state === 'playing' || state === 'menu') {
+    if ((state === 'playing' || state === 'menu') && !moments.active && !arrivalScene.active) {
       dust.rotation.y += dt * 0.008;
       for (let i = effects.length - 1; i >= 0; i--) {
         const effect = effects[i];
@@ -3881,12 +4063,37 @@ function boot({
       ...enemies,
       ...squad.members,
       ...squadOperation.captives.filter((c) => !c.joined),
+      ...(squadOperation.escort ? [squadOperation.escort] : []),
     ])
       updateCharacterSkin(unit);
+    squadOperation.afterBattle(realDt, missionEnding.active);
     missionEnding.update(realDt);
-    renderer.render(scene, camera);
+    moments.presentation(state !== 'paused');
+    updateObjectiveSignals(
+      [
+        ...relays.map((r) => ({
+          ...r,
+          status: !r.active
+            ? 'complete'
+            : (!sortie.active || sortie.phase === 'operations') && battleObjectives.available(r)
+              ? 'ready'
+              : 'locked',
+        })),
+        ...squadOperation.signals,
+        ...foundry.signals,
+      ],
+      time
+    );
+    arrivalScene.presentation(state !== 'paused');
+    if (!missionEnding.render(renderer) && !arrivalScene.render(renderer))
+      renderer.render(scene, camera);
     requestAnimationFrame(frame);
   }
+  const signalKey = document.createElement('p');
+  signalKey.className = 'objective-key';
+  signalKey.innerHTML =
+    '<span>● Amber · ready</span><span>● Red · locked</span><span>● Green · secured</span>';
+  $('mission-copy').after(signalKey);
   select(hero);
   offerCheckpoint();
   controls.refreshHints(document.body);

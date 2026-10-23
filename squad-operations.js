@@ -1,3 +1,4 @@
+import { createOperationFinale } from './squad-operation-finales.js';
 import { squadOperations } from './squad-operation-content.js';
 export { squadOperations } from './squad-operation-content.js';
 import { THREE, material, box, mesh } from './frontlines-primitives.js';
@@ -22,6 +23,14 @@ export function createSquadOperation(scene, planet, layout, api) {
     guards = [],
     boss = null,
     wave = 0;
+  const finale = createOperationFinale(scene, definition, layout, {
+    ...api,
+    reinforce(point, kinds) {
+      const units = spawnWave(point, kinds);
+      guards.push(...units);
+      return units;
+    },
+  });
   const cyan = material('#8de3e6', { emissive: '#4eb8cb', emissiveIntensity: 1 });
   const gold = material('#d9b36e', { emissive: '#ad7c35', emissiveIntensity: 0.6 });
   const shell = material('#455861', { metalness: 0.6 });
@@ -32,9 +41,17 @@ export function createSquadOperation(scene, planet, layout, api) {
       group.position.set(layout.nodes[i][0], 0, layout.nodes[i][1]);
       // Low consoles sit beyond the interaction centre, leaving the objective accessible.
       box(group, shell, [1.1, 0.55, 0.65], [0, 0.3, -1.2]);
-      box(group, cyan, [0.8, 0.08, 0.35], [0, 0.62, -1.2]);
-      const ring = mesh(new THREE.TorusGeometry(1.3, 0.035, 5, 36), gold, group, 0, 0.08, 0);
+      group.userData.signalCore = box(group, cyan.clone(), [0.8, 0.08, 0.35], [0, 0.62, -1.2]);
+      const ring = mesh(
+        new THREE.TorusGeometry(1.3, 0.035, 5, 36),
+        gold.clone(),
+        group,
+        0,
+        0.08,
+        0
+      );
       ring.rotation.x = Math.PI / 2;
+      group.userData.signalRing = ring;
       group.traverse((o) => (o.userData.noCombatCollision = true));
       const collider = {
         x: group.position.x,
@@ -68,6 +85,7 @@ export function createSquadOperation(scene, planet, layout, api) {
   }
   function reset() {
     clearCaptives();
+    finale.reset();
     active = eligible();
     stage = 0;
     progress = hold = rescued = wave = 0;
@@ -79,12 +97,12 @@ export function createSquadOperation(scene, planet, layout, api) {
     api.routes();
     if (!active) return;
     markers.forEach((m, i) => {
-      m.visible = i === 0;
-      colliders[i].disabled = i !== 0;
+      m.visible = true;
+      colliders[i].disabled = false;
     });
     for (let i = 0; i < 2; i++) {
-      const c = createActor('clone-trooper', scene);
-      c.name = i ? 'CT-5188 “Latch”' : 'CT-2634 “Moss”';
+      const c = createActor(definition.survivorKinds?.[i] || 'clone-trooper', scene);
+      c.name = definition.survivors?.[i] || (i ? 'CT-5188 “Latch”' : 'CT-2634 “Moss”');
       c.root.position.copy(
         api.arrival(new THREE.Vector3(layout.nodes[0][0] + (i ? 5 : -5), 0, layout.nodes[0][1] + 5))
       );
@@ -112,7 +130,7 @@ export function createSquadOperation(scene, planet, layout, api) {
     stage = next;
     progress = hold = 0;
     markers.forEach((m, i) => {
-      m.visible = i === Math.min(stage, 2);
+      m.visible = true;
       colliders[i].disabled = !m.visible;
     });
     api.routes();
@@ -126,15 +144,30 @@ export function createSquadOperation(scene, planet, layout, api) {
       const p = api.arrival(markers[2].position.clone().add(new THREE.Vector3(0, 0, -5)));
       boss = api.spawn(p.x, p.z, definition.boss);
       boss.operationUnit = true;
+      boss.operationLeader = true;
       boss.hp *= 1.7;
       boss.maxHp = boss.hp;
-      guards = [boss, ...spawnWave(markers[2].position, ['security', 'droid'])];
+      guards = [
+        boss,
+        ...spawnWave(
+          markers[2].position,
+          definition.finale === 'network' ? ['umbaran', 'assassin'] : ['security', 'droid']
+        ),
+      ];
+      finale.start(boss);
     }
     api.checkpoint();
   }
   function update(dt, position, working) {
     if (!active) return false;
-    const captive = captives.find((c) => !c.joined && c.root.position.distanceTo(position) < 2.8);
+    if (stage === 3 && finale.type) {
+      finale.update(dt, position, working, stage);
+      if (!api.playing()) return true;
+    }
+    const captive =
+      !(stage === 2 && finale.interactionNear?.(position)) &&
+      captives.find((c) => !c.joined && c.root.position.distanceTo(position) < 2.8);
+    for (const other of captives) if (other !== captive) other.rescueProgress = 0;
     if (captive) {
       api.prompt(
         `Hold F · rescue ${captive.name} · ${Math.floor((captive.rescueProgress / 2) * 100)}%`
@@ -177,7 +210,10 @@ export function createSquadOperation(scene, planet, layout, api) {
       }
     } else if (stage === 2) {
       const near = position.distanceTo(markers[2].position) < 8;
-      if (definition.defence) {
+      if (definition.finale) {
+        cleared = finale.update(dt, position, working, stage);
+        if (!api.playing()) return true;
+      } else if (definition.defence) {
         if (near) hold += dt;
         api.text(
           `3 / 4 · ${definition.controls[2]}`,
@@ -209,8 +245,10 @@ export function createSquadOperation(scene, planet, layout, api) {
       const point = new THREE.Vector3(layout.exit[0], 0, layout.exit[1]),
         near = position.distanceTo(point) < 4;
       api.text(
-        '4 / 4 · Extract the survivors',
-        `${rescued} rescued clones joined your squad. Reach the extraction point and hold F to bring the team home.`
+        finale.fuse
+          ? `4 / 4 · EXTRACT · ${Math.ceil(finale.fuse)}s remaining`
+          : '4 / 4 · Extract the survivors',
+        `${rescued} rescued clones joined your squad. ${finale.fuse ? `DETONATION IN ${Math.ceil(finale.fuse)}s. ` : ''}Reach the extraction point and hold F to bring the team home.`
       );
       api.prompt(
         near
@@ -229,6 +267,8 @@ export function createSquadOperation(scene, planet, layout, api) {
   return {
     reset,
     update,
+    celebrate: finale.celebrate,
+    afterBattle: finale.afterBattle,
     eligible,
     completeChallenge(won, reason) {
       pending = false;
@@ -245,6 +285,7 @@ export function createSquadOperation(scene, planet, layout, api) {
             rescued,
             wave,
             cleared,
+            finale: finale.snapshot(),
             captives: captives.map((c) => ({
               joined: c.joined,
               position: c.root.position.toArray(),
@@ -261,6 +302,8 @@ export function createSquadOperation(scene, planet, layout, api) {
       rescued = Number.isInteger(saved.rescued) ? Math.max(0, Math.min(2, saved.rescued)) : 0;
       wave = Number.isInteger(saved.wave) ? Math.max(0, Math.min(2, saved.wave)) : 0;
       guards = api.enemies().filter((e) => e.operationUnit && !e.dead);
+      boss = api.enemies().find((e) => e.operationLeader) || null;
+      finale.restore(saved.finale, boss);
       saved.captives?.slice(0, 2).forEach((s, i) => {
         const c = captives[i];
         if (!c) return;
@@ -275,7 +318,7 @@ export function createSquadOperation(scene, planet, layout, api) {
           c.root.position.fromArray(s.position);
       });
       markers.forEach((m, i) => {
-        m.visible = i === Math.min(stage, 2);
+        m.visible = true;
         colliders[i].disabled = !m.visible;
       });
       api.routes();
@@ -291,19 +334,48 @@ export function createSquadOperation(scene, planet, layout, api) {
           name: `RESCUE ${nearby.name.toUpperCase()} · HOLD F`,
           height: 2.4,
         };
+      const special = stage === 2 && finale.target(api.player());
+      if (special) return special;
       return {
         position:
           stage < 3
             ? markers[stage].position
             : new THREE.Vector3(layout.exit[0], 0, layout.exit[1]),
-        name: stage < 3 ? definition.controls[stage].toUpperCase() : 'EXTRACT SQUAD · HOLD F',
+        name:
+          stage < 3
+            ? definition.controls[stage].toUpperCase()
+            : finale.fuse
+              ? `EXTRACT · ${Math.ceil(finale.fuse)}s · HOLD F`
+              : 'EXTRACT SQUAD · HOLD F',
         height: 3,
       };
     },
+    get signals() {
+      return active
+        ? markers.map((group, i) => ({
+            group,
+            core: group.userData.signalCore,
+            ring: group.userData.signalRing,
+            status: i < stage ? 'complete' : i === stage ? 'ready' : 'locked',
+          }))
+        : [];
+    },
+    get escort() {
+      return active && stage >= 2 ? finale.escort : null;
+    },
+    get finale() {
+      return finale;
+    },
+    get report() {
+      return finale.report;
+    },
     get meshes() {
-      return markers
-        .filter((m) => root.visible && m.visible)
-        .flatMap((m) => m.children.filter((o) => o.isMesh && o.geometry.type === 'BoxGeometry'));
+      return [
+        ...(finale.meshes || []),
+        ...markers
+          .filter((m) => root.visible && m.visible)
+          .flatMap((m) => m.children.filter((o) => o.isMesh && o.geometry.type === 'BoxGeometry')),
+      ];
     },
     get active() {
       return active;

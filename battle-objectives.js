@@ -30,18 +30,41 @@ const operations = {
 
 // Extra location-specific stages share the existing relay and extraction rules.
 export function createBattleObjectives(planet, enabled, relays, uplink, mode, api) {
-  const operation =
-    enabled && operations[planet] ? { ...operations[planet], defence: mode === 'defence' } : null;
+  const defaults = {
+    title: 'Secure the operation',
+    sites: ['ESTABLISH ACCESS', 'ISOLATE THE RESPONSE', 'SECURE THE MISSION RECORD'],
+    final:
+      mode === 'defence'
+        ? 'Transmit the final evacuation signal'
+        : mode === 'elimination'
+          ? 'Confirm the cleared extraction corridor'
+          : 'Authorize the extraction route',
+    detail:
+      mode === 'defence'
+        ? 'Hold F at the uplink to transmit the evacuation coordinates.'
+        : 'Reach the marked control point and hold F to secure the final authorization. Your squad must cover the transmission.',
+    duration: mode === 'defence' ? 6 : 8,
+    anchor: mode === 'defence' ? 'beacon' : 2,
+    working: true,
+  };
+  const operation = enabled
+    ? {
+        ...(operations[planet] || defaults),
+        defence: mode === 'defence',
+        elimination: mode === 'elimination',
+      }
+    : null;
   let progress = 0,
     triggered = false,
     complete = !operation;
-  if (operation)
+  if (operation && operations[planet])
     relays.forEach((relay, i) => {
       relay.name = operation.sites[i];
     });
   function target() {
     if (!operation || complete) return null;
-    if (operation.defence ? !triggered : relays.some((r) => r.active)) return null;
+    if (operation.defence || operation.elimination ? !triggered : relays.some((r) => r.active))
+      return null;
     return {
       position:
         operation.anchor === 'beacon' ? uplink.position : relays[operation.anchor].group.position,
@@ -51,7 +74,7 @@ export function createBattleObjectives(planet, enabled, relays, uplink, mode, ap
   }
   return {
     available(relay) {
-      if (!operation || operation.defence) return true;
+      if (!operation || operation.defence || operation.elimination) return true;
       const index = relays.indexOf(relay);
       if (planet === 'venator') return index < 2 || relays.slice(0, 2).every((r) => !r.active);
       return index === relays.findIndex((r) => r.active);
@@ -76,7 +99,7 @@ export function createBattleObjectives(planet, enabled, relays, uplink, mode, ap
         !operation ||
         complete ||
         (!available && !triggered) ||
-        (!operation.defence && relays.some((r) => r.active))
+        (!operation.defence && !operation.elimination && relays.some((r) => r.active))
       )
         return false;
       if (!triggered) {
@@ -96,7 +119,7 @@ export function createBattleObjectives(planet, enabled, relays, uplink, mode, ap
       api.prompt(
         near
           ? operation.working
-            ? 'Hold F · emergency engine decoupling'
+            ? `Hold F · ${operation.final.toLowerCase()}`
             : 'Hold this perimeter · transmission in progress'
           : 'Follow the blue final-stage marker'
       );

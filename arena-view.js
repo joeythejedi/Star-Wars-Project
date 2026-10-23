@@ -1,3 +1,4 @@
+import { drawLegacyCinema } from './legacy-mission-cinema.js';
 import { drawHero } from './hero-renderer.js';
 import { drawTerrain, drawSpecialistWarnings } from './battlefield.js';
 import { drawSignature } from './hero-abilities.js';
@@ -78,6 +79,7 @@ export class ArenaView {
     this.hitStop = 0;
     this.shake = 0;
     this.visualClock = 0;
+    this.introRemaining = state.practice ? 0 : 2;
     this.update = update;
     this.finish = finish;
     this.onPause = pause;
@@ -115,6 +117,11 @@ export class ArenaView {
           /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)
         )
           return;
+        if (event.code === 'Enter' && this.introRemaining > 0 && !this.paused) {
+          event.preventDefault();
+          this.introRemaining = 0;
+          return;
+        }
         const key = normalizeKey(event.key.toLowerCase(), this.bindings);
         if (key === 'p' || key === 'escape') {
           event.preventDefault();
@@ -201,6 +208,10 @@ export class ArenaView {
       (event) => {
         if (!active() || this.paused) return;
         event.preventDefault();
+        if (this.introRemaining > 0) {
+          this.introRemaining = 0;
+          return;
+        }
         if (event.pointerType !== 'touch') {
           const key = event.button === 2 ? 'right' : 'mouse';
           this.keys.add(key);
@@ -303,6 +314,20 @@ export class ArenaView {
       dt = this.last === null ? 0 : Math.min(0.1, Math.max(0, (timestamp - this.last) / 1000));
     this.last = timestamp;
     if (document.querySelector('dialog[open]') && !this.paused) this.setPaused(true);
+    if (!this.paused && this.introRemaining > 0) {
+      this.introRemaining = Math.max(0, this.introRemaining - dt);
+      this.keys.clear();
+      this.taps.clear();
+      drawLegacyCinema(
+        this.ctx,
+        getMission(this.state.chapterId, this.state.routeId),
+        'intro',
+        2 - this.introRemaining,
+        this.state.kind
+      );
+      this.raf = requestAnimationFrame(this.frame);
+      return;
+    }
     this.visualClock += dt;
     this.shake = Math.max(0, this.shake - dt * 25);
     this.hitStop = Math.max(0, this.hitStop - dt);
@@ -620,14 +645,16 @@ export class ArenaView {
       const done = relay.progress >= 1;
       ctx.save();
       ctx.translate(relay.x, relay.y);
-      ctx.strokeStyle = relay.contested ? '#ef9c86' : done ? '#9fe0b6' : '#e9b872';
+      const signal = relay.contested ? '#ee7565' : done ? '#75e8a3' : '#e9b872';
+      ctx.globalAlpha = done ? 0.72 + Math.sin(this.visualClock * 6) ** 2 * 0.28 : 1;
+      ctx.strokeStyle = signal;
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(0, 0, 28, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.fillStyle = done ? '#254b3a' : '#584731';
+      ctx.fillStyle = relay.contested ? '#612f32' : done ? '#254b3a' : '#584731';
       ctx.fillRect(-13, -13, 26, 26);
-      ctx.fillStyle = done ? '#a9e3c0' : '#f1c78a';
+      ctx.fillStyle = signal;
       ctx.fillRect(-6, -6, 12, 12);
       if (!done && relay.progress > 0) {
         ctx.strokeStyle = '#fff';
@@ -647,7 +674,7 @@ export class ArenaView {
               ? 'CONTESTED — CLEAR HOSTILES'
               : 'HOLD F TO CAPTURE'
           : done
-            ? 'OFFLINE'
+            ? 'SECURED'
             : 'HOLD F / USE',
         0,
         48

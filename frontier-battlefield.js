@@ -274,6 +274,8 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     }
   }
   function reset() {
+    trainSpeed = 1;
+    trainDistance = 0;
     elapsed = interact = support = launches = 0;
     riding = null;
     liftLatch = false;
@@ -335,9 +337,11 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
         : 'LOCAL GRID HACKED · HOSTILE RESPONSE DISRUPTED'
     );
   }
-  function update(dt, working, busy) {
+  let trainSpeed = 1,
+    trainDistance = 0;
+  function advance(dt) {
     elapsed += dt;
-    if (!working) liftLatch = false;
+    trainDistance += dt * 28 * trainSpeed;
     traffic.forEach((o, i) =>
       o.position.set(
         ((((elapsed * (i % 2 ? 18 : -15) + i * 23) % 180) + 180) % 180) - 90,
@@ -346,12 +350,13 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
       )
     );
     if (tunnel) {
-      const inside = elapsed % 42 > 29 && elapsed % 42 < 37;
+      const travel = trainDistance / 28;
+      const inside = travel % 42 > 29 && travel % 42 < 37;
       tunnel.visible = inside;
       tunnelCollider.disabled = !inside;
     }
     if (planet.id === 'ord-mantell-train')
-      moving.forEach((o, i) => (o.position.z = ((elapsed * 28 + i * 12) % 220) - 110));
+      moving.forEach((o, i) => (o.position.z = ((trainDistance + i * 12) % 220) - 110));
     if (planet.id === 'venator')
       moving.forEach((o, i) => {
         if (launches > i) {
@@ -384,6 +389,9 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
         }
       }
     }
+  }
+  function update(dt, working, busy) {
+    if (!working) liftLatch = false;
     if (riding) {
       riding.time += dt;
       const t = Math.min(1, riding.time / 2);
@@ -460,9 +468,17 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
   syncFighters();
   return {
     snapshot() {
-      return { support, launches, props: props.map((p) => ({ active: p.active, hp: p.hp })) };
+      return {
+        support,
+        launches,
+        trainDistance,
+        trainSpeed,
+        props: props.map((p) => ({ active: p.active, hp: p.hp })),
+      };
     },
     restore(saved) {
+      trainDistance = Number.isFinite(saved.trainDistance) ? saved.trainDistance : 0;
+      trainSpeed = Number.isFinite(saved.trainSpeed) ? saved.trainSpeed : 1;
       support = saved.support;
       launches = saved.launches;
       saved.props.forEach((data, i) => {
@@ -476,6 +492,10 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
       api.routes();
     },
     reset,
+    advance,
+    setTrainSpeed(speed) {
+      trainSpeed = THREE.MathUtils.clamp(speed, 0, 1);
+    },
     update,
     hit,
     complete,

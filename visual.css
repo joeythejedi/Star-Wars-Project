@@ -2253,3 +2253,28 @@ img[src$='portraits/plo.jpg'] {
   object-view-box: inset(15% 2% 25% 45%);
   object-position: 77% 25%;
 }
+
+.legacy-mission-cinema {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: #03080fee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+.legacy-mission-cinema canvas {
+  width: min(1000px, 90vw);
+  max-height: 82vh;
+  object-fit: contain;
+  border: 1px solid #49606e;
+}
+.legacy-mission-cinema button {
+  background: #122632;
+  color: #e7d2a5;
+  border: 1px solid #617b88;
+  padding: 10px 20px;
+  cursor: pointer;
+}
