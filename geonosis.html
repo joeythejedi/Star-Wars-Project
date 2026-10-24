@@ -115,15 +115,6 @@
             aria-label="Ammunition or reload progress"
           ></progress>
         </div>
-        <div id="ability-readout">
-          <span id="ability-label"></span><b id="ability-state"></b>
-          <progress
-            id="ability-progress"
-            max="1"
-            value="1"
-            aria-label="Ability readiness"
-          ></progress>
-        </div>
         <span id="sprint-state" hidden>SPRINTING · RELEASE SHIFT TO WALK</span>
       </aside>
       <div id="navigation-cue" aria-label="Objective direction"></div>
@@ -136,6 +127,15 @@
         <meter id="health" min="0" max="100" value="100"></meter>
         <div><span id="resource-name"></span><b id="resource-label"></b></div>
         <meter id="resource" min="0" max="100" value="100"></meter>
+        <div id="ability-readout">
+          <span id="ability-label"></span><b id="ability-state"></b>
+          <progress
+            id="ability-progress"
+            max="1"
+            value="1"
+            aria-label="Ability readiness"
+          ></progress>
+        </div>
         <p id="combat-state"></p>
         <p id="map-benefits" role="status"></p>
       </div>

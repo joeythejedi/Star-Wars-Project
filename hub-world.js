@@ -5,7 +5,7 @@ import { updateCharacterSkin } from './character-skin.js';
 import { buildRepublicGunship } from './fleet-models.js';
 import { consolidateRig } from './frontlines-models.js';
 import { createCrewActor } from './ship-crew-models.js';
-import { crewRoster } from './crew-personalities.js';
+import { crewRoster } from './crew-roster.js';
 
 export const hubStations = [
   {
@@ -219,15 +219,32 @@ export function createHubWorld(canvas, side, hero, onNear) {
   }
   for (const station of stations) {
     if (station.id === 'transfer') {
+      // The old sign crossed the follow-camera path and could cover the whole view.
       sign(
         architecture,
         'TRANSFER BAY',
-        dark ? 'VENATOR  /  REPUBLIC SIMULATION' : 'CRUISER  /  SEPARATIST SIMULATION',
-        0,
-        4,
-        24,
+        dark ? 'REPUBLIC STORY / FREEPLAY' : 'DARK-SIDE STORY / FREEPLAY',
+        6,
+        3.2,
+        21,
         station.color
       );
+      solid(panel, 3, 1.1, 2, station.x, 0.55, station.z);
+      box(
+        architecture,
+        material(station.color, { emissive: station.color, emissiveIntensity: 0.65 }),
+        [2.4, 0.04, 1.4],
+        [station.x, 1.12, station.z]
+      );
+      const ring = mesh(
+        new THREE.RingGeometry(2.2, 2.27, 40),
+        new THREE.MeshBasicMaterial({ color: station.color, side: THREE.DoubleSide }),
+        architecture,
+        station.x,
+        0.025,
+        station.z
+      );
+      ring.rotation.x = -Math.PI / 2;
       continue;
     }
     solid(panel, station.id === 'briefing' ? 5 : 3, 1.1, 2, station.x, 0.55, station.z);
@@ -394,7 +411,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
       if (s.ring) s.ring.rotation.z = time * 0.3;
       if (s.globe) s.globe.rotation.y = time * 0.4;
     }
-    const nearby = [...stations, ...crew]
+    const nearby = stations
       .map((s) => ({ ...s, distance: Math.hypot(s.x - p.x, s.z - p.z) }))
       .sort((a, b) => a.distance - b.distance)[0];
     const next = nearby?.distance < 4 ? nearby : null;
@@ -404,7 +421,12 @@ export function createHubWorld(canvas, side, hero, onNear) {
     }
     const target = p.clone().add(new THREE.Vector3(0, 1.2, 0));
     const desired = p.clone().add(new THREE.Vector3(Math.sin(yaw) * 9, 5.6, Math.cos(yaw) * 9));
+    // Keep the follow camera inside the hull, including at the aft transfer bay.
+    desired.x = THREE.MathUtils.clamp(desired.x, -21.4, 21.4);
+    desired.z = THREE.MathUtils.clamp(desired.z, -24.3, 25.3);
     camera.position.lerp(desired, 1 - Math.exp(-dt * 5));
+    camera.position.x = THREE.MathUtils.clamp(camera.position.x, -21.4, 21.4);
+    camera.position.z = THREE.MathUtils.clamp(camera.position.z, -24.3, 25.3);
     camera.lookAt(target);
     renderer.render(scene, camera);
   }
@@ -419,6 +441,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
   return {
     update,
     actor,
+    camera,
     crew,
     stations,
     safe,

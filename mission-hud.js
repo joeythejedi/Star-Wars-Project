@@ -35,7 +35,6 @@ export function createMissionHUD() {
       for (const selector of [
         '#squad-panel',
         '#sortie-status',
-        '.saber-state',
         '#action-readout',
         '#boss-status',
         '#target-readout',

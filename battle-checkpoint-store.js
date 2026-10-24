@@ -1,3 +1,4 @@
+import { assertPlayerSession } from './player-saves.js';
 const storageKey = 'outer-rim-3d-checkpoint-v2';
 const vector = (value) =>
   Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
@@ -156,6 +157,7 @@ export function readBattleCheckpoint(context, propCount) {
 }
 export function writeBattleCheckpoint(context, checkpoint, title, url) {
   try {
+    assertPlayerSession();
     localStorage.setItem(
       storageKey,
       JSON.stringify({
@@ -175,6 +177,7 @@ export function writeBattleCheckpoint(context, checkpoint, title, url) {
 }
 export function clearBattleCheckpoint(context) {
   try {
+    assertPlayerSession();
     if (latestBattleCheckpoint()?.key === JSON.stringify(context))
       localStorage.removeItem(storageKey);
   } catch {

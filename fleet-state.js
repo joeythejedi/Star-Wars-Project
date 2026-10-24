@@ -1,3 +1,4 @@
+import { assertPlayerSession } from './player-saves.js';
 import { chapters, getMission } from './campaign.js';
 import { freeplayURL } from './frontlines-campaign.js';
 
@@ -55,20 +56,88 @@ export const fleetStory = [
     next: 'Plo Koon leads the next rescue operation.',
   },
   {
-    chapter: 'story-plo-1',
+    chapter: 'story-plo-finale',
     year: '21 BBY',
-    title: 'No one left behind',
-    text: 'Plo Koon secures the rescue frequencies. The recovered signal names a command relay on Anaxes.',
-    next: 'Rex prepares to cut the tactical command network.',
-  },
-  {
-    chapter: 'story-rex-finale',
-    year: '19 BBY',
-    title: 'The final relay',
-    text: 'Rex confronts the tactical commander controlling the route. Victory ends this original fleet operation; established deaths and later events remain unchanged.',
-    next: 'The operation is complete. Return to your crew.',
+    title: 'The rescue signal',
+    text: 'Plo Koon follows the recovered frequencies to Cato Neimoidia. Defeat the local saboteur and bring the rescue team home. This mission takes place before Order 66.',
+    next: 'The Republic operation is complete. The crew returns to the Venator.',
   },
 ];
+export const darkFleetStory = [
+  {
+    chapter: 'story-plagueis-1',
+    year: 'WHAT IF · ALTERNATE PROLOGUE',
+    title: 'The hidden ledger',
+    text: 'An alternate-history Holocron recording follows Plagueis through the hidden accounts of Skako Minor. This prologue is a separate continuity, not a claim he survived into the Clone Wars.',
+    next: 'The archive turns to a pre-war bounty contract: Jango Fett on Kamino.',
+  },
+  {
+    chapter: 'story-jango-1',
+    year: 'PRE-WAR · 22 BBY',
+    title: 'Before the first shot',
+    text: 'Jango completes an original pre-war contract. His later death on Geonosis remains fixed; the following chapters move into the Clone Wars.',
+    next: 'Count Dooku opens the wartime intelligence archive.',
+  },
+  {
+    chapter: 'story-dooku-1',
+    year: 'CLONE WARS',
+    title: 'The count’s archive',
+    text: 'Dooku secures his private records on Serenno while Republic forces close in. The shadow dossier follows different operatives, not one allied squad.',
+    next: 'Grievous takes the fighting to the Geonosian production lines.',
+  },
+  {
+    chapter: 'story-grievous-1',
+    year: 'CLONE WARS',
+    title: 'Iron command',
+    text: 'Grievous leads an original raid on Geonosis. Cut the Republic response and secure the war-production records.',
+    next: 'A different thread follows Ventress after her betrayal.',
+  },
+  {
+    chapter: 'story-ventress-1',
+    year: 'CLONE WARS',
+    title: 'No master’s refuge',
+    text: 'Ventress protects her escape on Dathomir. She has her own loyalties; surviving this operation does not make her a servant of Dooku again.',
+    next: 'Cad Bane follows a contract through the intelligence trail.',
+  },
+  {
+    chapter: 'story-cadbane-1',
+    year: 'CLONE WARS',
+    title: 'The hunter’s price',
+    text: 'Cad Bane pursues an original bounty contract. Use his blasters and aerial burst to break through the security cordon.',
+    next: 'Savage Opress enters the dossier before the Mandalore confrontation.',
+  },
+  {
+    chapter: 'story-savage-1',
+    year: 'BEFORE THE MANDALORE DUEL',
+    title: 'Brother of the shadow',
+    text: 'Savage fights through an original operation while still alive. His established death at Sidious’s hands is not undone.',
+    next: 'Maul establishes his own foothold after his recovery.',
+  },
+  {
+    chapter: 'story-maul-1',
+    year: 'BEFORE THE MANDALORE DUEL',
+    title: 'A shadow restored',
+    text: 'Maul returns to the field with his double-bladed saber. The dossier now closes on the confrontation with his former master.',
+    next: 'Sidious arrives on Mandalore to assert his rule.',
+  },
+  {
+    chapter: 'story-sidious-finale',
+    year: 'MANDALORE',
+    title: 'There is only one master',
+    text: 'Play Sidious’s confrontation with Maul. Savage’s established death and Maul’s capture remain fixed. Completing this playable phase ends the dark-side dossier.',
+    next: 'The dark-side dossier is complete. Return to the dreadnought.',
+  },
+];
+export const fleetStories = { light: fleetStory, dark: darkFleetStory };
+export const storyFor = (state) => fleetStories[state.side];
+const freshStory = () => ({ step: 0, difficulty: 'story', lives: null, started: false });
+export function switchFleetSide(state, side) {
+  state.stories[state.side] = state.story;
+  state.shipHeroes[state.side] = state.hero;
+  state.side = side === 'dark' ? 'dark' : 'light';
+  state.story = state.stories[state.side];
+  state.hero = state.shipHeroes[state.side];
+}
 export const fleetUpgrades = [
   {
     id: 'health',
@@ -97,11 +166,12 @@ const defaults = () => ({
   hero: 'yoda',
   credits: 0,
   upgrades: { health: 0, damage: 0, recovery: 0 },
-  story: { step: 0, difficulty: 'story', lives: null, started: false },
+  story: freshStory(),
+  stories: { light: freshStory(), dark: freshStory() },
+  shipHeroes: { light: 'yoda', dark: 'plagueis' },
   pending: null,
   last: null,
   history: [],
-  chats: {},
 });
 export function loadFleet(storage = browserStorage()) {
   const base = defaults();
@@ -115,17 +185,23 @@ export function loadFleet(storage = browserStorage()) {
       Number.isSafeInteger(raw.credits) && raw.credits >= 0 ? Math.min(raw.credits, 1000000) : 0;
     for (const key of Object.keys(base.upgrades))
       base.upgrades[key] = Math.max(0, Math.min(3, Math.trunc(raw.upgrades?.[key]) || 0));
-    base.story.step = Math.max(0, Math.min(fleetStory.length, Math.trunc(raw.story?.step) || 0));
-    base.story.difficulty = ['story', 'standard', 'master', 'nightmare'].includes(
-      raw.story?.difficulty
-    )
-      ? raw.story.difficulty
-      : 'story';
-    base.story.started = !!raw.story?.started;
-    base.story.lives =
-      base.story.difficulty === 'story'
-        ? null
-        : Math.max(0, Math.min(3, Math.trunc(raw.story?.lives) || 0));
+    for (const side of ['light', 'dark']) {
+      const old = raw.stories?.[side] || (side === 'light' ? raw.story : null) || {};
+      const difficulty = ['story', 'standard', 'master', 'nightmare'].includes(old.difficulty)
+        ? old.difficulty
+        : 'story';
+      base.stories[side] = {
+        step: Math.max(0, Math.min(fleetStories[side].length, Math.trunc(old.step) || 0)),
+        difficulty,
+        started: !!old.started,
+        lives: difficulty === 'story' ? null : Math.max(0, Math.min(3, Math.trunc(old.lives) || 0)),
+      };
+      const hero = raw.shipHeroes?.[side];
+      if (chapters.some((c) => c.hero === hero) && sideFor(hero) === side)
+        base.shipHeroes[side] = hero;
+    }
+    base.story = base.stories[base.side];
+    base.shipHeroes[base.side] = base.hero;
     base.pending =
       raw.pending &&
       typeof raw.pending.id === 'string' &&
@@ -139,15 +215,6 @@ export function loadFleet(storage = browserStorage()) {
       chapters.some((c) => c.id === r.chapter && c.hero === r.hero);
     base.last = validRecord(raw.last) ? raw.last : null;
     base.history = Array.isArray(raw.history) ? raw.history.filter(validRecord).slice(-32) : [];
-    if (raw.chats && typeof raw.chats === 'object' && !Array.isArray(raw.chats))
-      for (const [id, messages] of Object.entries(raw.chats).slice(0, 12))
-        if (Array.isArray(messages))
-          base.chats[id] = messages
-            .filter(
-              (m) => m && ['user', 'assistant'].includes(m.role) && typeof m.content === 'string'
-            )
-            .slice(-16)
-            .map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }));
     if (
       !raw.deckVersion &&
       !base.pending &&
@@ -162,9 +229,13 @@ export function loadFleet(storage = browserStorage()) {
   }
   if (!base.pending && !base.last && !base.story.started && base.side === 'light')
     base.hero = 'yoda';
+  base.stories[base.side] = base.story;
   return base;
 }
 export function saveFleet(state, storage = browserStorage()) {
+  if (storage === browserStorage()) assertPlayerSession();
+  state.stories[state.side] = state.story;
+  state.shipHeroes[state.side] = state.hero;
   let saved = null;
   try {
     saved = JSON.parse(storage.getItem(fleetKey));
@@ -193,7 +264,7 @@ export function launchFleetMission(state, chapter, difficulty, mode = 'freeplay'
   if (!mission) throw Error('Choose a valid mission.');
   if (state.pending) throw Error('Return from or abandon your current deployment first.');
   if (mode === 'story') {
-    if (fleetStory[state.story.step]?.chapter !== chapter)
+    if (storyFor(state)[state.story.step]?.chapter !== chapter)
       throw Error('Follow the next fleet story chapter.');
     if (state.story.started && state.story.lives === 0)
       throw Error('This fleet campaign has ended. Start a new operation at the briefing table.');
@@ -204,8 +275,8 @@ export function launchFleetMission(state, chapter, difficulty, mode = 'freeplay'
     }
     difficulty = state.story.difficulty;
   }
+  switchFleetSide(state, sideFor(mission.hero));
   state.hero = mission.hero;
-  state.side = sideFor(mission.hero);
   const id = crypto.randomUUID();
   state.pending = {
     id,
@@ -247,6 +318,8 @@ export function settleFleetMission(
   const context = fleetMissionContext(params, storage);
   if (!context) return null;
   const { state, pending } = context;
+  if (pending.side !== state.side) switchFleetSide(state, pending.side);
+  state.hero = pending.hero;
   if (won) {
     if (pending.mode === 'story' && pending.step === state.story.step) {
       state.story.step++;
@@ -283,8 +356,8 @@ export function recordCharacterReturn(chapter, hero, won, storage = browserStora
     side: sideFor(hero),
     at: Date.now(),
   };
+  switchFleetSide(state, record.side);
   state.hero = hero;
-  state.side = record.side;
   state.last = record;
   state.history.push(record);
   state.history = state.history.slice(-32);

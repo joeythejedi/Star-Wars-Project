@@ -1,3 +1,4 @@
+import { assertPlayerSession } from './player-saves.js';
 const mainKey = 'outer-rim-campaign-v2',
   backupKey = mainKey + '-latest-backup';
 function parse(raw) {
@@ -31,6 +32,7 @@ export function loadChronicle(storage) {
   }
 }
 export function storeChronicle(storage, value) {
+  if (storage === globalThis.localStorage) assertPlayerSession();
   const raw = JSON.stringify(value);
   storage.setItem(mainKey, raw);
   storage.setItem(backupKey, raw);

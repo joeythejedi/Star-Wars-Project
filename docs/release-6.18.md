@@ -1,3 +1,5 @@
+> Historical review: AI conversations and their setup were removed in 6.19.
+
 # 6.18 — Start aboard ship
 
 The entry page is now the walkable Venator rather than the original mode/character menu. A new fleet starts as Yoda with no credits. Next mission follows the fixed fleet sequence, assigns the hero and goes directly into the planet introduction. Freeplay has all-character and boss/field filters, a planet/title search, route selection and difficulty. Its selected character determines the return ship. Existing character chronicles remain saved separately.

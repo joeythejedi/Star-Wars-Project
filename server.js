@@ -1,4 +1,3 @@
-import { serveCrew } from './crew-service.js';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -21,8 +20,15 @@ http
   .createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-      if (pathname === '/api/crew') {
-        await serveCrew(req, res);
+      // Preserve the old read-only health path for existing Render service settings.
+      if (['/api/health', '/api/crew'].includes(pathname) && req.method === 'GET') {
+        res
+          .writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          .end(
+            JSON.stringify(
+              pathname === '/api/crew' ? { ok: true, enabled: false, removed: true } : { ok: true }
+            )
+          );
         return;
       }
       const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));

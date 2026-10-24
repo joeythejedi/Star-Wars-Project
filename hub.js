@@ -1,10 +1,20 @@
+import {
+  playerSaves,
+  savePlayer,
+  loadPlayer,
+  createPlayer,
+  removePlayer,
+  renamePlayer,
+} from './player-saves.js';
+import { keepGameHostAwake } from './game-host.js';
 import { getBattleDifficulty } from './frontlines-difficulty.js';
 import { createHubWorld } from './hub-world.js';
-import { crewRoster, localCrewReply } from './crew-personalities.js';
 import {
   loadFleet,
   saveFleet,
-  fleetStory,
+  storyFor,
+  fleetStories,
+  switchFleetSide,
   fleetUpgrades,
   buyFleetUpgrade,
   launchFleetMission,
@@ -15,19 +25,18 @@ import { heroes, chapters, getMission, getDifficulty } from './campaign.js';
 import { portraitFor } from './portraits.js';
 import { chapterPresentation, freeplayURL } from './frontlines-campaign.js';
 
+try {
+  playerSaves();
+} catch {}
 const $ = (id) => document.getElementById(id),
   params = new URLSearchParams(location.search),
   state = loadFleet();
-state.side =
-  params.get('side') === 'dark' ? 'dark' : params.get('side') === 'light' ? 'light' : state.side;
+const requestedSide = params.get('side');
+if (['light', 'dark'].includes(requestedSide) && requestedSide !== state.side)
+  switchFleetSide(state, requestedSide);
 const roster = heroes.filter((h) => sideFor(h.id) === state.side);
 if (!roster.some((h) => h.id === state.hero)) state.hero = state.side === 'light' ? 'yoda' : 'maul';
-let currentChat = null,
-  request = null,
-  aiEnabled = false,
-  aiProtected = false,
-  crewCode = '',
-  world = null,
+let world = null,
   drag = false,
   lastX = 0,
   traveling = false;
@@ -38,7 +47,7 @@ function persist() {
     $('storage-note').textContent = '';
     return true;
   } catch (error) {
-    if (error.message.includes('another tab')) {
+    if (error.message.includes('another tab') || error.message.includes('different tab')) {
       notify(error.message);
       return false;
     }
@@ -78,7 +87,7 @@ function refreshStatus() {
   $('ship-faction').textContent =
     state.side === 'light' ? 'REPUBLIC / FLEET COMMAND' : 'SEPARATIST / INDEPENDENT OPERATIVES';
   $('balance').textContent =
-    `${state.credits} fleet credits · ${state.side === 'light' ? `story ${Math.min(fleetStory.length, state.story.step + 1)} / ${fleetStory.length}` : 'Separatist & independent operations'}`;
+    `${state.credits} fleet credits · ${state.side === 'light' ? `story ${Math.min(storyFor(state).length, state.story.step + 1)} / ${storyFor(state).length}` : `dark story ${Math.min(storyFor(state).length, state.story.step + 1)} / ${storyFor(state).length}`}`;
   const last = state.last;
   if (last) {
     $('welcome').textContent = last.won ? 'Welcome home, Commander.' : 'Regroup. We’re still here.';
@@ -92,9 +101,6 @@ function beginTravel() {
     element.inert = true;
 }
 function close() {
-  request?.abort();
-  request = null;
-  currentChat = null;
   keys.clear();
   $('ship-dialog').close();
   $('ship-view').focus({ preventScroll: true });
@@ -102,7 +108,6 @@ function close() {
 $('close-dialog').onclick = close;
 $('ship-view').tabIndex = 0;
 $('ship-dialog').addEventListener('close', () => {
-  keys.clear();
   $('ship-view').focus({ preventScroll: true });
 });
 $('ship-dialog').addEventListener('cancel', (event) => {
@@ -110,9 +115,6 @@ $('ship-dialog').addEventListener('cancel', (event) => {
   close();
 });
 function open(title, label = 'FLEET SERVICES') {
-  request?.abort();
-  request = null;
-  currentChat = null;
   keys.clear();
   $('dialog-heading').textContent = title;
   $('dialog-label').textContent = label;
@@ -193,9 +195,12 @@ function deploy(chapter, difficulty, mode) {
   }
 }
 function briefing() {
-  const content = open('The next operation', 'COMMAND / STORY DEPLOYMENT');
+  const content = open(
+    state.side === 'light' ? 'Republic story' : 'Dark-side story',
+    'COMMAND / STORY DEPLOYMENT'
+  );
   if (pendingActions(content)) return;
-  if (state.story.step >= fleetStory.length) {
+  if (state.story.step >= storyFor(state).length) {
     content.append(
       node('h3', 'The fleet operation is complete.'),
       node(
@@ -205,7 +210,7 @@ function briefing() {
       )
     );
   } else {
-    const entry = fleetStory[state.story.step],
+    const entry = storyFor(state)[state.story.step],
       chapter = getMission(entry.chapter),
       hero = heroes.find((h) => h.id === chapter.hero),
       lead = node('div', undefined, 'story-lead'),
@@ -224,9 +229,9 @@ function briefing() {
     const route = node('div', undefined, 'story-route');
     route.setAttribute(
       'aria-label',
-      `Fleet story chapter ${state.story.step + 1} of ${fleetStory.length}`
+      `Fleet story chapter ${state.story.step + 1} of ${storyFor(state).length}`
     );
-    fleetStory.forEach((e, i) => {
+    storyFor(state).forEach((e, i) => {
       const item = node('span');
       item.dataset.state =
         i < state.story.step ? 'complete' : i === state.story.step ? 'active' : 'pending';
@@ -258,7 +263,7 @@ function briefing() {
       confirm.append(
         node(
           'p',
-          'Replace this connected fleet story? Its chapter progress and lives will reset. Equipment, credits, crew conversations and individual character stories stay saved.'
+          'Replace this connected fleet story? Its chapter progress and lives will reset. Equipment, credits, individual character stories stay saved.'
         ),
         button('Replace fleet story', () => {
           state.story = { step: 0, difficulty: 'story', lives: null, started: false };
@@ -444,15 +449,16 @@ function missionBriefing(chapter, selectedDifficulty) {
 function transfer() {
   const content = open('Transfer to the other ship', 'TRANSIT / TWO COMMAND HUBS'),
     other = state.side === 'light' ? 'dark' : 'light';
+  if (pendingActions(content)) return;
   content.append(
     node('h3', other === 'dark' ? 'Separatist dreadnought · Obsidian' : 'Venator · Dawnwatch'),
     node(
       'p',
-      'The other ship is an opposing-faction simulation deck. Your Republic crew stays in contact through its communications system. This transfer is a Freeplay convenience, not a claim that these characters cooperate in the story. Fleet progress and equipment stay saved.',
+      'Switch ships to continue the other story. Republic and dark-side chapters save their progress and difficulty independently. The dark-side dossier includes clearly marked pre-war and What If prologues; its characters do not all share an allegiance or timeline.',
       'subtle'
     ),
     button('Board transfer shuttle →', () => {
-      state.side = other;
+      switchFleetSide(state, other);
       if (!persist()) return;
       close();
       beginTravel();
@@ -467,175 +473,132 @@ function transfer() {
     })
   );
 }
-function context() {
-  const next = fleetStory[state.story.step];
-  return {
-    last: state.last
-      ? {
-          won: state.last.won,
-          mission: getMission(state.last.chapter)?.title,
-          hero: state.last.hero,
-        }
-      : null,
-    next: next ? { title: next.title, text: next.text } : null,
-    ship: state.side === 'light' ? 'Venator Dawnwatch' : 'Dreadnought Obsidian simulator',
-    recent: state.history.slice(-4).map((r) => ({
-      mission: getMission(r.chapter)?.title,
-      outcome: r.won ? 'success' : 'lost',
-      hero: r.hero,
-    })),
-  };
-}
-function talk(person) {
-  const content = open(person.name, 'CREW / SHIPBOARD DIALOGUE');
-  currentChat = person.id;
-  const grid = node('div', undefined, 'crew-chat'),
-    profile = node('aside', undefined, 'crew-profile'),
-    chat = node('div'),
-    log = node('div', undefined, 'chat-log'),
-    form = node('form', undefined, 'chat-form'),
-    input = node('input'),
-    send = node('button', 'Send'),
-    status = node('p', undefined, 'chat-status'),
-    suggestions = node('div', undefined, 'chat-suggestions');
-  log.setAttribute('role', 'log');
-  log.setAttribute('aria-label', `Conversation with ${person.name}`);
-  log.setAttribute('aria-live', 'polite');
-  input.maxLength = 500;
-  input.placeholder = 'Type to the crew…';
-  input.setAttribute('aria-label', `Message ${person.name}`);
-  send.type = 'submit';
-  profile.append(
-    node('p', person.role, 'eyebrow'),
-    node('h3', person.name),
+function players() {
+  const content = open('Players & saves', 'LOCAL SAVE SLOTS');
+  let registry;
+  try {
+    if (!persist()) return;
+    registry = savePlayer();
+  } catch (error) {
+    notify(error.message);
+    return;
+  }
+  content.append(
     node(
       'p',
-      aiEnabled
-        ? 'AI dialogue is available. Replies are fictional and cannot change your game.'
-        : 'Offline personality: written, topic-based dialogue. Hosted AI is optional; this is not unrestricted AI chat.'
+      'Choose your player or start fresh. Each slot keeps both stories, upgrades, checkpoints. Progress autosaves in this browser on this website; other players will not overwrite your slot.',
+      'subtle'
     )
   );
-  if (aiEnabled && aiProtected) {
-    const access = node('form', undefined, 'crew-access');
-    const code = node('input');
-    code.type = 'password';
-    code.maxLength = 256;
-    code.autocomplete = 'current-password';
-    code.placeholder = 'Crew access code';
-    code.setAttribute('aria-label', 'Crew access code');
-    const unlock = node('button', 'Use crew code');
-    unlock.type = 'submit';
-    access.append(
+  const grid = node('div', undefined, 'service-grid');
+  function switchPlayer(id) {
+    try {
+      loadPlayer(id);
+      traveling = true;
+      keys.clear();
+      location.href = 'index.html?player=loaded';
+    } catch (error) {
+      notify(error.message);
+    }
+  }
+  for (const slot of registry.slots) {
+    const card = node('article', undefined, 'service-card');
+    let fleet = {};
+    try {
+      fleet = JSON.parse(slot.data['outer-rim-fleet-v1'] || '{}');
+    } catch {}
+    const light = fleet.stories?.light?.step ?? fleet.story?.step ?? 0;
+    const dark = fleet.stories?.dark?.step ?? 0;
+    const current = slot.id === registry.active;
+    card.append(
+      node('p', current ? 'CURRENT PLAYER · AUTOSAVED' : 'SAVED PLAYER', 'eyebrow'),
+      node('h3', slot.name),
       node(
         'p',
-        'Enter the crew password you chose in hosting settings. Never enter your Google API key here.'
+        `Republic: ${Math.min(light, fleetStories.light.length)}/${fleetStories.light.length} · Dark: ${Math.min(dark, fleetStories.dark.length)}/${fleetStories.dark.length} chapters complete`
       ),
-      code,
-      unlock
+      node('small', new Date(slot.updated).toLocaleString()),
+      button(current ? `Continue as ${slot.name}` : `Load ${slot.name}`, () =>
+        current ? close() : switchPlayer(slot.id)
+      )
     );
-    access.onsubmit = (event) => {
-      event.preventDefault();
-      crewCode = code.value.trim();
-      code.value = '';
-      try {
-        sessionStorage.setItem('outer-rim-crew-code', crewCode);
-      } catch {}
-      status.textContent = 'Crew code saved for this tab. Send a message to connect.';
-    };
-    profile.append(access);
+    if (!current)
+      card.append(
+        button('Remove this save…', () => {
+          const confirm = node('div');
+          confirm.append(
+            node('p', `Permanently remove ${slot.name} from this browser?`),
+            button('Remove save', () => {
+              try {
+                removePlayer(slot.id);
+                players();
+              } catch (error) {
+                notify(error.message);
+              }
+            }),
+            button('Keep save', () => confirm.remove())
+          );
+          card.append(confirm);
+        })
+      );
+    grid.append(card);
   }
-  const history = (state.chats[person.id] ||= []);
-  function append(message) {
-    const bubble = node('div', message.content, 'chat-message');
-    bubble.dataset.role = message.role;
-    log.append(bubble);
-    log.scrollTop = log.scrollHeight;
-  }
-  if (history.length) history.forEach(append);
-  else append({ role: 'assistant', content: person.greeting });
-  for (const text of [
-    'What is our next mission?',
-    'How do upgrades work?',
-    'Tell me about the Temple.',
-    'How did the last mission go?',
-  ])
-    suggestions.append(
-      button(text, () => {
-        input.value = text;
-        form.requestSubmit();
-      })
-    );
-  form.append(input, send);
-  chat.append(log, suggestions, form, status);
-  grid.append(profile, chat);
   content.append(grid);
-  form.onsubmit = async (event) => {
+  const create = node('form', undefined, 'player-form'),
+    name = node('input'),
+    add = node('button', 'Start a new player');
+  name.placeholder = 'New player name';
+  name.maxLength = 24;
+  name.required = true;
+  name.setAttribute('aria-label', 'New player name');
+  add.type = 'submit';
+  create.append(name, add);
+  create.onsubmit = (event) => {
     event.preventDefault();
-    const message = input.value.trim();
-    if (!message || send.disabled) return;
-    input.value = '';
-    send.disabled = true;
-    suggestions.querySelectorAll('button').forEach((b) => (b.disabled = true));
-    const recent = history.slice(-8);
-    history.push({ role: 'user', content: message });
-    append(history.at(-1));
-    persist();
-    status.textContent = aiEnabled ? 'Receiving a reply…' : 'Consulting the shipboard briefing…';
-    const fallback = localCrewReply(person, message, context(), history);
-    let reply = fallback,
-      hosted = false;
-    const controller = new AbortController();
-    request = controller;
-    if (aiEnabled)
-      try {
-        const response = await fetch('/api/crew', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            ...(crewCode ? { 'x-crew-code': crewCode } : {}),
-          },
-          signal: controller.signal,
-          body: JSON.stringify({
-            crew: person.id,
-            message,
-            history: recent,
-            context: JSON.stringify(context()),
-          }),
-        });
-        if (response.status === 401) {
-          crewCode = '';
-          try {
-            sessionStorage.removeItem('outer-rim-crew-code');
-          } catch {}
-          throw Error('Crew code required');
-        }
-        if (!response.ok) throw Error('Unavailable');
-        const result = await response.json();
-        if (typeof result.reply !== 'string') throw Error('Invalid reply');
-        reply = result.reply;
-        hosted = true;
-      } catch {
-        if (controller.signal.aborted) return;
-      }
-    else await new Promise((resolve) => setTimeout(resolve, 220));
-    if (currentChat !== person.id || controller.signal.aborted) return;
-    history.push({ role: 'assistant', content: reply });
-    state.chats[person.id] = history.slice(-16);
-    persist();
-    append(history.at(-1));
-    status.textContent = hosted
-      ? 'AI roleplay · no game actions performed'
-      : aiEnabled
-        ? aiProtected && !crewCode
-          ? 'Crew access code needed · offline shipboard reply'
-          : 'AI unavailable · offline shipboard reply'
-        : 'Offline shipboard reply';
-    send.disabled = false;
-    suggestions.querySelectorAll('button').forEach((b) => (b.disabled = false));
-    input.focus();
-    request = null;
+    try {
+      createPlayer(name.value);
+      traveling = true;
+      keys.clear();
+      location.href = 'index.html?player=new';
+    } catch (error) {
+      notify(error.message);
+    }
   };
-  input.focus();
+  content.append(node('h3', 'Someone else playing?'), create);
+  const actions = node('div', undefined, 'panel-actions');
+  actions.append(
+    button('Save current progress', () => {
+      try {
+        savePlayer();
+        notify('Progress saved in this browser.');
+      } catch (error) {
+        notify(error.message);
+      }
+    }),
+    button('Rename current player…', () => {
+      const form = node('form', undefined, 'player-form'),
+        input = node('input'),
+        submit = node('button', 'Save name');
+      input.value = registry.slots.find((s) => s.id === registry.active).name;
+      input.maxLength = 24;
+      input.required = true;
+      input.setAttribute('aria-label', 'Player name');
+      submit.type = 'submit';
+      form.append(input, submit);
+      content.append(form);
+      form.onsubmit = (event) => {
+        event.preventDefault();
+        try {
+          renamePlayer(input.value);
+          players();
+        } catch (error) {
+          notify(error.message);
+        }
+      };
+      input.focus();
+    })
+  );
+  content.append(actions);
 }
 function help() {
   const content = open('Your home between deployments', 'DECK / CONTROLS');
@@ -643,26 +606,22 @@ function help() {
     node('h3', 'WASD or arrow keys · move'),
     node(
       'p',
-      'Shift runs. Hold and drag on the deck to turn the camera. F talks to nearby crew or opens a station. Escape closes a panel. Walk to the illuminated Next mission, Freeplay and Upgrade stations.'
+      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station. Escape closes a panel. Walk to the illuminated Next mission, Freeplay and Upgrade stations.'
     ),
     node('h3', 'One fleet, several perspectives'),
     node(
       'p',
       'The Republic briefing table starts a linear fleet story that changes playable characters between chapters. The story chooses your leader and mission. Freeplay offers every character and mission without changing the story. Ship transfers, repeat simulations and welcome-home dances do not change established lore.'
-    ),
-    node('h3', 'Crew conversations'),
-    node(
-      'p',
-      'Every crew member accepts typed messages and has a written personality. Offline replies cover missions, controls, upgrades and recent outcomes. A hosted AI service can be configured by the server owner for open-ended roleplay; the public static game works without it.'
     )
   );
 }
 const services = { briefing, armoury, freeplay, transfer };
 $('ship-help').onclick = help;
+$('player-saves').onclick = players;
 try {
   world = createHubWorld($('ship-view'), state.side, state.hero, (near) => {
     $('interact-prompt').hidden = !near;
-    $('interact-prompt').textContent = near ? `F · ${near.role ? 'Talk to ' : ''}${near.name}` : '';
+    $('interact-prompt').textContent = near ? `F · ${near.name}` : '';
   });
 } catch (error) {
   $('hub-error').textContent =
@@ -697,7 +656,6 @@ addEventListener('keydown', (event) => {
   if (event.code === 'KeyF' && !event.repeat && world?.near) {
     const near = world.near;
     if (services[near.id]) services[near.id]();
-    else talk(near);
   }
 });
 addEventListener('keyup', (event) => keys.delete(event.code));
@@ -719,16 +677,7 @@ $('ship-view').addEventListener('pointercancel', () => (drag = false));
 refreshStatus();
 persist();
 setTimeout(() => document.body.classList.add('settled-deck'), 7000);
-try {
-  crewCode = sessionStorage.getItem('outer-rim-crew-code') || '';
-} catch {}
-fetch('/api/crew')
-  .then((r) => (r.ok ? r.json() : null))
-  .then((data) => {
-    aiEnabled = !!data?.enabled;
-    aiProtected = !!data?.protected;
-  })
-  .catch(() => {});
+keepGameHostAwake();
 let homecomingInProgress = false;
 function dock(onDone) {
   homecomingInProgress = true;
@@ -770,3 +719,11 @@ requestAnimationFrame(frame);
 
 if (!homecomingInProgress && params.get('panel') === 'briefing') briefing();
 if (params.get('panel') === 'freeplay') freeplay();
+
+if (
+  !params.has('return') &&
+  !params.has('transfer') &&
+  !params.has('player') &&
+  !params.has('panel')
+)
+  players();

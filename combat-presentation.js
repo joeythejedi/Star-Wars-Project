@@ -179,7 +179,18 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
 
   function update(
     dt,
-    { actor, profile, enemies, attacking, reload, ammo, ability, energy, sprinting }
+    {
+      actor,
+      profile,
+      enemies,
+      attacking,
+      reload,
+      ammo,
+      ability,
+      abilityDuration = profile.cooldown,
+      energy,
+      sprinting,
+    }
   ) {
     trails(actor, profile, attacking, dt);
     for (const [material, original] of flashes) {
@@ -208,7 +219,7 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
     $('ability-state').textContent =
       ability > 0 ? `${ability.toFixed(1)}s` : ready ? 'READY' : `NEEDS ${profile.cost} ENERGY`;
     $('ability-progress').value =
-      ability > 0 ? 1 - ability / profile.cooldown : Math.min(1, energy / profile.cost);
+      ability > 0 ? 1 - ability / abilityDuration : Math.min(1, energy / profile.cost);
     $('ability-readout').dataset.ready = String(ready);
     $('sprint-state').hidden = !sprinting;
   }

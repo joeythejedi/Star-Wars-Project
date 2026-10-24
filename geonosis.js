@@ -1,3 +1,6 @@
+import { assertPlayerSession } from './player-saves.js';
+import { keepGameHostAwake } from './game-host.js';
+keepGameHostAwake();
 import { createMissionHUD } from './mission-hud.js';
 import {
   fleetBonuses,
@@ -1549,6 +1552,14 @@ function boot({
   }
   function finish(won, reason) {
     if (state !== 'playing') return;
+    try {
+      assertPlayerSession();
+    } catch (error) {
+      pause();
+      $('pause-ability').textContent = error.message;
+      $('resume').disabled = $('restart').disabled = true;
+      return;
+    }
     moments.skip();
     if (won && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
       try {
@@ -3958,6 +3969,7 @@ function boot({
       reload,
       ammo,
       ability,
+      abilityDuration: profile.cooldown * shipBonuses.cooldown,
       energy,
       sprinting,
     });

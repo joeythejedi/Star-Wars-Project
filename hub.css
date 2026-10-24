@@ -329,72 +329,6 @@ dialog > header .eyebrow {
   margin-top: 20px;
   flex-wrap: wrap;
 }
-.crew-chat {
-  display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 26px;
-}
-.crew-profile {
-  padding-right: 22px;
-  border-right: 1px solid var(--edge);
-}
-.crew-profile h3 {
-  font-size: 22px;
-}
-.crew-profile p {
-  font-size: 13px;
-  color: var(--muted);
-}
-.chat-log {
-  height: 260px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 4px 10px 14px 0;
-}
-.chat-message {
-  padding: 12px 15px;
-  max-width: 95%;
-  background: #1b3446;
-  border-left: 2px solid #7cc0d4;
-  font-size: 14px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.chat-message[data-role='user'] {
-  align-self: flex-end;
-  background: #29372f;
-  border-color: #a9c08a;
-}
-.chat-suggestions {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin: 14px 0;
-}
-.chat-suggestions button {
-  font-size: 11px;
-  padding: 7px 10px;
-}
-.chat-form {
-  display: flex;
-  gap: 9px;
-}
-.chat-form input {
-  flex: 1;
-  min-width: 0;
-  background: #081625;
-  color: inherit;
-  border: 1px solid var(--edge);
-  padding: 12px;
-}
-.chat-status {
-  font-size: 11px;
-  color: var(--muted);
-  min-height: 16px;
-}
 .reset-confirm {
   margin-top: 22px;
   padding: 18px;
@@ -579,23 +513,6 @@ body:has(dialog[open]) #interact-prompt {
   border: 1px solid var(--edge);
 }
 
-.crew-access {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 16px;
-}
-.crew-access input {
-  width: 100%;
-  padding: 10px;
-  color: inherit;
-  background: #091722;
-  border: 1px solid var(--edge);
-}
-.crew-access p {
-  font-size: 12px;
-}
-
 /* The deck stays visible while services open only at their stations. */
 [hidden] {
   display: none !important;
@@ -635,4 +552,19 @@ img[src$='portraits/yoda.jpg'] {
 img[src$='portraits/plagueis.png'],
 img[src$='portraits/ventress.png'] {
   object-view-box: inset(26% 12% 35% 12%);
+}
+
+.player-form {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0 24px;
+}
+.player-form input {
+  min-width: 260px;
+  color: inherit;
+  background: #091722;
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  font: inherit;
 }

@@ -1021,35 +1021,7 @@ body:has(#boss-status:not([hidden])) #navigation-cue {
   right: 30px;
   pointer-events: auto;
 }
-.saber-state {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 56px;
-  width: 280px;
-  padding: 8px 14px;
-  background: #0a1822de;
-  border-top: 1px solid #c4a16a;
-  text-align: center;
-}
-.saber-state strong {
-  display: block;
-  font-size: 9px;
-  letter-spacing: 0.18em;
-  color: #f4d59a;
-}
-.saber-state progress {
-  display: block;
-  width: 100%;
-  height: 4px;
-  margin: 7px 0;
-  accent-color: #deb778;
-}
-.saber-state small {
-  display: block;
-  font-size: 10px;
-  color: #c8d8e0;
-}
+
 .battle-vignette {
   position: fixed;
   inset: 0;
@@ -1412,5 +1384,28 @@ img[src$='portraits/yoda.jpg'] {
 }
 
 #squad-panel > p {
+  display: none;
+}
+
+.telemetry #ability-readout {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #9cc4d833;
+  opacity: 1;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+}
+.telemetry #ability-progress {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 4px;
+}
+.telemetry #ability-state {
+  font-size: 12px;
+  color: #a7dbb4;
+}
+
+#action-readout:has(#weapon-readout[hidden]):has(#sprint-state[hidden]) {
   display: none;
 }

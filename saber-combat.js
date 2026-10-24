@@ -9,14 +9,6 @@ export function createSaberCombat(api) {
     chain = 0,
     chainWindow = 0,
     lockout = 0;
-  const panel = document.createElement('aside');
-  panel.className = 'saber-state';
-  panel.hidden = true;
-  panel.innerHTML =
-    '<strong>LIGHTSABER STANCE</strong><progress max="100" value="100"></progress><small></small>';
-  document.getElementById('hud').append(panel);
-  const bar = panel.querySelector('progress'),
-    hint = panel.querySelector('small');
   function reset() {
     posture = 100;
     recovery = chain = chainWindow = lockout = 0;
@@ -28,15 +20,8 @@ export function createSaberCombat(api) {
     lockout = Math.max(0, lockout - dt);
     if (!chainWindow) chain = 0;
     if (!recovery) posture = Math.min(100, posture + dt * (guarding ? 5 : 18));
-    panel.hidden = !actor.blade;
-    if (!panel.hidden) {
-      bar.value = posture;
-      hint.textContent =
-        lockout > 0
-          ? 'GUARD BROKEN · CREATE DISTANCE'
-          : `GUARD ${direction.toUpperCase()} · ${chain ? `CHAIN ${chain}/3` : 'READY'}`;
-    }
   }
+
   function mouse(dx, dy) {
     if (Math.hypot(dx, dy) < 3) return;
     direction = Math.abs(dy) > Math.abs(dx) ? 'high' : dx < 0 ? 'left' : 'right';

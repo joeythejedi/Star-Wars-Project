@@ -1,3 +1,5 @@
+> Historical review: AI conversations and their setup were removed in 6.19.
+
 # Fleet update review
 
 This is the historical 6.17 review. The entry flow, crew, healing and HUD were subsequently revised; see [6.18](release-6.18.md) for the current implementation and checks. This older review used no live API key.
@@ -17,4 +19,4 @@ This is the historical 6.17 review. The entry flow, crew, healing and HUD were s
 
 The review used browser automation, screenshots and controlled encounter state to exercise progression and failure reliably. It was not a manual combat playthrough of every mission, and it does not establish film-quality character animation or performance on every laptop. Syntax, formatting and whitespace checks also passed.
 
-The additional fixes from this review close the biggest integration gaps: original upgrades now work inside the hub, transport timing follows the rendered sequence, and the user's Google AI Studio provider is supported. The remaining setup is publishing the update and configuring the user's replacement key privately on the chosen host. See [AI setup](ai-setup.md).
+The additional fixes from this review close the biggest integration gaps: original upgrades now work inside the hub, transport timing follows the rendered sequence, and the user's Google AI Studio provider is supported. The remaining setup is publishing the update and configuring the user's replacement key privately on the chosen host. See the historical 6.17 setup.

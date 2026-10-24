@@ -1,3 +1,6 @@
+import { assertPlayerSession } from './player-saves.js';
+import { keepGameHostAwake } from './game-host.js';
+keepGameHostAwake();
 import {
   fleetBonuses,
   settleFleetMission,
@@ -1353,6 +1356,14 @@ $('pause-battle').onclick = () => {
   }
 };
 function finishBattle(state) {
+  try {
+    assertPlayerSession();
+  } catch (error) {
+    view?.setPaused(true);
+    $('pause-copy').textContent = error.message;
+    $('resume-battle').disabled = true;
+    return;
+  }
   view.destroy();
   setDialogArt($('campaign-outcome'), getMission(state.chapterId, state.routeId), 'outcome-scene');
   $('retry-battle').hidden = true;
