@@ -33,37 +33,15 @@ export function createBattleAtmosphere(scene, planet) {
   });
   // Interior hangars keep the distant traffic beyond the forward bay window.
   if (planet === 'venator' || planet === 'invisible-hand') root.position.z = -35;
-  let clock = 0,
-    messageTime = 0,
-    phase = '',
-    lastObjective = 0,
-    lastLow = -100;
-  const panel = document.createElement('div');
-  panel.className = 'battle-radio';
-  panel.setAttribute('role', 'status');
-  document.getElementById('hud').append(panel);
-  function radio(speaker, text) {
-    panel.replaceChildren();
-    const name = document.createElement('strong');
-    name.textContent = speaker;
-    const copy = document.createElement('span');
-    copy.textContent = text;
-    panel.append(name, copy);
-    panel.hidden = false;
-    messageTime = 7;
-  }
+  let clock = 0;
   return {
-    radio,
+    // Encounter controllers retain their radio hook without creating guidance popups.
+    radio() {},
     reset() {
-      clock = messageTime = lastObjective = 0;
-      phase = '';
-      lastLow = -100;
-      panel.hidden = true;
+      clock = 0;
     },
-    update(dt, data) {
+    update(dt) {
       clock += dt;
-      messageTime = Math.max(0, messageTime - dt);
-      panel.hidden = messageTime <= 0;
       traffic.forEach((ship, i) => {
         ship.position.x = ((clock * (9 + i * 2) + i * 70) % 260) - 130;
       });
@@ -74,29 +52,6 @@ export function createBattleAtmosphere(scene, planet) {
           -65 - ((clock * 40 + i * 13) % 110)
         );
       });
-      if (phase !== data.phase) {
-        phase = data.phase;
-        if (phase === 'secure')
-          radio(
-            'FIELD CONTROL',
-            'Landing zone is contested. Clear the approach; watch your flanks.'
-          );
-        if (phase === 'operations')
-          radio('FIELD CONTROL', 'The approach is clear. Follow your objective markers.');
-        if (phase === 'escape')
-          radio('EXTRACTION', 'Transport inbound. Move to the pickup point and hold F to board.');
-      }
-      if (data.completed > lastObjective) {
-        lastObjective = data.completed;
-        radio(
-          'FIELD CONTROL',
-          'Objective confirmed. Enemy response teams are moving—check your rear.'
-        );
-      }
-      if (data.health < 0.25 && clock - lastLow > 30 && !messageTime) {
-        lastLow = clock;
-        radio('FIELD CONTROL', 'Your vitals are critical. Break line of sight and regroup.');
-      }
     },
   };
 }

@@ -3862,17 +3862,7 @@ function boot({
     updateMission(dt);
     if (state === 'playing') {
       checkpointUpdate(dt);
-      battleAtmosphere.update(dt, {
-        phase: squadOperation.active
-          ? `squad-${squadOperation.stage}`
-          : foundry.enabled
-            ? `foundry-${foundry.stage}`
-            : sortie.active
-              ? sortie.phase
-              : 'operations',
-        completed: relays.filter((r) => !r.active).length,
-        health: hp / maxHp,
-      });
+      battleAtmosphere.update(dt);
     }
     if (state !== 'playing') return;
     if (squadPrompt && !$('prompt').textContent.includes('Hold F'))
