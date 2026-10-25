@@ -11,7 +11,14 @@ export function paintGround(context, planet) {
     'skako-minor',
   ].includes(planet.id);
   const ice = ['ilum', 'mygeeto'].includes(planet.id);
-  const jungle = ['felucia', 'kashyyyk', 'dathomir', 'umbara'].includes(planet.id);
+  const jungle = [
+    'felucia',
+    'felucia-farmstead',
+    'dathomir-sanctuary',
+    'kashyyyk',
+    'dathomir',
+    'umbara',
+  ].includes(planet.id);
   if (city) {
     context.fillStyle = '#b0b3b2';
     context.fillRect(0, 0, 256, 256);

@@ -1,3 +1,4 @@
+import { huntersWitchesLayouts } from './hunters-witches-content.js';
 import { templeLayout } from './temple-content.js';
 import { foundryLayout } from './foundry-content.js';
 import { frontierLayouts } from './frontier-content.js';
@@ -8,6 +9,7 @@ const theatres = {
   'jedi-temple': templeLayout,
   'geonosis-foundry': foundryLayout,
   ...frontierLayouts,
+  ...huntersWitchesLayouts,
   'invisible-hand': {
     name: 'Flagship command-deck approach',
     spawn: [0, 32],
@@ -441,7 +443,7 @@ const theatres = {
   },
 };
 export function createLayout(id, variant = 0) {
-  if (id === 'geonosis-foundry') variant = 0;
+  if (id === 'geonosis-foundry' || Object.hasOwn(huntersWitchesLayouts, id)) variant = 0;
   const source = theatres[id] || theatres.geonosis;
   let state = [...`${id}:${variant}`].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) || 1;
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
@@ -505,6 +507,12 @@ export function createLayout(id, variant = 0) {
       [33, 10, 2, 1.4, 1.2]
     );
   const sites = {
+    'dathomir-sanctuary': [
+      'Crescent burial gallery',
+      'Eastern spirit shrine',
+      'Coven’s inner seal',
+    ],
+    'felucia-farmstead': ['Western crop store', 'Irrigation pump', 'Northern harvest gate'],
     'jedi-temple': ['West archive stacks', 'Restricted records gallery', 'Council approach'],
     coruscant: ['West relay roof', 'East data terrace', 'Traffic control roof'],
     venator: ['Port service gallery', 'Starboard service gallery', 'Hangar master station'],

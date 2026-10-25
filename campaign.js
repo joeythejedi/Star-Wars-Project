@@ -1,3 +1,4 @@
+import { huntersWitchesHeroes } from './hunters-witches-content.js';
 import { yodaHero } from './temple-content.js';
 import { frontierCampaignHeroes } from './frontier-content.js';
 import { sidiousHero, mainStoryChapters } from './story-content.js';
@@ -133,6 +134,7 @@ export function missionDeadline(mission, difficultyId) {
 // Campaign chronology, one-time progression, and persistent consequences.
 export const heroes = [
   yodaHero,
+  ...huntersWitchesHeroes,
   ...frontierCampaignHeroes,
   sidiousHero,
   grievousHero,
@@ -2235,6 +2237,14 @@ export function storyConsequences(progress) {
     if (progress.completed.includes(`story-${hero}-finale`) && !facts.some((f) => f.name === name))
       facts.push({ name, status, detail });
   const finales = {
+    'story-talzin-finale': [
+      {
+        name: 'Mother Talzin',
+        status: 'Dead',
+        detail:
+          'Sacrifices herself on Dathomir and is killed by Grievous while Maul escapes. The playable protective phase does not undo her death.',
+      },
+    ],
     'story-savage-finale': [
       { name: 'Savage Opress', status: 'Dead', detail: 'Killed by Sidious on Mandalore.' },
       {
@@ -2975,6 +2985,8 @@ Object.assign(episodeDetails, {
   },
 });
 const combatStyles = {
+  talzin: 'magick',
+  embo: 'blaster',
   anakin: 'power',
   maul: 'saber-throw',
   ahsoka: 'dual-saber',
@@ -2985,7 +2997,7 @@ const combatStyles = {
   dooku: 'fencer',
   ventress: 'assassin',
 };
-for (const hero of heroes) hero.combatStyle = combatStyles[hero.id];
+for (const hero of heroes) hero.combatStyle = combatStyles[hero.id] || hero.combatStyle;
 for (const chapter of chapters) {
   chapter.universe = heroes.find((h) => h.id === chapter.hero).universe;
   if (chapter.hero === 'ahsoka') chapter.dashRecovery = 0.9;

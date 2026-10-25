@@ -1,3 +1,4 @@
+import { buildHuntersWitchesWorld } from './hunters-witches-worlds.js';
 import { buildJediTemple } from './jedi-temple.js';
 import { dressHangar } from './hangar-presentation.js';
 import { registerScenery } from './frontlines-collision.js';
@@ -105,6 +106,19 @@ export function createWorld(canvas) {
       });
     dressHangar(scene);
   }
+  if (['dathomir-sanctuary', 'felucia-farmstead'].includes(currentPlanet.id)) {
+    const witch = currentPlanet.id === 'dathomir-sanctuary';
+    sun.intensity = witch ? 0.9 : 2.2;
+    sun.color.set(witch ? '#b999af' : '#d5ebe4');
+    scene.environmentIntensity = witch ? 0.25 : 0.38;
+    scene.children
+      .filter((o) => o.isHemisphereLight)
+      .forEach((o) => {
+        o.intensity = witch ? 1.3 : 1.9;
+        o.color.set(witch ? '#9cb8a8' : '#9dd7c4');
+        o.groundColor.set(witch ? '#352532' : '#334a3b');
+      });
+  }
   const textureCanvas = document.createElement('canvas');
   textureCanvas.width = textureCanvas.height = 256;
   const context = textureCanvas.getContext('2d');
@@ -179,11 +193,14 @@ export function createWorld(canvas) {
       0.45
     ),
     dark = material('#393b38');
+  const customIdentity = buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
   const identity =
-    currentPlanet.id === 'jedi-temple'
+    customIdentity ||
+    (currentPlanet.id === 'jedi-temple'
       ? buildJediTemple(scene, obstacles, layout)
-      : createPlanetIdentity(scene, currentPlanet, obstacles);
-  const expandedIdentity = createDistinctLandmarks(scene, currentPlanet, obstacles, layout);
+      : createPlanetIdentity(scene, currentPlanet, obstacles));
+  const expandedIdentity =
+    customIdentity || createDistinctLandmarks(scene, currentPlanet, obstacles, layout);
   let seed = 713;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
   for (
@@ -224,7 +241,11 @@ export function createWorld(canvas) {
   const addCover = (x, z, w = 4, d = 2, h = 1.7) => {
     const cover = new THREE.Group();
     scene.add(cover);
-    if (currentPlanet.id === 'felucia' || currentPlanet.id === 'kashyyyk') {
+    if (
+      currentPlanet.id === 'felucia' ||
+      currentPlanet.id === 'felucia-farmstead' ||
+      currentPlanet.id === 'kashyyyk'
+    ) {
       const bark = wornMaterial('#5b6350');
       const log = mesh(
         new THREE.CylinderGeometry(h * 0.42, h * 0.48, w, 12),
@@ -243,6 +264,14 @@ export function createWorld(canvas) {
           [x - w * 0.3 + i * w * 0.25, h * 0.95, z + d * 0.35],
           0.08
         );
+      consolidateRig(cover);
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
+    if (currentPlanet.id === 'dathomir-sanctuary') {
+      const crypt = wornMaterial('#61474e');
+      box(cover, crypt, [w, h, d], [x, h / 2, z]);
+      box(cover, rock, [w + 0.12, 0.15, d + 0.12], [x, h, z]);
       consolidateRig(cover);
       obstacles.push({ x, z, w: w / 2, d: d / 2, h });
       return;
@@ -294,6 +323,8 @@ export function createWorld(canvas) {
   for (const cover of layout.covers) addCover(...cover);
   const natural = [
     'geonosis',
+    'dathomir-sanctuary',
+    'felucia-farmstead',
     'felucia',
     'kashyyyk',
     'ilum',
@@ -358,7 +389,7 @@ export function createWorld(canvas) {
     const group = new THREE.Group();
     scene.add(group);
     const surface = natural ? rock : metal;
-    if (['felucia', 'kashyyyk'].includes(currentPlanet.id)) {
+    if (['felucia', 'felucia-farmstead', 'kashyyyk'].includes(currentPlanet.id)) {
       const alongX = wall.w > wall.d;
       const length = alongX ? wall.w : wall.d;
       const radius = (alongX ? wall.d : wall.w) * 0.5;
@@ -488,6 +519,20 @@ export function createWorld(canvas) {
     );
     const ring = mesh(new THREE.TorusGeometry(0.45, 0.025, 8, 32), glow.clone(), group, 0, 3.55, 0);
     ring.rotation.x = Math.PI / 2;
+    if (currentPlanet.id === 'dathomir-sanctuary') {
+      for (const part of [...group.children])
+        if (part !== core && part !== ring) {
+          group.remove(part);
+          part.geometry?.dispose();
+        }
+      const shrine = material('#70535a');
+      mesh(new THREE.CylinderGeometry(0.95, 1.05, 0.5, 8), shrine, group, 0, 0.25, 0);
+      box(group, shrine, [1.1, 1.9, 0.85], [0, 1.4, 0]);
+      for (const side of [-1, 1])
+        mesh(new THREE.ConeGeometry(0.22, 1.7, 6), shrine, group, side * 0.7, 1.9, 0);
+      core.position.y = 2.7;
+      ring.position.y = 3.3;
+    }
     obstacles.push({ x, z, w: 1, d: 1, h: 4, relay: true });
     return { group, core, ring, name: layout.sites[index], active: true, progress: 0 };
   });

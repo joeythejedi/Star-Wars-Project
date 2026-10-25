@@ -1,0 +1,17 @@
+# 6.20 — Mother Talzin, Embo and two new battlefields
+
+Mother Talzin uses energy-fed green ichor projectiles, a draining magick ward and Spirit Snare. The snare lasts five seconds, covers a five-metre radius and can be placed within eighteen metres on supported, unblocked ground. Ordinary enemies are restrained; bosses take damage without repeated stagger. Static scenery blocks its damage, and targets more than three metres above/below the field are excluded. No saber or blaster is substituted for her magick.
+
+Embo has a bowcaster with a 0.55-second firing interval, animated reload and a separate dynamic hat. Aiming with the hat available blocks 65% of frontal damage, limited by energy. Returning Hat deals 85 base damage, travels up to twenty metres and returns after 1.1 seconds. The hat cannot defend while airborne; reset/return restore it. Solid scenery limits its flight and line of sight. F prevents either character from attacking, casting or guarding while interacting.
+
+Each hero has three operations and a boss finale on four distinct map IDs. Talzin recovers coven relics, erases spirit-tracking relays, protects stolen sigils and faces Grievous in a final protective phase. Her established death remains recorded in the original chronicle. Embo defends a farm beacon, retrieves a missing client’s records, sabotages express couplings and faces a security enforcer. Both receive original procedural costumes, local vector portraits and return gestures.
+
+The Nightsister sanctuary on Dathomir has split routes around an ichor basin, burial galleries, stone relic shrines, open arches, red-rock buttresses and green ritual lighting. Its optional landmarks restore health and provide ritual power. The Felucian farmstead has round homesteads, crop cover, irrigation lanes, fallen-root barriers, large fungi and bright alien flowers. Its cistern and fuel cache provide tactical choices. The farm mission is an original encounter inspired by The Clone Wars S2 E17, Bounty Hunters; it does not replace the episode.
+
+Both theatres have separate layouts and collision registration that reserves objective approaches. Their authored scenery is not randomly mirrored independently of its layout. Planet introductions use their parent planets’ orbital appearance. New fleet entries append after the existing nine dark-side chapters as clearly labelled archive epilogues. Existing progress, difficulty, lives, upgrades and credits remain valid. The roster now has eighteen heroes, seventy-two main chapters, 175 total chapters and thirty-one 3D theatres.
+
+## Review
+
+Content checks validated four playable 3D chapters per new hero on four distinct maps, boss definitions, original-chronicle consequences and continuation of an existing completed dark route. Browser checks covered clear spawns, supported routes to each objective/uplink/exit, primary weapons, spell damage/restraint, magick protection, Embo’s fire interval, frontal defence, F lock and hat return. Cover and boss-restraint edge cases were reviewed separately.
+
+The UI review selected Embo’s four missions from Freeplay with a loaded portrait, launched the actual farm defence and returned to the matching ship after withdrawal. A controlled Talzin chapter completion exercised relic collection, final authorization and extraction; it advanced once to Embo and left Republic progress untouched. Encounter reviews used controlled enemy state for reliability; this is not a complete manual combat playthrough of all eight chapters or a claim of externally authored production models.

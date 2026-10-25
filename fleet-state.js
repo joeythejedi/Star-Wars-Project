@@ -124,10 +124,26 @@ export const darkFleetStory = [
     chapter: 'story-sidious-finale',
     year: 'MANDALORE',
     title: 'There is only one master',
-    text: 'Play Sidious’s confrontation with Maul. Savage’s established death and Maul’s capture remain fixed. Completing this playable phase ends the dark-side dossier.',
-    next: 'The dark-side dossier is complete. Return to the dreadnought.',
+    text: 'Play Sidious’s confrontation with Maul. Savage’s established death and Maul’s capture remain fixed. Completing this playable phase closes the main Sith confrontation.',
+    next: 'Two recovered archive perspectives remain: Talzin’s coven and Embo’s farming contract.',
   },
 ];
+darkFleetStory.push(
+  {
+    chapter: 'story-talzin-1',
+    year: 'ARCHIVE EPILOGUE · BEFORE TALZIN’S DEATH',
+    title: 'Embers beneath Dathomir',
+    text: 'The completed dossier opens another archived perspective: Mother Talzin protects a ritual sanctuary before her established final confrontation. This is an earlier recording, not a resurrection after the Mandalore chapters.',
+    next: 'A separate archive follows the Kyuzo hunter Embo’s defence of Felucian farmers.',
+  },
+  {
+    chapter: 'story-embo-1',
+    year: 'ARCHIVE EPILOGUE · CLONE WARS',
+    title: 'A hunter stands with farmers',
+    text: 'Embo defends a Felucian farmstead in an original local raid inspired by Bounty Hunters. This earlier contract is separate from the Sith confrontation and does not make the hunters their allies.',
+    next: 'All current dark-side and independent perspectives are complete.',
+  }
+);
 export const fleetStories = { light: fleetStory, dark: darkFleetStory };
 export const storyFor = (state) => fleetStories[state.side];
 const freshStory = () => ({ step: 0, difficulty: 'story', lives: null, started: false });

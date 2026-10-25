@@ -102,10 +102,19 @@ export function animateActor(
   actor.arms[0].rotation.x = guarding ? 1.1 : -stride * 0.5;
   actor.arms[1].rotation.x = actor.isForce ? (guarding ? 1.1 : attacking ? 1.0 : -0.25) : 0.95;
   actor.arms[1].rotation.z = attacking ? Math.sin(attacking * Math.PI) * 1.4 : guarding ? -0.5 : 0;
-  if (actor.kind === 'plagueis') {
+  if (actor.kind === 'plagueis' || actor.kind === 'talzin') {
     actor.arms.forEach((arm) => {
       arm.rotation.x = attacking || guarding ? 1.1 : 0.15;
     });
+  }
+  if (actor.kind === 'embo' && actor.hat) {
+    actor.hat.position.set(0, guarding ? -0.28 : 0.4, guarding ? -0.6 : 0);
+    actor.hat.rotation.x = guarding ? Math.PI / 2 : 0;
+    actor.arms[0].rotation.x = guarding ? 1.4 : 0.95;
+    if (!guarding) {
+      actor.arms[0].rotation.z = -0.3;
+      if (actor.elbows?.[0]) actor.elbows[0].rotation.x = -0.75;
+    }
   }
   if (actor.kind === 'dooku' && attacking) actor.arms[0].rotation.x = 1.1;
   actor.weapon.rotation.x = actor.isForce || actor.kind === 'boss' ? 0 : -0.95;

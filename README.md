@@ -1,12 +1,22 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with sixteen heroes, 64 main story missions and 29 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
+A laptop-first Star Wars action game centred on the Clone Wars, with eighteen heroes, 72 main story missions and 31 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity.
+
+## Mother Talzin, Embo and two new theatres
+
+Talzin casts aimed green ichor orbs instead of using a saber. Her magick ward spends energy to absorb damage. E places a five-second, five-metre spirit snare within 18 m: ordinary enemies are restrained and damaged, while bosses retain their movement. Solid scenery blocks its damage and it cannot reach a different floor more than three metres away.
+
+Embo fires a slower, harder-hitting bowcaster. Aiming with the hat available reduces frontal damage by 65%, using energy. E sends the hat out and back for 85 base damage; defence is unavailable until it returns after 1.1 seconds. Both characters retain the F interaction lock. They have original procedural models, local illustrated portraits, four separate-map chapters each, boss finales and return gestures.
+
+**Dathomir · Nightsister sanctuary** has a central ichor basin, crescent burial gallery, open arches, ritual relics, restoration brazier and focus shrine. **Felucia · farmers’ refuge** has round homesteads, crop cover, irrigation lanes, fungal windbreaks, a cistern and a fuel-cache opportunity. Embo’s local defence is inspired by *The Clone Wars*, S2 E17, “Bounty Hunters”; it does not replace that episode’s events.
+
+The two fleet chapters are appended as archive epilogues, preserving all existing chapter indices and rewards. Talzin’s story precedes her established death; her own finale records that fate in the original chronicle. Freeplay remains a simulation.
 
 ## Fleet command
 
 The game opens directly aboard the 3D **Venator Dawnwatch**, with Yoda leading the first story chapter. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station. **Escape** returns from a panel to the deck. On a fresh visit, Players & saves lets you continue your player or create another player without overwriting existing progress. There is no starting character selector.
 
-- **Next mission:** continue the ship’s fixed story. The Venator has seven Republic chapters, one per light-side character. The dreadnought has nine dark-side chapters, one per opposing/independent character. Each route keeps its own progress and difficulty. The dark route explicitly separates Plagueis’s What If prologue and Jango’s pre-war contract from the Clone Wars. Difficulty is chosen before the first chapter; deployment goes straight into the mission introduction.
+- **Next mission:** continue the ship’s fixed story. The Venator has seven Republic chapters, one per light-side character. The dreadnought has eleven dark-side chapters, one per opposing/independent character. Each route keeps its own progress and difficulty. The dark route explicitly separates Plagueis’s What If prologue and Jango’s pre-war contract from the Clone Wars. Difficulty is chosen before the first chapter; deployment goes straight into the mission introduction.
 - **Upgrade:** spend earned fleet credits on three ranks each of field conditioning (+12% health), weapon calibration (+8% damage) and ability drills (8% shorter cooldown). New players start with zero credits. Story victories award 120; Freeplay victories award 35. Existing character-story saves remain independent.
 - **Freeplay:** filter all characters and missions by character, boss/field mission, search text and difficulty. Choose a route before departure. Simulations do not advance the fixed story. Dark-side characters return to the **Separatist dreadnought Obsidian**. The transfer shuttle also changes decks.
 - **Crew:** Rook, Tala Venn, Commander Varo and Nima Sorel remain non-combatant background characters. AI conversations and typed chat have been removed. No provider keys or crew passwords are used.
@@ -125,7 +135,7 @@ Story layouts use stable seeds. Freeplay launches supply a seed which varies cov
 
 ## Freeplay
 
-Open **Freeplay** from the campaign hub or `freeplay.html`. All 167 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 175 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
 ## Optional battle simulator
 

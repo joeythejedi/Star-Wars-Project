@@ -1,5 +1,25 @@
 // Each theatre has two playable landmarks and a deliberate visual treatment.
 export const mapFeatures = {
+  'dathomir-sanctuary': {
+    features: [
+      ['heal', 'Coven restoration brazier'],
+      ['power', 'Ritual focus'],
+    ],
+    visuals: [
+      'Crescent burial galleries and open archways',
+      'Green ichor well below red-rock buttresses',
+    ],
+  },
+  'felucia-farmstead': {
+    features: [
+      ['heal', 'Village cistern'],
+      ['blast', 'Raiders’ fuel cache'],
+    ],
+    visuals: [
+      'Round homesteads and fungal windbreaks',
+      'Crop beds, irrigation lines and the harvest lane',
+    ],
+  },
   'jedi-temple': {
     features: [
       ['power', 'Archive security grid'],

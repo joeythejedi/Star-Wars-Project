@@ -1,7 +1,9 @@
+import { huntersWitchesProfiles } from './hunters-witches-content.js';
 import { yodaProfile } from './temple-content.js';
 import { frontierHeroProfiles } from './frontier-content.js';
 export const heroes = {
   yoda: yodaProfile,
+  ...huntersWitchesProfiles,
   ...frontierHeroProfiles,
   sidious: {
     name: 'Darth Sidious',

@@ -111,7 +111,7 @@ const landmarkGuide = document.getElementById('landmark-guide');
 if (landmarkGuide)
   landmarkGuide.innerHTML =
     '<summary>Map landmarks · two tactical opportunities</summary>' +
-    mapFeatures[currentPlanet.id].features
+    (mapFeatures[currentPlanet.id]?.features || [])
       .map(([type, name]) => `<p><strong>${name}</strong> — ${featureHelp[type]}</p>`)
       .join('');
 $('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / LIVE OPERATION`;
@@ -929,6 +929,7 @@ function boot({
     }
     for (const effect of effects) {
       scene.remove(effect.mesh);
+      if (effect.hiddenPart) effect.hiddenPart.visible = true;
       if (effect.owner) effect.owner.weapon.visible = true;
       effect.mesh.traverse((object) => {
         if (object.geometry) object.geometry.dispose();
@@ -1401,6 +1402,7 @@ function boot({
     operationStartedAt = 0;
     velocityY = 0;
     ward = parryWindow = parryRecovery = 0;
+    if (actor.hat) actor.hat.visible = true;
     jumps = 0;
     coyote = 0.12;
     jumpBuffer = 0;
@@ -1512,6 +1514,8 @@ function boot({
             'grievous',
             'jango',
             'cadbane',
+            'talzin',
+            'embo',
           ].includes(hero),
         onDone() {
           keys.clear();
@@ -2081,7 +2085,7 @@ function boot({
     }
     enemy.stun = Math.max(
       enemy.stun || 0,
-      (enemy.objectiveBoss && enemy.castTime > 0) || options.blocked ? 0 : 0.18
+      options.noStagger || (enemy.objectiveBoss && enemy.castTime > 0) || options.blocked ? 0 : 0.18
     );
     hitTime = 0.12;
     if (enemy.hp <= 0) {
@@ -2122,12 +2126,36 @@ function boot({
       combatNotice('FORCE SHELTER · ABSORBED');
       return 'absorbed';
     }
-    if (!bypassGuard && hero === 'plagueis' && aiming && !keys.has('KeyF') && energy > 0) {
+    if (
+      !bypassGuard &&
+      ['plagueis', 'talzin'].includes(hero) &&
+      aiming &&
+      !keys.has('KeyF') &&
+      energy > 0
+    ) {
       const absorbed = Math.min(amount, energy / 0.7);
       energy = Math.max(0, energy - absorbed * 0.7);
       amount -= absorbed;
-      combatNotice(energy > 0 ? 'FORCE BARRIER · ABSORBED' : 'FORCE BARRIER · ENERGY DEPLETED');
+      const barrierName = hero === 'talzin' ? 'MAGICK WARD' : 'FORCE BARRIER';
+      combatNotice(`${barrierName} · ${energy > 0 ? 'ABSORBED' : 'ENERGY DEPLETED'}`);
       if (amount <= 0) return 'absorbed';
+    }
+    if (
+      !bypassGuard &&
+      hero === 'embo' &&
+      aiming &&
+      actor.hat?.visible &&
+      !keys.has('KeyF') &&
+      energy > 0
+    ) {
+      const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      const incoming = source.clone().sub(actor.root.position).normalize();
+      if (facing.dot(incoming) > 0.4) {
+        const stopped = Math.min(amount * 0.65, energy / 0.6);
+        energy -= stopped * 0.6;
+        amount -= stopped;
+        combatNotice('HAT GUARD');
+      }
     }
     const guarding =
       !!actor.blade &&
@@ -2211,13 +2239,13 @@ function boot({
     const hits = raycaster.intersectObjects(objects, false).filter((hit) => hit.distance > 1);
     return hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
-  function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8) {
+  function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8, tint = null) {
     ambient.noise(origin, 24);
-    pulse(origin, friendly ? '#8edcff' : '#ffb378', 0.18);
+    pulse(origin, tint || (friendly ? '#8edcff' : '#ffb378'), 0.18);
     const direction = target.clone().sub(origin).normalize();
     const object = mesh(
       new THREE.CylinderGeometry(0.045, 0.045, 0.9, 6),
-      new THREE.MeshBasicMaterial({ color: friendly ? '#78caff' : '#ff5739' }),
+      new THREE.MeshBasicMaterial({ color: tint || (friendly ? '#78caff' : '#ff5739') }),
       scene,
       ...origin.toArray()
     );
@@ -2243,6 +2271,29 @@ function boot({
   }
   function attackNow() {
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
+    if (profile.weapon === 'ichor') {
+      if (energy < 4) return;
+      energy -= 4;
+      cooldown = profile.swing;
+      attack = 0.25;
+      actor.root.rotation.y = yaw;
+      const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0));
+      const orb = fireBolt(
+        origin,
+        aimPoint(),
+        true,
+        profile.damage * (1 + heroLevel * 0.1),
+        profile.color
+      );
+      orb.mesh.geometry.dispose();
+      orb.mesh.geometry = new THREE.SphereGeometry(0.2, 12, 8);
+      orb.mesh.material.color.set(profile.color);
+      orb.speed = 37;
+      orb.life = 1.6;
+      orb.playerShot = true;
+      combatStats.shots++;
+      return;
+    }
     if (profile.weapon === 'lightning') {
       if (energy < 2) return;
       energy -= 2;
@@ -2279,7 +2330,7 @@ function boot({
       }
       ammo--;
       combatStats.shots++;
-      cooldown = aiming ? 0.16 : 0.23;
+      cooldown = profile.fireInterval ?? (aiming ? 0.16 : 0.23);
       attack = 0.15;
       const firingWeapon =
         actor.offhand && ['cadbane', 'jango', 'rex'].includes(hero) && ammo % 2
@@ -2301,6 +2352,18 @@ function boot({
       shot.playerShot = true;
       recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
     }
+  }
+  function clearDamageLine(source, end) {
+    const line = end.clone().sub(source),
+      distance = line.length();
+    if (distance < 0.01) return true;
+    raycaster.set(source, line.normalize());
+    raycaster.far = distance;
+    const covered = raycaster
+      .intersectObjects(staticMeshes(), false)
+      .some((hit) => hit.distance > 0.2 && hit.distance < distance - 0.3);
+    raycaster.far = Infinity;
+    return !covered;
   }
   function lightningStrike(damage, range, breakShields) {
     const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.6, 0)),
@@ -2410,6 +2473,69 @@ function boot({
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown * shipBonuses.cooldown;
     const origin = actor.root.position.clone();
+    if (hero === 'talzin') {
+      const target = aimPoint(),
+        delta = target.clone().sub(origin);
+      delta.y = 0;
+      if (delta.length() > 18) target.copy(origin).addScaledVector(delta.normalize(), 18);
+      const floor = terrain.floorAt(target.x, target.z);
+      if (floor === null || blocked(target.x, target.z, 0.5, floor)) {
+        energy += profile.cost;
+        ability = 0;
+        combatNotice('SPIRIT SNARE · AIM AT SOLID GROUND');
+        return;
+      }
+      target.y = floor + 0.06;
+      const ring = mesh(
+        new THREE.RingGeometry(4.7, 5, 48),
+        new THREE.MeshBasicMaterial({
+          color: '#77ed91',
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.7,
+        }),
+        scene,
+        ...target.toArray()
+      );
+      ring.rotation.x = -Math.PI / 2;
+      effects.push({ mesh: ring, life: 5, max: 5, size: 1, fixed: true, spiritSnare: true });
+      combatNotice('SPIRIT SNARE · FIVE-SECOND MAGICK FIELD');
+      return;
+    }
+    if (hero === 'embo') {
+      const target = aimPoint(),
+        start = origin.clone().add(new THREE.Vector3(0, 1.5, 0)),
+        delta = target.clone().sub(start);
+      if (delta.length() > 20) target.copy(start).addScaledVector(delta.normalize(), 20);
+      raycaster.set(start, target.clone().sub(start).normalize());
+      raycaster.far = start.distanceTo(target);
+      const wall = raycaster.intersectObjects(staticMeshes(), false).find((h) => h.distance > 0.4);
+      raycaster.far = Infinity;
+      if (wall) target.copy(wall.point).addScaledVector(raycaster.ray.direction, -0.4);
+      const hat = mesh(
+        new THREE.CylinderGeometry(0.7, 0.75, 0.09, 28),
+        material('#a2af9c', { metalness: 0.7 }),
+        scene,
+        ...start.toArray()
+      );
+      if (actor.hat) actor.hat.visible = false;
+      effects.push({
+        mesh: hat,
+        life: 1.1,
+        max: 1.1,
+        size: 1,
+        thrown: true,
+        origin: start,
+        target,
+        hits: new Set(),
+        owner: actor,
+        hiddenPart: actor.hat,
+        damage: 85,
+        hat: true,
+      });
+      combatNotice('HAT THROW · DEFENCE RETURNS WITH THE HAT');
+      return;
+    }
     if (hero === 'yoda') {
       const restored = Math.min(maxHp - hp, maxHp * 0.2);
       hp += restored;
@@ -3623,6 +3749,29 @@ function boot({
       return;
     }
     frontier.advance(dt);
+    for (const field of effects)
+      if (field.spiritSnare && field.life > 0) {
+        for (const enemy of enemies)
+          if (
+            !enemy.dead &&
+            Math.abs(enemy.root.position.y - field.mesh.position.y) < 3 &&
+            Math.hypot(
+              enemy.root.position.x - field.mesh.position.x,
+              enemy.root.position.z - field.mesh.position.z
+            ) < 5
+          ) {
+            const source = field.mesh.position.clone().add(new THREE.Vector3(0, 0.9, 0));
+            const end = enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0));
+            if (!clearDamageLine(source, end)) continue;
+            damageEnemy(enemy, 18 * dt, { noStagger: true });
+            if (
+              !enemy.objectiveBoss &&
+              enemy.kind !== 'boss' &&
+              !enemy.variant?.startsWith('boss-')
+            )
+              enemy.stun = Math.max(enemy.stun || 0, 0.25);
+          }
+      }
     const working = keys.has('KeyF');
     yaw = targeting.update(dt, yaw, !!actor.blade && !working);
     if (working) attackBuffer = null;
@@ -4058,7 +4207,8 @@ function boot({
           const t = 1 - effect.life / effect.max,
             arc = t < 0.5 ? t * 2 : (1 - t) * 2;
           effect.mesh.position.lerpVectors(effect.origin, effect.target, arc);
-          effect.mesh.rotation.z += dt * 19;
+          if (effect.hat) effect.mesh.rotation.y += dt * 24;
+          else effect.mesh.rotation.z += dt * 19;
           for (const enemy of enemies)
             if (
               !enemy.dead &&
@@ -4068,8 +4218,16 @@ function boot({
                 .add(new THREE.Vector3(0, 1, 0))
                 .distanceTo(effect.mesh.position) < 2
             ) {
+              if (
+                effect.hat &&
+                !clearDamageLine(
+                  effect.mesh.position,
+                  enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0))
+                )
+              )
+                continue;
               effect.hits.add(enemy);
-              damageEnemy(enemy, 65);
+              damageEnemy(enemy, effect.damage || 65);
             }
         } else if (effect.ordnance) {
           const previousPosition = effect.mesh.position.clone();
@@ -4102,6 +4260,7 @@ function boot({
         if (effect.life <= 0) {
           effect.onExpire?.();
           scene.remove(effect.mesh);
+          if (effect.hiddenPart) effect.hiddenPart.visible = true;
           if (effect.owner) effect.owner.weapon.visible = true;
           effect.mesh.traverse((object) => {
             if (object.geometry) object.geometry.dispose();

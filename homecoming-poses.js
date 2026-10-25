@@ -1,5 +1,7 @@
 // Small character gestures use the same joints as combat, without moving the collision root.
 const signatures = {
+  talzin: { beat: 0.55, hop: 0.025, sway: 0.035, bow: 0.3 },
+  embo: { beat: 0.85, hop: 0, sway: 0.045, bow: 0.18 },
   anakin: { beat: 1.1, hop: 0.06, sway: 0.09, bow: 0.16 },
   rex: { beat: 0.7, hop: 0, sway: 0.025, bow: 0.12 },
   obiwan: { beat: 0.8, hop: 0, sway: 0.04, bow: 0.23 },
@@ -52,6 +54,18 @@ export function poseHomecoming(actor, hero, time, won) {
     return;
   }
   switch (hero) {
+    case 'talzin':
+      left.rotation.x = right.rotation.x = -0.95;
+      left.rotation.z = -0.5;
+      right.rotation.z = 0.5;
+      actor.body.rotation.y = Math.sin(time * 1.2) * 0.2;
+      break;
+    case 'embo':
+      right.rotation.x = -1.7;
+      right.rotation.z = -0.3;
+      left.rotation.x = 0.1;
+      if (actor.head) actor.head.rotation.x = 0.15;
+      break;
     case 'anakin':
       right.rotation.x = -1.7 + wave * 0.35;
       left.rotation.x = 0.1;

@@ -241,3 +241,9 @@ A launch stores a unique pending deployment ID, route, faction and resume URL. O
 `mission-hud.js` times objective and stage notices. Health, Force and the ability timer share the persistent telemetry panel; the lightsaber stance box is no longer created. `portraits.js` remains the sourced-portrait lookup.
 
 `temple-content.js` supplies Yoda’s metadata, Force Heal, arc and layout. His camera and projectile capsule follow the small rig. `jedi-temple.js` owns archive shelves, columns and skyline. Geometry records movement bounds before batching; lights and distant scenery remain presentation-only.
+
+## Hunters and witches expansion
+
+`hunters-witches-content.js` defines Talzin/Embo profiles, campaign metadata, four-part arcs and two map layouts. `hunters-witches-models.js` dresses their shared humanoid rigs; Embo’s hat stays dynamic and outside the skin batches so it can be thrown and moved into a guarding pose. `hunters-witches-worlds.js` builds the distinct sanctuary and farmstead scenery, registering collision before batching and reserving objective approaches. Their authored layouts deliberately ignore random mirroring so scenery and route geometry agree.
+
+`geonosis.js` owns spell projectiles, the spirit field, hat flight and damage gates. Snare damage checks solid line of sight and vertical separation; bosses are damaged without repeated stun refresh. Hat defence requires aiming, an available hat, energy and no F interaction. The existing thrown-effect loop restores hidden equipment on return; reset also restores it. The two fleet chapters append to the existing dark route, so an older completed nine-chapter save naturally continues at Talzin.

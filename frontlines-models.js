@@ -1,3 +1,4 @@
+import { dressHuntersWitchesHero } from './hunters-witches-models.js';
 import { dressFrontierHero } from './frontier-art.js';
 import { heroes } from './frontlines-heroes.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -556,7 +557,7 @@ export function buildHero(kind, scene) {
   weapon.position.set(0, -0.74, -0.06);
   let blade, muzzleFlash, powerCell;
   const silver = material('#959c9f', { metalness: 0.85, roughness: 0.25 });
-  if (heroes[kind].force && heroes[kind].weapon !== 'lightning') {
+  if (heroes[kind].force && !['lightning', 'ichor'].includes(heroes[kind].weapon)) {
     rod(weapon, silver, [0, 0, 0.13], [0, 0, -0.2], 0.045);
     for (let i = 0; i < 5; i++)
       rod(weapon, black, [-0.028, 0, 0.08 - i * 0.04], [-0.028, 0, 0.06 - i * 0.04], 0.022);
@@ -708,11 +709,11 @@ export function buildHero(kind, scene) {
       ellipsoid(arm, white, [0.1, 0.19, 0.11], [0, -0.53, 0]);
     }
   let forceBarrier;
-  if (plagueis) {
+  if (plagueis || kind === 'talzin') {
     forceBarrier = mesh(
       new THREE.SphereGeometry(1.35, 24, 16),
       new THREE.MeshBasicMaterial({
-        color: '#ad9cff',
+        color: kind === 'talzin' ? '#77e591' : '#ad9cff',
         transparent: true,
         opacity: 0.17,
         side: THREE.DoubleSide,
@@ -728,7 +729,7 @@ export function buildHero(kind, scene) {
     const lattice = mesh(
       new THREE.IcosahedronGeometry(1.37, 1),
       new THREE.MeshBasicMaterial({
-        color: '#d1c4ff',
+        color: kind === 'talzin' ? '#b4f3bc' : '#d1c4ff',
         transparent: true,
         opacity: 0.3,
         wireframe: true,
@@ -739,6 +740,7 @@ export function buildHero(kind, scene) {
     lattice.castShadow = false;
   }
   dressFrontierHero(kind, head, body, arms, weapon);
+  dressHuntersWitchesHero(kind, head, body, arms, weapon);
   elbows[1].add(weapon);
   weapon.position.y = -0.35;
   if (offhand) {
@@ -758,6 +760,7 @@ export function buildHero(kind, scene) {
     flipPivot,
     body,
     head,
+    hat: head.getObjectByName('embo-hat'),
     weaponGripY: -0.35,
     arms,
     legs,

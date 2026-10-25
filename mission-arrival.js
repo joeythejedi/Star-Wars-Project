@@ -96,7 +96,15 @@ export function createOrbitalView(planet, aspect = 16 / 9) {
   const globe = mesh(
     new THREE.SphereGeometry(2.5, 48, 32),
     new THREE.MeshStandardMaterial({
-      map: globeTexture(planet.id === 'jedi-temple' ? { ...planet, id: 'coruscant' } : planet),
+      map: globeTexture(
+        planet.id === 'jedi-temple'
+          ? { ...planet, id: 'coruscant' }
+          : planet.id === 'dathomir-sanctuary'
+            ? { ...planet, id: 'dathomir' }
+            : planet.id === 'felucia-farmstead'
+              ? { ...planet, id: 'felucia' }
+              : planet
+      ),
       roughness: 0.9,
     }),
     orbit,

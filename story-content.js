@@ -1,3 +1,4 @@
+import { huntersWitchesArcs } from './hunters-witches-content.js';
 import { yodaArc } from './temple-content.js';
 import { frontierArcs } from './frontier-content.js';
 export const sidiousHero = {
@@ -17,6 +18,7 @@ export const sidiousHero = {
 };
 const arcs = {
   yoda: yodaArc,
+  ...huntersWitchesArcs,
   ...frontierArcs,
   anakin: {
     maps: ['geonosis-foundry', 'christophsis', 'felucia'],
@@ -107,6 +109,7 @@ const missions = [
   ['recovery', 'Recover the three field records', 'maze'],
   ['defence', 'Hold the evacuation uplink', 'flight'],
 ];
+const operationFor = (arc, i) => arc.operations?.[i] || missions[i];
 export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
   ...arc.maps.map((planet, i) => ({
     id: `story-${hero}-${i + 1}`,
@@ -121,7 +124,7 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
         : hero === 'plagueis'
           ? 'What If · Invented alternate continuity'
           : 'Clone Wars · Original local encounter around established events',
-    mode: missions[i][0],
+    mode: operationFor(arc, i)[0],
     reward: 3,
     health: 100,
     attack: 13,
@@ -132,16 +135,16 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     enemy: ['dooku', 'grievous'].includes(hero)
       ? 'Republic clone detachment'
       : 'Hostile security detail',
-    briefing: `${arc.titles[i]}. ${missions[i][1]}. Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
+    briefing: `${arc.titles[i]}. ${operationFor(arc, i)[1]}. Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
     victory:
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {
       planet,
-      mode: hero === 'anakin' && i === 0 ? 'foundry' : missions[i][0],
-      label: missions[i][1],
-      duration: i === 2 ? 50 : undefined,
+      mode: hero === 'anakin' && i === 0 ? 'foundry' : operationFor(arc, i)[0],
+      label: operationFor(arc, i)[1],
+      duration: operationFor(arc, i)[0] === 'defence' ? (hero === 'embo' ? 65 : 50) : undefined,
       deadline: i === 0 ? 240 : 0,
-      challenge: missions[i][2],
+      challenge: operationFor(arc, i)[2],
       enemyFaction:
         ['dooku', 'grievous'].includes(hero) ||
         (hero === 'cadbane' && planet === 'venator') ||
