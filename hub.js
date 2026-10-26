@@ -233,8 +233,11 @@ function briefing() {
     );
     storyFor(state).forEach((e, i) => {
       const item = node('span');
-      item.dataset.state =
-        i < state.story.step ? 'complete' : i === state.story.step ? 'active' : 'pending';
+      item.dataset.state = state.story.completedHeroes.includes(getMission(e.chapter).hero)
+        ? 'complete'
+        : i === state.story.step
+          ? 'active'
+          : 'pending';
       item.title = e.title;
       route.append(item);
     });
@@ -266,7 +269,13 @@ function briefing() {
           'Replace this connected fleet story? Its chapter progress and lives will reset. Equipment, credits, individual character stories stay saved.'
         ),
         button('Replace fleet story', () => {
-          state.story = { step: 0, difficulty: 'story', lives: null, started: false };
+          state.story = {
+            step: 0,
+            difficulty: 'story',
+            lives: null,
+            started: false,
+            completedHeroes: [],
+          };
           if (persist()) {
             refreshStatus();
             briefing();

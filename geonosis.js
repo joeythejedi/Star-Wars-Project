@@ -915,6 +915,7 @@ function boot({
     for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
+    actor.chokeUntil = 0;
     attackBuffer = null;
     targeting.reset();
     combatPresentation.reset();
@@ -966,7 +967,7 @@ function boot({
     if (foundry.enabled && !['anakin', 'rex'].includes(hero)) hero = 'anakin';
     profile = heroes[hero];
     $('theatre-eyebrow').textContent =
-      `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
+      `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : hero === 'vader' ? 'IMPERIAL ARCHIVE' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
     mission = tutorialLesson
       ? tutorialMission()
       : storyDeployment
@@ -2307,6 +2308,11 @@ function boot({
       attackBuffer = null;
       currentStrike = saber.begin();
       if (!currentStrike) return;
+      if (hero === 'vader') {
+        currentStrike.duration = 0.55;
+        currentStrike.impactAt = 0.33;
+        currentStrike.guardDamage *= 1.4;
+      }
       actor.artHeavy = currentStrike.heavy;
       actor.artChain = currentStrike.chain;
       cooldown = Math.max(profile.swing, currentStrike.duration + 0.03);
@@ -2473,6 +2479,41 @@ function boot({
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown * shipBonuses.cooldown;
     const origin = actor.root.position.clone();
+    if (hero === 'vader') {
+      const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+      let hits = 0;
+      for (const enemy of enemies) {
+        const delta = enemy.root.position.clone().sub(origin),
+          distance = delta.length();
+        if (
+          enemy.dead ||
+          distance > 18 ||
+          distance < 0.2 ||
+          forward.dot(delta.normalize()) < 0.65 ||
+          !clearDamageLine(
+            origin.clone().add(new THREE.Vector3(0, 1.4, 0)),
+            enemy.root.position.clone().add(new THREE.Vector3(0, 1.4, 0))
+          )
+        )
+          continue;
+        damageEnemy(enemy, 100, { noStagger: true });
+        if (
+          !enemy.dead &&
+          !enemy.objectiveBoss &&
+          enemy.kind !== 'boss' &&
+          !enemy.variant?.startsWith('boss-') &&
+          !enemy.root.userData.flying
+        ) {
+          enemy.forceChoke = { remaining: 3, baseY: enemy.root.position.y };
+          enemy.forceMotion = null;
+        }
+        pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)), '#da686f', 0.65);
+        hits++;
+      }
+      if (hits) actor.chokeUntil = time + 3;
+      combatNotice(`FORCE CHOKE · ${hits} TARGETS${hits ? '' : ' · AIM AT VISIBLE ENEMIES'}`);
+      return;
+    }
     if (hero === 'talzin') {
       const target = aimPoint(),
         delta = target.clone().sub(origin);
@@ -2906,6 +2947,16 @@ function boot({
         } else enemy.root.position.y -= dt * 0.4;
         if (enemy.deathTime <= 0) enemy.root.visible = false;
         continue;
+      }
+      if (enemy.forceChoke?.remaining > 0) {
+        const grip = enemy.forceChoke;
+        grip.remaining = Math.max(0, grip.remaining - dt);
+        enemy.root.position.y =
+          grip.baseY + Math.min(1, (3 - grip.remaining) * 4, grip.remaining * 4) * 0.9;
+        enemy.stun = Math.max(enemy.stun || 0, 0.1);
+        if (grip.remaining > 0) continue;
+        enemy.root.position.y = grip.baseY;
+        enemy.forceChoke = null;
       }
       if (enemy.forceMotion?.remaining > 0) {
         const motion = enemy.forceMotion,

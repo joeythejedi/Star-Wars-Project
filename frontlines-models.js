@@ -1,3 +1,4 @@
+import { dressVader } from './vader-model.js';
 import { dressHuntersWitchesHero } from './hunters-witches-models.js';
 import { dressFrontierHero } from './frontier-art.js';
 import { heroes } from './frontlines-heroes.js';
@@ -740,6 +741,7 @@ export function buildHero(kind, scene) {
     lattice.castShadow = false;
   }
   dressFrontierHero(kind, head, body, arms, weapon);
+  dressVader(kind, head, body, arms);
   dressHuntersWitchesHero(kind, head, body, arms, weapon);
   elbows[1].add(weapon);
   weapon.position.y = -0.35;

@@ -5,6 +5,7 @@ import { createNavigator } from './frontlines-terrain.js';
 import { wildlifeProfile, buildWildlife } from './frontlines-wildlife.js';
 
 const populations = {
+  'vader-fortress': ['Fortress maintenance droid', 'droid'],
   'felucia-farmstead': ['Felucian farm resident', 'civilian'],
   'dathomir-sanctuary': ['Sanctuary scavenger', 'critter'],
   'jedi-temple': ['Temple archivist', 'civilian'],

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" role="img" aria-label="Original illustrated portrait of Darth Vader">
+<defs><radialGradient id="bg"><stop stop-color="#6b302e"/><stop offset="1" stop-color="#11141c"/></radialGradient><linearGradient id="steel" x2="1" y2=".6"><stop stop-color="#080b12"/><stop offset=".45" stop-color="#55606c"/><stop offset=".52" stop-color="#19222d"/><stop offset="1" stop-color="#03060b"/></linearGradient><linearGradient id="cape"><stop stop-color="#080b11"/><stop offset=".5" stop-color="#252932"/><stop offset="1" stop-color="#030408"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<path fill="url(#bg)" d="M0 0h600v760H0z"/>
+<g fill="#11121a"><path d="M22 760V355l68-166 45 254v317zM465 760V300l48-170 65 238v392z"/></g>
+<path fill="#e7502c" opacity=".55" d="m0 682 100-14 85 31 132-18 85 37 198-32v74H0z"/>
+<path fill="url(#cape)" stroke="#69717b" stroke-width="2" d="M56 760 92 540q27-62 135-92h146q108 30 135 92l36 220z"/>
+<path fill="url(#steel)" stroke="#6d7784" stroke-width="3" d="M145 380 169 222q12-121 131-128 119 7 131 128l24 158-46 78-53-29H244l-53 29z"/>
+<path fill="#111923" d="M183 279q18-147 117-147v173z"/>
+<path fill="#060a10" d="m208 280 92 26 92-26 12 80-45 82H241l-45-82z"/>
+<path fill="#532c31" stroke="#8c5b5b" d="m210 294 71 21-8 27-63-12z m180 0-71 21 8 27 63-12z"/>
+<path fill="url(#steel)" stroke="#7c858d" stroke-width="2" d="m300 311-43 106h86z"/>
+<g stroke="#a6afb7" stroke-width="5"><path d="M286 378v31m14-39v39m14-31v31"/></g>
+<path fill="url(#steel)" d="m205 345 43 20-29 65-23-21z m190 0-43 20 29 65 23-21z"/>
+<g fill="#abb5ba" stroke="#090d14" stroke-width="5"><circle cx="233" cy="423" r="13"/><circle cx="367" cy="423" r="13"/></g>
+<path stroke="#87929e" stroke-width="3" fill="#202834" d="m161 476 74-27h130l74 27-28 45H189z"/>
+<path fill="#03060a" stroke="#59636d" stroke-width="3" d="M234 548h132v115H234z"/>
+<g fill="#b4c9d2"><path d="M250 566h12v43h-12zm22 0h12v43h-12zm22 0h12v43h-12z"/></g>
+<path fill="#bd3c35" d="M321 567h25v13h-25z"/><path fill="#6d9eac" d="M321 590h25v13h-25z"/>
+<g fill="#d1d8d9"><path d="M250 629h24v12h-24zm37 0h24v12h-24zm37 0h24v12h-24z"/></g>
+<path stroke="#f34c53" stroke-width="18" filter="url(#glow)" d="m479 760 39-510"/><path stroke="#ffdddd" stroke-width="5" d="m479 760 39-510"/>
+</svg>

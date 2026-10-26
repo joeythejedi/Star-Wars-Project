@@ -1,3 +1,4 @@
+import { fortressWorld } from './vader-content.js';
 import { huntersWitchesWorlds } from './hunters-witches-content.js';
 import { templeWorld } from './temple-content.js';
 import { foundryWorld } from './foundry-content.js';
@@ -8,6 +9,7 @@ import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
   templeWorld,
+  fortressWorld,
   ...huntersWitchesWorlds,
   foundryWorld,
   ...frontierWorlds,

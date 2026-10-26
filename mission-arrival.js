@@ -5,6 +5,7 @@ const palettes = {
   kamino: ['#1c435b', '#467b99'],
   ilum: ['#9fbecb', '#e4e8e1'],
   mustafar: ['#302b2e', '#ac4423'],
+  'vader-fortress': ['#302b2e', '#ac4423'],
   coruscant: ['#40454e', '#b09764'],
   kashyyyk: ['#254333', '#708854'],
   felucia: ['#375541', '#b2a069'],

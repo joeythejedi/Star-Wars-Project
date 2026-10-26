@@ -1,3 +1,4 @@
+import { vaderHero } from './vader-content.js';
 import { huntersWitchesHeroes } from './hunters-witches-content.js';
 import { yodaHero } from './temple-content.js';
 import { frontierCampaignHeroes } from './frontier-content.js';
@@ -134,6 +135,7 @@ export function missionDeadline(mission, difficultyId) {
 // Campaign chronology, one-time progression, and persistent consequences.
 export const heroes = [
   yodaHero,
+  vaderHero,
   ...huntersWitchesHeroes,
   ...frontierCampaignHeroes,
   sidiousHero,

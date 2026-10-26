@@ -1,3 +1,4 @@
+import { fortressLayout } from './vader-content.js';
 import { huntersWitchesLayouts } from './hunters-witches-content.js';
 import { templeLayout } from './temple-content.js';
 import { foundryLayout } from './foundry-content.js';
@@ -9,6 +10,7 @@ const theatres = {
   'jedi-temple': templeLayout,
   'geonosis-foundry': foundryLayout,
   ...frontierLayouts,
+  'vader-fortress': fortressLayout,
   ...huntersWitchesLayouts,
   'invisible-hand': {
     name: 'Flagship command-deck approach',
@@ -443,7 +445,12 @@ const theatres = {
   },
 };
 export function createLayout(id, variant = 0) {
-  if (id === 'geonosis-foundry' || Object.hasOwn(huntersWitchesLayouts, id)) variant = 0;
+  if (
+    id === 'geonosis-foundry' ||
+    id === 'vader-fortress' ||
+    Object.hasOwn(huntersWitchesLayouts, id)
+  )
+    variant = 0;
   const source = theatres[id] || theatres.geonosis;
   let state = [...`${id}:${variant}`].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) || 1;
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;

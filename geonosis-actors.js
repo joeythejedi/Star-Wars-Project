@@ -179,6 +179,10 @@ export function animateActor(
       actor.muzzleFlash.visible = false;
     }
   }
+  if (actor.kind === 'vader' && actor.chokeUntil > time && !attacking && !guarding) {
+    actor.arms[0].rotation.set(1.35, 0, -0.25);
+    if (actor.elbows?.[0]) actor.elbows[0].rotation.x = -0.3;
+  }
   refineCharacterMotion(actor, time, moving, attacking, guarding, reloadProgress);
   animateCharacterArt(actor, time, moving, attacking, guarding, reloadProgress);
 }

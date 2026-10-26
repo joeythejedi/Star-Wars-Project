@@ -7,7 +7,11 @@ import { THREE, material, mesh, box } from './frontlines-primitives.js';
 export function dressPlanet(scene, planet, obstacles, floorAt = () => 0) {
   addBattlefieldDetail(scene, planet, obstacles);
   const group = new THREE.Group();
-  if (['ocean', 'monastery', 'urban', 'marsh', 'sanctuary', 'farmstead'].includes(planet.biome)) {
+  if (
+    ['ocean', 'monastery', 'urban', 'marsh', 'sanctuary', 'farmstead', 'fortress'].includes(
+      planet.biome
+    )
+  ) {
     scene.add(group);
     return group;
   }

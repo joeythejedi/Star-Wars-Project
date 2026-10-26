@@ -18,3 +18,5 @@ Plo Koon uses a 960 × 960 live-action promotional portrait from the Star Wars C
 Yoda and Jango Fett use unmodified film portraits from the Star Wars Characters collection. Cad Bane uses community card artwork credited to **Victor Gomez / Flickr**; Savage Opress uses community artwork credited to **Darth Serberus / theforce.net**. The complete credited cards are retained; the game frames the illustration with CSS. Exact source revisions and file hashes are in the manifest.
 
 Talzin and Embo use original local vector illustrations at `assets/talzin.svg` and `assets/embo.svg`. They are fan-art portraits, not downloaded film/show stills or official promotional images. Their 3D appearances are original procedural rigs.
+
+- `../vader.svg`: original vector illustration created for this project; not a film still or licensed production portrait. Vader’s runtime model and Fortress Vader geometry are also original procedural game art.

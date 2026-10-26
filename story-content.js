@@ -1,3 +1,4 @@
+import { vaderArc } from './vader-content.js';
 import { huntersWitchesArcs } from './hunters-witches-content.js';
 import { yodaArc } from './temple-content.js';
 import { frontierArcs } from './frontier-content.js';
@@ -17,6 +18,7 @@ export const sidiousHero = {
   lore: 'Sidious hides behind the office of Chancellor Palpatine. His original covert operations lead to his established confrontation with Maul on Mandalore. His lightning reaches 32 metres; a short saber whirlwind clears nearby hostiles. These secret encounters do not publicly expose his identity.',
 };
 const arcs = {
+  vader: vaderArc,
   yoda: yodaArc,
   ...huntersWitchesArcs,
   ...frontierArcs,
@@ -119,11 +121,13 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     title: arc.titles[i],
     location: planet.replaceAll('-', ' ').toUpperCase(),
     era:
-      hero === 'jango'
-        ? 'Pre-war · Original bounty contract'
-        : hero === 'plagueis'
-          ? 'What If · Invented alternate continuity'
-          : 'Clone Wars · Original local encounter around established events',
+      hero === 'vader'
+        ? 'Imperial era · Original post–Clone Wars archive'
+        : hero === 'jango'
+          ? 'Pre-war · Original bounty contract'
+          : hero === 'plagueis'
+            ? 'What If · Invented alternate continuity'
+            : 'Clone Wars · Original local encounter around established events',
     mode: operationFor(arc, i)[0],
     reward: 3,
     health: 100,
@@ -145,6 +149,7 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
       duration: operationFor(arc, i)[0] === 'defence' ? (hero === 'embo' ? 65 : 50) : undefined,
       deadline: i === 0 ? 240 : 0,
       challenge: operationFor(arc, i)[2],
+      foes: hero === 'vader' ? ['security', 'commando', 'rocket'] : undefined,
       enemyFaction:
         ['dooku', 'grievous'].includes(hero) ||
         (hero === 'cadbane' && planet === 'venator') ||
@@ -162,11 +167,13 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     title: arc.boss[2],
     location: arc.boss[0].replaceAll('-', ' ').toUpperCase(),
     era:
-      hero === 'jango'
-        ? 'Pre-war · Kamino'
-        : hero === 'plagueis'
-          ? 'What If · Invented alternate continuity'
-          : 'Clone Wars · Boss finale',
+      hero === 'vader'
+        ? 'Imperial era · Original post–Clone Wars archive'
+        : hero === 'jango'
+          ? 'Pre-war · Kamino'
+          : hero === 'plagueis'
+            ? 'What If · Invented alternate continuity'
+            : 'Clone Wars · Boss finale',
     mode: 'duel',
     reward: 6,
     health: 100,

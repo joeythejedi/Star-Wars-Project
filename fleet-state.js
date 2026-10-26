@@ -63,7 +63,7 @@ export const fleetStory = [
     next: 'The Republic operation is complete. The crew returns to the Venator.',
   },
 ];
-export const darkFleetStory = [
+const legacyDarkFleetStory = [
   {
     chapter: 'story-plagueis-1',
     year: 'WHAT IF · ALTERNATE PROLOGUE',
@@ -128,7 +128,7 @@ export const darkFleetStory = [
     next: 'Two recovered archive perspectives remain: Talzin’s coven and Embo’s farming contract.',
   },
 ];
-darkFleetStory.push(
+legacyDarkFleetStory.push(
   {
     chapter: 'story-talzin-1',
     year: 'ARCHIVE EPILOGUE · BEFORE TALZIN’S DEATH',
@@ -144,9 +144,77 @@ darkFleetStory.push(
     next: 'All current dark-side and independent perspectives are complete.',
   }
 );
+// The archive follows time, not a single allied squad. Each operative visits a distinct map.
+export const darkFleetStory = [
+  legacyDarkFleetStory[0],
+  {
+    ...legacyDarkFleetStory[1],
+    chapter: 'story-jango-finale',
+    text: 'Jango escapes Obi-Wan on Kamino before the Clone Wars. His later death on Geonosis remains fixed.',
+    next: 'The archive enters the war with Embo’s defence of Felucian farmers.',
+  },
+  {
+    ...legacyDarkFleetStory[10],
+    year: 'CLONE WARS · FELUCIA',
+    next: 'The count secures his private archive on Serenno.',
+  },
+  legacyDarkFleetStory[2],
+  {
+    ...legacyDarkFleetStory[3],
+    next: 'Ventress pursues her own account on Rodia after her betrayal.',
+  },
+  {
+    ...legacyDarkFleetStory[4],
+    chapter: 'story-ventress-2',
+    title: 'No master’s account',
+    text: 'Ventress recovers a hidden account on Rodia after Dooku’s betrayal. She is an independent operative, not his apprentice again.',
+    next: 'Talzin protects a surviving sanctuary on Dathomir.',
+  },
+  {
+    ...legacyDarkFleetStory[9],
+    year: 'CLONE WARS · BEFORE TALZIN’S DEATH',
+    text: 'Mother Talzin recovers coven relics from a ritual sanctuary. This operation precedes her established sacrifice and death; she is not resurrected.',
+    next: 'Savage raids a freight express for his brother’s syndicate.',
+  },
+  {
+    ...legacyDarkFleetStory[6],
+    chapter: 'story-savage-3',
+    title: 'Spoils for the syndicate',
+    text: 'Savage raids the Ord Mantell freight express before the Mandalore duel. His death at Sidious’s hands remains fixed.',
+  },
+  { ...legacyDarkFleetStory[7], next: 'Cad Bane follows a separate contract above Coruscant.' },
+  {
+    ...legacyDarkFleetStory[5],
+    next: 'The dossier returns to Mandalore: Sidious asserts his rule.',
+  },
+  {
+    ...legacyDarkFleetStory[8],
+    next: 'Years pass. The final archive follows Darth Vader to his fortress on Mustafar.',
+  },
+  {
+    chapter: 'story-vader-1',
+    year: 'IMPERIAL ERA · AFTER THE CLONE WARS',
+    title: 'The fortress awakens',
+    text: 'The last recording belongs to Darth Vader. Seal a security breach across the lava causeway and fortress courtyard on Mustafar. This original Imperial operation is later history, not a Clone Wars deployment or a continuation of Plagueis’s What If survival.',
+    next: 'The shadow dossier is complete, from the alternate prologue to the Imperial fortress.',
+  },
+];
 export const fleetStories = { light: fleetStory, dark: darkFleetStory };
+function advancePastCompleted(story, side) {
+  while (
+    story.step < fleetStories[side].length &&
+    story.completedHeroes.includes(getMission(fleetStories[side][story.step].chapter).hero)
+  )
+    story.step++;
+}
 export const storyFor = (state) => fleetStories[state.side];
-const freshStory = () => ({ step: 0, difficulty: 'story', lives: null, started: false });
+const freshStory = () => ({
+  step: 0,
+  difficulty: 'story',
+  lives: null,
+  started: false,
+  completedHeroes: [],
+});
 export function switchFleetSide(state, side) {
   state.stories[state.side] = state.story;
   state.shipHeroes[state.side] = state.hero;
@@ -176,7 +244,7 @@ export const fleetUpgrades = [
 ];
 const defaults = () => ({
   version: 1,
-  deckVersion: 2,
+  deckVersion: 3,
   revision: 0,
   side: 'light',
   hero: 'yoda',
@@ -206,12 +274,30 @@ export function loadFleet(storage = browserStorage()) {
       const difficulty = ['story', 'standard', 'master', 'nightmare'].includes(old.difficulty)
         ? old.difficulty
         : 'story';
+      const legacyRoute = side === 'dark' ? legacyDarkFleetStory : fleetStory;
+      const completedHeroes =
+        raw.deckVersion >= 3
+          ? [
+              ...new Set(
+                (Array.isArray(old.completedHeroes) ? old.completedHeroes : []).filter((hero) =>
+                  fleetStories[side].some((entry) => getMission(entry.chapter).hero === hero)
+                )
+              ),
+            ]
+          : legacyRoute
+              .slice(0, Math.max(0, Math.trunc(old.step) || 0))
+              .map((entry) => getMission(entry.chapter).hero);
       base.stories[side] = {
-        step: Math.max(0, Math.min(fleetStories[side].length, Math.trunc(old.step) || 0)),
+        completedHeroes,
+        step:
+          raw.deckVersion >= 3
+            ? Math.max(0, Math.min(fleetStories[side].length, Math.trunc(old.step) || 0))
+            : 0,
         difficulty,
         started: !!old.started,
         lives: difficulty === 'story' ? null : Math.max(0, Math.min(3, Math.trunc(old.lives) || 0)),
       };
+      advancePastCompleted(base.stories[side], side);
       const hero = raw.shipHeroes?.[side];
       if (chapters.some((c) => c.hero === hero) && sideFor(hero) === side)
         base.shipHeroes[side] = hero;
@@ -337,8 +423,9 @@ export function settleFleetMission(
   if (pending.side !== state.side) switchFleetSide(state, pending.side);
   state.hero = pending.hero;
   if (won) {
-    if (pending.mode === 'story' && pending.step === state.story.step) {
-      state.story.step++;
+    if (pending.mode === 'story' && !state.story.completedHeroes.includes(pending.hero)) {
+      state.story.completedHeroes.push(pending.hero);
+      advancePastCompleted(state.story, state.side);
       state.credits += 120;
     } else if (pending.mode === 'freeplay') state.credits += 35;
   } else if (pending.mode === 'story' && state.story.lives !== null)

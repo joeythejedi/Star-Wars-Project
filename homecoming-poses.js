@@ -1,5 +1,6 @@
 // Small character gestures use the same joints as combat, without moving the collision root.
 const signatures = {
+  vader: { beat: 0.35, hop: 0, sway: 0.015, bow: 0.12 },
   talzin: { beat: 0.55, hop: 0.025, sway: 0.035, bow: 0.3 },
   embo: { beat: 0.85, hop: 0, sway: 0.045, bow: 0.18 },
   anakin: { beat: 1.1, hop: 0.06, sway: 0.09, bow: 0.16 },

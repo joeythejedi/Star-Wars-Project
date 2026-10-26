@@ -5,7 +5,7 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 ## Follow a main story mission
 
 1. `index.html` opens `hub.js` and the walkable `hub-world.js`. `fleet-state.js` owns the fixed fleet story and selects its next hero/chapter. Freeplay filters all chapters independently. Ship launches carry a pending fleet lease and deploy directly; outcomes settle once before returning to the ship. Original per-character chronicles remain separate.
-2. `story-content.js` owns the sixteen four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
+2. `story-content.js` owns the character four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
 3. `frontlines-campaign.js` maps the selected chapter to a 3D deployment and settles its outcome through the existing save system.
 4. `geonosis.js` coordinates input, combat and objectives. `field-challenges.js` temporarily owns input and pauses combat during F interactions.
 5. `frontlines-bosses.js` provides warned boss attacks and second phases. `story-complete.js` presents the final aftermath.
@@ -230,7 +230,7 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 
 `index.html` and `hub.html` host `hub.js`; its station panels handle deployment and player management. `hub-world.js` owns the two interiors, movement, scenery collision, non-interactive crew and transport motion. Follow-camera bounds keep the lens inside the hull at the rear transfer bay and side walls. `homecoming-poses.js` supplies return gestures. Dialogs freeze walking; movement can interrupt a return pose.
 
-`fleet-state.js` owns the fleet save separately from the original chronicle. The active `story` aliases `stories[side]`; `switchFleetSide` must be used instead of directly assigning a faction. The routes contain seven Republic and nine dark-side chapters, covering each hero once. The dark dossier marks pre-war and What If prologues as separate continuities. Both branches retain their own progress, difficulty and lives. Existing Republic progress is clamped to the revised route length without discarding earned credits or upgrades.
+`fleet-state.js` owns the fleet save separately from the original chronicle. The active `story` aliases `stories[side]`; `switchFleetSide` must be used instead of directly assigning a faction. The routes contain seven Republic and twelve dark-side chapters, covering each hero once. The dark dossier marks pre-war and What If prologues as separate continuities. Both branches retain their own progress, difficulty and lives. Existing Republic progress is clamped to the revised route length without discarding earned credits or upgrades.
 
 A launch stores a unique pending deployment ID, route, faction and resume URL. Outcomes advance only the matching branch/step, clear the pending record once, then return to ship. Checkpoints include the fleet nonce, so a fresh attempt cannot inherit another attempt’s checkpoint. Revision checks reject stale fleet writes. Unfinished deployments must be resumed or withdrawn before transferring ships.
 
@@ -247,3 +247,11 @@ A launch stores a unique pending deployment ID, route, faction and resume URL. O
 `hunters-witches-content.js` defines Talzin/Embo profiles, campaign metadata, four-part arcs and two map layouts. `hunters-witches-models.js` dresses their shared humanoid rigs; Embo’s hat stays dynamic and outside the skin batches so it can be thrown and moved into a guarding pose. `hunters-witches-worlds.js` builds the distinct sanctuary and farmstead scenery, registering collision before batching and reserving objective approaches. Their authored layouts deliberately ignore random mirroring so scenery and route geometry agree.
 
 `geonosis.js` owns spell projectiles, the spirit field, hat flight and damage gates. Snare damage checks solid line of sight and vertical separation; bosses are damaged without repeated stun refresh. Hat defence requires aiming, an available hat, energy and no F interaction. The existing thrown-effect loop restores hidden equipment on return; reset also restores it. The two fleet chapters append to the existing dark route, so an older completed nine-chapter save naturally continues at Talzin.
+
+## Imperial archive and fleet route migration
+
+`vader-content.js` registers Vader’s profile, four missions and the authored fortress layout. `vader-model.js` supplies his original helmet, mask, armour, chest controls and cape. `vader-world.js` builds the split citadel, open courtyard and lava beneath a connected deck footprint. The authored map is not mirrored; its scenery and collision share the same coordinates.
+
+The dark fleet dossier visits each operative on a distinct map, from Plagueis’s separate What If prologue to Vader’s later Imperial operation. It is an anthology of dated perspectives, not one allied squad or a claim that Vader fought in the Clone Wars. Deck version 3 stores `completedHeroes` per branch. Older step-based records infer those heroes from their original route before selecting the first unfinished entry. Completion skips previously cleared heroes and pays once; an in-flight old-route mission can still settle after migration. Reset clears this list alongside the branch’s progress.
+
+Vader’s choke checks a forward cone, range and solid line of sight. Ordinary ground enemies rise briefly and return to their original height; bosses take damage without suspension or refreshed stagger. Interaction locking, pause and the shared cooldown/resource HUD remain authoritative. Choke is transient encounter state; saved checkpoints restore enemies through the normal safe-ground policy.

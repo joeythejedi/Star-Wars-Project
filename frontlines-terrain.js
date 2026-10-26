@@ -53,7 +53,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
               ? '#60806c'
               : kamino
                 ? '#a1b4c0'
-                : planet.id === 'mustafar'
+                : ['mustafar', 'vader-fortress'].includes(planet.id)
                   ? '#514a43'
                   : planet.id === 'teth'
                     ? '#a78f7d'
@@ -62,8 +62,8 @@ export function createTerrain(scene, planet, arrangement = layout) {
     ),
     dark = material(planet.id === 'kashyyyk' ? '#463626' : '#374b59', { metalness: 0.65 }),
     white = wornMaterial('#d4dcdf', 0.35),
-    light = material(planet.id === 'mustafar' ? '#ff9a4a' : '#b3e5ef', {
-      emissive: planet.id === 'mustafar' ? '#ff6522' : '#72b9da',
+    light = material(['mustafar', 'vader-fortress'].includes(planet.id) ? '#ff9a4a' : '#b3e5ef', {
+      emissive: ['mustafar', 'vader-fortress'].includes(planet.id) ? '#ff6522' : '#72b9da',
       emissiveIntensity: 1.7,
     });
   for (const surface of surfaces) {
@@ -158,7 +158,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
           0.045
         );
       }
-    } else {
+    } else if (planet.id !== 'vader-fortress') {
       box(group, dark, [16, 50, 14], [x, -10, z]);
       const arch = mesh(new THREE.TorusGeometry(27, 2, 12, 48, Math.PI), deck, group, x, -28, z);
       arch.rotation.z = side * 0.1;
@@ -214,7 +214,11 @@ export function createTerrain(scene, planet, arrangement = layout) {
     obstacles,
     addSurface,
     removeSurface,
-    killHeight: planet.id === 'mustafar' ? -6 : planet.id === 'geonosis-foundry' ? -8 : -13,
+    killHeight: ['mustafar', 'vader-fortress'].includes(planet.id)
+      ? -6
+      : planet.id === 'geonosis-foundry'
+        ? -8
+        : -13,
     animate(time) {
       animated.forEach((update) => update(time));
     },

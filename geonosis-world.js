@@ -1,3 +1,4 @@
+import { buildVaderFortress } from './vader-world.js';
 import { buildHuntersWitchesWorld } from './hunters-witches-worlds.js';
 import { buildJediTemple } from './jedi-temple.js';
 import { dressHangar } from './hangar-presentation.js';
@@ -193,7 +194,9 @@ export function createWorld(canvas) {
       0.45
     ),
     dark = material('#393b38');
-  const customIdentity = buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
+  const customIdentity =
+    buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
+    buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
   const identity =
     customIdentity ||
     (currentPlanet.id === 'jedi-temple'
