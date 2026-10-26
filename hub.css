@@ -151,15 +151,16 @@ small {
 
 #interact-prompt {
   position: fixed;
-  bottom: 36px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 13px 24px;
-  background: #0c1e2bea;
-  border: 1px solid var(--gold);
+  top: 90px;
+  right: 20px;
+  max-width: 260px;
+  padding: 7px 9px;
+  background: #0c1e2bbd;
+  border-left: 1px solid var(--gold);
   color: #f4dfb6;
-  white-space: nowrap;
-  font-size: 14px;
+  font-size: 11px;
+  line-height: 1.45;
+  pointer-events: none;
   margin: 0;
 }
 dialog {

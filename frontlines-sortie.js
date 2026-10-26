@@ -209,7 +209,7 @@ export function createSortie(scene, layout, obstacles, api) {
       api.prompt(
         near
           ? `Hold F · ${method.label} · ${Math.floor((charge / method.seconds) * 100)}%${method.cost ? ` · ${method.cost} energy` : ''}`
-          : 'Follow the shutter marker'
+          : ''
       );
       if (near && working && !challengePending) charge = Math.min(method.seconds, charge + dt);
       else if (!near || !working) charge = 0;

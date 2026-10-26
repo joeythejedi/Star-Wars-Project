@@ -1,5 +1,29 @@
 // Timers follow changes in the objective, not its per-frame countdown or counters.
 export function createMissionHUD() {
+  const hud = document.getElementById('hud');
+  if (hud) {
+    const messages = document.createElement('aside');
+    messages.id = 'battle-messages';
+    messages.setAttribute('aria-label', 'Mission updates');
+    // One layout owner keeps independently authored encounter hints from overlapping.
+    for (const selector of [
+      '#prompt',
+      '#combat-notice',
+      '#hazard-status',
+      '.chapter-banner',
+      '#boss-status',
+      '#target-readout',
+      '#sortie-status',
+      '.operation-progress',
+      '.mission',
+      '#tutorial-panel',
+      '.foundry-support',
+    ]) {
+      const element = hud.querySelector(selector);
+      if (element) messages.append(element);
+    }
+    hud.append(messages);
+  }
   const records = new Map();
   let wasPlaying = false;
   const transient = (element, key, seconds, dt) => {

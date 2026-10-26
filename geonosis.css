@@ -1384,3 +1384,82 @@ img[src$='portraits/yoda.jpg'] {
 #action-readout:has(#weapon-readout[hidden]):has(#sprint-state[hidden]) {
   display: none;
 }
+
+/* Gameplay messages share a compact corner; the aiming area stays clear. */
+#battle-messages {
+  position: fixed;
+  top: 82px;
+  right: 20px;
+  width: 260px;
+  max-width: 23vw;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  pointer-events: none;
+}
+#battle-messages > * {
+  position: static;
+  inset: auto;
+  transform: none;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 7px 9px;
+  border: 0;
+  border-left: 1px solid #bdad8155;
+  border-radius: 2px;
+  background: #0c1721bd;
+  text-align: left;
+  font-size: 10px;
+  line-height: 1.45;
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+#battle-messages > :empty {
+  display: none;
+}
+#battle-messages strong,
+#battle-messages h2 {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  margin: 0 0 4px;
+  letter-spacing: 0.04em;
+}
+#battle-messages p,
+#battle-messages small,
+#battle-messages li,
+#battle-messages .eyebrow {
+  font-size: 10px;
+  line-height: 1.45;
+  margin: 3px 0;
+  letter-spacing: 0.03em;
+}
+#battle-messages .operation-progress li:not([data-state='active']) {
+  display: none;
+}
+#battle-messages > .transient-hud {
+  max-height: 230px;
+  overflow: hidden;
+  transition:
+    opacity 0.65s ease,
+    max-height 0.65s ease,
+    padding 0.65s ease;
+}
+#battle-messages > .transient-hud:not(.transient-visible) {
+  max-height: 0;
+  padding-block: 0;
+  border: 0;
+}
+#battle-messages #boss-health {
+  height: 5px;
+  margin-top: 5px;
+}
+#battle-messages #tutorial-panel ul {
+  margin: 4px 0 0;
+}
+#navigation-cue {
+  display: none;
+}

@@ -15,7 +15,7 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
   function hit(enemy, shielded = false) {
     markerTime = enemy.dead ? 0.32 : 0.16;
     $('hit-confirm').dataset.kind = enemy.dead ? 'defeat' : shielded ? 'shield' : 'hit';
-    $('hit-confirm').textContent = enemy.dead ? 'DEFEATED' : shielded ? 'SHIELD' : '';
+    $('hit-confirm').textContent = '';
     enemy.root.traverse((object) => {
       for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
         if (!material?.emissive || material.transparent) continue;
