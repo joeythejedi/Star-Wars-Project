@@ -6,6 +6,9 @@ keepGameHostAwake();
 import { createMissionHUD } from './mission-hud.js';
 import {
   fleetBonuses,
+  canRetryFleetMission,
+  retryFleetMission,
+  sideFor,
   fleetMissionContext,
   loadFleet,
   settleFleetMission,
@@ -1673,6 +1676,8 @@ function boot({
       won,
     });
     $('result').hidden = false;
+    $('result').dataset.won = String(won);
+    $('result').querySelector('a').hidden = !won;
     $('retry').textContent = !won && checkpoint ? 'Retry from checkpoint →' : 'Play again →';
     if (isFreeplayRequest) $('choose').textContent = 'Choose another mission →';
     $('result-label').textContent = won ? 'OPERATION COMPLETE' : 'OPERATION LOST';
@@ -1727,18 +1732,21 @@ function boot({
               : 'Regroup aboard your ship.';
             $('result-copy').textContent = won
               ? `${reason} The fleet story has advanced. Return to the briefing table for the next character’s chapter.`
-              : `${reason} ${fleet.story.lives === null ? 'Story mode has unlimited retries.' : `${fleet.story.lives} fleet lives remain.`} Return to the ship to refit or retry.`;
+              : `${reason} ${fleet.story.lives === null ? 'Story mode has unlimited retries.' : `${fleet.story.lives} fleet lives remain.`} ${fleet.story.lives === 0 ? 'This operation has ended. Return to your ship to start a new one.' : 'Retry this level immediately, or return to your ship.'}`;
           }
         } else if (isStoryRequest && storyResult) recordCharacterReturn(storyChapter.id, hero, won);
       } catch {
         $('result-copy').textContent +=
           ' Fleet progress could not be saved. Keep this tab open and enable browser storage.';
       }
-      $('choose').textContent = 'Return to ship →';
+      $('choose').textContent = 'Back to ship';
       if (shipParams.has('fleet')) {
-        $('retry').textContent = 'Back to mission briefing →';
-        $('retry').hidden = won;
+        $('retry').hidden = won || !canRetryFleetMission();
       }
+    }
+    if (!won) {
+      $('retry').textContent = 'Retry level';
+      $('choose').textContent = 'Back to ship';
     }
     if (won && !tutorialLesson) {
       squadOperation.celebrate();
@@ -1766,10 +1774,20 @@ function boot({
   );
   $('deploy').onclick = start;
   $('resume-checkpoint').onclick = () => start(true);
-  $('retry').onclick = () =>
-    shipParams.has('fleet')
-      ? (location.href = `hub.html?side=${hubSide}&return=1&panel=briefing`)
-      : start(true);
+  $('retry').onclick = () => {
+    if (!shipParams.has('fleet')) {
+      start(true);
+      return;
+    }
+    try {
+      location.href = retryFleetMission(
+        { easy: 'story', medium: 'standard', hard: 'master', nightmare: 'nightmare' }[difficulty.id]
+      );
+    } catch (error) {
+      $('result-copy').textContent = error.message;
+      $('retry').hidden = !canRetryFleetMission();
+    }
+  };
   $('restart').onclick = () => {
     if (shipParams.has('fleet')) {
       try {
@@ -1785,8 +1803,8 @@ function boot({
     location.href = tutorialURL(tutorialIndex + 1);
   };
   $('choose').onclick = () => {
-    if (hubSide) {
-      location.href = `hub.html?side=${hubSide}&return=1`;
+    if (hubSide || $('result').dataset.won === 'false') {
+      location.href = `hub.html?side=${hubSide || sideFor(hero)}&return=1`;
       return;
     }
     if (tutorialLesson) {

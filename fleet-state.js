@@ -467,3 +467,45 @@ export function recordCharacterReturn(chapter, hero, won, storage = browserStora
   saveFleet(state, storage);
   return record;
 }
+
+function fleetRetryState(params, storage) {
+  const state = loadFleet(storage),
+    last = state.last;
+  if (
+    state.pending ||
+    !last ||
+    last.won ||
+    last.id !== params.get('fleet') ||
+    !['story', 'freeplay'].includes(last.mode)
+  )
+    return null;
+  if (last.side !== state.side) switchFleetSide(state, last.side);
+  if (
+    last.mode === 'story' &&
+    (state.story.lives === 0 || storyFor(state)[state.story.step]?.chapter !== last.chapter)
+  )
+    return null;
+  return state;
+}
+export function canRetryFleetMission(
+  params = new URLSearchParams(location.search),
+  storage = browserStorage()
+) {
+  return !!fleetRetryState(params, storage);
+}
+export function retryFleetMission(
+  difficulty,
+  params = new URLSearchParams(location.search),
+  storage = browserStorage()
+) {
+  const state = fleetRetryState(params, storage);
+  if (!state)
+    throw Error(
+      'This mission cannot be retried from this result. Return to your ship for the current campaign.'
+    );
+  const last = state.last;
+  const mission = getMission(last.chapter, last.routeId);
+  const url = launchFleetMission(state, mission, difficulty, last.mode);
+  saveFleet(state, storage);
+  return url;
+}

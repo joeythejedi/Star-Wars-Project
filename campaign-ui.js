@@ -3,6 +3,9 @@ import { keepGameHostAwake } from './game-host.js';
 keepGameHostAwake();
 import {
   fleetBonuses,
+  canRetryFleetMission,
+  retryFleetMission,
+  sideFor,
   settleFleetMission,
   recordCharacterReturn,
   fleetMissionContext,
@@ -1462,6 +1465,7 @@ function finishBattle(state) {
   if (won && nextFieldReport(state)) $('outcome-copy').textContent += ' ' + nextFieldReport(state);
   const medals = progress.approaches[context?.id || state.chapterId]?.commendations || [];
   const retryId = context?.id || state.chapterId;
+  $('retry-battle').textContent = 'Retry level';
   $('retry-battle').hidden = won || (!freeplayMode && !canEnter(progress, retryId));
   $('retry-battle').onclick = () => {
     retryRequest = { chapterId: retryId, routeId: context ? undefined : state.routeId };
@@ -1488,9 +1492,21 @@ function finishBattle(state) {
     } catch {
       $('outcome-copy').textContent += ' Fleet result could not be saved.';
     }
-    $('outcome-continue').textContent = 'Return to ship →';
-    if (freeplayParams.has('fleet')) $('retry-battle').hidden = true;
+    $('outcome-continue').textContent = 'Back to ship';
+    if (freeplayParams.has('fleet')) {
+      $('retry-battle').hidden = won || !canRetryFleetMission();
+      $('retry-battle').onclick = () => {
+        try {
+          location.href = retryFleetMission(progress.difficulty);
+        } catch (error) {
+          $('outcome-copy').textContent = error.message;
+          $('retry-battle').hidden = !canRetryFleetMission();
+        }
+      };
+    }
   }
+  $('campaign-outcome').dataset.won = String(won);
+  if (!won) $('outcome-continue').textContent = 'Back to ship';
   const reveal = () => {
     if (document.fullscreenElement)
       document
@@ -1532,8 +1548,8 @@ function returnToLobby() {
   $('campaign-tab').focus({ preventScroll: true });
 }
 $('outcome-continue').onclick = () => {
-  if (hubSide) {
-    location.href = `hub.html?side=${hubSide}&return=1`;
+  if (hubSide || $('campaign-outcome').dataset.won === 'false') {
+    location.href = `hub.html?side=${hubSide || sideFor(state.heroId)}&return=1`;
     return;
   }
   if (freeplayMode) {
