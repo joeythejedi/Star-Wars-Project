@@ -19,16 +19,17 @@ export function createReinforcements(api) {
     suppressedUntil = 0,
     breatherUntil = 0;
   const recent = [];
-  function position(near = null, initial = false) {
+  function position(near = null, initial = false, ambush = false) {
     const player = api.player(),
       points = api.points();
-    const local = initial
-      ? Array.from({ length: 20 }, (_, i) => {
-          const a = (i * Math.PI) / 10,
-            r = 13 + (i % 3) * 3;
-          return [player.x + Math.sin(a) * r, player.z + Math.cos(a) * r];
-        })
-      : [];
+    const local =
+      initial || ambush
+        ? Array.from({ length: 20 }, (_, i) => {
+            const a = (i * Math.PI) / 10,
+              r = ambush ? 11 + (i % 4) * 3 : 13 + (i % 3) * 3;
+            return [player.x + Math.sin(a) * r, player.z + Math.cos(a) * r];
+          })
+        : [];
     const candidates = [...local, ...points].sort(() => Math.random() - 0.5);
     let selected = null,
       best = -Infinity;
@@ -37,7 +38,11 @@ export function createReinforcements(api) {
         new THREE.Vector3(x + (Math.random() - 0.5) * 9, 0, z + (Math.random() - 0.5) * 9)
       );
       const distance = point.distanceTo(player);
-      if (distance < (initial ? 10 : 15) || (initial && distance > 28) || !api.safe(point))
+      if (
+        distance < (initial ? 10 : 15) ||
+        ((initial || ambush) && distance > 28) ||
+        !api.safe(point)
+      )
         continue;
       const separation = Math.min(
         30,
@@ -137,11 +142,38 @@ export function createReinforcements(api) {
       api.notice('ALARM RAISED · ENEMY RESPONSE INBOUND');
     }
   }
+  function failureAmbush() {
+    const count =
+      rules === reinforcementRules.easy
+        ? 8
+        : rules === reinforcementRules.medium
+          ? 10
+          : rules === reinforcementRules.hard
+            ? 12
+            : 16;
+    const foes = roster.filter((kind) => !kind.startsWith('boss-'));
+    const response = foes.length ? foes : api.failureRoster?.() || ['droid', 'heavy', 'commando'];
+    suppressedUntil = breatherUntil = 0;
+    alarm = 12;
+    const available = Math.max(0, rules.cap * 2 - api.living().length - queue.length);
+    const wave = Array.from({ length: Math.min(count, available) }, (_, i) => ({
+      at: clock + 1 + i * 0.25,
+      near: api.player().clone(),
+      kind: response[serial++ % response.length],
+      point: null,
+      warning: 0,
+      ambush: true,
+    }));
+    // Alarm units take priority over routine patrols, with a bounded temporary population cap.
+    queue.unshift(...wave);
+    return wave.length;
+  }
   function update(dt, phase, ready) {
-    if (!enabled) return;
+    if (!enabled && !queue.some((item) => item.ambush)) return;
     clock += dt;
     alarm = Math.max(0, alarm - dt);
     if (
+      enabled &&
       clock >= nextPatrol &&
       clock >= breatherUntil &&
       api.living().length + queue.length < rules.cap &&
@@ -155,14 +187,15 @@ export function createReinforcements(api) {
       schedule(rules.patrol, null, 2);
     }
     const item = queue[0];
-    if (!item || clock < item.at || api.living().length >= rules.cap) return;
+    if (!item || clock < item.at || api.living().length >= rules.cap * (item.ambush ? 2 : 1))
+      return;
     if (!item.point) {
-      item.point = position(item.near);
+      item.point = position(item.near, false, !!item.ambush);
       if (!item.point) {
         item.at = clock + 2;
         return;
       }
-      item.warning = 1.5;
+      item.warning = item.ambush ? 1 : 1.5;
       api.warn(item.point, item.warning);
       api.transport?.(item.point, item.kind);
       return;
@@ -204,6 +237,7 @@ export function createReinforcements(api) {
     schedule,
     objective,
     challenge,
+    failureAmbush,
     get breathing() {
       return Math.max(0, breatherUntil - clock);
     },
@@ -211,7 +245,7 @@ export function createReinforcements(api) {
       return queue.length;
     },
     get active() {
-      return enabled;
+      return enabled || queue.some((item) => item.ambush);
     },
     get rules() {
       return rules;

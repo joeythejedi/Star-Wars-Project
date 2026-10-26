@@ -600,6 +600,10 @@ function boot({
   }
   const reinforcements = createReinforcements({
     player: () => actor.root.position,
+    failureRoster: () =>
+      mission.enemyFaction === 'republic'
+        ? ['clone-trooper', 'clone-arc', 'clone-commando']
+        : currentPlanet.foes.filter((kind) => !kind.startsWith('boss-')),
     points: () => layout.encounters,
     living: () => enemies.filter((e) => !e.dead),
     safe: (p) => !blocked(p.x, p.z, 0.7, p.y) && terrain.floorAt(p.x, p.z, 0.7) !== null,
@@ -851,8 +855,12 @@ function boot({
       if (target?.squadOperation) squadOperation.completeChallenge(false, reason);
       if (target?.sortieBreach) sortie.completeBreach(false);
       if (target && target !== 'beacon' && !target.fieldProp) target.progress = 0;
-      if (reason !== 'abort' && !tutorialLesson) reinforcements.challenge(false);
-      if (reason !== 'abort') harm(15, actor.root.position.clone(), true);
+      if (reason !== 'abort' && !tutorialLesson) {
+        hp *= 0.5;
+        hurt = Math.max(hurt, 0.5);
+        regenDelay = Math.max(regenDelay, 6);
+        reinforcements.failureAmbush();
+      }
     }
     combatNotice(
       won
@@ -867,7 +875,7 @@ function boot({
           ? 'OBJECTIVE UNFINISHED'
           : tutorialLesson
             ? 'FIELD CHALLENGE FAILED · TRY AGAIN'
-            : 'FIELD CHALLENGE FAILED · ALARM / RESPONSE INBOUND'
+            : 'CHALLENGE FAILED · 50% CURRENT HEALTH LOST · AMBUSH INBOUND'
     );
     if (state === 'playing') requestPointer();
   });

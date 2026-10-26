@@ -470,7 +470,7 @@ export function createFieldChallenges(onResult) {
       panel.querySelector('#field-instructions').textContent = kinds[kind][1];
       panel.querySelector('#field-begin').hidden = false;
       status.textContent =
-        'Complete this field objective to resume the battle. Escape returns without completing it.';
+        'Complete this objective to resume battle. Failure costs half your current health and calls a large ambush (except in training). Escape leaves the objective unfinished without a penalty.';
       ctx.fillStyle = '#0c1722';
       ctx.fillRect(0, 0, 800, 440);
       panel.hidden = false;
