@@ -1,3 +1,5 @@
+import { holdPrompt } from './interaction-prompt.js';
+import { recordBattleSquadLoss } from './battle-checkpoint-store.js';
 import { assertPlayerSession } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
 keepGameHostAwake();
@@ -543,6 +545,9 @@ function boot({
     return floor;
   }
   const squad = createSquad(scene, {
+    difficulty: () => difficulty.id,
+    casualty: recordSquadLoss,
+    losses: () => checkpoint?.squadLosses || [],
     player: () => actor.root.position,
     heading: () => yaw,
     floor: supportAt,
@@ -683,6 +688,10 @@ function boot({
         if (hp < maxHp * cap) hp = Math.min(maxHp * cap, hp + amount);
       },
       rescue() {
+        const name = 'Furnace Nine medic';
+        if (checkpoint?.squadLosses?.includes(`rescued:${name}`)) return;
+        if (!squad.members.some((unit) => unit.name === name))
+          squad.recruit('clone-medic', name, freeArrival(new THREE.Vector3(-13, 0, 3)));
         hp = Math.min(maxHp, hp + maxHp * 0.2);
         energy = Math.min(100, energy + 20);
         ammo = 24;
@@ -692,8 +701,7 @@ function boot({
             terrain.floorAt(unit.root.position.x, unit.root.position.z) === null
           )
             continue;
-          unit.hp = Math.min(unit.maxHp, unit.hp + 45);
-          unit.down = false;
+          if (!unit.down && !unit.dead) unit.hp = Math.min(unit.maxHp, unit.hp + 45);
         }
       },
       cameraReset() {
@@ -808,6 +816,7 @@ function boot({
     enemies: () => enemies,
     dispose: releaseActor,
     enlist: (unit) => squad.enlist(unit),
+    squadLost: (id) => checkpoint?.squadLosses?.includes(id),
     obstacle: (collider) => obstacles.push(collider),
     routes: () => navigator.clear(),
     notice: combatNotice,
@@ -1110,6 +1119,11 @@ function boot({
       ? `Checkpoint: ${checkpoint.foundry?.stage || 'current operation'}. ${checkpointPolicy}`
       : '';
   }
+  function recordSquadLoss(unit) {
+    if (checkpoint)
+      checkpoint.squadLosses = [...new Set([...(checkpoint.squadLosses || []), unit.squadId])];
+    recordBattleSquadLoss(checkpointContext(), unit.squadId);
+  }
   function saveCheckpoint() {
     if (
       tutorialLesson ||
@@ -1158,7 +1172,11 @@ function boot({
           legDamage: e.legDamage || 0,
           armDamage: e.armDamage || 0,
         })),
+      squadLosses: checkpoint?.squadLosses || [],
       squad: squad.members.map((u) => ({
+        squadId: u.squadId,
+        dead: !!u.dead,
+        bleedout: u.bleedout,
         kind: u.variant || u.kind,
         name: u.name,
         maxHp: u.maxHp,
@@ -1252,7 +1270,7 @@ function boot({
     saved.squad.forEach((data, i) => {
       const u =
         squad.members[i] ||
-        (squadOperation.eligible()
+        (squadOperation.eligible() || foundry.enabled
           ? squad.recruit(
               [
                 'clone-heavy',
@@ -1264,14 +1282,12 @@ function boot({
                 ? data.kind
                 : 'clone-trooper',
               data.name || `Rescued trooper ${i}`,
-              new THREE.Vector3().fromArray(data.position)
+              new THREE.Vector3().fromArray(data.position),
+              true
             )
           : null);
       if (!u) return;
-      u.maxHp = Number.isFinite(data.maxHp) ? data.maxHp : u.maxHp;
-      u.hp = Math.min(u.maxHp, data.hp);
-      u.down = data.down;
-      u.root.position.fromArray(data.position);
+      squad.restoreMember(u, data, saved.squadLosses || []);
     });
     frontier.restore(saved.frontier);
     sortie.restore(saved.sortie);
@@ -3524,7 +3540,9 @@ function boot({
         ) ||
         actor.root.position.distanceTo(uplink.position) < 5 ||
         actor.root.position.distanceTo(new THREE.Vector3(layout.exit[0], 0, layout.exit[1])) < 6 ||
-        squad.members.some((u) => u.down && u.root.position.distanceTo(actor.root.position) < 4)
+        squad.members.some(
+          (u) => u.down && !u.dead && u.root.position.distanceTo(actor.root.position) < 4
+        )
     );
     if (assistance?.complete) {
       hp = Math.min(maxHp, hp + maxHp * 0.12);
@@ -3599,7 +3617,11 @@ function boot({
         relay.ring.rotation.z += dt;
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
-          prompt = `${relay.name} · Hold F · ${mission.verb.toLowerCase()} ${Math.floor((relay.progress / mission.seconds) * 100)}%`;
+          prompt = holdPrompt(
+            `${relay.name} · ${mission.verb.toLowerCase()}`,
+            relay.progress,
+            mission.seconds
+          );
           if (working || relay.forceComplete) {
             relay.progress += dt;
             const index = relays.indexOf(relay),
@@ -3693,8 +3715,8 @@ function boot({
       if (position.distanceTo(uplink.position) < 4 && !complete) {
         prompt =
           mission.challenge && !beaconChallengeComplete
-            ? 'Hold F · establish uplink through a field challenge'
-            : 'Hold F · repair uplink (consumes ability energy)';
+            ? 'Press F · establish uplink through a field challenge'
+            : holdPrompt('repair uplink', uplinkHP / 9, 100 / 9, 'consumes ability energy');
         if (working && mission.challenge && !beaconChallengeComplete) {
           beginFieldChallenge('beacon', mission.challenge);
           return;
@@ -4067,13 +4089,16 @@ function boot({
     reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
     updateEnemies(dt);
     updateBolts(dt);
+    const revivingSquadmate = !!squadPrompt && working;
+    if (revivingSquadmate) keys.delete('KeyF');
     updateMission(dt);
+    if (revivingSquadmate) keys.add('KeyF');
     if (state === 'playing') {
       checkpointUpdate(dt);
       battleAtmosphere.update(dt);
     }
     if (state !== 'playing') return;
-    if (squadPrompt && !$('prompt').textContent.includes('Hold F'))
+    if (squadPrompt && (revivingSquadmate || !$('prompt').textContent.includes('Hold F')))
       $('prompt').textContent = squadPrompt;
     if (state === 'playing')
       $('hazard-status').textContent = hazards.update(
@@ -4184,7 +4209,7 @@ function boot({
       $('boss-name').textContent =
         `${activeBoss.foundryBoss ? 'FURNACE GUARDIAN · IG-100' : enemyNames[activeBoss.variant] || 'Commander'} · ${activeBoss.phaseTwo ? 'PHASE II' : 'PHASE I'}`;
       $('boss-tactic').textContent = activeBoss.foundryBoss
-        ? 'Q HEAVY STRIKES BREAK ITS GUARD · COOLANT CONSOLE STAGGERS IT'
+        ? 'FINISH THREE LIGHT STRIKES TO BREAK GUARD · COOLANT STAGGERS IT'
         : bossTactics[activeBoss.variant] || '';
       $('boss-window').textContent =
         activeBoss.guardBroken > 0

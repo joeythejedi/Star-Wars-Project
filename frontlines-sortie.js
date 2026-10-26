@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { breachMethod } from './breach-methods.js';
 import { THREE, box, material } from './frontlines-primitives.js';
 
@@ -208,7 +209,12 @@ export function createSortie(scene, layout, obstacles, api) {
         position.distanceTo(new THREE.Vector3(layout.nodes[0][0], 0, layout.nodes[0][1] + 1)) < 3.5;
       api.prompt(
         near
-          ? `Hold F · ${method.label} · ${Math.floor((charge / method.seconds) * 100)}%${method.cost ? ` · ${method.cost} energy` : ''}`
+          ? holdPrompt(
+              method.label,
+              charge,
+              method.seconds,
+              method.cost ? `${method.cost} energy` : ''
+            )
           : ''
       );
       if (near && working && !challengePending) charge = Math.min(method.seconds, charge + dt);
@@ -267,7 +273,7 @@ export function createSortie(scene, layout, obstacles, api) {
       }
       const near =
         position.distanceTo(new THREE.Vector3(...[layout.exit[0], 0, layout.exit[1]])) < 5;
-      if (near) api.prompt(`Hold F · board transport · ${Math.floor((boarding / 2) * 100)}%`);
+      if (near) api.prompt(holdPrompt('board transport', boarding, 2));
       boarding = near && working ? boarding + dt : 0;
       if (boarding >= 2)
         api.finish(true, 'Your squad extracted as the position came under heavy fire.');

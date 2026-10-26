@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { createOperationFinale } from './squad-operation-finales.js';
 import { squadOperations } from './squad-operation-content.js';
 export { squadOperations } from './squad-operation-content.js';
@@ -169,15 +170,21 @@ export function createSquadOperation(scene, planet, layout, api) {
       captives.find((c) => !c.joined && c.root.position.distanceTo(position) < 2.8);
     for (const other of captives) if (other !== captive) other.rescueProgress = 0;
     if (captive) {
-      api.prompt(
-        `Hold F · rescue ${captive.name} · ${Math.floor((captive.rescueProgress / 2) * 100)}%`
-      );
+      api.prompt(holdPrompt(`rescue ${captive.name}`, captive.rescueProgress, 2));
       captive.rescueProgress = working ? captive.rescueProgress + dt : 0;
       if (captive.rescueProgress >= 2) {
+        if (!api.enlist(captive)) {
+          if (api.squadLost?.(`rescued:${captive.name}`)) {
+            captive.joined = true;
+            captive.root.visible = false;
+            api.notice(`${captive.name.toUpperCase()} · ALREADY LOST`);
+          } else api.notice('SQUAD FULL · RETURN AFTER A SLOT OPENS');
+          captive.rescueProgress = 0;
+          return true;
+        }
         captive.joined = true;
         captive.rescueBeacon.visible = false;
         captive.body.rotation.x = 0;
-        api.enlist(captive);
         rescued++;
         api.checkpoint();
         api.notice(`${captive.name.toUpperCase()} JOINED YOUR SQUAD · 1 RALLY / 2 HOLD / 3 FOCUS`);
@@ -197,7 +204,7 @@ export function createSquadOperation(scene, planet, layout, api) {
           near
             ? remaining
               ? 'Controls contested · clear the defenders'
-              : `Hold F · ${definition.controls[stage]} · ${Math.floor((progress / 2) * 100)}%`
+              : holdPrompt(definition.controls[stage], progress, 2)
             : 'Follow the operation waypoint · M shows the map'
         );
       progress = near && working && !remaining ? progress + dt : 0;
@@ -251,9 +258,7 @@ export function createSquadOperation(scene, planet, layout, api) {
         `${rescued} rescued clones joined your squad. ${finale.fuse ? `DETONATION IN ${Math.ceil(finale.fuse)}s. ` : ''}Reach the extraction point and hold F to bring the team home.`
       );
       api.prompt(
-        near
-          ? `Hold F · extract squad · ${Math.floor((progress / 2) * 100)}%`
-          : 'Follow the extraction waypoint'
+        near ? holdPrompt('extract squad', progress, 2) : 'Follow the extraction waypoint'
       );
       progress = near && working ? progress + dt : 0;
       if (progress >= 2)

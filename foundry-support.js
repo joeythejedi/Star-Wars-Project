@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { THREE, box, material, mesh } from './frontlines-primitives.js';
 import { createActor, animateActor } from './geonosis-actors.js';
 import { updateCharacterSkin } from './character-skin.js';
@@ -18,7 +19,7 @@ export function createFoundrySupport(scene, enabled, obstacles, api) {
     {
       id: 'rescue',
       name: 'Rescue the pinned trooper',
-      benefit: 'Field medic restores squad; limited healing during the duel',
+      benefit: 'Medic joins your squad and treats nearby survivors',
       at: [-13, 0, 3],
       duration: 3,
     },
@@ -134,7 +135,7 @@ export function createFoundrySupport(scene, enabled, obstacles, api) {
         piece.marker.rotation.y += dt;
       }
       if (trooper) {
-        trooper.root.visible = ['assault', 'assembly'].includes(stage);
+        trooper.root.visible = !states.rescue && ['assault', 'assembly'].includes(stage);
         let moving = 0;
         if (states.rescue && stage === 'assembly') {
           const destination = new THREE.Vector3(-12, 0, 10);
@@ -160,13 +161,6 @@ export function createFoundrySupport(scene, enabled, obstacles, api) {
         collider.disabled = !trooper.root.visible;
         updateCharacterSkin(trooper);
       }
-      if (stage === 'guardian' && states.rescue) {
-        medicClock += dt;
-        if (medicClock >= 5) {
-          medicClock -= 5;
-          api.heal(5, 0.6);
-        }
-      }
       if (stage !== 'assembly') {
         charge = 0;
         activeId = '';
@@ -187,7 +181,7 @@ export function createFoundrySupport(scene, enabled, obstacles, api) {
         activeId = nearest.id;
       }
       charge = working ? charge + dt : 0;
-      const prompt = `Hold F · ${nearest.name} · ${Math.floor((charge / nearest.duration) * 100)}% · ${nearest.benefit}`;
+      const prompt = holdPrompt(nearest.name, charge, nearest.duration, nearest.benefit);
       if (charge >= nearest.duration) complete(nearest.id);
       return prompt;
     },

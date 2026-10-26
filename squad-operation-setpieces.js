@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
 export function createOperationSetpiece(scene, definition, layout, api) {
@@ -164,7 +165,11 @@ export function createOperationSetpiece(scene, definition, layout, api) {
     api.prompt(
       index < 0
         ? 'Reach the next brake circuit'
-        : `Hold F · ${index === order[completed] ? 'reset marked brake' : 'wrong brake circuit'} · ${Math.floor((progress / 1.5) * 100)}%`
+        : holdPrompt(
+            index === order[completed] ? 'reset marked brake' : 'wrong brake circuit',
+            progress,
+            1.5
+          )
     );
     if (!working) previousWorking = false;
     progress = index >= 0 && working && !previousWorking ? progress + dt : 0;
@@ -229,7 +234,7 @@ export function createOperationSetpiece(scene, definition, layout, api) {
         ? `ARTILLERY RELOADING · ${reload.toFixed(1)}s`
         : index < 0
           ? 'Aim the reticle at an armored target · hold F to designate'
-          : `Hold F · target lock · ${Math.min(100, Math.floor((progress / 1.5) * 100))}%`
+          : holdPrompt('target lock', progress, 1.5)
     );
     if (progress >= 1.5) {
       strike = { point: targets[index].root.position.clone(), remaining: 1.2 };

@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { hangarVista } from './hangar-presentation.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
@@ -421,8 +422,10 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
         riding = { lift, from: position.y, to: position.y > 2 ? 0 : lift.height, time: 0 };
         interact = 0;
       }
-      return (
-        'Hold F · ' + (position.y > 2 ? 'descend to lower deck' : 'ride lift to upper objective')
+      return holdPrompt(
+        position.y > 2 ? 'descend to lower deck' : 'ride lift to upper objective',
+        interact,
+        0.6
       );
     }
     const terminal = props.find(
@@ -435,7 +438,7 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
         interact = 0;
         api.challenge(terminal, 'splice');
       }
-      return 'Hold F · slice terrain control / authorize support';
+      return holdPrompt('slice terrain control / authorize support', interact, 0.6);
     }
     interact = 0;
     return '';

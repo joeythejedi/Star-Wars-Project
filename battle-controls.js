@@ -19,7 +19,7 @@ const actions = {
 const valid = (code) =>
   /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight)$/.test(code);
 const label = (code) =>
-  code
+  String(code || '')
     .replace(/^Key|^Digit/, '')
     .replace('Left', ' L')
     .replace('Right', ' R')
@@ -133,7 +133,7 @@ export function createBattleControls(panel, onChange) {
       return Object.keys(actions).find((k) => bindings[k] === physical) || null;
     },
     key(code) {
-      return label(bindings[code]);
+      return label(bindings[code] || code);
     },
     cancel() {
       waiting = null;
@@ -148,7 +148,7 @@ export function createBattleControls(panel, onChange) {
         let entry = originals.get(node);
         if (!entry || node.nodeValue !== entry.rendered) entry = { original: node.nodeValue };
         entry.rendered = entry.original.replace(
-          /\b(WASD|Shift|Space|F|E|Q|R|M|V|T|1\/2\/3)\b/g,
+          /\b(WASD|Shift|Space|F|E|R|M|V|T|1\/2\/3)\b/g,
           (token) => {
             if (token === 'WASD')
               return ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((k) => label(bindings[k])).join('/');
@@ -156,7 +156,7 @@ export function createBattleControls(panel, onChange) {
               return ['Digit1', 'Digit2', 'Digit3'].map((k) => label(bindings[k])).join('/');
             const code =
               token === 'Shift' ? 'ShiftLeft' : token === 'Space' ? 'Space' : `Key${token}`;
-            return label(bindings[code]);
+            return label(bindings[code] || code);
           }
         );
         if (node.nodeValue !== entry.rendered) node.nodeValue = entry.rendered;

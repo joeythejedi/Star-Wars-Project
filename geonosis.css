@@ -1463,3 +1463,11 @@ img[src$='portraits/yoda.jpg'] {
 #navigation-cue {
   display: none;
 }
+
+#interaction-timer progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 5px;
+  accent-color: #8ad2be;
+}

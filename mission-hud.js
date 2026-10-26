@@ -22,6 +22,12 @@ export function createMissionHUD() {
       const element = hud.querySelector(selector);
       if (element) messages.append(element);
     }
+    const timer = document.createElement('div');
+    timer.id = 'interaction-timer';
+    timer.hidden = true;
+    timer.innerHTML =
+      '<span></span><progress max="100" value="0" aria-label="Interaction progress"></progress>';
+    messages.querySelector('#prompt')?.after(timer);
     hud.append(messages);
   }
   const records = new Map();
@@ -43,6 +49,17 @@ export function createMissionHUD() {
       if (playing && !wasPlaying) records.clear();
       wasPlaying = playing;
       if (!playing) return;
+      const timer = document.getElementById('interaction-timer');
+      const countdown = document
+        .getElementById('prompt')
+        ?.textContent.match(/(\d+(?:\.\d+)?)s\s*·\s*(\d+)%/);
+      if (timer) {
+        timer.hidden = !countdown;
+        if (countdown) {
+          timer.querySelector('span').textContent = `${countdown[1]}s remaining`;
+          timer.querySelector('progress').value = Number(countdown[2]);
+        }
+      }
       const progress = document.querySelector('.operation-progress');
       const stage = progress
         ? [...progress.children].map((e) => `${e.textContent}:${e.dataset.state}`).join('|')

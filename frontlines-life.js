@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 import { overlapsBody } from './frontlines-collision.js';
@@ -372,7 +373,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       return { complete: true, name: c.name };
     }
     return {
-      prompt: `Hold F · secure ${c.name.toLowerCase()} · ${Math.floor((c.progress / 1.5) * 100)}%`,
+      prompt: holdPrompt(`secure ${c.name.toLowerCase()}`, c.progress, 1.5),
     };
   }
   return {

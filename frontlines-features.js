@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { decorateLandmark } from './frontlines-landmarks.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from './frontlines-models.js';
@@ -369,7 +370,7 @@ export function createWorldFeatures(
               ? `${f.name} · SHORTCUT OPEN`
               : f.cooldown > 0
                 ? `${f.name} · recharging ${Math.ceil(f.cooldown)}s`
-                : `Hold F · ${f.name} (${Math.floor(f.progress * 100)}%)`;
+                : holdPrompt(f.name, f.progress * 1.1, 1.1);
           if (context.working && !context.objectiveBusy && f.cooldown === 0 && !f.used) {
             f.progress += dt / 1.1;
             if (f.progress >= 1) {

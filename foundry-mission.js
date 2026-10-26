@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { createFoundrySupport } from './foundry-support.js';
 import { createFoundryLava, dressFoundry, factoryMaterial } from './foundry-presentation.js';
 import { THREE, box, material, mesh } from './frontlines-primitives.js';
@@ -416,7 +417,7 @@ export function createFoundryMission(scene, enabled, terrain, obstacles, api) {
       p.position.y = -7 + ((clock * 1.5 + i * 0.7) % 14);
     });
     if (stage === 'assault' && defenders.every((e) => e.dead) && position.distanceTo(control) < 4) {
-      prompt = `Hold F · open blast door · ${Math.floor((charge / 2) * 100)}%`;
+      prompt = holdPrompt('open blast door', charge, 2);
       charge = working ? charge + dt : Math.max(0, charge - dt);
       if (charge >= 2) {
         gate(door, true);
@@ -427,7 +428,7 @@ export function createFoundryMission(scene, enabled, terrain, obstacles, api) {
       }
     }
     if (stage === 'assembly' && position.distanceTo(consolePoint) < 3.5) {
-      prompt = 'Hold F · slice the assembly control';
+      prompt = holdPrompt('slice the assembly control', charge, 0.8);
       charge = working ? charge + dt : 0;
       if (charge >= 0.8) {
         charge = 0;
@@ -502,7 +503,7 @@ export function createFoundryMission(scene, enabled, terrain, obstacles, api) {
     }
     if (boss && !boss.dead) boss.phaseTwo = boss.hp < boss.maxHp * 0.5;
     if (stage === 'guardian' && !vented && position.distanceTo(coolingPoint) < 3.5) {
-      prompt = 'Hold F · release arena coolant';
+      prompt = holdPrompt('release arena coolant', charge, 1);
       charge = working ? charge + dt : 0;
       if (charge > 1) controlHit(cooling.object, 70);
     }
@@ -527,7 +528,7 @@ export function createFoundryMission(scene, enabled, terrain, obstacles, api) {
         });
       }
       if (position.distanceTo(exit) < 5) {
-        prompt = `Hold F · board gunship · ${Math.floor((charge / 2) * 100)}%`;
+        prompt = holdPrompt('board gunship', charge, 2);
         charge = working ? charge + dt : 0;
         if (charge >= 2)
           api.finish(

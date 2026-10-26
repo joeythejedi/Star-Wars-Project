@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { THREE } from './frontlines-primitives.js';
 
 const operations = {
@@ -119,7 +120,7 @@ export function createBattleObjectives(planet, enabled, relays, uplink, mode, ap
       api.prompt(
         near
           ? operation.working
-            ? `Hold F · ${operation.final.toLowerCase()}`
+            ? holdPrompt(operation.final.toLowerCase(), progress, operation.duration)
             : 'Hold this perimeter · transmission in progress'
           : 'Follow the blue final-stage marker'
       );

@@ -102,8 +102,12 @@ function validCheckpoint(value) {
     value.enemies.every(
       (e) => typeof e.kind === 'string' && vector(e.position) && finiteFields(e, ['hp', 'maxHp'])
     ) &&
+    (!value.squadLosses ||
+      (Array.isArray(value.squadLosses) &&
+        value.squadLosses.length <= 16 &&
+        value.squadLosses.every((id) => typeof id === 'string'))) &&
     Array.isArray(value.squad) &&
-    value.squad.length <= 5 &&
+    value.squad.length <= 12 &&
     value.squad.every(
       (u) => vector(u.position) && Number.isFinite(u.hp) && typeof u.down === 'boolean'
     ) &&
@@ -182,5 +186,19 @@ export function clearBattleCheckpoint(context) {
       localStorage.removeItem(storageKey);
   } catch {
     /* In-memory play remains available. */
+  }
+}
+
+export function recordBattleSquadLoss(context, id) {
+  try {
+    assertPlayerSession();
+    const record = latestBattleCheckpoint();
+    if (!record || record.key !== JSON.stringify(context)) return;
+    record.checkpoint.squadLosses = [
+      ...new Set([...(record.checkpoint.squadLosses || []), id]),
+    ].slice(-16);
+    localStorage.setItem(storageKey, JSON.stringify(record));
+  } catch {
+    // The live encounter retains its casualties when browser storage is unavailable.
   }
 }

@@ -1,3 +1,4 @@
+import { holdPrompt } from './interaction-prompt.js';
 import { createOperationSetpiece } from './squad-operation-setpieces.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { createActor, animateActor } from './geonosis-actors.js';
@@ -212,7 +213,11 @@ export function createOperationFinale(scene, definition, layout, api) {
           : 'Follow the demolition charge waypoint'
         : contested
           ? 'Charge site contested · clear nearby defenders'
-          : `Hold F · ${type === 'network' ? 'disable transmitter' : 'plant charge'} · ${Math.min(100, Math.floor((progress / interactionSeconds) * 100))}%`
+          : holdPrompt(
+              type === 'network' ? 'disable transmitter' : 'plant charge',
+              progress,
+              interactionSeconds
+            )
     );
     if (index >= 0 && progress >= interactionSeconds) {
       armed[index] = true;
