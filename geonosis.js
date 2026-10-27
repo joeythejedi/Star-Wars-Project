@@ -4,6 +4,7 @@ import { assertPlayerSession } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
 keepGameHostAwake();
 import { createMissionHUD } from './mission-hud.js';
+import { createEncounterHealthHUD, encounterHealthEntries } from './encounter-health.js';
 import {
   fleetBonuses,
   canRetryFleetMission,
@@ -4285,8 +4286,6 @@ function boot({
                 : activeBoss.duelGuard
                   ? 'FRONTAL GUARD · BAIT OR FLANK'
                   : 'WATCH THE NEXT ATTACK';
-      $('boss-health').max = activeBoss.maxHp;
-      $('boss-health').value = Math.max(0, activeBoss.hp);
     }
     $('arrival-status').textContent = reinforcements.active
       ? reinforcements.alarm > 0
@@ -4322,6 +4321,7 @@ function boot({
     $('damage').style.opacity = String(hurt * 0.65);
   }
   const missionHUD = createMissionHUD();
+  const encounterHealth = createEncounterHealthHUD($('hud'));
   function frame(now) {
     const realDt = Math.max(0, Math.min((now - previous) / 1000, 0.04));
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
@@ -4433,6 +4433,10 @@ function boot({
         : realDt,
       state === 'playing',
       relays.map((r) => (r.active ? '1' : '0')).join('')
+    );
+    encounterHealth.update(
+      encounterHealthEntries(enemies, squadOperation.escort, enemyNames),
+      state === 'playing' || state === 'paused'
     );
     controls.refreshHints($('hud'));
     if (state === 'paused') controls.refreshHints($('pause-panel'));
