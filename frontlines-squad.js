@@ -3,6 +3,7 @@ import { THREE } from './frontlines-primitives.js';
 import { createActor, animateActor } from './geonosis-actors.js';
 
 const detachments = {
+  tarfful: ['Kashyyyk relief detachment', 'clone-trooper'],
   yoda: ['41st rescue detachment', 'clone-trooper'],
   anakin: ['501st detachment', 'clone-trooper'],
   rex: ['501st fireteam', 'clone-trooper'],

@@ -1,3 +1,4 @@
+import { tarffulArc } from './tarfful-content.js';
 import { vaderArc } from './vader-content.js';
 import { huntersWitchesArcs } from './hunters-witches-content.js';
 import { yodaArc } from './temple-content.js';
@@ -18,6 +19,7 @@ export const sidiousHero = {
   lore: 'Sidious hides behind the office of Chancellor Palpatine. His original covert operations lead to his established confrontation with Maul on Mandalore. His lightning reaches 32 metres; a short saber whirlwind clears nearby hostiles. These secret encounters do not publicly expose his identity.',
 };
 const arcs = {
+  tarfful: tarffulArc,
   vader: vaderArc,
   yoda: yodaArc,
   ...huntersWitchesArcs,

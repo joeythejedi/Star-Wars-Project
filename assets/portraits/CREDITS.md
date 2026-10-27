@@ -20,3 +20,5 @@ Yoda and Jango Fett use unmodified film portraits from the Star Wars Characters 
 Talzin and Embo use original local vector illustrations at `assets/talzin.svg` and `assets/embo.svg`. They are fan-art portraits, not downloaded film/show stills or official promotional images. Their 3D appearances are original procedural rigs.
 
 - `../vader.svg`: original vector illustration created for this project; not a film still or licensed production portrait. Vader’s runtime model and Fortress Vader geometry are also original procedural game art.
+
+- `../tarfful.svg`: original vector illustration made for this project. Tarfful’s procedural 3D rig, braids, harness, armour and bowcaster additions are original game art; neither is an official film image or production model.

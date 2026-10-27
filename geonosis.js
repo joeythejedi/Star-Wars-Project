@@ -327,6 +327,7 @@ function boot({
     kills = 0,
     hitTime = 0,
     hurt = 0;
+  let roarTime = 0;
   let shelterTime = 0,
     shelterPosition = null;
   let fieldPosition = null;
@@ -566,7 +567,11 @@ function boot({
     },
     direction: (p, t) => navigator.direction(p, t),
     clear: clearShot,
-    fire: fireBolt,
+    fire(origin, target, friendly, damage) {
+      const rally =
+        hero === 'tarfful' && roarTime > 0 && origin.distanceTo(actor.root.position) <= 12;
+      return fireBolt(origin, target, friendly, damage * (rally ? 1.35 : 1));
+    },
     damage: damageEnemy,
     notice: combatNotice,
     heal(amount) {
@@ -936,6 +941,8 @@ function boot({
   }
   function clearTransient() {
     actor.chokeUntil = 0;
+    roarTime = 0;
+    actor.rallying = false;
     attackBuffer = null;
     targeting.reset();
     combatPresentation.reset();
@@ -2155,6 +2162,7 @@ function boot({
       combatNotice('ROCKET-BOOT EVASION');
       return 'absorbed';
     }
+    if (hero === 'tarfful' && roarTime > 0 && !bypassGuard) amount *= 0.6;
     if (grievousDefense > 0) {
       combatNotice('WHIRLING DEFENSE · INVULNERABLE');
       return 'absorbed';
@@ -2396,7 +2404,12 @@ function boot({
       const target = aimPoint();
       if (!aiming)
         target.add(new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.2, 0));
-      const shot = fireBolt(origin, target, true, profile.damage * (1 + heroLevel * 0.1));
+      const shot = fireBolt(
+        origin,
+        target,
+        true,
+        profile.damage * (1 + heroLevel * 0.1) * (hero === 'tarfful' && roarTime > 0 ? 1.5 : 1)
+      );
       shot.playerShot = true;
       recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
     }
@@ -2521,6 +2534,26 @@ function boot({
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown * shipBonuses.cooldown;
     const origin = actor.root.position.clone();
+    if (hero === 'tarfful') {
+      roarTime = 6;
+      for (const enemy of enemies) {
+        if (
+          !enemy.dead &&
+          !enemy.objectiveBoss &&
+          enemy.kind !== 'boss' &&
+          !enemy.variant?.startsWith('boss-') &&
+          enemy.root.position.distanceTo(origin) < 8 &&
+          clearDamageLine(
+            origin.clone().add(new THREE.Vector3(0, 1.5, 0)),
+            enemy.root.position.clone().add(new THREE.Vector3(0, 1.4, 0))
+          )
+        )
+          enemy.stun = Math.max(enemy.stun || 0, 1.2);
+      }
+      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), profile.color, 8);
+      combatNotice('CHIEFTAIN’S ROAR · SIX-SECOND RALLY · SQUAD RANGE 12 M');
+      return;
+    }
     if (hero === 'vader') {
       const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       let hits = 0;
@@ -2844,7 +2877,15 @@ function boot({
     );
   }
   function playerHeight() {
-    return hero === 'yoda' ? 1.3 : hero === 'grievous' ? 2.9 : hero === 'savage' ? 2.8 : 2.4;
+    return hero === 'tarfful'
+      ? 2.8
+      : hero === 'yoda'
+        ? 1.3
+        : hero === 'grievous'
+          ? 2.9
+          : hero === 'savage'
+            ? 2.8
+            : 2.4;
   }
   function blocked(x, z, r = 0.5, height = 0, bodyHeight = 2.4) {
     return (
@@ -3922,6 +3963,8 @@ function boot({
     powerBoost = Math.max(0, powerBoost - dt);
     concealment = Math.max(0, concealment - dt);
     lureTime = Math.max(0, lureTime - dt);
+    roarTime = Math.max(0, roarTime - dt);
+    actor.rallying = hero === 'tarfful' && roarTime > 5.4;
     ward = Math.max(0, ward - dt);
     parryWindow = Math.max(0, parryWindow - dt);
     parryRecovery = Math.max(0, parryRecovery - dt);
@@ -4211,6 +4254,7 @@ function boot({
       ammo,
       ability,
       abilityDuration: profile.cooldown * shipBonuses.cooldown,
+      activeAbility: roarTime,
       energy,
       sprinting,
     });

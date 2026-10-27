@@ -188,6 +188,7 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
       ammo,
       ability,
       abilityDuration = profile.cooldown,
+      activeAbility = 0,
       energy,
       sprinting,
     }
@@ -215,7 +216,8 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
       reload > 0 ? `RELOADING · ${reload.toFixed(1)}s` : `${ammo} / 24 · R RELOAD`;
     $('weapon-progress').value = reload > 0 ? 1 - reload / 1.65 : ammo / 24;
     $('weapon-readout').dataset.reloading = String(reload > 0);
-    $('ability-label').textContent = `E · ${profile.ability}`;
+    $('ability-label').textContent =
+      `E · ${profile.ability}${activeAbility > 0 ? ` · active ${activeAbility.toFixed(1)}s` : ''}`;
     $('ability-state').textContent =
       ability > 0 ? `${ability.toFixed(1)}s` : ready ? 'READY' : `NEEDS ${profile.cost} ENERGY`;
     $('ability-progress').value =

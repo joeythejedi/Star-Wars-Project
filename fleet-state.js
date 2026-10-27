@@ -10,7 +10,16 @@ const browserStorage = () => {
     return null;
   }
 };
-export const lightHeroes = new Set(['anakin', 'obiwan', 'ahsoka', 'rex', 'plo', 'padme', 'yoda']);
+export const lightHeroes = new Set([
+  'anakin',
+  'obiwan',
+  'ahsoka',
+  'rex',
+  'plo',
+  'padme',
+  'yoda',
+  'tarfful',
+]);
 export const sideFor = (hero) => (lightHeroes.has(hero) ? 'light' : 'dark');
 export const fleetStory = [
   {
@@ -60,9 +69,17 @@ export const fleetStory = [
     year: '21 BBY',
     title: 'The rescue signal',
     text: 'Plo Koon follows the recovered frequencies to Cato Neimoidia. Defeat the local saboteur and bring the rescue team home. This mission takes place before Order 66.',
-    next: 'The Republic operation is complete. The crew returns to the Venator.',
+    next: 'The dossier moves forward to the final year of the war: Tarfful defends Kashyyyk.',
   },
 ];
+const legacyLightFleetStory = fleetStory.slice();
+fleetStory.push({
+  chapter: 'story-tarfful-1',
+  year: '19 BBY · BEFORE ORDER 66',
+  title: 'The roots of resistance',
+  text: 'Years after the earlier relief dossier, Tarfful defends a Wookiee evacuation signal on Kashyyyk. This original defence precedes Order 66; Tarfful survives and later helps Yoda escape.',
+  next: 'The Republic archive closes with the Wookiee evacuation secure.',
+});
 const legacyDarkFleetStory = [
   {
     chapter: 'story-plagueis-1',
@@ -274,7 +291,7 @@ export function loadFleet(storage = browserStorage()) {
       const difficulty = ['story', 'standard', 'master', 'nightmare'].includes(old.difficulty)
         ? old.difficulty
         : 'story';
-      const legacyRoute = side === 'dark' ? legacyDarkFleetStory : fleetStory;
+      const legacyRoute = side === 'dark' ? legacyDarkFleetStory : legacyLightFleetStory;
       const completedHeroes =
         raw.deckVersion >= 3
           ? [

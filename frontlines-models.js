@@ -1,3 +1,4 @@
+import { dressTarfful } from './tarfful-model.js';
 import { dressVader } from './vader-model.js';
 import { dressHuntersWitchesHero } from './hunters-witches-models.js';
 import { dressFrontierHero } from './frontier-art.js';
@@ -443,7 +444,7 @@ export function buildHero(kind, scene) {
         ellipsoid(head, skin, [0.045, 0.07, 0.07], [0, -0.02, -0.224]);
       }
     }
-    if (!ahsoka && !padme)
+    if (!ahsoka && !padme && kind !== 'tarfful')
       for (const side of [-1, 1]) {
         const tabard = panel(
           body,
@@ -459,24 +460,26 @@ export function buildHero(kind, scene) {
         );
         tabard.rotation.z = side * -0.11;
       }
-    const skirt = mesh(
-      new THREE.CylinderGeometry(
-        0.27,
-        padme ? 0.28 : ahsoka ? 0.31 : 0.39,
-        padme ? 0.16 : ahsoka ? 0.43 : 0.68,
-        14,
-        1,
-        true
-      ),
-      cloth,
-      body,
-      0,
-      0.9,
-      0
-    );
-    skirt.scale.z = 0.72;
-    for (let i = 0; i < 8; i++)
-      rod(body, leather, [(i - 3.5) * 0.08, 1.1, 0.19], [(i - 3.5) * 0.1, 0.56, 0.25], 0.008);
+    if (kind !== 'tarfful') {
+      const skirt = mesh(
+        new THREE.CylinderGeometry(
+          0.27,
+          padme ? 0.28 : ahsoka ? 0.31 : 0.39,
+          padme ? 0.16 : ahsoka ? 0.43 : 0.68,
+          14,
+          1,
+          true
+        ),
+        cloth,
+        body,
+        0,
+        0.9,
+        0
+      );
+      skirt.scale.z = 0.72;
+      for (let i = 0; i < 8; i++)
+        rod(body, leather, [(i - 3.5) * 0.08, 1.1, 0.19], [(i - 3.5) * 0.1, 0.56, 0.25], 0.008);
+    }
   }
   const belt = mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 16), leather, body, 0, 1.13, 0);
   belt.scale.z = 0.75;
@@ -741,6 +744,7 @@ export function buildHero(kind, scene) {
     lattice.castShadow = false;
   }
   dressFrontierHero(kind, head, body, arms, weapon);
+  dressTarfful(kind, head, body, arms, weapon);
   dressVader(kind, head, body, arms);
   dressHuntersWitchesHero(kind, head, body, arms, weapon);
   elbows[1].add(weapon);

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 760" role="img" aria-label="Original illustration of Tarfful, Wookiee chieftain">
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#193f3c"/><stop offset="1" stop-color="#091c20"/></linearGradient><linearGradient id="fur"><stop stop-color="#34281f"/><stop offset=".45" stop-color="#a57d50"/><stop offset=".7" stop-color="#715035"/><stop offset="1" stop-color="#382a24"/></linearGradient><linearGradient id="metal"><stop stop-color="#3d4545"/><stop offset=".45" stop-color="#bec0a9"/><stop offset="1" stop-color="#444d4c"/></linearGradient></defs>
+<path fill="url(#bg)" d="M0 0h600v760H0z"/>
+<g fill="#1c332e"><path d="M10 760V0h62l-9 210 55 135-38 14-34-93 27 494zm468 0 15-437-66-93 19-32 67 86L525 0h54v760z"/></g>
+<g stroke="#749274" opacity=".24"><path d="M0 265q300-190 600-50M0 310q300-190 600-50M0 360q300-190 600-50"/></g>
+<path fill="url(#fur)" stroke="#4a382a" stroke-width="4" d="m53 760 18-214q10-66 100-100l19-143 6-93q2-91 104-115 97 22 107 108l12 100 18 145q83 33 94 98l16 214z"/>
+<path fill="#ac8357" d="m235 187 22-54 13 48 28-56 14 51 24-37 17 57 25 11-27 41-18-16-29 22-30-20-23 18-28-38z"/>
+<path fill="#392d26" d="m211 245 57-17 19 26-64 27zm178 0-57-17-19 26 64 27z"/>
+<g fill="#bbaa6e" stroke="#171f1c" stroke-width="7"><ellipse cx="253" cy="263" rx="12" ry="9"/><ellipse cx="347" cy="263" rx="12" ry="9"/></g>
+<path fill="#b98e5d" d="m245 284 55-10 55 10 16 69-44 39h-54l-44-39z"/>
+<path fill="#2e2923" d="m269 292 31-9 31 9-9 24h-44z"/>
+<path fill="#241e1b" d="m259 348 41 9 41-9-13 32h-56z"/>
+<g stroke="#d8bb88" stroke-width="4"><path d="m279 351 3 15m13-10v14m12-14v14m13-18-2 15"/></g>
+<g fill="none" stroke-linecap="round"><g stroke="#342a23" stroke-width="24"><path d="m206 248-19 195-13 88m40-235-1 192 9 45m176-285 16 191 15 92m-39-231 1 187-10 49"/></g><g stroke="#9f7952" stroke-width="7"><path d="m206 248-19 195-13 88m40-235-1 192 9 45m176-285 16 191 15 92m-39-231 1 187-10 49"/></g></g>
+<g fill="url(#metal)"><path d="m171 467 27 4-3 17-27-5zm37 21 29 1v17h-28zm202-17 27-5 3 17-28 6zm-43 18 29-1 1 18h-28z"/></g>
+<g stroke="#bd9762" stroke-width="5" opacity=".58"><path d="m133 520-19 154m44-170-15 199m81-137 8 162m-47-190-12 165m226-185 16 185m24-170 20 160m-84-139-5 166"/></g>
+<path fill="#3b3030" stroke="#171d1b" stroke-width="5" d="m178 493 51-15 221 282h-70z"/>
+<g fill="url(#metal)" transform="rotate(-36 300 620)"><path d="M278 511h45v24h-45zm0 39h45v24h-45zm0 39h45v24h-45zm0 39h45v24h-45zm0 39h45v24h-45z"/></g>
+<path fill="url(#metal)" d="m104 488 69-30 40 26-25 42-74 21zm287-6 39-24 66 30-10 59-71-21z"/>
+<path stroke="#c9c3a2" fill="none" stroke-width="3" d="m123 498 43-20 19 10-17 21-44 15m298-35 13-10 42 20-2 25-43-15z"/>
+<g transform="translate(328 649) rotate(-18)"><rect x="-119" y="-18" width="234" height="34" rx="7" fill="#2e393a"/><path d="m-78-8-16-91 20-9 29 100m91 0 29-100 20 9-17 91" fill="url(#metal)"/><circle cx="-85" cy="-109" r="21" fill="url(#metal)"/><circle cx="85" cy="-109" r="21" fill="url(#metal)"/><rect x="-21" y="-92" width="42" height="193" rx="9" fill="#4a4436"/><path d="M-7-83h14V76H-7z" fill="#8e9490"/></g>
+</svg>

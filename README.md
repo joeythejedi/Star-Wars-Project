@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with nineteen heroes, 76 main story missions and 32 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. That route follows twelve characters once each, on twelve different maps; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with twenty heroes, 80 main story missions and 32 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale, all on different maps. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. That route follows twelve characters once each, on twelve different maps; Freeplay retains the full individual arcs.
 
 ## Mother Talzin, Embo and two new theatres
 
@@ -135,7 +135,7 @@ Story layouts use stable seeds. Freeplay launches supply a seed which varies cov
 
 ## Freeplay
 
-Open **Freeplay** from the campaign hub or `freeplay.html`. All 179 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 183 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
 ## Optional battle simulator
 
@@ -222,3 +222,5 @@ Lightsaber characters can press **T** for optional duel focus and use the mouse 
 Furnace Nine now offers optional dispatch jamming, a trooper rescue and power sabotage before the central console slice. Each changes the guardian encounter; the field report records preparation. Retry returns to a safe stage entrance with a short protection window and preserves support choices, cleared objectives, terrain and enemy health. Standard mission objectives also provide difficulty-scaled recovery windows before unannounced reserves arrive.
 
 Developers can open [the character workshop](art-studio.html) to preview rigs, export GLBs and validate edited character art. See [the authoring workflow](docs/character-art.md). The original procedural models remain the default; the workshop is an art pipeline, not a claim that externally authored production characters are already included.
+
+Tarfful is a Republic-allied Wookiee chieftain with a heavy bowcaster. His E roar lasts six seconds: 40% less weapon damage received, 50% stronger personal shots, and 35% stronger allied fire within 12 m. It briefly staggers visible ordinary enemies within 8 m; bosses resist it. He has no Force powers or double jump. Four original wartime relief missions visit Kashyyyk, Felucia, a Venator and Anaxes. His Kashyyyk defence also follows Plo Koon in the fixed Republic dossier; older completed Republic saves can continue without losing credits or upgrades. His later assistance to Yoda remains unchanged.

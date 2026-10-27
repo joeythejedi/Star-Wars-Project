@@ -183,6 +183,14 @@ export function animateActor(
     actor.arms[0].rotation.set(1.35, 0, -0.25);
     if (actor.elbows?.[0]) actor.elbows[0].rotation.x = -0.3;
   }
+  if (actor.kind === 'tarfful' && reloadProgress < 0) {
+    actor.arms[0].rotation.set(
+      actor.rallying && !attacking ? 1.5 : 1.0,
+      0,
+      actor.rallying && !attacking ? -0.2 : 0.45
+    );
+    if (actor.elbows?.[0]) actor.elbows[0].rotation.x = -0.55;
+  }
   refineCharacterMotion(actor, time, moving, attacking, guarding, reloadProgress);
   animateCharacterArt(actor, time, moving, attacking, guarding, reloadProgress);
 }
