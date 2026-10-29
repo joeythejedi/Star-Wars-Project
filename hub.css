@@ -569,3 +569,33 @@ img[src$='portraits/ventress.png'] {
   border-radius: 4px;
   font: inherit;
 }
+
+/* Fleet quality-of-life controls */
+.mission-entry { position: relative; min-width: 0; }
+.mission-entry .mission-tile { width: 100%; height: 100%; padding-right: 55px; }
+.favorite-button { position: absolute; right: 10px; top: 10px; z-index: 1; padding: 7px 11px; font-size: 23px; line-height: 1; color: var(--gold); }
+.favorite-button[aria-pressed='true'] { background: #4a3921; border-color: var(--gold); }
+.favorite-filter { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.favorite-filter input { width: 18px; height: 18px; accent-color: var(--gold); }
+.log-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.log-stat { background: #172c3d; border: 1px solid var(--edge); padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.log-stat strong { font-size: 26px; color: var(--gold); }
+.log-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.log-records .service-card { min-width: 0; }
+@media (max-width: 700px) {
+ .ship-header { gap: 8px; padding: 10px; flex-wrap: wrap; }
+ .ship-header h1 { font-size: 14px; }
+ .ship-header button { padding: 8px; font-size: 12px; }
+ .ship-card { left: 10px; top: 100px; width: min(260px, calc(100vw - 20px)); }
+ dialog { width: 96vw; max-height: 90vh; }
+ dialog > header { padding: 15px; }
+ dialog > header h2 { font-size: 19px; }
+ #dialog-content { padding: 16px; }
+ .service-grid, .mission-list, .log-records, .training-choices, .ship-strategy .strategy-grid, .ship-strategy .sector-map { grid-template-columns: 1fr; }
+ .log-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+ .story-lead { grid-template-columns: 100px minmax(0, 1fr); gap: 14px; }
+ .story-lead > img { width: 100px; height: 135px; }
+ .story-lead h3 { font-size: 20px; }
+ .player-form { flex-wrap: wrap; }
+ .player-form input { min-width: 0; width: 100%; }
+}
