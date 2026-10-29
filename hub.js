@@ -6,6 +6,7 @@ import {
   removePlayer,
   renamePlayer,
 } from './player-saves.js';
+import { readFavorites, toggleFavorite, selectFreeplayMissions, deploymentSummary, filterDeployments } from './fleet-quality.js';
 import { keepGameHostAwake } from './game-host.js';
 import { getBattleDifficulty } from './frontlines-difficulty.js';
 import { createHubWorld } from './hub-world.js';
@@ -290,22 +291,50 @@ function briefing() {
   }
 }
 function showLog() {
-  const content = open('Fleet operation log');
-  if (!state.history.length)
-    content.append(
-      node('p', 'No deployments recorded yet. Your first chapter is waiting at the briefing table.')
-    );
-  for (const record of [...state.history].reverse()) {
-    const card = node('article', undefined, 'service-card');
-    card.append(
-      node('h3', getMission(record.chapter)?.title || 'Deployment'),
-      node(
-        'p',
-        `${record.won ? 'Completed' : 'Lost'} · ${record.mode === 'story' ? 'Fleet story' : record.mode === 'character' ? 'Character story' : 'Freeplay'} · ${heroes.find((h) => h.id === record.hero)?.name || record.hero}`
-      )
-    );
-    content.append(card);
+  const content = open('Fleet operation log', 'COMMAND / DEPLOYMENT RECORDS');
+  const stats = deploymentSummary(state.history);
+  const summary = node('div', undefined, 'log-stats');
+  for (const [label, value] of [
+    ['Deployments', stats.deployments],
+    ['Victories', stats.victories],
+    ['Success rate', stats.successRate + '%'],
+    ['Unique missions', stats.distinctMissions],
+  ]) {
+    const card = node('div', undefined, 'log-stat');
+    card.append(node('strong', String(value)), node('small', label));
+    summary.append(card);
   }
+  content.append(summary);
+  const controls = node('div', undefined, 'mission-controls');
+  const mode = node('select'), result = node('select');
+  mode.setAttribute('aria-label', 'Filter deployment mode');
+  result.setAttribute('aria-label', 'Filter deployment result');
+  for (const [value, label] of [['all', 'All modes'], ['story', 'Fleet story'], ['freeplay', 'Freeplay'], ['character', 'Character story']])
+    mode.add(new Option(label, value));
+  for (const [value, label] of [['all', 'All outcomes'], ['won', 'Victories'], ['lost', 'Defeats']])
+    result.add(new Option(label, value));
+  controls.append(mode, result);
+  const records = node('div', undefined, 'log-records');
+  content.append(controls, records);
+  function render() {
+    records.replaceChildren();
+    const selected = filterDeployments(state.history, mode.value, result.value);
+    if (!selected.length) {
+      records.append(node('p', state.history.length ? 'No deployments match these filters.' : 'No deployments recorded yet. Your first chapter is waiting at the briefing table.', 'subtle'));
+      return;
+    }
+    for (const record of selected) {
+      const card = node('article', undefined, 'service-card');
+      card.append(
+        node('h3', getMission(record.chapter)?.title || 'Deployment'),
+        node('p', `${record.won ? 'Completed' : 'Lost'} · ${record.mode === 'story' ? 'Fleet story' : record.mode === 'character' ? 'Character story' : 'Freeplay'} · ${heroes.find((h) => h.id === record.hero)?.name || record.hero}`),
+        node('small', Number.isFinite(record.at) ? new Date(record.at).toLocaleString() : 'Date unavailable')
+      );
+      records.append(card);
+    }
+  }
+  mode.onchange = result.onchange = render;
+  render();
 }
 function armoury() {
   const content = open('Armoury & training', 'EQUIPMENT / PERSISTENT UPGRADES');
@@ -341,66 +370,64 @@ function armoury() {
 function freeplay() {
   const content = open('Freeplay', 'SIMULATIONS / ALL CHARACTERS');
   if (pendingActions(content)) return;
-  content.append(
-    node(
-      'p',
-      'Choose a character, mission and difficulty. Simulations never change story outcomes. Jango and Plagueis keep their pre-war and What If settings.',
-      'subtle'
-    )
-  );
-  const controls = node('div', undefined, 'mission-controls'),
-    character = node('select'),
-    difficulty = difficultySelect(),
-    search = node('input'),
-    list = node('div', undefined, 'mission-list'),
-    count = node('p', undefined, 'subtle');
+  content.append(node('p', 'Choose a character, mission and difficulty. Star missions to save them for later. Simulations never change story outcomes.', 'subtle'));
+  const controls = node('div', undefined, 'mission-controls');
+  const character = node('select'), difficulty = difficultySelect(), search = node('input');
+  const type = node('select'), sort = node('select'), favoritesOnly = node('input');
+  const list = node('div', undefined, 'mission-list'), count = node('p', undefined, 'subtle');
   character.setAttribute('aria-label', 'Freeplay character');
   character.add(new Option('All characters', 'all'));
   heroes.forEach((h) => character.add(new Option(h.name, h.id)));
-  character.value = 'all';
-  const type = node('select');
   type.setAttribute('aria-label', 'Mission type');
-  for (const [id, label] of [
-    ['all', 'All missions'],
-    ['boss', 'Boss fights only'],
-    ['field', 'Field missions'],
-  ])
+  for (const [id, label] of [['all', 'All missions'], ['boss', 'Boss fights only'], ['field', 'Field missions']])
     type.add(new Option(label, id));
+  sort.setAttribute('aria-label', 'Sort missions');
+  for (const [id, label] of [['default', 'Story order'], ['recent', 'Recently played'], ['title', 'Mission title'], ['planet', 'Planet']])
+    sort.add(new Option(label, id));
   search.placeholder = 'Search missions or planets';
   search.setAttribute('aria-label', 'Search missions');
-  controls.append(character, type, difficulty, search);
+  favoritesOnly.type = 'checkbox';
+  favoritesOnly.setAttribute('aria-label', 'Show favourites only');
+  const favoriteLabel = node('label', undefined, 'favorite-filter');
+  favoriteLabel.append(favoritesOnly, document.createTextNode('Favourites only'));
+  controls.append(character, type, sort, difficulty, search, favoriteLabel);
   content.append(controls, count, list);
+  let favorites = readFavorites();
   function render() {
     list.replaceChildren();
-    const query = search.value.toLowerCase();
-    const visible = chapters.filter(
-      (c) =>
-        (character.value === 'all' || c.hero === character.value) &&
-        (type.value === 'all' || (type.value === 'boss') === !!c.deployment?.boss) &&
-        `${c.title} ${c.location}`.toLowerCase().includes(query)
-    );
-    count.textContent = `${visible.length} missions · story progress is preserved`;
+    const visible = selectFreeplayMissions(chapters, {
+      character: character.value, type: type.value, sort: sort.value,
+      query: search.value, favoritesOnly: favoritesOnly.checked,
+    }, favorites, state.history);
+    count.textContent = `${visible.length} missions · ${favorites.size} favourites · story progress preserved`;
     for (const chapter of visible) {
-      const mission = getMission(chapter.id),
-        tile = button('', () => missionBriefing(chapter, difficulty.value));
+      const mission = getMission(chapter.id);
+      const wrapper = node('div', undefined, 'mission-entry');
+      const tile = button('', () => missionBriefing(chapter, difficulty.value));
       tile.className = 'mission-tile';
       const image = node('img');
       image.src = portraitFor(chapter.hero);
       image.alt = '';
       image.loading = 'lazy';
       const copy = node('span');
-      copy.append(
-        node('small', `${chapter.location} / ${chapterPresentation(mission)}`),
-        node('strong', chapter.title),
-        node('em', chapter.era || 'Original encounter')
-      );
+      copy.append(node('small', `${chapter.location} / ${chapterPresentation(mission)}`),
+        node('strong', chapter.title), node('em', chapter.era || 'Original encounter'));
       tile.append(image, copy);
-      list.append(tile);
+      const star = button(favorites.has(chapter.id) ? '★' : '☆', () => {
+        try {
+          favorites = toggleFavorite(chapter.id);
+          render();
+        } catch (error) { notify('Could not save favourite: ' + error.message); }
+      });
+      star.className = 'favorite-button';
+      star.setAttribute('aria-label', `${favorites.has(chapter.id) ? 'Remove' : 'Add'} ${chapter.title} ${favorites.has(chapter.id) ? 'from' : 'to'} favourites`);
+      star.setAttribute('aria-pressed', String(favorites.has(chapter.id)));
+      wrapper.append(tile, star);
+      list.append(wrapper);
     }
-    if (!visible.length) list.append(node('p', 'No missions match. Try another search.', 'subtle'));
+    if (!visible.length) list.append(node('p', 'No missions match. Change your filters or search.', 'subtle'));
   }
-  character.onchange = render;
-  type.onchange = render;
+  character.onchange = type.onchange = sort.onchange = favoritesOnly.onchange = render;
   search.oninput = render;
   render();
 }
