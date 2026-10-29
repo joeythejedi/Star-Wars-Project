@@ -1,0 +1,5 @@
+export const key='outer-rim-favourites-v1';
+export function favourites(storage=localStorage){try{return new Set(JSON.parse(storage.getItem(key)||'[]'))}catch{return new Set()}}
+export function toggle(id,storage=localStorage){const set=favourites(storage);set.has(id)?set.delete(id):set.add(id);storage.setItem(key,JSON.stringify([...set]));return set}
+export function select(missions,{query='',hero='all',type='all',sort='default',only=false}={},stars=new Set(),history=[]){const recent=new Map(history.map(x=>[x.chapter,x.at||0]));const rows=missions.filter(x=>(hero==='all'||x.hero===hero)&&(type==='all'||(type==='boss')===!!x.deployment?.boss)&&(!only||stars.has(x.id))&&[x.title,x.location,x.hero].join(' ').toLowerCase().includes(query.toLowerCase()));if(sort==='recent')rows.sort((a,b)=>(recent.get(b.id)||0)-(recent.get(a.id)||0));if(sort==='title')rows.sort((a,b)=>a.title.localeCompare(b.title));return rows}
+export function stats(history=[]){const wins=history.filter(x=>x.won).length;return {total:history.length,wins,losses:history.length-wins,rate:history.length?Math.round(wins/history.length*100):0}}
