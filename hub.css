@@ -599,3 +599,12 @@ img[src$='portraits/ventress.png'] {
  .player-form { flex-wrap: wrap; }
  .player-form input { min-width: 0; width: 100%; }
 }
+
+/* Mission library: separate the launch target from the favourite control. */
+.mission-entry{display:flex;gap:8px;min-width:0;align-items:stretch}
+.mission-entry .mission-tile{flex:1;min-width:0}
+.mission-entry>button:last-child{flex:0 0 auto;min-width:92px;color:var(--gold)}
+.mission-controls label{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+.mission-controls input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold)}
+.operation-records{display:grid;gap:10px;margin-top:16px}
+@media(max-width:720px){.mission-list,.service-grid{grid-template-columns:1fr}.mission-entry{flex-direction:column}.mission-entry>button:last-child{align-self:flex-end}.ship-header{gap:8px;padding:10px}.ship-header button{padding:8px;font-size:11px}dialog{width:96vw}#dialog-content{padding:16px}dialog>header{padding:16px}.story-lead{grid-template-columns:90px 1fr;gap:12px}.story-lead>img{width:90px;height:120px}}
