@@ -1,3 +1,4 @@
+import { favourites, toggle, select, stats } from './fleet-quality.js';
 import {
   playerSaves,
   savePlayer,
@@ -429,6 +430,7 @@ function freeplay() {
   }
   character.onchange = type.onchange = sort.onchange = favoritesOnly.onchange = render;
   search.oninput = render;
+  sort.onchange=render; only.onchange=render;
   render();
 }
 function missionBriefing(chapter, selectedDifficulty) {
@@ -465,6 +467,7 @@ function missionBriefing(chapter, selectedDifficulty) {
   describe();
   if (route.options.length) controls.append(route);
   controls.append(
+    button(favourites().has(chapter.id)?'★ Remove favourite':'☆ Save favourite',()=>{try{toggle(chapter.id);missionBriefing(chapter,difficulty.value)}catch(error){notify(error.message)}}),
     difficulty,
     button('Launch simulation →', () =>
       deploy(getMission(chapter.id, route.value), difficulty.value, 'freeplay')
