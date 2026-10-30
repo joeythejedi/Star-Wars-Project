@@ -110,7 +110,7 @@ export function buildExpandedHabitatWildlife(scene, profile, scale = 1) {
     rod(tail, hide, [0, 0, 0], [0, 0.08, 0.52], 0.17, 0.015);
     rod(tail, pale, [0, 0.08, 0.52], [0, 0.16, 0.74], 0.06, 0.005);
   } else {
-    throw new Error(\`Unknown expanded habitat species: \${profile.species}\`);
+    throw new Error('Unknown expanded habitat species: ' + profile.species);
   }
 
   consolidateRig(body);
