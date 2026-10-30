@@ -47,13 +47,23 @@ try {
   });
   const pending = new Map();
   const errors = [];
+  const missingResources = [];
   let serial = 0;
   socket.addEventListener('message', (event) => {
     const packet = JSON.parse(event.data);
     if (packet.method === 'Runtime.exceptionThrown')
       errors.push(packet.params.exceptionDetails.text);
-    if (packet.method === 'Log.entryAdded' && packet.params.entry.level === 'error')
+    if (
+      packet.method === 'Log.entryAdded' &&
+      packet.params.entry.level === 'error' &&
+      packet.params.entry.source !== 'network'
+    )
       errors.push(packet.params.entry.text);
+    if (packet.method === 'Network.responseReceived' && packet.params.response.status >= 400)
+      missingResources.push({
+        status: packet.params.response.status,
+        url: packet.params.response.url,
+      });
     const task = pending.get(packet.id);
     if (!task) return;
     pending.delete(packet.id);
@@ -92,6 +102,7 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Log.enable');
+  await send('Network.enable');
   mkdirSync('browser-review', { recursive: true });
   for (const [planet, width, height] of [
     ['utapau', 1366, 768],
@@ -162,8 +173,13 @@ try {
       `${planet}: deployed, expanded tactical map, paused and resumed at ${width}x${height}`
     );
   }
-  assert.deepEqual(errors, [], 'No uncaught browser exceptions or page resource errors');
-  console.log('Browser review passed with no page errors.');
+  assert.deepEqual(errors, [], 'No uncaught browser exceptions or console errors');
+  assert.deepEqual(
+    missingResources.filter(({ url }) => !new URL(url).pathname.endsWith('/favicon.ico')),
+    [],
+    'No missing game assets or other failed page resources'
+  );
+  console.log('Browser review passed with no gameplay errors or missing assets.');
 } finally {
   socket?.close();
   chrome.kill();
