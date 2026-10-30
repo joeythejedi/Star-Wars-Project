@@ -18,6 +18,15 @@ export const wildlifeAdditions = {
     clearance: 1.05,
     scales: [1, 0.88, 0.94],
   },
+  utapau: {
+    species: 'varactyl',
+    name: 'Young varactyl',
+    color: '#4d9c8b',
+    accent: '#c99dcb',
+    count: 3,
+    clearance: 0.65,
+    scales: [0.78, 0.7, 0.62],
+  },
   kashyyyk: {
     species: 'wyyyschokk',
     name: 'Wyyyschokk hatchling',
