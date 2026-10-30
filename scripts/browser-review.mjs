@@ -160,6 +160,31 @@ try {
       ),
       true
     );
+    assert.equal(
+      await evaluate(
+        'Array.from(document.querySelectorAll(".map-legend")).some((node) => node.textContent.includes("Violet"))'
+      ),
+      true,
+      'the expanded map explains squad and casualty markers'
+    );
+    const debrief = await evaluate(`
+      (async () => {
+        const { renderBattleDebrief } = await import('/battle-debrief.js');
+        const root = document.createElement('div');
+        renderBattleDebrief(root, {
+          stats: { shots: 3, blasterHits: 2, parries: 0, damageTaken: 10 },
+          elapsed: 60, kills: 2, hp: 70, maxHp: 100, objectives: 1, won: true,
+          squad: [
+            { name: 'Rook' },
+            { name: 'Medic', down: true },
+            { name: 'Heavy', dead: true, down: true },
+          ],
+        });
+        return root.querySelector('.debrief-squad')?.textContent || '';
+      })()
+    `);
+    assert(debrief.includes('Medic · Down at mission end'));
+    assert(debrief.includes('Heavy · Lost in action'));
     const screenshot = await send('Page.captureScreenshot', { format: 'png' });
     writeFileSync(
       `browser-review/${planet}-${width}x${height}.png`,
@@ -173,6 +198,64 @@ try {
       `${planet}: deployed, expanded tactical map, paused and resumed at ${width}x${height}`
     );
   }
+  await send('Emulation.setDeviceMetricsOverride', {
+    width: 1366,
+    height: 768,
+    deviceScaleFactor: 1,
+    mobile: false,
+  });
+  await send('Page.navigate', { url: `${baseURL}/hub.html?player=1&side=light` });
+  await waitFor(() =>
+    evaluate(`
+      typeof document.getElementById('ship-help')?.onclick === 'function' &&
+      document.getElementById('ship-view')?.width > 300 &&
+      !document.getElementById('ship-dialog').open &&
+      document.getElementById('hub-error').hidden
+    `)
+  );
+  await evaluate('document.getElementById("ship-help").click(); true');
+  await waitFor(() => evaluate('document.getElementById("ship-dialog").open'));
+  await evaluate(`
+    Array.from(document.querySelectorAll('#dialog-content button'))
+      .find((button) => button.textContent === 'Meet the crew').click();
+    true
+  `);
+  const savedBeforeConversation = await evaluate('JSON.stringify({ ...localStorage })');
+  await evaluate(`
+    Array.from(document.querySelectorAll('#dialog-content button'))
+      .find((button) => button.textContent.includes('Rook')).click();
+    true
+  `);
+  assert.equal(
+    await evaluate('document.getElementById("dialog-heading").textContent.includes("Rook")'),
+    true
+  );
+  assert.equal(
+    await evaluate(
+      'document.querySelector(".crew-response").textContent.includes("next briefing")'
+    ),
+    true
+  );
+  await evaluate(`
+    Array.from(document.querySelectorAll('#dialog-content button'))
+      .find((button) => button.textContent === 'Life aboard').click();
+    true
+  `);
+  assert.equal(
+    await evaluate(
+      'document.querySelector(".crew-response").textContent.includes("nobody eats alone")'
+    ),
+    true
+  );
+  assert.equal(await evaluate('JSON.stringify({ ...localStorage })'), savedBeforeConversation);
+  const crewScreenshot = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(
+    'browser-review/crew-briefing-1366x768.png',
+    Buffer.from(crewScreenshot.data, 'base64')
+  );
+  console.log(
+    'Ship hub: opened crew directory, viewed Rook briefing, changed topic, no save write'
+  );
   assert.deepEqual(errors, [], 'No uncaught browser exceptions or console errors');
   assert.deepEqual(
     missingResources.filter(({ url }) => !new URL(url).pathname.endsWith('/favicon.ico')),

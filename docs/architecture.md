@@ -312,3 +312,12 @@ Placement reserves objective space and tests both footprint clearance and a shor
 Utapau adds young varactyls through the original `habitat-wildlife.js` builder, with articulated necks, feathered tails and four-leg bounding. The six original Utapau ambient residents keep their checkpoint indices; the new animals are appended without collision or rescue rewards.
 
 `habitat-fauna-expansion.js` adds three more original procedural species on Felucia, Rodia and Ilum. The existing habitat builder delegates only those species to the new rig module, retaining the first three species unchanged. Sporewings flutter and rise when startled; bog hoppers leap with articulated hind legs and breathing throat pouches; frost burrowers skitter on six legs beneath crystal spines. They use the same bounded population, footprint-aware navigation, disabled colliders, checkpoint order and reset contract.
+
+
+## Crew briefings, tactical awareness and squad debrief
+
+The four existing ship crew offer optional, non-AI deck briefings. `crew-briefings.js` supplies side-specific assignment and life-aboard topics, with a mission-state summary for pending deployments, setbacks and completed routes. `hub-world.js` handles proximity and visual markers; `hub.js` owns the accessible F-opened dialog and a keyboard-accessible crew directory in Controls / help. Conversations do not modify fleet or campaign records, and the opposing deck remains explicitly a simulator.
+
+The expanded M tactical map overlays only visible, living squad members. Downed allies use outlined orange markers; ready squadmates use violet. `tactical-intel.js` filters invalid or hidden actors, and `frontlines-map.js` retains the existing hazard warnings, objectives, grid, north indicator and legend without modifying pathfinding or revealing hostile positions. The normal combat HUD stays uncluttered.
+
+`battle-debrief-summary.js` derives a mission-end squad roster from existing live squad state. The report distinguishes ready, downed and lost members without settling casualties or writing saves. Existing debrief statistics, commendations and mission consequences remain unchanged.

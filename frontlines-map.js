@@ -1,4 +1,5 @@
 import { layout } from './frontlines-layout.js';
+import { squadMapMarkers } from './tactical-intel.js';
 
 export function createTacticalMap(canvas, terrain, obstacles) {
   const size = 240;
@@ -48,7 +49,7 @@ export function createTacticalMap(canvas, terrain, obstacles) {
       landmarks = value;
     },
     refresh,
-    update(position, yaw, relays, uplink, mode, complete, hazardMarkers = []) {
+    update(position, yaw, relays, uplink, mode, complete, hazardMarkers = [], squad = []) {
       context.drawImage(base, 0, 0);
       function dot(x, z, color, radius = 4) {
         const [a, b] = point(x, z);
@@ -93,6 +94,18 @@ export function createTacticalMap(canvas, terrain, obstacles) {
       }
       dot(...layout.exit, complete ? '#8deab6' : '#6f817c', 5);
       caption(...layout.exit, complete ? 'EXTRACT' : 'EXIT LOCKED', '#b4e7c9');
+      for (const ally of squadMapMarkers(squad)) {
+        dot(ally.x, ally.z, ally.down ? '#ffb27d' : '#c5b5ff', ally.down ? 4 : 3);
+        if (ally.down) {
+          const [x, z] = point(ally.x, ally.z);
+          context.strokeStyle = '#ffb27d';
+          context.lineWidth = 1.4;
+          context.beginPath();
+          context.arc(x, z, 6.5, 0, Math.PI * 2);
+          context.stroke();
+        }
+        caption(ally.x, ally.z, ally.name.slice(0, 16), ally.down ? '#ffd3a8' : '#e1dcff');
+      }
       if (expanded) {
         context.fillStyle = '#e4f4f6';
         context.font = 'bold 11px Arial';

@@ -57,7 +57,12 @@ test('expanded tactical map marks warning footprints, objectives and extraction'
       { position: { x: 0, z: 0 } },
       'sabotage',
       false,
-      [{ x: 10, z: 10, radius: 3, phase: 'warning' }]
+      [{ x: 10, z: 10, radius: 3, phase: 'warning' }],
+      [
+        { name: 'Rook', root: { position: { x: 3, z: 4 } } },
+        { name: 'Medic', down: true, root: { position: { x: 5, z: 6 } } },
+        { name: 'Lost', dead: true, root: { position: { x: 7, z: 8 } } },
+      ]
     );
     assert(
       foreground.calls.some(
@@ -72,6 +77,15 @@ test('expanded tactical map marks warning footprints, objectives and extraction'
     );
     assert(foreground.calls.some((call) => call.args[0] === 'NODE 1'));
     assert(foreground.calls.some((call) => call.args[0] === 'Old lookout'));
+    assert(foreground.calls.some((call) => call.args[0] === 'Rook'));
+    assert(foreground.calls.some((call) => call.args[0] === 'Medic'));
+    assert(!foreground.calls.some((call) => call.args[0] === 'Lost'));
+    assert(
+      foreground.calls.some(
+        (call) => call.method === 'arc' && call.args[2] === 6.5
+      ),
+      'downed allies have an outlined ring'
+    );
     assert(foreground.calls.some((call) => call.args[0] === 'N'));
     foreground.calls.length = 0;
     map.update(

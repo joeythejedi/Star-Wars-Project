@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crewBriefing, crewTopics } from '../crew-briefings.js';
+
+const people = ['rook', 'tala', 'officer', 'nima'].map((id) => ({
+  id,
+  name: id,
+  role: 'Crew specialist',
+}));
+
+test('all four crew have distinct Republic and simulator-deck conversations', () => {
+  for (const side of ['light', 'dark']) {
+    const assignment = people.map((person) =>
+      crewBriefing(person, { side, missionTitle: 'The Last Crossing' }).text
+    );
+    const deck = people.map((person) => crewBriefing(person, { side }, 'deck').text);
+    assert.equal(new Set(assignment).size, 4);
+    assert.equal(new Set(deck).size, 4);
+    assert(assignment.every((line) => line.includes('The Last Crossing')));
+    assert(deck.every((line) => line.length > 60));
+  }
+  assert.equal(crewTopics.length, 2);
+  assert.notEqual(
+    crewBriefing(people[0], { side: 'light' }, 'deck').text,
+    crewBriefing(people[0], { side: 'dark' }, 'deck').text
+  );
+});
+
+test('crew updates for pending, defeat, victory and completed story without save writes', () => {
+  const person = people[0];
+  const pending = crewBriefing(person, { pending: true, missionTitle: 'Relief Run' });
+  const defeat = crewBriefing(person, { lastWon: false, missionTitle: 'Relief Run' });
+  const victory = crewBriefing(person, { lastWon: true, missionTitle: 'Relief Run' });
+  const complete = crewBriefing(person, { complete: true, missionTitle: 'Relief Run' });
+  assert.match(pending.text, /still in progress/);
+  assert.match(defeat.text, /setback/);
+  assert.match(victory.text, /crew home/);
+  assert.match(complete.text, /Freeplay/);
+  assert.equal(crewBriefing(person, {}, 'unknown').topic, 'assignment');
+  assert.equal(crewBriefing({ id: 'missing' }, {}), null);
+});

@@ -330,6 +330,19 @@ dialog > header .eyebrow {
   margin-top: 20px;
   flex-wrap: wrap;
 }
+#dialog-content .panel-actions button[aria-pressed='true'] {
+  border-color: var(--gold);
+  background: #254355;
+  color: #fff4d4;
+}
+.crew-response {
+  margin: 18px 0 0;
+  padding: 14px 16px;
+  border-left: 3px solid #8fc8e8;
+  background: #142c3b;
+  color: #e9f4f5;
+  line-height: 1.6;
+}
 .reset-confirm {
   margin-top: 22px;
   padding: 18px;
