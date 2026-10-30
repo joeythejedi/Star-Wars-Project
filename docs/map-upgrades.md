@@ -38,7 +38,7 @@ The Obi-Wan chapter **The last crossing** stages a blue-saber duel against falle
 
 ## Native wildlife
 
-The existing map routes and wildlife are supplemented by three small, non-blocking populations:
+The existing map routes and wildlife are supplemented by small, non-blocking populations:
 
 | Map | Addition | Behavior and visual detail |
 | --- | --- | --- |
@@ -48,5 +48,6 @@ The existing map routes and wildlife are supplemented by three small, non-blocki
 | Felucia | Nysillin sporewing moths | Broad patterned wings, antennae and a segmented abdomen; gentle hovering and faster wingbeats when startled. |
 | Rodia | Bog hopper family | Bulging eyes, inflatable throat pouch and oversized hind legs; crouching, rhythmic throat motion and springing escape hops. |
 | Ilum | Frost burrower colony | Pale crystal spines, feelers and six jointed legs; low skittering movement and cautious head scans. |
+| Utapau | Young varactyls | Long necks, feathered crests and tails, four independently animated legs and startled bounding across supported gantries. |
 
 These original procedural rigs need no downloaded assets. They flee the player or battle noise, remain on safe terrain, leave objective approaches clear and add no combat targets, physical barriers or progression rewards.
