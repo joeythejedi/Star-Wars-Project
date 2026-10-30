@@ -12,7 +12,10 @@ test('tracks every living encounter boss and mission escort, excluding ordinary 
     escort,
     { duelist: 'Count Dooku' }
   );
-  assert.deepEqual(entries.map(({ unit }) => unit), [boss, commander, legacyBoss, escort]);
+  assert.deepEqual(
+    entries.map(({ unit }) => unit),
+    [boss, commander, legacyBoss, escort]
+  );
   assert.equal(entries[0].name, 'Count Dooku');
   assert.equal(entries[3].role, 'ESCORT');
   boss.dead = true;
@@ -20,4 +23,16 @@ test('tracks every living encounter boss and mission escort, excluding ordinary 
   legacyBoss.maxHp = 0;
   escort.down = true;
   assert.deepEqual(encounterHealthEntries([boss, commander, legacyBoss], escort), []);
+});
+
+test('defence health shares the persistent panel without becoming a combat target', () => {
+  const defence = { hp: 23, maxHp: 100 };
+  const entry = encounterHealthEntries([], null, {}, defence)[0];
+  assert.equal(entry.role, 'DEFEND');
+  assert.equal(entry.unit, defence);
+  assert.match(entry.hint, /repair/);
+  defence.hp = 100;
+  assert.equal(encounterHealthEntries([], null, {}, defence)[0].hint, '');
+  assert.deepEqual(encounterHealthEntries([], null), []);
+  assert.deepEqual(defence, { hp: 100, maxHp: 100 });
 });

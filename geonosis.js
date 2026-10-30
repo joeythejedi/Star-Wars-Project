@@ -4,6 +4,7 @@ import { assertPlayerSession } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
 keepGameHostAwake();
 import { createMissionHUD } from './mission-hud.js';
+import { createSquadRescueHUD, squadRescueEntries } from './squad-rescue-hud.js';
 import { createEncounterHealthHUD, encounterHealthEntries } from './encounter-health.js';
 import {
   fleetBonuses,
@@ -425,6 +426,8 @@ function boot({
         name: 'TRAINING TERMINAL · HOLD F',
         height: 4,
       });
+    const rescueTarget = tutorial.target();
+    if (rescueTarget) targets.splice(0, targets.length, rescueTarget);
     const finalTarget = battleObjectives.target();
     if (finalTarget) targets.splice(0, targets.length, finalTarget);
     const foundryTarget = foundry.target();
@@ -854,6 +857,9 @@ function boot({
     text: missionText,
     prompt: (text) => ($('prompt').textContent = text),
     terminal: () => relays[0],
+    partner: () => squad.members[0],
+    clear: clearShot,
+    downPartner: (unit) => squad.harm(unit, unit.maxHp),
     challenge: beginFieldChallenge,
     finish,
   });
@@ -1141,6 +1147,7 @@ function boot({
       : '';
   }
   function recordSquadLoss(unit) {
+    if (tutorialLesson) return;
     if (checkpoint)
       checkpoint.squadLosses = [...new Set([...(checkpoint.squadLosses || []), unit.squadId])];
     recordBattleSquadLoss(checkpointContext(), unit.squadId);
@@ -1241,9 +1248,9 @@ function boot({
     );
     squad.reset(
       hero,
-      !mission.boss && (!tutorialLesson || tutorialIndex === 3),
+      !mission.boss && (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
       foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null,
-      squadOperation.eligible() ? 1 : 3
+      tutorialLesson?.rescue || squadOperation.eligible() ? 1 : 3
     );
     ({
       yaw,
@@ -1487,7 +1494,7 @@ function boot({
       }
     );
     if (tutorialLesson || mission.boss) {
-      for (let i = 0; i < (mission.count || 6); i++) {
+      for (let i = 0; i < (mission.count ?? 6); i++) {
         const point = layout.encounters[(i * 3) % layout.encounters.length];
         spawn(
           ...point,
@@ -1526,10 +1533,11 @@ function boot({
     );
     squad.reset(
       hero,
-      !mission.boss && (!tutorialLesson || tutorialIndex === 3),
+      !mission.boss && (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
       foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null,
-      squadOperation.eligible() ? 1 : 3
+      tutorialLesson?.rescue || squadOperation.eligible() ? 1 : 3
     );
+    if (tutorialLesson?.rescue) squad.command('Digit2');
     foundry.reset();
     squadOperation.reset();
     if (squadOperation.active) {
@@ -1715,8 +1723,10 @@ function boot({
       $('result-label').textContent = won ? 'LESSON COMPLETE' : 'TRAINING RETRY';
       $('result-title').textContent = won ? tutorialLesson.title : 'Try the exercise again';
       $('result-copy').textContent = won
-        ? 'Continue to the next character and planet, or practise this lesson again. Your story save is unchanged.'
-        : 'Training has unlimited retries. You can also skip a lesson from the pause menu.';
+        ? tutorialIndex === tutorialLessons.length - 1
+          ? 'Field training complete. Return to the ship or practise this lesson again. Your story save is unchanged.'
+          : 'Continue to the next character and planet, or practise this lesson again. Your story save is unchanged.'
+        : `${tutorialLesson.rescue ? reason + ' ' : ''}Training has unlimited retries. You can also skip a lesson from the pause menu.`;
       $('choose').textContent =
         tutorialIndex < tutorialLessons.length - 1 ? 'Next lesson →' : 'Finish training →';
     }
@@ -4336,6 +4346,8 @@ function boot({
   }
   const missionHUD = createMissionHUD();
   const encounterHealth = createEncounterHealthHUD($('hud'));
+  const squadRescue = createSquadRescueHUD($('battle-messages'));
+  const defenceHealth = { hp: 100, maxHp: 100 };
   function frame(now) {
     const realDt = Math.max(0, Math.min((now - previous) / 1000, 0.04));
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
@@ -4448,8 +4460,18 @@ function boot({
       state === 'playing',
       relays.map((r) => (r.active ? '1' : '0')).join('')
     );
+    defenceHealth.hp = uplinkHP;
     encounterHealth.update(
-      encounterHealthEntries(enemies, squadOperation.escort, enemyNames),
+      encounterHealthEntries(
+        enemies,
+        squadOperation.escort,
+        enemyNames,
+        mission.mode === 'defence' && uplink.visible ? defenceHealth : null
+      ),
+      state === 'playing' || state === 'paused'
+    );
+    squadRescue.update(
+      squadRescueEntries(squad.members, actor.root.position),
       state === 'playing' || state === 'paused'
     );
     controls.refreshHints($('hud'));
@@ -4507,6 +4529,7 @@ function boot({
     start(shipParams.has('resume') && !!checkpoint);
   document.documentElement.classList.remove('ship-deployment');
   controls.refreshHints(document.body);
+  document.body.classList.toggle('rescue-training', !!tutorialLesson?.rescue);
   if (tutorialLesson) {
     $('mission-title').textContent =
       `Tutorial ${tutorialIndex + 1}/${tutorialLessons.length} · ${tutorialLesson.title}`;

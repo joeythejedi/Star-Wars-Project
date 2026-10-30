@@ -1,5 +1,5 @@
 // Encounter health is independent of camera targeting and transient mission notices.
-export function encounterHealthEntries(enemies, escort, names = {}) {
+export function encounterHealthEntries(enemies, escort, names = {}, defence = null) {
   const entries = enemies
     .filter(
       (unit) =>
@@ -16,6 +16,13 @@ export function encounterHealthEntries(enemies, escort, names = {}) {
     }));
   if (escort && !escort.down && escort.hp > 0)
     entries.push({ unit: escort, name: escort.name || 'Mission escort', role: 'ESCORT' });
+  if (defence)
+    entries.push({
+      unit: defence,
+      name: 'Evacuation uplink',
+      role: 'DEFEND',
+      hint: defence.hp < defence.maxHp ? 'Hold F nearby to repair · uses ability energy' : '',
+    });
   return entries.filter(({ unit }) => Number.isFinite(unit.maxHp) && unit.maxHp > 0);
 }
 
@@ -34,18 +41,24 @@ export function createEncounterHealthHUD(parent) {
           row.remove();
           rows.delete(unit);
         }
-      for (const { unit, name, role } of entries) {
+      for (const { unit, name, role, hint } of entries) {
         let row = rows.get(unit);
         if (!row) {
           row = document.createElement('div');
-          row.innerHTML = '<strong></strong><span></span><progress></progress>';
+          row.innerHTML = '<strong></strong><span></span><progress></progress><small></small>';
           rows.set(unit, row);
           panel.append(row);
         }
         const hp = Math.max(0, Math.min(unit.maxHp, unit.hp));
         row.dataset.role = role;
+        row.dataset.critical = String(role === 'DEFEND' && hp <= unit.maxHp * 0.25);
         row.querySelector('strong').textContent = `${role} · ${name}`;
-        row.querySelector('span').textContent = `${Math.ceil(hp)} / ${Math.ceil(unit.maxHp)} HP`;
+        row.querySelector('span').textContent =
+          role === 'DEFEND'
+            ? `${hp <= unit.maxHp * 0.25 ? 'CRITICAL · ' : ''}${Math.ceil((hp / unit.maxHp) * 100)}% integrity`
+            : `${Math.ceil(hp)} / ${Math.ceil(unit.maxHp)} HP`;
+        row.querySelector('small').hidden = !hint;
+        row.querySelector('small').textContent = hint || '';
         const bar = row.querySelector('progress');
         bar.max = unit.maxHp;
         bar.value = hp;

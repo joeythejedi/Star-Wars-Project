@@ -71,6 +71,15 @@ export const tutorialLessons = [
     checks: [['boss', 'Defeat Grievous’s training phase']],
     foes: ['boss-grievous'],
   },
+  {
+    hero: 'rex',
+    planet: 'geonosis',
+    title: 'No trooper left behind',
+    text: 'Approach your marked partner and hold F to start the rescue drill. Keep holding for 2.5 seconds to revive them. Letting go, moving out of range or losing line of sight restarts the hold and resumes the five-second rescue deadline. This safe exercise has no hostile waves or campaign losses.',
+    checks: [['revive', 'Revive your training partner · hold F nearby with a clear path']],
+    rescue: true,
+    foes: [],
+  },
 ];
 export const tutorialURL = (index = 0) => {
   const lesson = tutorialLessons[index];
@@ -91,13 +100,15 @@ export function createTutorial(api) {
     guard = 0,
     last = null,
     baseline = null,
-    challengeProgress = 0;
+    challengeProgress = 0,
+    rescueStarted = false;
   const panel = document.getElementById('tutorial-panel');
   function reset() {
     completed = new Set();
     distance = sprint = guard = challengeProgress = 0;
     last = null;
     baseline = null;
+    rescueStarted = false;
     panel.hidden = !tutorialLesson;
     if (tutorialLesson) draw();
   }
@@ -132,6 +143,27 @@ export function createTutorial(api) {
     if (enemies.some((e) => e.dead)) event('kill');
     if (tutorialIndex === 5 && enemies.some((e) => e.objectiveBoss && e.dead)) event('boss');
     api.text(tutorialLesson.title, tutorialLesson.text);
+    if (tutorialLesson.rescue) {
+      const partner = api.partner();
+      if (!partner || partner.dead) {
+        api.finish(
+          false,
+          'The rescue deadline expired. Retry the drill: stay within reach and keep holding F until the revival is complete. No campaign casualty was recorded.'
+        );
+        return true;
+      }
+      if (!rescueStarted) {
+        api.prompt('Approach the marked partner · hold F to begin the rescue drill');
+        if (
+          working &&
+          position.distanceTo(partner.root.position) < 2.8 &&
+          api.clear(position, partner.root.position)
+        ) {
+          api.downPartner(partner);
+          rescueStarted = true;
+        }
+      } else if (!partner.down && partner.hp > 0) event('revive');
+    }
     if (tutorialLesson.checks.some(([key]) => key === 'interact') && !completed.has('interact')) {
       const terminal = api.terminal();
       if (position.distanceTo(terminal.group.position) < 3.5) {
@@ -163,5 +195,21 @@ export function createTutorial(api) {
         );
     } catch {}
   }
-  return { reset, event, update, finish, has: (name) => completed.has(name) };
+  return {
+    reset,
+    event,
+    update,
+    finish,
+    target() {
+      const partner = tutorialLesson?.rescue && api.partner();
+      return partner && !partner.dead
+        ? {
+            position: partner.root.position,
+            name: rescueStarted ? 'REVIVE PARTNER · HOLD F' : 'RESCUE DRILL · HOLD F',
+            height: 2.5,
+          }
+        : null;
+    },
+    has: (name) => completed.has(name),
+  };
 }

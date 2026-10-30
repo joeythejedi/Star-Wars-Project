@@ -25,7 +25,7 @@ Outer Rim runs directly as browser ES modules. There is no bundler. `server.js` 
 | `frontlines-tactics.js`  | Ranged cover/peek/flank goals and temporary suppression/casualty reactions                                       |
 | `frontlines-motion.js`   | Locomotion weight, airborne/landing poses and alternating saber strikes                                          |
 | `frontlines-bosses.js`   | Named boss wind-ups, follow-ups, guards, recovery windows and second phases                                      |
-| `frontlines-tutorial.js` | Six isolated lessons, checklists, completion records and hero/planet transition URLs                             |
+| `frontlines-tutorial.js` | Seven isolated lessons, checklists, completion records and hero/planet transition URLs                             |
 
 The sortie director pauses the ordinary objective engine during its approach and escape. Native victory checks hand off to extraction rather than bypassing boarding. The objective deadline begins when the operation stage starts; defence timers additionally wait for their uplink challenge. All directors pause with the encounter during field challenges and the pause menu.
 
@@ -290,3 +290,12 @@ The six-second roar in `geonosis.js` modifies Tarfful’s own shots and non-envi
 `freeplay-library.js` validates the versioned `outer-rim-freeplay-favourites-v1` record against current chapter and squad-operation IDs. The existing player-slot snapshot captures it automatically. Writes check the active player session and only update the UI after storage succeeds. Favourites never enter campaign outcome or reward data.
 
 `battle-preferences.js` adds an optional boolean `reduceMotion` to the existing preference record. Missing or malformed choices inherit the system setting. The pause checkbox feeds a live callback to `battle-direction.js`, suppressing both new and pending shake. `geonosis.js` uses the same preference for sprint FOV; aiming zoom, recoil, cinematic skip controls, hit-stop timing and simulation rules retain their existing behavior.
+
+
+## Rescue training and mission-critical readouts
+
+`squad-rescue-hud.js` observes squad state without advancing casualty clocks. It sorts casualties by remaining rescue time, then distance, and shows at most two detailed rows in the corner notice stack. Its count announcement changes only when the number down changes; per-frame countdowns are outside the live region. Revival progress replaces the deadline bar while the squad controller pauses that casualty's bleedout. Dead/revived actors and ended deployments clear the panel.
+
+The existing encounter-health panel also accepts a separate defence descriptor for visible uplinks. `geonosis.js` copies authoritative integrity into that descriptor; the UI cannot damage or repair the objective. Integrity, critical state and repair hints update while playing or paused, independently of transient objective text. Boss and escort entries retain their existing behavior.
+
+The seventh tutorial lesson appends to the existing six indices, preserving saved lesson records. It uses one held-position squadmate and an explicitly empty hostile roster. An in-range, unobstructed F interaction starts the casualty; ordinary `frontlines-squad.js` damage, deadlines, interruptions and revival rules then apply. A successful revival completes the lesson; an expired deadline offers unlimited training retries. Tutorial casualties cannot enter persisted squad-loss records. The readout is shared with normal deployments, and the redundant squad summary is hidden only in this rescue drill.

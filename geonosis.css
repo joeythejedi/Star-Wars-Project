@@ -1515,3 +1515,57 @@ img[src$='portraits/yoda.jpg'] {
   outline: 2px solid #edc17b;
   outline-offset: 4px;
 }
+
+#encounter-health small {
+  grid-column: 1 / -1;
+  color: #c7dce6;
+}
+#encounter-health [data-role='DEFEND'] {
+  border-color: #8ac8dd;
+}
+#encounter-health [data-role='DEFEND'] progress {
+  accent-color: #8ac8dd;
+}
+#encounter-health [data-critical='true'] {
+  border-color: #ff9687;
+}
+#encounter-health [data-critical='true'] progress {
+  accent-color: #ff9687;
+}
+#battle-messages #squad-rescue {
+  border-left: 2px solid #efc478;
+  background: #151e29ed;
+}
+#squad-rescue > div {
+  display: grid;
+  gap: 7px;
+}
+#squad-rescue b,
+#squad-rescue span {
+  display: block;
+}
+#squad-rescue b {
+  color: #f4dfba;
+  font-size: 11px;
+}
+#squad-rescue span {
+  color: #f4dfba;
+  font-size: 10px;
+}
+#squad-rescue progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-top: 4px;
+  accent-color: #efc478;
+}
+#squad-rescue [data-urgent='true'] span {
+  color: #ffad9d;
+}
+#squad-rescue [data-urgent='true'] progress {
+  accent-color: #ff9687;
+}
+
+.rescue-training #squad-panel {
+  display: none;
+}
