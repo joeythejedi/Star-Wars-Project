@@ -1,8 +1,11 @@
 import { THREE, material } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
+import { buildExpandedHabitatWildlife } from './habitat-fauna-expansion.js';
 
 // Original articulated fauna, built locally without image or model downloads.
 export function buildHabitatWildlife(scene, profile, scale = 1) {
+  if (['sporewing', 'bog-hopper', 'frost-burrower'].includes(profile.species))
+    return buildExpandedHabitatWildlife(scene, profile, scale);
   const root = new THREE.Group(),
     body = new THREE.Group(),
     legs = [];

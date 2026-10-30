@@ -31,7 +31,7 @@ const finiteRig = (root) =>
     assert(part.rotation.toArray().slice(0, 3).every(Number.isFinite));
   });
 
-test('three distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
+test('six distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
   for (const profile of Object.values(wildlifeAdditions)) {
     const scene = new THREE.Scene();
     const rig = buildHabitatWildlife(scene, profile);
@@ -47,6 +47,12 @@ test('three distinct fauna rigs animate, stay outside collision targets and rese
     assert(bounds.min.toArray().every(Number.isFinite));
     assert(bounds.getSize(new THREE.Vector3()).length() < 8);
     if (profile.species === 'peko') assert(rig.body.position.y > 1, 'startled birds take flight');
+    if (profile.species === 'sporewing')
+      assert(rig.body.position.y > 0.6, 'startled moths rise and flutter');
+    if (profile.species === 'bog-hopper')
+      assert(rig.legs.some((leg) => Math.abs(leg.rotation.x) > 0.1), 'bog hoppers leap');
+    if (profile.species === 'frost-burrower')
+      assert(rig.legs.some((leg) => Math.abs(leg.rotation.y) > 0.1), 'burrowers skitter');
     rig.resetAnimation();
     assert.equal(rig.body.position.y, 0);
     assert.deepEqual(

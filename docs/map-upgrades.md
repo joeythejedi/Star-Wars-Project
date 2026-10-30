@@ -45,5 +45,8 @@ The existing map routes and wildlife are supplemented by three small, non-blocki
 | Ryloth | Blurrg herd, including a smaller calf | Broad jaws, hind legs, vestigial arms, dorsal bumps and articulated tails; grazing head motion and a bounding escape gait. |
 | Naboo | Peko-peko foraging flock | Blue plumage, pale crests, long beaks and feathered wings; pecking, folded resting wings and low startled flight. |
 | Kashyyyk | Wyyyschokk hatchlings | Segmented green bodies, clustered eyes, fangs and eight jointed legs; alternating skitter gait and nearby-cover escapes. |
+| Felucia | Nysillin sporewing moths | Broad patterned wings, antennae and a segmented abdomen; gentle hovering and faster wingbeats when startled. |
+| Rodia | Bog hopper family | Bulging eyes, inflatable throat pouch and oversized hind legs; crouching, rhythmic throat motion and springing escape hops. |
+| Ilum | Frost burrower colony | Pale crystal spines, feelers and six jointed legs; low skittering movement and cautious head scans. |
 
 These original procedural rigs need no downloaded assets. They flee the player or battle noise, remain on safe terrain, leave objective approaches clear and add no combat targets, physical barriers or progression rewards.
