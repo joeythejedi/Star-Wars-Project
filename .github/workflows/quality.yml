@@ -16,15 +16,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: git diff --check HEAD^ HEAD
       - run: npm run format:check
-      - name: Temporary browser script formatting preview
-        if: always()
-        run: |
-          printf '__PRETTIER_START__scripts/browser-review.mjs\n'
-          npx prettier scripts/browser-review.mjs | base64 -w0
-          printf '\n__PRETTIER_END__\n'
       - run: node --test tests/habitat-wildlife.test.js tests/frontlines-hazards.test.js tests/frontlines-map.test.js tests/crew-briefings.test.js tests/tactical-intel.test.js tests/battle-debrief-summary.test.js tests/battle-debrief.test.js
-      - name: Full suite comparison (known baseline failures)
-        if: always()
-        continue-on-error: true
-        run: npm test

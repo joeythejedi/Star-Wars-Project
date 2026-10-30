@@ -207,7 +207,8 @@ try {
   await send('Page.navigate', { url: `${baseURL}/hub.html?player=1&side=light` });
   await waitFor(() =>
     evaluate(`
-      document.getElementById('ship-view')?.width > 0 &&
+      typeof document.getElementById('ship-help')?.onclick === 'function' &&
+      document.getElementById('ship-view')?.width > 300 &&
       !document.getElementById('ship-dialog').open &&
       document.getElementById('hub-error').hidden
     `)
@@ -230,7 +231,9 @@ try {
     true
   );
   assert.equal(
-    await evaluate('document.querySelector(".crew-response").textContent.includes("next briefing")'),
+    await evaluate(
+      'document.querySelector(".crew-response").textContent.includes("next briefing")'
+    ),
     true
   );
   await evaluate(`
@@ -239,7 +242,9 @@ try {
     true
   `);
   assert.equal(
-    await evaluate('document.querySelector(".crew-response").textContent.includes("nobody eats alone")'),
+    await evaluate(
+      'document.querySelector(".crew-response").textContent.includes("nobody eats alone")'
+    ),
     true
   );
   assert.equal(await evaluate('JSON.stringify({ ...localStorage })'), savedBeforeConversation);
@@ -248,7 +253,9 @@ try {
     'browser-review/crew-briefing-1366x768.png',
     Buffer.from(crewScreenshot.data, 'base64')
   );
-  console.log('Ship hub: opened crew directory, viewed Rook briefing, changed topic, no save write');
+  console.log(
+    'Ship hub: opened crew directory, viewed Rook briefing, changed topic, no save write'
+  );
   assert.deepEqual(errors, [], 'No uncaught browser exceptions or console errors');
   assert.deepEqual(
     missingResources.filter(({ url }) => !new URL(url).pathname.endsWith('/favicon.ico')),
