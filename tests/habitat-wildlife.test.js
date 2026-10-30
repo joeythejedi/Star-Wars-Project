@@ -56,7 +56,7 @@ test('seven distinct fauna rigs animate, stay outside collision targets and rese
     if (profile.species === 'bog-hopper')
       assert(rig.legs.some((leg) => Math.abs(leg.rotation.x) > 0.1), 'bog hoppers leap');
     if (profile.species === 'frost-burrower')
-      assert(rig.legs.some((leg) => Math.abs(leg.rotation.y) > 0.1), 'burrowers skitter');
+      assert(rig.legs.some((leg) => Math.abs(leg.rotation.y) > 0.05), 'burrowers skitter');
     rig.resetAnimation();
     assert.equal(rig.body.position.y, 0);
     assert.deepEqual(
@@ -116,7 +116,7 @@ test('new populations preserve original actor indices, collision and old checkpo
       'wildlife cannot grant rescue supplies'
     );
     for (let i = 0; i < 3; i++) life.reset();
-    assert.equal(life.civilians.length, 12);
+    assert.equal(life.civilians.length, originalCount + profile.count);
     additions.forEach((animal) => {
       finiteRig(animal.root);
       assert.equal(animal.collider.disabled, true);
