@@ -26,7 +26,8 @@ export const wildlifeAdditions = {
     count: 3,
     clearance: 1.15,
     scales: [1, 0.82, 0.9],
-  },  felucia: {
+  },
+  felucia: {
     species: 'sporewing',
     name: 'Nysillin sporewing',
     color: '#a9c96f',
