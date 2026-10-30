@@ -34,3 +34,16 @@ The Obi-Wan chapter **The last crossing** stages a blue-saber duel against falle
 ## Implementation
 
 `map-features.js` is the design ledger. `frontlines-features.js` owns placement, interaction, warnings, cooldowns and resets. `frontlines-landmarks.js` supplies the individual models; `frontlines-volcano.js` builds Mustafar’s moving environment. New stations avoid required objective sites, colliders and overhead solid geometry. Service bridges update both terrain queries and enemy navigation.
+
+
+## Native wildlife
+
+The existing map routes and wildlife are supplemented by three small, non-blocking populations:
+
+| Map | Addition | Behavior and visual detail |
+| --- | --- | --- |
+| Ryloth | Blurrg herd, including a smaller calf | Broad jaws, hind legs, vestigial arms, dorsal bumps and articulated tails; grazing head motion and a bounding escape gait. |
+| Naboo | Peko-peko foraging flock | Blue plumage, pale crests, long beaks and feathered wings; pecking, folded resting wings and low startled flight. |
+| Kashyyyk | Wyyyschokk hatchlings | Segmented green bodies, clustered eyes, fangs and eight jointed legs; alternating skitter gait and nearby-cover escapes. |
+
+These original procedural rigs need no downloaded assets. They flee the player or battle noise, remain on safe terrain, leave objective approaches clear and add no combat targets, physical barriers or progression rewards.

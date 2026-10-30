@@ -299,3 +299,12 @@ The six-second roar in `geonosis.js` modifies Tarfful’s own shots and non-envi
 The existing encounter-health panel also accepts a separate defence descriptor for visible uplinks. `geonosis.js` copies authoritative integrity into that descriptor; the UI cannot damage or repair the objective. Integrity, critical state and repair hints update while playing or paused, independently of transient objective text. Boss and escort entries retain their existing behavior.
 
 The seventh tutorial lesson appends to the existing six indices, preserving saved lesson records. It uses one held-position squadmate and an explicitly empty hostile roster. An in-range, unobstructed F interaction starts the casualty; ordinary `frontlines-squad.js` damage, deadlines, interruptions and revival rules then apply. A successful revival completes the lesson; an expired deadline offers unlimited training retries. Tutorial casualties cannot enter persisted squad-loss records. The readout is shared with normal deployments, and the redundant squad summary is hidden only in this rescue drill.
+
+
+## Native wildlife additions
+
+`wildlife-content.js` defines three additive populations: Ryloth blurrgs, Naboo peko-pekos and Kashyyyk wyyyschokk hatchlings. `habitat-wildlife.js` builds their original articulated rigs and owns grazing/head, tail, bounding, pecking, wing and eight-leg animations. It does not apply damage, award supplies or write saves.
+
+`frontlines-life.js` appends at most three new animals after the original nine ambient actors. This preserves existing positional checkpoint indices and stays within the existing twelve-record validator limit. Old shorter snapshots leave the additional animals at their deterministic defaults. Their collider descriptors are disabled and never registered as movement obstacles; all rig parts also exclude movement/combat collision. Existing populations and their rescue interactions remain intact.
+
+Placement reserves objective space and tests both footprint clearance and a short local escape corridor. The additions use a separate footprint-aware navigation cache, cleared alongside the existing cache as scenery changes. If a coarse route cannot leave a small refuge, a supported local escape point replaces it. Same-species animals forage together. Animation advances only through the ordinary active-play ambient update, and reset reuses the existing rigs rather than creating new meshes or materials.

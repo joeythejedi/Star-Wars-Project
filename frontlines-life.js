@@ -4,6 +4,8 @@ import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 import { overlapsBody } from './frontlines-collision.js';
 import { createNavigator } from './frontlines-terrain.js';
 import { wildlifeProfile, buildWildlife } from './frontlines-wildlife.js';
+import { wildlifeAdditions } from './wildlife-content.js';
+import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
   'vader-fortress': ['Fortress maintenance droid', 'droid'],
@@ -188,6 +190,70 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       progress: 0,
     });
   }
+  const addition = wildlifeAdditions[planet.id];
+  const safeFor = (c, x, z) =>
+    safe(x, z) &&
+    (!c.clearance ||
+      (!staticBlocked(x, z, c.clearance) &&
+        terrain.floorAt(x, z, c.clearance) !== null &&
+        awayFromObjectives(x, z)));
+  const faunaNavigation = addition
+    ? createNavigator(
+        (x, z) => (safeFor(addition, x, z) ? terrain.floorAt(x, z) : null),
+        (x, z) => staticBlocked(x, z, addition.clearance)
+      )
+    : null;
+  const localEscapePoints = (c, x, z) =>
+    Array.from({ length: 12 }, (_, i) => {
+      const angle = (i * Math.PI) / 6;
+      return new THREE.Vector3(x + Math.cos(angle) * 1.2, 0, z + Math.sin(angle) * 1.2);
+    }).filter((p) =>
+      [1 / 3, 2 / 3, 1].every((t) => safeFor(c, x + (p.x - x) * t, z + (p.z - z) * t))
+    );
+  if (addition) {
+    let centre = null;
+    for (let i = 0; i < addition.count; i++) {
+      let point = null;
+      for (let attempt = 0; attempt < 300; attempt++) {
+        const x = centre ? centre.x + (random() - 0.5) * 9 : -38 + random() * 76,
+          z = centre ? centre.z + (random() - 0.5) * 9 : -44 + random() * 76;
+        if (
+          safeFor(addition, x, z) &&
+          awayFromObjectives(x, z) &&
+          localEscapePoints(addition, x, z).length > 0 &&
+          civilians.every((c) => Math.hypot(c.home.x - x, c.home.z - z) > 2.2)
+        ) {
+          point = new THREE.Vector3(x, terrain.floorAt(x, z), z);
+          break;
+        }
+      }
+      if (!point) continue;
+      centre ||= point.clone();
+      const rig = buildHabitatWildlife(scene, addition, addition.scales[i]);
+      rig.root.position.copy(point);
+      // These shy animals add life without occupying a corridor or blocking a shot.
+      const collider = { x: point.x, z: point.z, w: 0, d: 0, h: 0, ambient: true, disabled: true };
+      civilians.push({
+        ...rig,
+        home: point.clone(),
+        target: point.clone(),
+        collider,
+        animal: true,
+        species: addition.species,
+        clearance: addition.clearance,
+        nonBlocking: true,
+        name: addition.name,
+        mood: 'idle',
+        timer: 1 + random() * 3,
+        phase: random() * 6,
+        alarmUntil: 0,
+        rethink: 0,
+        stuck: 0,
+        helped: false,
+        progress: 0,
+      });
+    }
+  }
   function protectedFrom(point, threat) {
     const delta = threat.clone().sub(point),
       length = delta.length();
@@ -224,7 +290,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       );
     }
     for (const p of candidates) {
-      if (!safe(p.x, p.z) || !awayFromObjectives(p.x, p.z)) continue;
+      if (!safeFor(c, p.x, p.z) || !awayFromObjectives(p.x, p.z)) continue;
       const value =
         p.distanceTo(threat) -
         p.distanceTo(c.root.position) * 0.35 +
@@ -232,6 +298,23 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       if (value > score) {
         best = p;
         score = value;
+      }
+    }
+    if (c.species && best) {
+      const direction = faunaNavigation.direction(c.root.position, best);
+      if (
+        direction.lengthSq() < 0.0001 ||
+        !safeFor(c, c.root.position.x + direction.x * 0.2, c.root.position.z + direction.z * 0.2)
+      ) {
+        // A coarse navigation grid can miss a small refuge beside a tree or console.
+        // Skitter to nearby supported cover rather than pushing against its collider.
+        best =
+          localEscapePoints(c, c.root.position.x, c.root.position.z).sort(
+            (a, b) =>
+              b.distanceTo(threat) +
+              (protectedFrom(b, threat) ? 18 : 0) -
+              (a.distanceTo(threat) + (protectedFrom(a, threat) ? 18 : 0))
+          )[0] || c.root.position;
       }
     }
     if (best) c.target.copy(best);
@@ -254,9 +337,10 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     clock = routeClock = 0;
     interaction = null;
     navigation.clear();
+    faunaNavigation?.clear();
     for (const c of civilians) {
       // Other battlefield controllers may have placed machinery since construction.
-      if (!safe(c.home.x, c.home.z)) {
+      if (!safeFor(c, c.home.x, c.home.z)) {
         const alternate = anchors
           .flatMap(([x, z]) => [
             [x + 6, z],
@@ -264,20 +348,21 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
             [x, z + 6],
             [x, z - 6],
           ])
-          .find(([x, z]) => safe(x, z) && awayFromObjectives(x, z));
+          .find(([x, z]) => safeFor(c, x, z) && awayFromObjectives(x, z));
         if (alternate) c.home.set(alternate[0], 0, alternate[1]);
       }
-      c.root.visible = safe(c.home.x, c.home.z);
+      c.root.visible = safeFor(c, c.home.x, c.home.z);
       c.root.position.copy(c.home);
       c.target.copy(c.home);
       c.body.position.y = 0;
       c.body.rotation.x = 0;
+      c.resetAnimation?.();
       c.mood = 'idle';
       c.timer = 1;
       c.alarmUntil = 0;
       c.helped = false;
       c.progress = 0;
-      c.collider.disabled = !c.root.visible;
+      c.collider.disabled = c.nonBlocking || !c.root.visible;
       c.collider.x = c.home.x;
       c.collider.z = c.home.z;
     }
@@ -287,6 +372,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     routeClock -= dt;
     if (routeClock <= 0) {
       navigation.clear();
+      faunaNavigation?.clear();
       routeClock = 3;
     }
     if (combat) noise(player, 20);
@@ -311,26 +397,32 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         c.timer = 4;
       }
       if (c.mood === 'idle' && c.timer <= 0) {
-        const leader = c.animal ? civilians.find((other) => other.animal && other !== c) : null;
+        const leader = c.animal
+          ? civilians.find(
+              (other) => other.animal && other !== c && (!c.species || c.species === other.species)
+            )
+          : null;
         const center =
           leader && leader.root.position.distanceTo(c.home) < 9 ? leader.root.position : c.home;
         const x = center.x + (random() - 0.5) * 6,
           z = center.z + (random() - 0.5) * 6;
-        if (safe(x, z) && awayFromObjectives(x, z)) c.target.set(x, 0, z);
+        if (safeFor(c, x, z) && awayFromObjectives(x, z)) c.target.set(x, c.home.y, z);
         c.timer = 4 + random() * 5;
       }
       const distance = p.distanceTo(c.target);
+      let moving = false;
       if (distance > 0.45 && c.mood !== 'hiding') {
-        const direction = navigation.direction(p, c.target),
+        const direction = (c.species ? faunaNavigation : navigation).direction(p, c.target),
           speed = c.mood === 'fleeing' ? (c.animal ? 4.8 : 3.6) : 0.85;
         const before = p.clone(),
           step = dt * speed;
-        if (safe(p.x + direction.x * step, p.z)) p.x += direction.x * step;
-        if (safe(p.x, p.z + direction.z * step)) p.z += direction.z * step;
+        if (safeFor(c, p.x + direction.x * step, p.z)) p.x += direction.x * step;
+        if (safeFor(c, p.x, p.z + direction.z * step)) p.z += direction.z * step;
         c.root.rotation.y = Math.atan2(-direction.x, -direction.z);
         c.phase += dt * (c.mood === 'fleeing' ? 14 : 5);
         c.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(c.phase + (i % 2) * Math.PI) * 0.48));
-        c.stuck = p.distanceToSquared(before) < 0.000001 ? c.stuck + dt : 0;
+        moving = p.distanceToSquared(before) >= 0.000001;
+        c.stuck = !moving ? c.stuck + dt : 0;
         if (c.stuck > 2) {
           c.target.copy(p);
           c.mood = 'hiding';
@@ -346,6 +438,13 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
             ? Math.sin(clock * 1.4 + c.phase) * 0.12
             : 0;
       c.body.position.y = c.mood === 'hiding' ? -0.16 : 0;
+      c.animate?.({
+        time: clock,
+        phase: c.phase,
+        moving,
+        mood: c.mood,
+        dt,
+      });
       c.collider.x = p.x;
       c.collider.z = p.z;
     }
@@ -397,7 +496,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
           Array.isArray(s.position) &&
           s.position.length === 3 &&
           s.position.every(Number.isFinite) &&
-          safe(s.position[0], s.position[2])
+          safeFor(c, s.position[0], s.position[2])
         )
           c.root.position.fromArray(s.position);
         if (c.helped) {
