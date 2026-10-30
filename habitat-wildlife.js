@@ -211,7 +211,9 @@ export function buildHabitatWildlife(scene, profile, scale = 1) {
         tail.rotation.x = flight * 0.2;
       } else if (profile.species === 'varactyl') {
         legs.forEach((leg, i) => {
-          leg.rotation.x = moving ? Math.sin(phase + (i % 2) * Math.PI + (i > 1 ? Math.PI : 0)) * 0.4 : 0;
+          leg.rotation.x = moving
+            ? Math.sin(phase + (i % 2) * Math.PI + (i > 1 ? Math.PI : 0)) * 0.4
+            : 0;
         });
         head.rotation.x = frightened ? -0.18 : Math.sin(time * 1.3) * 0.08;
         head.rotation.y = Math.sin(time * 0.7) * 0.12;
