@@ -946,6 +946,33 @@ body:has(#boss-status:not([hidden])) #navigation-cue {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+.debrief h4 {
+  margin: 16px 0 8px;
+  color: #a8d8e8;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+}
+.debrief-squad {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.debrief-squad li {
+  padding: 6px 9px;
+  border-left: 3px solid #81d9a5;
+  background: #122834;
+  color: #e6faff;
+  font-size: 12px;
+}
+.debrief-squad li[data-status='down'] {
+  border-color: #ffb574;
+}
+.debrief-squad li[data-status='lost'] {
+  border-color: #ef8585;
+}
 .commendations {
   color: #efcc7d;
   font-size: 12px;

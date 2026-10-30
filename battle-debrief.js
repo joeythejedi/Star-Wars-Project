@@ -1,3 +1,5 @@
+import { summarizeSquad } from './battle-debrief-summary.js';
+
 export function renderBattleDebrief(root, battle) {
   const { stats, elapsed, kills, hp, maxHp, objectives, won } = battle;
   root.replaceChildren();
@@ -46,6 +48,26 @@ export function renderBattleDebrief(root, battle) {
       consequences.append(item);
     }
     root.append(consequences);
+  }
+  const squad = summarizeSquad(battle.squad);
+  if (squad.members.length) {
+    const heading = document.createElement('h4');
+    heading.textContent = `Squad condition · ${squad.ready} ready, ${squad.down} down, ${squad.lost} lost`;
+    const roster = document.createElement('ul');
+    roster.className = 'debrief-squad';
+    for (const member of squad.members) {
+      const item = document.createElement('li');
+      item.dataset.status = member.status;
+      item.textContent = `${member.name} · ${
+        {
+          ready: 'On their feet',
+          down: 'Down at mission end',
+          lost: 'Lost in action',
+        }[member.status]
+      }`;
+      roster.append(item);
+    }
+    root.append(heading, roster);
   }
   if (commendations.length) {
     const badges = document.createElement('p');

@@ -1680,6 +1680,7 @@ function boot({
                 : 0
               : relays.filter((r) => !r.active).length,
       support: foundry.enabled ? foundry.snapshot().support : null,
+      squad: squad.members,
       consequences: [
         squadOperation.report,
         squadOperation.active
@@ -4296,7 +4297,8 @@ function boot({
       uplink,
       mission.mode,
       readyToExtract(),
-      hazards.markers()
+      hazards.markers(),
+      squad.members
     );
     const activeBoss = enemies.find((e) => e.objectiveBoss && !e.dead);
     $('boss-status').hidden = !activeBoss;

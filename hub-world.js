@@ -327,7 +327,21 @@ export function createHubWorld(canvas, side, hero, onNear) {
     unit.weapon && (unit.weapon.visible = false);
     unit.root.position.set(person.x, 0, person.z);
     unit.root.rotation.y = Math.PI;
-    return { ...person, unit };
+    const marker = mesh(
+      new THREE.RingGeometry(0.9, 0.95, 36),
+      new THREE.MeshBasicMaterial({
+        color: dark ? '#90d2b2' : '#8fc8e8',
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide,
+      }),
+      scene,
+      person.x,
+      0.04,
+      person.z
+    );
+    marker.rotation.x = -Math.PI / 2;
+    return { ...person, unit, marker };
   });
   let time = 0,
     yaw = 0,
@@ -405,16 +419,22 @@ export function createHubWorld(canvas, side, hero, onNear) {
     for (const c of crew) {
       animateActor(c.unit, time, 0);
       c.unit.head && (c.unit.head.rotation.y = Math.sin(time * 0.4 + c.z) * 0.13);
+      c.marker.material.opacity = 0.25 + 0.12 * (1 + Math.sin(time * 1.8 + c.x));
       updateCharacterSkin(c.unit);
     }
     for (const s of stations) {
       if (s.ring) s.ring.rotation.z = time * 0.3;
       if (s.globe) s.globe.rotation.y = time * 0.4;
     }
-    const nearby = stations
-      .map((s) => ({ ...s, distance: Math.hypot(s.x - p.x, s.z - p.z) }))
-      .sort((a, b) => a.distance - b.distance)[0];
-    const next = nearby?.distance < 4 ? nearby : null;
+    const next =
+      [
+        ...stations
+          .map((s) => ({ ...s, distance: Math.hypot(s.x - p.x, s.z - p.z) }))
+          .filter((s) => s.distance < 4),
+        ...crew
+          .map((c) => ({ ...c, distance: Math.hypot(c.x - p.x, c.z - p.z) }))
+          .filter((c) => c.distance < 2.8),
+      ].sort((a, b) => a.distance - b.distance)[0] || null;
     if (next?.id !== currentNear?.id) {
       currentNear = next;
       onNear(next);

@@ -9,6 +9,7 @@ import {
 import { keepGameHostAwake } from './game-host.js';
 import { getBattleDifficulty } from './frontlines-difficulty.js';
 import { createHubWorld } from './hub-world.js';
+import { crewBriefing, crewTopics } from './crew-briefings.js';
 import {
   loadFleet,
   saveFleet,
@@ -609,19 +610,63 @@ function players() {
   );
   content.append(actions);
 }
+function crewConversation(person) {
+  const content = open(person.name, 'CREW / DECK BRIEFING');
+  const controls = node('div', undefined, 'panel-actions');
+  const response = node('p', undefined, 'crew-response');
+  const choices = [];
+  function showTopic(topic) {
+    const route = storyFor(state);
+    const message = crewBriefing(
+      person,
+      {
+        side: state.side,
+        missionTitle: getMission(route[state.story.step]?.chapter)?.title,
+        pending: !!state.pending,
+        complete: state.story.step >= route.length,
+        lastWon: state.last?.won,
+      },
+      topic
+    );
+    response.textContent = message?.text || 'No briefing available.';
+    for (const [id, control] of choices) control.setAttribute('aria-pressed', String(id === topic));
+  }
+  for (const topic of crewTopics) {
+    const control = button(topic.label, () => showTopic(topic.id));
+    choices.push([topic.id, control]);
+    controls.append(control);
+  }
+  content.append(node('p', person.role, 'subtle'), controls, response);
+  showTopic('assignment');
+}
+function crewDirectory() {
+  const content = open('Meet the crew', 'DECK / CREW');
+  content.append(
+    node(
+      'p',
+      'Choose a crew member for an optional briefing, or walk up to them on the deck and press F.',
+      'subtle'
+    )
+  );
+  const contacts = node('div', undefined, 'panel-actions');
+  for (const person of world?.crew || [])
+    contacts.append(button(`${person.name} · ${person.role}`, () => crewConversation(person)));
+  content.append(contacts);
+}
 function help() {
   const content = open('Your home between deployments', 'DECK / CONTROLS');
   content.append(
     node('h3', 'WASD or arrow keys · move'),
     node(
       'p',
-      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station. Escape closes a panel. Walk to the illuminated Next mission, Freeplay and Upgrade stations.'
+      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station or crew briefing. Escape closes a panel. Walk to the illuminated Next mission, Freeplay and Upgrade stations.'
     ),
     node('h3', 'One fleet, several perspectives'),
     node(
       'p',
       'The Republic briefing table starts a linear fleet story that changes playable characters between chapters. The story chooses your leader and mission. Freeplay offers every character and mission without changing the story. Ship transfers, repeat simulations and welcome-home dances do not change established lore.'
-    )
+    ),
+    button('Meet the crew', crewDirectory)
   );
 }
 const services = { briefing, armoury, freeplay, transfer };
@@ -665,6 +710,10 @@ addEventListener('keydown', (event) => {
   if (event.code === 'KeyF' && !event.repeat && world?.near) {
     const near = world.near;
     if (services[near.id]) services[near.id]();
+    else {
+      const person = world.crew.find((member) => member.id === near.id);
+      if (person) crewConversation(person);
+    }
   }
 });
 addEventListener('keyup', (event) => keys.delete(event.code));
