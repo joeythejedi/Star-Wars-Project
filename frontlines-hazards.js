@@ -175,7 +175,13 @@ export function createHazards(scene, planet, terrain) {
       }
       let message = '';
       for (const zone of zones) {
-        const phase = (clock - 4 + zone.index * 2.3) % config.period;
+        // Each staggered vent must show its own warning before its first discharge.
+        const elapsed = clock - 4 - zone.index * 2.3;
+        if (elapsed < 0) {
+          zone.ring.visible = zone.field.visible = zone.beam.visible = false;
+          continue;
+        }
+        const phase = elapsed % config.period;
         const warning = phase < config.warning,
           active = phase >= config.warning && phase < config.warning + config.active;
         zone.ring.visible = warning || active;

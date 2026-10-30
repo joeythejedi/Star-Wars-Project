@@ -58,3 +58,31 @@ test('storm map warnings follow the committed strike target; safe planets have n
   assert.deepEqual(safe.markers(), []);
   safe.update(1, first, () => {}, [], () => {});
 });
+
+test('staggered vents warn before their first discharge and after suppression', () => {
+  for (const hazard of ['heat', 'ion', 'gas', 'spores']) {
+    const vents = createHazards(new THREE.Scene(), { hazard }, terrain);
+    const [x, z] = layout.nodes[1].map((n) => n + 3);
+    const target = player(x, z);
+    let hits = 0;
+    const advance = (dt) => vents.update(dt, target, () => hits++, [], () => {});
+    const secondZone = () =>
+      vents.markers().find((marker) => marker.x === x && marker.z === z);
+
+    advance(4.01);
+    assert.equal(hits, 0, `${hazard} must not strike without a warning`);
+    assert.equal(secondZone(), undefined, `${hazard} starts its stagger safely`);
+    advance(2.3);
+    assert.equal(secondZone()?.phase, 'warning');
+    advance(2.1);
+    assert.equal(secondZone()?.phase, 'active');
+    assert(hits > 0, `${hazard} still discharges after its warning`);
+
+    vents.suppress(1);
+    const before = hits;
+    advance(1);
+    advance(4.01);
+    assert.equal(hits, before, `${hazard} must warn again after suppression`);
+    assert.equal(secondZone(), undefined);
+  }
+});
