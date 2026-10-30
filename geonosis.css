@@ -575,6 +575,10 @@ header > span {
   line-height: 1.5;
   color: #d4e2e5;
 }
+#tactical-map.expanded .map-legend + .map-legend {
+  border-top: 0;
+  padding-top: 0;
+}
 #tactical-map.expanded {
   width: min(45vh, 400px);
   left: 50%;
