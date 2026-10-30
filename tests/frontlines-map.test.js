@@ -49,7 +49,10 @@ test('expanded tactical map marks warning footprints, objectives and extraction'
     assert.equal(base.calls.filter((call) => call.method === 'stroke').length, 5);
     map.toggle();
     assert.deepEqual(classes.at(-1), ['expanded', true]);
-    map.setLandmarks([{ name: 'Old lookout', position: { x: 8, z: -8 } }]);
+    map.setLandmarks([
+      { name: 'Old lookout', position: { x: 8, z: -8 } },
+      { name: 'Second lookout', position: { x: 10, z: -8 } },
+    ]);
     map.update(
       { x: 0, z: 0 },
       0,
@@ -77,6 +80,17 @@ test('expanded tactical map marks warning footprints, objectives and extraction'
     );
     assert(foreground.calls.some((call) => call.args[0] === 'NODE 1'));
     assert(foreground.calls.some((call) => call.args[0] === 'Old lookout'));
+    const landmarkLabels = foreground.calls.filter(
+      (call) =>
+        call.method === 'fillText' &&
+        ['Old lookout', 'Second lookout'].includes(call.args[0])
+    );
+    assert.equal(landmarkLabels.length, 2);
+    assert.notEqual(
+      landmarkLabels[0].args[2],
+      landmarkLabels[1].args[2],
+      'nearby landmark captions must not occupy the same row'
+    );
     assert(foreground.calls.some((call) => call.args[0] === 'Rook'));
     assert(foreground.calls.some((call) => call.args[0] === 'Medic'));
     assert(!foreground.calls.some((call) => call.args[0] === 'Lost'));

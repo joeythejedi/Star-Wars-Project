@@ -58,12 +58,17 @@ export function createTacticalMap(canvas, terrain, obstacles) {
         context.arc(a, b, radius, 0, Math.PI * 2);
         context.fill();
       }
-      function caption(x, z, text, color = '#e8d5a9') {
+      function caption(x, z, text, color = '#e8d5a9', offset = -6) {
         if (!expanded) return;
         const [a, b] = point(x, z);
         context.fillStyle = color;
         context.font = '8px Arial';
-        context.fillText(text, Math.min(size - 90, Math.max(3, a + 6)), Math.max(10, b - 6), 86);
+        context.fillText(
+          text,
+          Math.min(size - 90, Math.max(3, a + 6)),
+          Math.min(size - 5, Math.max(10, b + offset)),
+          86
+        );
       }
       for (const marker of hazardMarkers) {
         if (!Number.isFinite(marker.x) || !Number.isFinite(marker.z)) continue;
@@ -88,9 +93,16 @@ export function createTacticalMap(canvas, terrain, obstacles) {
           dot(relay.group.position.x, relay.group.position.z, '#f5c77c');
           caption(relay.group.position.x, relay.group.position.z, `NODE ${index + 1}`);
         });
-      for (const feature of landmarks) {
+      for (const [index, feature] of landmarks.entries()) {
         dot(feature.position.x, feature.position.z, '#7ed9df', 2.5);
-        caption(feature.position.x, feature.position.z, feature.name.slice(0, 24), '#b7e7e7');
+        // Put landmark names below objective labels and stagger nearby names.
+        caption(
+          feature.position.x,
+          feature.position.z,
+          feature.name.slice(0, 24),
+          '#b7e7e7',
+          8 + (index % 2) * 12
+        );
       }
       dot(...layout.exit, complete ? '#8deab6' : '#6f817c', 5);
       caption(...layout.exit, complete ? 'EXTRACT' : 'EXIT LOCKED', '#b4e7c9');
