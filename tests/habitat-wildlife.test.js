@@ -31,7 +31,7 @@ const finiteRig = (root) =>
     assert(part.rotation.toArray().slice(0, 3).every(Number.isFinite));
   });
 
-test('four distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
+test('seven distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
   for (const profile of Object.values(wildlifeAdditions)) {
     const scene = new THREE.Scene();
     const rig = buildHabitatWildlife(scene, profile);
@@ -51,6 +51,12 @@ test('four distinct fauna rigs animate, stay outside collision targets and reset
       assert.equal(rig.legs.length, 4, 'varactyls have four articulated legs');
       assert(rig.body.position.y > 0, 'varactyls bound when frightened');
     }
+    if (profile.species === 'sporewing')
+      assert(rig.body.position.y > 0.6, 'startled moths rise and flutter');
+    if (profile.species === 'bog-hopper')
+      assert(rig.legs.some((leg) => Math.abs(leg.rotation.x) > 0.1), 'bog hoppers leap');
+    if (profile.species === 'frost-burrower')
+      assert(rig.legs.some((leg) => Math.abs(leg.rotation.y) > 0.1), 'burrowers skitter');
     rig.resetAnimation();
     assert.equal(rig.body.position.y, 0);
     assert.deepEqual(
