@@ -3682,7 +3682,7 @@ function boot({
     if (mission.mode === 'elimination') {
       const remaining = enemies.filter((enemy) => !enemy.dead).length + reinforcements.pending;
       $('objective').textContent = remaining
-        ? `${mission.label} · ${remaining} remaining`
+        ? `${mission.label || mission.title || 'Clear approach'} · ${remaining} remaining`
         : 'Approach clear · reach the gunship';
       $('status').textContent = storyChapter?.location || currentPlanet.name;
       if (

@@ -136,6 +136,11 @@ try {
     await waitFor(() => evaluate('!document.getElementById("hud").hidden'));
     await waitFor(() => evaluate('document.getElementById("battlefield").width > 0'));
     await delay(5000);
+    assert.equal(
+      await evaluate('!document.getElementById("objective").textContent.includes("undefined")'),
+      true,
+      `${planet}: objective HUD must not show an undefined label`
+    );
     for (let attempt = 0; attempt < 4; attempt++) {
       if (await evaluate('document.getElementById("tactical-map").classList.contains("expanded")'))
         break;
