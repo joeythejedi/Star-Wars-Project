@@ -91,7 +91,7 @@ Coruscant follows an ordered rooftop signal trail and ends with an upload on the
 
 Pause and open **Remap keyboard controls** to change movement, jump, sprint, interaction, abilities, reload, map, camera shoulder and squad commands. Choose an action and press a key; occupied keys swap assignments. Escape cancels a pending binding, and **Restore default keys** resets them. Gameplay hints follow the selected keys. Mouse attack/aim and Escape remain fixed.
 
-The pause menu also has mouse sensitivity and inverted vertical look. Those settings and the graphics preset are saved in this browser. The post-mission field report shows time, objectives, vitality, hostiles neutralised, damage taken, parries, precision hits and blaster accuracy. Accuracy counts direct player-fired bolts, excluding squad fire, Force attacks and reflected shots.
+The pause menu also has mouse sensitivity, inverted vertical look and **Reduce camera motion**. Camera comfort disables impact shake and sprint field-of-view changes while keeping aiming zoom and combat timing. It defaults to the system reduced-motion preference when no saved setting exists. These settings and the graphics preset are saved in this browser with the active player. The post-mission field report shows time, objectives, vitality, hostiles neutralised, damage taken, parries, precision hits and blaster accuracy. Accuracy counts direct player-fired bolts, excluding squad fire, Force attacks and reflected shots.
 
 ## 3D controls and heroes
 
@@ -135,7 +135,7 @@ Story layouts use stable seeds. Freeplay launches supply a seed which varies cov
 
 ## Freeplay
 
-Open **Freeplay** from the campaign hub or `freeplay.html`. All 183 chapters are available regardless of story progress. Filter by hero or search by mission and planet, choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 183 chapters are available regardless of story progress. Filter by hero and mission type (3D ground, 2D ground, starfighter, specialist or squad operations), or search across hero names, planets, routes and objectives. Only matching routes are offered. Filters stay in the library URL for reloads and return visits. Use **☆ Save** on chapters or squad operations, then **Favourites only** to find them again; favourites belong to the active local player. Choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
 ## Optional battle simulator
 

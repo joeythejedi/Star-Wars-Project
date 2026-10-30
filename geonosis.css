@@ -1503,3 +1503,15 @@ img[src$='portraits/yoda.jpg'] {
 #encounter-health [data-role='ESCORT'] progress {
   accent-color: #7fd5b2;
 }
+
+.camera-comfort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 13px;
+}
+.camera-comfort input:focus-visible {
+  outline: 2px solid #edc17b;
+  outline-offset: 4px;
+}

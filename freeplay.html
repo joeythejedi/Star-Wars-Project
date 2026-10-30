@@ -46,8 +46,30 @@
           >Find a mission<input
             id="search"
             type="search"
-            placeholder="Title, planet or mission type" /></label
-        ><span id="count" aria-live="polite"></span>
+            placeholder="Hero, planet, route or objective" /></label
+        ><label
+          >Mission type<select id="mission-format">
+            <option value="">All types</option>
+            <option value="3d">3D ground missions</option>
+            <option value="2d">2D ground missions</option>
+            <option value="flight">Starfighter</option>
+            <option value="special">Specialist missions</option>
+            <option value="squad">Squad operations</option>
+          </select></label
+        >
+        <label class="saved-filter"
+          ><input id="favourites-only" type="checkbox" /> Favourites only</label
+        >
+        <button id="reset-filters" type="button" hidden>Clear filters</button>
+        <span id="count" aria-live="polite" aria-atomic="true"></span>
+      </div>
+      <p id="library-message" role="status"></p>
+      <div id="library-empty" class="library-empty" hidden>
+        <h2>No matching missions.</h2>
+        <p>
+          Try another hero, mission type or search. Save missions with ☆ Save to build your
+          favourites.
+        </p>
       </div>
       <div id="missions" class="mission-library"></div>
     </main>

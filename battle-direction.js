@@ -1,9 +1,13 @@
-export function createBattleDirection(camera, renderer, planet) {
+export function createBattleDirection(
+  camera,
+  renderer,
+  planet,
+  reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+) {
   let hitStop = 0,
     kick = 0,
     bannerTime = 0,
     lastStage = '';
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const banner = document.createElement('div');
   banner.className = 'chapter-banner';
   banner.hidden = true;
@@ -62,7 +66,7 @@ export function createBattleDirection(camera, renderer, planet) {
     },
     strike(heavy, guardBroken) {
       hitStop = Math.max(hitStop, guardBroken ? 0.065 : heavy ? 0.045 : 0.025);
-      if (!reducedMotion) kick = Math.min(0.2, kick + (heavy ? 0.09 : 0.035));
+      if (!reducedMotion()) kick = Math.min(0.2, kick + (heavy ? 0.09 : 0.035));
     },
     simulationDelta(dt) {
       const slowed = Math.min(hitStop, dt);
@@ -70,7 +74,7 @@ export function createBattleDirection(camera, renderer, planet) {
       return dt - slowed * 0.82;
     },
     impact(strength = 1) {
-      if (!reducedMotion) kick = Math.min(0.3, kick + strength * 0.12);
+      if (!reducedMotion()) kick = Math.min(0.3, kick + strength * 0.12);
     },
     reset() {
       hitStop = kick = bannerTime = 0;
@@ -82,7 +86,7 @@ export function createBattleDirection(camera, renderer, planet) {
       bannerTime = Math.max(0, bannerTime - dt);
       banner.hidden = bannerTime <= 0;
       banner.style.opacity = String(Math.min(1, bannerTime));
-      kick = Math.max(0, kick - dt);
+      kick = reducedMotion() ? 0 : Math.max(0, kick - dt);
       if (kick > 0) camera.rotation.z += Math.sin(kick * 85) * kick * 0.035;
       vignette.style.opacity = String(0.25 + Math.max(0, 0.4 - health) * 0.7);
       if (planet === 'geonosis-foundry') {

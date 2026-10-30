@@ -186,8 +186,13 @@ function boot({
     currentPlanet.id,
     (p) => !blocked(p.x, p.z, 5, p.y + 5)
   );
-  const battleDirection = createBattleDirection(camera, renderer, currentPlanet.id);
   const preferences = readBattlePreferences();
+  const battleDirection = createBattleDirection(
+    camera,
+    renderer,
+    currentPlanet.id,
+    () => preferences.reduceMotion
+  );
   const controls = createBattleControls($('control-settings'), () => {
     keys.clear();
     if (shipParams.get('autodeploy') === '1' && fleetDeployment)
@@ -197,6 +202,7 @@ function boot({
   });
   $('mouse-sensitivity').value = preferences.sensitivity;
   $('invert-look').checked = preferences.invertY;
+  $('reduce-camera-motion').checked = preferences.reduceMotion;
   function applyPreferences() {
     $('sensitivity-value').textContent = `${Number(preferences.sensitivity).toFixed(1)}×`;
     saveBattlePreferences(preferences);
@@ -207,6 +213,10 @@ function boot({
   };
   $('invert-look').onchange = () => {
     preferences.invertY = $('invert-look').checked;
+    applyPreferences();
+  };
+  $('reduce-camera-motion').onchange = () => {
+    preferences.reduceMotion = $('reduce-camera-motion').checked;
     applyPreferences();
   };
   $('quality').value = preferences.quality;
@@ -2943,7 +2953,11 @@ function boot({
     } else camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
-      aiming && !(profile.force || profile.melee) ? 48 : sprinting ? 68 : 62,
+      aiming && !(profile.force || profile.melee)
+        ? 48
+        : sprinting && !preferences.reduceMotion
+          ? 68
+          : 62,
       1 - Math.exp(-10 * dt)
     );
     camera.updateProjectionMatrix();

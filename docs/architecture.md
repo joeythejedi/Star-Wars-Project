@@ -281,3 +281,12 @@ The six-second roar in `geonosis.js` modifies Tarfful’s own shots and non-envi
 ## Persistent encounter health
 
 `encounter-health.js` selects living objective bosses, boss actors, operation commanders and the active squad-operation escort. `geonosis.js` passes current encounter state to its presentation-only panel every frame, including while paused. Health does not depend on aim, range, line of sight or transient notice timers. Rows use actor identity so multiple bosses can coexist and replaced actors cannot leave stale bars after a restart or checkpoint restore. The panel hides outside active encounters; boss attack hints retain their compact corner notice behavior.
+
+
+## Freeplay library and camera comfort
+
+`freeplay.js` filters each chapter's resolved routes using `chapterPresentation`, so a 3D filter cannot launch a 2D alternate route. Search covers hero, location, briefing, objective and route text with word-based, accent-insensitive matching. The library URL retains hero/search/type/favourites filters, while seeds and difficulty remain owned by the existing launch dialog. Tarfful is eligible for the same squad-operation cards as the other Republic heroes.
+
+`freeplay-library.js` validates the versioned `outer-rim-freeplay-favourites-v1` record against current chapter and squad-operation IDs. The existing player-slot snapshot captures it automatically. Writes check the active player session and only update the UI after storage succeeds. Favourites never enter campaign outcome or reward data.
+
+`battle-preferences.js` adds an optional boolean `reduceMotion` to the existing preference record. Missing or malformed choices inherit the system setting. The pause checkbox feeds a live callback to `battle-direction.js`, suppressing both new and pending shake. `geonosis.js` uses the same preference for sprint FOV; aiming zoom, recoil, cinematic skip controls, hit-stop timing and simulation rules retain their existing behavior.
