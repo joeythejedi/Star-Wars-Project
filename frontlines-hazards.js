@@ -58,6 +58,9 @@ export function createHazards(scene, planet, terrain) {
     return {
       reset() {},
       suppress() {},
+      markers() {
+        return [];
+      },
       update() {
         return '';
       },
@@ -133,16 +136,35 @@ export function createHazards(scene, planet, terrain) {
   return {
     reset,
     suppress(duration) {
+      if (!Number.isFinite(duration) || duration <= 0) return;
       suppressed = Math.max(suppressed, duration);
+      // Resume from a full warning cycle, never halfway through an unseen discharge.
+      clock = 0;
+      stormCycle = -1;
+      for (const zone of zones) {
+        zone.tick = 0;
+        zone.struck = false;
+        zone.ring.visible = zone.field.visible = zone.beam.visible = false;
+      }
+    },
+    markers() {
+      return zones
+        .filter((zone) => zone.ring.visible)
+        .map((zone) => ({
+          x: zone.root.position.x,
+          z: zone.root.position.z,
+          radius: config.radius,
+          phase: zone.field.visible ? 'active' : 'warning',
+        }));
     },
     update(dt, player, onHit, enemies, onEnemyHit) {
-      clock += dt;
       if (suppressed > 0) {
         suppressed = Math.max(0, suppressed - dt);
         for (const zone of zones)
           zone.ring.visible = zone.field.visible = zone.beam.visible = false;
         return `ENVIRONMENT VENTS SUPPRESSED · ${Math.ceil(suppressed)}s`;
       }
+      clock += dt;
       if (clock < 4) return '';
       const cycle = Math.floor((clock - 4) / config.period);
       if (type === 'storm' && cycle !== stormCycle) {

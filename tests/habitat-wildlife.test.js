@@ -31,7 +31,7 @@ const finiteRig = (root) =>
     assert(part.rotation.toArray().slice(0, 3).every(Number.isFinite));
   });
 
-test('six distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
+test('seven distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
   for (const profile of Object.values(wildlifeAdditions)) {
     const scene = new THREE.Scene();
     const rig = buildHabitatWildlife(scene, profile);
@@ -47,6 +47,10 @@ test('six distinct fauna rigs animate, stay outside collision targets and reset 
     assert(bounds.min.toArray().every(Number.isFinite));
     assert(bounds.getSize(new THREE.Vector3()).length() < 8);
     if (profile.species === 'peko') assert(rig.body.position.y > 1, 'startled birds take flight');
+    if (profile.species === 'varactyl') {
+      assert.equal(rig.legs.length, 4, 'varactyls have four articulated legs');
+      assert(rig.body.position.y > 0, 'varactyls bound when frightened');
+    }
     if (profile.species === 'sporewing')
       assert(rig.body.position.y > 0.6, 'startled moths rise and flutter');
     if (profile.species === 'bog-hopper')
@@ -80,14 +84,15 @@ test('new populations preserve original actor indices, collision and old checkpo
       newObstacles,
       layout
     );
-    assert.equal(old.civilians.length, 9);
-    assert.equal(life.civilians.length, 12);
+    const originalCount = old.civilians.length;
+    assert.equal(originalCount, planet === 'utapau' ? 6 : 9);
+    assert.equal(life.civilians.length, originalCount + profile.count);
     assert.deepEqual(newObstacles, oldObstacles, 'no new movement obstruction');
-    assert.deepEqual(life.snapshot().slice(0, 9), old.snapshot());
+    assert.deepEqual(life.snapshot().slice(0, originalCount), old.snapshot());
     old.civilians[0].helped = true;
     life.restore(old.snapshot());
     assert.equal(life.civilians[0].helped, true);
-    const additions = life.civilians.slice(9);
+    const additions = life.civilians.slice(originalCount);
     for (const animal of additions) {
       assert.equal(animal.species, profile.species);
       assert.equal(animal.helped, false);
@@ -104,7 +109,7 @@ test('new populations preserve original actor indices, collision and old checkpo
     life.update(0.1, additions[0].root.position.clone().add(new THREE.Vector3(1, 0, 0)), []);
     assert.equal(additions[0].mood, 'fleeing');
     assert(additions[0].alarmUntil > 0);
-    life.civilians.slice(0, 9).forEach((c) => (c.root.visible = false));
+    life.civilians.slice(0, originalCount).forEach((c) => (c.root.visible = false));
     assert.equal(
       life.assist(2, additions[0].root.position, true),
       null,
@@ -118,7 +123,7 @@ test('new populations preserve original actor indices, collision and old checkpo
     });
     const checkpoint = life.snapshot();
     life.restore(checkpoint);
-    assert.equal(life.snapshot().length, 12);
+    assert.equal(life.snapshot().length, originalCount + profile.count);
   }
 });
 

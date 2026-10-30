@@ -564,6 +564,17 @@ header > span {
   text-align: center;
   font-size: 11px;
 }
+#tactical-map .map-legend {
+  display: none;
+}
+#tactical-map.expanded .map-legend {
+  display: block;
+  padding: 8px 10px;
+  border-top: 1px solid #7c9ba044;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #d4e2e5;
+}
 #tactical-map.expanded {
   width: min(45vh, 400px);
   left: 50%;

@@ -18,6 +18,16 @@ export function createTacticalMap(canvas, terrain, obstacles) {
         const [a, b] = point(x, z);
         ink.fillRect(a, b, 2.5, 2.5);
       }
+    ink.strokeStyle = '#39515a';
+    ink.lineWidth = 0.5;
+    for (let coordinate = 24; coordinate < size; coordinate += 48) {
+      ink.beginPath();
+      ink.moveTo(coordinate, 0);
+      ink.lineTo(coordinate, size);
+      ink.moveTo(0, coordinate);
+      ink.lineTo(size, coordinate);
+      ink.stroke();
+    }
     ink.fillStyle = '#74817e';
     for (const o of obstacles) {
       if (o.disabled || o.relay || o.uplink || (o.minY || 0) > 3) continue;
@@ -38,7 +48,7 @@ export function createTacticalMap(canvas, terrain, obstacles) {
       landmarks = value;
     },
     refresh,
-    update(position, yaw, relays, uplink, mode, complete) {
+    update(position, yaw, relays, uplink, mode, complete, hazardMarkers = []) {
       context.drawImage(base, 0, 0);
       function dot(x, z, color, radius = 4) {
         const [a, b] = point(x, z);
@@ -47,20 +57,53 @@ export function createTacticalMap(canvas, terrain, obstacles) {
         context.arc(a, b, radius, 0, Math.PI * 2);
         context.fill();
       }
-      if (mode === 'defence') dot(uplink.position.x, uplink.position.z, '#f5c77c');
-      else if (mode !== 'elimination')
-        for (const relay of relays)
-          if (relay.active) dot(relay.group.position.x, relay.group.position.z, '#f5c77c');
+      function caption(x, z, text, color = '#e8d5a9') {
+        if (!expanded) return;
+        const [a, b] = point(x, z);
+        context.fillStyle = color;
+        context.font = '8px Arial';
+        context.fillText(text, Math.min(size - 90, Math.max(3, a + 6)), Math.max(10, b - 6), 86);
+      }
+      for (const marker of hazardMarkers) {
+        if (!Number.isFinite(marker.x) || !Number.isFinite(marker.z)) continue;
+        if (!(marker.radius > 0) || !Number.isFinite(marker.radius)) continue;
+        const [a, b] = point(marker.x, marker.z);
+        const active = marker.phase === 'active';
+        context.save();
+        context.strokeStyle = active ? '#ff7566' : '#f9cc70';
+        context.lineWidth = active ? 2.2 : 1.5;
+        context.setLineDash(active ? [] : [3, 2]);
+        context.beginPath();
+        context.arc(a, b, marker.radius * 2.4, 0, Math.PI * 2);
+        context.stroke();
+        context.restore();
+      }
+      if (mode === 'defence') {
+        dot(uplink.position.x, uplink.position.z, '#f5c77c');
+        caption(uplink.position.x, uplink.position.z, 'UPLINK');
+      } else if (mode !== 'elimination')
+        relays.forEach((relay, index) => {
+          if (!relay.active) return;
+          dot(relay.group.position.x, relay.group.position.z, '#f5c77c');
+          caption(relay.group.position.x, relay.group.position.z, `NODE ${index + 1}`);
+        });
       for (const feature of landmarks) {
         dot(feature.position.x, feature.position.z, '#7ed9df', 2.5);
-        if (expanded) {
-          const [x, z] = point(feature.position.x, feature.position.z);
-          context.fillStyle = '#b7e7e7';
-          context.font = '7px Arial';
-          context.fillText(feature.name.slice(0, 24), x + 4, z - 4);
-        }
+        caption(feature.position.x, feature.position.z, feature.name.slice(0, 24), '#b7e7e7');
       }
       dot(...layout.exit, complete ? '#8deab6' : '#6f817c', 5);
+      caption(...layout.exit, complete ? 'EXTRACT' : 'EXIT LOCKED', '#b4e7c9');
+      if (expanded) {
+        context.fillStyle = '#e4f4f6';
+        context.font = 'bold 11px Arial';
+        context.fillText('N', size - 17, 14);
+        context.beginPath();
+        context.moveTo(size - 13, 18);
+        context.lineTo(size - 13, 26);
+        context.strokeStyle = '#e4f4f6';
+        context.lineWidth = 1.5;
+        context.stroke();
+      }
       const [x, z] = point(position.x, position.z);
       context.save();
       context.translate(x, z);

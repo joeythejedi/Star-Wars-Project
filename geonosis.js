@@ -4289,7 +4289,15 @@ function boot({
         : foundry.enabled && foundry.target()
           ? [{ active: true, group: { position: foundry.target().position } }]
           : relays;
-    tacticalMap.update(actor.root.position, yaw, mapRelays, uplink, mission.mode, readyToExtract());
+    tacticalMap.update(
+      actor.root.position,
+      yaw,
+      mapRelays,
+      uplink,
+      mission.mode,
+      readyToExtract(),
+      hazards.markers()
+    );
     const activeBoss = enemies.find((e) => e.objectiveBoss && !e.dead);
     $('boss-status').hidden = !activeBoss;
     if (activeBoss) {
