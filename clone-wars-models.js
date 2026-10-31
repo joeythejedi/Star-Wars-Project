@@ -1,3 +1,4 @@
+import { dressReinforcementHero } from './clone-wars-reinforcement-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { cloneWarsById } from './clone-wars-roster.js';
 
@@ -19,7 +20,8 @@ const tube = (parent, mat, points, radius) =>
     parent
   );
 
-export function dressCloneWarsHero(kind, head, body, arms, weapon, blade) {
+export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand) {
+  if (dressReinforcementHero(kind, head, body, arms, weapon, offhand)) return;
   const c = cloneWarsById[kind];
   if (!c) return;
   const skin = material(c.skin),

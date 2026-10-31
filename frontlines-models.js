@@ -85,7 +85,7 @@ export function buildHero(kind, scene) {
   modelOffset.add(body);
   scene.add(root);
   const yoda = kind === 'yoda',
-    rex = kind === 'rex' || kind === 'cody',
+    rex = ['rex', 'cody', 'wolffe', 'echo'].includes(kind),
     ahsoka = kind === 'ahsoka',
     obiwan = kind === 'obiwan',
     maul = kind === 'maul',
@@ -445,7 +445,11 @@ export function buildHero(kind, scene) {
         ellipsoid(head, skin, [0.045, 0.07, 0.07], [0, -0.02, -0.224]);
       }
     }
-    if (!ahsoka && !padme && !['tarfful', 'aayla', 'aurra', 'vizsla'].includes(kind))
+    if (
+      !ahsoka &&
+      !padme &&
+      !['tarfful', 'aayla', 'aurra', 'vizsla', 'bossk', 'tambor', 'poggle', 'hondo'].includes(kind)
+    )
       for (const side of [-1, 1]) {
         const tabard = panel(
           body,
@@ -461,7 +465,9 @@ export function buildHero(kind, scene) {
         );
         tabard.rotation.z = side * -0.11;
       }
-    if (!['tarfful', 'aayla', 'aurra', 'vizsla'].includes(kind)) {
+    if (
+      !['tarfful', 'aayla', 'aurra', 'vizsla', 'bossk', 'tambor', 'poggle', 'hondo'].includes(kind)
+    ) {
       const skirt = mesh(
         new THREE.CylinderGeometry(
           0.27,
@@ -557,6 +563,10 @@ export function buildHero(kind, scene) {
       box(elbow, blue, [0.11, 0.12, 0.02], [0, -0.16, -0.105]);
     }
   }
+  if (kind === 'echo') {
+    [arms[0], arms[1]] = [arms[1], arms[0]];
+    [elbows[0], elbows[1]] = [elbows[1], elbows[0]];
+  }
   const weapon = new THREE.Group();
   arms[1].add(weapon);
   weapon.position.set(0, -0.74, -0.06);
@@ -628,7 +638,14 @@ export function buildHero(kind, scene) {
     );
   }
   let offhand = null;
-  if (ahsoka || ventress || kind === 'rex' || kind === 'cadbane' || kind === 'jango') {
+  if (
+    ahsoka ||
+    ventress ||
+    kind === 'krell' ||
+    kind === 'rex' ||
+    kind === 'cadbane' ||
+    kind === 'jango'
+  ) {
     offhand = weapon.clone(true);
     arms[0].add(offhand);
     offhand.scale.setScalar(ventress || kind === 'cadbane' || kind === 'jango' ? 0.95 : 0.72);
@@ -751,7 +768,7 @@ export function buildHero(kind, scene) {
   dressTarfful(kind, head, body, arms, weapon);
   dressVader(kind, head, body, arms);
   dressHuntersWitchesHero(kind, head, body, arms, weapon);
-  dressCloneWarsHero(kind, head, body, arms, weapon, blade);
+  dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand);
   elbows[1].add(weapon);
   weapon.position.y = -0.35;
   if (offhand) {

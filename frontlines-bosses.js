@@ -75,6 +75,13 @@ export const storyBosses = {
 };
 
 const archiveCommanders = {
+  'boss-canal': ['boss-security', 'Canal escrow enforcer', 960, 2.9, 13, '#9dba94'],
+  'boss-basalt': ['boss-tactical', 'Basalt repeater commandant', 920, 2.5, 18, '#a9b4c5'],
+  'boss-observatory': ['boss-tactical', 'Storm-array coordinator', 970, 2.2, 20, '#a5c6ca'],
+  'boss-relief': ['boss-security', 'Relief-canyon raider captain', 930, 3.1, 12, '#b8a58a'],
+  'boss-vault': ['boss-tactical', 'Signal-vault purge controller', 1020, 2.4, 18, '#8ebdb5'],
+  'boss-pirate': ['boss-security', 'Quartermaster’s armored enforcer', 910, 3.3, 12, '#b5896e'],
+  'boss-hunt': ['boss-security', 'Contract broker’s guard', 1030, 2.8, 13, '#a5b580'],
   'boss-dantooine': ['boss-tactical', 'Artillery coordinator DR-7', 880, 2.2, 20, '#ad92c9'],
   'boss-maridun': ['boss-tactical', 'Refuge occupation overseer', 820, 2.8, 16, '#bbab76'],
   'boss-moncala': ['boss-security', 'Pressure-lock enforcer', 1000, 2.7, 11, '#72adbb'],

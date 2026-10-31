@@ -7,7 +7,7 @@ import { overlapsBody } from '../frontlines-collision.js';
 globalThis.location = { search: '' };
 const { createLayout } = await import('../frontlines-layout.js');
 
-test('all ten authored maps keep spawn, uplink, three objectives and extraction connected with actual scenery collision', () => {
+test('all twenty authored maps keep spawn, uplink, three objectives and extraction connected with actual scenery collision', () => {
   for (const c of cloneWarsCharacters) {
     const scene = new THREE.Scene(),
       obstacles = [],

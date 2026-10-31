@@ -1,5 +1,15 @@
 // Small character gestures use the same joints as combat, without moving the collision root.
 const signatures = {
+  quinlan: { beat: 0.8, hop: 0, sway: 0.04, bow: 0.2 },
+  gallia: { beat: 0.7, hop: 0, sway: 0.03, bow: 0.23 },
+  saesee: { beat: 0.5, hop: 0, sway: 0.02, bow: 0.22 },
+  wolffe: { beat: 0.65, hop: 0, sway: 0.025, bow: 0.15 },
+  echo: { beat: 0.6, hop: 0, sway: 0.02, bow: 0.18 },
+  krell: { beat: 0.6, hop: 0.01, sway: 0.05, bow: 0.14 },
+  hondo: { beat: 1.1, hop: 0.01, sway: 0.1, bow: 0.13 },
+  bossk: { beat: 0.65, hop: 0, sway: 0.055, bow: 0.12 },
+  tambor: { beat: 0.4, hop: 0, sway: 0.015, bow: 0.12 },
+  poggle: { beat: 0.8, hop: 0, sway: 0.04, bow: 0.19 },
   mace: { beat: 0.55, hop: 0, sway: 0.02, bow: 0.2 },
   aayla: { beat: 1.3, hop: 0.025, sway: 0.07, bow: 0.18 },
   kit: { beat: 1.15, hop: 0, sway: 0.06, bow: 0.2 },
@@ -66,6 +76,48 @@ export function poseHomecoming(actor, hero, time, won) {
     return;
   }
   switch (hero) {
+    case 'quinlan':
+      left.rotation.x = -0.35;
+      right.rotation.x = -0.7;
+      actor.head && (actor.head.rotation.y = wave * 0.1);
+      break;
+    case 'gallia':
+      left.rotation.x = -0.6;
+      right.rotation.x = -0.45;
+      actor.head && (actor.head.rotation.x = 0.13);
+      break;
+    case 'saesee':
+      left.rotation.x = right.rotation.x = -0.35;
+      actor.body.rotation.x = 0.07;
+      break;
+    case 'wolffe':
+      right.rotation.x = -1.8;
+      left.rotation.x = 0.1;
+      break;
+    case 'echo':
+      left.rotation.x = -0.6;
+      right.rotation.x = -1.2;
+      break;
+    case 'krell':
+      left.rotation.x = right.rotation.x = -0.4;
+      actor.body.rotation.y = wave * 0.06;
+      break;
+    case 'hondo':
+      left.rotation.x = -1.4 + wave * 0.15;
+      right.rotation.x = -0.25;
+      break;
+    case 'bossk':
+      left.rotation.x = 0.1;
+      right.rotation.x = -0.55;
+      actor.head && (actor.head.rotation.y = wave * 0.12);
+      break;
+    case 'tambor':
+      left.rotation.x = right.rotation.x = -0.5;
+      break;
+    case 'poggle':
+      left.rotation.x = -1;
+      right.rotation.x = -0.4;
+      break;
     case 'mace':
       right.rotation.x = -0.35;
       left.rotation.x = -0.55;

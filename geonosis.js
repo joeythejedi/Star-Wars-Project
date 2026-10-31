@@ -2113,6 +2113,14 @@ function boot({
         b.clone().add(new THREE.Vector3(0, 1.4, 0))
       ),
     damage: damageEnemy,
+    exert: (amount) => {
+      hp = Math.max(1, hp - amount);
+    },
+    divert: (point, seconds) => {
+      concealment = seconds;
+      lurePoint = point;
+      lureTime = seconds;
+    },
     pulse,
     notice: combatNotice,
     heal: (amount) => {
@@ -2125,6 +2133,7 @@ function boot({
   });
   function damageEnemy(enemy, amount, options = {}) {
     if (enemy.dead) return;
+    amount *= keys.has('KeyF') ? 1 : cloneWarsAbilities.outgoingScale(enemy);
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
       saber.chipGuard(enemy, amount * 0.6);
     amount *= difficulty.damage * shipBonuses.damage * (powerBoost > 0 ? 1.35 : 1);
@@ -2214,7 +2223,10 @@ function boot({
       combatNotice('ROCKET-BOOT EVASION');
       return 'absorbed';
     }
-    if (!bypassGuard && !keys.has('KeyF')) amount *= cloneWarsAbilities.incomingScale();
+    if (!bypassGuard && !keys.has('KeyF')) {
+      amount = cloneWarsAbilities.mitigate(amount * cloneWarsAbilities.incomingScale());
+      if (amount <= 0) return 'absorbed';
+    }
     if (hero === 'tarfful' && roarTime > 0 && !bypassGuard) amount *= 0.6;
     if (grievousDefense > 0) {
       combatNotice('WHIRLING DEFENSE · INVULNERABLE');

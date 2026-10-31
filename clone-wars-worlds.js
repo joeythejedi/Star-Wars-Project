@@ -1,3 +1,4 @@
+import { buildReinforcementWorld } from './clone-wars-reinforcement-worlds.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { cloneWarsCharacters } from './clone-wars-roster.js';
 import { registerScenery } from './frontlines-collision.js';
@@ -5,6 +6,7 @@ import { consolidateRig } from './frontlines-models.js';
 
 // Authored scenery sits outside the objective lanes. Collision is registered before batching.
 export function buildCloneWarsWorld(scene, planet, obstacles, layout) {
+  if (buildReinforcementWorld(scene, planet, obstacles, layout)) return true;
   const c = cloneWarsCharacters.find((c) => c.world === planet.id);
   if (!c) return false;
   const group = new THREE.Group();

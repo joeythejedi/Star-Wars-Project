@@ -3,6 +3,12 @@ import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 
 // Original low-poly fauna. Profiles deliberately exclude industrial interiors.
 const habitats = {
+  'nalhutta-canals': ['Canal scavenger', 'beetle', '#7b8563', '#b3a76b'],
+  'aleen-relief': ['Aleen canyon grazer', 'grazer', '#b1a281', '#7e7057'],
+  'umbara-command-court': ['Umbaran night crawler', 'grub', '#51476a', '#78a6af'],
+  'wasskah-hunting-camp': ['Wasskah canopy glider', 'glider', '#9e8b65', '#647656'],
+  'florrum-pirate-haven': ['Salvage beetle', 'beetle', '#9c805c', '#c0ae79'],
+  'geonosis-spire-court': ['Spire rock beetle', 'beetle', '#ae8559', '#5a4634'],
   'dantooine-outpost': ['Dantooine plains grazer', 'grazer', '#99967a', '#c6b68d'],
   'maridun-refuge': ['Maridun grassland glider', 'glider', '#b3a46c', '#d3ba86'],
   'geonosis-catacombs': ['Geonosian vault beetle', 'beetle', '#926744', '#5a4031'],

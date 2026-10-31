@@ -227,5 +227,105 @@
     "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
     "image_type": "generated",
     "rights": "Generated fan-art portrait, not an official production still or photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "quinlan",
+    "file": "assets/portraits/quinlan.png",
+    "sha256": "ea323d47ad258a44b9798530ba280e4412212c2ac571d7f955a235d7de58adcb",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "gallia",
+    "file": "assets/portraits/gallia.jpg",
+    "sha256": "a3a3729b20943de5da964faeafdc11a3eb3de78604cb04258506972cb05a302e",
+    "width": 500,
+    "height": 684,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/55.imageset/55.jpg",
+    "image_type": "film",
+    "rights": "Third-party Star Wars reference imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "saesee",
+    "file": "assets/portraits/saesee.png",
+    "sha256": "806c85d5bd5c74cc884f38d6ed3f0586eebfe3d5029080b0c67e489014878f85",
+    "width": 320,
+    "height": 480,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/56.imageset/56.png",
+    "image_type": "film",
+    "rights": "Third-party Star Wars reference imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "wolffe",
+    "file": "assets/portraits/wolffe.png",
+    "sha256": "12cd6db56692677f96c547e0c3d8a1101d619ed67c071650ed93b3c65a177e86",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "echo",
+    "file": "assets/portraits/echo.png",
+    "sha256": "d322e3bef51243c8c786a32b6bc21bbb6cda93f1b7d6f25f777a624aae8b6ece",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "krell",
+    "file": "assets/portraits/krell.png",
+    "sha256": "6b519a447e7104850ef7c07a3b87972393e657913dbda870c005082b7e35759a",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "hondo",
+    "file": "assets/portraits/hondo.png",
+    "sha256": "52a4aed091bbb89af79d7b16414c2b3f5b7053639732afca7f64cddf2d48e7ca",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "bossk",
+    "file": "assets/portraits/bossk.png",
+    "sha256": "d94422e156bc1b9a798f42416c6a41ceaccbb14c0d73e2448158724f88e38945",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "tambor",
+    "file": "assets/portraits/tambor.png",
+    "sha256": "8cfff72a37ec9b7058b544cfb936bcd279d2c6f4b36bec9d6100e2a2a41420f4",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "poggle",
+    "file": "assets/portraits/poggle.png",
+    "sha256": "356be7f8614a8da4bba53da8ea33bbdd326a69d834b4e72e4ddc57432e15af6b",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
   }
 ]

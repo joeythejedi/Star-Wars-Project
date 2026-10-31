@@ -350,3 +350,10 @@ Eight original local commanders share the tested tactical/security telegraphs th
 ## Archive portrait presentation
 
 `portraits.js` is the shared portrait lookup, including the ten Clone Wars additions. Their 3D profiles obtain the same paths through `portraitFor`, avoiding different art in the ship and deployment roster. `portrait-framing.css` supplies character-specific image positions through the shared menu, ship and battle stylesheets. Six sourced reference images remain unmodified; four generated fan-art portraits are identified explicitly in `assets/portraits/sources.json` and the credits. Simple original SVGs remain archived. Portrait changes do not enter campaign or save state.
+
+
+## Forty-character archive continuation
+
+The second ten `cw-*.js` records append to `clone-wars-roster.js`. Existing fleet entries keep their order, save keys and deck version. The resulting roster has twenty characters per side, 160 main chapters and 52 theatres. `clone-wars-reinforcement-models.js` and `clone-wars-reinforcement-worlds.js` extend the existing rig/scenery builders without replacing the earlier content. Echo’s logical weapon joints are swapped so he uses his left hand, leaving his right interface arm visible; Krell has an offhand double saber and supporting lower arms.
+
+`clone-wars-reinforcement-abilities.js` owns the additional signatures through the existing resource gate. The coordinator supplies decoy/concealment and nonlethal exertion callbacks. Designated-target multipliers apply through friendly damage; suit reserves mitigate ordinary attacks only. Timed volleys and resonance damage advance in bounded steps, use the current facing and line of sight, stop under Interact and clear on encounter reset. Bosses resist added interrupts. Bossk’s regeneration requires measured displacement as well as movement input, so walking into a wall cannot heal him. The new source tests cover these rules and migration from a completed thirty-character fleet.

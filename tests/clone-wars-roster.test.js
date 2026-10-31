@@ -6,19 +6,19 @@ import { heroes, chapters } from '../campaign.js';
 globalThis.location = { search: '' };
 const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../fleet-state.js');
 
-test('thirty unique story characters have fifteen perspectives per side and distinct fleet theatres', () => {
-  assert.equal(heroes.length, 30);
+test('forty unique story characters have twenty perspectives per side and distinct fleet theatres', () => {
+  assert.equal(heroes.length, 40);
   for (const side of ['light', 'dark']) {
-    assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, 15);
-    assert.equal(fleetStories[side].length, 15);
+    assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, 20);
+    assert.equal(fleetStories[side].length, 20);
   }
   const entries = Object.values(fleetStories)
     .flat()
     .map((e) => chapters.find((c) => c.id === e.chapter));
   assert(entries.every(Boolean));
-  assert.equal(new Set(entries.map((e) => e.hero)).size, 30);
-  assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 30);
-  assert.equal(chapters.filter((c) => c.storyMain).length, 120);
+  assert.equal(new Set(entries.map((e) => e.hero)).size, 40);
+  assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 40);
+  assert.equal(chapters.filter((c) => c.storyMain).length, 160);
 });
 
 test('every addition has four authored missions, a recognisable portrait and a dedicated boss encounter', () => {
@@ -104,4 +104,25 @@ test('every new four-part chronicle settles in order, round-trips saves, rejects
       assert.equal(progress.completed.length, 4);
       assert(storyConsequences(progress).some((f) => f.name === c.name && f.detail === c.ending));
     }
+});
+
+test('completed thirty-character fleet saves continue into the new five assignments per side', () => {
+  const raw = { version: 1, deckVersion: 3, side: 'light', credits: 321, stories: {} };
+  for (const side of ['light', 'dark'])
+    raw.stories[side] = {
+      step: 15,
+      difficulty: 'master',
+      lives: 2,
+      started: true,
+      completedHeroes: fleetStories[side]
+        .slice(0, 15)
+        .map((e) => chapters.find((c) => c.id === e.chapter).hero),
+    };
+  const loaded = loadFleet({ getItem: (key) => (key === fleetKey ? JSON.stringify(raw) : null) });
+  assert.equal(loaded.credits, 321);
+  for (const side of ['light', 'dark']) {
+    assert.equal(loaded.stories[side].step, 15);
+    assert.equal(loaded.stories[side].lives, 2);
+    assert.deepEqual(loaded.stories[side].completedHeroes, raw.stories[side].completedHeroes);
+  }
 });

@@ -8,6 +8,16 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'nalhutta-canals': ['Dock worker', 'worker'],
+  'sullust-relay': ['Survey maintenance droid', 'droid'],
+  'iktotch-observatory': ['Observatory technician', 'worker'],
+  'aleen-relief': ['Relief worker', 'civilian'],
+  'skako-signal-vault': ['Vault service droid', 'droid'],
+  'umbara-command-court': ['Night crawler', 'critter'],
+  'florrum-pirate-haven': ['Haven mechanic', 'worker'],
+  'wasskah-hunting-camp': ['Canopy critter', 'critter'],
+  'metalorn-assembly': ['Assembly service droid', 'droid'],
+  'geonosis-spire-court': ['Hive maintenance droid', 'droid'],
   'dantooine-outpost': ['Outpost farmer', 'civilian'],
   'maridun-refuge': ['Refuge attendant', 'civilian'],
   'moncala-galleries': ['Gallery maintenance droid', 'droid'],

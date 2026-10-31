@@ -7,7 +7,16 @@ const detachments = {
   ...Object.fromEntries(
     cloneWarsLightIds.map((id) => [
       id,
-      [id === 'cody' ? '212th basin team' : 'Republic relief detachment', 'clone-trooper'],
+      [
+        id === 'cody'
+          ? '212th basin team'
+          : id === 'wolffe'
+            ? 'Wolfpack relief team'
+            : id === 'echo'
+              ? 'Clone Force 99 support team'
+              : 'Republic relief detachment',
+        'clone-trooper',
+      ],
     ])
   ),
   tarfful: ['Kashyyyk relief detachment', 'clone-trooper'],

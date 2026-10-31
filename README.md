@@ -1,10 +1,16 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with thirty heroes, 120 main story missions and 42 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. That route follows twelve characters once each, on twelve different maps; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with forty heroes, 160 main story missions and 52 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
-## Thirty-character story roster
+## Forty-character story roster
 
-Seven new light-side characters join the roster: Mace Windu, Aayla Secura, Kit Fisto, Ki-Adi-Mundi, Luminara Unduli, Shaak Ti and Commander Cody. Three new shadow perspectives add Aurra Sing, Pre Vizsla and Admiral Trench. Each has an original procedural model, a detailed portrait, distinct weapon/signature action, four authored missions and a dedicated theatre with a boss finale. The fleet now has fifteen perspectives per side, with thirty distinct assignment maps.
+Quinlan Vos, Adi Gallia, Saesee Tiin, Commander Wolffe and Echo add five Republic perspectives. Pong Krell, Hondo Ohnaka, Bossk, Wat Tambor and Poggle the Lesser add five shadow/independent perspectives. Each has a dedicated theatre, distinct gear and signature ability, a detailed portrait and four original missions with a boss finale. The fleet has twenty perspectives per side and forty distinct assignment maps. New archives append without resetting existing saves or changing established character fates.
+
+See [the full archive guide](docs/clone-wars-roster.md) for maps, mechanics and story context.
+
+## Earlier thirty-character story expansion
+
+Seven new light-side characters join the roster: Mace Windu, Aayla Secura, Kit Fisto, Ki-Adi-Mundi, Luminara Unduli, Shaak Ti and Commander Cody. Three new shadow perspectives add Aurra Sing, Pre Vizsla and Admiral Trench. Each has an original procedural model, a detailed portrait, distinct weapon/signature action, four authored missions and a dedicated theatre with a boss finale. That release established fifteen perspectives per side; the expansion above increases this to twenty per side.
 
 See [the character and theatre guide](docs/clone-wars-roster.md) for abilities, maps, bosses, wildlife and save compatibility. New archives append to existing routes, and established character fates remain unchanged.
 

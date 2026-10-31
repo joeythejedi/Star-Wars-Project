@@ -32,3 +32,7 @@ Mace Windu, Aayla Secura, Kit Fisto, Ki-Adi-Mundi and Luminara Unduli use unmodi
 Commander Cody, Aurra Sing, Pre Vizsla and Admiral Trench use detailed generated cinematic fan-art portraits created for this project with OpenAI image generation on 2026-10-31. Cody and Vizsla are shown without helmets. Aurra’s metal antenna was refined in the image tool; Trench depicts his earlier, non-cybernetic appearance. These are not official production photographs, stills or actor portraits. Their native raster dimensions and hashes are recorded in the manifest.
 
 The earlier ten simple SVG illustrations remain in this directory as archived original artwork. The primary portrait lookup now supplies the detailed raster artwork consistently to the ship hub, Freeplay, classic screens and 3D deployment roster. Character-specific CSS framing keeps faces visible across different card shapes without modifying the downloaded originals.
+
+## Further archive portraits
+
+Adi Gallia and Saesee Tiin use unmodified reference portraits from the same revision-pinned Star Wars Characters collection; exact source paths, native dimensions and hashes appear in `sources.json`. Quinlan Vos, Wolffe, Echo, Pong Krell, Hondo Ohnaka, Bossk, Wat Tambor and Poggle use generated cinematic fan-art portraits created for this project on 2026-10-31. They are not official stills or actor photographs. Wolffe’s right cybernetic eye was corrected in the image tool. The new portraits use the same shared lookup and card framing as the existing roster.

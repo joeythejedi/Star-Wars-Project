@@ -1,6 +1,6 @@
 # Clone Wars archive expansion
 
-The story roster now contains **15 Republic/light perspectives and 15 shadow/dark or independent perspectives**. All twenty existing characters remain. The ten additions have forty main-story chapters, bringing the total to 120. Each addition has a dedicated theatre for its four-part local operation; the earlier multi-planet arcs remain available unchanged. All thirty fleet assignments select different theatres.
+The complete story roster contains **20 Republic/light perspectives and 20 shadow/dark or independent perspectives**, with 160 main chapters and forty distinct fleet assignment theatres. All earlier characters and chapters remain. The original ten archive additions below brought the roster to thirty; the further recovered assignments below add ten more.
 
 | Character | Dedicated theatre | Weapon and signature | Finale |
 | --- | --- | --- | --- |
@@ -25,10 +25,39 @@ All new signatures use the existing energy/cooldown gate. Holding Interact preve
 
 Existing save keys and deck version remain unchanged. New fleet assignments append after the previous entries, preserving saved indices and completed-hero records. Padmé’s existing fleet slot selects her existing Muunilinst chapter to avoid duplicating Obi-Wan’s Ryloth map; her character identity and completed records remain valid. Original chronicles and legacy side content are retained.
 
-## Verification
+## Previous thirty-character release verification
 
 Reviewed with Node 24 and headless Chromium at 1366×768 and 1440×900. The ten new heroes were deployed on their own maps, with checks for model/asset loading, movement, weapon use, energy/cooldown activation, the Interact lock, pause, actual boss second phases and checkpoint saving. Disposable browser fixtures also reviewed saved-position reload, defeat/retry and victory UI on both a new Jedi and Trench. These are targeted runtime checks, not a claim that all 120 missions received a complete manual playthrough.
 
 The automated roster checks require exactly fifteen characters per side, thirty distinct fleet assignment maps, four chapters per new character and 120 main chapters. Collision tests use the actual scenery bounds to check objective and extraction connectivity. Ability/boss tests cover range, cover, stationary/radius conditions, delayed salvos, control resistance, warning/recovery phases and reset. Each new four-part chronicle settles, rejects duplicate rewards and round-trips under Story and finite-life difficulty.
 
 `npm run check`, `npm run format:check`, whitespace checks and all 28 CI-targeted tests passed locally. The full legacy command reports 46 tests, 38 passes and the same eight pre-existing arena/campaign failures found before this work; those old tests still assert obsolete roster/content assumptions and include existing movement/interaction failures. They have not been relabelled as passing or removed. The earlier required-objective/escort guidance, held-Interact bar and multi-layer slicing browser checks also passed after integration.
+
+## Further recovered assignments
+
+Five more light-side and five more dark/independent perspectives bring the complete story roster to **20 per side**, with **160 main chapters**, **52 simulator theatres**, and forty distinct fleet assignment maps. The ten assignments append after the prior thirty-character route; completed heroes, lives, credits and existing chapter IDs retain their meaning.
+
+| Character | Dedicated map | Signature and story |
+| --- | --- | --- |
+| Quinlan Vos | Nal Hutta smuggler canals | A five-second decoy and distant concealment support an original witness investigation. |
+| Adi Gallia | Sullust basalt relay | Two directional Force arcs can be redirected between strikes while reopening a civilian survey route. |
+| Saesee Tiin | Iktotch storm observatory | Tactical premonition delays ordinary attackers during a flight-window investigation. |
+| Commander Wolffe | Aleen relief canyon | Wolfpack designation concentrates friendly damage while protecting a medical convoy. |
+| Echo | Skako Minor signal vault | A shield-breaking ion chain helps reclaim copied algorithms after his established rescue. |
+| Pong Krell | Umbara command court | Four arms, paired double sabers and a costly circular strike frame an earlier fallen-general perspective. |
+| Hondo Ohnaka | Florrum pirate haven | Three aimed broadsides accompany an independent dispute over stolen cargo receipts. |
+| Bossk | Wasskah abandoned hunting camp | Regeneration requires actual movement while he pursues an unpaid contract; wildlife remains non-hostile. |
+| Wat Tambor | Metalorn assembly exchange | A finite 65-damage suit reserve protects his withdrawal from an earlier Republic raid. |
+| Poggle the Lesser | Geonosis spire court | A forward sonic beacon denies a small area during a separate hive-court incursion. |
+
+Each has three operations and a warned boss finale, a procedural rig with species/equipment details, and a detailed local portrait. Eight portraits are generated cinematic fan art; Gallia and Tiin use revision-pinned reference imagery. Existing characters, authored maps and fixed canonical outcomes remain. Krell is still executed on Umbara; Tambor and Poggle still die on Mustafar. The shadow archive continues to include independent operatives such as Hondo and Bossk without treating them as Sith allies.
+
+Canal towpaths, basalt columns, dish courts, relief shelters, server galleries, luminous root courts, pirate compounds, canopy camps, production yards and hive spires provide separate map identities. Appropriate native populations use the existing ambient wildlife/evacuation system; industrial interiors use workers or service droids. None introduce hunting rewards or new save formats.
+
+## Forty-character release verification
+
+All ten further assignments were deployed in Chromium on their dedicated maps, checking model loading, movement, weapons, ability activation, Interact locking, boss second phases, pause and checkpoints. Additional fixtures verified actual decoy effects, Krell’s health cost, saved-position reload, defeat/retry and victory UI. Portraits were reviewed in Freeplay and deployment at 1366×768 and 1440×900, including keyboard focus. These targeted checks do not constitute complete manual playthroughs of all 160 missions.
+
+Automated checks cover twenty characters per side, forty distinct fleet maps, objective/extraction connectivity, four chapters per archive assignment, Story and finite-life settlement, duplicate reward rejection and migration from completed thirty-character fleets. The full legacy suite reports 51 tests: 43 pass and the same eight pre-existing failures; none were removed or reported as passing.
+
+Syntax checks (205 modules), formatting, whitespace checks and all 33 CI-targeted tests pass locally. Required-objective/escort guidance, held-Interact UI and multi-layer slicing also passed the browser regression review after integration.

@@ -105,10 +105,17 @@ try {
   await send('Log.enable');
   await send('Network.enable');
   mkdirSync('browser-review', { recursive: true });
+  const batch = process.env.BROWSER_REVIEW_BATCH;
+  const reviewedCharacters =
+    batch === 'existing'
+      ? cloneWarsCharacters.slice(0, 10)
+      : batch === 'continuation'
+        ? cloneWarsCharacters.slice(10)
+        : cloneWarsCharacters;
   for (const [planet, width, height, character] of [
     ['utapau', 1366, 768],
     ['teth', 1440, 900],
-    ...cloneWarsCharacters.map((c, i) => [c.world, i % 2 ? 1440 : 1366, i % 2 ? 900 : 768, c.id]),
+    ...reviewedCharacters.map((c, i) => [c.world, i % 2 ? 1440 : 1366, i % 2 ? 900 : 768, c.id]),
   ]) {
     await send('Emulation.setDeviceMetricsOverride', {
       width,

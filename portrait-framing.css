@@ -38,9 +38,32 @@ img[src$='portraits/trench.png'] {
     [src$='portraits/cody.png'],
     [src$='portraits/aurra.png'],
     [src$='portraits/vizsla.png'],
-    [src$='portraits/trench.png']
+    [src$='portraits/trench.png'],
+    [src$='portraits/quinlan.png'],
+    [src$='portraits/gallia.jpg'],
+    [src$='portraits/saesee.png'],
+    [src$='portraits/wolffe.png'],
+    [src$='portraits/echo.png'],
+    [src$='portraits/krell.png'],
+    [src$='portraits/hondo.png'],
+    [src$='portraits/bossk.png'],
+    [src$='portraits/tambor.png'],
+    [src$='portraits/poggle.png']
   ) {
   height: 180px;
   align-self: flex-start;
   flex-shrink: 0;
+}
+
+img[src$='portraits/quinlan.png'],
+img[src$='portraits/gallia.jpg'],
+img[src$='portraits/saesee.png'],
+img[src$='portraits/wolffe.png'],
+img[src$='portraits/echo.png'],
+img[src$='portraits/krell.png'],
+img[src$='portraits/hondo.png'],
+img[src$='portraits/bossk.png'],
+img[src$='portraits/tambor.png'],
+img[src$='portraits/poggle.png'] {
+  object-position: 50% 25% !important;
 }

@@ -12,6 +12,8 @@ export function paintGround(context, planet) {
       'utapau-basin',
       'concordia-foundry',
       'anaxes-command',
+      'skako-signal-vault',
+      'metalorn-assembly',
     ].includes(planet.id);
   const ice = ['ilum', 'mygeeto'].includes(planet.id) || planet.biome === 'ice';
   const jungle = [
@@ -23,6 +25,9 @@ export function paintGround(context, planet) {
     'umbara',
     'dantooine-outpost',
     'maridun-refuge',
+    'nalhutta-canals',
+    'wasskah-hunting-camp',
+    'umbara-command-court',
   ].includes(planet.id);
   if (city) {
     context.fillStyle = '#b0b3b2';

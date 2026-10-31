@@ -50,7 +50,7 @@ function fixture() {
     },
   };
 }
-test('all ten signatures activate, reset and leave other characters to their existing abilities', () => {
+test('all twenty signatures activate, reset and leave other characters to their existing abilities', () => {
   for (const c of cloneWarsCharacters) {
     const f = fixture();
     assert.equal(f.controller.activate(c.id), true, c.id);

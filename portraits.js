@@ -1,5 +1,16 @@
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
+  quinlan: 'png',
+  gallia: 'jpg',
+  saesee: 'png',
+  wolffe: 'png',
+  echo: 'png',
+  krell: 'png',
+  hondo: 'png',
+  bossk: 'png',
+  tambor: 'png',
+  poggle: 'png',
+
   mace: 'jpg',
   aayla: 'png',
   kit: 'jpg',
@@ -33,7 +44,22 @@ export function portraitFor(id) {
     : `assets/${id}.svg`;
 }
 export function portraitAlt(id, name) {
-  if (['cody', 'aurra', 'vizsla', 'trench'].includes(id))
+  if (
+    [
+      'cody',
+      'aurra',
+      'vizsla',
+      'trench',
+      'quinlan',
+      'wolffe',
+      'echo',
+      'krell',
+      'hondo',
+      'bossk',
+      'tambor',
+      'poggle',
+    ].includes(id)
+  )
     return `Generated cinematic portrait of ${name}`;
   if (id === 'shaakti') return `Clone Wars animated portrait of ${name}`;
   return Object.hasOwn(sourcedPortraits, id)

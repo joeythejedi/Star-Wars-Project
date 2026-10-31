@@ -1,7 +1,9 @@
+import { createReinforcementAbilities } from './clone-wars-reinforcement-abilities.js';
 import { cloneWarsById } from './clone-wars-roster.js';
 
 // Simulation only. Effects and health changes stay behind the encounter coordinator's callbacks.
 export function createCloneWarsAbilities(api) {
+  const reinforcement = createReinforcementAbilities(api);
   let buff = null,
     field = null,
     strikes = [];
@@ -26,6 +28,7 @@ export function createCloneWarsAbilities(api) {
     if (!boss(e) && !e.dead && interrupt) e.stun = Math.max(e.stun || 0, interrupt);
   }
   function activate(id) {
+    if (reinforcement.activate(id)) return true;
     const c = cloneWarsById[id];
     if (!c) return false;
     const origin = position().clone();
@@ -100,9 +103,12 @@ export function createCloneWarsAbilities(api) {
   return {
     activate,
     reset() {
+      reinforcement.reset();
       buff = field = null;
       strikes = [];
     },
+    outgoingScale: reinforcement.outgoingScale,
+    mitigate: reinforcement.mitigate,
     incomingScale() {
       if (buff?.id === 'aayla') return 0.65;
       if (buff?.id === 'kiadi') return 0.8;
@@ -112,6 +118,7 @@ export function createCloneWarsAbilities(api) {
     speedScale: () => (buff?.id === 'aayla' ? 1.3 : 1),
     update(dt, working, moving) {
       // The interaction lock suspends signature effects as well as activation.
+      reinforcement.update(dt, working, moving);
       if (working) return;
       if (buff) {
         const active = Math.min(dt, buff.time);

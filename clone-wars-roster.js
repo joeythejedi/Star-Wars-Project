@@ -1,3 +1,13 @@
+import quinlan from './cw-quinlan.js';
+import gallia from './cw-gallia.js';
+import saesee from './cw-saesee.js';
+import wolffe from './cw-wolffe.js';
+import echo from './cw-echo.js';
+import krell from './cw-krell.js';
+import hondo from './cw-hondo.js';
+import bossk from './cw-bossk.js';
+import tambor from './cw-tambor.js';
+import poggle from './cw-poggle.js';
 import { portraitFor } from './portraits.js';
 import mace from './cw-mace.js';
 import aayla from './cw-aayla.js';
@@ -21,6 +31,16 @@ export const cloneWarsCharacters = [
   aurra,
   vizsla,
   trench,
+  quinlan,
+  gallia,
+  saesee,
+  wolffe,
+  echo,
+  krell,
+  hondo,
+  bossk,
+  tambor,
+  poggle,
 ];
 export const cloneWarsById = Object.fromEntries(cloneWarsCharacters.map((c) => [c.id, c]));
 export const cloneWarsLightIds = cloneWarsCharacters
