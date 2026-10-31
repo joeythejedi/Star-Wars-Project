@@ -321,3 +321,16 @@ The four existing ship crew offer optional, non-AI deck briefings. `crew-briefin
 The expanded M tactical map overlays only visible, living squad members. Downed allies use outlined orange markers; ready squadmates use violet. `tactical-intel.js` filters invalid or hidden actors, and `frontlines-map.js` retains the existing hazard warnings, objectives, grid, north indicator and legend without modifying pathfinding or revealing hostile positions. The normal combat HUD stays uncluttered.
 
 `battle-debrief-summary.js` derives a mission-end squad roster from existing live squad state. The report distinguishes ready, downed and lost members without settling casualties or writing saves. Existing debrief statistics, commendations and mission consequences remain unchanged.
+
+
+## Required objective guidance and timed interactions
+
+`objective-beacon.js` owns the non-colliding blue octahedron and required-target selection. `geonosis.js` supplies only currently available required targets, including stage directors, live commanders, required route lifts, final authorization and extraction. `squad-operations.target(false)` bypasses nearby optional recruits while retaining the actual escort actor as a required finale target. The diamond follows the actor each frame, freezes on pause, and disables depth testing only beyond fifteen metres from the player. The projected directional caption remains visible nearby and while facing the target, with space reserved for top-centre readouts.
+
+`mission-hud.js` places the interaction bar directly under the HUD rather than inside the fading corner stack. It observes the authoritative logical Interact key, active-play state and existing `holdPrompt` countdown; it cannot advance an interaction. The bar hides on release, pause, challenges and cinematics, and sits below any active encounter-health bars.
+
+`slicing-circuit.js` generates bounded, seeded, guaranteed-solvable multi-turn conduit paths with decoy tiles. Signal tracing detects loops and requires matching input/output ports. `field-challenges.js` renders and controls the layered puzzle, chooses rules from the current 3D difficulty (or gentler tutorial rules), penalises broken submissions and retains the existing success/failure/abort callbacks. Canvas sizing preserves its coordinate aspect ratio at laptop heights so mouse hitboxes agree with the visible tiles.
+
+## First-shot ambient evacuation
+
+The shared `fireBolt` path calls `ambient.gunfire` at an actual shot's origin. Its first call sends every visible ambient actor onto a supported escape route, including distant actors that would not hear the ordinary local noise radius. Optional assistance stops during evacuation; squads, captives and required escorts are outside this population. Repeated shots do not restart or reverse departures. Actors retire after reaching safe refuge, with bounded stuck/escape time so they cannot accumulate indefinitely in blocked corners. Existing actor checkpoint descriptors carry optional evacuation flags and origin; older records remain valid. Reset restores the original populations for a fresh attempt.

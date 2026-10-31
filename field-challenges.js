@@ -1,7 +1,13 @@
+import {
+  createSlicingBoard,
+  traceSlicingCircuit,
+  circuitPorts,
+  slicingRules,
+} from './slicing-circuit.js';
 const kinds = {
   splice: [
     'Droid slicing',
-    'Click each conduit to rotate it. Align the gold wires with the faint blue sockets, then press Enter.',
+    'Route the signal from IN to OUT. Click a tile to rotate it, or use arrows to select and Space to rotate. Enter submits each connected layer. Broken submissions cost time.',
   ],
   flight: [
     'Starfighter interception',
@@ -44,6 +50,31 @@ export function createFieldChallenges(onResult) {
     data = {};
   const status = panel.querySelector('#field-progress');
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+  let slicingOptions = {};
+  function slicingLayout() {
+    const size = Math.min(90, 280 / data.board.height);
+    return { size, left: (800 - data.board.width * size) / 2, top: 70 };
+  }
+  function submitSlicing() {
+    if (elapsed >= data.rules.seconds) {
+      finish(false);
+      return;
+    }
+    if (!traceSlicingCircuit(data.board).complete) {
+      elapsed += data.rules.penalty;
+      data.feedback = `Broken circuit · ${data.rules.penalty}s security feedback`;
+      if (elapsed >= data.rules.seconds) finish(false);
+      return;
+    }
+    data.layer++;
+    if (data.layer >= data.rules.layers) {
+      finish(true);
+      return;
+    }
+    data.board = createSlicingBoard(random, data.rules.width, data.rules.height);
+    data.selection = data.board.inputRow * data.board.width;
+    data.feedback = 'Access layer cleared · reroute the next circuit';
+  }
   function finish(won, reason = won ? 'complete' : 'failed') {
     if (!active) return;
     active = running = false;
@@ -58,9 +89,15 @@ export function createFieldChallenges(onResult) {
       x = ((event.clientX - bounds.left) * 800) / bounds.width,
       y = ((event.clientY - bounds.top) * 440) / bounds.height;
     if (kind === 'splice') {
-      const index = Math.round((x - 210) / 190);
-      if (index >= 0 && index < 3 && Math.abs(y - 210) < 70)
-        data.turns[index] = (data.turns[index] + 1) % 4;
+      const { size, left, top } = slicingLayout();
+      const col = Math.floor((x - left) / size),
+        row = Math.floor((y - top) / size);
+      if (col >= 0 && col < data.board.width && row >= 0 && row < data.board.height) {
+        data.selection = row * data.board.width + col;
+        const tile = data.board.tiles[data.selection];
+        tile.rotation = (tile.rotation + 1) % 4;
+        data.feedback = '';
+      }
     }
     if (kind === 'puzzle') {
       const col = Math.floor((x - 250) / 100),
@@ -94,15 +131,27 @@ export function createFieldChallenges(onResult) {
       return;
     }
     down ? keys.add(event.code) : keys.delete(event.code);
-    if (down && !running && (event.code === 'Enter' || event.code === 'Space'))
+    if (down && !running && (event.code === 'Enter' || event.code === 'Space')) {
       panel.querySelector('#field-begin').click();
+      return;
+    }
     if (down && !event.repeat && running) {
-      if (
-        kind === 'splice' &&
-        event.code === 'Enter' &&
-        data.turns.every((v, i) => v === data.target[i])
-      )
-        finish(true);
+      if (kind === 'splice') {
+        const { width, height } = data.board;
+        let row = Math.floor(data.selection / width),
+          col = data.selection % width;
+        if (event.code === 'ArrowLeft') col = Math.max(0, col - 1);
+        if (event.code === 'ArrowRight') col = Math.min(width - 1, col + 1);
+        if (event.code === 'ArrowUp') row = Math.max(0, row - 1);
+        if (event.code === 'ArrowDown') row = Math.min(height - 1, row + 1);
+        data.selection = row * width + col;
+        if (event.code === 'Space') {
+          const tile = data.board.tiles[data.selection];
+          tile.rotation = (tile.rotation + 1) % 4;
+          data.feedback = '';
+        }
+        if (event.code === 'Enter') submitSlicing();
+      }
       if (kind === 'puzzle' && /^Digit[1-9]$/.test(event.code))
         toggle(Number(event.code.slice(5)) - 1);
     }
@@ -123,8 +172,11 @@ export function createFieldChallenges(onResult) {
     data = {};
     elapsed = 0;
     if (kind === 'splice') {
-      data.target = Array.from({ length: 3 }, () => Math.floor(random() * 4));
-      data.turns = data.target.map((v) => (v + 1 + Math.floor(random() * 3)) % 4);
+      data.rules = slicingRules(slicingOptions.difficulty, slicingOptions.training);
+      data.board = createSlicingBoard(random, data.rules.width, data.rules.height);
+      data.selection = data.board.inputRow * data.board.width;
+      data.layer = 0;
+      data.feedback = '';
     }
     if (kind === 'precision') {
       data.needle = 0.5;
@@ -218,37 +270,53 @@ export function createFieldChallenges(onResult) {
     let progress = '',
       limit = kind === 'maze' ? 65 : kind === 'puzzle' ? 65 : kind === 'flight' ? 55 : 40;
     if (kind === 'splice') {
-      for (let i = 0; i < 3; i++) {
-        const x = 210 + i * 190,
-          y = 210;
-        ctx.strokeStyle = '#355c77';
-        ctx.lineWidth = 12;
-        ctx.beginPath();
-        ctx.moveTo(x - 75, y);
-        ctx.lineTo(x + 75, y);
-        ctx.stroke();
-        const angle = (data.target[i] * Math.PI) / 2;
-        ctx.strokeStyle = '#5ea4c3';
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.moveTo(x - Math.cos(angle) * 55, y - Math.sin(angle) * 55);
-        ctx.lineTo(x + Math.cos(angle) * 55, y + Math.sin(angle) * 55);
-        ctx.stroke();
-        ctx.fillStyle = '#70cad9';
-        ctx.beginPath();
-        ctx.arc(x + Math.cos(angle) * 55, y + Math.sin(angle) * 55, 7, 0, Math.PI * 2);
-        ctx.fill();
-        const a = (data.turns[i] * Math.PI) / 2;
-        ctx.strokeStyle = data.turns[i] === data.target[i] ? '#8fe3a6' : '#eac16d';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(x, y, 68, 0, Math.PI * 2);
-        ctx.moveTo(x, y);
-        ctx.lineTo(x + Math.cos(a) * 55, y + Math.sin(a) * 55);
-        ctx.stroke();
-        text(String(i + 1), x, y - 90);
-      }
-      progress = `${data.turns.filter((v, i) => v === data.target[i]).length}/3 circuits aligned · Enter to connect`;
+      limit = data.rules.seconds;
+      const { size, left, top } = slicingLayout(),
+        trace = traceSlicingCircuit(data.board);
+      text(`ACCESS LAYER ${data.layer + 1} / ${data.rules.layers}`, 400, 30, 18, '#9ed6ff');
+      text('IN', left - 35, top + (data.board.inputRow + 0.5) * size, 16, '#85e7bc');
+      text(
+        'OUT',
+        left + data.board.width * size + 35,
+        top + (data.board.outputRow + 0.5) * size,
+        16,
+        trace.complete ? '#85e7bc' : '#a8bdd0'
+      );
+      data.board.tiles.forEach((tile, id) => {
+        const x = left + (id % data.board.width) * size,
+          y = top + Math.floor(id / data.board.width) * size;
+        ctx.fillStyle = id === data.selection ? '#263e54' : '#14232f';
+        ctx.fillRect(x + 3, y + 3, size - 6, size - 6);
+        ctx.strokeStyle = id === data.selection ? '#f2cd83' : '#496174';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 3, y + 3, size - 6, size - 6);
+        ctx.strokeStyle = trace.lit.includes(id) ? '#83e4c3' : '#d7af67';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        for (const port of circuitPorts(tile)) {
+          const [dx, dy] = [
+            [0, -1],
+            [1, 0],
+            [0, 1],
+            [-1, 0],
+          ][port];
+          ctx.beginPath();
+          ctx.moveTo(x + size / 2, y + size / 2);
+          ctx.lineTo(x + size / 2 + dx * (size / 2 - 7), y + size / 2 + dy * (size / 2 - 7));
+          ctx.stroke();
+        }
+      });
+      ctx.lineCap = 'butt';
+      text(
+        trace.complete
+          ? 'CONNECTED · ENTER TO SUBMIT'
+          : data.feedback || 'Connect IN to OUT · arrows select · Space / click rotates',
+        400,
+        405,
+        14,
+        trace.complete ? '#85e7bc' : '#e4c58c'
+      );
+      progress = `${data.layer}/${data.rules.layers} access layers cleared · ${data.board.width}×${data.board.height} circuit`;
     }
     if (kind === 'precision') {
       data.needle = Math.max(
@@ -459,7 +527,8 @@ export function createFieldChallenges(onResult) {
     raf = requestAnimationFrame(frame);
   }
   return {
-    open(type, token = 1) {
+    open(type, token = 1, options = {}) {
+      slicingOptions = options;
       kind = kinds[type] ? type : 'splice';
       seed = token || 1;
       active = true;
@@ -467,7 +536,11 @@ export function createFieldChallenges(onResult) {
       keys.clear();
       initialize();
       panel.querySelector('#field-title').textContent = kinds[kind][0];
-      panel.querySelector('#field-instructions').textContent = kinds[kind][1];
+      panel.querySelector('#field-instructions').textContent =
+        kinds[kind][1] +
+        (kind === 'splice'
+          ? ` ${data.rules.layers} layers · ${data.rules.seconds}s total · ${data.rules.penalty}s penalty per broken submission.`
+          : '');
       panel.querySelector('#field-begin').hidden = false;
       status.textContent =
         'Complete this objective to resume battle. Failure costs half your current health and calls a large ambush (except in training). Escape leaves the objective unfinished without a penalty.';

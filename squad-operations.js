@@ -328,11 +328,11 @@ export function createSquadOperation(scene, planet, layout, api) {
       });
       api.routes();
     },
-    target() {
+    target(includeOptional = true) {
       if (!active) return null;
-      const nearby = captives.find(
-        (c) => !c.joined && c.root.position.distanceTo(api.player()) < 14
-      );
+      const nearby =
+        includeOptional &&
+        captives.find((c) => !c.joined && c.root.position.distanceTo(api.player()) < 14);
       if (nearby)
         return {
           position: nearby.root.position,

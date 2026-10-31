@@ -27,8 +27,7 @@ export function createMissionHUD() {
     timer.hidden = true;
     timer.innerHTML =
       '<span></span><progress max="100" value="0" aria-label="Interaction progress"></progress>';
-    messages.querySelector('#prompt')?.after(timer);
-    hud.append(messages);
+    hud.append(messages, timer);
   }
   const records = new Map();
   let wasPlaying = false;
@@ -44,22 +43,29 @@ export function createMissionHUD() {
     element.classList.toggle('transient-visible', record.left > 0);
   };
   return {
-    update(dt, playing, objectiveKey = '') {
+    update(dt, playing, objectiveKey = '', interacting = false) {
       document.body.classList.toggle('battle-playing', playing);
       if (playing && !wasPlaying) records.clear();
       wasPlaying = playing;
-      if (!playing) return;
       const timer = document.getElementById('interaction-timer');
       const countdown = document
         .getElementById('prompt')
         ?.textContent.match(/(\d+(?:\.\d+)?)s\s*·\s*(\d+)%/);
       if (timer) {
-        timer.hidden = !countdown;
+        timer.hidden = !playing || !interacting || !countdown;
+        const encounterHealth = document.getElementById('encounter-health');
+        timer.style.top = `${encounterHealth && !encounterHealth.hidden ? encounterHealth.getBoundingClientRect().bottom + 10 : 82}px`;
         if (countdown) {
-          timer.querySelector('span').textContent = `${countdown[1]}s remaining`;
+          timer.querySelector('span').textContent = `${
+            document
+              .getElementById('prompt')
+              .textContent.split(/ · \d+(?:\.\d+)?s/)[0]
+              .replace(/^Hold [^ ]+ · /, '') || 'Interaction'
+          } · ${countdown[1]}s remaining`;
           timer.querySelector('progress').value = Number(countdown[2]);
         }
       }
+      if (!playing) return;
       const progress = document.querySelector('.operation-progress');
       const stage = progress
         ? [...progress.children].map((e) => `${e.textContent}:${e.dataset.state}`).join('|')

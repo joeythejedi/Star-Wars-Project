@@ -144,7 +144,8 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
   const civilians = [];
   let clock = 0,
     routeClock = 0,
-    interaction = null;
+    interaction = null,
+    evacuation = false;
   const noises = [];
   for (let i = 0; i < (fauna ? 9 : 6); i++) {
     const animal = !!fauna && (i >= 4 || ['grazer', 'critter'].includes(kind));
@@ -332,9 +333,52 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       noises.push({ point: point.clone(), radius, until: clock + 1 });
     }
   }
+  function evacuationTarget(c, origin) {
+    const candidates = [];
+    for (let x = -42; x <= 42; x += 6)
+      for (let z = -46; z <= 38; z += 6) {
+        if (!safeFor(c, x, z) || !awayFromObjectives(x, z)) continue;
+        const point = new THREE.Vector3(x, c.home.y, z);
+        const travel = point.distanceTo(c.root.position);
+        if (travel < 8 || travel > 48) continue;
+        candidates.push({
+          point,
+          score:
+            point.distanceTo(origin) + Math.min(25, point.distanceTo(c.home)) * 0.5 - travel * 0.15,
+        });
+      }
+    const navigator = c.species ? faunaNavigation : navigation;
+    for (const { point } of candidates.sort((a, b) => b.score - a.score).slice(0, 12)) {
+      const direction = navigator.direction(c.root.position, point);
+      if (
+        direction.lengthSq() > 0.0001 &&
+        safeFor(c, c.root.position.x + direction.x * 0.2, c.root.position.z + direction.z * 0.2)
+      ) {
+        c.target.copy(point);
+        c.mood = 'fleeing';
+        return;
+      }
+    }
+    shelter(c, origin);
+  }
+  function gunfire(origin) {
+    noise(origin, 24);
+    if (evacuation) return;
+    evacuation = true;
+    for (const c of civilians) {
+      if (!c.root.visible) continue;
+      c.evacuating = true;
+      c.evacuated = false;
+      c.evacuationAttempts = 0;
+      c.evacuationOrigin = origin.clone();
+      c.alarmUntil = clock + 99999;
+      evacuationTarget(c, origin);
+    }
+  }
   function reset() {
     noises.length = 0;
     clock = routeClock = 0;
+    evacuation = false;
     interaction = null;
     navigation.clear();
     faunaNavigation?.clear();
@@ -358,6 +402,10 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       c.body.rotation.x = 0;
       c.resetAnimation?.();
       c.mood = 'idle';
+      c.evacuating = c.evacuated = false;
+      c.evacuationAttempts = 0;
+      c.evacuationElapsed = 0;
+      c.evacuationOrigin = null;
       c.timer = 1;
       c.alarmUntil = 0;
       c.helped = false;
@@ -386,7 +434,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       const heard = noises.find((n) => n.point.distanceTo(p) < n.radius);
       const startled = c.animal && player.distanceTo(p) < 3;
       const threat = enemy?.root.position || heard?.point || (startled ? player : null);
-      if (threat) {
+      if (threat && !c.evacuating) {
         c.alarmUntil = clock + 10;
         if (c.rethink <= 0 && (c.mood !== 'hiding' || !protectedFrom(p, threat)))
           shelter(c, threat);
@@ -410,6 +458,13 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         c.timer = 4 + random() * 5;
       }
       const distance = p.distanceTo(c.target);
+      if (c.evacuating) c.evacuationElapsed = (c.evacuationElapsed || 0) + dt;
+      if (c.evacuating && (distance < 0.8 || c.evacuationElapsed >= 25)) {
+        c.evacuated = true;
+        c.root.visible = false;
+        c.collider.disabled = true;
+        continue;
+      }
       let moving = false;
       if (distance > 0.45 && c.mood !== 'hiding') {
         const direction = (c.species ? faunaNavigation : navigation).direction(p, c.target),
@@ -423,7 +478,15 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         c.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(c.phase + (i % 2) * Math.PI) * 0.48));
         moving = p.distanceToSquared(before) >= 0.000001;
         c.stuck = !moving ? c.stuck + dt : 0;
-        if (c.stuck > 2) {
+        if (c.stuck > 2 && c.evacuating) {
+          c.evacuationAttempts++;
+          c.stuck = 0;
+          if (c.evacuationAttempts >= 4) {
+            c.evacuated = true;
+            c.root.visible = false;
+            c.collider.disabled = true;
+          } else evacuationTarget(c, c.evacuationOrigin);
+        } else if (c.stuck > 2) {
           c.target.copy(p);
           c.mood = 'hiding';
           c.stuck = 0;
@@ -455,6 +518,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       civilians.find(
         (c) =>
           !c.animal &&
+          !c.evacuating &&
           c.root.visible &&
           !c.helped &&
           player.distanceTo(c.root.position) < 2.8 &&
@@ -480,12 +544,19 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     reset,
     update,
     noise,
+    gunfire,
     assist,
     get rescued() {
       return civilians.filter((c) => c.helped).length;
     },
     snapshot() {
-      return civilians.map((c) => ({ helped: c.helped, position: c.root.position.toArray() }));
+      return civilians.map((c) => ({
+        helped: c.helped,
+        position: c.root.position.toArray(),
+        evacuating: !!c.evacuating,
+        evacuated: !!c.evacuated,
+        evacuationOrigin: c.evacuationOrigin?.toArray(),
+      }));
     },
     restore(saved) {
       if (!Array.isArray(saved)) return;
@@ -499,7 +570,22 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
           safeFor(c, s.position[0], s.position[2])
         )
           c.root.position.fromArray(s.position);
-        if (c.helped) {
+        if (s.evacuating === true || s.evacuated === true) {
+          evacuation = true;
+          c.evacuating = true;
+          c.evacuated = s.evacuated === true;
+          c.evacuationOrigin =
+            Array.isArray(s.evacuationOrigin) &&
+            s.evacuationOrigin.length === 3 &&
+            s.evacuationOrigin.every(Number.isFinite)
+              ? new THREE.Vector3().fromArray(s.evacuationOrigin)
+              : c.home.clone();
+          c.alarmUntil = clock + 99999;
+          if (c.evacuated) {
+            c.root.visible = false;
+            c.collider.disabled = true;
+          } else evacuationTarget(c, c.evacuationOrigin);
+        } else if (c.helped) {
           c.mood = 'hiding';
           c.target.copy(c.root.position);
           c.alarmUntil = clock + 99999;

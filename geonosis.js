@@ -4,6 +4,7 @@ import { assertPlayerSession } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
 keepGameHostAwake();
 import { createMissionHUD } from './mission-hud.js';
+import { createObjectiveBeacon, nextRequiredTarget } from './objective-beacon.js';
 import { createSquadRescueHUD, squadRescueEntries } from './squad-rescue-hud.js';
 import { createEncounterHealthHUD, encounterHealthEntries } from './encounter-health.js';
 import {
@@ -392,6 +393,7 @@ function boot({
       !enemies.some((enemy) => (enemy.kind === 'boss' || enemy.objectiveBoss) && !enemy.dead)
     );
   }
+  let nextObjective = null;
   function updateMarkers() {
     const targets = !['defence', 'elimination'].includes(mission.mode)
       ? relays
@@ -426,13 +428,20 @@ function boot({
         name: 'TRAINING TERMINAL · HOLD F',
         height: 4,
       });
+    if (!targets.length) {
+      const boss = enemies.find(
+        (e) => !e.dead && (e.objectiveBoss || e.kind === 'boss' || e.operationLeader)
+      );
+      if (boss)
+        targets.push({ position: boss.root.position, name: 'DEFEAT THE COMMANDER', height: 3 });
+    }
     const rescueTarget = tutorial.target();
     if (rescueTarget) targets.splice(0, targets.length, rescueTarget);
     const finalTarget = battleObjectives.target();
     if (finalTarget) targets.splice(0, targets.length, finalTarget);
     const foundryTarget = foundry.target();
     if (foundryTarget) targets.splice(0, targets.length, foundryTarget);
-    const operationTarget = squadOperation.target();
+    const operationTarget = squadOperation.target(false);
     if (operationTarget) targets.splice(0, targets.length, operationTarget);
     const sortieTarget = sortie.target();
     if (sortieTarget) targets.splice(0, targets.length, sortieTarget);
@@ -444,12 +453,9 @@ function boot({
         name: 'EXTRACTION',
         height: 7,
       });
-    const nearest =
-      liftTarget ||
-      [...targets].sort(
-        (a, b) =>
-          actor.root.position.distanceTo(a.position) - actor.root.position.distanceTo(b.position)
-      )[0];
+    if (liftTarget) liftTarget.routeStep = true;
+    const nearest = nextRequiredTarget(targets, actor.root.position);
+    nextObjective = nearest;
     markers.forEach((element, i) => {
       const target = targets[i];
       if (!target) {
@@ -458,18 +464,19 @@ function boot({
       }
       const position = target.position.clone().add(new THREE.Vector3(0, target.height, 0));
       const point = projectWaypoint(position, camera, innerWidth, innerHeight);
+      if (Math.abs(point.x - innerWidth / 2) < 340) {
+        for (const id of ['interaction-timer', 'encounter-health']) {
+          const panel = document.getElementById(id);
+          if (panel && !panel.hidden)
+            point.y = Math.max(point.y, panel.getBoundingClientRect().bottom + 45);
+        }
+      }
       const height = target.position.y - actor.root.position.y;
       const floorHint =
         Math.abs(height) > 2
           ? ` · ${height > 0 ? '↑ ABOVE' : '↓ BELOW'} ${Math.round(Math.abs(height))}m`
           : '';
-      const delta = target.position.clone().sub(actor.root.position);
-      delta.y = 0;
-      const facing = camera.getWorldDirection(new THREE.Vector3());
-      facing.y = 0;
-      const lookingToward =
-        delta.clone().normalize().dot(facing.normalize()) > Math.cos(Math.PI / 3);
-      element.hidden = target !== nearest || delta.length() < 9 || lookingToward;
+      element.hidden = target !== nearest;
       element.classList.toggle('edge', point.edge);
       element.classList.toggle('primary-waypoint', target === nearest);
       element.style.setProperty('--waypoint-angle', `${point.angle}rad`);
@@ -923,7 +930,7 @@ function boot({
     const token = [
       ...`${currentPlanet.id}:${typeof target === 'string' ? target : relays.indexOf(target)}:${layout.variant}`,
     ].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
-    fieldChallenges.open(type, token);
+    fieldChallenges.open(type, token, { difficulty: difficulty.id, training: !!tutorialLesson });
   }
   function storyDestination() {
     const progress = loadChronicle(localStorage).value;
@@ -2313,7 +2320,7 @@ function boot({
     return hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
   function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8, tint = null) {
-    ambient.noise(origin, 24);
+    ambient.gunfire(origin);
     pulse(origin, tint || (friendly ? '#8edcff' : '#ffb378'), 0.18);
     const direction = target.clone().sub(origin).normalize();
     const object = mesh(
@@ -3826,7 +3833,9 @@ function boot({
     if (!prompt && terrain.elevated && terrain.floorAt(position.x, position.z, 1.25) === null)
       prompt = 'PLATFORM EDGE · watch your footing';
     if (!prompt) {
-      const civilian = ambient.civilians.find((c) => c.root.position.distanceTo(position) < 3.5);
+      const civilian = ambient.civilians.find(
+        (c) => c.root.visible && !c.evacuated && c.root.position.distanceTo(position) < 3.5
+      );
       if (civilian)
         prompt =
           assistance?.prompt ||
@@ -4356,6 +4365,7 @@ function boot({
   }
   const missionHUD = createMissionHUD();
   const encounterHealth = createEncounterHealthHUD($('hud'));
+  const objectiveBeacon = createObjectiveBeacon(scene);
   const squadRescue = createSquadRescueHUD($('battle-messages'));
   const defenceHealth = { hp: 100, maxHp: 100 };
   function frame(now) {
@@ -4468,7 +4478,18 @@ function boot({
         ? 0
         : realDt,
       state === 'playing',
-      relays.map((r) => (r.active ? '1' : '0')).join('')
+      relays.map((r) => (r.active ? '1' : '0')).join(''),
+      keys.has('KeyF') && !arrivalScene.active && !moments.active && !foundry.cinematic
+    );
+    objectiveBeacon.update(
+      state === 'playing' ? realDt : 0,
+      nextObjective,
+      camera,
+      (state === 'playing' || state === 'paused') &&
+        !arrivalScene.active &&
+        !moments.active &&
+        !foundry.cinematic,
+      actor.root.position
     );
     defenceHealth.hp = uplinkHP;
     encounterHealth.update(
