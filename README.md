@@ -4,7 +4,7 @@ A laptop-first Star Wars action game centred on the Clone Wars, with thirty hero
 
 ## Thirty-character story roster
 
-Seven new light-side characters join the roster: Mace Windu, Aayla Secura, Kit Fisto, Ki-Adi-Mundi, Luminara Unduli, Shaak Ti and Commander Cody. Three new shadow perspectives add Aurra Sing, Pre Vizsla and Admiral Trench. Each has an original procedural model and portrait, distinct weapon/signature action, four authored missions and a dedicated theatre with a boss finale. The fleet now has fifteen perspectives per side, with thirty distinct assignment maps.
+Seven new light-side characters join the roster: Mace Windu, Aayla Secura, Kit Fisto, Ki-Adi-Mundi, Luminara Unduli, Shaak Ti and Commander Cody. Three new shadow perspectives add Aurra Sing, Pre Vizsla and Admiral Trench. Each has an original procedural model, a detailed portrait, distinct weapon/signature action, four authored missions and a dedicated theatre with a boss finale. The fleet now has fifteen perspectives per side, with thirty distinct assignment maps.
 
 See [the character and theatre guide](docs/clone-wars-roster.md) for abilities, maps, bosses, wildlife and save compatibility. New archives append to existing routes, and established character fates remain unchanged.
 

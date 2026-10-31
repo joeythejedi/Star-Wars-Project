@@ -58,7 +58,7 @@ export function installArtworkViewer() {
   dialog.id = 'artwork-viewer';
   dialog.setAttribute('aria-labelledby', 'artwork-title');
   dialog.innerHTML =
-    '<form method="dialog"><button class="close" aria-label="Close artwork">×</button></form><h2 id="artwork-title"></h2><div class="artwork-toolbar"><button type="button" id="artwork-zoom" aria-pressed="false">Zoom in</button><button type="button" id="artwork-original" aria-pressed="false" hidden>Show full source</button></div><div class="artwork-stage"><img alt=""></div><p id="artwork-description" role="status"></p><p>Downloaded reference imagery · <a id="artwork-sources" href="assets/locations/sources.json">Image sources</a></p>';
+    '<form method="dialog"><button class="close" aria-label="Close artwork">×</button></form><h2 id="artwork-title"></h2><div class="artwork-toolbar"><button type="button" id="artwork-zoom" aria-pressed="false">Zoom in</button><button type="button" id="artwork-original" aria-pressed="false" hidden>Show full source</button></div><div class="artwork-stage"><img alt=""></div><p id="artwork-description" role="status"></p><p>Artwork sources · <a id="artwork-sources" href="assets/locations/sources.json">Image sources</a></p>';
   document.body.append(dialog);
   const stage = dialog.querySelector('.artwork-stage'),
     image = stage.querySelector('img'),

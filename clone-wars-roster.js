@@ -1,3 +1,4 @@
+import { portraitFor } from './portraits.js';
 import mace from './cw-mace.js';
 import aayla from './cw-aayla.js';
 import kit from './cw-kit.js';
@@ -30,7 +31,7 @@ export const cloneWarsProfiles = Object.fromEntries(
     c.id,
     {
       ...c,
-      portrait: `assets/portraits/${c.id}.svg`,
+      portrait: portraitFor(c.id),
       style: `${c.weapon.toUpperCase()} / ${c.ability.toUpperCase()}`,
     },
   ])

@@ -29,7 +29,12 @@ test('every addition has four authored missions, a recognisable portrait and a d
     assert(arc.slice(0, 3).every((m, i) => m.briefing.includes(c.briefings[i])));
     assert.equal(arc.at(-1).deployment.foes[0], c.boss);
     assert.equal(arc.at(-1).victory, c.ending);
-    assert(readFileSync(cloneWarsProfiles[c.id].portrait, 'utf8').includes(c.name));
+    const art = readFileSync(cloneWarsProfiles[c.id].portrait);
+    assert(
+      art.subarray(0, 2).equals(Buffer.from([0xff, 0xd8])) ||
+        art.subarray(1, 4).toString() === 'PNG',
+      `${c.id}: readable raster portrait`
+    );
     assert.equal(new Set(cloneWarsArcs[c.id].operations.map((o) => o[0])).size, 3);
     assert(c.abilityDescription.includes('E:'));
   }

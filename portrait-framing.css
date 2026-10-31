@@ -1,0 +1,46 @@
+/* Character-specific crops keep faces readable in both wide cards and small insets. */
+img[src$='portraits/mace.jpg'] {
+  object-position: 50% 15% !important;
+}
+img[src$='portraits/aayla.png'] {
+  object-position: 50% 18% !important;
+}
+img[src$='portraits/kiadi.jpg'] {
+  object-position: 62% 24% !important;
+}
+img[src$='portraits/kit.jpg'] {
+  object-position: 50% 15% !important;
+}
+img[src$='portraits/luminara.jpg'] {
+  object-position: 50% 15% !important;
+}
+img[src$='portraits/shaakti.jpg'] {
+  object-position: 44% 30% !important;
+}
+img[src$='portraits/cody.png'],
+img[src$='portraits/aurra.png'],
+img[src$='portraits/vizsla.png'] {
+  object-position: 50% 28% !important;
+}
+img[src$='portraits/trench.png'] {
+  object-position: 50% 38% !important;
+}
+
+/* Long briefings must not stretch these headshots into narrow, face-clipping strips. */
+.mission-card
+  > img:is(
+    [src$='portraits/mace.jpg'],
+    [src$='portraits/aayla.png'],
+    [src$='portraits/kit.jpg'],
+    [src$='portraits/kiadi.jpg'],
+    [src$='portraits/luminara.jpg'],
+    [src$='portraits/shaakti.jpg'],
+    [src$='portraits/cody.png'],
+    [src$='portraits/aurra.png'],
+    [src$='portraits/vizsla.png'],
+    [src$='portraits/trench.png']
+  ) {
+  height: 180px;
+  align-self: flex-start;
+  flex-shrink: 0;
+}

@@ -1,6 +1,6 @@
 # Portrait sources
 
-Exact source URLs, Git revisions and SHA-256 hashes are recorded in [sources.json](sources.json). All downloaded files are retained unmodified. Display framing uses CSS; there is no AI upscaling or invented photographic detail.
+Exact source URLs, Git revisions and SHA-256 hashes are recorded in [sources.json](sources.json). Downloaded reference files are retained unmodified, with display framing handled in CSS. Generated fan-art portraits are explicitly identified below and in the manifest; they are not official film/show images.
 
 | Subjects | Source collection | Image type / credit |
 | --- | --- | --- |
@@ -24,3 +24,11 @@ Talzin and Embo use original local vector illustrations at `assets/talzin.svg` a
 - `../tarfful.svg`: original vector illustration made for this project. Tarfful’s procedural 3D rig, braids, harness, armour and bowcaster additions are original game art; neither is an official film image or production model.
 
 The ten Clone Wars archive portraits (`mace.svg`, `aayla.svg`, `kit.svg`, `kiadi.svg`, `luminara.svg`, `shaakti.svg`, `cody.svg`, `aurra.svg`, `vizsla.svg` and `trench.svg` in this directory) are original local vector fan art created for this project. Their procedural game rigs and dedicated theatre geometry are also original project art; none are downloaded production stills or models. Star Wars characters and settings remain the property of their respective owners.
+
+## Detailed Clone Wars archive portraits
+
+Mace Windu, Aayla Secura, Kit Fisto, Ki-Adi-Mundi and Luminara Unduli use unmodified film/reference portraits from the same revision-pinned Star Wars Characters collection used by the existing roster. Shaak Ti uses an unmodified animated Clone Wars still from that collection. Exact source paths and hashes appear in `sources.json`. These are third-party imagery, not original project illustrations.
+
+Commander Cody, Aurra Sing, Pre Vizsla and Admiral Trench use detailed generated cinematic fan-art portraits created for this project with OpenAI image generation on 2026-10-31. Cody and Vizsla are shown without helmets. Aurra’s metal antenna was refined in the image tool; Trench depicts his earlier, non-cybernetic appearance. These are not official production photographs, stills or actor portraits. Their native raster dimensions and hashes are recorded in the manifest.
+
+The earlier ten simple SVG illustrations remain in this directory as archived original artwork. The primary portrait lookup now supplies the detailed raster artwork consistently to the ship hub, Freeplay, classic screens and 3D deployment roster. Character-specific CSS framing keeps faces visible across different card shapes without modifying the downloaded originals.

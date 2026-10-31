@@ -1,6 +1,15 @@
-import { cloneWarsById } from './clone-wars-roster.js';
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
+  mace: 'jpg',
+  aayla: 'png',
+  kit: 'jpg',
+  kiadi: 'jpg',
+  luminara: 'jpg',
+  shaakti: 'jpg',
+  cody: 'png',
+  aurra: 'png',
+  vizsla: 'png',
+  trench: 'png',
   yoda: 'jpg',
   jango: 'jpg',
   cadbane: 'png',
@@ -19,12 +28,14 @@ const sourcedPortraits = {
   plagueis: 'png',
 };
 export function portraitFor(id) {
-  if (cloneWarsById[id]) return `assets/portraits/${id}.svg`;
   return Object.hasOwn(sourcedPortraits, id)
     ? `assets/portraits/${id}.${sourcedPortraits[id]}`
     : `assets/${id}.svg`;
 }
 export function portraitAlt(id, name) {
+  if (['cody', 'aurra', 'vizsla', 'trench'].includes(id))
+    return `Generated cinematic portrait of ${name}`;
+  if (id === 'shaakti') return `Clone Wars animated portrait of ${name}`;
   return Object.hasOwn(sourcedPortraits, id)
     ? id === 'plagueis'
       ? `Illustrated portrait of ${name}, artwork credited to Merton Antal`

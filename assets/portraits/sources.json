@@ -127,5 +127,105 @@
     "source": "https://github.com/swccgpc/swccg-vkit-images/blob/7c5c24e92b4504ae609b9a285e031d9e1522ddde/cards/standard/Savage%20Opress/image.png",
     "sha256": "95ac2cb78d728333b921089e3e146b53734992798d56b64b11fcd22d9788715c",
     "rights": "Star Wars imagery belongs to its respective owners. Community artwork retains the credit shown on the original card. No open reuse licence established."
+  },
+  {
+    "hero": "mace",
+    "file": "assets/portraits/mace.jpg",
+    "sha256": "e28e3ffd351d6c9f1507a59f052c08e6577756d988a80a062183faec92b0429f",
+    "width": 400,
+    "height": 500,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/51.imageset/51.jpg",
+    "image_type": "film",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "aayla",
+    "file": "assets/portraits/aayla.png",
+    "sha256": "bf961cfe39798bfd7f4f02634994e94d524b13df1527ded50321d8273e7f1a98",
+    "width": 558,
+    "height": 725,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/46.imageset/46.png",
+    "image_type": "film",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "kit",
+    "file": "assets/portraits/kit.jpg",
+    "sha256": "dad67306acd23bf36d6228dc6b8f3472f08da712b92bf93177ef3dfd242a8a6f",
+    "width": 549,
+    "height": 755,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/53.imageset/53.jpg",
+    "image_type": "film",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "kiadi",
+    "file": "assets/portraits/kiadi.jpg",
+    "sha256": "8995d3fdd49b00af64c69f422fbdee2da0009ee8434c0adc7ac0543ddb071aa1",
+    "width": 800,
+    "height": 600,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/52.imageset/52.jpg",
+    "image_type": "film",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "luminara",
+    "file": "assets/portraits/luminara.jpg",
+    "sha256": "71a1db6cbcc9ce71a3597adb1684ccd52deabde040036800c8648d6631ff3e07",
+    "width": 1430,
+    "height": 2000,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/64.imageset/64.jpg",
+    "image_type": "film",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "shaakti",
+    "file": "assets/portraits/shaakti.jpg",
+    "sha256": "a2743b70f2788a2ccbbeed6b7b5f7d829eeb0697aa36cbf1a42542b1ce91eb77",
+    "width": 768,
+    "height": 432,
+    "source": "https://github.com/agdnicholson/starwars-characters/blob/26652d8d88c6153dcce54ae779b4d21d12f4536b/starwars-characters/Assets.xcassets/78.imageset/78.jpg",
+    "image_type": "animation",
+    "rights": "Third-party Star Wars imagery. Copyright remains with its respective owners; no open image licence was established in the source repository."
+  },
+  {
+    "hero": "cody",
+    "file": "assets/portraits/cody.png",
+    "sha256": "441422a94e8088b4a482a367ba2a59a8ea3805b627f7931d9b7bfae26beb3d04",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated fan-art portrait, not an official production still or photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "aurra",
+    "file": "assets/portraits/aurra.png",
+    "sha256": "9d6ec25f536b69ca095188944cb89f96eb75ab4316064062f537882804f12e78",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated fan-art portrait, not an official production still or photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "vizsla",
+    "file": "assets/portraits/vizsla.png",
+    "sha256": "7d56ca964be46f85786885e2e83d42b21cfefc041ef56dcdb35947200741677e",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated fan-art portrait, not an official production still or photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "trench",
+    "file": "assets/portraits/trench.png",
+    "sha256": "7bf5826c1804a4659e5519a778190abe1d8f3c34ffddfc1854857e09f7906314",
+    "width": 1122,
+    "height": 1402,
+    "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
+    "image_type": "generated",
+    "rights": "Generated fan-art portrait, not an official production still or photograph. Star Wars characters and settings remain the property of their respective owners."
   }
 ]

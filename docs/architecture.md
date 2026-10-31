@@ -345,3 +345,8 @@ The shared `fireBolt` path calls `ambient.gunfire` at an actual shot's origin. I
 `clone-wars-abilities.js` owns temporary 3D signature state through narrow callbacks from `geonosis.js`. Activation uses the coordinator’s resource gate, timed effects pause under Interact and reset with transient encounter state. Incoming modifiers apply only to ordinary attack damage. Area attacks and targeted shots use explicit range and line-of-sight checks; ordinary-unit interrupts exclude bosses. Ion damage uses half-second ticks rather than render frames. These 3D-only archives do not enter the legacy 2D ability engine in `hero-abilities.js`.
 
 Eight original local commanders share the tested tactical/security telegraphs through an explicit `pattern` field in `frontlines-bosses.js`, with individual names, health, movement, range and colour. Existing boss IDs and patterns retain their behavior. The new Vizsla/Trench finales use existing Jedi duelists and explicitly nonlethal outcomes. See [the roster guide](clone-wars-roster.md).
+
+
+## Archive portrait presentation
+
+`portraits.js` is the shared portrait lookup, including the ten Clone Wars additions. Their 3D profiles obtain the same paths through `portraitFor`, avoiding different art in the ship and deployment roster. `portrait-framing.css` supplies character-specific image positions through the shared menu, ship and battle stylesheets. Six sourced reference images remain unmodified; four generated fan-art portraits are identified explicitly in `assets/portraits/sources.json` and the credits. Simple original SVGs remain archived. Portrait changes do not enter campaign or save state.
