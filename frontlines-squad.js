@@ -1,8 +1,15 @@
+import { cloneWarsLightIds } from './clone-wars-roster.js';
 import { casualtyMarker, squadRules } from './squad-casualties.js';
 import { THREE } from './frontlines-primitives.js';
 import { createActor, animateActor } from './geonosis-actors.js';
 
 const detachments = {
+  ...Object.fromEntries(
+    cloneWarsLightIds.map((id) => [
+      id,
+      [id === 'cody' ? '212th basin team' : 'Republic relief detachment', 'clone-trooper'],
+    ])
+  ),
   tarfful: ['Kashyyyk relief detachment', 'clone-trooper'],
   yoda: ['41st rescue detachment', 'clone-trooper'],
   anakin: ['501st detachment', 'clone-trooper'],

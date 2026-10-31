@@ -1,3 +1,4 @@
+import { cloneWarsWorlds } from './clone-wars-roster.js';
 import { fortressWorld } from './vader-content.js';
 import { huntersWitchesWorlds } from './hunters-witches-content.js';
 import { templeWorld } from './temple-content.js';
@@ -8,6 +9,7 @@ import { cloneVariants, cloneRosterFor } from './frontlines-clones.js';
 import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
+  ...cloneWarsWorlds,
   templeWorld,
   fortressWorld,
   ...huntersWitchesWorlds,

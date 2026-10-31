@@ -8,6 +8,16 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'dantooine-outpost': ['Outpost farmer', 'civilian'],
+  'maridun-refuge': ['Refuge attendant', 'civilian'],
+  'moncala-galleries': ['Gallery maintenance droid', 'droid'],
+  'mygeeto-interchange': ['Tramway worker', 'worker'],
+  'geonosis-catacombs': ['Survey service droid', 'droid'],
+  'kamino-annex': ['Annex medical technician', 'tall'],
+  'utapau-basin': ['Pau’an basin worker', 'tall'],
+  'florrum-salvage': ['Salvage worker', 'worker'],
+  'concordia-foundry': ['Mine maintenance droid', 'droid'],
+  'anaxes-command': ['Command service droid', 'droid'],
   'vader-fortress': ['Fortress maintenance droid', 'droid'],
   'felucia-farmstead': ['Felucian farm resident', 'civilian'],
   'dathomir-sanctuary': ['Sanctuary scavenger', 'critter'],
@@ -191,7 +201,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       progress: 0,
     });
   }
-  const addition = wildlifeAdditions[planet.id];
+  const addition = wildlifeAdditions[planet.id === 'utapau-basin' ? 'utapau' : planet.id];
   const safeFor = (c, x, z) =>
     safe(x, z) &&
     (!c.clearance ||

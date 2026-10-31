@@ -334,3 +334,14 @@ The expanded M tactical map overlays only visible, living squad members. Downed 
 ## First-shot ambient evacuation
 
 The shared `fireBolt` path calls `ambient.gunfire` at an actual shot's origin. Its first call sends every visible ambient actor onto a supported escape route, including distant actors that would not hear the ordinary local noise radius. Optional assistance stops during evacuation; squads, captives and required escorts are outside this population. Repeated shots do not restart or reverse departures. Actors retire after reaching safe refuge, with bounded stuck/escape time so they cannot accumulate indefinitely in blocked corners. Existing actor checkpoint descriptors carry optional evacuation flags and origin; older records remain valid. Reset restores the original populations for a fresh attempt.
+
+
+## Thirty-character Clone Wars archive
+
+`cw-*.js` records own the ten new characters’ profiles, briefings, local operations, dedicated theatre layouts and fixed-fate endings. `clone-wars-roster.js` derives the existing profile, campaign, layout and fleet interfaces from those records. Fleet assignments append after legacy migration snapshots; completed-character records and save keys remain valid. The complete roster has fifteen perspectives per side and 120 main chapters.
+
+`clone-wars-models.js` replaces default faces/costumes while preserving the animated joints, weapon attachments and owned-resource lifecycle. New species details remain part of the procedural rigs. `clone-wars-worlds.js` builds ten authored scenery identities, registers segmented colliders before batching and reserves objective lanes. New authored layouts disable seed mirroring so their hard scenery stays aligned.
+
+`clone-wars-abilities.js` owns temporary 3D signature state through narrow callbacks from `geonosis.js`. Activation uses the coordinator’s resource gate, timed effects pause under Interact and reset with transient encounter state. Incoming modifiers apply only to ordinary attack damage. Area attacks and targeted shots use explicit range and line-of-sight checks; ordinary-unit interrupts exclude bosses. Ion damage uses half-second ticks rather than render frames. These 3D-only archives do not enter the legacy 2D ability engine in `hero-abilities.js`.
+
+Eight original local commanders share the tested tactical/security telegraphs through an explicit `pattern` field in `frontlines-bosses.js`, with individual names, health, movement, range and colour. Existing boss IDs and patterns retain their behavior. The new Vizsla/Trench finales use existing Jedi duelists and explicitly nonlethal outcomes. See [the roster guide](clone-wars-roster.md).

@@ -3,6 +3,10 @@ import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 
 // Original low-poly fauna. Profiles deliberately exclude industrial interiors.
 const habitats = {
+  'dantooine-outpost': ['Dantooine plains grazer', 'grazer', '#99967a', '#c6b68d'],
+  'maridun-refuge': ['Maridun grassland glider', 'glider', '#b3a46c', '#d3ba86'],
+  'geonosis-catacombs': ['Geonosian vault beetle', 'beetle', '#926744', '#5a4031'],
+  'florrum-salvage': ['Florrum scrap beetle', 'beetle', '#997a4f', '#c4ad74'],
   felucia: ['Felucian gelagrub', 'grub', '#ba8159', '#61a5a4'],
   kashyyyk: ['Canopy glider', 'glider', '#998966', '#526f63'],
   geonosis: ['Geonosian rock beetle', 'beetle', '#a66440', '#542f29'],

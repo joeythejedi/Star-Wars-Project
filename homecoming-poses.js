@@ -1,5 +1,15 @@
 // Small character gestures use the same joints as combat, without moving the collision root.
 const signatures = {
+  mace: { beat: 0.55, hop: 0, sway: 0.02, bow: 0.2 },
+  aayla: { beat: 1.3, hop: 0.025, sway: 0.07, bow: 0.18 },
+  kit: { beat: 1.15, hop: 0, sway: 0.06, bow: 0.2 },
+  kiadi: { beat: 0.5, hop: 0, sway: 0.02, bow: 0.23 },
+  luminara: { beat: 0.45, hop: 0, sway: 0.015, bow: 0.25 },
+  shaakti: { beat: 0.6, hop: 0, sway: 0.025, bow: 0.27 },
+  cody: { beat: 0.7, hop: 0, sway: 0.02, bow: 0.12 },
+  aurra: { beat: 0.75, hop: 0, sway: 0.04, bow: 0.1 },
+  vizsla: { beat: 1, hop: 0, sway: 0.055, bow: 0.13 },
+  trench: { beat: 0.4, hop: 0, sway: 0.02, bow: 0.14 },
   tarfful: { beat: 0.75, hop: 0.02, sway: 0.06, bow: 0.25 },
   vader: { beat: 0.35, hop: 0, sway: 0.015, bow: 0.12 },
   talzin: { beat: 0.55, hop: 0.025, sway: 0.035, bow: 0.3 },
@@ -56,6 +66,55 @@ export function poseHomecoming(actor, hero, time, won) {
     return;
   }
   switch (hero) {
+    case 'mace':
+      right.rotation.x = -0.35;
+      left.rotation.x = -0.55;
+      actor.body.rotation.x = 0.05;
+      break;
+    case 'aayla':
+      right.rotation.x = -0.6;
+      left.rotation.x = -1.25 + wave * 0.15;
+      actor.head && (actor.head.rotation.z = 0.08);
+      break;
+    case 'kit':
+      left.rotation.x = -1.4;
+      left.rotation.z = -0.35;
+      right.rotation.x = -0.3;
+      break;
+    case 'kiadi':
+      left.rotation.x = right.rotation.x = -0.4;
+      actor.head && (actor.head.rotation.x = 0.12);
+      break;
+    case 'luminara':
+      left.rotation.x = right.rotation.x = -0.75;
+      left.rotation.z = -0.12;
+      right.rotation.z = 0.12;
+      break;
+    case 'shaakti':
+      left.rotation.x = -0.9;
+      right.rotation.x = -0.5;
+      actor.head && (actor.head.rotation.x = 0.18);
+      break;
+    case 'cody':
+      right.rotation.x = -1.9;
+      right.rotation.z = 0.15;
+      left.rotation.x = 0.1;
+      break;
+    case 'aurra':
+      right.rotation.x = -0.3;
+      left.rotation.x = 0.15;
+      actor.head && (actor.head.rotation.y = wave * 0.16);
+      break;
+    case 'vizsla':
+      right.rotation.x = -1.2;
+      left.rotation.x = -0.4;
+      actor.body.rotation.y = wave * 0.05;
+      break;
+    case 'trench':
+      left.rotation.x = -0.6;
+      right.rotation.x = -0.35;
+      actor.head && (actor.head.rotation.x = -0.08);
+      break;
     case 'talzin':
       left.rotation.x = right.rotation.x = -0.95;
       left.rotation.z = -0.5;

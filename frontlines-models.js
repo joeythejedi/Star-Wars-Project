@@ -1,3 +1,4 @@
+import { dressCloneWarsHero } from './clone-wars-models.js';
 import { dressTarfful } from './tarfful-model.js';
 import { dressVader } from './vader-model.js';
 import { dressHuntersWitchesHero } from './hunters-witches-models.js';
@@ -84,7 +85,7 @@ export function buildHero(kind, scene) {
   modelOffset.add(body);
   scene.add(root);
   const yoda = kind === 'yoda',
-    rex = kind === 'rex',
+    rex = kind === 'rex' || kind === 'cody',
     ahsoka = kind === 'ahsoka',
     obiwan = kind === 'obiwan',
     maul = kind === 'maul',
@@ -444,7 +445,7 @@ export function buildHero(kind, scene) {
         ellipsoid(head, skin, [0.045, 0.07, 0.07], [0, -0.02, -0.224]);
       }
     }
-    if (!ahsoka && !padme && kind !== 'tarfful')
+    if (!ahsoka && !padme && !['tarfful', 'aayla', 'aurra', 'vizsla'].includes(kind))
       for (const side of [-1, 1]) {
         const tabard = panel(
           body,
@@ -460,7 +461,7 @@ export function buildHero(kind, scene) {
         );
         tabard.rotation.z = side * -0.11;
       }
-    if (kind !== 'tarfful') {
+    if (!['tarfful', 'aayla', 'aurra', 'vizsla'].includes(kind)) {
       const skirt = mesh(
         new THREE.CylinderGeometry(
           0.27,
@@ -561,7 +562,10 @@ export function buildHero(kind, scene) {
   weapon.position.set(0, -0.74, -0.06);
   let blade, muzzleFlash, powerCell;
   const silver = material('#959c9f', { metalness: 0.85, roughness: 0.25 });
-  if (heroes[kind].force && !['lightning', 'ichor'].includes(heroes[kind].weapon)) {
+  if (
+    (heroes[kind].force || heroes[kind].melee) &&
+    !['lightning', 'ichor'].includes(heroes[kind].weapon)
+  ) {
     rod(weapon, silver, [0, 0, 0.13], [0, 0, -0.2], 0.045);
     for (let i = 0; i < 5; i++)
       rod(weapon, black, [-0.028, 0, 0.08 - i * 0.04], [-0.028, 0, 0.06 - i * 0.04], 0.022);
@@ -595,7 +599,7 @@ export function buildHero(kind, scene) {
     // The holster remains part of Rex's equipment even while the paired pistols are drawn.
     box(body, black, [0.12, 0.3, 0.13], [-0.31, 0.9, 0.01]);
   }
-  if (!heroes[kind].force) {
+  if (!heroes[kind].force && !heroes[kind].melee) {
     muzzleFlash = mesh(
       new THREE.SphereGeometry(0.09, 8, 6),
       new THREE.MeshBasicMaterial({
@@ -624,7 +628,7 @@ export function buildHero(kind, scene) {
     );
   }
   let offhand = null;
-  if (ahsoka || ventress || rex || kind === 'cadbane' || kind === 'jango') {
+  if (ahsoka || ventress || kind === 'rex' || kind === 'cadbane' || kind === 'jango') {
     offhand = weapon.clone(true);
     arms[0].add(offhand);
     offhand.scale.setScalar(ventress || kind === 'cadbane' || kind === 'jango' ? 0.95 : 0.72);
@@ -747,6 +751,7 @@ export function buildHero(kind, scene) {
   dressTarfful(kind, head, body, arms, weapon);
   dressVader(kind, head, body, arms);
   dressHuntersWitchesHero(kind, head, body, arms, weapon);
+  dressCloneWarsHero(kind, head, body, arms, weapon, blade);
   elbows[1].add(weapon);
   weapon.position.y = -0.35;
   if (offhand) {
@@ -779,7 +784,7 @@ export function buildHero(kind, scene) {
     kind,
     blade,
     offhand,
-    isForce: heroes[kind].force,
+    isForce: heroes[kind].force || heroes[kind].melee,
     phase: 0,
     hp: 100,
     cooldown: 0,

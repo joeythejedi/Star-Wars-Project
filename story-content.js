@@ -1,3 +1,4 @@
+import { cloneWarsArcs } from './clone-wars-roster.js';
 import { tarffulArc } from './tarfful-content.js';
 import { vaderArc } from './vader-content.js';
 import { huntersWitchesArcs } from './hunters-witches-content.js';
@@ -19,6 +20,7 @@ export const sidiousHero = {
   lore: 'Sidious hides behind the office of Chancellor Palpatine. His original covert operations lead to his established confrontation with Maul on Mandalore. His lightning reaches 32 metres; a short saber whirlwind clears nearby hostiles. These secret encounters do not publicly expose his identity.',
 };
 const arcs = {
+  ...cloneWarsArcs,
   tarfful: tarffulArc,
   vader: vaderArc,
   yoda: yodaArc,
@@ -141,23 +143,25 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     enemy: ['dooku', 'grievous'].includes(hero)
       ? 'Republic clone detachment'
       : 'Hostile security detail',
-    briefing: `${arc.titles[i]}. ${operationFor(arc, i)[1]}. Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
+    briefing: `${arc.briefings?.[i] || arc.titles[i]}. ${operationFor(arc, i)[1]}. Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
     victory:
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {
       planet,
       mode: hero === 'anakin' && i === 0 ? 'foundry' : operationFor(arc, i)[0],
       label: operationFor(arc, i)[1],
+      briefing: arc.briefings?.[i],
       duration: operationFor(arc, i)[0] === 'defence' ? (hero === 'embo' ? 65 : 50) : undefined,
       deadline: i === 0 ? 240 : 0,
       challenge: operationFor(arc, i)[2],
-      foes: hero === 'vader' ? ['security', 'commando', 'rocket'] : undefined,
+      foes: arc.foes || (hero === 'vader' ? ['security', 'commando', 'rocket'] : undefined),
       enemyFaction:
-        ['dooku', 'grievous'].includes(hero) ||
+        arc.enemyFaction ||
+        (['dooku', 'grievous'].includes(hero) ||
         (hero === 'cadbane' && planet === 'venator') ||
         (hero === 'ventress' && planet !== 'dathomir')
           ? 'republic'
-          : 'separatist',
+          : 'separatist'),
     },
   })),
   {
@@ -193,6 +197,9 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
       count: 1,
       foes: [arc.boss[1]],
       label: 'Defeat the final boss phase',
+      briefing: arc.briefings
+        ? `${arc.boss[2]}. Read the warned attacks and counter during recovery. ${arc.ending}`
+        : undefined,
       boss: true,
     },
   },

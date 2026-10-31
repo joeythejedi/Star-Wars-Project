@@ -1,8 +1,8 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.23.0",
+  "version": "6.24.0",
   "private": true,
-  "description": "A Star Wars action game with twenty heroes, eighty main missions, two ship hubs and thirty-two 3D theatres",
+  "description": "A Star Wars action game with thirty heroes, 120 main missions, two ship hubs and 42 3D theatres",
   "type": "module",
   "scripts": {
     "start": "node server.js",

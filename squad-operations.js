@@ -1,3 +1,4 @@
+import { cloneWarsLightIds } from './clone-wars-roster.js';
 import { holdPrompt } from './interaction-prompt.js';
 import { createOperationFinale } from './squad-operation-finales.js';
 import { squadOperations } from './squad-operation-content.js';
@@ -5,7 +6,17 @@ export { squadOperations } from './squad-operation-content.js';
 import { THREE, material, box, mesh } from './frontlines-primitives.js';
 import { createActor } from './geonosis-actors.js';
 
-const republic = new Set(['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme', 'yoda', 'tarfful']);
+const republic = new Set([
+  ...cloneWarsLightIds,
+  'anakin',
+  'rex',
+  'ahsoka',
+  'obiwan',
+  'plo',
+  'padme',
+  'yoda',
+  'tarfful',
+]);
 export function createSquadOperation(scene, planet, layout, api) {
   const definition = squadOperations[planet];
   const root = new THREE.Group();

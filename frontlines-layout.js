@@ -1,3 +1,4 @@
+import { cloneWarsLayouts } from './clone-wars-roster.js';
 import { fortressLayout } from './vader-content.js';
 import { huntersWitchesLayouts } from './hunters-witches-content.js';
 import { templeLayout } from './temple-content.js';
@@ -7,6 +8,7 @@ import { currentPlanet } from './frontlines-content.js';
 
 // Playable layouts, separate from distant scenery. Coordinates are metres (x, z).
 const theatres = {
+  ...cloneWarsLayouts,
   'jedi-temple': templeLayout,
   'geonosis-foundry': foundryLayout,
   ...frontierLayouts,
@@ -448,7 +450,8 @@ export function createLayout(id, variant = 0) {
   if (
     id === 'geonosis-foundry' ||
     id === 'vader-fortress' ||
-    Object.hasOwn(huntersWitchesLayouts, id)
+    Object.hasOwn(huntersWitchesLayouts, id) ||
+    Object.hasOwn(cloneWarsLayouts, id)
   )
     variant = 0;
   const source = theatres[id] || theatres.geonosis;
@@ -551,7 +554,7 @@ export function createLayout(id, variant = 0) {
   return {
     name: source.name,
     mirrored,
-    sites: sites[id] || ['West objective', 'East objective', 'Northern objective'],
+    sites: source.sites || sites[id] || ['West objective', 'East objective', 'Northern objective'],
     variant,
     spawn,
     exit,

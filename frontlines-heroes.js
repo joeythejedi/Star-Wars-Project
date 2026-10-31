@@ -1,9 +1,11 @@
+import { cloneWarsProfiles } from './clone-wars-roster.js';
 import { tarffulProfile } from './tarfful-content.js';
 import { vaderProfile } from './vader-content.js';
 import { huntersWitchesProfiles } from './hunters-witches-content.js';
 import { yodaProfile } from './temple-content.js';
 import { frontierHeroProfiles } from './frontier-content.js';
 export const heroes = {
+  ...cloneWarsProfiles,
   tarfful: tarffulProfile,
   vader: vaderProfile,
   yoda: yodaProfile,

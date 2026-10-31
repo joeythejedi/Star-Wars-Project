@@ -1,3 +1,4 @@
+import { cloneWarsById } from './clone-wars-roster.js';
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
   yoda: 'jpg',
@@ -18,6 +19,7 @@ const sourcedPortraits = {
   plagueis: 'png',
 };
 export function portraitFor(id) {
+  if (cloneWarsById[id]) return `assets/portraits/${id}.svg`;
   return Object.hasOwn(sourcedPortraits, id)
     ? `assets/portraits/${id}.${sourcedPortraits[id]}`
     : `assets/${id}.svg`;

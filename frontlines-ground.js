@@ -2,15 +2,18 @@
 export function paintGround(context, planet) {
   let seed = [...planet.id].reduce((n, c) => n + c.charCodeAt(0), 1);
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  const city = [
-    'christophsis',
-    'mandalore',
-    'serenno',
-    'muunilinst',
-    'anaxes',
-    'skako-minor',
-  ].includes(planet.id);
-  const ice = ['ilum', 'mygeeto'].includes(planet.id);
+  const city =
+    ['christophsis', 'mandalore', 'serenno', 'muunilinst', 'anaxes', 'skako-minor'].includes(
+      planet.id
+    ) ||
+    [
+      'moncala-galleries',
+      'kamino-annex',
+      'utapau-basin',
+      'concordia-foundry',
+      'anaxes-command',
+    ].includes(planet.id);
+  const ice = ['ilum', 'mygeeto'].includes(planet.id) || planet.biome === 'ice';
   const jungle = [
     'felucia',
     'felucia-farmstead',
@@ -18,6 +21,8 @@ export function paintGround(context, planet) {
     'kashyyyk',
     'dathomir',
     'umbara',
+    'dantooine-outpost',
+    'maridun-refuge',
   ].includes(planet.id);
   if (city) {
     context.fillStyle = '#b0b3b2';

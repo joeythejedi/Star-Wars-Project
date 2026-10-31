@@ -1,3 +1,4 @@
+import { cloneWarsLightIds } from './clone-wars-roster.js';
 import { squadOperations } from './squad-operation-content.js';
 import { chapters, heroes, getMission, difficulties } from './campaign.js';
 import { freeplayURL, chapterPresentation } from './frontlines-campaign.js';
@@ -130,7 +131,17 @@ function render() {
   history.replaceState(null, '', url);
   library.replaceChildren();
   let operationCount = 0;
-  const republic = ['anakin', 'rex', 'ahsoka', 'obiwan', 'plo', 'padme', 'yoda', 'tarfful'];
+  const republic = [
+    ...cloneWarsLightIds,
+    'anakin',
+    'rex',
+    'ahsoka',
+    'obiwan',
+    'plo',
+    'padme',
+    'yoda',
+    'tarfful',
+  ];
   if (
     (!roster.value || republic.includes(roster.value)) &&
     ['', '3d', 'squad'].includes(format.value)

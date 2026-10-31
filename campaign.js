@@ -1,3 +1,4 @@
+import { cloneWarsHeroes, cloneWarsCharacters } from './clone-wars-roster.js';
 import { tarffulHero } from './tarfful-content.js';
 import { vaderHero } from './vader-content.js';
 import { huntersWitchesHeroes } from './hunters-witches-content.js';
@@ -140,6 +141,7 @@ export const heroes = [
   vaderHero,
   ...huntersWitchesHeroes,
   ...frontierCampaignHeroes,
+  ...cloneWarsHeroes,
   sidiousHero,
   grievousHero,
   ploHero,
@@ -2282,6 +2284,9 @@ export function storyConsequences(progress) {
   for (const [id, events] of Object.entries(finales))
     if (progress.completed.includes(id))
       for (const fact of events) if (!facts.some((f) => f.name === fact.name)) facts.push(fact);
+  for (const c of cloneWarsCharacters)
+    if (progress.completed.includes(`story-${c.id}-finale`))
+      facts.push({ name: c.name, status: 'Archive complete', detail: c.ending });
   return facts;
 }
 

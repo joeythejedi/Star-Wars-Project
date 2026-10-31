@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { cloneWarsCharacters, cloneWarsProfiles, cloneWarsArcs } from '../clone-wars-roster.js';
+import { heroes, chapters } from '../campaign.js';
+globalThis.location = { search: '' };
+const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../fleet-state.js');
+
+test('thirty unique story characters have fifteen perspectives per side and distinct fleet theatres', () => {
+  assert.equal(heroes.length, 30);
+  for (const side of ['light', 'dark']) {
+    assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, 15);
+    assert.equal(fleetStories[side].length, 15);
+  }
+  const entries = Object.values(fleetStories)
+    .flat()
+    .map((e) => chapters.find((c) => c.id === e.chapter));
+  assert(entries.every(Boolean));
+  assert.equal(new Set(entries.map((e) => e.hero)).size, 30);
+  assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 30);
+  assert.equal(chapters.filter((c) => c.storyMain).length, 120);
+});
+
+test('every addition has four authored missions, a recognisable portrait and a dedicated boss encounter', () => {
+  for (const c of cloneWarsCharacters) {
+    const arc = chapters.filter((m) => m.storyMain && m.hero === c.id);
+    assert.equal(arc.length, 4, c.id);
+    assert(arc.every((m) => m.deployment.planet === c.world));
+    assert(arc.slice(0, 3).every((m, i) => m.briefing.includes(c.briefings[i])));
+    assert.equal(arc.at(-1).deployment.foes[0], c.boss);
+    assert.equal(arc.at(-1).victory, c.ending);
+    assert(readFileSync(cloneWarsProfiles[c.id].portrait, 'utf8').includes(c.name));
+    assert.equal(new Set(cloneWarsArcs[c.id].operations.map((o) => o[0])).size, 3);
+    assert(c.abilityDescription.includes('E:'));
+  }
+});
+
+test('completed old version-three fleet routes continue into appended archives without resetting saves', () => {
+  const oldLight = fleetStories.light.slice(0, 8),
+    oldDark = fleetStories.dark.slice(0, 12);
+  const raw = {
+    version: 1,
+    deckVersion: 3,
+    side: 'light',
+    stories: {
+      light: {
+        step: 8,
+        difficulty: 'master',
+        completedHeroes: oldLight.map((e) => chapters.find((c) => c.id === e.chapter).hero),
+      },
+      dark: {
+        step: 12,
+        difficulty: 'story',
+        completedHeroes: oldDark.map((e) => chapters.find((c) => c.id === e.chapter).hero),
+      },
+    },
+    credits: 17,
+  };
+  const storage = { getItem: (key) => (key === fleetKey ? JSON.stringify(raw) : null) };
+  const loaded = loadFleet(storage);
+  assert.equal(loaded.stories.light.step, 8);
+  assert.equal(loaded.stories.dark.step, 12);
+  assert.deepEqual(loaded.stories.light.completedHeroes, raw.stories.light.completedHeroes);
+});
+
+test('every new four-part chronicle settles in order, round-trips saves, rejects duplicate rewards and keeps finite lives', async () => {
+  const { cleanProgress, canEnter, recordVictory, recordDefeat, storyConsequences } = await import(
+    '../campaign.js'
+  );
+  for (const difficulty of ['story', 'master'])
+    for (const c of cloneWarsCharacters) {
+      let progress = cleanProgress({ hero: c.id, difficulty });
+      const arc = chapters.filter((m) => m.storyMain && m.hero === c.id);
+      assert(!canEnter(progress, arc[3].id));
+      const lost = recordDefeat(progress, {
+        heroId: c.id,
+        chapterId: arc[0].id,
+        status: 'lost',
+        failureReason: 'vitality',
+      });
+      assert(difficulty === 'story' ? lost.resolve > 0 : lost.resolve < progress.resolve);
+      for (const m of arc) {
+        assert(canEnter(progress, m.id));
+        const battle = {
+          heroId: c.id,
+          chapterId: m.id,
+          status: 'won',
+          hp: c.health,
+          maxHp: c.health,
+          time: 50,
+          difficultyId: difficulty,
+        };
+        progress = recordVictory(progress, battle);
+        assert(!canEnter(progress, m.id));
+        assert.equal(recordVictory(progress, battle), progress);
+        progress = cleanProgress(JSON.parse(JSON.stringify(progress)));
+        assert(progress.completed.includes(m.id));
+      }
+      assert.equal(progress.completed.length, 4);
+      assert(storyConsequences(progress).some((f) => f.name === c.name && f.detail === c.ending));
+    }
+});

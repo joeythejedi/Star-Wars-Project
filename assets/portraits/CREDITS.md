@@ -22,3 +22,5 @@ Talzin and Embo use original local vector illustrations at `assets/talzin.svg` a
 - `../vader.svg`: original vector illustration created for this project; not a film still or licensed production portrait. Vader’s runtime model and Fortress Vader geometry are also original procedural game art.
 
 - `../tarfful.svg`: original vector illustration made for this project. Tarfful’s procedural 3D rig, braids, harness, armour and bowcaster additions are original game art; neither is an official film image or production model.
+
+The ten Clone Wars archive portraits (`mace.svg`, `aayla.svg`, `kit.svg`, `kiadi.svg`, `luminara.svg`, `shaakti.svg`, `cody.svg`, `aurra.svg`, `vizsla.svg` and `trench.svg` in this directory) are original local vector fan art created for this project. Their procedural game rigs and dedicated theatre geometry are also original project art; none are downloaded production stills or models. Star Wars characters and settings remain the property of their respective owners.

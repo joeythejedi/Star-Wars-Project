@@ -1,3 +1,4 @@
+import { buildCloneWarsWorld } from './clone-wars-worlds.js';
 import { buildVaderFortress } from './vader-world.js';
 import { buildHuntersWitchesWorld } from './hunters-witches-worlds.js';
 import { buildJediTemple } from './jedi-temple.js';
@@ -195,6 +196,7 @@ export function createWorld(canvas) {
     ),
     dark = material('#393b38');
   const customIdentity =
+    buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
     buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
     buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
   const identity =

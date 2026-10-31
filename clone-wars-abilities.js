@@ -1,0 +1,156 @@
+import { cloneWarsById } from './clone-wars-roster.js';
+
+// Simulation only. Effects and health changes stay behind the encounter coordinator's callbacks.
+export function createCloneWarsAbilities(api) {
+  let buff = null,
+    field = null,
+    strikes = [];
+  const position = () => api.actor().root.position;
+  const boss = (e) => e.objectiveBoss || e.kind === 'boss' || e.variant?.startsWith('boss-');
+  function visible(e, origin) {
+    return !e.dead && api.clear(origin, e.root.position);
+  }
+  function inCone(e, origin, range, cosine = 0.5) {
+    const p = e.root.position,
+      dx = p.x - origin.x,
+      dz = p.z - origin.z,
+      d = Math.hypot(dx, dz);
+    return (
+      d <= range &&
+      (d < 0.1 || (dx * -Math.sin(api.yaw()) + dz * -Math.cos(api.yaw())) / d >= cosine) &&
+      visible(e, origin)
+    );
+  }
+  function hit(e, damage, interrupt = 0) {
+    api.damage(e, damage, { noStagger: boss(e) });
+    if (!boss(e) && !e.dead && interrupt) e.stun = Math.max(e.stun || 0, interrupt);
+  }
+  function activate(id) {
+    const c = cloneWarsById[id];
+    if (!c) return false;
+    const origin = position().clone();
+    const forward = (range) =>
+      api
+        .enemies()
+        .filter((e) => inCone(e, origin, range))
+        .sort((a, b) => a.root.position.distanceTo(origin) - b.root.position.distanceTo(origin));
+    if (id === 'mace') {
+      const e = forward(14)[0];
+      if (e) {
+        e.shield = 0;
+        e.guardBroken = Math.max(e.guardBroken || 0, 2.8);
+        e.duelGuard = false;
+        hit(e, 115, 1.2);
+        api.pulse(e.root.position.clone(), c.color, 2);
+      }
+      api.notice(e ? 'SHATTERPOINT · GUARD EXPOSED' : 'SHATTERPOINT · NO CLEAR TARGET');
+    } else if (id === 'aayla') {
+      buff = { id, time: 6 };
+      api.notice('ATARU FEINT · SIX SECONDS OF AGILE FOOTWORK');
+    } else if (id === 'kit') {
+      for (const e of api.enemies())
+        if (e.root.position.distanceTo(origin) <= 7 && visible(e, origin)) hit(e, 65, 1.5);
+      api.pulse(origin, c.color, 7);
+      api.notice('PRESSURE WAVE · COVER BLOCKS THE WAVE');
+    } else if (id === 'kiadi') {
+      buff = { id, time: 8 };
+      api.notice('TWO-FRONT FOCUS · EIGHT SECONDS');
+    } else if (id === 'luminara') {
+      field = { id, origin, time: 8, clock: 0 };
+      api.pulse(origin, c.color, 5);
+      api.notice('MEASURED WARD · STAY WITHIN FIVE METRES');
+    } else if (id === 'shaakti') {
+      buff = { id, time: 6 };
+      api.notice('CENTRED RENEWAL · STAND STILL TO HEAL');
+    } else if (id === 'cody') {
+      strikes = forward(22)
+        .slice(0, 3)
+        .map((e) => ({ origin: e.root.position.clone(), time: 1.2 }));
+      for (const s of strikes) api.pulse(s.origin, '#ffae58', 2.5);
+      api.gunfire(origin);
+      api.notice(
+        strikes.length
+          ? '212TH FIRE MISSION · IMPACT IN 1.2 SECONDS'
+          : '212TH FIRE MISSION · NO CLEAR DESIGNATION'
+      );
+    } else if (id === 'aurra') {
+      const e = forward(35)[0];
+      if (e) {
+        hit(e, 170, 0.6);
+        api.pulse(e.root.position.clone(), c.color, 1.2);
+      }
+      api.gunfire(origin);
+      api.notice(e ? 'DEADEYE · PRECISION HIT' : 'DEADEYE · NO CLEAR SHOT');
+    } else if (id === 'vizsla') {
+      for (const e of api.enemies())
+        if (inCone(e, origin, 7, 0.65)) {
+          e.shield = 0;
+          hit(e, 90, 1);
+        }
+      api.pulse(origin.clone().add(api.forward().multiplyScalar(3)), '#ff9c50', 3);
+      api.gunfire(origin);
+      api.notice('WRIST FLAME · SEVEN-METRE CONE');
+    } else if (id === 'trench') {
+      field = { id, origin, time: 6, clock: 0 };
+      api.pulse(origin, c.color, 7);
+      api.notice('ION COMMAND WEB · SIX-SECOND AREA DENIAL');
+    }
+    return true;
+  }
+  return {
+    activate,
+    reset() {
+      buff = field = null;
+      strikes = [];
+    },
+    incomingScale() {
+      if (buff?.id === 'aayla') return 0.65;
+      if (buff?.id === 'kiadi') return 0.8;
+      if (field?.id === 'luminara' && position().distanceTo(field.origin) <= 5) return 0.45;
+      return 1;
+    },
+    speedScale: () => (buff?.id === 'aayla' ? 1.3 : 1),
+    update(dt, working, moving) {
+      // The interaction lock suspends signature effects as well as activation.
+      if (working) return;
+      if (buff) {
+        const active = Math.min(dt, buff.time);
+        if (buff.id === 'kiadi') api.energy(7 * active);
+        if (buff.id === 'shaakti' && !moving) api.heal(5 * active);
+        buff.time -= dt;
+        if (buff.time <= 0) buff = null;
+      }
+      if (field) {
+        const active = Math.min(dt, field.time);
+        field.clock += active;
+        field.time -= dt;
+        while (field.clock >= 0.5) {
+          field.clock -= 0.5;
+          if (field.id === 'trench')
+            for (const e of api.enemies())
+              if (e.root.position.distanceTo(field.origin) <= 7 && visible(e, field.origin))
+                hit(e, 9, 0.6);
+          api.pulse(
+            field.origin.clone(),
+            cloneWarsById[field.id].color,
+            field.id === 'trench' ? 7 : 5
+          );
+        }
+        if (field.time <= 0) field = null;
+      }
+      for (const s of strikes) {
+        s.time -= dt;
+        if (s.time > 0) continue;
+        for (const e of api.enemies())
+          if (e.root.position.distanceTo(s.origin) <= 2.5 && visible(e, s.origin)) hit(e, 95, 0.4);
+        api.pulse(s.origin.clone(), '#ffb66d', 2.5);
+      }
+      strikes = strikes.filter((s) => s.time > 0);
+    },
+    snapshot: () => ({
+      buff: buff ? { ...buff } : null,
+      field: field ? { id: field.id, time: field.time } : null,
+      pending: strikes.length,
+    }),
+  };
+}

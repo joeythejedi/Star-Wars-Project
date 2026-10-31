@@ -1,3 +1,4 @@
+import { createCloneWarsAbilities } from './clone-wars-abilities.js';
 import { holdPrompt } from './interaction-prompt.js';
 import { recordBattleSquadLoss } from './battle-checkpoint-store.js';
 import { assertPlayerSession } from './player-saves.js';
@@ -964,6 +965,7 @@ function boot({
     for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
+    cloneWarsAbilities.reset();
     actor.chokeUntil = 0;
     roarTime = 0;
     actor.rallying = false;
@@ -1049,7 +1051,7 @@ function boot({
     } catch {}
     $('mission-title').textContent = `${mission.title}${completed ? ' · COMPLETED' : ''}`;
     $('mission-copy').textContent =
-      `${currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : `${mission.verb} at three marked locations${mission.mode === 'assault' ? `, then defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}` : ''}.`}${mission.deadline ? ' Sabotage must finish within four minutes.' : ''} Then extract to the gunship.${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
+      `${mission.briefing || currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : mission.mode === 'elimination' ? 'Defeat the marked hostiles, using the boss recovery windows when present.' : `${mission.verb} at three marked locations${mission.mode === 'assault' ? `, then defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}` : ''}.`}${mission.deadline ? ` Complete the operation within ${Math.round(mission.deadline / 60)} minutes.` : ''}${mission.boss ? ' Completing the playable phase preserves the stated story outcome.' : ' Then extract to the gunship.'}${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
     if (isStoryRequest) {
       const storyPath = heroChapters(hero),
         storyIndex = storyPath.findIndex((c) => c.id === storyChapter?.id);
@@ -2100,6 +2102,27 @@ function boot({
     effects.push({ mesh: object, life, max: life, size });
   }
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
+  const cloneWarsAbilities = createCloneWarsAbilities({
+    actor: () => actor,
+    enemies: () => enemies,
+    yaw: () => yaw,
+    forward: () => new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)),
+    clear: (a, b) =>
+      clearDamageLine(
+        a.clone().add(new THREE.Vector3(0, 1.4, 0)),
+        b.clone().add(new THREE.Vector3(0, 1.4, 0))
+      ),
+    damage: damageEnemy,
+    pulse,
+    notice: combatNotice,
+    heal: (amount) => {
+      hp = Math.min(maxHp, hp + amount);
+    },
+    energy: (amount) => {
+      energy = Math.min(100, energy + amount);
+    },
+    gunfire: (origin) => ambient.gunfire(origin),
+  });
   function damageEnemy(enemy, amount, options = {}) {
     if (enemy.dead) return;
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
@@ -2191,6 +2214,7 @@ function boot({
       combatNotice('ROCKET-BOOT EVASION');
       return 'absorbed';
     }
+    if (!bypassGuard && !keys.has('KeyF')) amount *= cloneWarsAbilities.incomingScale();
     if (hero === 'tarfful' && roarTime > 0 && !bypassGuard) amount *= 0.6;
     if (grievousDefense > 0) {
       combatNotice('WHIRLING DEFENSE · INVULNERABLE');
@@ -2563,6 +2587,7 @@ function boot({
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown * shipBonuses.cooldown;
     const origin = actor.root.position.clone();
+    if (cloneWarsAbilities.activate(hero)) return;
     if (hero === 'tarfful') {
       roarTime = 6;
       for (const enemy of enemies) {
@@ -4053,6 +4078,7 @@ function boot({
     let x = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
       z = (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0);
     const moving = Math.hypot(x, z);
+    cloneWarsAbilities.update(dt, working, moving);
     sprinting = !!(
       moving &&
       !working &&
@@ -4062,7 +4088,8 @@ function boot({
       reload <= 0 &&
       (keys.has('ShiftLeft') || keys.has('ShiftRight'))
     );
-    const targetSpeed = profile.speed * (aiming ? 0.53 : sprinting ? 1.55 : 1);
+    const targetSpeed =
+      profile.speed * cloneWarsAbilities.speedScale() * (aiming ? 0.53 : sprinting ? 1.55 : 1);
     locomotionSpeed = THREE.MathUtils.damp(
       locomotionSpeed,
       moving && !working ? targetSpeed : 0,

@@ -1,3 +1,4 @@
+import { cloneWarsLightIds, cloneWarsFleet } from './clone-wars-roster.js';
 import { assertPlayerSession } from './player-saves.js';
 import { chapters, getMission } from './campaign.js';
 import { freeplayURL } from './frontlines-campaign.js';
@@ -11,6 +12,7 @@ const browserStorage = () => {
   }
 };
 export const lightHeroes = new Set([
+  ...cloneWarsLightIds,
   'anakin',
   'obiwan',
   'ahsoka',
@@ -58,10 +60,10 @@ export const fleetStory = [
     next: 'Padmé carries the evidence into a diplomatic operation.',
   },
   {
-    chapter: 'story-padme-1',
+    chapter: 'story-padme-3',
     year: '21 BBY',
     title: 'Words behind the war',
-    text: 'Padmé investigates the supply trail without a lightsaber. These local operations connect an original fleet story around the established war.',
+    text: 'Padmé traces diverted war credits through Muunilinst without a lightsaber. These local operations connect an original fleet story around the established war.',
     next: 'Plo Koon leads the next rescue operation.',
   },
   {
@@ -216,6 +218,9 @@ export const darkFleetStory = [
     next: 'The shadow dossier is complete, from the alternate prologue to the Imperial fortress.',
   },
 ];
+// Append only: existing deck indices and completed-hero records retain their meaning.
+fleetStory.push(...cloneWarsFleet('light'));
+darkFleetStory.push(...cloneWarsFleet('dark'));
 export const fleetStories = { light: fleetStory, dark: darkFleetStory };
 function advancePastCompleted(story, side) {
   while (

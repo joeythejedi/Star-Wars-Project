@@ -73,6 +73,20 @@ export const storyBosses = {
     colour: '#8caec8',
   },
 };
+
+const archiveCommanders = {
+  'boss-dantooine': ['boss-tactical', 'Artillery coordinator DR-7', 880, 2.2, 20, '#ad92c9'],
+  'boss-maridun': ['boss-tactical', 'Refuge occupation overseer', 820, 2.8, 16, '#bbab76'],
+  'boss-moncala': ['boss-security', 'Pressure-lock enforcer', 1000, 2.7, 11, '#72adbb'],
+  'boss-mygeeto': ['boss-tactical', 'Interchange commander KX-4', 980, 2.3, 19, '#b6cdd3'],
+  'boss-catacombs': ['boss-security', 'Buried containment warden', 1050, 2.4, 10, '#a17d56'],
+  'boss-annex': ['boss-tactical', 'Hijacked instructor TX-8', 850, 2.9, 15, '#9bc3d4'],
+  'boss-basin': ['boss-tactical', 'Basin coordinator UT-3', 950, 2.4, 19, '#c49a62'],
+  'boss-florrum': ['boss-security', 'Escrow broker’s enforcer', 900, 3.3, 13, '#be8058'],
+};
+for (const [id, [pattern, name, hp, speed, stopRange, colour]] of Object.entries(archiveCommanders))
+  storyBosses[id] = { ...storyBosses[pattern], pattern, name, hp, speed, stopRange, colour };
+
 export const bossTactics = {
   'boss-grievous': 'CLIMB / POUNCE · Leave the amber landing ring; punish the recovery.',
   'boss-maul': 'DOUBLE SWEEP · Keep moving through the follow-up; counter after the final sweep.',
@@ -86,8 +100,19 @@ export const bossTactics = {
     'COMMAND BURST · Repair escorts arrive at half health; break their support first.',
   'boss-security': 'AREA DENIAL · Leave the marked blast zones, then close during the reload.',
 };
+for (const [id, c] of Object.entries(storyBosses))
+  if (c.pattern) bossTactics[id] = bossTactics[c.pattern];
 export function prepareBoss(enemy, id) {
   const c = storyBosses[id];
+  if (c.pattern) {
+    enemy.root.traverse((o) => {
+      if (o.isMesh && o.material?.color && !o.material.emissive?.getHex()) {
+        const old = o.material;
+        o.material = old.clone();
+        o.material.color.lerp(new THREE.Color(c.colour), 0.45);
+      }
+    });
+  }
   Object.assign(enemy, {
     variant: id,
     hp: c.hp,
@@ -141,7 +166,7 @@ function beginCast(enemy, aim, api, kind, duration, radius) {
   warning(api, enemy.castTarget, radius, duration, kind === 'storm' ? '#c19eff' : '#ffab66');
 }
 export function bossAttack(enemy, origin, aim, api) {
-  const id = enemy.variant;
+  const id = storyBosses[enemy.variant]?.pattern || enemy.variant;
   if (!storyBosses[id]) return false;
   if (enemy.castTime > 0 || enemy.recovery > 0) return true;
   enemy.attackCycle++;
@@ -187,7 +212,7 @@ function lightning(enemy, api, target) {
     api.harm(enemy.phaseTwo ? 33 : 25, enemy.root.position);
 }
 export function stepBoss(enemy, dt, api) {
-  const id = enemy.variant;
+  const id = storyBosses[enemy.variant]?.pattern || enemy.variant;
   if (!storyBosses[id]) return;
   enemy.recovery = Math.max(0, enemy.recovery - dt);
   enemy.castLock = enemy.castTime > 0 || enemy.recovery > 0;

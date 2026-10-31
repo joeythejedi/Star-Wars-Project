@@ -1,3 +1,4 @@
+import { cloneWarsCharacters } from '../clone-wars-roster.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -104,9 +105,10 @@ try {
   await send('Log.enable');
   await send('Network.enable');
   mkdirSync('browser-review', { recursive: true });
-  for (const [planet, width, height] of [
+  for (const [planet, width, height, character] of [
     ['utapau', 1366, 768],
     ['teth', 1440, 900],
+    ...cloneWarsCharacters.map((c, i) => [c.world, i % 2 ? 1440 : 1366, i % 2 ? 900 : 768, c.id]),
   ]) {
     await send('Emulation.setDeviceMetricsOverride', {
       width,
@@ -114,7 +116,11 @@ try {
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await send('Page.navigate', { url: `${baseURL}/geonosis.html?planet=${planet}&hero=rex` });
+    await send('Page.navigate', {
+      url: character
+        ? `${baseURL}/geonosis.html?practiceChapter=story-${character}-1`
+        : `${baseURL}/geonosis.html?planet=${planet}&hero=rex`,
+    });
     await waitFor(() =>
       evaluate(`
       !!document.getElementById('deploy')?.onclick &&

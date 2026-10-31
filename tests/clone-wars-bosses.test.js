@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { THREE } from '../frontlines-primitives.js';
+import { cloneWarsCharacters } from '../clone-wars-roster.js';
+import {
+  storyBosses,
+  bossTactics,
+  prepareBoss,
+  bossAttack,
+  stepBoss,
+} from '../frontlines-bosses.js';
+
+test('all ten finales retain warned attacks, recovery and a second phase, including local commander aliases', () => {
+  for (const c of cloneWarsCharacters) {
+    const enemy = { root: new THREE.Group() },
+      scene = new THREE.Scene(),
+      effects = [];
+    let fire = 0,
+      harm = 0,
+      spawn = 0;
+    prepareBoss(enemy, c.boss);
+    assert.equal(enemy.variant, c.boss);
+    assert(bossTactics[c.boss]);
+    const api = {
+      scene,
+      effects,
+      player: new THREE.Vector3(0, 0, -4),
+      pulse: () => {},
+      spawn: () => {
+        spawn++;
+      },
+      fire: () => {
+        fire++;
+      },
+      harm: () => {
+        harm++;
+      },
+      lineOfSight: () => true,
+      move: (root, x, z) => {
+        root.position.x += x;
+        root.position.z += z;
+      },
+      displacePlayer: () => {},
+    };
+    assert(bossAttack(enemy, enemy.root.position, api.player, api));
+    assert(enemy.castTime > 0.5);
+    assert(effects.length > 0);
+    assert.equal(fire + harm, 0, 'warning precedes attack');
+    enemy.hp = enemy.maxHp * 0.45;
+    stepBoss(enemy, 0.1, api);
+    assert(enemy.phaseTwo);
+    stepBoss(enemy, 2, api);
+    assert(enemy.recovery > 0 || enemy.castTime > 0);
+    if (storyBosses[c.boss].pattern === 'boss-tactical') assert.equal(spawn, 2);
+    assert(Number.isFinite(enemy.cooldown));
+  }
+});
