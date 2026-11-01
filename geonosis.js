@@ -1549,6 +1549,7 @@ function boot({
     recoil = 0;
     noticeTime = 0;
     yaw = layout.heading;
+    actor.root.rotation.y = yaw;
     pitch = 0.12;
     wave = 0;
     waveDelay = 2;
@@ -2134,6 +2135,11 @@ function boot({
       );
     }
     enemy.root.position.set(arrivalX, 0, arrivalZ);
+    if (enemy.duelHero)
+      enemy.root.rotation.y = Math.atan2(
+        arrivalX - actor.root.position.x,
+        arrivalZ - actor.root.position.z
+      );
     enemyTactics.prepare(enemy);
     equipEnemyReadability(enemy);
     if (tutorialLesson) {
