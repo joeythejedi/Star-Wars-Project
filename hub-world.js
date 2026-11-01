@@ -1,3 +1,4 @@
+import { clearCharacterDance, performanceDurations } from './character-dances.js';
 import { poseHomecoming } from './homecoming-poses.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { createActor, animateActor } from './geonosis-actors.js';
@@ -354,7 +355,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
   let time = 0,
     yaw = 0,
     performanceTime = 0,
-    result = null,
+    result = { won: false },
     currentNear = null,
     flight = null;
   const safe = (x, z) =>
@@ -406,6 +407,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
       )
     ) {
       result = null;
+      clearCharacterDance(actor);
       actor.body.position.y = 0;
       actor.body.rotation.set(0, 0, 0);
       if (actor.head) actor.head.rotation.x = 0;
@@ -414,9 +416,10 @@ export function createHubWorld(canvas, side, hero, onNear) {
     if (actor.weapon) actor.weapon.visible = false;
     if (actor.offhand) actor.offhand.visible = false;
     if (result) {
-      performanceTime += dt;
+      if (!blocked) performanceTime += dt;
       poseHomecoming(actor, hero, performanceTime, result.won);
-      if (performanceTime > 4) {
+      if (performanceTime >= performanceDurations[result.won ? 'victory' : 'arrival']) {
+        clearCharacterDance(actor);
         result = null;
         actor.body.position.y = 0;
         actor.body.rotation.set(0, 0, 0);
@@ -486,6 +489,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
       yaw += delta;
     },
     celebrate(last) {
+      clearCharacterDance(actor);
       result = last;
       performanceTime = 0;
     },

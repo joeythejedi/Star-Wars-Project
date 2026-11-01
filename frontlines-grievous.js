@@ -131,7 +131,7 @@ export function buildGrievous(scene) {
 
 export function animateGrievous(actor, time, moving, attacking, guarding) {
   actor.body.position.y = Math.abs(Math.sin(time * 9)) * 0.04 * Math.min(1, moving);
-  actor.body.rotation.x = 0.16;
+  actor.body.rotation.set(0.16, 0, 0);
   actor.legs.forEach(
     (leg, i) => (leg.rotation.x = Math.sin(time * 9 + i * Math.PI) * moving * 0.45)
   );

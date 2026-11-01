@@ -1,3 +1,5 @@
+import { getBossDifficulty } from './boss-battle-difficulty.js';
+import { isSaberHero } from './boss-battle-rules.js';
 import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
@@ -88,7 +90,7 @@ export function findDuelSpawn(origin, heading, floorAt, blocked, clear = () => t
 }
 export function prepareDuel(enemy, id) {
   const p = heroes[id],
-    melee = !!((p.force && (!p.weapon || p.weapon === 'saber')) || p.melee);
+    melee = isSaberHero(id);
   Object.assign(enemy, {
     duelHero: id,
     name: p.name,
@@ -109,6 +111,16 @@ export function prepareDuel(enemy, id) {
     telegraph: 0,
     rolling: false,
     duelMelee: melee,
+    moveClock: 0,
+    manoeuvre: 'rush',
+    motionSeed:
+      ([...id].reduce((n, c) => Math.imul(n, 31) + c.charCodeAt(0), 19) ^
+        Math.floor(Math.random() * 4294967296)) >>>
+      0,
+    specialClock: 12,
+    supportCalls: 0,
+    medkits: 2,
+    combo: 0,
     signatureClock: 5,
     duelCycle: 0,
     duelBuff: 0,
@@ -137,7 +149,21 @@ export function stepDuel(enemy, dt, api) {
     harm: (amount, ...rest) => baseHarm(amount * damageScale, ...rest),
     fire: (origin, aim, friendly, amount) => baseFire(origin, aim, friendly, amount * damageScale),
   };
-  const pace = { easy: 1.3, medium: 1.15, hard: 1, nightmare: 0.85 }[api.difficulty] || 1;
+  const rule = getBossDifficulty(api.difficulty),
+    pace = rule.pace;
+  const random = () => {
+    enemy.motionSeed = (Math.imul(enemy.motionSeed, 1664525) + 1013904223) >>> 0;
+    return api.random ? api.random() : enemy.motionSeed / 4294967296;
+  };
+  enemy.moveClock -= dt;
+  enemy.specialClock -= dt;
+  if (enemy.moveClock <= 0) {
+    enemy.moveClock = 0.55 + random() * 0.75;
+    const options = enemy.duelMelee
+      ? ['rush', 'rush', 'flank-left', 'flank-right', 'feint', 'burststep']
+      : ['flank-left', 'flank-right', 'retreat', 'burststep', 'advance'];
+    enemy.manoeuvre = options[Math.floor(random() * options.length)] || 'rush';
+  }
   enemy.recovery = Math.max(0, enemy.recovery - dt);
   enemy.duelBuff = Math.max(0, enemy.duelBuff - dt);
   if (enemy.duelHero === 'jango') {
@@ -181,14 +207,55 @@ export function stepDuel(enemy, dt, api) {
     if (f.time <= 0) enemy.duelField = null;
   }
   if (enemy.castTime > 0) {
+    if (enemy.castKind === 'medkit' && enemy.hp < enemy.healStartHp) {
+      enemy.castTime = 0;
+      enemy.recovery = 0.8;
+      enemy.castLock = true;
+      api.notice('MEDKIT INTERRUPTED');
+      return 0;
+    }
+    if (enemy.castKind === 'strike' && distance > 2.2) {
+      const d = api.direction;
+      api.move(enemy.root, d.x * dt * 3.5, d.z * dt * 3.5);
+    } else if (enemy.castKind === 'shot' && !['sniper', 'lightning'].includes(profile.weapon)) {
+      const d = api.direction,
+        side = enemy.manoeuvre === 'flank-left' ? -1 : 1;
+      api.move(enemy.root, d.z * side * dt * 2, -d.x * side * dt * 2);
+    }
+
     enemy.castTime = Math.max(0, enemy.castTime - dt);
     enemy.castLock = true;
     enemy.duelGuard = false;
     if (enemy.castTime === 0) resolve();
-    return 0;
+    return enemy.castKind === 'strike' || enemy.castKind === 'shot' ? 0.8 : 0;
   }
   enemy.castLock = enemy.recovery > 0;
   if (enemy.castLock || enemy.stun > 0) return 0;
+  if (enemy.specialClock <= 0) {
+    enemy.specialClock = 9 + random() * 9;
+    if (
+      enemy.hp < enemy.maxHp * 0.6 &&
+      enemy.medkits > 0 &&
+      random() < rule.heal &&
+      !['yoda', 'shaakti', 'bossk', 'plagueis'].includes(enemy.duelHero)
+    ) {
+      enemy.medkits--;
+      enemy.healStartHp = enemy.hp;
+      begin('medkit', 2, 2.2, 'Field treatment · hit to interrupt');
+      return 0;
+    }
+    if (
+      rule.support > 0 &&
+      enemy.supportCalls < 2 &&
+      api.supportCount &&
+      api.supportCount() < rule.support &&
+      random() < 0.65
+    ) {
+      enemy.supportCalls++;
+      begin('support', 3, 1.6, 'Calling weaker support troops');
+      return 0;
+    }
+  }
   const [signature, range, radius] = duelSignatures[enemy.duelHero];
   if (enemy.signatureClock <= 0 && distance <= range + 2 && clear()) {
     enemy.signatureClock = Math.max(6, profile.cooldown || 12) * (enemy.phaseTwo ? 0.8 : 1);
@@ -199,32 +266,46 @@ export function stepDuel(enemy, dt, api) {
     begin(
       enemy.duelMelee ? 'strike' : 'shot',
       enemy.duelMelee ? 3.2 : 1.8,
-      (enemy.duelMelee ? 0.65 : 0.85) * pace,
+      Math.max(
+        enemy.duelMelee ? 0.22 : 0.25,
+        (enemy.duelMelee
+          ? profile.swing * 0.95
+          : profile.weapon === 'sniper'
+            ? 0.85
+            : Math.max(0.22, profile.swing * 1.35)) * pace
+      ),
       enemy.duelMelee ? 'Saber strike' : 'Aimed shot'
     );
     return 0;
   }
   let direction = api.direction.clone(),
-    moving = 0;
-  if (enemy.duelMelee || distance > 19 || !clear()) {
-    if (distance > (enemy.duelMelee ? 2.6 : 13) || !clear()) moving = 1;
-  } else if (distance < 9) {
-    direction.multiplyScalar(-1);
     moving = 1;
-  } else {
-    direction.set(direction.z, 0, -direction.x).multiplyScalar(enemy.duelCycle % 2 ? 1 : -1);
-    moving = 0.55;
+  const forward = direction.clone(),
+    side = enemy.manoeuvre === 'flank-left' ? -1 : 1;
+  if (distance > (enemy.duelMelee ? 7 : 25) || !clear()) {
+    /* close gaps and blocked firing lanes */
+  } else if (distance < (enemy.duelMelee ? 2.3 : 8) || enemy.manoeuvre === 'retreat')
+    direction.multiplyScalar(-1);
+  else if (enemy.manoeuvre.startsWith('flank'))
+    direction
+      .set(forward.z * side + forward.x * 0.35, 0, -forward.x * side + forward.z * 0.35)
+      .normalize();
+  else if (enemy.manoeuvre === 'feint')
+    direction.set(forward.z, 0, -forward.x).multiplyScalar(enemy.duelCycle % 2 ? 1 : -1);
+  if (api.dangers) {
+    const warning = api.dangers().find((w) => position.distanceTo(w.point) < w.radius + 2);
+    if (warning) direction.copy(position).sub(warning.point).setY(0).normalize();
   }
-  if (moving) {
-    const before = position.clone();
-    api.move(
-      enemy.root,
-      direction.x * dt * Math.min(6, profile.speed || 6) * moving,
-      direction.z * dt * Math.min(6, profile.speed || 6) * moving
-    );
-    if (enemy.duelHero === 'bossk' && enemy.duelBuff > 0 && position.distanceTo(before) > 0.001)
-      enemy.hp = Math.min(enemy.maxHp, enemy.hp + dt * 6);
+  const before = position.clone(),
+    sprint = enemy.manoeuvre === 'burststep' ? 1.65 : enemy.manoeuvre === 'rush' ? 1.25 : 1;
+  const speed = Math.min(8.5, (profile.speed || 6) * rule.speed * sprint);
+  api.move(enemy.root, direction.x * dt * speed, direction.z * dt * speed);
+  if (position.distanceTo(before) < 0.001) {
+    enemy.moveClock = 0;
+    api.move(enemy.root, forward.z * side * dt * speed, -forward.x * side * dt * speed);
   }
+  if (enemy.duelHero === 'bossk' && enemy.duelBuff > 0 && position.distanceTo(before) > 0.001)
+    enemy.hp = Math.min(enemy.maxHp, enemy.hp + dt * 6);
   return moving;
   function begin(kind, radius, duration, label) {
     enemy.duelCycle++;
@@ -233,6 +314,13 @@ export function stepDuel(enemy, dt, api) {
     enemy.castTime = duration;
     enemy.castDuration = duration;
     enemy.castTarget = player.clone();
+    if (kind === 'salvo')
+      api.rocket?.(
+        position.clone().add(api.vector(0, 1.5, 0)),
+        enemy.castTarget.clone(),
+        duration,
+        false
+      );
     enemy.castOrigin = position.clone();
     enemy.castRadius = radius;
     enemy.castLock = true;
@@ -252,12 +340,20 @@ export function stepDuel(enemy, dt, api) {
       'feint',
       'decoy',
       'premonition',
+      'medkit',
+      'support',
     ].includes(kind);
     api.warning(
       self ? position : enemy.castTarget,
       radius,
       duration,
-      kind === 'strike' ? '#ffc37b' : profile.color
+      kind === 'strike'
+        ? '#ffc37b'
+        : kind === 'medkit'
+          ? '#8de6b5'
+          : kind === 'support'
+            ? '#90caff'
+            : profile.color
     );
   }
   function resolve() {
@@ -271,15 +367,75 @@ export function stepDuel(enemy, dt, api) {
         position.clone().add(api.vector(0, 1.4, 0)),
         target.clone().add(api.vector(0, 1.2, 0))
       );
-    if (kind === 'shot')
+    if (['lightning', 'ion', 'shatter'].includes(kind))
+      api.beam?.(
+        position.clone().add(api.vector(0, 1.5, 0)),
+        target.clone().add(api.vector(0, 1.2, 0)),
+        profile.color
+      );
+    if (kind === 'medkit') {
+      enemy.hp = Math.min(enemy.maxHp, enemy.hp + enemy.maxHp * 0.12);
+      api.notice('FIELD TREATMENT COMPLETE');
+    } else if (kind === 'support') {
+      const republic = [
+        'anakin',
+        'obiwan',
+        'ahsoka',
+        'yoda',
+        'plo',
+        'padme',
+        'rex',
+        'tarfful',
+        'mace',
+        'aayla',
+        'kit',
+        'kiadi',
+        'luminara',
+        'shaakti',
+        'cody',
+        'quinlan',
+        'gallia',
+        'saesee',
+        'wolffe',
+        'echo',
+      ].includes(enemy.duelHero);
+      const count = Math.min(2, Math.max(0, rule.support - (api.supportCount?.() || 0)));
+      for (let i = 0; i < count; i++) {
+        const u = api.spawn?.(
+          position.x + (i ? 4 : -4),
+          position.z + 6,
+          republic ? 'clone-trooper' : 'droid'
+        );
+        if (u) {
+          u.bossSupport = true;
+          u.hp = u.maxHp = Math.min(65, u.maxHp);
+          u.cooldown = 1.6;
+        }
+      }
+    } else if (kind === 'shot' && profile.weapon === 'lightning') {
+      api.beam?.(
+        position.clone().add(api.vector(0, 1.5, 0)),
+        target.clone().add(api.vector(0, 1.2, 0)),
+        profile.color
+      );
+      if (marked(2.2)) api.harm(profile.damage * 0.22 * power, position);
+    } else if (kind === 'shot')
       api.fire(
         position.clone().add(api.vector(0, 1.5, 0)),
         target.clone().add(api.vector(0, 1.1, 0)),
         false,
-        14 * power
+        Math.max(9, profile.damage * 0.4) * power
       );
     else if (kind === 'strike') {
-      if (nearby(3.5)) api.harm(18 * power, position);
+      const yaw = enemy.root.rotation?.y;
+      const facing =
+        yaw === undefined ||
+        player
+          .clone()
+          .sub(position)
+          .normalize()
+          .dot(api.vector(-Math.sin(yaw), 0, -Math.cos(yaw))) > 0.15;
+      if (nearby(3.5) && facing) api.harm(profile.damage * 0.38 * power, position);
     } else if (
       [
         'ward',
@@ -352,6 +508,7 @@ export function stepDuel(enemy, dt, api) {
         position,
         kind === 'grenade' || kind === 'salvo'
       );
+    if (kind === 'salvo') api.explosion?.(target.clone());
     api.pulse(
       ['slam', 'spin', 'flame', 'roar', 'ward', 'reserve', 'heal', 'push'].includes(kind)
         ? position.clone()
@@ -365,8 +522,22 @@ export function stepDuel(enemy, dt, api) {
       return;
     }
     enemy.duelFollow = 0;
-    enemy.recovery = (kind === 'strike' ? 1.05 : 1.65) * pace;
-    enemy.cooldown = enemy.recovery + (enemy.phaseTwo ? 0.3 : 0.7);
+    enemy.combo = kind === 'strike' ? enemy.combo + 1 : 0;
+    const opening = kind === 'strike' && enemy.combo >= 3;
+    if (opening) enemy.combo = 0;
+    enemy.recovery =
+      (kind === 'strike'
+        ? opening
+          ? 1.1
+          : Math.max(0.16, profile.swing * 0.65)
+        : kind === 'shot'
+          ? 0.18
+          : 1.15) * pace;
+    enemy.cooldown =
+      enemy.recovery +
+      (kind === 'strike' || kind === 'shot'
+        ? Math.max(0.08, profile.swing * 0.5 * rule.cadence)
+        : 0.35);
     enemy.castLock = true;
   }
 }

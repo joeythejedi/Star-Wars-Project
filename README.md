@@ -2,9 +2,13 @@
 
 A laptop-first Star Wars action game centred on the Clone Wars, with forty heroes, 160 main story missions and 52 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
+## Character preparations and victory dances
+
+All forty characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all eighty routines](docs/character-performances.md).
+
 ## Boss Battle aboard both ships
 
-Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with warned signatures, second phases, a fight scoreboard, quick rematches and separate matchup records. Story progress and fleet credits are untouched. Open Boss Battle at the orange simulator station on either ship; walk up and press F. See [the mode guide](docs/boss-battle.md).
+Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with quicker character-based attacks, erratic movement, interruptible healing, weaker support troops, ten difficulty tiers, weapon-filtered random choices and optional Volatile/Chaos arenas. Portrait scores, quick rematches and separate matchup records remain available. Story progress and fleet credits are untouched. Open Boss Battle at the orange simulator station on either ship; walk up and press F. See [the mode guide](docs/boss-battle.md).
 
 ## Forty-character story roster
 

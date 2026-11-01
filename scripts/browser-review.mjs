@@ -297,9 +297,11 @@ try {
   );
   await send('Page.navigate', { url: `${baseURL}/hub.html?panel=bossBattle` });
   await waitFor(() => evaluate('!!document.getElementById("boss-hero")'));
-  assert.equal(await evaluate('document.getElementById("boss-hero").options.length'), 41);
-  assert.equal(await evaluate('document.getElementById("boss-enemy").options.length'), 41);
+  assert.equal(await evaluate('document.getElementById("boss-hero").options.length'), 43);
+  assert.equal(await evaluate('document.getElementById("boss-enemy").options.length'), 43);
   assert.equal(await evaluate('document.getElementById("boss-planet").options.length'), 53);
+  assert.equal(await evaluate('document.getElementById("boss-difficulty").options.length'), 11);
+  assert.equal(await evaluate('document.getElementById("boss-arena").options.length'), 4);
   const duelHero = batch === 'continuation' ? 'echo' : 'anakin';
   const duelEnemy = batch === 'continuation' ? 'bossk' : 'maul';
   await send('Page.navigate', {

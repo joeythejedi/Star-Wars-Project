@@ -1,3 +1,9 @@
+import {
+  poseCharacterDance,
+  clearCharacterDance,
+  performanceDurations,
+  characterDances,
+} from './character-dances.js';
 import { THREE, material, box } from './frontlines-primitives.js';
 import { buildRepublicGunship } from './fleet-models.js';
 import { animateActor } from './geonosis-actors.js';
@@ -19,7 +25,10 @@ export function createMissionEnding(scene, camera, planet, terrain, api) {
     boarding = [],
     anchor = null,
     starts = [],
-    exterior = false;
+    exterior = false,
+    winner = null,
+    victoryClock = 0,
+    duel = false;
   function buildCraft(separatist) {
     const root = new THREE.Group();
     root.name = 'extraction-transport';
@@ -60,6 +69,8 @@ export function createMissionEnding(scene, camera, planet, terrain, api) {
     if (!active) return;
     active = false;
     panel.hidden = true;
+    if (winner) clearCharacterDance(winner);
+    winner = null;
     clearCraft();
     api.done();
   }
@@ -67,6 +78,8 @@ export function createMissionEnding(scene, camera, planet, terrain, api) {
   function reset() {
     active = false;
     panel.hidden = true;
+    if (winner) clearCharacterDance(winner);
+    winner = null;
     clearCraft();
     boarding.forEach((u, i) => {
       u.root.visible = starts[i].visible;
@@ -76,10 +89,13 @@ export function createMissionEnding(scene, camera, planet, terrain, api) {
     starts = [];
     exterior = false;
   }
-  function start({ allies, civilians, player, separatist, shutdown }) {
+  function start({ allies, civilians, player, separatist, shutdown, duel: duelOnly = false }) {
     reset();
     active = true;
     time = 0;
+    victoryClock = 0;
+    winner = player;
+    duel = duelOnly;
     anchor = player.root.position.clone();
     const locals = civilians.filter((c) => c.helped && c.root.visible);
     boarding = [player, ...allies.filter((a) => !a.down), ...locals].filter(
@@ -98,6 +114,16 @@ export function createMissionEnding(scene, camera, planet, terrain, api) {
       .filter(Boolean)
       .join(' ');
     panel.hidden = false;
+    if (duel) {
+      panel.querySelector('.eyebrow').textContent = 'BOSS BATTLE / VICTORY';
+      panel.querySelector('h2').textContent =
+        characterDances[player.kind]?.victory.name || 'Victory';
+      panel.querySelector('.ending-copy').textContent =
+        'Opponent defeated. Your result is already recorded.';
+      return;
+    }
+    panel.querySelector('h2').textContent =
+      characterDances[player.kind]?.victory.name || 'Objective secured';
     craft = buildCraft(separatist);
     if (!indoor) {
       scene.add(craft);
@@ -119,6 +145,25 @@ export function createMissionEnding(scene, camera, planet, terrain, api) {
   }
   function update(dt) {
     if (!active) return;
+    if (winner && victoryClock < performanceDurations.victory) {
+      victoryClock = Math.min(performanceDurations.victory, victoryClock + dt);
+      poseCharacterDance(winner, winner.kind, 'victory', victoryClock);
+      const desired = anchor.clone().add(new THREE.Vector3(4.5, 2.8, -5));
+      const target = anchor.clone().add(new THREE.Vector3(0, 1.3, 0));
+      api.camera(target, desired);
+      camera.position.lerp(desired, Math.min(1, dt * 5));
+      camera.lookAt(target);
+      if (victoryClock >= performanceDurations.victory) {
+        clearCharacterDance(winner);
+        winner = null;
+        if (!duel)
+          panel.querySelector('h2').textContent = indoor
+            ? 'Position secured · evacuating'
+            : 'Board the extraction transport';
+        if (duel) skip();
+      }
+      return;
+    }
     time += dt;
     if (!exterior && time > 4) departure();
     if (exterior) {

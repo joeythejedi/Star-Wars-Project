@@ -158,6 +158,7 @@ export function dressReinforcementHero(kind, head, body, arms, weapon, offhand) 
       const arm = new THREE.Group();
       body.add(arm);
       arm.position.set(s * 0.36, 1.42, 0.06);
+      arm.userData.performanceLimb = s < 0 ? 0 : 1;
       tube(
         arm,
         cloth,
@@ -271,17 +272,21 @@ export function dressReinforcementHero(kind, head, body, arms, weapon, offhand) 
       depthWrite: false,
     });
     for (const s of [-1, 1]) {
-      const w = oval(body, wing, [0.38, 0.83, 0.025], [s * 0.4, 1.61, 0.33]);
-      w.rotation.z = s * 0.25;
+      const pivot = new THREE.Group();
+      body.add(pivot);
+      pivot.position.set(s * 0.4, 1.61, 0.33);
+      pivot.rotation.z = s * 0.25;
+      pivot.userData.performanceWing = s;
+      const w = oval(pivot, wing, [0.38, 0.83, 0.025], [0, 0, 0]);
       w.userData.noCombatCollision = true;
       for (let i = 0; i < 3; i++)
         tube(
-          body,
+          pivot,
           material('#7e7055'),
           [
-            [s * 0.1, 1.05, 0.3],
-            [s * (0.35 + i * 0.08), 1.8, 0.35],
-            [s * 0.48, 2.35 - i * 0.17, 0.34],
+            [-s * 0.3, -0.56, -0.03],
+            [s * (-0.05 + i * 0.08), 0.19, 0.02],
+            [s * 0.08, 0.74 - i * 0.17, 0.01],
           ],
           0.012
         );

@@ -1,3 +1,12 @@
+import { createBossArena } from './boss-battle-arena.js';
+import { createCodyRocket, stepCodyRocket, createCodyExplosion } from './cody-rocket.js';
+import { bossDifficulties, getBossDifficulty } from './boss-battle-difficulty.js';
+import { isSaberHero } from './boss-battle-rules.js';
+import {
+  poseCharacterDance,
+  clearCharacterDance,
+  performanceDurations,
+} from './character-dances.js';
 import { dressDuelArena, duelThrow } from './boss-battle-presentation.js';
 import {
   readBossBattle,
@@ -191,6 +200,12 @@ function boot({
   const tacticalMap = createTacticalMap($('map-canvas'), terrain, obstacles);
   const navigator = createNavigator(terrain.floorAt, blocked);
   const hazards = createHazards(scene, currentPlanet, terrain);
+  const bossArena = bossBattle
+    ? createBossArena(scene, currentPlanet, terrain, bossBattle.arena, {
+        harm,
+        damage: damageEnemy,
+      })
+    : null;
   const worldFeatures = createWorldFeatures(scene, currentPlanet, terrain, obstacles, gates);
   tacticalMap.setLandmarks(worldFeatures.features);
   const keys = new Set(),
@@ -292,13 +307,13 @@ function boot({
   try {
     savedBattleDifficulty = localStorage.getItem('outer-rim-3d-difficulty') || '';
   } catch {}
-  difficulty = getBattleDifficulty(
+  difficulty = (bossBattle ? getBossDifficulty : getBattleDifficulty)(
     battleParams.get('combatDifficulty') ||
       savedBattleDifficulty ||
       (isStoryRequest ? storyState?.progress?.difficulty : battleParams.get('difficulty')) ||
       'hard'
   );
-  $('combat-difficulty').innerHTML = battleDifficulties
+  $('combat-difficulty').innerHTML = (bossBattle ? bossDifficulties : battleDifficulties)
     .map((d) => `<option value="${d.id}">${d.name}</option>`)
     .join('');
   $('combat-difficulty').value = difficulty.id;
@@ -307,7 +322,9 @@ function boot({
       `${difficulty.description}. Applies to 3D combat; campaign lives stay as selected.`;
   }
   $('combat-difficulty').onchange = () => {
-    difficulty = getBattleDifficulty($('combat-difficulty').value);
+    difficulty = (bossBattle ? getBossDifficulty : getBattleDifficulty)(
+      $('combat-difficulty').value
+    );
     try {
       localStorage.setItem('outer-rim-3d-difficulty', difficulty.id);
     } catch {}
@@ -990,6 +1007,8 @@ function boot({
     for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
+    clearCharacterDance(actor);
+    for (const e of enemies) clearCharacterDance(e);
     cloneWarsAbilities.reset();
     actor.chokeUntil = 0;
     roarTime = 0;
@@ -1091,7 +1110,7 @@ function boot({
       $('enemy-intel').textContent =
         `${heroes[bossBattle.enemy].name}: ${heroes[bossBattle.enemy].style}. Signature: ${heroes[bossBattle.enemy].ability}. Move clear of the warnings and attack during recovery.`;
       $('mission-copy').textContent =
-        `${mission.title}. ${difficulty.name} difficulty. Best of ${bossBattle.rounds}. Both fighters reset between rounds. Hazards are disabled; open edges remain fatal.`;
+        `${mission.title}. ${difficulty.name} difficulty. Best of ${bossBattle.rounds}. Both fighters reset between rounds. ${bossBattle.arena === 'calm' ? 'Classic arena' : bossBattle.arena + ' arena hazards'}. Open edges remain fatal.`;
     }
     let completed = false;
     try {
@@ -1104,7 +1123,7 @@ function boot({
       `${mission.briefing || currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : mission.mode === 'elimination' ? 'Defeat the marked hostiles, using the boss recovery windows when present.' : `${mission.verb} at three marked locations${mission.mode === 'assault' ? `, then defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}` : ''}.`}${mission.deadline ? ` Complete the operation within ${Math.round(mission.deadline / 60)} minutes.` : ''}${mission.boss ? ' Completing the playable phase preserves the stated story outcome.' : ' Then extract to the gunship.'}${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
     if (bossBattle)
       $('mission-copy').textContent =
-        `${mission.title}. ${difficulty.name} difficulty. Best of ${bossBattle.rounds}. Both fighters reset between rounds. Hazards are disabled; open edges remain fatal.`;
+        `${mission.title}. ${difficulty.name} difficulty. Best of ${bossBattle.rounds}. Both fighters reset between rounds. ${bossBattle.arena === 'calm' ? 'Classic arena' : bossBattle.arena + ' arena hazards'}. Open edges remain fatal.`;
     if (isStoryRequest) {
       const storyPath = heroChapters(hero),
         storyIndex = storyPath.findIndex((c) => c.id === storyChapter?.id);
@@ -1441,7 +1460,7 @@ function boot({
     if (bossBattle) {
       if (duelMatch.snapshot().complete) duelMatch.reset();
       duelMatch.start();
-      duelCountdown = 3;
+      duelCountdown = performanceDurations.arrival;
     }
     const saved = fromCheckpoint === true ? checkpoint : null;
     if (!saved && !bossBattle) {
@@ -1501,6 +1520,7 @@ function boot({
     beaconChallengeComplete = false;
     navigator.clear();
     hazards.reset();
+    bossArena?.reset();
     worldFeatures.reset();
     tacticalMap.refresh();
     fieldWard = powerBoost = concealment = lureTime = shelterTime = 0;
@@ -1616,11 +1636,12 @@ function boot({
       uplink.visible = false;
     }
     if (saved) restoreCheckpoint(saved);
-    if (!saved && !bossBattle && !tutorialLesson && !foundry.enabled) {
+    if (!saved && !bossBattle) {
       $('hud').hidden = true;
       sortie.openingVisible(false);
       arrivalScene.start({
         hero: actor,
+        preparationOnly: !!tutorialLesson || foundry.enabled,
         allies: squad.members,
         title: squadOperation.active ? squadOperation.title : mission.title,
         separatist:
@@ -2119,7 +2140,7 @@ function boot({
       enemy.hp = Math.min(enemy.hp, enemy.objectiveBoss ? 420 : 55);
       enemy.training = true;
     }
-    enemy.hp *= difficulty.enemyHealth;
+    enemy.hp *= bossBattle && !enemy.duelHero ? 0.65 : difficulty.enemyHealth;
     enemy.maxHp = enemy.hp;
     enemy.cooldown = 1 + Math.random();
     enemies.push(enemy);
@@ -2203,6 +2224,14 @@ function boot({
         b.clone().add(new THREE.Vector3(0, 1.4, 0))
       ),
     damage: damageEnemy,
+    rocket: (target, life) => {
+      actor.root.updateMatrixWorld(true);
+      const origin = actor.weapon
+        ? actor.weapon.getWorldPosition(new THREE.Vector3())
+        : actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+      effects.push(createCodyRocket(scene, origin, target, life));
+    },
+    explosion: (point) => effects.push(createCodyExplosion(scene, point)),
     exert: (amount) => {
       hp = Math.max(1, hp - amount);
     },
@@ -3325,7 +3354,13 @@ function boot({
           Math.sin(facingYaw - enemy.root.rotation.y),
           Math.cos(facingYaw - enemy.root.rotation.y)
         );
-        const rate = enemy.variant === 'boss-maul' ? 5 : 2.6;
+        const rate = enemy.duelHero
+          ? enemy.duelMelee
+            ? 6
+            : 4
+          : enemy.variant === 'boss-maul'
+            ? 5
+            : 2.6;
         enemy.root.rotation.y += THREE.MathUtils.clamp(turn, -rate * dt, rate * dt);
       } else enemy.root.rotation.y = facingYaw;
       if (enemy.stun > 0) {
@@ -3400,6 +3435,19 @@ function boot({
       if (bossBattle && enemy.duelHero) {
         const moving = stepDuel(enemy, dt, {
           ...variantAPI,
+          dangers: () => bossArena?.dangers() || [],
+          supportCount: () => enemies.filter((e) => !e.dead && !e.duelHero).length,
+          rocket: (origin, target, life, freeze) =>
+            effects.push(createCodyRocket(scene, origin, target, life, freeze)),
+          explosion: (point) => effects.push(createCodyExplosion(scene, point)),
+          beam: (origin, target, color) => {
+            const beam = new THREE.Line(
+              new THREE.BufferGeometry().setFromPoints([origin, target]),
+              new THREE.LineBasicMaterial({ color, transparent: true, opacity: 1 })
+            );
+            scene.add(beam);
+            effects.push({ mesh: beam, life: 0.15, max: 0.15, fixed: true, size: 1 });
+          },
           difficulty: difficulty.id,
           direction: delta,
           vector: (x, y, z) => new THREE.Vector3(x, y, z),
@@ -3424,7 +3472,11 @@ function boot({
             effects.push({ mesh: ring, life, max: life, size: 1, warning: true });
           },
         });
-        animateActor(enemy, time, moving, enemy.castTime > 0 ? 0.65 : 0, enemy.duelGuard);
+        const progress =
+          enemy.castTime > 0 ? Math.max(0.01, 1 - enemy.castTime / enemy.castDuration) : 0;
+        animateActor(enemy, time, moving, progress, enemy.duelGuard);
+        if (enemy.duelMelee && enemy.castKind === 'strike')
+          applyCombatPose(enemy, progress, enemy.duelGuard);
         continue;
       }
       stepEnemyVariant(enemy, dt, variantAPI);
@@ -3788,8 +3840,11 @@ function boot({
       $('objective').textContent = `Defeat ${heroes[bossBattle.enemy].name}`;
       $('status').textContent =
         `${currentPlanet.name} · ${difficulty.name} · No extraction required`;
-      $('prompt').textContent = 'T · focus opponent · watch for recovery windows';
-      if (enemies.length && enemies.every((e) => e.dead)) finish(true, 'Opponent defeated.');
+      $('prompt').textContent = isSaberHero(hero)
+        ? 'T · focus opponent · watch for recovery windows'
+        : 'Keep moving · aim for recovery windows';
+      if (enemies.some((e) => e.duelHero) && enemies.filter((e) => e.duelHero).every((e) => e.dead))
+        finish(true, 'Opponent defeated.');
       return;
     }
     if (squadOperation.update(dt, actor.root.position, keys.has('KeyF'))) return;
@@ -4092,6 +4147,20 @@ function boot({
       duelBanner.hidden = duelCountdown === 0;
       keys.clear();
       mouseDown = aiming = false;
+      poseCharacterDance(actor, hero, 'arrival', performanceDurations.arrival - duelCountdown);
+      for (const e of enemies) {
+        if (e.duelHero)
+          poseCharacterDance(
+            e,
+            e.duelHero,
+            'arrival',
+            performanceDurations.arrival - duelCountdown
+          );
+      }
+      if (duelCountdown === 0) {
+        clearCharacterDance(actor);
+        for (const e of enemies) clearCharacterDance(e);
+      }
       updateCamera(dt);
       return;
     }
@@ -4374,6 +4443,8 @@ function boot({
     reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
     updateEnemies(dt);
     updateBolts(dt);
+    if (bossArena && state === 'playing')
+      $('hazard-status').textContent = bossArena.update(dt, actor.root.position, enemies);
     const revivingSquadmate = !!squadPrompt && working;
     if (revivingSquadmate) keys.delete('KeyF');
     updateMission(dt);
@@ -4496,7 +4567,7 @@ function boot({
       uplink,
       mission.mode,
       readyToExtract(),
-      hazards.markers(),
+      bossArena ? bossArena.markers() : hazards.markers(),
       squad.members
     );
     const activeBoss = enemies.find((e) => e.objectiveBoss && !e.dead);
@@ -4586,11 +4657,12 @@ function boot({
       planet: currentPlanet.id,
       difficulty: difficulty.id,
       rounds: bossBattle.rounds,
+      arena: bossBattle.arena,
       hub: hubSide || 'light',
     };
   }
   function duelMenuURL() {
-    return `hub.html?${new URLSearchParams({ panel: 'bossBattle', side: hubSide || 'light', hero, enemy: bossBattle.enemy, planet: currentPlanet.id, difficulty: difficulty.id, rounds: String(bossBattle.rounds) })}`;
+    return `hub.html?${new URLSearchParams({ panel: 'bossBattle', side: hubSide || 'light', hero, enemy: bossBattle.enemy, planet: currentPlanet.id, difficulty: difficulty.id, rounds: String(bossBattle.rounds), arena: bossBattle.arena })}`;
   }
   function updateDuelHUD() {
     const score = duelMatch.snapshot();
@@ -4663,6 +4735,10 @@ function boot({
         $('result-copy').textContent += ` Record not saved: ${error.message}`;
       }
     }
+    if (won) {
+      $('result').hidden = true;
+      missionEnding.start({ player: actor, allies: [], civilians: [], duel: true });
+    }
   }
   const missionHUD = createMissionHUD();
   const encounterHealth = createEncounterHealthHUD($('hud'));
@@ -4686,7 +4762,15 @@ function boot({
       for (let i = effects.length - 1; i >= 0; i--) {
         const effect = effects[i];
         effect.life -= dt;
-        if (effect.duelThrow) {
+        if (effect.codyRocket) {
+          if (effect.freezeOnInteract && keys.has('KeyF')) effect.life += dt;
+          stepCodyRocket(effect);
+        } else if (effect.codyExplosion) {
+          effect.mesh.scale.setScalar(0.3 + (1 - effect.life / effect.max) * 2.2);
+          effect.mesh.traverse((o) => {
+            if (o.material) o.material.opacity = Math.max(0, effect.life / effect.max) * 0.85;
+          });
+        } else if (effect.duelThrow) {
           const t = 1 - effect.life / effect.max;
           effect.mesh.position.lerpVectors(effect.origin, effect.target, Math.sin(Math.PI * t));
           effect.mesh.rotation.z += dt * 24;

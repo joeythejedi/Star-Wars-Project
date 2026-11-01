@@ -19,7 +19,7 @@ test('duel choices resolve independently, allow explicit mirrors and retain dist
   );
   assert.notEqual(c.hero, c.enemy);
   assert.equal(c.planet, 'mustafar');
-  assert.equal(c.difficulty, 'easy');
+  assert.equal(c.difficulty, 'training');
   const mirror = resolveBossBattle(
     { hero: 'vader', enemy: 'vader', planet: 'vader-fortress', difficulty: 'nightmare', rounds: 5 },
     maps

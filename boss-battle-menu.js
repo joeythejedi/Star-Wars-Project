@@ -1,7 +1,8 @@
 import { createLayout } from './frontlines-layout.js';
 import { heroes } from './frontlines-heroes.js';
 import { planets } from './frontlines-content.js';
-import { battleDifficulties } from './frontlines-difficulty.js';
+import { bossDifficulties, getBossDifficulty } from './boss-battle-difficulty.js';
+import { randomFighterChoices } from './boss-battle-rules.js';
 import {
   resolveBossBattle,
   bossBattleURL,
@@ -44,10 +45,10 @@ export function renderBossBattleMenu(parent, side) {
   add(
     'hero',
     'YOUR CHARACTER',
-    [['random', 'Random character'], ...roster],
+    [...randomFighterChoices, ...roster],
     side === 'light' ? 'anakin' : 'maul'
   );
-  add('enemy', 'AI OPPONENT', [['random', 'Random opponent'], ...roster], 'random');
+  add('enemy', 'AI OPPONENT', [...randomFighterChoices, ...roster], 'random');
   add(
     'planet',
     'BATTLE MAP',
@@ -63,8 +64,19 @@ export function renderBossBattleMenu(parent, side) {
   add(
     'difficulty',
     'DIFFICULTY',
-    [['random', 'Random difficulty'], ...battleDifficulties.map((d) => [d.id, d.name])],
+    [['random', 'Random difficulty'], ...bossDifficulties.map((d) => [d.id, d.name])],
     'medium'
+  );
+  add(
+    'arena',
+    'ARENA INTENSITY',
+    [
+      ['calm', 'Classic arena'],
+      ['volatile', 'Volatile · themed hazards'],
+      ['chaos', 'Chaos · overlapping hazards'],
+      ['random', 'Random intensity'],
+    ],
+    'calm'
   );
   add(
     'rounds',
@@ -103,9 +115,9 @@ export function renderBossBattleMenu(parent, side) {
       previews.append(card);
     }
     const values = Object.fromEntries(Object.entries(choices).map(([k, v]) => [k, v.value]));
-    const d = battleDifficulties.find((d) => d.id === values.difficulty);
-    summary.textContent = `${d ? `${d.name}: ${d.description}.` : 'Difficulty will be chosen at launch.'} Both fighters reset between rounds. Map hazards and ambient reinforcements are disabled; open edges remain dangerous.`;
-    if (!Object.values(values).includes('random')) {
+    const d = values.difficulty === 'random' ? null : getBossDifficulty(values.difficulty);
+    summary.textContent = `${d ? `${d.name}: ${d.description}.` : 'Difficulty will be chosen at launch.'} Both fighters reset between rounds. Opponents may heal or call weaker allies. Arena intensity controls additional themed hazards; open edges remain dangerous.`;
+    if (!Object.values(values).some((value) => value.startsWith('random'))) {
       try {
         const old = JSON.parse(localStorage.getItem(bossRecordKey) || 'null')?.matches?.[
           bossRecordId(values)
@@ -126,7 +138,8 @@ export function renderBossBattleMenu(parent, side) {
   const random = node('button', 'Randomise everything');
   random.type = 'button';
   random.onclick = () => {
-    for (const key of ['hero', 'enemy', 'planet', 'difficulty']) choices[key].value = 'random';
+    for (const key of ['hero', 'enemy', 'planet', 'difficulty', 'arena'])
+      choices[key].value = 'random';
     refresh();
   };
   const launch = node('button', 'Enter Boss Battle →', 'primary');

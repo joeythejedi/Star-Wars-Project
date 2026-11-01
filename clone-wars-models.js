@@ -259,6 +259,7 @@ export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhan
         const g = new THREE.Group();
         body.add(g);
         g.position.set(side * 0.28, 1.57 - row * 0.25, 0.1);
+        g.userData.performanceLimb = side < 0 ? 0 : 1;
         tube(
           g,
           cloth,

@@ -1,3 +1,9 @@
+import {
+  poseCharacterDance,
+  clearCharacterDance,
+  performanceDurations,
+  characterDances,
+} from './character-dances.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { buildRepublicGunship } from './fleet-models.js';
 
@@ -158,7 +164,8 @@ export function createMissionArrival(scene, camera, planet, layout, api) {
     craft = null,
     units = [],
     anchor = null,
-    done = null;
+    done = null,
+    preparationOnly = false;
   const indoor = ['ilum', 'invisible-hand', 'jedi-temple'].includes(planet.id);
   function disposeCraft() {
     if (!craft) return;
@@ -176,7 +183,10 @@ export function createMissionArrival(scene, camera, planet, layout, api) {
   function reset() {
     active = false;
     panel.hidden = true;
-    units.forEach(({ unit, visible }) => (unit.root.visible = visible));
+    units.forEach(({ unit, visible }) => {
+      unit.root.visible = visible;
+      clearCharacterDance(unit);
+    });
     units = [];
     disposeCraft();
     done = null;
@@ -188,19 +198,27 @@ export function createMissionArrival(scene, camera, planet, layout, api) {
     callback?.();
   }
   panel.querySelector('button').onclick = skip;
-  function start({ hero, allies, title, separatist, onDone }) {
+  function start({
+    hero,
+    allies,
+    title,
+    separatist,
+    onDone,
+    preparationOnly: justPreparation = false,
+  }) {
     reset();
     active = true;
-    clock = 0;
+    preparationOnly = justPreparation;
+    clock = preparationOnly ? 3 : 0;
     done = onDone;
     anchor = hero.root.position.clone();
     units = [hero, ...allies].map((unit) => ({ unit, visible: unit.root.visible }));
-    if (!indoor) units.forEach(({ unit }) => (unit.root.visible = false));
+    if (!indoor && !preparationOnly) units.forEach(({ unit }) => (unit.root.visible = false));
     panel.querySelector('.eyebrow').textContent = planet.name.toUpperCase();
     panel.querySelector('h2').textContent = title;
     panel.querySelector('.arrival-detail').textContent = 'APPROACHING THE OPERATION ZONE';
     panel.hidden = false;
-    if (!indoor) {
+    if (!indoor && !preparationOnly) {
       craft = new THREE.Group();
       craft.name = 'arrival-transport';
       scene.add(craft);
@@ -261,11 +279,28 @@ export function createMissionArrival(scene, camera, planet, layout, api) {
           )
         );
       const target = anchor.clone().add(new THREE.Vector3(0, 1.5, 0));
-      api.camera(target, desired);
-      camera.position.copy(desired);
-      camera.lookAt(target);
+      if (clock < 3) {
+        api.camera(target, desired);
+        camera.position.copy(desired);
+        camera.lookAt(target);
+      }
     }
-    if (clock >= 4.5) skip();
+    if (clock >= 3) {
+      const player = units[0]?.unit;
+      for (const { unit } of units) {
+        if (unit.root.visible) poseCharacterDance(unit, unit.kind, 'arrival', clock - 3);
+      }
+      if (player) {
+        panel.querySelector('.arrival-detail').textContent =
+          `BATTLE PREPARATION · ${characterDances[player.kind]?.arrival.name || 'READY'}`;
+        const desired = anchor.clone().add(new THREE.Vector3(4.5, 2.8, -5));
+        const target = anchor.clone().add(new THREE.Vector3(0, 1.3, 0));
+        api.camera(target, desired);
+        camera.position.lerp(desired, Math.min(1, dt * 4));
+        camera.lookAt(target);
+      }
+    }
+    if (clock >= 3 + performanceDurations.arrival) skip();
   }
   return {
     presentation(show) {

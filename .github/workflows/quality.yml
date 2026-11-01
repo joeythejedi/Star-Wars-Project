@@ -20,4 +20,4 @@ jobs:
       - run: node --test tests/habitat-wildlife.test.js tests/frontlines-hazards.test.js tests/frontlines-map.test.js tests/crew-briefings.test.js tests/tactical-intel.test.js tests/battle-debrief-summary.test.js tests/battle-debrief.test.js
       - run: node --test tests/objective-beacon.test.js tests/slicing-circuit.test.js tests/ambient-evacuation.test.js
       - run: node --test tests/clone-wars-roster.test.js tests/clone-wars-worlds.test.js tests/clone-wars-abilities.test.js tests/clone-wars-bosses.test.js tests/clone-wars-reinforcements.test.js
-      - run: node --test tests/boss-battle.test.js
+      - run: node --test tests/boss-battle.test.js tests/boss-battle-expansion.test.js tests/character-dances.test.js

@@ -69,7 +69,10 @@ export function createCloneWarsAbilities(api) {
       strikes = forward(22)
         .slice(0, 3)
         .map((e) => ({ origin: e.root.position.clone(), time: 1.2 }));
-      for (const s of strikes) api.pulse(s.origin, '#ffae58', 2.5);
+      for (const s of strikes) {
+        api.pulse(s.origin, '#ffae58', 2.5);
+        api.rocket?.(s.origin.clone(), 1.2);
+      }
       api.gunfire(origin);
       api.notice(
         strikes.length
@@ -151,6 +154,7 @@ export function createCloneWarsAbilities(api) {
         for (const e of api.enemies())
           if (e.root.position.distanceTo(s.origin) <= 2.5 && visible(e, s.origin)) hit(e, 95, 0.4);
         api.pulse(s.origin.clone(), '#ffb66d', 2.5);
+        api.explosion?.(s.origin.clone());
       }
       strikes = strikes.filter((s) => s.time > 0);
     },
