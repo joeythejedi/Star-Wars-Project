@@ -274,6 +274,41 @@ try {
   console.log(
     'Ship hub: opened crew directory, viewed Rook briefing, changed topic, no save write'
   );
+  await evaluate(
+    'document.getElementById("close-dialog").click(); document.getElementById("boss-battle-menu").click(); true'
+  );
+  await waitFor(() => evaluate('!!document.getElementById("boss-hero")'));
+  assert.equal(await evaluate('document.getElementById("boss-hero").options.length'), 41);
+  assert.equal(await evaluate('document.getElementById("boss-enemy").options.length'), 41);
+  assert.equal(await evaluate('document.getElementById("boss-planet").options.length'), 53);
+  const duelHero = batch === 'continuation' ? 'echo' : 'anakin';
+  const duelEnemy = batch === 'continuation' ? 'bossk' : 'maul';
+  await send('Page.navigate', {
+    url: `${baseURL}/geonosis.html?bossBattle=${duelEnemy}&hero=${duelHero}&planet=naboo&combatDifficulty=medium&rounds=3&hub=light`,
+  });
+  await waitFor(() =>
+    evaluate(
+      '!!document.getElementById("deploy").onclick && document.body.classList.contains("boss-battle")'
+    )
+  );
+  await evaluate('document.getElementById("deploy").click(); true');
+  await waitFor(() =>
+    evaluate(
+      '!document.getElementById("hud").hidden && !!document.querySelector("#duel-score img")'
+    )
+  );
+  assert.equal(await evaluate('document.querySelectorAll("#duel-score img").length'), 2);
+  assert.equal(
+    await evaluate('document.getElementById("duel-score").textContent.includes("FIRST TO 2")'),
+    true
+  );
+  await evaluate('document.getElementById("pause").click(); true');
+  await waitFor(() => evaluate('!document.getElementById("pause-panel").hidden'));
+  await evaluate('document.getElementById("resume").click(); true');
+  assert.equal(await evaluate('document.getElementById("pause-panel").hidden'), true);
+  console.log(
+    `Boss Battle: complete selectors, ${duelHero} versus ${duelEnemy}, best-of-three HUD and pause/resume passed`
+  );
   assert.deepEqual(errors, [], 'No uncaught browser exceptions or console errors');
   assert.deepEqual(
     missingResources.filter(({ url }) => !new URL(url).pathname.endsWith('/favicon.ico')),

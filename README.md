@@ -2,6 +2,10 @@
 
 A laptop-first Star Wars action game centred on the Clone Wars, with forty heroes, 160 main story missions and 52 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
+## Boss Battle aboard both ships
+
+Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with warned signatures, second phases, a fight scoreboard, quick rematches and separate matchup records. Story progress and fleet credits are untouched. Open Boss Battle from the ship header or its orange simulator station. See [the mode guide](docs/boss-battle.md).
+
 ## Forty-character story roster
 
 Quinlan Vos, Adi Gallia, Saesee Tiin, Commander Wolffe and Echo add five Republic perspectives. Pong Krell, Hondo Ohnaka, Bossk, Wat Tambor and Poggle the Lesser add five shadow/independent perspectives. Each has a dedicated theatre, distinct gear and signature ability, a detailed portrait and four original missions with a boss finale. The fleet has twenty perspectives per side and forty distinct assignment maps. New archives append without resetting existing saves or changing established character fates.

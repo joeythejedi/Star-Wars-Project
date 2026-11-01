@@ -1,3 +1,13 @@
+import { dressDuelArena, duelThrow } from './boss-battle-presentation.js';
+import {
+  readBossBattle,
+  bossMission,
+  createBossMatch,
+  bossRecordKey,
+  updateBossRecord,
+  bossBattleURL,
+} from './boss-battle-rules.js';
+import { prepareDuel, stepDuel, findDuelSpawn } from './boss-battle-ai.js';
 import { createCloneWarsAbilities } from './clone-wars-abilities.js';
 import { holdPrompt } from './interaction-prompt.js';
 import { recordBattleSquadLoss } from './battle-checkpoint-store.js';
@@ -94,9 +104,12 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');
 const shipParams = new URLSearchParams(location.search);
 const hubSide = ['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null;
-const shipBonuses = fleetBonuses();
+const bossBattle = readBossBattle(shipParams);
+const shipBonuses = bossBattle ? { health: 1, damage: 1, cooldown: 1 } : fleetBonuses();
+if (bossBattle) document.body.classList.add('boss-battle');
 const fleetDeployment = fleetMissionContext();
 $('hero-roster').innerHTML = Object.entries(heroes)
+  .filter(([id]) => !bossBattle || id === bossBattle.hero)
   .map(
     ([id, hero]) =>
       `<button data-hero="${id}" class="hero" aria-pressed="false"><img src="${hero.portrait}" alt="${hero.name}"><span><strong>${hero.name}</strong><small>${hero.style}</small></span></button>`
@@ -174,6 +187,7 @@ function boot({
   gates,
   volcano,
 }) {
+  if (bossBattle) dressDuelArena(scene, currentPlanet, obstacles, layout, terrain);
   const tacticalMap = createTacticalMap($('map-canvas'), terrain, obstacles);
   const navigator = createNavigator(terrain.floorAt, blocked);
   const hazards = createHazards(scene, currentPlanet, terrain);
@@ -241,6 +255,7 @@ function boot({
   $('quality').addEventListener('change', applyQuality);
   applyQuality();
   let hero =
+      bossBattle?.hero ||
       tutorialLesson?.hero ||
       storyChapter?.hero ||
       (Object.hasOwn(heroes, new URLSearchParams(location.search).get('hero'))
@@ -310,11 +325,13 @@ function boot({
     count: tutorialLesson.foes.length,
     deadline: 0,
   });
-  let mission = tutorialLesson
-      ? tutorialMission()
-      : storyDeployment
-        ? { ...storyDeployment }
-        : operation(currentPlanet, hero),
+  let mission = bossBattle
+      ? bossMission(bossBattle)
+      : tutorialLesson
+        ? tutorialMission()
+        : storyDeployment
+          ? { ...storyDeployment }
+          : operation(currentPlanet, hero),
     jumps = 0;
   actor.flipElapsed = null;
   actor.flipPivot.rotation.x = 0;
@@ -396,6 +413,14 @@ function boot({
   }
   let nextObjective = null;
   function updateMarkers() {
+    if (bossBattle) {
+      markers.forEach((m) => (m.hidden = true));
+      const opponent = enemies.find((e) => !e.dead);
+      nextObjective = opponent
+        ? { position: opponent.root.position, name: opponent.name, height: 3 }
+        : null;
+      return;
+    }
     const targets = !['defence', 'elimination'].includes(mission.mode)
       ? relays
           .filter((r) => r.active && battleObjectives.available(r))
@@ -706,7 +731,7 @@ function boot({
   const battleAtmosphere = createBattleAtmosphere(scene, currentPlanet.id);
   const foundry = createFoundryMission(
     scene,
-    currentPlanet.id === 'geonosis-foundry',
+    !bossBattle && currentPlanet.id === 'geonosis-foundry',
     terrain,
     obstacles,
     {
@@ -1015,17 +1040,20 @@ function boot({
   }
   function select(next) {
     hero =
+      bossBattle?.hero ||
       tutorialLesson?.hero ||
       ((isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next);
     if (foundry.enabled && !['anakin', 'rex'].includes(hero)) hero = 'anakin';
     profile = heroes[hero];
     $('theatre-eyebrow').textContent =
       `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : hero === 'vader' ? 'IMPERIAL ARCHIVE' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
-    mission = tutorialLesson
-      ? tutorialMission()
-      : storyDeployment
-        ? { ...storyDeployment }
-        : operation(currentPlanet, hero);
+    mission = bossBattle
+      ? bossMission(bossBattle)
+      : tutorialLesson
+        ? tutorialMission()
+        : storyDeployment
+          ? { ...storyDeployment }
+          : operation(currentPlanet, hero);
     relays.forEach((relay) => {
       relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
     });
@@ -1042,7 +1070,29 @@ function boot({
     $('ability-detail').textContent =
       profile.abilityDescription ||
       `E — ${profile.ability}: costs ${profile.cost} energy; ${profile.cooldown}-second cooldown.`;
+    if (bossBattle && hero === 'sidious')
+      $('ability-detail').textContent =
+        'Boss Battle · E: Sith whirlwind deals 34% of the opponent’s base health before difficulty scaling, instead of instantly defeating the boss. Costs 60 energy; 20-second cooldown.';
     $('pause-ability').textContent = $('ability-detail').textContent;
+    if (bossBattle) {
+      document.title = `Boss Battle · ${mission.title}`;
+      $('live-planet').textContent = `BOSS BATTLE / ${currentPlanet.name.toUpperCase()}`;
+      $('theatre-eyebrow').textContent =
+        `SHIPBOARD SIMULATOR / ${currentPlanet.name.toUpperCase()}`;
+      document.querySelectorAll('[data-hero]').forEach((button) => {
+        button.disabled = true;
+        button.hidden = button.dataset.hero !== hero;
+      });
+      $('planet-select').disabled = $('combat-difficulty').disabled = true;
+      $('roster-intro').textContent = 'BOSS BATTLE / SHIPBOARD SIMULATOR';
+      $('deployment-note').textContent =
+        'No fleet upgrades, story rewards or permanent casualties. Records are separate from the campaign.';
+      $('briefing').querySelector('h1').textContent = 'Boss Battle';
+      $('enemy-intel').textContent =
+        `${heroes[bossBattle.enemy].name}: ${heroes[bossBattle.enemy].style}. Signature: ${heroes[bossBattle.enemy].ability}. Move clear of the warnings and attack during recovery.`;
+      $('mission-copy').textContent =
+        `${mission.title}. ${difficulty.name} difficulty. Best of ${bossBattle.rounds}. Both fighters reset between rounds. Hazards are disabled; open edges remain fatal.`;
+    }
     let completed = false;
     try {
       completed = !!JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}')[
@@ -1052,6 +1102,9 @@ function boot({
     $('mission-title').textContent = `${mission.title}${completed ? ' · COMPLETED' : ''}`;
     $('mission-copy').textContent =
       `${mission.briefing || currentPlanet.story} ${mission.mode === 'defence' ? `Hold the uplink through ${mission.waves} waves; hold F nearby to repair.` : mission.mode === 'elimination' ? 'Defeat the marked hostiles, using the boss recovery windows when present.' : `${mission.verb} at three marked locations${mission.mode === 'assault' ? `, then defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}` : ''}.`}${mission.deadline ? ` Complete the operation within ${Math.round(mission.deadline / 60)} minutes.` : ''}${mission.boss ? ' Completing the playable phase preserves the stated story outcome.' : ' Then extract to the gunship.'}${terrain.elevated ? ' Open edges are fatal. Follow the deck lights and connecting bridges; Force users can double jump.' : ''} ${profile.name}: ${profile.ability} (E). ${currentPlanet.hazard ? 'Environmental hazards show an amber warning ring before activating. Move clear; guarding does not stop them.' : ''}`;
+    if (bossBattle)
+      $('mission-copy').textContent =
+        `${mission.title}. ${difficulty.name} difficulty. Best of ${bossBattle.rounds}. Both fighters reset between rounds. Hazards are disabled; open edges remain fatal.`;
     if (isStoryRequest) {
       const storyPath = heroChapters(hero),
         storyIndex = storyPath.findIndex((c) => c.id === storyChapter?.id);
@@ -1385,8 +1438,13 @@ function boot({
     }
   }
   function start(fromCheckpoint = false) {
+    if (bossBattle) {
+      if (duelMatch.snapshot().complete) duelMatch.reset();
+      duelMatch.start();
+      duelCountdown = 3;
+    }
     const saved = fromCheckpoint === true ? checkpoint : null;
-    if (!saved) {
+    if (!saved && !bossBattle) {
       checkpoint = null;
       clearBattleCheckpoint(checkpointContext());
     }
@@ -1558,7 +1616,7 @@ function boot({
       uplink.visible = false;
     }
     if (saved) restoreCheckpoint(saved);
-    if (!saved && !tutorialLesson && !foundry.enabled) {
+    if (!saved && !bossBattle && !tutorialLesson && !foundry.enabled) {
       $('hud').hidden = true;
       sortie.openingVisible(false);
       arrivalScene.start({
@@ -1592,6 +1650,12 @@ function boot({
     requestPointer();
     camera.position.copy(actor.root.position).add(new THREE.Vector3(0.4, 2.7, 6.4));
     updateCamera(1);
+    if (bossBattle) {
+      updateDuelHUD();
+      $('objective').textContent =
+        `Round ${duelMatch.snapshot().scores.reduce((a, b) => a + b, 0) + 1} · ${mission.title}`;
+      $('status').textContent = `${currentPlanet.name} · ${difficulty.name} · Prepare to duel`;
+    }
     update(0);
   }
   function requestPointer() {
@@ -1619,6 +1683,10 @@ function boot({
   }
   function finish(won, reason) {
     if (state !== 'playing') return;
+    if (bossBattle) {
+      finishDuel(won, reason);
+      return;
+    }
     try {
       assertPlayerSession();
     } catch (error) {
@@ -1827,6 +1895,11 @@ function boot({
     }
   };
   $('restart').onclick = () => {
+    if (bossBattle) {
+      duelMatch.reset();
+      start();
+      return;
+    }
     if (shipParams.has('fleet')) {
       try {
         settleFleetMission(false);
@@ -1841,6 +1914,10 @@ function boot({
     location.href = tutorialURL(tutorialIndex + 1);
   };
   $('choose').onclick = () => {
+    if (bossBattle) {
+      location.href = duelMenuURL();
+      return;
+    }
     if (hubSide || $('result').dataset.won === 'false') {
       location.href = `hub.html?side=${hubSide || sideFor(hero)}&return=1`;
       return;
@@ -1921,6 +1998,7 @@ function boot({
     if (code === 'Space' && velocityY > 3.5) velocityY = Math.max(3.5, velocityY * 0.65);
   });
   function tryJump() {
+    if (bossBattle && duelCountdown > 0) return false;
     if (keys.has('KeyF') || jumps >= (profile.force ? 2 : 1)) return false;
     velocityY = profile.force ? 8 : 6.2;
     jumps++;
@@ -2001,7 +2079,10 @@ function boot({
     );
   });
   function spawn(x, z, kind = 'droid') {
-    const enemy = createActor(kind, scene);
+    const enemy =
+      bossBattle && kind === `boss-duel-${bossBattle.enemy}`
+        ? prepareDuel(createActor(bossBattle.enemy, scene), bossBattle.enemy)
+        : createActor(kind, scene);
     // Reinforcement routes may overlap a theatre's cover. Find a free arrival point.
     let arrivalX = x,
       arrivalZ = z;
@@ -2021,6 +2102,15 @@ function boot({
         layout.encounters.find(
           ([a, b]) => terrain.floorAt(a, b, 0.6) !== null && !blocked(a, b, 0.7)
         ) || layout.spawn;
+    }
+    if (bossBattle && enemy.duelHero) {
+      [arrivalX, arrivalZ] = findDuelSpawn(
+        actor.root.position,
+        layout.heading,
+        terrain.floorAt,
+        blocked,
+        (point) => clearShot(actor.root.position, new THREE.Vector3(point.x, 0, point.z))
+      );
     }
     enemy.root.position.set(arrivalX, 0, arrivalZ);
     enemyTactics.prepare(enemy);
@@ -2180,6 +2270,14 @@ function boot({
     enemy.impactPose = 0.22;
     enemy.impactSide = -(enemy.impactSide || 1);
     reactToDamage(enemy, amount, options, actor.root.position);
+    if (
+      bossBattle &&
+      enemy.duelBuff > 0 &&
+      ['aayla', 'quinlan', 'saesee', 'cadbane'].includes(enemy.duelHero)
+    )
+      amount *= 0.6;
+    if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000)
+      amount *= 0.15;
     enemy.hp -= amount;
     if (
       !enemy.objectiveBoss &&
@@ -2386,6 +2484,7 @@ function boot({
     attackNow();
   }
   function attackNow() {
+    if (bossBattle && duelCountdown > 0) return;
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
     if (profile.weapon === 'ichor') {
       if (energy < 4) return;
@@ -2590,6 +2689,7 @@ function boot({
     });
   }
   function useAbility() {
+    if (bossBattle && duelCountdown > 0) return;
     if (ability > 0 || energy < profile.cost || keys.has('KeyF')) return;
     if (hero === 'yoda' && hp >= maxHp) {
       combatNotice('FORCE HEAL · HEALTH ALREADY FULL');
@@ -2770,11 +2870,13 @@ function boot({
       for (const enemy of enemies)
         if (!enemy.dead && enemy.root.position.distanceTo(origin) < 8) {
           enemy.shield = 0;
-          damageEnemy(enemy, 1000000);
+          damageEnemy(enemy, bossBattle ? enemy.maxHp * 0.34 : 1000000);
           hits++;
         }
       pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#ff6470', 8);
-      combatNotice(`SITH WHIRLWIND · ${hits} HOSTILES DEFEATED`);
+      combatNotice(
+        bossBattle ? 'SITH WHIRLWIND · BOSS DAMAGED' : `SITH WHIRLWIND · ${hits} HOSTILES DEFEATED`
+      );
       return;
     }
     if (hero === 'grievous') {
@@ -3295,6 +3397,36 @@ function boot({
           return !blocked;
         },
       };
+      if (bossBattle && enemy.duelHero) {
+        const moving = stepDuel(enemy, dt, {
+          ...variantAPI,
+          difficulty: difficulty.id,
+          direction: delta,
+          vector: (x, y, z) => new THREE.Vector3(x, y, z),
+          notice: combatNotice,
+          throwWeapon: (origin, target, kind, color) =>
+            effects.push(duelThrow(scene, origin, target, kind, color)),
+          warning(point, radius, life, color) {
+            const ring = mesh(
+              new THREE.TorusGeometry(radius, 0.075, 6, 40),
+              new THREE.MeshBasicMaterial({
+                color,
+                transparent: true,
+                opacity: 0.9,
+                depthWrite: false,
+              }),
+              scene,
+              point.x,
+              Math.max(0.12, point.y + 0.12),
+              point.z
+            );
+            ring.rotation.x = -Math.PI / 2;
+            effects.push({ mesh: ring, life, max: life, size: 1, warning: true });
+          },
+        });
+        animateActor(enemy, time, moving, enemy.castTime > 0 ? 0.65 : 0, enemy.duelGuard);
+        continue;
+      }
       stepEnemyVariant(enemy, dt, variantAPI);
       saber.updateEnemy(
         enemy,
@@ -3652,6 +3784,14 @@ function boot({
     finish(won, reason);
   }
   function updateMission(dt) {
+    if (bossBattle) {
+      $('objective').textContent = `Defeat ${heroes[bossBattle.enemy].name}`;
+      $('status').textContent =
+        `${currentPlanet.name} · ${difficulty.name} · No extraction required`;
+      $('prompt').textContent = 'T · focus opponent · watch for recovery windows';
+      if (enemies.length && enemies.every((e) => e.dead)) finish(true, 'Opponent defeated.');
+      return;
+    }
     if (squadOperation.update(dt, actor.root.position, keys.has('KeyF'))) return;
     const assistance = ambient.assist(
       dt,
@@ -3945,12 +4085,22 @@ function boot({
     $('prompt').textContent = prompt;
   }
   function update(dt) {
+    if (bossBattle && duelCountdown > 0) {
+      duelCountdown = Math.max(0, duelCountdown - dt);
+      const text = duelCountdown > 0 ? String(Math.ceil(duelCountdown)) : 'FIGHT';
+      if (duelBanner.textContent !== text) duelBanner.textContent = text;
+      duelBanner.hidden = duelCountdown === 0;
+      keys.clear();
+      mouseDown = aiming = false;
+      updateCamera(dt);
+      return;
+    }
     if (moments.active) {
       moments.update(dt);
       return;
     }
     if (arrivalScene.active) {
-      frontier.advance(dt);
+      if (!bossBattle) frontier.advance(dt);
       arrivalScene.update(dt);
       return;
     }
@@ -3960,7 +4110,7 @@ function boot({
       foundry.frame(camera, dt);
       return;
     }
-    frontier.advance(dt);
+    if (!bossBattle) frontier.advance(dt);
     for (const field of effects)
       if (field.spiritSnare && field.life > 0) {
         for (const enemy of enemies)
@@ -4230,12 +4380,12 @@ function boot({
     if (revivingSquadmate) keys.add('KeyF');
     if (state === 'playing') {
       checkpointUpdate(dt);
-      battleAtmosphere.update(dt);
+      if (!bossBattle) battleAtmosphere.update(dt);
     }
     if (state !== 'playing') return;
     if (squadPrompt && (revivingSquadmate || !$('prompt').textContent.includes('Hold F')))
       $('prompt').textContent = squadPrompt;
-    if (state === 'playing')
+    if (state === 'playing' && !bossBattle)
       $('hazard-status').textContent = hazards.update(
         dt,
         { position: actor.root.position, profile },
@@ -4244,7 +4394,7 @@ function boot({
         damageEnemy
       );
     updateCamera(dt);
-    if (state === 'playing' && !tutorialLesson) {
+    if (state === 'playing' && !tutorialLesson && !bossBattle) {
       const final = battleObjectives.snapshot(),
         boss = enemies.find((e) => (e.objectiveBoss || e.kind === 'boss') && !e.dead),
         focus =
@@ -4279,7 +4429,7 @@ function boot({
     }
     deploymentTransports.update(dt);
     battleDirection.update(dt, foundry.enabled ? foundry.stage : sortie.phase, hp / maxHp);
-    if (!tutorialLesson && !foundry.enabled) {
+    if (!tutorialLesson && !foundry.enabled && !bossBattle) {
       const final = battleObjectives.snapshot(),
         count = relays.filter((r) => !r.active).length;
       const labels = squadOperation.active
@@ -4319,6 +4469,7 @@ function boot({
       updateMarkers();
       markerClock = 0.08;
     }
+    if (bossBattle) updateDuelHUD();
     combatPresentation.update(dt, {
       actor,
       profile,
@@ -4352,17 +4503,19 @@ function boot({
     $('boss-status').hidden = !activeBoss;
     if (activeBoss) {
       $('boss-name').textContent =
-        `${activeBoss.foundryBoss ? 'FURNACE GUARDIAN · IG-100' : enemyNames[activeBoss.variant] || 'Commander'} · ${activeBoss.phaseTwo ? 'PHASE II' : 'PHASE I'}`;
+        `${activeBoss.foundryBoss ? 'FURNACE GUARDIAN · IG-100' : enemyNames[activeBoss.variant] || activeBoss.name || 'Commander'} · ${activeBoss.phaseTwo ? 'PHASE II' : 'PHASE I'}`;
       $('boss-tactic').textContent = activeBoss.foundryBoss
         ? 'FINISH THREE LIGHT STRIKES TO BREAK GUARD · COOLANT STAGGERS IT'
-        : bossTactics[activeBoss.variant] || '';
+        : activeBoss.duelHero
+          ? `${heroes[activeBoss.duelHero].ability.toUpperCase()} · WARNED SIGNATURE / VULNERABLE IN RECOVERY`
+          : bossTactics[activeBoss.variant] || '';
       $('boss-window').textContent =
         activeBoss.guardBroken > 0
           ? 'GUARD BROKEN · COUNTER NOW'
           : activeBoss.meleeWindup > 0
             ? `${activeBoss.strikeSide.toUpperCase()} STAFF STRIKE · MATCH YOUR GUARD`
             : activeBoss.castTime > 0
-              ? `${(activeBoss.castKind || 'attack').replaceAll('-', ' ').toUpperCase()} · MOVE CLEAR`
+              ? `${(activeBoss.duelLabel || activeBoss.castKind || 'attack').replaceAll('-', ' ').toUpperCase()} · MOVE CLEAR`
               : activeBoss.recovery > 0
                 ? 'RECOVERY · COUNTER NOW'
                 : activeBoss.duelGuard
@@ -4402,6 +4555,115 @@ function boot({
     $('reticle').classList.toggle('hit', hitTime > 0);
     $('damage').style.opacity = String(hurt * 0.65);
   }
+  const duelMatch = bossBattle ? createBossMatch(bossBattle.rounds) : null;
+  let duelCountdown = 0;
+  const duelBanner = document.createElement('div');
+  duelBanner.id = 'duel-countdown';
+  duelBanner.hidden = true;
+  duelBanner.setAttribute('role', 'status');
+  const duelHUD = document.createElement('aside');
+  duelHUD.id = 'duel-score';
+  duelHUD.hidden = !bossBattle;
+  if (bossBattle) {
+    duelHUD.innerHTML = `<img src="${profile.portrait}" alt="${profile.name}"><span></span><img src="${heroes[bossBattle.enemy].portrait}" alt="${heroes[bossBattle.enemy].name}">`;
+    $('hud').append(duelHUD, duelBanner);
+    const swap = document.createElement('button');
+    swap.textContent = 'Swap fighters';
+    swap.id = 'duel-swap';
+    swap.onclick = () =>
+      (location.href = bossBattleURL({ ...duelConfig(), hero: bossBattle.enemy, enemy: hero }));
+    $('result').append(swap);
+    const settings = document.createElement('a');
+    settings.href = duelMenuURL();
+    settings.textContent = 'Change matchup / back to ship';
+    settings.className = 'duel-settings';
+    $('pause-panel').append(settings);
+  }
+  function duelConfig() {
+    return {
+      hero,
+      enemy: bossBattle.enemy,
+      planet: currentPlanet.id,
+      difficulty: difficulty.id,
+      rounds: bossBattle.rounds,
+      hub: hubSide || 'light',
+    };
+  }
+  function duelMenuURL() {
+    return `hub.html?${new URLSearchParams({ panel: 'bossBattle', side: hubSide || 'light', hero, enemy: bossBattle.enemy, planet: currentPlanet.id, difficulty: difficulty.id, rounds: String(bossBattle.rounds) })}`;
+  }
+  function updateDuelHUD() {
+    const score = duelMatch.snapshot();
+    $('hero-name').textContent = `${profile.name.toUpperCase()} · ${difficulty.name.toUpperCase()}`;
+    $('health').value = hp;
+    $('health-label').textContent = `${Math.ceil(hp)} HP`;
+    $('resource-label').textContent = `${Math.ceil(energy)}%`;
+    $('resource-name').textContent = profile.force ? 'FORCE' : 'ABILITY ENERGY';
+    duelHUD.querySelector('span').textContent =
+      `${score.scores[0]} — ${score.scores[1]} · FIRST TO ${score.needed} · ${Math.floor(elapsed)}s`;
+  }
+  function finishDuel(won, reason) {
+    const result = duelMatch.finish(won, elapsed);
+    if (!result) return;
+    state = won ? 'won' : 'lost';
+    keys.clear();
+    mouseDown = aiming = false;
+    document.exitPointerLock?.();
+    $('hud').hidden = true;
+    $('pause-panel').hidden = true;
+    $('result').hidden = false;
+    $('result').dataset.won = String(won);
+    $('result').querySelector('a').hidden = true;
+    $('result-label').textContent = result.complete
+      ? 'BOSS BATTLE / MATCH COMPLETE'
+      : 'BOSS BATTLE / ROUND COMPLETE';
+    $('result-title').textContent = result.complete
+      ? result.won
+        ? 'Duel champion.'
+        : 'A worthy rival.'
+      : won
+        ? 'Round won.'
+        : 'Round lost.';
+    $('result-copy').textContent =
+      `${reason} ${profile.name} ${result.scores[0]} — ${result.scores[1]} ${heroes[bossBattle.enemy].name}. ${result.seconds.toFixed(1)}s of combat. ${result.complete ? 'Story progress, lives and credits are unchanged.' : 'Both fighters reset for the next round.'}`;
+    $('retry').hidden = false;
+    $('retry').textContent = result.complete ? 'Rematch · same fighters & map' : 'Next round →';
+    $('choose').textContent = 'Change matchup / back to ship';
+    $('duel-swap').hidden = !result.complete;
+    renderBattleDebrief($('battle-debrief'), {
+      stats: combatStats,
+      elapsed,
+      kills,
+      hp,
+      maxHp,
+      objectives: won ? 1 : 0,
+      won,
+      squad: [],
+    });
+    const report = $('battle-debrief');
+    report.querySelector('h3').textContent = result.complete
+      ? 'Final round report'
+      : 'Round report';
+    const labels = report.querySelectorAll('dt');
+    labels[0].textContent = 'Round combat time';
+    labels[1].textContent = 'Opponent defeated';
+    labels[2].textContent = 'Round won';
+    if (result.complete) {
+      try {
+        assertPlayerSession();
+        let raw = null;
+        try {
+          raw = JSON.parse(localStorage.getItem(bossRecordKey) || 'null');
+        } catch {}
+        localStorage.setItem(
+          bossRecordKey,
+          JSON.stringify(updateBossRecord(raw, duelConfig(), result))
+        );
+      } catch (error) {
+        $('result-copy').textContent += ` Record not saved: ${error.message}`;
+      }
+    }
+  }
   const missionHUD = createMissionHUD();
   const encounterHealth = createEncounterHealthHUD($('hud'));
   const objectiveBeacon = createObjectiveBeacon(scene);
@@ -4424,7 +4686,11 @@ function boot({
       for (let i = effects.length - 1; i >= 0; i--) {
         const effect = effects[i];
         effect.life -= dt;
-        if (effect.debris) {
+        if (effect.duelThrow) {
+          const t = 1 - effect.life / effect.max;
+          effect.mesh.position.lerpVectors(effect.origin, effect.target, Math.sin(Math.PI * t));
+          effect.mesh.rotation.z += dt * 24;
+        } else if (effect.debris) {
           effect.velocity.y -= dt * 19;
           effect.mesh.position.addScaledVector(effect.velocity, dt);
           effect.mesh.rotation.x += dt * 4;

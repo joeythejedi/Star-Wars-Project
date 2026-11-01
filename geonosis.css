@@ -1638,3 +1638,60 @@ img[src$='portraits/yoda.jpg'] {
   height: 12px;
   accent-color: #48aaff;
 }
+
+.boss-battle #encounter-health {
+  top: 154px;
+}
+#duel-score {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #0e1b29ed;
+  border: 1px solid #7897ac;
+  border-radius: 12px;
+  padding: 6px 12px;
+  color: #f5d39a;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#duel-score[hidden],
+#duel-countdown[hidden] {
+  display: none;
+}
+#duel-score img {
+  width: 48px;
+  height: 60px;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border-radius: 6px;
+}
+#duel-countdown {
+  position: fixed;
+  top: 42%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #f3d29c;
+  font-size: 96px;
+  font-weight: 800;
+  text-shadow: 0 4px 25px #000;
+  pointer-events: none;
+}
+.duel-settings {
+  display: block;
+  padding: 12px;
+  color: #f5d39a;
+}
+.boss-battle #briefing .objective-key,
+.boss-battle #landmark-guide,
+.boss-battle #sortie-status {
+  display: none;
+}
+.boss-battle #result {
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+}

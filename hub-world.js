@@ -9,6 +9,14 @@ import { crewRoster } from './crew-roster.js';
 
 export const hubStations = [
   {
+    id: 'bossBattle',
+    name: 'Boss Battle',
+    detail: 'Choose your rival · combat simulator',
+    x: 13,
+    z: -5,
+    color: '#ed9c87',
+  },
+  {
     id: 'briefing',
     name: 'Next mission',
     detail: 'Continue the story',

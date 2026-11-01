@@ -1,3 +1,4 @@
+import { renderBossBattleMenu } from './boss-battle-menu.js';
 import {
   playerSaves,
   savePlayer,
@@ -659,7 +660,7 @@ function help() {
     node('h3', 'WASD or arrow keys · move'),
     node(
       'p',
-      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station or crew briefing. Escape closes a panel. Walk to the illuminated Next mission, Freeplay and Upgrade stations.'
+      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station or crew briefing. Escape closes a panel. Walk to the illuminated Next mission, Freeplay, Boss Battle and Upgrade stations.'
     ),
     node('h3', 'One fleet, several perspectives'),
     node(
@@ -669,7 +670,11 @@ function help() {
     button('Meet the crew', crewDirectory)
   );
 }
-const services = { briefing, armoury, freeplay, transfer };
+function bossBattle() {
+  renderBossBattleMenu(open('Boss Battle', 'SIMULATOR / CHARACTER DUELS'), state.side);
+}
+const services = { briefing, armoury, freeplay, transfer, bossBattle };
+$('boss-battle-menu').onclick = bossBattle;
 $('ship-help').onclick = help;
 $('player-saves').onclick = players;
 try {
@@ -777,6 +782,7 @@ requestAnimationFrame(frame);
 
 if (!homecomingInProgress && params.get('panel') === 'briefing') briefing();
 if (params.get('panel') === 'freeplay') freeplay();
+if (params.get('panel') === 'bossBattle') bossBattle();
 
 if (
   !params.has('return') &&

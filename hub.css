@@ -583,3 +583,92 @@ img[src$='portraits/ventress.png'] {
   border-radius: 4px;
   font: inherit;
 }
+
+.boss-setup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.boss-setup label {
+  display: grid;
+  gap: 8px;
+  color: #b4cad8;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.boss-setup select {
+  width: 100%;
+  min-width: 0;
+}
+.boss-matchup,
+.boss-summary,
+.boss-actions {
+  grid-column: 1/-1;
+}
+.boss-matchup {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.boss-matchup article {
+  background: #101e2a;
+  padding: 16px;
+  border: 1px solid #405564;
+  border-radius: 12px;
+}
+.boss-matchup img,
+.boss-mystery {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  object-position: 50% 25%;
+  border-radius: 8px;
+}
+.boss-mystery {
+  display: grid;
+  place-items: center;
+  font-size: 72px;
+  color: #edbc78;
+  background: radial-gradient(#34485c, #0c1722);
+}
+.boss-matchup small {
+  display: block;
+  margin-top: 12px;
+  color: #edbc78;
+}
+.boss-matchup h3 {
+  margin: 8px 0;
+}
+.boss-matchup p,
+.boss-summary {
+  line-height: 1.6;
+  color: #c8d6df;
+}
+.boss-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 650px) {
+  .boss-setup {
+    grid-template-columns: 1fr;
+  }
+  .boss-matchup img,
+  .boss-mystery {
+    height: 140px;
+  }
+}
+
+.boss-actions {
+  position: sticky;
+  bottom: 0;
+  background: #10212ef5;
+  padding: 12px 0;
+  border-top: 1px solid #405564;
+  z-index: 2;
+}
+@media (min-width: 1000px) {
+  .boss-setup {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
