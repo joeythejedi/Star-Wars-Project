@@ -1,6 +1,6 @@
 # Boss Battle
 
-Open **Boss Battle** from the header or the orange simulator station on either ship. Choose any of the forty player characters, any AI rival, one of the fifty-two named map theatres and a combat difficulty. Each selector also supports Random; explicit mirror matches are allowed. Separate locations on the same planet remain separate maps. Random opponents avoid accidentally matching your randomly chosen fighter. Once launched, the resolved matchup remains fixed for rematches.
+Open **Boss Battle** at the orange simulator station on either ship; walk up and press F. Choose any of the forty player characters, any AI rival, one of the fifty-two named map theatres and a combat difficulty. Each selector also supports Random; explicit mirror matches are allowed. Separate locations on the same planet remain separate maps. Random opponents avoid accidentally matching your randomly chosen fighter. Once launched, the resolved matchup remains fixed for rematches.
 
 Choose a single round, best of three or best of five. Each round begins with a three-second combat countdown; pause freezes it. Both fighters, ammunition, energy, abilities and arena state reset between rounds. Defeating the opponent wins immediately without extraction. Open edges are fatal, while ordinary map hazards, objective events, reinforcements and allied squads are disabled. Fleet upgrades do not affect this mode. Difficulty uses existing combat health/damage settings and adjusts AI wind-up time.
 

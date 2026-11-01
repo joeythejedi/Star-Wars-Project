@@ -361,6 +361,6 @@ The second ten `cw-*.js` records append to `clone-wars-roster.js`. Existing flee
 
 ## Boss Battle simulator
 
-The ship header and `bossBattle` deck station open `boss-battle-menu.js`. `boss-battle-rules.js` resolves random choices once, rejects mixed story/tutorial/fleet URLs, and owns pure majority-round and bounded record rules. `boss-battle-ai.js` adapts all player profiles into warned encounter signatures; it reserves a connected, supported opponent spawn using actual floor/collision queries, including midpoint clearance.
+The walk-up `bossBattle` deck station opens `boss-battle-menu.js`. `boss-battle-rules.js` resolves random choices once, rejects mixed story/tutorial/fleet URLs, and owns pure majority-round and bounded record rules. `boss-battle-ai.js` adapts all player profiles into warned encounter signatures; it reserves a connected, supported opponent spawn using actual floor/collision queries, including midpoint clearance.
 
 A valid `bossBattle` URL switches `geonosis.js` into a one-opponent elimination session. It reuses existing player weapons/abilities and rigs, but bypasses operation objectives, extraction, reinforcements, map hazards, checkpoints, campaign settlement and fleet upgrades. Countdown and round state follow the existing pause/reset lifecycle. Finished matches alone update `outer-rim-boss-battle-v1` after the player-session guard; the ordinary player-slot snapshot includes that key automatically. Repeated round settlement is rejected, and reload/withdrawal never awards a result. See [the mode guide](boss-battle.md).

@@ -674,7 +674,6 @@ function bossBattle() {
   renderBossBattleMenu(open('Boss Battle', 'SIMULATOR / CHARACTER DUELS'), state.side);
 }
 const services = { briefing, armoury, freeplay, transfer, bossBattle };
-$('boss-battle-menu').onclick = bossBattle;
 $('ship-help').onclick = help;
 $('player-saves').onclick = players;
 try {

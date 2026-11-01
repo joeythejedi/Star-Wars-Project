@@ -4,7 +4,7 @@ A laptop-first Star Wars action game centred on the Clone Wars, with forty heroe
 
 ## Boss Battle aboard both ships
 
-Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with warned signatures, second phases, a fight scoreboard, quick rematches and separate matchup records. Story progress and fleet credits are untouched. Open Boss Battle from the ship header or its orange simulator station. See [the mode guide](docs/boss-battle.md).
+Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with warned signatures, second phases, a fight scoreboard, quick rematches and separate matchup records. Story progress and fleet credits are untouched. Open Boss Battle at the orange simulator station on either ship; walk up and press F. See [the mode guide](docs/boss-battle.md).
 
 ## Forty-character story roster
 

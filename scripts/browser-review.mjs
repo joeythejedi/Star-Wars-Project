@@ -105,6 +105,27 @@ try {
   await send('Log.enable');
   await send('Network.enable');
   mkdirSync('browser-review', { recursive: true });
+  // The main landing page shares hub.js but must also boot independently of hub.html.
+  for (const entry of ['/', '/index.html', '/hub.html']) {
+    await send('Page.navigate', { url: `${baseURL}${entry}` });
+    await waitFor(() =>
+      evaluate(`
+      !!document.getElementById('ship-help')?.onclick &&
+      !!document.getElementById('player-saves')?.onclick &&
+      !!document.getElementById('ship-name')?.textContent &&
+      document.getElementById('hub-error').hidden
+    `)
+    );
+    await evaluate('document.getElementById("ship-help").click(); true');
+    assert.equal(await evaluate('document.getElementById("ship-dialog").open'), true);
+    await evaluate(
+      'document.getElementById("close-dialog").click(); document.getElementById("player-saves").click(); true'
+    );
+    assert.equal(await evaluate('document.getElementById("ship-dialog").open'), true);
+  }
+  console.log(
+    'Ship entry points: root, index.html and hub.html boot with working help and save controls'
+  );
   const batch = process.env.BROWSER_REVIEW_BATCH;
   const reviewedCharacters =
     batch === 'existing'
@@ -274,9 +295,7 @@ try {
   console.log(
     'Ship hub: opened crew directory, viewed Rook briefing, changed topic, no save write'
   );
-  await evaluate(
-    'document.getElementById("close-dialog").click(); document.getElementById("boss-battle-menu").click(); true'
-  );
+  await send('Page.navigate', { url: `${baseURL}/hub.html?panel=bossBattle` });
   await waitFor(() => evaluate('!!document.getElementById("boss-hero")'));
   assert.equal(await evaluate('document.getElementById("boss-hero").options.length'), 41);
   assert.equal(await evaluate('document.getElementById("boss-enemy").options.length'), 41);
