@@ -1,0 +1,129 @@
+import { THREE, mesh, box } from './frontlines-primitives.js';
+import { consolidateRig } from './frontlines-models.js';
+
+export function createStationHologram(station, scene) {
+  const root = new THREE.Group();
+  root.name = `station-hologram-${station.id}`;
+  root.position.set(station.x, station.id === 'transfer' ? 2.1 : 2, station.z);
+  scene.add(root);
+  const wire = new THREE.MeshBasicMaterial({ color: station.color, wireframe: true });
+  const bright = new THREE.MeshBasicMaterial({ color: station.color });
+  const ring = (radius, parent = root, thickness = 0.025) =>
+    mesh(new THREE.TorusGeometry(radius, thickness, 6, 40), bright, parent);
+  const rod = (parent, from, to, radius, surface = wire) => {
+    const a = new THREE.Vector3(...from),
+      b = new THREE.Vector3(...to),
+      direction = b.clone().sub(a);
+    const part = mesh(
+      new THREE.CylinderGeometry(radius, radius, direction.length(), 8),
+      surface,
+      parent
+    );
+    part.position.copy(a.add(b).multiplyScalar(0.5));
+    part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
+    return part;
+  };
+  if (station.id === 'kaijuClash') {
+    const skull = mesh(new THREE.IcosahedronGeometry(0.55, 1), wire, root);
+    skull.scale.set(1.15, 0.85, 0.85);
+    for (const side of [-1, 1]) {
+      const horn = mesh(new THREE.ConeGeometry(0.15, 0.55, 6), wire, root, side * 0.43, 0.48, 0);
+      horn.rotation.z = -side * 0.4;
+      mesh(
+        new THREE.SphereGeometry(0.07, 6, 6),
+        new THREE.MeshBasicMaterial({ color: '#e8ffe7' }),
+        root,
+        side * 0.2,
+        0.06,
+        0.43
+      );
+    }
+  } else if (station.id === 'bossBattle') {
+    for (const side of [-1, 1]) {
+      const saber = new THREE.Group();
+      root.add(saber);
+      saber.rotation.z = side * 0.67;
+      rod(saber, [side * 0.18, -0.6, 0], [side * 0.18, -0.24, 0], 0.085);
+      rod(saber, [side * 0.18, -0.2, 0], [side * 0.18, 0.85, 0], 0.045, bright);
+      box(saber, bright, [0.2, 0.035, 0.13], [side * 0.18, -0.22, 0]);
+    }
+  } else if (station.id === 'armoury') {
+    const gear = new THREE.Group();
+    root.add(gear);
+    root.userData.rotor = gear;
+    ring(0.44, gear, 0.07);
+    for (let i = 0; i < 10; i++) {
+      const angle = (i / 10) * Math.PI * 2;
+      const tooth = box(
+        gear,
+        wire,
+        [0.21, 0.25, 0.18],
+        [Math.sin(angle) * 0.55, Math.cos(angle) * 0.55, 0]
+      );
+      tooth.rotation.z = -angle;
+    }
+    rod(root, [0, -0.23, 0.2], [0, 0.25, 0.2], 0.035, bright);
+    rod(root, [-0.16, 0.08, 0.2], [0, 0.25, 0.2], 0.035, bright);
+    rod(root, [0.16, 0.08, 0.2], [0, 0.25, 0.2], 0.035, bright);
+  } else if (station.id === 'freeplay') {
+    mesh(new THREE.IcosahedronGeometry(0.42, 1), wire, root);
+    const orbit = new THREE.Group();
+    root.add(orbit);
+    ring(0.78, orbit);
+    orbit.rotation.x = 0.9;
+    orbit.rotation.y = 0.35;
+    mesh(new THREE.OctahedronGeometry(0.13), bright, orbit, 0.78, 0, 0);
+    const second = ring(0.65);
+    second.rotation.y = 1.1;
+  } else if (station.id === 'briefing') {
+    // A complete moving star map replaces the old seven unconnected planet meshes.
+    const planets = [
+      [-1.05, -0.2, 0],
+      [-0.55, 0.26, 0.2],
+      [0, 0, -0.1],
+      [0.6, 0.3, 0.12],
+      [1.05, -0.15, 0],
+    ];
+    for (const [i, position] of planets.entries()) {
+      mesh(new THREE.IcosahedronGeometry(i === 2 ? 0.26 : 0.13, 1), wire, root, ...position);
+      if (i) rod(root, planets[i - 1], position, 0.018, bright);
+    }
+    const destination = ring(0.37);
+    destination.position.z = -0.1;
+    const pointer = mesh(new THREE.ConeGeometry(0.12, 0.24, 4), bright, root, 0, 0.6, -0.1);
+    pointer.rotation.z = Math.PI;
+  } else if (station.id === 'transfer') {
+    const craft = new THREE.Group();
+    root.add(craft);
+    craft.rotation.x = -0.12;
+    const hull = mesh(new THREE.ConeGeometry(0.29, 1.25, 6), wire, craft);
+    hull.rotation.x = Math.PI / 2;
+    box(craft, wire, [1.5, 0.08, 0.48], [0, -0.05, -0.2]);
+    box(craft, wire, [0.09, 0.45, 0.4], [0, 0.24, -0.4]);
+    for (const side of [-1, 1]) {
+      rod(craft, [side * 0.45, -0.05, -0.52], [side * 0.45, -0.05, 0.05], 0.12);
+      mesh(new THREE.SphereGeometry(0.085, 8, 6), bright, craft, side * 0.45, -0.05, -0.57);
+    }
+    const jump = ring(0.85);
+    jump.rotation.x = Math.PI / 2;
+    jump.position.y = -0.35;
+  }
+  // Keep the projector art separate from collision and batch detail within its animated root.
+  consolidateRig(root);
+  root.traverse((part) => {
+    if (part.isMesh) {
+      part.castShadow = false;
+      part.receiveShadow = false;
+    }
+  });
+  root.userData.hoverY = root.position.y;
+  root.userData.stationId = station.id;
+  return root;
+}
+export function animateStationHologram(root, time) {
+  root.rotation.y = ['bossBattle', 'briefing', 'armoury'].includes(root.userData.stationId)
+    ? Math.sin(time * 0.65) * 0.32
+    : time * 0.4;
+  if (root.userData.rotor) root.userData.rotor.rotation.z = time * 0.5;
+  root.position.y = root.userData.hoverY + Math.sin(time * 1.7) * 0.045;
+}

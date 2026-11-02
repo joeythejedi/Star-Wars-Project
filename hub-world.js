@@ -1,3 +1,4 @@
+import { createStationHologram, animateStationHologram } from './station-holograms.js';
 import { clearCharacterDance, performanceDurations } from './character-dances.js';
 import { poseHomecoming } from './homecoming-poses.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -235,6 +236,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
     for (const side of [-1, 1]) box(architecture, light, [0.07, 0.012, 34], [side * 4, 0.03, -3]);
   }
   for (const station of stations) {
+    station.hologram = createStationHologram(station, scene);
     if (station.id === 'transfer') {
       // The old sign crossed the follow-camera path and could cover the whole view.
       sign(
@@ -284,46 +286,6 @@ export function createHubWorld(canvas, side, hero, onNear) {
       station.z - 0.4,
       station.color
     );
-    if (station.id === 'kaijuClash') {
-      const hologram = new THREE.Group();
-      scene.add(hologram);
-      hologram.position.set(station.x, 2, station.z);
-      const wire = new THREE.MeshBasicMaterial({ color: station.color, wireframe: true });
-      const skull = mesh(new THREE.IcosahedronGeometry(0.55, 1), wire, hologram);
-      skull.scale.set(1.15, 0.85, 0.85);
-      for (const side of [-1, 1]) {
-        const horn = mesh(
-          new THREE.ConeGeometry(0.15, 0.55, 6),
-          wire,
-          hologram,
-          side * 0.43,
-          0.48,
-          0
-        );
-        horn.rotation.z = -side * 0.4;
-        mesh(
-          new THREE.SphereGeometry(0.07, 6, 6),
-          new THREE.MeshBasicMaterial({ color: '#e8ffe7' }),
-          hologram,
-          side * 0.2,
-          0.06,
-          0.43
-        );
-      }
-      station.globe = hologram;
-    }
-    if (station.id === 'briefing')
-      for (let i = 0; i < 7; i++) {
-        const globe = mesh(
-          new THREE.IcosahedronGeometry(0.2 + (i % 2) * 0.1, 1),
-          material(station.color, { emissive: station.color, emissiveIntensity: 0.6 }),
-          scene,
-          station.x + Math.cos(i) * 1.2,
-          1.9,
-          station.z + Math.sin(i) * 0.7
-        );
-        station.globe = globe;
-      }
   }
   // Low consoles furnish the walls without crossing the routes to services or crew.
   for (const side of [-1, 1]) {
@@ -471,7 +433,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
     }
     for (const s of stations) {
       if (s.ring) s.ring.rotation.z = time * 0.3;
-      if (s.globe) s.globe.rotation.y = time * 0.4;
+      animateStationHologram(s.hologram, time);
     }
     const next =
       [
