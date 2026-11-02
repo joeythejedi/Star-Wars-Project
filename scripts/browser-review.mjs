@@ -385,6 +385,18 @@ try {
   );
   assert.equal(await evaluate('document.querySelectorAll("#team .hero-card").length'), 2);
   assert.equal(await evaluate('document.querySelectorAll("#phase-track span").length'), 3);
+  assert.equal(await evaluate('document.querySelectorAll("#phase-dividers i").length'), 2);
+  assert.equal(
+    await evaluate(`(async () => {
+    const { encounter, world } = await import('./kaiju.js');
+    const active = document.querySelector('.hero-card.active'), partner = document.querySelector('.hero-card:not(.active)');
+    return world.viewMode === 'grounded' && world.camera.position.y - encounter.player.y < 4 &&
+      active.getBoundingClientRect().width > partner.getBoundingClientRect().width &&
+      getComputedStyle(partner.querySelector('.active-meters')).display === 'none';
+  })()`),
+    true,
+    'Grounded view, active telemetry and compact partner health must be preserved'
+  );
   const kaijuScreenshot = await send('Page.captureScreenshot', { format: 'png' });
   writeFileSync(
     `browser-review/kaiju-${kaiju}-1366x768.png`,

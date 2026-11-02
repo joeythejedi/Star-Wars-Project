@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { kaijus } from '../kaiju-content.js';
+import { createKaiju } from '../kaiju-simulation.js';
+import {
+  defaultKaijuView,
+  defaultKaijuPitch,
+  kaijuCameraPose,
+  kaijuMovement,
+  kaijuHealthSegments,
+} from '../kaiju-camera.js';
+
+test('mobile kaiju use a grounded shoulder camera; the Sarlacc pit keeps a raised rim view', () => {
+  for (const beast of kaijus) {
+    const mode = defaultKaijuView(beast),
+      pitch = defaultKaijuPitch(beast, mode);
+    const { position, forward } = kaijuCameraPose({ x: 0, z: 20, y: 0 }, { yaw: 0, pitch, mode });
+    assert.equal(mode, beast.id === 'sarlacc' ? 'raised' : 'grounded');
+    assert.ok(position.y >= 0.95 && position.y < (mode === 'raised' ? 10 : 3));
+    assert.ok(position.z > 20 && forward.z < 0);
+    if (beast.height > 20 && mode === 'grounded')
+      assert.ok(forward.y > 0, 'large beasts should be framed looking up');
+  }
+});
+test('movement follows the camera without changing distance, and looking up cannot put the camera underground', () => {
+  for (let i = 0; i < 16; i++) {
+    const yaw = (i * Math.PI) / 8,
+      input = kaijuMovement(0, -1, yaw);
+    const { position, forward } = kaijuCameraPose(
+      { x: 3, z: 4, y: 0 },
+      { yaw, pitch: -1.12, zoom: 1.4 }
+    );
+    assert.ok(position.y >= 0.95);
+    assert.ok(input.x * forward.x + input.z * forward.z > 0);
+    assert.ok(Math.abs(Math.hypot(input.x, input.z) - 1) < 1e-10);
+  }
+});
+test('yellow dividers coincide with real phase transitions for differently weighted creature stages', () => {
+  for (const beast of kaijus) {
+    const s = createKaiju({ beast: beast.id });
+    assert.equal(kaijuHealthSegments(s).value, 1);
+    for (let phase = 0; phase < 3; phase++) {
+      s.phase = phase;
+      s.phaseHp = 0;
+      const segments = kaijuHealthSegments(s);
+      if (phase < 2) {
+        assert.equal(segments.value, segments.boundaries[phase]);
+        s.phase++;
+        s.phaseHp = s.maxPhaseHp;
+        assert.equal(kaijuHealthSegments(s).value, segments.value);
+      } else assert.equal(segments.value, 0);
+    }
+  }
+});

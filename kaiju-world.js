@@ -1,3 +1,5 @@
+import { defaultKaijuView, defaultKaijuPitch, kaijuCameraPose } from './kaiju-camera.js';
+import { currentHero } from './kaiju-simulation.js';
 import { installKaijuCutaway } from './kaiju-cutaway.js';
 import { orientKaijuWarning } from './kaiju-telegraphs.js';
 import { createKaijuSetpieces } from './kaiju-setpieces.js';
@@ -491,7 +493,7 @@ export function createKaijuWorld(canvas, state) {
     saber: createActor(state.config.saber, scene),
     blaster: createActor(state.config.blaster, scene),
   };
-  const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 350),
+  const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 350),
     raycaster = new THREE.Raycaster();
   const cutaway = installKaijuCutaway(arena, camera, state.player);
   const props = new THREE.Group(),
@@ -502,6 +504,9 @@ export function createKaijuWorld(canvas, state) {
   let phase = -1,
     propMeshes = [],
     zoom = 1,
+    viewMode = defaultKaijuView(state.beast),
+    viewYaw = 0,
+    viewPitch = defaultKaijuPitch(state.beast, defaultKaijuView(state.beast)),
     shake = 0,
     dancing = false,
     celebrationTime = 0,
@@ -541,6 +546,11 @@ export function createKaijuWorld(canvas, state) {
       best = Infinity;
     for (const t of candidates) {
       if (
+        (t.x - state.player.x) * -Math.sin(viewYaw) + (t.z - state.player.z) * -Math.cos(viewYaw) <
+        -0.5
+      )
+        continue;
+      if (
         raycaster.ray.intersectSphere(
           new THREE.Sphere(new THREE.Vector3(t.x, t.y, t.z), t.radius + 0.65),
           spherePoint
@@ -553,15 +563,9 @@ export function createKaijuWorld(canvas, state) {
         }
       }
     }
-    const ground = raycaster.ray.intersectPlane(
-      new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
-      new THREE.Vector3()
-    );
     return {
       target: hit?.id,
-      angle: ground
-        ? Math.atan2(ground.x - state.player.x, ground.z - state.player.z)
-        : state.player.yaw,
+      angle: Math.atan2(raycaster.ray.direction.x, raycaster.ray.direction.z),
     };
   }
   function drawHazard(h) {
@@ -695,6 +699,8 @@ export function createKaijuWorld(canvas, state) {
     endingEffectAge = ['won', 'lost'].includes(state.status) ? endingEffectAge + dt : 0;
     if (phase !== state.phase) {
       phase = state.phase;
+      viewYaw = Math.atan2(state.player.x - state.boss.x, state.player.z - state.boss.z);
+      viewPitch = defaultKaijuPitch(state.beast, viewMode);
       clearDynamic(props);
       propMeshes = state.targets.map((t) => buildProp(state, t, props));
     }
@@ -712,7 +718,13 @@ export function createKaijuWorld(canvas, state) {
       player = actors[role],
       companion = actors[role === 'saber' ? 'blaster' : 'saber'];
     player.root.position.set(state.player.x, state.player.y, state.player.z);
-    player.root.rotation.set(0, state.player.yaw, 0);
+    player.root.rotation.set(
+      0,
+      state.status === 'briefing' || state.transition > 0
+        ? Math.atan2(state.player.x - state.boss.x, state.player.z - state.boss.z)
+        : state.player.yaw + Math.PI,
+      0
+    );
     const moved = Math.hypot(state.player.x - lastX, state.player.z - lastZ) / Math.max(dt, 0.001);
     lastX = state.player.x;
     lastZ = state.player.z;
@@ -726,10 +738,11 @@ export function createKaijuWorld(canvas, state) {
     const goal = new THREE.Vector3(state.support.x, 0, state.support.z);
     const before = companion.root.position.clone();
     companion.root.position.lerp(goal, Math.min(1, dt * 2));
-    companion.root.rotation.y = Math.atan2(
-      state.boss.x - companion.root.position.x,
-      state.boss.z - companion.root.position.z
-    );
+    companion.root.rotation.y =
+      Math.atan2(
+        state.boss.x - companion.root.position.x,
+        state.boss.z - companion.root.position.z
+      ) + Math.PI;
     animateActor(
       companion,
       state.time + 1,
@@ -754,6 +767,23 @@ export function createKaijuWorld(canvas, state) {
       p.group.visible =
         !t.done && (currentPhase(state).mechanic !== 'parry' || i === state.completed);
       p.group.position.set(t.x, t.attached ? t.y - 1 : 0, t.z);
+      // Match the main mode's unobstructed shoulder view: nearby props behind the hero must not fill the lens.
+      const focus = new THREE.Vector3(state.player.x, state.player.y + 1.4, state.player.z);
+      const cameraLine = focus.clone().sub(camera.position),
+        length = cameraLine.lengthSq();
+      const part = new THREE.Vector3(t.x, t.y, t.z),
+        along = part.clone().sub(camera.position).dot(cameraLine) / Math.max(0.001, length);
+      const behindPlayer =
+        (t.x - state.player.x) * -Math.sin(viewYaw) + (t.z - state.player.z) * -Math.cos(viewYaw) <
+        0;
+      if (
+        behindPlayer &&
+        along > 0 &&
+        along < 1 &&
+        part.distanceTo(camera.position.clone().addScaledVector(cameraLine, along)) < t.radius + 0.8
+      )
+        p.group.visible = false;
+
       p.diamond.rotation.y = state.time;
       p.diamond.position.y = (t.attached ? 3 : t.y + 2) + Math.sin(state.time * 2 + i) * 0.15;
       p.diamond.material.color.set(
@@ -837,27 +867,43 @@ export function createKaijuWorld(canvas, state) {
         m.rotation.set(-0.5, state.player.yaw, -0.4);
       }
     }
-    const height = (state.beast.height > 20 ? 40 : 31) * zoom;
-    const wanted = new THREE.Vector3(
-      state.player.x * 0.65,
-      height,
-      state.player.z * 0.65 + 35 * zoom
-    );
-    camera.position.lerp(wanted, Math.min(1, dt * 4));
-    if (!Number.isFinite(camera.position.x) || camera.position.length() < 5)
-      camera.position.copy(wanted);
-    shake = state.shake * 0.35;
+    const pose = kaijuCameraPose(state.player, {
+      yaw: viewYaw,
+      pitch: viewPitch,
+      zoom,
+      mode: viewMode,
+      short: currentHero(state) === 'yoda',
+    });
+    camera.position.lerp(pose.position, 1 - Math.exp(-12 * dt));
+    shake = state.shake * 0.15;
     camera.position.x += Math.sin(state.time * 70) * shake;
-    camera.lookAt(
-      state.player.x * 0.35 + state.boss.x * 0.2,
-      state.beast.height > 20 ? 7 : 2,
-      state.player.z * 0.25 + state.boss.z * 0.35
-    );
+    camera.lookAt(camera.position.clone().addScaledVector(pose.forward, 30));
     renderer.render(scene, camera);
   }
-  camera.position.set(0, 40, 49);
-  camera.lookAt(0, 5, 0);
+  const initial = kaijuCameraPose(state.player, {
+    yaw: viewYaw,
+    pitch: viewPitch,
+    mode: viewMode,
+    short: currentHero(state) === 'yoda',
+  });
+  camera.position.copy(initial.position);
+  camera.lookAt(camera.position.clone().addScaledVector(initial.forward, 30));
   return {
+    get heading() {
+      return viewYaw;
+    },
+    get viewMode() {
+      return viewMode;
+    },
+    setView(mode) {
+      viewMode = mode === 'raised' ? 'raised' : 'grounded';
+      viewPitch = defaultKaijuPitch(state.beast, viewMode);
+    },
+    look(dx, dy) {
+      viewYaw -= dx * 0.0025;
+      viewPitch = THREE.MathUtils.clamp(viewPitch + dy * 0.002, -1.35, 0.7);
+    },
+    camera,
     setPerformance(enabled) {
       renderer.setPixelRatio(enabled ? 0.7 : Math.min(devicePixelRatio, 1.5));
       renderer.shadowMap.enabled = !enabled;
@@ -866,11 +912,21 @@ export function createKaijuWorld(canvas, state) {
     update,
     aim,
     project(point) {
-      const v = new THREE.Vector3(point.x, point.y, point.z).project(camera);
+      const position = new THREE.Vector3(point.x, point.y, point.z);
+      const behindPlayer =
+        (point.x - state.player.x) * -Math.sin(viewYaw) +
+          (point.z - state.player.z) * -Math.cos(viewYaw) <
+        -0.5;
+      const behind =
+        behindPlayer ||
+        position.clone().sub(camera.position).dot(camera.getWorldDirection(new THREE.Vector3())) <=
+          0;
+      const v = position.project(camera);
       return {
         x: ((v.x + 1) / 2) * innerWidth,
         y: ((1 - v.y) / 2) * innerHeight,
-        visible: v.z < 1 && v.z > -1,
+        visible: !behind && v.z < 1 && v.z > -1,
+        behind,
       };
     },
     zoom(delta) {

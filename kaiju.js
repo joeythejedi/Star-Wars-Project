@@ -1,3 +1,4 @@
+import { kaijuMovement, kaijuHealthSegments } from './kaiju-camera.js';
 import { playerSaves } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
 import {
@@ -22,28 +23,47 @@ const keys = new Set(),
   audio = createKaijuAudio();
 let mouseDown = false,
   guard = false,
+  draggingCamera = false,
+  hadPointerLock = false,
   pointer = { x: innerWidth / 2, y: innerHeight / 2 },
   previous = performance.now(),
   resultShown = false,
   victoryTime = 0,
   performanceMode = false;
-const controls = () => ({
-  x:
+const controls = () => {
+  const x =
     Number(keys.has('KeyD') || keys.has('ArrowRight')) -
-    Number(keys.has('KeyA') || keys.has('ArrowLeft')),
-  z:
+    Number(keys.has('KeyA') || keys.has('ArrowLeft'));
+  const z =
     Number(keys.has('KeyS') || keys.has('ArrowDown')) -
-    Number(keys.has('KeyW') || keys.has('ArrowUp')),
-  interact: keys.has('KeyF'),
-  guard,
-  jump: keys.has('Space'),
-  dodge: keys.has('ShiftLeft') || keys.has('ShiftRight'),
-  ability: keys.has('KeyE'),
-});
+    Number(keys.has('KeyW') || keys.has('ArrowUp'));
+  return {
+    ...kaijuMovement(x, z, world?.heading || 0),
+    interact: keys.has('KeyF'),
+    guard,
+    jump: keys.has('Space'),
+    dodge: keys.has('ShiftLeft') || keys.has('ShiftRight'),
+    ability: keys.has('KeyE'),
+  };
+};
+function capturePointer() {
+  const result = $('kaiju-view').requestPointerLock?.();
+  result?.catch?.(() => {});
+}
+function aimPosition() {
+  return document.pointerLockElement === $('kaiju-view')
+    ? { x: innerWidth / 2, y: innerHeight / 2 }
+    : pointer;
+}
+function toggleView() {
+  world.setView(world.viewMode === 'grounded' ? 'raised' : 'grounded');
+  $('camera-view').textContent = `Camera: ${world.viewMode} · C to switch`;
+}
 function clearInput() {
   keys.clear();
   mouseDown = false;
   guard = false;
+  draggingCamera = false;
 }
 function backURL() {
   return `hub.html?${new URLSearchParams({ panel: 'kaijuClash', ...encounter.config, side: encounter.config.hub })}`;
@@ -51,6 +71,7 @@ function backURL() {
 function pause() {
   if (encounter.status !== 'playing') return;
   setKaijuPaused(encounter, true);
+  document.exitPointerLock?.();
   clearInput();
   $('pause-hint').textContent = currentPhase(encounter).instruction;
   $('pause-menu').showModal();
@@ -60,6 +81,7 @@ function resume() {
   clearInput();
   setKaijuPaused(encounter, false);
   previous = performance.now();
+  capturePointer();
 }
 function restart() {
   location.href = `kaiju.html?${new URLSearchParams({ ...encounter.config, ...(performanceMode ? { quality: 'performance' } : {}) })}`;
@@ -102,24 +124,32 @@ function init() {
     marker.textContent = `${i + 1} · ${p.role.toUpperCase()}`;
     $('phase-track').append(marker);
   }
+  for (const boundary of kaijuHealthSegments(encounter).boundaries) {
+    const divider = document.createElement('i');
+    divider.style.left = `${boundary * 100}%`;
+    $('phase-dividers').append(divider);
+  }
+  $('camera-view').textContent = `Camera: ${world.viewMode} · C to switch`;
+  $('camera-view').onclick = toggleView;
   for (const role of ['saber', 'blaster']) {
     const profile = heroes[encounter.config[role]],
       card = document.createElement('article');
     card.className = 'hero-card';
     card.id = `team-${role}`;
-    const img = document.createElement('img');
-    img.src = profile.portrait;
-    img.alt = profile.name;
-    const name = document.createElement('strong');
-    name.textContent = profile.short || profile.name;
-    const hp = document.createElement('meter');
-    hp.max = 180;
-    hp.value = 180;
-    hp.id = `hp-${role}`;
-    hp.setAttribute('aria-label', `${profile.name} health`);
-    const label = document.createElement('small');
-    label.id = `role-${role}`;
-    card.append(img, name, hp, label);
+    card.innerHTML = `<div class="hero-identity"><img alt=""><div><strong></strong><b id="role-${role}"></b></div></div>
+      <meter id="hp-${role}" min="0" max="180" value="180"></meter>
+      <div class="active-meters"><div class="telemetry-row"><span>ENERGY</span><b id="energy-label-${role}"></b></div>
+      <meter id="energy-${role}" min="0" max="100" value="100"></meter>
+      <div class="ability-readout"><span id="ability-label-${role}"></span><b id="ability-state-${role}"></b>
+      <progress id="ability-progress-${role}" max="1" value="1"></progress></div></div>`;
+    card.querySelector('img').src = profile.portrait;
+    card.querySelector('img').alt = profile.name;
+    card.querySelector('strong').textContent = profile.short || profile.name;
+    card.querySelector('meter').setAttribute('aria-label', `${profile.name} health`);
+    card.querySelector(`#energy-${role}`).setAttribute('aria-label', `${profile.name} energy`);
+    card
+      .querySelector('progress')
+      .setAttribute('aria-label', `${profile.name} team technique readiness`);
     $('team').append(card);
   }
   $('briefing').showModal();
@@ -127,6 +157,7 @@ function init() {
     $('briefing').close();
     beginKaiju(encounter);
     clearInput();
+    capturePointer();
     audio.handoff();
   };
   $('briefing').addEventListener('cancel', (e) => e.preventDefault());
@@ -157,6 +188,10 @@ function init() {
       return;
     }
     if (encounter.status !== 'playing') return;
+    if (e.code === 'KeyC' && !e.repeat && !keys.has('KeyF')) {
+      toggleView();
+      return;
+    }
     if (
       ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code) &&
       e.code !== 'Tab'
@@ -168,10 +203,18 @@ function init() {
   addEventListener('keyup', (e) => keys.delete(e.code));
   $('kaiju-view').addEventListener('pointerdown', (e) => {
     if (encounter.status !== 'playing') return;
+    if (e.button === 1) {
+      e.preventDefault();
+      draggingCamera = true;
+      return;
+    }
     if (e.button === 0) {
       mouseDown = true;
       if (!keys.has('KeyF')) {
-        const aim = world.aim(e.clientX, e.clientY);
+        const at = document.pointerLockElement
+          ? { x: innerWidth / 2, y: innerHeight / 2 }
+          : { x: e.clientX, y: e.clientY };
+        const aim = world.aim(at.x, at.y);
         encounter.holdingF = false;
         if (fireKaiju(encounter, aim.target, aim.angle))
           audio.shot(currentPhase(encounter).role === 'saber');
@@ -179,11 +222,25 @@ function init() {
     }
     if (e.button === 2) guard = true;
     pointer = { x: e.clientX, y: e.clientY };
+    if (!document.pointerLockElement) capturePointer();
   });
-  addEventListener('pointermove', (e) => (pointer = { x: e.clientX, y: e.clientY }));
+  addEventListener('pointermove', (e) => {
+    if (
+      encounter.status === 'playing' &&
+      (document.pointerLockElement === $('kaiju-view') || draggingCamera)
+    )
+      world.look(e.movementX, e.movementY);
+    pointer = { x: e.clientX, y: e.clientY };
+  });
+  document.addEventListener('pointerlockchange', () => {
+    const locked = document.pointerLockElement === $('kaiju-view');
+    if (!locked && hadPointerLock && encounter.status === 'playing') pause();
+    hadPointerLock = locked;
+  });
   addEventListener('pointerup', (e) => {
     if (e.button === 0) mouseDown = false;
     if (e.button === 2) guard = false;
+    if (e.button === 1) draggingCamera = false;
   });
   $('kaiju-view').addEventListener('contextmenu', (e) => e.preventDefault());
   $('kaiju-view').addEventListener(
@@ -222,8 +279,7 @@ function hud() {
   const s = encounter,
     p = currentPhase(s),
     hp = activeHealth(s);
-  $('boss-health').value =
-    (s.beast.phases.length - s.phase - 1 + s.phaseHp / s.maxPhaseHp) / s.beast.phases.length;
+  $('boss-health').value = kaijuHealthSegments(s).value;
   $('boss-health').setAttribute(
     'aria-valuetext',
     `Phase ${s.phase + 1} of ${s.beast.phases.length}, ${Math.ceil(s.phaseHp)} armour health remaining`
@@ -239,11 +295,20 @@ function hud() {
   for (const role of ['saber', 'blaster']) {
     $(`hp-${role}`).value = s.team[role].hp;
     $(`team-${role}`).classList.toggle('active', role === p.role);
-    $(`role-${role}`).textContent =
-      `${role === p.role ? 'ACTIVE' : 'RESERVE / COVER'} · ${Math.ceil(s.team[role].hp)}/180`;
+    const member = s.team[role];
+    $(`role-${role}`).textContent = `${Math.ceil(member.hp)} / 180`;
+    $(`energy-${role}`).value = member.energy;
+    $(`energy-label-${role}`).textContent = `${Math.floor(member.energy)} / 100`;
+    $(`ability-label-${role}`).textContent =
+      role === 'saber' ? 'E · Team bulwark' : 'E · Overcharged blaster';
+    $(`ability-state-${role}`).textContent =
+      member.cooldown > 0
+        ? `${Math.ceil(member.cooldown)}s`
+        : member.energy < 45
+          ? 'LOW ENERGY'
+          : 'READY';
+    $(`ability-progress-${role}`).value = Math.min(1, 1 - member.cooldown / 12, member.energy / 45);
   }
-  $('technique').textContent =
-    `${p.role === 'saber' ? 'E · Team bulwark' : 'E · Overcharged blaster'} · ${hp.cooldown > 0 ? `${Math.ceil(hp.cooldown)}s cooldown` : 'ready'} · ${Math.floor(hp.energy)} energy`;
   $('combat-time').textContent =
     `${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`;
   $('notice').textContent = s.messageTime > 0 ? s.message : '';
@@ -292,8 +357,8 @@ function hud() {
     el.hidden = !visible;
     if (visible) {
       el.style.left = `${Math.max(70, Math.min(innerWidth - 80, projected.x))}px`;
-      el.style.top = `${Math.max(165, Math.min(innerHeight - 108, projected.y))}px`;
-      el.textContent = `${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch'].includes(p.mechanic) && !t.armed ? ' · HOLD F' : ''}`;
+      el.style.top = `${Math.max(165, Math.min(innerHeight - 220, projected.y))}px`;
+      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch'].includes(p.mechanic) && !t.armed ? ' · HOLD F' : ''}`;
     }
   }
   if (s.attack && s.attack !== lastAttack) audio.roar();
@@ -305,6 +370,7 @@ function result() {
   if (resultShown) return;
   resultShown = true;
   clearInput();
+  document.exitPointerLock?.();
   const won = encounter.status === 'won';
   $('result-title').textContent = won
     ? `${encounter.beast.name} neutralized`
@@ -328,7 +394,11 @@ function frame(now) {
   if (!document.hidden) {
     const input = controls();
     stepKaiju(encounter, input, dt);
-    const aim = world.aim(pointer.x, pointer.y);
+    const at = aimPosition();
+    const aim = world.aim(at.x, at.y);
+    $('kaiju-reticle').hidden = encounter.status !== 'playing' || encounter.transition > 0;
+    $('kaiju-reticle').style.left = `${at.x}px`;
+    $('kaiju-reticle').style.top = `${at.y}px`;
     if (encounter.status === 'playing' && !input.interact && encounter.transition <= 0) {
       encounter.player.yaw = aim.angle;
       if (mouseDown && fireKaiju(encounter, aim.target, aim.angle))
