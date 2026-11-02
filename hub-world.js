@@ -10,6 +10,14 @@ import { crewRoster } from './crew-roster.js';
 
 export const hubStations = [
   {
+    id: 'kaijuClash',
+    name: 'Kaiju Clash',
+    detail: 'Two heroes · ten colossal encounters',
+    x: -13,
+    z: -5,
+    color: '#94dca9',
+  },
+  {
     id: 'bossBattle',
     name: 'Boss Battle',
     detail: 'Choose your rival · combat simulator',
@@ -276,6 +284,34 @@ export function createHubWorld(canvas, side, hero, onNear) {
       station.z - 0.4,
       station.color
     );
+    if (station.id === 'kaijuClash') {
+      const hologram = new THREE.Group();
+      scene.add(hologram);
+      hologram.position.set(station.x, 2, station.z);
+      const wire = new THREE.MeshBasicMaterial({ color: station.color, wireframe: true });
+      const skull = mesh(new THREE.IcosahedronGeometry(0.55, 1), wire, hologram);
+      skull.scale.set(1.15, 0.85, 0.85);
+      for (const side of [-1, 1]) {
+        const horn = mesh(
+          new THREE.ConeGeometry(0.15, 0.55, 6),
+          wire,
+          hologram,
+          side * 0.43,
+          0.48,
+          0
+        );
+        horn.rotation.z = -side * 0.4;
+        mesh(
+          new THREE.SphereGeometry(0.07, 6, 6),
+          new THREE.MeshBasicMaterial({ color: '#e8ffe7' }),
+          hologram,
+          side * 0.2,
+          0.06,
+          0.43
+        );
+      }
+      station.globe = hologram;
+    }
     if (station.id === 'briefing')
       for (let i = 0; i < 7; i++) {
         const globe = mesh(

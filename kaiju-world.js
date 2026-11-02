@@ -1,0 +1,889 @@
+import { installKaijuCutaway } from './kaiju-cutaway.js';
+import { orientKaijuWarning } from './kaiju-telegraphs.js';
+import { createKaijuSetpieces } from './kaiju-setpieces.js';
+import { THREE, material, mesh, box } from './frontlines-primitives.js';
+import { consolidateRig } from './frontlines-models.js';
+import { buildKaiju, animateKaiju } from './kaiju-models.js';
+import { createActor, animateActor } from './geonosis-actors.js';
+import { updateCharacterSkin } from './character-skin.js';
+import { currentPhase, weakPoint, vulnerable, targetReady } from './kaiju-simulation.js';
+import { poseCharacterDance, clearCharacterDance } from './character-dances.js';
+
+const surface = (color, opacity = 0.3) =>
+  new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+function rod(parent, mat, a, b, r = 0.1) {
+  const va = new THREE.Vector3(...a),
+    vb = new THREE.Vector3(...b),
+    delta = vb.clone().sub(va);
+  const m = mesh(new THREE.CylinderGeometry(r, r, delta.length(), 8), mat, parent);
+  m.position.copy(va.add(vb).multiplyScalar(0.5));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
+  return m;
+}
+function dispose(root) {
+  const geometries = new Set(),
+    materials = new Set(),
+    textures = new Set();
+  root.traverse((o) => {
+    if (o.geometry) geometries.add(o.geometry);
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) {
+      materials.add(m);
+      for (const v of Object.values(m)) if (v?.isTexture) textures.add(v);
+    }
+  });
+  geometries.forEach((g) => g.dispose());
+  materials.forEach((m) => m.dispose());
+  textures.forEach((t) => t.dispose());
+  root.removeFromParent();
+}
+function buildArena(beast, scene) {
+  const group = new THREE.Group();
+  scene.add(group);
+  const stone = material(beast.ground),
+    dark = material(new THREE.Color(beast.ground).multiplyScalar(0.65)),
+    light = material(new THREE.Color(beast.ground).lerp(new THREE.Color('#e9d3ad'), 0.25));
+  const steel = material('#46545e', { metalness: 0.65, roughness: 0.6 }),
+    glow = material(beast.accent, { emissive: beast.accent, emissiveIntensity: 1.2 });
+  const r = beast.radius;
+  if (beast.id === 'sarlacc') {
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, r + 1, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 7, 8.5, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
+    const floor = mesh(
+      new THREE.ExtrudeGeometry(shape, { depth: 1, bevelEnabled: false, curveSegments: 64 }),
+      stone,
+      group,
+      0,
+      -1.1,
+      0
+    );
+    floor.rotation.x = -Math.PI / 2;
+  } else mesh(new THREE.CylinderGeometry(r + 1, r + 2, 1, 80), stone, group, 0, -0.6, 0);
+  const ring = mesh(new THREE.TorusGeometry(r, 0.2, 6, 100), glow, group, 0, 0.02, 0);
+  ring.rotation.x = Math.PI / 2;
+  const rubble = (x, z, size = 2) => {
+    const rock = mesh(new THREE.DodecahedronGeometry(size, 0), dark, group, x, size * 0.35, z);
+    rock.scale.set(1.4, 0.7, 1);
+    rock.rotation.set(x, z, x * 0.4);
+  };
+  // Decorative solids stay beyond the lit combat boundary. The inner routes remain readable.
+  if (beast.biome === 'prison') {
+    for (let z = -r; z < r; z += 6)
+      for (let x = -r; x < r; x += 6)
+        if (Math.hypot(x + 3, z + 3) < r - 1) {
+          box(
+            group,
+            (Math.round(z / 6) + Math.round(x / 6)) % 2 ? steel : dark,
+            [5.85, 0.13, 5.85],
+            [x + 3, 0, z + 3]
+          );
+        }
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const x = side * (r + 4),
+          z = -30 + i * 22;
+        box(group, steel, [5, 25 + i * 4, 6], [x, 12 + i * 2, z]);
+        box(group, glow, [0.15, 18, 0.15], [x - side * 2.6, 12, z + 3.1]);
+        rod(group, steel, [x, 25, z], [side * 8, 9, -7], 0.32);
+        box(group, steel, [10, 1.5, 5], [side * (r + 5), -1, z]);
+      }
+      box(group, steel, [4, 1, 120], [side * (r + 14), -8, -20]);
+    }
+    for (let i = 0; i < 12; i++) {
+      const cloud = mesh(
+        new THREE.SphereGeometry(1, 12, 8),
+        surface('#ccdae4', 0.25),
+        group,
+        Math.sin(i * 2.4) * 70,
+        -20 - (i % 3) * 5,
+        Math.cos(i * 2.4) * 80
+      );
+      cloud.scale.set(25, 4, 12);
+    }
+  } else if (beast.biome === 'palace') {
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2,
+        x = Math.sin(a) * (r + 4),
+        z = Math.cos(a) * (r + 4);
+      box(group, stone, [8, 15, 6], [x, 7, z]);
+      const cap = mesh(new THREE.CylinderGeometry(4, 4.5, 1.2, 8), light, group, x, 15, z);
+      cap.rotation.y = a;
+      for (let j = 0; j < 6; j++)
+        rod(
+          group,
+          steel,
+          [x + (j - 2.5) * 0.6, 0, z - 3.1],
+          [x + (j - 2.5) * 0.6, 7, z - 3.1],
+          0.08
+        );
+    }
+    box(group, dark, [14, 16, 2], [0, 8, -r - 2]);
+    for (let i = 0; i < 11; i++)
+      rod(group, steel, [-6 + i * 1.2, 1, -r], [-6 + i * 1.2, 14, -r], 0.19);
+    for (let i = 0; i < 24; i++)
+      rubble(Math.sin(i * 2.4) * (r + 0.5), Math.cos(i * 2.4) * (r + 0.5), 1);
+  } else if (['desert', 'dunes'].includes(beast.biome)) {
+    for (let i = 0; i < 25; i++) {
+      const a = i * 2.39996,
+        d = r + 15 + (i % 4) * 10;
+      const dune = mesh(
+        new THREE.SphereGeometry(1, 14, 8),
+        i % 2 ? stone : light,
+        group,
+        Math.sin(a) * d,
+        -2,
+        Math.cos(a) * d
+      );
+      dune.scale.set(15, 5 + (i % 5), 13);
+    }
+    for (let i = 0; i < 8; i++) {
+      const a = i * 2.4,
+        x = Math.sin(a) * (r + 3),
+        z = Math.cos(a) * (r + 3);
+      box(group, steel, [6, 3, 9], [x, 1, z]).rotation.y = a;
+      for (let j = 0; j < 4; j++)
+        rod(group, light, [x, 0.2, z - 3 + j * 2], [x + 5, 0.2, z - 3 + j * 2], 0.18);
+    }
+    if (beast.biome === 'dunes')
+      for (const side of [-1, 1]) {
+        box(group, steel, [5, 0.6, 16], [side * 24, 3, -25]);
+        for (let i = 0; i < 3; i++)
+          rod(group, steel, [side * 24, 0, -30 + i * 5], [side * 24, 3, -30 + i * 5], 0.16);
+      }
+  } else if (beast.biome === 'ice') {
+    const ice = material('#a0d9ed', { metalness: 0.1, roughness: 0.25 });
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2,
+        x = Math.sin(a) * (r + 4),
+        z = Math.cos(a) * (r + 4);
+      const pillar = mesh(
+        new THREE.ConeGeometry(3 + (i % 3), 15 + (i % 7), 5),
+        i % 2 ? ice : light,
+        group,
+        x,
+        6,
+        z
+      );
+      pillar.rotation.z = Math.sin(i) * 0.25;
+      if (i % 3 === 0) rod(group, ice, [x, 12, z], [x * 0.8, 16, z * 0.8], 0.8);
+    }
+    for (let i = 0; i < 14; i++) {
+      const crack = new THREE.Shape();
+      crack.moveTo(-0.06, 0);
+      crack.lineTo(0.08, 0);
+      crack.lineTo(3, 12);
+      crack.lineTo(2.7, 12);
+      const m = mesh(
+        new THREE.ShapeGeometry(crack),
+        surface('#386c84', 0.6),
+        group,
+        Math.sin(i * 2.4) * 20,
+        0.02,
+        Math.cos(i * 2.4) * 20
+      );
+      m.rotation.set(-Math.PI / 2, 0, i);
+    }
+  } else if (beast.biome === 'excavation') {
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2,
+        x = Math.sin(a) * (r + 2),
+        z = Math.cos(a) * (r + 2);
+      box(group, steel, [5, 7, 5], [x, 3.5, z]);
+      rod(group, steel, [x, 7, z], [x * 0.7, 14, z * 0.7], 0.5);
+      mesh(new THREE.SphereGeometry(0.6, 8, 8), glow, group, x * 0.7, 14, z * 0.7);
+      for (let j = 0; j < 3; j++) box(group, glow, [0.15, 3, 0.1], [x - 1 + j, 4, z + 2.6]);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      box(
+        group,
+        dark,
+        [15, 2, 4],
+        [Math.sin(a) * (r + 10), -1, Math.cos(a) * (r + 10)]
+      ).rotation.y = a;
+    }
+  } else if (beast.biome === 'fungal' || beast.biome === 'jungle') {
+    const plant = material('#344d3b'),
+      cap = material('#b89a68'),
+      pink = material('#9e767d', { emissive: '#4f244f', emissiveIntensity: 0.2 });
+    for (let i = 0; i < 28; i++) {
+      const a = i * 2.39996,
+        d = r + 5 + (i % 4) * 4,
+        x = Math.sin(a) * d,
+        z = Math.cos(a) * d,
+        h = 8 + (i % 7);
+      if (beast.biome === 'fungal') {
+        rod(group, cap, [x, 0, z], [x + Math.sin(i), h, z], 0.8);
+        const mushroom = mesh(
+          new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+          i % 3 ? pink : light,
+          group,
+          x,
+          h,
+          z
+        );
+        mushroom.scale.set(5, 2, 5);
+        rod(group, glow, [x - 0.3, 0, z], [x - 0.3, h - 2, z], 0.08);
+      } else {
+        rod(group, plant, [x, 0, z], [x + 1, h + 8, z], 1.1);
+        mesh(new THREE.IcosahedronGeometry(7, 1), plant, group, x, h + 8, z);
+        rod(group, plant, [x, 0, z], [x - 4, 0.1, z + 5], 0.6);
+      }
+    }
+    if (beast.biome === 'fungal') {
+      const water = mesh(
+        new THREE.CircleGeometry(r - 1, 64),
+        surface('#7badb3', 0.13),
+        group,
+        0,
+        0.025,
+        0
+      );
+      water.rotation.x = -Math.PI / 2;
+    } else
+      for (const side of [-1, 1]) {
+        const wreck = new THREE.Group();
+        group.add(wreck);
+        wreck.position.set(side * (r + 1), 1, 8);
+        wreck.rotation.z = side * 0.2;
+        box(wreck, steel, [6, 3, 12], [0, 0, 0]);
+        box(wreck, glow, [4, 0.1, 0.1], [0, 1.6, 3]);
+      }
+  } else if (beast.biome === 'arena') {
+    for (let tier = 0; tier < 4; tier++) {
+      const stand = mesh(
+        new THREE.CylinderGeometry(r + 9 + tier * 5, r + 9 + tier * 5, 3, 64, 1, true),
+        tier % 2 ? stone : light,
+        group,
+        0,
+        tier * 3,
+        0
+      );
+      stand.material.side = THREE.DoubleSide;
+      const ledge = mesh(
+        new THREE.TorusGeometry(r + 9 + tier * 5, 0.8, 4, 64),
+        dark,
+        group,
+        0,
+        tier * 3 + 1.5,
+        0
+      );
+      ledge.rotation.x = Math.PI / 2;
+    }
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      box(group, light, [2, 11, 3], [Math.sin(a) * (r + 9), 5, Math.cos(a) * (r + 9)]).rotation.y =
+        a;
+    }
+  } else {
+    for (let i = 0; i < 30; i++) {
+      const a = i * 2.39996,
+        d = r + 7,
+        x = Math.sin(a) * d,
+        z = Math.cos(a) * d;
+      const rib = mesh(
+        new THREE.TorusGeometry(7 + (i % 4), 0.9, 8, 18, Math.PI),
+        i % 2 ? stone : dark,
+        group,
+        x,
+        3,
+        z
+      );
+      rib.rotation.y = -a;
+      rib.scale.y = 1.6;
+      rubble(x, z, 4);
+    }
+    for (let i = 0; i < 10; i++) {
+      const a = i * 2.4;
+      const vein = rod(
+        group,
+        material('#766c88', { emissive: '#40334a', emissiveIntensity: 0.3 }),
+        [Math.sin(a) * 12, 0.05, Math.cos(a) * 12],
+        [Math.sin(a) * 35, 0.05, Math.cos(a) * 35],
+        0.22
+      );
+      vein.castShadow = false;
+    }
+  }
+  // A lit starting pad provides a scale reference and a quiet briefing space.
+  const pad = mesh(new THREE.RingGeometry(2.2, 2.35, 48), glow, group, 0, 0.06, 22);
+  pad.rotation.x = -Math.PI / 2;
+  consolidateRig(group);
+  return group;
+}
+function buildProp(state, target, parent) {
+  const group = new THREE.Group();
+  parent.add(group);
+  group.position.set(target.x, target.attached ? target.y - 1 : 0, target.z);
+  const steel = material('#515e68', { metalness: 0.5 }),
+    glow = material('#60dafa', { emissive: '#2899bf', emissiveIntensity: 1.2 }),
+    stone = material(state.beast.ground),
+    flesh = material('#90726a');
+  const m = currentPhase(state).mechanic;
+  if (['sarlacc', 'exogorth', 'acklay'].includes(state.beast.id) && m === 'shoot') {
+    const organic = material(state.beast.color);
+    for (let i = 0; i < 4; i++) {
+      const sac = mesh(
+        new THREE.SphereGeometry(0.65, 12, 8),
+        i === 0 ? glow : flesh,
+        group,
+        Math.sin(i * 2) * 0.55,
+        1.1 + i * 0.22,
+        Math.cos(i * 2) * 0.55
+      );
+      sac.scale.y = 1.4;
+    }
+    rod(group, organic, [-2, 0, -1], [0, 1.5, 0], 0.4);
+    rod(group, organic, [0, 1.5, 0], [2, 0.1, 1], 0.3);
+    if (state.beast.id === 'sarlacc')
+      rod(group, organic, [0, 0.25, 0], [-target.x * 0.65, 0.1, (-7 - target.z) * 0.65], 0.4);
+    if (state.beast.id === 'exogorth')
+      for (const side of [-1, 1]) {
+        const wing = mesh(new THREE.ConeGeometry(1.5, 0.1, 3), organic, group, side * 1.5, 2, 0);
+        wing.rotation.z = side * 0.2;
+      }
+  } else if (target.attached && m !== 'cut') {
+    mesh(
+      new THREE.SphereGeometry(0.65, 12, 8),
+      state.beast.id === 'reek' ? steel : flesh,
+      group,
+      0,
+      1,
+      0
+    );
+    mesh(new THREE.TorusGeometry(0.8, 0.15, 8, 20), glow, group, 0, 1, 0);
+  } else if (state.beast.id === 'gorog' && m === 'shoot') {
+    box(group, steel, [3.4, 2.6, 2], [0, 1.3, 0]);
+    const hub = mesh(new THREE.TorusGeometry(1, 0.25, 8, 20), glow, group, 0, 2, 1.1);
+    hub.rotation.z = Math.PI / 4;
+    rod(group, steel, [0, 2, -1], [-target.x * 0.5, 5, -10], 0.18);
+  } else if (state.beast.id === 'krayt' && m === 'shoot') {
+    mesh(new THREE.CylinderGeometry(0.7, 1.3, 1, 12), steel, group, 0, 0.5, 0);
+    rod(group, steel, [0, 0, 0], [0, 4.5, 0], 0.24);
+    for (let i = 0; i < 3; i++)
+      mesh(new THREE.TorusGeometry(0.65, 0.1, 6, 16), glow, group, 0, 2 + i * 0.6, 0).rotation.x =
+        Math.PI / 2;
+  } else if (m === 'cut') {
+    const organic = ['sarlacc', 'exogorth', 'krayt', 'nexu', 'acklay', 'zillo'].includes(
+      state.beast.id
+    );
+    rod(group, organic ? flesh : steel, [-1.8, 0.2, 0], [1.8, 1.2, 0], 0.45);
+    mesh(new THREE.TorusGeometry(0.7, 0.12, 6, 16), glow, group, 0, 1.2, 0);
+    if (!organic)
+      for (let i = -2; i <= 2; i++)
+        mesh(new THREE.TorusGeometry(0.5, 0.16, 6, 12), steel, group, i * 0.65, 0.5, 0).rotation.y =
+          ((i % 2) * Math.PI) / 2;
+  } else if (m === 'lure' || m === 'conductor') {
+    if (state.beast.id === 'wampa' || state.beast.id === 'acklay') {
+      const disc = mesh(
+        new THREE.CircleGeometry(3.3, 24),
+        surface(state.beast.accent, 0.48),
+        group,
+        0,
+        0.07,
+        0
+      );
+      disc.rotation.x = -Math.PI / 2;
+      for (let i = 0; i < 4; i++)
+        rod(
+          group,
+          glow,
+          [Math.sin(i * 2) * 2, 0.1, Math.cos(i * 2) * 2],
+          [Math.sin(i * 2 + 1) * 3, 0.1, Math.cos(i * 2 + 1) * 3],
+          0.06
+        );
+    } else {
+      mesh(
+        new THREE.CylinderGeometry(1.2, 1.5, 7, 8),
+        m === 'conductor' ? steel : stone,
+        group,
+        0,
+        3.5,
+        0
+      );
+      for (let i = 0; i < 3; i++) box(group, glow, [0.16, 2, 0.16], [i - 1, 4 + i * 0.5, 1.3]);
+    }
+  } else if (m === 'icicle') {
+    const ice = mesh(new THREE.ConeGeometry(1, 5, 6), material('#b3e3f3'), group, 0, 10, 0);
+    ice.rotation.z = Math.PI;
+    rod(group, stone, [0, 13, 0], [target.x > 0 ? 12 : -12, 17, -10], 0.4);
+  } else if (m === 'mine' || m === 'detonate') {
+    mesh(
+      new THREE.CylinderGeometry(m === 'mine' ? 1.2 : 0.85, 1, m === 'mine' ? 0.5 : 2.7, 12),
+      steel,
+      group,
+      0,
+      m === 'mine' ? 0.3 : 1.35,
+      0
+    );
+    box(group, glow, [0.8, 0.12, 0.8], [0, 1.4, 0]);
+  } else if (m === 'parry') {
+    // Timed parries happen at the creature, never at an unrelated floor marker.
+  } else {
+    box(group, steel, [1.8, 1.6, 1.4], [0, 0.8, 0]);
+    box(group, glow, [1.3, 0.1, 0.8], [0, 1.65, 0]);
+    rod(group, steel, [0, 1.6, 0], [0, 3.6, 0], 0.12);
+    mesh(new THREE.SphereGeometry(0.35, 8, 8), glow, group, 0, 3.8, 0);
+    if (state.beast.id === 'rancor' && m === 'shoot') {
+      for (let i = 0; i < 6; i++)
+        rod(group, steel, [-1.5 + i * 0.6, 0, -1], [-1.5 + i * 0.6, 4, -1], 0.07);
+    }
+  }
+  const diamond = mesh(
+    new THREE.OctahedronGeometry(0.55),
+    new THREE.MeshBasicMaterial({ color: '#60dfff', depthTest: false }),
+    group,
+    0,
+    target.y + 2,
+    0
+  );
+  diamond.renderOrder = 20;
+  const halo = mesh(
+    new THREE.RingGeometry(1.7, 1.85, 32),
+    surface('#68dfff', 0.7),
+    group,
+    0,
+    0.08,
+    0
+  );
+  halo.rotation.x = -Math.PI / 2;
+  return { group, diamond, halo };
+}
+export function createKaijuWorld(canvas, state) {
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(state.beast.sky);
+  scene.fog = new THREE.Fog(state.beast.sky, 75, 210);
+  scene.add(new THREE.HemisphereLight('#e6efff', '#4f4238', 2.4));
+  const sun = new THREE.DirectionalLight('#ffe3b9', 3.4);
+  sun.position.set(-25, 45, 25);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 52, bottom: -52, far: 150 });
+  sun.shadow.bias = -0.0005;
+  scene.add(sun);
+  const fill = new THREE.DirectionalLight(state.beast.accent, 1.5);
+  fill.position.set(20, 20, -20);
+  scene.add(fill);
+  const arena = buildArena(state.beast, scene);
+  const rig = buildKaiju(state.beast, scene);
+  const setpieces = createKaijuSetpieces(scene, state);
+  const actors = {
+    saber: createActor(state.config.saber, scene),
+    blaster: createActor(state.config.blaster, scene),
+  };
+  const camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 350),
+    raycaster = new THREE.Raycaster();
+  const cutaway = installKaijuCutaway(arena, camera, state.player);
+  const props = new THREE.Group(),
+    hazards = new THREE.Group(),
+    effects = new THREE.Group();
+  effects.name = 'kaiju-effects';
+  scene.add(props, hazards, effects);
+  let phase = -1,
+    propMeshes = [],
+    zoom = 1,
+    shake = 0,
+    dancing = false,
+    celebrationTime = 0,
+    endingEffectAge = 0,
+    lastX = state.player.x,
+    lastZ = state.player.z;
+  const targetMesh = mesh(new THREE.OctahedronGeometry(1.7), surface('#7ee9ff', 0.5), scene);
+  targetMesh.material.depthTest = false;
+  targetMesh.renderOrder = 30;
+  const weakHalo = mesh(
+    new THREE.TorusGeometry(2.5, 0.09, 6, 32),
+    new THREE.MeshBasicMaterial({ color: '#a2ecff', depthTest: false }),
+    scene
+  );
+  weakHalo.renderOrder = 30;
+  const resize = () => {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', resize);
+  const spherePoint = new THREE.Vector3();
+  function aim(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    raycaster.setFromCamera(
+      new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        1 - ((clientY - rect.top) / rect.height) * 2
+      ),
+      camera
+    );
+    const candidates = [
+      ...state.targets.filter((t) => !t.done),
+      ...(vulnerable(state) ? [weakPoint(state)] : []),
+    ];
+    let hit = null,
+      best = Infinity;
+    for (const t of candidates) {
+      if (
+        raycaster.ray.intersectSphere(
+          new THREE.Sphere(new THREE.Vector3(t.x, t.y, t.z), t.radius + 0.65),
+          spherePoint
+        )
+      ) {
+        const d = raycaster.ray.origin.distanceToSquared(spherePoint);
+        if (d < best) {
+          best = d;
+          hit = t;
+        }
+      }
+    }
+    const ground = raycaster.ray.intersectPlane(
+      new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
+      new THREE.Vector3()
+    );
+    return {
+      target: hit?.id,
+      angle: ground
+        ? Math.atan2(ground.x - state.player.x, ground.z - state.player.z)
+        : state.player.yaw,
+    };
+  }
+  function drawHazard(h) {
+    const active = h.age >= h.warning,
+      color = active ? (h.acid ? '#91cd5f' : '#ff7353') : '#ffcc6c';
+    const mat = surface(color, active ? 0.4 : 0.2 + Math.sin(state.time * 10) * 0.06);
+    let m;
+    if (h.shape === 'line') {
+      const len = Math.hypot(h.end.x - h.x, h.end.z - h.z);
+      m = mesh(
+        new THREE.PlaneGeometry(h.radius * 2, len),
+        mat,
+        hazards,
+        (h.x + h.end.x) / 2,
+        0.12,
+        (h.z + h.end.z) / 2
+      );
+      orientKaijuWarning(m, h);
+    } else if (h.shape === 'cone') {
+      m = mesh(
+        new THREE.CircleGeometry(h.radius, 36, -h.spread, h.spread * 2),
+        mat,
+        hazards,
+        h.x,
+        0.13,
+        h.z
+      );
+      orientKaijuWarning(m, h);
+    } else {
+      m = mesh(
+        h.inner
+          ? new THREE.RingGeometry(h.inner, h.radius, 64)
+          : new THREE.CircleGeometry(h.radius, 48),
+        mat,
+        hazards,
+        h.x,
+        0.12,
+        h.z
+      );
+      m.rotation.x = -Math.PI / 2;
+    }
+    if (!active && h.shape !== 'line' && h.shape !== 'cone') {
+      const progress = Math.min(1, h.age / h.warning);
+      const ring = mesh(
+        new THREE.RingGeometry(
+          Math.max(0.1, h.radius * progress - 0.14),
+          Math.max(0.2, h.radius * progress),
+          48
+        ),
+        surface(color, 0.9),
+        hazards,
+        h.x,
+        0.15,
+        h.z
+      );
+      ring.rotation.x = -Math.PI / 2;
+    }
+    if (active && h.tentacle) {
+      rod(hazards, material(state.beast.color), [h.x, 0.45, h.z], [h.end.x, 0.45, h.end.z], 0.35);
+    }
+    if (active && h.falling) {
+      const debris = mesh(
+        new THREE.DodecahedronGeometry(h.radius * 0.45, 0),
+        material(state.beast.ground),
+        hazards,
+        h.x,
+        0.6,
+        h.z
+      );
+      debris.rotation.set(h.id, h.id * 2, h.id * 3);
+    }
+    if (h.acid && !active) {
+      const fraction = Math.min(1, h.age / h.warning),
+        fromY = Math.min(18, state.beast.height * 0.7);
+      mesh(
+        new THREE.SphereGeometry(0.45, 10, 8),
+        material('#b9dd74', { emissive: '#59812d', emissiveIntensity: 0.7 }),
+        hazards,
+        state.boss.x + (h.x - state.boss.x) * fraction,
+        fromY * (1 - fraction) + Math.sin(fraction * Math.PI) * 5,
+        state.boss.z + (h.z - state.boss.z) * fraction
+      );
+    }
+    if (h.conductor && active) {
+      const bolt = new THREE.MeshBasicMaterial({ color: '#e0faff' });
+      for (let i = 0; i < 5; i++)
+        rod(
+          hazards,
+          bolt,
+          [h.x + Math.sin(i * 2) * 1.2, i * 6, h.z],
+          [h.x + Math.sin((i + 1) * 2) * 1.2, (i + 1) * 6, h.z],
+          0.12
+        );
+    }
+    if (h.decoy !== undefined && !active) {
+      const ghost = new THREE.Group();
+      hazards.add(ghost);
+      ghost.position.set(h.x, 0, h.z);
+      const coat = surface(h.decoy ? '#a1b3c8' : '#eef3b0', 0.18 + (h.age / h.warning) * 0.12);
+      const body = mesh(new THREE.SphereGeometry(1, 12, 8), coat, ghost, 0, 2.5, 0);
+      body.scale.set(2.4, 1.3, 4);
+      const head = mesh(new THREE.SphereGeometry(1, 12, 8), coat, ghost, 0, 3.2, 3);
+      head.scale.set(1.8, 1.5, 1.8);
+      for (let i = 0; i < 4; i++)
+        mesh(
+          new THREE.SphereGeometry(0.17, 6, 6),
+          new THREE.MeshBasicMaterial({ color: h.decoy ? '#a9c3d8' : '#ffb66d' }),
+          ghost,
+          (i - 1.5) * 0.6,
+          3.6,
+          4.5
+        );
+    }
+    if (h.acid && active)
+      for (let i = 0; i < 3; i++) {
+        const fume = mesh(
+          new THREE.SphereGeometry(1, 8, 6),
+          surface('#99b770', 0.1),
+          hazards,
+          h.x + Math.sin(i * 2) * 2,
+          0.8 + Math.sin(state.time * 2 + i) * 0.5,
+          h.z + Math.cos(i * 2) * 2
+        );
+        fume.scale.set(2, 1, 2);
+      }
+  }
+  const clearDynamic = (group) => {
+    for (const child of [...group.children]) dispose(child);
+  };
+  function update(dt) {
+    endingEffectAge = ['won', 'lost'].includes(state.status) ? endingEffectAge + dt : 0;
+    if (phase !== state.phase) {
+      phase = state.phase;
+      clearDynamic(props);
+      propMeshes = state.targets.map((t) => buildProp(state, t, props));
+    }
+    cutaway();
+    animateKaiju(rig, state, dt);
+    rig.root.visible = !(
+      state.beast.id === 'nexu' &&
+      state.attack?.name === 'decoys' &&
+      state.attack.age < 1.7 * state.difficulty.tempo
+    );
+    scene.fog.near = state.attack?.name === 'blizzard' ? 30 : 75;
+    scene.fog.far = state.attack?.name === 'blizzard' ? 90 : 210;
+    setpieces.update(dt);
+    const role = currentPhase(state).role,
+      player = actors[role],
+      companion = actors[role === 'saber' ? 'blaster' : 'saber'];
+    player.root.position.set(state.player.x, state.player.y, state.player.z);
+    player.root.rotation.set(0, state.player.yaw, 0);
+    const moved = Math.hypot(state.player.x - lastX, state.player.z - lastZ) / Math.max(dt, 0.001);
+    lastX = state.player.x;
+    lastZ = state.player.z;
+    animateActor(
+      player,
+      state.time,
+      Math.min(1, moved / 7),
+      state.player.shot > 0 ? 0.8 : 0,
+      state.player.guarding
+    );
+    const goal = new THREE.Vector3(state.support.x, 0, state.support.z);
+    const before = companion.root.position.clone();
+    companion.root.position.lerp(goal, Math.min(1, dt * 2));
+    companion.root.rotation.y = Math.atan2(
+      state.boss.x - companion.root.position.x,
+      state.boss.z - companion.root.position.z
+    );
+    animateActor(
+      companion,
+      state.time + 1,
+      Math.min(1, before.distanceTo(companion.root.position) / Math.max(dt, 0.001) / 7),
+      state.time % 2 < 0.25 ? 0.5 : 0,
+      true
+    );
+    if (state.transition > 0 || state.status === 'briefing' || state.status === 'won') {
+      const kind = state.status === 'won' ? 'victory' : 'arrival';
+      celebrationTime += dt;
+      dancing = true;
+      for (const [r, actor] of Object.entries(actors))
+        poseCharacterDance(actor, state.config[r], kind, celebrationTime % 3.5);
+    } else if (dancing) {
+      Object.values(actors).forEach(clearCharacterDance);
+      dancing = false;
+      celebrationTime = 0;
+    }
+    for (const actor of Object.values(actors)) updateCharacterSkin(actor);
+    propMeshes.forEach((p, i) => {
+      const t = state.targets[i];
+      p.group.visible =
+        !t.done && (currentPhase(state).mechanic !== 'parry' || i === state.completed);
+      p.group.position.set(t.x, t.attached ? t.y - 1 : 0, t.z);
+      p.diamond.rotation.y = state.time;
+      p.diamond.position.y = (t.attached ? 3 : t.y + 2) + Math.sin(state.time * 2 + i) * 0.15;
+      p.diamond.material.color.set(
+        t.armed ? '#ffae62' : targetReady(state, t) ? '#a9f3aa' : '#69dfff'
+      );
+      p.halo.material.opacity = t.armed ? 0.9 : 0.55;
+    });
+    const weak = weakPoint(state);
+    targetMesh.visible = weakHalo.visible = vulnerable(state);
+    targetMesh.position.set(weak.x, weak.y, weak.z);
+    targetMesh.rotation.set(state.time * 0.4, state.time, 0);
+    weakHalo.position.copy(targetMesh.position);
+    weakHalo.quaternion.copy(camera.quaternion);
+    clearDynamic(hazards);
+    state.hazards.forEach(drawHazard);
+    clearDynamic(effects);
+    if (
+      state.status === 'playing' &&
+      state.player.invulnerable > 0 &&
+      state.team[currentPhase(state).role].cooldown > 9
+    ) {
+      const shield = mesh(
+        new THREE.SphereGeometry(1.6, 20, 14),
+        surface('#9ae0d5', 0.15),
+        effects,
+        state.player.x,
+        state.player.y + 1.2,
+        state.player.z
+      );
+      shield.scale.y = 1.1;
+    }
+    for (const e of state.effects) {
+      if (e.life <= endingEffectAge) continue;
+      if (e.type === 'salvo') continue;
+      if (e.type === 'fuel' || e.type === 'ice-fall') {
+        const fraction = 1 - e.life / e.total;
+        const x = e.x + (e.to.x - e.x) * fraction,
+          z = e.z + (e.to.z - e.z) * fraction;
+        const y =
+          e.y +
+          (e.to.y - e.y) * fraction +
+          (e.type === 'fuel' ? Math.sin(fraction * Math.PI) * 7 : 0);
+        const piece = mesh(
+          e.type === 'fuel'
+            ? new THREE.SphereGeometry(0.9, 12, 8)
+            : new THREE.ConeGeometry(1, 5, 6),
+          e.type === 'fuel'
+            ? new THREE.MeshBasicMaterial({ color: '#ffb363' })
+            : material('#b3e3f3'),
+          effects,
+          x,
+          y,
+          z
+        );
+        if (e.type === 'ice-fall') piece.rotation.z = Math.PI;
+        continue;
+      }
+      if (e.type === 'bolt')
+        rod(
+          effects,
+          new THREE.MeshBasicMaterial({ color: e.color }),
+          [e.x, e.y, e.z],
+          [e.to.x, e.to.y, e.to.z],
+          0.055
+        );
+      else {
+        const m = mesh(
+          new THREE.TorusGeometry(
+            e.type === 'slash' ? 2.5 : (1 - e.life / e.total) * 3 + 0.2,
+            0.08,
+            6,
+            24,
+            e.type === 'slash' ? Math.PI : Math.PI * 2
+          ),
+          surface(e.color || '#9deaff', e.life / e.total),
+          effects,
+          e.x,
+          e.y + 0.5,
+          e.z
+        );
+        m.rotation.set(-0.5, state.player.yaw, -0.4);
+      }
+    }
+    const height = (state.beast.height > 20 ? 40 : 31) * zoom;
+    const wanted = new THREE.Vector3(
+      state.player.x * 0.65,
+      height,
+      state.player.z * 0.65 + 35 * zoom
+    );
+    camera.position.lerp(wanted, Math.min(1, dt * 4));
+    if (!Number.isFinite(camera.position.x) || camera.position.length() < 5)
+      camera.position.copy(wanted);
+    shake = state.shake * 0.35;
+    camera.position.x += Math.sin(state.time * 70) * shake;
+    camera.lookAt(
+      state.player.x * 0.35 + state.boss.x * 0.2,
+      state.beast.height > 20 ? 7 : 2,
+      state.player.z * 0.25 + state.boss.z * 0.35
+    );
+    renderer.render(scene, camera);
+  }
+  camera.position.set(0, 40, 49);
+  camera.lookAt(0, 5, 0);
+  return {
+    setPerformance(enabled) {
+      renderer.setPixelRatio(enabled ? 0.7 : Math.min(devicePixelRatio, 1.5));
+      renderer.shadowMap.enabled = !enabled;
+      renderer.setSize(innerWidth, innerHeight);
+    },
+    update,
+    aim,
+    project(point) {
+      const v = new THREE.Vector3(point.x, point.y, point.z).project(camera);
+      return {
+        x: ((v.x + 1) / 2) * innerWidth,
+        y: ((1 - v.y) / 2) * innerHeight,
+        visible: v.z < 1 && v.z > -1,
+      };
+    },
+    zoom(delta) {
+      zoom = THREE.MathUtils.clamp(zoom + delta, 0.7, 1.4);
+    },
+    dispose() {
+      removeEventListener('resize', resize);
+      dispose(scene);
+      renderer.dispose();
+    },
+    renderer,
+    actors,
+    rig,
+    scene,
+  };
+}

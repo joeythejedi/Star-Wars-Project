@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kaiju Clash · Outer Rim</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c1014'/%3E%3Cpath d='M50 12L86 80H14Z' fill='none' stroke='%23e9b872' stroke-width='7'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="kaiju.css" />
+  </head>
+  <body>
+    <canvas id="kaiju-view" aria-label="Kaiju Clash battlefield"></canvas>
+    <div id="kaiju-hud">
+      <header>
+        <span class="eyebrow">SHIP SIMULATOR / KAIJU CLASH</span>
+        <div>
+          <button id="detail" aria-pressed="false">Detail: high</button>
+          <button id="sound" aria-pressed="false">Sound off</button
+          ><button id="pause">Pause / controls</button>
+        </div>
+      </header>
+      <section class="boss-bar" aria-label="Monster health">
+        <div>
+          <h1 id="beast-name"></h1>
+          <span id="beast-map"></span>
+        </div>
+        <meter id="boss-health" min="0" max="1" value="1" aria-label="Encounter health"></meter>
+        <div id="phase-track"></div>
+      </section>
+      <section class="phase-order">
+        <span id="phase-role" class="eyebrow"></span>
+        <h2 id="phase-title"></h2>
+        <p id="phase-hint"></p>
+        <strong id="counter-progress"></strong>
+      </section>
+      <div id="world-labels" aria-hidden="true"></div>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <div id="interaction" hidden>
+        <label for="interaction-progress">HOLD F · <span id="interaction-name"></span></label
+        ><progress id="interaction-progress" max="1.6" value="0"></progress>
+      </div>
+      <div id="phase-transition" hidden>
+        <span class="eyebrow">TEAM HANDOFF</span>
+        <h2 id="handoff-title"></h2>
+        <p id="handoff-text"></p>
+      </div>
+      <footer>
+        <section id="team"></section>
+        <div class="controls">
+          <span>WASD move · LMB attack · RMB guard/parry · Space jump · Shift dodge</span
+          ><span>E team technique · hold F interact · wheel zoom · Esc pause</span
+          ><b id="technique"></b>
+        </div>
+        <span id="combat-time">0:00</span>
+      </footer>
+    </div>
+    <dialog id="briefing" aria-labelledby="briefing-title">
+      <div class="dialog-card">
+        <p class="eyebrow">TWO HEROES / ONE COLOSSAL THREAT</p>
+        <h2 id="briefing-title"></h2>
+        <p id="briefing-copy"></p>
+        <ol id="briefing-phases"></ol>
+        <p class="subtle">
+          The active hero swaps automatically at each phase. Each hero retains their own health; a
+          phase clear restores 30 health to both. Your reserve partner defends and helps attack
+          exposed weak points. These are safe simulations: no campaign progress, lives or credits
+          change.
+        </p>
+        <p class="subtle">
+          Aim with your pointer and hold left mouse to attack. Move with WASD, dodge with Shift,
+          jump with Space. Saber heroes can guard with right mouse and parry just before impact. E
+          uses a simulator team technique: Team bulwark or an overcharged blaster. Hold F at blue
+          consoles; F locks movement and combat.
+        </p>
+        <div class="actions">
+          <button id="deploy">Begin encounter</button
+          ><a id="briefing-back" href="hub.html?panel=kaijuClash">Back to ship</a>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="pause-menu" aria-labelledby="pause-title">
+      <div class="dialog-card">
+        <p class="eyebrow">SIMULATION PAUSED</p>
+        <h2 id="pause-title">Read the creature. Find the opening.</h2>
+        <p id="pause-hint"></p>
+        <p>
+          WASD move · pointer aim · left mouse attack · right mouse saber guard/parry · Space jump ·
+          Shift dodge · E team technique · hold F interact · wheel zoom.
+        </p>
+        <p>
+          Amber footprints warn before damage. Jump ring impacts. Blue diamonds mark the phase
+          counter; green targets are ready to shoot. Complete the counter, then strike the blue weak
+          point while the creature recovers. The reserve hero covers your retreat and assists during
+          openings.
+        </p>
+        <div class="actions">
+          <button id="resume">Resume</button><button id="retry">Restart encounter</button
+          ><a id="pause-back" href="hub.html?panel=kaijuClash">Back to ship</a>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="result" aria-labelledby="result-title">
+      <div class="dialog-card">
+        <p class="eyebrow">KAIJU CLASH / TEAM DEBRIEF</p>
+        <h2 id="result-title"></h2>
+        <p id="result-copy"></p>
+        <p id="save-note" role="status"></p>
+        <div class="actions">
+          <button id="result-retry">Fight again</button
+          ><a id="result-back" href="hub.html?panel=kaijuClash">Choose another encounter</a>
+        </div>
+      </div>
+    </dialog>
+    <div id="fatal" role="alert" hidden></div>
+    <script type="module" src="kaiju.js"></script>
+  </body>
+</html>

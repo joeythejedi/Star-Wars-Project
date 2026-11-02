@@ -1,0 +1,912 @@
+import { kaijuById, kaijuDifficulties } from './kaiju-content.js';
+import { heroes } from './frontlines-heroes.js';
+import { isSaberHero, isBlasterHero } from './boss-battle-rules.js';
+const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const point = (x, z, y = 0) => ({ x, z, y });
+export function kaijuConfig(selection = {}, random = Math.random) {
+  const pick = (value, list, fallback) =>
+    value === 'random'
+      ? list[Math.min(list.length - 1, Math.max(0, Math.floor(random() * list.length)))]
+      : list.includes(value)
+        ? value
+        : fallback;
+  const ids = Object.keys(heroes);
+  return {
+    beast: kaijuById(selection.beast).id,
+    saber: pick(selection.saber, ids.filter(isSaberHero), 'anakin'),
+    blaster: pick(selection.blaster, ids.filter(isBlasterHero), 'rex'),
+    difficulty: Object.hasOwn(kaijuDifficulties, selection.difficulty)
+      ? selection.difficulty
+      : 'standard',
+    hub: selection.hub === 'dark' ? 'dark' : 'light',
+  };
+}
+export function createKaiju(selection) {
+  const config = kaijuConfig(selection),
+    beast = kaijuById(config.beast);
+  const state = {
+    config,
+    beast,
+    difficulty: kaijuDifficulties[config.difficulty],
+    status: 'briefing',
+    time: 0,
+    phase: 0,
+    phaseTime: 0,
+    transition: 0,
+    boss: point(0, -7),
+    bossYaw: 0,
+    attack: null,
+    attackIndex: 0,
+    nextAttack: 3,
+    recovery: 0,
+    hazards: [],
+    scars: [],
+    effects: [],
+    serial: 0,
+    targets: [],
+    completed: 0,
+    phaseHp: 0,
+    maxPhaseHp: 0,
+    hits: 0,
+    dodges: 0,
+    parries: 0,
+    team: {
+      saber: { hp: 180, energy: 100, cooldown: 0 },
+      blaster: { hp: 180, energy: 100, cooldown: 0 },
+    },
+    player: {
+      ...point(0, 20),
+      yaw: 0,
+      vy: 0,
+      invulnerable: 0,
+      shot: 0,
+      dodge: 0,
+      guardAge: 99,
+      guardHeld: false,
+      guarding: false,
+    },
+    interaction: null,
+    supportTimer: 2,
+    support: { x: 3.5, z: 22.5, y: 0 },
+    supportHits: 0,
+    primaryActions: 0,
+    holdingF: false,
+    message: '',
+    messageTime: 0,
+    shake: 0,
+  };
+  startPhase(state);
+  return state;
+}
+export const currentPhase = (s) => s.beast.phases[s.phase];
+export const currentHero = (s) => s.config[currentPhase(s).role];
+export const activeHealth = (s) => s.team[currentPhase(s).role];
+export function notice(s, text) {
+  s.message = text;
+  s.messageTime = 3.5;
+}
+const anatomicalTargets = {
+  gorog: {
+    1: [
+      [-13, 1.1, 5],
+      [13, 1.1, 5],
+    ],
+  },
+  zillo: {
+    1: [
+      [-2.5, 1.4, 1.5],
+      [2.5, 1.4, 1.5],
+      [0, 1.4, -3],
+    ],
+  },
+  krayt: {
+    1: [
+      [-2.8, 1.5, 4],
+      [2.8, 1.5, 0],
+      [-2.8, 1.5, -5],
+    ],
+  },
+  acklay: {
+    0: [
+      [-5.5, 1.2, -4],
+      [5.5, 1.2, 0],
+      [-5.5, 1.2, 4],
+    ],
+    1: [
+      [-1.3, 6.8, 4.6],
+      [0, 7.5, 4.8],
+      [1.3, 6.8, 4.6],
+    ],
+  },
+  reek: {
+    0: [
+      [-2.9, 4.8, -3],
+      [2.9, 4.8, 0],
+      [0, 6.8, 3],
+    ],
+    2: [
+      [-2.6, 6.2, 6.5],
+      [2.6, 6.2, 6.5],
+    ],
+  },
+  nexu: {
+    1: [
+      [1, 2.3, -10],
+      [3, 2.2, -13],
+      [1, 2, -16],
+    ],
+  },
+};
+function positionTargets(s) {
+  if (currentPhase(s).mechanic === 'parry') {
+    s.targets.forEach((t) =>
+      Object.assign(t, { x: s.boss.x, z: s.boss.z + 1, y: s.beast.height * 0.7 })
+    );
+    return;
+  }
+  const anchors = anatomicalTargets[s.beast.id]?.[s.phase];
+  if (!anchors) return;
+  const yaw = s.beast.stationary ? 0 : s.bossYaw;
+  s.targets.forEach((t, i) => {
+    const [x, y, z] = anchors[i];
+    Object.assign(t, {
+      x: s.boss.x + x * Math.cos(yaw) + z * Math.sin(yaw),
+      z: s.boss.z + z * Math.cos(yaw) - x * Math.sin(yaw),
+      y,
+      attached: true,
+    });
+  });
+}
+function startPhase(s) {
+  const p = currentPhase(s);
+  s.phaseTime = 0;
+  s.completed = 0;
+  s.attackIndex = 0;
+  s.nextAttack = 3;
+  s.attack = null;
+  s.recoveryFrom = null;
+  s.recovery = 0;
+  s.hazards = [];
+  s.interaction = null;
+  s.maxPhaseHp = p.health * 2.6 * s.difficulty.health;
+  s.phaseHp = s.maxPhaseHp;
+  s.supportTimer = 2;
+  s.targets = Array.from({ length: p.count }, (_, i) => {
+    // Every objective sits on an accessible ring; lure props are farther out than the creature.
+    const a = (i / p.count) * Math.PI * 1.55 - Math.PI * 0.77;
+    const r = ['lure', 'mine', 'conductor', 'icicle', 'reveal'].includes(p.mechanic)
+      ? 20
+      : p.role === 'saber'
+        ? 12
+        : 21;
+    return {
+      id: `phase-${s.phase}-${i}`,
+      x: Math.sin(a) * r,
+      z: 1 + Math.cos(a) * r,
+      y: p.mechanic === 'icicle' ? 10 : p.role === 'saber' ? 1.1 : 2,
+      radius: p.role === 'saber' ? 1.35 : 1.6,
+      hp: 80,
+      done: false,
+      armed: false,
+      name: p.target,
+    };
+  });
+  positionTargets(s);
+  if (p.mechanic === 'gate') Object.assign(s.targets[0], { x: 20, z: 12, y: 1.2 });
+  s.player.invulnerable = 3;
+  notice(s, `${p.role.toUpperCase()} LEADS · ${p.name}`);
+}
+export function beginKaiju(s) {
+  if (s.status === 'briefing') {
+    s.status = 'playing';
+    s.transition = 2.8;
+  }
+}
+export function setKaijuPaused(s, paused) {
+  if (paused && s.status === 'playing') {
+    s.status = 'paused';
+    s.interaction = null;
+  } else if (!paused && s.status === 'paused') s.status = 'playing';
+}
+function completeTarget(s, target) {
+  if (target.done) return;
+  target.done = true;
+  s.completed++;
+  s.shake = 0.35;
+  const mechanic = currentPhase(s).mechanic;
+  s.effects.push({
+    ...target,
+    type: mechanic === 'detonate' ? 'fuel' : mechanic === 'icicle' ? 'ice-fall' : 'burst',
+    to: mechanic === 'detonate' ? weakPoint(s) : { x: target.x, y: 0.5, z: target.z },
+    life: mechanic === 'detonate' ? 1.2 : 0.8,
+    total: mechanic === 'detonate' ? 1.2 : 0.8,
+    color: ['mine', 'detonate'].includes(mechanic) ? '#ffb363' : '#89ecff',
+  });
+  notice(
+    s,
+    s.completed >= currentPhase(s).count
+      ? 'COUNTER COMPLETE · attack the blue weak point during recovery'
+      : `${target.name} · ${s.completed}/${currentPhase(s).count}`
+  );
+  if (s.completed >= currentPhase(s).count) {
+    s.recovery = Math.max(s.recovery, 6);
+    s.attack = null;
+    s.nextAttack = Math.max(s.nextAttack, 7);
+  }
+}
+export function vulnerable(s) {
+  return (
+    s.completed >= currentPhase(s).count &&
+    s.recovery > 0 &&
+    !s.transition &&
+    s.status === 'playing'
+  );
+}
+// Local anatomical anchors match the procedural rigs. Saber windows lower a limb/root.
+const weakAnchors = {
+  gorog: [
+    [0, 15.8, 7],
+    [-13, 2.2, 4.8],
+    [0, 22.2, 9],
+  ],
+  rancor: [
+    [0, 8.3, 5.5],
+    [-5.4, 1.5, 2.2],
+    [0, 8.3, 5.5],
+  ],
+  sarlacc: [
+    [0, 3, 0],
+    [0, 1.5, 10.5],
+    [0, 3, 0],
+  ],
+  wampa: [
+    [3.5, 1.6, 2.5],
+    [1.9, 5.6, 1],
+    [0.9, 1.3, 1.4],
+  ],
+  zillo: [
+    [0, 10, 3],
+    [2, 2.2, 1.5],
+    [0, 17, -2.6],
+  ],
+  krayt: [
+    [0, 4.2, 12],
+    [2, 2, 2],
+    [0, 4.2, 12],
+  ],
+  acklay: [
+    [0, 3, 3],
+    [0, 5.8, 4.5],
+    [0, 2, 4.3],
+  ],
+  reek: [
+    [0, 4, 7],
+    [3.2, 2, 0],
+    [0, 5.5, 5.8],
+  ],
+  nexu: [
+    [0, 4, 4.2],
+    [3, 2, 0],
+    [0, 4, 4.2],
+  ],
+  exogorth: [
+    [0, 16.2, 3.5],
+    [0, 1.5, 10.5],
+    [0, 16.2, 3.5],
+  ],
+};
+export function weakPoint(s) {
+  const [x, y, z] = weakAnchors[s.beast.id][s.phase];
+  const yaw = s.beast.stationary ? 0 : s.bossYaw;
+  return {
+    id: 'weak',
+    x: s.boss.x + x * Math.cos(yaw) + z * Math.sin(yaw),
+    z: s.boss.z + z * Math.cos(yaw) - x * Math.sin(yaw),
+    y,
+    radius: currentPhase(s).role === 'saber' ? 1.5 : 1.8,
+    name: currentPhase(s).weak,
+  };
+}
+function bossLimit(s) {
+  const [x, , z] = weakAnchors[s.beast.id][s.phase];
+  return (
+    s.beast.radius -
+    Math.max(
+      s.beast.bodyRadius + 2,
+      Math.hypot(x, z),
+      ...(anatomicalTargets[s.beast.id]?.[s.phase] || []).map(([tx, , tz]) => Math.hypot(tx, tz))
+    ) -
+    3
+  );
+}
+export function targetReady(s, t) {
+  if (t.done) return false;
+  const mechanic = currentPhase(s).mechanic;
+  if (mechanic === 'icicle') return distance(t, s.boss) < 9;
+  if (mechanic === 'horn') return s.recovery > 0;
+  if (mechanic === 'reveal') return distance(t, s.boss) < 11;
+  if (mechanic === 'detonate') return t.armed && s.attack?.name === 'pull';
+  return ['shoot', 'cut'].includes(mechanic);
+}
+export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
+  if (s.status !== 'playing' || s.transition || source !== currentPhase(s).role) return false;
+  if (id === 'weak') {
+    if (!vulnerable(s)) {
+      notice(s, 'ARMOURED · complete the phase counter and wait for recovery');
+      return false;
+    }
+    s.phaseHp = Math.max(0, s.phaseHp - Math.min(amount, 120));
+    s.hits++;
+    if (s.phaseHp === 0) {
+      if (s.phase === s.beast.phases.length - 1) {
+        s.status = 'won';
+        s.attack = null;
+        s.hazards = [];
+        s.interaction = null;
+        notice(s, 'KAIJU NEUTRALIZED · TEAM VICTORY');
+      } else {
+        s.phase++;
+        Object.assign(s.player, {
+          x: 0,
+          z: 22,
+          y: 0,
+          vy: 0,
+          yaw: 0,
+          shot: 0,
+          dodge: 0,
+          guarding: false,
+          guardAge: 99,
+          guardHeld: false,
+        });
+        Object.assign(s.support, { x: 3.5, z: 24.5, y: 0 });
+        Object.assign(s.boss, { x: 0, z: -7 });
+        s.bossYaw = 0;
+        startPhase(s);
+        s.transition = 4;
+        for (const member of Object.values(s.team)) member.hp = Math.min(180, member.hp + 30);
+      }
+    }
+    return true;
+  }
+  const t = s.targets.find((t) => t.id === id);
+  if (!t || t.done) return false;
+  if (
+    currentPhase(s).mechanic === 'cut' &&
+    s.recovery <= 0 &&
+    ['krayt', 'nexu'].includes(s.beast.id)
+  ) {
+    notice(s, 'Wait for it to land or surface before cutting');
+    return false;
+  }
+  if (!targetReady(s, t)) {
+    notice(s, mechanismHint(s));
+    return false;
+  }
+  t.hp -= ['icicle', 'reveal', 'detonate'].includes(currentPhase(s).mechanic)
+    ? t.hp
+    : Math.min(amount, 120);
+  if (t.hp <= 0) completeTarget(s, t);
+  return true;
+}
+export function mechanismHint(s) {
+  const m = currentPhase(s).mechanic;
+  return (
+    {
+      lure: 'Bait a locked charge through the marked prop',
+      parry: 'Time right mouse just before the claw impact',
+      activate: 'Hold F near the marked console',
+      mine: 'Hold F to arm it, then lure the beast over it',
+      detonate: 'Arm with F, then shoot it during INHALE',
+      conductor: 'Bait a lightning strike onto the conductor',
+      gate: 'Hold F at the lever during charge recovery',
+      winch: 'Hold F at a winch while the Gorog recovers from a fist slam',
+      icicle: 'Lure the creature below the icicle before shooting',
+      horn: 'Shoot the horn roots during charge recovery',
+      reveal: 'Shoot the flare when the real hunter is nearby',
+    }[m] || currentPhase(s).instruction
+  );
+}
+function hurt(s, amount, parryable = false) {
+  if (s.player.invulnerable > 0 || s.player.dodge > 0 || s.transition || s.status !== 'playing')
+    return;
+  const p = s.player;
+  if (
+    parryable &&
+    p.guarding &&
+    p.guardAge <= s.difficulty.parry &&
+    currentPhase(s).role === 'saber'
+  ) {
+    s.player.invulnerable = 0.7;
+    s.parries++;
+    notice(s, 'PERFECT PARRY');
+    s.recovery = Math.max(s.recovery, 2);
+    if (currentPhase(s).mechanic === 'parry') {
+      const target = s.targets.find((t) => !t.done);
+      if (target) completeTarget(s, target);
+    }
+    s.effects.push({ ...p, type: 'burst', life: 0.6, total: 0.6, color: '#8be5ff' });
+    return;
+  }
+  const guarded = p.guarding && parryable && currentPhase(s).role === 'saber';
+  activeHealth(s).hp = Math.max(
+    0,
+    activeHealth(s).hp - amount * s.difficulty.damage * (guarded ? 0.3 : 1)
+  );
+  p.invulnerable = 0.75;
+  s.shake = 0.45;
+  if (activeHealth(s).hp <= 0) {
+    s.status = 'lost';
+    s.attack = null;
+    s.interaction = null;
+  }
+}
+const lineDistance = (p, a, b) => {
+  const dx = b.x - a.x,
+    dz = b.z - a.z;
+  const t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  return distance(p, { x: a.x + dx * t, z: a.z + dz * t });
+};
+function addHazard(s, shape, x, z, radius, warning, damage, extra = {}) {
+  s.hazards.push({
+    id: ++s.serial,
+    shape,
+    x,
+    z,
+    radius,
+    age: 0,
+    warning: warning * s.difficulty.tempo,
+    duration: 0.45,
+    damage,
+    hit: false,
+    ...extra,
+  });
+}
+function startAttack(s) {
+  const p = currentPhase(s),
+    name = p.attacks[s.attackIndex++ % p.attacks.length];
+  const at = { ...s.player },
+    boss = { ...s.boss };
+  s.bossYaw = Math.atan2(at.x - boss.x, at.z - boss.z);
+  const tempo = s.difficulty.tempo;
+  s.attack = { name, age: 0, duration: 2.2 * tempo, from: boss, to: at, locked: false };
+  s.recovery = 0;
+  const ring = (radius, warning, extra = {}) =>
+    addHazard(s, 'ring', boss.x, boss.z, radius, warning, 26, { jumpable: true, ...extra });
+  const circle = (x, z, r, warning, extra = {}) =>
+    addHazard(s, 'circle', x, z, r, warning, 28, extra);
+  const lane = (from, to, width, warning, extra = {}) =>
+    addHazard(s, 'line', from.x, from.z, width, warning, 32, { end: to, ...extra });
+  switch (name) {
+    case 'fist':
+      circle(at.x, at.z, 4.5, 1.45, { parryable: true });
+      break;
+    case 'double-fist':
+      circle(at.x - 4, at.z, 5, 1.4);
+      circle(at.x + 4, at.z + 3, 5, 2.1);
+      s.attack.duration = 2.6 * tempo;
+      break;
+    case 'sweep':
+    case 'tail':
+      ring(16, 1.65, { inner: s.beast.bodyRadius - 1, parryable: true });
+      break;
+    case 'tentacle':
+      for (let i = 0; i < 4; i++) {
+        const a = Math.atan2(at.x - boss.x, at.z - boss.z) + (i - 1.5) * 0.38;
+        lane(
+          boss,
+          { x: boss.x + Math.sin(a) * 34, z: boss.z + Math.cos(a) * 34 },
+          1.8,
+          1.4 + i * 0.3,
+          { jumpable: true, tentacle: true }
+        );
+      }
+      s.attack.duration = 3 * tempo;
+      break;
+    case 'shockwave':
+      ring(11, 1.25);
+      ring(22, 1.85);
+      ring(31, 2.45);
+      s.attack.duration = 3 * tempo;
+      break;
+    case 'claw':
+    case 'bite':
+      addHazard(s, 'cone', boss.x, boss.z, name === 'bite' ? 17 : 23, 1.25, 30, {
+        angle: Math.atan2(at.x - boss.x, at.z - boss.z),
+        spread: 0.75,
+        parryable: true,
+      });
+      break;
+    case 'charge':
+    case 'burrow': {
+      const dx = at.x - boss.x,
+        dz = at.z - boss.z,
+        len = Math.hypot(dx, dz) || 1;
+      const end = {
+        x: clamp(boss.x + (dx / len) * 37, -s.beast.radius + 4, s.beast.radius - 4),
+        z: clamp(boss.z + (dz / len) * 37, -s.beast.radius + 4, s.beast.radius - 4),
+      };
+      const endRadius = Math.hypot(end.x, end.z);
+      const arenaLimit = bossLimit(s);
+      if (endRadius > arenaLimit) {
+        end.x *= arenaLimit / endRadius;
+        end.z *= arenaLimit / endRadius;
+      }
+      s.attack.to = end;
+      s.attack.duration = 2.7 * tempo;
+      lane(boss, end, name === 'burrow' ? 4 : 3.2, 1.7, {
+        duration: 0.8 * tempo,
+        jumpable: name === 'burrow',
+        crush: true,
+      });
+      break;
+    }
+    case 'leap':
+    case 'pounce':
+      circle(at.x, at.z, name === 'pounce' ? 4 : 6, 1.7, { crush: true });
+      s.attack.duration = 2.3 * tempo;
+      break;
+    case 'decoys':
+      for (let i = 0; i < 3; i++)
+        circle(at.x + (i - 1) * 6, at.z + (i % 2) * 5, 4, 1.3 + i * 0.45, { decoy: i !== 1 });
+      s.attack.to = { x: at.x, z: at.z + 5 };
+      s.attack.duration = 2.8 * tempo;
+      break;
+    case 'triple-claw':
+    case 'leg-stab':
+      for (let i = -1; i <= 1; i++)
+        lane(
+          { x: boss.x + i * 6, z: boss.z },
+          { x: at.x + i * 5, z: at.z + 5 },
+          2.2,
+          1.25 + (i + 1) * 0.35,
+          { parryable: true }
+        );
+      s.attack.duration = 2.8 * tempo;
+      break;
+    case 'acid':
+    case 'gas':
+    case 'acid-fan':
+      for (let i = 0; i < (name === 'acid-fan' ? 5 : 3); i++)
+        circle(
+          at.x + Math.sin(i * 2.4) * 8,
+          at.z + Math.cos(i * 2.4) * 8,
+          name === 'gas' ? 5 : 3.4,
+          1.6 + i * 0.15,
+          { duration: name === 'gas' ? 6 : 4, damage: 17, acid: true }
+        );
+      break;
+    case 'lightning':
+      circle(at.x, at.z, 4.6, 2, { conductor: true });
+      s.attack.duration = 2.5 * tempo;
+      break;
+    case 'pull':
+      ring(28, 3.4, { inner: 0, jumpable: false, damage: 24 });
+      s.attack.duration = 4 * tempo;
+      notice(s, 'INHALE · move outward; armed fuel can be shot now');
+      break;
+    case 'blizzard':
+      lane({ x: -s.beast.radius, z: at.z }, { x: s.beast.radius, z: at.z }, 5, 2, {
+        duration: 2.2,
+        damage: 20,
+      });
+      s.attack.duration = 3.2 * tempo;
+      break;
+    case 'trample':
+      for (let i = 0; i < 5; i++)
+        circle(at.x + Math.sin(i * 1.7) * 8, at.z + Math.cos(i * 1.7) * 8, 4, 1.1 + i * 0.25, {
+          jumpable: true,
+        });
+      s.attack.duration = 2.9 * tempo;
+      break;
+    case 'collapse':
+    case 'debris':
+    case 'rock':
+      for (let i = 0; i < 5; i++)
+        circle(
+          at.x + Math.sin(i * 2.2 + s.attackIndex) * 11,
+          at.z + Math.cos(i * 2.2 + s.attackIndex) * 11,
+          name === 'collapse' ? 5 : 3,
+          1.5 + i * 0.22,
+          { falling: true, duration: name === 'collapse' ? 4 : 0.5 }
+        );
+      s.attack.duration = 3.2 * tempo;
+      break;
+  }
+  notice(
+    s,
+    `${name.replaceAll('-', ' ').toUpperCase()} · ${name === 'charge' ? 'bait the lane, then dodge' : name === 'shockwave' || name === 'tail' ? 'jump the impact' : name === 'pull' ? 'INHALE · move outward' : 'watch the amber warning'}`
+  );
+}
+function stepHazards(s, dt) {
+  for (const h of s.hazards) {
+    h.age += dt;
+    if (h.age < h.warning || h.age > h.warning + h.duration) continue;
+    if (!h.hit) {
+      h.hit = true;
+      s.shake = Math.max(s.shake, 0.25);
+      if (!h.acid && !h.decoy && ['circle', 'line'].includes(h.shape)) {
+        s.scars.push({
+          id: h.id,
+          x: h.end ? h.end.x : h.x,
+          z: h.end ? h.end.z : h.z,
+          radius: Math.min(4, h.radius),
+        });
+        if (s.scars.length > 16) s.scars.shift();
+      }
+    }
+    // A charge must physically reach a counter, rather than breaking it at the lane's first frame.
+    for (const t of s.targets.filter((t) => !t.done)) {
+      const m = currentPhase(s).mechanic;
+      if (
+        (m === 'lure' &&
+          h.crush &&
+          (h.shape !== 'line' || distance(t, s.boss) < s.beast.bodyRadius + 2) &&
+          (h.shape === 'line'
+            ? lineDistance(t, h, h.end) <= h.radius + 1.5
+            : distance(t, h) <= h.radius + 2)) ||
+        (m === 'conductor' && h.conductor && distance(t, h) < h.radius + 1.5) ||
+        (m === 'mine' &&
+          t.armed &&
+          h.crush &&
+          (!h.end || distance(t, s.boss) < s.beast.bodyRadius + 2) &&
+          (h.end ? lineDistance(t, h, h.end) < h.radius + 2 : distance(t, h) < h.radius + 2))
+      )
+        completeTarget(s, t);
+    }
+    const p = s.player,
+      d = distance(p, h);
+    const within =
+      h.shape === 'line'
+        ? lineDistance(p, h, h.end) <= h.radius + 0.5 &&
+          (!h.crush || distance(p, s.boss) < s.beast.bodyRadius + 2)
+        : h.shape === 'cone'
+          ? d <= h.radius &&
+            Math.abs(
+              Math.atan2(
+                Math.sin(Math.atan2(p.x - h.x, p.z - h.z) - h.angle),
+                Math.cos(Math.atan2(p.x - h.x, p.z - h.z) - h.angle)
+              )
+            ) < h.spread
+          : d <= h.radius && d >= (h.inner || 0);
+    if (within && !h.decoy && !(h.jumpable && p.y > 0.9)) hurt(s, h.damage, h.parryable);
+  }
+  s.hazards = s.hazards.filter((h) => h.age < h.warning + h.duration);
+}
+export function stepKaiju(s, input, dt) {
+  if (s.status !== 'playing') return;
+  dt = clamp(dt, 0, 0.05);
+  s.time += dt;
+  s.messageTime = Math.max(0, s.messageTime - dt);
+  s.shake = Math.max(0, s.shake - dt);
+  s.effects = s.effects.filter((e) => (e.life -= dt) > 0);
+  if (s.transition > 0) {
+    s.transition = Math.max(0, s.transition - dt);
+    return;
+  }
+  s.phaseTime += dt;
+  s.holdingF = !!input.interact;
+  const p = s.player,
+    phase = currentPhase(s),
+    profile = heroes[currentHero(s)],
+    health = activeHealth(s);
+  p.invulnerable = Math.max(0, p.invulnerable - dt);
+  p.dodge = Math.max(0, p.dodge - dt);
+  p.shot = Math.max(0, p.shot - dt);
+  for (const member of Object.values(s.team)) {
+    member.energy = Math.min(100, member.energy + dt * 7);
+    member.cooldown = Math.max(0, member.cooldown - dt);
+  }
+  const interactable = s.targets.find(
+    (t) =>
+      !t.done &&
+      !t.armed &&
+      distance(t, p) < 3.5 &&
+      ['activate', 'detonate', 'mine', 'gate', 'winch'].includes(phase.mechanic)
+  );
+  const guardPressed = !!input.guard && !p.guardHeld;
+  p.guardHeld = !!input.guard;
+  p.guardAge += dt;
+  // Holding F locks movement, guard and actions even before a valid prop is acquired.
+  if (input.interact) {
+    p.guarding = false;
+    if (
+      interactable &&
+      (phase.mechanic !== 'gate' || (s.recovery > 0 && s.recoveryFrom === 'charge')) &&
+      (phase.mechanic !== 'winch' ||
+        (s.recovery > 0 && ['fist', 'double-fist'].includes(s.recoveryFrom)))
+    ) {
+      if (s.interaction?.id !== interactable.id)
+        s.interaction = { id: interactable.id, progress: 0 };
+      s.interaction.progress += dt;
+      if (s.interaction.progress >= 1.6) {
+        if (['mine', 'detonate'].includes(phase.mechanic)) {
+          interactable.armed = true;
+          notice(
+            s,
+            phase.mechanic === 'mine'
+              ? 'MINE ARMED · bait a charge through it'
+              : 'FUEL ARMED · shoot during INHALE'
+          );
+        } else completeTarget(s, interactable);
+        s.interaction = null;
+      }
+    } else s.interaction = null;
+  } else {
+    s.interaction = null;
+    if (guardPressed) p.guardAge = 0;
+    p.guarding = !!input.guard;
+    let dx = input.x || 0,
+      dz = input.z || 0;
+    const length = Math.hypot(dx, dz);
+    if (length > 1) {
+      dx /= length;
+      dz /= length;
+    }
+    if (input.dodge && health.energy >= 25 && p.dodge <= 0) {
+      p.dodge = 0.35;
+      health.energy -= 25;
+      s.dodges++;
+    }
+    const speed = (profile.speed || 7) * (p.dodge > 0 ? 3.2 : p.guarding ? 0.5 : 1.25);
+    p.x += dx * speed * dt;
+    p.z += dz * speed * dt;
+    if (input.jump && p.y <= 0) p.vy = phase.role === 'saber' ? 10 : 8;
+    if (input.ability && health.cooldown <= 0 && health.energy >= 45) {
+      health.energy -= 45;
+      health.cooldown = 12;
+      // Team techniques are explicit simulator actions, not replacements for campaign abilities.
+      if (phase.role === 'saber') {
+        p.invulnerable = 2.5;
+        notice(s, 'TEAM TECHNIQUE · Team bulwark (2.5s)');
+      } else {
+        p.shot = 0;
+        s.effects.push({ ...p, type: 'salvo', life: 4, total: 4 });
+        notice(s, 'TEAM TECHNIQUE · overcharged blaster (4s)');
+      }
+    }
+  }
+  p.vy -= 25 * dt;
+  p.y = Math.max(0, p.y + p.vy * dt);
+  if (p.y === 0) p.vy = 0;
+  const len = Math.hypot(p.x, p.z),
+    limit = s.beast.radius - 2;
+  if (len > limit) {
+    p.x *= limit / len;
+    p.z *= limit / len;
+  }
+  if (
+    ['sarlacc', 'exogorth'].includes(s.beast.id) &&
+    distance(p, s.boss) < s.beast.bodyRadius + 2
+  ) {
+    const dx = p.x - s.boss.x,
+      dz = p.z - s.boss.z,
+      d = Math.hypot(dx, dz) || 1;
+    p.x = s.boss.x + (dx / d) * (s.beast.bodyRadius + 2);
+    p.z = s.boss.z + (dz / d) * (s.beast.bodyRadius + 2);
+    hurt(s, 15);
+  }
+  s.recovery = Math.max(0, s.recovery - dt);
+  if (s.attack) {
+    const a = s.attack;
+    a.age += dt;
+    const progress = clamp((a.age / s.difficulty.tempo - 1.7) / 0.65, 0, 1);
+    if (['charge', 'burrow', 'leap', 'pounce', 'decoys'].includes(a.name) && !s.beast.stationary) {
+      s.boss.x = a.from.x + (a.to.x - a.from.x) * progress;
+      s.boss.z = a.from.z + (a.to.z - a.from.z) * progress;
+    }
+    if (a.name === 'pull' && !input.interact) {
+      const dx = s.boss.x - p.x,
+        dz = s.boss.z - p.z,
+        d = Math.hypot(dx, dz) || 1;
+      p.x += (dx / d) * dt * 3.4;
+      p.z += (dz / d) * dt * 3.4;
+    }
+    if (a.age >= a.duration) {
+      s.recoveryFrom = a.name;
+      s.attack = null;
+      s.recovery = Math.max(s.recovery, phase.role === 'saber' ? 4.5 : 3.8);
+      s.nextAttack = s.recovery + 0.8;
+    }
+  } else {
+    s.nextAttack -= dt;
+    if (s.nextAttack <= 0) startAttack(s);
+    if (!s.beast.stationary && s.recovery <= 0 && distance(s.boss, p) > 15) {
+      const dx = p.x - s.boss.x,
+        dz = p.z - s.boss.z,
+        d = Math.hypot(dx, dz);
+      s.boss.x += (dx / d) * dt * 1.5;
+      s.boss.z += (dz / d) * dt * 1.5;
+    }
+  }
+  if (!s.beast.stationary) {
+    const d = Math.hypot(s.boss.x, s.boss.z),
+      limit = bossLimit(s);
+    if (d > limit) {
+      s.boss.x *= limit / d;
+      s.boss.z *= limit / d;
+    }
+  }
+  if (!s.attack && s.recovery <= 0) s.bossYaw = Math.atan2(p.x - s.boss.x, p.z - s.boss.z);
+  positionTargets(s);
+  stepHazards(s, dt);
+  s.supportTimer -= dt;
+  const weak = weakPoint(s),
+    reserve = phase.role === 'saber' ? 'blaster' : 'saber';
+  const closeAssist = reserve === 'saber' && weak.y <= 3.5 && !s.beast.stationary;
+  const goal =
+    vulnerable(s) && closeAssist
+      ? { x: weak.x + 1.5, z: weak.z + 1.5 }
+      : { x: s.player.x + 3.5, z: s.player.z + 2.5 };
+  const supportDistance = distance(s.support, goal);
+  if (supportDistance > 0.2) {
+    const stride = Math.min(supportDistance, dt * 9);
+    s.support.x += ((goal.x - s.support.x) / supportDistance) * stride;
+    s.support.z += ((goal.z - s.support.z) / supportDistance) * stride;
+  }
+  if (
+    vulnerable(s) &&
+    s.supportTimer <= 0 &&
+    !input.interact &&
+    (reserve === 'blaster' || (closeAssist && distance(s.support, weak) < 4.5))
+  ) {
+    s.supportTimer = 2.2;
+    s.effects.push({
+      ...s.support,
+      y: 1.4,
+      type: reserve === 'saber' ? 'slash' : 'bolt',
+      to: weak,
+      life: 0.16,
+      total: 0.16,
+      color: '#a5eccd',
+    });
+    hitKaijuTarget(s, 'weak', 12);
+    s.supportHits++;
+  }
+}
+export function fireKaiju(s, targetId, direction) {
+  if (s.status !== 'playing' || s.transition || s.interaction || s.holdingF || s.player.shot > 0)
+    return false;
+  const phase = currentPhase(s),
+    hero = heroes[currentHero(s)];
+  let target = targetId === 'weak' ? weakPoint(s) : s.targets.find((t) => t.id === targetId);
+  if (!target && phase.role === 'saber') {
+    const angle = direction ?? s.player.yaw;
+    target = [...s.targets.filter((t) => !t.done), ...(vulnerable(s) ? [weakPoint(s)] : [])]
+      .filter(
+        (t) =>
+          distance(t, s.player) <= 5 &&
+          Math.abs(
+            Math.atan2(
+              Math.sin(Math.atan2(t.x - s.player.x, t.z - s.player.z) - angle),
+              Math.cos(Math.atan2(t.x - s.player.x, t.z - s.player.z) - angle)
+            )
+          ) < 1.2
+      )
+      .sort((a, b) => distance(a, s.player) - distance(b, s.player))[0];
+  }
+  if (phase.role === 'saber' && target && distance(target, s.player) > 5) {
+    notice(s, 'SABER RANGE · move within 5m of the target');
+    return false;
+  }
+  s.primaryActions++;
+  s.player.shot = hero.swing || 0.35;
+  s.player.yaw = direction ?? s.player.yaw;
+  const overcharge = phase.role === 'blaster' && s.effects.some((e) => e.type === 'salvo');
+  const damage = (hero.damage || 40) * (overcharge ? 1.7 : 1);
+  if (target) hitKaijuTarget(s, target.id, damage);
+  s.effects.push({
+    ...s.player,
+    y: s.player.y + 1.3,
+    type: phase.role === 'saber' ? 'slash' : 'bolt',
+    to: target || {
+      x: s.player.x + Math.sin(s.player.yaw) * 50,
+      y: 2,
+      z: s.player.z + Math.cos(s.player.yaw) * 50,
+    },
+    life: 0.16,
+    total: 0.16,
+    color: hero.color || '#ffb66d',
+  });
+  return true;
+}

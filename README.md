@@ -10,6 +10,10 @@ All forty characters have two authored routines: a battle-preparation entrance a
 
 Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with quicker character-based attacks, erratic movement, interruptible healing, weaker support troops, ten difficulty tiers, weapon-filtered random choices and optional Volatile/Chaos arenas. Portrait scores, quick rematches and separate matchup records remain available. Story progress and fleet credits are untouched. Open Boss Battle at the orange simulator station on either ship; walk up and press F. See [the mode guide](docs/boss-battle.md).
 
+## Kaiju Clash
+
+Walk up to the green simulator opposite Boss Battle on either ship. Pair a saber hero with a blaster hero and face ten unique giant creatures, from the Gorog and rancor to the Zillo Beast and exogorth. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, team techniques, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
+
 ## Forty-character story roster
 
 Quinlan Vos, Adi Gallia, Saesee Tiin, Commander Wolffe and Echo add five Republic perspectives. Pong Krell, Hondo Ohnaka, Bossk, Wat Tambor and Poggle the Lesser add five shadow/independent perspectives. Each has a dedicated theatre, distinct gear and signature ability, a detailed portrait and four original missions with a boss finale. The fleet has twenty perspectives per side and forty distinct assignment maps. New archives append without resetting existing saves or changing established character fates.

@@ -1,0 +1,38 @@
+# Kaiju Clash
+
+Walk up to the green **Kaiju Clash** simulator on the port side of either ship and press F. It sits opposite the orange Boss Battle station. Choose a saber hero, a blaster hero, one of ten encounters and Training, Standard, Veteran or Nightmare difficulty. Random hero choices resolve at launch and stay fixed for retries.
+
+Every creature has a dedicated arena and three authored phases. The briefing explains the role order and counters. The active fighter swaps automatically at the handoff; the other hero follows, defends and assists during exposed windows. A reserve blaster fires on exposed targets; a reserve saber fighter closes to a reachable low opening. A saber partner cannot reach a distant airborne weak point or a mouth inside a pit. Each hero keeps their own health/energy/cooldown. Clearing a phase restores 30 health to each, capped at 180. If the active fighter is defeated, retry the encounter or return to setup.
+
+## Encounters
+
+| Creature | Arena | Phase counters and roles |
+| --- | --- | --- |
+| Gorog | Cato Neimoidia hanging prison | Blaster: destroy restraint housings. Saber: sever wrist chains. Blaster: operate emergency winches during fist recovery, then stop the final ascent. |
+| Rancor | Tatooine palace menagerie | Blaster: open keeper cages. Saber: bait charges into sandstone supports. Blaster: drop the portcullis during charge recovery. |
+| Sarlacc | Great Pit of Carkoon | Blaster: destroy feeding sacs. Saber: cut rim tendrils. Blaster: arm fuel and detonate it during inhale. Stay outside the pit. |
+| Wampa matriarch | Hoth glacial hunting den | Saber: timed claw parries. Blaster: drop icicles while the creature is beneath them. Saber: bait lunges onto brittle ice. |
+| Zillo Beast | Malastare excavation quarantine | Blaster: charge ion capacitors. Saber: sever grounding tendons. Blaster: bait lightning into conductors. Armour remains impenetrable outside the opened seams. |
+| Greater Krayt Dragon | Tatooine buried caravan | Blaster: trigger sonic thumpers. Saber: cut belly plates between burrows. Blaster: arm mines and draw charges through them. |
+| Acklay broodmother | Felucia flooded fungal basin | Saber: dismantle leg joints. Blaster: destroy sensory nodules. Saber: trap lunging claws in resin. |
+| Reek warbull | Geonosis abandoned execution ring | Blaster: remove harness clasps. Saber: break arena barriers with its charges. Blaster: shoot horn roots during recovery. |
+| Nexu alpha | Cholganna wrecked survey camp | Blaster: restore tracking beacons. Saber: cut grounded tail barbs. Blaster: trigger flares near the real hunter. Shadow decoys are misleading, not damaging. |
+| Exogorth | Hoth asteroid field living cavern | Blaster: destroy mynock nests. Saber: sever jaw tendons. Blaster: release shuttle coolant to freeze the throat. |
+
+Counters are independent of health. Completing one exposes an anatomical weak point during attack recovery; damage to that opening clears the phase. Shooting armour cannot skip the counter. Mounted targets follow the creature, and it holds its facing during recovery so saber fighters can reach a flank. Charge endpoints account for the longest weak-point and objective reach to keep required targets inside the arena. Environmental props break on contact with the actual charging creature, rather than when its warning first appears.
+
+## Controls and readability
+
+WASD/arrows move in screen-aligned world directions. Aim with the pointer and click/hold left mouse to attack. Saber swings also catch nearby targets in a frontal arc. Right mouse guards with saber heroes; pressing just before impact parries eligible attacks. Space jumps, Shift dodges at an energy cost, and E uses a **simulator team technique**: a brief Team bulwark for the saber lead, or an overcharged blaster for the ranged lead. These techniques are specific to Kaiju Clash; campaign character powers are unchanged. Primary damage/cadence and movement use the selected hero's combat profile.
+
+Hold F at a marked console to use it. F locks movement, attacks, guard, dodge and techniques even when no usable console is nearby. The held interaction bar shows at the upper centre. Winches and the portcullis need their specific recovery opening; armed fuel needs inhale, mines need a creature crossing, ceiling ice needs a creature underneath, and horn roots need recovery. Green markers indicate a valid shooting opportunity.
+
+Amber footprints warn before impact, red marks active damage, and green pools are corrosive. Jump shockwaves and root/tail sweeps. Blue diamonds and persistent bearing labels identify required counters; a bright anatomical marker identifies the exposed damage window. Phase order and both hero health meters remain on screen. Escape or the pause button freezes simulation time; losing tab focus also pauses and clears inputs. The result appears after a short creature-specific defeat/team victory sequence; Enter skips to the debrief without restarting the fight.
+
+High detail is the default. The detail button offers a lower-resolution, shadow-free performance setting for slower devices. Optional synthesized audio starts only after the player enables sound. All assets are local procedural geometry, original generated skin/fur/scale surfaces, existing hero rigs and portraits; there are no external runtime services or newly downloaded artwork.
+
+## Saves and code ownership
+
+This is a separate replayable simulator. It never settles campaign/fleet missions, grants credits, spends lives, resurrects casualties or modifies story completion. Only completed wins write a bounded best-time/clear-count record per creature/difficulty under `outer-rim-kaiju-clash-v1`. Existing player slots capture that key automatically. The player-session guard prevents writing into another tab's active player; failed storage explains that the simulator record was not saved. Abandoning, reloading or retrying a fight starts it fresh without awarding an outcome.
+
+`kaiju-content.js` authors the roster, phases and difficulty tuning. `kaiju-simulation.js` owns temporary state, combat, team roles, counters, warnings and outcomes without DOM/Three.js rendering. `kaiju-models.js` and `kaiju-surface.js` build/animate the ten rigs. `kaiju-world.js` owns dedicated arena geometry, props, ray targeting and presentation; `kaiju-setpieces.js` adds restraints, the gate, electrical/coolant effects and atmosphere. `kaiju-telegraphs.js` aligns warning geometry with simulation bearings. `kaiju.js` connects controls, HUD, dialogs and lifecycle cleanup; `kaiju-menu.js` owns ship setup and `kaiju-records.js` validates isolated records.
