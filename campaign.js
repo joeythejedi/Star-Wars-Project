@@ -2319,9 +2319,11 @@ export function recordDefeat(progress, battle) {
 }
 
 export function isStoryComplete(progress) {
-  return chapters
-    .filter((c) => !c.optional && ['anakin', 'maul'].includes(c.hero))
-    .every((c) => progress.completed.includes(c.id));
+  return ['anakin', 'maul'].every((hero) =>
+    heroChapters(hero)
+      .filter((chapter) => !chapter.optional)
+      .every((chapter) => progress.completed.includes(chapter.id))
+  );
 }
 const episodeDetails = {
   cargo: {

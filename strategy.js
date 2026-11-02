@@ -257,6 +257,18 @@ export function consumeEquipment(p, s) {
   s.equipmentConsumed = true;
   p.strategy.accounts[universeFor(s.heroId)].spent += s.equipmentCost || 0;
 }
+function deploymentFrame(s) {
+  // A result may omit telemetry. Do not invent a health sample or serialize NaN as null.
+  if (!Number.isFinite(s.hp) || !Number.isFinite(s.maxHp) || s.maxHp <= 0) return null;
+  const bounded = (n, max) => (Number.isFinite(n) ? Math.max(0, Math.min(max, Math.round(n))) : 0);
+  return [
+    bounded(s.time, 1200),
+    bounded(s.x, 900),
+    bounded(s.y, 560),
+    bounded((s.hp / s.maxHp) * 100, 100),
+    bounded(s.kills, 500),
+  ];
+}
 export function stepDeployment(s, dt) {
   if (s.equipmentId === 'battery') s.force = Math.min(100, s.force + dt * 1.5);
   if (s.sectorSupport === 'recon' && !s.kind) s.scanTime = Math.max(s.scanTime || 0, 2);
@@ -269,14 +281,8 @@ export function stepDeployment(s, dt) {
   if (s.timelineClock >= 2) {
     s.timelineClock = 0;
     s.timeline ??= [];
-    if (s.timeline.length < 180)
-      s.timeline.push([
-        Math.round(s.time),
-        Math.round(s.x || 0),
-        Math.round(s.y || 0),
-        Math.round((s.hp / s.maxHp) * 100),
-        s.kills || 0,
-      ]);
+    const frame = deploymentFrame(s);
+    if (s.timeline.length < 180 && frame) s.timeline.push(frame);
   }
 }
 export function settleDeployment(p, s, m, deadline) {
@@ -302,14 +308,13 @@ export function settleDeployment(p, s, m, deadline) {
     (s.dialogueReward || 0);
   a.bonuses += bonus;
   s.suppliesAward = 25 + (s.contractAward || 0) + bonus;
-  const frames = [...(s.timeline || [])];
-  frames.push([
-    Math.round(s.time || 0),
-    Math.round(s.x || 0),
-    Math.round(s.y || 0),
-    Math.round((s.hp / s.maxHp) * 100),
-    s.kills || 0,
-  ]);
+  const frames = Array.isArray(s.timeline)
+    ? s.timeline.filter(
+        (frame) => Array.isArray(frame) && frame.length === 5 && frame.every(Number.isFinite)
+      )
+    : [];
+  const frame = deploymentFrame(s);
+  if (frame) frames.push(frame);
   p.strategy.timelines[m.id] = frames.slice(-180);
   if (s.relicCollected && !p.strategy.archive.includes(s.relicId))
     p.strategy.archive.push(s.relicId);
