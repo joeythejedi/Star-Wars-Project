@@ -1,6 +1,6 @@
 # Kaiju Clash
 
-Walk up to the green **Kaiju Clash** simulator on the port side of either ship and press F. It sits opposite the orange Boss Battle station. Choose a saber hero, a blaster hero, one of ten encounters and Training, Standard, Veteran or Nightmare difficulty. Random hero choices resolve at launch and stay fixed for retries.
+Walk up to the green **Kaiju Clash** simulator on the port side of either ship and press F. It sits opposite the orange Boss Battle station. Choose a saber hero, a blaster hero, one of fifteen encounters and Training, Standard, Veteran or Nightmare difficulty. Random hero choices resolve at launch and stay fixed for retries.
 
 Every creature has a dedicated arena and three authored phases. The briefing explains the role order and counters. The active fighter swaps automatically at the handoff; the other hero follows, defends and assists during exposed windows. A reserve blaster fires on exposed targets; a reserve saber fighter closes to a reachable low opening. A saber partner cannot reach a distant airborne weak point or a mouth inside a pit. Each hero keeps their own health/energy/cooldown. Clearing a phase restores 30 health to each, capped at 180. If the active fighter is defeated, retry the encounter or return to setup.
 
@@ -18,6 +18,11 @@ Every creature has a dedicated arena and three authored phases. The briefing exp
 | Reek warbull | Geonosis abandoned execution ring | Blaster: remove harness clasps. Saber: break arena barriers with its charges. Blaster: shoot horn roots during recovery. |
 | Nexu alpha | Cholganna wrecked survey camp | Blaster: restore tracking beacons. Saber: cut grounded tail barbs. Blaster: trigger flares near the real hunter. Shadow decoys are misleading, not damaging. |
 | Exogorth | Hoth asteroid field living cavern | Blaster: destroy mynock nests. Saber: sever jaw tendons. Blaster: release shuttle coolant to freeze the throat. |
+| Roggwart | Vassek dismantling foundry | Blaster: disconnect ordered relays. Saber: cut actuator cables. Blaster: trigger return transformers after a tail sweep. |
+| Rathtar matriarch | Trandoshan freighter containment hold | Blaster: blind eye clusters. Saber: sever grasping tentacles. Blaster: close bulkheads during roll recovery. |
+| Summa-verminoth | Kessel Run salvage platform | Blaster: destroy gravity anchors. Saber: cut landing tendrils. Blaster: vent plasma during inhale. |
+| Gundark elder | Vanqor avalanche amphitheatre | Saber: parry rakes. Blaster: shatter canyon teeth during roar/rake recovery. Saber: bait charges through stone braces. |
+| Mythosaur | Mandalore sunken sanctuary shore | Blaster: fire tether spools after a breach. Saber: cut neck seams. Blaster: break buttresses with charges. |
 
 Counters are independent of health. Completing one exposes an anatomical weak point during attack recovery; damage to that opening clears the phase. Shooting armour cannot skip the counter. Mounted targets follow the creature, and it holds its facing during recovery so saber fighters can reach a flank. Charge endpoints account for the longest weak-point and objective reach to keep required targets inside the arena. Environmental props break on contact with the actual charging creature, rather than when its warning first appears.
 
@@ -36,3 +41,5 @@ High detail is the default. The detail button offers a lower-resolution, shadow-
 This is a separate replayable simulator. It never settles campaign/fleet missions, grants credits, spends lives, resurrects casualties or modifies story completion. Only completed wins write a bounded best-time/clear-count record per creature/difficulty under `outer-rim-kaiju-clash-v1`. Existing player slots capture that key automatically. The player-session guard prevents writing into another tab's active player; failed storage explains that the simulator record was not saved. Abandoning, reloading or retrying a fight starts it fresh without awarding an outcome.
 
 `kaiju-content.js` authors the roster, phases and difficulty tuning. `kaiju-simulation.js` owns temporary state, combat, team roles, counters, warnings and outcomes without DOM/Three.js rendering. `kaiju-models.js` and `kaiju-surface.js` build/animate the ten rigs. `kaiju-world.js` owns dedicated arena geometry, props, ray targeting and presentation; `kaiju-setpieces.js` adds restraints, the gate, electrical/coolant effects and atmosphere. `kaiju-telegraphs.js` aligns warning geometry with simulation bearings. `kaiju.js` connects controls, HUD, dialogs and lifecycle cleanup; `kaiju-menu.js` owns ship setup and `kaiju-records.js` validates isolated records.
+
+The expansion keeps the same health/energy, team handoffs, camera and save rules. Numbered Roggwart relays require their displayed order. Rathtar bulkheads, Roggwart transformers and Summa vents accept F only in their stated opening; wrong windows do not accumulate hold progress. Mythosaur tethers and Gundark canyon teeth turn green when their specific recovery makes them valid shots. Gravity wells contract and pull before discharging, tidal fronts can be jumped, and ion lanes use the same locked-warning rules as the original creatures.

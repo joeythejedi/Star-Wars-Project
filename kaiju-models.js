@@ -1,3 +1,8 @@
+import {
+  expandedCreatureIds,
+  buildExpandedCreature,
+  animateExpandedCreature,
+} from './kaiju-expansion-models.js';
 import { kaijuSurface } from './kaiju-surface.js';
 import { THREE, material, mesh } from './frontlines-primitives.js';
 import { consolidateRig } from './frontlines-models.js';
@@ -172,7 +177,27 @@ export function buildKaiju(beast, scene) {
     );
     return t;
   };
-  if (['gorog', 'rancor', 'wampa'].includes(beast.id)) {
+  if (expandedCreatureIds.has(beast.id)) {
+    ({ head, jaw } = buildExpandedCreature(beast, {
+      body,
+      mats,
+      arms,
+      legs,
+      tails,
+      heads,
+      joint,
+      ellipsoid,
+      segment,
+      spike,
+      tube,
+      mouth,
+      eyes,
+      longArm,
+      footLeg,
+      hand,
+      tail,
+    }));
+  } else if (['gorog', 'rancor', 'wampa'].includes(beast.id)) {
     const gorog = beast.id === 'gorog',
       wampa = beast.id === 'wampa';
     const h = gorog ? 29 : wampa ? 8 : 12,
@@ -676,6 +701,7 @@ export function animateKaiju(rig, state, dt) {
         ? -0.15
         : Math.sin(t * 0.8) * 0.035;
   });
+  animateExpandedCreature(rig, state, dt);
   if (rig.jaw)
     rig.jaw.scale.y = 1 + (recovery || a?.name === 'pull' ? 0.35 : Math.sin(t * 2) * 0.05);
 }

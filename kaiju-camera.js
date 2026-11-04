@@ -5,7 +5,7 @@ export function defaultKaijuView(beast) {
   return beast.id === 'sarlacc' ? 'raised' : 'grounded';
 }
 export function defaultKaijuPitch(beast, mode) {
-  return mode === 'raised' ? 0.36 : beast.height > 20 ? -0.4 : -0.08;
+  return mode === 'raised' ? 0.36 : (beast.cameraPitch ?? (beast.height > 20 ? -0.4 : -0.08));
 }
 export function kaijuCameraPose(
   player,

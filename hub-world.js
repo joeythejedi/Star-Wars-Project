@@ -1,3 +1,4 @@
+import { kaijus } from './kaiju-content.js';
 import { createStationHologram, animateStationHologram } from './station-holograms.js';
 import { clearCharacterDance, performanceDurations } from './character-dances.js';
 import { poseHomecoming } from './homecoming-poses.js';
@@ -13,7 +14,7 @@ export const hubStations = [
   {
     id: 'kaijuClash',
     name: 'Kaiju Clash',
-    detail: 'Two heroes · ten colossal encounters',
+    detail: `Two heroes · ${kaijus.length} colossal encounters`,
     x: -13,
     z: -5,
     color: '#94dca9',

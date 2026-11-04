@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { expansionInteractionMechanics } from '../kaiju-expansion.js';
 import { kaijus } from '../kaiju-content.js';
 import {
   createKaiju,
@@ -31,7 +32,11 @@ function finishCounter(s) {
   for (const t of s.targets) {
     if (t.done) continue;
     s.player.invulnerable = 50;
-    if (['activate', 'mine', 'detonate', 'gate', 'winch'].includes(p.mechanic)) {
+    if (
+      ['activate', 'mine', 'detonate', 'gate', 'winch', ...expansionInteractionMechanics].includes(
+        p.mechanic
+      )
+    ) {
       Object.assign(s.player, { x: t.x, z: t.z });
       if (['gate', 'winch'].includes(p.mechanic)) {
         s.recovery = 4;
@@ -39,6 +44,14 @@ function finishCounter(s) {
         s.attack = null;
         s.recoveryFrom = p.mechanic === 'gate' ? 'charge' : 'fist';
       }
+      if (['overload', 'seal'].includes(p.mechanic)) {
+        s.attack = null;
+        s.recovery = 4;
+        s.nextAttack = 6;
+        s.recoveryFrom = p.mechanic === 'overload' ? 'tail' : 'roll';
+      }
+      if (p.mechanic === 'vent')
+        s.attack = { name: 'pull', age: 0, duration: 5, from: { ...s.boss }, to: { ...s.player } };
       advance(s, 1.7, { interact: true });
       assert.equal(
         p.mechanic === 'mine' || p.mechanic === 'detonate' ? t.armed : t.done,
@@ -79,7 +92,11 @@ function finishCounter(s) {
       advance(s, h.warning - 0.2);
       advance(s, 0.35, { guard: true });
       assert.equal(t.done, true, 'A fresh, timed guard must count exactly once');
-    } else if (['shoot', 'cut', 'icicle', 'horn', 'reveal', 'detonate'].includes(p.mechanic)) {
+    } else if (
+      ['shoot', 'cut', 'icicle', 'horn', 'reveal', 'detonate', 'shatter', 'tether'].includes(
+        p.mechanic
+      )
+    ) {
       if (p.mechanic === 'detonate') {
         s.attack = { name: 'pull', age: 0, duration: 4, from: { ...s.boss }, to: { ...s.player } };
       }
@@ -87,6 +104,8 @@ function finishCounter(s) {
       s.nextAttack = 5;
       if (['icicle', 'reveal'].includes(p.mechanic)) Object.assign(s.boss, { x: t.x, z: t.z - 1 });
       s.recovery = 4;
+      if (p.mechanic === 'shatter') s.recoveryFrom = 'roar';
+      if (p.mechanic === 'tether') s.recoveryFrom = 'breach';
       Object.assign(s.player, { x: t.x, z: t.z + 2 });
       // Only real weapon attacks, with cooldown advanced between them, can cut/shoot the prop.
       for (let i = 0; i < 6 && !t.done; i++) {
@@ -103,10 +122,10 @@ function finishCounter(s) {
   }
   assert.equal(s.completed, p.count, `${s.beast.id} phase ${s.phase + 1} counter complete`);
 }
-test('ten distinct encounters have three mechanically authored phases and valid two-role teams', () => {
-  assert.equal(kaijus.length, 10);
-  assert.equal(new Set(kaijus.map((k) => k.world)).size, 10);
-  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 10);
+test('fifteen distinct encounters have three mechanically authored phases and valid two-role teams', () => {
+  assert.equal(kaijus.length, 15);
+  assert.equal(new Set(kaijus.map((k) => k.world)).size, 15);
+  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 15);
   for (const beast of kaijus) {
     assert.ok(beast.phases.length >= 3);
     assert.equal(new Set(beast.phases.map((p) => p.role)).size, 2);
@@ -122,7 +141,7 @@ test('ten distinct encounters have three mechanically authored phases and valid 
     assert.ok(isBlasterHero(c.blaster));
   }
 });
-test('all thirty phases can complete their real environmental counters and reach a settled victory', () => {
+test('all forty-five phases can complete their real environmental counters and reach a settled victory', () => {
   for (const beast of kaijus) {
     const s = live(beast.id);
     for (let phase = 0; phase < 3; phase++) {
@@ -375,7 +394,7 @@ test('creature rigs are distinct, articulated, finite and do not accumulate atta
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
   }
-  assert.equal(signatures.size, 10);
+  assert.equal(signatures.size, 15);
 });
 
 test('all attached objectives stay reachable after the beast moves to each arena edge', () => {

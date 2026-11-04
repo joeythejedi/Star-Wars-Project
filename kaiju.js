@@ -1,3 +1,4 @@
+import { expansionInteractionMechanics } from './kaiju-expansion.js';
 import { kaijuMovement, kaijuHealthSegments } from './kaiju-camera.js';
 import { playerSaves } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
@@ -338,7 +339,7 @@ function hud() {
     clearInput();
   }
   const next = s.targets
-    .filter((t) => !t.done)
+    .filter((t) => !t.done && (p.mechanic !== 'relay' || t === s.targets.find((n) => !n.done)))
     .sort(
       (a, b) =>
         Math.hypot(a.x - s.player.x, a.z - s.player.z) -
@@ -358,7 +359,7 @@ function hud() {
     if (visible) {
       el.style.left = `${Math.max(70, Math.min(innerWidth - 80, projected.x))}px`;
       el.style.top = `${Math.max(165, Math.min(innerHeight - 220, projected.y))}px`;
-      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch'].includes(p.mechanic) && !t.armed ? ' · HOLD F' : ''}`;
+      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? ' · HOLD F' : ''}`;
     }
   }
   if (s.attack && s.attack !== lastAttack) audio.roar();

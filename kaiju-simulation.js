@@ -1,3 +1,9 @@
+import {
+  expansionAnatomy,
+  expansionWeakPoints,
+  expansionInteractionMechanics,
+  expansionInteractionReady,
+} from './kaiju-expansion.js';
 import { kaijuById, kaijuDifficulties } from './kaiju-content.js';
 import { heroes } from './frontlines-heroes.js';
 import { isSaberHero, isBlasterHero } from './boss-battle-rules.js';
@@ -87,6 +93,7 @@ export function notice(s, text) {
   s.messageTime = 3.5;
 }
 const anatomicalTargets = {
+  ...expansionAnatomy,
   gorog: {
     1: [
       [-13, 1.1, 5],
@@ -149,7 +156,13 @@ function positionTargets(s) {
   if (!anchors) return;
   const yaw = s.beast.stationary ? 0 : s.bossYaw;
   s.targets.forEach((t, i) => {
-    const [x, y, z] = anchors[i];
+    let [x, y, z] = anchors[i];
+    if (s.beast.id === 'rathtar' && s.attack?.name === 'roll') {
+      const angle = -Math.PI * 4 * Math.min(1, s.attack.age / s.attack.duration),
+        oldY = y - 5;
+      y = 5 + oldY * Math.cos(angle) - z * Math.sin(angle);
+      z = oldY * Math.sin(angle) + z * Math.cos(angle);
+    }
     Object.assign(t, {
       x: s.boss.x + x * Math.cos(yaw) + z * Math.sin(yaw),
       z: s.boss.z + z * Math.cos(yaw) - x * Math.sin(yaw),
@@ -189,7 +202,7 @@ function startPhase(s) {
       hp: 80,
       done: false,
       armed: false,
-      name: p.target,
+      name: p.mechanic === 'relay' ? `${p.target} ${i + 1}` : p.target,
     };
   });
   positionTargets(s);
@@ -217,11 +230,24 @@ function completeTarget(s, target) {
   const mechanic = currentPhase(s).mechanic;
   s.effects.push({
     ...target,
-    type: mechanic === 'detonate' ? 'fuel' : mechanic === 'icicle' ? 'ice-fall' : 'burst',
-    to: mechanic === 'detonate' ? weakPoint(s) : { x: target.x, y: 0.5, z: target.z },
+    type: ['detonate', 'vent'].includes(mechanic)
+      ? 'fuel'
+      : mechanic === 'shatter'
+        ? 'stone-fall'
+        : mechanic === 'icicle'
+          ? 'ice-fall'
+          : 'burst',
+    to: ['detonate', 'vent'].includes(mechanic)
+      ? weakPoint(s)
+      : { x: target.x, y: 0.5, z: target.z },
     life: mechanic === 'detonate' ? 1.2 : 0.8,
     total: mechanic === 'detonate' ? 1.2 : 0.8,
-    color: ['mine', 'detonate'].includes(mechanic) ? '#ffb363' : '#89ecff',
+    color:
+      mechanic === 'vent'
+        ? '#c09aff'
+        : ['mine', 'detonate'].includes(mechanic)
+          ? '#ffb363'
+          : '#89ecff',
   });
   notice(
     s,
@@ -245,6 +271,7 @@ export function vulnerable(s) {
 }
 // Local anatomical anchors match the procedural rigs. Saber windows lower a limb/root.
 const weakAnchors = {
+  ...expansionWeakPoints,
   gorog: [
     [0, 15.8, 7],
     [-13, 2.2, 4.8],
@@ -324,6 +351,11 @@ export function targetReady(s, t) {
   if (t.done) return false;
   const mechanic = currentPhase(s).mechanic;
   if (mechanic === 'icicle') return distance(t, s.boss) < 9;
+  if (mechanic === 'cut' && s.beast.id === 'rathtar')
+    return s.recovery > 0 && s.attack?.name !== 'roll';
+  if (mechanic === 'tether') return s.recovery > 0 && s.recoveryFrom === 'breach';
+  if (mechanic === 'shatter')
+    return s.recovery > 0 && ['roar', 'four-arm'].includes(s.recoveryFrom);
   if (mechanic === 'horn') return s.recovery > 0;
   if (mechanic === 'reveal') return distance(t, s.boss) < 11;
   if (mechanic === 'detonate') return t.armed && s.attack?.name === 'pull';
@@ -383,7 +415,7 @@ export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
     notice(s, mechanismHint(s));
     return false;
   }
-  t.hp -= ['icicle', 'reveal', 'detonate'].includes(currentPhase(s).mechanic)
+  t.hp -= ['icicle', 'reveal', 'detonate', 'shatter', 'tether'].includes(currentPhase(s).mechanic)
     ? t.hp
     : Math.min(amount, 120);
   if (t.hp <= 0) completeTarget(s, t);
@@ -393,6 +425,12 @@ export function mechanismHint(s) {
   const m = currentPhase(s).mechanic;
   return (
     {
+      relay: 'Use the command relays in numbered order',
+      overload: 'Use the transformer during tail recovery',
+      seal: 'Use a bulkhead during roll recovery',
+      vent: 'Open a plasma vent during INHALE',
+      shatter: 'Shoot cracked stone during roar or four-arm recovery',
+      tether: 'Shoot the spool during breach recovery',
       lure: 'Bait a locked charge through the marked prop',
       parry: 'Time right mouse just before the claw impact',
       activate: 'Hold F near the marked console',
@@ -490,6 +528,47 @@ function startAttack(s) {
     case 'tail':
       ring(16, 1.65, { inner: s.beast.bodyRadius - 1, parryable: true });
       break;
+    case 'ion-rake':
+      for (let i = -1; i <= 1; i++)
+        lane(
+          { x: boss.x + i * 5, z: boss.z },
+          { x: at.x + i * 5, z: at.z + 6 },
+          2,
+          1.4 + (i + 1) * 0.3,
+          { ion: true }
+        );
+      s.attack.duration = 2.9 * tempo;
+      break;
+    case 'four-arm':
+      for (let i = 0; i < 4; i++)
+        circle(at.x + (i % 2 ? 3 : -3), at.z + (i > 1 ? 4 : 0), 3.5, 1.3 + i * 0.28, {
+          parryable: true,
+        });
+      s.attack.duration = 3 * tempo;
+      break;
+    case 'roar':
+      addHazard(s, 'cone', boss.x, boss.z, 24, 1.8, 24, {
+        angle: Math.atan2(at.x - boss.x, at.z - boss.z),
+        spread: 0.6,
+      });
+      s.attack.duration = 2.5 * tempo;
+      break;
+    case 'gravity-well':
+      circle(at.x, at.z, 7, 2.2, { gravity: true, duration: 2, damage: 24 });
+      circle(-at.x * 0.5, at.z - 7, 5, 2.8, { gravity: true, duration: 2, damage: 24 });
+      s.attack.duration = 3.2 * tempo;
+      break;
+    case 'tidal-wave':
+      for (let i = 0; i < 3; i++)
+        lane(
+          { x: -s.beast.radius, z: at.z - 7 + i * 7 },
+          { x: s.beast.radius, z: at.z - 7 + i * 7 },
+          2,
+          1.5 + i * 0.5,
+          { jumpable: true, water: true }
+        );
+      s.attack.duration = 3.2 * tempo;
+      break;
     case 'tentacle':
       for (let i = 0; i < 4; i++) {
         const a = Math.atan2(at.x - boss.x, at.z - boss.z) + (i - 1.5) * 0.38;
@@ -517,6 +596,7 @@ function startAttack(s) {
         parryable: true,
       });
       break;
+    case 'roll':
     case 'charge':
     case 'burrow': {
       const dx = at.x - boss.x,
@@ -534,13 +614,20 @@ function startAttack(s) {
       }
       s.attack.to = end;
       s.attack.duration = 2.7 * tempo;
-      lane(boss, end, name === 'burrow' ? 4 : 3.2, 1.7, {
-        duration: 0.8 * tempo,
-        jumpable: name === 'burrow',
-        crush: true,
-      });
+      lane(
+        boss,
+        end,
+        name === 'roll' ? s.beast.bodyRadius + 0.5 : name === 'burrow' ? 4 : 3.2,
+        1.7,
+        {
+          duration: 0.8 * tempo,
+          jumpable: name === 'burrow',
+          crush: true,
+        }
+      );
       break;
     }
+    case 'breach':
     case 'leap':
     case 'pounce':
       circle(at.x, at.z, name === 'pounce' ? 4 : 6, 1.7, { crush: true });
@@ -621,6 +708,13 @@ function startAttack(s) {
 function stepHazards(s, dt) {
   for (const h of s.hazards) {
     h.age += dt;
+    if (h.gravity && !s.holdingF && h.age < h.warning + h.duration) {
+      const d = distance(s.player, h);
+      if (d > 1 && d < h.radius + 4) {
+        s.player.x += ((h.x - s.player.x) / d) * dt * 2.5;
+        s.player.z += ((h.z - s.player.z) / d) * dt * 2.5;
+      }
+    }
     if (h.age < h.warning || h.age > h.warning + h.duration) continue;
     if (!h.hit) {
       h.hit = true;
@@ -702,7 +796,9 @@ export function stepKaiju(s, input, dt) {
       !t.done &&
       !t.armed &&
       distance(t, p) < 3.5 &&
-      ['activate', 'detonate', 'mine', 'gate', 'winch'].includes(phase.mechanic)
+      ['activate', 'detonate', 'mine', 'gate', 'winch', ...expansionInteractionMechanics].includes(
+        phase.mechanic
+      )
   );
   const guardPressed = !!input.guard && !p.guardHeld;
   p.guardHeld = !!input.guard;
@@ -712,6 +808,7 @@ export function stepKaiju(s, input, dt) {
     p.guarding = false;
     if (
       interactable &&
+      expansionInteractionReady(s, interactable) &&
       (phase.mechanic !== 'gate' || (s.recovery > 0 && s.recoveryFrom === 'charge')) &&
       (phase.mechanic !== 'winch' ||
         (s.recovery > 0 && ['fist', 'double-fist'].includes(s.recoveryFrom)))
@@ -791,7 +888,10 @@ export function stepKaiju(s, input, dt) {
     const a = s.attack;
     a.age += dt;
     const progress = clamp((a.age / s.difficulty.tempo - 1.7) / 0.65, 0, 1);
-    if (['charge', 'burrow', 'leap', 'pounce', 'decoys'].includes(a.name) && !s.beast.stationary) {
+    if (
+      ['charge', 'roll', 'burrow', 'leap', 'pounce', 'breach', 'decoys'].includes(a.name) &&
+      !s.beast.stationary
+    ) {
       s.boss.x = a.from.x + (a.to.x - a.from.x) * progress;
       s.boss.z = a.from.z + (a.to.z - a.from.z) * progress;
     }
@@ -819,7 +919,10 @@ export function stepKaiju(s, input, dt) {
       s.boss.z += (dz / d) * dt * 1.5;
     }
   }
-  if (!s.beast.stationary) {
+  if (s.beast.stationary) {
+    s.boss.x = 0;
+    s.boss.z = -7;
+  } else {
     const d = Math.hypot(s.boss.x, s.boss.z),
       limit = bossLimit(s);
     if (d > limit) {

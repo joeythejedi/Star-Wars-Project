@@ -1,3 +1,4 @@
+import { buildExpansionArena, buildExpansionProp } from './kaiju-expansion-world.js';
 import { defaultKaijuView, defaultKaijuPitch, kaijuCameraPose } from './kaiju-camera.js';
 import { currentHero } from './kaiju-simulation.js';
 import { installKaijuCutaway } from './kaiju-cutaway.js';
@@ -77,7 +78,9 @@ function buildArena(beast, scene) {
     rock.rotation.set(x, z, x * 0.4);
   };
   // Decorative solids stay beyond the lit combat boundary. The inner routes remain readable.
-  if (beast.biome === 'prison') {
+  if (buildExpansionArena(beast, group)) {
+    // Expansion scenery has its own architecture; shared floor, cutaway and cleanup still apply.
+  } else if (beast.biome === 'prison') {
     for (let z = -r; z < r; z += 6)
       for (let x = -r; x < r; x += 6)
         if (Math.hypot(x + 3, z + 3) < r - 1) {
@@ -330,7 +333,9 @@ function buildProp(state, target, parent) {
     stone = material(state.beast.ground),
     flesh = material('#90726a');
   const m = currentPhase(state).mechanic;
-  if (['sarlacc', 'exogorth', 'acklay'].includes(state.beast.id) && m === 'shoot') {
+  if (buildExpansionProp(state, target, group, { steel, glow, stone, rod, surface })) {
+    // The shared marker and target lifecycle are attached below.
+  } else if (['sarlacc', 'exogorth', 'acklay', 'summa'].includes(state.beast.id) && m === 'shoot') {
     const organic = material(state.beast.color);
     for (let i = 0; i < 4; i++) {
       const sac = mesh(
@@ -374,9 +379,17 @@ function buildProp(state, target, parent) {
       mesh(new THREE.TorusGeometry(0.65, 0.1, 6, 16), glow, group, 0, 2 + i * 0.6, 0).rotation.x =
         Math.PI / 2;
   } else if (m === 'cut') {
-    const organic = ['sarlacc', 'exogorth', 'krayt', 'nexu', 'acklay', 'zillo'].includes(
-      state.beast.id
-    );
+    const organic = [
+      'sarlacc',
+      'exogorth',
+      'krayt',
+      'nexu',
+      'acklay',
+      'zillo',
+      'rathtar',
+      'summa',
+      'mythosaur',
+    ].includes(state.beast.id);
     rod(group, organic ? flesh : steel, [-1.8, 0.2, 0], [1.8, 1.2, 0], 0.45);
     mesh(new THREE.TorusGeometry(0.7, 0.12, 6, 16), glow, group, 0, 1.2, 0);
     if (!organic)
@@ -570,7 +583,17 @@ export function createKaijuWorld(canvas, state) {
   }
   function drawHazard(h) {
     const active = h.age >= h.warning,
-      color = active ? (h.acid ? '#91cd5f' : '#ff7353') : '#ffcc6c';
+      color = active
+        ? h.gravity
+          ? '#bb91f5'
+          : h.water
+            ? '#85deef'
+            : h.ion
+              ? '#f7b866'
+              : h.acid
+                ? '#91cd5f'
+                : '#ff7353'
+        : '#ffcc6c';
     const mat = surface(color, active ? 0.4 : 0.2 + Math.sin(state.time * 10) * 0.06);
     let m;
     if (h.shape === 'line') {
@@ -648,6 +671,42 @@ export function createKaijuWorld(canvas, state) {
         fromY * (1 - fraction) + Math.sin(fraction * Math.PI) * 5,
         state.boss.z + (h.z - state.boss.z) * fraction
       );
+    }
+    if (h.ion && active) {
+      rod(
+        hazards,
+        new THREE.MeshBasicMaterial({ color: '#ffe0a0' }),
+        [state.boss.x, 8, state.boss.z],
+        [h.end.x, 0.8, h.end.z],
+        0.09
+      );
+    }
+    if (h.water && active) {
+      const wave = mesh(
+        new THREE.CylinderGeometry(1, 1, Math.hypot(h.end.x - h.x, h.end.z - h.z), 12, 1, true),
+        surface('#a6ebf5', 0.35),
+        hazards,
+        (h.x + h.end.x) / 2,
+        1,
+        (h.z + h.end.z) / 2
+      );
+      wave.rotation.z = Math.PI / 2;
+    }
+    if (h.gravity) {
+      const well = mesh(
+        new THREE.TorusGeometry(
+          Math.max(0.7, h.radius * (1 - Math.min(1, h.age / h.warning) * 0.6)),
+          0.12,
+          6,
+          40
+        ),
+        surface('#c3a0ff', 0.6),
+        hazards,
+        h.x,
+        0.3,
+        h.z
+      );
+      well.rotation.x = -Math.PI / 2;
     }
     if (h.conductor && active) {
       const bolt = new THREE.MeshBasicMaterial({ color: '#e0faff' });
@@ -777,9 +836,9 @@ export function createKaijuWorld(canvas, state) {
         (t.x - state.player.x) * -Math.sin(viewYaw) + (t.z - state.player.z) * -Math.cos(viewYaw) <
         0;
       if (
-        behindPlayer &&
+        (behindPlayer || Math.hypot(t.x - state.player.x, t.z - state.player.z) < t.radius + 0.5) &&
         along > 0 &&
-        along < 1 &&
+        along < 1.25 &&
         part.distanceTo(camera.position.clone().addScaledVector(cameraLine, along)) < t.radius + 0.8
       )
         p.group.visible = false;
@@ -818,7 +877,7 @@ export function createKaijuWorld(canvas, state) {
     for (const e of state.effects) {
       if (e.life <= endingEffectAge) continue;
       if (e.type === 'salvo') continue;
-      if (e.type === 'fuel' || e.type === 'ice-fall') {
+      if (e.type === 'fuel' || e.type === 'ice-fall' || e.type === 'stone-fall') {
         const fraction = 1 - e.life / e.total;
         const x = e.x + (e.to.x - e.x) * fraction,
           z = e.z + (e.to.z - e.z) * fraction;
@@ -829,10 +888,12 @@ export function createKaijuWorld(canvas, state) {
         const piece = mesh(
           e.type === 'fuel'
             ? new THREE.SphereGeometry(0.9, 12, 8)
-            : new THREE.ConeGeometry(1, 5, 6),
+            : e.type === 'stone-fall'
+              ? new THREE.DodecahedronGeometry(1.5)
+              : new THREE.ConeGeometry(1, 5, 6),
           e.type === 'fuel'
-            ? new THREE.MeshBasicMaterial({ color: '#ffb363' })
-            : material('#b3e3f3'),
+            ? new THREE.MeshBasicMaterial({ color: e.color || '#ffb363' })
+            : material(e.type === 'stone-fall' ? state.beast.ground : '#b3e3f3'),
           effects,
           x,
           y,

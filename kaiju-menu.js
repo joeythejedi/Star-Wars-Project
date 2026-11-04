@@ -13,7 +13,7 @@ export function renderKaijuMenu(parent, side) {
   parent.append(
     node(
       'p',
-      'Two heroes. Ten colossal encounters. The lead swaps automatically as each phase demands blaster precision or close-range saber work. Your partner covers the retreat. This simulator never spends campaign lives or changes the story.',
+      `Two heroes. ${kaijus.length} colossal encounters. The lead swaps automatically as each phase demands blaster precision or close-range saber work. Your partner covers the retreat. This simulator never spends campaign lives or changes the story.`,
       'subtle'
     )
   );

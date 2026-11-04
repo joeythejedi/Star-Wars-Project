@@ -1,7 +1,9 @@
+import { createExpansionSetpieces } from './kaiju-expansion-setpieces.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { currentPhase, weakPoint } from './kaiju-simulation.js';
 // Persistent phase scenery: restraints, electrical grid, gate and coolant effects.
 export function createKaijuSetpieces(scene, state) {
+  const expansion = createExpansionSetpieces(scene, state);
   const root = new THREE.Group();
   scene.add(root);
   const metal = material('#57616a', { metalness: 0.6 }),
@@ -71,6 +73,7 @@ export function createKaijuSetpieces(scene, state) {
   charge.visible = false;
   return {
     update(dt) {
+      expansion.update(dt);
       const activeScars = new Set(state.scars.map((s) => s.id));
       for (const [id, mesh] of scars)
         if (!activeScars.has(id)) {

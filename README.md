@@ -12,7 +12,7 @@ Choose your fighter, any AI-controlled player character, a named map theatre and
 
 ## Kaiju Clash
 
-Walk up to the green simulator opposite Boss Battle on either ship. Pair a saber hero with a blaster hero and face ten unique giant creatures, from the Gorog and rancor to the Zillo Beast and exogorth. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, team techniques, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
+Walk up to the green simulator opposite Boss Battle on either ship. Pair a saber hero with a blaster hero and face fifteen unique giant creatures, including the Gorog, rancor, Zillo Beast, exogorth, Roggwart, Rathtar, Summa-verminoth, Gundark and Mythosaur. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, team techniques, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
 
 ## Forty-character story roster
 

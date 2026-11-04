@@ -1,3 +1,4 @@
+import { kaijus } from '../kaiju-content.js';
 import { cloneWarsCharacters } from '../clone-wars-roster.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -332,7 +333,10 @@ try {
   );
   await send('Page.navigate', { url: `${baseURL}/hub.html?panel=kaijuClash` });
   await waitFor(() => evaluate('!!document.getElementById("kaiju-beast")'));
-  assert.equal(await evaluate('document.getElementById("kaiju-beast").options.length'), 10);
+  assert.equal(
+    await evaluate('document.getElementById("kaiju-beast").options.length'),
+    kaijus.length
+  );
   assert.equal(await evaluate('document.getElementById("kaiju-difficulty").options.length'), 4);
   assert.equal(
     await evaluate(`(async () => {
@@ -342,96 +346,97 @@ try {
   })()`),
     true
   );
-  const kaiju = batch === 'continuation' ? 'wampa' : 'gorog';
-  const beforeKaiju = await evaluate(
-    'JSON.stringify([localStorage.getItem("outer-rim-campaign-v2"), localStorage.getItem("outer-rim-fleet-v1")])'
-  );
-  await send('Page.navigate', {
-    url: `${baseURL}/kaiju.html?beast=${kaiju}&difficulty=training&quality=performance`,
-  });
-  await waitFor(() =>
-    evaluate(
-      '!!document.getElementById("deploy").onclick && document.getElementById("briefing").open'
-    )
-  );
-  assert.equal(await evaluate('document.getElementById("fatal").hidden'), true);
-  await evaluate('document.getElementById("deploy").click(); true');
-  await waitFor(() =>
-    evaluate(`(async () => {
+  for (const kaiju of batch === 'continuation' ? ['wampa', 'gundark'] : ['gorog', 'roggwart']) {
+    const beforeKaiju = await evaluate(
+      'JSON.stringify([localStorage.getItem("outer-rim-campaign-v2"), localStorage.getItem("outer-rim-fleet-v1")])'
+    );
+    await send('Page.navigate', {
+      url: `${baseURL}/kaiju.html?beast=${kaiju}&difficulty=training&quality=performance`,
+    });
+    await waitFor(() =>
+      evaluate(
+        '!!document.getElementById("deploy").onclick && document.getElementById("briefing").open'
+      )
+    );
+    assert.equal(await evaluate('document.getElementById("fatal").hidden'), true);
+    await evaluate('document.getElementById("deploy").click(); true');
+    await waitFor(() =>
+      evaluate(`(async () => {
     const { encounter } = await import('./kaiju.js');
     return encounter.status === 'playing' && encounter.transition <= 0;
   })()`)
-  );
-  await send('Input.dispatchMouseEvent', {
-    type: 'mousePressed',
-    button: 'left',
-    buttons: 1,
-    x: 683,
-    y: 500,
-    clickCount: 1,
-  });
-  await send('Input.dispatchMouseEvent', {
-    type: 'mouseReleased',
-    button: 'left',
-    buttons: 0,
-    x: 683,
-    y: 500,
-    clickCount: 1,
-  });
-  assert.equal(
-    await evaluate('(async () => (await import("./kaiju.js")).encounter.primaryActions > 0)()'),
-    true,
-    'Short pointer clicks must fire between render frames'
-  );
-  assert.equal(await evaluate('document.querySelectorAll("#team .hero-card").length'), 2);
-  assert.equal(await evaluate('document.querySelectorAll("#phase-track span").length'), 3);
-  assert.equal(await evaluate('document.querySelectorAll("#phase-dividers i").length'), 2);
-  assert.equal(
-    await evaluate(`(async () => {
+    );
+    await send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      button: 'left',
+      buttons: 1,
+      x: 683,
+      y: 500,
+      clickCount: 1,
+    });
+    await send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      button: 'left',
+      buttons: 0,
+      x: 683,
+      y: 500,
+      clickCount: 1,
+    });
+    assert.equal(
+      await evaluate('(async () => (await import("./kaiju.js")).encounter.primaryActions > 0)()'),
+      true,
+      'Short pointer clicks must fire between render frames'
+    );
+    assert.equal(await evaluate('document.querySelectorAll("#team .hero-card").length'), 2);
+    assert.equal(await evaluate('document.querySelectorAll("#phase-track span").length'), 3);
+    assert.equal(await evaluate('document.querySelectorAll("#phase-dividers i").length'), 2);
+    assert.equal(
+      await evaluate(`(async () => {
     const { encounter, world } = await import('./kaiju.js');
     const active = document.querySelector('.hero-card.active'), partner = document.querySelector('.hero-card:not(.active)');
     return world.viewMode === 'grounded' && world.camera.position.y - encounter.player.y < 4 &&
       active.getBoundingClientRect().width > partner.getBoundingClientRect().width &&
       getComputedStyle(partner.querySelector('.active-meters')).display === 'none';
   })()`),
-    true,
-    'Grounded view, active telemetry and compact partner health must be preserved'
-  );
-  const kaijuScreenshot = await send('Page.captureScreenshot', { format: 'png' });
-  writeFileSync(
-    `browser-review/kaiju-${kaiju}-1366x768.png`,
-    Buffer.from(kaijuScreenshot.data, 'base64')
-  );
-  await evaluate('document.getElementById("pause").click(); true');
-  assert.equal(await evaluate('document.getElementById("pause-menu").open'), true);
-  const pausedKaijuTime = await evaluate(
-    '(async () => (await import("./kaiju.js")).encounter.time)()'
-  );
-  await delay(200);
-  assert.equal(
-    await evaluate('(async () => (await import("./kaiju.js")).encounter.time)()'),
-    pausedKaijuTime
-  );
-  await evaluate('document.getElementById("resume").click(); true');
-  assert.equal(await evaluate('document.getElementById("pause-menu").open'), false);
-  await evaluate(
-    'document.getElementById("pause").click(); document.getElementById("retry").click(); true'
-  );
-  await waitFor(() =>
-    evaluate(`(async () => {
+      true,
+      'Grounded view, active telemetry and compact partner health must be preserved'
+    );
+    const kaijuScreenshot = await send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(
+      `browser-review/kaiju-${kaiju}-1366x768.png`,
+      Buffer.from(kaijuScreenshot.data, 'base64')
+    );
+    await evaluate('document.getElementById("pause").click(); true');
+    assert.equal(await evaluate('document.getElementById("pause-menu").open'), true);
+    const pausedKaijuTime = await evaluate(
+      '(async () => (await import("./kaiju.js")).encounter.time)()'
+    );
+    await delay(200);
+    assert.equal(
+      await evaluate('(async () => (await import("./kaiju.js")).encounter.time)()'),
+      pausedKaijuTime
+    );
+    await evaluate('document.getElementById("resume").click(); true');
+    assert.equal(await evaluate('document.getElementById("pause-menu").open'), false);
+    await evaluate(
+      'document.getElementById("pause").click(); document.getElementById("retry").click(); true'
+    );
+    await waitFor(() =>
+      evaluate(`(async () => {
     const { encounter } = await import('./kaiju.js');
     return document.getElementById('briefing').open && encounter.status === 'briefing' && encounter.phase === 0;
   })()`)
-  );
-  assert.equal(
-    await evaluate(
-      'JSON.stringify([localStorage.getItem("outer-rim-campaign-v2"), localStorage.getItem("outer-rim-fleet-v1")])'
-    ),
-    beforeKaiju
-  );
-  console.log(
-    `Kaiju Clash: ten encounters, filtered team, ${kaiju} rendering, pointer attack, pause, retry and campaign isolation passed`
-  );
+    );
+    assert.equal(
+      await evaluate(
+        'JSON.stringify([localStorage.getItem("outer-rim-campaign-v2"), localStorage.getItem("outer-rim-fleet-v1")])'
+      ),
+      beforeKaiju
+    );
+    console.log(
+      `Kaiju Clash: ${kaijus.length} encounters, filtered team, ${kaiju} rendering, pointer attack, pause, retry and campaign isolation passed`
+    );
+  }
   assert.deepEqual(errors, [], 'No uncaught browser exceptions or console errors');
   assert.deepEqual(
     missingResources.filter(({ url }) => !new URL(url).pathname.endsWith('/favicon.ico')),

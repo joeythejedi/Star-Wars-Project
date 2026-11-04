@@ -1,0 +1,19 @@
+# 6.29 — Five more Kaiju Clash encounters
+
+Kaiju Clash expands from ten creatures to fifteen, adding fifteen authored phases without replacing the original encounters or changing campaign progression. Both ship stations and the selection menu display the expanded roster. Grounded camera controls, team handoffs, active/partner telemetry, yellow health thresholds and simulator save rules are retained.
+
+- **Roggwart — Vassek dismantling foundry.** A cybernetic biped with plated shoulders, hydraulic legs and a segmented tail. Disconnect three command relays in order, cut its actuator cables, then operate return transformers during tail recovery. Ion rakes, scrap barrages and tail sweeps guard the openings.
+- **Rathtar matriarch — freighter containment hold.** A rolling, many-eyed body with ten curling tentacles. Blind body-mounted eye clusters, sever grounded tentacles, then close containment bulkheads during roll recovery. Its rolling pivot keeps the body above the deck; eye targets follow the rotation, and the arms fold during a roll.
+- **Summa-verminoth — Kessel Run salvage platform.** A towering mantle, multiple eyes and twelve writhing feeding arms beyond the platform. Break gravity anchors, cut landing tendrils and vent plasma during inhale. Contracting gravity wells pull before discharging; lightning and tentacle lanes threaten the platform.
+- **Gundark elder — Vanqor avalanche amphitheatre.** Four separately posed arms, broad ears, fur tufts and a long tail. Parry rakes, shoot cracked canyon teeth during the correct recovery, then bait charges through stone braces. Sequential arm impacts and a warned roar give the fight its rhythm.
+- **Mythosaur — Mandalore sunken sanctuary shore.** A massive armoured quadruped with curved tusks, a bony crown and a long tail. Catch breaches with shoreline tethers, cut exposed neck seams, then break ancient buttresses with its charges. Tidal fronts can be jumped. This remains a holographic reconstruction and establishes no canonical casualty.
+
+The expansion uses original local procedural models, surfaces and arena architecture. Closed containment doors, connected tethers, relay circuits, plasma feedback and falling stone respond to their counters. New wins append to the existing simulator record schema; earlier creature records, player slots, fleet and chronicles remain compatible.
+
+## Verification
+
+The full automated suite passes 90 tests. Encounter tests complete all forty-five phase counters through victory, check every authored attack warning, keep mounted targets reachable, reject incorrect new interaction windows/order, preserve legacy records and validate the Rathtar's rolling pivot. A controller-driven pilot clears all fifteen Training fights without teleporting or forcing counter completion.
+
+Chromium review rendered the fifteen new phases and exercised their counters, active-hero handoffs, actual pointer attacks, victory and records. Controlled state fixtures/fast-forward were used to reach phases; the separate pilot covers continuous movement. Native F/progress and pause/resume were checked at the ordered relays. Follow-up browser passes reviewed rolling/four-arm silhouettes and camera framing. Both browser CI smoke batches pass with original and expanded creatures, including pause, retry, grounded HUD and story-save isolation. Syntax, formatting and whitespace checks pass. Browser review used software rendering/performance detail at laptop viewports; hardware performance and higher-tier balance still need player feedback.
+
+The cargo hold has an overhead hull and lighting grid, and its closing containment doors stay beyond the maximum shoulder-camera orbit. The Mythosaur has a slightly upward default camera pitch to frame its tusks and breaches; C still provides the shared raised option. Close interaction machinery uses the existing camera-clearance presentation, including when a fighter is standing directly beside a control.
