@@ -1,3 +1,4 @@
+import { kaijuAbility } from './kaiju-abilities.js';
 import { buildExpansionArena, buildExpansionProp } from './kaiju-expansion-world.js';
 import { defaultKaijuView, defaultKaijuPitch, kaijuCameraPose } from './kaiju-camera.js';
 import { currentHero } from './kaiju-simulation.js';
@@ -787,6 +788,10 @@ export function createKaijuWorld(canvas, state) {
     const moved = Math.hypot(state.player.x - lastX, state.player.z - lastZ) / Math.max(dt, 0.001);
     lastX = state.player.x;
     lastZ = state.player.z;
+    for (const actor of Object.values(actors)) actor.chokeUntil = 0;
+    const grip = state.effects.find((e) => e.type === 'choke' && e.phase === state.phase);
+    if (currentHero(state) === 'vader' && grip && state.status === 'playing')
+      player.chokeUntil = state.time + grip.life;
     animateActor(
       player,
       state.time,
@@ -861,6 +866,7 @@ export function createKaijuWorld(canvas, state) {
     clearDynamic(effects);
     if (
       state.status === 'playing' &&
+      kaijuAbility(currentHero(state), currentPhase(state).role).id === 'bulwark' &&
       state.player.invulnerable > 0 &&
       state.team[currentPhase(state).role].cooldown > 9
     ) {
@@ -877,6 +883,22 @@ export function createKaijuWorld(canvas, state) {
     for (const e of state.effects) {
       if (e.life <= endingEffectAge) continue;
       if (e.type === 'salvo') continue;
+      if (e.type === 'choke') {
+        if (e.phase !== state.phase) continue;
+        const target = weakPoint(state);
+        for (let i = 0; i < 3; i++) {
+          const ring = mesh(
+            new THREE.TorusGeometry(1.1 + Math.sin(state.time * 12 + i) * 0.15, 0.055, 6, 28),
+            surface(e.color, 0.65),
+            effects,
+            target.x,
+            target.y + (i - 1) * 0.45,
+            target.z
+          );
+          ring.rotation.x = Math.PI / 2;
+        }
+        continue;
+      }
       if (e.type === 'fuel' || e.type === 'ice-fall' || e.type === 'stone-fall') {
         const fraction = 1 - e.life / e.total;
         const x = e.x + (e.to.x - e.x) * fraction,

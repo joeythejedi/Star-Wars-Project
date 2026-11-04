@@ -1,3 +1,4 @@
+import { kaijuAbility } from './kaiju-abilities.js';
 import {
   expansionAnatomy,
   expansionWeakPoints,
@@ -849,17 +850,47 @@ export function stepKaiju(s, input, dt) {
     p.x += dx * speed * dt;
     p.z += dz * speed * dt;
     if (input.jump && p.y <= 0) p.vy = phase.role === 'saber' ? 10 : 8;
-    if (input.ability && health.cooldown <= 0 && health.energy >= 45) {
-      health.energy -= 45;
-      health.cooldown = 12;
-      // Team techniques are explicit simulator actions, not replacements for campaign abilities.
-      if (phase.role === 'saber') {
-        p.invulnerable = 2.5;
-        notice(s, 'TEAM TECHNIQUE · Team bulwark (2.5s)');
-      } else {
-        p.shot = 0;
-        s.effects.push({ ...p, type: 'salvo', life: 4, total: 4 });
-        notice(s, 'TEAM TECHNIQUE · overcharged blaster (4s)');
+    const technique = kaijuAbility(currentHero(s), phase.role);
+    if (input.ability && health.cooldown <= 0 && health.energy >= technique.cost) {
+      let canCast = true;
+      const weak = weakPoint(s);
+      if (technique.id === 'choke') {
+        const dx = weak.x - p.x,
+          dz = weak.z - p.z,
+          planar = Math.hypot(dx, dz);
+        if (!vulnerable(s)) {
+          notice(s, 'FORCE CHOKE · complete the phase counter and wait for the exposed weak point');
+          canCast = false;
+        } else if (Math.hypot(planar, weak.y - p.y - 1.4) > 18) {
+          notice(s, 'FORCE CHOKE · move within 18m of the weak point');
+          canCast = false;
+        } else if (planar > 0.2 && (Math.sin(p.yaw) * dx + Math.cos(p.yaw) * dz) / planar < 0.65) {
+          notice(s, 'FORCE CHOKE · face the exposed weak point');
+          canCast = false;
+        }
+      }
+      if (canCast) {
+        health.energy -= technique.cost;
+        health.cooldown = technique.cooldown;
+        if (technique.id === 'choke') {
+          s.effects.push({
+            ...weak,
+            type: 'choke',
+            phase: s.phase,
+            life: 3,
+            total: 3,
+            color: '#ef6872',
+          });
+          hitKaijuTarget(s, 'weak', 100);
+          notice(s, 'FORCE CHOKE · 100 DAMAGE · KAIJU RESISTS LIFT');
+        } else if (technique.id === 'bulwark') {
+          p.invulnerable = 2.5;
+          notice(s, 'TEAM TECHNIQUE · Team bulwark (2.5s)');
+        } else {
+          p.shot = 0;
+          s.effects.push({ ...p, type: 'salvo', life: 4, total: 4 });
+          notice(s, 'TEAM TECHNIQUE · overcharged blaster (4s)');
+        }
       }
     }
   }

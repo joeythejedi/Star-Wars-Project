@@ -1,3 +1,4 @@
+import { kaijuAbility } from './kaiju-abilities.js';
 import { expansionInteractionMechanics } from './kaiju-expansion.js';
 import { kaijuMovement, kaijuHealthSegments } from './kaiju-camera.js';
 import { playerSaves } from './player-saves.js';
@@ -153,6 +154,14 @@ function init() {
       .setAttribute('aria-label', `${profile.name} team technique readiness`);
     $('team').append(card);
   }
+  const abilityHelp = ['saber', 'blaster']
+    .map(
+      (role) =>
+        `${heroes[encounter.config[role]].name}: ${kaijuAbility(encounter.config[role], role).description}`
+    )
+    .join(' ');
+  $('team-techniques').textContent = abilityHelp;
+  $('pause-techniques').textContent = abilityHelp;
   $('briefing').showModal();
   $('deploy').onclick = () => {
     $('briefing').close();
@@ -296,19 +305,24 @@ function hud() {
   for (const role of ['saber', 'blaster']) {
     $(`hp-${role}`).value = s.team[role].hp;
     $(`team-${role}`).classList.toggle('active', role === p.role);
-    const member = s.team[role];
+    const member = s.team[role],
+      technique = kaijuAbility(s.config[role], role);
     $(`role-${role}`).textContent = `${Math.ceil(member.hp)} / 180`;
     $(`energy-${role}`).value = member.energy;
     $(`energy-label-${role}`).textContent = `${Math.floor(member.energy)} / 100`;
-    $(`ability-label-${role}`).textContent =
-      role === 'saber' ? 'E · Team bulwark' : 'E · Overcharged blaster';
+    $(`ability-label-${role}`).textContent = `E · ${technique.name}`;
+    $(`ability-label-${role}`).title = technique.description;
     $(`ability-state-${role}`).textContent =
       member.cooldown > 0
         ? `${Math.ceil(member.cooldown)}s`
-        : member.energy < 45
+        : member.energy < technique.cost
           ? 'LOW ENERGY'
           : 'READY';
-    $(`ability-progress-${role}`).value = Math.min(1, 1 - member.cooldown / 12, member.energy / 45);
+    $(`ability-progress-${role}`).value = Math.min(
+      1,
+      1 - member.cooldown / technique.cooldown,
+      member.energy / technique.cost
+    );
   }
   $('combat-time').textContent =
     `${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`;
