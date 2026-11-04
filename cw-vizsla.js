@@ -16,11 +16,11 @@ export default {
   force: false,
   melee: true,
   weapon: 'darksaber',
-  ability: 'Flame sweep',
-  cost: 45,
-  cooldown: 15,
+  ability: 'Darksaber / blaster',
+  cost: 0,
+  cooldown: 0.6,
   abilityDescription:
-    'E: project a short 7 m cone of wrist flame for 90 base damage, breaking shields. Ordinary enemies stagger for 1 second; bosses resist the stagger. Cover stops the flame. Darksaber melee and one jump; no Force powers. Costs 45 energy; 15-second cooldown.',
+    'E: toggle between Darksaber melee and a 24-shot blaster. R reloads in blaster mode. Switching costs no energy, with a 0.6-second swap cooldown. Space twice uses a high jetpack boost with a slow descent; no front flip or Force powers.',
   world: 'concordia-foundry',
   planet: 'Concordia · hidden foundry',
   biome: 'industrial',
@@ -47,13 +47,13 @@ export default {
     ['defence', 'Hold the Death Watch command transmitter', 'combat'],
   ],
   briefings: [
-    'A rival smuggling crew has occupied a hidden foundry. Cut its security network. Vizsla wields the Darksaber without Force jumps; low ore cover is jumpable and taller furnaces have side lanes.',
-    'Recover the armoury manifests before the crew sells Death Watch’s supply route. Wrist flame only reaches a short forward cone, so use cover on the approach.',
+    'A rival smuggling crew has occupied a hidden foundry. Cut its security network. Vizsla wields the Darksaber with a controlled jetpack double jump; low ore cover is jumpable and taller furnaces have side lanes.',
+    'Recover the armoury manifests before the crew sells Death Watch’s supply route. Switch to the blaster for ranged pressure, then draw the Darksaber for close combat.',
     'Hold the foundry command transmitter until your followers secure the outer mine. The exposed centre has routes around both furnace rows.',
   ],
   boss: 'boss-obiwan',
   bossTitle: 'A Jedi at the foundry',
   ending:
     'Obi-Wan forces Vizsla to abandon this original foundry encounter. Completing the playable escape phase does not kill Obi-Wan. Vizsla’s later death at Maul’s hands on Mandalore remains fixed.',
-  lore: 'Death Watch’s leader wears blue Mandalorian armour, a T-shaped visor and a jetpack. He fights with the ancient black-bladed Darksaber and wrist flame, without Force abilities.',
+  lore: 'Death Watch’s leader wears blue Mandalorian armour, a T-shaped visor and a jetpack. He fights with the ancient black-bladed Darksaber and a blaster, using jetpack boosts without Force abilities.',
 };

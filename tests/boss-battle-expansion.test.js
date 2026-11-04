@@ -81,7 +81,7 @@ test('saber rivals chain faster cuts but expose a recovery after three attacks; 
   assert(f.e.castTime < 0.5);
   stepDuel(f.e, 0.5, f.api);
   assert(f.e.recovery < 0.5);
-  const heal = fixture('anakin');
+  const heal = fixture('yoda');
   heal.e.hp = heal.e.maxHp * 0.5;
   heal.e.specialClock = 0;
   stepDuel(heal.e, 0.01, heal.api);

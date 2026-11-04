@@ -19,7 +19,7 @@ export default {
   cost: 45,
   cooldown: 18,
   abilityDescription:
-    'E: regenerate up to 32 HP over eight seconds while moving. Standing still pauses the healing, and holding Interact suspends the effect. Costs 45 energy; 18-second cooldown.',
+    'E: boost weapon damage by 25% for eight seconds. Passively regenerate 0.75 HP per second after 10 seconds without taking damage. Holding Interact suspends recovery. Costs 45 energy; 18-second cooldown.',
   world: 'wasskah-hunting-camp',
   planet: 'Wasskah · abandoned hunting camp',
   biome: 'jungle',
@@ -48,11 +48,11 @@ export default {
   briefings: [
     'Bossk follows an unpaid contract to a camp abandoned by its original hunters. Recover the missing records. This local dispute does not reenact or undo the televised captive hunt.',
     'Disable the rival hunters’ tracking array along the open canopy lanes. Native animals are non-hostile scenery and provide no bounty or combat rewards.',
-    'Keep the contract beacon active until a pickup clears the forest. Relentless pursuit heals only while moving, encouraging a circuit through cover rather than a stationary stand.',
+    'Keep the contract beacon active until a pickup clears the forest. Relentless pursuit increases weapon damage; fall back through cover to let slow regeneration begin after ten seconds without damage.',
   ],
   boss: 'boss-hunt',
   bossTitle: 'The contract broker’s guard',
   ending:
     'Bossk defeats the original broker’s guard and departs with the contract records. The established Wasskah captive escape and Bossk’s later history remain unchanged.',
-  lore: 'A Trandoshan bounty hunter with red eyes, scaled skin, a yellow flight suit and a powerful rifle. His regenerative pursuit rewards movement without turning wildlife into targets.',
+  lore: 'A Trandoshan bounty hunter with red eyes, scaled skin, a yellow flight suit and a powerful rifle. His slow Trandoshan regeneration rewards escaping incoming fire without turning wildlife into targets.',
 };

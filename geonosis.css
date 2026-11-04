@@ -1695,3 +1695,19 @@ img[src$='portraits/yoda.jpg'] {
   max-height: calc(100vh - 110px);
   overflow-y: auto;
 }
+
+#unstuck-hint {
+  position: fixed;
+  top: 86px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100vw - 32px);
+  padding: 10px 18px;
+  border: 1px solid #8fdcff;
+  border-radius: 6px;
+  color: #edfbff;
+  background: #102737ed;
+  z-index: 30;
+  text-align: center;
+  pointer-events: none;
+}

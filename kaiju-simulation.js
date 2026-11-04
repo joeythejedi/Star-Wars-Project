@@ -1,3 +1,6 @@
+import { passiveHealing } from './hero-recovery.js';
+import { stepBrood } from './kaiju-minions.js';
+import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from './hero-traversal.js';
 import { kaijuAbility } from './kaiju-abilities.js';
 import {
   expansionAnatomy,
@@ -51,6 +54,8 @@ export function createKaiju(selection) {
     scars: [],
     effects: [],
     serial: 0,
+    minions: [],
+    broodClock: 16,
     targets: [],
     completed: 0,
     phaseHp: 0,
@@ -59,13 +64,17 @@ export function createKaiju(selection) {
     dodges: 0,
     parries: 0,
     team: {
-      saber: { hp: 180, energy: 100, cooldown: 0 },
-      blaster: { hp: 180, energy: 100, cooldown: 0 },
+      saber: { hp: 180, energy: 100, cooldown: 0, quiet: 0 },
+      blaster: { hp: 180, energy: 100, cooldown: 0, quiet: 0 },
     },
     player: {
       ...point(0, 20),
       yaw: 0,
       vy: 0,
+      jumps: 0,
+      jumpHeld: false,
+      abilityHeld: false,
+      blasterMode: false,
       invulnerable: 0,
       shot: 0,
       dodge: 0,
@@ -173,6 +182,8 @@ function positionTargets(s) {
   });
 }
 function startPhase(s) {
+  s.minions = [];
+  s.broodClock = 16;
   const p = currentPhase(s);
   s.phaseTime = 0;
   s.completed = 0;
@@ -209,6 +220,8 @@ function startPhase(s) {
   positionTargets(s);
   if (p.mechanic === 'gate') Object.assign(s.targets[0], { x: 20, z: 12, y: 1.2 });
   s.player.invulnerable = 3;
+  s.player.jumps = 0;
+  s.player.jumpHeld = false;
   notice(s, `${p.role.toUpperCase()} LEADS · ${p.name}`);
 }
 export function beginKaiju(s) {
@@ -350,6 +363,7 @@ function bossLimit(s) {
 }
 export function targetReady(s, t) {
   if (t.done) return false;
+  if (s.minions.includes(t)) return t.warning <= 0;
   const mechanic = currentPhase(s).mechanic;
   if (mechanic === 'icicle') return distance(t, s.boss) < 9;
   if (mechanic === 'cut' && s.beast.id === 'rathtar')
@@ -364,6 +378,13 @@ export function targetReady(s, t) {
 }
 export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
   if (s.status !== 'playing' || s.transition || source !== currentPhase(s).role) return false;
+  const minion = s.minions.find((m) => m.id === id);
+  if (minion) {
+    if (minion.warning > 0) return false;
+    minion.hp -= amount;
+    if (minion.hp <= 0) s.minions = s.minions.filter((m) => m !== minion);
+    return true;
+  }
   if (id === 'weak') {
     if (!vulnerable(s)) {
       notice(s, 'ARMOURED · complete the phase counter and wait for recovery');
@@ -374,6 +395,7 @@ export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
     if (s.phaseHp === 0) {
       if (s.phase === s.beast.phases.length - 1) {
         s.status = 'won';
+        s.minions = [];
         s.attack = null;
         s.hazards = [];
         s.interaction = null;
@@ -385,6 +407,10 @@ export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
           z: 22,
           y: 0,
           vy: 0,
+          jumps: 0,
+          jumpHeld: false,
+          abilityHeld: false,
+          blasterMode: false,
           yaw: 0,
           shot: 0,
           dodge: 0,
@@ -397,7 +423,6 @@ export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
         s.bossYaw = 0;
         startPhase(s);
         s.transition = 4;
-        for (const member of Object.values(s.team)) member.hp = Math.min(180, member.hp + 30);
       }
     }
     return true;
@@ -468,6 +493,7 @@ function hurt(s, amount, parryable = false) {
     return;
   }
   const guarded = p.guarding && parryable && currentPhase(s).role === 'saber';
+  activeHealth(s).quiet = 0;
   activeHealth(s).hp = Math.max(
     0,
     activeHealth(s).hp - amount * s.difficulty.damage * (guarded ? 0.3 : 1)
@@ -476,6 +502,7 @@ function hurt(s, amount, parryable = false) {
   s.shake = 0.45;
   if (activeHealth(s).hp <= 0) {
     s.status = 'lost';
+    s.minions = [];
     s.attack = null;
     s.interaction = null;
   }
@@ -785,6 +812,8 @@ export function stepKaiju(s, input, dt) {
     phase = currentPhase(s),
     profile = heroes[currentHero(s)],
     health = activeHealth(s);
+  health.quiet += dt;
+  if (!input.interact) health.hp = passiveHealing(currentHero(s), health.hp, 180, health.quiet, dt);
   p.invulnerable = Math.max(0, p.invulnerable - dt);
   p.dodge = Math.max(0, p.dodge - dt);
   p.shot = Math.max(0, p.shot - dt);
@@ -849,9 +878,21 @@ export function stepKaiju(s, input, dt) {
     const speed = (profile.speed || 7) * (p.dodge > 0 ? 3.2 : p.guarding ? 0.5 : 1.25);
     p.x += dx * speed * dt;
     p.z += dz * speed * dt;
-    if (input.jump && p.y <= 0) p.vy = phase.role === 'saber' ? 10 : 8;
+    if (input.jump && !p.jumpHeld && p.jumps < jumpLimit(currentHero(s), false)) {
+      p.jumps++;
+      p.vy = hasFloatJump(currentHero(s))
+        ? jumpSpeed(currentHero(s), profile.force, p.jumps)
+        : phase.role === 'saber'
+          ? 10
+          : 8;
+    }
     const technique = kaijuAbility(currentHero(s), phase.role);
-    if (input.ability && health.cooldown <= 0 && health.energy >= technique.cost) {
+    if (
+      input.ability &&
+      (technique.id !== 'weaponswap' || !p.abilityHeld) &&
+      health.cooldown <= 0 &&
+      health.energy >= technique.cost
+    ) {
       let canCast = true;
       const weak = weakPoint(s);
       if (technique.id === 'choke') {
@@ -872,7 +913,14 @@ export function stepKaiju(s, input, dt) {
       if (canCast) {
         health.energy -= technique.cost;
         health.cooldown = technique.cooldown;
-        if (technique.id === 'choke') {
+        if (technique.id === 'weaponswap') {
+          p.blasterMode = !p.blasterMode;
+          p.shot = 0;
+          notice(
+            s,
+            p.blasterMode ? 'BLASTER EQUIPPED · E DARKSABER' : 'DARKSABER EQUIPPED · E BLASTER'
+          );
+        } else if (technique.id === 'choke') {
           s.effects.push({
             ...weak,
             type: 'choke',
@@ -894,9 +942,16 @@ export function stepKaiju(s, input, dt) {
       }
     }
   }
-  p.vy -= 25 * dt;
+  p.abilityHeld = !!input.ability;
+  p.jumpHeld = !!input.jump;
+  p.vy = hasFloatJump(currentHero(s))
+    ? fallingSpeed(currentHero(s), p.vy, dt, p.jumps === 2)
+    : p.vy - 25 * dt;
   p.y = Math.max(0, p.y + p.vy * dt);
-  if (p.y === 0) p.vy = 0;
+  if (p.y === 0) {
+    p.vy = 0;
+    p.jumps = 0;
+  }
   const len = Math.hypot(p.x, p.z),
     limit = s.beast.radius - 2;
   if (len > limit) {
@@ -914,6 +969,7 @@ export function stepKaiju(s, input, dt) {
     p.z = s.boss.z + (dz / d) * (s.beast.bodyRadius + 2);
     hurt(s, 15);
   }
+  stepBrood(s, dt, hurt, notice);
   s.recovery = Math.max(0, s.recovery - dt);
   if (s.attack) {
     const a = s.attack;
@@ -1003,10 +1059,18 @@ export function fireKaiju(s, targetId, direction) {
     return false;
   const phase = currentPhase(s),
     hero = heroes[currentHero(s)];
-  let target = targetId === 'weak' ? weakPoint(s) : s.targets.find((t) => t.id === targetId);
-  if (!target && phase.role === 'saber') {
+  const melee = phase.role === 'saber' && !(currentHero(s) === 'vizsla' && s.player.blasterMode);
+  let target =
+    targetId === 'weak'
+      ? weakPoint(s)
+      : [...s.targets, ...s.minions].find((t) => t.id === targetId);
+  if (!target && melee) {
     const angle = direction ?? s.player.yaw;
-    target = [...s.targets.filter((t) => !t.done), ...(vulnerable(s) ? [weakPoint(s)] : [])]
+    target = [
+      ...s.targets.filter((t) => !t.done),
+      ...s.minions.filter((m) => m.warning <= 0),
+      ...(vulnerable(s) ? [weakPoint(s)] : []),
+    ]
       .filter(
         (t) =>
           distance(t, s.player) <= 5 &&
@@ -1019,20 +1083,22 @@ export function fireKaiju(s, targetId, direction) {
       )
       .sort((a, b) => distance(a, s.player) - distance(b, s.player))[0];
   }
-  if (phase.role === 'saber' && target && distance(target, s.player) > 5) {
+  if (melee && target && distance(target, s.player) > 5) {
     notice(s, 'SABER RANGE · move within 5m of the target');
     return false;
   }
   s.primaryActions++;
-  s.player.shot = hero.swing || 0.35;
+  s.player.shot = currentHero(s) === 'vizsla' && s.player.blasterMode ? 0.23 : hero.swing || 0.35;
   s.player.yaw = direction ?? s.player.yaw;
   const overcharge = phase.role === 'blaster' && s.effects.some((e) => e.type === 'salvo');
-  const damage = (hero.damage || 40) * (overcharge ? 1.7 : 1);
+  const damage =
+    (currentHero(s) === 'vizsla' && s.player.blasterMode ? 26 : hero.damage || 40) *
+    (overcharge ? 1.7 : 1);
   if (target) hitKaijuTarget(s, target.id, damage);
   s.effects.push({
     ...s.player,
     y: s.player.y + 1.3,
-    type: phase.role === 'saber' ? 'slash' : 'bolt',
+    type: melee ? 'slash' : 'bolt',
     to: target || {
       x: s.player.x + Math.sin(s.player.yaw) * 50,
       y: 2,

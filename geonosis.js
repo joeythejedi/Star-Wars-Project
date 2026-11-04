@@ -1,3 +1,8 @@
+import { createStoryMedicalPacks } from './story-medical-packs.js';
+import { passiveHealing, regenerationDelay } from './hero-recovery.js';
+import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from './hero-traversal.js';
+import { setVizslaWeapon } from './vizsla-weapons.js';
+import { createStillnessTracker, findUnstuckPosition } from './player-unstuck.js';
 import { createBossArena } from './boss-battle-arena.js';
 import { createCodyRocket, stepCodyRocket, createCodyExplosion } from './cody-rocket.js';
 import { bossDifficulties, getBossDifficulty } from './boss-battle-difficulty.js';
@@ -942,7 +947,7 @@ function boot({
       if (reason !== 'abort' && !tutorialLesson) {
         hp *= 0.5;
         hurt = Math.max(hurt, 0.5);
-        regenDelay = Math.max(regenDelay, 6);
+        regenDelay = Math.max(regenDelay, regenerationDelay);
         reinforcements.failureAmbush();
       }
     }
@@ -1301,6 +1306,7 @@ function boot({
       squadOperation: squadOperation.snapshot(),
       ambient: ambient.snapshot(),
       aftermath: aftermath.snapshot(),
+      medicalPacks: medicalPacks.snapshot(),
     };
     const params = new URLSearchParams(location.search);
     params.set('hero', hero);
@@ -1320,6 +1326,8 @@ function boot({
     return true;
   }
   function restoreCheckpoint(saved) {
+    safeTrail.length = 0;
+    lastSafeSample = 0;
     clearTransient();
     frontier.restore(saved.frontier);
     sortie.reset(
@@ -1407,6 +1415,7 @@ function boot({
     ambient.restore(saved.ambient);
     aftermath.reset();
     aftermath.restore(saved.aftermath);
+    medicalPacks.restore(saved.medicalPacks);
     const preferred = foundry.enabled ? foundry.checkpointAnchor() : actor.root.position.clone();
     const fallback = new THREE.Vector3(layout.spawn[0], 0, layout.spawn[1]);
     const landingRules = {
@@ -1528,6 +1537,11 @@ function boot({
     fieldPosition = null;
     lurePoint = null;
     select(hero);
+    if (hero === 'vizsla') setVizslaWeapon(actor, false);
+    safeTrail.length = 0;
+    lastSafeSample = 0;
+    stillness.reset(actor.root.position);
+    $('unstuck-hint').hidden = true;
     maxHp = Math.round(
       ((profile.health || 100) + heroLevel * 8) * difficulty.health * shipBonuses.health
     );
@@ -1636,6 +1650,8 @@ function boot({
       for (const relay of relays) relay.group.visible = false;
       uplink.visible = false;
     }
+    medicalPacks.reset();
+    medicalCheckpointPending = false;
     if (saved) restoreCheckpoint(saved);
     if (!saved && !bossBattle) {
       $('hud').hidden = true;
@@ -1929,6 +1945,16 @@ function boot({
       location.href = `hub.html?side=${hubSide}&return=1`;
     } else start();
   };
+  $('return-ship').onclick = () => {
+    if (state !== 'paused') return;
+    if (!bossBattle && !tutorialLesson) {
+      saveCheckpoint();
+      state = 'playing';
+      finish(false, 'Returned to ship before completing the operation.');
+    }
+    if (state === 'paused' && !bossBattle && !tutorialLesson) return;
+    location.href = `hub.html?side=${hubSide || sideFor(hero)}&return=1`;
+  };
   $('resume').onclick = resume;
   $('pause').onclick = pause;
   $('skip-lesson').hidden = !tutorialLesson;
@@ -2005,8 +2031,9 @@ function boot({
         tutorial.event({ Digit1: 'rally', Digit2: 'hold', Digit3: 'focus' }[code]);
     }
     if (code === 'Space' && !tryJump()) jumpBuffer = 0.14;
-    if (code === 'KeyR' && !(profile.force || profile.melee)) beginReload();
+    if (code === 'KeyR' && !meleeEquipped()) beginReload();
     if (code === 'KeyE') useAbility();
+    if (code === 'KeyP') resetPlayerPosition();
 
     if (code === 'KeyT' && !keys.has('KeyF')) targeting.toggle(yaw, !!actor.blade);
     if (code === 'KeyV' && !event.repeat) {
@@ -2017,18 +2044,82 @@ function boot({
   addEventListener('keyup', (event) => {
     const code = controls.code(event.code);
     keys.delete(code);
-    if (code === 'Space' && velocityY > 3.5) velocityY = Math.max(3.5, velocityY * 0.65);
+    if (code === 'Space' && velocityY > 3.5 && !(hasFloatJump(hero) && jumps === 2))
+      velocityY = Math.max(3.5, velocityY * 0.65);
   });
+  function meleeEquipped() {
+    return (profile.force || profile.melee) && !(hero === 'vizsla' && actor.blasterMode);
+  }
+  const medicalPacks = createStoryMedicalPacks(scene, {
+    enabled: () => isStoryRequest && !tutorialLesson && !bossBattle && !foundry.enabled,
+    spawn: () => layout.spawn,
+    exit: () => layout.exit,
+    floor: (x, z) => terrain.floorAt(x, z, 1),
+    safe: (x, z, y) => !blocked(x, z, 1, y, playerHeight()),
+    heal: () => {
+      hp = Math.min(maxHp, hp + 30);
+      combatNotice('MEDICAL CACHE · +30 HP');
+      medicalCheckpointPending = true;
+    },
+  });
+  let medicalCheckpointPending = false;
+  const stillness = createStillnessTracker();
+  const safeTrail = [];
+  let lastSafeSample = 0;
+  function resetPlayerPosition() {
+    if (keys.has('KeyF') || bossBattle || fieldChallenges.active || hp <= 0) return;
+    const origin = actor.root.position.clone();
+    const destination = findUnstuckPosition(origin, {
+      history: safeTrail,
+      floor: (x, z) => terrain.floorAt(x, z, 0.65),
+      blocked: (x, z, y) => blocked(x, z, 0.75, y, playerHeight()),
+      clear: (a, b) => {
+        const distance = Math.hypot(b.x - a.x, b.z - a.z);
+        for (let i = 1; i <= Math.ceil(distance / 0.25); i++) {
+          const t = i / Math.ceil(distance / 0.25),
+            x = a.x + (b.x - a.x) * t,
+            z = a.z + (b.z - a.z) * t,
+            y = a.y + (b.y - a.y) * t;
+          if (terrain.floorAt(x, z, 0.5) === null) return false;
+          if (
+            obstacles.some(
+              (o) =>
+                obstacleActive(o) &&
+                !overlapsBody(o, a.x, a.z, 0.45, a.y, playerHeight()) &&
+                overlapsBody(o, x, z, 0.45, y, playerHeight())
+            )
+          )
+            return false;
+        }
+        return true;
+      },
+    });
+    if (!destination) {
+      combatNotice('NO NEARBY SAFE GROUND · move toward an open route and try P again');
+      return;
+    }
+    actor.root.position.set(
+      destination.x,
+      terrain.floorAt(destination.x, destination.z),
+      destination.z
+    );
+    velocityY = jumps = jumpBuffer = evadeTime = jetTime = 0;
+    actor.flipElapsed = null;
+    actor.flipPivot.rotation.x = 0;
+    stillness.reset(actor.root.position);
+    $('unstuck-hint').hidden = true;
+    combatNotice('POSITION RESET · progress and health preserved');
+  }
   function tryJump() {
     if (bossBattle && duelCountdown > 0) return false;
-    if (keys.has('KeyF') || jumps >= (profile.force ? 2 : 1)) return false;
-    velocityY = profile.force ? 8 : 6.2;
+    if (keys.has('KeyF') || jumps >= jumpLimit(hero, profile.force)) return false;
+    velocityY = jumpSpeed(hero, profile.force, jumps + 1);
     jumps++;
     tutorial.event(jumps === 2 ? 'double' : 'jump');
     coyote = 0;
     jumpBuffer = 0;
     if (jumps === 2) {
-      actor.flipElapsed = 0;
+      actor.flipElapsed = hasFloatJump(hero) ? null : 0;
       pulse(actor.root.position.clone(), '#91d7ff', 1.5);
     }
     return true;
@@ -2220,6 +2311,19 @@ function boot({
   }
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
   const cloneWarsAbilities = createCloneWarsAbilities({
+    swapWeapon: () => {
+      saberPending = false;
+      attackBuffer = null;
+      attack = 0;
+      setVizslaWeapon(actor, !actor.blasterMode);
+      aiming = false;
+      targeting.reset();
+      combatNotice(
+        actor.blasterMode
+          ? 'BLASTER EQUIPPED · R RELOAD · E DARKSABER'
+          : 'DARKSABER EQUIPPED · E BLASTER'
+      );
+    },
     actor: () => actor,
     enemies: () => enemies,
     yaw: () => yaw,
@@ -2343,7 +2447,6 @@ function boot({
       combatNotice(`${(enemyNames[enemy.variant || enemy.kind] || enemy.kind).toUpperCase()} DOWN`);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffc777', 1.3);
       if (kills % 3 === 0) {
-        hp = Math.min(maxHp, hp + 10);
         energy = Math.min(100, energy + 15);
       }
     }
@@ -2352,6 +2455,7 @@ function boot({
   function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
     if (resumeProtection > 0) return 'absorbed';
+    regenDelay = regenerationDelay;
     if (hero === 'cadbane' && evadeTime > 0 && !bypassGuard) {
       combatNotice('ROCKET-BOOT EVASION');
       return 'absorbed';
@@ -2460,7 +2564,7 @@ function boot({
     combatStats.damageTaken += amount;
     hp -= amount;
     battleDirection.impact(0.7);
-    regenDelay = 5;
+    regenDelay = regenerationDelay;
     hurt = 0.5;
     if (hp <= 0)
       finish(
@@ -2471,7 +2575,7 @@ function boot({
       );
   }
   function beginReload() {
-    if (!(profile.force || profile.melee) && reload <= 0 && ammo < 24) {
+    if (!meleeEquipped() && reload <= 0 && ammo < 24) {
       reload = 1.65;
       tutorial.event('reload');
       attack = 0;
@@ -2552,7 +2656,7 @@ function boot({
       lightningStrike(profile.damage * (1 + heroLevel * 0.1), profile.lightningRange, false);
       return;
     }
-    if (profile.force || profile.melee) {
+    if (meleeEquipped()) {
       if (saberPending || attack > 0.08) return;
       attackBuffer = null;
       currentStrike = saber.begin();
@@ -2607,7 +2711,9 @@ function boot({
         origin,
         target,
         true,
-        profile.damage * (1 + heroLevel * 0.1) * (hero === 'tarfful' && roarTime > 0 ? 1.5 : 1)
+        (hero === 'vizsla' && actor.blasterMode ? 26 : profile.damage) *
+          (1 + heroLevel * 0.1) *
+          (hero === 'tarfful' && roarTime > 0 ? 1.5 : 1)
       );
       shot.playerShot = true;
       recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
@@ -2970,8 +3076,6 @@ function boot({
           enemy.stun = 1;
           hits++;
         }
-      const healed = Math.min(maxHp - hp, Math.min(25, hits * 10));
-      hp += healed;
       pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), profile.color, radius);
       if (hero === 'plagueis') {
         const ring = mesh(
@@ -2986,7 +3090,7 @@ function boot({
         effects.push({ mesh: ring, life: 0.8, max: 0.8, size: radius });
       }
       combatNotice(
-        `${profile.ability.toUpperCase()} · ${hits} HIT · +${Math.round(healed)} HP${hits === 0 ? ' · MOVE CLOSER' : ''}`
+        `${profile.ability.toUpperCase()} · ${hits} HIT${hits === 0 ? ' · MOVE CLOSER' : ''}`
       );
       return;
     }
@@ -3117,12 +3221,12 @@ function boot({
     const focus = targeting.target;
     const distance = focus
       ? Math.min(8.5, 6.4 + focus.root.position.distanceTo(p) * 0.08)
-      : !(profile.force || profile.melee) && aiming
+      : !meleeEquipped() && aiming
         ? 4
         : 6.4;
     cameraTarget.set(p.x, p.y + (hero === 'yoda' ? 1.05 : 1.7), p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
-      shoulderSide * (!(profile.force || profile.melee) ? 0.7 : 0.4)
+      shoulderSide * (!meleeEquipped() ? 0.7 : 0.4)
     );
     desiredCamera
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
@@ -3145,11 +3249,7 @@ function boot({
     } else camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
-      aiming && !(profile.force || profile.melee)
-        ? 48
-        : sprinting && !preferences.reduceMotion
-          ? 68
-          : 62,
+      aiming && !meleeEquipped() ? 48 : sprinting && !preferences.reduceMotion ? 68 : 62,
       1 - Math.exp(-10 * dt)
     );
     camera.updateProjectionMatrix();
@@ -4012,7 +4112,7 @@ function boot({
           `${mission.title} complete. Your forces secured the objective on ${currentPlanet.name}.`
         );
       $('status').textContent =
-        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : `E ${profile.ability} / R reload`}`;
+        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${hasFloatJump(hero) ? `E ${profile.ability} / Space twice: high jump, slow descent` : profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : `E ${profile.ability} / R reload`}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
       if (living === 0 && reinforcements.pending === 0 && wave < mission.waves) {
@@ -4219,6 +4319,20 @@ function boot({
     stepAnimationFeedback(actor, dt);
     saber.step(dt, actor, aiming && !working && attack <= 0.05);
     elapsed += dt;
+    $('unstuck-hint').hidden = bossBattle || working || !stillness.update(actor.root.position, dt);
+    if (elapsed - lastSafeSample > 1) {
+      lastSafeSample = elapsed;
+      const p = actor.root.position;
+      const floor = terrain.floorAt(p.x, p.z, 0.65);
+      if (
+        floor !== null &&
+        Math.abs(p.y - floor) < 0.1 &&
+        !blocked(p.x, p.z, 0.8, p.y, playerHeight())
+      ) {
+        safeTrail.push({ x: p.x, z: p.z, y: floor });
+        if (safeTrail.length > 30) safeTrail.shift();
+      }
+    }
     resumeProtection = Math.max(0, resumeProtection - dt);
     if (
       mission.mode === 'defence' &&
@@ -4246,7 +4360,12 @@ function boot({
           }
     }
     regenDelay = Math.max(0, regenDelay - dt);
-    if (hero === 'plagueis' && regenDelay === 0 && hp > 0) hp = Math.min(maxHp, hp + dt * 2.5);
+    medicalPacks.update(
+      dt,
+      actor.root.position,
+      !working && hp < maxHp && ['operations', 'escape'].includes(sortie.phase)
+    );
+    if (!working) hp = passiveHealing(hero, hp, maxHp, regenerationDelay - regenDelay, dt);
     if (actor.forceBarrier) {
       const blocking = aiming && !keys.has('KeyF') && energy > 0;
       actor.forceBarrier.visible = blocking;
@@ -4370,7 +4489,7 @@ function boot({
     } else if (jetTime > 0) {
       velocityY = THREE.MathUtils.damp(velocityY, keys.has('Space') ? 5.5 : -2.5, 8, dt);
       energy = Math.max(0, energy - dt * 3);
-    } else velocityY -= dt * 19;
+    } else velocityY = fallingSpeed(hero, velocityY, dt, jumps === 2);
     actor.root.position.y += velocityY * dt;
     if (velocityY > 0) {
       const height = playerHeight();
@@ -4397,6 +4516,8 @@ function boot({
       coyote = 0.12;
       if (jumpBuffer > 0) tryJump();
     }
+    if (medicalCheckpointPending && !mission.boss && velocityY === 0 && saveCheckpoint())
+      medicalCheckpointPending = false;
     if (actor.root.position.y < (terrain.killHeight ?? -13)) {
       hp = 0;
       $('health').value = 0;
@@ -4412,7 +4533,7 @@ function boot({
       actor,
       time,
       working ? 0 : moving * (sprinting ? 1.4 : 1),
-      attack / (profile.force || profile.melee ? currentStrike?.duration || 0.38 : 0.15),
+      attack / (meleeEquipped() ? currentStrike?.duration || 0.38 : 0.15),
       (aiming || ward > 0) && !working && (!actor.blade || attack <= 0.05),
       reload > 0 ? 1 - reload / 1.65 : -1
     );
@@ -4626,9 +4747,12 @@ function boot({
     ]
       .filter(Boolean)
       .join(' · ');
-    $('combat-state').textContent = !(profile.force || profile.melee)
-      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
-      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? 'SABER READY' : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
+    $('combat-state').textContent = !meleeEquipped()
+      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
+      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? 'SABER READY' : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
+    if (hero === 'vizsla')
+      $('combat-state').textContent =
+        `${actor.blasterMode ? 'BLASTER' : 'DARKSABER'} · ${$('combat-state').textContent}`;
     $('reticle').classList.toggle('hit', hitTime > 0);
     $('damage').style.opacity = String(hurt * 0.65);
   }

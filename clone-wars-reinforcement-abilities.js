@@ -115,7 +115,7 @@ export function createReinforcementAbilities(api) {
       if (id === 'bossk') {
         buff = { id, time: 8 };
         previousPosition = p().clone();
-        api.notice('RELENTLESS PURSUIT · MOVE TO REGENERATE');
+        api.notice('RELENTLESS PURSUIT · EIGHT SECONDS OF HUNTING DAMAGE');
       }
       if (id === 'tambor') {
         buff = { id, time: 8, reserve: 65 };
@@ -132,7 +132,8 @@ export function createReinforcementAbilities(api) {
       }
       return true;
     },
-    outgoingScale: (e) => (buff?.id === 'wolffe' && marked === e ? 1.45 : 1),
+    outgoingScale: (e) =>
+      buff?.id === 'bossk' ? 1.25 : buff?.id === 'wolffe' && marked === e ? 1.45 : 1,
     mitigate(amount) {
       if (buff?.id !== 'tambor') return amount;
       const absorbed = Math.min(amount, buff.reserve);
@@ -152,13 +153,6 @@ export function createReinforcementAbilities(api) {
       }
       if (buff) {
         const active = Math.min(dt, buff.time);
-        if (
-          buff.id === 'bossk' &&
-          moving &&
-          previousPosition &&
-          p().distanceTo(previousPosition) > 0.001
-        )
-          api.heal(4 * active);
         buff.time -= dt;
         if (buff.time <= 0) {
           buff = null;

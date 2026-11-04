@@ -22,5 +22,14 @@ const choke = {
     'E grips an exposed weak point within 18m in front of Vader for 100 base damage. Giant creatures resist lifting and interruption. Complete the phase counter first. Costs 45 energy; 16-second cooldown.',
 };
 export function kaijuAbility(hero, role) {
+  if (hero === 'vizsla')
+    return {
+      id: 'weaponswap',
+      name: 'Darksaber / blaster',
+      cost: 0,
+      cooldown: 0.6,
+      description:
+        'E toggles between Darksaber melee and blaster shots. No energy cost; 0.6-second swap cooldown.',
+    };
   return hero === 'vader' && role === 'saber' ? choke : role === 'saber' ? bulwark : overcharge;
 }

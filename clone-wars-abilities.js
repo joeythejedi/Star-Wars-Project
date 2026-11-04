@@ -88,14 +88,7 @@ export function createCloneWarsAbilities(api) {
       api.gunfire(origin);
       api.notice(e ? 'DEADEYE · PRECISION HIT' : 'DEADEYE · NO CLEAR SHOT');
     } else if (id === 'vizsla') {
-      for (const e of api.enemies())
-        if (inCone(e, origin, 7, 0.65)) {
-          e.shield = 0;
-          hit(e, 90, 1);
-        }
-      api.pulse(origin.clone().add(api.forward().multiplyScalar(3)), '#ff9c50', 3);
-      api.gunfire(origin);
-      api.notice('WRIST FLAME · SEVEN-METRE CONE');
+      api.swapWeapon?.();
     } else if (id === 'trench') {
       field = { id, origin, time: 6, clock: 0 };
       api.pulse(origin, c.color, 7);

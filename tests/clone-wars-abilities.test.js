@@ -60,7 +60,7 @@ test('all twenty signatures activate, reset and leave other characters to their 
   assert.equal(fixture().controller.activate('anakin'), false);
 });
 test('targeted, cone and radial attacks obey range, cover and boss control resistance', () => {
-  for (const id of ['mace', 'kit', 'aurra', 'vizsla', 'trench']) {
+  for (const id of ['mace', 'kit', 'aurra', 'trench']) {
     const f = fixture();
     f.controller.activate(id);
     f.controller.update(1, false, false);

@@ -96,21 +96,22 @@ test('delayed arcs and broadsides suspend under Interact and reacquire the curre
     assert.deepEqual(f.controller.snapshot(), { buff: null, volley: 0, beacon: 0 });
   }
 });
-test('regeneration requires real movement, reserve shields are consumed and designation expires', () => {
+test('pursuit boosts damage without healing, reserve shields are consumed and designation expires', () => {
   const hunter = fixture();
   hunter.controller.activate('bossk');
+  assert.equal(hunter.controller.outgoingScale(hunter.enemies[0]), 1.25);
   hunter.controller.update(1, false, true);
   assert.equal(hunter.hp, 0);
   hunter.actor.root.position.x = 1;
   hunter.controller.update(1, false, true);
-  assert.equal(hunter.hp, 4);
+  assert.equal(hunter.hp, 0);
   hunter.actor.root.position.x = 2;
   hunter.controller.update(1, true, true);
-  assert.equal(hunter.hp, 4);
+  assert.equal(hunter.hp, 0);
   hunter.controller.reset();
   hunter.actor.root.position.x = 3;
   hunter.controller.update(1, false, true);
-  assert.equal(hunter.hp, 4);
+  assert.equal(hunter.hp, 0);
   const suit = fixture();
   suit.controller.activate('tambor');
   assert.equal(suit.controller.mitigate(40), 0);

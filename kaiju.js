@@ -310,7 +310,10 @@ function hud() {
     $(`role-${role}`).textContent = `${Math.ceil(member.hp)} / 180`;
     $(`energy-${role}`).value = member.energy;
     $(`energy-label-${role}`).textContent = `${Math.floor(member.energy)} / 100`;
-    $(`ability-label-${role}`).textContent = `E · ${technique.name}`;
+    $(`ability-label-${role}`).textContent =
+      technique.id === 'weaponswap'
+        ? `E · Swap · ${s.player.blasterMode ? 'BLASTER' : 'DARKSABER'}`
+        : `E · ${technique.name}`;
     $(`ability-label-${role}`).title = technique.description;
     $(`ability-state-${role}`).textContent =
       member.cooldown > 0

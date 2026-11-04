@@ -1,3 +1,5 @@
+import { passiveHealing } from './hero-recovery.js';
+import { setVizslaWeapon } from './vizsla-weapons.js';
 import { getBossDifficulty } from './boss-battle-difficulty.js';
 import { isSaberHero } from './boss-battle-rules.js';
 import { heroes } from './frontlines-heroes.js';
@@ -32,7 +34,7 @@ export const duelSignatures = {
   shaakti: ['heal', 8, 4],
   cody: ['salvo', 26, 3.5],
   aurra: ['precision', 40, 2.2],
-  vizsla: ['flame', 8, 5],
+  vizsla: ['weaponswap', 35, 0],
   trench: ['field', 18, 5],
   quinlan: ['decoy', 20, 3],
   gallia: ['crosswind', 11, 4],
@@ -141,7 +143,9 @@ export function stepDuel(enemy, dt, api) {
         player.clone().add(api.vector(0, 1.3, 0))
       );
   const damageScale =
-    enemy.duelBuff > 0 && ['kiadi', 'wolffe', 'tarfful'].includes(enemy.duelHero) ? 1.35 : 1;
+    enemy.duelBuff > 0 && ['kiadi', 'wolffe', 'tarfful', 'bossk'].includes(enemy.duelHero)
+      ? 1.35
+      : 1;
   const baseHarm = api.harm,
     baseFire = api.fire;
   api = {
@@ -179,6 +183,11 @@ export function stepDuel(enemy, dt, api) {
     }
   }
   enemy.signatureClock -= dt;
+  if (enemy.lastRecoveryHp !== undefined && enemy.hp < enemy.lastRecoveryHp)
+    enemy.recoveryQuiet = 0;
+  else enemy.recoveryQuiet = (enemy.recoveryQuiet || 0) + dt;
+  enemy.hp = passiveHealing(enemy.duelHero, enemy.hp, enemy.maxHp, enemy.recoveryQuiet, dt);
+  enemy.lastRecoveryHp = enemy.hp;
   if (!enemy.phaseTwo && enemy.hp <= enemy.maxHp * 0.5) {
     enemy.phaseTwo = true;
     enemy.signatureClock = Math.min(enemy.signatureClock, 2);
@@ -234,10 +243,10 @@ export function stepDuel(enemy, dt, api) {
   if (enemy.specialClock <= 0) {
     enemy.specialClock = 9 + random() * 9;
     if (
+      ['yoda', 'shaakti'].includes(enemy.duelHero) &&
       enemy.hp < enemy.maxHp * 0.6 &&
       enemy.medkits > 0 &&
-      random() < rule.heal &&
-      !['yoda', 'shaakti', 'bossk', 'plagueis'].includes(enemy.duelHero)
+      random() < rule.heal
     ) {
       enemy.medkits--;
       enemy.healStartHp = enemy.hp;
@@ -304,8 +313,6 @@ export function stepDuel(enemy, dt, api) {
     enemy.moveClock = 0;
     api.move(enemy.root, forward.z * side * dt * speed, -forward.x * side * dt * speed);
   }
-  if (enemy.duelHero === 'bossk' && enemy.duelBuff > 0 && position.distanceTo(before) > 0.001)
-    enemy.hp = Math.min(enemy.maxHp, enemy.hp + dt * 6);
   return moving;
   function begin(kind, radius, duration, label) {
     enemy.duelCycle++;
@@ -373,7 +380,11 @@ export function stepDuel(enemy, dt, api) {
         target.clone().add(api.vector(0, 1.2, 0)),
         profile.color
       );
-    if (kind === 'medkit') {
+    if (kind === 'weaponswap') {
+      setVizslaWeapon(enemy, !enemy.blasterMode);
+      enemy.duelMelee = !enemy.blasterMode;
+      api.notice(enemy.blasterMode ? 'VIZSLA · BLASTER DRAWN' : 'VIZSLA · DARKSABER DRAWN');
+    } else if (kind === 'medkit') {
       enemy.hp = Math.min(enemy.maxHp, enemy.hp + enemy.maxHp * 0.12);
       api.notice('FIELD TREATMENT COMPLETE');
     } else if (kind === 'support') {
@@ -487,7 +498,6 @@ export function stepDuel(enemy, dt, api) {
     } else if (kind === 'drain') {
       if (marked(4)) {
         api.harm(20, position);
-        enemy.hp = Math.min(enemy.maxHp, enemy.hp + 25);
       }
     } else if (kind === 'field')
       enemy.duelField = { point: target.clone(), time: 4, clock: 0, radius: enemy.castRadius };

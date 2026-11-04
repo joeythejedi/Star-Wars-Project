@@ -179,6 +179,12 @@ export function animateActor(
       actor.muzzleFlash.visible = false;
     }
   }
+  if (actor.kind === 'vizsla' && actor.blasterMode) {
+    actor.arms[1].rotation.set(guarding ? 1.08 : 0.95, 0, 0);
+    actor.weapon.rotation.set(-0.95, 0, 0);
+    const flash = actor.weapon.getObjectByName('vizsla-muzzle');
+    if (flash) flash.visible = attacking > 0.74 && reloadProgress < 0;
+  }
   if (actor.kind === 'vader' && actor.chokeUntil > time && !attacking && !guarding) {
     actor.arms[0].rotation.set(1.35, 0, -0.25);
     if (actor.elbows?.[0]) actor.elbows[0].rotation.x = -0.3;

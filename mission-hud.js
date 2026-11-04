@@ -27,7 +27,12 @@ export function createMissionHUD() {
     timer.hidden = true;
     timer.innerHTML =
       '<span></span><progress max="100" value="0" aria-label="Interaction progress"></progress>';
-    hud.append(messages, timer);
+    const unstuck = document.createElement('div');
+    unstuck.id = 'unstuck-hint';
+    unstuck.hidden = true;
+    unstuck.setAttribute('role', 'status');
+    unstuck.textContent = 'Stuck? Press P to reset to nearby safe ground';
+    hud.append(messages, timer, unstuck);
   }
   const records = new Map();
   let wasPlaying = false;

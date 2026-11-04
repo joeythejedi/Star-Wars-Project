@@ -1,3 +1,4 @@
+import { setVizslaWeapon } from './vizsla-weapons.js';
 import { kaijuAbility } from './kaiju-abilities.js';
 import { buildExpansionArena, buildExpansionProp } from './kaiju-expansion-world.js';
 import { defaultKaijuView, defaultKaijuPitch, kaijuCameraPose } from './kaiju-camera.js';
@@ -554,6 +555,7 @@ export function createKaijuWorld(canvas, state) {
     );
     const candidates = [
       ...state.targets.filter((t) => !t.done),
+      ...state.minions.filter((m) => m.warning <= 0),
       ...(vulnerable(state) ? [weakPoint(state)] : []),
     ];
     let hit = null,
@@ -755,7 +757,31 @@ export function createKaijuWorld(canvas, state) {
   const clearDynamic = (group) => {
     for (const child of [...group.children]) dispose(child);
   };
+  const broodRigs = new Map();
   function update(dt) {
+    const visibleMinions = ['playing', 'paused'].includes(state.status) ? state.minions : [];
+    for (const [id, mini] of broodRigs)
+      if (
+        !state.minions.some((m) => m.id === id) ||
+        state.status === 'won' ||
+        state.status === 'lost'
+      ) {
+        dispose(mini.root);
+        broodRigs.delete(id);
+      }
+    for (const m of visibleMinions) {
+      let mini = broodRigs.get(m.id);
+      if (!mini) {
+        mini = buildKaiju(state.beast, scene);
+        mini.root.scale.setScalar(0.14);
+        broodRigs.set(m.id, mini);
+      }
+      animateKaiju(mini, { ...state, boss: m, attack: null, recovery: 0 }, dt);
+      mini.root.visible = state.status === 'playing' || state.status === 'paused';
+      mini.root.position.y = m.warning > 0 ? -Math.max(0, m.warning - 0.5) : 0;
+      mini.root.rotation.y = Math.atan2(state.player.x - m.x, state.player.z - m.z);
+      mini.body.rotation.x = m.windup > 0 ? -0.25 : 0;
+    }
     endingEffectAge = ['won', 'lost'].includes(state.status) ? endingEffectAge + dt : 0;
     if (phase !== state.phase) {
       phase = state.phase;
@@ -788,7 +814,10 @@ export function createKaijuWorld(canvas, state) {
     const moved = Math.hypot(state.player.x - lastX, state.player.z - lastZ) / Math.max(dt, 0.001);
     lastX = state.player.x;
     lastZ = state.player.z;
-    for (const actor of Object.values(actors)) actor.chokeUntil = 0;
+    for (const actor of Object.values(actors)) {
+      actor.chokeUntil = 0;
+      if (actor.kind === 'vizsla') setVizslaWeapon(actor, state.player.blasterMode);
+    }
     const grip = state.effects.find((e) => e.type === 'choke' && e.phase === state.phase);
     if (currentHero(state) === 'vader' && grip && state.status === 'playing')
       player.chokeUntil = state.time + grip.life;
@@ -864,6 +893,18 @@ export function createKaijuWorld(canvas, state) {
     clearDynamic(hazards);
     state.hazards.forEach(drawHazard);
     clearDynamic(effects);
+    for (const m of visibleMinions)
+      if (m.warning > 0 || m.windup > 0) {
+        const ring = mesh(
+          new THREE.RingGeometry(1.5, 1.7, 24),
+          surface(m.warning > 0 ? '#ffbf59' : '#ff625c', 0.8),
+          effects,
+          m.x,
+          0.04,
+          m.z
+        );
+        ring.rotation.x = -Math.PI / 2;
+      }
     if (
       state.status === 'playing' &&
       kaijuAbility(currentHero(state), currentPhase(state).role).id === 'bulwark' &&

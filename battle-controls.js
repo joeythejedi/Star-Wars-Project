@@ -12,6 +12,7 @@ const actions = {
   KeyR: 'Reload',
   KeyM: 'Tactical map',
   KeyV: 'Camera shoulder',
+  KeyP: 'Reset stuck position',
   Digit1: 'Squad rally',
   Digit2: 'Squad hold',
   Digit3: 'Squad focus',
@@ -148,7 +149,7 @@ export function createBattleControls(panel, onChange) {
         let entry = originals.get(node);
         if (!entry || node.nodeValue !== entry.rendered) entry = { original: node.nodeValue };
         entry.rendered = entry.original.replace(
-          /\b(WASD|Shift|Space|F|E|R|M|V|T|1\/2\/3)\b/g,
+          /\b(WASD|Shift|Space|F|E|R|M|V|T|P|1\/2\/3)\b/g,
           (token) => {
             if (token === 'WASD')
               return ['KeyW', 'KeyA', 'KeyS', 'KeyD'].map((k) => label(bindings[k])).join('/');

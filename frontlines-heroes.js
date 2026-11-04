@@ -165,7 +165,7 @@ Object.assign(heroes, {
     color: '#ff5954',
     ability: 'Predator strike',
     abilityDescription:
-      'E: hit every enemy within 3.5 m for 65 base damage and stun for 1 second. Heal 10 HP per hit, up to 25 HP. Costs 35 energy; 8-second cooldown.',
+      'E: hit every enemy within 3.5 m for 65 base damage and stun for 1 second. Costs 35 energy; 8-second cooldown.',
     cooldown: 8,
     cost: 35,
     style: 'PAIRED BLADES / COUNTER',
@@ -183,7 +183,7 @@ Object.assign(heroes, {
     color: '#b3a1ff',
     ability: 'Essence circle',
     abilityDescription:
-      'Left click: 14 m lightning, 42 base damage per pulse. Hold right click: Force barrier, draining energy to absorb attacks from any direction. Regenerate 2.5 HP per second after 5 seconds without taking damage. E: drain enemies within 6 m and heal up to 25 HP.',
+      'Left click: 14 m lightning, 42 base damage per pulse. Hold right click: Force barrier, draining energy to absorb attacks from any direction. Passively regenerate 0.75 HP per second after 10 seconds without damage. E damages enemies within 6 m without instant healing.',
     cooldown: 9,
     cost: 40,
     style: 'WHAT IF / FORCE SORCERY',

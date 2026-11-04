@@ -57,6 +57,10 @@ function validOperationFinale(value) {
 }
 function validCheckpoint(value) {
   return (
+    (value.medicalPacks === undefined ||
+      (Array.isArray(value.medicalPacks) &&
+        value.medicalPacks.length <= 2 &&
+        value.medicalPacks.every((id) => Number.isInteger(id) && id >= 0 && id < 2))) &&
     finiteFields(value, [
       'yaw',
       'elapsed',
