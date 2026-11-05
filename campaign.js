@@ -33,41 +33,45 @@ export const difficulties = [
     pressure: 1.3,
     deadline: 1.4,
     description:
-      'Unlimited campaign lives. Lighter damage, weaker enemies, and longer mission windows.',
+      'Lighter damage, weaker enemies, and longer mission windows. Progress is kept after defeat.',
   },
   {
     id: 'standard',
     name: 'Veteran',
-    lives: 3,
+    lives: null,
+    unlimitedLives: true,
     incoming: 1,
     enemySpeed: 1,
     enemyHealth: 1,
     pressure: 1,
     deadline: 1,
-    description: '3 campaign lives. The standard campaign balance.',
+    description: 'The standard combat balance. Progress is kept after defeat.',
   },
   {
     id: 'master',
     name: 'Jedi Master',
-    lives: 2,
+    lives: null,
+    unlimitedLives: true,
     incoming: 1.2,
     enemySpeed: 1.08,
     enemyHealth: 1.1,
     pressure: 0.87,
     deadline: 0.93,
     description:
-      '2 campaign lives. Tougher enemies, faster traffic, and tighter precision challenges.',
+      'Tougher enemies, faster traffic, and tighter precision challenges. Progress is kept after defeat.',
   },
   {
     id: 'nightmare',
     name: 'Nightmare',
-    lives: 1,
+    lives: null,
+    unlimitedLives: true,
     incoming: 1.4,
     enemySpeed: 1.15,
     enemyHealth: 1.2,
     pressure: 0.75,
     deadline: 0.85,
-    description: '1 campaign life. Stronger enemies, faster reinforcements, and tighter deadlines.',
+    description:
+      'Progress is kept after defeat. Stronger enemies, faster reinforcements, and tighter deadlines.',
   },
 ];
 const minigameRules = {
@@ -115,14 +119,11 @@ export function getDifficulty(id) {
 export function hasUnlimitedLives(id) {
   return getDifficulty(id).unlimitedLives === true;
 }
-export function difficultyLifeLabel(id) {
-  const d = getDifficulty(id);
-  return d.unlimitedLives ? 'Unlimited lives' : `${d.lives} ${d.lives === 1 ? 'life' : 'lives'}`;
+export function difficultyLifeLabel() {
+  return 'Progress kept after defeat';
 }
-export function campaignLifeLabel(progress) {
-  return hasUnlimitedLives(progress.difficulty)
-    ? 'Unlimited campaign lives'
-    : `${progress.resolve} / ${getDifficulty(progress.difficulty).lives} campaign lives remain`;
+export function campaignLifeLabel() {
+  return 'Story progress saved';
 }
 export function missionDeadline(mission, difficultyId) {
   return Math.max(
@@ -1860,7 +1861,7 @@ export function cleanProgress(value) {
     points: 0,
     epilogue: false,
     failures: [],
-    resolve: 3,
+    resolve: 1,
     pendingRun: null,
     approaches: {},
     difficulty: 'standard',
@@ -1875,9 +1876,7 @@ export function cleanProgress(value) {
   if (!value || typeof value !== 'object') return result;
   result.strategy = cleanStrategy(value.strategy);
   result.difficulty = getDifficulty(value.difficulty).id;
-  result.resolve = hasUnlimitedLives(result.difficulty)
-    ? 1
-    : getDifficulty(result.difficulty).lives;
+  result.resolve = 1;
   if (heroes.some((h) => h.id === value.hero)) result.hero = value.hero;
   if (Array.isArray(value.completed))
     for (const hero of heroes)
@@ -1969,10 +1968,8 @@ export function cleanProgress(value) {
         hasUnlimitedLives(result.difficulty) ? undefined : getDifficulty(result.difficulty).lives
       )
       .map((f) => ({ chapterId: f.chapterId, reason: f.reason }));
-  // Unlimited lives use a finite positive sentinel so saved JSON and existing availability checks stay valid.
-  result.resolve = hasUnlimitedLives(result.difficulty)
-    ? 1
-    : Math.max(0, getDifficulty(result.difficulty).lives - result.failures.length);
+  // Legacy entry checks retain a finite compatibility value; defeat never exhausts story access.
+  result.resolve = 1;
   result.epilogue = isStoryComplete(result) && value.epilogue === true;
   if (
     value.pendingRun &&
@@ -2312,7 +2309,7 @@ export function recordDefeat(progress, battle) {
     : 'vitality';
   return {
     ...progress,
-    resolve: hasUnlimitedLives(progress.difficulty) ? 1 : Math.max(0, progress.resolve - 1),
+    resolve: 1,
     failures: [...progress.failures, { chapterId: chapter.id, reason }],
     pendingRun: null,
   };

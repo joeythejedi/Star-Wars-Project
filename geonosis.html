@@ -148,6 +148,13 @@
       <p class="eyebrow">OPERATION PAUSED</p>
       <h2>Operation paused.</h2>
       <p id="pause-ability" class="note"></p>
+      <label id="pause-difficulty-label"
+        >Difficulty
+        <select id="pause-difficulty"></select
+      ></label>
+      <p class="note" id="pause-difficulty-note">
+        Change combat difficulty without losing mission progress.
+      </p>
       <button id="skip-lesson" hidden>Skip this lesson →</button
       ><button id="resume" class="primary">Resume →</button>
       <div class="look-settings">
@@ -193,7 +200,7 @@
           V swaps camera shoulder. P resets a stuck character to nearby safe ground. Enemy wind-ups
           signal incoming attacks; reloads leave an opening. Checkpoints are saved in this browser.
           Reloading a story deployment still records a defeat; returning to the ship ends an
-          unfinished deployment. Resume respects your remaining campaign lives.
+          unfinished deployment. Completed story progress is kept on every difficulty.
         </p>
       </details>
       <button id="return-ship">Return to ship</button

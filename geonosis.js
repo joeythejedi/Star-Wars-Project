@@ -34,6 +34,7 @@ import { createSquadRescueHUD, squadRescueEntries } from './squad-rescue-hud.js'
 import { createEncounterHealthHUD, encounterHealthEntries } from './encounter-health.js';
 import {
   fleetBonuses,
+  changeFleetDifficulty,
   canRetryFleetMission,
   retryFleetMission,
   sideFor,
@@ -105,6 +106,7 @@ import {
   storyDeployment,
   loadStory,
   beginStory,
+  changeStoryDifficulty,
   finishStory,
 } from './frontlines-campaign.js';
 import { createHazards } from './frontlines-hazards.js';
@@ -324,7 +326,7 @@ function boot({
   $('combat-difficulty').value = difficulty.id;
   function describeDifficulty() {
     $('combat-difficulty-detail').textContent =
-      `${difficulty.description}. Applies to 3D combat; campaign lives stay as selected.`;
+      `${difficulty.description}. Changes combat balance. Completed story progress is kept after defeat.`;
   }
   $('combat-difficulty').onchange = () => {
     difficulty = (bossBattle ? getBossDifficulty : getBattleDifficulty)(
@@ -336,6 +338,42 @@ function boot({
     describeDifficulty();
     select(hero);
     offerCheckpoint();
+  };
+  const pauseDifficulty = $('pause-difficulty');
+  pauseDifficulty.innerHTML = $('combat-difficulty').innerHTML;
+  pauseDifficulty.value = difficulty.id;
+  $('pause-difficulty-label').hidden = $('pause-difficulty-note').hidden =
+    !!bossBattle || !!tutorialLesson;
+  pauseDifficulty.onchange = () => {
+    if (state !== 'paused' || bossBattle || tutorialLesson) return;
+    const next = getBattleDifficulty(pauseDifficulty.value);
+    const legacy = { easy: 'story', medium: 'standard', hard: 'master', nightmare: 'nightmare' }[
+      next.id
+    ];
+    try {
+      if (isStoryRequest) changeStoryDifficulty(legacy);
+      if (fleetDeployment?.pending?.mode === 'story') changeFleetDifficulty(legacy);
+    } catch (error) {
+      $('pause-ability').textContent = error.message;
+      pauseDifficulty.value = difficulty.id;
+      return;
+    }
+    const ratio = maxHp > 0 ? hp / maxHp : 0;
+    difficulty = next;
+    maxHp = Math.round(
+      ((profile.health || 100) + heroLevel * 8) * difficulty.health * shipBonuses.health
+    );
+    hp = Math.max(0, Math.min(maxHp, maxHp * ratio));
+    $('health').max = maxHp;
+    $('combat-difficulty').value = difficulty.id;
+    const updatedURL = new URL(location.href);
+    updatedURL.searchParams.set('combatDifficulty', difficulty.id);
+    history.replaceState(null, '', updatedURL);
+    saveCheckpoint();
+    try {
+      localStorage.setItem('outer-rim-3d-difficulty', difficulty.id);
+    } catch {}
+    describeDifficulty();
   };
   describeDifficulty();
   const tutorialMission = () => ({
@@ -1136,7 +1174,7 @@ function boot({
         `${storyIndex >= 0 ? `${storyIndex + 1} / ${storyPath.length} · ` : ''}${storyChapter?.title || 'Unavailable chapter'}`;
       $('mission-copy').textContent =
         storyError ||
-        `${storyChapter.briefing} 3D objective: ${mission.label}. ${storyState?.interrupted ? 'The previous deployment was interrupted and recorded. ' : ''}Story progress, lives and consequences use the same campaign save. Leaving or refreshing after deployment records a defeat.`;
+        `${storyChapter.briefing} 3D objective: ${mission.label}. ${storyState?.interrupted ? 'The previous deployment was interrupted and recorded. ' : ''}Story progress and consequences use the same campaign save; defeat never resets completed progress. Leaving or refreshing after deployment records a defeat.`;
       $('deploy').disabled = !!storyError;
       document.querySelectorAll('[data-hero]').forEach((button) => {
         button.disabled = true;
@@ -1241,6 +1279,7 @@ function boot({
   function saveCheckpoint() {
     if (
       tutorialLesson ||
+      (sortie.active && !['operations', 'escape'].includes(sortie.phase)) ||
       mission.boss ||
       frontier.riding ||
       actor.root.position.y < 0 ||
@@ -1450,6 +1489,7 @@ function boot({
   function checkpointUpdate(dt) {
     if (
       tutorialLesson ||
+      (sortie.active && !['operations', 'escape'].includes(sortie.phase)) ||
       mission.boss ||
       foundry.cinematic ||
       (sortie.active && !['operations', 'escape'].includes(sortie.phase))
@@ -1709,6 +1749,7 @@ function boot({
     attackBuffer = null;
     keys.clear();
     mouseDown = aiming = false;
+    $('pause-difficulty').value = difficulty.id;
     $('pause-panel').hidden = false;
     document.exitPointerLock?.();
   }
@@ -1870,13 +1911,15 @@ function boot({
           }
           if (result?.mode === 'story') {
             const fleet = loadFleet();
-            $('result-label').textContent = won ? 'FLEET CHAPTER COMPLETE' : 'FLEET OPERATION LOST';
+            $('result-label').textContent = won
+              ? 'FLEET CHAPTER COMPLETE'
+              : 'MISSION FAILED · PROGRESS SAVED';
             $('result-title').textContent = won
               ? 'Your crew is waiting.'
               : 'Regroup aboard your ship.';
             $('result-copy').textContent = won
               ? `${reason} The fleet story has advanced. Return to the briefing table for the next character’s chapter.`
-              : `${reason} ${fleet.story.lives === null ? 'Story mode has unlimited retries.' : `${fleet.story.lives} fleet lives remain.`} ${fleet.story.lives === 0 ? 'This operation has ended. Return to your ship to start a new one.' : 'Retry this level immediately, or return to your ship.'}`;
+              : `${reason} Your completed fleet chapters are saved. Retry this mission or return to your ship; you can change difficulty at any time.`;
           }
         } else if (isStoryRequest && storyResult) recordCharacterReturn(storyChapter.id, hero, won);
       } catch {

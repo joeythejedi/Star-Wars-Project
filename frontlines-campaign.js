@@ -383,8 +383,17 @@ export function finishStory(won, stats, reason) {
     canRetry: canEnter(next, storyChapter.id),
     narrative: won
       ? [storyChapter.routeOutcome, storyChapter.victory].filter(Boolean).join(' ')
-      : next.resolve === 0
-        ? 'No campaign lives remain. This chronicle is closed.'
-        : 'This attempt is recorded. Completed chapters and permanent story consequences remain.',
+      : 'This attempt is recorded. Completed chapters and permanent story consequences remain. Retry or change difficulty whenever you like.',
   };
+}
+
+export function changeStoryDifficulty(difficulty) {
+  const progress = cleanProgress(loadChronicle(localStorage).value);
+  if (
+    !lease ||
+    localStorage.getItem(leaseKey) !== lease ||
+    progress.pendingRun?.chapterId !== storyChapter?.id
+  )
+    throw Error('This story deployment is no longer active.');
+  storeChronicle(localStorage, cleanProgress({ ...progress, difficulty }));
 }

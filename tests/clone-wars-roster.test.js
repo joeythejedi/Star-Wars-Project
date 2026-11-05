@@ -68,7 +68,7 @@ test('completed old version-three fleet routes continue into appended archives w
   assert.deepEqual(loaded.stories.light.completedHeroes, raw.stories.light.completedHeroes);
 });
 
-test('every new four-part chronicle settles in order, round-trips saves, rejects duplicate rewards and keeps finite lives', async () => {
+test('every new four-part chronicle settles in order, round-trips saves, rejects duplicate rewards and keeps progress after defeat', async () => {
   const { cleanProgress, canEnter, recordVictory, recordDefeat, storyConsequences } = await import(
     '../campaign.js'
   );
@@ -83,7 +83,7 @@ test('every new four-part chronicle settles in order, round-trips saves, rejects
         status: 'lost',
         failureReason: 'vitality',
       });
-      assert(difficulty === 'story' ? lost.resolve > 0 : lost.resolve < progress.resolve);
+      assert.equal(lost.resolve, 1);
       for (const m of arc) {
         assert(canEnter(progress, m.id));
         const battle = {
@@ -122,7 +122,7 @@ test('completed thirty-character fleet saves continue into the new five assignme
   assert.equal(loaded.credits, 321);
   for (const side of ['light', 'dark']) {
     assert.equal(loaded.stories[side].step, 15);
-    assert.equal(loaded.stories[side].lives, 2);
+    assert.equal(loaded.stories[side].lives, null);
     assert.deepEqual(loaded.stories[side].completedHeroes, raw.stories[side].completedHeroes);
   }
 });

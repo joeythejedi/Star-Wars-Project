@@ -317,7 +317,7 @@ export function loadFleet(storage = browserStorage()) {
             : 0,
         difficulty,
         started: !!old.started,
-        lives: difficulty === 'story' ? null : Math.max(0, Math.min(3, Math.trunc(old.lives) || 0)),
+        lives: null,
       };
       advancePastCompleted(base.stories[side], side);
       const hero = raw.shipHeroes?.[side];
@@ -390,13 +390,11 @@ export function launchFleetMission(state, chapter, difficulty, mode = 'freeplay'
   if (mode === 'story') {
     if (storyFor(state)[state.story.step]?.chapter !== chapter)
       throw Error('Follow the next fleet story chapter.');
-    if (state.story.started && state.story.lives === 0)
-      throw Error('This fleet campaign has ended. Start a new operation at the briefing table.');
-    if (!state.story.started) {
-      state.story.difficulty = difficulty;
-      state.story.lives = { story: null, standard: 3, master: 2, nightmare: 1 }[difficulty] ?? null;
-      state.story.started = true;
-    }
+    state.story.difficulty = ['story', 'standard', 'master', 'nightmare'].includes(difficulty)
+      ? difficulty
+      : state.story.difficulty;
+    state.story.lives = null;
+    state.story.started = true;
     difficulty = state.story.difficulty;
   }
   switchFleetSide(state, sideFor(mission.hero));
@@ -450,8 +448,7 @@ export function settleFleetMission(
       advancePastCompleted(state.story, state.side);
       state.credits += 120;
     } else if (pending.mode === 'freeplay') state.credits += 35;
-  } else if (pending.mode === 'story' && state.story.lives !== null)
-    state.story.lives = Math.max(0, state.story.lives - 1);
+  }
   state.last = { ...pending, won, at: Date.now() };
   state.history.push(state.last);
   state.history = state.history.slice(-32);
@@ -502,10 +499,7 @@ function fleetRetryState(params, storage) {
   )
     return null;
   if (last.side !== state.side) switchFleetSide(state, last.side);
-  if (
-    last.mode === 'story' &&
-    (state.story.lives === 0 || storyFor(state)[state.story.step]?.chapter !== last.chapter)
-  )
+  if (last.mode === 'story' && storyFor(state)[state.story.step]?.chapter !== last.chapter)
     return null;
   return state;
 }
@@ -530,4 +524,19 @@ export function retryFleetMission(
   const url = launchFleetMission(state, mission, difficulty, last.mode);
   saveFleet(state, storage);
   return url;
+}
+
+export function changeFleetDifficulty(
+  difficulty,
+  params = new URLSearchParams(location.search),
+  storage = browserStorage()
+) {
+  if (!['story', 'standard', 'master', 'nightmare'].includes(difficulty))
+    throw Error('Choose a valid difficulty.');
+  const context = fleetMissionContext(params, storage);
+  if (!context || context.pending.mode !== 'story') return false;
+  const { state, pending } = context;
+  state.stories[pending.side].difficulty = difficulty;
+  saveFleet(state, storage);
+  return true;
 }

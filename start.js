@@ -20,7 +20,8 @@ function destination(url) {
   result.searchParams.set('hub', hubSide);
   return result.href;
 }
-const saved = loadChronicle(localStorage).value;
+const savedValue = loadChronicle(localStorage).value;
+const saved = savedValue ? cleanProgress(savedValue) : null;
 const savedCheckpoint = latestBattleCheckpoint();
 if (
   savedCheckpoint &&
@@ -87,10 +88,10 @@ function renderDifficulty() {
   selectedDifficulty = continuing ? getDifficulty(saved.difficulty).id : 'story';
   $('difficulty-heading').textContent = `${selectedHero.name}: choose difficulty.`;
   $('story-save-note').textContent = continuing
-    ? 'Your current chronicle will continue with this character. Its difficulty stays fixed so progress and lives are preserved.'
+    ? 'Your current chronicle will continue with this character. Change difficulty freely; completed progress stays saved.'
     : saved
       ? 'Starting a new chronicle replaces the current story save. Freeplay never changes your chronicle.'
-      : 'Story difficulty is recommended for a first playthrough: unlimited lives and gentler combat.';
+      : 'Story difficulty offers gentler combat. Completed progress is kept after defeat on every difficulty.';
   $('play-story').textContent = continuing
     ? 'Continue story →'
     : saved
@@ -102,7 +103,7 @@ function renderDifficulty() {
     const button = document.createElement('button');
     button.className = 'difficulty-card';
     button.innerHTML = `<strong>${rules.name}</strong><span>${rules.description}</span>`;
-    button.disabled = continuing && rules.id !== selectedDifficulty;
+    button.disabled = false;
     button.setAttribute('aria-pressed', String(rules.id === selectedDifficulty));
     button.onclick = () => {
       selectedDifficulty = rules.id;
@@ -120,7 +121,7 @@ $('play-story').onclick = () => {
   try {
     const progress =
       hasHistory && !fresh
-        ? cleanProgress(loadChronicle(localStorage).value)
+        ? cleanProgress({ ...loadChronicle(localStorage).value, difficulty: selectedDifficulty })
         : cleanProgress({ difficulty: selectedDifficulty });
     progress.hero = selectedHero.id;
     storeChronicle(localStorage, progress);

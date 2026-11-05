@@ -108,7 +108,7 @@ test('mission content has varied playable objectives and the final Maul encounte
   for (const hero of heroes) assert(heroChapters(hero.id).length > 0, hero.id);
 });
 
-test('the epilogue follows the current Anakin/Maul paths, ignores retired missions and round-trips in Story and finite-life campaigns', () => {
+test('the epilogue follows the current Anakin/Maul paths, ignores retired missions and round-trips in all combat difficulties', () => {
   for (const difficulty of ['story', 'master']) {
     let progress = cleanProgress({ difficulty });
     assert.equal(isStoryComplete(progress), false);
@@ -122,7 +122,7 @@ test('the epilogue follows the current Anakin/Maul paths, ignores retired missio
     assert(progress.completed.every((id) => chapters.find((c) => c.id === id).storyMain));
     const restored = cleanProgress(JSON.parse(JSON.stringify({ ...progress, epilogue: true })));
     assert.equal(restored.epilogue, true);
-    assert.equal(restored.resolve, difficulty === 'story' ? 1 : getDifficulty(difficulty).lives);
+    assert.equal(restored.resolve, 1);
     assert.equal(
       storyConsequences(restored).find((f) => f.name === 'Padmé Amidala').status,
       'Dead'

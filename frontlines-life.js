@@ -1,3 +1,5 @@
+import { ambientResident, backgroundPoint } from './ambient-populations.js';
+import { residentShape, residentSkin, dressResident } from './ambient-resident-models.js';
 import { holdPrompt } from './interaction-prompt.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
@@ -60,22 +62,18 @@ const populations = {
   mustafar: ['Mining service droid', 'droid'],
   'invisible-hand': ['Non-combat service droid', 'droid'],
 };
-function buildBystander(scene, kind, index) {
+export function buildBystander(scene, kind, index) {
   const root = new THREE.Group(),
     body = new THREE.Group();
   root.add(body);
   scene.add(root);
   root.userData.dynamic = true;
-  const cloth = material(['#787c79', '#8b6e54', '#687d86', '#8a8271'][index % 4]),
-    skin = material(
-      kind === 'rodian'
-        ? '#729879'
-        : kind === 'twilek'
-          ? '#8db3be'
-          : kind === 'tall'
-            ? '#b7b9ac'
-            : '#b7a68a'
+  const cloth = material(
+      (kind === 'kaminoan'
+        ? ['#e4e6df', '#cad9df', '#d4e0db', '#e9e4d8']
+        : ['#787c79', '#8b6e54', '#687d86', '#8a8271'])[index % 4]
     ),
+    skin = material(residentSkin(kind, index)),
     dark = material('#303d42'),
     fur = material('#746045');
   const legs = [],
@@ -102,36 +100,36 @@ function buildBystander(scene, kind, index) {
       mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.1, 12), dark, body, x, 0.2, 0).rotation.z =
         Math.PI / 2;
   } else {
-    const tall = kind === 'tall',
-      h = tall ? 2.5 : wookiee ? 2.45 : 1.8;
+    const h = wookiee ? 2.45 : residentShape(kind).height,
+      torsoTop = h - residentShape(kind).neck - 0.22,
+      legTop = h * 0.37;
     ellipsoid(
       body,
       wookiee ? fur : cloth,
-      [wookiee ? 0.36 : 0.25, h * 0.27, 0.22],
-      [0, h * 0.57, 0]
+      [wookiee ? 0.36 : 0.25, (torsoTop - legTop) / 2, 0.22],
+      [0, (torsoTop + legTop) / 2, 0]
     );
-    ellipsoid(body, wookiee ? fur : skin, [0.18, tall ? 0.27 : 0.21, 0.18], [0, h, 0]);
+    dressResident(body, kind, index, wookiee ? fur : skin, cloth, dark, h);
     for (const side of [-1, 1]) {
       const leg = new THREE.Group();
       leg.position.set(side * 0.14, h * 0.37, 0);
       body.add(leg);
-      rod(leg, wookiee ? fur : dark, [0, 0, 0], [0, -h * 0.36, 0], 0.085);
-      legs.push(leg);
       rod(
-        body,
-        wookiee ? fur : cloth,
-        [side * 0.24, h * 0.8, 0],
-        [side * 0.3, h * 0.4, -0.04],
-        0.075
+        leg,
+        wookiee ? fur : dark,
+        [0, 0, 0],
+        kind === 'dug' ? [0, 0.17, -0.25] : [0, -h * 0.36, 0],
+        0.085
       );
-    }
-    if (kind === 'twilek')
-      for (const side of [-1, 1])
-        rod(body, skin, [side * 0.15, h, 0.08], [side * 0.19, h - 0.5, 0.16], 0.075, 0.025);
-    if (kind === 'rodian') {
-      for (const side of [-1, 1])
-        ellipsoid(body, dark, [0.065, 0.07, 0.045], [side * 0.12, h + 0.02, -0.15]);
-      rod(body, skin, [0, h - 0.04, -0.14], [0, h - 0.04, -0.28], 0.045);
+      legs.push(leg);
+      if (kind !== 'dug')
+        rod(
+          body,
+          wookiee ? fur : cloth,
+          [side * 0.24, torsoTop - 0.08, 0],
+          [side * 0.3, h * 0.4, -0.04],
+          0.075
+        );
     }
     if (wookiee) {
       rod(body, cloth, [-0.3, h * 0.8, -0.23], [0.28, h * 0.42, -0.23], 0.065);
@@ -142,6 +140,7 @@ function buildBystander(scene, kind, index) {
   consolidateRig(body);
   root.traverse((o) => {
     o.userData.noCombatCollision = true;
+    o.userData.noMovementCollision = true;
   });
   return { root, body, legs };
 }
@@ -159,8 +158,11 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     z < 39 &&
     terrain.floorAt(x, z, 0.6) !== null &&
     !staticBlocked(x, z);
-  const awayFromObjectives = (x, z) => anchors.every(([a, b]) => Math.hypot(a - x, b - z) > 4);
-  const navigation = createNavigator(terrain.floorAt, staticBlocked);
+  const awayFromObjectives = (x, z) => backgroundPoint(x, z, layout);
+  const navigation = createNavigator(
+    (x, z) => (safe(x, z) && awayFromObjectives(x, z) ? terrain.floorAt(x, z) : null),
+    staticBlocked
+  );
   const civilians = [];
   let clock = 0,
     routeClock = 0,
@@ -183,7 +185,8 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       }
     }
     if (!point) continue;
-    const rig = animal ? buildWildlife(scene, fauna) : buildBystander(scene, kind, i);
+    const [localName, localKind] = ambientResident(planet.id, i) || [name, kind];
+    const rig = animal ? buildWildlife(scene, fauna) : buildBystander(scene, localKind, i);
     const collider = {
       x: point.x,
       z: point.z,
@@ -191,6 +194,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       d: 0.3,
       h: animal ? 1.2 : 2.8,
       ambient: true,
+      disabled: true,
     };
     obstacles.push(collider);
     rig.root.position.copy(point);
@@ -200,7 +204,9 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       target: point.clone(),
       collider,
       animal,
-      name: animal ? fauna[0] : name,
+      name: animal ? fauna[0] : localName,
+      localSpecies: animal ? null : localKind,
+      nonBlocking: true,
       mood: 'idle',
       timer: 1 + random() * 3,
       phase: random() * 6,
@@ -214,6 +220,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
   const addition = wildlifeAdditions[planet.id === 'utapau-basin' ? 'utapau' : planet.id];
   const safeFor = (c, x, z) =>
     safe(x, z) &&
+    awayFromObjectives(x, z) &&
     (!c.clearance ||
       (!staticBlocked(x, z, c.clearance) &&
         terrain.floorAt(x, z, c.clearance) !== null &&
@@ -405,14 +412,10 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     for (const c of civilians) {
       // Other battlefield controllers may have placed machinery since construction.
       if (!safeFor(c, c.home.x, c.home.z)) {
-        const alternate = anchors
-          .flatMap(([x, z]) => [
-            [x + 6, z],
-            [x - 6, z],
-            [x, z + 6],
-            [x, z - 6],
-          ])
-          .find(([x, z]) => safeFor(c, x, z) && awayFromObjectives(x, z));
+        const alternate = Array.from({ length: 900 }, (_, i) => [
+          -43 + (i % 30) * 3,
+          -48 + Math.floor(i / 30) * 3,
+        ]).find(([x, z]) => safeFor(c, x, z));
         if (alternate) c.home.set(alternate[0], 0, alternate[1]);
       }
       c.root.visible = safeFor(c, c.home.x, c.home.z);
@@ -474,7 +477,8 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
           leader && leader.root.position.distanceTo(c.home) < 9 ? leader.root.position : c.home;
         const x = center.x + (random() - 0.5) * 6,
           z = center.z + (random() - 0.5) * 6;
-        if (safeFor(c, x, z) && awayFromObjectives(x, z)) c.target.set(x, c.home.y, z);
+        if (safeFor(c, x, z) && Math.hypot(x - c.home.x, z - c.home.z) < 5)
+          c.target.set(x, c.home.y, z);
         c.timer = 4 + random() * 5;
       }
       const distance = p.distanceTo(c.target);

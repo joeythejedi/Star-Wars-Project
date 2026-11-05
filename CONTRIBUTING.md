@@ -12,6 +12,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing gameplay. Cont
 - Name functions for the behavior they perform. Keep rules out of drawing functions and DOM code out of simulation modules.
 - Put new character actions in `hero-abilities.js`, specialist AI in `battlefield.js`, and map geometry in `world.js`.
 - Keep comments for constraints, algorithms and reasons a decision is necessary. Explain ordinary code through names and structure.
+- A planet may host multiple maps. Give each new map a distinct location name and layout (for example, Naboo · Gungan City or Mustafar · Lava River versus Fortress Vader); retain existing saved map IDs.
 - Keep runtime dependencies small. Development tools belong in `devDependencies` and the lockfile.
 - Preserve save compatibility, permanent casualties, separate timelines and the movement/guard lock while F is held.
 - Record downloaded artwork in the appropriate source manifest and credits file. Do not describe third-party work as original project art.
@@ -20,7 +21,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing gameplay. Cont
 
 Run `npm run check`, `npm run format:check` and `git diff --check`. Check the actual behavior in the browser; syntax checks cannot establish that a mission works.
 
-For gameplay changes, review the affected character, interactions while holding F, victory/failure, pause/leave/retry, and save reload. Use safe training where possible. For campaign rules, check both Story and a finite-life difficulty. For presentation, use laptop viewports such as 1366×768 and 1440×900, including keyboard focus and text contrast.
+For gameplay changes, review the affected character, interactions while holding F, victory/failure, pause/leave/retry, and save reload. Use safe training where possible. For campaign rules, check both Story and a harder combat difficulty. For presentation, use laptop viewports such as 1366×768 and 1440×900, including keyboard focus and text contrast.
 
 The existing `npm test` command is retained. Automated suites were not run for the 6.4 update; see its release notes for the checks actually performed. Do not report checks that were not executed as passing.
 

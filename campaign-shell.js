@@ -4,13 +4,7 @@ import { portraitFor } from './portraits.js';
 export function campaignShell() {
   return `
 <div id="campaign-lobby">
-<section id="game-over-panel" class="game-over-panel" hidden>
-<p class="eyebrow">CAMPAIGN LOST / CHRONICLE CLOSED</p>
-<h2>The war has a cost.</h2>
-<p>All campaign lives are gone. Further deployment is locked. The victories, losses, and canonical consequences of this chronicle remain recorded. Refreshing will not undo them.</p>
-<p>This chronicle is lost. Canon-based characters keep their established fates; losing does not rewrite those events.</p>
-<button class="primary" id="game-over-new">Begin a new chronicle →</button>
-</section>
+
 <section class="war-banner">
 <div class="war-banner-copy">
 <p class="eyebrow">A GALAXY DIVIDED <span>/</span> 22–19 BBY</p>
@@ -53,7 +47,7 @@ export function campaignShell() {
 <div>
 <p class="eyebrow">START HERE</p>
 <h2>Your next mission starts here.</h2>
-<p>New here? Story mode gives unlimited lives. Pick a character and mission, then review the controls before deploying.</p>
+<p>Pick a character, mission and combat difficulty, then review the controls before deploying. Completed story progress is kept after defeat.</p>
 </div>
 <div class="start-steps">
 <button data-start-step="difficulty-select">
@@ -354,7 +348,7 @@ export function campaignShell() {
 <strong>Hold F near a relay:</strong> disable it. Sabotage missions end when all three relays are offline and you reach the green extraction zone.</li>
 </ol>
 <p class="dialog-copy">
-<strong>Choose your difficulty. Live with the stakes.</strong> Story grants five lives, Veteran three, Jedi Master two, and Nightmare one. Difficulty also changes response windows, containment precision and speeder traffic. Each defeat or abandoned deployment costs one life. Difficulty locks when your first mission starts. At zero, the campaign is over and deployment locks. Refreshing or closing a deployed mission counts as abandonment on your next visit. Pausing or viewing the journal keeps the mission open. Deadlines are real: finish before the countdown reaches zero. Pausing is safe. Only an explicit new chronicle starts a fresh campaign.</p>
+<strong>Choose your combat difficulty.</strong> Difficulty changes combat balance, response windows, containment precision and speeder traffic. Change it whenever you like without clearing completed progress. Defeat or abandoning a deployment ends the current attempt; completed chapters and checkpoints stay saved. Pausing is safe. Story choices and established character consequences remain recorded.</p>
 <p class="dialog-copy">
 <strong>Character abilities:</strong> Obi-Wan blocks to prime ripostes. Dooku combines precise saber strikes with forward lightning. Ventress’s predator strike heals on successful hits. Rex uses alternating dual pistols, E calls covering fire, and R applies a field medkit.  Anakin uses a directional Force pull and gains energy from a precisely timed guard. Maul throws and recalls his saber; he cannot swing or guard while it is away. Ahsoka uses fast dual strikes and a crosscut dash. Plagueis projects short-range Force lightning and uses a circular vitality siphon. Padmé has a blaster, a stun grenade, and a holodecoy—no saber or Force powers.</p>
 <p class="dialog-copy">
@@ -362,14 +356,14 @@ export function campaignShell() {
 <p class="dialog-copy">
 <strong>Escort and defense:</strong> Stay near civilians so they follow; tap F to toggle follow/wait. At least two must reach the marked exit. Protect a beacon by drawing enemies away and spending energy with F to repair it. On foot, R grabs and throws a power cell; its explosion can hurt allies. Padmé uses R for a decoy instead.</p>
 <p class="dialog-copy">
-<strong>Operations and checkpoints:</strong> Multi-stage adventures save completed stages. Defeat or abandoning a deployed stage costs one life and retries that stage. Between-stage checkpoints are safe to leave. Rescue or intelligence choices are permanent; original named losses do not return. Rex squad orders: 1 advance, 2 defend, 3 focus your aim point, or C to cycle. Call troopers with E. Boss warnings describe committed attacks: sidestep thrusts, leave landing marks, and watch both passes of thrown sabers.</p>
+<strong>Operations and checkpoints:</strong> Multi-stage adventures save completed stages. Defeat or abandoning a deployed stage retries that stage while keeping completed stages. Between-stage checkpoints are safe to leave. Rescue or intelligence choices are permanent; original named losses do not return. Rex squad orders: 1 advance, 2 defend, 3 focus your aim point, or C to cycle. Call troopers with E. Boss warnings describe committed attacks: sidestep thrusts, leave landing marks, and watch both passes of thrown sabers.</p>
 <p class="dialog-copy">
 <strong>Heavy turrets:</strong> Some battlefields contain a marked heavy cannon. Tap F nearby to mount, aim with mouse or drag, and hold attack to fire. Watch heat and release fire to cool down. Q dismounts; movement, guard and character abilities are unavailable while mounted. Optional commendations record strong mission performances in the War Journal.</p>
 <p class="dialog-copy">
-<strong>Distinct minigames:</strong> Padmé negotiates by selecting responses with A/D and confirming with Space or F. Plagueis follows an erratically moving containment field with A/D; no vent button is needed. Droid-splicing missions use WASD to select circuit tiles, Space to rotate, and F to run the splice. Ahsoka switches speeder lanes with A/D and jumps low barriers with Space. Touch direction and action buttons provide the same controls. Each operation has real failure conditions and costs a campaign life on defeat.</p>
+<strong>Distinct minigames:</strong> Padmé negotiates by selecting responses with A/D and confirming with Space or F. Plagueis follows an erratically moving containment field with A/D; no vent button is needed. Droid-splicing missions use WASD to select circuit tiles, Space to rotate, and F to run the splice. Ahsoka switches speeder lanes with A/D and jumps low barriers with Space. Touch direction and action buttons provide the same controls. Each operation has real failure conditions, but defeat keeps completed progress.</p>
 <p class="dialog-copy">
 <strong>New objectives:</strong> Capture nodes by clearing nearby enemies and holding USE; captured guns support you. In pursuits, catch up and tap USE next to the courier. At a decryption console, tap USE only when the moving marker enters the blue window. Misses consume time and raise the alarm.</p>
-<p class="dialog-copy">Red rings warn of enemy attacks. Green pickups heal you. Assault missions require all enemies defeated; holdouts require 45 seconds of survival; duels pit you against a stronger opponent. Pause with P or the button. Cleared chapters cannot be replayed. Defeats retain your completed chapters but cost a campaign life; training improves your chances. Export your save to move your story to another device.</p>
+<p class="dialog-copy">Red rings warn of enemy attacks. Green pickups heal you. Assault missions require all enemies defeated; holdouts require 45 seconds of survival; duels pit you against a stronger opponent. Pause with P or the button. Cleared chapters cannot be replayed. Defeats retain your completed chapters; retry or change difficulty whenever you like. Export your save to move your story to another device.</p>
 </dialog>
 <dialog id="campaign-outcome" aria-labelledby="outcome-title">
 <form method="dialog">
@@ -386,13 +380,13 @@ export function campaignShell() {
 <div class="outcome-reward" id="outcome-reward">
 </div>
 <button class="secondary" id="retry-battle" hidden>Retry this route →</button>
-<button class="secondary" id="outcome-new">New campaign</button>
+
 <button class="primary" id="outcome-continue">Continue the story →</button>
 </dialog>
 <dialog id="leave-confirm">
 <p class="eyebrow">TACTICAL WITHDRAWAL</p>
 <h2>Abandon this mission?</h2>
-<p class="dialog-copy">Leaving a deployed mission costs one campaign life. At zero lives, the campaign is lost. If you have not pressed Deploy yet, leaving costs nothing. Refreshing or closing a deployed mission also counts as abandonment. Pausing is safe while the page remains open.</p>
+<p class="dialog-copy">Leaving, refreshing or closing a deployed mission ends that attempt and keeps completed story progress. You can retry on any difficulty. Pausing is safe while the page remains open.</p>
 <div class="confirm-actions">
 <button class="secondary" id="stay-battle">Keep fighting</button>
 <button class="secondary" id="confirm-leave">Abandon mission</button>

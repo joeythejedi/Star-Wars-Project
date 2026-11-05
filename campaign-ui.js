@@ -238,8 +238,8 @@ function save() {
   }
   $('save-status').textContent = persistence
     ? hasUnlimitedLives(progress.difficulty)
-      ? 'Story saved. Unlimited lives; failed or abandoned missions can be retried.'
-      : 'Story saved. Refreshing or closing a deployed mission costs one life.'
+      ? 'Story saved. Failed or abandoned missions keep completed progress.'
+      : 'Story saved. Completed progress is kept after interrupted attempts.'
     : 'Browser storage unavailable. Export your save before closing this page.';
 }
 function renderLobby() {
@@ -266,19 +266,10 @@ function renderLobby() {
   $('campaign-progress').textContent = freeplayMode
     ? 'FREEPLAY / CAMPAIGN UNCHANGED'
     : `${path.filter((c) => !c.optional && progress.completed.includes(c.id)).length} / ${path.filter((c) => !c.optional).length} MAIN STORY CHAPTERS CLEARED`;
-  $('resolve-display').textContent = difficulty.unlimitedLives
-    ? '∞ UNLIMITED LIVES'
-    : `${'◆'.repeat(progress.resolve)}${'◇'.repeat(difficulty.lives - progress.resolve)} ${progress.resolve} / ${difficulty.lives} LIVES`;
-  $('resolve-display').classList.toggle(
-    'critical',
-    !difficulty.unlimitedLives && progress.resolve <= 1
-  );
-  $('game-over-panel').hidden = progress.resolve > 0;
-  if (progress.resolve === 0)
-    setDialogArt($('game-over-panel'), { hero: hero.id }, 'game-over-portrait');
+  $('resolve-display').textContent = 'STORY PROGRESS SAVED';
+  $('resolve-display').classList.remove('critical');
   $('difficulty-select').value = difficulty.id;
-  const rulesLocked =
-    !!progress.pendingRun || progress.completed.length > 0 || progress.failures.length > 0;
+  const rulesLocked = false;
   $('difficulty-select').disabled = rulesLocked;
   $('difficulty-description').textContent = difficulty.description;
   $('difficulty-options').innerHTML = difficulties
@@ -299,9 +290,8 @@ function renderLobby() {
         })
     );
 
-  $('difficulty-lock-note').textContent = rulesLocked
-    ? 'Locked for this chronicle. Start a new chronicle to change.'
-    : 'Choose before your first deployment; it locks once you begin.';
+  $('difficulty-lock-note').textContent =
+    'Change difficulty whenever you like. Completed chapters stay saved.';
   const cleared = path.filter((c) => progress.completed.includes(c.id)).length;
   $('start-guide').querySelector('h2').textContent = progress.completed.length
     ? 'Continue your campaign.'
@@ -518,7 +508,6 @@ $('review-next-mission').onclick = () => {
   $('enter-battle')?.focus({ preventScroll: true });
 };
 $('difficulty-select').onchange = () => {
-  if (progress.pendingRun || progress.completed.length || progress.failures.length) return;
   progress = cleanProgress({ ...progress, difficulty: $('difficulty-select').value });
   save();
   renderLobby();
@@ -942,8 +931,8 @@ function startBattle() {
     (state.practice
       ? ' SAFE PRACTICE: no lives or story changes.'
       : hasUnlimitedLives(progress.difficulty)
-        ? ' STORY MODE: unlimited lives. A failed or abandoned mission can be retried. Story choices and named casualties still persist.'
-        : ' One campaign life is at stake. Failure, abandonment, or closing this deployed mission costs a life. Read the controls below.');
+        ? ' STORY MODE: completed progress stays saved. A failed or abandoned mission can be retried. Story choices and named casualties still persist.'
+        : ' Failure, abandonment, or closing this deployment keeps completed progress. Read the controls below.');
   if (state.equipmentNote) $('pause-copy').textContent += ' ' + state.equipmentNote;
   if (!state.kind)
     $('pause-copy').textContent +=
@@ -1413,19 +1402,19 @@ function finishBattle(state) {
     $('save-status').textContent = progress.operations[context.id]?.failed
       ? 'The optional rescue operation is permanently lost. Named casualties remain recorded. Other campaign paths are still available.'
       : hasUnlimitedLives(progress.difficulty)
-        ? 'Stage failed. Unlimited lives; earlier checkpoints and your irreversible choice are retained.'
-        : 'Stage failed. One life lost. Earlier checkpoints and your irreversible choice are retained.';
+        ? 'Stage failed. Earlier checkpoints and your irreversible choice are retained.'
+        : 'Stage failed. Your completed progress is saved. Earlier checkpoints and your irreversible choice are retained.';
 
   $('outcome-symbol').textContent = won ? '✦' : '↶';
   $('outcome-label').textContent = won
     ? 'CHAPTER SEALED'
     : progress.resolve === 0
-      ? 'CAMPAIGN LOST'
+      ? 'MISSION FAILED'
       : 'MISSION FAILED';
   $('outcome-title').textContent = won
     ? 'The story moves forward.'
     : progress.resolve === 0
-      ? 'No lives remain.'
+      ? 'Your completed progress is saved.'
       : state.failureReason === 'deadline'
         ? 'The window has closed.'
         : 'The war takes its toll.';
@@ -1460,8 +1449,8 @@ function finishBattle(state) {
           : 'Retrying resumes this stage checkpoint. Earlier stages and your route choice are retained. '
         : '') +
       (hasUnlimitedLives(progress.difficulty)
-        ? 'Story mode has unlimited lives. Retry this mission or choose another available chapter. Completed chapters, choices and permanent casualties are retained.'
-        : 'The encounter is not yet complete. Adapt your approach, protect vulnerable allies, use your character’s tools, and keep clear of incoming attacks. You can train your champion before retrying. Completed chapters and story consequences remain, but one campaign life has been lost.');
+        ? 'Completed progress stays saved after defeat. Retry this mission or choose another available chapter. Completed chapters, choices and permanent casualties are retained.'
+        : 'The encounter is not yet complete. Adapt your approach, protect vulnerable allies, use your character’s tools, and keep clear of incoming attacks. You can train your champion before retrying. Completed chapters and story consequences remain, but completed progress is saved.');
   if (won && nextFieldReport(state)) $('outcome-copy').textContent += ' ' + nextFieldReport(state);
   const medals = progress.approaches[context?.id || state.chapterId]?.commendations || [];
   const retryId = context?.id || state.chapterId;
@@ -1478,7 +1467,7 @@ function finishBattle(state) {
       : 'Back to briefing';
   $('outcome-reward').textContent = won
     ? `${medals.length ? 'COMMENDATIONS: ' + medals.map((id) => commendations[id].name).join(' · ') + ' / ' : ''}+${chapter.reward} ABILITY POINTS · +${result.suppliesAward || 25} SUPPLIES · THIS MISSION WILL NOT REPEAT`
-    : `${campaignLifeLabel(progress).toUpperCase()}${progress.resolve === 0 ? ' · GAME OVER' : ' · TRAIN BEFORE RETRYING'}`;
+    : `${campaignLifeLabel(progress).toUpperCase()}${progress.resolve === 0 ? ' · PROGRESS SAVED' : ' · TRAIN BEFORE RETRYING'}`;
   if (freeplayMode) {
     $('outcome-reward').textContent = 'FREEPLAY · NO CAMPAIGN CHANGES · REPLAY ANY MISSION';
     if (!won)
@@ -1580,8 +1569,8 @@ $('leave-battle').onclick = async () => {
   $('leave-confirm').querySelector('.dialog-copy').textContent = freeplayMode
     ? 'Leave this Freeplay attempt? Your story campaign will stay unchanged.'
     : hasUnlimitedLives(progress.difficulty)
-      ? 'Story mode has unlimited lives. Leaving ends this attempt; you can retry. Saved choices and named casualties remain. If you have not deployed yet, no mission loss is recorded.'
-      : 'Leaving a deployed mission costs one campaign life. At zero lives, the campaign is lost. If you have not pressed Deploy yet, leaving costs nothing. Pausing is safe while the page remains open.';
+      ? 'Completed progress stays saved after defeat. Leaving ends this attempt; you can retry. Saved choices and named casualties remain. If you have not deployed yet, no mission loss is recorded.'
+      : 'Leaving ends this attempt and keeps completed story progress. If you have not pressed Deploy yet, leaving costs nothing. Pausing is safe while the page remains open.';
   $('leave-confirm').showModal();
 };
 $('stay-battle').onclick = () => $('leave-confirm').close();
@@ -1611,13 +1600,7 @@ function openNewCampaign() {
   $('new-difficulty').value = progress.difficulty;
   $('new-campaign-dialog').showModal();
 }
-for (const id of [
-  'new-campaign',
-  'new-campaign-top',
-  'new-campaign-battle',
-  'game-over-new',
-  'outcome-new',
-])
+for (const id of ['new-campaign', 'new-campaign-top', 'new-campaign-battle'])
   $(id).onclick = openNewCampaign;
 $('new-campaign-dialog').addEventListener('close', () => {
   const paused = newCampaignWasPaused;
@@ -1700,12 +1683,12 @@ renderLobby();
 
 if (interrupted)
   $('save-status').textContent = hasUnlimitedLives(progress.difficulty)
-    ? 'The previous deployed mission was interrupted. Story mode has unlimited lives; you can retry.'
+    ? 'The previous deployment was interrupted. Your completed progress is saved; retry whenever you like.'
     : `The previous deployed mission was interrupted. One campaign life was lost. ${campaignLifeLabel(progress)}.`;
 
 function operationBriefing(operation) {
   const r = progress.operations?.[operation.id] || { stage: 0 };
-  return `<div class="operation-plan"><p class="eyebrow">MULTI-STAGE ADVENTURE / CHECKPOINT ${r.stage + 1}</p>${operation.stages.map((entry, i) => `<p class="${i < r.stage ? 'stage-done' : i === r.stage ? 'stage-current' : ''}"><b>${i < r.stage ? '✓' : i + 1}</b> ${entry.mission ? missionThumb(getMission(entry.mission), 'stage-image') : heroThumb(operation.hero, 'stage-image')} ${entry.mission ? getMission(entry.mission).title : 'IRREVERSIBLE CHOICE: people or intelligence'}</p>`).join('')}<small>${hasUnlimitedLives(progress.difficulty) ? 'Story mode has unlimited lives; defeat retries the current stage.' : 'Defeat costs a life and retries the current stage.'} Between-stage checkpoints are safe to leave. Choices cannot be changed after confirmation.</small>${r.choice ? `<p>COMMITTED ROUTE: ${operation.choices[r.choice].name}</p>` : ''}</div>`;
+  return `<div class="operation-plan"><p class="eyebrow">MULTI-STAGE ADVENTURE / CHECKPOINT ${r.stage + 1}</p>${operation.stages.map((entry, i) => `<p class="${i < r.stage ? 'stage-done' : i === r.stage ? 'stage-current' : ''}"><b>${i < r.stage ? '✓' : i + 1}</b> ${entry.mission ? missionThumb(getMission(entry.mission), 'stage-image') : heroThumb(operation.hero, 'stage-image')} ${entry.mission ? getMission(entry.mission).title : 'IRREVERSIBLE CHOICE: people or intelligence'}</p>`).join('')}<small>${hasUnlimitedLives(progress.difficulty) ? 'Defeat retries the current stage; completed progress stays saved.' : 'Defeat retries the current stage; completed progress stays saved.'} Between-stage checkpoints are safe to leave. Choices cannot be changed after confirmation.</small>${r.choice ? `<p>COMMITTED ROUTE: ${operation.choices[r.choice].name}</p>` : ''}</div>`;
 }
 function showOperationTransition(operation) {
   setDialogArt($('operation-dialog'), operation);
@@ -1857,8 +1840,8 @@ if (loadedChronicle.recovered)
   $('save-status').textContent =
     'Recovered the latest valid chronicle from its automatic backup. ' +
     (hasUnlimitedLives(progress.difficulty)
-      ? 'Story mode has unlimited lives.'
-      : 'Pending deployments still cost a life.');
+      ? 'Completed progress stays saved after defeat.'
+      : 'Interrupted deployments keep completed progress.');
 
 function showFieldConversation(state) {
   if ($('field-conversation').open) return;
@@ -1931,7 +1914,6 @@ if (freeplayMode) {
     'new-campaign-top',
     'new-campaign',
     'new-campaign-battle',
-    'outcome-new',
     'export-save',
     'chronicle-tools-button',
   ]) {

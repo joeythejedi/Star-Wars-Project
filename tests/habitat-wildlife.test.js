@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../frontlines-primitives.js';
+import { wildlifeProfile } from '../frontlines-wildlife.js';
 import { wildlifeAdditions } from '../wildlife-content.js';
 import { buildHabitatWildlife } from '../habitat-wildlife.js';
 
@@ -31,7 +32,7 @@ const finiteRig = (root) =>
     assert(part.rotation.toArray().slice(0, 3).every(Number.isFinite));
   });
 
-test('seven distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
+test('distinct fauna rigs animate, stay outside collision targets and reset cleanly', () => {
   for (const profile of Object.values(wildlifeAdditions)) {
     const scene = new THREE.Scene();
     const rig = buildHabitatWildlife(scene, profile);
@@ -85,7 +86,7 @@ test('new populations preserve original actor indices, collision and old checkpo
       layout
     );
     const originalCount = old.civilians.length;
-    assert.equal(originalCount, planet === 'utapau' ? 6 : 9);
+    assert.equal(originalCount, wildlifeProfile(planet) ? 9 : 6);
     assert.equal(life.civilians.length, originalCount + profile.count);
     assert.deepEqual(newObstacles, oldObstacles, 'no new movement obstruction');
     assert.deepEqual(life.snapshot().slice(0, originalCount), old.snapshot());

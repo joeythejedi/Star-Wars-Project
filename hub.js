@@ -247,50 +247,25 @@ function briefing() {
     content.append(route);
     const actions = node('div', undefined, 'panel-actions'),
       difficulty = difficultySelect(state.story.difficulty);
-    difficulty.disabled = state.story.started;
+    difficulty.disabled = false;
     const launch = button(`Deploy as ${hero.name} →`, () =>
       deploy(chapter.id, difficulty.value, 'story')
     );
-    launch.disabled = state.story.started && state.story.lives === 0;
+
     actions.append(difficulty, launch);
     const rulesNote = node('p', undefined, 'subtle');
     function describeRules() {
-      const lives = state.story.started ? state.story.lives : getDifficulty(difficulty.value).lives;
-      rulesNote.textContent = `${getBattleDifficulty(difficulty.value).description}. ${state.story.started ? 'Difficulty locked for this operation. ' : ''}${lives === null ? 'Unlimited story lives.' : `${lives} fleet lives remaining.`} Progress follows the fleet, switching characters between chapters. `;
+      rulesNote.textContent = `${getBattleDifficulty(difficulty.value).description}. Progress is kept after defeat. Change difficulty at any time; completed chapters stay saved.`;
     }
-    difficulty.onchange = describeRules;
+    difficulty.onchange = () => {
+      state.story.difficulty = difficulty.value;
+      persist();
+      describeRules();
+    };
     describeRules();
     content.append(actions, rulesNote);
   }
   content.append(button('Operation log', showLog));
-  if (state.story.started) {
-    const reset = button('Start a new fleet operation…', () => {
-      const confirm = node('div', undefined, 'reset-confirm');
-      confirm.append(
-        node(
-          'p',
-          'Replace this connected fleet story? Its chapter progress and lives will reset. Equipment, credits, individual character stories stay saved.'
-        ),
-        button('Replace fleet story', () => {
-          state.story = {
-            step: 0,
-            difficulty: 'story',
-            lives: null,
-            started: false,
-            completedHeroes: [],
-          };
-          if (persist()) {
-            refreshStatus();
-            briefing();
-          }
-        }),
-        button('Keep current story', () => confirm.remove())
-      );
-      reset.disabled = true;
-      content.append(confirm);
-    });
-    content.append(reset);
-  }
 }
 function showLog() {
   const content = open('Fleet operation log');

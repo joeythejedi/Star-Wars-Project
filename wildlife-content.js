@@ -64,3 +64,44 @@ export const wildlifeAdditions = {
     scales: [1, 0.86, 0.75],
   },
 };
+
+// New peripheral populations append after existing residents, retaining checkpoint indices.
+Object.assign(wildlifeAdditions, {
+  'dantooine-outpost': {
+    species: 'kath-hound',
+    name: 'Dantooine kath hound',
+    color: '#9e8766',
+    accent: '#c9ba8d',
+    count: 3,
+    clearance: 0.9,
+    scales: [1, 0.86, 0.7],
+  },
+  'maridun-refuge': {
+    species: 'mesa-glider',
+    name: 'Maridun mesa glider',
+    color: '#ad9770',
+    accent: '#e0c891',
+    count: 3,
+    clearance: 0.8,
+    scales: [1, 0.87, 0.73],
+  },
+  'florrum-salvage': {
+    species: 'scurrier',
+    name: 'Florrum scurrier',
+    color: '#ac8c67',
+    accent: '#dcc59f',
+    count: 3,
+    clearance: 0.7,
+    scales: [1, 0.83, 0.7],
+  },
+  'florrum-pirate-haven': {
+    species: 'scurrier',
+    name: 'Haven scurrier',
+    color: '#a58768',
+    accent: '#d0b789',
+    count: 3,
+    clearance: 0.7,
+    scales: [1, 0.9, 0.74],
+  },
+  'felucia-farmstead': { ...wildlifeAdditions.felucia },
+});
