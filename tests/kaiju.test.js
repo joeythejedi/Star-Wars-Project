@@ -50,6 +50,15 @@ function finishCounter(s) {
         s.nextAttack = 6;
         s.recoveryFrom = p.mechanic === 'overload' ? 'tail' : 'roll';
       }
+      const opening = { drain: 'acid', ward: 'roar', ground: 'swoop', pressure: 'hydrojet' }[
+        p.mechanic
+      ];
+      if (opening) {
+        s.attack = null;
+        s.recovery = 5;
+        s.nextAttack = 7;
+        s.recoveryFrom = opening;
+      }
       if (p.mechanic === 'vent')
         s.attack = { name: 'pull', age: 0, duration: 5, from: { ...s.boss }, to: { ...s.player } };
       advance(s, 1.7, { interact: true });
@@ -74,7 +83,7 @@ function finishCounter(s) {
       s.player.x = t.x + (dx / d) * 2;
       s.player.z = t.z + (dz / d) * 2;
       advance(s, 0.05);
-      assert.ok(['charge', 'lightning'].includes(s.attack.name));
+      assert.ok(['charge', 'shield-ram', 'hydrojet', 'lightning'].includes(s.attack.name));
       s.player.x = 0;
       s.player.z = 25;
       advance(s, 3.5);
@@ -93,17 +102,35 @@ function finishCounter(s) {
       advance(s, 0.35, { guard: true });
       assert.equal(t.done, true, 'A fresh, timed guard must count exactly once');
     } else if (
-      ['shoot', 'cut', 'icicle', 'horn', 'reveal', 'detonate', 'shatter', 'tether'].includes(
-        p.mechanic
-      )
+      [
+        'tongue-lock',
+        'rune',
+        'shoot',
+        'cut',
+        'icicle',
+        'horn',
+        'reveal',
+        'detonate',
+        'shatter',
+        'tether',
+      ].includes(p.mechanic)
     ) {
       if (p.mechanic === 'detonate') {
         s.attack = { name: 'pull', age: 0, duration: 4, from: { ...s.boss }, to: { ...s.player } };
       }
-      if (p.mechanic !== 'detonate') s.attack = null;
+      if (p.mechanic === 'tongue-lock')
+        s.attack = {
+          name: 'tongue-lash',
+          age: 0,
+          duration: 5,
+          from: { ...s.boss },
+          to: { ...s.player },
+        };
+      else if (p.mechanic !== 'detonate') s.attack = null;
       s.nextAttack = 5;
       if (['icicle', 'reveal'].includes(p.mechanic)) Object.assign(s.boss, { x: t.x, z: t.z - 1 });
       s.recovery = 4;
+      if (p.mechanic === 'rune') s.recoveryFrom = 'sith-pulse';
       if (p.mechanic === 'shatter') s.recoveryFrom = 'roar';
       if (p.mechanic === 'tether') s.recoveryFrom = 'breach';
       Object.assign(s.player, { x: t.x, z: t.z + 2 });
@@ -122,10 +149,10 @@ function finishCounter(s) {
   }
   assert.equal(s.completed, p.count, `${s.beast.id} phase ${s.phase + 1} counter complete`);
 }
-test('fifteen distinct encounters have three mechanically authored phases and valid two-role teams', () => {
-  assert.equal(kaijus.length, 15);
-  assert.equal(new Set(kaijus.map((k) => k.world)).size, 15);
-  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 15);
+test('twenty distinct encounters have three mechanically authored phases and valid two-role teams', () => {
+  assert.equal(kaijus.length, 20);
+  assert.equal(new Set(kaijus.map((k) => k.world)).size, 20);
+  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 20);
   for (const beast of kaijus) {
     assert.ok(beast.phases.length >= 3);
     assert.equal(new Set(beast.phases.map((p) => p.role)).size, 2);
@@ -141,7 +168,7 @@ test('fifteen distinct encounters have three mechanically authored phases and va
     assert.ok(isBlasterHero(c.blaster));
   }
 });
-test('all forty-five phases can complete their real environmental counters and reach a settled victory', () => {
+test('all sixty phases can complete their real environmental counters and reach a settled victory', () => {
   for (const beast of kaijus) {
     const s = live(beast.id);
     for (let phase = 0; phase < 3; phase++) {
@@ -394,7 +421,7 @@ test('creature rigs are distinct, articulated, finite and do not accumulate atta
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
   }
-  assert.equal(signatures.size, 15);
+  assert.equal(signatures.size, 20);
 });
 
 test('all attached objectives stay reachable after the beast moves to each arena edge', () => {

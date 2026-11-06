@@ -1,3 +1,4 @@
+import { frontierInteractions, frontierReady } from './kaiju-frontier.js';
 const phase = (name, role, mechanic, count, instruction, attacks, extra = {}) => ({
   name,
   role,
@@ -300,8 +301,16 @@ export const expansionWeakPoints = {
     [0, 7.5, 12],
   ],
 };
-export const expansionInteractionMechanics = ['relay', 'overload', 'seal', 'vent'];
+export const expansionInteractionMechanics = [
+  'relay',
+  'overload',
+  'seal',
+  'vent',
+  ...frontierInteractions,
+];
 export function expansionInteractionReady(s, target) {
+  if (frontierInteractions.includes(s.beast.phases[s.phase].mechanic))
+    return frontierReady(s, target);
   const m = s.beast.phases[s.phase].mechanic;
   if (m === 'relay') return s.targets.find((t) => !t.done)?.id === target.id;
   if (m === 'overload') return s.recovery > 0 && s.recoveryFrom === 'tail';

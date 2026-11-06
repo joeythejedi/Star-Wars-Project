@@ -1,5 +1,5 @@
 import { kaijuAbility } from './kaiju-abilities.js';
-import { expansionInteractionMechanics } from './kaiju-expansion.js';
+import { expansionInteractionMechanics, expansionInteractionReady } from './kaiju-expansion.js';
 import { kaijuMovement, kaijuHealthSegments } from './kaiju-camera.js';
 import { playerSaves } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
@@ -356,12 +356,16 @@ function hud() {
     clearInput();
   }
   const next = s.targets
-    .filter((t) => !t.done && (p.mechanic !== 'relay' || t === s.targets.find((n) => !n.done)))
+    .filter(
+      (t) =>
+        !t.done && (!['relay', 'rune'].includes(p.mechanic) || t === s.targets.find((n) => !n.done))
+    )
     .sort(
       (a, b) =>
         Math.hypot(a.x - s.player.x, a.z - s.player.z) -
         Math.hypot(b.x - s.player.x, b.z - s.player.z)
     )[0];
+  const occupiedLabels = [];
   for (const { id, el } of labels) {
     const t = id === 'weak' ? weakPoint(s) : s.targets.find((t) => t.id === id);
     const distance = Math.hypot(t.x - s.player.x, t.z - s.player.z),
@@ -374,9 +378,24 @@ function hud() {
       (projected.visible || t === next);
     el.hidden = !visible;
     if (visible) {
-      el.style.left = `${Math.max(70, Math.min(innerWidth - 80, projected.x))}px`;
-      el.style.top = `${Math.max(165, Math.min(innerHeight - 220, projected.y))}px`;
-      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? ' · HOLD F' : ''}`;
+      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (expansionInteractionReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
+      const width = Math.min(330, el.textContent.length * 5.8 + 16);
+      const x = Math.max(width / 2 + 12, Math.min(innerWidth - width / 2 - 12, projected.x));
+      const originY = Math.max(165, Math.min(innerHeight - 220, projected.y));
+      const y =
+        [0, 28, -28, 56, -56, 84, -84]
+          .map((offset) => originY + offset)
+          .find(
+            (y) =>
+              y >= 165 &&
+              y <= innerHeight - 190 &&
+              !occupiedLabels.some(
+                (p) => Math.abs(p.x - x) < (p.width + width) / 2 + 6 && Math.abs(p.y - y) < 25
+              )
+          ) ?? originY;
+      occupiedLabels.push({ x, y, width });
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
     }
   }
   if (s.attack && s.attack !== lastAttack) audio.roar();

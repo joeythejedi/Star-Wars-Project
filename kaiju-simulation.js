@@ -1,3 +1,9 @@
+import {
+  frontierAnatomy,
+  frontierWeakPoints,
+  frontierReady,
+  frontierAttack,
+} from './kaiju-frontier.js';
 import { passiveHealing } from './hero-recovery.js';
 import { stepBrood } from './kaiju-minions.js';
 import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from './hero-traversal.js';
@@ -104,6 +110,7 @@ export function notice(s, text) {
 }
 const anatomicalTargets = {
   ...expansionAnatomy,
+  ...frontierAnatomy,
   gorog: {
     1: [
       [-13, 1.1, 5],
@@ -167,6 +174,8 @@ function positionTargets(s) {
   const yaw = s.beast.stationary ? 0 : s.bossYaw;
   s.targets.forEach((t, i) => {
     let [x, y, z] = anchors[i];
+    if (s.beast.id === 'drexl' && s.attack?.name === 'swoop')
+      y += Math.sin(Math.min(1, s.attack.age / s.attack.duration) * Math.PI) * 6;
     if (s.beast.id === 'rathtar' && s.attack?.name === 'roll') {
       const angle = -Math.PI * 4 * Math.min(1, s.attack.age / s.attack.duration),
         oldY = y - 5;
@@ -214,7 +223,7 @@ function startPhase(s) {
       hp: 80,
       done: false,
       armed: false,
-      name: p.mechanic === 'relay' ? `${p.target} ${i + 1}` : p.target,
+      name: ['relay', 'rune'].includes(p.mechanic) ? `${p.target} ${i + 1}` : p.target,
     };
   });
   positionTargets(s);
@@ -286,6 +295,7 @@ export function vulnerable(s) {
 // Local anatomical anchors match the procedural rigs. Saber windows lower a limb/root.
 const weakAnchors = {
   ...expansionWeakPoints,
+  ...frontierWeakPoints,
   gorog: [
     [0, 15.8, 7],
     [-13, 2.2, 4.8],
@@ -363,6 +373,7 @@ function bossLimit(s) {
 }
 export function targetReady(s, t) {
   if (t.done) return false;
+  if (!frontierReady(s, t)) return false;
   if (s.minions.includes(t)) return t.warning <= 0;
   const mechanic = currentPhase(s).mechanic;
   if (mechanic === 'icicle') return distance(t, s.boss) < 9;
@@ -374,7 +385,7 @@ export function targetReady(s, t) {
   if (mechanic === 'horn') return s.recovery > 0;
   if (mechanic === 'reveal') return distance(t, s.boss) < 11;
   if (mechanic === 'detonate') return t.armed && s.attack?.name === 'pull';
-  return ['shoot', 'cut'].includes(mechanic);
+  return ['shoot', 'cut', 'tongue-lock', 'rune'].includes(mechanic);
 }
 export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
   if (s.status !== 'playing' || s.transition || source !== currentPhase(s).role) return false;
@@ -452,6 +463,12 @@ export function mechanismHint(s) {
   return (
     {
       relay: 'Use the command relays in numbered order',
+      'tongue-lock': 'Shoot tongue nodes during the committed tongue lash',
+      rune: 'Shoot the next numbered rune during Sith-pulse recovery',
+      drain: 'Open a sluice during acid recovery',
+      ward: 'Seal a feeding ward during roar recovery',
+      ground: 'Use a harpoon during swoop recovery',
+      pressure: 'Use a pump during hydrojet recovery',
       overload: 'Use the transformer during tail recovery',
       seal: 'Use a bulkhead during roll recovery',
       vent: 'Open a plasma vent during INHALE',
@@ -543,6 +560,7 @@ function startAttack(s) {
     addHazard(s, 'circle', x, z, r, warning, 28, extra);
   const lane = (from, to, width, warning, extra = {}) =>
     addHazard(s, 'line', from.x, from.z, width, warning, 32, { end: to, ...extra });
+  frontierAttack(s, name, addHazard);
   switch (name) {
     case 'fist':
       circle(at.x, at.z, 4.5, 1.45, { parryable: true });
@@ -625,6 +643,7 @@ function startAttack(s) {
       });
       break;
     case 'roll':
+    case 'shield-ram':
     case 'charge':
     case 'burrow': {
       const dx = at.x - boss.x,
@@ -645,7 +664,13 @@ function startAttack(s) {
       lane(
         boss,
         end,
-        name === 'roll' ? s.beast.bodyRadius + 0.5 : name === 'burrow' ? 4 : 3.2,
+        name === 'roll'
+          ? s.beast.bodyRadius + 0.5
+          : name === 'burrow'
+            ? 4
+            : name === 'shield-ram'
+              ? 5.5
+              : 3.2,
         1.7,
         {
           duration: 0.8 * tempo,
@@ -899,7 +924,10 @@ export function stepKaiju(s, input, dt) {
         const dx = weak.x - p.x,
           dz = weak.z - p.z,
           planar = Math.hypot(dx, dz);
-        if (!vulnerable(s)) {
+        if (s.beast.id === 'terentatek') {
+          notice(s, 'FORCE RESISTANT · use primary weapons against this guardian');
+          canCast = false;
+        } else if (!vulnerable(s)) {
           notice(s, 'FORCE CHOKE · complete the phase counter and wait for the exposed weak point');
           canCast = false;
         } else if (Math.hypot(planar, weak.y - p.y - 1.4) > 18) {
@@ -959,12 +987,13 @@ export function stepKaiju(s, input, dt) {
     p.z *= limit / len;
   }
   if (
-    ['sarlacc', 'exogorth'].includes(s.beast.id) &&
+    ['sarlacc', 'exogorth', 'colo'].includes(s.beast.id) &&
     distance(p, s.boss) < s.beast.bodyRadius + 2
   ) {
-    const dx = p.x - s.boss.x,
-      dz = p.z - s.boss.z,
-      d = Math.hypot(dx, dz) || 1;
+    let dx = p.x - s.boss.x,
+      dz = p.z - s.boss.z;
+    if (Math.hypot(dx, dz) < 0.001) dz = 1;
+    const d = Math.hypot(dx, dz);
     p.x = s.boss.x + (dx / d) * (s.beast.bodyRadius + 2);
     p.z = s.boss.z + (dz / d) * (s.beast.bodyRadius + 2);
     hurt(s, 15);
@@ -976,7 +1005,17 @@ export function stepKaiju(s, input, dt) {
     a.age += dt;
     const progress = clamp((a.age / s.difficulty.tempo - 1.7) / 0.65, 0, 1);
     if (
-      ['charge', 'roll', 'burrow', 'leap', 'pounce', 'breach', 'decoys'].includes(a.name) &&
+      [
+        'charge',
+        'shield-ram',
+        'swoop',
+        'roll',
+        'burrow',
+        'leap',
+        'pounce',
+        'breach',
+        'decoys',
+      ].includes(a.name) &&
       !s.beast.stationary
     ) {
       s.boss.x = a.from.x + (a.to.x - a.from.x) * progress;

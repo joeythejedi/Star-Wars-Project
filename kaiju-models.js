@@ -1,4 +1,9 @@
 import {
+  frontierCreatureIds,
+  buildFrontierCreature,
+  animateFrontierCreature,
+} from './kaiju-frontier-models.js';
+import {
   expandedCreatureIds,
   buildExpandedCreature,
   animateExpandedCreature,
@@ -177,7 +182,26 @@ export function buildKaiju(beast, scene) {
     );
     return t;
   };
-  if (expandedCreatureIds.has(beast.id)) {
+  if (frontierCreatureIds.has(beast.id)) {
+    ({ head, jaw } = buildFrontierCreature(beast, {
+      body,
+      mats,
+      arms,
+      legs,
+      tails,
+      heads,
+      joint,
+      ellipsoid,
+      segment,
+      spike,
+      tube,
+      mouth,
+      eyes,
+      longArm,
+      footLeg,
+      hand,
+    }));
+  } else if (expandedCreatureIds.has(beast.id)) {
     ({ head, jaw } = buildExpandedCreature(beast, {
       body,
       mats,
@@ -604,7 +628,8 @@ export function animateKaiju(rig, state, dt) {
   const t = state.time,
     a = state.attack,
     recovery = state.recovery > 0,
-    moving = a && ['charge', 'burrow', 'leap', 'pounce', 'decoys'].includes(a.name);
+    moving =
+      a && ['charge', 'shield-ram', 'swoop', 'burrow', 'leap', 'pounce', 'decoys'].includes(a.name);
   rig.restraints.forEach(
     (cuff, i) =>
       (cuff.visible = state.phase === 0 || (state.phase === 1 && !state.targets[i]?.done))
@@ -630,7 +655,7 @@ export function animateKaiju(rig, state, dt) {
   const impact = a ? Math.max(0, 1 - Math.abs(a.age / state.difficulty.tempo - 1.8) * 4) : 0;
   rig.body.position.y =
     Math.sin(t * 1.1) * 0.12 +
-    (moving && ['leap', 'pounce', 'decoys'].includes(a.name)
+    (moving && ['leap', 'pounce', 'decoys', 'swoop'].includes(a.name)
       ? Math.sin(Math.min(1, a.age / a.duration) * Math.PI) * 6
       : 0);
   if (a?.name === 'burrow')
@@ -702,6 +727,7 @@ export function animateKaiju(rig, state, dt) {
         : Math.sin(t * 0.8) * 0.035;
   });
   animateExpandedCreature(rig, state, dt);
+  animateFrontierCreature(rig, state);
   if (rig.jaw)
     rig.jaw.scale.y = 1 + (recovery || a?.name === 'pull' ? 0.35 : Math.sin(t * 2) * 0.05);
 }

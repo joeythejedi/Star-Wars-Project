@@ -649,6 +649,8 @@ export function createKaijuWorld(canvas, state) {
       );
       ring.rotation.x = -Math.PI / 2;
     }
+    if (active && h.tongue)
+      rod(hazards, material('#ae6269'), [h.x, 2.5, h.z], [h.end.x, 1.3, h.end.z], 0.28);
     if (active && h.tentacle) {
       rod(hazards, material(state.beast.color), [h.x, 0.45, h.z], [h.end.x, 0.45, h.end.z], 0.35);
     }
