@@ -1,3 +1,4 @@
+import { createWildsSetpieces } from './kaiju-wilds-world.js';
 import { createFrontierSetpieces } from './kaiju-frontier-world.js';
 import { createExpansionSetpieces } from './kaiju-expansion-setpieces.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -6,6 +7,7 @@ import { currentPhase, weakPoint } from './kaiju-simulation.js';
 export function createKaijuSetpieces(scene, state) {
   const expansion = createExpansionSetpieces(scene, state);
   const frontier = createFrontierSetpieces(scene, state);
+  const wilds = createWildsSetpieces(scene, state);
   const root = new THREE.Group();
   scene.add(root);
   const metal = material('#57616a', { metalness: 0.6 }),
@@ -77,6 +79,7 @@ export function createKaijuSetpieces(scene, state) {
     update(dt) {
       expansion.update(dt);
       frontier.update(dt);
+      wilds.update(dt);
       const activeScars = new Set(state.scars.map((s) => s.id));
       for (const [id, mesh] of scars)
         if (!activeScars.has(id)) {

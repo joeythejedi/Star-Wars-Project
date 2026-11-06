@@ -1,4 +1,9 @@
 import {
+  wildsCreatureIds,
+  buildWildsCreature,
+  animateWildsCreature,
+} from './kaiju-wilds-models.js';
+import {
   frontierCreatureIds,
   buildFrontierCreature,
   animateFrontierCreature,
@@ -182,7 +187,26 @@ export function buildKaiju(beast, scene) {
     );
     return t;
   };
-  if (frontierCreatureIds.has(beast.id)) {
+  if (wildsCreatureIds.has(beast.id)) {
+    ({ head, jaw } = buildWildsCreature(beast, {
+      body,
+      mats,
+      arms,
+      legs,
+      tails,
+      heads,
+      joint,
+      ellipsoid,
+      segment,
+      spike,
+      tube,
+      mouth,
+      eyes,
+      longArm,
+      footLeg,
+      hand,
+    }));
+  } else if (frontierCreatureIds.has(beast.id)) {
     ({ head, jaw } = buildFrontierCreature(beast, {
       body,
       mats,
@@ -728,6 +752,7 @@ export function animateKaiju(rig, state, dt) {
   });
   animateExpandedCreature(rig, state, dt);
   animateFrontierCreature(rig, state);
+  animateWildsCreature(rig, state);
   if (rig.jaw)
     rig.jaw.scale.y = 1 + (recovery || a?.name === 'pull' ? 0.35 : Math.sin(t * 2) * 0.05);
 }

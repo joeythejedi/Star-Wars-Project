@@ -1,3 +1,4 @@
+import { wildsKaijus } from './kaiju-wilds.js';
 import { frontierKaijus } from './kaiju-frontier.js';
 import { expandedKaijus } from './kaiju-expansion.js';
 // Encounter scripts are authored independently: mechanics unlock damage, not HP thresholds.
@@ -467,6 +468,7 @@ export const kaijus = [
   },
   ...expandedKaijus,
   ...frontierKaijus,
+  ...wildsKaijus,
 ];
 export const kaijuDifficulties = {
   training: { name: 'Training', damage: 0.45, health: 0.7, tempo: 1.2, parry: 0.65 },

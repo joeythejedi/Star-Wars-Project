@@ -299,6 +299,9 @@ function hud() {
   $('phase-hint').textContent = p.instruction;
   $('counter-progress').textContent =
     `${s.completed}/${p.count} counters · ${vulnerable(s) ? 'WEAK POINT EXPOSED' : s.completed >= p.count ? 'Wait for attack recovery' : p.target}`;
+  if (s.powerLink)
+    $('counter-progress').textContent +=
+      ` · LINK ${Math.max(0, s.powerLink.expires - s.phaseTime).toFixed(1)}s`;
   [...$('phase-track').children].forEach(
     (el, i) => (el.className = i < s.phase ? 'done' : i === s.phase ? 'active' : '')
   );
@@ -358,7 +361,10 @@ function hud() {
   const next = s.targets
     .filter(
       (t) =>
-        !t.done && (!['relay', 'rune'].includes(p.mechanic) || t === s.targets.find((n) => !n.done))
+        !t.done &&
+        (p.mechanic !== 'circuit' || (!t.armed && expansionInteractionReady(s, t))) &&
+        (!['relay', 'rune', 'beacon', 'bell'].includes(p.mechanic) ||
+          t === s.targets.find((n) => !n.done))
     )
     .sort(
       (a, b) =>

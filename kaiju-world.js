@@ -587,7 +587,7 @@ export function createKaijuWorld(canvas, state) {
   function drawHazard(h) {
     const active = h.age >= h.warning,
       color = active
-        ? h.gravity
+        ? h.gravity || h.energyDrain
           ? '#bb91f5'
           : h.water
             ? '#85deef'
@@ -649,6 +649,10 @@ export function createKaijuWorld(canvas, state) {
       );
       ring.rotation.x = -Math.PI / 2;
     }
+    if (active && h.web)
+      rod(hazards, material('#d1d5d0'), [h.x, 4, h.z], [h.end.x, 1, h.end.z], 0.12);
+    if (active && h.timber)
+      rod(hazards, material('#71563c'), [h.x, 9, h.z], [h.end.x, 1, h.end.z], 0.8);
     if (active && h.tongue)
       rod(hazards, material('#ae6269'), [h.x, 2.5, h.z], [h.end.x, 1.3, h.end.z], 0.28);
     if (active && h.tentacle) {

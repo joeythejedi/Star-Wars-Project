@@ -1,3 +1,4 @@
+import { wildsInteractions, wildsReady } from './kaiju-wilds.js';
 import { frontierInteractions, frontierReady } from './kaiju-frontier.js';
 const phase = (name, role, mechanic, count, instruction, attacks, extra = {}) => ({
   name,
@@ -307,8 +308,10 @@ export const expansionInteractionMechanics = [
   'seal',
   'vent',
   ...frontierInteractions,
+  ...wildsInteractions,
 ];
 export function expansionInteractionReady(s, target) {
+  if (wildsInteractions.includes(s.beast.phases[s.phase].mechanic)) return wildsReady(s, target);
   if (frontierInteractions.includes(s.beast.phases[s.phase].mechanic))
     return frontierReady(s, target);
   const m = s.beast.phases[s.phase].mechanic;

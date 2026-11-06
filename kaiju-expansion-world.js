@@ -1,7 +1,9 @@
+import { buildWildsArena, buildWildsProp } from './kaiju-wilds-world.js';
 import { buildFrontierArena, buildFrontierProp } from './kaiju-frontier-world.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 const biomes = new Set(['scrapyard', 'cargo', 'maelstrom', 'canyon', 'sanctuary']);
 export function buildExpansionArena(beast, parent) {
+  if (buildWildsArena(beast, parent)) return true;
   if (buildFrontierArena(beast, parent)) return true;
   if (!biomes.has(beast.biome)) return false;
   const r = beast.radius,
@@ -199,6 +201,7 @@ export function buildExpansionArena(beast, parent) {
   return true;
 }
 export function buildExpansionProp(state, target, group, { steel, glow, stone, rod, surface }) {
+  if (buildWildsProp(state, target, group)) return true;
   if (buildFrontierProp(state, target, group)) return true;
   const m = state.beast.phases[state.phase].mechanic;
   if (m === 'shatter') {

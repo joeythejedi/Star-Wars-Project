@@ -25,7 +25,7 @@ const live = (id) => {
 };
 test('five additions append after the original fifteen, each with its own arena and counter sequence', () => {
   assert.deepEqual(
-    kaijus.slice(-5).map((k) => k.id),
+    kaijus.slice(15, 20).map((k) => k.id),
     ['oggdo', 'terentatek', 'drexl', 'colo', 'fambaa']
   );
   assert.equal(new Set(frontierKaijus.map((k) => k.biome)).size, 5);

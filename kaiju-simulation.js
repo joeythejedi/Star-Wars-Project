@@ -1,4 +1,13 @@
 import {
+  wildsAnatomy,
+  wildsWeakPoints,
+  wildsReady,
+  wildsAttack,
+  prepareWildsProps,
+  stepWilds,
+  wildsInteraction,
+} from './kaiju-wilds.js';
+import {
   frontierAnatomy,
   frontierWeakPoints,
   frontierReady,
@@ -111,6 +120,7 @@ export function notice(s, text) {
 const anatomicalTargets = {
   ...expansionAnatomy,
   ...frontierAnatomy,
+  ...wildsAnatomy,
   gorog: {
     1: [
       [-13, 1.1, 5],
@@ -223,10 +233,13 @@ function startPhase(s) {
       hp: 80,
       done: false,
       armed: false,
-      name: ['relay', 'rune'].includes(p.mechanic) ? `${p.target} ${i + 1}` : p.target,
+      name: ['relay', 'rune', 'beacon', 'bell'].includes(p.mechanic)
+        ? `${p.target} ${i + 1}`
+        : p.target,
     };
   });
   positionTargets(s);
+  prepareWildsProps(s);
   if (p.mechanic === 'gate') Object.assign(s.targets[0], { x: 20, z: 12, y: 1.2 });
   s.player.invulnerable = 3;
   s.player.jumps = 0;
@@ -296,6 +309,7 @@ export function vulnerable(s) {
 const weakAnchors = {
   ...expansionWeakPoints,
   ...frontierWeakPoints,
+  ...wildsWeakPoints,
   gorog: [
     [0, 15.8, 7],
     [-13, 2.2, 4.8],
@@ -373,8 +387,8 @@ function bossLimit(s) {
 }
 export function targetReady(s, t) {
   if (t.done) return false;
-  if (!frontierReady(s, t)) return false;
   if (s.minions.includes(t)) return t.warning <= 0;
+  if (!frontierReady(s, t) || !wildsReady(s, t)) return false;
   const mechanic = currentPhase(s).mechanic;
   if (mechanic === 'icicle') return distance(t, s.boss) < 9;
   if (mechanic === 'cut' && s.beast.id === 'rathtar')
@@ -385,7 +399,16 @@ export function targetReady(s, t) {
   if (mechanic === 'horn') return s.recovery > 0;
   if (mechanic === 'reveal') return distance(t, s.boss) < 11;
   if (mechanic === 'detonate') return t.armed && s.attack?.name === 'pull';
-  return ['shoot', 'cut', 'tongue-lock', 'rune'].includes(mechanic);
+  return [
+    'shoot',
+    'cut',
+    'tongue-lock',
+    'rune',
+    'web-anchor',
+    'carapace',
+    'bell',
+    'capacitor',
+  ].includes(mechanic);
 }
 export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
   if (s.status !== 'playing' || s.transition || source !== currentPhase(s).role) return false;
@@ -463,6 +486,15 @@ export function mechanismHint(s) {
   return (
     {
       relay: 'Use the command relays in numbered order',
+      'web-anchor': 'Shoot the silk anchors during a web cast',
+      beacon: 'Use the next numbered beacon during sonic-hiss recovery',
+      steam: 'Use a cooling pump during mud-volley recovery',
+      gantry: 'Use a gantry winch during timber-slam recovery',
+      bell: 'Shoot the next log bell during boulder-roar recovery',
+      carapace: 'Shoot dorsal plates while the brood mother moults',
+      fumigate: 'Use a vent during the spore roar',
+      capacitor: 'Shoot charge blisters during ion-bloom recovery',
+      circuit: 'Hold F at matching A/B feeder pairs before they reconnect',
       'tongue-lock': 'Shoot tongue nodes during the committed tongue lash',
       rune: 'Shoot the next numbered rune during Sith-pulse recovery',
       drain: 'Open a sluice during acid recovery',
@@ -561,6 +593,7 @@ function startAttack(s) {
   const lane = (from, to, width, warning, extra = {}) =>
     addHazard(s, 'line', from.x, from.z, width, warning, 32, { end: to, ...extra });
   frontierAttack(s, name, addHazard);
+  wildsAttack(s, name, addHazard);
   switch (name) {
     case 'fist':
       circle(at.x, at.z, 4.5, 1.45, { parryable: true });
@@ -816,7 +849,14 @@ function stepHazards(s, dt) {
               )
             ) < h.spread
           : d <= h.radius && d >= (h.inner || 0);
-    if (within && !h.decoy && !(h.jumpable && p.y > 0.9)) hurt(s, h.damage, h.parryable);
+    if (within && !h.decoy && !(h.jumpable && p.y > 0.9)) {
+      const before = activeHealth(s).hp;
+      hurt(s, h.damage, h.parryable);
+      if (h.energyDrain && !h.drained && activeHealth(s).hp < before) {
+        activeHealth(s).energy = Math.max(0, activeHealth(s).energy - h.energyDrain);
+        h.drained = true;
+      }
+    }
   }
   s.hazards = s.hazards.filter((h) => h.age < h.warning + h.duration);
 }
@@ -832,6 +872,7 @@ export function stepKaiju(s, input, dt) {
     return;
   }
   s.phaseTime += dt;
+  stepWilds(s, notice);
   s.holdingF = !!input.interact;
   const p = s.player,
     phase = currentPhase(s),
@@ -880,7 +921,8 @@ export function stepKaiju(s, input, dt) {
               ? 'MINE ARMED · bait a charge through it'
               : 'FUEL ARMED · shoot during INHALE'
           );
-        } else completeTarget(s, interactable);
+        } else if (!wildsInteraction(s, interactable, completeTarget, notice))
+          completeTarget(s, interactable);
         s.interaction = null;
       }
     } else s.interaction = null;

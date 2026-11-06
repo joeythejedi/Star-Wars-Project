@@ -1,4 +1,4 @@
-export const broodEncounters = new Set(['acklay', 'rathtar']);
+export const broodEncounters = new Set(['acklay', 'rathtar', 'klorslug', 'mynock']);
 export function stepBrood(s, dt, hurt, notice) {
   if (!broodEncounters.has(s.beast.id) || s.status !== 'playing' || s.transition) return;
   s.broodClock -= dt;
@@ -13,7 +13,12 @@ export function stepBrood(s, dt, hurt, notice) {
         y: 0.9,
         radius: 1,
         hp: 50,
-        name: s.beast.id === 'acklay' ? 'Acklay hatchling' : 'Rathtar hatchling',
+        name: {
+          acklay: 'Acklay hatchling',
+          rathtar: 'Rathtar hatchling',
+          klorslug: 'K’lor’slug hatchling',
+          mynock: 'Mynock fledgling',
+        }[s.beast.id],
         warning: 2.5,
         windup: 0,
         cooldown: 1.5,
