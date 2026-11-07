@@ -191,7 +191,9 @@ export function animateAttack(rig, s) {
   } else if (kind === 'travel') {
     rig.body.rotation.x += a.name === 'roll' ? 0 : -lift * 0.2 + b.strike * b.weight * 0.16;
     rig.legs.forEach((leg, i) => {
-      leg.rotation.x += Math.sin(a.age * 16 + i * 2) * 0.5 * b.weight;
+      leg.rotation.x -= lift * 0.14;
+      if (['burrow', 'swoop', 'breach', 'leap', 'pounce'].includes(a.name))
+        leg.rotation.x += Math.sin(Math.min(1, a.age / a.duration) * Math.PI) * 0.25;
     });
     if (['swoop', 'breach', 'leap', 'pounce'].includes(a.name))
       rig.arms.forEach((arm, i) => {

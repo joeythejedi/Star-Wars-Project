@@ -66,23 +66,27 @@ export function buildBackgroundFauna(scene, profile, scale = 1) {
     o.userData.noCombatCollision = true;
     o.userData.noMovementCollision = true;
   });
+  let flight = 0,
+    flap = 0;
   return {
     root,
     body,
     legs,
-    animate({ time, phase, moving, mood }) {
+    animate({ time, phase, moving, mood, dt = 0.016 }) {
       const alarm = mood === 'fleeing';
       head.rotation.y = Math.sin(time * 0.7) * 0.16;
       head.rotation.x = !moving && !alarm ? Math.sin(time * 1.2) * 0.16 : 0;
       tail.rotation.y = Math.sin(time * 2.2) * 0.22;
       if (glider) {
-        body.position.y = alarm ? 0.8 + Math.sin(time * 4) * 0.1 : moving ? 0.2 : 0;
-        wings.forEach(
-          (w, i) => (w.rotation.z = (i === 0 ? -1 : 1) * Math.sin(time * (alarm ? 9 : 3)) * 0.25)
-        );
+        flight = THREE.MathUtils.damp(flight, alarm ? 1 : 0, 5, dt);
+        flap += dt * (3 + flight * 6);
+        body.position.y =
+          flight * 0.8 + (1 - flight) * (moving ? 0.2 : 0) + Math.sin(time * 4) * flight * 0.1;
+        wings.forEach((w, i) => (w.rotation.z = (i === 0 ? -1 : 1) * Math.sin(flap) * 0.25));
       } else body.position.y = moving ? Math.abs(Math.sin(phase)) * (hound ? 0.045 : 0.16) : 0;
     },
     resetAnimation() {
+      flight = flap = 0;
       head.rotation.set(0, 0, 0);
       tail.rotation.set(0, 0, 0);
       body.position.y = 0;

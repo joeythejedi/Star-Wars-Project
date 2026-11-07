@@ -1,3 +1,7 @@
+import { heroes } from './frontlines-heroes.js';
+import { poseCharacterDefeat } from './character-defeat-motion.js';
+import { characterAbilityGesture } from './character-presentation.js';
+import { animateLocomotion } from './frontlines-motion.js';
 import { finishCombatMotion, resetCombatMotion } from './combat-motion.js';
 import { buildQueenGuard, animateQueenGuard } from './kaiju-queen-world.js';
 import { buildInteractionProp, updateInteractionProp } from './kaiju-interaction-props.js';
@@ -662,13 +666,35 @@ export function createKaijuWorld(canvas, state) {
     const grip = state.effects.find((e) => e.type === 'choke' && e.phase === state.phase);
     if (currentHero(state) === 'vader' && grip && state.status === 'playing')
       player.chokeUntil = state.time + grip.life;
-    animateActor(
-      player,
-      state.time,
-      Math.min(1, moved / 7),
-      state.player.shot > 0 ? 0.8 : 0,
-      state.player.guarding
-    );
+    const cooldown = state.team[role].cooldown;
+    if (cooldown > (player.lastAbilityCooldown || 0) + 0.1 && !state.holdingF)
+      characterAbilityGesture(player, state.time, 1.1);
+    player.lastAbilityCooldown = cooldown;
+    const primaryDuration =
+      player.kind === 'vizsla' && state.player.blasterMode
+        ? 0.23
+        : heroes[player.kind].swing || 0.35;
+    const primaryPose = Math.min(1, state.player.shot / primaryDuration);
+    animateActor(player, state.time, Math.min(1, moved / 7), primaryPose, state.player.guarding);
+    player.presentationControls = {
+      ...player.presentationControls,
+      working: state.holdingF,
+      interacting: !!state.interaction,
+      floorAt: () => 0,
+    };
+    animateLocomotion(player, dt, {
+      moving: Math.min(1, moved / 7),
+      sprinting: state.player.dodge > 0,
+      vertical: state.player.vy,
+      grounded: state.player.y === 0,
+      landing: player.wasAirborne && state.player.y === 0,
+      yaw: player.root.rotation.y,
+    });
+    if (state.player.dodge > 0)
+      player.body.rotation.z += Math.sin((state.player.dodge / 0.35) * Math.PI) * 0.25;
+    player.wasAirborne = state.player.y > 0;
+    companion.presentationControls = { grounded: true, floorAt: () => 0 };
+    companion.artAirborne = false;
     const goal = new THREE.Vector3(state.support.x, 0, state.support.z);
     const before = companion.root.position.clone();
     companion.root.position.lerp(goal, Math.min(1, dt * 2));
@@ -677,12 +703,17 @@ export function createKaijuWorld(canvas, state) {
         state.boss.x - companion.root.position.x,
         state.boss.z - companion.root.position.z
       ) + Math.PI;
+    const supportDuration = heroes[companion.kind].swing || 0.35;
+    if (state.supportHits > (companion.lastSupportHits ?? state.supportHits))
+      companion.supportShot = supportDuration;
+    else companion.supportShot = Math.max(0, (companion.supportShot || 0) - dt);
+    const supportPose = Math.min(1, companion.supportShot / supportDuration);
     animateActor(
       companion,
       state.time + 1,
       Math.min(1, before.distanceTo(companion.root.position) / Math.max(dt, 0.001) / 7),
-      state.time % 2 < 0.25 ? 0.5 : 0,
-      true
+      supportPose,
+      supportPose <= 0
     );
     if (state.transition > 0 || state.status === 'briefing' || state.status === 'won') {
       const kind = state.status === 'won' ? 'victory' : 'arrival';
@@ -699,10 +730,12 @@ export function createKaijuWorld(canvas, state) {
       if (dancing) resetCombatMotion(actor);
       else
         finishCombatMotion(actor, state.time, {
-          attack: state.player.shot / 0.3,
-          guard: state.player.guarding,
-          working: state.holdingF,
+          attack: actor === player ? primaryPose : supportPose,
+          guard: actor === player ? state.player.guarding : supportPose <= 0,
+          working: actor === player && state.holdingF,
         });
+      actor.lastSupportHits = state.supportHits;
+      if (state.status === 'lost' && actor === player) poseCharacterDefeat(actor, dt);
       updateCharacterSkin(actor);
     }
     propMeshes.forEach((p, i) => {

@@ -1,3 +1,4 @@
+import { finishCharacterPresentation } from './character-presentation.js';
 import { THREE } from './frontlines-primitives.js';
 
 // Bake the authored joint geometry into material-batched, bone-weighted meshes.
@@ -185,6 +186,7 @@ export function installCharacterSkin(actor) {
   actor.skin = { skeleton, meshes, links };
 }
 export function updateCharacterSkin(actor) {
+  finishCharacterPresentation(actor);
   if (!actor.skin) return;
   for (const { node, bone, basis } of actor.skin.links) {
     if (basis) {

@@ -49,6 +49,7 @@ export function clearCharacterDance(actor) {
     joint.rotation.copy(base.rotation);
   }
   states.delete(actor);
+  actor.performanceActive = false;
 }
 export function poseCharacterDance(actor, hero, kind, seconds) {
   const clip = characterDances[hero]?.[kind];
@@ -59,6 +60,7 @@ export function poseCharacterDance(actor, hero, kind, seconds) {
     state = { ...capture(actor), hero, kind };
     states.set(actor, state);
   }
+  actor.performanceActive = true;
   // Reconstruct every sampled frame from the captured pose, never from last frame's offsets.
   for (const [joint, base] of state.base) {
     joint.position.copy(base.position);

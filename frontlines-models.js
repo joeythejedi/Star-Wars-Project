@@ -1,3 +1,4 @@
+import { markCloth } from './character-secondary-motion.js';
 import { dressCloneWarsHero } from './clone-wars-models.js';
 import { dressTarfful } from './tarfful-model.js';
 import { dressVader } from './vader-model.js';
@@ -256,6 +257,7 @@ export function buildHero(kind, scene) {
         [side * 0.26, 1.02, 0.08]
       );
       kama.rotation.y = side * 0.35;
+      markCloth(kama, 'kama');
     }
   } else if (plo) {
     const orange = wornMaterial('#b98048'),
@@ -727,6 +729,7 @@ export function buildHero(kind, scene) {
       [0, 1.6, 0.24]
     );
     cape.rotation.x = -0.08;
+    markCloth(cape);
   }
   if (obiwan)
     for (const arm of arms) {

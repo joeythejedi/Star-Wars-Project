@@ -1,3 +1,4 @@
+import { finishCombatMotion } from './combat-motion.js';
 import { kaijus } from './kaiju-content.js';
 import { createStationHologram, animateStationHologram } from './station-holograms.js';
 import { clearCharacterDance, performanceDurations } from './character-dances.js';
@@ -368,7 +369,10 @@ export function createHubWorld(canvas, side, hero, onNear) {
     planet.rotation.y += dt * 0.008;
     if (flight) {
       flight.time += dt;
-      const t = Math.min(1, flight.time / 1.6);
+      const phase = Math.min(1, flight.time / 1.6);
+      const t = phase * phase * (3 - 2 * phase);
+      craft.rotation.z = Math.sin(phase * Math.PI) * 0.055 * (flight.arriving ? -1 : 1);
+      craft.rotation.x = -Math.sin(phase * Math.PI) * 0.07;
       craft.position.z = flight.arriving ? -48 + t * 28 : -20 - t * 45;
       craft.position.y = flight.arriving ? 5 - t * 4 : 1 + t * 7;
       if (t === 1) {
@@ -425,11 +429,19 @@ export function createHubWorld(canvas, side, hero, onNear) {
         actor.head && (actor.head.rotation.x = 0);
       }
     }
+    if (!result) finishCombatMotion(actor, time);
+    actor.presentationControls = {
+      grounded: true,
+      working: blocked,
+      unarmed: true,
+      floorAt: () => 0,
+    };
     updateCharacterSkin(actor);
     for (const c of crew) {
       animateActor(c.unit, time, 0);
       c.unit.head && (c.unit.head.rotation.y = Math.sin(time * 0.4 + c.z) * 0.13);
       c.marker.material.opacity = 0.25 + 0.12 * (1 + Math.sin(time * 1.8 + c.x));
+      finishCombatMotion(c.unit, time);
       updateCharacterSkin(c.unit);
     }
     for (const s of stations) {

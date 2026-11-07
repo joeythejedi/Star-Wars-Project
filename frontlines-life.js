@@ -1,3 +1,4 @@
+import { finishAmbientMotion, resetAmbientMotion } from './ambient-motion.js';
 import { ambientResident, backgroundPoint } from './ambient-populations.js';
 import { residentShape, residentSkin, dressResident } from './ambient-resident-models.js';
 import { holdPrompt } from './interaction-prompt.js';
@@ -424,6 +425,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       c.body.position.y = 0;
       c.body.rotation.x = 0;
       c.resetAnimation?.();
+      resetAmbientMotion(c);
       c.mood = 'idle';
       c.evacuating = c.evacuated = false;
       c.evacuationAttempts = 0;
@@ -498,7 +500,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         if (safeFor(c, p.x + direction.x * step, p.z)) p.x += direction.x * step;
         if (safeFor(c, p.x, p.z + direction.z * step)) p.z += direction.z * step;
         c.root.rotation.y = Math.atan2(-direction.x, -direction.z);
-        c.phase += dt * (c.mood === 'fleeing' ? 14 : 5);
+        c.phase += p.distanceTo(before) * 4.8;
         c.legs.forEach((leg, i) => (leg.rotation.x = Math.sin(c.phase + (i % 2) * Math.PI) * 0.48));
         moving = p.distanceToSquared(before) >= 0.000001;
         c.stuck = !moving ? c.stuck + dt : 0;
@@ -525,6 +527,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
             ? Math.sin(clock * 1.4 + c.phase) * 0.12
             : 0;
       c.body.position.y = c.mood === 'hiding' ? -0.16 : 0;
+      if (!moving) c.legs.forEach((leg) => (leg.rotation.x = 0));
       c.animate?.({
         time: clock,
         phase: c.phase,
@@ -532,6 +535,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         mood: c.mood,
         dt,
       });
+      finishAmbientMotion(c, dt);
       c.collider.x = p.x;
       c.collider.z = p.z;
     }

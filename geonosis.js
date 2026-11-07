@@ -1,3 +1,5 @@
+import { poseCharacterDefeat, fadeDefeatedCharacter } from './character-defeat-motion.js';
+import { characterAbilityGesture } from './character-presentation.js';
 import { finishCombatMotion } from './combat-motion.js';
 import { createStoryMedicalPacks } from './story-medical-packs.js';
 import { passiveHealing, regenerationDelay } from './hero-recovery.js';
@@ -2888,6 +2890,7 @@ function boot({
     energy -= profile.cost;
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown * shipBonuses.cooldown;
+    characterAbilityGesture(actor, time, 1.1);
     const origin = actor.root.position.clone();
     if (cloneWarsAbilities.activate(hero)) return;
     if (hero === 'tarfful') {
@@ -3374,16 +3377,21 @@ function boot({
       recoverInactiveEnemy(enemy, dt);
       if (enemy.dead) {
         if (enemy.objectiveBoss && mission.boss) {
-          enemy.body.rotation.x = 0.6;
+          poseCharacterDefeat(enemy, dt, true);
           enemy.defending = false;
           continue;
         }
         enemy.deathTime -= dt;
-        enemy.root.rotation.z = THREE.MathUtils.lerp(enemy.root.rotation.z, 1.5, dt * 5);
+        poseCharacterDefeat(enemy, dt, false);
         if (terrain.floorAt(enemy.root.position.x, enemy.root.position.z) === null) {
           enemy.fallVelocity -= dt * 19;
           enemy.root.position.y += enemy.fallVelocity * dt;
-        } else enemy.root.position.y -= dt * 0.4;
+        } else
+          enemy.root.position.y = Math.max(
+            terrain.floorAt(enemy.root.position.x, enemy.root.position.z),
+            enemy.root.position.y - dt * 2
+          );
+        fadeDefeatedCharacter(enemy, enemy.deathTime);
         if (enemy.deathTime <= 0) enemy.root.visible = false;
         continue;
       }
@@ -4609,6 +4617,10 @@ function boot({
     }
     applyCombatPose(actor, attack / (currentStrike?.duration || 0.38), aiming && attack <= 0.05);
     saber.pose(actor, attack, currentStrike, aiming && !working && attack <= 0.05);
+    actor.presentationControls ||= {};
+    actor.presentationControls.working = working;
+    actor.presentationControls.interacting =
+      working && !bossBattle && $('prompt').textContent.includes('Hold F');
     animateLocomotion(actor, dt, {
       moving: working ? 0 : moving,
       sprinting,
@@ -5093,8 +5105,13 @@ function boot({
       ...squad.members,
       ...squadOperation.captives.filter((c) => !c.joined),
       ...(squadOperation.escort ? [squadOperation.escort] : []),
-    ])
+    ]) {
+      unit.presentationControls ||= {};
+      unit.presentationControls.floorAt = terrain.floorAt;
+      if ((state === 'won' && unit.dead) || (state === 'lost' && unit === actor))
+        poseCharacterDefeat(unit, realDt, !!unit.objectiveBoss && !!mission.boss);
       updateCharacterSkin(unit);
+    }
     squadOperation.afterBattle(realDt, missionEnding.active);
     missionEnding.update(realDt);
     moments.presentation(state !== 'paused');

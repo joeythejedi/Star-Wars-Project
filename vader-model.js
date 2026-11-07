@@ -1,3 +1,4 @@
+import { markCloth } from './character-secondary-motion.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
 export function dressVader(kind, head, body, arms) {
@@ -47,5 +48,6 @@ export function dressVader(kind, head, body, arms) {
     0.15
   );
   cape.rotation.y = -Math.PI / 2;
+  markCloth(cape);
   box(body, armor, [0.56, 0.12, 0.38], [0, 1.09, 0]);
 }

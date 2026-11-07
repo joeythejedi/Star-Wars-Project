@@ -1,3 +1,4 @@
+import { hasFloatJump } from './hero-traversal.js';
 import { THREE } from './frontlines-primitives.js';
 export function animateLocomotion(
   actor,
@@ -5,6 +6,8 @@ export function animateLocomotion(
   { moving, sprinting, vertical, grounded, landing, yaw }
 ) {
   actor.artAirborne = !grounded;
+  actor.presentationControls ||= {};
+  Object.assign(actor.presentationControls, { grounded });
   const pose = (actor.motionPose ||= { lean: 0, turn: 0, yaw, landing: 0 });
   const turn = Math.atan2(Math.sin(yaw - pose.yaw), Math.cos(yaw - pose.yaw));
   pose.yaw = yaw;
@@ -18,13 +21,31 @@ export function animateLocomotion(
   pose.landing = landing ? 0.24 : Math.max(0, pose.landing - dt);
   const compression = Math.sin((pose.landing / 0.24) * Math.PI) * 0.16;
   actor.body.position.y -= compression;
-  actor.body.rotation.x = pose.lean;
+  actor.body.rotation.x += pose.lean;
   actor.body.rotation.z -= pose.turn * 0.035;
   if (grounded) {
     actor.knees?.forEach((knee) => (knee.rotation.x += compression * 2));
   } else if (actor.flipElapsed == null) {
     actor.knees?.forEach((knee, i) => (knee.rotation.x = vertical > 0 ? 0.85 : 0.35 + i * 0.15));
-    actor.legs.forEach((leg, i) => (leg.rotation.x = vertical > 0 ? (i % 2 ? -0.4 : -0.8) : 0.12));
+    const floating = hasFloatJump(actor.kind);
+    actor.legs.forEach(
+      (leg, i) =>
+        (leg.rotation.x = floating
+          ? vertical > 0
+            ? -0.25
+            : 0.08
+          : vertical > 0
+            ? i % 2
+              ? -0.4
+              : -0.8
+            : 0.12)
+    );
+    if (floating) actor.knees?.forEach((k) => (k.rotation.x = vertical > 0 ? 0.4 : 0.18));
+    actor.body.rotation.x += floating ? -0.025 : vertical > 0 ? -0.08 : 0.07;
+    if (!actor.presentationMotion?.attack && !actor.presentationMotion?.guard)
+      actor.arms.forEach(
+        (arm, i) => (arm.rotation.z += (i % 2 ? 1 : -1) * (floating ? 0.15 : 0.28))
+      );
   }
 }
 export function applyCombatPose(actor, attacking, guarding) {

@@ -1,3 +1,4 @@
+import { sampleKaijuWeight, applyKaijuWeight } from './kaiju-weight.js';
 import { buildQueenCreature, animateQueen } from './kaiju-queen-world.js';
 import { registerArm, resetAttackJoints, animateAttack } from './kaiju-choreography.js';
 import {
@@ -668,12 +669,14 @@ export function buildKaiju(beast, scene) {
     horns,
     harness,
     surfaces: mats,
+    restScale: body.scale.clone(),
   };
 }
 export function animateKaiju(rig, state, dt) {
   resetAttackJoints(rig);
   rig.body.rotation.y = 0;
-  rig.body.scale.x = rig.beast.id === 'gorog' ? 29 / 12 : rig.beast.id === 'wampa' ? 8 / 12 : 1;
+  rig.body.scale.copy(rig.restScale);
+  const weight = sampleKaijuWeight(rig, state, dt);
   rig.defeatTime = state.status === 'won' ? (rig.defeatTime || 0) + dt : 0;
   const t = state.time,
     a = state.attack,
@@ -698,7 +701,7 @@ export function animateKaiju(rig, state, dt) {
     Math.sin(target - rig.root.rotation.y),
     Math.cos(target - rig.root.rotation.y)
   );
-  rig.root.rotation.y += delta * (1 - Math.exp(-dt * 3.5));
+  rig.root.rotation.y += delta * (1 - Math.exp(-dt * (rig.beast.height > 20 ? 2.8 : 4)));
   rig.body.position.y =
     Math.sin(t * 1.1) * 0.12 +
     (moving && ['leap', 'pounce', 'decoys', 'swoop'].includes(a.name)
@@ -750,7 +753,10 @@ export function animateKaiju(rig, state, dt) {
     arm.rotation.z = a?.name === 'sweep' ? Math.sin(a.age * 3) * 0.7 : Math.sin(t + i) * 0.035;
   });
   rig.legs.forEach((leg, i) => {
-    leg.rotation.x = moving ? Math.sin(t * 10 + i * 2) * 0.5 : Math.sin(t * 1.4 + i) * 0.025;
+    leg.rotation.x =
+      moving && weight.speed > 0.15
+        ? Math.sin(weight.phase + i * 2) * 0.5
+        : Math.sin(t * 1.4 + i) * 0.025;
     if (state.status !== 'won')
       leg.rotation.z = a?.name === 'leg-stab' ? Math.sin(a.age * 5 + i) * 0.18 : 0;
   });
@@ -782,5 +788,6 @@ export function animateKaiju(rig, state, dt) {
       recovery || a?.name === 'pull' ? 0.35 : 0.05 + Math.sin(t * 2) * 0.025;
   }
   animateQueen(rig, state);
+  applyKaijuWeight(rig, state);
   animateAttack(rig, state);
 }

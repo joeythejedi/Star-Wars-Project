@@ -1,3 +1,9 @@
+import { registerCharacterFeet } from './character-footwork.js';
+import {
+  captureCharacterMotion,
+  applyCharacterAbilityGesture,
+  poseAuxiliaryLimbs,
+} from './character-presentation.js';
 import { poseEnemyReaction } from './enemy-reactions.js';
 import { loadCharacterArt, animateCharacterArt } from './character-assets.js';
 import { installCharacterSkin } from './character-skin.js';
@@ -8,9 +14,14 @@ import { buildHero } from './frontlines-models.js';
 import { createEnemy } from './frontlines-enemies.js';
 
 export function createActor(kind, scene, { authored = true } = {}) {
-  if (kind === 'grievous') return buildGrievous(scene);
+  if (kind === 'grievous') {
+    const actor = buildGrievous(scene);
+    registerCharacterFeet(actor);
+    return actor;
+  }
   const actor = heroes[kind] ? buildHero(kind, scene) : createEnemy(kind, scene);
   installCharacterSkin(actor);
+  registerCharacterFeet(actor);
   if (authored) loadCharacterArt(actor);
   return actor;
 }
@@ -22,8 +33,10 @@ export function animateActor(
   guarding = false,
   reloadProgress = -1
 ) {
+  const motion = captureCharacterMotion(actor, time, moving, attacking, guarding, reloadProgress);
   if (actor.kind === 'grievous') {
-    animateGrievous(actor, time, moving, attacking, guarding);
+    animateGrievous(actor, motion.clock, motion.weight, attacking, guarding);
+    applyCharacterAbilityGesture(actor, time);
     poseEnemyReaction(actor);
     if (actor.climbing) {
       actor.arms.forEach((arm, i) => {
@@ -35,43 +48,28 @@ export function animateActor(
   }
   if (actor.kind === 'droideka') {
     actor.root.userData.wheel.visible = actor.rolling;
-    actor.root.userData.wheel.rotation.x = -time * 9;
+    actor.root.userData.wheel.rotation.x = -motion.travel / 0.75;
     actor.root.userData.deployedParts.forEach((part) => {
       part.visible = !actor.rolling;
     });
-    actor.body.position.y = actor.rolling ? 0 : Math.sin(time * 2) * 0.018;
+    actor.body.position.y = actor.rolling ? 0 : Math.sin(motion.clock * 2) * 0.018;
     actor.body.rotation.set(0, 0, 0);
     poseEnemyReaction(actor);
     return;
   }
   if (actor.kind === 'spider') {
     actor.legs.forEach((leg, i) => {
-      leg.rotation.x = Math.sin(time * 7 + (i * Math.PI) / 2) * moving * 0.16;
+      leg.rotation.x = Math.sin(motion.phase + (i * Math.PI) / 2) * motion.weight * 0.16;
     });
-    actor.body.position.y = Math.sin(time * 7) * moving * 0.04;
+    actor.body.position.y = Math.sin(motion.phase) * motion.weight * 0.04;
     actor.body.rotation.set(0, 0, 0);
     poseEnemyReaction(actor);
     return;
   }
-  const gait = (actor.gait ||= {
-    x: actor.root.position.x,
-    z: actor.root.position.z,
-    time,
-    phase: actor.phase,
-    weight: 0,
-  });
-  const dt = Math.max(0, Math.min(0.05, time - gait.time));
-  const travelled = Math.hypot(actor.root.position.x - gait.x, actor.root.position.z - gait.z);
-  gait.x = actor.root.position.x;
-  gait.z = actor.root.position.z;
-  gait.time = time;
-  // Travel, rather than elapsed time, drives footfalls; blocked actors stop stepping.
-  const speed = dt > 0 ? Math.min(12, travelled / dt) : 0;
-  gait.weight +=
-    ((moving && speed > 0.1 ? Math.min(1.4, speed / 6) : 0) - gait.weight) *
-    (1 - Math.exp(-dt * 16));
-  if (travelled < 2) gait.phase += travelled * 2.1;
-  moving = gait.weight;
+  const gait = (actor.gait ||= {});
+  gait.phase = motion.phase;
+  gait.weight = motion.weight;
+  moving = motion.weight;
   actor.body.userData.jetFlames?.forEach((flame) => {
     flame.visible = !!(actor.jetting || actor.rocketBooting);
     flame.scale.y = 1 + Math.sin(time * 36) * 0.2;
@@ -87,7 +85,7 @@ export function animateActor(
   });
   actor.body.position.y = Math.abs(Math.sin(gait.phase)) * 0.05 * Math.min(moving, 1);
   if (actor.kind === 'stap') {
-    actor.body.position.y = 0.65 + Math.sin(time * 3) * 0.12;
+    actor.body.position.y = 0.65 + Math.sin(motion.clock * 3) * 0.12;
     actor.legs.forEach((leg) => {
       leg.rotation.x = -0.35;
     });
@@ -128,8 +126,8 @@ export function animateActor(
       ? -0.65
       : 0;
   if (actor.kind === 'sidious' && actor.spinning) {
-    actor.arms[1].rotation.set(1.2, 0, time * 20);
-    actor.weapon.rotation.set(0, time * 24, 0);
+    actor.arms[1].rotation.set(1.2, 0, motion.clock * 20);
+    actor.weapon.rotation.set(0, motion.clock * 24, 0);
   }
   if (actor.isForce && !attacking && !guarding) actor.arms[1].rotation.z = -0.35;
   if (actor.powerCell) {
@@ -197,6 +195,8 @@ export function animateActor(
     );
     if (actor.elbows?.[0]) actor.elbows[0].rotation.x = -0.55;
   }
-  refineCharacterMotion(actor, time, moving, attacking, guarding, reloadProgress);
-  animateCharacterArt(actor, time, moving, attacking, guarding, reloadProgress);
+  refineCharacterMotion(actor, motion.clock, moving, attacking, guarding, reloadProgress);
+  applyCharacterAbilityGesture(actor, time);
+  poseAuxiliaryLimbs(actor);
+  animateCharacterArt(actor, motion.clock, moving, attacking, guarding, reloadProgress);
 }

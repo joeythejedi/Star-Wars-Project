@@ -6,7 +6,11 @@ export function buildGrievous(scene) {
     body = new THREE.Group(),
     flipPivot = new THREE.Group();
   root.add(flipPivot);
-  flipPivot.add(body);
+  const modelOffset = new THREE.Group();
+  flipPivot.position.y = 1.45;
+  modelOffset.position.y = -1.45;
+  flipPivot.add(modelOffset);
+  modelOffset.add(body);
   scene.add(root);
   const bone = material('#c6c4af', { metalness: 0.3 }),
     steel = material('#434c50', { metalness: 0.8 }),
@@ -36,6 +40,7 @@ export function buildGrievous(scene) {
     box(head, dark, [0.018, 0.18, 0.025], [(i - 1.5) * 0.05, -0.23, -0.19]);
   const legs = [],
     knees = [],
+    ankles = [],
     arms = [],
     elbows = [],
     sabers = [],
@@ -53,14 +58,11 @@ export function buildGrievous(scene) {
     knees.push(knee);
     rod(knee, steel, [0, 0, 0], [-side * 0.09, -0.74, -0.2], 0.075);
     ellipsoid(knee, bone, [0.12, 0.38, 0.1], [-side * 0.04, -0.35, -0.1]);
-    for (const toe of [-1, 0, 1])
-      rod(
-        knee,
-        bone,
-        [-side * 0.09, -0.74, -0.2],
-        [-side * 0.09 + toe * 0.13, -0.83, -0.49],
-        0.035
-      );
+    const ankle = new THREE.Group();
+    ankle.position.set(-side * 0.09, -0.74, -0.2);
+    knee.add(ankle);
+    ankles.push(ankle);
+    for (const toe of [-1, 0, 1]) rod(ankle, bone, [0, 0, 0], [toe * 0.13, -0.09, -0.29], 0.035);
   }
   for (let i = 0; i < 4; i++) {
     const side = i % 2 ? -1 : 1,
@@ -116,6 +118,7 @@ export function buildGrievous(scene) {
     elbows,
     legs,
     knees,
+    ankles,
     sabers,
     blade: blades[0],
     weapon: sabers[0],
@@ -130,10 +133,13 @@ export function buildGrievous(scene) {
 }
 
 export function animateGrievous(actor, time, moving, attacking, guarding) {
-  actor.body.position.y = Math.abs(Math.sin(time * 9)) * 0.04 * Math.min(1, moving);
+  actor.body.position.y =
+    Math.abs(Math.sin(actor.presentationMotion?.phase ?? time * 9)) * 0.04 * Math.min(1, moving);
   actor.body.rotation.set(0.16, 0, 0);
   actor.legs.forEach(
-    (leg, i) => (leg.rotation.x = Math.sin(time * 9 + i * Math.PI) * moving * 0.45)
+    (leg, i) =>
+      (leg.rotation.x =
+        Math.sin((actor.presentationMotion?.phase ?? time * 9) + i * Math.PI) * moving * 0.45)
   );
   actor.arms.forEach((arm, i) => {
     const side = i % 2 ? -1 : 1;
