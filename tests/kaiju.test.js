@@ -58,6 +58,8 @@ function finishCounter(s) {
         beacon: 'sonic-hiss',
         steam: 'mud-fling',
         gantry: 'timber-slam',
+        'hive-bell': 'royal-screech',
+        'hive-purge': 'egg-volley',
       }[p.mechanic];
       if (opening) {
         s.attack = null;
@@ -75,6 +77,7 @@ function finishCounter(s) {
         };
       if (p.mechanic === 'vent')
         s.attack = { name: 'pull', age: 0, duration: 5, from: { ...s.boss }, to: { ...s.player } };
+      if (p.mechanic === 'hive-purge') s.minions = [];
       advance(s, 1.7, { interact: true });
       assert.equal(
         p.mechanic === 'circuit'
@@ -160,6 +163,7 @@ function finishCounter(s) {
       s.nextAttack = 5;
       if (['icicle', 'reveal'].includes(p.mechanic)) Object.assign(s.boss, { x: t.x, z: t.z - 1 });
       s.recovery = 4;
+      if (s.beast.id === 'geonosian-queen') s.recoveryFrom = 'royal-slam';
       if (p.mechanic === 'bell') s.recoveryFrom = 'boulder-roar';
       if (p.mechanic === 'capacitor') s.recoveryFrom = 'ion-bloom';
       if (p.mechanic === 'rune') s.recoveryFrom = 'sith-pulse';
@@ -181,10 +185,10 @@ function finishCounter(s) {
   }
   assert.equal(s.completed, p.count, `${s.beast.id} phase ${s.phase + 1} counter complete`);
 }
-test('twenty-five distinct encounters have three mechanically authored phases and valid two-role teams', () => {
-  assert.equal(kaijus.length, 25);
-  assert.equal(new Set(kaijus.map((k) => k.world)).size, 25);
-  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 25);
+test('twenty-six distinct encounters have three mechanically authored phases and valid two-role teams', () => {
+  assert.equal(kaijus.length, 26);
+  assert.equal(new Set(kaijus.map((k) => k.world)).size, 26);
+  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 26);
   for (const beast of kaijus) {
     assert.ok(beast.phases.length >= 3);
     assert.equal(new Set(beast.phases.map((p) => p.role)).size, 2);
@@ -200,7 +204,7 @@ test('twenty-five distinct encounters have three mechanically authored phases an
     assert.ok(isBlasterHero(c.blaster));
   }
 });
-test('all seventy-five phases can complete their real environmental counters and reach a settled victory', () => {
+test('all seventy-eight phases can complete their real environmental counters and reach a settled victory', () => {
   for (const beast of kaijus) {
     const s = live(beast.id);
     for (let phase = 0; phase < 3; phase++) {
@@ -453,7 +457,7 @@ test('creature rigs are distinct, articulated, finite and do not accumulate atta
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
   }
-  assert.equal(signatures.size, 25);
+  assert.equal(signatures.size, 26);
 });
 
 test('all attached objectives stay reachable after the beast moves to each arena edge', () => {

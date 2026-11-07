@@ -1,3 +1,4 @@
+import { queenReady } from './kaiju-queen.js';
 import { wildsInteractions, wildsReady } from './kaiju-wilds.js';
 import { frontierInteractions, frontierReady } from './kaiju-frontier.js';
 const phase = (name, role, mechanic, count, instruction, attacks, extra = {}) => ({
@@ -303,6 +304,8 @@ export const expansionWeakPoints = {
   ],
 };
 export const expansionInteractionMechanics = [
+  'hive-bell',
+  'hive-purge',
   'relay',
   'overload',
   'seal',
@@ -311,6 +314,7 @@ export const expansionInteractionMechanics = [
   ...wildsInteractions,
 ];
 export function expansionInteractionReady(s, target) {
+  if (!queenReady(s, target)) return false;
   if (wildsInteractions.includes(s.beast.phases[s.phase].mechanic)) return wildsReady(s, target);
   if (frontierInteractions.includes(s.beast.phases[s.phase].mechanic))
     return frontierReady(s, target);

@@ -1,3 +1,5 @@
+import { buildQueenCreature, animateQueen } from './kaiju-queen-world.js';
+import { registerArm, resetAttackJoints, animateAttack } from './kaiju-choreography.js';
 import {
   wildsCreatureIds,
   buildWildsCreature,
@@ -46,11 +48,19 @@ function spike(parent, mat, at, size, rotation = [0, 0, 0]) {
 }
 function mouth(parent, mats, at, width, height, teeth = 12) {
   const j = joint(parent, at);
+  const lower = joint(j, [0, -height * 0.1, -width * 0.15]);
+  j.lowerJaw = lower;
+  ellipsoid(
+    lower,
+    mats.skin,
+    [0, -height * 0.65, width * 0.25],
+    [width * 0.9, height * 0.3, width * 0.35]
+  );
   ellipsoid(j, mats.dark, [0, 0, 0], [width, height, width * 0.35]);
   ellipsoid(
-    j,
+    lower,
     mats.flesh,
-    [0, -height * 0.5, width * 0.22],
+    [0, -height * 0.4, width * 0.37],
     [width * 0.8, height * 0.25, width * 0.25]
   );
   for (let i = 0; i < teeth; i++) {
@@ -63,9 +73,9 @@ function mouth(parent, mats, at, width, height, teeth = 12) {
       [Math.PI, 0, 0]
     );
     spike(
-      j,
+      lower,
       mats.bone,
-      [x, -height * 0.7, width * 0.25],
+      [x, -height * 0.6, width * 0.4],
       [(width / teeth) * 0.65, height * 0.45, (width / teeth) * 0.4]
     );
   }
@@ -160,20 +170,17 @@ export function buildKaiju(beast, scene) {
       thickness * 0.65
     );
     const h = hand(elbow, [side, -length * 0.43, 1.4], thickness * 1.05);
+    registerArm(shoulder, elbow, h);
     return { shoulder, elbow, hand: h };
   };
   const footLeg = (side, y, length, x, z = 0, thickness = 1) => {
     const l = joint(body, [side * x, y, z]);
     legs.push(l);
     ellipsoid(l, mats.skin, [0, -length * 0.25, 0], [thickness * 1.2, length * 0.45, thickness]);
-    segment(
-      l,
-      mats.skin,
-      [0, -length * 0.4, 0],
-      [side * 0.3, -length * 0.85, 0.4],
-      thickness * 0.8
-    );
-    hand(l, [side * 0.3, -length * 0.94, 0.8], thickness * 0.95, 3);
+    const knee = joint(l, [0, -length * 0.5, 0]);
+    segment(knee, mats.skin, [0, 0, 0], [side * 0.3, -length * 0.35, 0.4], thickness * 0.8);
+    const foot = hand(knee, [side * 0.3, -length * 0.44, 0.8], thickness * 0.95, 3);
+    registerArm(l, knee, foot);
   };
   const tail = (points, radius) => {
     const t = joint(body, points[0]);
@@ -187,7 +194,21 @@ export function buildKaiju(beast, scene) {
     );
     return t;
   };
-  if (wildsCreatureIds.has(beast.id)) {
+  if (beast.id === 'geonosian-queen') {
+    ({ head, jaw } = buildQueenCreature(beast, {
+      body,
+      mats,
+      joint,
+      ellipsoid,
+      segment,
+      mouth,
+      eyes,
+      longArm,
+      legs,
+      heads,
+      tails,
+    }));
+  } else if (wildsCreatureIds.has(beast.id)) {
     ({ head, jaw } = buildWildsCreature(beast, {
       body,
       mats,
@@ -413,7 +434,9 @@ export function buildKaiju(beast, scene) {
         const knee = joint(l, a);
         ellipsoid(knee, mats.light, [0, 0, 0], [0.8, 0.8, 0.8]);
         segment(knee, mats.skin, [0, 0, 0], [side * 1.3, -7.8, 1], 0.5, 0.08);
-        spike(knee, mats.bone, [side * 1.3, -8, 1], [0.25, 1.6, 0.25], [Math.PI, 0, 0]);
+        const tip = joint(knee, [side * 1.3, -8, 1]);
+        spike(tip, mats.bone, [0, 0, 0], [0.25, 1.6, 0.25], [Math.PI, 0, 0]);
+        registerArm(l, knee, tip);
       }
     head = joint(body, [0, 6.6, 3.3]);
     heads.push(head);
@@ -648,6 +671,9 @@ export function buildKaiju(beast, scene) {
   };
 }
 export function animateKaiju(rig, state, dt) {
+  resetAttackJoints(rig);
+  rig.body.rotation.y = 0;
+  rig.body.scale.x = rig.beast.id === 'gorog' ? 29 / 12 : rig.beast.id === 'wampa' ? 8 / 12 : 1;
   rig.defeatTime = state.status === 'won' ? (rig.defeatTime || 0) + dt : 0;
   const t = state.time,
     a = state.attack,
@@ -672,11 +698,7 @@ export function animateKaiju(rig, state, dt) {
     Math.sin(target - rig.root.rotation.y),
     Math.cos(target - rig.root.rotation.y)
   );
-  rig.root.rotation.y += delta * Math.min(1, dt * 2.5);
-  const windup = a
-    ? Math.sin((Math.min(1, a.age / (1.5 * state.difficulty.tempo)) * Math.PI) / 2)
-    : 0;
-  const impact = a ? Math.max(0, 1 - Math.abs(a.age / state.difficulty.tempo - 1.8) * 4) : 0;
+  rig.root.rotation.y += delta * (1 - Math.exp(-dt * 3.5));
   rig.body.position.y =
     Math.sin(t * 1.1) * 0.12 +
     (moving && ['leap', 'pounce', 'decoys', 'swoop'].includes(a.name)
@@ -685,7 +707,8 @@ export function animateKaiju(rig, state, dt) {
   if (a?.name === 'burrow')
     rig.body.position.y -=
       Math.sin(Math.min(1, a.age / a.duration) * Math.PI) * rig.beast.height * 0.8;
-  rig.body.rotation.x = recovery ? 0.12 : -windup * 0.06 + impact * 0.2;
+  rig.recoveryBlend = THREE.MathUtils.damp(rig.recoveryBlend || 0, recovery ? 1 : 0, 10, dt);
+  rig.body.rotation.x = rig.recoveryBlend * 0.12;
   rig.body.rotation.z = Math.sin(t * 0.7) * 0.015;
   if (rig.beast.id === 'gorog' && state.phase === 1) {
     rig.body.position.y -= 1.2;
@@ -753,6 +776,11 @@ export function animateKaiju(rig, state, dt) {
   animateExpandedCreature(rig, state, dt);
   animateFrontierCreature(rig, state);
   animateWildsCreature(rig, state);
-  if (rig.jaw)
-    rig.jaw.scale.y = 1 + (recovery || a?.name === 'pull' ? 0.35 : Math.sin(t * 2) * 0.05);
+  if (rig.jaw?.lowerJaw) {
+    rig.jaw.scale.y = 1;
+    rig.jaw.lowerJaw.rotation.x =
+      recovery || a?.name === 'pull' ? 0.35 : 0.05 + Math.sin(t * 2) * 0.025;
+  }
+  animateQueen(rig, state);
+  animateAttack(rig, state);
 }

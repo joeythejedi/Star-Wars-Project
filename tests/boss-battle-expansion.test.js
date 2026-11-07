@@ -137,3 +137,21 @@ test('duel arena events warn before dealing damage, affect both sides, stay on s
   safe.update(10, player, []);
   assert.equal(safe.dangers().length, 0);
 });
+
+test('ranged recoil and muzzle feedback start with the actual fired shot, never during its wind-up', () => {
+  const f = fixture('rex');
+  f.e.signatureClock = 999;
+  f.e.cooldown = 0;
+  stepDuel(f.e, 0.01, f.api);
+  assert.equal(f.e.castKind, 'shot');
+  assert.equal(f.e.presentationShot, 0);
+  const wait = f.e.castTime;
+  stepDuel(f.e, wait * 0.7, f.api);
+  assert.equal(f.e.presentationShot, 0);
+  assert.equal(f.hits, 0);
+  stepDuel(f.e, wait * 0.31, f.api);
+  assert(f.hits > 0);
+  assert.equal(f.e.presentationShot, 0.16);
+  stepDuel(f.e, 0.08, f.api);
+  assert(f.e.presentationShot > 0 && f.e.presentationShot < 0.16);
+});

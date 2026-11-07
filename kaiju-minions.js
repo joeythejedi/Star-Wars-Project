@@ -1,4 +1,10 @@
-export const broodEncounters = new Set(['acklay', 'rathtar', 'klorslug', 'mynock']);
+export const broodEncounters = new Set([
+  'acklay',
+  'rathtar',
+  'klorslug',
+  'mynock',
+  'geonosian-queen',
+]);
 export function stepBrood(s, dt, hurt, notice) {
   if (!broodEncounters.has(s.beast.id) || s.status !== 'playing' || s.transition) return;
   s.broodClock -= dt;
@@ -14,6 +20,7 @@ export function stepBrood(s, dt, hurt, notice) {
         radius: 1,
         hp: 50,
         name: {
+          'geonosian-queen': 'Geonosian brood guard',
           acklay: 'Acklay hatchling',
           rathtar: 'Rathtar hatchling',
           klorslug: 'K’lor’slug hatchling',
@@ -24,7 +31,12 @@ export function stepBrood(s, dt, hurt, notice) {
         cooldown: 1.5,
       });
     }
-    notice(s, 'BROOD CALL · two hatchlings approaching · strike or shoot them');
+    notice(
+      s,
+      s.beast.id === 'geonosian-queen'
+        ? 'ROYAL BROOD · two guards approaching · clear them before the nursery purge'
+        : 'BROOD CALL · two hatchlings approaching · strike or shoot them'
+    );
   }
   for (const m of s.minions) {
     m.warning = Math.max(0, m.warning - dt);

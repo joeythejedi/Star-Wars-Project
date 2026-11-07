@@ -57,3 +57,60 @@ export function duelThrow(scene, origin, target, kind, color) {
     target,
   };
 }
+
+export function duelWindup(scene, caster, point, radius, life, color, kind) {
+  if (['strike', 'spin', 'slam', 'dash', 'roar', 'feint', 'evade'].includes(kind)) return null;
+  const projectile = ['grenade', 'stungrenade', 'field'].includes(kind);
+  const part = mesh(
+    projectile ? new THREE.IcosahedronGeometry(0.22, 1) : new THREE.SphereGeometry(0.18, 12, 8),
+    material(projectile ? '#5f6967' : color, {
+      emissive: color,
+      emissiveIntensity: projectile ? 0.4 : 1.8,
+      transparent: true,
+      opacity: 0.8,
+    }),
+    scene
+  );
+  return {
+    mesh: part,
+    life,
+    max: life,
+    size: 1,
+    fixed: true,
+    duelWindup: true,
+    windupCaster: caster,
+    cycle: caster.duelCycle,
+    target: point.clone(),
+    kind,
+    projectile,
+    radius,
+  };
+}
+export function stepDuelWindup(effect) {
+  const actor = effect.windupCaster;
+  if (actor.dead || actor.duelCycle !== effect.cycle || actor.castTime <= 0) {
+    effect.life = 0;
+    return;
+  }
+  effect.life = actor.castTime;
+  const progress = Math.max(0, Math.min(1, 1 - actor.castTime / effect.max));
+  const hand = actor.arms?.[effect.projectile ? 1 : 0];
+  actor.root.updateMatrixWorld(true);
+  const start = hand
+    ? hand.localToWorld(new THREE.Vector3(0, -0.7, 0))
+    : actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
+  if (effect.projectile) {
+    const flight = Math.max(0, Math.min(1, (progress - 0.65) / 0.35));
+    effect.mesh.position.lerpVectors(
+      start,
+      effect.target.clone().add(new THREE.Vector3(0, 0.2, 0)),
+      flight
+    );
+    effect.mesh.position.y += Math.sin(flight * Math.PI) * 3;
+    effect.mesh.rotation.set(progress * 9, progress * 13, 0);
+  } else {
+    effect.mesh.position.copy(start);
+    effect.mesh.scale.setScalar(0.7 + progress * 1.5);
+    effect.mesh.material.opacity = 0.35 + progress * 0.55;
+  }
+}

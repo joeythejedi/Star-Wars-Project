@@ -1,3 +1,4 @@
+import { finishCombatMotion } from './combat-motion.js';
 import { createStoryMedicalPacks } from './story-medical-packs.js';
 import { passiveHealing, regenerationDelay } from './hero-recovery.js';
 import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from './hero-traversal.js';
@@ -12,7 +13,12 @@ import {
   clearCharacterDance,
   performanceDurations,
 } from './character-dances.js';
-import { dressDuelArena, duelThrow } from './boss-battle-presentation.js';
+import {
+  dressDuelArena,
+  duelThrow,
+  duelWindup,
+  stepDuelWindup,
+} from './boss-battle-presentation.js';
 import {
   readBossBattle,
   bossMission,
@@ -3603,29 +3609,30 @@ function boot({
           notice: combatNotice,
           throwWeapon: (origin, target, kind, color) =>
             effects.push(duelThrow(scene, origin, target, kind, color)),
-          warning(point, radius, life, color) {
-            const ring = mesh(
-              new THREE.TorusGeometry(radius, 0.075, 6, 40),
-              new THREE.MeshBasicMaterial({
-                color,
-                transparent: true,
-                opacity: 0.9,
-                depthWrite: false,
-              }),
-              scene,
-              point.x,
-              Math.max(0.12, point.y + 0.12),
-              point.z
-            );
-            ring.rotation.x = -Math.PI / 2;
-            effects.push({ mesh: ring, life, max: life, size: 1, warning: true });
+          warning(point, radius, life, color, action) {
+            if (!action) return;
+            const cue = duelWindup(scene, action.caster, point, radius, life, color, action.kind);
+            if (cue) effects.push(cue);
           },
         });
         const progress =
           enemy.castTime > 0 ? Math.max(0.01, 1 - enemy.castTime / enemy.castDuration) : 0;
-        animateActor(enemy, time, moving, progress, enemy.duelGuard);
+        const firingPose = enemy.presentationShot / 0.16;
+        const attackPose = enemy.duelMelee ? progress : firingPose;
+        animateActor(enemy, time, moving, attackPose, enemy.duelGuard);
+        if (!enemy.duelMelee && enemy.castTime > 0) {
+          if (enemy.muzzleFlash) enemy.muzzleFlash.visible = false;
+          const offhandFlash = enemy.offhand?.getObjectByName('muzzle-flash');
+          if (offhandFlash) offhandFlash.visible = false;
+        }
         if (enemy.duelMelee && enemy.castKind === 'strike')
           applyCombatPose(enemy, progress, enemy.duelGuard);
+        finishCombatMotion(enemy, time, {
+          attack: attackPose,
+          guard: enemy.duelGuard,
+          castKind: enemy.castTime > 0 ? enemy.castKind : null,
+          castProgress: progress,
+        });
         continue;
       }
       stepEnemyVariant(enemy, dt, variantAPI);
@@ -3854,6 +3861,10 @@ function boot({
         enemy.body.position.y -= 0.35;
         enemy.knees?.forEach((k) => (k.rotation.x += 0.65));
       }
+      finishCombatMotion(enemy, time, {
+        attack: enemy.firing / 0.15 || 0,
+        guard: enemy.duelGuard || enemy.defending,
+      });
       if (
         enemy.hp < enemy.maxHp * 0.4 &&
         !enemy.objectiveBoss &&
@@ -4606,6 +4617,11 @@ function boot({
       landing: landedThisFrame,
       yaw,
     });
+    finishCombatMotion(actor, time, {
+      attack: attack / (currentStrike?.duration || 0.38),
+      guard: aiming && attack <= 0.05,
+      working,
+    });
     const squadPrompt = squad.update(dt, enemies, working, time);
     ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
     aftermath.update(dt);
@@ -4943,6 +4959,8 @@ function boot({
           effect.mesh.traverse((o) => {
             if (o.material) o.material.opacity = Math.max(0, effect.life / effect.max) * 0.85;
           });
+        } else if (effect.duelWindup) {
+          stepDuelWindup(effect);
         } else if (effect.duelThrow) {
           const t = 1 - effect.life / effect.max;
           effect.mesh.position.lerpVectors(effect.origin, effect.target, Math.sin(Math.PI * t));

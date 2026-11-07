@@ -105,6 +105,7 @@ export function prepareDuel(enemy, id) {
     stun: 0,
     cooldown: 1,
     castTime: 0,
+    presentationShot: 0,
     recovery: 0,
     castLock: false,
     phaseTwo: false,
@@ -133,6 +134,7 @@ export function prepareDuel(enemy, id) {
 }
 export function stepDuel(enemy, dt, api) {
   if (enemy.dead) return 0;
+  enemy.presentationShot = Math.max(0, (enemy.presentationShot || 0) - dt);
   const profile = heroes[enemy.duelHero],
     position = enemy.root.position,
     player = api.player;
@@ -360,10 +362,12 @@ export function stepDuel(enemy, dt, api) {
           ? '#8de6b5'
           : kind === 'support'
             ? '#90caff'
-            : profile.color
+            : profile.color,
+      { kind, caster: enemy }
     );
   }
   function resolve() {
+    if (enemy.castKind === 'shot') enemy.presentationShot = 0.16;
     const kind = enemy.castKind,
       target = enemy.castTarget;
     const power = enemy.phaseTwo ? 1.15 : 1;

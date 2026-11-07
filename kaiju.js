@@ -363,7 +363,7 @@ function hud() {
       (t) =>
         !t.done &&
         (p.mechanic !== 'circuit' || (!t.armed && expansionInteractionReady(s, t))) &&
-        (!['relay', 'rune', 'beacon', 'bell'].includes(p.mechanic) ||
+        (!['relay', 'rune', 'beacon', 'bell', 'hive-bell'].includes(p.mechanic) ||
           t === s.targets.find((n) => !n.done))
     )
     .sort(

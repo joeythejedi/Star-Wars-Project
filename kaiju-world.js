@@ -1,10 +1,13 @@
+import { finishCombatMotion, resetCombatMotion } from './combat-motion.js';
+import { buildQueenGuard, animateQueenGuard } from './kaiju-queen-world.js';
+import { buildInteractionProp, updateInteractionProp } from './kaiju-interaction-props.js';
+import { drawKaijuAttack } from './kaiju-attack-effects.js';
 import { setVizslaWeapon } from './vizsla-weapons.js';
 import { kaijuAbility } from './kaiju-abilities.js';
 import { buildExpansionArena, buildExpansionProp } from './kaiju-expansion-world.js';
 import { defaultKaijuView, defaultKaijuPitch, kaijuCameraPose } from './kaiju-camera.js';
 import { currentHero } from './kaiju-simulation.js';
 import { installKaijuCutaway } from './kaiju-cutaway.js';
-import { orientKaijuWarning } from './kaiju-telegraphs.js';
 import { createKaijuSetpieces } from './kaiju-setpieces.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { consolidateRig } from './frontlines-models.js';
@@ -330,12 +333,15 @@ function buildProp(state, target, parent) {
   const group = new THREE.Group();
   parent.add(group);
   group.position.set(target.x, target.attached ? target.y - 1 : 0, target.z);
-  const steel = material('#515e68', { metalness: 0.5 }),
-    glow = material('#60dafa', { emissive: '#2899bf', emissiveIntensity: 1.2 }),
-    stone = material(state.beast.ground),
-    flesh = material('#90726a');
+  const station = buildInteractionProp(state, target, group);
+  const steel = station ? null : material('#515e68', { metalness: 0.5 }),
+    glow = station ? null : material('#60dafa', { emissive: '#2899bf', emissiveIntensity: 1.2 }),
+    stone = station ? null : material(state.beast.ground),
+    flesh = station ? null : material('#90726a');
   const m = currentPhase(state).mechanic;
-  if (buildExpansionProp(state, target, group, { steel, glow, stone, rod, surface })) {
+  if (station) {
+    // Full-scale service apparatus shares the existing safe interaction point.
+  } else if (buildExpansionProp(state, target, group, { steel, glow, stone, rod, surface })) {
     // The shared marker and target lifecycle are attached below.
   } else if (['sarlacc', 'exogorth', 'acklay', 'summa'].includes(state.beast.id) && m === 'shoot') {
     const organic = material(state.beast.color);
@@ -584,182 +590,6 @@ export function createKaijuWorld(canvas, state) {
       angle: Math.atan2(raycaster.ray.direction.x, raycaster.ray.direction.z),
     };
   }
-  function drawHazard(h) {
-    const active = h.age >= h.warning,
-      color = active
-        ? h.gravity || h.energyDrain
-          ? '#bb91f5'
-          : h.water
-            ? '#85deef'
-            : h.ion
-              ? '#f7b866'
-              : h.acid
-                ? '#91cd5f'
-                : '#ff7353'
-        : '#ffcc6c';
-    const mat = surface(color, active ? 0.4 : 0.2 + Math.sin(state.time * 10) * 0.06);
-    let m;
-    if (h.shape === 'line') {
-      const len = Math.hypot(h.end.x - h.x, h.end.z - h.z);
-      m = mesh(
-        new THREE.PlaneGeometry(h.radius * 2, len),
-        mat,
-        hazards,
-        (h.x + h.end.x) / 2,
-        0.12,
-        (h.z + h.end.z) / 2
-      );
-      orientKaijuWarning(m, h);
-    } else if (h.shape === 'cone') {
-      m = mesh(
-        new THREE.CircleGeometry(h.radius, 36, -h.spread, h.spread * 2),
-        mat,
-        hazards,
-        h.x,
-        0.13,
-        h.z
-      );
-      orientKaijuWarning(m, h);
-    } else {
-      m = mesh(
-        h.inner
-          ? new THREE.RingGeometry(h.inner, h.radius, 64)
-          : new THREE.CircleGeometry(h.radius, 48),
-        mat,
-        hazards,
-        h.x,
-        0.12,
-        h.z
-      );
-      m.rotation.x = -Math.PI / 2;
-    }
-    if (!active && h.shape !== 'line' && h.shape !== 'cone') {
-      const progress = Math.min(1, h.age / h.warning);
-      const ring = mesh(
-        new THREE.RingGeometry(
-          Math.max(0.1, h.radius * progress - 0.14),
-          Math.max(0.2, h.radius * progress),
-          48
-        ),
-        surface(color, 0.9),
-        hazards,
-        h.x,
-        0.15,
-        h.z
-      );
-      ring.rotation.x = -Math.PI / 2;
-    }
-    if (active && h.web)
-      rod(hazards, material('#d1d5d0'), [h.x, 4, h.z], [h.end.x, 1, h.end.z], 0.12);
-    if (active && h.timber)
-      rod(hazards, material('#71563c'), [h.x, 9, h.z], [h.end.x, 1, h.end.z], 0.8);
-    if (active && h.tongue)
-      rod(hazards, material('#ae6269'), [h.x, 2.5, h.z], [h.end.x, 1.3, h.end.z], 0.28);
-    if (active && h.tentacle) {
-      rod(hazards, material(state.beast.color), [h.x, 0.45, h.z], [h.end.x, 0.45, h.end.z], 0.35);
-    }
-    if (active && h.falling) {
-      const debris = mesh(
-        new THREE.DodecahedronGeometry(h.radius * 0.45, 0),
-        material(state.beast.ground),
-        hazards,
-        h.x,
-        0.6,
-        h.z
-      );
-      debris.rotation.set(h.id, h.id * 2, h.id * 3);
-    }
-    if (h.acid && !active) {
-      const fraction = Math.min(1, h.age / h.warning),
-        fromY = Math.min(18, state.beast.height * 0.7);
-      mesh(
-        new THREE.SphereGeometry(0.45, 10, 8),
-        material('#b9dd74', { emissive: '#59812d', emissiveIntensity: 0.7 }),
-        hazards,
-        state.boss.x + (h.x - state.boss.x) * fraction,
-        fromY * (1 - fraction) + Math.sin(fraction * Math.PI) * 5,
-        state.boss.z + (h.z - state.boss.z) * fraction
-      );
-    }
-    if (h.ion && active) {
-      rod(
-        hazards,
-        new THREE.MeshBasicMaterial({ color: '#ffe0a0' }),
-        [state.boss.x, 8, state.boss.z],
-        [h.end.x, 0.8, h.end.z],
-        0.09
-      );
-    }
-    if (h.water && active) {
-      const wave = mesh(
-        new THREE.CylinderGeometry(1, 1, Math.hypot(h.end.x - h.x, h.end.z - h.z), 12, 1, true),
-        surface('#a6ebf5', 0.35),
-        hazards,
-        (h.x + h.end.x) / 2,
-        1,
-        (h.z + h.end.z) / 2
-      );
-      wave.rotation.z = Math.PI / 2;
-    }
-    if (h.gravity) {
-      const well = mesh(
-        new THREE.TorusGeometry(
-          Math.max(0.7, h.radius * (1 - Math.min(1, h.age / h.warning) * 0.6)),
-          0.12,
-          6,
-          40
-        ),
-        surface('#c3a0ff', 0.6),
-        hazards,
-        h.x,
-        0.3,
-        h.z
-      );
-      well.rotation.x = -Math.PI / 2;
-    }
-    if (h.conductor && active) {
-      const bolt = new THREE.MeshBasicMaterial({ color: '#e0faff' });
-      for (let i = 0; i < 5; i++)
-        rod(
-          hazards,
-          bolt,
-          [h.x + Math.sin(i * 2) * 1.2, i * 6, h.z],
-          [h.x + Math.sin((i + 1) * 2) * 1.2, (i + 1) * 6, h.z],
-          0.12
-        );
-    }
-    if (h.decoy !== undefined && !active) {
-      const ghost = new THREE.Group();
-      hazards.add(ghost);
-      ghost.position.set(h.x, 0, h.z);
-      const coat = surface(h.decoy ? '#a1b3c8' : '#eef3b0', 0.18 + (h.age / h.warning) * 0.12);
-      const body = mesh(new THREE.SphereGeometry(1, 12, 8), coat, ghost, 0, 2.5, 0);
-      body.scale.set(2.4, 1.3, 4);
-      const head = mesh(new THREE.SphereGeometry(1, 12, 8), coat, ghost, 0, 3.2, 3);
-      head.scale.set(1.8, 1.5, 1.8);
-      for (let i = 0; i < 4; i++)
-        mesh(
-          new THREE.SphereGeometry(0.17, 6, 6),
-          new THREE.MeshBasicMaterial({ color: h.decoy ? '#a9c3d8' : '#ffb66d' }),
-          ghost,
-          (i - 1.5) * 0.6,
-          3.6,
-          4.5
-        );
-    }
-    if (h.acid && active)
-      for (let i = 0; i < 3; i++) {
-        const fume = mesh(
-          new THREE.SphereGeometry(1, 8, 6),
-          surface('#99b770', 0.1),
-          hazards,
-          h.x + Math.sin(i * 2) * 2,
-          0.8 + Math.sin(state.time * 2 + i) * 0.5,
-          h.z + Math.cos(i * 2) * 2
-        );
-        fume.scale.set(2, 1, 2);
-      }
-  }
   const clearDynamic = (group) => {
     for (const child of [...group.children]) dispose(child);
   };
@@ -778,11 +608,15 @@ export function createKaijuWorld(canvas, state) {
     for (const m of visibleMinions) {
       let mini = broodRigs.get(m.id);
       if (!mini) {
-        mini = buildKaiju(state.beast, scene);
-        mini.root.scale.setScalar(0.14);
+        mini =
+          state.beast.id === 'geonosian-queen'
+            ? buildQueenGuard(scene)
+            : buildKaiju(state.beast, scene);
+        if (!mini.queenGuard) mini.root.scale.setScalar(0.14);
         broodRigs.set(m.id, mini);
       }
-      animateKaiju(mini, { ...state, boss: m, attack: null, recovery: 0 }, dt);
+      if (mini.queenGuard) animateQueenGuard(mini, state, m);
+      else animateKaiju(mini, { ...state, boss: m, attack: null, recovery: 0 }, dt);
       mini.root.visible = state.status === 'playing' || state.status === 'paused';
       mini.root.position.y = m.warning > 0 ? -Math.max(0, m.warning - 0.5) : 0;
       mini.root.rotation.y = Math.atan2(state.player.x - m.x, state.player.z - m.z);
@@ -791,6 +625,7 @@ export function createKaijuWorld(canvas, state) {
     endingEffectAge = ['won', 'lost'].includes(state.status) ? endingEffectAge + dt : 0;
     if (phase !== state.phase) {
       phase = state.phase;
+      if (state.beast.id === 'geonosian-queen') viewPitch = state.phase === 1 ? -0.08 : -0.25;
       viewYaw = Math.atan2(state.player.x - state.boss.x, state.player.z - state.boss.z);
       viewPitch = defaultKaijuPitch(state.beast, viewMode);
       clearDynamic(props);
@@ -860,17 +695,27 @@ export function createKaijuWorld(canvas, state) {
       dancing = false;
       celebrationTime = 0;
     }
-    for (const actor of Object.values(actors)) updateCharacterSkin(actor);
+    for (const actor of Object.values(actors)) {
+      if (dancing) resetCombatMotion(actor);
+      else
+        finishCombatMotion(actor, state.time, {
+          attack: state.player.shot / 0.3,
+          guard: state.player.guarding,
+          working: state.holdingF,
+        });
+      updateCharacterSkin(actor);
+    }
     propMeshes.forEach((p, i) => {
       const t = state.targets[i];
       p.group.visible =
-        !t.done && (currentPhase(state).mechanic !== 'parry' || i === state.completed);
+        (!t.done || p.group.userData.station) &&
+        (currentPhase(state).mechanic !== 'parry' || i === state.completed);
       p.group.position.set(t.x, t.attached ? t.y - 1 : 0, t.z);
       // Match the main mode's unobstructed shoulder view: nearby props behind the hero must not fill the lens.
       const focus = new THREE.Vector3(state.player.x, state.player.y + 1.4, state.player.z);
       const cameraLine = focus.clone().sub(camera.position),
         length = cameraLine.lengthSq();
-      const part = new THREE.Vector3(t.x, t.y, t.z),
+      const part = new THREE.Vector3(t.x, t.y, t.z - (p.group.userData.station ? 1.8 : 0)),
         along = part.clone().sub(camera.position).dot(cameraLine) / Math.max(0.001, length);
       const behindPlayer =
         (t.x - state.player.x) * -Math.sin(viewYaw) + (t.z - state.player.z) * -Math.cos(viewYaw) <
@@ -883,8 +728,12 @@ export function createKaijuWorld(canvas, state) {
       )
         p.group.visible = false;
 
+      updateInteractionProp(p.group, state, t, dt);
+      p.diamond.visible = p.halo.visible = !t.done;
       p.diamond.rotation.y = state.time;
-      p.diamond.position.y = (t.attached ? 3 : t.y + 2) + Math.sin(state.time * 2 + i) * 0.15;
+      p.diamond.position.y =
+        (t.attached ? 3 : p.group.userData.stationTop || t.y + 2) +
+        Math.sin(state.time * 2 + i) * 0.15;
       p.diamond.material.color.set(
         t.armed ? '#ffae62' : targetReady(state, t) ? '#a9f3aa' : '#69dfff'
       );
@@ -897,7 +746,7 @@ export function createKaijuWorld(canvas, state) {
     weakHalo.position.copy(targetMesh.position);
     weakHalo.quaternion.copy(camera.quaternion);
     clearDynamic(hazards);
-    state.hazards.forEach(drawHazard);
+    state.hazards.forEach((h) => drawKaijuAttack(state, h, hazards));
     clearDynamic(effects);
     for (const m of visibleMinions)
       if (m.warning > 0 || m.windup > 0) {

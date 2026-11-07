@@ -1,3 +1,4 @@
+import { geonosianQueen } from './kaiju-queen.js';
 import { wildsKaijus } from './kaiju-wilds.js';
 import { frontierKaijus } from './kaiju-frontier.js';
 import { expandedKaijus } from './kaiju-expansion.js';
@@ -469,6 +470,7 @@ export const kaijus = [
   ...expandedKaijus,
   ...frontierKaijus,
   ...wildsKaijus,
+  geonosianQueen,
 ];
 export const kaijuDifficulties = {
   training: { name: 'Training', damage: 0.45, health: 0.7, tempo: 1.2, parry: 0.65 },

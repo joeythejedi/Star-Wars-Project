@@ -32,7 +32,7 @@ const hold = (s, t, n = 1.7) => {
 };
 test('five new encounters append after the earlier twenty without changing old identifiers or phase order', () => {
   assert.deepEqual(
-    kaijus.slice(20).map((k) => k.id),
+    kaijus.slice(20,25).map((k) => k.id),
     ['krykna', 'mudhorn', 'gorax', 'klorslug', 'mynock']
   );
   assert.deepEqual(

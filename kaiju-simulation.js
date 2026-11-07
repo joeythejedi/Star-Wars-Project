@@ -1,3 +1,4 @@
+import { queenAnatomy, queenWeakPoints, queenReady, queenAttack } from './kaiju-queen.js';
 import {
   wildsAnatomy,
   wildsWeakPoints,
@@ -118,6 +119,7 @@ export function notice(s, text) {
   s.messageTime = 3.5;
 }
 const anatomicalTargets = {
+  ...queenAnatomy,
   ...expansionAnatomy,
   ...frontierAnatomy,
   ...wildsAnatomy,
@@ -233,7 +235,7 @@ function startPhase(s) {
       hp: 80,
       done: false,
       armed: false,
-      name: ['relay', 'rune', 'beacon', 'bell'].includes(p.mechanic)
+      name: ['relay', 'rune', 'beacon', 'bell', 'hive-bell'].includes(p.mechanic)
         ? `${p.target} ${i + 1}`
         : p.target,
     };
@@ -307,6 +309,7 @@ export function vulnerable(s) {
 }
 // Local anatomical anchors match the procedural rigs. Saber windows lower a limb/root.
 const weakAnchors = {
+  ...queenWeakPoints,
   ...expansionWeakPoints,
   ...frontierWeakPoints,
   ...wildsWeakPoints,
@@ -388,7 +391,7 @@ function bossLimit(s) {
 export function targetReady(s, t) {
   if (t.done) return false;
   if (s.minions.includes(t)) return t.warning <= 0;
-  if (!frontierReady(s, t) || !wildsReady(s, t)) return false;
+  if (!queenReady(s, t) || !frontierReady(s, t) || !wildsReady(s, t)) return false;
   const mechanic = currentPhase(s).mechanic;
   if (mechanic === 'icicle') return distance(t, s.boss) < 9;
   if (mechanic === 'cut' && s.beast.id === 'rathtar')
@@ -485,6 +488,8 @@ export function mechanismHint(s) {
   const m = currentPhase(s).mechanic;
   return (
     {
+      'hive-bell': 'Use the next resonance gong after a royal screech',
+      'hive-purge': 'Clear brood guards, then use a fumigator after the egg volley',
       relay: 'Use the command relays in numbered order',
       'web-anchor': 'Shoot the silk anchors during a web cast',
       beacon: 'Use the next numbered beacon during sonic-hiss recovery',
@@ -570,6 +575,8 @@ function addHazard(s, shape, x, z, radius, warning, damage, extra = {}) {
     z,
     radius,
     age: 0,
+    attackName: s.attack?.name,
+    attackId: s.attack?.id,
     warning: warning * s.difficulty.tempo,
     duration: 0.45,
     damage,
@@ -584,7 +591,15 @@ function startAttack(s) {
     boss = { ...s.boss };
   s.bossYaw = Math.atan2(at.x - boss.x, at.z - boss.z);
   const tempo = s.difficulty.tempo;
-  s.attack = { name, age: 0, duration: 2.2 * tempo, from: boss, to: at, locked: false };
+  s.attack = {
+    name,
+    id: s.attackIndex,
+    age: 0,
+    duration: 2.2 * tempo,
+    from: boss,
+    to: at,
+    locked: false,
+  };
   s.recovery = 0;
   const ring = (radius, warning, extra = {}) =>
     addHazard(s, 'ring', boss.x, boss.z, radius, warning, 26, { jumpable: true, ...extra });
@@ -592,6 +607,7 @@ function startAttack(s) {
     addHazard(s, 'circle', x, z, r, warning, 28, extra);
   const lane = (from, to, width, warning, extra = {}) =>
     addHazard(s, 'line', from.x, from.z, width, warning, 32, { end: to, ...extra });
+  queenAttack(s, name, addHazard);
   frontierAttack(s, name, addHazard);
   wildsAttack(s, name, addHazard);
   switch (name) {
@@ -788,7 +804,7 @@ function startAttack(s) {
   }
   notice(
     s,
-    `${name.replaceAll('-', ' ').toUpperCase()} · ${name === 'charge' ? 'bait the lane, then dodge' : name === 'shockwave' || name === 'tail' ? 'jump the impact' : name === 'pull' ? 'INHALE · move outward' : 'watch the amber warning'}`
+    `${name.replaceAll('-', ' ').toUpperCase()} · ${name === 'charge' ? 'bait the lane, then dodge' : name === 'shockwave' || name === 'tail' ? 'jump the impact' : name === 'pull' ? 'INHALE · move outward' : 'watch its wind-up and dodge the strike'}`
   );
 }
 function stepHazards(s, dt) {
