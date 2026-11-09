@@ -1,3 +1,4 @@
+import { shockwaveRadius, shockwaveHalfWidth } from './kaiju-shockwaves.js';
 import { orientKaijuWarning } from './kaiju-telegraphs.js';
 import { THREE, material, mesh } from './frontlines-primitives.js';
 import { attackBeat } from './kaiju-choreography.js';
@@ -197,6 +198,10 @@ export function drawKaijuAttack(s, h, parent) {
       );
     return;
   }
+  if (h.travellingWave) {
+    drawTravellingWave(h, parent);
+    return;
+  }
   if (
     h.shape === 'ring' ||
     (h.shape === 'cone' && ['royal-screech', 'roar', 'sonic-hiss'].includes(name))
@@ -266,5 +271,34 @@ function impactDust(s, h, parent) {
       z + Math.cos(angle) * r
     );
     puff.scale.y = 0.7;
+  }
+}
+
+function drawTravellingWave(h, parent) {
+  const active = h.age >= h.warning;
+  const wind = clamp(h.age / h.warning);
+  const radius = active ? Math.max(0.08, shockwaveRadius(h)) : 0.8 + wind * 0.35;
+  // A dark silhouette remains readable on snow; the warm crest stands out on dark rock.
+  const layers = active
+    ? [
+        [0, shockwaveHalfWidth, '#302a36', 0.85, 0.18],
+        [0, 0.29, '#ffb534', 1, 0.42],
+        [0, 0.1, '#fff3c0', 1, 0.65],
+        [-0.9, 0.25, '#ffcb62', 0.25, 0.18],
+      ]
+    : [[0, 0.12 + wind * 0.1, '#ffbd46', 0.45 + wind * 0.45, 0.25]];
+  for (const [offset, width, color, opacity, height] of layers) {
+    if (radius + offset < 0.08) continue;
+    const wave = mesh(
+      new THREE.TorusGeometry(radius + offset, width, 8, 128),
+      translucent(color, opacity),
+      parent,
+      h.x,
+      height,
+      h.z
+    );
+    wave.rotation.x = Math.PI / 2;
+    wave.scale.z = 0.5;
+    wave.name = offset === 0 && width === 0.29 ? 'shockwave-crest' : 'shockwave-trail';
   }
 }

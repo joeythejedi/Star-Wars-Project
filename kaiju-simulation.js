@@ -1,3 +1,4 @@
+import { shockwaveCrosses } from './kaiju-shockwaves.js';
 import { queenAnatomy, queenWeakPoints, queenReady, queenAttack } from './kaiju-queen.js';
 import {
   wildsAnatomy,
@@ -678,10 +679,8 @@ function startAttack(s) {
       s.attack.duration = 3 * tempo;
       break;
     case 'shockwave':
-      ring(11, 1.25);
-      ring(22, 1.85);
-      ring(31, 2.45);
-      s.attack.duration = 3 * tempo;
+      ring(31, 1.25, { travellingWave: true, duration: 2 * tempo });
+      s.attack.duration = 3.7 * tempo;
       break;
     case 'claw':
     case 'bite':
@@ -804,7 +803,7 @@ function startAttack(s) {
   }
   notice(
     s,
-    `${name.replaceAll('-', ' ').toUpperCase()} · ${name === 'charge' ? 'bait the lane, then dodge' : name === 'shockwave' || name === 'tail' ? 'jump the impact' : name === 'pull' ? 'INHALE · move outward' : 'watch its wind-up and dodge the strike'}`
+    `${name.replaceAll('-', ' ').toUpperCase()} · ${name === 'charge' ? 'bait the lane, then dodge' : name === 'shockwave' ? 'jump as the bright wave reaches you' : name === 'tail' ? 'jump the impact' : name === 'pull' ? 'INHALE · move outward' : 'watch its wind-up and dodge the strike'}`
   );
 }
 function stepHazards(s, dt) {
@@ -864,7 +863,9 @@ function stepHazards(s, dt) {
                 Math.cos(Math.atan2(p.x - h.x, p.z - h.z) - h.angle)
               )
             ) < h.spread
-          : d <= h.radius && d >= (h.inner || 0);
+          : h.travellingWave
+            ? shockwaveCrosses(h, d, dt)
+            : d <= h.radius && d >= (h.inner || 0);
     if (within && !h.decoy && !(h.jumpable && p.y > 0.9)) {
       const before = activeHealth(s).hp;
       hurt(s, h.damage, h.parryable);
