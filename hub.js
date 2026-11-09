@@ -1,3 +1,4 @@
+import { createVoiceAudio } from './voice-audio.js';
 import { renderKaijuMenu } from './kaiju-menu.js';
 import { renderBossBattleMenu } from './boss-battle-menu.js';
 import {
@@ -44,6 +45,9 @@ let world = null,
   lastX = 0,
   traveling = false;
 const keys = new Set();
+const voices = createVoiceAudio({ hero: state.hero, onSettings: () => keys.clear() });
+voices.emit('ship');
+addEventListener('pagehide', () => voices.dispose(), { once: true });
 function persist() {
   try {
     saveFleet(state);
@@ -656,6 +660,8 @@ const services = { briefing, armoury, freeplay, transfer, bossBattle, kaijuClash
 $('ship-help').onclick = help;
 $('player-saves').onclick = players;
 try {
+  voices.reset(state.hero);
+  voices.emit('ship');
   world = createHubWorld($('ship-view'), state.side, state.hero, (near) => {
     $('interact-prompt').hidden = !near;
     $('interact-prompt').textContent = near ? `F · ${near.name}` : '';
@@ -753,7 +759,9 @@ let previous = performance.now();
 function frame(now) {
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
-  if (!document.hidden) world?.update(dt, keys, traveling || $('ship-dialog').open);
+  if (!document.hidden)
+    world?.update(dt, keys, traveling || $('ship-dialog').open || voices.settingsOpen);
+  voices.update(dt, { active: !document.hidden && !traveling, quiet: $('ship-dialog').open });
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

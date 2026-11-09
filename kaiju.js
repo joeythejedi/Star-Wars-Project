@@ -1,3 +1,5 @@
+import { createVoiceAudio } from './voice-audio.js';
+import { createVoiceObserver } from './voice-observer.js';
 import { kaijuAbility } from './kaiju-abilities.js';
 import { expansionInteractionMechanics, expansionInteractionReady } from './kaiju-expansion.js';
 import { kaijuMovement, kaijuHealthSegments } from './kaiju-camera.js';
@@ -23,6 +25,10 @@ const $ = (id) => document.getElementById(id);
 export let encounter, world;
 const keys = new Set(),
   audio = createKaijuAudio();
+let voiceBrood = [];
+let voices,
+  voiceObserver,
+  voiceResult = false;
 let mouseDown = false,
   guard = false,
   draggingCamera = false,
@@ -96,6 +102,15 @@ function init() {
   }
   keepGameHostAwake();
   encounter = createKaiju(Object.fromEntries(new URLSearchParams(location.search)));
+  voices = createVoiceAudio({ hero: currentHero(encounter), onSettings: pause });
+  voiceObserver = createVoiceObserver(voices, {
+    abilityPool: () =>
+      ['choke', 'weaponswap'].includes(
+        kaijuAbility(currentHero(encounter), currentPhase(encounter).role).id
+      )
+        ? 'ability'
+        : 'attack',
+  });
   world = createKaijuWorld($('kaiju-view'), encounter);
   performanceMode = new URLSearchParams(location.search).get('quality') === 'performance';
   const detail = () => {
@@ -166,6 +181,8 @@ function init() {
   $('deploy').onclick = () => {
     $('briefing').close();
     beginKaiju(encounter);
+    voices.reset(currentHero(encounter));
+    voices.emit('arrival');
     clearInput();
     capturePointer();
     audio.handoff();
@@ -181,7 +198,7 @@ function init() {
   $('result').addEventListener('cancel', (e) => e.preventDefault());
   $('sound').onclick = async () => {
     const enabled = await audio.toggle();
-    $('sound').textContent = enabled ? 'Sound on' : 'Sound off';
+    $('sound').textContent = enabled ? 'Effects on' : 'Effects off';
     $('sound').setAttribute('aria-pressed', String(enabled));
   };
   addEventListener('keydown', (e) => {
@@ -274,6 +291,7 @@ function init() {
   addEventListener(
     'pagehide',
     () => {
+      voices.dispose();
       audio.dispose();
       world.dispose();
     },
@@ -436,7 +454,38 @@ function frame(now) {
   previous = now;
   if (!document.hidden) {
     const input = controls();
+    const voiceHero = currentHero(encounter);
+    if (
+      encounter.status === 'playing' &&
+      !input.interact &&
+      input.ability &&
+      activeHealth(encounter).energy < kaijuAbility(voiceHero, currentPhase(encounter).role).cost
+    )
+      voices.emit('energy', { speaker: voiceHero });
     stepKaiju(encounter, input, dt);
+    if (voiceHero !== currentHero(encounter)) {
+      voices.reset(currentHero(encounter));
+      voiceObserver.reset();
+    }
+    voiceObserver.observe({
+      hero: currentHero(encounter),
+      hp: activeHealth(encounter).hp,
+      maxHp: 180,
+      kills: encounter.minionKills || 0,
+      completed: encounter.phase * 100 + encounter.completed,
+      cooldown: activeHealth(encounter).cooldown,
+      attacks: 0,
+      attackCooldown: encounter.player.shot || 0,
+    });
+    if (!voiceResult && ['won', 'lost'].includes(encounter.status)) {
+      voiceResult = true;
+      voices.emit(encounter.status === 'won' ? 'win' : 'fail', { speaker: currentHero(encounter) });
+    }
+    voices.update(dt, {
+      active: encounter.status !== 'paused' && encounter.status !== 'briefing',
+      chatter: encounter.status === 'playing' && encounter.transition <= 0,
+      quiet: input.interact || encounter.transition > 0,
+    });
     const at = aimPosition();
     const aim = world.aim(at.x, at.y);
     $('kaiju-reticle').hidden = encounter.status !== 'playing' || encounter.transition > 0;
@@ -447,6 +496,12 @@ function frame(now) {
       if (mouseDown && fireKaiju(encounter, aim.target, aim.angle))
         audio.shot(currentPhase(encounter).role === 'saber');
     }
+    for (const m of voiceBrood)
+      if (m.hp <= 0) {
+        voices.emit('kill');
+        voices.emit('death', { speaker: 'enemy-creature' });
+      }
+    voiceBrood = [...encounter.minions];
     for (const key of ['Space', 'KeyE', 'ShiftLeft', 'ShiftRight']) keys.delete(key);
     if (encounter.status !== 'paused') {
       world.update(dt);

@@ -1,0 +1,289 @@
+{
+  "signature": "2985560ee00cf7e06109cf68eee75913fa2476e373826ef91684b94e142af5ab",
+  "speaker": "talzin",
+  "duration": 114.40721,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.11683,
+        "text": "The spirits walk with me."
+      },
+      {
+        "start": 2.33683,
+        "duration": 2.76079,
+        "text": "Our enemies tread on borrowed ground."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.31762,
+        "duration": 1.96942,
+        "text": "The spirits have answered."
+      },
+      {
+        "start": 7.50704,
+        "duration": 2.00787,
+        "text": "Our will is fulfilled."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.73492,
+        "duration": 2.05804,
+        "text": "The mist will shelter us."
+      },
+      {
+        "start": 12.01296,
+        "duration": 2.20704,
+        "text": "This thread is not severed."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.44,
+        "duration": 2.08317,
+        "text": "The spirits need time."
+      },
+      {
+        "start": 16.74317,
+        "duration": 2.00787,
+        "text": "My power must gather."
+      }
+    ],
+    "ship": [
+      {
+        "start": 18.97104,
+        "duration": 2.33412,
+        "text": "The echoes are quieter here."
+      },
+      {
+        "start": 21.52517,
+        "duration": 2.43454,
+        "text": "Let us hear what the shadows know."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.17971,
+        "duration": 2.15846,
+        "text": "The binding is complete."
+      },
+      {
+        "start": 26.55817,
+        "duration": 2.05804,
+        "text": "Another thread is tied."
+      }
+    ],
+    "ability": [
+      {
+        "start": 28.83621,
+        "duration": 1.95133,
+        "text": "Spirits, bind them!"
+      },
+      {
+        "start": 31.00754,
+        "duration": 1.94275,
+        "text": "The mist will hold you."
+      }
+    ],
+    "attack": [
+      {
+        "start": 33.17029,
+        "duration": 1.67729,
+        "text": "Be bound!"
+      },
+      {
+        "start": 35.06758,
+        "duration": 1.6565,
+        "text": "Fall silent!"
+      },
+      {
+        "start": 36.94408,
+        "duration": 1.35533,
+        "text": "Begone!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 38.51942,
+        "duration": 2.20867,
+        "text": "The spirits claim their due."
+      },
+      {
+        "start": 40.94808,
+        "duration": 1.88237,
+        "text": "Your thread is cut."
+      },
+      {
+        "start": 43.05046,
+        "duration": 1.88237,
+        "text": "The mist remembers."
+      },
+      {
+        "start": 45.15283,
+        "duration": 1.63138,
+        "text": "A poor choice."
+      },
+      {
+        "start": 47.00421,
+        "duration": 1.65488,
+        "text": "Another falls."
+      },
+      {
+        "start": 48.87908,
+        "duration": 1.44079,
+        "text": "You were warned."
+      },
+      {
+        "start": 50.53988,
+        "duration": 1.83217,
+        "text": "Kneel no more."
+      },
+      {
+        "start": 52.59204,
+        "duration": 1.91767,
+        "text": "Resistance ended."
+      },
+      {
+        "start": 54.72971,
+        "duration": 1.38746,
+        "text": "Too late."
+      },
+      {
+        "start": 56.33717,
+        "duration": 2.03133,
+        "text": "Your weakness is clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 58.5885,
+        "duration": 1.90746,
+        "text": "Power leaves an echo."
+      },
+      {
+        "start": 60.71596,
+        "duration": 2.91138,
+        "text": "Dathomir does not forget its children."
+      },
+      {
+        "start": 63.84733,
+        "duration": 2.66042,
+        "text": "The living are not the only witnesses."
+      },
+      {
+        "start": 66.72775,
+        "duration": 2.25883,
+        "text": "Listen beneath the silence."
+      },
+      {
+        "start": 69.20658,
+        "duration": 2.82275,
+        "text": "A broken bond can still draw blood."
+      },
+      {
+        "start": 72.24933,
+        "duration": 2.30904,
+        "text": "I sense their hesitation."
+      },
+      {
+        "start": 74.77837,
+        "duration": 2.10825,
+        "text": "Watch the next approach."
+      },
+      {
+        "start": 77.10662,
+        "duration": 2.05804,
+        "text": "We have work to complete."
+      },
+      {
+        "start": 79.38467,
+        "duration": 1.782,
+        "text": "Keep the way clear."
+      },
+      {
+        "start": 81.38667,
+        "duration": 2.33412,
+        "text": "Patience sharpens purpose."
+      },
+      {
+        "start": 83.94079,
+        "duration": 2.13333,
+        "text": "They cannot hide forever."
+      },
+      {
+        "start": 86.29412,
+        "duration": 2.78592,
+        "text": "Our objective remains unchanged."
+      },
+      {
+        "start": 89.30004,
+        "duration": 2.35925,
+        "text": "Every obstacle has a weakness."
+      },
+      {
+        "start": 91.87929,
+        "duration": 1.70667,
+        "text": "We will proceed."
+      },
+      {
+        "start": 93.80596,
+        "duration": 2.43454,
+        "text": "Let them wonder what comes next."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 96.4605,
+        "duration": 1.22983,
+        "text": "Ugh!"
+      },
+      {
+        "start": 97.91033,
+        "duration": 1.35375,
+        "text": "Ah!"
+      },
+      {
+        "start": 99.48408,
+        "duration": 1.75454,
+        "text": "You dare."
+      },
+      {
+        "start": 101.45862,
+        "duration": 1.79217,
+        "text": "A glancing blow."
+      },
+      {
+        "start": 103.47079,
+        "duration": 1.47917,
+        "text": "Not enough."
+      },
+      {
+        "start": 105.16996,
+        "duration": 1.68158,
+        "text": "Still I stand."
+      },
+      {
+        "start": 107.07154,
+        "duration": 1.50275,
+        "text": "A mistake."
+      },
+      {
+        "start": 108.79429,
+        "duration": 1.55608,
+        "text": "I felt that."
+      },
+      {
+        "start": 110.57037,
+        "duration": 1.88075,
+        "text": "You will regret that."
+      },
+      {
+        "start": 112.67113,
+        "duration": 1.51608,
+        "text": "Is that all?"
+      }
+    ]
+  }
+}

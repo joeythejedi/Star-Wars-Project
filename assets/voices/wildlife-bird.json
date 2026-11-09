@@ -1,0 +1,46 @@
+{
+  "signature": "59fc92afa5c291658e831d80494ff1a1a097001686cc2ab2afa7aaa7e1457bf6",
+  "speaker": "wildlife-bird",
+  "duration": 7.61317,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.66992,
+        "text": "[Alarm call.]"
+      },
+      {
+        "start": 0.88992,
+        "duration": 1.04958,
+        "text": "[Sharp warning chirp.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.1595,
+        "duration": 0.46671,
+        "text": "[Bird call.]"
+      },
+      {
+        "start": 2.84621,
+        "duration": 0.84475,
+        "text": "[Warbling call.]"
+      },
+      {
+        "start": 3.91096,
+        "duration": 0.96379,
+        "text": "[Short chirp.]"
+      },
+      {
+        "start": 5.09475,
+        "duration": 1.06904,
+        "text": "[Distant trill.]"
+      },
+      {
+        "start": 6.38379,
+        "duration": 1.00937,
+        "text": "[Two-note call.]"
+      }
+    ]
+  }
+}

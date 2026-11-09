@@ -1,0 +1,289 @@
+{
+  "signature": "3242b1d81b50e7c6a399745e027951c73b79fae9cf62cf998c1a189cf0888a5b",
+  "speaker": "vizsla",
+  "duration": 80.84467,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.69863,
+        "text": "Mandalore will remember this."
+      },
+      {
+        "start": 1.91863,
+        "duration": 1.7875,
+        "text": "We take the ground ourselves."
+      }
+    ],
+    "win": [
+      {
+        "start": 3.92612,
+        "duration": 1.71037,
+        "text": "Victory belongs to the bold."
+      },
+      {
+        "start": 5.8565,
+        "duration": 1.47642,
+        "text": "Our strength is proven."
+      }
+    ],
+    "fail": [
+      {
+        "start": 7.55292,
+        "duration": 1.61112,
+        "text": "We withdraw, not surrender."
+      },
+      {
+        "start": 9.38404,
+        "duration": 1.56667,
+        "text": "This score is not settled."
+      }
+    ],
+    "energy": [
+      {
+        "start": 11.17071,
+        "duration": 1.55625,
+        "text": "My equipment needs time."
+      },
+      {
+        "start": 12.94696,
+        "duration": 1.25558,
+        "text": "I need more power."
+      }
+    ],
+    "ship": [
+      {
+        "start": 14.42254,
+        "duration": 1.37704,
+        "text": "Back among warriors."
+      },
+      {
+        "start": 16.01958,
+        "duration": 1.74308,
+        "text": "Prepare the next operation."
+      }
+    ],
+    "objective": [
+      {
+        "start": 17.98267,
+        "duration": 1.6215,
+        "text": "This position is ours."
+      },
+      {
+        "start": 19.82417,
+        "duration": 1.77704,
+        "text": "Another obstacle removed."
+      }
+    ],
+    "ability": [
+      {
+        "start": 21.82121,
+        "duration": 1.71037,
+        "text": "A weapon for every range."
+      },
+      {
+        "start": 23.75158,
+        "duration": 1.32083,
+        "text": "Changing weapons."
+      }
+    ],
+    "attack": [
+      {
+        "start": 25.29242,
+        "duration": 1.15483,
+        "text": "For Mandalore!"
+      },
+      {
+        "start": 26.66725,
+        "duration": 0.99792,
+        "text": "Face me!"
+      },
+      {
+        "start": 27.88517,
+        "duration": 0.86458,
+        "text": "Strike!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 28.96975,
+        "duration": 1.33262,
+        "text": "You lacked resolve."
+      },
+      {
+        "start": 30.52238,
+        "duration": 1.5,
+        "text": "You could not hold the line."
+      },
+      {
+        "start": 32.24238,
+        "duration": 1.68683,
+        "text": "Another challenger falls."
+      },
+      {
+        "start": 34.14921,
+        "duration": 0.89863,
+        "text": "Broken."
+      },
+      {
+        "start": 35.26783,
+        "duration": 1.27642,
+        "text": "No match for me."
+      },
+      {
+        "start": 36.76425,
+        "duration": 1.16529,
+        "text": "Another falls."
+      },
+      {
+        "start": 38.14954,
+        "duration": 1.04371,
+        "text": "Stay down."
+      },
+      {
+        "start": 39.41325,
+        "duration": 0.91946,
+        "text": "Too weak."
+      },
+      {
+        "start": 40.55271,
+        "duration": 1.11037,
+        "text": "Out of my way."
+      },
+      {
+        "start": 41.88308,
+        "duration": 1.01113,
+        "text": "You failed."
+      }
+    ],
+    "mission": [
+      {
+        "start": 43.11421,
+        "duration": 2.20208,
+        "text": "Tradition means nothing without strength."
+      },
+      {
+        "start": 45.53629,
+        "duration": 1.67642,
+        "text": "A warrior earns their place."
+      },
+      {
+        "start": 47.43271,
+        "duration": 1.68817,
+        "text": "Never depend on one weapon."
+      },
+      {
+        "start": 49.34087,
+        "duration": 1.35625,
+        "text": "Keep your armour ready."
+      },
+      {
+        "start": 50.91712,
+        "duration": 1.64371,
+        "text": "We write our own future."
+      },
+      {
+        "start": 52.78083,
+        "duration": 1.11037,
+        "text": "Let them come."
+      },
+      {
+        "start": 54.11121,
+        "duration": 1.10904,
+        "text": "Keep moving."
+      },
+      {
+        "start": 55.44025,
+        "duration": 1.84371,
+        "text": "I am watching the next approach."
+      },
+      {
+        "start": 57.50396,
+        "duration": 1.92225,
+        "text": "This ground will not hold us back."
+      },
+      {
+        "start": 59.64621,
+        "duration": 1.68817,
+        "text": "The next enemy is waiting."
+      },
+      {
+        "start": 61.55438,
+        "duration": 1.37704,
+        "text": "Do not fall behind."
+      },
+      {
+        "start": 63.15142,
+        "duration": 1.3875,
+        "text": "I will see this through."
+      },
+      {
+        "start": 64.75892,
+        "duration": 1.29862,
+        "text": "No hesitation."
+      },
+      {
+        "start": 66.27754,
+        "duration": 1.05417,
+        "text": "Stay ready."
+      },
+      {
+        "start": 67.55171,
+        "duration": 1.43196,
+        "text": "There is more work ahead."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 69.20367,
+        "duration": 0.85417,
+        "text": "Argh!"
+      },
+      {
+        "start": 70.27783,
+        "duration": 0.73125,
+        "text": "Ugh!"
+      },
+      {
+        "start": 71.22908,
+        "duration": 0.88683,
+        "text": "Nothing!"
+      },
+      {
+        "start": 72.33592,
+        "duration": 1.17704,
+        "text": "Still standing!"
+      },
+      {
+        "start": 73.73296,
+        "duration": 0.88817,
+        "text": "You dare!"
+      },
+      {
+        "start": 74.84113,
+        "duration": 0.9535,
+        "text": "A scratch!"
+      },
+      {
+        "start": 76.01462,
+        "duration": 0.84371,
+        "text": "Again!"
+      },
+      {
+        "start": 77.07833,
+        "duration": 0.9535,
+        "text": "Not enough!"
+      },
+      {
+        "start": 78.25183,
+        "duration": 1.07642,
+        "text": "I felt that!"
+      },
+      {
+        "start": 79.54825,
+        "duration": 1.07642,
+        "text": "I will endure!"
+      }
+    ]
+  }
+}

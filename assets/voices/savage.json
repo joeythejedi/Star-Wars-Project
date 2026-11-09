@@ -1,0 +1,289 @@
+{
+  "signature": "ed0bf49df091c8e9abe749b6586f8655966f4e9122009bb7486a088589030227",
+  "speaker": "savage",
+  "duration": 112.14667,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.98129,
+        "text": "Stand aside. Or be broken."
+      },
+      {
+        "start": 3.20129,
+        "duration": 2.68692,
+        "text": "I will crush their resistance."
+      }
+    ],
+    "win": [
+      {
+        "start": 6.10821,
+        "duration": 2.78954,
+        "text": "Weakness has no place here."
+      },
+      {
+        "start": 9.11775,
+        "duration": 2.73333,
+        "text": "None could stand against me."
+      }
+    ],
+    "fail": [
+      {
+        "start": 12.07108,
+        "duration": 2.01425,
+        "text": "This is not finished."
+      },
+      {
+        "start": 14.30533,
+        "duration": 2.46813,
+        "text": "I will return stronger."
+      }
+    ],
+    "energy": [
+      {
+        "start": 16.99346,
+        "duration": 1.87042,
+        "text": "I need more strength."
+      },
+      {
+        "start": 19.08387,
+        "duration": 1.80975,
+        "text": "Not enough power."
+      }
+    ],
+    "ship": [
+      {
+        "start": 21.11362,
+        "duration": 2.46967,
+        "text": "Where is our next enemy?"
+      },
+      {
+        "start": 23.80329,
+        "duration": 2.98429,
+        "text": "Let us prepare for the next fight."
+      }
+    ],
+    "objective": [
+      {
+        "start": 27.00758,
+        "duration": 1.86888,
+        "text": "The way is open."
+      },
+      {
+        "start": 29.09646,
+        "duration": 2.73333,
+        "text": "Another obstacle broken."
+      }
+    ],
+    "ability": [
+      {
+        "start": 32.04979,
+        "duration": 3.04496,
+        "text": "You cannot withstand my fury!"
+      },
+      {
+        "start": 35.31475,
+        "duration": 2.09592,
+        "text": "Feel the ground break!"
+      }
+    ],
+    "attack": [
+      {
+        "start": 37.63067,
+        "duration": 1.01763,
+        "text": "Break!"
+      },
+      {
+        "start": 38.86829,
+        "duration": 1.07792,
+        "text": "Fall!"
+      },
+      {
+        "start": 40.16621,
+        "duration": 1.66596,
+        "text": "Out of my way!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 42.05217,
+        "duration": 1.28725,
+        "text": "You were weak."
+      },
+      {
+        "start": 43.55942,
+        "duration": 1.26333,
+        "text": "Got you."
+      },
+      {
+        "start": 45.04275,
+        "duration": 1.04983,
+        "text": "Crushed."
+      },
+      {
+        "start": 46.31258,
+        "duration": 1.20713,
+        "text": "Broken."
+      },
+      {
+        "start": 47.73971,
+        "duration": 1.97754,
+        "text": "No match for me."
+      },
+      {
+        "start": 49.93725,
+        "duration": 1.6165,
+        "text": "Another falls."
+      },
+      {
+        "start": 51.77375,
+        "duration": 1.43742,
+        "text": "Stay down."
+      },
+      {
+        "start": 53.43117,
+        "duration": 1.28313,
+        "text": "Too weak."
+      },
+      {
+        "start": 54.93429,
+        "duration": 1.69967,
+        "text": "Out of my way."
+      },
+      {
+        "start": 56.85396,
+        "duration": 1.35283,
+        "text": "You failed."
+      }
+    ],
+    "mission": [
+      {
+        "start": 58.42679,
+        "duration": 2.65846,
+        "text": "I will not be anyone's slave."
+      },
+      {
+        "start": 61.30525,
+        "duration": 2.64871,
+        "text": "My strength is my own."
+      },
+      {
+        "start": 64.17396,
+        "duration": 2.15958,
+        "text": "Let them hear me coming."
+      },
+      {
+        "start": 66.55354,
+        "duration": 2.82771,
+        "text": "I have endured worse than this."
+      },
+      {
+        "start": 69.60125,
+        "duration": 3.09442,
+        "text": "No chains will hold me again."
+      },
+      {
+        "start": 72.91567,
+        "duration": 1.618,
+        "text": "Let them come."
+      },
+      {
+        "start": 74.75367,
+        "duration": 1.47567,
+        "text": "Keep moving."
+      },
+      {
+        "start": 76.44933,
+        "duration": 3.09138,
+        "text": "I am watching the next approach."
+      },
+      {
+        "start": 79.76071,
+        "duration": 2.80371,
+        "text": "This ground will not hold us back."
+      },
+      {
+        "start": 82.78442,
+        "duration": 2.69817,
+        "text": "The next enemy is waiting."
+      },
+      {
+        "start": 85.70258,
+        "duration": 2.29217,
+        "text": "Do not fall behind."
+      },
+      {
+        "start": 88.21475,
+        "duration": 2.29892,
+        "text": "I will see this through."
+      },
+      {
+        "start": 90.73367,
+        "duration": 2.24271,
+        "text": "No hesitation."
+      },
+      {
+        "start": 93.19638,
+        "duration": 1.35321,
+        "text": "Stay ready."
+      },
+      {
+        "start": 94.76958,
+        "duration": 2.19029,
+        "text": "There is more work ahead."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 97.17987,
+        "duration": 1.02175,
+        "text": "Argh!"
+      },
+      {
+        "start": 98.42163,
+        "duration": 0.93333,
+        "text": "Ugh!"
+      },
+      {
+        "start": 99.57496,
+        "duration": 1.20713,
+        "text": "Nothing!"
+      },
+      {
+        "start": 101.00208,
+        "duration": 1.60521,
+        "text": "Still standing!"
+      },
+      {
+        "start": 102.82729,
+        "duration": 1.19029,
+        "text": "You dare!"
+      },
+      {
+        "start": 104.23758,
+        "duration": 1.29137,
+        "text": "A scratch!"
+      },
+      {
+        "start": 105.74896,
+        "duration": 1.15096,
+        "text": "Again!"
+      },
+      {
+        "start": 107.11992,
+        "duration": 1.30825,
+        "text": "Not enough!"
+      },
+      {
+        "start": 108.64817,
+        "duration": 1.39254,
+        "text": "I felt that!"
+      },
+      {
+        "start": 110.26071,
+        "duration": 1.66596,
+        "text": "I will endure!"
+      }
+    ]
+  }
+}

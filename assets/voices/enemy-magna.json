@@ -1,0 +1,111 @@
+{
+  "signature": "41a0d01a1fc78dfc252defad995eb014ab512d3955a1177423ae4c62973a6ac5",
+  "speaker": "enemy-magna",
+  "duration": 31.28517,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.44179,
+        "text": "Guard unit failing."
+      },
+      {
+        "start": 1.66179,
+        "duration": 1.33408,
+        "text": "Critical damage."
+      },
+      {
+        "start": 3.21588,
+        "duration": 1.28721,
+        "text": "Staff offline."
+      },
+      {
+        "start": 4.72308,
+        "duration": 1.20588,
+        "text": "Motor failure."
+      },
+      {
+        "start": 6.14896,
+        "duration": 1.28862,
+        "text": "Defence breached."
+      },
+      {
+        "start": 7.65758,
+        "duration": 1.39342,
+        "text": "Unit disabled."
+      },
+      {
+        "start": 9.271,
+        "duration": 1.28862,
+        "text": "Core unstable."
+      },
+      {
+        "start": 10.77962,
+        "duration": 1.40583,
+        "text": "Shutdown required."
+      },
+      {
+        "start": 12.40546,
+        "duration": 1.11213,
+        "text": "Power lost."
+      },
+      {
+        "start": 13.73758,
+        "duration": 1.51063,
+        "text": "Systems terminated."
+      }
+    ],
+    "combat": [
+      {
+        "start": 15.46821,
+        "duration": 1.28862,
+        "text": "Guard the commander."
+      },
+      {
+        "start": 16.97683,
+        "duration": 1.42929,
+        "text": "Enemy within reach."
+      },
+      {
+        "start": 18.62612,
+        "duration": 1.41542,
+        "text": "Close formation."
+      },
+      {
+        "start": 20.26154,
+        "duration": 1.59196,
+        "text": "Intercept the attacker."
+      },
+      {
+        "start": 22.0735,
+        "duration": 1.58096,
+        "text": "Electrostaff ready."
+      },
+      {
+        "start": 23.87446,
+        "duration": 1.24175,
+        "text": "No passage."
+      },
+      {
+        "start": 25.33621,
+        "duration": 1.35754,
+        "text": "Target in range."
+      },
+      {
+        "start": 26.91375,
+        "duration": 1.34654,
+        "text": "Maintain guard."
+      },
+      {
+        "start": 28.48029,
+        "duration": 1.22788,
+        "text": "Counterattack."
+      },
+      {
+        "start": 29.92817,
+        "duration": 1.137,
+        "text": "Stand ready."
+      }
+    ]
+  }
+}

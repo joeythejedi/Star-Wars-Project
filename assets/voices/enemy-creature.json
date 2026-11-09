@@ -1,0 +1,86 @@
+{
+  "signature": "2dac5323ebefbf8e35ecf2136b5ff4685bc07e98f4ff5b86fd58d8f23daa14eb",
+  "speaker": "enemy-creature",
+  "duration": 16.72133,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.16383,
+        "text": "[Dying growl.]"
+      },
+      {
+        "start": 1.38383,
+        "duration": 0.71833,
+        "text": "[Broken snarl.]"
+      },
+      {
+        "start": 2.32217,
+        "duration": 1.12138,
+        "text": "[Final hiss.]"
+      },
+      {
+        "start": 3.66354,
+        "duration": 1.14237,
+        "text": "[Pained howl.]"
+      },
+      {
+        "start": 5.02592,
+        "duration": 1.05558,
+        "text": "[Ragged cry.]"
+      },
+      {
+        "start": 6.3015,
+        "duration": 0.93879,
+        "text": "[Weak rumble.]"
+      },
+      {
+        "start": 7.46029,
+        "duration": 0.87333,
+        "text": "[Short yelp.]"
+      },
+      {
+        "start": 8.55363,
+        "duration": 0.64879,
+        "text": "[Fading call.]"
+      },
+      {
+        "start": 9.42242,
+        "duration": 0.74383,
+        "text": "[Strained grunt.]"
+      },
+      {
+        "start": 10.38625,
+        "duration": 0.56337,
+        "text": "[Last exhale.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 11.16962,
+        "duration": 0.9145,
+        "text": "[Threatening growl.]"
+      },
+      {
+        "start": 12.30413,
+        "duration": 0.55158,
+        "text": "[Warning snarl.]"
+      },
+      {
+        "start": 13.07571,
+        "duration": 0.90192,
+        "text": "[Territorial call.]"
+      },
+      {
+        "start": 14.19763,
+        "duration": 1.19821,
+        "text": "[Agitated hiss.]"
+      },
+      {
+        "start": 15.61583,
+        "duration": 0.8855,
+        "text": "[Challenge roar.]"
+      }
+    ]
+  }
+}

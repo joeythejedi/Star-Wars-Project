@@ -1,0 +1,46 @@
+{
+  "signature": "8647b52fc2ddd720830a16571d9d8342acb2bad92ccdb7727f47a7f4d6b3fef0",
+  "speaker": "wildlife-small",
+  "duration": 7.44292,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.77283,
+        "text": "[Startled squeak.]"
+      },
+      {
+        "start": 0.99283,
+        "duration": 0.64825,
+        "text": "[Alarm chirp.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.86108,
+        "duration": 0.8125,
+        "text": "[Quiet chirping.]"
+      },
+      {
+        "start": 2.89358,
+        "duration": 1.08979,
+        "text": "[Soft squeak.]"
+      },
+      {
+        "start": 4.20338,
+        "duration": 0.85192,
+        "text": "[Curious trill.]"
+      },
+      {
+        "start": 5.27529,
+        "duration": 0.66987,
+        "text": "[Short contact call.]"
+      },
+      {
+        "start": 6.16517,
+        "duration": 1.05775,
+        "text": "[Distant chitter.]"
+      }
+    ]
+  }
+}

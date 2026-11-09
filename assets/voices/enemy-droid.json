@@ -1,0 +1,311 @@
+{
+  "signature": "548a694544e10a1422a782fda2af6b288e4932ef50e6adf26a85bcce40a59c2d",
+  "speaker": "enemy-droid",
+  "duration": 90.28042,
+  "cues": {
+    "combat": [
+      {
+        "start": 0.0,
+        "duration": 1.15433,
+        "text": "Target acquired."
+      },
+      {
+        "start": 1.37433,
+        "duration": 1.00929,
+        "text": "Open fire."
+      },
+      {
+        "start": 2.60363,
+        "duration": 1.31608,
+        "text": "Engage the hostile."
+      },
+      {
+        "start": 4.13971,
+        "duration": 1.16608,
+        "text": "Roger, roger."
+      },
+      {
+        "start": 5.52579,
+        "duration": 1.09383,
+        "text": "Target moving."
+      },
+      {
+        "start": 6.83962,
+        "duration": 1.42287,
+        "text": "Maintain formation."
+      },
+      {
+        "start": 8.4825,
+        "duration": 1.37533,
+        "text": "Protect this position."
+      },
+      {
+        "start": 10.07783,
+        "duration": 1.31358,
+        "text": "Hostile approaching."
+      },
+      {
+        "start": 11.61142,
+        "duration": 1.26483,
+        "text": "Concentrate fire."
+      },
+      {
+        "start": 13.09625,
+        "duration": 1.30308,
+        "text": "Do not let them pass."
+      },
+      {
+        "start": 14.61933,
+        "duration": 1.30187,
+        "text": "Check the left flank."
+      },
+      {
+        "start": 16.14121,
+        "duration": 1.26238,
+        "text": "Check the right flank."
+      },
+      {
+        "start": 17.62358,
+        "duration": 1.15558,
+        "text": "Enemy detected."
+      },
+      {
+        "start": 18.99917,
+        "duration": 1.19508,
+        "text": "Cover the entrance."
+      },
+      {
+        "start": 20.41425,
+        "duration": 1.35312,
+        "text": "Advance on the target."
+      },
+      {
+        "start": 21.98738,
+        "duration": 1.30433,
+        "text": "Stay in formation."
+      },
+      {
+        "start": 23.51171,
+        "duration": 1.34383,
+        "text": "Target is in range."
+      },
+      {
+        "start": 25.07554,
+        "duration": 1.32163,
+        "text": "Awaiting a clear shot."
+      },
+      {
+        "start": 26.61717,
+        "duration": 1.26354,
+        "text": "Secure the corridor."
+      },
+      {
+        "start": 28.10071,
+        "duration": 1.50429,
+        "text": "Reinforce this position."
+      },
+      {
+        "start": 29.825,
+        "duration": 1.10925,
+        "text": "Commencing attack."
+      },
+      {
+        "start": 31.15425,
+        "duration": 1.48212,
+        "text": "Keep the target contained."
+      },
+      {
+        "start": 32.85637,
+        "duration": 1.34258,
+        "text": "Threat level increased."
+      },
+      {
+        "start": 34.41896,
+        "duration": 1.26608,
+        "text": "Requesting support."
+      },
+      {
+        "start": 35.90504,
+        "duration": 1.40433,
+        "text": "Enemy on the upper level."
+      },
+      {
+        "start": 37.52938,
+        "duration": 1.09633,
+        "text": "Adjusting aim."
+      },
+      {
+        "start": 38.84571,
+        "duration": 1.38208,
+        "text": "Track the moving target."
+      },
+      {
+        "start": 40.44779,
+        "duration": 1.50429,
+        "text": "Maintain firing line."
+      },
+      {
+        "start": 42.17208,
+        "duration": 1.32408,
+        "text": "Target behind cover."
+      },
+      {
+        "start": 43.71617,
+        "duration": 1.31483,
+        "text": "Move to a better angle."
+      },
+      {
+        "start": 45.251,
+        "duration": 1.27408,
+        "text": "Hold the objective."
+      },
+      {
+        "start": 46.74508,
+        "duration": 1.13704,
+        "text": "Incoming fire."
+      },
+      {
+        "start": 48.10213,
+        "duration": 1.17533,
+        "text": "Check the perimeter."
+      },
+      {
+        "start": 49.49746,
+        "duration": 1.29383,
+        "text": "The target is close."
+      },
+      {
+        "start": 51.01129,
+        "duration": 1.59754,
+        "text": "Combat protocols active."
+      },
+      {
+        "start": 52.82883,
+        "duration": 1.17287,
+        "text": "Do not retreat."
+      },
+      {
+        "start": 54.22171,
+        "duration": 1.35187,
+        "text": "Watch the rear approach."
+      },
+      {
+        "start": 55.79358,
+        "duration": 1.44383,
+        "text": "Target crossing the lane."
+      },
+      {
+        "start": 57.45742,
+        "duration": 1.15433,
+        "text": "Secure the exit."
+      },
+      {
+        "start": 58.83175,
+        "duration": 1.33333,
+        "text": "Search the next sector."
+      },
+      {
+        "start": 60.38508,
+        "duration": 1.11729,
+        "text": "Engaging now."
+      },
+      {
+        "start": 61.72237,
+        "duration": 1.28212,
+        "text": "Enemy turning left."
+      },
+      {
+        "start": 63.2245,
+        "duration": 1.27287,
+        "text": "Enemy turning right."
+      },
+      {
+        "start": 64.71738,
+        "duration": 1.99942,
+        "text": "Multiple firing angles available."
+      },
+      {
+        "start": 66.93679,
+        "duration": 1.45188,
+        "text": "Keep that passage blocked."
+      },
+      {
+        "start": 68.60867,
+        "duration": 1.48212,
+        "text": "Recalculating approach."
+      },
+      {
+        "start": 70.31079,
+        "duration": 1.287,
+        "text": "Suppress the hostile."
+      },
+      {
+        "start": 71.81779,
+        "duration": 1.28458,
+        "text": "Protect the machinery."
+      },
+      {
+        "start": 73.32237,
+        "duration": 1.72967,
+        "text": "Do not lose visual contact."
+      },
+      {
+        "start": 75.27204,
+        "duration": 1.31238,
+        "text": "All units, engage."
+      }
+    ],
+    "death": [
+      {
+        "start": 76.80442,
+        "duration": 1.14504,
+        "text": "System failure!"
+      },
+      {
+        "start": 78.16946,
+        "duration": 1.03458,
+        "text": "Shutting down!"
+      },
+      {
+        "start": 79.42404,
+        "duration": 1.21358,
+        "text": "Critical damage!"
+      },
+      {
+        "start": 80.85762,
+        "duration": 1.22162,
+        "text": "Not in the manual!"
+      },
+      {
+        "start": 82.29925,
+        "duration": 0.85679,
+        "text": "Oh no!"
+      },
+      {
+        "start": 83.37604,
+        "duration": 1.08579,
+        "text": "Power failing!"
+      },
+      {
+        "start": 84.68183,
+        "duration": 0.92533,
+        "text": "I am hit!"
+      },
+      {
+        "start": 85.82717,
+        "duration": 1.23458,
+        "text": "Structural failure!"
+      },
+      {
+        "start": 87.28175,
+        "duration": 1.25433,
+        "text": "Cannot continue!"
+      },
+      {
+        "start": 88.75608,
+        "duration": 1.30433,
+        "text": "Roger, roger, oh!"
+      }
+    ]
+  }
+}

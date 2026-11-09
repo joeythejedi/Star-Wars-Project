@@ -1,3 +1,5 @@
+import { createVoiceAudio } from './voice-audio.js';
+import { createVoiceObserver } from './voice-observer.js';
 import { assertPlayerSession } from './player-saves.js';
 import { keepGameHostAwake } from './game-host.js';
 keepGameHostAwake();
@@ -45,6 +47,7 @@ import { loadChronicle, storeChronicle } from './save-store.js';
 import { enemyGuide, reportText, battleReport } from './field-guide.js';
 import {
   bindingNames,
+  normalizeKey,
   defaultBindings,
   cleanBindings,
   bindingOptions,
@@ -89,6 +92,34 @@ let progress = cleanProgress(null),
   view = null,
   selectedChapter,
   selectedRouteId;
+const voices = createVoiceAudio({ onSettings: () => view?.setPaused(true) });
+const voiceObserver = createVoiceObserver(voices);
+let voiceTime = performance.now();
+function voiceFrame(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - voiceTime) / 1000));
+  voiceTime = now;
+  voices.update(dt, {
+    active: !!view && !view.paused && !document.hidden,
+    chatter: view?.state.status === 'active',
+    quiet: view?.keys?.has('f'),
+  });
+  requestAnimationFrame(voiceFrame);
+}
+requestAnimationFrame(voiceFrame);
+addEventListener('keydown', (event) => {
+  if (
+    normalizeKey(event.key.toLowerCase(), preferences.bindings) !== 'e' ||
+    !view ||
+    view.paused ||
+    view.state.status !== 'active' ||
+    view.keys.has('f')
+  )
+    return;
+  const s = view.state;
+  const cost = heroSpecialCost(s, getDiscipline(s.heroId, s.disciplineId) || {});
+  if (s.force < cost) voices.emit('energy');
+});
+addEventListener('pagehide', () => voices.dispose(), { once: true });
 const freeplayParams = new URLSearchParams(location.search);
 const hubSide = ['light', 'dark'].includes(freeplayParams.get('hub'))
   ? freeplayParams.get('hub')
@@ -874,6 +905,9 @@ function startBattle() {
   );
   $('live-health').max = state.maxHp;
   lastAnnouncement = '';
+  voices.reset(state.heroId);
+  voiceObserver.reset();
+  voices.emit('arrival');
   view = new ArenaView($('arena-canvas'), state, {
     assistSpeed: preferences.assistSpeed,
     toggleGuard: preferences.toggleGuard,
@@ -943,6 +977,16 @@ function startBattle() {
   $('resume-battle').focus({ preventScroll: true });
 }
 function updateBattle(state) {
+  voiceObserver.observe({
+    hero: state.heroId,
+    hp: state.hp,
+    maxHp: state.maxHp,
+    kills: state.kills || 0,
+    completed: state.relays.filter((r) => r.progress >= 1).length,
+    cooldown: state.specialCooldown || 0,
+  });
+  if (state.events.includes('swing')) voices.emit('attack');
+  if (state.events.includes('decode')) voices.emit('objective');
   if (!state.practice && state.setpiece?.ordered) {
     const stage = checkpointStage(state),
       old = progress.fieldCheckpoints[state.chapterId];
@@ -1348,6 +1392,7 @@ $('pause-battle').onclick = () => {
   }
 };
 function finishBattle(state) {
+  voices.emit(state.status === 'won' ? 'win' : 'fail');
   try {
     assertPlayerSession();
   } catch (error) {

@@ -1,0 +1,71 @@
+{
+  "signature": "264c291acf8fc82c00cfa1e3a869b3d835f6e180c80a1c0fc58567c8e8348258",
+  "speaker": "civilian-twilek",
+  "duration": 20.32171,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.801,
+        "text": "[Gasp.]"
+      },
+      {
+        "start": 1.021,
+        "duration": 1.05146,
+        "text": "[Frightened cry.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.29246,
+        "duration": 1.512,
+        "text": "Keep the children inside."
+      },
+      {
+        "start": 4.02446,
+        "duration": 1.39354,
+        "text": "We have seen enough fighting."
+      },
+      {
+        "start": 5.638,
+        "duration": 1.47508,
+        "text": "Take the sheltered path."
+      },
+      {
+        "start": 7.33308,
+        "duration": 1.72754,
+        "text": "Please leave our homes standing."
+      },
+      {
+        "start": 9.28063,
+        "duration": 1.48871,
+        "text": "Stay close to your family."
+      },
+      {
+        "start": 10.98933,
+        "duration": 1.67246,
+        "text": "We must look after one another."
+      },
+      {
+        "start": 12.88179,
+        "duration": 1.74825,
+        "text": "There is shelter around the corner."
+      },
+      {
+        "start": 14.85004,
+        "duration": 1.58121,
+        "text": "Keep away from the soldiers."
+      },
+      {
+        "start": 16.65125,
+        "duration": 1.48742,
+        "text": "I hope the others are safe."
+      },
+      {
+        "start": 18.35867,
+        "duration": 1.74304,
+        "text": "Wait until the shooting stops."
+      }
+    ]
+  }
+}

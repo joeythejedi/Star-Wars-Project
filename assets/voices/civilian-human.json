@@ -1,0 +1,71 @@
+{
+  "signature": "29b82de51dbd76fde623e822641556d75fa6ce591d36d09c2be495b33fb91580",
+  "speaker": "civilian-human",
+  "duration": 18.1115,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.92554,
+        "text": "[Gasp.]"
+      },
+      {
+        "start": 1.14554,
+        "duration": 0.58542,
+        "text": "[Frightened cry.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.95096,
+        "duration": 1.33733,
+        "text": "Keep your head down!"
+      },
+      {
+        "start": 3.50829,
+        "duration": 1.27462,
+        "text": "This way, quickly!"
+      },
+      {
+        "start": 5.00292,
+        "duration": 1.37733,
+        "text": "We need to get away!"
+      },
+      {
+        "start": 6.60025,
+        "duration": 1.32867,
+        "text": "Please be careful!"
+      },
+      {
+        "start": 8.14892,
+        "duration": 1.68863,
+        "text": "Stay away from the fighting!"
+      },
+      {
+        "start": 10.05754,
+        "duration": 1.22067,
+        "text": "Are you all right?"
+      },
+      {
+        "start": 11.49821,
+        "duration": 1.60329,
+        "text": "I hope this ends soon."
+      },
+      {
+        "start": 13.3215,
+        "duration": 1.43133,
+        "text": "Do not go out there!"
+      },
+      {
+        "start": 14.97283,
+        "duration": 1.21333,
+        "text": "Someone is coming!"
+      },
+      {
+        "start": 16.40617,
+        "duration": 1.48533,
+        "text": "We should find shelter."
+      }
+    ]
+  }
+}

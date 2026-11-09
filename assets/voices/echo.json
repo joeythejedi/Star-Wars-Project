@@ -1,0 +1,289 @@
+{
+  "signature": "a9182d87666cd2155a70e6d80b6a5fe90b47e7d192e66fb0a6663b85163dca2c",
+  "speaker": "echo",
+  "duration": 97.06463,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.00208,
+        "text": "I will find us a way through."
+      },
+      {
+        "start": 2.22208,
+        "duration": 2.11342,
+        "text": "Check your signals. We are moving."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.5555,
+        "duration": 1.89071,
+        "text": "The plan held together."
+      },
+      {
+        "start": 6.66621,
+        "duration": 2.15462,
+        "text": "All systems accounted for."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.04083,
+        "duration": 1.68388,
+        "text": "We need another route."
+      },
+      {
+        "start": 10.94471,
+        "duration": 2.21033,
+        "text": "Break contact. I will cover."
+      }
+    ],
+    "energy": [
+      {
+        "start": 13.37504,
+        "duration": 2.09004,
+        "text": "The interface needs power."
+      },
+      {
+        "start": 15.68508,
+        "duration": 1.72513,
+        "text": "I am running low."
+      }
+    ],
+    "ship": [
+      {
+        "start": 17.63021,
+        "duration": 1.83646,
+        "text": "Good to be back aboard."
+      },
+      {
+        "start": 19.68667,
+        "duration": 2.11204,
+        "text": "I will check the ship systems."
+      }
+    ],
+    "objective": [
+      {
+        "start": 22.01871,
+        "duration": 1.80412,
+        "text": "Connection secured."
+      },
+      {
+        "start": 24.04283,
+        "duration": 1.96842,
+        "text": "That system is handled."
+      }
+    ],
+    "ability": [
+      {
+        "start": 26.23125,
+        "duration": 1.94504,
+        "text": "Overloading their network!"
+      },
+      {
+        "start": 28.39629,
+        "duration": 1.81446,
+        "text": "Let me into that circuit."
+      }
+    ],
+    "attack": [
+      {
+        "start": 30.43075,
+        "duration": 1.29829,
+        "text": "Engaging!"
+      },
+      {
+        "start": 31.94904,
+        "duration": 0.89967,
+        "text": "There!"
+      },
+      {
+        "start": 33.06871,
+        "duration": 0.95533,
+        "text": "Now!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 34.24404,
+        "duration": 1.71475,
+        "text": "Target disconnected."
+      },
+      {
+        "start": 36.17879,
+        "duration": 1.58279,
+        "text": "One less problem."
+      },
+      {
+        "start": 37.98158,
+        "duration": 1.18692,
+        "text": "That worked."
+      },
+      {
+        "start": 39.3885,
+        "duration": 1.32925,
+        "text": "Confirmed."
+      },
+      {
+        "start": 40.93775,
+        "duration": 1.50517,
+        "text": "Enemy down."
+      },
+      {
+        "start": 42.66292,
+        "duration": 1.12237,
+        "text": "Good hit."
+      },
+      {
+        "start": 44.00529,
+        "duration": 1.13404,
+        "text": "Got one."
+      },
+      {
+        "start": 45.35933,
+        "duration": 1.84813,
+        "text": "Hostile neutralised."
+      },
+      {
+        "start": 47.42746,
+        "duration": 1.62546,
+        "text": "One less hostile."
+      },
+      {
+        "start": 49.27292,
+        "duration": 1.34088,
+        "text": "Keep pushing."
+      }
+    ],
+    "mission": [
+      {
+        "start": 50.83379,
+        "duration": 2.12375,
+        "text": "Every system has a way in."
+      },
+      {
+        "start": 53.17754,
+        "duration": 2.11342,
+        "text": "Keep an eye on the machinery."
+      },
+      {
+        "start": 55.51096,
+        "duration": 2.01375,
+        "text": "I have seen worse wiring."
+      },
+      {
+        "start": 57.74471,
+        "duration": 2.25708,
+        "text": "We are more than our serial numbers."
+      },
+      {
+        "start": 60.22179,
+        "duration": 1.90242,
+        "text": "No one gets written off."
+      },
+      {
+        "start": 62.34421,
+        "duration": 1.81583,
+        "text": "Watch the upper levels."
+      },
+      {
+        "start": 64.38004,
+        "duration": 1.57254,
+        "text": "Check your sectors."
+      },
+      {
+        "start": 66.17258,
+        "duration": 2.01375,
+        "text": "Stay off the open ground."
+      },
+      {
+        "start": 68.40633,
+        "duration": 1.74846,
+        "text": "Keep a route to cover."
+      },
+      {
+        "start": 70.37479,
+        "duration": 1.63712,
+        "text": "Watch for movement."
+      },
+      {
+        "start": 72.23192,
+        "duration": 1.31888,
+        "text": "Comms check."
+      },
+      {
+        "start": 73.77079,
+        "duration": 1.71475,
+        "text": "Check the next corner."
+      },
+      {
+        "start": 75.70554,
+        "duration": 1.79383,
+        "text": "We keep moving together."
+      },
+      {
+        "start": 77.71937,
+        "duration": 2.08862,
+        "text": "Save your shots for a target."
+      },
+      {
+        "start": 80.028,
+        "duration": 2.01238,
+        "text": "Stay ready for contact."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 82.26037,
+        "duration": 0.89829,
+        "text": "Ugh!"
+      },
+      {
+        "start": 83.37867,
+        "duration": 0.822,
+        "text": "Ah!"
+      },
+      {
+        "start": 84.42067,
+        "duration": 1.40825,
+        "text": "Armour held."
+      },
+      {
+        "start": 86.04892,
+        "duration": 1.35258,
+        "text": "I am hit!"
+      },
+      {
+        "start": 87.6215,
+        "duration": 1.52854,
+        "text": "Still in the fight."
+      },
+      {
+        "start": 89.37004,
+        "duration": 1.41721,
+        "text": "Just a scratch."
+      },
+      {
+        "start": 91.00725,
+        "duration": 1.16492,
+        "text": "That stung."
+      },
+      {
+        "start": 92.39217,
+        "duration": 1.28525,
+        "text": "Close one."
+      },
+      {
+        "start": 93.89742,
+        "duration": 1.39658,
+        "text": "I can move."
+      },
+      {
+        "start": 95.514,
+        "duration": 1.33062,
+        "text": "Taking hits!"
+      }
+    ]
+  }
+}

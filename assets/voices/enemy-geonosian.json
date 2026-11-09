@@ -1,0 +1,111 @@
+{
+  "signature": "69b1e1979bc5bc9df266e2c617b41b46224afa7a408c0009a304b61d21cef89e",
+  "speaker": "enemy-geonosian",
+  "duration": 20.71967,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.01442,
+        "text": "[Broken chitter.]"
+      },
+      {
+        "start": 1.23442,
+        "duration": 1.07367,
+        "text": "[Pained rasp.]"
+      },
+      {
+        "start": 2.52808,
+        "duration": 0.793,
+        "text": "[Fading trill.]"
+      },
+      {
+        "start": 3.54108,
+        "duration": 1.10888,
+        "text": "[Sharp cry.]"
+      },
+      {
+        "start": 4.86996,
+        "duration": 1.092,
+        "text": "[Strained click.]"
+      },
+      {
+        "start": 6.18196,
+        "duration": 0.58504,
+        "text": "[Final hiss.]"
+      },
+      {
+        "start": 6.987,
+        "duration": 0.4735,
+        "text": "[Ragged buzz.]"
+      },
+      {
+        "start": 7.6805,
+        "duration": 0.5365,
+        "text": "[Weak call.]"
+      },
+      {
+        "start": 8.437,
+        "duration": 0.87862,
+        "text": "[Dying chirr.]"
+      },
+      {
+        "start": 9.53562,
+        "duration": 0.96279,
+        "text": "[Last flutter.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 10.71842,
+        "duration": 0.83975,
+        "text": "[Warning clicks.]"
+      },
+      {
+        "start": 11.77817,
+        "duration": 0.46654,
+        "text": "[Battle chitter.]"
+      },
+      {
+        "start": 12.46471,
+        "duration": 0.81654,
+        "text": "[Rallying trill.]"
+      },
+      {
+        "start": 13.50125,
+        "duration": 0.80188,
+        "text": "[Sharp challenge.]"
+      },
+      {
+        "start": 14.52313,
+        "duration": 0.97167,
+        "text": "[Agitated buzz.]"
+      },
+      {
+        "start": 15.71479,
+        "duration": 0.54171,
+        "text": "[Threatening hiss.]"
+      },
+      {
+        "start": 16.4765,
+        "duration": 0.56429,
+        "text": "[Alarm chirr.]"
+      },
+      {
+        "start": 17.26079,
+        "duration": 0.85796,
+        "text": "[Defiant call.]"
+      },
+      {
+        "start": 18.33875,
+        "duration": 1.13417,
+        "text": "[Urgent clicks.]"
+      },
+      {
+        "start": 19.69292,
+        "duration": 0.80675,
+        "text": "[Searching trill.]"
+      }
+    ]
+  }
+}

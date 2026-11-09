@@ -1,0 +1,26 @@
+# Voice audio sources
+
+All dialogue is newly authored for this game. Speech is generated offline with **Kokoro-82M v1.0**, using stock voice embeddings, then pitch/level treatment and selected radio/droid filters. No television recordings, actor voice clones or paid API are used. Wookiee, Geonosian, Embo and wildlife vocalisations are original procedural non-speech calls. Bracketed captions describe or translate those calls; they are not spoken English.
+
+- Kokoro model (Apache-2.0): https://huggingface.co/hexgrad/Kokoro-82M
+- Official ONNX model and stock embeddings: https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1
+- kokoro-onnx runtime (MIT): https://github.com/thewh1teagle/kokoro-onnx
+- ONNX Runtime (MIT): https://github.com/microsoft/onnxruntime
+- FFmpeg/LAME provides MP3 encoding; no music, films or sampled animal recordings are included.
+
+`tools/voice-script.json` records each speaker's stock voice, pitch, mode and full script. `voice-content.js` is the matching browser content table. Each speaker has a 24 kHz mono 64 kbit/s MP3 sprite and JSON cue sheet, including the script/profile SHA-256 used by the resumable generator. Clips have fades and 220 ms silent separation. The generator normalises bounded peak levels and checks finite, non-silent samples.
+
+To regenerate, install the Python requirements in an isolated virtual environment, obtain `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the official release above, then run:
+
+```
+python tools/generate-voices.py --model-dir /path/to/kokoro-model --workers 4 --cache /path/to/voice-cache
+```
+
+The generator requires FFmpeg on PATH. No model files, inference packages, network credentials or runtime AI service are needed by the game. These are intentionally modest synthetic performances; they do not reproduce the television cast's acting. Existing gameplay, difficulty and save formats are unchanged.
+
+Downloaded model checksums (SHA-256):
+
+```
+beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a  kokoro-v1.0.onnx
+bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin
+```

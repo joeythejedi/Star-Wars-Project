@@ -1,0 +1,289 @@
+{
+  "signature": "9bca8a4370fe2a9e5d9a2a7ae2ebd89f96ddbfe4503d3b6ab54172c84eb850da",
+  "speaker": "jango",
+  "duration": 104.89021,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.03854,
+        "text": "I have the approach covered."
+      },
+      {
+        "start": 2.25854,
+        "duration": 2.53633,
+        "text": "Keep clear of my firing line."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.01487,
+        "duration": 2.10967,
+        "text": "The contract is complete."
+      },
+      {
+        "start": 7.34454,
+        "duration": 2.03854,
+        "text": "That is what you paid for."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.60308,
+        "duration": 2.18075,
+        "text": "We need a better position."
+      },
+      {
+        "start": 12.00383,
+        "duration": 2.4415,
+        "text": "I will finish this another way."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.66533,
+        "duration": 2.06225,
+        "text": "Jetpack is not ready."
+      },
+      {
+        "start": 16.94758,
+        "duration": 2.01483,
+        "text": "Power reserves are low."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.18242,
+        "duration": 2.15704,
+        "text": "Time to check the equipment."
+      },
+      {
+        "start": 21.55946,
+        "duration": 2.31113,
+        "text": "A clean return. Good."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.09058,
+        "duration": 1.82521,
+        "text": "That section is clear."
+      },
+      {
+        "start": 26.13579,
+        "duration": 1.81262,
+        "text": "Objective handled."
+      }
+    ],
+    "ability": [
+      {
+        "start": 28.16842,
+        "duration": 1.82521,
+        "text": "Taking the high route."
+      },
+      {
+        "start": 30.21363,
+        "duration": 1.51554,
+        "text": "Going airborne."
+      }
+    ],
+    "attack": [
+      {
+        "start": 31.94917,
+        "duration": 1.37329,
+        "text": "Engaging!"
+      },
+      {
+        "start": 33.54246,
+        "duration": 0.93112,
+        "text": "There!"
+      },
+      {
+        "start": 34.69358,
+        "duration": 1.08442,
+        "text": "Move!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 35.998,
+        "duration": 1.63558,
+        "text": "Target dealt with."
+      },
+      {
+        "start": 37.85358,
+        "duration": 0.96742,
+        "text": "Clear."
+      },
+      {
+        "start": 39.041,
+        "duration": 1.8015,
+        "text": "You left an opening."
+      },
+      {
+        "start": 41.0625,
+        "duration": 1.33854,
+        "text": "Mark down."
+      },
+      {
+        "start": 42.62104,
+        "duration": 1.54075,
+        "text": "Contract work."
+      },
+      {
+        "start": 44.38179,
+        "duration": 1.21854,
+        "text": "Got one."
+      },
+      {
+        "start": 45.82033,
+        "duration": 1.32742,
+        "text": "Stay down."
+      },
+      {
+        "start": 47.36775,
+        "duration": 1.31483,
+        "text": "Clean hit."
+      },
+      {
+        "start": 48.90258,
+        "duration": 1.61187,
+        "text": "No trouble now."
+      },
+      {
+        "start": 50.73446,
+        "duration": 1.70667,
+        "text": "Not fast enough."
+      }
+    ],
+    "mission": [
+      {
+        "start": 52.66112,
+        "duration": 2.41779,
+        "text": "Preparation keeps you alive."
+      },
+      {
+        "start": 55.29892,
+        "duration": 2.43996,
+        "text": "Always know where you will land."
+      },
+      {
+        "start": 57.95887,
+        "duration": 2.58371,
+        "text": "A second weapon is a second chance."
+      },
+      {
+        "start": 60.76258,
+        "duration": 3.0815,
+        "text": "Equipment only works if you maintain it."
+      },
+      {
+        "start": 64.06408,
+        "duration": 2.46521,
+        "text": "I do not gamble with the exit."
+      },
+      {
+        "start": 66.74929,
+        "duration": 1.64367,
+        "text": "Watch the exits."
+      },
+      {
+        "start": 68.61296,
+        "duration": 2.10967,
+        "text": "I do not like that angle."
+      },
+      {
+        "start": 70.94263,
+        "duration": 1.75408,
+        "text": "Keep the route clear."
+      },
+      {
+        "start": 72.91671,
+        "duration": 2.58371,
+        "text": "There is always another way around."
+      },
+      {
+        "start": 75.72042,
+        "duration": 1.82521,
+        "text": "Stay out of the open."
+      },
+      {
+        "start": 77.76562,
+        "duration": 2.963,
+        "text": "No need to advertise our position."
+      },
+      {
+        "start": 80.94863,
+        "duration": 2.53633,
+        "text": "I am checking the next approach."
+      },
+      {
+        "start": 83.70496,
+        "duration": 1.8015,
+        "text": "No time to waste."
+      },
+      {
+        "start": 85.72646,
+        "duration": 2.25188,
+        "text": "Quiet does not mean empty."
+      },
+      {
+        "start": 88.19833,
+        "duration": 1.61187,
+        "text": "Keep your distance."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 90.03021,
+        "duration": 0.95333,
+        "text": "Ugh!"
+      },
+      {
+        "start": 91.20354,
+        "duration": 0.94075,
+        "text": "Ah!"
+      },
+      {
+        "start": 92.36429,
+        "duration": 1.39558,
+        "text": "Lucky shot."
+      },
+      {
+        "start": 93.97988,
+        "duration": 1.19329,
+        "text": "That hurt."
+      },
+      {
+        "start": 95.39317,
+        "duration": 1.42225,
+        "text": "Still breathing."
+      },
+      {
+        "start": 97.03542,
+        "duration": 1.31038,
+        "text": "A scratch."
+      },
+      {
+        "start": 98.56579,
+        "duration": 1.32742,
+        "text": "You will pay."
+      },
+      {
+        "start": 100.11321,
+        "duration": 1.28812,
+        "text": "Too close."
+      },
+      {
+        "start": 101.62133,
+        "duration": 1.42071,
+        "text": "Not finished."
+      },
+      {
+        "start": 103.26204,
+        "duration": 1.40817,
+        "text": "I felt that."
+      }
+    ]
+  }
+}

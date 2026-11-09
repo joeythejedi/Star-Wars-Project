@@ -1,0 +1,289 @@
+{
+  "signature": "48bab34c9dd5fe2c2f58bf2d07a66cc9770b76d2dec5879c9db6f6f60b276672",
+  "speaker": "sidious",
+  "duration": 118.54358,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.30933,
+        "text": "Everything is in motion."
+      },
+      {
+        "start": 2.52933,
+        "duration": 2.18375,
+        "text": "Let us see their resolve."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.93308,
+        "duration": 2.02017,
+        "text": "As I intended."
+      },
+      {
+        "start": 7.17325,
+        "duration": 2.65504,
+        "text": "A most satisfactory result."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.04829,
+        "duration": 2.25817,
+        "text": "A setback, nothing more."
+      },
+      {
+        "start": 12.52646,
+        "duration": 2.54267,
+        "text": "There are other paths to power."
+      }
+    ],
+    "energy": [
+      {
+        "start": 15.28913,
+        "duration": 2.59538,
+        "text": "Patience. My strength returns."
+      },
+      {
+        "start": 18.1045,
+        "duration": 1.41475,
+        "text": "Not yet."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.73925,
+        "duration": 2.07133,
+        "text": "Now, the next matter."
+      },
+      {
+        "start": 22.03058,
+        "duration": 2.21008,
+        "text": "There is much to arrange."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.46067,
+        "duration": 2.35042,
+        "text": "Excellent. Continue."
+      },
+      {
+        "start": 27.03108,
+        "duration": 2.15892,
+        "text": "Another piece in place."
+      }
+    ],
+    "ability": [
+      {
+        "start": 29.41,
+        "duration": 2.84187,
+        "text": "Witness the power of the dark side!"
+      },
+      {
+        "start": 32.47187,
+        "duration": 2.23333,
+        "text": "Let fear consume you!"
+      }
+    ],
+    "attack": [
+      {
+        "start": 34.92521,
+        "duration": 1.2395,
+        "text": "Fall!"
+      },
+      {
+        "start": 36.38471,
+        "duration": 1.27754,
+        "text": "Kneel!"
+      },
+      {
+        "start": 37.88225,
+        "duration": 1.2395,
+        "text": "Suffer!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 39.34175,
+        "duration": 2.02171,
+        "text": "How disappointing."
+      },
+      {
+        "start": 41.58346,
+        "duration": 2.43021,
+        "text": "Your courage was misplaced."
+      },
+      {
+        "start": 44.23367,
+        "duration": 2.30779,
+        "text": "An unfortunate choice."
+      },
+      {
+        "start": 46.76146,
+        "duration": 1.68762,
+        "text": "A poor choice."
+      },
+      {
+        "start": 48.66908,
+        "duration": 1.8,
+        "text": "Another falls."
+      },
+      {
+        "start": 50.68908,
+        "duration": 1.57675,
+        "text": "You were warned."
+      },
+      {
+        "start": 52.48583,
+        "duration": 1.78525,
+        "text": "Kneel no more."
+      },
+      {
+        "start": 54.49108,
+        "duration": 2.13413,
+        "text": "Resistance ended."
+      },
+      {
+        "start": 56.84521,
+        "duration": 1.43954,
+        "text": "Too late."
+      },
+      {
+        "start": 58.50475,
+        "duration": 2.22017,
+        "text": "Your weakness is clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 60.94492,
+        "duration": 2.61863,
+        "text": "Fear makes such willing servants."
+      },
+      {
+        "start": 63.78354,
+        "duration": 2.48142,
+        "text": "Their certainty is useful."
+      },
+      {
+        "start": 66.48496,
+        "duration": 2.71783,
+        "text": "A patient hand moves unseen."
+      },
+      {
+        "start": 69.42279,
+        "duration": 2.60383,
+        "text": "They see only what they expect."
+      },
+      {
+        "start": 72.24662,
+        "duration": 2.92792,
+        "text": "Power rewards those who understand it."
+      },
+      {
+        "start": 75.39454,
+        "duration": 2.48142,
+        "text": "I sense their hesitation."
+      },
+      {
+        "start": 78.09596,
+        "duration": 2.22017,
+        "text": "Watch the next approach."
+      },
+      {
+        "start": 80.53612,
+        "duration": 2.12096,
+        "text": "We have work to complete."
+      },
+      {
+        "start": 82.87708,
+        "duration": 1.86279,
+        "text": "Keep the way clear."
+      },
+      {
+        "start": 84.95987,
+        "duration": 2.39383,
+        "text": "Patience sharpens purpose."
+      },
+      {
+        "start": 87.57371,
+        "duration": 2.33258,
+        "text": "They cannot hide forever."
+      },
+      {
+        "start": 90.12629,
+        "duration": 2.86667,
+        "text": "Our objective remains unchanged."
+      },
+      {
+        "start": 93.21296,
+        "duration": 2.65663,
+        "text": "Every obstacle has a weakness."
+      },
+      {
+        "start": 96.08958,
+        "duration": 1.79846,
+        "text": "We will proceed."
+      },
+      {
+        "start": 98.10804,
+        "duration": 2.47983,
+        "text": "Let them wonder what comes next."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 100.80787,
+        "duration": 1.18446,
+        "text": "Ugh!"
+      },
+      {
+        "start": 102.21233,
+        "duration": 1.05892,
+        "text": "Ah!"
+      },
+      {
+        "start": 103.49125,
+        "duration": 1.41629,
+        "text": "You dare."
+      },
+      {
+        "start": 105.12754,
+        "duration": 1.9225,
+        "text": "A glancing blow."
+      },
+      {
+        "start": 107.27004,
+        "duration": 1.46592,
+        "text": "Not enough."
+      },
+      {
+        "start": 108.95596,
+        "duration": 1.84963,
+        "text": "Still I stand."
+      },
+      {
+        "start": 111.02558,
+        "duration": 1.50079,
+        "text": "A mistake."
+      },
+      {
+        "start": 112.74638,
+        "duration": 1.58838,
+        "text": "I felt that."
+      },
+      {
+        "start": 114.55475,
+        "duration": 1.90929,
+        "text": "You will regret that."
+      },
+      {
+        "start": 116.68404,
+        "duration": 1.63954,
+        "text": "Is that all?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "signature": "c7fcefe3fe6e51b715c21b4e89ce1789c7b6cb61343d9187587284090b757abb",
+  "speaker": "enemy-commando",
+  "duration": 40.13217,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.6975,
+        "text": "Mission failure."
+      },
+      {
+        "start": 1.9175,
+        "duration": 1.92692,
+        "text": "Unit compromised."
+      },
+      {
+        "start": 4.06442,
+        "duration": 1.70683,
+        "text": "Critical breach."
+      },
+      {
+        "start": 5.99125,
+        "duration": 1.94983,
+        "text": "System terminated."
+      },
+      {
+        "start": 8.16108,
+        "duration": 1.88104,
+        "text": "Losing control."
+      },
+      {
+        "start": 10.26212,
+        "duration": 1.81071,
+        "text": "Damage critical."
+      },
+      {
+        "start": 12.29283,
+        "duration": 1.44371,
+        "text": "Core failure."
+      },
+      {
+        "start": 13.95654,
+        "duration": 1.29608,
+        "text": "Shutdown."
+      },
+      {
+        "start": 15.47263,
+        "duration": 1.46383,
+        "text": "Unit lost."
+      },
+      {
+        "start": 17.15646,
+        "duration": 1.65162,
+        "text": "Signal fading."
+      }
+    ],
+    "combat": [
+      {
+        "start": 19.02808,
+        "duration": 1.73121,
+        "text": "Flanking target."
+      },
+      {
+        "start": 20.97929,
+        "duration": 1.92692,
+        "text": "Maintain stealth."
+      },
+      {
+        "start": 23.12621,
+        "duration": 1.94983,
+        "text": "Close with the enemy."
+      },
+      {
+        "start": 25.29604,
+        "duration": 1.94983,
+        "text": "Target isolated."
+      },
+      {
+        "start": 27.46588,
+        "duration": 1.86742,
+        "text": "Execute attack."
+      },
+      {
+        "start": 29.55329,
+        "duration": 1.75412,
+        "text": "Change approach."
+      },
+      {
+        "start": 31.52742,
+        "duration": 1.78496,
+        "text": "Track the hostile."
+      },
+      {
+        "start": 33.53238,
+        "duration": 1.87954,
+        "text": "Protect the asset."
+      },
+      {
+        "start": 35.63192,
+        "duration": 1.99571,
+        "text": "Advance silently."
+      },
+      {
+        "start": 37.84763,
+        "duration": 2.06454,
+        "text": "Attack window open."
+      }
+    ]
+  }
+}

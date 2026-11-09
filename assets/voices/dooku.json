@@ -1,0 +1,289 @@
+{
+  "signature": "fb4f109fb3d12a38eac43535f104e58bb8f6af834f0f99994b84d9c613898de4",
+  "speaker": "dooku",
+  "duration": 104.99379,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.39792,
+        "text": "Let us conclude this efficiently."
+      },
+      {
+        "start": 2.61792,
+        "duration": 2.32083,
+        "text": "I hope they have prepared themselves."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.15875,
+        "duration": 2.18613,
+        "text": "An inevitable conclusion."
+      },
+      {
+        "start": 7.56487,
+        "duration": 1.77571,
+        "text": "The matter is settled."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.56058,
+        "duration": 2.08683,
+        "text": "A disappointing interruption."
+      },
+      {
+        "start": 11.86742,
+        "duration": 2.46458,
+        "text": "We shall resume on better terms."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.552,
+        "duration": 2.54308,
+        "text": "My reserves require a moment."
+      },
+      {
+        "start": 17.31508,
+        "duration": 2.43196,
+        "text": "A little patience is required."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.96704,
+        "duration": 2.34308,
+        "text": "I expect a concise report."
+      },
+      {
+        "start": 22.53013,
+        "duration": 1.77571,
+        "text": "Some order, at last."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.52583,
+        "duration": 1.64371,
+        "text": "An adequate result."
+      },
+      {
+        "start": 26.38954,
+        "duration": 1.3535,
+        "text": "We may proceed."
+      }
+    ],
+    "ability": [
+      {
+        "start": 27.96304,
+        "duration": 2.30904,
+        "text": "Observe the difference in power."
+      },
+      {
+        "start": 30.49208,
+        "duration": 2.45417,
+        "text": "Your defence is insufficient."
+      }
+    ],
+    "attack": [
+      {
+        "start": 33.16625,
+        "duration": 0.94167,
+        "text": "Yield!"
+      },
+      {
+        "start": 34.32792,
+        "duration": 0.96392,
+        "text": "Enough!"
+      },
+      {
+        "start": 35.51183,
+        "duration": 1.07642,
+        "text": "Poor form!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 36.80825,
+        "duration": 1.80975,
+        "text": "A fundamental error."
+      },
+      {
+        "start": 38.838,
+        "duration": 1.32083,
+        "text": "You overreached."
+      },
+      {
+        "start": 40.37883,
+        "duration": 1.75483,
+        "text": "Most unfortunate."
+      },
+      {
+        "start": 42.35367,
+        "duration": 1.31038,
+        "text": "A poor choice."
+      },
+      {
+        "start": 43.88404,
+        "duration": 1.40975,
+        "text": "Another falls."
+      },
+      {
+        "start": 45.51379,
+        "duration": 1.17704,
+        "text": "You were warned."
+      },
+      {
+        "start": 46.91083,
+        "duration": 1.32083,
+        "text": "Kneel no more."
+      },
+      {
+        "start": 48.45167,
+        "duration": 1.80975,
+        "text": "Resistance ended."
+      },
+      {
+        "start": 50.48142,
+        "duration": 1.00975,
+        "text": "Too late."
+      },
+      {
+        "start": 51.71117,
+        "duration": 1.96529,
+        "text": "Your weakness is clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 53.89646,
+        "duration": 3.1535,
+        "text": "Elegance lies in economy of movement."
+      },
+      {
+        "start": 57.26996,
+        "duration": 2.39792,
+        "text": "A cause requires discipline."
+      },
+      {
+        "start": 59.88788,
+        "duration": 3.10904,
+        "text": "Their confidence exceeds their preparation."
+      },
+      {
+        "start": 63.21692,
+        "duration": 2.2215,
+        "text": "One need not shout to command."
+      },
+      {
+        "start": 65.65842,
+        "duration": 3.05558,
+        "text": "A measured response is often decisive."
+      },
+      {
+        "start": 68.934,
+        "duration": 2.20975,
+        "text": "I sense their hesitation."
+      },
+      {
+        "start": 71.36375,
+        "duration": 1.85279,
+        "text": "Watch the next approach."
+      },
+      {
+        "start": 73.43654,
+        "duration": 1.79929,
+        "text": "We have work to complete."
+      },
+      {
+        "start": 75.45583,
+        "duration": 1.43196,
+        "text": "Keep the way clear."
+      },
+      {
+        "start": 77.10779,
+        "duration": 2.04371,
+        "text": "Patience sharpens purpose."
+      },
+      {
+        "start": 79.3715,
+        "duration": 2.04237,
+        "text": "They cannot hide forever."
+      },
+      {
+        "start": 81.63388,
+        "duration": 2.53542,
+        "text": "Our objective remains unchanged."
+      },
+      {
+        "start": 84.38929,
+        "duration": 2.39792,
+        "text": "Every obstacle has a weakness."
+      },
+      {
+        "start": 87.00721,
+        "duration": 1.36529,
+        "text": "We will proceed."
+      },
+      {
+        "start": 88.5925,
+        "duration": 2.32083,
+        "text": "Let them wonder what comes next."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 91.13333,
+        "duration": 0.83058,
+        "text": "Ugh!"
+      },
+      {
+        "start": 92.18392,
+        "duration": 0.7875,
+        "text": "Ah!"
+      },
+      {
+        "start": 93.19142,
+        "duration": 1.00833,
+        "text": "You dare."
+      },
+      {
+        "start": 94.41975,
+        "duration": 1.51946,
+        "text": "A glancing blow."
+      },
+      {
+        "start": 96.15921,
+        "duration": 1.1,
+        "text": "Not enough."
+      },
+      {
+        "start": 97.47921,
+        "duration": 1.3535,
+        "text": "Still I stand."
+      },
+      {
+        "start": 99.05271,
+        "duration": 1.18613,
+        "text": "A mistake."
+      },
+      {
+        "start": 100.45883,
+        "duration": 1.17704,
+        "text": "I felt that."
+      },
+      {
+        "start": 101.85587,
+        "duration": 1.53262,
+        "text": "You will regret that."
+      },
+      {
+        "start": 103.6085,
+        "duration": 1.16529,
+        "text": "Is that all?"
+      }
+    ]
+  }
+}

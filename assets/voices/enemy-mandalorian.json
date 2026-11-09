@@ -1,0 +1,111 @@
+{
+  "signature": "2a40a9bf380f200dce9e4ca17aa9be3ce9835b0688e0ab50ac4d4a312c7d9d60",
+  "speaker": "enemy-mandalorian",
+  "duration": 26.01912,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.82,
+        "text": "Argh!"
+      },
+      {
+        "start": 1.04,
+        "duration": 0.702,
+        "text": "Ugh!"
+      },
+      {
+        "start": 1.962,
+        "duration": 1.086,
+        "text": "Armour breached!"
+      },
+      {
+        "start": 3.268,
+        "duration": 0.96933,
+        "text": "I am hit!"
+      },
+      {
+        "start": 4.45733,
+        "duration": 0.992,
+        "text": "Going down!"
+      },
+      {
+        "start": 5.66933,
+        "duration": 1.076,
+        "text": "Not like this!"
+      },
+      {
+        "start": 6.96533,
+        "duration": 1.12,
+        "text": "Cover the others!"
+      },
+      {
+        "start": 8.30533,
+        "duration": 1.086,
+        "text": "Cannot hold!"
+      },
+      {
+        "start": 9.61133,
+        "duration": 0.968,
+        "text": "My armour!"
+      },
+      {
+        "start": 10.79933,
+        "duration": 0.75467,
+        "text": "Ah!"
+      }
+    ],
+    "combat": [
+      {
+        "start": 11.774,
+        "duration": 1.10862,
+        "text": "For Mandalore!"
+      },
+      {
+        "start": 13.10262,
+        "duration": 1.24667,
+        "text": "Take the high route!"
+      },
+      {
+        "start": 14.56929,
+        "duration": 1.11,
+        "text": "Cover the landing!"
+      },
+      {
+        "start": 15.89929,
+        "duration": 1.29933,
+        "text": "Move on the target!"
+      },
+      {
+        "start": 17.41862,
+        "duration": 1.19396,
+        "text": "Hold that ground!"
+      },
+      {
+        "start": 18.83258,
+        "duration": 1.08729,
+        "text": "Enemy below!"
+      },
+      {
+        "start": 20.13987,
+        "duration": 1.25796,
+        "text": "Keep pressure on them!"
+      },
+      {
+        "start": 21.61783,
+        "duration": 1.21529,
+        "text": "Watch their weapon!"
+      },
+      {
+        "start": 23.05313,
+        "duration": 1.29933,
+        "text": "Attack from the flank!"
+      },
+      {
+        "start": 24.57246,
+        "duration": 1.22667,
+        "text": "Do not give ground!"
+      }
+    ]
+  }
+}

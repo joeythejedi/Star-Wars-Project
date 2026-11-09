@@ -1,0 +1,289 @@
+{
+  "signature": "24adc8bcf437064de38f7d68f9e44a259dca1868434195c92eccb0b3a7d821a7",
+  "speaker": "hondo",
+  "duration": 104.23196,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.52363,
+        "text": "A fine opportunity for enterprise!"
+      },
+      {
+        "start": 2.74363,
+        "duration": 2.7625,
+        "text": "Let us negotiate from a better position."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.72612,
+        "duration": 1.789,
+        "text": "A profitable conclusion!"
+      },
+      {
+        "start": 7.73513,
+        "duration": 2.4725,
+        "text": "I knew we would make excellent partners."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.42763,
+        "duration": 1.63946,
+        "text": "A small business setback."
+      },
+      {
+        "start": 12.28708,
+        "duration": 2.03175,
+        "text": "I should have asked for a deposit."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.53883,
+        "duration": 2.6175,
+        "text": "My equipment is on a short holiday."
+      },
+      {
+        "start": 17.37633,
+        "duration": 1.66088,
+        "text": "A moment, my friend."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.25721,
+        "duration": 2.32754,
+        "text": "Ah, a ship with possibilities!"
+      },
+      {
+        "start": 21.80475,
+        "duration": 2.71133,
+        "text": "Perhaps there is time for refreshments."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.73608,
+        "duration": 2.32754,
+        "text": "Another successful transaction."
+      },
+      {
+        "start": 27.28363,
+        "duration": 2.57867,
+        "text": "See? A very reasonable arrangement."
+      }
+    ],
+    "ability": [
+      {
+        "start": 30.08229,
+        "duration": 2.61879,
+        "text": "Let us discuss heavy firepower!"
+      },
+      {
+        "start": 32.92108,
+        "duration": 2.57737,
+        "text": "My friends, a little covering fire!"
+      }
+    ],
+    "attack": [
+      {
+        "start": 35.71846,
+        "duration": 1.10554,
+        "text": "For business!"
+      },
+      {
+        "start": 37.044,
+        "duration": 1.45892,
+        "text": "Nothing personal!"
+      },
+      {
+        "start": 38.72292,
+        "duration": 1.09583,
+        "text": "Surprise!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 40.03875,
+        "duration": 2.23621,
+        "text": "An unfortunate negotiation."
+      },
+      {
+        "start": 42.49496,
+        "duration": 1.79029,
+        "text": "You should have taken the offer."
+      },
+      {
+        "start": 44.50525,
+        "duration": 2.50292,
+        "text": "A satisfied customer. Almost."
+      },
+      {
+        "start": 47.22817,
+        "duration": 1.14696,
+        "text": "Mark down."
+      },
+      {
+        "start": 48.59513,
+        "duration": 1.34308,
+        "text": "Contract work."
+      },
+      {
+        "start": 50.15821,
+        "duration": 0.96054,
+        "text": "Got one."
+      },
+      {
+        "start": 51.33875,
+        "duration": 1.16767,
+        "text": "Stay down."
+      },
+      {
+        "start": 52.72642,
+        "duration": 1.07508,
+        "text": "Clean hit."
+      },
+      {
+        "start": 54.0215,
+        "duration": 1.33596,
+        "text": "No trouble now."
+      },
+      {
+        "start": 55.57746,
+        "duration": 1.32363,
+        "text": "Not fast enough."
+      }
+    ],
+    "mission": [
+      {
+        "start": 57.12108,
+        "duration": 2.7625,
+        "text": "I have survived worse business partners."
+      },
+      {
+        "start": 60.10358,
+        "duration": 2.19225,
+        "text": "There is always a reasonable price."
+      },
+      {
+        "start": 62.51583,
+        "duration": 3.03175,
+        "text": "This is not theft. This is initiative."
+      },
+      {
+        "start": 65.76758,
+        "duration": 3.11458,
+        "text": "Trust is valuable. Collateral is better."
+      },
+      {
+        "start": 69.10217,
+        "duration": 2.04146,
+        "text": "We must leave room for profit."
+      },
+      {
+        "start": 71.36362,
+        "duration": 1.32363,
+        "text": "Watch the exits."
+      },
+      {
+        "start": 72.90725,
+        "duration": 1.70746,
+        "text": "I do not like that angle."
+      },
+      {
+        "start": 74.83471,
+        "duration": 1.42721,
+        "text": "Keep the route clear."
+      },
+      {
+        "start": 76.48192,
+        "duration": 2.23496,
+        "text": "There is always another way around."
+      },
+      {
+        "start": 78.93688,
+        "duration": 1.51975,
+        "text": "Stay out of the open."
+      },
+      {
+        "start": 80.67663,
+        "duration": 2.37996,
+        "text": "No need to advertise our position."
+      },
+      {
+        "start": 83.27658,
+        "duration": 2.13142,
+        "text": "I am checking the next approach."
+      },
+      {
+        "start": 85.628,
+        "duration": 1.64404,
+        "text": "No time to waste."
+      },
+      {
+        "start": 87.49204,
+        "duration": 2.09,
+        "text": "Quiet does not mean empty."
+      },
+      {
+        "start": 89.80204,
+        "duration": 1.40521,
+        "text": "Keep your distance."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 91.42725,
+        "duration": 0.75342,
+        "text": "Ugh!"
+      },
+      {
+        "start": 92.40067,
+        "duration": 0.75342,
+        "text": "Ah!"
+      },
+      {
+        "start": 93.37408,
+        "duration": 1.18837,
+        "text": "Lucky shot."
+      },
+      {
+        "start": 94.78246,
+        "duration": 1.05438,
+        "text": "That hurt."
+      },
+      {
+        "start": 96.05683,
+        "duration": 1.28221,
+        "text": "Still breathing."
+      },
+      {
+        "start": 97.55904,
+        "duration": 1.03367,
+        "text": "A scratch."
+      },
+      {
+        "start": 98.81271,
+        "duration": 1.13725,
+        "text": "You will pay."
+      },
+      {
+        "start": 100.16996,
+        "duration": 1.07508,
+        "text": "Too close."
+      },
+      {
+        "start": 101.46504,
+        "duration": 1.17867,
+        "text": "Not finished."
+      },
+      {
+        "start": 102.86371,
+        "duration": 1.14825,
+        "text": "I felt that."
+      }
+    ]
+  }
+}

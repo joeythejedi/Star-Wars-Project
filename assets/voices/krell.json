@@ -1,0 +1,289 @@
+{
+  "signature": "5c28a677e5834a3205056d967847527b09bd0412cffa0d532c7a897287867b35",
+  "speaker": "krell",
+  "duration": 122.17588,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.37213,
+        "text": "Do not fall behind."
+      },
+      {
+        "start": 2.59212,
+        "duration": 2.607,
+        "text": "I expect obedience."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.41913,
+        "duration": 2.51783,
+        "text": "As I anticipated."
+      },
+      {
+        "start": 8.15696,
+        "duration": 3.23879,
+        "text": "My strategy is vindicated."
+      }
+    ],
+    "fail": [
+      {
+        "start": 11.61575,
+        "duration": 3.01863,
+        "text": "Your performance was inadequate."
+      },
+      {
+        "start": 14.85437,
+        "duration": 2.74962,
+        "text": "We will correct this failure."
+      }
+    ],
+    "energy": [
+      {
+        "start": 17.824,
+        "duration": 2.47983,
+        "text": "I require more strength."
+      },
+      {
+        "start": 20.52383,
+        "duration": 1.27825,
+        "text": "Not yet."
+      }
+    ],
+    "ship": [
+      {
+        "start": 22.02208,
+        "duration": 1.89925,
+        "text": "Bring me the reports."
+      },
+      {
+        "start": 24.14133,
+        "duration": 3.23413,
+        "text": "I have no time for excuses."
+      }
+    ],
+    "objective": [
+      {
+        "start": 27.59546,
+        "duration": 2.58062,
+        "text": "At last. Continue."
+      },
+      {
+        "start": 30.39608,
+        "duration": 2.95113,
+        "text": "One requirement fulfilled."
+      }
+    ],
+    "ability": [
+      {
+        "start": 33.56721,
+        "duration": 2.42871,
+        "text": "Witness real strength!"
+      },
+      {
+        "start": 36.21592,
+        "duration": 2.92633,
+        "text": "You cannot face all my blades!"
+      }
+    ],
+    "attack": [
+      {
+        "start": 39.36225,
+        "duration": 1.11554,
+        "text": "Kneel!"
+      },
+      {
+        "start": 40.69779,
+        "duration": 1.57367,
+        "text": "Move aside!"
+      },
+      {
+        "start": 42.49146,
+        "duration": 1.33642,
+        "text": "Pathetic!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 44.04787,
+        "duration": 3.08529,
+        "text": "An insignificant obstacle."
+      },
+      {
+        "start": 47.35317,
+        "duration": 1.82171,
+        "text": "You were outmatched."
+      },
+      {
+        "start": 49.39487,
+        "duration": 2.45662,
+        "text": "No challenge at all."
+      },
+      {
+        "start": 52.0715,
+        "duration": 1.24925,
+        "text": "Broken."
+      },
+      {
+        "start": 53.54075,
+        "duration": 2.04654,
+        "text": "No match for me."
+      },
+      {
+        "start": 55.80729,
+        "duration": 1.67287,
+        "text": "Another falls."
+      },
+      {
+        "start": 57.70017,
+        "duration": 1.48758,
+        "text": "Stay down."
+      },
+      {
+        "start": 59.40775,
+        "duration": 1.32787,
+        "text": "Too weak."
+      },
+      {
+        "start": 60.95562,
+        "duration": 1.75892,
+        "text": "Out of my way."
+      },
+      {
+        "start": 62.93454,
+        "duration": 1.4,
+        "text": "You failed."
+      }
+    ],
+    "mission": [
+      {
+        "start": 64.55454,
+        "duration": 3.74808,
+        "text": "Hesitation is an invitation to fail."
+      },
+      {
+        "start": 68.52263,
+        "duration": 3.21242,
+        "text": "Do not question the order in battle."
+      },
+      {
+        "start": 71.95504,
+        "duration": 2.51629,
+        "text": "The weak depend on luck."
+      },
+      {
+        "start": 74.69133,
+        "duration": 3.23413,
+        "text": "I will not tolerate disorder."
+      },
+      {
+        "start": 78.14546,
+        "duration": 3.36437,
+        "text": "Your doubts are of no concern to me."
+      },
+      {
+        "start": 81.72983,
+        "duration": 1.67446,
+        "text": "Let them come."
+      },
+      {
+        "start": 83.62429,
+        "duration": 1.52717,
+        "text": "Keep moving."
+      },
+      {
+        "start": 85.37146,
+        "duration": 3.19921,
+        "text": "I am watching the next approach."
+      },
+      {
+        "start": 88.79067,
+        "duration": 2.90154,
+        "text": "This ground will not hold us back."
+      },
+      {
+        "start": 91.91221,
+        "duration": 2.79225,
+        "text": "The next enemy is waiting."
+      },
+      {
+        "start": 94.92446,
+        "duration": 2.37213,
+        "text": "Do not fall behind."
+      },
+      {
+        "start": 97.51658,
+        "duration": 2.37908,
+        "text": "I will see this through."
+      },
+      {
+        "start": 100.11567,
+        "duration": 2.32096,
+        "text": "No hesitation."
+      },
+      {
+        "start": 102.65663,
+        "duration": 1.40042,
+        "text": "Stay ready."
+      },
+      {
+        "start": 104.27704,
+        "duration": 2.26667,
+        "text": "There is more work ahead."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 106.76371,
+        "duration": 1.05737,
+        "text": "Argh!"
+      },
+      {
+        "start": 108.04108,
+        "duration": 0.96592,
+        "text": "Ugh!"
+      },
+      {
+        "start": 109.227,
+        "duration": 1.24925,
+        "text": "Nothing!"
+      },
+      {
+        "start": 110.69625,
+        "duration": 1.66121,
+        "text": "Still standing!"
+      },
+      {
+        "start": 112.57746,
+        "duration": 1.23179,
+        "text": "You dare!"
+      },
+      {
+        "start": 114.02925,
+        "duration": 1.33642,
+        "text": "A scratch!"
+      },
+      {
+        "start": 115.58567,
+        "duration": 1.19112,
+        "text": "Again!"
+      },
+      {
+        "start": 116.99679,
+        "duration": 1.35392,
+        "text": "Not enough!"
+      },
+      {
+        "start": 118.57071,
+        "duration": 1.44112,
+        "text": "I felt that!"
+      },
+      {
+        "start": 120.23183,
+        "duration": 1.72404,
+        "text": "I will endure!"
+      }
+    ]
+  }
+}

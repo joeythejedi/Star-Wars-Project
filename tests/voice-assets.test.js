@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { voiceContent } from '../voice-content.js';
+const root = path.resolve(import.meta.dirname, '..');
+test('every shipped voice line has matching text, a finite in-bounds audio cue and a real MP3 asset', () => {
+  const script = JSON.parse(fs.readFileSync(path.join(root, 'tools/voice-script.json')));
+  assert.deepEqual(script, voiceContent);
+  let total = 0;
+  for (const [id, profile] of Object.entries(voiceContent)) {
+    const file = path.join(root, 'assets/voices', id);
+    const data = JSON.parse(fs.readFileSync(file + '.json'));
+    assert.equal(data.speaker, id);
+    assert(data.duration > 1);
+    const mp3 = fs.readFileSync(file + '.mp3');
+    assert(mp3.length > data.duration * 8000 * 0.95, id + ' complete audio length');
+    assert.match(data.signature, /^[a-f0-9]{64}$/);
+    assert(mp3.subarray(0, 3).toString() === 'ID3' || mp3[0] === 255, id + ' MP3 header');
+    let end = 0;
+    for (const [event, lines] of Object.entries(profile.lines)) {
+      assert.equal(data.cues[event]?.length, lines.length, `${id}/${event}`);
+      data.cues[event].forEach((cue, i) => {
+        assert.equal(cue.text, lines[i], `${id}/${event}/${i}`);
+        assert(Number.isFinite(cue.start) && Number.isFinite(cue.duration) && cue.duration > 0.1);
+        assert(
+          cue.start >= end - 0.0001 && cue.start + cue.duration <= data.duration + 0.0001,
+          `${id}/${event}/${i} bounds`
+        );
+        end = cue.start + cue.duration;
+        total++;
+      });
+    }
+  }
+  assert.equal(total, 2436);
+});
+
+test('development server serves real seekable MP3 byte ranges and rejects invalid ranges', async (t) => {
+  const { spawn } = await import('node:child_process');
+  const { createServer } = await import('node:net');
+  const { once } = await import('node:events');
+  const reserve = createServer();
+  reserve.listen(0, '127.0.0.1');
+  await once(reserve, 'listening');
+  const port = reserve.address().port;
+  await new Promise((resolve) => reserve.close(resolve));
+  const child = spawn(process.execPath, ['server.js'], {
+    cwd: root,
+    env: { ...process.env, PORT: String(port) },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  t.after(() => child.kill());
+  await Promise.race([
+    once(child.stdout, 'data'),
+    new Promise((_, reject) => {
+      const timer = setTimeout(() => reject(Error('Voice HTTP server startup timeout')), 20000);
+      timer.unref();
+    }),
+  ]);
+  const url = `http://127.0.0.1:${port}/assets/voices/aayla.mp3`;
+  const bytes = fs.readFileSync(path.join(root, 'assets/voices/aayla.mp3'));
+  const response = await fetch(url);
+  assert.equal(response.headers.get('content-type'), 'audio/mpeg');
+  assert.equal(Number(response.headers.get('content-length')), bytes.length);
+  await response.arrayBuffer();
+  for (const [range, start, end] of [
+    ['bytes=0-31', 0, 31],
+    ['bytes=100-', 100, bytes.length - 1],
+    ['bytes=-32', bytes.length - 32, bytes.length - 1],
+  ]) {
+    const r = await fetch(url, { headers: { Range: range } });
+    assert.equal(r.status, 206);
+    assert.equal(r.headers.get('content-range'), `bytes ${start}-${end}/${bytes.length}`);
+    assert.deepEqual(Buffer.from(await r.arrayBuffer()), bytes.subarray(start, end + 1));
+  }
+  for (const range of ['bytes=999999999-', 'bytes=5-2', 'bytes=-', 'bytes=garbage'])
+    assert.equal((await fetch(url, { headers: { Range: range } })).status, 416);
+  const head = await fetch(url, { method: 'HEAD' });
+  assert.equal((await head.arrayBuffer()).byteLength, 0);
+  assert.equal(Number(head.headers.get('content-length')), bytes.length);
+});

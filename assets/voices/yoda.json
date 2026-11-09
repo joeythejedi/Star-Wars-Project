@@ -1,0 +1,289 @@
+{
+  "signature": "3b9b8a0813796d2425e2314daec2ef084b4d80fe7d0a15bcfc74b50181e240fc",
+  "speaker": "yoda",
+  "duration": 117.3665,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.95812,
+        "text": "Ready, we must be."
+      },
+      {
+        "start": 2.17813,
+        "duration": 2.694,
+        "text": "A difficult path, this may be."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.09213,
+        "duration": 1.9175,
+        "text": "Well done, you have."
+      },
+      {
+        "start": 7.22963,
+        "duration": 2.31554,
+        "text": "Complete, our task is."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.76517,
+        "duration": 2.34029,
+        "text": "Learn from this, we must."
+      },
+      {
+        "start": 12.32546,
+        "duration": 2.59496,
+        "text": "Another path, we shall find."
+      }
+    ],
+    "energy": [
+      {
+        "start": 15.14042,
+        "duration": 2.33079,
+        "text": "Rest, my strength must."
+      },
+      {
+        "start": 17.69121,
+        "duration": 2.78796,
+        "text": "Patience. Return, it will."
+      }
+    ],
+    "ship": [
+      {
+        "start": 20.69917,
+        "duration": 2.36892,
+        "text": "Good to be home, it is."
+      },
+      {
+        "start": 23.28808,
+        "duration": 2.46604,
+        "text": "Much to discuss, we have."
+      }
+    ],
+    "objective": [
+      {
+        "start": 25.97413,
+        "duration": 2.05017,
+        "text": "Forward, we may go."
+      },
+      {
+        "start": 28.24429,
+        "duration": 2.48637,
+        "text": "One step closer, we are."
+      }
+    ],
+    "ability": [
+      {
+        "start": 30.95067,
+        "duration": 2.6,
+        "text": "Renewed, our strength shall be."
+      },
+      {
+        "start": 33.77067,
+        "duration": 2.59242,
+        "text": "With us, the Force remains."
+      }
+    ],
+    "attack": [
+      {
+        "start": 36.58308,
+        "duration": 1.094,
+        "text": "Yield!"
+      },
+      {
+        "start": 37.89708,
+        "duration": 0.94829,
+        "text": "Hmm!"
+      },
+      {
+        "start": 39.06538,
+        "duration": 1.12637,
+        "text": "Away!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 40.41175,
+        "duration": 2.26033,
+        "text": "Ended, this fight is."
+      },
+      {
+        "start": 42.89208,
+        "duration": 1.90475,
+        "text": "Hasty, you were."
+      },
+      {
+        "start": 45.01683,
+        "duration": 1.99875,
+        "text": "Peace now, find."
+      },
+      {
+        "start": 47.23558,
+        "duration": 1.88763,
+        "text": "The path is clear."
+      },
+      {
+        "start": 49.34321,
+        "duration": 1.91875,
+        "text": "That threat is over."
+      },
+      {
+        "start": 51.48196,
+        "duration": 1.55175,
+        "text": "We can advance."
+      },
+      {
+        "start": 53.25371,
+        "duration": 1.53146,
+        "text": "Keep moving."
+      },
+      {
+        "start": 55.00517,
+        "duration": 1.31875,
+        "text": "Stay alert."
+      },
+      {
+        "start": 56.54392,
+        "duration": 1.97842,
+        "text": "No further harm."
+      },
+      {
+        "start": 58.74233,
+        "duration": 1.76575,
+        "text": "The fight goes on."
+      }
+    ],
+    "mission": [
+      {
+        "start": 60.72808,
+        "duration": 2.68571,
+        "text": "A quiet mind, your ally is."
+      },
+      {
+        "start": 63.63379,
+        "duration": 2.95113,
+        "text": "More than weapons, courage requires."
+      },
+      {
+        "start": 66.80492,
+        "duration": 2.32383,
+        "text": "Fear, do not let guide you."
+      },
+      {
+        "start": 69.34875,
+        "duration": 2.81588,
+        "text": "Look closely, but judge slowly."
+      },
+      {
+        "start": 72.38462,
+        "duration": 3.15175,
+        "text": "Small steps, great distances cover."
+      },
+      {
+        "start": 75.75638,
+        "duration": 1.77525,
+        "text": "Watch the approach."
+      },
+      {
+        "start": 77.75163,
+        "duration": 2.53779,
+        "text": "Keep a clear path behind us."
+      },
+      {
+        "start": 80.50942,
+        "duration": 2.21271,
+        "text": "There may be people nearby."
+      },
+      {
+        "start": 82.94213,
+        "duration": 2.13017,
+        "text": "We must see this through."
+      },
+      {
+        "start": 85.29229,
+        "duration": 2.84379,
+        "text": "Stay mindful of the wider battle."
+      },
+      {
+        "start": 88.35608,
+        "duration": 2.68954,
+        "text": "A careful step can save a life."
+      },
+      {
+        "start": 91.26562,
+        "duration": 1.99875,
+        "text": "We have time to think."
+      },
+      {
+        "start": 93.48438,
+        "duration": 2.55683,
+        "text": "Do not let fear set the pace."
+      },
+      {
+        "start": 96.26121,
+        "duration": 2.43875,
+        "text": "We should check the next passage."
+      },
+      {
+        "start": 98.91996,
+        "duration": 2.05142,
+        "text": "Let us keep moving."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 101.19137,
+        "duration": 0.90417,
+        "text": "Ah!"
+      },
+      {
+        "start": 102.31554,
+        "duration": 0.92321,
+        "text": "Ugh!"
+      },
+      {
+        "start": 103.45875,
+        "duration": 1.0435,
+        "text": "Steady."
+      },
+      {
+        "start": 104.72225,
+        "duration": 1.68446,
+        "text": "Still standing."
+      },
+      {
+        "start": 106.62671,
+        "duration": 1.694,
+        "text": "A glancing hit."
+      },
+      {
+        "start": 108.54071,
+        "duration": 1.41208,
+        "text": "I felt that."
+      },
+      {
+        "start": 110.17279,
+        "duration": 1.65587,
+        "text": "Not beaten yet."
+      },
+      {
+        "start": 112.04867,
+        "duration": 1.44067,
+        "text": "Keep focused."
+      },
+      {
+        "start": 113.70933,
+        "duration": 1.57462,
+        "text": "I am all right."
+      },
+      {
+        "start": 115.50396,
+        "duration": 1.64254,
+        "text": "That was close."
+      }
+    ]
+  }
+}

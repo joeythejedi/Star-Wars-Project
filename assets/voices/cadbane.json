@@ -1,0 +1,289 @@
+{
+  "signature": "bf736fa461d7b7acfe33752661665750bd068f15d4fd951c0db4110d33ecd1c8",
+  "speaker": "cadbane",
+  "duration": 118.91279,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.47275,
+        "text": "Let us get this job done."
+      },
+      {
+        "start": 2.69275,
+        "duration": 2.52125,
+        "text": "I am not paid by the hour."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.434,
+        "duration": 2.32729,
+        "text": "That should cover my fee."
+      },
+      {
+        "start": 7.98129,
+        "duration": 2.23033,
+        "text": "Another job finished."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.43163,
+        "duration": 3.12729,
+        "text": "This contract needs renegotiating."
+      },
+      {
+        "start": 13.77892,
+        "duration": 2.20608,
+        "text": "I will settle this later."
+      }
+    ],
+    "energy": [
+      {
+        "start": 16.205,
+        "duration": 2.4,
+        "text": "Boots need a recharge."
+      },
+      {
+        "start": 18.825,
+        "duration": 2.27879,
+        "text": "Running short on power."
+      }
+    ],
+    "ship": [
+      {
+        "start": 21.32379,
+        "duration": 2.08487,
+        "text": "Time to talk payment."
+      },
+      {
+        "start": 23.62867,
+        "duration": 2.4,
+        "text": "Try not to touch my gear."
+      }
+    ],
+    "objective": [
+      {
+        "start": 26.24867,
+        "duration": 1.78108,
+        "text": "That is handled."
+      },
+      {
+        "start": 28.24975,
+        "duration": 2.37579,
+        "text": "One less thing in my way."
+      }
+    ],
+    "ability": [
+      {
+        "start": 30.84554,
+        "duration": 1.76817,
+        "text": "See you up there."
+      },
+      {
+        "start": 32.83371,
+        "duration": 2.90912,
+        "text": "Time for a change of altitude."
+      }
+    ],
+    "attack": [
+      {
+        "start": 35.96283,
+        "duration": 1.12046,
+        "text": "Draw!"
+      },
+      {
+        "start": 37.30329,
+        "duration": 1.54542,
+        "text": "Too slow!"
+      },
+      {
+        "start": 39.06871,
+        "duration": 1.51292,
+        "text": "Stay down!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 40.80163,
+        "duration": 1.57804,
+        "text": "Should have ducked."
+      },
+      {
+        "start": 42.59967,
+        "duration": 1.96367,
+        "text": "That is my mark."
+      },
+      {
+        "start": 44.78333,
+        "duration": 1.82958,
+        "text": "Nothing personal."
+      },
+      {
+        "start": 46.83292,
+        "duration": 1.52117,
+        "text": "Mark down."
+      },
+      {
+        "start": 48.57408,
+        "duration": 1.83942,
+        "text": "Contract work."
+      },
+      {
+        "start": 50.6335,
+        "duration": 1.3485,
+        "text": "Got one."
+      },
+      {
+        "start": 52.202,
+        "duration": 1.5015,
+        "text": "Stay down."
+      },
+      {
+        "start": 53.9235,
+        "duration": 1.45988,
+        "text": "Clean hit."
+      },
+      {
+        "start": 55.60337,
+        "duration": 1.89092,
+        "text": "No trouble now."
+      },
+      {
+        "start": 57.71429,
+        "duration": 1.86667,
+        "text": "Not fast enough."
+      }
+    ],
+    "mission": [
+      {
+        "start": 59.80096,
+        "duration": 3.44321,
+        "text": "Everyone has a price. Mine is firm."
+      },
+      {
+        "start": 63.46417,
+        "duration": 3.2,
+        "text": "Do not stand behind a bounty hunter."
+      },
+      {
+        "start": 66.88417,
+        "duration": 3.73333,
+        "text": "A clean exit matters as much as the entrance."
+      },
+      {
+        "start": 70.8375,
+        "duration": 3.05458,
+        "text": "I prefer my contracts in writing."
+      },
+      {
+        "start": 74.11208,
+        "duration": 2.73942,
+        "text": "Keep your hands where I can see them."
+      },
+      {
+        "start": 77.0715,
+        "duration": 1.85229,
+        "text": "Watch the exits."
+      },
+      {
+        "start": 79.14379,
+        "duration": 2.25458,
+        "text": "I do not like that angle."
+      },
+      {
+        "start": 81.61838,
+        "duration": 1.91517,
+        "text": "Keep the route clear."
+      },
+      {
+        "start": 83.75354,
+        "duration": 2.71517,
+        "text": "There is always another way around."
+      },
+      {
+        "start": 86.68871,
+        "duration": 1.98792,
+        "text": "Stay out of the open."
+      },
+      {
+        "start": 88.89663,
+        "duration": 2.98183,
+        "text": "No need to advertise our position."
+      },
+      {
+        "start": 92.09846,
+        "duration": 2.69092,
+        "text": "I am checking the next approach."
+      },
+      {
+        "start": 95.00938,
+        "duration": 2.15758,
+        "text": "No time to waste."
+      },
+      {
+        "start": 97.38696,
+        "duration": 2.52125,
+        "text": "Quiet does not mean empty."
+      },
+      {
+        "start": 100.12821,
+        "duration": 1.88637,
+        "text": "Keep your distance."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 102.23458,
+        "duration": 1.12879,
+        "text": "Ugh!"
+      },
+      {
+        "start": 103.58338,
+        "duration": 1.10458,
+        "text": "Ah!"
+      },
+      {
+        "start": 104.90796,
+        "duration": 1.60683,
+        "text": "Lucky shot."
+      },
+      {
+        "start": 106.73479,
+        "duration": 1.28713,
+        "text": "That hurt."
+      },
+      {
+        "start": 108.24192,
+        "duration": 1.68258,
+        "text": "Still breathing."
+      },
+      {
+        "start": 110.1445,
+        "duration": 1.45533,
+        "text": "A scratch."
+      },
+      {
+        "start": 111.81983,
+        "duration": 1.52425,
+        "text": "You will pay."
+      },
+      {
+        "start": 113.56408,
+        "duration": 1.49396,
+        "text": "Too close."
+      },
+      {
+        "start": 115.27804,
+        "duration": 1.62654,
+        "text": "Not finished."
+      },
+      {
+        "start": 117.12458,
+        "duration": 1.56821,
+        "text": "I felt that."
+      }
+    ]
+  }
+}

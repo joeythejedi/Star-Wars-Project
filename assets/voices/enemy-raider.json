@@ -1,0 +1,111 @@
+{
+  "signature": "903d6553c73d0afab08fa2fb4898648d403239a6412d71b9778e586ff019315c",
+  "speaker": "enemy-raider",
+  "duration": 28.9375,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.85713,
+        "text": "Argh!"
+      },
+      {
+        "start": 1.07713,
+        "duration": 0.80392,
+        "text": "Ugh!"
+      },
+      {
+        "start": 2.10104,
+        "duration": 1.22904,
+        "text": "I am hit!"
+      },
+      {
+        "start": 3.55008,
+        "duration": 1.06883,
+        "text": "Too much!"
+      },
+      {
+        "start": 4.83892,
+        "duration": 1.09008,
+        "text": "Help me!"
+      },
+      {
+        "start": 6.149,
+        "duration": 1.256,
+        "text": "Going down!"
+      },
+      {
+        "start": 7.625,
+        "duration": 1.34542,
+        "text": "Cannot move!"
+      },
+      {
+        "start": 9.19042,
+        "duration": 0.97804,
+        "text": "Get back!"
+      },
+      {
+        "start": 10.38846,
+        "duration": 1.28654,
+        "text": "Not like this!"
+      },
+      {
+        "start": 11.895,
+        "duration": 0.75075,
+        "text": "Ah!"
+      }
+    ],
+    "combat": [
+      {
+        "start": 12.86575,
+        "duration": 1.10217,
+        "text": "Get them!"
+      },
+      {
+        "start": 14.18792,
+        "duration": 1.13975,
+        "text": "Over there!"
+      },
+      {
+        "start": 15.54767,
+        "duration": 1.84754,
+        "text": "Do not let them escape!"
+      },
+      {
+        "start": 17.61521,
+        "duration": 1.27446,
+        "text": "Take the shot!"
+      },
+      {
+        "start": 19.10967,
+        "duration": 1.49504,
+        "text": "Watch the doorway!"
+      },
+      {
+        "start": 20.82471,
+        "duration": 1.16096,
+        "text": "Cut them off!"
+      },
+      {
+        "start": 22.20567,
+        "duration": 1.67946,
+        "text": "Move around the side!"
+      },
+      {
+        "start": 24.10513,
+        "duration": 1.25175,
+        "text": "Keep firing!"
+      },
+      {
+        "start": 25.57688,
+        "duration": 1.27733,
+        "text": "Hold them here!"
+      },
+      {
+        "start": 27.07421,
+        "duration": 1.64329,
+        "text": "They are getting close!"
+      }
+    ]
+  }
+}

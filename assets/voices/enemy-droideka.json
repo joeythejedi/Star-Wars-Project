@@ -1,0 +1,111 @@
+{
+  "signature": "ae3608bb81c9b78c7478b82e4f8b29658bb5db11204a84af32f60beebfc0f027",
+  "speaker": "enemy-droideka",
+  "duration": 44.43329,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.66279,
+        "text": "Shield failure."
+      },
+      {
+        "start": 1.88279,
+        "duration": 1.72404,
+        "text": "Core damaged."
+      },
+      {
+        "start": 3.82683,
+        "duration": 2.20854,
+        "text": "Stabilisers lost."
+      },
+      {
+        "start": 6.25537,
+        "duration": 1.95042,
+        "text": "Weapons offline."
+      },
+      {
+        "start": 8.42579,
+        "duration": 1.82483,
+        "text": "Unit collapsing."
+      },
+      {
+        "start": 10.47063,
+        "duration": 1.6,
+        "text": "Power failure."
+      },
+      {
+        "start": 12.29063,
+        "duration": 2.03179,
+        "text": "Drive destroyed."
+      },
+      {
+        "start": 14.54242,
+        "duration": 2.38221,
+        "text": "Catastrophic damage."
+      },
+      {
+        "start": 17.14463,
+        "duration": 2.13254,
+        "text": "Shutdown sequence."
+      },
+      {
+        "start": 19.49717,
+        "duration": 2.14267,
+        "text": "Unit terminated."
+      }
+    ],
+    "combat": [
+      {
+        "start": 21.85983,
+        "duration": 2.01863,
+        "text": "Deploying shields."
+      },
+      {
+        "start": 24.09846,
+        "duration": 1.64962,
+        "text": "Target locked."
+      },
+      {
+        "start": 25.96808,
+        "duration": 1.35392,
+        "text": "Suppressing."
+      },
+      {
+        "start": 27.542,
+        "duration": 2.65196,
+        "text": "Rolling into position."
+      },
+      {
+        "start": 30.41396,
+        "duration": 2.8535,
+        "text": "Hold firing solution."
+      },
+      {
+        "start": 33.48746,
+        "duration": 2.12096,
+        "text": "Enemy approaching."
+      },
+      {
+        "start": 35.82842,
+        "duration": 1.78375,
+        "text": "Weapons active."
+      },
+      {
+        "start": 37.83217,
+        "duration": 2.02171,
+        "text": "Maintain pressure."
+      },
+      {
+        "start": 40.07388,
+        "duration": 1.87288,
+        "text": "Block the corridor."
+      },
+      {
+        "start": 42.16675,
+        "duration": 2.04654,
+        "text": "Engage target."
+      }
+    ]
+  }
+}

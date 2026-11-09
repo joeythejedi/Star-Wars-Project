@@ -1,0 +1,289 @@
+{
+  "signature": "51c12f76d65107284abd61e428c21e5ee64f56a6b23cc90a71ac14a5f4fb3e83",
+  "speaker": "cody",
+  "duration": 99.87258,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.79292,
+        "text": "Two-twelve, move out."
+      },
+      {
+        "start": 2.01292,
+        "duration": 1.99717,
+        "text": "Keep the formation tight."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.23008,
+        "duration": 2.73117,
+        "text": "Objective secured. Good work."
+      },
+      {
+        "start": 7.18125,
+        "duration": 2.01987,
+        "text": "That is how we get it done."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.42112,
+        "duration": 2.17663,
+        "text": "Pull back. Cover each other."
+      },
+      {
+        "start": 11.81775,
+        "duration": 1.99717,
+        "text": "We regroup and try again."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.03492,
+        "duration": 1.92908,
+        "text": "Gear needs a moment."
+      },
+      {
+        "start": 16.184,
+        "duration": 1.79292,
+        "text": "Power is not ready."
+      }
+    ],
+    "ship": [
+      {
+        "start": 18.19692,
+        "duration": 1.9745,
+        "text": "Back aboard. Sound off."
+      },
+      {
+        "start": 20.39142,
+        "duration": 1.92908,
+        "text": "Let us get a debrief."
+      }
+    ],
+    "objective": [
+      {
+        "start": 22.5405,
+        "duration": 1.92908,
+        "text": "Mark that one complete."
+      },
+      {
+        "start": 24.68958,
+        "duration": 1.67946,
+        "text": "Position secured."
+      }
+    ],
+    "ability": [
+      {
+        "start": 26.58904,
+        "duration": 2.244,
+        "text": "Fire mission, on my mark!"
+      },
+      {
+        "start": 29.05304,
+        "duration": 1.72483,
+        "text": "Bring the launcher up!"
+      }
+    ],
+    "attack": [
+      {
+        "start": 30.99788,
+        "duration": 1.31488,
+        "text": "Engaging!"
+      },
+      {
+        "start": 32.53275,
+        "duration": 1.23329,
+        "text": "Contact!"
+      },
+      {
+        "start": 33.98604,
+        "duration": 1.03829,
+        "text": "Move!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 35.24433,
+        "duration": 1.36171,
+        "text": "Target down."
+      },
+      {
+        "start": 36.82604,
+        "duration": 1.14254,
+        "text": "Good hit."
+      },
+      {
+        "start": 38.18858,
+        "duration": 1.63408,
+        "text": "That lane is clear."
+      },
+      {
+        "start": 40.04267,
+        "duration": 1.17733,
+        "text": "Confirmed."
+      },
+      {
+        "start": 41.44,
+        "duration": 1.4525,
+        "text": "Enemy down."
+      },
+      {
+        "start": 43.1125,
+        "duration": 1.50713,
+        "text": "That is dealt with."
+      },
+      {
+        "start": 44.83962,
+        "duration": 1.16667,
+        "text": "Got one."
+      },
+      {
+        "start": 46.22629,
+        "duration": 1.90642,
+        "text": "Hostile neutralised."
+      },
+      {
+        "start": 48.35271,
+        "duration": 1.61138,
+        "text": "One less hostile."
+      },
+      {
+        "start": 50.18408,
+        "duration": 1.256,
+        "text": "Keep pushing."
+      }
+    ],
+    "mission": [
+      {
+        "start": 51.66008,
+        "duration": 1.54329,
+        "text": "Check your corners."
+      },
+      {
+        "start": 53.42338,
+        "duration": 2.83692,
+        "text": "Keep your helmet on and your head down."
+      },
+      {
+        "start": 56.48029,
+        "duration": 2.85958,
+        "text": "I would rather have a plan than a lucky guess."
+      },
+      {
+        "start": 59.55987,
+        "duration": 2.81421,
+        "text": "We follow through for the men beside us."
+      },
+      {
+        "start": 62.59408,
+        "duration": 2.17875,
+        "text": "No one wanders off alone."
+      },
+      {
+        "start": 64.99283,
+        "duration": 1.81563,
+        "text": "Watch the upper levels."
+      },
+      {
+        "start": 67.02846,
+        "duration": 1.49642,
+        "text": "Check your sectors."
+      },
+      {
+        "start": 68.74487,
+        "duration": 2.11067,
+        "text": "Stay off the open ground."
+      },
+      {
+        "start": 71.07554,
+        "duration": 1.77025,
+        "text": "Keep a route to cover."
+      },
+      {
+        "start": 73.06579,
+        "duration": 1.61138,
+        "text": "Watch for movement."
+      },
+      {
+        "start": 74.89717,
+        "duration": 1.37237,
+        "text": "Comms check."
+      },
+      {
+        "start": 76.48954,
+        "duration": 1.72483,
+        "text": "Check the next corner."
+      },
+      {
+        "start": 78.43438,
+        "duration": 1.90642,
+        "text": "We keep moving together."
+      },
+      {
+        "start": 80.56079,
+        "duration": 2.22412,
+        "text": "Save your shots for a target."
+      },
+      {
+        "start": 83.00492,
+        "duration": 1.92908,
+        "text": "Stay ready for contact."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 85.154,
+        "duration": 0.91279,
+        "text": "Ugh!"
+      },
+      {
+        "start": 86.28679,
+        "duration": 0.90075,
+        "text": "Ah!"
+      },
+      {
+        "start": 87.40754,
+        "duration": 1.33904,
+        "text": "Armour held."
+      },
+      {
+        "start": 88.96658,
+        "duration": 1.2695,
+        "text": "I am hit!"
+      },
+      {
+        "start": 90.45608,
+        "duration": 1.49788,
+        "text": "Still in the fight."
+      },
+      {
+        "start": 92.17396,
+        "duration": 1.49642,
+        "text": "Just a scratch."
+      },
+      {
+        "start": 93.89038,
+        "duration": 1.21063,
+        "text": "That stung."
+      },
+      {
+        "start": 95.321,
+        "duration": 1.20287,
+        "text": "Close one."
+      },
+      {
+        "start": 96.74388,
+        "duration": 1.37237,
+        "text": "I can move."
+      },
+      {
+        "start": 98.33625,
+        "duration": 1.31633,
+        "text": "Taking hits!"
+      }
+    ]
+  }
+}

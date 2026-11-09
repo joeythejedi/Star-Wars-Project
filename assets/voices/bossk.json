@@ -1,0 +1,289 @@
+{
+  "signature": "a826bfdc6893c3f054ef47196e7c67ed37a50d0d8939f1a1494c85da7666a4c6",
+  "speaker": "bossk",
+  "duration": 88.89588,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.44229,
+        "text": "The hunt begins."
+      },
+      {
+        "start": 1.66229,
+        "duration": 1.62442,
+        "text": "I can smell the trail."
+      }
+    ],
+    "win": [
+      {
+        "start": 3.50671,
+        "duration": 1.44229,
+        "text": "The prey is caught."
+      },
+      {
+        "start": 5.169,
+        "duration": 1.19592,
+        "text": "A good hunt."
+      }
+    ],
+    "fail": [
+      {
+        "start": 6.58492,
+        "duration": 2.01629,
+        "text": "The trail is not cold yet."
+      },
+      {
+        "start": 8.82121,
+        "duration": 1.52033,
+        "text": "I will hunt them again."
+      }
+    ],
+    "energy": [
+      {
+        "start": 10.56154,
+        "duration": 1.43171,
+        "text": "Need a little time."
+      },
+      {
+        "start": 12.21325,
+        "duration": 1.52033,
+        "text": "Not enough strength."
+      }
+    ],
+    "ship": [
+      {
+        "start": 13.95358,
+        "duration": 1.41629,
+        "text": "Time to collect."
+      },
+      {
+        "start": 15.58987,
+        "duration": 1.88621,
+        "text": "I want the next bounty."
+      }
+    ],
+    "objective": [
+      {
+        "start": 17.69608,
+        "duration": 1.50808,
+        "text": "The trail is clear."
+      },
+      {
+        "start": 19.42417,
+        "duration": 1.52033,
+        "text": "One step nearer."
+      }
+    ],
+    "ability": [
+      {
+        "start": 21.1645,
+        "duration": 1.91058,
+        "text": "Run. I enjoy the chase."
+      },
+      {
+        "start": 23.29508,
+        "duration": 1.80817,
+        "text": "You cannot lose my scent."
+      }
+    ],
+    "attack": [
+      {
+        "start": 25.32325,
+        "duration": 0.98621,
+        "text": "Mine!"
+      },
+      {
+        "start": 26.52946,
+        "duration": 1.14229,
+        "text": "Found you!"
+      },
+      {
+        "start": 27.89175,
+        "duration": 0.93417,
+        "text": "Run!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 29.04592,
+        "duration": 1.09183,
+        "text": "Caught you."
+      },
+      {
+        "start": 30.35775,
+        "duration": 1.23417,
+        "text": "Easy prey."
+      },
+      {
+        "start": 31.81192,
+        "duration": 1.36425,
+        "text": "The hunt pays."
+      },
+      {
+        "start": 33.39617,
+        "duration": 1.23417,
+        "text": "Mark down."
+      },
+      {
+        "start": 34.85033,
+        "duration": 1.40246,
+        "text": "Contract work."
+      },
+      {
+        "start": 36.47279,
+        "duration": 1.11629,
+        "text": "Got one."
+      },
+      {
+        "start": 37.80908,
+        "duration": 1.22192,
+        "text": "Stay down."
+      },
+      {
+        "start": 39.251,
+        "duration": 1.19433,
+        "text": "Clean hit."
+      },
+      {
+        "start": 40.66533,
+        "duration": 1.50808,
+        "text": "No trouble now."
+      },
+      {
+        "start": 42.39342,
+        "duration": 1.41629,
+        "text": "Not fast enough."
+      }
+    ],
+    "mission": [
+      {
+        "start": 44.02971,
+        "duration": 1.41792,
+        "text": "Fear has a scent."
+      },
+      {
+        "start": 45.66763,
+        "duration": 1.88458,
+        "text": "I can wait longer than you."
+      },
+      {
+        "start": 47.77221,
+        "duration": 1.62442,
+        "text": "Tracks do not lie."
+      },
+      {
+        "start": 49.61662,
+        "duration": 1.75612,
+        "text": "Keep the bounty intact."
+      },
+      {
+        "start": 51.59275,
+        "duration": 2.47071,
+        "text": "Some prey makes the chase worthwhile."
+      },
+      {
+        "start": 54.28346,
+        "duration": 1.41629,
+        "text": "Watch the exits."
+      },
+      {
+        "start": 55.91975,
+        "duration": 1.74225,
+        "text": "I do not like that angle."
+      },
+      {
+        "start": 57.882,
+        "duration": 1.53412,
+        "text": "Keep the route clear."
+      },
+      {
+        "start": 59.63612,
+        "duration": 2.3805,
+        "text": "There is always another way around."
+      },
+      {
+        "start": 62.23662,
+        "duration": 1.66421,
+        "text": "Stay out of the open."
+      },
+      {
+        "start": 64.12083,
+        "duration": 2.561,
+        "text": "No need to advertise our position."
+      },
+      {
+        "start": 66.90183,
+        "duration": 2.14475,
+        "text": "I am checking the next approach."
+      },
+      {
+        "start": 69.26658,
+        "duration": 1.67646,
+        "text": "No time to waste."
+      },
+      {
+        "start": 71.16304,
+        "duration": 2.05446,
+        "text": "Quiet does not mean empty."
+      },
+      {
+        "start": 73.4375,
+        "duration": 1.50808,
+        "text": "Keep your distance."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 75.16558,
+        "duration": 0.85613,
+        "text": "Ugh!"
+      },
+      {
+        "start": 76.24171,
+        "duration": 0.92033,
+        "text": "Ah!"
+      },
+      {
+        "start": 77.38204,
+        "duration": 1.23417,
+        "text": "Lucky shot."
+      },
+      {
+        "start": 78.83621,
+        "duration": 1.06425,
+        "text": "That hurt."
+      },
+      {
+        "start": 80.12046,
+        "duration": 1.37646,
+        "text": "Still breathing."
+      },
+      {
+        "start": 81.71692,
+        "duration": 1.11629,
+        "text": "A scratch."
+      },
+      {
+        "start": 83.05321,
+        "duration": 1.20979,
+        "text": "You will pay."
+      },
+      {
+        "start": 84.483,
+        "duration": 1.14229,
+        "text": "Too close."
+      },
+      {
+        "start": 85.84529,
+        "duration": 1.35042,
+        "text": "Not finished."
+      },
+      {
+        "start": 87.41571,
+        "duration": 1.26017,
+        "text": "I felt that."
+      }
+    ]
+  }
+}

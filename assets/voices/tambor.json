@@ -1,0 +1,289 @@
+{
+  "signature": "fa932222200bf9944899cf80a8990b67455330b36880f43772eb61516bf924b7",
+  "speaker": "tambor",
+  "duration": 112.28367,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.10883,
+        "text": "Begin the field assessment."
+      },
+      {
+        "start": 2.32883,
+        "duration": 2.50117,
+        "text": "Our investment must be protected."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.05,
+        "duration": 2.02225,
+        "text": "An acceptable return."
+      },
+      {
+        "start": 7.29225,
+        "duration": 2.15788,
+        "text": "Production may continue."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.67013,
+        "duration": 2.69733,
+        "text": "The losses require explanation."
+      },
+      {
+        "start": 12.58746,
+        "duration": 2.02225,
+        "text": "Suspend the operation."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.82971,
+        "duration": 2.09579,
+        "text": "Reserve pressure is low."
+      },
+      {
+        "start": 17.1455,
+        "duration": 2.15788,
+        "text": "The suit must recharge."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.52338,
+        "duration": 2.36554,
+        "text": "Prepare my technical report."
+      },
+      {
+        "start": 22.10892,
+        "duration": 2.55021,
+        "text": "I require a maintenance station."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.87912,
+        "duration": 2.04675,
+        "text": "That asset is secured."
+      },
+      {
+        "start": 27.14588,
+        "duration": 1.94867,
+        "text": "An efficiency gained."
+      }
+    ],
+    "ability": [
+      {
+        "start": 29.31454,
+        "duration": 2.15629,
+        "text": "Engaging reserve pressure."
+      },
+      {
+        "start": 31.69083,
+        "duration": 1.96171,
+        "text": "Stabilising the suit."
+      }
+    ],
+    "attack": [
+      {
+        "start": 33.87254,
+        "duration": 1.33104,
+        "text": "Remove them!"
+      },
+      {
+        "start": 35.42358,
+        "duration": 1.22837,
+        "text": "Proceed!"
+      },
+      {
+        "start": 36.87196,
+        "duration": 1.42912,
+        "text": "Clear the area!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 38.52108,
+        "duration": 2.03525,
+        "text": "An obstruction removed."
+      },
+      {
+        "start": 40.77633,
+        "duration": 2.18083,
+        "text": "A tolerable expenditure."
+      },
+      {
+        "start": 43.17717,
+        "duration": 2.15788,
+        "text": "The asset is neutralised."
+      },
+      {
+        "start": 45.55504,
+        "duration": 1.82608,
+        "text": "Target eliminated."
+      },
+      {
+        "start": 47.60113,
+        "duration": 1.77704,
+        "text": "Obstacle removed."
+      },
+      {
+        "start": 49.59817,
+        "duration": 1.22988,
+        "text": "Confirmed."
+      },
+      {
+        "start": 51.04804,
+        "duration": 1.24142,
+        "text": "Proceed."
+      },
+      {
+        "start": 52.50946,
+        "duration": 1.67742,
+        "text": "One less variable."
+      },
+      {
+        "start": 54.40687,
+        "duration": 1.68892,
+        "text": "A useful result."
+      },
+      {
+        "start": 56.31579,
+        "duration": 1.05521,
+        "text": "Clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 57.591,
+        "duration": 2.57317,
+        "text": "Unplanned downtime is costly."
+      },
+      {
+        "start": 60.38417,
+        "duration": 2.52571,
+        "text": "These conditions are not optimal."
+      },
+      {
+        "start": 63.12987,
+        "duration": 2.77092,
+        "text": "Quality control appears to be lacking."
+      },
+      {
+        "start": 66.12079,
+        "duration": 2.75787,
+        "text": "Resources must be used efficiently."
+      },
+      {
+        "start": 69.09867,
+        "duration": 3.08967,
+        "text": "I expect the machinery to remain intact."
+      },
+      {
+        "start": 72.40833,
+        "duration": 2.03525,
+        "text": "Assess the next position."
+      },
+      {
+        "start": 74.66358,
+        "duration": 1.85058,
+        "text": "Maintain the schedule."
+      },
+      {
+        "start": 76.73417,
+        "duration": 2.305,
+        "text": "We must account for interference."
+      },
+      {
+        "start": 79.25917,
+        "duration": 1.87358,
+        "text": "Observe the approach."
+      },
+      {
+        "start": 81.35275,
+        "duration": 2.56017,
+        "text": "No unnecessary expenditure."
+      },
+      {
+        "start": 84.13292,
+        "duration": 2.869,
+        "text": "The objective remains our priority."
+      },
+      {
+        "start": 87.22192,
+        "duration": 1.99771,
+        "text": "Check the available route."
+      },
+      {
+        "start": 89.43963,
+        "duration": 2.07129,
+        "text": "Continue as directed."
+      },
+      {
+        "start": 91.73092,
+        "duration": 2.23146,
+        "text": "Keep the operation orderly."
+      },
+      {
+        "start": 94.18237,
+        "duration": 2.20533,
+        "text": "We require a clear result."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 96.60771,
+        "duration": 0.81112,
+        "text": "Ah!"
+      },
+      {
+        "start": 97.63883,
+        "duration": 0.86858,
+        "text": "Ugh!"
+      },
+      {
+        "start": 98.72742,
+        "duration": 1.48812,
+        "text": "Taking damage."
+      },
+      {
+        "start": 100.43554,
+        "duration": 1.75096,
+        "text": "Damage sustained."
+      },
+      {
+        "start": 102.4065,
+        "duration": 1.70192,
+        "text": "Still operational."
+      },
+      {
+        "start": 104.32842,
+        "duration": 1.51417,
+        "text": "A minor setback."
+      },
+      {
+        "start": 106.06258,
+        "duration": 1.32954,
+        "text": "Compromised!"
+      },
+      {
+        "start": 107.61213,
+        "duration": 1.26746,
+        "text": "Armour hit."
+      },
+      {
+        "start": 109.09958,
+        "duration": 1.305,
+        "text": "I felt that."
+      },
+      {
+        "start": 110.62458,
+        "duration": 1.43908,
+        "text": "Unacceptable."
+      }
+    ]
+  }
+}

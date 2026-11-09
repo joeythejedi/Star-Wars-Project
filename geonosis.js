@@ -1,3 +1,5 @@
+import { createVoiceAudio } from './voice-audio.js';
+import { createSceneVoices } from './voice-scene.js';
 import { poseCharacterDefeat, fadeDefeatedCharacter } from './character-defeat-motion.js';
 import { characterAbilityGesture } from './character-presentation.js';
 import { finishCombatMotion } from './combat-motion.js';
@@ -317,6 +319,10 @@ function boot({
       blasterHits: 0,
       precisionHits: 0,
     };
+  const voices = createVoiceAudio({ hero, onSettings: () => pause() });
+  const sceneVoices = createSceneVoices(voices);
+  let voiceObjectiveKey = null;
+  addEventListener('pagehide', () => voices.dispose(), { once: true });
   const battleParams = new URLSearchParams(location.search);
   let savedBattleDifficulty = '';
   try {
@@ -973,6 +979,7 @@ function boot({
     keys.clear();
     mouseDown = aiming = false;
     if (won) {
+      voices.emit('objective');
       tutorial.event('interact');
       if (!target?.fieldProp && !target?.sortieBreach && !target?.squadOperation && !tutorialLesson)
         reinforcements.challenge(true);
@@ -1503,6 +1510,10 @@ function boot({
       (sortie.active && !['operations', 'escape'].includes(sortie.phase))
     )
       return;
+    const completedTasks = `${squadOperation.stage}:${squadOperation.rescued}:${ambient.rescued}:${relays.filter((r) => !r.active).length}:${beaconChallengeComplete}:${battleObjectives.complete}:${foundry.stage}:${foundry.supportKey}`;
+    if (voiceObjectiveKey !== null && voiceObjectiveKey !== completedTasks)
+      voices.emit('objective');
+    voiceObjectiveKey = completedTasks;
     const key = `${squadOperation.stage}:${squadOperation.rescued}:${ambient.rescued}:${sortie.phase}:${relays.filter((r) => !r.active).length}:${beaconChallengeComplete}:${wave}:${battleObjectives.complete}:${foundry.stage}:${foundry.supportKey}`;
     if (key !== checkpointKey) {
       checkpointKey = key;
@@ -1630,6 +1641,10 @@ function boot({
     $('briefing').hidden = $('pause-panel').hidden = $('result').hidden = true;
     $('hud').hidden = false;
     state = 'playing';
+    voices.reset(hero);
+    sceneVoices.reset();
+    voiceObjectiveKey = null;
+    voices.emit('arrival');
     $('hazard-status').textContent = '';
     keys.clear();
     reinforcements.reset(
@@ -1822,6 +1837,7 @@ function boot({
     }
     if (won && tutorialLesson) tutorial.finish();
     state = 'ended';
+    voices.emit(won ? 'win' : 'fail');
     mouseDown = aiming = false;
     document.exitPointerLock?.();
     renderBattleDebrief($('battle-debrief'), {
@@ -2489,6 +2505,8 @@ function boot({
     hitTime = 0.12;
     if (enemy.hp <= 0) {
       enemy.dead = true;
+      voices.emit('kill');
+      sceneVoices.casualty(enemy, actor.root.position);
       aftermath.wreck(enemy);
       ambient.noise(enemy.root.position, 12);
       enemy.deathTime = 1.4;
@@ -2613,6 +2631,7 @@ function boot({
         ? 0.3
         : 1);
     combatStats.damageTaken += amount;
+    voices.damage(Math.min(Math.max(0, hp), amount), maxHp);
     hp -= amount;
     battleDirection.impact(0.7);
     regenDelay = regenerationDelay;
@@ -2645,6 +2664,7 @@ function boot({
   }
   function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8, tint = null) {
     ambient.gunfire(origin);
+    sceneVoices.alarm(origin, ambient.civilians);
     pulse(origin, tint || (friendly ? '#8edcff' : '#ffb378'), 0.18);
     const direction = target.clone().sub(origin).normalize();
     const object = mesh(
@@ -2676,8 +2696,16 @@ function boot({
   function attackNow() {
     if (bossBattle && duelCountdown > 0) return;
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
+    if (
+      (profile.weapon === 'ichor' && energy < 4) ||
+      (profile.weapon === 'lightning' && energy < 2)
+    ) {
+      voices.emit('energy');
+      return;
+    }
     if (profile.weapon === 'ichor') {
       if (energy < 4) return;
+      voices.emit('attack');
       energy -= 4;
       cooldown = profile.swing;
       attack = 0.25;
@@ -2701,6 +2729,7 @@ function boot({
     }
     if (profile.weapon === 'lightning') {
       if (energy < 2) return;
+      voices.emit('attack');
       energy -= 2;
       cooldown = profile.swing;
       attack = 0.2;
@@ -2717,6 +2746,7 @@ function boot({
         currentStrike.impactAt = 0.33;
         currentStrike.guardDamage *= 1.4;
       }
+      voices.emit('attack');
       actor.artHeavy = currentStrike.heavy;
       actor.artChain = currentStrike.chain;
       cooldown = Math.max(profile.swing, currentStrike.duration + 0.03);
@@ -2738,6 +2768,7 @@ function boot({
         beginReload();
         return;
       }
+      voices.emit('attack');
       ammo--;
       combatStats.shots++;
       cooldown = profile.fireInterval ?? (aiming ? 0.16 : 0.23);
@@ -2882,11 +2913,16 @@ function boot({
   }
   function useAbility() {
     if (bossBattle && duelCountdown > 0) return;
-    if (ability > 0 || energy < profile.cost || keys.has('KeyF')) return;
+    if (keys.has('KeyF') || ability > 0) return;
+    if (energy < profile.cost) {
+      voices.emit('energy');
+      return;
+    }
     if (hero === 'yoda' && hp >= maxHp) {
       combatNotice('FORCE HEAL · HEALTH ALREADY FULL');
       return;
     }
+    voices.emit('ability');
     energy -= profile.cost;
     if (hero !== 'obiwan') tutorial.event('ability');
     ability = profile.cooldown * shipBonuses.cooldown;
@@ -4132,6 +4168,7 @@ function boot({
               return;
             }
             if (relay.progress >= mission.seconds) {
+              voices.emit('objective');
               relay.active = false;
               relay.forceComplete = false;
               relay.core.material.emissive.set('#282a29');
@@ -4879,6 +4916,7 @@ function boot({
     const result = duelMatch.finish(won, elapsed);
     if (!result) return;
     state = won ? 'won' : 'lost';
+    voices.emit(won ? 'win' : 'fail');
     keys.clear();
     mouseDown = aiming = false;
     document.exitPointerLock?.();
@@ -4952,6 +4990,19 @@ function boot({
     previous = now;
     time += dt;
     if (state === 'playing') update(dt);
+    voices.update(realDt, {
+      active: !document.hidden && !['paused', 'menu', 'challenge'].includes(state),
+      chatter: state === 'playing',
+      quiet: keys.has('KeyF') || foundry.cinematic || moments.active,
+    });
+    if (state === 'playing')
+      sceneVoices.update(
+        dt,
+        actor.root.position,
+        enemies,
+        ambient.civilians,
+        keys.has('KeyF') || foundry.cinematic || moments.active
+      );
     if (state === 'menu') {
       animateActor(actor, time, 0);
       const landing = actor.root.position;

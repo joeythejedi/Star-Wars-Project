@@ -1,0 +1,289 @@
+{
+  "signature": "5be6c0c6f1282c44304e9f3d12048212b015396909f57a7172e24a327b3c58c1",
+  "speaker": "padme",
+  "duration": 92.99083,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.9585,
+        "text": "We have people counting on us."
+      },
+      {
+        "start": 2.1785,
+        "duration": 1.8755,
+        "text": "Let us get everyone through this."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.274,
+        "duration": 1.58233,
+        "text": "We made a difference today."
+      },
+      {
+        "start": 6.07633,
+        "duration": 1.72996,
+        "text": "Thank you. All of you."
+      }
+    ],
+    "fail": [
+      {
+        "start": 8.02629,
+        "duration": 1.98433,
+        "text": "We must get everyone to safety."
+      },
+      {
+        "start": 10.23062,
+        "duration": 1.63604,
+        "text": "We will find another way."
+      }
+    ],
+    "energy": [
+      {
+        "start": 12.08667,
+        "duration": 1.92929,
+        "text": "My equipment needs a moment."
+      },
+      {
+        "start": 14.23596,
+        "duration": 1.35579,
+        "text": "I am running low."
+      }
+    ],
+    "ship": [
+      {
+        "start": 15.81175,
+        "duration": 2.29933,
+        "text": "It is good to see familiar faces."
+      },
+      {
+        "start": 18.33108,
+        "duration": 1.58096,
+        "text": "Let us hear from the crew."
+      }
+    ],
+    "objective": [
+      {
+        "start": 20.13204,
+        "duration": 1.74487,
+        "text": "That should help the people here."
+      },
+      {
+        "start": 22.09692,
+        "duration": 2.44492,
+        "text": "Objective complete. Keep moving."
+      }
+    ],
+    "ability": [
+      {
+        "start": 24.76183,
+        "duration": 1.4095,
+        "text": "Stun grenade out!"
+      },
+      {
+        "start": 26.39133,
+        "duration": 2.24629,
+        "text": "Stay clear. This will stop them."
+      }
+    ],
+    "attack": [
+      {
+        "start": 28.85762,
+        "duration": 1.05513,
+        "text": "Stay back!"
+      },
+      {
+        "start": 30.13275,
+        "duration": 0.82725,
+        "text": "Now!"
+      },
+      {
+        "start": 31.18,
+        "duration": 0.82725,
+        "text": "Move!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 32.22725,
+        "duration": 1.18296,
+        "text": "Threat stopped."
+      },
+      {
+        "start": 33.63021,
+        "duration": 1.33267,
+        "text": "That clears the way."
+      },
+      {
+        "start": 35.18288,
+        "duration": 1.17413,
+        "text": "We can move."
+      },
+      {
+        "start": 36.577,
+        "duration": 1.23812,
+        "text": "The way is clear."
+      },
+      {
+        "start": 38.03513,
+        "duration": 1.29321,
+        "text": "One less threat."
+      },
+      {
+        "start": 39.54833,
+        "duration": 1.09729,
+        "text": "Keep moving."
+      },
+      {
+        "start": 40.86563,
+        "duration": 1.10883,
+        "text": "They are down."
+      },
+      {
+        "start": 42.19446,
+        "duration": 1.30342,
+        "text": "We can advance."
+      },
+      {
+        "start": 43.71787,
+        "duration": 1.01021,
+        "text": "Good shot."
+      },
+      {
+        "start": 44.94808,
+        "duration": 1.23404,
+        "text": "That stopped them."
+      }
+    ],
+    "mission": [
+      {
+        "start": 46.40212,
+        "duration": 2.57208,
+        "text": "These people deserve more than another battle."
+      },
+      {
+        "start": 49.19421,
+        "duration": 2.549,
+        "text": "We should listen before deciding for them."
+      },
+      {
+        "start": 51.96321,
+        "duration": 2.50546,
+        "text": "Courage does not require a uniform."
+      },
+      {
+        "start": 54.68867,
+        "duration": 2.22379,
+        "text": "There must be room for a better future."
+      },
+      {
+        "start": 57.13246,
+        "duration": 2.60546,
+        "text": "Let us leave this place better than we found it."
+      },
+      {
+        "start": 59.95792,
+        "duration": 1.82042,
+        "text": "Keep a way out for everyone."
+      },
+      {
+        "start": 61.99833,
+        "duration": 1.96258,
+        "text": "Watch for anyone who needs help."
+      },
+      {
+        "start": 64.18092,
+        "duration": 1.74487,
+        "text": "We cannot stay in the open."
+      },
+      {
+        "start": 66.14579,
+        "duration": 1.85242,
+        "text": "Let us check the next approach."
+      },
+      {
+        "start": 68.21821,
+        "duration": 1.66804,
+        "text": "There is still work to do."
+      },
+      {
+        "start": 70.10625,
+        "duration": 1.12042,
+        "text": "Stay together."
+      },
+      {
+        "start": 71.44667,
+        "duration": 2.33133,
+        "text": "We must not lose sight of why we came."
+      },
+      {
+        "start": 73.998,
+        "duration": 1.73471,
+        "text": "Take a moment to look ahead."
+      },
+      {
+        "start": 75.95271,
+        "duration": 1.39525,
+        "text": "We should keep moving."
+      },
+      {
+        "start": 77.56796,
+        "duration": 1.49525,
+        "text": "Watch the far side."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 79.28321,
+        "duration": 0.84629,
+        "text": "Ah!"
+      },
+      {
+        "start": 80.3495,
+        "duration": 0.76192,
+        "text": "Ugh!"
+      },
+      {
+        "start": 81.33142,
+        "duration": 1.25854,
+        "text": "I am all right."
+      },
+      {
+        "start": 82.80996,
+        "duration": 1.2265,
+        "text": "Just a scratch."
+      },
+      {
+        "start": 84.25646,
+        "duration": 1.19458,
+        "text": "That was close."
+      },
+      {
+        "start": 85.67104,
+        "duration": 1.11021,
+        "text": "Still moving."
+      },
+      {
+        "start": 87.00125,
+        "duration": 1.18296,
+        "text": "I felt that."
+      },
+      {
+        "start": 88.40421,
+        "duration": 1.42996,
+        "text": "I can keep going."
+      },
+      {
+        "start": 90.05417,
+        "duration": 1.17554,
+        "text": "Taking fire!"
+      },
+      {
+        "start": 91.44971,
+        "duration": 1.32113,
+        "text": "Not beaten yet."
+      }
+    ]
+  }
+}

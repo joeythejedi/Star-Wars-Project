@@ -1,0 +1,289 @@
+{
+  "signature": "a10bdcb55185a0bdf8e4cf19022a714ad97d8012c505d16096fe73893873df1c",
+  "speaker": "vader",
+  "duration": 127.11579,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.91296,
+        "text": "Resistance will be dealt with."
+      },
+      {
+        "start": 3.13296,
+        "duration": 2.30246,
+        "text": "You cannot hide from me."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.65542,
+        "duration": 2.965,
+        "text": "Your resistance was pointless."
+      },
+      {
+        "start": 8.84042,
+        "duration": 2.939,
+        "text": "The objective is secured."
+      }
+    ],
+    "fail": [
+      {
+        "start": 11.99942,
+        "duration": 2.965,
+        "text": "This failure will be corrected."
+      },
+      {
+        "start": 15.18442,
+        "duration": 1.848,
+        "text": "We will return."
+      }
+    ],
+    "energy": [
+      {
+        "start": 17.25242,
+        "duration": 2.75687,
+        "text": "My strength must return."
+      },
+      {
+        "start": 20.22929,
+        "duration": 1.41629,
+        "text": "Not yet."
+      }
+    ],
+    "ship": [
+      {
+        "start": 21.86558,
+        "duration": 2.88537,
+        "text": "Prepare the next operation."
+      },
+      {
+        "start": 24.97096,
+        "duration": 2.33904,
+        "text": "I expect your report."
+      }
+    ],
+    "objective": [
+      {
+        "start": 27.53,
+        "duration": 1.43004,
+        "text": "Proceed."
+      },
+      {
+        "start": 29.18004,
+        "duration": 3.00492,
+        "text": "That obstacle is removed."
+      }
+    ],
+    "ability": [
+      {
+        "start": 32.40496,
+        "duration": 2.73088,
+        "text": "Your defiance ends here."
+      },
+      {
+        "start": 35.35583,
+        "duration": 1.93663,
+        "text": "You will be silent."
+      }
+    ],
+    "attack": [
+      {
+        "start": 37.51246,
+        "duration": 1.26017,
+        "text": "Yield!"
+      },
+      {
+        "start": 38.99262,
+        "duration": 1.23417,
+        "text": "Enough!"
+      },
+      {
+        "start": 40.44679,
+        "duration": 1.19592,
+        "text": "Fall!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 41.86271,
+        "duration": 1.57238,
+        "text": "You were warned."
+      },
+      {
+        "start": 43.65508,
+        "duration": 2.45692,
+        "text": "Your resistance ends."
+      },
+      {
+        "start": 46.332,
+        "duration": 1.66421,
+        "text": "You have failed."
+      },
+      {
+        "start": 48.21621,
+        "duration": 1.83254,
+        "text": "A poor choice."
+      },
+      {
+        "start": 50.26875,
+        "duration": 1.79429,
+        "text": "Another falls."
+      },
+      {
+        "start": 52.28304,
+        "duration": 1.99025,
+        "text": "That is dealt with."
+      },
+      {
+        "start": 54.49329,
+        "duration": 1.82196,
+        "text": "Kneel no more."
+      },
+      {
+        "start": 56.53525,
+        "duration": 2.36504,
+        "text": "Resistance ended."
+      },
+      {
+        "start": 59.12029,
+        "duration": 1.39025,
+        "text": "Too late."
+      },
+      {
+        "start": 60.73054,
+        "duration": 2.60079,
+        "text": "Your weakness is clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 63.55133,
+        "duration": 3.54962,
+        "text": "Do not confuse patience with mercy."
+      },
+      {
+        "start": 67.32096,
+        "duration": 2.39267,
+        "text": "I sense your fear."
+      },
+      {
+        "start": 69.93363,
+        "duration": 3.66746,
+        "text": "The Force reveals more than your eyes."
+      },
+      {
+        "start": 73.82108,
+        "duration": 3.435,
+        "text": "There will be no unnecessary delays."
+      },
+      {
+        "start": 77.47608,
+        "duration": 3.17313,
+        "text": "Nothing will stand in my way."
+      },
+      {
+        "start": 80.86921,
+        "duration": 2.82117,
+        "text": "I sense their hesitation."
+      },
+      {
+        "start": 83.91038,
+        "duration": 2.30083,
+        "text": "Watch the next approach."
+      },
+      {
+        "start": 86.43121,
+        "duration": 2.22279,
+        "text": "We have work to complete."
+      },
+      {
+        "start": 88.874,
+        "duration": 1.93663,
+        "text": "Keep the way clear."
+      },
+      {
+        "start": 91.03063,
+        "duration": 2.62679,
+        "text": "Patience sharpens purpose."
+      },
+      {
+        "start": 93.87742,
+        "duration": 2.63904,
+        "text": "They cannot hide forever."
+      },
+      {
+        "start": 96.73646,
+        "duration": 3.48533,
+        "text": "Our objective remains unchanged."
+      },
+      {
+        "start": 100.44179,
+        "duration": 3.135,
+        "text": "Every obstacle has a weakness."
+      },
+      {
+        "start": 103.79679,
+        "duration": 1.80817,
+        "text": "We will proceed."
+      },
+      {
+        "start": 105.82496,
+        "duration": 2.95125,
+        "text": "Let them wonder what comes next."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 108.99621,
+        "duration": 1.13008,
+        "text": "Ugh!"
+      },
+      {
+        "start": 110.34629,
+        "duration": 1.15613,
+        "text": "Ah!"
+      },
+      {
+        "start": 111.72242,
+        "duration": 1.41629,
+        "text": "You dare."
+      },
+      {
+        "start": 113.35871,
+        "duration": 2.02842,
+        "text": "A glancing blow."
+      },
+      {
+        "start": 115.60712,
+        "duration": 1.52033,
+        "text": "Not enough."
+      },
+      {
+        "start": 117.34746,
+        "duration": 1.96263,
+        "text": "Still I stand."
+      },
+      {
+        "start": 119.53008,
+        "duration": 1.50654,
+        "text": "A mistake."
+      },
+      {
+        "start": 121.25662,
+        "duration": 1.61217,
+        "text": "I felt that."
+      },
+      {
+        "start": 123.08879,
+        "duration": 1.97483,
+        "text": "You will regret that."
+      },
+      {
+        "start": 125.28363,
+        "duration": 1.61217,
+        "text": "Is that all?"
+      }
+    ]
+  }
+}

@@ -1,0 +1,202 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { voiceContent } from '../voice-content.js';
+import { heroes } from '../frontlines-heroes.js';
+import { createVoiceDirector } from '../voice-director.js';
+import { createVoiceObserver } from '../voice-observer.js';
+import { enemyVoice, residentVoice, createSceneVoices } from '../voice-scene.js';
+const counts = {
+  arrival: 2,
+  hurt: 10,
+  win: 2,
+  fail: 2,
+  energy: 2,
+  ship: 2,
+  kill: 10,
+  mission: 15,
+  objective: 2,
+  attack: 3,
+  ability: 2,
+};
+const advance = (d, seconds, options) => {
+  for (let i = 0; i < seconds * 20; i++) d.step(0.05, options);
+};
+test('all forty heroes have the full requested event pools, with personal dialogue and alien calls', () => {
+  assert.equal(Object.keys(heroes).length, 40);
+  for (const id of Object.keys(heroes)) {
+    assert(voiceContent[id], id);
+    for (const [event, count] of Object.entries(counts)) {
+      const lines = voiceContent[id].lines[event];
+      assert.equal(lines.length, count, `${id} ${event}`);
+      assert.equal(new Set(lines).size, count, `${id} ${event} repeats`);
+      assert(lines.every((s) => s.length > 0 && s.length < 150));
+    }
+    assert(['speech', 'growl', 'alien', 'insect'].includes(voiceContent[id].mode));
+  }
+  for (const id of ['enemy-clone', 'enemy-droid']) {
+    assert.equal(voiceContent[id].lines.combat.length, 50);
+    assert.equal(voiceContent[id].lines.death.length, 10);
+  }
+});
+test('50/50 pairs, exact kill chance and low attack chance are independent of frame rate', () => {
+  const heard = [];
+  let value = 0.49;
+  const d = createVoiceDirector({
+    content: voiceContent,
+    random: () => value,
+    play: (line, done) => {
+      heard.push(line);
+      done();
+    },
+  });
+  d.reset('savage');
+  d.emit('arrival');
+  d.step(0.05);
+  assert.equal(heard[0].index, 0);
+  value = 0.5;
+  d.emit('win');
+  d.step(0.05);
+  assert.equal(heard[1].index, 1);
+  value = 0.1;
+  assert.equal(d.emit('kill'), false);
+  value = 0.099;
+  assert.equal(d.emit('kill'), true);
+  value = 0.025;
+  assert.equal(d.emit('attack'), false);
+  value = 0.024;
+  assert.equal(d.emit('attack'), true);
+});
+test('damage accumulates ten percent of maximum HP, ignores healing, and limits bursts', () => {
+  const heard = [];
+  const d = createVoiceDirector({
+    content: voiceContent,
+    random: () => 0,
+    play: (line, done) => {
+      heard.push(line);
+      done();
+    },
+  });
+  d.reset('rex');
+  d.damage(9, 100);
+  d.damage(-30, 100);
+  d.step(0.05);
+  assert.equal(heard.length, 0);
+  d.damage(1, 100);
+  d.step(0.05);
+  assert.equal(heard[0].event, 'hurt');
+  d.damage(90, 100);
+  advance(d, 1);
+  assert.equal(heard.length, 1);
+  advance(d, 3);
+  d.damage(10, 100);
+  advance(d, 1);
+  assert.equal(heard.length, 2);
+  d.reset('rex');
+  heard.length = 0;
+  d.damage(9, 100);
+  d.damage(4, 400);
+  d.step(0.05);
+  assert.equal(heard.length, 1, 'changing maximum HP retains the accumulated damage fraction');
+});
+test('results interrupt chatter; stale media callbacks cannot finish a newer line; queues are bounded', () => {
+  const heard = [],
+    callbacks = [];
+  let stops = 0;
+  const d = createVoiceDirector({
+    content: voiceContent,
+    random: () => 0,
+    play: (line, done) => {
+      heard.push(line);
+      callbacks.push(done);
+    },
+    stop: () => stops++,
+  });
+  d.reset('ahsoka');
+  d.emit('mission');
+  d.step(0.05);
+  for (const speaker of Object.keys(heroes)) d.emit('hurt', { speaker });
+  assert.equal(d.pending, 4);
+  d.emit('win');
+  assert.equal(d.pending, 1);
+  d.step(0.05);
+  assert.equal(heard.at(-1).event, 'win');
+  callbacks[0]();
+  d.emit('arrival');
+  advance(d, 1);
+  assert.equal(heard.length, 2);
+  callbacks[1]();
+  advance(d, 1);
+  assert.equal(heard.at(-1).event, 'arrival');
+  assert(stops >= 2);
+});
+test('pause freezes chatter and event expiry, and reset discards the old mission', () => {
+  const heard = [];
+  const d = createVoiceDirector({
+    content: voiceContent,
+    random: () => 0,
+    play: (line, done) => {
+      heard.push(line);
+      done();
+    },
+  });
+  d.reset('obiwan');
+  d.emit('arrival');
+  advance(d, 100, { active: false, chatter: true });
+  assert.equal(heard.length, 0);
+  d.step(0.05);
+  assert.equal(heard[0].event, 'arrival');
+  advance(d, 45, { chatter: true });
+  assert(heard.some((x) => x.event === 'mission'));
+  d.emit('hurt');
+  d.reset('vader');
+  d.emit('ship');
+  d.step(0.05);
+  assert.equal(heard.at(-1).speaker, 'vader');
+  assert.equal(heard.at(-1).event, 'ship');
+});
+test('snapshot adapters count real damage, kills, counters and casts, without false phase-handoff damage', () => {
+  const events = [];
+  const v = { emit: (e) => events.push(e), damage: (d, m) => events.push([d, m]) };
+  const o = createVoiceObserver(v),
+    s = { hero: 'rex', hp: 180, maxHp: 180, kills: 0, completed: 0, cooldown: 0, attacks: 0 };
+  o.observe(s);
+  o.observe({ ...s, hp: 160, kills: 1, completed: 1, cooldown: 10, attacks: 1 });
+  assert.deepEqual(events, [[20, 180], 'kill', 'objective', 'ability', 'attack']);
+  const before = events.length;
+  o.observe({ ...s, hero: 'ahsoka', hp: 20 });
+  assert.equal(events.length, before);
+});
+test('enemy and background speakers respect factions and species instead of speaking as generic humans', () => {
+  for (const id of ['clone-trooper', 'clone-medic', 'clone-rocket'])
+    assert.equal(enemyVoice({ kind: id }), 'enemy-clone');
+  assert.equal(enemyVoice({ duelHero: 'dooku' }), 'dooku');
+  assert.equal(enemyVoice({ variant: 'boss-vader' }), 'vader');
+  assert.equal(enemyVoice({ kind: 'commando' }), 'enemy-commando');
+  assert.equal(enemyVoice({ kind: 'droideka' }), 'enemy-droideka');
+  assert.equal(residentVoice({ localSpecies: 'kaminoan' }), 'civilian-kaminoan');
+  assert.equal(residentVoice({ localSpecies: 'twilek' }), 'civilian-twilek');
+  assert.equal(residentVoice({ animal: true, species: 'mesa glider' }), 'wildlife-bird');
+  assert.equal(residentVoice({ animal: true, species: 'scurrier' }), 'wildlife-small');
+});
+
+test('gunfire alarms only nearby visible residents and shares a bounded cooldown', () => {
+  const heard = [];
+  const s = createSceneVoices({ emit: (...args) => heard.push(args) }, () => 0);
+  const resident = (distance, animal = false) => ({
+    animal,
+    species: 'scurrier',
+    root: { visible: true, position: { distanceTo: () => distance } },
+  });
+  s.alarm({}, [resident(40)]);
+  assert.equal(heard.length, 0);
+  s.reset();
+  s.alarm({}, [resident(5, true), resident(40)]);
+  s.alarm({}, [resident(5)]);
+  assert.equal(heard.length, 1);
+  assert.equal(heard[0][0], 'death');
+  assert.equal(heard[0][1].speaker, 'wildlife-small');
+  assert.equal(heard[0][1].gain, 0.22);
+  s.update(12, {}, [], [], true);
+  s.alarm({}, [resident(5)]);
+  assert.equal(heard.length, 2);
+});

@@ -1,0 +1,289 @@
+{
+  "signature": "69b16273b9b68b909ad783e224d5479207dfee1c673e91704ba05a04c01985f9",
+  "speaker": "obiwan",
+  "duration": 111.19579,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.60263,
+        "text": "Let us proceed with a little care."
+      },
+      {
+        "start": 2.82262,
+        "duration": 2.65425,
+        "text": "I trust we have considered the exit."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.69688,
+        "duration": 2.13267,
+        "text": "A satisfactory outcome."
+      },
+      {
+        "start": 8.04954,
+        "duration": 2.8385,
+        "text": "Well done. A little patience paid off."
+      }
+    ],
+    "fail": [
+      {
+        "start": 11.10804,
+        "duration": 2.43662,
+        "text": "We shall try another approach."
+      },
+      {
+        "start": 13.76467,
+        "duration": 2.51896,
+        "text": "Discretion seems appropriate."
+      }
+    ],
+    "energy": [
+      {
+        "start": 16.50362,
+        "duration": 2.28042,
+        "text": "A moment to compose myself."
+      },
+      {
+        "start": 19.00404,
+        "duration": 2.19413,
+        "text": "My strength needs time."
+      }
+    ],
+    "ship": [
+      {
+        "start": 21.41817,
+        "duration": 2.41571,
+        "text": "A civilised moment at last."
+      },
+      {
+        "start": 24.05388,
+        "duration": 2.73921,
+        "text": "I believe a debrief is in order."
+      }
+    ],
+    "objective": [
+      {
+        "start": 27.01308,
+        "duration": 2.12292,
+        "text": "That should simplify matters."
+      },
+      {
+        "start": 29.356,
+        "duration": 2.24446,
+        "text": "Nicely handled. Onward."
+      }
+    ],
+    "ability": [
+      {
+        "start": 31.82046,
+        "duration": 1.77708,
+        "text": "Give us a little space."
+      },
+      {
+        "start": 33.81754,
+        "duration": 1.34775,
+        "text": "Do step back."
+      }
+    ],
+    "attack": [
+      {
+        "start": 35.38529,
+        "duration": 1.01308,
+        "text": "Yield!"
+      },
+      {
+        "start": 36.61838,
+        "duration": 1.00325,
+        "text": "Steady!"
+      },
+      {
+        "start": 37.84163,
+        "duration": 0.99217,
+        "text": "Enough!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 39.05379,
+        "duration": 1.47321,
+        "text": "That settles that."
+      },
+      {
+        "start": 40.747,
+        "duration": 2.06992,
+        "text": "An unfortunate approach."
+      },
+      {
+        "start": 43.03692,
+        "duration": 2.06992,
+        "text": "You rather overcommitted."
+      },
+      {
+        "start": 45.32683,
+        "duration": 1.798,
+        "text": "The path is clear."
+      },
+      {
+        "start": 47.34483,
+        "duration": 1.91246,
+        "text": "That threat is over."
+      },
+      {
+        "start": 49.47729,
+        "duration": 1.39088,
+        "text": "We can advance."
+      },
+      {
+        "start": 51.08817,
+        "duration": 1.29604,
+        "text": "Keep moving."
+      },
+      {
+        "start": 52.60421,
+        "duration": 1.30721,
+        "text": "Stay alert."
+      },
+      {
+        "start": 54.13142,
+        "duration": 1.63071,
+        "text": "No further harm."
+      },
+      {
+        "start": 55.98213,
+        "duration": 1.55688,
+        "text": "The fight goes on."
+      }
+    ],
+    "mission": [
+      {
+        "start": 57.759,
+        "duration": 3.62879,
+        "text": "I prefer plans that include a return journey."
+      },
+      {
+        "start": 61.60779,
+        "duration": 2.29871,
+        "text": "Do not let the noise distract you."
+      },
+      {
+        "start": 64.1265,
+        "duration": 3.26208,
+        "text": "There is usually a less dramatic solution."
+      },
+      {
+        "start": 67.60858,
+        "duration": 2.52029,
+        "text": "We should avoid troubling the locals."
+      },
+      {
+        "start": 70.34888,
+        "duration": 2.74904,
+        "text": "Patience is cheaper than repairs."
+      },
+      {
+        "start": 73.31792,
+        "duration": 1.48429,
+        "text": "Watch the approach."
+      },
+      {
+        "start": 75.02221,
+        "duration": 2.27908,
+        "text": "Keep a clear path behind us."
+      },
+      {
+        "start": 77.52129,
+        "duration": 2.06992,
+        "text": "There may be people nearby."
+      },
+      {
+        "start": 79.81121,
+        "duration": 1.734,
+        "text": "We must see this through."
+      },
+      {
+        "start": 81.76521,
+        "duration": 2.76012,
+        "text": "Stay mindful of the wider battle."
+      },
+      {
+        "start": 84.74533,
+        "duration": 2.52879,
+        "text": "A careful step can save a life."
+      },
+      {
+        "start": 87.49412,
+        "duration": 1.74379,
+        "text": "We have time to think."
+      },
+      {
+        "start": 89.45792,
+        "duration": 2.08108,
+        "text": "Do not let fear set the pace."
+      },
+      {
+        "start": 91.759,
+        "duration": 2.24708,
+        "text": "We should check the next passage."
+      },
+      {
+        "start": 94.22608,
+        "duration": 1.63071,
+        "text": "Let us keep moving."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 96.07679,
+        "duration": 0.92942,
+        "text": "Ah!"
+      },
+      {
+        "start": 97.22621,
+        "duration": 0.9085,
+        "text": "Ugh!"
+      },
+      {
+        "start": 98.35471,
+        "duration": 0.97258,
+        "text": "Steady."
+      },
+      {
+        "start": 99.54729,
+        "duration": 1.43271,
+        "text": "Still standing."
+      },
+      {
+        "start": 101.2,
+        "duration": 1.54704,
+        "text": "A glancing hit."
+      },
+      {
+        "start": 102.96704,
+        "duration": 1.29604,
+        "text": "I felt that."
+      },
+      {
+        "start": 104.48308,
+        "duration": 1.6,
+        "text": "Not beaten yet."
+      },
+      {
+        "start": 106.30308,
+        "duration": 1.36996,
+        "text": "Keep focused."
+      },
+      {
+        "start": 107.89304,
+        "duration": 1.44246,
+        "text": "I am all right."
+      },
+      {
+        "start": 109.5555,
+        "duration": 1.42029,
+        "text": "That was close."
+      }
+    ]
+  }
+}

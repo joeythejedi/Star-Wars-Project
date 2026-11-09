@@ -1,0 +1,3854 @@
+{
+  "mace": {
+    "voice": "am_onyx",
+    "pitch": 0.96,
+    "lines": {
+      "arrival": [
+        "This ends here.",
+        "We move with purpose."
+      ],
+      "win": [
+        "The mission is complete.",
+        "Discipline prevailed."
+      ],
+      "fail": [
+        "We must withdraw.",
+        "We will learn from this."
+      ],
+      "energy": [
+        "I need a moment.",
+        "My strength must recover."
+      ],
+      "ship": [
+        "Report to the bridge.",
+        "Let us review the mission."
+      ],
+      "objective": [
+        "That is settled.",
+        "Proceed to the next task."
+      ],
+      "ability": [
+        "I see your weakness.",
+        "Your defence is broken."
+      ],
+      "attack": [
+        "Yield!",
+        "Stand down!",
+        "Enough!"
+      ],
+      "kill": [
+        "Your guard failed.",
+        "A decisive opening.",
+        "You chose poorly.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "A calm mind sees the opening.",
+        "Do not mistake restraint for weakness.",
+        "The Council needs facts, not guesses.",
+        "We must protect those caught between us.",
+        "Stay focused on the task.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "mace",
+    "mode": "speech"
+  },
+  "aayla": {
+    "voice": "af_bella",
+    "pitch": 0.96,
+    "lines": {
+      "arrival": [
+        "Stay close. We move together.",
+        "Let us find a clear path."
+      ],
+      "win": [
+        "Everyone has done well.",
+        "Our work here is complete."
+      ],
+      "fail": [
+        "Fall back. Stay together.",
+        "Another approach is needed."
+      ],
+      "energy": [
+        "I need to centre myself.",
+        "Give me a moment."
+      ],
+      "ship": [
+        "It is good to be aboard.",
+        "Let us check on the crew."
+      ],
+      "objective": [
+        "The way is clear.",
+        "One step closer."
+      ],
+      "ability": [
+        "Follow my lead.",
+        "Catch me if you can."
+      ],
+      "attack": [
+        "Now!",
+        "Step aside!",
+        "Here!"
+      ],
+      "kill": [
+        "An opening well used.",
+        "You left your flank exposed.",
+        "That threat is over.",
+        "The path is clear.",
+        "That is dealt with.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "Feel the ground beneath your feet.",
+        "We do not need to rush every step.",
+        "There is always another angle.",
+        "Keep an eye on the people here.",
+        "Trust the others to do their part.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "aayla",
+    "mode": "speech"
+  },
+  "kit": {
+    "voice": "am_eric",
+    "pitch": 1.02,
+    "lines": {
+      "arrival": [
+        "I have a good feeling about this.",
+        "Let us see what awaits."
+      ],
+      "win": [
+        "That went rather well.",
+        "A little optimism helps."
+      ],
+      "fail": [
+        "We are not finished yet.",
+        "A retreat is not the end."
+      ],
+      "energy": [
+        "Even I need a breath.",
+        "Let the Force return."
+      ],
+      "ship": [
+        "Dry land at last. Almost.",
+        "Now, where is everyone?"
+      ],
+      "objective": [
+        "Nicely done.",
+        "That should help."
+      ],
+      "ability": [
+        "Feel the current!",
+        "Let the pressure go!"
+      ],
+      "attack": [
+        "Here goes!",
+        "With the current!",
+        "Move!"
+      ],
+      "kill": [
+        "You lost your footing.",
+        "That is one less worry.",
+        "A clean strike.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "Every battle has its own current.",
+        "No reason to lose our sense of humour.",
+        "I prefer a little room to move.",
+        "The surface never tells the whole story.",
+        "Stay light on your feet.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "kit",
+    "mode": "speech"
+  },
+  "kiadi": {
+    "voice": "bm_george",
+    "pitch": 0.97,
+    "lines": {
+      "arrival": [
+        "We must consider every approach.",
+        "Let us proceed carefully."
+      ],
+      "win": [
+        "A sound plan, carried through.",
+        "Our objective is secured."
+      ],
+      "fail": [
+        "We underestimated the opposition.",
+        "We must reconsider our strategy."
+      ],
+      "energy": [
+        "I must conserve my strength.",
+        "My reserves need time."
+      ],
+      "ship": [
+        "There is much to report.",
+        "A moment to reassess."
+      ],
+      "objective": [
+        "That matter is resolved.",
+        "Our plan advances."
+      ],
+      "ability": [
+        "Watch both approaches.",
+        "My focus is undivided."
+      ],
+      "attack": [
+        "Stand aside!",
+        "No further!",
+        "Now!"
+      ],
+      "kill": [
+        "A necessary action.",
+        "One flank secured.",
+        "That danger is contained.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "Appearances can be misleading.",
+        "We should account for the unexpected.",
+        "There may be more than one threat.",
+        "Patience is part of preparation.",
+        "A narrow view invites disaster.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "kiadi",
+    "mode": "speech"
+  },
+  "luminara": {
+    "voice": "bf_emma",
+    "pitch": 0.97,
+    "lines": {
+      "arrival": [
+        "Steady minds and steady hands.",
+        "Our duty is clear."
+      ],
+      "win": [
+        "Balance has been restored.",
+        "We have fulfilled our duty."
+      ],
+      "fail": [
+        "We must accept this setback.",
+        "Withdraw without fear."
+      ],
+      "energy": [
+        "I must regain my balance.",
+        "My strength is not limitless."
+      ],
+      "ship": [
+        "A quiet moment is welcome.",
+        "Let us attend to our duties."
+      ],
+      "objective": [
+        "A careful step forward.",
+        "The task is complete."
+      ],
+      "ability": [
+        "Be still, and endure.",
+        "The Force is our shelter."
+      ],
+      "attack": [
+        "Be still!",
+        "Yield!",
+        "Enough!"
+      ],
+      "kill": [
+        "No further harm.",
+        "Your aggression failed you.",
+        "A measured response.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "That is dealt with.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "Fear passes if we do not feed it.",
+        "Do not carry the last battle into this one.",
+        "Our actions must serve more than ourselves.",
+        "Let your breathing settle.",
+        "Even here, we can choose compassion.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "luminara",
+    "mode": "speech"
+  },
+  "shaakti": {
+    "voice": "bf_isabella",
+    "pitch": 0.94,
+    "lines": {
+      "arrival": [
+        "Keep your thoughts in the present.",
+        "We will face this together."
+      ],
+      "win": [
+        "You have shown great resolve.",
+        "We have done what was needed."
+      ],
+      "fail": [
+        "We must protect those who remain.",
+        "This lesson will not be wasted."
+      ],
+      "energy": [
+        "I must gather my strength.",
+        "A moment of stillness."
+      ],
+      "ship": [
+        "The crew has earned some rest.",
+        "Let us hear their reports."
+      ],
+      "objective": [
+        "Well done. Continue.",
+        "Another burden lifted."
+      ],
+      "ability": [
+        "Find your centre.",
+        "Let the Force renew you."
+      ],
+      "attack": [
+        "Stand down!",
+        "Enough!",
+        "Now!"
+      ],
+      "kill": [
+        "You need fight no longer.",
+        "Your attack has ended.",
+        "Peace, at last.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "A life is never merely a number.",
+        "We must look after our soldiers.",
+        "Listen before you act.",
+        "Strength is not measured by anger.",
+        "The next step deserves our full attention.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "shaakti",
+    "mode": "speech"
+  },
+  "cody": {
+    "voice": "am_michael",
+    "pitch": 0.94,
+    "lines": {
+      "arrival": [
+        "Two-twelve, move out.",
+        "Keep the formation tight."
+      ],
+      "win": [
+        "Objective secured. Good work.",
+        "That is how we get it done."
+      ],
+      "fail": [
+        "Pull back. Cover each other.",
+        "We regroup and try again."
+      ],
+      "energy": [
+        "Gear needs a moment.",
+        "Power is not ready."
+      ],
+      "ship": [
+        "Back aboard. Sound off.",
+        "Let us get a debrief."
+      ],
+      "objective": [
+        "Mark that one complete.",
+        "Position secured."
+      ],
+      "ability": [
+        "Fire mission, on my mark!",
+        "Bring the launcher up!"
+      ],
+      "attack": [
+        "Engaging!",
+        "Contact!",
+        "Move!"
+      ],
+      "kill": [
+        "Target down.",
+        "Good hit.",
+        "That lane is clear.",
+        "Confirmed.",
+        "Enemy down.",
+        "That is dealt with.",
+        "Got one.",
+        "Hostile neutralised.",
+        "One less hostile.",
+        "Keep pushing."
+      ],
+      "mission": [
+        "Check your corners.",
+        "Keep your helmet on and your head down.",
+        "I would rather have a plan than a lucky guess.",
+        "We follow through for the men beside us.",
+        "No one wanders off alone.",
+        "Watch the upper levels.",
+        "Check your sectors.",
+        "Stay off the open ground.",
+        "Keep a route to cover.",
+        "Watch for movement.",
+        "Comms check.",
+        "Check the next corner.",
+        "We keep moving together.",
+        "Save your shots for a target.",
+        "Stay ready for contact."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Armour held.",
+        "I am hit!",
+        "Still in the fight.",
+        "Just a scratch.",
+        "That stung.",
+        "Close one.",
+        "I can move.",
+        "Taking hits!"
+      ]
+    },
+    "name": "cody",
+    "mode": "speech"
+  },
+  "aurra": {
+    "voice": "af_nicole",
+    "pitch": 0.93,
+    "lines": {
+      "arrival": [
+        "Keep out of my sights.",
+        "I have a contract to finish."
+      ],
+      "win": [
+        "Payment had better be ready.",
+        "Another contract closed."
+      ],
+      "fail": [
+        "This job was badly priced.",
+        "Next time, I choose the ground."
+      ],
+      "energy": [
+        "The shot needs time.",
+        "My reserves are low."
+      ],
+      "ship": [
+        "I am here for my payment.",
+        "No unnecessary questions."
+      ],
+      "objective": [
+        "That part is handled.",
+        "One less complication."
+      ],
+      "ability": [
+        "Hold still.",
+        "One shot is all I need."
+      ],
+      "attack": [
+        "Too slow!",
+        "Mine!",
+        "Got you!"
+      ],
+      "kill": [
+        "Easy money.",
+        "Should have kept moving.",
+        "A clean mark.",
+        "Mark down.",
+        "Contract work.",
+        "Got one.",
+        "Stay down.",
+        "Clean hit.",
+        "No trouble now.",
+        "Not fast enough."
+      ],
+      "mission": [
+        "I do not work for promises.",
+        "Someone here is worth more alive.",
+        "A good sightline beats a good speech.",
+        "No witnesses need to get in the way.",
+        "Patience makes the shot.",
+        "Watch the exits.",
+        "I do not like that angle.",
+        "Keep the route clear.",
+        "There is always another way around.",
+        "Stay out of the open.",
+        "No need to advertise our position.",
+        "I am checking the next approach.",
+        "No time to waste.",
+        "Quiet does not mean empty.",
+        "Keep your distance."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Lucky shot.",
+        "That hurt.",
+        "Still breathing.",
+        "A scratch.",
+        "You will pay.",
+        "Too close.",
+        "Not finished.",
+        "I felt that."
+      ]
+    },
+    "name": "aurra",
+    "mode": "speech"
+  },
+  "vizsla": {
+    "voice": "am_fenrir",
+    "pitch": 0.96,
+    "lines": {
+      "arrival": [
+        "Mandalore will remember this.",
+        "We take the ground ourselves."
+      ],
+      "win": [
+        "Victory belongs to the bold.",
+        "Our strength is proven."
+      ],
+      "fail": [
+        "We withdraw, not surrender.",
+        "This score is not settled."
+      ],
+      "energy": [
+        "My equipment needs time.",
+        "I need more power."
+      ],
+      "ship": [
+        "Back among warriors.",
+        "Prepare the next operation."
+      ],
+      "objective": [
+        "This position is ours.",
+        "Another obstacle removed."
+      ],
+      "ability": [
+        "A weapon for every range.",
+        "Changing weapons."
+      ],
+      "attack": [
+        "For Mandalore!",
+        "Face me!",
+        "Strike!"
+      ],
+      "kill": [
+        "You lacked resolve.",
+        "You could not hold the line.",
+        "Another challenger falls.",
+        "Broken.",
+        "No match for me.",
+        "Another falls.",
+        "Stay down.",
+        "Too weak.",
+        "Out of my way.",
+        "You failed."
+      ],
+      "mission": [
+        "Tradition means nothing without strength.",
+        "A warrior earns their place.",
+        "Never depend on one weapon.",
+        "Keep your armour ready.",
+        "We write our own future.",
+        "Let them come.",
+        "Keep moving.",
+        "I am watching the next approach.",
+        "This ground will not hold us back.",
+        "The next enemy is waiting.",
+        "Do not fall behind.",
+        "I will see this through.",
+        "No hesitation.",
+        "Stay ready.",
+        "There is more work ahead."
+      ],
+      "hurt": [
+        "Argh!",
+        "Ugh!",
+        "Nothing!",
+        "Still standing!",
+        "You dare!",
+        "A scratch!",
+        "Again!",
+        "Not enough!",
+        "I felt that!",
+        "I will endure!"
+      ]
+    },
+    "name": "vizsla",
+    "mode": "speech"
+  },
+  "trench": {
+    "voice": "bm_lewis",
+    "pitch": 0.87,
+    "lines": {
+      "arrival": [
+        "All pieces are in position.",
+        "Commence the operation."
+      ],
+      "win": [
+        "An entirely predictable result.",
+        "Their resistance was accounted for."
+      ],
+      "fail": [
+        "A temporary reversal.",
+        "I shall revise the calculation."
+      ],
+      "energy": [
+        "The system must recharge.",
+        "Power reserves are insufficient."
+      ],
+      "ship": [
+        "Bring me the tactical report.",
+        "I expect a full accounting."
+      ],
+      "objective": [
+        "A useful advantage.",
+        "The calculation advances."
+      ],
+      "ability": [
+        "Activate the ion web.",
+        "Close the net."
+      ],
+      "attack": [
+        "Eliminate them!",
+        "Proceed!",
+        "Fire!"
+      ],
+      "kill": [
+        "A variable removed.",
+        "Exactly as calculated.",
+        "Their position has collapsed.",
+        "Target eliminated.",
+        "Obstacle removed.",
+        "Confirmed.",
+        "Proceed.",
+        "One less variable.",
+        "A useful result.",
+        "Clear."
+      ],
+      "mission": [
+        "Patience is a weapon of command.",
+        "Every escape has a cost.",
+        "Their courage does not alter the numbers.",
+        "Observe before committing the reserve.",
+        "I do not repeat an error twice.",
+        "Assess the next position.",
+        "Maintain the schedule.",
+        "We must account for interference.",
+        "Observe the approach.",
+        "No unnecessary expenditure.",
+        "The objective remains our priority.",
+        "Check the available route.",
+        "Continue as directed.",
+        "Keep the operation orderly.",
+        "We require a clear result."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Taking damage.",
+        "Damage sustained.",
+        "Still operational.",
+        "A minor setback.",
+        "Compromised!",
+        "Armour hit.",
+        "I felt that.",
+        "Unacceptable."
+      ]
+    },
+    "name": "trench",
+    "mode": "speech"
+  },
+  "quinlan": {
+    "voice": "am_echo",
+    "pitch": 0.97,
+    "lines": {
+      "arrival": [
+        "Let us take the less obvious route.",
+        "Try not to make too much noise."
+      ],
+      "win": [
+        "Clean enough for me.",
+        "We got what we came for."
+      ],
+      "fail": [
+        "Time to disappear.",
+        "We will find another way in."
+      ],
+      "energy": [
+        "I need a breather.",
+        "Give me a second."
+      ],
+      "ship": [
+        "I could use a quiet corner.",
+        "Now for the part with paperwork."
+      ],
+      "objective": [
+        "That is our way through.",
+        "One mystery solved."
+      ],
+      "ability": [
+        "Watch the shadows.",
+        "Look over there."
+      ],
+      "attack": [
+        "Surprise!",
+        "Too close!",
+        "Move!"
+      ],
+      "kill": [
+        "You looked the wrong way.",
+        "That takes care of you.",
+        "Bad place to stand.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "This place leaves quite an impression.",
+        "There is a story in every scar.",
+        "I prefer to know who is following us.",
+        "Sometimes the straight road is the trap.",
+        "A little misdirection goes a long way.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "quinlan",
+    "mode": "speech"
+  },
+  "gallia": {
+    "voice": "bf_emma",
+    "pitch": 1.04,
+    "lines": {
+      "arrival": [
+        "We must be swift and precise.",
+        "Stay alert. I will lead."
+      ],
+      "win": [
+        "The operation is concluded.",
+        "A precise result. Well done."
+      ],
+      "fail": [
+        "We must break contact.",
+        "We will adapt."
+      ],
+      "energy": [
+        "My strength needs time.",
+        "I must conserve the Force."
+      ],
+      "ship": [
+        "I will brief the crew.",
+        "A welcome chance to regroup."
+      ],
+      "objective": [
+        "That opens our next move.",
+        "The objective is secure."
+      ],
+      "ability": [
+        "Flow around them.",
+        "I will take the opening."
+      ],
+      "attack": [
+        "Yield!",
+        "Now!",
+        "Stand aside!"
+      ],
+      "kill": [
+        "A clean opening.",
+        "Their pressure is broken.",
+        "That threat is ended.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "Movement reveals intention.",
+        "Do not let haste choose for you.",
+        "Leave room to change direction.",
+        "The right moment is worth waiting for.",
+        "Look beyond the nearest opponent.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "gallia",
+    "mode": "speech"
+  },
+  "saesee": {
+    "voice": "bm_daniel",
+    "pitch": 0.93,
+    "lines": {
+      "arrival": [
+        "I have studied our approach.",
+        "We are clear to begin."
+      ],
+      "win": [
+        "A controlled operation.",
+        "The mission has succeeded."
+      ],
+      "fail": [
+        "We must alter our approach.",
+        "Disengage and regroup."
+      ],
+      "energy": [
+        "My focus needs time.",
+        "Not enough strength yet."
+      ],
+      "ship": [
+        "I will review the flight logs.",
+        "Back aboard, as planned."
+      ],
+      "objective": [
+        "That route is secured.",
+        "We may advance."
+      ],
+      "ability": [
+        "I see the next move.",
+        "Anticipate the strike."
+      ],
+      "attack": [
+        "Now!",
+        "Yield!",
+        "Break away!"
+      ],
+      "kill": [
+        "An anticipated attack.",
+        "Your course was clear.",
+        "That path is closed.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "Always leave a route out.",
+        "A pilot learns to read what is ahead.",
+        "Keep the wider battle in mind.",
+        "Instinct must be tested against facts.",
+        "We have space to manoeuvre.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "saesee",
+    "mode": "speech"
+  },
+  "wolffe": {
+    "voice": "am_michael",
+    "pitch": 0.88,
+    "lines": {
+      "arrival": [
+        "Wolfpack, keep it sharp.",
+        "Nobody gets left behind."
+      ],
+      "win": [
+        "Good hunting, brothers.",
+        "The pack pulled through."
+      ],
+      "fail": [
+        "Fall back, together.",
+        "We are not losing anyone else."
+      ],
+      "energy": [
+        "Systems are running low.",
+        "I need a recharge."
+      ],
+      "ship": [
+        "Sound off, Wolfpack.",
+        "Get the wounded checked."
+      ],
+      "objective": [
+        "That position is clear.",
+        "Keep it moving."
+      ],
+      "ability": [
+        "Marking the target!",
+        "Wolfpack, concentrate fire!"
+      ],
+      "attack": [
+        "Contact!",
+        "Take them!",
+        "Push!"
+      ],
+      "kill": [
+        "One down.",
+        "That one is finished.",
+        "Clear shot.",
+        "Confirmed.",
+        "Enemy down.",
+        "Good hit.",
+        "Got one.",
+        "Hostile neutralised.",
+        "One less hostile.",
+        "Keep pushing."
+      ],
+      "mission": [
+        "I am watching the flank.",
+        "A bad feeling is reason to check twice.",
+        "The pack stays together.",
+        "Keep the comms clear.",
+        "We look after our own.",
+        "Watch the upper levels.",
+        "Check your sectors.",
+        "Stay off the open ground.",
+        "Keep a route to cover.",
+        "Watch for movement.",
+        "Comms check.",
+        "Check the next corner.",
+        "We keep moving together.",
+        "Save your shots for a target.",
+        "Stay ready for contact."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Armour held.",
+        "I am hit!",
+        "Still in the fight.",
+        "Just a scratch.",
+        "That stung.",
+        "Close one.",
+        "I can move.",
+        "Taking hits!"
+      ]
+    },
+    "name": "wolffe",
+    "mode": "speech"
+  },
+  "echo": {
+    "voice": "am_liam",
+    "pitch": 0.97,
+    "lines": {
+      "arrival": [
+        "I will find us a way through.",
+        "Check your signals. We are moving."
+      ],
+      "win": [
+        "The plan held together.",
+        "All systems accounted for."
+      ],
+      "fail": [
+        "We need another route.",
+        "Break contact. I will cover."
+      ],
+      "energy": [
+        "The interface needs power.",
+        "I am running low."
+      ],
+      "ship": [
+        "Good to be back aboard.",
+        "I will check the ship systems."
+      ],
+      "objective": [
+        "Connection secured.",
+        "That system is handled."
+      ],
+      "ability": [
+        "Overloading their network!",
+        "Let me into that circuit."
+      ],
+      "attack": [
+        "Engaging!",
+        "There!",
+        "Now!"
+      ],
+      "kill": [
+        "Target disconnected.",
+        "One less problem.",
+        "That worked.",
+        "Confirmed.",
+        "Enemy down.",
+        "Good hit.",
+        "Got one.",
+        "Hostile neutralised.",
+        "One less hostile.",
+        "Keep pushing."
+      ],
+      "mission": [
+        "Every system has a way in.",
+        "Keep an eye on the machinery.",
+        "I have seen worse wiring.",
+        "We are more than our serial numbers.",
+        "No one gets written off.",
+        "Watch the upper levels.",
+        "Check your sectors.",
+        "Stay off the open ground.",
+        "Keep a route to cover.",
+        "Watch for movement.",
+        "Comms check.",
+        "Check the next corner.",
+        "We keep moving together.",
+        "Save your shots for a target.",
+        "Stay ready for contact."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Armour held.",
+        "I am hit!",
+        "Still in the fight.",
+        "Just a scratch.",
+        "That stung.",
+        "Close one.",
+        "I can move.",
+        "Taking hits!"
+      ]
+    },
+    "name": "echo",
+    "mode": "speech"
+  },
+  "krell": {
+    "voice": "am_onyx",
+    "pitch": 0.86,
+    "lines": {
+      "arrival": [
+        "Do not fall behind.",
+        "I expect obedience."
+      ],
+      "win": [
+        "As I anticipated.",
+        "My strategy is vindicated."
+      ],
+      "fail": [
+        "Your performance was inadequate.",
+        "We will correct this failure."
+      ],
+      "energy": [
+        "I require more strength.",
+        "Not yet."
+      ],
+      "ship": [
+        "Bring me the reports.",
+        "I have no time for excuses."
+      ],
+      "objective": [
+        "At last. Continue.",
+        "One requirement fulfilled."
+      ],
+      "ability": [
+        "Witness real strength!",
+        "You cannot face all my blades!"
+      ],
+      "attack": [
+        "Kneel!",
+        "Move aside!",
+        "Pathetic!"
+      ],
+      "kill": [
+        "An insignificant obstacle.",
+        "You were outmatched.",
+        "No challenge at all.",
+        "Broken.",
+        "No match for me.",
+        "Another falls.",
+        "Stay down.",
+        "Too weak.",
+        "Out of my way.",
+        "You failed."
+      ],
+      "mission": [
+        "Hesitation is an invitation to fail.",
+        "Do not question the order in battle.",
+        "The weak depend on luck.",
+        "I will not tolerate disorder.",
+        "Your doubts are of no concern to me.",
+        "Let them come.",
+        "Keep moving.",
+        "I am watching the next approach.",
+        "This ground will not hold us back.",
+        "The next enemy is waiting.",
+        "Do not fall behind.",
+        "I will see this through.",
+        "No hesitation.",
+        "Stay ready.",
+        "There is more work ahead."
+      ],
+      "hurt": [
+        "Argh!",
+        "Ugh!",
+        "Nothing!",
+        "Still standing!",
+        "You dare!",
+        "A scratch!",
+        "Again!",
+        "Not enough!",
+        "I felt that!",
+        "I will endure!"
+      ]
+    },
+    "name": "krell",
+    "mode": "speech"
+  },
+  "hondo": {
+    "voice": "am_santa",
+    "pitch": 1.03,
+    "lines": {
+      "arrival": [
+        "A fine opportunity for enterprise!",
+        "Let us negotiate from a better position."
+      ],
+      "win": [
+        "A profitable conclusion!",
+        "I knew we would make excellent partners."
+      ],
+      "fail": [
+        "A small business setback.",
+        "I should have asked for a deposit."
+      ],
+      "energy": [
+        "My equipment is on a short holiday.",
+        "A moment, my friend."
+      ],
+      "ship": [
+        "Ah, a ship with possibilities!",
+        "Perhaps there is time for refreshments."
+      ],
+      "objective": [
+        "Another successful transaction.",
+        "See? A very reasonable arrangement."
+      ],
+      "ability": [
+        "Let us discuss heavy firepower!",
+        "My friends, a little covering fire!"
+      ],
+      "attack": [
+        "For business!",
+        "Nothing personal!",
+        "Surprise!"
+      ],
+      "kill": [
+        "An unfortunate negotiation.",
+        "You should have taken the offer.",
+        "A satisfied customer. Almost.",
+        "Mark down.",
+        "Contract work.",
+        "Got one.",
+        "Stay down.",
+        "Clean hit.",
+        "No trouble now.",
+        "Not fast enough."
+      ],
+      "mission": [
+        "I have survived worse business partners.",
+        "There is always a reasonable price.",
+        "This is not theft. This is initiative.",
+        "Trust is valuable. Collateral is better.",
+        "We must leave room for profit.",
+        "Watch the exits.",
+        "I do not like that angle.",
+        "Keep the route clear.",
+        "There is always another way around.",
+        "Stay out of the open.",
+        "No need to advertise our position.",
+        "I am checking the next approach.",
+        "No time to waste.",
+        "Quiet does not mean empty.",
+        "Keep your distance."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Lucky shot.",
+        "That hurt.",
+        "Still breathing.",
+        "A scratch.",
+        "You will pay.",
+        "Too close.",
+        "Not finished.",
+        "I felt that."
+      ]
+    },
+    "name": "hondo",
+    "mode": "speech"
+  },
+  "bossk": {
+    "voice": "am_fenrir",
+    "pitch": 0.82,
+    "lines": {
+      "arrival": [
+        "The hunt begins.",
+        "I can smell the trail."
+      ],
+      "win": [
+        "The prey is caught.",
+        "A good hunt."
+      ],
+      "fail": [
+        "The trail is not cold yet.",
+        "I will hunt them again."
+      ],
+      "energy": [
+        "Need a little time.",
+        "Not enough strength."
+      ],
+      "ship": [
+        "Time to collect.",
+        "I want the next bounty."
+      ],
+      "objective": [
+        "The trail is clear.",
+        "One step nearer."
+      ],
+      "ability": [
+        "Run. I enjoy the chase.",
+        "You cannot lose my scent."
+      ],
+      "attack": [
+        "Mine!",
+        "Found you!",
+        "Run!"
+      ],
+      "kill": [
+        "Caught you.",
+        "Easy prey.",
+        "The hunt pays.",
+        "Mark down.",
+        "Contract work.",
+        "Got one.",
+        "Stay down.",
+        "Clean hit.",
+        "No trouble now.",
+        "Not fast enough."
+      ],
+      "mission": [
+        "Fear has a scent.",
+        "I can wait longer than you.",
+        "Tracks do not lie.",
+        "Keep the bounty intact.",
+        "Some prey makes the chase worthwhile.",
+        "Watch the exits.",
+        "I do not like that angle.",
+        "Keep the route clear.",
+        "There is always another way around.",
+        "Stay out of the open.",
+        "No need to advertise our position.",
+        "I am checking the next approach.",
+        "No time to waste.",
+        "Quiet does not mean empty.",
+        "Keep your distance."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Lucky shot.",
+        "That hurt.",
+        "Still breathing.",
+        "A scratch.",
+        "You will pay.",
+        "Too close.",
+        "Not finished.",
+        "I felt that."
+      ]
+    },
+    "name": "bossk",
+    "mode": "speech"
+  },
+  "tambor": {
+    "voice": "am_eric",
+    "pitch": 0.87,
+    "lines": {
+      "arrival": [
+        "Begin the field assessment.",
+        "Our investment must be protected."
+      ],
+      "win": [
+        "An acceptable return.",
+        "Production may continue."
+      ],
+      "fail": [
+        "The losses require explanation.",
+        "Suspend the operation."
+      ],
+      "energy": [
+        "Reserve pressure is low.",
+        "The suit must recharge."
+      ],
+      "ship": [
+        "Prepare my technical report.",
+        "I require a maintenance station."
+      ],
+      "objective": [
+        "That asset is secured.",
+        "An efficiency gained."
+      ],
+      "ability": [
+        "Engaging reserve pressure.",
+        "Stabilising the suit."
+      ],
+      "attack": [
+        "Remove them!",
+        "Proceed!",
+        "Clear the area!"
+      ],
+      "kill": [
+        "An obstruction removed.",
+        "A tolerable expenditure.",
+        "The asset is neutralised.",
+        "Target eliminated.",
+        "Obstacle removed.",
+        "Confirmed.",
+        "Proceed.",
+        "One less variable.",
+        "A useful result.",
+        "Clear."
+      ],
+      "mission": [
+        "Unplanned downtime is costly.",
+        "These conditions are not optimal.",
+        "Quality control appears to be lacking.",
+        "Resources must be used efficiently.",
+        "I expect the machinery to remain intact.",
+        "Assess the next position.",
+        "Maintain the schedule.",
+        "We must account for interference.",
+        "Observe the approach.",
+        "No unnecessary expenditure.",
+        "The objective remains our priority.",
+        "Check the available route.",
+        "Continue as directed.",
+        "Keep the operation orderly.",
+        "We require a clear result."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Taking damage.",
+        "Damage sustained.",
+        "Still operational.",
+        "A minor setback.",
+        "Compromised!",
+        "Armour hit.",
+        "I felt that.",
+        "Unacceptable."
+      ]
+    },
+    "name": "tambor",
+    "mode": "speech"
+  },
+  "poggle": {
+    "voice": "am_puck",
+    "pitch": 1.12,
+    "lines": {
+      "arrival": [
+        "[Chitters: The hive advances.]",
+        "[Clicks: Secure the foundries.]"
+      ],
+      "win": [
+        "[Trills: The hive endures.]",
+        "[Chitters: Our work continues.]"
+      ],
+      "fail": [
+        "[Hisses: Retreat to the tunnels.]",
+        "[Clicks: The hive will recover.]"
+      ],
+      "energy": [
+        "[Clicks: The beacon needs power.]",
+        "[Chitters: Not yet.]"
+      ],
+      "ship": [
+        "[Trills: Prepare the hive report.]",
+        "[Clicks: Return to our duties.]"
+      ],
+      "objective": [
+        "[Clicks: The passage is secured.]",
+        "[Trills: Another task complete.]"
+      ],
+      "ability": [
+        "[Chitters: Answer the beacon!]",
+        "[Trills: Rise for the hive!]"
+      ],
+      "attack": [
+        "[Hisses.]",
+        "[Sharp clicks.]",
+        "[Battle chitter.]"
+      ],
+      "kill": [
+        "[Clicks: Intruder silenced.]",
+        "[Chitters: The hive is safer.]",
+        "[Trills: A useful victory.]",
+        "[Satisfied call.]",
+        "[Short confirmation.]",
+        "[Triumphant cry.]",
+        "[Low rumble.]",
+        "[Sharp exclamation.]",
+        "[Approving grunt.]",
+        "[Quiet chitter.]"
+      ],
+      "mission": [
+        "[Clicks: Guard the workers.]",
+        "[Trills: The foundries must endure.]",
+        "[Chitters: Follow the tunnels.]",
+        "[Clicks: Our numbers are our strength.]",
+        "[Hums: The hive remembers.]",
+        "[Watchful call.]",
+        "[Low warning.]",
+        "[Quiet communication.]",
+        "[Determined murmur.]",
+        "[Searching call.]",
+        "[Soft acknowledgement.]",
+        "[Alert trill.]",
+        "[Steady rumble.]",
+        "[Impatient call.]",
+        "[Quiet rallying sound.]"
+      ],
+      "hurt": [
+        "[Pained grunt.]",
+        "[Sharp gasp.]",
+        "[Angry growl.]",
+        "[Strained breath.]",
+        "[Short cry.]",
+        "[Defiant call.]",
+        "[Low hiss.]",
+        "[Startled grunt.]",
+        "[Ragged exhale.]",
+        "[Determined rumble.]"
+      ]
+    },
+    "name": "poggle",
+    "mode": "insect"
+  },
+  "tarfful": {
+    "voice": "am_fenrir",
+    "pitch": 0.75,
+    "lines": {
+      "arrival": [
+        "[Roars: We defend our home.]",
+        "[Growls: Stay together.]"
+      ],
+      "win": [
+        "[Roars in triumph.]",
+        "[Rumbles: Our people endure.]"
+      ],
+      "fail": [
+        "[Growls: Fall back together.]",
+        "[Roars: We will return.]"
+      ],
+      "energy": [
+        "[Grunts: I need a moment.]",
+        "[Rumbles: Not enough strength.]"
+      ],
+      "ship": [
+        "[Rumbles in greeting.]",
+        "[Growls: Our warriors return.]"
+      ],
+      "objective": [
+        "[Grunts: The path is open.]",
+        "[Rumbles: Good work.]"
+      ],
+      "ability": [
+        "[Rallying roar.]",
+        "[Roars: Stand with me!]"
+      ],
+      "attack": [
+        "[Battle roar.]",
+        "[Snarl.]",
+        "[Forceful grunt.]"
+      ],
+      "kill": [
+        "[Grunts in approval.]",
+        "[Growls: One less threat.]",
+        "[Short triumphant roar.]",
+        "[Satisfied call.]",
+        "[Short confirmation.]",
+        "[Triumphant cry.]",
+        "[Low rumble.]",
+        "[Sharp exclamation.]",
+        "[Approving grunt.]",
+        "[Quiet chitter.]"
+      ],
+      "mission": [
+        "[Rumbles: Remember the forest.]",
+        "[Growls: Protect the little ones.]",
+        "[Grunts: We move as one.]",
+        "[Rumbles: Listen to the ground.]",
+        "[Growls: Our roots are strong.]",
+        "[Watchful call.]",
+        "[Low warning.]",
+        "[Quiet communication.]",
+        "[Determined murmur.]",
+        "[Searching call.]",
+        "[Soft acknowledgement.]",
+        "[Alert trill.]",
+        "[Steady rumble.]",
+        "[Impatient call.]",
+        "[Quiet rallying sound.]"
+      ],
+      "hurt": [
+        "[Pained grunt.]",
+        "[Sharp gasp.]",
+        "[Angry growl.]",
+        "[Strained breath.]",
+        "[Short cry.]",
+        "[Defiant call.]",
+        "[Low hiss.]",
+        "[Startled grunt.]",
+        "[Ragged exhale.]",
+        "[Determined rumble.]"
+      ]
+    },
+    "name": "tarfful",
+    "mode": "growl"
+  },
+  "vader": {
+    "voice": "bm_george",
+    "pitch": 0.82,
+    "lines": {
+      "arrival": [
+        "Resistance will be dealt with.",
+        "You cannot hide from me."
+      ],
+      "win": [
+        "Your resistance was pointless.",
+        "The objective is secured."
+      ],
+      "fail": [
+        "This failure will be corrected.",
+        "We will return."
+      ],
+      "energy": [
+        "My strength must return.",
+        "Not yet."
+      ],
+      "ship": [
+        "Prepare the next operation.",
+        "I expect your report."
+      ],
+      "objective": [
+        "Proceed.",
+        "That obstacle is removed."
+      ],
+      "ability": [
+        "Your defiance ends here.",
+        "You will be silent."
+      ],
+      "attack": [
+        "Yield!",
+        "Enough!",
+        "Fall!"
+      ],
+      "kill": [
+        "You were warned.",
+        "Your resistance ends.",
+        "You have failed.",
+        "A poor choice.",
+        "Another falls.",
+        "That is dealt with.",
+        "Kneel no more.",
+        "Resistance ended.",
+        "Too late.",
+        "Your weakness is clear."
+      ],
+      "mission": [
+        "Do not confuse patience with mercy.",
+        "I sense your fear.",
+        "The Force reveals more than your eyes.",
+        "There will be no unnecessary delays.",
+        "Nothing will stand in my way.",
+        "I sense their hesitation.",
+        "Watch the next approach.",
+        "We have work to complete.",
+        "Keep the way clear.",
+        "Patience sharpens purpose.",
+        "They cannot hide forever.",
+        "Our objective remains unchanged.",
+        "Every obstacle has a weakness.",
+        "We will proceed.",
+        "Let them wonder what comes next."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "You dare.",
+        "A glancing blow.",
+        "Not enough.",
+        "Still I stand.",
+        "A mistake.",
+        "I felt that.",
+        "You will regret that.",
+        "Is that all?"
+      ]
+    },
+    "name": "vader",
+    "mode": "speech"
+  },
+  "yoda": {
+    "voice": "bm_fable",
+    "pitch": 1.05,
+    "lines": {
+      "arrival": [
+        "Ready, we must be.",
+        "A difficult path, this may be."
+      ],
+      "win": [
+        "Well done, you have.",
+        "Complete, our task is."
+      ],
+      "fail": [
+        "Learn from this, we must.",
+        "Another path, we shall find."
+      ],
+      "energy": [
+        "Rest, my strength must.",
+        "Patience. Return, it will."
+      ],
+      "ship": [
+        "Good to be home, it is.",
+        "Much to discuss, we have."
+      ],
+      "objective": [
+        "Forward, we may go.",
+        "One step closer, we are."
+      ],
+      "ability": [
+        "Renewed, our strength shall be.",
+        "With us, the Force remains."
+      ],
+      "attack": [
+        "Yield!",
+        "Hmm!",
+        "Away!"
+      ],
+      "kill": [
+        "Ended, this fight is.",
+        "Hasty, you were.",
+        "Peace now, find.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "A quiet mind, your ally is.",
+        "More than weapons, courage requires.",
+        "Fear, do not let guide you.",
+        "Look closely, but judge slowly.",
+        "Small steps, great distances cover.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "yoda",
+    "mode": "speech"
+  },
+  "talzin": {
+    "voice": "bf_isabella",
+    "pitch": 0.85,
+    "lines": {
+      "arrival": [
+        "The spirits walk with me.",
+        "Our enemies tread on borrowed ground."
+      ],
+      "win": [
+        "The spirits have answered.",
+        "Our will is fulfilled."
+      ],
+      "fail": [
+        "The mist will shelter us.",
+        "This thread is not severed."
+      ],
+      "energy": [
+        "The spirits need time.",
+        "My power must gather."
+      ],
+      "ship": [
+        "The echoes are quieter here.",
+        "Let us hear what the shadows know."
+      ],
+      "objective": [
+        "The binding is complete.",
+        "Another thread is tied."
+      ],
+      "ability": [
+        "Spirits, bind them!",
+        "The mist will hold you."
+      ],
+      "attack": [
+        "Be bound!",
+        "Fall silent!",
+        "Begone!"
+      ],
+      "kill": [
+        "The spirits claim their due.",
+        "Your thread is cut.",
+        "The mist remembers.",
+        "A poor choice.",
+        "Another falls.",
+        "You were warned.",
+        "Kneel no more.",
+        "Resistance ended.",
+        "Too late.",
+        "Your weakness is clear."
+      ],
+      "mission": [
+        "Power leaves an echo.",
+        "Dathomir does not forget its children.",
+        "The living are not the only witnesses.",
+        "Listen beneath the silence.",
+        "A broken bond can still draw blood.",
+        "I sense their hesitation.",
+        "Watch the next approach.",
+        "We have work to complete.",
+        "Keep the way clear.",
+        "Patience sharpens purpose.",
+        "They cannot hide forever.",
+        "Our objective remains unchanged.",
+        "Every obstacle has a weakness.",
+        "We will proceed.",
+        "Let them wonder what comes next."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "You dare.",
+        "A glancing blow.",
+        "Not enough.",
+        "Still I stand.",
+        "A mistake.",
+        "I felt that.",
+        "You will regret that.",
+        "Is that all?"
+      ]
+    },
+    "name": "talzin",
+    "mode": "speech"
+  },
+  "embo": {
+    "voice": "am_onyx",
+    "pitch": 0.98,
+    "lines": {
+      "arrival": [
+        "[Low words: The contract begins.]",
+        "[Murmurs: I take the high ground.]"
+      ],
+      "win": [
+        "[Quiet words: The contract is complete.]",
+        "[Nods with a satisfied murmur.]"
+      ],
+      "fail": [
+        "[Low words: We withdraw.]",
+        "[Murmurs: Another approach.]"
+      ],
+      "energy": [
+        "[Short words: Not yet.]",
+        "[Murmurs: Give it time.]"
+      ],
+      "ship": [
+        "[Quiet greeting.]",
+        "[Murmurs: Time to settle accounts.]"
+      ],
+      "objective": [
+        "[Low words: Secured.]",
+        "[Murmurs: Continue.]"
+      ],
+      "ability": [
+        "[Calls: Watch the hat.]",
+        "[Short challenge.]"
+      ],
+      "attack": [
+        "[Sharp exclamation.]",
+        "[Battle grunt.]",
+        "[Low challenge.]"
+      ],
+      "kill": [
+        "[Quiet confirmation.]",
+        "[Satisfied grunt.]",
+        "[Low words: Clear.]",
+        "[Satisfied call.]",
+        "[Short confirmation.]",
+        "[Triumphant cry.]",
+        "[Low rumble.]",
+        "[Sharp exclamation.]",
+        "[Approving grunt.]",
+        "[Quiet chitter.]"
+      ],
+      "mission": [
+        "[Murmurs: A quiet approach is best.]",
+        "[Low words: Mind the footing.]",
+        "[Murmurs: Check the distance.]",
+        "[Low words: A contract is a promise.]",
+        "[Murmurs: Patience brings the opening.]",
+        "[Watchful call.]",
+        "[Low warning.]",
+        "[Quiet communication.]",
+        "[Determined murmur.]",
+        "[Searching call.]",
+        "[Soft acknowledgement.]",
+        "[Alert trill.]",
+        "[Steady rumble.]",
+        "[Impatient call.]",
+        "[Quiet rallying sound.]"
+      ],
+      "hurt": [
+        "[Pained grunt.]",
+        "[Sharp gasp.]",
+        "[Angry growl.]",
+        "[Strained breath.]",
+        "[Short cry.]",
+        "[Defiant call.]",
+        "[Low hiss.]",
+        "[Startled grunt.]",
+        "[Ragged exhale.]",
+        "[Determined rumble.]"
+      ]
+    },
+    "name": "embo",
+    "mode": "alien"
+  },
+  "cadbane": {
+    "voice": "am_echo",
+    "pitch": 0.88,
+    "lines": {
+      "arrival": [
+        "Let us get this job done.",
+        "I am not paid by the hour."
+      ],
+      "win": [
+        "That should cover my fee.",
+        "Another job finished."
+      ],
+      "fail": [
+        "This contract needs renegotiating.",
+        "I will settle this later."
+      ],
+      "energy": [
+        "Boots need a recharge.",
+        "Running short on power."
+      ],
+      "ship": [
+        "Time to talk payment.",
+        "Try not to touch my gear."
+      ],
+      "objective": [
+        "That is handled.",
+        "One less thing in my way."
+      ],
+      "ability": [
+        "See you up there.",
+        "Time for a change of altitude."
+      ],
+      "attack": [
+        "Draw!",
+        "Too slow!",
+        "Stay down!"
+      ],
+      "kill": [
+        "Should have ducked.",
+        "That is my mark.",
+        "Nothing personal.",
+        "Mark down.",
+        "Contract work.",
+        "Got one.",
+        "Stay down.",
+        "Clean hit.",
+        "No trouble now.",
+        "Not fast enough."
+      ],
+      "mission": [
+        "Everyone has a price. Mine is firm.",
+        "Do not stand behind a bounty hunter.",
+        "A clean exit matters as much as the entrance.",
+        "I prefer my contracts in writing.",
+        "Keep your hands where I can see them.",
+        "Watch the exits.",
+        "I do not like that angle.",
+        "Keep the route clear.",
+        "There is always another way around.",
+        "Stay out of the open.",
+        "No need to advertise our position.",
+        "I am checking the next approach.",
+        "No time to waste.",
+        "Quiet does not mean empty.",
+        "Keep your distance."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Lucky shot.",
+        "That hurt.",
+        "Still breathing.",
+        "A scratch.",
+        "You will pay.",
+        "Too close.",
+        "Not finished.",
+        "I felt that."
+      ]
+    },
+    "name": "cadbane",
+    "mode": "speech"
+  },
+  "jango": {
+    "voice": "am_michael",
+    "pitch": 0.9,
+    "lines": {
+      "arrival": [
+        "I have the approach covered.",
+        "Keep clear of my firing line."
+      ],
+      "win": [
+        "The contract is complete.",
+        "That is what you paid for."
+      ],
+      "fail": [
+        "We need a better position.",
+        "I will finish this another way."
+      ],
+      "energy": [
+        "Jetpack is not ready.",
+        "Power reserves are low."
+      ],
+      "ship": [
+        "Time to check the equipment.",
+        "A clean return. Good."
+      ],
+      "objective": [
+        "That section is clear.",
+        "Objective handled."
+      ],
+      "ability": [
+        "Taking the high route.",
+        "Going airborne."
+      ],
+      "attack": [
+        "Engaging!",
+        "There!",
+        "Move!"
+      ],
+      "kill": [
+        "Target dealt with.",
+        "Clear.",
+        "You left an opening.",
+        "Mark down.",
+        "Contract work.",
+        "Got one.",
+        "Stay down.",
+        "Clean hit.",
+        "No trouble now.",
+        "Not fast enough."
+      ],
+      "mission": [
+        "Preparation keeps you alive.",
+        "Always know where you will land.",
+        "A second weapon is a second chance.",
+        "Equipment only works if you maintain it.",
+        "I do not gamble with the exit.",
+        "Watch the exits.",
+        "I do not like that angle.",
+        "Keep the route clear.",
+        "There is always another way around.",
+        "Stay out of the open.",
+        "No need to advertise our position.",
+        "I am checking the next approach.",
+        "No time to waste.",
+        "Quiet does not mean empty.",
+        "Keep your distance."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Lucky shot.",
+        "That hurt.",
+        "Still breathing.",
+        "A scratch.",
+        "You will pay.",
+        "Too close.",
+        "Not finished.",
+        "I felt that."
+      ]
+    },
+    "name": "jango",
+    "mode": "speech"
+  },
+  "savage": {
+    "voice": "am_onyx",
+    "pitch": 0.89,
+    "lines": {
+      "arrival": [
+        "Stand aside. Or be broken.",
+        "I will crush their resistance."
+      ],
+      "win": [
+        "Weakness has no place here.",
+        "None could stand against me."
+      ],
+      "fail": [
+        "This is not finished.",
+        "I will return stronger."
+      ],
+      "energy": [
+        "I need more strength.",
+        "Not enough power."
+      ],
+      "ship": [
+        "Where is our next enemy?",
+        "Let us prepare for the next fight."
+      ],
+      "objective": [
+        "The way is open.",
+        "Another obstacle broken."
+      ],
+      "ability": [
+        "You cannot withstand my fury!",
+        "Feel the ground break!"
+      ],
+      "attack": [
+        "Break!",
+        "Fall!",
+        "Out of my way!"
+      ],
+      "kill": [
+        "You were weak.",
+        "Got you.",
+        "Crushed.",
+        "Broken.",
+        "No match for me.",
+        "Another falls.",
+        "Stay down.",
+        "Too weak.",
+        "Out of my way.",
+        "You failed."
+      ],
+      "mission": [
+        "I will not be anyone's slave.",
+        "My strength is my own.",
+        "Let them hear me coming.",
+        "I have endured worse than this.",
+        "No chains will hold me again.",
+        "Let them come.",
+        "Keep moving.",
+        "I am watching the next approach.",
+        "This ground will not hold us back.",
+        "The next enemy is waiting.",
+        "Do not fall behind.",
+        "I will see this through.",
+        "No hesitation.",
+        "Stay ready.",
+        "There is more work ahead."
+      ],
+      "hurt": [
+        "Argh!",
+        "Ugh!",
+        "Nothing!",
+        "Still standing!",
+        "You dare!",
+        "A scratch!",
+        "Again!",
+        "Not enough!",
+        "I felt that!",
+        "I will endure!"
+      ]
+    },
+    "name": "savage",
+    "mode": "speech"
+  },
+  "sidious": {
+    "voice": "bm_daniel",
+    "pitch": 0.86,
+    "lines": {
+      "arrival": [
+        "Everything is in motion.",
+        "Let us see their resolve."
+      ],
+      "win": [
+        "As I intended.",
+        "A most satisfactory result."
+      ],
+      "fail": [
+        "A setback, nothing more.",
+        "There are other paths to power."
+      ],
+      "energy": [
+        "Patience. My strength returns.",
+        "Not yet."
+      ],
+      "ship": [
+        "Now, the next matter.",
+        "There is much to arrange."
+      ],
+      "objective": [
+        "Excellent. Continue.",
+        "Another piece in place."
+      ],
+      "ability": [
+        "Witness the power of the dark side!",
+        "Let fear consume you!"
+      ],
+      "attack": [
+        "Fall!",
+        "Kneel!",
+        "Suffer!"
+      ],
+      "kill": [
+        "How disappointing.",
+        "Your courage was misplaced.",
+        "An unfortunate choice.",
+        "A poor choice.",
+        "Another falls.",
+        "You were warned.",
+        "Kneel no more.",
+        "Resistance ended.",
+        "Too late.",
+        "Your weakness is clear."
+      ],
+      "mission": [
+        "Fear makes such willing servants.",
+        "Their certainty is useful.",
+        "A patient hand moves unseen.",
+        "They see only what they expect.",
+        "Power rewards those who understand it.",
+        "I sense their hesitation.",
+        "Watch the next approach.",
+        "We have work to complete.",
+        "Keep the way clear.",
+        "Patience sharpens purpose.",
+        "They cannot hide forever.",
+        "Our objective remains unchanged.",
+        "Every obstacle has a weakness.",
+        "We will proceed.",
+        "Let them wonder what comes next."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "You dare.",
+        "A glancing blow.",
+        "Not enough.",
+        "Still I stand.",
+        "A mistake.",
+        "I felt that.",
+        "You will regret that.",
+        "Is that all?"
+      ]
+    },
+    "name": "sidious",
+    "mode": "speech"
+  },
+  "grievous": {
+    "voice": "am_fenrir",
+    "pitch": 0.88,
+    "lines": {
+      "arrival": [
+        "Run while you still can!",
+        "I have been waiting for a fight."
+      ],
+      "win": [
+        "Another victory for my collection!",
+        "Their defence was pathetic."
+      ],
+      "fail": [
+        "This is a tactical withdrawal!",
+        "You have not seen the last of me!"
+      ],
+      "energy": [
+        "My systems need power.",
+        "Not ready yet."
+      ],
+      "ship": [
+        "Prepare my next assault.",
+        "Where is my report?"
+      ],
+      "objective": [
+        "At last. Move on!",
+        "That position is ours."
+      ],
+      "ability": [
+        "Try to follow my blades!",
+        "Now face all of me!"
+      ],
+      "attack": [
+        "Die!",
+        "Too slow!",
+        "Face me!"
+      ],
+      "kill": [
+        "Another trophy.",
+        "Is that all?",
+        "Your training failed you.",
+        "Broken.",
+        "No match for me.",
+        "Another falls.",
+        "Stay down.",
+        "Too weak.",
+        "Out of my way.",
+        "You failed."
+      ],
+      "mission": [
+        "I have no patience for incompetence.",
+        "The Jedi rely too much on their tricks.",
+        "Keep the routes clear.",
+        "I prefer my enemies cornered.",
+        "There is always room for another trophy.",
+        "Let them come.",
+        "Keep moving.",
+        "I am watching the next approach.",
+        "This ground will not hold us back.",
+        "The next enemy is waiting.",
+        "Do not fall behind.",
+        "I will see this through.",
+        "No hesitation.",
+        "Stay ready.",
+        "There is more work ahead."
+      ],
+      "hurt": [
+        "Argh!",
+        "Ugh!",
+        "Nothing!",
+        "Still standing!",
+        "You dare!",
+        "A scratch!",
+        "Again!",
+        "Not enough!",
+        "I felt that!",
+        "I will endure!"
+      ]
+    },
+    "name": "grievous",
+    "mode": "speech"
+  },
+  "plo": {
+    "voice": "bm_george",
+    "pitch": 0.91,
+    "lines": {
+      "arrival": [
+        "We will bring everyone home.",
+        "Keep faith with one another."
+      ],
+      "win": [
+        "We have done well together.",
+        "The mission is complete."
+      ],
+      "fail": [
+        "Fall back. We leave no one.",
+        "We will find a wiser approach."
+      ],
+      "energy": [
+        "My strength needs a moment.",
+        "I must gather the Force."
+      ],
+      "ship": [
+        "It is good to see the crew.",
+        "Let us check on our people."
+      ],
+      "objective": [
+        "That is safely handled.",
+        "We may proceed."
+      ],
+      "ability": [
+        "Stay within my shelter.",
+        "Stand together. I will protect you."
+      ],
+      "attack": [
+        "Yield!",
+        "Stand down!",
+        "Enough!"
+      ],
+      "kill": [
+        "A threat ended.",
+        "You need fight no more.",
+        "The way is safer.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "Our soldiers are people, not numbers.",
+        "A calm word can steady a frightened heart.",
+        "We owe each other our best judgement.",
+        "There is strength in caring.",
+        "No one should face this alone.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "plo",
+    "mode": "speech"
+  },
+  "anakin": {
+    "voice": "am_liam",
+    "pitch": 0.98,
+    "lines": {
+      "arrival": [
+        "I will find us a way through.",
+        "All right. Let us make this work."
+      ],
+      "win": [
+        "See? That worked.",
+        "Mission accomplished. Told you."
+      ],
+      "fail": [
+        "We are getting out of here.",
+        "I am not giving up on this."
+      ],
+      "energy": [
+        "I need a second.",
+        "Not enough strength yet."
+      ],
+      "ship": [
+        "Finally, a chance to fix that wiring.",
+        "Good to be back aboard."
+      ],
+      "objective": [
+        "That is one problem solved.",
+        "Ready for the next part."
+      ],
+      "ability": [
+        "Come here!",
+        "You are not getting away!"
+      ],
+      "attack": [
+        "Move!",
+        "Got you!",
+        "Try me!"
+      ],
+      "kill": [
+        "That takes care of you.",
+        "Should have stayed back.",
+        "One less problem.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "There has to be a faster way.",
+        "I can fix this if we get a moment.",
+        "I am not leaving anyone behind.",
+        "Sometimes you have to trust your instincts.",
+        "I have a plan. Most of one.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "anakin",
+    "mode": "speech"
+  },
+  "rex": {
+    "voice": "am_michael",
+    "pitch": 1.0,
+    "lines": {
+      "arrival": [
+        "Five-oh-first, move out.",
+        "Keep it tight. We have a job to do."
+      ],
+      "win": [
+        "Good work, brothers.",
+        "Mission complete. Everyone sound off."
+      ],
+      "fail": [
+        "Fall back and cover the wounded.",
+        "We regroup. We do not quit."
+      ],
+      "energy": [
+        "I need a recharge.",
+        "Equipment is not ready."
+      ],
+      "ship": [
+        "Home in one piece.",
+        "Let us get everyone checked."
+      ],
+      "objective": [
+        "Objective secured.",
+        "That is one for the report."
+      ],
+      "ability": [
+        "Grenade out!",
+        "Clear the blast!"
+      ],
+      "attack": [
+        "Contact!",
+        "Engaging!",
+        "Keep moving!"
+      ],
+      "kill": [
+        "Got one.",
+        "Target down.",
+        "That lane is clear.",
+        "Confirmed.",
+        "Enemy down.",
+        "Good hit.",
+        "That is dealt with.",
+        "Hostile neutralised.",
+        "One less hostile.",
+        "Keep pushing."
+      ],
+      "mission": [
+        "Experience keeps you alive.",
+        "A good soldier watches their brother's back.",
+        "Check your ammo before you need it.",
+        "We are not just numbers.",
+        "Keep your eyes open. All of them.",
+        "Watch the upper levels.",
+        "Check your sectors.",
+        "Stay off the open ground.",
+        "Keep a route to cover.",
+        "Watch for movement.",
+        "Comms check.",
+        "Check the next corner.",
+        "We keep moving together.",
+        "Save your shots for a target.",
+        "Stay ready for contact."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "Armour held.",
+        "I am hit!",
+        "Still in the fight.",
+        "Just a scratch.",
+        "That stung.",
+        "Close one.",
+        "I can move.",
+        "Taking hits!"
+      ]
+    },
+    "name": "rex",
+    "mode": "speech"
+  },
+  "ahsoka": {
+    "voice": "af_sky",
+    "pitch": 0.97,
+    "lines": {
+      "arrival": [
+        "Ready when you are.",
+        "Let us try the clever way first."
+      ],
+      "win": [
+        "We actually did it!",
+        "Not bad. Not bad at all."
+      ],
+      "fail": [
+        "We need to get out of here.",
+        "We will come back with a better plan."
+      ],
+      "energy": [
+        "Give me a second.",
+        "I need to catch my breath."
+      ],
+      "ship": [
+        "Good to be back.",
+        "I hope there is something to eat."
+      ],
+      "objective": [
+        "That is done. What is next?",
+        "One step closer."
+      ],
+      "ability": [
+        "Try to keep up!",
+        "Let us change the angle!"
+      ],
+      "attack": [
+        "Too slow!",
+        "Here!",
+        "Move!"
+      ],
+      "kill": [
+        "Got you.",
+        "That worked.",
+        "Should have watched both blades.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "There is more to this than fighting.",
+        "I am keeping an eye on the flank.",
+        "We can help without making things worse.",
+        "A little improvisation never hurt.",
+        "Okay. Maybe a little.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "ahsoka",
+    "mode": "speech"
+  },
+  "obiwan": {
+    "voice": "bm_george",
+    "pitch": 1.02,
+    "lines": {
+      "arrival": [
+        "Let us proceed with a little care.",
+        "I trust we have considered the exit."
+      ],
+      "win": [
+        "A satisfactory outcome.",
+        "Well done. A little patience paid off."
+      ],
+      "fail": [
+        "We shall try another approach.",
+        "Discretion seems appropriate."
+      ],
+      "energy": [
+        "A moment to compose myself.",
+        "My strength needs time."
+      ],
+      "ship": [
+        "A civilised moment at last.",
+        "I believe a debrief is in order."
+      ],
+      "objective": [
+        "That should simplify matters.",
+        "Nicely handled. Onward."
+      ],
+      "ability": [
+        "Give us a little space.",
+        "Do step back."
+      ],
+      "attack": [
+        "Yield!",
+        "Steady!",
+        "Enough!"
+      ],
+      "kill": [
+        "That settles that.",
+        "An unfortunate approach.",
+        "You rather overcommitted.",
+        "The path is clear.",
+        "That threat is over.",
+        "We can advance.",
+        "Keep moving.",
+        "Stay alert.",
+        "No further harm.",
+        "The fight goes on."
+      ],
+      "mission": [
+        "I prefer plans that include a return journey.",
+        "Do not let the noise distract you.",
+        "There is usually a less dramatic solution.",
+        "We should avoid troubling the locals.",
+        "Patience is cheaper than repairs.",
+        "Watch the approach.",
+        "Keep a clear path behind us.",
+        "There may be people nearby.",
+        "We must see this through.",
+        "Stay mindful of the wider battle.",
+        "A careful step can save a life.",
+        "We have time to think.",
+        "Do not let fear set the pace.",
+        "We should check the next passage.",
+        "Let us keep moving."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "Steady.",
+        "Still standing.",
+        "A glancing hit.",
+        "I felt that.",
+        "Not beaten yet.",
+        "Keep focused.",
+        "I am all right.",
+        "That was close."
+      ]
+    },
+    "name": "obiwan",
+    "mode": "speech"
+  },
+  "maul": {
+    "voice": "am_fenrir",
+    "pitch": 0.91,
+    "lines": {
+      "arrival": [
+        "They will know my strength.",
+        "I will take what is mine."
+      ],
+      "win": [
+        "Their resistance is broken.",
+        "At last, the way is clear."
+      ],
+      "fail": [
+        "I will not be defeated here.",
+        "This is only a delay."
+      ],
+      "energy": [
+        "My power must gather.",
+        "Not yet."
+      ],
+      "ship": [
+        "We plan our next move.",
+        "Leave me to my thoughts."
+      ],
+      "objective": [
+        "One barrier falls.",
+        "We advance."
+      ],
+      "ability": [
+        "You cannot escape my reach!",
+        "My blade will find you."
+      ],
+      "attack": [
+        "Fall!",
+        "Face me!",
+        "Break!"
+      ],
+      "kill": [
+        "Your weakness betrayed you.",
+        "Another obstacle falls.",
+        "You could not endure.",
+        "A poor choice.",
+        "Another falls.",
+        "You were warned.",
+        "Kneel no more.",
+        "Resistance ended.",
+        "Too late.",
+        "Your weakness is clear."
+      ],
+      "mission": [
+        "I have survived what would break you.",
+        "Rage without purpose is wasted.",
+        "The past leaves debts.",
+        "I choose my own master now.",
+        "Patience can sharpen anger.",
+        "I sense their hesitation.",
+        "Watch the next approach.",
+        "We have work to complete.",
+        "Keep the way clear.",
+        "Patience sharpens purpose.",
+        "They cannot hide forever.",
+        "Our objective remains unchanged.",
+        "Every obstacle has a weakness.",
+        "We will proceed.",
+        "Let them wonder what comes next."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "You dare.",
+        "A glancing blow.",
+        "Not enough.",
+        "Still I stand.",
+        "A mistake.",
+        "I felt that.",
+        "You will regret that.",
+        "Is that all?"
+      ]
+    },
+    "name": "maul",
+    "mode": "speech"
+  },
+  "dooku": {
+    "voice": "bm_lewis",
+    "pitch": 0.96,
+    "lines": {
+      "arrival": [
+        "Let us conclude this efficiently.",
+        "I hope they have prepared themselves."
+      ],
+      "win": [
+        "An inevitable conclusion.",
+        "The matter is settled."
+      ],
+      "fail": [
+        "A disappointing interruption.",
+        "We shall resume on better terms."
+      ],
+      "energy": [
+        "My reserves require a moment.",
+        "A little patience is required."
+      ],
+      "ship": [
+        "I expect a concise report.",
+        "Some order, at last."
+      ],
+      "objective": [
+        "An adequate result.",
+        "We may proceed."
+      ],
+      "ability": [
+        "Observe the difference in power.",
+        "Your defence is insufficient."
+      ],
+      "attack": [
+        "Yield!",
+        "Enough!",
+        "Poor form!"
+      ],
+      "kill": [
+        "A fundamental error.",
+        "You overreached.",
+        "Most unfortunate.",
+        "A poor choice.",
+        "Another falls.",
+        "You were warned.",
+        "Kneel no more.",
+        "Resistance ended.",
+        "Too late.",
+        "Your weakness is clear."
+      ],
+      "mission": [
+        "Elegance lies in economy of movement.",
+        "A cause requires discipline.",
+        "Their confidence exceeds their preparation.",
+        "One need not shout to command.",
+        "A measured response is often decisive.",
+        "I sense their hesitation.",
+        "Watch the next approach.",
+        "We have work to complete.",
+        "Keep the way clear.",
+        "Patience sharpens purpose.",
+        "They cannot hide forever.",
+        "Our objective remains unchanged.",
+        "Every obstacle has a weakness.",
+        "We will proceed.",
+        "Let them wonder what comes next."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "You dare.",
+        "A glancing blow.",
+        "Not enough.",
+        "Still I stand.",
+        "A mistake.",
+        "I felt that.",
+        "You will regret that.",
+        "Is that all?"
+      ]
+    },
+    "name": "dooku",
+    "mode": "speech"
+  },
+  "ventress": {
+    "voice": "af_nicole",
+    "pitch": 0.89,
+    "lines": {
+      "arrival": [
+        "Try not to bore me.",
+        "I will find the opening."
+      ],
+      "win": [
+        "That was almost entertaining.",
+        "The job is done."
+      ],
+      "fail": [
+        "I know when to leave.",
+        "Next time, I choose the terms."
+      ],
+      "energy": [
+        "Give me a moment.",
+        "My strength is running low."
+      ],
+      "ship": [
+        "At least the floor is dry.",
+        "I suppose a report is expected."
+      ],
+      "objective": [
+        "One less nuisance.",
+        "That is out of the way."
+      ],
+      "ability": [
+        "Do not blink.",
+        "Let us get closer."
+      ],
+      "attack": [
+        "Too slow!",
+        "Mine!",
+        "Try again!"
+      ],
+      "kill": [
+        "You made that easy.",
+        "A fatal mistake.",
+        "Goodbye.",
+        "A poor choice.",
+        "Another falls.",
+        "You were warned.",
+        "Kneel no more.",
+        "Resistance ended.",
+        "Too late.",
+        "Your weakness is clear."
+      ],
+      "mission": [
+        "Everyone wants something.",
+        "I have had enough of other people's wars.",
+        "Stay out of reach until it matters.",
+        "Trust is a dangerous luxury.",
+        "A quiet step can end a noisy fight.",
+        "I sense their hesitation.",
+        "Watch the next approach.",
+        "We have work to complete.",
+        "Keep the way clear.",
+        "Patience sharpens purpose.",
+        "They cannot hide forever.",
+        "Our objective remains unchanged.",
+        "Every obstacle has a weakness.",
+        "We will proceed.",
+        "Let them wonder what comes next."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "You dare.",
+        "A glancing blow.",
+        "Not enough.",
+        "Still I stand.",
+        "A mistake.",
+        "I felt that.",
+        "You will regret that.",
+        "Is that all?"
+      ]
+    },
+    "name": "ventress",
+    "mode": "speech"
+  },
+  "plagueis": {
+    "voice": "bm_fable",
+    "pitch": 0.88,
+    "lines": {
+      "arrival": [
+        "Let us test their endurance.",
+        "There is much to learn here."
+      ],
+      "win": [
+        "A useful demonstration.",
+        "The experiment is complete."
+      ],
+      "fail": [
+        "The result requires further study.",
+        "This is not the final outcome."
+      ],
+      "energy": [
+        "My reserves need time.",
+        "Even power has its limits."
+      ],
+      "ship": [
+        "I require a quiet place to think.",
+        "Let us examine the results."
+      ],
+      "objective": [
+        "A variable resolved.",
+        "Our work advances."
+      ],
+      "ability": [
+        "Life is more fragile than you know.",
+        "Your strength will fail you."
+      ],
+      "attack": [
+        "Be still!",
+        "Enough!",
+        "Yield!"
+      ],
+      "kill": [
+        "An instructive result.",
+        "So little endurance.",
+        "A limit revealed.",
+        "A poor choice.",
+        "Another falls.",
+        "You were warned.",
+        "Kneel no more.",
+        "Resistance ended.",
+        "Too late.",
+        "Your weakness is clear."
+      ],
+      "mission": [
+        "Living systems are rarely predictable.",
+        "Patience yields what force cannot.",
+        "There is always a cost to transformation.",
+        "Observe the smallest changes.",
+        "Survival is the beginning of understanding.",
+        "I sense their hesitation.",
+        "Watch the next approach.",
+        "We have work to complete.",
+        "Keep the way clear.",
+        "Patience sharpens purpose.",
+        "They cannot hide forever.",
+        "Our objective remains unchanged.",
+        "Every obstacle has a weakness.",
+        "We will proceed.",
+        "Let them wonder what comes next."
+      ],
+      "hurt": [
+        "Ugh!",
+        "Ah!",
+        "You dare.",
+        "A glancing blow.",
+        "Not enough.",
+        "Still I stand.",
+        "A mistake.",
+        "I felt that.",
+        "You will regret that.",
+        "Is that all?"
+      ]
+    },
+    "name": "plagueis",
+    "mode": "speech"
+  },
+  "padme": {
+    "voice": "af_heart",
+    "pitch": 0.98,
+    "lines": {
+      "arrival": [
+        "We have people counting on us.",
+        "Let us get everyone through this."
+      ],
+      "win": [
+        "We made a difference today.",
+        "Thank you. All of you."
+      ],
+      "fail": [
+        "We must get everyone to safety.",
+        "We will find another way."
+      ],
+      "energy": [
+        "My equipment needs a moment.",
+        "I am running low."
+      ],
+      "ship": [
+        "It is good to see familiar faces.",
+        "Let us hear from the crew."
+      ],
+      "objective": [
+        "That should help the people here.",
+        "Objective complete. Keep moving."
+      ],
+      "ability": [
+        "Stun grenade out!",
+        "Stay clear. This will stop them."
+      ],
+      "attack": [
+        "Stay back!",
+        "Now!",
+        "Move!"
+      ],
+      "kill": [
+        "Threat stopped.",
+        "That clears the way.",
+        "We can move.",
+        "The way is clear.",
+        "One less threat.",
+        "Keep moving.",
+        "They are down.",
+        "We can advance.",
+        "Good shot.",
+        "That stopped them."
+      ],
+      "mission": [
+        "These people deserve more than another battle.",
+        "We should listen before deciding for them.",
+        "Courage does not require a uniform.",
+        "There must be room for a better future.",
+        "Let us leave this place better than we found it.",
+        "Keep a way out for everyone.",
+        "Watch for anyone who needs help.",
+        "We cannot stay in the open.",
+        "Let us check the next approach.",
+        "There is still work to do.",
+        "Stay together.",
+        "We must not lose sight of why we came.",
+        "Take a moment to look ahead.",
+        "We should keep moving.",
+        "Watch the far side."
+      ],
+      "hurt": [
+        "Ah!",
+        "Ugh!",
+        "I am all right.",
+        "Just a scratch.",
+        "That was close.",
+        "Still moving.",
+        "I felt that.",
+        "I can keep going.",
+        "Taking fire!",
+        "Not beaten yet."
+      ]
+    },
+    "name": "padme",
+    "mode": "speech"
+  },
+  "enemy-clone": {
+    "name": "Clone trooper",
+    "voice": "am_michael",
+    "pitch": 1.0,
+    "mode": "radio",
+    "lines": {
+      "combat": [
+        "Contact front!",
+        "Contact left!",
+        "Contact right!",
+        "Enemy spotted!",
+        "Open fire!",
+        "Cover me!",
+        "Moving up!",
+        "Hold this position!",
+        "Watch the flank!",
+        "Keep your heads down!",
+        "Take the shot!",
+        "Concentrate fire!",
+        "Hostile in the open!",
+        "Target sighted!",
+        "Stay in cover!",
+        "Check that corner!",
+        "Hold the line!",
+        "Keep them pinned!",
+        "Watch the high ground!",
+        "Need covering fire!",
+        "They are moving!",
+        "Do not let them through!",
+        "Keep your spacing!",
+        "Eyes up!",
+        "Cover the approach!",
+        "Watch your sector!",
+        "Target moving left!",
+        "Target moving right!",
+        "Watch the doorway!",
+        "Steady your aim!",
+        "Stay sharp!",
+        "They are getting close!",
+        "Keep clear of that lane!",
+        "Take cover!",
+        "Clear shot!",
+        "Push them back!",
+        "Watch the rear!",
+        "Call out your targets!",
+        "Enemy on the move!",
+        "Keep firing!",
+        "I have the near side!",
+        "You take the far side!",
+        "Hold your ground!",
+        "Get a better angle!",
+        "Stay on target!",
+        "Do not bunch up!",
+        "Close the gap!",
+        "Keep that exit covered!",
+        "Check the perimeter!",
+        "We have contact!"
+      ],
+      "death": [
+        "Argh!",
+        "Ugh!",
+        "I am hit!",
+        "Man down!",
+        "Need a medic!",
+        "Armour breached!",
+        "Going down!",
+        "Cannot hold!",
+        "Tell the squad!",
+        "Ah!"
+      ]
+    }
+  },
+  "enemy-droid": {
+    "name": "Battle droid",
+    "voice": "am_puck",
+    "pitch": 1.08,
+    "mode": "droid",
+    "lines": {
+      "combat": [
+        "Target acquired.",
+        "Open fire.",
+        "Engage the hostile.",
+        "Roger, roger.",
+        "Target moving.",
+        "Maintain formation.",
+        "Protect this position.",
+        "Hostile approaching.",
+        "Concentrate fire.",
+        "Do not let them pass.",
+        "Check the left flank.",
+        "Check the right flank.",
+        "Enemy detected.",
+        "Cover the entrance.",
+        "Advance on the target.",
+        "Stay in formation.",
+        "Target is in range.",
+        "Awaiting a clear shot.",
+        "Secure the corridor.",
+        "Reinforce this position.",
+        "Commencing attack.",
+        "Keep the target contained.",
+        "Threat level increased.",
+        "Requesting support.",
+        "Enemy on the upper level.",
+        "Adjusting aim.",
+        "Track the moving target.",
+        "Maintain firing line.",
+        "Target behind cover.",
+        "Move to a better angle.",
+        "Hold the objective.",
+        "Incoming fire.",
+        "Check the perimeter.",
+        "The target is close.",
+        "Combat protocols active.",
+        "Do not retreat.",
+        "Watch the rear approach.",
+        "Target crossing the lane.",
+        "Secure the exit.",
+        "Search the next sector.",
+        "Engaging now.",
+        "Enemy turning left.",
+        "Enemy turning right.",
+        "Multiple firing angles available.",
+        "Keep that passage blocked.",
+        "Recalculating approach.",
+        "Suppress the hostile.",
+        "Protect the machinery.",
+        "Do not lose visual contact.",
+        "All units, engage."
+      ],
+      "death": [
+        "System failure!",
+        "Shutting down!",
+        "Critical damage!",
+        "Not in the manual!",
+        "Oh no!",
+        "Power failing!",
+        "I am hit!",
+        "Structural failure!",
+        "Cannot continue!",
+        "Roger, roger, oh!"
+      ]
+    }
+  },
+  "enemy-heavy": {
+    "name": "Heavy battle droid",
+    "voice": "am_onyx",
+    "pitch": 0.92,
+    "mode": "droid",
+    "lines": {
+      "death": [
+        "Critical systems lost!",
+        "Armour failure!",
+        "Weapon system failing!",
+        "Core breach!",
+        "Power lost!",
+        "Unit disabled!",
+        "Structural damage!",
+        "Shutdown imminent!",
+        "Failure detected!",
+        "Combat unit offline!"
+      ],
+      "combat": [
+        "Target locked.",
+        "Heavy weapons ready.",
+        "Suppress the target.",
+        "Advancing.",
+        "Combat mode active.",
+        "Hold the firing lane.",
+        "Threat confirmed.",
+        "Engage at range.",
+        "Armour holding.",
+        "Do not withdraw."
+      ]
+    }
+  },
+  "enemy-commando": {
+    "name": "Commando droid",
+    "voice": "am_echo",
+    "pitch": 0.93,
+    "mode": "droid",
+    "lines": {
+      "death": [
+        "Mission failure.",
+        "Unit compromised.",
+        "Critical breach.",
+        "System terminated.",
+        "Losing control.",
+        "Damage critical.",
+        "Core failure.",
+        "Shutdown.",
+        "Unit lost.",
+        "Signal fading."
+      ],
+      "combat": [
+        "Flanking target.",
+        "Maintain stealth.",
+        "Close with the enemy.",
+        "Target isolated.",
+        "Execute attack.",
+        "Change approach.",
+        "Track the hostile.",
+        "Protect the asset.",
+        "Advance silently.",
+        "Attack window open."
+      ]
+    }
+  },
+  "enemy-droideka": {
+    "name": "Destroyer droid",
+    "voice": "am_onyx",
+    "pitch": 0.86,
+    "mode": "droid",
+    "lines": {
+      "death": [
+        "Shield failure.",
+        "Core damaged.",
+        "Stabilisers lost.",
+        "Weapons offline.",
+        "Unit collapsing.",
+        "Power failure.",
+        "Drive destroyed.",
+        "Catastrophic damage.",
+        "Shutdown sequence.",
+        "Unit terminated."
+      ],
+      "combat": [
+        "Deploying shields.",
+        "Target locked.",
+        "Suppressing.",
+        "Rolling into position.",
+        "Hold firing solution.",
+        "Enemy approaching.",
+        "Weapons active.",
+        "Maintain pressure.",
+        "Block the corridor.",
+        "Engage target."
+      ]
+    }
+  },
+  "enemy-magna": {
+    "name": "MagnaGuard",
+    "voice": "am_fenrir",
+    "pitch": 0.91,
+    "mode": "droid",
+    "lines": {
+      "death": [
+        "Guard unit failing.",
+        "Critical damage.",
+        "Staff offline.",
+        "Motor failure.",
+        "Defence breached.",
+        "Unit disabled.",
+        "Core unstable.",
+        "Shutdown required.",
+        "Power lost.",
+        "Systems terminated."
+      ],
+      "combat": [
+        "Guard the commander.",
+        "Enemy within reach.",
+        "Close formation.",
+        "Intercept the attacker.",
+        "Electrostaff ready.",
+        "No passage.",
+        "Target in range.",
+        "Maintain guard.",
+        "Counterattack.",
+        "Stand ready."
+      ]
+    }
+  },
+  "enemy-mandalorian": {
+    "name": "Mandalorian warrior",
+    "voice": "am_fenrir",
+    "pitch": 1.0,
+    "mode": "radio",
+    "lines": {
+      "death": [
+        "Argh!",
+        "Ugh!",
+        "Armour breached!",
+        "I am hit!",
+        "Going down!",
+        "Not like this!",
+        "Cover the others!",
+        "Cannot hold!",
+        "My armour!",
+        "Ah!"
+      ],
+      "combat": [
+        "For Mandalore!",
+        "Take the high route!",
+        "Cover the landing!",
+        "Move on the target!",
+        "Hold that ground!",
+        "Enemy below!",
+        "Keep pressure on them!",
+        "Watch their weapon!",
+        "Attack from the flank!",
+        "Do not give ground!"
+      ]
+    }
+  },
+  "enemy-raider": {
+    "name": "Raider",
+    "voice": "am_eric",
+    "pitch": 0.94,
+    "mode": "speech",
+    "lines": {
+      "death": [
+        "Argh!",
+        "Ugh!",
+        "I am hit!",
+        "Too much!",
+        "Help me!",
+        "Going down!",
+        "Cannot move!",
+        "Get back!",
+        "Not like this!",
+        "Ah!"
+      ],
+      "combat": [
+        "Get them!",
+        "Over there!",
+        "Do not let them escape!",
+        "Take the shot!",
+        "Watch the doorway!",
+        "Cut them off!",
+        "Move around the side!",
+        "Keep firing!",
+        "Hold them here!",
+        "They are getting close!"
+      ]
+    }
+  },
+  "enemy-creature": {
+    "name": "Hostile creature",
+    "voice": "am_onyx",
+    "pitch": 0.8,
+    "mode": "growl",
+    "lines": {
+      "death": [
+        "[Dying growl.]",
+        "[Broken snarl.]",
+        "[Final hiss.]",
+        "[Pained howl.]",
+        "[Ragged cry.]",
+        "[Weak rumble.]",
+        "[Short yelp.]",
+        "[Fading call.]",
+        "[Strained grunt.]",
+        "[Last exhale.]"
+      ],
+      "combat": [
+        "[Threatening growl.]",
+        "[Warning snarl.]",
+        "[Territorial call.]",
+        "[Agitated hiss.]",
+        "[Challenge roar.]"
+      ]
+    }
+  },
+  "civilian-human": {
+    "name": "Local resident",
+    "voice": "af_heart",
+    "pitch": 1.0,
+    "mode": "speech",
+    "lines": {
+      "death": [
+        "[Gasp.]",
+        "[Frightened cry.]"
+      ],
+      "combat": [
+        "Keep your head down!",
+        "This way, quickly!",
+        "We need to get away!",
+        "Please be careful!",
+        "Stay away from the fighting!",
+        "Are you all right?",
+        "I hope this ends soon.",
+        "Do not go out there!",
+        "Someone is coming!",
+        "We should find shelter."
+      ]
+    }
+  },
+  "civilian-kaminoan": {
+    "name": "Kaminoan researcher",
+    "voice": "bf_isabella",
+    "pitch": 1.0,
+    "mode": "speech",
+    "lines": {
+      "death": [
+        "[Gasp.]",
+        "[Startled cry.]"
+      ],
+      "combat": [
+        "The research must be protected.",
+        "Please keep clear of the equipment.",
+        "The corridors should remain secure.",
+        "Return to the sheltered laboratories.",
+        "This disturbance is unacceptable.",
+        "I must check the medical station.",
+        "The facility requires calm.",
+        "Stay away from the exposed platforms.",
+        "We should move indoors.",
+        "Is everyone accounted for?"
+      ]
+    }
+  },
+  "civilian-twilek": {
+    "name": "Twi’lek resident",
+    "voice": "af_bella",
+    "pitch": 1.03,
+    "mode": "speech",
+    "lines": {
+      "death": [
+        "[Gasp.]",
+        "[Frightened cry.]"
+      ],
+      "combat": [
+        "Keep the children inside.",
+        "We have seen enough fighting.",
+        "Take the sheltered path.",
+        "Please leave our homes standing.",
+        "Stay close to your family.",
+        "We must look after one another.",
+        "There is shelter around the corner.",
+        "Keep away from the soldiers.",
+        "I hope the others are safe.",
+        "Wait until the shooting stops."
+      ]
+    }
+  },
+  "civilian-alien": {
+    "name": "Local resident",
+    "voice": "am_puck",
+    "pitch": 1.18,
+    "mode": "alien",
+    "lines": {
+      "death": [
+        "[Frightened call.]",
+        "[Sharp cry.]"
+      ],
+      "combat": [
+        "[Quiet conversation.]",
+        "[Worried murmur.]",
+        "[Warning call.]",
+        "[Relieved sigh.]",
+        "[Soft greeting.]",
+        "[Alarmed cry.]",
+        "[Call to a friend.]",
+        "[Quiet reassurance.]",
+        "[Urgent warning.]",
+        "[Searching call.]"
+      ]
+    }
+  },
+  "civilian-droid": {
+    "name": "Service droid",
+    "voice": "am_puck",
+    "pitch": 1.04,
+    "mode": "droid",
+    "lines": {
+      "death": [
+        "System failure!",
+        "Oh dear!"
+      ],
+      "combat": [
+        "Please keep the walkway clear.",
+        "Routine maintenance in progress.",
+        "This area is unsafe.",
+        "Please seek shelter.",
+        "I was not programmed for this.",
+        "Mind the equipment.",
+        "Assistance may be required.",
+        "Checking local systems.",
+        "Do avoid the blaster fire.",
+        "Normal operations will resume shortly."
+      ]
+    }
+  },
+  "wildlife-grazer": {
+    "name": "Wildlife",
+    "voice": "am_onyx",
+    "pitch": 0.8,
+    "mode": "grazer",
+    "lines": {
+      "death": [
+        "[Startled bellow.]",
+        "[Distressed call.]"
+      ],
+      "combat": [
+        "[Low grazing call.]",
+        "[Soft herd call.]",
+        "[Contented rumble.]",
+        "[Alert bellow.]",
+        "[Quiet snort.]"
+      ]
+    }
+  },
+  "wildlife-small": {
+    "name": "Wildlife",
+    "voice": "am_puck",
+    "pitch": 1.2,
+    "mode": "small",
+    "lines": {
+      "death": [
+        "[Startled squeak.]",
+        "[Alarm chirp.]"
+      ],
+      "combat": [
+        "[Quiet chirping.]",
+        "[Soft squeak.]",
+        "[Curious trill.]",
+        "[Short contact call.]",
+        "[Distant chitter.]"
+      ]
+    }
+  },
+  "wildlife-bird": {
+    "name": "Wildlife",
+    "voice": "am_puck",
+    "pitch": 1.3,
+    "mode": "bird",
+    "lines": {
+      "death": [
+        "[Alarm call.]",
+        "[Sharp warning chirp.]"
+      ],
+      "combat": [
+        "[Bird call.]",
+        "[Warbling call.]",
+        "[Short chirp.]",
+        "[Distant trill.]",
+        "[Two-note call.]"
+      ]
+    }
+  },
+  "enemy-geonosian": {
+    "name": "Geonosian warrior",
+    "voice": "am_puck",
+    "pitch": 1.1,
+    "mode": "insect",
+    "lines": {
+      "death": [
+        "[Broken chitter.]",
+        "[Pained rasp.]",
+        "[Fading trill.]",
+        "[Sharp cry.]",
+        "[Strained click.]",
+        "[Final hiss.]",
+        "[Ragged buzz.]",
+        "[Weak call.]",
+        "[Dying chirr.]",
+        "[Last flutter.]"
+      ],
+      "combat": [
+        "[Warning clicks.]",
+        "[Battle chitter.]",
+        "[Rallying trill.]",
+        "[Sharp challenge.]",
+        "[Agitated buzz.]",
+        "[Threatening hiss.]",
+        "[Alarm chirr.]",
+        "[Defiant call.]",
+        "[Urgent clicks.]",
+        "[Searching trill.]"
+      ]
+    }
+  }
+}

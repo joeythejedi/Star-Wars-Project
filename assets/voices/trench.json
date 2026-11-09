@@ -1,0 +1,289 @@
+{
+  "signature": "b9f58ee293cc9abcbee853655c6d9a883c8dbd8fd4f801cb530e83e48ed55a23",
+  "speaker": "trench",
+  "duration": 117.09963,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.53642,
+        "text": "All pieces are in position."
+      },
+      {
+        "start": 2.75642,
+        "duration": 1.93487,
+        "text": "Commence the operation."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.91129,
+        "duration": 2.74558,
+        "text": "An entirely predictable result."
+      },
+      {
+        "start": 7.87688,
+        "duration": 2.87971,
+        "text": "Their resistance was accounted for."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.97658,
+        "duration": 1.93487,
+        "text": "A temporary reversal."
+      },
+      {
+        "start": 13.13146,
+        "duration": 2.98929,
+        "text": "I shall revise the calculation."
+      }
+    ],
+    "energy": [
+      {
+        "start": 16.34075,
+        "duration": 2.40079,
+        "text": "The system must recharge."
+      },
+      {
+        "start": 18.96154,
+        "duration": 2.6475,
+        "text": "Power reserves are insufficient."
+      }
+    ],
+    "ship": [
+      {
+        "start": 21.82904,
+        "duration": 2.35175,
+        "text": "Bring me the tactical report."
+      },
+      {
+        "start": 24.40079,
+        "duration": 2.43833,
+        "text": "I expect a full accounting."
+      }
+    ],
+    "objective": [
+      {
+        "start": 27.05913,
+        "duration": 2.046,
+        "text": "A useful advantage."
+      },
+      {
+        "start": 29.32512,
+        "duration": 2.48738,
+        "text": "The calculation advances."
+      }
+    ],
+    "ability": [
+      {
+        "start": 32.0325,
+        "duration": 2.10654,
+        "text": "Activate the ion web."
+      },
+      {
+        "start": 34.35904,
+        "duration": 1.40846,
+        "text": "Close the net."
+      }
+    ],
+    "attack": [
+      {
+        "start": 35.9875,
+        "duration": 1.4935,
+        "text": "Eliminate them!"
+      },
+      {
+        "start": 37.701,
+        "duration": 1.13717,
+        "text": "Proceed!"
+      },
+      {
+        "start": 39.05817,
+        "duration": 1.00308,
+        "text": "Fire!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 40.28125,
+        "duration": 1.93487,
+        "text": "A variable removed."
+      },
+      {
+        "start": 42.43612,
+        "duration": 2.52338,
+        "text": "Exactly as calculated."
+      },
+      {
+        "start": 45.1795,
+        "duration": 2.34025,
+        "text": "Their position has collapsed."
+      },
+      {
+        "start": 47.73975,
+        "duration": 1.87433,
+        "text": "Target eliminated."
+      },
+      {
+        "start": 49.83408,
+        "duration": 1.62912,
+        "text": "Obstacle removed."
+      },
+      {
+        "start": 51.68321,
+        "duration": 1.22379,
+        "text": "Confirmed."
+      },
+      {
+        "start": 53.127,
+        "duration": 1.11421,
+        "text": "Proceed."
+      },
+      {
+        "start": 54.46121,
+        "duration": 1.87433,
+        "text": "One less variable."
+      },
+      {
+        "start": 56.55554,
+        "duration": 1.74021,
+        "text": "A useful result."
+      },
+      {
+        "start": 58.51575,
+        "duration": 0.94254,
+        "text": "Clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 59.67829,
+        "duration": 2.85521,
+        "text": "Patience is a weapon of command."
+      },
+      {
+        "start": 62.7535,
+        "duration": 2.35325,
+        "text": "Every escape has a cost."
+      },
+      {
+        "start": 65.32675,
+        "duration": 3.10042,
+        "text": "Their courage does not alter the numbers."
+      },
+      {
+        "start": 68.64717,
+        "duration": 2.79462,
+        "text": "Observe before committing the reserve."
+      },
+      {
+        "start": 71.66179,
+        "duration": 2.45133,
+        "text": "I do not repeat an error twice."
+      },
+      {
+        "start": 74.33312,
+        "duration": 2.24063,
+        "text": "Assess the next position."
+      },
+      {
+        "start": 76.79375,
+        "duration": 1.93487,
+        "text": "Maintain the schedule."
+      },
+      {
+        "start": 78.94863,
+        "duration": 2.78163,
+        "text": "We must account for interference."
+      },
+      {
+        "start": 81.95025,
+        "duration": 1.86279,
+        "text": "Observe the approach."
+      },
+      {
+        "start": 84.03304,
+        "duration": 2.84217,
+        "text": "No unnecessary expenditure."
+      },
+      {
+        "start": 87.09521,
+        "duration": 3.24754,
+        "text": "The objective remains our priority."
+      },
+      {
+        "start": 90.56275,
+        "duration": 2.05896,
+        "text": "Check the available route."
+      },
+      {
+        "start": 92.84171,
+        "duration": 2.46287,
+        "text": "Continue as directed."
+      },
+      {
+        "start": 95.52458,
+        "duration": 2.42679,
+        "text": "Keep the operation orderly."
+      },
+      {
+        "start": 98.17137,
+        "duration": 2.31575,
+        "text": "We require a clear result."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 100.70713,
+        "duration": 0.869,
+        "text": "Ah!"
+      },
+      {
+        "start": 101.79613,
+        "duration": 0.9165,
+        "text": "Ugh!"
+      },
+      {
+        "start": 102.93263,
+        "duration": 1.495,
+        "text": "Taking damage."
+      },
+      {
+        "start": 104.64763,
+        "duration": 1.84983,
+        "text": "Damage sustained."
+      },
+      {
+        "start": 106.71746,
+        "duration": 1.84983,
+        "text": "Still operational."
+      },
+      {
+        "start": 108.78729,
+        "duration": 1.68967,
+        "text": "A minor setback."
+      },
+      {
+        "start": 110.69696,
+        "duration": 1.37092,
+        "text": "Compromised!"
+      },
+      {
+        "start": 112.28787,
+        "duration": 1.28583,
+        "text": "Armour hit."
+      },
+      {
+        "start": 113.79371,
+        "duration": 1.29883,
+        "text": "I felt that."
+      },
+      {
+        "start": 115.31254,
+        "duration": 1.56708,
+        "text": "Unacceptable."
+      }
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "signature": "673c587945c076683663de5d096eb98eaed3ff2581657b25c5b1d15a5be75e97",
+  "speaker": "enemy-heavy",
+  "duration": 42.69079,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 2.19279,
+        "text": "Critical systems lost!"
+      },
+      {
+        "start": 2.41279,
+        "duration": 1.61163,
+        "text": "Armour failure!"
+      },
+      {
+        "start": 4.24442,
+        "duration": 2.50508,
+        "text": "Weapon system failing!"
+      },
+      {
+        "start": 6.9695,
+        "duration": 1.40146,
+        "text": "Core breach!"
+      },
+      {
+        "start": 8.59096,
+        "duration": 1.44783,
+        "text": "Power lost!"
+      },
+      {
+        "start": 10.25879,
+        "duration": 1.92388,
+        "text": "Unit disabled!"
+      },
+      {
+        "start": 12.40267,
+        "duration": 1.75075,
+        "text": "Structural damage!"
+      },
+      {
+        "start": 14.37342,
+        "duration": 1.91017,
+        "text": "Shutdown imminent!"
+      },
+      {
+        "start": 16.50358,
+        "duration": 1.86667,
+        "text": "Failure detected!"
+      },
+      {
+        "start": 18.59025,
+        "duration": 2.48192,
+        "text": "Combat unit offline!"
+      }
+    ],
+    "combat": [
+      {
+        "start": 21.29217,
+        "duration": 1.54204,
+        "text": "Target locked."
+      },
+      {
+        "start": 23.05421,
+        "duration": 2.408,
+        "text": "Heavy weapons ready."
+      },
+      {
+        "start": 25.68221,
+        "duration": 2.11233,
+        "text": "Suppress the target."
+      },
+      {
+        "start": 28.01454,
+        "duration": 1.30363,
+        "text": "Advancing."
+      },
+      {
+        "start": 29.53817,
+        "duration": 2.35075,
+        "text": "Combat mode active."
+      },
+      {
+        "start": 32.10892,
+        "duration": 2.43404,
+        "text": "Hold the firing lane."
+      },
+      {
+        "start": 34.76296,
+        "duration": 1.64712,
+        "text": "Threat confirmed."
+      },
+      {
+        "start": 36.63008,
+        "duration": 2.02754,
+        "text": "Engage at range."
+      },
+      {
+        "start": 38.87763,
+        "duration": 1.64562,
+        "text": "Armour holding."
+      },
+      {
+        "start": 40.74325,
+        "duration": 1.72754,
+        "text": "Do not withdraw."
+      }
+    ]
+  }
+}

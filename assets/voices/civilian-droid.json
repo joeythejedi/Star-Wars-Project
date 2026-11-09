@@ -1,0 +1,71 @@
+{
+  "signature": "1df1d617a3ef071e0ee16afc552fe9010ba21afe152a6dc6e9cf75f5a8ac833a",
+  "speaker": "civilian-droid",
+  "duration": 21.05112,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.18908,
+        "text": "System failure!"
+      },
+      {
+        "start": 1.40908,
+        "duration": 0.91029,
+        "text": "Oh dear!"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.53938,
+        "duration": 1.65387,
+        "text": "Please keep the walkway clear."
+      },
+      {
+        "start": 4.41325,
+        "duration": 1.8135,
+        "text": "Routine maintenance in progress."
+      },
+      {
+        "start": 6.44675,
+        "duration": 1.41987,
+        "text": "This area is unsafe."
+      },
+      {
+        "start": 8.08662,
+        "duration": 1.37371,
+        "text": "Please seek shelter."
+      },
+      {
+        "start": 9.68033,
+        "duration": 1.6635,
+        "text": "I was not programmed for this."
+      },
+      {
+        "start": 11.56383,
+        "duration": 1.23012,
+        "text": "Mind the equipment."
+      },
+      {
+        "start": 13.01396,
+        "duration": 1.6635,
+        "text": "Assistance may be required."
+      },
+      {
+        "start": 14.89746,
+        "duration": 1.56925,
+        "text": "Checking local systems."
+      },
+      {
+        "start": 16.68671,
+        "duration": 1.60196,
+        "text": "Do avoid the blaster fire."
+      },
+      {
+        "start": 18.50867,
+        "duration": 2.32246,
+        "text": "Normal operations will resume shortly."
+      }
+    ]
+  }
+}

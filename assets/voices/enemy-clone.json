@@ -1,0 +1,311 @@
+{
+  "signature": "031c72f4817a56a399572566ac63737331862f3dcf095db5e4b4b0c6eb228390",
+  "speaker": "enemy-clone",
+  "duration": 97.28775,
+  "cues": {
+    "combat": [
+      {
+        "start": 0.0,
+        "duration": 1.472,
+        "text": "Contact front!"
+      },
+      {
+        "start": 1.692,
+        "duration": 1.472,
+        "text": "Contact left!"
+      },
+      {
+        "start": 3.384,
+        "duration": 1.472,
+        "text": "Contact right!"
+      },
+      {
+        "start": 5.076,
+        "duration": 1.45067,
+        "text": "Enemy spotted!"
+      },
+      {
+        "start": 6.74667,
+        "duration": 1.33267,
+        "text": "Open fire!"
+      },
+      {
+        "start": 8.29933,
+        "duration": 1.034,
+        "text": "Cover me!"
+      },
+      {
+        "start": 9.55333,
+        "duration": 1.14933,
+        "text": "Moving up!"
+      },
+      {
+        "start": 10.92267,
+        "duration": 1.536,
+        "text": "Hold this position!"
+      },
+      {
+        "start": 12.67867,
+        "duration": 1.36396,
+        "text": "Watch the flank!"
+      },
+      {
+        "start": 14.26262,
+        "duration": 1.64267,
+        "text": "Keep your heads down!"
+      },
+      {
+        "start": 16.12529,
+        "duration": 1.27862,
+        "text": "Take the shot!"
+      },
+      {
+        "start": 17.62392,
+        "duration": 1.6,
+        "text": "Concentrate fire!"
+      },
+      {
+        "start": 19.44392,
+        "duration": 1.664,
+        "text": "Hostile in the open!"
+      },
+      {
+        "start": 21.32792,
+        "duration": 1.32267,
+        "text": "Target sighted!"
+      },
+      {
+        "start": 22.87058,
+        "duration": 1.26867,
+        "text": "Stay in cover!"
+      },
+      {
+        "start": 24.35925,
+        "duration": 1.42933,
+        "text": "Check that corner!"
+      },
+      {
+        "start": 26.00858,
+        "duration": 1.30133,
+        "text": "Hold the line!"
+      },
+      {
+        "start": 27.52992,
+        "duration": 1.38667,
+        "text": "Keep them pinned!"
+      },
+      {
+        "start": 29.13658,
+        "duration": 1.70667,
+        "text": "Watch the high ground!"
+      },
+      {
+        "start": 31.06325,
+        "duration": 1.664,
+        "text": "Need covering fire!"
+      },
+      {
+        "start": 32.94725,
+        "duration": 1.38667,
+        "text": "They are moving!"
+      },
+      {
+        "start": 34.55392,
+        "duration": 1.728,
+        "text": "Do not let them through!"
+      },
+      {
+        "start": 36.50192,
+        "duration": 1.45067,
+        "text": "Keep your spacing!"
+      },
+      {
+        "start": 38.17258,
+        "duration": 1.084,
+        "text": "Eyes up!"
+      },
+      {
+        "start": 39.47658,
+        "duration": 1.472,
+        "text": "Cover the approach!"
+      },
+      {
+        "start": 41.16858,
+        "duration": 1.43933,
+        "text": "Watch your sector!"
+      },
+      {
+        "start": 42.82792,
+        "duration": 1.6,
+        "text": "Target moving left!"
+      },
+      {
+        "start": 44.64792,
+        "duration": 1.55733,
+        "text": "Target moving right!"
+      },
+      {
+        "start": 46.42525,
+        "duration": 1.51467,
+        "text": "Watch the doorway!"
+      },
+      {
+        "start": 48.15992,
+        "duration": 1.36533,
+        "text": "Steady your aim!"
+      },
+      {
+        "start": 49.74525,
+        "duration": 1.21333,
+        "text": "Stay sharp!"
+      },
+      {
+        "start": 51.17858,
+        "duration": 1.68533,
+        "text": "They are getting close!"
+      },
+      {
+        "start": 53.08392,
+        "duration": 1.728,
+        "text": "Keep clear of that lane!"
+      },
+      {
+        "start": 55.03192,
+        "duration": 1.17067,
+        "text": "Take cover!"
+      },
+      {
+        "start": 56.42258,
+        "duration": 1.17196,
+        "text": "Clear shot!"
+      },
+      {
+        "start": 57.81454,
+        "duration": 1.28867,
+        "text": "Push them back!"
+      },
+      {
+        "start": 59.32321,
+        "duration": 1.30133,
+        "text": "Watch the rear!"
+      },
+      {
+        "start": 60.84454,
+        "duration": 1.68533,
+        "text": "Call out your targets!"
+      },
+      {
+        "start": 62.74988,
+        "duration": 1.62133,
+        "text": "Enemy on the move!"
+      },
+      {
+        "start": 64.59121,
+        "duration": 1.30133,
+        "text": "Keep firing!"
+      },
+      {
+        "start": 66.11254,
+        "duration": 1.664,
+        "text": "I have the near side!"
+      },
+      {
+        "start": 67.99654,
+        "duration": 1.792,
+        "text": "You take the far side!"
+      },
+      {
+        "start": 70.00854,
+        "duration": 1.45067,
+        "text": "Hold your ground!"
+      },
+      {
+        "start": 71.67921,
+        "duration": 1.49333,
+        "text": "Get a better angle!"
+      },
+      {
+        "start": 73.39254,
+        "duration": 1.51467,
+        "text": "Stay on target!"
+      },
+      {
+        "start": 75.12721,
+        "duration": 1.472,
+        "text": "Do not bunch up!"
+      },
+      {
+        "start": 76.81921,
+        "duration": 1.29733,
+        "text": "Close the gap!"
+      },
+      {
+        "start": 78.33654,
+        "duration": 1.728,
+        "text": "Keep that exit covered!"
+      },
+      {
+        "start": 80.28454,
+        "duration": 1.36533,
+        "text": "Check the perimeter!"
+      },
+      {
+        "start": 81.86987,
+        "duration": 1.536,
+        "text": "We have contact!"
+      }
+    ],
+    "death": [
+      {
+        "start": 83.62587,
+        "duration": 0.92063,
+        "text": "Argh!"
+      },
+      {
+        "start": 84.7665,
+        "duration": 0.858,
+        "text": "Ugh!"
+      },
+      {
+        "start": 85.8445,
+        "duration": 1.19329,
+        "text": "I am hit!"
+      },
+      {
+        "start": 87.25779,
+        "duration": 1.17333,
+        "text": "Man down!"
+      },
+      {
+        "start": 88.65112,
+        "duration": 1.25729,
+        "text": "Need a medic!"
+      },
+      {
+        "start": 90.12842,
+        "duration": 1.408,
+        "text": "Armour breached!"
+      },
+      {
+        "start": 91.75642,
+        "duration": 1.23467,
+        "text": "Going down!"
+      },
+      {
+        "start": 93.21108,
+        "duration": 1.26867,
+        "text": "Cannot hold!"
+      },
+      {
+        "start": 94.69975,
+        "duration": 1.30133,
+        "text": "Tell the squad!"
+      },
+      {
+        "start": 96.22108,
+        "duration": 0.84667,
+        "text": "Ah!"
+      }
+    ]
+  }
+}
