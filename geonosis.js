@@ -1024,6 +1024,7 @@ function boot({
   function beginFieldChallenge(target, type) {
     if (state !== 'playing') return;
     challengeTarget = target;
+    voices.sound.interact();
     state = 'challenge';
     keys.clear();
     mouseDown = aiming = false;
@@ -4992,6 +4993,25 @@ function boot({
     if (state === 'playing') update(dt);
     voices.update(realDt, {
       active: !document.hidden && !['paused', 'menu', 'challenge'].includes(state),
+      soundActive: !document.hidden && !['paused', 'menu'].includes(state),
+      mood:
+        arrivalScene.active || missionEnding.exterior || foundry.cinematic
+          ? 'cinematic'
+          : bossBattle ||
+              enemies.some((e) => !e.dead && e.root.position.distanceTo(actor.root.position) < 22)
+            ? 'combat'
+            : 'explore',
+      flight:
+        arrivalScene.active && arrivalScene.clock < 3
+          ? 0.35 + 0.55 * Math.sin((Math.PI * arrivalScene.clock) / 3)
+          : missionEnding.exterior ||
+              (sortie.active && ['landing', 'escape'].includes(sortie.phase))
+            ? 0.65
+            : 0,
+      interacting:
+        state === 'playing' &&
+        keys.has('KeyF') &&
+        !!document.getElementById('prompt')?.textContent.match(/(\d+(?:\.\d+)?)s\s*·\s*(\d+)%/),
       chatter: state === 'playing',
       quiet: keys.has('KeyF') || foundry.cinematic || moments.active,
     });

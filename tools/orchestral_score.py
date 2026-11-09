@@ -1,0 +1,69 @@
+"""Original MIDI-style scores rendered offline with FluidSynth and an MIT-licensed bank."""
+import ctypes as C
+import ctypes.util
+from pathlib import Path
+import numpy as np
+
+def render_score(name, bpm, bars, root, sr, font):
+    lib=C.CDLL(ctypes.util.find_library('fluidsynth'))
+    def bind(name, result, args):
+        f=getattr(lib,name);f.restype=result;f.argtypes=args;return f
+    pointer=C.c_void_p;integer=C.c_int;char=C.c_char_p
+    settings=bind('new_fluid_settings',pointer,[])()
+    number=bind('fluid_settings_setnum',integer,[pointer,char,C.c_double])
+    for key,value in [('synth.sample-rate',sr),('synth.gain',.5),('synth.reverb.room-size',.65),('synth.reverb.damp',.4),('synth.reverb.level',.25)]:number(settings,key.encode(),value)
+    synth=bind('new_fluid_synth',pointer,[pointer])(settings)
+    load=bind('fluid_synth_sfload',integer,[pointer,char,integer])
+    assert load(synth,str(font).encode(),1)>=0,'SoundFont could not be loaded'
+    program=bind('fluid_synth_program_change',integer,[pointer,integer,integer])
+    cc=bind('fluid_synth_cc',integer,[pointer,integer,integer,integer])
+    on=bind('fluid_synth_noteon',integer,[pointer,integer,integer,integer])
+    off=bind('fluid_synth_noteoff',integer,[pointer,integer,integer])
+    render=bind('fluid_synth_write_float',integer,[pointer,integer,pointer,integer,integer,pointer,integer,integer])
+    for channel,preset,pan in [(0,48,35),(1,42,82),(2,43,64),(3,60,85),(4,46,38),(5,47,64),(6,73,75)]:
+        program(synth,channel,preset);cc(synth,channel,10,pan)
+    events=[];beat=60/bpm
+    def note(channel,pitch,start,duration,velocity):
+        events.append((round(start*sr),1,channel,pitch,velocity))
+        events.append((round((start+duration)*sr),0,channel,pitch,0))
+    progression=[0,-5,-2,-7,0,3,-2,-5]
+    phrases=[[0,2,7,5,3,2],[7,10,9,5,2,0],[3,5,2,0,-2,0],[12,9,7,5,2,3]]
+    for bar in range(bars):
+        at=bar*4*beat;chord=root+progression[(bar//2)%8]
+        arc=(bar%8)/7
+        for k,offset in enumerate((0,7,15)):
+            note(0,chord+offset,at,3.95*beat,42+int(arc*14))
+        note(2,chord-12,at,3.8*beat,53)
+        if name=='ship':
+            for step in range(4):note(4,chord+[12,19,22,15][(step+bar)%4],at+step*beat,1.2*beat,40)
+            if bar%4==2:
+                for step in range(3):note(6,root+24+phrases[(bar//4)%4][step],at+step*beat,1.4*beat,45)
+        else:
+            for step in range(8):
+                note(1,chord+[0,7,12,7,3,7,10,7][(step+bar%3)%8],at+step*beat/2,.43*beat,60 if name=='battle' else 45)
+            if (name in ('flight','battle') and bar%4 in (1,2)) or (name=='tension' and bar%8==6):
+                for step in range(3):note(3,root+12+phrases[(bar//4)%4][(step+bar)%6],at+(step+.25)*beat,1.1*beat,75 if name=='battle' else 57)
+        if name in ('battle','flight'):
+            for step in ([0,1.5,2,3.5] if name=='battle' else [0,2]):note(5,38,at+step*beat,.7,80 if name=='battle' else 60)
+            if bar%8==0:note(9,49,at,1.6,50)
+            if name=='battle' and bar%2==1:note(9,38,at+3*beat,.3,48)
+        elif name=='tension' and bar%2==0:note(5,38,at,.8,45)
+    length=round(bars*4*beat*sr);events.sort()
+    left=np.zeros(length,np.float32);right=np.zeros(length,np.float32);cursor=0
+    def write(end):
+        nonlocal cursor
+        end=min(length,end);n=end-cursor
+        if n>0:
+            render(synth,n,left[cursor:].ctypes.data,0,1,right[cursor:].ctypes.data,0,1);cursor=end
+    try:
+        for frame,kind,ch,pitch,velocity in events:
+            if frame>=length:break
+            write(frame)
+            if kind:on(synth,ch,pitch,velocity)
+            else:off(synth,ch,pitch)
+        write(length)
+    finally:
+        bind('delete_fluid_synth',None,[pointer])(synth)
+        bind('delete_fluid_settings',None,[pointer])(settings)
+    result=np.column_stack([left,right]);assert np.isfinite(result).all()
+    return result

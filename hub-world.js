@@ -493,6 +493,9 @@ export function createHubWorld(canvas, side, hero, onNear) {
     arrive(done) {
       flight = { time: 0, arriving: true, done };
     },
+    get flight() {
+      return flight ? { time: flight.time, arriving: flight.arriving } : null;
+    },
     get near() {
       return currentNear;
     },

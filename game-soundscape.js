@@ -1,0 +1,257 @@
+import { soundtrackStore } from './soundtrack-store.js';
+export const soundtrackFiles = {
+  hub: 'ship',
+  explore: 'tension',
+  combat: 'battle',
+  cinematic: 'flight',
+};
+const clamp = (n) => Math.max(0, Math.min(1, n));
+// Hold battle/exploration changes long enough to avoid musical flapping at an enemy's range edge.
+export function createMusicSelector() {
+  let current = '',
+    candidate = '',
+    stable = 0,
+    age = 0;
+  return (dt, target) => {
+    age += dt;
+    if (candidate !== target) {
+      candidate = target;
+      stable = 0;
+    } else stable += dt;
+    if (
+      target !== current &&
+      (!current ||
+        target === 'flight' ||
+        current === 'flight' ||
+        target === 'custom' ||
+        current === 'custom' ||
+        (stable >= 3 && age >= 12))
+    ) {
+      current = target;
+      age = 0;
+    }
+    return current;
+  };
+}
+export function createSoundscape(controls) {
+  let settings = { music: 0.35, effects: 0.65 };
+  try {
+    Object.assign(
+      settings,
+      JSON.parse(localStorage.getItem('outer-rim-sound-settings-v1') || '{}')
+    );
+  } catch {}
+  for (const key of ['music', 'effects'])
+    settings[key] = Number.isFinite(settings[key]) ? clamp(settings[key]) : 0.35;
+  const selectMusic = createMusicSelector();
+  const music = [new Audio(), new Audio()],
+    engine = new Audio(),
+    effects = [new Audio(), new Audio()];
+  for (const a of [...music, engine, ...effects]) a.preload = 'none';
+  music.forEach((a) => (a.loop = true));
+  engine.loop = true;
+  engine.src = 'assets/audio/ship-engine.mp3';
+  let unlocked = false,
+    disposed = false,
+    active = false,
+    mode = '',
+    slot = 0,
+    fade = 1,
+    duck = 1,
+    custom = null,
+    customURL = '',
+    customVersion = 0;
+  let engineLevel = 0;
+  let oldFlight = 0,
+    oldInteraction = false,
+    beepClock = 0,
+    effectSlot = 0,
+    clock = 0;
+  let blocked = new WeakSet();
+  const pending = new WeakSet(),
+    last = new Map();
+  controls.insertAdjacentHTML(
+    'beforeend',
+    '<label>Music volume <input aria-label="Music volume" type="range" min="0" max="100" step="5"></label><label>Terminals / ships <input aria-label="Terminal and ship volume" type="range" min="0" max="100" step="5"></label><label>Your music <input aria-label="Choose your music file" type="file" accept=".mp3,.ogg,.wav,.m4a,audio/*"></label><button type="button" class="restore-score">Use game music</button><small class="music-status" role="status">Original game score · audio starts after a click or key.</small>'
+  );
+  const sliders = [
+    controls.querySelector('[aria-label="Music volume"]'),
+    controls.querySelector('[aria-label="Terminal and ship volume"]'),
+  ];
+  const file = controls.querySelector('[type=file]'),
+    status = controls.querySelector('.music-status');
+  status.style.cssText = 'display:block;max-width:240px;margin-top:10px;line-height:1.4';
+  file.style.maxWidth = '170px';
+  function persist() {
+    try {
+      localStorage.setItem('outer-rim-sound-settings-v1', JSON.stringify(settings));
+    } catch {}
+  }
+  function setVolume(key, value) {
+    settings[key] = clamp(value);
+    sliders[key === 'music' ? 0 : 1].value = settings[key] * 100;
+    persist();
+  }
+  sliders.forEach((input, i) => {
+    input.value = settings[i ? 'effects' : 'music'] * 100;
+    input.oninput = () => setVolume(i ? 'effects' : 'music', Number(input.value) / 100);
+  });
+  function play(a) {
+    if (!unlocked || !active || disposed || blocked.has(a) || pending.has(a) || !a.paused) return;
+    pending.add(a);
+    a.play()
+      .catch(() => {
+        if (!disposed) blocked.add(a);
+      })
+      .finally(() => pending.delete(a));
+  }
+  function pauseAll() {
+    for (const a of [...music, engine, ...effects]) a.pause();
+  }
+  function useCustom(blob) {
+    if (disposed) return;
+    if (customURL) URL.revokeObjectURL(customURL);
+    custom = blob;
+    customURL = blob ? URL.createObjectURL(blob) : '';
+    mode = '';
+    status.textContent = blob ? `Your track: ${blob.name || 'saved audio'}` : 'Original game score';
+  }
+  soundtrackStore()
+    .then((blob) => {
+      if (customVersion === 0 && blob instanceof Blob) useCustom(blob);
+    })
+    .catch(() => {});
+  file.onchange = async () => {
+    const blob = file.files?.[0];
+    if (!blob) return;
+    customVersion++;
+    useCustom(blob);
+    try {
+      await soundtrackStore(blob, true);
+    } catch {
+      if (!disposed)
+        status.textContent = 'Your track is playing; it could not be saved for the next page.';
+    }
+  };
+  controls.querySelector('.restore-score').onclick = () => {
+    customVersion++;
+    useCustom(null);
+    file.value = '';
+    soundtrackStore(null, true).catch(() => {});
+  };
+  function effect(name, gain = 1) {
+    if (
+      !unlocked ||
+      !active ||
+      settings.effects === 0 ||
+      clock - (last.get(name) ?? -Infinity) < 0.18
+    )
+      return;
+    last.set(name, clock);
+    const a = effects[effectSlot++ % effects.length];
+    a.pause();
+    a.src = `assets/audio/${name}.mp3`;
+    a.effectGain = gain;
+    a.volume = settings.effects * gain;
+    blocked.delete(a);
+    play(a);
+  }
+  for (const a of music)
+    a.onerror = () => {
+      if (disposed) return;
+      if (custom && a.src === customURL) {
+        customVersion++;
+        useCustom(null);
+        soundtrackStore(null, true).catch(() => {});
+        status.textContent = 'That file could not be played. Game music restored.';
+      }
+    };
+  return {
+    get musicVolume() {
+      return settings.music;
+    },
+    setVolume,
+    unlock() {
+      unlocked = true;
+      active = !document.hidden;
+      blocked = new WeakSet();
+    },
+    suspend() {
+      active = false;
+      pauseAll();
+    },
+    interact() {
+      effect('terminal-start', 0.65);
+    },
+    complete() {
+      effect('terminal-complete', 0.7);
+    },
+    update(
+      dt,
+      {
+        active: running = true,
+        mood = 'explore',
+        flight = 0,
+        interacting = false,
+        speaking = false,
+      } = {}
+    ) {
+      if (disposed) return;
+      active = unlocked && running && !document.hidden;
+      if (!active) {
+        pauseAll();
+        return;
+      }
+      dt = Math.max(0, Math.min(0.1, dt));
+      clock += dt;
+      const target = selectMusic(dt, custom ? 'custom' : soundtrackFiles[mood] || 'tension');
+      if (target !== mode) {
+        mode = target;
+        slot = 1 - slot;
+        const a = music[slot];
+        a.pause();
+        a.src = customURL || `assets/audio/${target}.mp3`;
+        a.volume = 0;
+        blocked.delete(a);
+        fade = 0;
+      }
+      fade = Math.min(1, fade + dt / 1.5);
+      duck += ((speaking ? 0.3 : 1) - duck) * (1 - Math.exp(-dt / (speaking ? 0.12 : 0.8)));
+      music.forEach((a, i) => {
+        a.volume = clamp(settings.music * duck * (i === slot ? fade : 1 - fade));
+        if (a.volume > 0.001 && a.src) play(a);
+        else a.pause();
+      });
+      flight = clamp(flight);
+      engineLevel += (flight - engineLevel) * (1 - Math.exp(-dt / 0.18));
+      engine.volume = settings.effects * engineLevel * 0.65;
+      engine.playbackRate = 0.8 + engineLevel * 0.55;
+      if (engineLevel > 0.01 && settings.effects > 0) play(engine);
+      else engine.pause();
+      if (flight > 0 && oldFlight === 0) effect('ship-pass', 0.5);
+      oldFlight = flight;
+      if (interacting && !oldInteraction) {
+        effect('terminal-start', 0.65);
+        beepClock = 0.6;
+      }
+      if (interacting && (beepClock -= dt) <= 0) {
+        effect('terminal-work', 0.45);
+        beepClock = 0.7;
+      }
+      oldInteraction = interacting;
+      for (const a of effects) {
+        a.volume = settings.effects * (a.effectGain ?? 1);
+        if (settings.effects === 0) a.pause();
+      }
+    },
+    dispose() {
+      disposed = true;
+      pauseAll();
+      for (const a of [...music, engine, ...effects]) {
+        a.removeAttribute('src');
+        a.load();
+      }
+      if (customURL) URL.revokeObjectURL(customURL);
+    },
+  };
+}

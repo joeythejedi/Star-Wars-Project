@@ -33,8 +33,6 @@ import { checkpointStage, restoreFieldCheckpoint, showcaseStatus } from './showc
 import { heroStatus, heroSpecialCost } from './hero-combat.js';
 import { installChronicleTools } from './chronicle-tools.js';
 import { fieldStatus, resolveConversation } from './living-world.js';
-import { MusicDirector } from './music.js';
-const musicDirector = new MusicDirector();
 import {
   createSpecial,
   stepSpecial,
@@ -100,6 +98,18 @@ function voiceFrame(now) {
   voiceTime = now;
   voices.update(dt, {
     active: !!view && !view.paused && !document.hidden,
+    mood:
+      view?.introRemaining > 0 || view?.state.kind === 'flight'
+        ? 'cinematic'
+        : view?.state.enemies?.some((e) => !e.dead)
+          ? 'combat'
+          : 'explore',
+    flight: view?.introRemaining > 0 || view?.state.kind === 'flight' ? 0.6 : 0,
+    interacting:
+      !!view?.keys?.has('f') &&
+      !!view?.state.relays?.some(
+        (r) => Math.hypot(r.x - view.state.x, r.y - view.state.y) < 100 && r.progress < 1
+      ),
     chatter: view?.state.status === 'active',
     quiet: view?.keys?.has('f'),
   });
@@ -549,11 +559,12 @@ $('train-hero').onclick = () => {
   renderLobby();
 };
 $('campaign-guide-button').onclick = () => $('campaign-guide').showModal();
-$('sound-toggle').textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
+$('sound-toggle').textContent = `Combat FX: ${soundOn ? 'on' : 'off'}`;
 $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
 $('presentation-settings').onclick = () => {
   for (const key of ['effects', 'comms', 'sound', 'contrast', 'music'])
-    $(`${key}-preference`).checked = preferences[key];
+    $(`${key}-preference`).checked =
+      key === 'music' ? voices.sound.musicVolume > 0 : preferences[key];
   $('volume-preference').value = preferences.volume;
   $('shake-preference').value = preferences.shake;
   renderBindings();
@@ -565,6 +576,7 @@ $('presentation-settings').onclick = () => {
 for (const key of ['effects', 'comms', 'sound', 'contrast', 'music'])
   $(`${key}-preference`).onchange = () => {
     preferences[key] = $(`${key}-preference`).checked;
+    if (key === 'music') voices.sound.setVolume('music', preferences.music ? 0.35 : 0);
     soundOn = preferences.sound;
     savePreferences();
     document.body.classList.toggle('high-contrast', preferences.contrast);
@@ -572,14 +584,14 @@ for (const key of ['effects', 'comms', 'sound', 'contrast', 'music'])
       view.effectsEnabled = preferences.effects;
       view.contrast = preferences.contrast;
     }
-    $('sound-toggle').textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
+    $('sound-toggle').textContent = `Combat FX: ${soundOn ? 'on' : 'off'}`;
     $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
   };
 $('sound-toggle').onclick = () => {
   soundOn = !soundOn;
   preferences.sound = soundOn;
   savePreferences();
-  $('sound-toggle').textContent = `Sound: ${soundOn ? 'on' : 'off'}`;
+  $('sound-toggle').textContent = `Combat FX: ${soundOn ? 'on' : 'off'}`;
   $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
   if (soundOn) sound('parry');
 };
@@ -1009,12 +1021,6 @@ function updateBattle(state) {
   fill('e', 1 - (state.specialCooldown || state.missileCooldown || 0) / state.specialPeak);
   if (Number.isFinite(state.stamina)) fill('g', state.stamina / 30);
 
-  musicDirector.update(
-    combatAudio,
-    state,
-    preferences.sound && preferences.music,
-    preferences.volume
-  );
   if (
     state.status === 'active' &&
     !state.kind &&

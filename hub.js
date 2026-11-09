@@ -698,6 +698,7 @@ addEventListener('keydown', (event) => {
   keys.add(event.code);
   if (event.code === 'KeyF' && !event.repeat && world?.near) {
     const near = world.near;
+    voices.sound.interact();
     if (services[near.id]) services[near.id]();
     else {
       const person = world.crew.find((member) => member.id === near.id);
@@ -761,7 +762,15 @@ function frame(now) {
   previous = now;
   if (!document.hidden)
     world?.update(dt, keys, traveling || $('ship-dialog').open || voices.settingsOpen);
-  voices.update(dt, { active: !document.hidden && !traveling, quiet: $('ship-dialog').open });
+  voices.update(dt, {
+    active: !document.hidden && !traveling,
+    soundActive: !document.hidden,
+    quiet: $('ship-dialog').open,
+    mood: world?.flight ? 'cinematic' : 'hub',
+    flight: world?.flight
+      ? 0.35 + 0.6 * Math.sin(Math.PI * Math.min(1, world.flight.time / 1.6))
+      : 0,
+  });
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

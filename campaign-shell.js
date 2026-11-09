@@ -443,7 +443,7 @@ export function campaignShell() {
 <h3>Keyboard bindings</h3>
 <p class="dialog-copy">Escape always pauses. Squad orders remain 1–4. Arrow keys remain movement controls.</p>
 <label>
-<input id="music-preference" type="checkbox"> Original reactive music (requires sound)</label>
+<input id="music-preference" type="checkbox"> Original game music (independent volume in Audio)</label>
 <div id="keybinding-editor">
 </div>
 <p id="binding-status" role="status">

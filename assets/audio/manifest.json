@@ -1,0 +1,56 @@
+{
+  "ship": {
+    "file": "ship.mp3",
+    "duration": 56.471,
+    "sampleRate": 24000,
+    "peak": 0.1095
+  },
+  "tension": {
+    "file": "tension.mp3",
+    "duration": 87.273,
+    "sampleRate": 24000,
+    "peak": 0.1111
+  },
+  "battle": {
+    "file": "battle.mp3",
+    "duration": 65.085,
+    "sampleRate": 24000,
+    "peak": 0.1885
+  },
+  "flight": {
+    "file": "flight.mp3",
+    "duration": 40.0,
+    "sampleRate": 24000,
+    "peak": 0.1191
+  },
+  "terminal-start": {
+    "file": "terminal-start.mp3",
+    "duration": 1.1,
+    "sampleRate": 24000,
+    "peak": 0.3446
+  },
+  "terminal-work": {
+    "file": "terminal-work.mp3",
+    "duration": 1.1,
+    "sampleRate": 24000,
+    "peak": 0.3447
+  },
+  "terminal-complete": {
+    "file": "terminal-complete.mp3",
+    "duration": 1.1,
+    "sampleRate": 24000,
+    "peak": 0.3447
+  },
+  "ship-engine": {
+    "file": "ship-engine.mp3",
+    "duration": 6,
+    "sampleRate": 24000,
+    "peak": 0.442577153253566
+  },
+  "ship-pass": {
+    "file": "ship-pass.mp3",
+    "duration": 2.0,
+    "sampleRate": 24000,
+    "peak": 0.5048
+  }
+}

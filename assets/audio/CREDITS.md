@@ -1,0 +1,17 @@
+# Original game soundtrack and sound design
+
+The four compositions—ship, tension, battle and flight—are original scores for this project. They are not arrangements, extractions or copies of Star Wars/Battlefront soundtrack recordings or themes. Instrumentation draws on the broad space-opera style: bowed strings, cello ostinatos, contrabass, French horn, flute, harp, timpani and cymbals.
+
+Instrument samples are from **FluidR3 General MIDI**, copyright 2000–2002, 2008 Frank Wen and 2008 Toby Smithe, distributed under the MIT licence. Full notices and contributor credits are preserved in [FluidR3-LICENSE.txt](FluidR3-LICENSE.txt). Source package: https://deb.debian.org/debian/pool/main/f/fluid-soundfont/fluid-soundfont-gm_3.1-5.3_all.deb
+
+The score was rendered offline using [FluidSynth](https://www.fluidsynth.org/). No SoundFont, synthesizer library or runtime music-generation dependency is shipped to players. Only the finished recordings are served.
+
+Terminal start, processing and completion tones, engine hum and flyby/whoosh are original procedural sound design. They use no downloaded film or game effects.
+
+`tools/orchestral_score.py` contains the original note events, harmony, voicing, dynamics and instrumentation. `tools/generate-soundscape.py` renders the score and effects to 24 kHz MP3. Regenerate with the voice-generation Python environment (numpy/scipy/soundfile), a system `libfluidsynth` and FFmpeg:
+
+```
+OUTER_RIM_SOUNDFONT=/path/to/FluidR3_GM.sf2 python tools/generate-soundscape.py
+```
+
+Music is normalised offline to -20 LUFS with -2 dB true-peak headroom. `manifest.json` records durations and pre-normalisation source peaks. Playback has separate user-controlled music and terminal/ship levels; dialogue ducks the music. Music files selected through the Audio menu stay in that user's browser, rather than being uploaded or added to campaign saves.

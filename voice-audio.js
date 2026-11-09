@@ -1,3 +1,4 @@
+import { createSoundscape } from './game-soundscape.js';
 import { heroes } from './frontlines-heroes.js';
 import { voiceContent } from './voice-content.js';
 import { createVoiceDirector } from './voice-director.js';
@@ -37,7 +38,7 @@ export function createVoiceAudio({
   const controls = document.createElement('details');
   controls.className = 'voice-settings';
   controls.innerHTML =
-    '<summary>Voices</summary><label>Voice volume <input aria-label="Voice volume" type="range" min="0" max="100" step="5"></label><label><input type="checkbox"> Voice subtitles</label>';
+    '<summary>Audio</summary><label>Voice volume <input aria-label="Voice volume" type="range" min="0" max="100" step="5"></label><label><input type="checkbox"> Voice subtitles</label>';
   const volume = controls.querySelector('[type=range]'),
     captions = controls.querySelector('[type=checkbox]');
   volume.value = settings.volume * 100;
@@ -57,6 +58,7 @@ export function createVoiceAudio({
     subtitle.hidden = !captions.checked || !current || paused;
     save();
   };
+  const sound = createSoundscape(controls);
   controls.addEventListener('toggle', () => {
     if (controls.open) onSettings();
   });
@@ -75,6 +77,7 @@ export function createVoiceAudio({
     if (document.hidden) {
       paused = true;
       audio.pause();
+      sound.suspend();
       subtitle.hidden = true;
     }
   }
@@ -174,6 +177,7 @@ export function createVoiceAudio({
   };
   function unlock() {
     unlocked = true;
+    sound.unlock();
   }
   addEventListener('pointerdown', unlock, { capture: true });
   addEventListener('keydown', unlock, { capture: true });
@@ -182,7 +186,11 @@ export function createVoiceAudio({
     get settingsOpen() {
       return controls.open;
     },
-    emit: director.emit,
+    sound,
+    emit(event, options) {
+      if (event === 'objective') sound.complete();
+      return director.emit(event, options);
+    },
     damage: director.damage,
     reset(speaker) {
       director.reset(speaker);
@@ -208,12 +216,18 @@ export function createVoiceAudio({
         finishMedia();
       if (running && current?.remaining !== undefined && (current.remaining -= dt) <= 0) end();
       if (unlocked) director.step(dt, { ...options, active: running });
+      sound.update(dt, {
+        ...options,
+        active: options.soundActive ?? running,
+        speaking: !!current?.cue && !current.mediaDone && !audio.paused && settings.volume > 0,
+      });
     },
     dispose() {
       disposed = true;
       document.removeEventListener('fullscreenchange', fullscreenHost);
       document.removeEventListener('visibilitychange', visibility);
       director.clear();
+      sound.dispose();
       subtitle.remove();
       controls.remove();
       style.remove();

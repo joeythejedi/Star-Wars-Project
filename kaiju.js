@@ -198,7 +198,7 @@ function init() {
   $('result').addEventListener('cancel', (e) => e.preventDefault());
   $('sound').onclick = async () => {
     const enabled = await audio.toggle();
-    $('sound').textContent = enabled ? 'Effects on' : 'Effects off';
+    $('sound').textContent = enabled ? 'Combat FX on' : 'Combat FX off';
     $('sound').setAttribute('aria-pressed', String(enabled));
   };
   addEventListener('keydown', (e) => {
@@ -483,6 +483,8 @@ function frame(now) {
     }
     voices.update(dt, {
       active: encounter.status !== 'paused' && encounter.status !== 'briefing',
+      mood: encounter.status === 'playing' ? 'combat' : 'hub',
+      interacting: !!encounter.interaction && input.interact && encounter.status === 'playing',
       chatter: encounter.status === 'playing' && encounter.transition <= 0,
       quiet: input.interact || encounter.transition > 0,
     });
