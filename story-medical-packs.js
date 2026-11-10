@@ -1,4 +1,4 @@
-import { THREE, box, material } from './frontlines-primitives.js';
+import { THREE, box, material, mesh } from './frontlines-primitives.js';
 export function medicalPackLocations(api) {
   const [sx, sz] = api.spawn();
   const queue = [{ x: sx, z: sz }],
@@ -47,6 +47,7 @@ export function createStoryMedicalPacks(scene, api) {
   const group = new THREE.Group();
   group.name = 'story-medical-packs';
   scene.add(group);
+  let clock = 0;
   let packs = [],
     collected = new Set();
   function reset() {
@@ -66,22 +67,43 @@ export function createStoryMedicalPacks(scene, api) {
       const green = material('#6cf4ad', { emissive: '#36c784', emissiveIntensity: 0.6 });
       box(root, green, [0.4, 0.1, 0.03], [0, 0.29, -0.29]);
       box(root, green, [0.1, 0.32, 0.03], [0, 0.29, -0.3]);
-      return { ...p, id, root };
+      const highlight = new THREE.Group();
+      highlight.name = 'nearby-medical-highlight';
+      root.add(highlight);
+      const glow = new THREE.MeshBasicMaterial({
+        color: '#7affb1',
+        transparent: true,
+        opacity: 0.6,
+        depthWrite: false,
+      });
+      const halo = mesh(new THREE.RingGeometry(0.65, 0.74, 32), glow, highlight, 0, 0.035, 0);
+      halo.rotation.x = -Math.PI / 2;
+      const cross = new THREE.Group();
+      highlight.add(cross);
+      box(cross, glow, [0.14, 0.6, 0.12], [0, 0, 0]);
+      box(cross, glow, [0.6, 0.14, 0.12], [0, 0, 0]);
+      highlight.visible = false;
+      return { ...p, id, root, highlight, cross, glow };
     });
   }
   return {
     reset,
     update(dt, p, canCollect) {
-      for (const cache of packs)
-        if (
-          !collected.has(cache.id) &&
-          canCollect &&
-          Math.hypot(p.x - cache.x, p.y - cache.y, p.z - cache.z) < 1.7
-        ) {
+      clock += dt;
+      for (const cache of packs) {
+        const distance = Math.hypot(p.x - cache.x, p.y - cache.y, p.z - cache.z);
+        cache.highlight.visible = !collected.has(cache.id) && distance < 10;
+        cache.glow.opacity =
+          Math.min(0.7, Math.max(0, (10 - distance) / 4)) * (canCollect ? 1 : 0.4);
+        cache.cross.position.y = 1.15 + Math.sin(clock * 2) * 0.1;
+        cache.cross.rotation.y = clock * 0.7;
+        if (!collected.has(cache.id) && canCollect && distance < 1.7) {
           collected.add(cache.id);
           cache.root.visible = false;
+          cache.highlight.visible = false;
           api.heal();
         }
+      }
     },
     snapshot: () => [...collected],
     restore(ids) {

@@ -150,3 +150,35 @@ test('Acklay brood is warned, bounded, targetable and frozen by pause; other mon
   advance(other, 1);
   assert.equal(other.minions.length, 0);
 });
+
+test('medical cache highlights stay local and disappear after collection without adding supplies', async () => {
+  const { createStoryMedicalPacks } = await import('../story-medical-packs.js');
+  const scene = new THREE.Scene();
+  let heals = 0;
+  const packs = createStoryMedicalPacks(scene, {
+    enabled: () => true,
+    spawn: () => [0, 0],
+    exit: () => [30, 0],
+    floor: () => 0,
+    safe: () => true,
+    heal: () => heals++,
+  });
+  packs.reset();
+  const group = scene.getObjectByName('story-medical-packs');
+  assert(group.children.length >= 1 && group.children.length <= 2);
+  const cache = group.children[0],
+    p = cache.position;
+  packs.update(0.1, { x: 0, y: 0, z: 0 }, true);
+  assert.equal(cache.getObjectByName('nearby-medical-highlight').visible, false);
+  packs.update(0.1, { x: p.x + 5, y: p.y, z: p.z }, true);
+  assert.equal(cache.getObjectByName('nearby-medical-highlight').visible, true);
+  packs.update(0.1, p, true);
+  assert.equal(cache.visible, false);
+  assert.equal(heals, 1);
+  packs.update(0.1, p, true);
+  assert.equal(heals, 1);
+  const saved = packs.snapshot();
+  packs.reset();
+  packs.restore(saved);
+  assert.equal(group.children[0].visible, false);
+});

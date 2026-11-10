@@ -163,7 +163,20 @@ test('Queen gong availability, blue/red markers and actual F progress use the sa
   stepKaiju(s, { interact: true }, 0.05);
   assert(s.interaction?.progress > 0);
 });
-test('ability presentation is finite and cosmetic, and scream cues match the committed danger bearing/deadline', () => {
+test('ability presentation is finite and cosmetic, and scream cues match the committed danger bearing/deadline', (t) => {
+  const paint = new Proxy(
+    {
+      createRadialGradient: () => ({ addColorStop() {} }),
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    },
+    { get: (o, k) => o[k] || (() => {}) }
+  );
+  const previousDocument = globalThis.document;
+  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => paint }) };
+  t.after(() => {
+    globalThis.document = previousDocument;
+  });
   const scene = new THREE.Scene(),
     fx = createHeroAbilityVisuals(scene);
   for (const id of Object.keys(heroes)) {
