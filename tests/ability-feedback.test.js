@@ -157,3 +157,34 @@ test('grenade and precision-shot powers have their own geometry rather than a sp
   assert.equal(gfx.root.getObjectByName('precision-shot-tracers').visible, false);
   gfx.dispose();
 });
+
+test('Quinlan diversion renders a pooled humanoid decoy at its actual lure origin and disposes without allocations', () => {
+  const paint = new Proxy(
+    {
+      createRadialGradient: () => ({ addColorStop() {} }),
+      createLinearGradient: () => ({ addColorStop() {} }),
+      createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+    },
+    { get: (o, k) => o[k] || (() => {}) }
+  );
+  const previousDocument = globalThis.document;
+  globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => paint }) };
+  const scene = new THREE.Scene(),
+    gfx = createHeroAbilityVisuals(scene),
+    visual = { hero: 'quinlan', origin: { x: 3, y: 0, z: -7 }, elapsed: 0.5, duration: 5, yaw: 1 };
+  gfx.update(visual);
+  const decoy = gfx.root.getObjectByName('quinlan-holographic-decoy');
+  assert(decoy?.visible);
+  assert(decoy.children.length > 0);
+  assert.deepEqual(gfx.root.position.toArray(), [3, 0, -7]);
+  assert.equal(decoy.rotation.y, 1);
+  gfx.update({ ...visual, elapsed: 1 });
+  assert.equal(gfx.root.getObjectByName('quinlan-holographic-decoy'), decoy);
+  gfx.update({ ...visual, hero: 'shaakti', healing: true });
+  assert.equal(decoy.visible, false);
+  const count = gfx.root.children.length;
+  gfx.dispose();
+  assert.equal(gfx.root.children.length, count);
+  assert.equal(scene.children.length, 0);
+  globalThis.document = previousDocument;
+});

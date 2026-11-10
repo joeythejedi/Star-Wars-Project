@@ -1,3 +1,5 @@
+import { buildHero } from './frontlines-models.js';
+import { animateActor } from './geonosis-actors.js';
 import { THREE, mesh } from './frontlines-primitives.js';
 import { heroes } from './frontlines-heroes.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
@@ -105,12 +107,16 @@ export function createHeroAbilityVisuals(scene) {
     m.userData.noCollision = true;
     m.userData.noMoveCollision = true;
   });
-  let disposed = false;
+  let disposed = false,
+    decoy = null;
+  const replacedMaterials = new Set();
+  const hologram = glow('#74dfff', 0.55);
   return {
     update(visual) {
       if (disposed) return;
       root.visible = !!visual && visual.elapsed < visual.duration;
       if (!root.visible) return;
+      if (decoy) decoy.root.visible = false;
       if (visual.outcome === 'miss') {
         root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
         dome.visible = core.visible = bolts.visible = prop.visible = shotBeam.visible = false;
@@ -144,6 +150,40 @@ export function createHeroAbilityVisuals(scene) {
       const radius = Math.min(visual.radius || spec.radius || 4, 18),
         kind = spec.kind;
       root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
+      if (decoy) decoy.root.visible = false;
+      if (kind === 'decoy') {
+        if (!decoy) {
+          decoy = buildHero('quinlan', root);
+          decoy.root.name = 'quinlan-holographic-decoy';
+          decoy.root.traverse((m) => {
+            m.castShadow = false;
+            m.receiveShadow = false;
+            m.userData.noCollision = true;
+            m.userData.noMoveCollision = true;
+            if (m.material) {
+              for (const mat of Array.isArray(m.material) ? m.material : [m.material])
+                replacedMaterials.add(mat);
+              m.material = hologram;
+            }
+          });
+        }
+        for (const m of [
+          ...particles,
+          ...rings,
+          ...recoveryIcons,
+          prop,
+          shotBeam,
+          dome,
+          core,
+          bolts,
+        ])
+          m.visible = false;
+        decoy.root.visible = true;
+        decoy.root.rotation.y = visual.yaw || 0;
+        animateActor(decoy, time, 0, 0, true);
+        hologram.opacity = (0.45 + Math.sin(time * 19) * 0.035) * fade;
+        return;
+      }
       energy.color.set(
         kind === 'heal' ? (visual.healing === false ? '#8fabb1' : '#75ff9e') : p.color || '#a5dfff'
       );
@@ -302,52 +342,18 @@ export function createHeroAbilityVisuals(scene) {
       scene.remove(root);
       const geos = new Set(),
         mats = new Set();
-      const grenade = new THREE.Group();
-      grenade.name = 'ability-grenade';
-      prop.add(grenade);
-      mesh(new THREE.SphereGeometry(0.22, 12, 10), glow('#87969b', 1), grenade);
-      mesh(new THREE.TorusGeometry(0.225, 0.035, 6, 16), glow('#a6e6ff', 1), grenade).rotation.x =
-        Math.PI / 2;
-      const pin = mesh(
-        new THREE.TorusGeometry(0.09, 0.02, 6, 12),
-        glow('#dce7eb', 1),
-        grenade,
-        0,
-        0.27,
-        0
-      );
-      const shotPositions = new Float32Array(18),
-        shotGeometry = new THREE.BufferGeometry();
-      shotGeometry.setAttribute('position', new THREE.BufferAttribute(shotPositions, 3));
-      const shotBeam = new THREE.LineSegments(
-        shotGeometry,
-        new THREE.LineBasicMaterial({
-          color: '#ffdc9b',
-          transparent: true,
-          opacity: 1,
-          depthWrite: false,
-          toneMapped: false,
-        })
-      );
-      shotBeam.name = 'precision-shot-tracers';
-      root.add(shotBeam);
-      const recoveryMaterial = glow('#75ff9e', 0.9);
-      recoveryMaterial.toneMapped = false;
-      const recoveryBars = [
-        new THREE.BoxGeometry(0.08, 0.3, 0.04),
-        new THREE.BoxGeometry(0.3, 0.08, 0.04),
-      ];
-      const recoveryIcons = Array.from({ length: 10 }, (_, i) => {
-        const g = new THREE.Group();
-        g.name = 'healing-cross';
-        root.add(g);
-        for (const geometry of recoveryBars) mesh(geometry, recoveryMaterial, g);
-        return g;
-      });
       root.traverse((m) => {
         if (m.geometry) geos.add(m.geometry);
         if (m.material) mats.add(m.material);
       });
+      const textures = new Set();
+      replacedMaterials.forEach((m) => {
+        mats.add(m);
+        if (m.map) textures.add(m.map);
+        if (m.bumpMap) textures.add(m.bumpMap);
+      });
+      textures.forEach((t) => t.dispose());
+      mats.add(hologram);
       geos.forEach((g) => g.dispose());
       mats.forEach((m) => m.dispose());
     },

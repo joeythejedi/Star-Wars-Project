@@ -3050,6 +3050,7 @@ function boot({
       hero,
       projectileOwned: ['cody', 'rex', 'padme', 'embo', 'maul'].includes(hero),
       origin: origin.clone(),
+      yaw: actor.root.rotation.y,
       target: aimPoint(),
       elapsed: 0,
       duration: Math.max(signatureSpec?.kind === 'heal' ? 2.4 : 1.2, signatureSpec?.duration || 0),
