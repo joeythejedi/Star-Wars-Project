@@ -2,6 +2,7 @@ import { missionLineAllowed } from './voice-mission-context.js';
 // Pure scheduling: one bounded conversation, driven only by active gameplay time.
 export const voicePriorities = {
   combat: 0,
+  crew: 4,
   mission: 1,
   attack: 1,
   kill: 2,

@@ -1,0 +1,35 @@
+{
+  "signature": "a2058e120192e1d80315debe1901eae85a7c56072c9ea2dd7b92ad52feba678e",
+  "speaker": "crew-officer",
+  "duration": 37.164,
+  "cues": {
+    "light-assignment": [
+      {
+        "start": 0.0,
+        "duration": 9.05467,
+        "text": "Read the objective before deploying. A secured relay or defended uplink matters more than the number of droids left standing."
+      }
+    ],
+    "light-deck": [
+      {
+        "start": 9.27467,
+        "duration": 8.67067,
+        "text": "The holotable tracks supplies, injuries and returning crews. The armoury can help, but no upgrade replaces a sound plan."
+      }
+    ],
+    "dark-assignment": [
+      {
+        "start": 18.16533,
+        "duration": 10.912,
+        "text": "Our war-game objectives are deliberately strict. Protect the uplink, breach the route and finish the extraction; eliminating every guard is not always the task."
+      }
+    ],
+    "dark-deck": [
+      {
+        "start": 29.29733,
+        "duration": 7.64667,
+        "text": "I maintain the simulated command chain. Results stay separate from the Republic fleet’s actual campaign record."
+      }
+    ]
+  }
+}

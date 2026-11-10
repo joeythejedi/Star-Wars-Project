@@ -1,0 +1,35 @@
+{
+  "signature": "29cda8417823e95e462d93650cb0ad27b68abfc0d5790af5a494602dfbad7454",
+  "speaker": "crew-rook",
+  "duration": 37.07067,
+  "cues": {
+    "light-assignment": [
+      {
+        "start": 0.0,
+        "duration": 9.36733,
+        "text": "I keep a reserve fireteam ready. Rally your people before crossing open ground; a rescue under fire is harder than a clean retreat."
+      }
+    ],
+    "light-deck": [
+      {
+        "start": 9.58733,
+        "duration": 8.558,
+        "text": "The clones have a quiet rule: nobody eats alone after a difficult sortie. Even the newest trooper gets a place at the table."
+      }
+    ],
+    "dark-assignment": [
+      {
+        "start": 18.36533,
+        "duration": 8.544,
+        "text": "The simulator has live squad-loss drills. Watch the casualty clock and make the call before a rescue window closes."
+      }
+    ],
+    "dark-deck": [
+      {
+        "start": 27.12933,
+        "duration": 9.72133,
+        "text": "I train the opposing-force squads here. We keep the exercises honest, and nobody confuses a simulated defeat with a real casualty."
+      }
+    ]
+  }
+}

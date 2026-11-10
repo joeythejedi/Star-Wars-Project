@@ -1,0 +1,35 @@
+{
+  "signature": "2cf9fada711a19757f836b99a39d9e3f81d5bc4629231656919d4716e21a478b",
+  "speaker": "crew-tala",
+  "duration": 29.14267,
+  "cues": {
+    "light-assignment": [
+      {
+        "start": 0.0,
+        "duration": 7.18933,
+        "text": "I have the approach vectors marked. Secure the landing zone and keep the extraction lane clear; I cannot set down through a firefight."
+      }
+    ],
+    "light-deck": [
+      {
+        "start": 7.40933,
+        "duration": 6.03733,
+        "text": "Every pilot knows the sound of this ship’s engines. The deck plates tell me when the hyperdrive is running smoothly."
+      }
+    ],
+    "dark-assignment": [
+      {
+        "start": 13.66667,
+        "duration": 7.40267,
+        "text": "The exercise transports follow the same approach rules as a real gunship. Clear the marked landing area before calling extraction."
+      }
+    ],
+    "dark-deck": [
+      {
+        "start": 21.28933,
+        "duration": 7.63333,
+        "text": "The opposing-force deck is a flight simulator, but I still check every control before takeoff. Good habits survive a change of uniform."
+      }
+    ]
+  }
+}

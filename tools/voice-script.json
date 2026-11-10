@@ -4177,5 +4177,85 @@
         "[Geonosian: distant call.]"
       ]
     }
+  },
+  "crew-rook": {
+    "name": "CT-4821 “Rook”",
+    "voice": "am_michael",
+    "pitch": 1,
+    "mode": "speech",
+    "lines": {
+      "light-assignment": [
+        "I keep a reserve fireteam ready. Rally your people before crossing open ground; a rescue under fire is harder than a clean retreat."
+      ],
+      "light-deck": [
+        "The clones have a quiet rule: nobody eats alone after a difficult sortie. Even the newest trooper gets a place at the table."
+      ],
+      "dark-assignment": [
+        "The simulator has live squad-loss drills. Watch the casualty clock and make the call before a rescue window closes."
+      ],
+      "dark-deck": [
+        "I train the opposing-force squads here. We keep the exercises honest, and nobody confuses a simulated defeat with a real casualty."
+      ]
+    }
+  },
+  "crew-tala": {
+    "name": "Tala Venn",
+    "voice": "af_river",
+    "pitch": 1,
+    "mode": "speech",
+    "lines": {
+      "light-assignment": [
+        "I have the approach vectors marked. Secure the landing zone and keep the extraction lane clear; I cannot set down through a firefight."
+      ],
+      "light-deck": [
+        "Every pilot knows the sound of this ship’s engines. The deck plates tell me when the hyperdrive is running smoothly."
+      ],
+      "dark-assignment": [
+        "The exercise transports follow the same approach rules as a real gunship. Clear the marked landing area before calling extraction."
+      ],
+      "dark-deck": [
+        "The opposing-force deck is a flight simulator, but I still check every control before takeoff. Good habits survive a change of uniform."
+      ]
+    }
+  },
+  "crew-officer": {
+    "name": "Commander Varo",
+    "voice": "bm_george",
+    "pitch": 1,
+    "mode": "speech",
+    "lines": {
+      "light-assignment": [
+        "Read the objective before deploying. A secured relay or defended uplink matters more than the number of droids left standing."
+      ],
+      "light-deck": [
+        "The holotable tracks supplies, injuries and returning crews. The armoury can help, but no upgrade replaces a sound plan."
+      ],
+      "dark-assignment": [
+        "Our war-game objectives are deliberately strict. Protect the uplink, breach the route and finish the extraction; eliminating every guard is not always the task."
+      ],
+      "dark-deck": [
+        "I maintain the simulated command chain. Results stay separate from the Republic fleet’s actual campaign record."
+      ]
+    }
+  },
+  "crew-nima": {
+    "name": "Nima Sorel",
+    "voice": "af_kore",
+    "pitch": 1,
+    "mode": "speech",
+    "lines": {
+      "light-assignment": [
+        "I can keep a channel open to your team. Listen for a warning before the next reinforcement wave, and use cover when a sniper marks you."
+      ],
+      "light-deck": [
+        "Messages arrive from a dozen systems at once. I archive the voices that made it home, not just the coordinates of their missions."
+      ],
+      "dark-assignment": [
+        "The training net deliberately injects false signals. Check the map and the objective marker before following a tempting diversion."
+      ],
+      "dark-deck": [
+        "The exercise comms are isolated from the fleet. A simulated alarm never changes the real story or its saved outcomes."
+      ]
+    }
   }
 }

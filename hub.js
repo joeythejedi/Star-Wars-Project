@@ -117,6 +117,7 @@ function close() {
 $('close-dialog').onclick = close;
 $('ship-view').tabIndex = 0;
 $('ship-dialog').addEventListener('close', () => {
+  if ($('dialog-label').textContent === 'CREW / DECK BRIEFING') voices.reset(state.hero);
   $('ship-view').focus({ preventScroll: true });
 });
 $('ship-dialog').addEventListener('cancel', (event) => {
@@ -124,6 +125,7 @@ $('ship-dialog').addEventListener('cancel', (event) => {
   close();
 });
 function open(title, label = 'FLEET SERVICES') {
+  if ($('dialog-label').textContent === 'CREW / DECK BRIEFING') voices.reset(state.hero);
   keys.clear();
   $('dialog-heading').textContent = title;
   $('dialog-label').textContent = label;
@@ -612,6 +614,9 @@ function crewConversation(person) {
       topic
     );
     response.textContent = message?.text || 'No briefing available.';
+    voices.reset(state.hero);
+    if (message)
+      voices.emit('crew', { speaker: 'crew-' + person.id, pool: state.side + '-' + message.topic });
     for (const [id, control] of choices) control.setAttribute('aria-pressed', String(id === topic));
   }
   for (const topic of crewTopics) {

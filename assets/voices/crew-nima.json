@@ -1,0 +1,35 @@
+{
+  "signature": "5f968403b3b76f3bd11cea947f59888d310b4a71991825aef506d21a66682739",
+  "speaker": "crew-nima",
+  "duration": 35.63063,
+  "cues": {
+    "light-assignment": [
+      {
+        "start": 0.0,
+        "duration": 8.76662,
+        "text": "I can keep a channel open to your team. Listen for a warning before the next reinforcement wave, and use cover when a sniper marks you."
+      }
+    ],
+    "light-deck": [
+      {
+        "start": 8.98663,
+        "duration": 8.704,
+        "text": "Messages arrive from a dozen systems at once. I archive the voices that made it home, not just the coordinates of their missions."
+      }
+    ],
+    "dark-assignment": [
+      {
+        "start": 17.91062,
+        "duration": 8.59733,
+        "text": "The training net deliberately injects false signals. Check the map and the objective marker before following a tempting diversion."
+      }
+    ],
+    "dark-deck": [
+      {
+        "start": 26.72796,
+        "duration": 8.68267,
+        "text": "The exercise comms are isolated from the fleet. A simulated alarm never changes the real story or its saved outcomes."
+      }
+    ]
+  }
+}
