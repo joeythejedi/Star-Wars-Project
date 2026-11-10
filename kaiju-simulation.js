@@ -562,7 +562,7 @@ function hurt(s, amount, parryable = false) {
     parryable &&
     p.guarding &&
     p.guardAge <= s.difficulty.parry &&
-    canSaberGuard(currentHero(s))
+    canSaberGuard(currentHero(s), s.player.blasterMode)
   ) {
     s.player.invulnerable = 0.7;
     s.parries++;
@@ -575,7 +575,7 @@ function hurt(s, amount, parryable = false) {
     s.effects.push({ ...p, type: 'burst', life: 0.6, total: 0.6, color: '#8be5ff' });
     return;
   }
-  const guarded = p.guarding && parryable && canSaberGuard(currentHero(s));
+  const guarded = p.guarding && parryable && canSaberGuard(currentHero(s), s.player.blasterMode);
   activeHealth(s).quiet = 0;
   activeHealth(s).hp = Math.max(
     0,
@@ -968,7 +968,7 @@ export function stepKaiju(s, input, dt) {
   } else {
     s.interaction = null;
     if (guardPressed) p.guardAge = 0;
-    p.guarding = !!input.guard && canSaberGuard(currentHero(s));
+    p.guarding = !!input.guard && canSaberGuard(currentHero(s), s.player.blasterMode);
     let dx = input.x || 0,
       dz = input.z || 0;
     const length = Math.hypot(dx, dz);

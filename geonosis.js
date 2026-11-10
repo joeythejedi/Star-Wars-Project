@@ -1,5 +1,6 @@
 import { syncAbilityFeedback } from './hero-ability-feedback.js';
-import { hasGuardSaber } from './hero-guard.js';
+import { heroControlHints } from './hero-control-hints.js';
+import { hasGuardSaber, canSaberGuard } from './hero-guard.js';
 import { shipReturnURL } from './ship-return.js';
 import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
@@ -1786,6 +1787,7 @@ function boot({
     });
   }
   function pause() {
+    $('current-controls').textContent = heroControlHints(hero, { blasterMode: actor.blasterMode });
     if (state !== 'playing') return;
     state = 'paused';
     jumpBuffer = 0;
@@ -2122,7 +2124,8 @@ function boot({
     if (code === 'KeyE') useAbility();
     if (code === 'KeyP') resetPlayerPosition();
 
-    if (code === 'KeyT' && !keys.has('KeyF')) targeting.toggle(yaw, isSaberHero(hero));
+    if (code === 'KeyT' && !keys.has('KeyF'))
+      targeting.toggle(yaw, isSaberHero(hero) && !(hero === 'vizsla' && actor.blasterMode));
     if (code === 'KeyV' && !event.repeat) {
       shoulderSide *= -1;
       combatNotice(shoulderSide > 0 ? 'RIGHT SHOULDER' : 'LEFT SHOULDER');
@@ -2256,7 +2259,12 @@ function boot({
       requestAttack();
     }
     if (event.button === 2) {
-      if (!aiming && actor.blade && parryRecovery <= 0 && !keys.has('KeyF')) {
+      if (
+        !aiming &&
+        canSaberGuard(hero, actor.blasterMode) &&
+        parryRecovery <= 0 &&
+        !keys.has('KeyF')
+      ) {
         parryWindow = 0.22;
         parryRecovery = 0.45;
       }
@@ -2594,7 +2602,7 @@ function boot({
       }
     }
     const guarding =
-      !!actor.blade &&
+      canSaberGuard(hero, actor.blasterMode) &&
       attack <= 0.05 &&
       saber.canGuard &&
       (aiming || ward > 0) &&
@@ -4072,9 +4080,10 @@ function boot({
       $('objective').textContent = `Defeat ${heroes[bossBattle.enemy].name}`;
       $('status').textContent =
         `${currentPlanet.name} · ${difficulty.name} · No extraction required`;
-      $('prompt').textContent = isSaberHero(hero)
-        ? 'T · focus opponent · watch for recovery windows'
-        : 'Keep moving · aim for recovery windows';
+      $('prompt').textContent =
+        isSaberHero(hero) && !(hero === 'vizsla' && actor.blasterMode)
+          ? 'T · focus opponent · watch for recovery windows'
+          : 'Keep moving · aim for recovery windows';
       if (enemies.some((e) => e.duelHero) && enemies.filter((e) => e.duelHero).every((e) => e.dead))
         finish(true, 'Opponent defeated.');
       return;
@@ -4437,7 +4446,11 @@ function boot({
           }
       }
     const working = keys.has('KeyF');
-    yaw = targeting.update(dt, yaw, isSaberHero(hero) && !working);
+    yaw = targeting.update(
+      dt,
+      yaw,
+      isSaberHero(hero) && !(hero === 'vizsla' && actor.blasterMode) && !working
+    );
     if (working) attackBuffer = null;
     else if (attackBuffer) {
       attackBuffer.remaining -= dt;
@@ -4864,6 +4877,7 @@ function boot({
           : ''
       : '';
     $('hero-name').textContent = `${profile.name.toUpperCase()} · ${difficulty.name.toUpperCase()}`;
+    $('hero-name').title = heroControlHints(hero, { blasterMode: actor.blasterMode });
     $('health').value = Math.max(0, hp);
     $('health-label').textContent = `${Math.max(0, Math.ceil(hp))} HP`;
     $('resource-name').textContent = profile.force ? 'FORCE' : 'ABILITY ENERGY';
@@ -4936,6 +4950,7 @@ function boot({
   function updateDuelHUD() {
     const score = duelMatch.snapshot();
     $('hero-name').textContent = `${profile.name.toUpperCase()} · ${difficulty.name.toUpperCase()}`;
+    $('hero-name').title = heroControlHints(hero, { blasterMode: actor.blasterMode });
     $('health').value = hp;
     $('health-label').textContent = `${Math.ceil(hp)} HP`;
     $('resource-label').textContent = `${Math.ceil(energy)}%`;

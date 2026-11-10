@@ -1,3 +1,4 @@
+import { heroControlHints } from './hero-control-hints.js';
 import { observeCombatSoundSettings } from './combat-sound-settings.js';
 import { placeWorldLabel } from './hud-layout.js';
 import { shipReturnURL } from './ship-return.js';
@@ -346,6 +347,10 @@ function hud() {
   $('phase-role').textContent =
     `${heroes[currentHero(s)].name} · ${p.role === 'blaster' ? 'RANGED' : p.role.toUpperCase()} LEADS`;
   $('phase-title').textContent = p.name;
+  document.querySelector('footer .controls span').textContent = heroControlHints(currentHero(s), {
+    blasterMode: s.player.blasterMode,
+    kaiju: true,
+  });
   let tell = document.getElementById('kaiju-attack-readout');
   if (!tell) {
     tell = document.createElement('aside');

@@ -1,3 +1,4 @@
+import { canSaberGuard } from './hero-guard.js';
 import { shockwaveRadius, shockwaveHalfWidth } from './kaiju-shockwaves.js';
 import { THREE, mesh } from './frontlines-primitives.js';
 const lineMaterial = (color) =>
@@ -168,7 +169,11 @@ export function kaijuAttackReadout(s) {
     name: (h.attackName || s.attack?.name || 'attack').replaceAll('-', ' ').toUpperCase(),
     remaining,
     active,
-    counter: h.parryable ? `${dodge} · or timed saber guard` : dodge,
+    counter:
+      h.parryable &&
+      canSaberGuard(s.config?.[s.beast?.phases?.[s.phase]?.role], s.player?.blasterMode)
+        ? `${dodge} · or timed saber guard`
+        : dodge,
     progress: Math.min(1, h.age / Math.max(0.001, h.warning)),
   };
 }
