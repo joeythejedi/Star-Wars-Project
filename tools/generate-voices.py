@@ -9,6 +9,7 @@ import numpy as np
 import soundfile as sf
 from scipy.signal import butter, sosfilt
 import alien_performances
+import world_performances
 ROOT = Path(__file__).resolve().parents[1]
 BAKE_VERSION = 2
 
@@ -30,6 +31,7 @@ def build(item, model_dir, cache_dir):
     out = ROOT / 'assets/voices'
     spec = {'bakeVersion':BAKE_VERSION,'profile':profile}
     if profile.get('performance'): spec['alienVersion'] = alien_performances.VERSION
+    if profile.get('performance') == 'world-v1': spec['worldVersion'] = world_performances.VERSION
     signature = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     meta_path = out / (ident + '.json')
     if meta_path.exists() and (out / (ident + '.mp3')).exists():
@@ -55,7 +57,9 @@ def build(item, model_dir, cache_dir):
         for index, text in enumerate(lines):
             mode = profile['mode']
             nonverbal = mode in ('growl','insect','alien','grazer','small','bird') or text.startswith('[')
-            if profile.get('performance') == 'alien-v1':
+            if profile.get('performance') == 'world-v1':
+                sample = world_performances.render(ident,event,index,rng,sr)
+            elif profile.get('performance') == 'alien-v1':
                 sample = alien_performances.render(ident,event,index,rng,sr,speech)
             elif nonverbal:
                 # Original non-speech calls, not English TTS reading translated subtitles.

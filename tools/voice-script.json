@@ -3892,5 +3892,290 @@
       ]
     },
     "performance": "alien-v1"
+  },
+  "wildlife-blurrg": {
+    "name": "Blurrg",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Blurrg: startled cry.]",
+        "[Blurrg: alarm call.]"
+      ],
+      "combat": [
+        "[Blurrg: quiet contact call.]",
+        "[Blurrg: answering call.]",
+        "[Blurrg: low murmur.]",
+        "[Blurrg: distant call.]"
+      ]
+    }
+  },
+  "wildlife-peko": {
+    "name": "Peko",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Peko: startled cry.]",
+        "[Peko: alarm call.]"
+      ],
+      "combat": [
+        "[Peko: quiet contact call.]",
+        "[Peko: answering call.]",
+        "[Peko: low murmur.]",
+        "[Peko: distant call.]"
+      ]
+    }
+  },
+  "wildlife-varactyl": {
+    "name": "Varactyl",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Varactyl: startled cry.]",
+        "[Varactyl: alarm call.]"
+      ],
+      "combat": [
+        "[Varactyl: quiet contact call.]",
+        "[Varactyl: answering call.]",
+        "[Varactyl: low murmur.]",
+        "[Varactyl: distant call.]"
+      ]
+    }
+  },
+  "wildlife-wyyyschokk": {
+    "name": "Wyyyschokk",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Wyyyschokk: startled cry.]",
+        "[Wyyyschokk: alarm call.]"
+      ],
+      "combat": [
+        "[Wyyyschokk: quiet contact call.]",
+        "[Wyyyschokk: answering call.]",
+        "[Wyyyschokk: low murmur.]",
+        "[Wyyyschokk: distant call.]"
+      ]
+    }
+  },
+  "wildlife-sporewing": {
+    "name": "Sporewing",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Sporewing: startled cry.]",
+        "[Sporewing: alarm call.]"
+      ],
+      "combat": [
+        "[Sporewing: quiet contact call.]",
+        "[Sporewing: answering call.]",
+        "[Sporewing: low murmur.]",
+        "[Sporewing: distant call.]"
+      ]
+    }
+  },
+  "wildlife-bog-hopper": {
+    "name": "Bog hopper",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Bog hopper: startled cry.]",
+        "[Bog hopper: alarm call.]"
+      ],
+      "combat": [
+        "[Bog hopper: quiet contact call.]",
+        "[Bog hopper: answering call.]",
+        "[Bog hopper: low murmur.]",
+        "[Bog hopper: distant call.]"
+      ]
+    }
+  },
+  "wildlife-frost-burrower": {
+    "name": "Frost burrower",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Frost burrower: startled cry.]",
+        "[Frost burrower: alarm call.]"
+      ],
+      "combat": [
+        "[Frost burrower: quiet contact call.]",
+        "[Frost burrower: answering call.]",
+        "[Frost burrower: low murmur.]",
+        "[Frost burrower: distant call.]"
+      ]
+    }
+  },
+  "wildlife-kath-hound": {
+    "name": "Kath hound",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Kath hound: startled cry.]",
+        "[Kath hound: alarm call.]"
+      ],
+      "combat": [
+        "[Kath hound: quiet contact call.]",
+        "[Kath hound: answering call.]",
+        "[Kath hound: low murmur.]",
+        "[Kath hound: distant call.]"
+      ]
+    }
+  },
+  "wildlife-mesa-glider": {
+    "name": "Mesa glider",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Mesa glider: startled cry.]",
+        "[Mesa glider: alarm call.]"
+      ],
+      "combat": [
+        "[Mesa glider: quiet contact call.]",
+        "[Mesa glider: answering call.]",
+        "[Mesa glider: low murmur.]",
+        "[Mesa glider: distant call.]"
+      ]
+    }
+  },
+  "wildlife-scurrier": {
+    "name": "Scurrier",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Scurrier: startled cry.]",
+        "[Scurrier: alarm call.]"
+      ],
+      "combat": [
+        "[Scurrier: quiet contact call.]",
+        "[Scurrier: answering call.]",
+        "[Scurrier: low murmur.]",
+        "[Scurrier: distant call.]"
+      ]
+    }
+  },
+  "civilian-wookiee": {
+    "name": "Wookiee",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Wookiee: startled cry.]",
+        "[Wookiee: alarm call.]"
+      ],
+      "combat": [
+        "[Wookiee: quiet contact call.]",
+        "[Wookiee: answering call.]",
+        "[Wookiee: low murmur.]",
+        "[Wookiee: distant call.]"
+      ]
+    }
+  },
+  "civilian-trandoshan": {
+    "name": "Trandoshan",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Trandoshan: startled cry.]",
+        "[Trandoshan: alarm call.]"
+      ],
+      "combat": [
+        "[Trandoshan: quiet contact call.]",
+        "[Trandoshan: answering call.]",
+        "[Trandoshan: low murmur.]",
+        "[Trandoshan: distant call.]"
+      ]
+    }
+  },
+  "civilian-ithorian": {
+    "name": "Ithorian",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Ithorian: startled cry.]",
+        "[Ithorian: alarm call.]"
+      ],
+      "combat": [
+        "[Ithorian: quiet contact call.]",
+        "[Ithorian: answering call.]",
+        "[Ithorian: low murmur.]",
+        "[Ithorian: distant call.]"
+      ]
+    }
+  },
+  "civilian-rodian": {
+    "name": "Rodian",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Rodian: startled cry.]",
+        "[Rodian: alarm call.]"
+      ],
+      "combat": [
+        "[Rodian: quiet contact call.]",
+        "[Rodian: answering call.]",
+        "[Rodian: low murmur.]",
+        "[Rodian: distant call.]"
+      ]
+    }
+  },
+  "civilian-geonosian": {
+    "name": "Geonosian",
+    "voice": "am_onyx",
+    "pitch": 1,
+    "mode": "alien",
+    "performance": "world-v1",
+    "lines": {
+      "death": [
+        "[Geonosian: startled cry.]",
+        "[Geonosian: alarm call.]"
+      ],
+      "combat": [
+        "[Geonosian: quiet contact call.]",
+        "[Geonosian: answering call.]",
+        "[Geonosian: low murmur.]",
+        "[Geonosian: distant call.]"
+      ]
+    }
   }
 }

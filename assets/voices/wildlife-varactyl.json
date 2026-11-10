@@ -1,0 +1,45 @@
+{
+  "signature": "a09ddd450c6c10343286bcd030ad4cb25c18cf3b96c001bf455bae505eb6a377",
+  "speaker": "wildlife-varactyl",
+  "duration": 6.74233,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.77912,
+        "text": "[Varactyl: startled cry.]"
+      },
+      {
+        "start": 0.99913,
+        "duration": 0.68875,
+        "text": "[Varactyl: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.90787,
+        "duration": 0.99638,
+        "text": "[Varactyl: quiet contact call.]"
+      },
+      {
+        "start": 3.12425,
+        "duration": 1.02275,
+        "text": "[Varactyl: answering call.]"
+      },
+      {
+        "start": 4.367,
+        "duration": 0.90908,
+        "text": "[Varactyl: low murmur.]"
+      },
+      {
+        "start": 5.49608,
+        "duration": 1.02625,
+        "text": "[Varactyl: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

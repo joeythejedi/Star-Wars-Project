@@ -1,0 +1,45 @@
+{
+  "signature": "47edd7a5c6c115508d9d7c507a5882f58bea5cb9b97e84cdc4ee41556aa9a629",
+  "speaker": "civilian-wookiee",
+  "duration": 8.71038,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.03513,
+        "text": "[Wookiee: startled cry.]"
+      },
+      {
+        "start": 1.25513,
+        "duration": 0.95758,
+        "text": "[Wookiee: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.43271,
+        "duration": 1.18775,
+        "text": "[Wookiee: quiet contact call.]"
+      },
+      {
+        "start": 3.84046,
+        "duration": 1.44946,
+        "text": "[Wookiee: answering call.]"
+      },
+      {
+        "start": 5.50992,
+        "duration": 1.38575,
+        "text": "[Wookiee: low murmur.]"
+      },
+      {
+        "start": 7.11567,
+        "duration": 1.37471,
+        "text": "[Wookiee: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "signature": "4eec4de0b829a72b1e3305d39f0bb14af1a32f73f6ce9871530fafc6ad0cba44",
+  "speaker": "wildlife-mesa-glider",
+  "duration": 5.17933,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.48358,
+        "text": "[Mesa glider: startled cry.]"
+      },
+      {
+        "start": 0.70358,
+        "duration": 0.37746,
+        "text": "[Mesa glider: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.30104,
+        "duration": 0.73204,
+        "text": "[Mesa glider: quiet contact call.]"
+      },
+      {
+        "start": 2.25308,
+        "duration": 0.71171,
+        "text": "[Mesa glider: answering call.]"
+      },
+      {
+        "start": 3.18479,
+        "duration": 0.78612,
+        "text": "[Mesa glider: low murmur.]"
+      },
+      {
+        "start": 4.19092,
+        "duration": 0.76842,
+        "text": "[Mesa glider: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

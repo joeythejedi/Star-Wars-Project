@@ -1,0 +1,45 @@
+{
+  "signature": "71a77662307c77df428e8a4746be977fbae34274c9f16c3abfa50ae3fc1572d3",
+  "speaker": "civilian-ithorian",
+  "duration": 9.63396,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 1.11467,
+        "text": "[Ithorian: startled cry.]"
+      },
+      {
+        "start": 1.33467,
+        "duration": 1.18229,
+        "text": "[Ithorian: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.73696,
+        "duration": 1.36471,
+        "text": "[Ithorian: quiet contact call.]"
+      },
+      {
+        "start": 4.32167,
+        "duration": 1.66671,
+        "text": "[Ithorian: answering call.]"
+      },
+      {
+        "start": 6.20838,
+        "duration": 1.60608,
+        "text": "[Ithorian: low murmur.]"
+      },
+      {
+        "start": 8.03446,
+        "duration": 1.3795,
+        "text": "[Ithorian: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

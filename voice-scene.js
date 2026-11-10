@@ -21,15 +21,22 @@ export function enemyVoice(enemy) {
 export function residentVoice(resident) {
   if (resident.animal) {
     const species = (resident.species || resident.name || '').toLowerCase();
+    const specific = 'wildlife-' + species;
+    if (voiceContent[specific]) return specific;
     if (/bird|glider|mynock|manta/.test(species)) return 'wildlife-bird';
     if (/scurrier|small|porg|loth.cat/.test(species)) return 'wildlife-small';
     return 'wildlife-grazer';
   }
-  const species = resident.localSpecies || '';
+  const species = (resident.localSpecies || '').toLowerCase();
+  if (voiceContent['civilian-' + species]) return 'civilian-' + species;
   if (species === 'kaminoan') return 'civilian-kaminoan';
   if (species === 'twilek') return 'civilian-twilek';
   if (/droid/.test(species)) return 'civilian-droid';
-  if (/rodian|moncal|gungan|geonosian|ithorian|sullustan|duros|togruta/.test(species))
+  if (
+    /rodian|moncal|gungan|geonosian|ithorian|sullustan|duros|togruta|pauan|utai|quarren|lurmen|aleena|iktotchi|dug|gran|skakoan|felucian|muun|neimoidian/.test(
+      species
+    )
+  )
     return 'civilian-alien';
   return 'civilian-human';
 }

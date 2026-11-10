@@ -32,7 +32,7 @@ test('every shipped voice line has matching text, a finite in-bounds audio cue a
       });
     }
   }
-  assert.equal(total, 2436);
+  assert.equal(total, 2526);
 });
 
 test('development server serves real seekable MP3 byte ranges and rejects invalid ranges', async (t) => {

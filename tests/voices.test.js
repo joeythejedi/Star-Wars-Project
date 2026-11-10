@@ -176,7 +176,7 @@ test('enemy and background speakers respect factions and species instead of spea
   assert.equal(residentVoice({ localSpecies: 'kaminoan' }), 'civilian-kaminoan');
   assert.equal(residentVoice({ localSpecies: 'twilek' }), 'civilian-twilek');
   assert.equal(residentVoice({ animal: true, species: 'mesa glider' }), 'wildlife-bird');
-  assert.equal(residentVoice({ animal: true, species: 'scurrier' }), 'wildlife-small');
+  assert.equal(residentVoice({ animal: true, species: 'scurrier' }), 'wildlife-scurrier');
 });
 
 test('gunfire alarms only nearby visible residents and shares a bounded cooldown', () => {
@@ -194,7 +194,7 @@ test('gunfire alarms only nearby visible residents and shares a bounded cooldown
   s.alarm({}, [resident(5)]);
   assert.equal(heard.length, 1);
   assert.equal(heard[0][0], 'death');
-  assert.equal(heard[0][1].speaker, 'wildlife-small');
+  assert.equal(heard[0][1].speaker, 'wildlife-scurrier');
   assert.equal(heard[0][1].gain, 0.22);
   s.update(12, {}, [], [], true);
   s.alarm({}, [resident(5)]);
@@ -275,4 +275,17 @@ test('injury or objective feedback interrupts a long reflection without letting 
   callbacks[1]();
   advance(d, 1);
   assert.deepEqual(heard, ['mission', 'hurt', 'objective']);
+});
+
+test('authored wildlife and resident species select their own nonverbal recordings', async () => {
+  const { wildlifeAdditions } = await import('../wildlife-content.js');
+  for (const { species } of Object.values(wildlifeAdditions)) {
+    const speaker = residentVoice({ animal: true, species });
+    assert.equal(speaker, 'wildlife-' + species);
+    assert.equal(voiceContent[speaker].performance, 'world-v1');
+  }
+  for (const species of ['wookiee','trandoshan','ithorian','rodian','geonosian'])
+    assert.equal(residentVoice({ localSpecies: species }), 'civilian-' + species);
+  for (const species of ['pauan','utai','quarren','lurmen','felucian'])
+    assert.equal(residentVoice({ localSpecies: species }), 'civilian-alien');
 });

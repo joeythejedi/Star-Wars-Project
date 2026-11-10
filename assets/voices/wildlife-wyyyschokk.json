@@ -1,0 +1,45 @@
+{
+  "signature": "bdceb47c5f18df2646e2ecb46f5d661cc8202fd5c8d3936a73b8e3442b653bcd",
+  "speaker": "wildlife-wyyyschokk",
+  "duration": 6.58113,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.86687,
+        "text": "[Wyyyschokk: startled cry.]"
+      },
+      {
+        "start": 1.08688,
+        "duration": 0.802,
+        "text": "[Wyyyschokk: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.10887,
+        "duration": 0.87746,
+        "text": "[Wyyyschokk: quiet contact call.]"
+      },
+      {
+        "start": 3.20633,
+        "duration": 0.819,
+        "text": "[Wyyyschokk: answering call.]"
+      },
+      {
+        "start": 4.24533,
+        "duration": 0.96413,
+        "text": "[Wyyyschokk: low murmur.]"
+      },
+      {
+        "start": 5.42946,
+        "duration": 0.93167,
+        "text": "[Wyyyschokk: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "signature": "a961f65992e8c73d43d3050b21d739059b46c8da01dec6ce00a27221f51255b0",
+  "speaker": "wildlife-peko",
+  "duration": 6.54833,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.78317,
+        "text": "[Peko: startled cry.]"
+      },
+      {
+        "start": 1.00317,
+        "duration": 0.82412,
+        "text": "[Peko: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.04729,
+        "duration": 0.82779,
+        "text": "[Peko: quiet contact call.]"
+      },
+      {
+        "start": 3.09508,
+        "duration": 0.86821,
+        "text": "[Peko: answering call.]"
+      },
+      {
+        "start": 4.18329,
+        "duration": 1.0185,
+        "text": "[Peko: low murmur.]"
+      },
+      {
+        "start": 5.42179,
+        "duration": 0.90654,
+        "text": "[Peko: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

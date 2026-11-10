@@ -1,0 +1,45 @@
+{
+  "signature": "8ac7a43728eefb9681de974ab9ff8868e091c723f8455ca0e7dd975b63599e61",
+  "speaker": "wildlife-scurrier",
+  "duration": 6.19475,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.69371,
+        "text": "[Scurrier: startled cry.]"
+      },
+      {
+        "start": 0.91371,
+        "duration": 0.68783,
+        "text": "[Scurrier: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.82154,
+        "duration": 0.89667,
+        "text": "[Scurrier: quiet contact call.]"
+      },
+      {
+        "start": 2.93821,
+        "duration": 0.98933,
+        "text": "[Scurrier: answering call.]"
+      },
+      {
+        "start": 4.14754,
+        "duration": 0.78204,
+        "text": "[Scurrier: low murmur.]"
+      },
+      {
+        "start": 5.14958,
+        "duration": 0.82517,
+        "text": "[Scurrier: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

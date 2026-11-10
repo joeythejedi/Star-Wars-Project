@@ -1,0 +1,45 @@
+{
+  "signature": "6dcb43b73fb4b73b141a89d1b437901e081eb3b52e5e545bc88a0c821aeac73e",
+  "speaker": "wildlife-blurrg",
+  "duration": 8.32338,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.95071,
+        "text": "[Blurrg: startled cry.]"
+      },
+      {
+        "start": 1.17071,
+        "duration": 0.85483,
+        "text": "[Blurrg: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 2.24554,
+        "duration": 1.35629,
+        "text": "[Blurrg: quiet contact call.]"
+      },
+      {
+        "start": 3.82183,
+        "duration": 1.38758,
+        "text": "[Blurrg: answering call.]"
+      },
+      {
+        "start": 5.42942,
+        "duration": 1.26329,
+        "text": "[Blurrg: low murmur.]"
+      },
+      {
+        "start": 6.91271,
+        "duration": 1.19067,
+        "text": "[Blurrg: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "signature": "dc75131aa3e9fb5166635effeba9a4623c39609a15959b5b7cdba8f57e39fb2e",
+  "speaker": "wildlife-bog-hopper",
+  "duration": 5.59488,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.5185,
+        "text": "[Bog hopper: startled cry.]"
+      },
+      {
+        "start": 0.7385,
+        "duration": 0.57496,
+        "text": "[Bog hopper: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.53346,
+        "duration": 0.7665,
+        "text": "[Bog hopper: quiet contact call.]"
+      },
+      {
+        "start": 2.51996,
+        "duration": 0.84492,
+        "text": "[Bog hopper: answering call.]"
+      },
+      {
+        "start": 3.58487,
+        "duration": 0.75629,
+        "text": "[Bog hopper: low murmur.]"
+      },
+      {
+        "start": 4.56117,
+        "duration": 0.81371,
+        "text": "[Bog hopper: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

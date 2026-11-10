@@ -1,0 +1,45 @@
+{
+  "signature": "92a98ca6736da0ec93eea6b12b5ff965530543583ced7ef8ed1bae322783ef30",
+  "speaker": "wildlife-kath-hound",
+  "duration": 5.05,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.3425,
+        "text": "[Kath hound: startled cry.]"
+      },
+      {
+        "start": 0.5625,
+        "duration": 0.43504,
+        "text": "[Kath hound: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.21754,
+        "duration": 0.78587,
+        "text": "[Kath hound: quiet contact call.]"
+      },
+      {
+        "start": 2.22342,
+        "duration": 0.69521,
+        "text": "[Kath hound: answering call.]"
+      },
+      {
+        "start": 3.13863,
+        "duration": 0.73867,
+        "text": "[Kath hound: low murmur.]"
+      },
+      {
+        "start": 4.09729,
+        "duration": 0.73271,
+        "text": "[Kath hound: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}

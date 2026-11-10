@@ -1,0 +1,45 @@
+{
+  "signature": "6f41f3644a541085f5ecf01fc70afb924223c7e1edb0fca70cf04d0c06b9078b",
+  "speaker": "wildlife-frost-burrower",
+  "duration": 4.12704,
+  "cues": {
+    "death": [
+      {
+        "start": 0.0,
+        "duration": 0.28258,
+        "text": "[Frost burrower: startled cry.]"
+      },
+      {
+        "start": 0.50258,
+        "duration": 0.38262,
+        "text": "[Frost burrower: alarm call.]"
+      }
+    ],
+    "combat": [
+      {
+        "start": 1.10521,
+        "duration": 0.53892,
+        "text": "[Frost burrower: quiet contact call.]"
+      },
+      {
+        "start": 1.86413,
+        "duration": 0.496,
+        "text": "[Frost burrower: answering call.]"
+      },
+      {
+        "start": 2.58012,
+        "duration": 0.55067,
+        "text": "[Frost burrower: low murmur.]"
+      },
+      {
+        "start": 3.35079,
+        "duration": 0.55625,
+        "text": "[Frost burrower: distant call.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 1
+  }
+}
