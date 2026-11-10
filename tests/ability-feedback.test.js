@@ -47,6 +47,9 @@ test('personal suit protection follows its bearer and disappears when exhausted,
   syncAbilityFeedback(visual, { ...state, active: null });
   gfx.update(visual);
   assert.equal(gfx.root.visible, false);
+  syncAbilityFeedback(visual, { ...state, active: { reserve: 0, remaining: 6 } });
+  gfx.update(visual);
+  assert.equal(gfx.root.visible, false);
   assert.equal(state.active.reserve, 30);
   const ward = { hero: 'luminara', origin: { x: 0, y: 0, z: 0 } };
   syncAbilityFeedback(ward, state);
