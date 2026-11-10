@@ -264,6 +264,7 @@ function updateComms(state, mission) {
     mission.mode === 'duel';
 }
 const combatAudio = new CombatAudio();
+addEventListener('pagehide', () => combatAudio.dispose(), { once: true });
 const syncCombatSound = () => {
   const settings = readCombatSoundSettings();
   soundOn = preferences.sound = settings.enabled;

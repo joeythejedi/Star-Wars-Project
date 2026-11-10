@@ -1,3 +1,4 @@
+import { CombatAudio } from './combat-audio.js';
 import { syncAbilityFeedback } from './hero-ability-feedback.js';
 import { heroControlHints } from './hero-control-hints.js';
 import { hasGuardSaber, canSaberGuard } from './hero-guard.js';
@@ -327,6 +328,9 @@ function boot({
     };
   const voices = createVoiceAudio({ hero, onSettings: () => pause() });
   const sceneVoices = createSceneVoices(voices);
+  const combatSound = new CombatAudio();
+  const enemySoundWindups = new WeakMap();
+  addEventListener('pagehide', () => combatSound.dispose(), { once: true });
   const signatureVisuals = createHeroAbilityVisuals(scene);
   const abilityFeedbackLabel = document.createElement('p');
   abilityFeedbackLabel.id = 'ability-feedback';
@@ -2436,7 +2440,10 @@ function boot({
         : actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
       effects.push(createCodyRocket(scene, origin, target, life));
     },
-    explosion: (point) => effects.push(createCodyExplosion(scene, point)),
+    explosion: (point) => {
+      combatSound.play('explosion');
+      effects.push(createCodyExplosion(scene, point));
+    },
     exert: (amount) => {
       hp = Math.max(1, hp - amount);
     },
@@ -2486,6 +2493,7 @@ function boot({
     if (enemy.shield > 0) {
       enemy.shield = Math.max(0, enemy.shield - amount);
       hitTime = 0.12;
+      combatSound.play('guard');
       combatNotice(enemy.shield > 0 ? 'SHIELD HIT' : 'SHIELD DISRUPTED');
       enemy.shieldDelay = 5;
       combatPresentation.hit(enemy, true);
@@ -2512,6 +2520,7 @@ function boot({
       amount *= 0.6;
     if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000)
       amount *= 0.15;
+    combatSound.play(options.blocked ? 'guard' : 'enemy-hit');
     enemy.hp -= amount;
     if (
       !enemy.objectiveBoss &&
@@ -2641,6 +2650,7 @@ function boot({
           }
         }
       }
+      combatSound.play(perfect ? 'parry' : 'guard');
       combatNotice(perfect ? 'PERFECT PARRY' : 'GUARDED');
       pulse(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), '#65d6ff', 0.8);
       return perfect ? 'parried' : 'guarded';
@@ -2654,6 +2664,7 @@ function boot({
         : 1);
     combatStats.damageTaken += amount;
     voices.damage(Math.min(Math.max(0, hp), amount), maxHp);
+    if (amount > 0) combatSound.play('hit');
     hp -= amount;
     battleDirection.impact(0.7);
     regenDelay = regenerationDelay;
@@ -2668,6 +2679,7 @@ function boot({
   }
   function beginReload() {
     if (!meleeEquipped() && reload <= 0 && ammo < 24) {
+      combatSound.play('reload');
       reload = 1.65;
       tutorial.event('reload');
       attack = 0;
@@ -2685,6 +2697,7 @@ function boot({
     return hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
   function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8, tint = null) {
+    if (!friendly && origin.distanceTo(actor.root.position) < 35) combatSound.play('enemy-shot');
     ambient.gunfire(origin);
     sceneVoices.alarm(origin, ambient.civilians);
     pulse(origin, tint || (friendly ? '#8edcff' : '#ffb378'), 0.18);
@@ -2727,6 +2740,15 @@ function boot({
     }
     if (profile.weapon === 'ichor') {
       if (energy < 4) return;
+      combatSound.play(
+        profile.weapon === 'lightning'
+          ? 'lightning'
+          : profile.weapon === 'ichor'
+            ? 'magic'
+            : meleeEquipped()
+              ? 'saber'
+              : 'blaster'
+      );
       voices.emit('attack');
       energy -= 4;
       cooldown = profile.swing;
@@ -2751,6 +2773,15 @@ function boot({
     }
     if (profile.weapon === 'lightning') {
       if (energy < 2) return;
+      combatSound.play(
+        profile.weapon === 'lightning'
+          ? 'lightning'
+          : profile.weapon === 'ichor'
+            ? 'magic'
+            : meleeEquipped()
+              ? 'saber'
+              : 'blaster'
+      );
       voices.emit('attack');
       energy -= 2;
       cooldown = profile.swing;
@@ -2768,6 +2799,15 @@ function boot({
         currentStrike.impactAt = 0.33;
         currentStrike.guardDamage *= 1.4;
       }
+      combatSound.play(
+        profile.weapon === 'lightning'
+          ? 'lightning'
+          : profile.weapon === 'ichor'
+            ? 'magic'
+            : meleeEquipped()
+              ? 'saber'
+              : 'blaster'
+      );
       voices.emit('attack');
       actor.artHeavy = currentStrike.heavy;
       actor.artChain = currentStrike.chain;
@@ -2790,6 +2830,15 @@ function boot({
         beginReload();
         return;
       }
+      combatSound.play(
+        profile.weapon === 'lightning'
+          ? 'lightning'
+          : profile.weapon === 'ichor'
+            ? 'magic'
+            : meleeEquipped()
+              ? 'saber'
+              : 'blaster'
+      );
       voices.emit('attack');
       ammo--;
       combatStats.shots++;
@@ -2944,6 +2993,28 @@ function boot({
       combatNotice('FORCE HEAL · HEALTH ALREADY FULL');
       return;
     }
+    const abilitySound =
+      {
+        heal: 'heal',
+        shield: 'shield',
+        choke: 'force',
+        storm: 'lightning',
+        lightning: 'lightning',
+        ion: 'lightning',
+        snare: 'magic',
+        jet: 'dash',
+        dash: 'dash',
+        push: 'dash',
+        pull: 'force',
+        wave: 'force',
+        rocket: 'rocket',
+        grenade: 'reload',
+        spin: 'saber',
+        sweep: 'saber',
+        strike: 'saber',
+        saber: 'saber',
+      }[heroAbilitySpecs[hero]?.kind] || 'order';
+    combatSound.play(abilitySound);
     voices.emit('ability');
     energy -= profile.cost;
     if (hero !== 'obiwan') tutorial.event('ability');
@@ -3674,7 +3745,10 @@ function boot({
           supportCount: () => enemies.filter((e) => !e.dead && !e.duelHero).length,
           rocket: (origin, target, life, freeze) =>
             effects.push(createCodyRocket(scene, origin, target, life, freeze)),
-          explosion: (point) => effects.push(createCodyExplosion(scene, point)),
+          explosion: (point) => {
+            combatSound.play('explosion');
+            effects.push(createCodyExplosion(scene, point));
+          },
           beam: (origin, target, color) => {
             const beam = new THREE.Line(
               new THREE.BufferGeometry().setFromPoints([origin, target]),
@@ -5035,7 +5109,22 @@ function boot({
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
     previous = now;
     time += dt;
-    if (state === 'playing') update(dt);
+    combatSound.setActive(state === 'playing' && !document.hidden);
+    if (state === 'playing') {
+      update(dt);
+      for (const enemy of enemies) {
+        const windup = enemy.meleeWindup || 0;
+        if (
+          !enemy.dead &&
+          windup > 0 &&
+          !(enemySoundWindups.get(enemy) > 0) &&
+          (enemy.duelMelee || enemy.blade) &&
+          enemy.root.position.distanceTo(actor.root.position) < 24
+        )
+          combatSound.play('saber');
+        enemySoundWindups.set(enemy, windup);
+      }
+    }
     if (signatureEvent && state === 'playing' && !keys.has('KeyF')) {
       signatureEvent.elapsed += realDt;
       if (
@@ -5184,6 +5273,7 @@ function boot({
           effect.mesh.position.lerpVectors(effect.origin, effect.target, t);
           effect.mesh.position.y += Math.sin(t * Math.PI) * 4;
           if (effect.life <= 0) {
+            combatSound.play('explosion');
             pulse(effect.target, '#ffb85c', 5);
             for (const enemy of enemies)
               if (!enemy.dead && enemy.root.position.distanceTo(effect.target) < 6) {

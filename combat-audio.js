@@ -1,21 +1,47 @@
+import { readCombatSoundSettings, observeCombatSoundSettings } from './combat-sound-settings.js';
 // Original synthesized effects. No film recordings or third-party audio.
 export class CombatAudio {
   constructor() {
-    this.volume = 0.6;
+    this.volume = readCombatSoundSettings().volume;
+    this.active = true;
+    this.disposed = false;
+    this.stopSettings = observeCombatSoundSettings(() => {
+      const s = readCombatSoundSettings();
+      if (this.master) this.master.gain.value = s.enabled && this.active ? s.volume : 0;
+    });
     this.context = null;
     this.last = new Map();
+    this.noiseSeed = 0x71ab39;
+    this.visibility = () => {
+      if (globalThis.document?.hidden) this.setActive(false);
+    };
+    globalThis.document?.addEventListener?.('visibilitychange', this.visibility);
+  }
+  setActive(active) {
+    if (active === this.active || this.disposed) return;
+    this.active = active;
+    if (this.context) (active ? this.context.resume() : this.context.suspend()).catch(() => {});
+  }
+  dispose() {
+    this.disposed = true;
+    this.stopSettings();
+    globalThis.document?.removeEventListener?.('visibilitychange', this.visibility);
+    this.context?.close();
+    this.last.clear();
   }
   play(type) {
+    const settings = readCombatSoundSettings();
+    if (this.disposed || !this.active || !settings.enabled || settings.volume === 0) return;
     try {
       const c = (this.context ||= new (window.AudioContext || window.webkitAudioContext)());
-      if (c.state === 'suspended') c.resume();
+      if (c.state === 'suspended') c.resume().catch(() => {});
       if (!this.master) {
         this.master = c.createGain();
         this.master.connect(c.destination);
       }
-      this.master.gain.value = this.volume;
+      this.master.gain.value = settings.volume;
       const t = c.currentTime;
-      if (t - (this.last.get(type) || -1) < 0.055) return;
+      if (t - (this.last.get(type) ?? -1) < 0.055) return;
       this.last.set(type, t);
       const tone = (wave, from, to, duration, volume = 0.025) => {
         const o = c.createOscillator(),
@@ -33,8 +59,10 @@ export class CombatAudio {
       const noise = (duration, frequency, volume) => {
         const data = c.createBuffer(1, Math.ceil(c.sampleRate * duration), c.sampleRate),
           samples = data.getChannelData(0);
-        for (let i = 0; i < samples.length; i++)
-          samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length);
+        for (let i = 0; i < samples.length; i++) {
+          this.noiseSeed = (Math.imul(this.noiseSeed, 1664525) + 1013904223) >>> 0;
+          samples[i] = ((this.noiseSeed / 4294967296) * 2 - 1) * (1 - i / samples.length);
+        }
         const source = c.createBufferSource(),
           filter = c.createBiquadFilter(),
           g = c.createGain();
@@ -72,6 +100,24 @@ export class CombatAudio {
       } else if (type === 'order' || type === 'decode') {
         tone('sine', 500, 900, 0.14, 0.022);
         tone('triangle', 700, 1100, 0.11, 0.012);
+      } else if (type === 'heal' || type === 'shield') {
+        tone('sine', type === 'heal' ? 420 : 210, type === 'heal' ? 680 : 320, 0.32, 0.015);
+        tone('triangle', 160, 240, 0.3, 0.008);
+      } else if (type === 'rocket') {
+        noise(0.3, 2400, 0.035);
+        tone('sawtooth', 110, 340, 0.25, 0.012);
+      } else if (type === 'force') {
+        noise(0.22, 800, 0.025);
+        tone('sine', 85, 55, 0.25, 0.02);
+      } else if (type === 'reload') {
+        noise(0.07, 2600, 0.012);
+        tone('triangle', 380, 160, 0.09, 0.012);
+      } else if (type === 'magic') {
+        noise(0.2, 3400, 0.023);
+        tone('sine', 390, 120, 0.25, 0.018);
+      } else if (type === 'guard') {
+        noise(0.05, 3200, 0.02);
+        tone('triangle', 630, 280, 0.08, 0.02);
       } else if (type === 'dash') {
         noise(0.12, 1300, 0.025);
       } else {
