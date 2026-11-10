@@ -1,111 +1,115 @@
 {
-  "signature": "69b1e1979bc5bc9df266e2c617b41b46224afa7a408c0009a304b61d21cef89e",
+  "signature": "4ce408f3c262174416585cbdd6939622c063958a41326e6e276920cbfffeecd6",
   "speaker": "enemy-geonosian",
-  "duration": 20.71967,
+  "duration": 20.92433,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.01442,
+        "duration": 0.35962,
         "text": "[Broken chitter.]"
       },
       {
-        "start": 1.23442,
-        "duration": 1.07367,
+        "start": 0.57962,
+        "duration": 0.30783,
         "text": "[Pained rasp.]"
       },
       {
-        "start": 2.52808,
-        "duration": 0.793,
+        "start": 1.10746,
+        "duration": 0.71642,
         "text": "[Fading trill.]"
       },
       {
-        "start": 3.54108,
-        "duration": 1.10888,
+        "start": 2.04387,
+        "duration": 0.63008,
         "text": "[Sharp cry.]"
       },
       {
-        "start": 4.86996,
-        "duration": 1.092,
+        "start": 2.89396,
+        "duration": 0.36542,
         "text": "[Strained click.]"
       },
       {
-        "start": 6.18196,
-        "duration": 0.58504,
+        "start": 3.47938,
+        "duration": 0.28346,
         "text": "[Final hiss.]"
       },
       {
-        "start": 6.987,
-        "duration": 0.4735,
+        "start": 3.98283,
+        "duration": 0.39554,
         "text": "[Ragged buzz.]"
       },
       {
-        "start": 7.6805,
-        "duration": 0.5365,
+        "start": 4.59837,
+        "duration": 0.34008,
         "text": "[Weak call.]"
       },
       {
-        "start": 8.437,
-        "duration": 0.87862,
+        "start": 5.15846,
+        "duration": 0.4075,
         "text": "[Dying chirr.]"
       },
       {
-        "start": 9.53562,
-        "duration": 0.96279,
+        "start": 5.78596,
+        "duration": 0.30538,
         "text": "[Last flutter.]"
       }
     ],
     "combat": [
       {
-        "start": 10.71842,
-        "duration": 0.83975,
+        "start": 6.31133,
+        "duration": 1.41375,
         "text": "[Warning clicks.]"
       },
       {
-        "start": 11.77817,
-        "duration": 0.46654,
+        "start": 7.94508,
+        "duration": 0.9525,
         "text": "[Battle chitter.]"
       },
       {
-        "start": 12.46471,
-        "duration": 0.81654,
+        "start": 9.11758,
+        "duration": 1.00513,
         "text": "[Rallying trill.]"
       },
       {
-        "start": 13.50125,
-        "duration": 0.80188,
+        "start": 10.34271,
+        "duration": 1.39079,
         "text": "[Sharp challenge.]"
       },
       {
-        "start": 14.52313,
-        "duration": 0.97167,
+        "start": 11.9535,
+        "duration": 1.24317,
         "text": "[Agitated buzz.]"
       },
       {
-        "start": 15.71479,
-        "duration": 0.54171,
+        "start": 13.41667,
+        "duration": 1.55867,
         "text": "[Threatening hiss.]"
       },
       {
-        "start": 16.4765,
-        "duration": 0.56429,
+        "start": 15.19533,
+        "duration": 1.63613,
         "text": "[Alarm chirr.]"
       },
       {
-        "start": 17.26079,
-        "duration": 0.85796,
+        "start": 17.05146,
+        "duration": 1.26146,
         "text": "[Defiant call.]"
       },
       {
-        "start": 18.33875,
-        "duration": 1.13417,
+        "start": 18.53292,
+        "duration": 0.95404,
         "text": "[Urgent clicks.]"
       },
       {
-        "start": 19.69292,
-        "duration": 0.80675,
+        "start": 19.70696,
+        "duration": 0.99738,
         "text": "[Searching trill.]"
       }
     ]
+  },
+  "performance": {
+    "style": "alien-v1",
+    "version": 1
   }
 }

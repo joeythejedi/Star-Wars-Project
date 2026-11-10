@@ -1,71 +1,75 @@
 {
-  "signature": "260025b70c01070ce888eec5101668ac3f1503f6720b80f54c8e41eb7764ee57",
+  "signature": "873ab6474e1388ca015d836ea0c0878c18e471d8d33f5b1e020d1ff2a0471ecb",
   "speaker": "civilian-alien",
-  "duration": 13.40658,
+  "duration": 15.04842,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.0565,
+        "duration": 0.36412,
         "text": "[Frightened call.]"
       },
       {
-        "start": 1.2765,
-        "duration": 0.92842,
+        "start": 0.58413,
+        "duration": 0.64833,
         "text": "[Sharp cry.]"
       }
     ],
     "combat": [
       {
-        "start": 2.42492,
-        "duration": 0.84075,
+        "start": 1.45246,
+        "duration": 1.07838,
         "text": "[Quiet conversation.]"
       },
       {
-        "start": 3.48567,
-        "duration": 0.84321,
+        "start": 2.75083,
+        "duration": 0.94158,
         "text": "[Worried murmur.]"
       },
       {
-        "start": 4.54887,
-        "duration": 0.58875,
+        "start": 3.91242,
+        "duration": 1.59908,
         "text": "[Warning call.]"
       },
       {
-        "start": 5.35762,
-        "duration": 1.04525,
+        "start": 5.7315,
+        "duration": 1.02004,
         "text": "[Relieved sigh.]"
       },
       {
-        "start": 6.62287,
-        "duration": 1.17496,
+        "start": 6.97154,
+        "duration": 1.76113,
         "text": "[Soft greeting.]"
       },
       {
-        "start": 8.01783,
-        "duration": 0.78246,
+        "start": 8.95267,
+        "duration": 1.09796,
         "text": "[Alarmed cry.]"
       },
       {
-        "start": 9.02029,
-        "duration": 0.72308,
+        "start": 10.27063,
+        "duration": 0.96579,
         "text": "[Call to a friend.]"
       },
       {
-        "start": 9.96337,
-        "duration": 0.94254,
+        "start": 11.45642,
+        "duration": 1.02879,
         "text": "[Quiet reassurance.]"
       },
       {
-        "start": 11.12592,
-        "duration": 0.82204,
+        "start": 12.70521,
+        "duration": 0.95413,
         "text": "[Urgent warning.]"
       },
       {
-        "start": 12.16796,
-        "duration": 1.01862,
+        "start": 13.87933,
+        "duration": 0.94908,
         "text": "[Searching call.]"
       }
     ]
+  },
+  "performance": {
+    "style": "alien-v1",
+    "version": 1
   }
 }

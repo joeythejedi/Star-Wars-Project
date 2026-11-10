@@ -24,3 +24,9 @@ Downloaded model checksums (SHA-256):
 beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a  kokoro-v1.0.onnx
 bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  voices-v1.0.bin
 ```
+
+## Alien performance revision
+
+Embo, Poggle, Tarfful, Geonosian warriors and background alien residents use `tools/alien_performances.py` version 1. Embo uses newly generated stock Kokoro syllables, shaped into a restrained low vocal register with breath and saturation. These syllables are invented dialogue, not canonical Kyuzo or an actor imitation. Poggle/warriors use different pitched formants and individual resonant clicks; Tarfful layers irregular chest rumble, vowel changes and breath; civilian calls use softer formant phrases. Pain/exertion calls are shorter than conversational phrases. Translated/descriptive captions are unchanged. No film or animal recordings are used.
+
+Rebuild just these sprites with `--speakers embo poggle tarfful enemy-geonosian civilian-alien`. The performance revision participates in each sprite signature, so audio and byte-range URLs refresh together. The other voices and wildlife retain their existing sources. Offline construction checks: `python tools/test_alien_performances.py` with the voice-generation environment.

@@ -79,3 +79,21 @@ test('development server serves real seekable MP3 byte ranges and rejects invali
   assert.equal((await head.arrayBuffer()).byteLength, 0);
   assert.equal(Number(head.headers.get('content-length')), bytes.length);
 });
+
+test('upgraded alien sprites retain non-English captions and short reactions with revisioned audio', () => {
+  for (const id of ['embo', 'poggle', 'tarfful', 'enemy-geonosian', 'civilian-alien']) {
+    const profile = voiceContent[id];
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'assets/voices', id + '.json')));
+    assert.equal(profile.performance, 'alien-v1');
+    assert.deepEqual(data.performance, { style: 'alien-v1', version: 1 });
+    assert(
+      Object.values(profile.lines)
+        .flat()
+        .every((line) => line.startsWith('['))
+    );
+    const reactions = data.cues.hurt || data.cues.death;
+    const speech = data.cues.mission || data.cues.combat;
+    const mean = (cues) => cues.reduce((n, cue) => n + cue.duration, 0) / cues.length;
+    assert(mean(reactions) < mean(speech), id + ' reactions are shorter than conversation');
+  }
+});

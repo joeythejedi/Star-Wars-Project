@@ -1637,7 +1637,8 @@
       ]
     },
     "name": "poggle",
-    "mode": "insect"
+    "mode": "insect",
+    "performance": "alien-v1"
   },
   "tarfful": {
     "voice": "am_fenrir",
@@ -1719,7 +1720,8 @@
       ]
     },
     "name": "tarfful",
-    "mode": "growl"
+    "mode": "growl",
+    "performance": "alien-v1"
   },
   "vader": {
     "voice": "bm_george",
@@ -2047,7 +2049,8 @@
       ]
     },
     "name": "embo",
-    "mode": "alien"
+    "mode": "alien",
+    "performance": "alien-v1"
   },
   "cadbane": {
     "voice": "am_echo",
@@ -3736,7 +3739,8 @@
         "[Urgent warning.]",
         "[Searching call.]"
       ]
-    }
+    },
+    "performance": "alien-v1"
   },
   "civilian-droid": {
     "name": "Service droid",
@@ -3849,6 +3853,7 @@
         "[Urgent clicks.]",
         "[Searching trill.]"
       ]
-    }
+    },
+    "performance": "alien-v1"
   }
 }

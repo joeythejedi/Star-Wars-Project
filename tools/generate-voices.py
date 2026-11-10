@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import soundfile as sf
 from scipy.signal import butter, sosfilt
+import alien_performances
 ROOT = Path(__file__).resolve().parents[1]
 BAKE_VERSION = 2
 
@@ -27,13 +28,24 @@ def get_kokoro(model_dir):
 def build(item, model_dir, cache_dir):
     ident, profile = item
     out = ROOT / 'assets/voices'
-    signature = hashlib.sha256(json.dumps({'bakeVersion':BAKE_VERSION,'profile':profile}, sort_keys=True).encode()).hexdigest()
+    spec = {'bakeVersion':BAKE_VERSION,'profile':profile}
+    if profile.get('performance'): spec['alienVersion'] = alien_performances.VERSION
+    signature = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     meta_path = out / (ident + '.json')
     if meta_path.exists() and (out / (ident + '.mp3')).exists():
         old = json.loads(meta_path.read_text())
         if old.get('signature') == signature:
             return ident, 'cached'
     sr = 24000
+    def speech(text, voice):
+        key = hashlib.sha256((voice+'|'+text).encode()).hexdigest()
+        cached = Path(cache_dir)/(key+'.wav')
+        if cached.exists():
+            return sf.read(cached)[0]
+        sample,_ = get_kokoro(model_dir).create(text,voice=voice,speed=.98,lang='en-gb' if voice.startswith('b') else 'en-us')
+        tmp = cached.with_suffix('.'+str(os.getpid())+'.wav')
+        sf.write(tmp,sample,sr,subtype='PCM_16');tmp.replace(cached)
+        return sample
     cursor = 0
     parts = []
     cues = {}
@@ -43,7 +55,9 @@ def build(item, model_dir, cache_dir):
         for index, text in enumerate(lines):
             mode = profile['mode']
             nonverbal = mode in ('growl','insect','alien','grazer','small','bird') or text.startswith('[')
-            if nonverbal:
+            if profile.get('performance') == 'alien-v1':
+                sample = alien_performances.render(ident,event,index,rng,sr,speech)
+            elif nonverbal:
                 # Original non-speech calls, not English TTS reading translated subtitles.
                 vocal_mode = mode if mode in ('growl','insect','alien','grazer','small','bird') else 'breath'
                 length = float(rng.uniform(.45, 1.25))
@@ -86,14 +100,19 @@ def build(item, model_dir, cache_dir):
         mp3=out/(ident+'.tmp.mp3')
         subprocess.run(['ffmpeg','-y','-v','error','-i',wav.name,'-c:a','libmp3lame','-b:a','64k',str(mp3)],check=True)
         mp3.replace(out/(ident+'.mp3'))
-    meta_path.write_text(json.dumps({'signature':signature,'speaker':ident,'duration':round(cursor/sr,5),'cues':cues},ensure_ascii=False,indent=2)+'\n')
+    meta = {'signature':signature,'speaker':ident,'duration':round(cursor/sr,5),'cues':cues}
+    if profile.get('performance'): meta['performance'] = {'style':profile['performance'],'version':alien_performances.VERSION}
+    meta_path.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
     return ident, round(cursor/sr,1)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser();parser.add_argument('--model-dir',required=True);parser.add_argument('--workers',type=int,default=4);parser.add_argument('--cache',default=str(Path.home()/'.cache/outer-rim-voices'))
+    parser.add_argument('--speakers',nargs='+',help='Rebuild only these speaker IDs')
     args=parser.parse_args();Path(args.cache).mkdir(parents=True,exist_ok=True)
     data=json.loads((ROOT/'tools/voice-script.json').read_text())
     (ROOT/'voice-content.js').write_text('// Original game dialogue; generated stock voices, not television actor recordings.\nexport const voiceContent = '+json.dumps(data,ensure_ascii=False,indent=2)+';\n')
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as executor:
-        futures=[executor.submit(build,item,args.model_dir,args.cache) for item in data.items()]
+        selected = {key:value for key,value in data.items() if not args.speakers or key in args.speakers}
+        if args.speakers and set(args.speakers)-set(selected): raise ValueError('Unknown speaker ID')
+        futures=[executor.submit(build,item,args.model_dir,args.cache) for item in selected.items()]
         for f in concurrent.futures.as_completed(futures): print(*f.result(),flush=True)

@@ -1139,6 +1139,7 @@ export const voiceContent = {
     },
     name: 'poggle',
     mode: 'insect',
+    performance: 'alien-v1',
   },
   tarfful: {
     voice: 'am_fenrir',
@@ -1196,6 +1197,7 @@ export const voiceContent = {
     },
     name: 'tarfful',
     mode: 'growl',
+    performance: 'alien-v1',
   },
   vader: {
     voice: 'bm_george',
@@ -1424,6 +1426,7 @@ export const voiceContent = {
     },
     name: 'embo',
     mode: 'alien',
+    performance: 'alien-v1',
   },
   cadbane: {
     voice: 'am_echo',
@@ -2726,6 +2729,7 @@ export const voiceContent = {
         '[Searching call.]',
       ],
     },
+    performance: 'alien-v1',
   },
   'civilian-droid': {
     name: 'Service droid',
@@ -2827,5 +2831,6 @@ export const voiceContent = {
         '[Searching trill.]',
       ],
     },
+    performance: 'alien-v1',
   },
 };
