@@ -1,5 +1,9 @@
 import { CombatAudio } from './combat-audio.js';
-import { syncAbilityFeedback, placeAbilityVisual } from './hero-ability-feedback.js';
+import {
+  syncAbilityFeedback,
+  placeAbilityVisual,
+  recordAbilityOutcome,
+} from './hero-ability-feedback.js';
 import { heroControlHints } from './hero-control-hints.js';
 import { hasGuardSaber, canSaberGuard } from './hero-guard.js';
 import { shipReturnURL } from './ship-return.js';
@@ -2410,6 +2414,7 @@ function boot({
   }
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
   const cloneWarsAbilities = createCloneWarsAbilities({
+    feedback: (result) => recordAbilityOutcome(signatureEvent, result),
     swapWeapon: () => {
       saberPending = false;
       attackBuffer = null;
@@ -3087,6 +3092,11 @@ function boot({
         hits++;
       }
       if (hits) actor.chokeUntil = time + 3;
+      if (!hits)
+        recordAbilityOutcome(signatureEvent, {
+          success: false,
+          reason: 'NO VISIBLE ENEMY IN CHOKE RANGE',
+        });
       combatNotice(`FORCE CHOKE · ${hits} TARGETS${hits ? '' : ' · AIM AT VISIBLE ENEMIES'}`);
       return;
     }

@@ -70,7 +70,13 @@ export function createReinforcementAbilities(api) {
         );
       }
       if (id === 'saesee') {
-        for (const e of cone(20).slice(0, 3)) {
+        const targets = cone(20).slice(0, 3);
+        api.feedback?.({
+          success: targets.length > 0,
+          target: targets[0]?.root.position,
+          reason: 'NO CLEAR TARGET',
+        });
+        for (const e of targets) {
           if (isBoss(e)) hit(e, 55);
           else e.cooldown = Math.max(e.cooldown || 0, 4);
           api.pulse(e.root.position.clone(), '#a9e8ac', 1.5);
@@ -79,7 +85,12 @@ export function createReinforcementAbilities(api) {
       }
       if (id === 'wolffe') {
         marked = cone(24)[0] || null;
-        buff = { id, time: 7 };
+        buff = marked ? { id, time: 7 } : null;
+        api.feedback?.({
+          success: !!marked,
+          target: marked?.root.position,
+          reason: 'NO CLEAR TARGET',
+        });
         if (marked) api.pulse(marked.root.position.clone(), '#c5d8e6', 2);
         api.notice(
           marked
@@ -88,21 +99,25 @@ export function createReinforcementAbilities(api) {
         );
       }
       if (id === 'echo') {
-        cone(18)
-          .slice(0, 3)
-          .forEach((e, i) => {
-            e.shield = 0;
-            e.shieldDelay = 5;
-            hit(
-              e,
-              [85, 60, 35][i],
-              !(e.variant || e.kind || '').startsWith('clone-') &&
-                /droid|heavy|commando|repair|spider|droideka|boss-vault/.test(e.variant || e.kind)
-                ? 1.2
-                : 0
-            );
-            api.pulse(e.root.position.clone(), '#93d9ed', 1.7);
-          });
+        const targets = cone(18).slice(0, 3);
+        api.feedback?.({
+          success: targets.length > 0,
+          target: targets[0]?.root.position,
+          reason: 'NO CLEAR OVERLOAD TARGET',
+        });
+        targets.forEach((e, i) => {
+          e.shield = 0;
+          e.shieldDelay = 5;
+          hit(
+            e,
+            [85, 60, 35][i],
+            !(e.variant || e.kind || '').startsWith('clone-') &&
+              /droid|heavy|commando|repair|spider|droideka|boss-vault/.test(e.variant || e.kind)
+              ? 1.2
+              : 0
+          );
+          api.pulse(e.root.position.clone(), '#93d9ed', 1.7);
+        });
         api.notice('REMOTE OVERLOAD · SHIELDS DISABLED');
       }
       if (id === 'krell') {
@@ -126,9 +141,14 @@ export function createReinforcementAbilities(api) {
         const origin = p().clone().add(api.forward().multiplyScalar(10));
         if (api.clear(p(), origin)) {
           beacon = { origin, time: 5, clock: 0 };
+          api.feedback?.({ success: true, target: origin });
           api.pulse(origin, '#e1bf78', 4);
           api.notice('RESONANCE BEACON · FIVE-SECOND SONIC FIELD');
-        } else api.notice('RESONANCE BEACON · PLACEMENT BLOCKED BY COVER');
+        } else {
+          beacon = null;
+          api.feedback?.({ success: false, reason: 'PLACEMENT BLOCKED BY COVER' });
+          api.notice('RESONANCE BEACON · PLACEMENT BLOCKED BY COVER');
+        }
       }
       return true;
     },

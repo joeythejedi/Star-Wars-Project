@@ -67,6 +67,19 @@ export function createHeroAbilityVisuals(scene) {
       if (disposed) return;
       root.visible = !!visual && visual.elapsed < visual.duration;
       if (!root.visible) return;
+      if (visual.outcome === 'miss') {
+        root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
+        dome.visible = core.visible = bolts.visible = prop.visible = false;
+        particles.forEach((p) => (p.visible = false));
+        energy.color.set('#ffbc69');
+        energy.opacity = 0.45 * (1 - visual.elapsed / visual.duration);
+        rings.forEach((ring, i) => {
+          ring.visible = i === 0;
+          ring.position.set(0, 0.1, 0);
+          ring.scale.setScalar(0.4 + visual.elapsed * 0.5);
+        });
+        return;
+      }
       if (visual.projectileOwned || (visual.hero === 'tambor' && visual.protection === false)) {
         root.visible = false;
         return;

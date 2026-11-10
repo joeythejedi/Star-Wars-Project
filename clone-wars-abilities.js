@@ -39,6 +39,7 @@ export function createCloneWarsAbilities(api) {
         .sort((a, b) => a.root.position.distanceTo(origin) - b.root.position.distanceTo(origin));
     if (id === 'mace') {
       const e = forward(14)[0];
+      api.feedback?.({ success: !!e, target: e?.root.position, reason: 'NO CLEAR TARGET' });
       if (e) {
         e.shield = 0;
         e.guardBroken = Math.max(e.guardBroken || 0, 2.8);
@@ -69,6 +70,11 @@ export function createCloneWarsAbilities(api) {
       strikes = forward(22)
         .slice(0, 3)
         .map((e) => ({ origin: e.root.position.clone(), time: 1.2 }));
+      api.feedback?.({
+        success: strikes.length > 0,
+        target: strikes[0]?.origin,
+        reason: 'NO CLEAR DESIGNATION',
+      });
       for (const s of strikes) {
         api.pulse(s.origin, '#ffae58', 2.5);
         api.rocket?.(s.origin.clone(), 1.2);
@@ -81,6 +87,7 @@ export function createCloneWarsAbilities(api) {
       );
     } else if (id === 'aurra') {
       const e = forward(35)[0];
+      api.feedback?.({ success: !!e, target: e?.root.position, reason: 'NO CLEAR SHOT' });
       if (e) {
         hit(e, 170, 0.6);
         api.pulse(e.root.position.clone(), c.color, 1.2);

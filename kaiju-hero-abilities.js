@@ -1,4 +1,4 @@
-import { syncAbilityFeedback } from './hero-ability-feedback.js';
+import { syncAbilityFeedback, recordAbilityOutcome } from './hero-ability-feedback.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
 import { heroes } from './frontlines-heroes.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -78,6 +78,8 @@ export function castKaijuHero(s, id, health, api) {
   }
   if (id === 'grievous') p.shot = 0;
   const outcome = kaijuAbilityOutcome(s, a, api);
+  if (['mark', 'premonition'].includes(a.kind))
+    recordAbilityOutcome(s.abilityVisual, { success: !!aim, target: aim, reason: outcome });
   if (!spec.delay && (spec.damage || spec.stun)) damage(s, a, api);
   if (spec.volleys > 1 && !spec.delay) {
     a.shots--;

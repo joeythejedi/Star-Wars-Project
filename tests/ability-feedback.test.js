@@ -1,6 +1,11 @@
+import { createCloneWarsAbilities } from '../clone-wars-abilities.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { syncAbilityFeedback, placeAbilityVisual } from '../hero-ability-feedback.js';
+import {
+  syncAbilityFeedback,
+  placeAbilityVisual,
+  recordAbilityOutcome,
+} from '../hero-ability-feedback.js';
 import { createHeroAbilityVisuals } from '../hero-ability-visuals.js';
 import { THREE } from '../frontlines-primitives.js';
 test('renewal presentation follows actual healing conditions without changing gameplay values', () => {
@@ -67,4 +72,36 @@ test('beacon visuals use the actual placed field and never paint a successful fi
   const blocked = { hero: 'poggle', origin: { x: 0, y: 0, z: 0 }, duration: 5 };
   placeAbilityVisual(blocked, null);
   assert.equal(blocked.duration, 0);
+});
+
+test('missed or blocked casts render an amber fizzle instead of a successful ability field', () => {
+  const visual = { hero: 'poggle', origin: { x: 0, y: 0, z: 0 }, duration: 5, elapsed: 0.2 };
+  recordAbilityOutcome(visual, { success: false, reason: 'PLACEMENT BLOCKED BY COVER' });
+  placeAbilityVisual(visual, null);
+  assert.equal(syncAbilityFeedback(visual, {}), 'PLACEMENT BLOCKED BY COVER');
+  const gfx = createHeroAbilityVisuals(new THREE.Scene());
+  gfx.update(visual);
+  assert(gfx.root.visible);
+  assert(
+    gfx.root.children.filter((m) => m.geometry?.type === 'SphereGeometry').every((m) => !m.visible)
+  );
+  assert.equal(visual.outcome, 'miss');
+  gfx.dispose();
+});
+
+test('target feedback is emitted for the actual cast and is not overwritten by unrelated effect updates', () => {
+  const received = [];
+  const controller = createCloneWarsAbilities({
+    actor: () => ({ root: { position: new THREE.Vector3() } }),
+    enemies: () => [],
+    yaw: () => 0,
+    clear: () => true,
+    notice: () => {},
+    feedback: (r) => received.push(r),
+  });
+  controller.activate('mace');
+  assert.equal(received.length, 1);
+  assert.equal(received[0].reason, 'NO CLEAR TARGET');
+  for (let i = 0; i < 10; i++) controller.update(0.05, false, false);
+  assert.equal(received.length, 1);
 });

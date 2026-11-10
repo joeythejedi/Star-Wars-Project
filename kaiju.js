@@ -413,7 +413,7 @@ function hud() {
         ? `E · Swap · ${s.player.blasterMode ? 'BLASTER' : 'DARKSABER'}`
         : `E · ${technique.name}`;
     $(`ability-label-${role}`).title = technique.description;
-    const active = role === p.role ? s.heroAbility : null;
+    const active = role === p.role && s.abilityVisual?.outcome !== 'miss' ? s.heroAbility : null;
     const activeTime = active
       ? active.duration || active.tick
         ? active.remaining

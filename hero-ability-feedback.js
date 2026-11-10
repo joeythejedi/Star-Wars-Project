@@ -3,6 +3,7 @@ import { heroAbilitySpecs } from './kaiju-abilities.js';
 // Presentation consumes actual ability state; it never restores HP or changes protection.
 export function syncAbilityFeedback(visual, { position, active, hp, maxHp, moving, working }) {
   if (!visual) return '';
+  if (visual.outcome === 'miss') return visual.reason || 'NO CLEAR TARGET';
   const spec = heroAbilitySpecs[visual.hero];
   if (visual.hero === 'tambor') {
     visual.origin = { x: position.x, y: position.y, z: position.z };
@@ -24,10 +25,21 @@ export function syncAbilityFeedback(visual, { position, active, hp, maxHp, movin
 }
 
 export function placeAbilityVisual(visual, active) {
-  if (!visual || visual.hero !== 'poggle') return;
+  if (!visual || visual.hero !== 'poggle' || visual.outcome === 'miss') return;
   if (!active?.origin || active.hero !== 'poggle') {
     visual.duration = 0;
     return;
   }
   visual.origin = { x: active.origin.x, y: active.origin.y, z: active.origin.z };
+}
+
+export function recordAbilityOutcome(visual, result) {
+  if (!visual) return;
+  visual.outcome = result.success ? 'success' : 'miss';
+  if (result.target) visual.target = { x: result.target.x, y: result.target.y, z: result.target.z };
+  if (!result.success) {
+    visual.reason = result.reason || 'NO CLEAR TARGET';
+    visual.duration = 1.6;
+    visual.projectileOwned = false;
+  }
 }
