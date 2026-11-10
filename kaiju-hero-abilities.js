@@ -77,41 +77,59 @@ export function castKaijuHero(s, id, health, api) {
     p.z += forward.z * 4.2;
   }
   if (id === 'grievous') p.shot = 0;
+  const outcome = kaijuAbilityOutcome(s, a, api);
   if (!spec.delay && (spec.damage || spec.stun)) damage(s, a, api);
   if (spec.volleys > 1 && !spec.delay) {
     a.shots--;
     a.pending = spec.interval;
     a.remaining = Math.max(a.remaining, spec.interval * spec.volleys + 0.1);
   }
-  api.notice(
-    s,
-    `${heroes[id].ability.toUpperCase()}${id === 'vizsla' ? (p.blasterMode ? ' · BLASTER EQUIPPED' : ' · DARKSABER EQUIPPED') : ''}`
-  );
+  if (s.phase === a.phase && s.status === 'playing')
+    api.notice(
+      s,
+      `${heroes[id].ability.toUpperCase()}${id === 'vizsla' ? (p.blasterMode ? ' · BLASTER EQUIPPED' : ' · DARKSABER EQUIPPED') : outcome ? ' · ' + outcome : ''}`
+    );
   return true;
 }
-function damage(s, a, api) {
+export function abilityTargetInReach(s, a, t) {
   const center = a.delay ? a.target : a.origin;
   const radius = a.radius || a.range || 8;
   const area = !!a.radius;
-  function eligible(t) {
-    if (a.delay)
-      return (
-        Math.hypot(t.x - a.target.x, t.z - a.target.z, (t.y || 1) - (a.target.y || 1)) <=
-        (a.radius || 2) + (t.radius || 0)
-      );
-    if (area)
-      return (
-        Math.hypot(t.x - center.x, t.z - center.z, (t.y || 1) - center.y) <=
-        radius + (t.radius || 0)
-      );
-    const dx = t.x - s.player.x,
-      dz = t.z - s.player.z,
-      d = Math.hypot(dx, dz);
+  if (a.delay)
     return (
-      d <= radius &&
-      (d < 0.1 || (Math.sin(s.player.yaw) * dx + Math.cos(s.player.yaw) * dz) / d > 0.45)
+      Math.hypot(t.x - a.target.x, t.z - a.target.z, (t.y || 1) - (a.target.y || 1)) <=
+      (a.radius || 2) + (t.radius || 0)
     );
-  }
+  if (area)
+    return (
+      Math.hypot(t.x - center.x, t.z - center.z, (t.y || 1) - center.y) <= radius + (t.radius || 0)
+    );
+  const dx = t.x - s.player.x,
+    dz = t.z - s.player.z,
+    d = Math.hypot(dx, dz);
+  return (
+    d <= radius &&
+    (d < 0.1 || (Math.sin(s.player.yaw) * dx + Math.cos(s.player.yaw) * dz) / d > 0.45)
+  );
+}
+export function kaijuAbilityOutcome(s, a, api) {
+  if (!(a.damage > 0 || a.tick > 0 || ['mark', 'premonition'].includes(a.kind))) return '';
+  const weak = api.weak(s);
+  if (s.minions.some((m) => m.warning <= 0 && abilityTargetInReach(s, a, m)))
+    return 'MINIONS IN REACH';
+  if (api.exposed(s) && abilityTargetInReach(s, a, weak))
+    return a.delay ? 'TARGET LOCKED' : 'WEAK POINT IN REACH';
+  if (!api.exposed(s))
+    return s.completed < s.beast.phases[s.phase].count
+      ? 'ARMOUR CLOSED · COMPLETE THE PHASE COUNTERS'
+      : 'ARMOUR CLOSED · WAIT FOR ATTACK RECOVERY';
+  const distance = Math.hypot(weak.x - s.player.x, weak.z - s.player.z);
+  return distance > (a.radius || a.range || 8) || !!a.radius
+    ? 'OUT OF REACH · MOVE CLOSER OR USE PRIMARY FIRE'
+    : 'FACE THE EXPOSED WEAK POINT';
+}
+function damage(s, a, api) {
+  const eligible = (t) => abilityTargetInReach(s, a, t);
   for (const m of [...s.minions])
     if (m.warning <= 0 && eligible(m)) {
       api.hit(s, m.id, a.damage || 0);
@@ -178,7 +196,10 @@ export function updateKaijuHero(s, health, dt, input, api) {
     a.pending -= dt;
     if (a.pending <= 0) {
       if (a.payloads?.[a.payloadIndex]) a.target = a.payloads[a.payloadIndex++];
+      const outcome = kaijuAbilityOutcome(s, a, api);
       damage(s, a, api);
+      if (outcome && s.phase === a.phase && s.status === 'playing')
+        api.notice(s, `${heroes[a.hero].ability.toUpperCase()} · ${outcome}`);
       if (['rocket', 'grenade'].includes(a.kind))
         s.effects.push({
           ...a.target,
