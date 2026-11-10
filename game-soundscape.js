@@ -6,7 +6,13 @@ export const soundtrackFiles = {
   explore: 'tension',
   combat: 'battle',
   cinematic: 'flight',
+  clashRise: 'clash-rise',
+  clashFinale: 'clash-finale',
+  victory: 'victory',
+  defeat: 'defeat',
 };
+const outcomeTracks = new Set(['victory', 'defeat']);
+const directedTrack = (id) => id.startsWith('clash-') || outcomeTracks.has(id);
 const clamp = (n) => Math.max(0, Math.min(1, n));
 // Hold battle/exploration changes long enough to avoid musical flapping at an enemy's range edge.
 export function createMusicSelector() {
@@ -27,6 +33,8 @@ export function createMusicSelector() {
         current === 'flight' ||
         target === 'custom' ||
         current === 'custom' ||
+        directedTrack(target) ||
+        directedTrack(current) ||
         (stable >= 3 && age >= 12))
     ) {
       current = target;
@@ -226,6 +234,7 @@ export function createSoundscape(controls) {
         const a = music[slot];
         a.pause();
         a.src = customURL || `assets/audio/${target}.mp3`;
+        a.loop = !outcomeTracks.has(target);
         a.volume = 0;
         blocked.delete(a);
         fade = 0;
@@ -234,7 +243,7 @@ export function createSoundscape(controls) {
       duck += ((speaking ? 0.3 : 1) - duck) * (1 - Math.exp(-dt / (speaking ? 0.12 : 0.8)));
       music.forEach((a, i) => {
         a.volume = clamp(settings.music * duck * (i === slot ? fade : 1 - fade));
-        if (a.volume > 0.001 && a.src) play(a);
+        if (a.volume > 0.001 && a.src && !(a.ended && !a.loop)) play(a);
         else a.pause();
       });
       flight = clamp(flight);

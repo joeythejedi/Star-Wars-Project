@@ -26,10 +26,21 @@ def render_score(name, bpm, bars, root, sr, font):
     def note(channel,pitch,start,duration,velocity):
         events.append((round(start*sr),1,channel,pitch,velocity))
         events.append((round((start+duration)*sr),0,channel,pitch,0))
+    battle=name in ('battle','clash-rise','clash-finale')
     progression=[0,-5,-2,-7,0,3,-2,-5]
+    if name.startswith('clash-'):progression=[0,-2,3,-5,0,-7,3,-2]
     phrases=[[0,2,7,5,3,2],[7,10,9,5,2,0],[3,5,2,0,-2,0],[12,9,7,5,2,3]]
     for bar in range(bars):
         at=bar*4*beat;chord=root+progression[(bar//2)%8]
+        if name in ('victory','defeat'):
+            major=name=='victory';chord=root+([0,5,7,0][bar%4] if major else [0,-5,0][bar%3])
+            for offset in (0,4 if major else 3,7):note(0,chord+offset,at,3.8*beat,60 if major else 40)
+            note(2,chord-12,at,3.9*beat,55)
+            melody=[12,16,19,24] if major else [12,10,7,3]
+            for step,offset in enumerate(melody):note(3 if major else 6,chord+offset,at+step*beat,.85*beat,76 if major else 43)
+            for step in range(8):note(4,chord+[0,7,12,16 if major else 15][step%4],at+step*beat/2,.6*beat,38)
+            if major and bar in (0,3):note(9,49,at,1.6,48)
+            continue
         arc=(bar%8)/7
         for k,offset in enumerate((0,7,15)):
             note(0,chord+offset,at,3.95*beat,42+int(arc*14))
@@ -39,14 +50,15 @@ def render_score(name, bpm, bars, root, sr, font):
             if bar%4==2:
                 for step in range(3):note(6,root+24+phrases[(bar//4)%4][step],at+step*beat,1.4*beat,45)
         else:
-            for step in range(8):
-                note(1,chord+[0,7,12,7,3,7,10,7][(step+bar%3)%8],at+step*beat/2,.43*beat,60 if name=='battle' else 45)
-            if (name in ('flight','battle') and bar%4 in (1,2)) or (name=='tension' and bar%8==6):
-                for step in range(3):note(3,root+12+phrases[(bar//4)%4][(step+bar)%6],at+(step+.25)*beat,1.1*beat,75 if name=='battle' else 57)
-        if name in ('battle','flight'):
-            for step in ([0,1.5,2,3.5] if name=='battle' else [0,2]):note(5,38,at+step*beat,.7,80 if name=='battle' else 60)
+            density=16 if name=='clash-finale' else 8
+            for step in range(density):
+                note(1,chord+[0,7,12,7,3,7,10,7][(step+bar%3)%8],at+step*beat*4/density,.38*beat if density==8 else .19*beat,68 if name=='clash-finale' else 60 if battle else 45)
+            if ((name=='flight' or battle) and bar%4 in (1,2)) or (name=='tension' and bar%8==6):
+                for step in range(3):note(3,root+12+phrases[(bar//4)%4][(step+bar)%6],at+(step+.25)*beat,1.1*beat,82 if name=='clash-finale' else 75 if battle else 57)
+        if battle or name=='flight':
+            for step in ([0,1.5,2,3.5] if battle else [0,2]):note(5,38,at+step*beat,.7,80 if battle else 60)
             if bar%8==0:note(9,49,at,1.6,50)
-            if name=='battle' and bar%2==1:note(9,38,at+3*beat,.3,48)
+            if battle and bar%2==1:note(9,38,at+3*beat,.3,48)
         elif name=='tension' and bar%2==0:note(5,38,at,.8,45)
     length=round(bars*4*beat*sr);events.sort()
     left=np.zeros(length,np.float32);right=np.zeros(length,np.float32);cursor=0

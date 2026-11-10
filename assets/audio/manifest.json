@@ -538,5 +538,29 @@
     "duration": 0.85,
     "sampleRate": 24000,
     "peak": 0.348
+  },
+  "clash-rise": {
+    "file": "clash-rise.mp3",
+    "duration": 30.968,
+    "sampleRate": 24000,
+    "peak": 0.1694
+  },
+  "clash-finale": {
+    "file": "clash-finale.mp3",
+    "duration": 27.826,
+    "sampleRate": 24000,
+    "peak": 0.2051
+  },
+  "victory": {
+    "file": "victory.mp3",
+    "duration": 10.0,
+    "sampleRate": 24000,
+    "peak": 0.1715
+  },
+  "defeat": {
+    "file": "defeat.mp3",
+    "duration": 10.0,
+    "sampleRate": 24000,
+    "peak": 0.0722
   }
 }

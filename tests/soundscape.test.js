@@ -27,6 +27,10 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
     'terminal-complete',
     'ship-engine',
     'ship-pass',
+    'clash-rise',
+    'clash-finale',
+    'victory',
+    'defeat',
     'saber-hum',
     'jetpack-loop',
     'vader-breath',
@@ -69,4 +73,23 @@ test('station cues match physical apparatus with electronic fallback', async () 
   ])
     assert.equal(family(mechanic), expected);
   assert.equal(cue('unknown', 'work'), 'terminal-work');
+});
+
+test('Kaiju score escalates at real phase changes and resolves once, with immediate retry changes', async () => {
+  const { kaijuScoreMood } = await import('../kaiju-music.js');
+  for (const [status, phase, expected] of [
+    ['playing', 0, 'combat'],
+    ['playing', 1, 'clashRise'],
+    ['playing', 2, 'clashFinale'],
+    ['won', 2, 'victory'],
+    ['lost', 0, 'defeat'],
+    ['briefing', 0, 'hub'],
+  ])
+    assert.equal(kaijuScoreMood({ status, phase }), expected);
+  const choose = createMusicSelector();
+  assert.equal(choose(0.05, 'battle'), 'battle');
+  assert.equal(choose(0.05, 'clash-rise'), 'clash-rise');
+  assert.equal(choose(0.05, 'clash-finale'), 'clash-finale');
+  assert.equal(choose(0.05, 'victory'), 'victory');
+  assert.equal(choose(0.05, 'battle'), 'battle');
 });

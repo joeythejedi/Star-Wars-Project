@@ -1,3 +1,4 @@
+import { kaijuScoreMood } from './kaiju-music.js';
 import { createKaijuSoundObserver, kaijuSoundAction } from './kaiju-sound-events.js';
 import { createWorldFoley } from './world-foley.js';
 import { createCharacterAudio } from './character-audio.js';
@@ -625,7 +626,7 @@ function frame(now) {
     }
     voices.update(dt, {
       active: encounter.status !== 'paused' && encounter.status !== 'briefing',
-      mood: encounter.status === 'playing' ? 'combat' : 'hub',
+      mood: kaijuScoreMood(encounter),
       interacting: !!encounter.interaction && input.interact && encounter.status === 'playing',
       interactionKind: currentPhase(encounter).mechanic,
       chatter: encounter.status === 'playing' && encounter.transition <= 0,
