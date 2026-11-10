@@ -39,7 +39,7 @@ test('renewal presentation follows actual healing conditions without changing ga
   );
   syncAbilityFeedback(visual, state);
   gfx.update(visual);
-  assert(gfx.root.children.some((m) => m.geometry?.type === 'DodecahedronGeometry' && m.visible));
+  assert(gfx.root.children.some((m) => m.name === 'healing-cross' && m.visible));
   gfx.dispose();
 });
 test('personal suit protection follows its bearer and disappears when exhausted, while ground wards stay placed', () => {

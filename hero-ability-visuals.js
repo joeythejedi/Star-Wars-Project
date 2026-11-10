@@ -55,6 +55,19 @@ export function createHeroAbilityVisuals(scene) {
   flame.scale.set(0.6, 0.6, 2);
   const hat = mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.08, 24), energy, prop);
   const blade = mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.5, 8), energy, prop);
+  const recoveryMaterial = glow('#75ff9e', 0.9);
+  recoveryMaterial.toneMapped = false;
+  const recoveryBars = [
+    new THREE.BoxGeometry(0.08, 0.3, 0.04),
+    new THREE.BoxGeometry(0.3, 0.08, 0.04),
+  ];
+  const recoveryIcons = Array.from({ length: 10 }, (_, i) => {
+    const g = new THREE.Group();
+    g.name = 'healing-cross';
+    root.add(g);
+    for (const geometry of recoveryBars) mesh(geometry, recoveryMaterial, g);
+    return g;
+  });
   root.traverse((m) => {
     m.castShadow = false;
     m.receiveShadow = false;
@@ -71,6 +84,7 @@ export function createHeroAbilityVisuals(scene) {
         root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
         dome.visible = core.visible = bolts.visible = prop.visible = false;
         particles.forEach((p) => (p.visible = false));
+        recoveryIcons.forEach((p) => (p.visible = false));
         energy.color.set('#ffbc69');
         energy.opacity = 0.45 * (1 - visual.elapsed / visual.duration);
         rings.forEach((ring, i) => {
@@ -97,7 +111,9 @@ export function createHeroAbilityVisuals(scene) {
       const radius = Math.min(visual.radius || spec.radius || 4, 18),
         kind = spec.kind;
       root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
-      energy.color.set(p.color || '#a5dfff');
+      energy.color.set(
+        kind === 'heal' ? (visual.healing === false ? '#8fabb1' : '#75ff9e') : p.color || '#a5dfff'
+      );
       energy.opacity = (visual.healing === false ? 0.12 : 0.6) * fade;
       coreMat.opacity = 0.6 * fade;
       dustMat.opacity = 0.45 * fade;
@@ -113,6 +129,18 @@ export function createHeroAbilityVisuals(scene) {
         shield = ['shield', 'heal'].includes(kind),
         projectile = ['rocket', 'grenade', 'hat', 'saber', 'shot'].includes(kind);
       const healingPaused = kind === 'heal' && visual.healing === false;
+      recoveryMaterial.opacity = 0.9 * fade;
+      recoveryIcons.forEach((icon, i) => {
+        icon.visible = kind === 'heal' && !healingPaused;
+        const angle = i * 2.4 + time * 0.4;
+        const r = 0.7 + (i % 3) * 0.25;
+        icon.position.set(
+          Math.sin(angle) * r,
+          0.35 + ((time * 1.2 + i * 0.25) % 2.5),
+          Math.cos(angle) * r
+        );
+        icon.rotation.y = angle;
+      });
       dome.visible = shield && !healingPaused;
       dome.scale.setScalar(spec.radius || 2.5);
       dome.material.color.set(kind === 'heal' ? '#a4f4a3' : p.color || '#8cdbff');
@@ -129,7 +157,7 @@ export function createHeroAbilityVisuals(scene) {
         ring.rotation.z = time * (i % 2 ? 1 : -1);
       });
       particles.forEach((m, i) => {
-        m.visible = !projectile && !directed && !mark && !healingPaused;
+        m.visible = !projectile && !directed && !mark && !healingPaused && kind !== 'heal';
         const angle = i * 2.4 + time * (storm ? 3 : 1.4),
           r = radius * (0.25 + (i % 7) / 10) * burst;
         m.position.set(
@@ -212,6 +240,19 @@ export function createHeroAbilityVisuals(scene) {
       scene.remove(root);
       const geos = new Set(),
         mats = new Set();
+      const recoveryMaterial = glow('#75ff9e', 0.9);
+      recoveryMaterial.toneMapped = false;
+      const recoveryBars = [
+        new THREE.BoxGeometry(0.08, 0.3, 0.04),
+        new THREE.BoxGeometry(0.3, 0.08, 0.04),
+      ];
+      const recoveryIcons = Array.from({ length: 10 }, (_, i) => {
+        const g = new THREE.Group();
+        g.name = 'healing-cross';
+        root.add(g);
+        for (const geometry of recoveryBars) mesh(geometry, recoveryMaterial, g);
+        return g;
+      });
       root.traverse((m) => {
         if (m.geometry) geos.add(m.geometry);
         if (m.material) mats.add(m.material);

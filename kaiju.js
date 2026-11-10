@@ -1,3 +1,4 @@
+import { createRecoveryHUD } from './recovery-feedback.js';
 import { nextKaijuObjective } from './kaiju-simulation.js';
 import { readBattlePreferences, saveBattlePreferences } from './battle-preferences.js';
 import { abilityReadout } from './ability-readout.js';
@@ -36,6 +37,7 @@ const $ = (id) => document.getElementById(id);
 export let encounter, world;
 const keys = new Set(),
   audio = createKaijuAudio();
+const recoveryHUDs = {};
 let voicedHero = null;
 function syncHeroVoice() {
   const hero = currentHero(encounter);
@@ -207,6 +209,7 @@ function init() {
     card.querySelector(`#energy-${role}`).setAttribute('aria-label', `${profile.name} energy`);
     card.querySelector('progress').setAttribute('aria-label', `${profile.name} ability readiness`);
     $('team').append(card);
+    recoveryHUDs[role] = createRecoveryHUD(card.querySelector(`#hp-${role}`));
   }
   const abilityHelp = ['saber', 'blaster']
     .map(
@@ -360,7 +363,7 @@ let labels = [],
   lastPhase = -1,
   lastAttack = null,
   lastHealth = 180;
-function hud() {
+function hud(dt = 0) {
   const s = encounter,
     p = currentPhase(s),
     hp = activeHealth(s);
@@ -403,6 +406,16 @@ function hud() {
   );
   for (const role of ['saber', 'blaster']) {
     $(`hp-${role}`).value = s.team[role].hp;
+    recoveryHUDs[role].update(
+      {
+        hero: s.config[role],
+        hp: s.team[role].hp,
+        maxHp: 180,
+        time: s.time,
+        running: s.status === 'playing' && role === p.role,
+      },
+      dt
+    );
     $(`team-${role}`).classList.toggle('active', role === p.role);
     const member = s.team[role],
       technique = kaijuAbility(s.config[role], role);
@@ -604,7 +617,7 @@ function frame(now) {
     if (encounter.status !== 'paused') {
       world.update(dt);
     }
-    hud();
+    hud(dt);
     if (encounter.status === 'won') {
       victoryTime += dt;
       $('notice').textContent = 'KAIJU NEUTRALIZED · team victory · Enter to debrief';

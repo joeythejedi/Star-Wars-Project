@@ -1,3 +1,4 @@
+import { createRecoveryHUD } from './recovery-feedback.js';
 import { CombatAudio } from './combat-audio.js';
 import {
   syncAbilityFeedback,
@@ -337,6 +338,7 @@ function boot({
   const enemySoundWindups = new WeakMap();
   addEventListener('pagehide', () => combatSound.dispose(), { once: true });
   const signatureVisuals = createHeroAbilityVisuals(scene);
+  const recoveryHUD = createRecoveryHUD($('health'));
   const abilityFeedbackLabel = document.createElement('p');
   abilityFeedbackLabel.id = 'ability-feedback';
   abilityFeedbackLabel.setAttribute('role', 'status');
@@ -3034,7 +3036,7 @@ function boot({
       origin: origin.clone(),
       target: aimPoint(),
       elapsed: 0,
-      duration: Math.max(1.2, signatureSpec?.duration || 0),
+      duration: Math.max(signatureSpec?.kind === 'heal' ? 2.4 : 1.2, signatureSpec?.duration || 0),
       radius: signatureSpec?.radius || signatureSpec?.range || 4,
     };
     if (cloneWarsAbilities.activate(hero)) {
@@ -5173,6 +5175,7 @@ function boot({
     abilityFeedbackLabel.hidden =
       !feedback || state !== 'playing' || signatureEvent.elapsed >= signatureEvent.duration;
     abilityFeedbackLabel.textContent = feedback;
+    recoveryHUD.update({ hero, hp, maxHp, time: elapsed, running: state === 'playing' }, realDt);
     signatureVisuals.update(signatureEvent);
     const cast = effects.find(
       (e) => e.duelWindup && e.windupCaster?.castTime > 0 && !e.windupCaster.dead
