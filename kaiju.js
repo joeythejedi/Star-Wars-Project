@@ -1,3 +1,4 @@
+import { placeWorldLabel } from './hud-layout.js';
 import { shipReturnURL } from './ship-return.js';
 import { kaijuAttackReadout } from './kaiju-threats.js';
 import { createVoiceAudio } from './voice-audio.js';
@@ -424,6 +425,16 @@ function hud() {
         Math.hypot(b.x - s.player.x, b.z - s.player.z)
     )[0];
   const occupiedLabels = [];
+  const reservedLabels = [
+    ...document.querySelectorAll(
+      '.phase-order, .boss-bar, header > div, #kaiju-attack-readout, #interaction, #notice, .voice-subtitle'
+    ),
+  ]
+    .filter((el) => !el.hidden && el.getBoundingClientRect().height > 0)
+    .map((el) => {
+      const r = el.getBoundingClientRect();
+      return { x: r.x, y: r.y, width: r.width, height: r.height };
+    });
   for (const { id, el } of labels) {
     const t = id === 'weak' ? weakPoint(s) : s.targets.find((t) => t.id === id);
     const distance = Math.hypot(t.x - s.player.x, t.z - s.player.z),
@@ -442,23 +453,20 @@ function hud() {
         el.textContent = `${ready ? 'READY' : 'WAIT'} · ${el.textContent}`;
         el.style.borderColor = kaijuTargetColor(s, t);
       }
-      const width = Math.min(330, el.textContent.length * 5.8 + 16);
-      const x = Math.max(width / 2 + 12, Math.min(innerWidth - width / 2 - 12, projected.x));
-      const originY = Math.max(165, Math.min(innerHeight - 220, projected.y));
-      const y =
-        [0, 28, -28, 56, -56, 84, -84]
-          .map((offset) => originY + offset)
-          .find(
-            (y) =>
-              y >= 165 &&
-              y <= innerHeight - 190 &&
-              !occupiedLabels.some(
-                (p) => Math.abs(p.x - x) < (p.width + width) / 2 + 6 && Math.abs(p.y - y) < 25
-              )
-          ) ?? originY;
-      occupiedLabels.push({ x, y, width });
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
+      const placement = placeWorldLabel(
+        projected,
+        { width: el.offsetWidth, height: el.offsetHeight },
+        { width: innerWidth, height: innerHeight },
+        reservedLabels,
+        occupiedLabels
+      );
+      if (!placement) {
+        el.hidden = true;
+        continue;
+      }
+      occupiedLabels.push(placement);
+      el.style.left = `${placement.x + placement.width / 2}px`;
+      el.style.top = `${placement.y + placement.height}px`;
     }
   }
   if (s.attack && s.attack !== lastAttack) audio.roar();

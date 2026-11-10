@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { rectanglesOverlap, placeWorldLabel } from '../hud-layout.js';
+test('world labels avoid instructions, warnings and one another at laptop sizes', () => {
+  for (const [width, height] of [
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+  ]) {
+    const reserved = [
+      { x: 18, y: 128, width: 290, height: 210 },
+      { x: 20, y: 350, width: 270, height: 90 },
+    ];
+    const occupied = [];
+    for (const point of [
+      { x: 150, y: 220 },
+      { x: 150, y: 220 },
+      { x: width / 2, y: 300 },
+      { x: width - 10, y: 180 },
+    ]) {
+      const p = placeWorldLabel(
+        point,
+        { width: 220, height: 40 },
+        { width, height },
+        reserved,
+        occupied
+      );
+      assert(p);
+      assert(p.x >= 12 && p.x + p.width <= width - 12);
+      assert([...reserved, ...occupied].every((r) => !rectanglesOverlap(p, r)));
+      occupied.push(p);
+    }
+  }
+});

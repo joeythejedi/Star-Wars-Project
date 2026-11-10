@@ -467,3 +467,24 @@ dialog::backdrop {
     padding: 16px;
   }
 }
+
+header > div {
+  position: absolute;
+  right: 18px;
+  top: 116px;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100vw - 350px);
+}
+#notice {
+  top: 166px;
+  max-width: min(42vw, 540px);
+}
+.world-label {
+  max-width: min(330px, 45vw);
+  width: max-content;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
