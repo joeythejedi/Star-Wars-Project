@@ -27,6 +27,9 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
     'terminal-complete',
     'ship-engine',
     'ship-pass',
+    ...['gong', 'winch', 'pump'].flatMap((f) =>
+      ['start', 'work', 'complete'].map((stage) => `${f}-${stage}`)
+    ),
   ]) {
     const m = manifest[id];
     assert(m, id);
@@ -46,4 +49,19 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
       )
     ).size === 4
   );
+});
+
+test('station cues match physical apparatus with electronic fallback', async () => {
+  const { stationSoundFamily: family, stationSoundCue: cue } = await import('../station-audio.js');
+  for (const [mechanic, expected] of [
+    ['hive-bell', 'gong'],
+    ['winch', 'winch'],
+    ['gantry', 'winch'],
+    ['drain', 'pump'],
+    ['steam', 'pump'],
+    ['relay', 'terminal'],
+    [undefined, 'terminal'],
+  ])
+    assert.equal(family(mechanic), expected);
+  assert.equal(cue('unknown', 'work'), 'terminal-work');
 });

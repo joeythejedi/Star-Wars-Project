@@ -15,3 +15,5 @@ OUTER_RIM_SOUNDFONT=/path/to/FluidR3_GM.sf2 python tools/generate-soundscape.py
 ```
 
 Music is normalised offline to -20 LUFS with -2 dB true-peak headroom. `manifest.json` records durations and pre-normalisation source peaks. Playback has separate user-controlled music and terminal/ship levels; dialogue ducks the music. Music files selected through the Audio menu stay in that user's browser, rather than being uploaded or added to campaign saves.
+
+Gong strikes, ratcheting winches and pulsing pumps have separate start/work/completion cues. These nine original recordings are synthesized from inharmonic bronze modes, filtered noise and mechanical oscillations with deterministic seeds. Regenerate them with `python tools/generate-station-audio.py` in the same Python environment; no samples or external services are used.

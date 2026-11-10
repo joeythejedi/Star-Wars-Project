@@ -1,3 +1,4 @@
+import { stationSoundFamily, stationSoundCue } from './station-audio.js';
 import { addCombatSoundControls } from './combat-sound-settings.js';
 import { soundtrackStore } from './soundtrack-store.js';
 export const soundtrackFiles = {
@@ -65,6 +66,7 @@ export function createSoundscape(controls) {
   let engineLevel = 0;
   let oldFlight = 0,
     oldInteraction = false,
+    interactionFamily = 'terminal',
     beepClock = 0,
     effectSlot = 0,
     clock = 0;
@@ -191,11 +193,12 @@ export function createSoundscape(controls) {
       active = false;
       pauseAll();
     },
-    interact() {
-      effect('terminal-start', 0.65);
+    interact(mechanic) {
+      interactionFamily = stationSoundFamily(mechanic);
+      effect(stationSoundCue(interactionFamily, 'start'), 0.65);
     },
     complete() {
-      effect('terminal-complete', 0.7);
+      effect(stationSoundCue(interactionFamily, 'complete'), 0.7);
     },
     update(
       dt,
@@ -204,6 +207,7 @@ export function createSoundscape(controls) {
         mood = 'explore',
         flight = 0,
         interacting = false,
+        interactionKind = '',
         speaking = false,
       } = {}
     ) {
@@ -242,12 +246,13 @@ export function createSoundscape(controls) {
       if (flight > 0 && oldFlight === 0) effect('ship-pass', 0.5);
       oldFlight = flight;
       if (interacting && !oldInteraction) {
-        effect('terminal-start', 0.65);
+        interactionFamily = stationSoundFamily(interactionKind);
+        effect(stationSoundCue(interactionFamily, 'start'), 0.65);
         beepClock = 0.6;
       }
       if (interacting && (beepClock -= dt) <= 0) {
-        effect('terminal-work', 0.45);
-        beepClock = 0.7;
+        effect(stationSoundCue(interactionFamily, 'work'), 0.45);
+        beepClock = interactionFamily === 'gong' ? 1.6 : 0.7;
       }
       oldInteraction = interacting;
       for (const a of effects) {

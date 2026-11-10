@@ -25,7 +25,7 @@ def save(name,data,fade=True):
         subprocess.run(['ffmpeg','-y','-v','error','-i',w.name]+(['-af','loudnorm=I=-20:TP=-2:LRA=9,aresample=24000'] if name in ('ship','tension','battle','flight') else [])+['-c:a','libmp3lame','-b:a','128k',str(OUT/(name+'.mp3'))],check=True)
     return {'file':name+'.mp3','duration':round(len(data)/SR,3),'sampleRate':SR,'peak':round(float(np.max(np.abs(data))),4)}
 OUT.mkdir(exist_ok=True)
-manifest={}
+manifest=json.loads((OUT/'manifest.json').read_text()) if (OUT/'manifest.json').exists() else {}
 # Sampled orchestral instruments, performing only the newly authored score.
 from orchestral_score import render_score
 import os

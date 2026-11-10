@@ -52,5 +52,59 @@
     "duration": 2.0,
     "sampleRate": 24000,
     "peak": 0.5048
+  },
+  "gong-start": {
+    "file": "gong-start.mp3",
+    "duration": 1.8,
+    "sampleRate": 24000,
+    "peak": 0.5847
+  },
+  "gong-work": {
+    "file": "gong-work.mp3",
+    "duration": 1.8,
+    "sampleRate": 24000,
+    "peak": 0.3476
+  },
+  "gong-complete": {
+    "file": "gong-complete.mp3",
+    "duration": 2.2,
+    "sampleRate": 24000,
+    "peak": 0.5847
+  },
+  "winch-start": {
+    "file": "winch-start.mp3",
+    "duration": 0.65,
+    "sampleRate": 24000,
+    "peak": 0.406
+  },
+  "winch-work": {
+    "file": "winch-work.mp3",
+    "duration": 0.65,
+    "sampleRate": 24000,
+    "peak": 0.2679
+  },
+  "winch-complete": {
+    "file": "winch-complete.mp3",
+    "duration": 2.2,
+    "sampleRate": 24000,
+    "peak": 0.2775
+  },
+  "pump-start": {
+    "file": "pump-start.mp3",
+    "duration": 0.65,
+    "sampleRate": 24000,
+    "peak": 0.3794
+  },
+  "pump-work": {
+    "file": "pump-work.mp3",
+    "duration": 0.65,
+    "sampleRate": 24000,
+    "peak": 0.3846
+  },
+  "pump-complete": {
+    "file": "pump-complete.mp3",
+    "duration": 2.2,
+    "sampleRate": 24000,
+    "peak": 0.3503
   }
 }

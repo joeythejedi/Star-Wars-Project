@@ -594,6 +594,7 @@ function frame(now) {
       active: encounter.status !== 'paused' && encounter.status !== 'briefing',
       mood: encounter.status === 'playing' ? 'combat' : 'hub',
       interacting: !!encounter.interaction && input.interact && encounter.status === 'playing',
+      interactionKind: currentPhase(encounter).mechanic,
       chatter: encounter.status === 'playing' && encounter.transition <= 0,
       quiet: input.interact || encounter.transition > 0,
     });
