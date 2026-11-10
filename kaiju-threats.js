@@ -1,3 +1,4 @@
+import { shockwaveRadius, shockwaveHalfWidth } from './kaiju-shockwaves.js';
 import { THREE, mesh } from './frontlines-primitives.js';
 const lineMaterial = (color) =>
   new THREE.MeshBasicMaterial({
@@ -105,13 +106,56 @@ export function drawKaijuThreat(s, h, parent) {
     }
   }
 }
+function threatDistance(h, p) {
+  const dx = p.x - h.x,
+    dz = p.z - h.z,
+    d = Math.hypot(dx, dz);
+  if (h.shape === 'line' && h.end) {
+    const x = h.end.x - h.x,
+      z = h.end.z - h.z;
+    const t = Math.max(0, Math.min(1, (dx * x + dz * z) / Math.max(0.001, x * x + z * z)));
+    return Math.max(0, Math.hypot(dx - x * t, dz - z * t) - h.radius);
+  }
+  if (h.shape === 'cone') {
+    const difference = Math.abs(
+      Math.atan2(Math.sin(Math.atan2(dx, dz) - h.angle), Math.cos(Math.atan2(dx, dz) - h.angle))
+    );
+    return Math.max(
+      0,
+      d - h.radius,
+      d * Math.sin(Math.min(Math.PI / 2, Math.max(0, difference - h.spread)))
+    );
+  }
+  return Math.max(0, d - h.radius, (h.inner || 0) - d);
+}
 export function kaijuAttackReadout(s) {
-  const hazards = s.hazards.filter((h) => h.age < h.warning + h.duration);
+  const player = s.player || { x: 0, z: 0 };
+  const hazards = s.hazards
+    .filter((h) => h.age < h.warning + h.duration)
+    .map((h) => {
+      const d = Math.hypot(player.x - h.x, player.z - h.z);
+      if (h.travellingWave && shockwaveRadius(h) > d + shockwaveHalfWidth) return null;
+      const remaining = h.travellingWave
+        ? Math.max(
+            0,
+            h.warning +
+              Math.max(
+                0,
+                Math.min(1, (d - (h.inner || 0)) / Math.max(0.001, h.radius - (h.inner || 0)))
+              ) *
+                h.duration -
+              h.age
+          )
+        : Math.max(0, h.warning - h.age);
+      const distance = threatDistance(h, player);
+      return { h, remaining, distance, relevance: distance <= 0.65 ? 0 : distance < 8 ? 1 : 2 };
+    })
+    .filter(Boolean)
+    .sort(
+      (a, b) => a.relevance - b.relevance || a.remaining - b.remaining || a.distance - b.distance
+    );
   if (!hazards.length) return null;
-  const h = [...hazards].sort(
-    (a, b) => Math.max(0, a.warning - a.age) - Math.max(0, b.warning - b.age)
-  )[0];
-  const remaining = Math.max(0, h.warning - h.age),
+  const { h, remaining } = hazards[0],
     active = remaining === 0;
   const dodge = h.jumpable
     ? 'JUMP the ground impact'
