@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { kaijus } from '../kaiju-content.js';
+import { createKaijuSoundObserver, kaijuSoundAction } from '../kaiju-sound-events.js';
+test('every creature has an original distinct local vocal and every physical action has both cues', () => {
+  const manifest = JSON.parse(
+      fs.readFileSync(new URL('../assets/audio/manifest.json', import.meta.url))
+    ),
+    hashes = new Set();
+  for (const beast of kaijus) {
+    const meta = manifest['kaiju-' + beast.id];
+    assert.equal(meta.creature, beast.id);
+    const bytes = fs.readFileSync(new URL('../assets/audio/' + meta.file, import.meta.url));
+    assert(bytes.length > meta.duration * 15000);
+    hashes.add(bytes.toString('base64'));
+    for (const name of beast.phases.flatMap((p) => p.attacks))
+      for (const stage of ['windup', 'impact']) {
+        const cue = manifest[`kaiju-${kaijuSoundAction(name)}-${stage}`];
+        assert(cue, name);
+        assert(fs.existsSync(new URL('../assets/audio/' + cue.file, import.meta.url)));
+      }
+  }
+  assert.equal(hashes.size, 26);
+});
+test('attack sound observer follows actual windup and impact deadlines, coalesces volleys and freezes on pause', () => {
+  const calls = [],
+    audio = {
+      attack: (...v) => calls.push(['attack', ...v]),
+      creature: (...v) => calls.push(['creature', ...v]),
+    },
+    observer = createKaijuSoundObserver(audio);
+  const s = {
+    status: 'playing',
+    transition: 0,
+    time: 1,
+    boss: { x: 0, z: -7 },
+    beast: { id: 'gorog', height: 29 },
+    attack: { name: 'fist' },
+    hazards: [{ age: 0, warning: 1, attackName: 'fist', x: 2, z: 3 }],
+  };
+  observer.update(s);
+  assert.equal(calls.length, 2);
+  observer.update(s);
+  assert.equal(calls.length, 2);
+  s.status = 'paused';
+  s.hazards[0].age = 1;
+  observer.update(s);
+  assert.equal(calls.length, 2);
+  s.status = 'playing';
+  observer.update(s);
+  assert.equal(calls.at(-1)[2], 'impact');
+  assert.equal(calls.length, 3);
+  observer.update(s);
+  assert.equal(calls.length, 3);
+  s.hazards.push({ age: 1, warning: 1, attackName: 'fist', x: 4, z: 3 });
+  observer.update(s);
+  assert.equal(calls.length, 3);
+  s.time += 0.2;
+  s.hazards.push({ age: 1, warning: 1, attackName: 'fist', x: 5, z: 3 });
+  observer.update(s);
+  assert.equal(calls.length, 4);
+});

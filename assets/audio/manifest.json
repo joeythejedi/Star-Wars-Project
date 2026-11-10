@@ -220,5 +220,323 @@
     "duration": 12.0,
     "sampleRate": 24000,
     "peak": 0.3477
+  },
+  "kaiju-gorog": {
+    "file": "kaiju-gorog.mp3",
+    "duration": 2.8,
+    "sampleRate": 24000,
+    "peak": 0.5572,
+    "creature": "gorog",
+    "style": "bellow",
+    "fundamental": 42
+  },
+  "kaiju-rancor": {
+    "file": "kaiju-rancor.mp3",
+    "duration": 2.1,
+    "sampleRate": 24000,
+    "peak": 0.6714,
+    "creature": "rancor",
+    "style": "rasp",
+    "fundamental": 65
+  },
+  "kaiju-sarlacc": {
+    "file": "kaiju-sarlacc.mp3",
+    "duration": 3.0,
+    "sampleRate": 24000,
+    "peak": 0.5375,
+    "creature": "sarlacc",
+    "style": "wet",
+    "fundamental": 31
+  },
+  "kaiju-wampa": {
+    "file": "kaiju-wampa.mp3",
+    "duration": 1.9,
+    "sampleRate": 24000,
+    "peak": 0.68,
+    "creature": "wampa",
+    "style": "howl",
+    "fundamental": 85
+  },
+  "kaiju-zillo": {
+    "file": "kaiju-zillo.mp3",
+    "duration": 2.6,
+    "sampleRate": 24000,
+    "peak": 0.5382,
+    "creature": "zillo",
+    "style": "shriek",
+    "fundamental": 36
+  },
+  "kaiju-krayt": {
+    "file": "kaiju-krayt.mp3",
+    "duration": 2.3,
+    "sampleRate": 24000,
+    "peak": 0.4784,
+    "creature": "krayt",
+    "style": "bark",
+    "fundamental": 48
+  },
+  "kaiju-acklay": {
+    "file": "kaiju-acklay.mp3",
+    "duration": 1.5,
+    "sampleRate": 24000,
+    "peak": 0.5908,
+    "creature": "acklay",
+    "style": "click",
+    "fundamental": 240
+  },
+  "kaiju-reek": {
+    "file": "kaiju-reek.mp3",
+    "duration": 1.7,
+    "sampleRate": 24000,
+    "peak": 0.6239,
+    "creature": "reek",
+    "style": "snort",
+    "fundamental": 90
+  },
+  "kaiju-nexu": {
+    "file": "kaiju-nexu.mp3",
+    "duration": 1.4,
+    "sampleRate": 24000,
+    "peak": 0.6948,
+    "creature": "nexu",
+    "style": "rasp",
+    "fundamental": 170
+  },
+  "kaiju-exogorth": {
+    "file": "kaiju-exogorth.mp3",
+    "duration": 3.2,
+    "sampleRate": 24000,
+    "peak": 0.4063,
+    "creature": "exogorth",
+    "style": "breath",
+    "fundamental": 28
+  },
+  "kaiju-roggwart": {
+    "file": "kaiju-roggwart.mp3",
+    "duration": 2.0,
+    "sampleRate": 24000,
+    "peak": 0.6732,
+    "creature": "roggwart",
+    "style": "bellow",
+    "fundamental": 68
+  },
+  "kaiju-rathtar": {
+    "file": "kaiju-rathtar.mp3",
+    "duration": 1.6,
+    "sampleRate": 24000,
+    "peak": 0.7034,
+    "creature": "rathtar",
+    "style": "wet",
+    "fundamental": 95
+  },
+  "kaiju-summa": {
+    "file": "kaiju-summa.mp3",
+    "duration": 3.5,
+    "sampleRate": 24000,
+    "peak": 0.5687,
+    "creature": "summa",
+    "style": "howl",
+    "fundamental": 21
+  },
+  "kaiju-gundark": {
+    "file": "kaiju-gundark.mp3",
+    "duration": 1.8,
+    "sampleRate": 24000,
+    "peak": 0.6271,
+    "creature": "gundark",
+    "style": "bark",
+    "fundamental": 110
+  },
+  "kaiju-mythosaur": {
+    "file": "kaiju-mythosaur.mp3",
+    "duration": 3.0,
+    "sampleRate": 24000,
+    "peak": 0.515,
+    "creature": "mythosaur",
+    "style": "bellow",
+    "fundamental": 32
+  },
+  "kaiju-oggdo": {
+    "file": "kaiju-oggdo.mp3",
+    "duration": 1.6,
+    "sampleRate": 24000,
+    "peak": 0.609,
+    "creature": "oggdo",
+    "style": "croak",
+    "fundamental": 100
+  },
+  "kaiju-terentatek": {
+    "file": "kaiju-terentatek.mp3",
+    "duration": 2.2,
+    "sampleRate": 24000,
+    "peak": 0.7186,
+    "creature": "terentatek",
+    "style": "rasp",
+    "fundamental": 56
+  },
+  "kaiju-drexl": {
+    "file": "kaiju-drexl.mp3",
+    "duration": 1.7,
+    "sampleRate": 24000,
+    "peak": 0.763,
+    "creature": "drexl",
+    "style": "shriek",
+    "fundamental": 180
+  },
+  "kaiju-colo": {
+    "file": "kaiju-colo.mp3",
+    "duration": 2.7,
+    "sampleRate": 24000,
+    "peak": 0.6799,
+    "creature": "colo",
+    "style": "wet",
+    "fundamental": 45
+  },
+  "kaiju-fambaa": {
+    "file": "kaiju-fambaa.mp3",
+    "duration": 2.6,
+    "sampleRate": 24000,
+    "peak": 0.4792,
+    "creature": "fambaa",
+    "style": "horn",
+    "fundamental": 38
+  },
+  "kaiju-krykna": {
+    "file": "kaiju-krykna.mp3",
+    "duration": 1.5,
+    "sampleRate": 24000,
+    "peak": 0.7434,
+    "creature": "krykna",
+    "style": "click",
+    "fundamental": 200
+  },
+  "kaiju-mudhorn": {
+    "file": "kaiju-mudhorn.mp3",
+    "duration": 1.8,
+    "sampleRate": 24000,
+    "peak": 0.7529,
+    "creature": "mudhorn",
+    "style": "snort",
+    "fundamental": 72
+  },
+  "kaiju-gorax": {
+    "file": "kaiju-gorax.mp3",
+    "duration": 2.5,
+    "sampleRate": 24000,
+    "peak": 0.6848,
+    "creature": "gorax",
+    "style": "bellow",
+    "fundamental": 55
+  },
+  "kaiju-klorslug": {
+    "file": "kaiju-klorslug.mp3",
+    "duration": 2.0,
+    "sampleRate": 24000,
+    "peak": 0.5978,
+    "creature": "klorslug",
+    "style": "wet",
+    "fundamental": 60
+  },
+  "kaiju-mynock": {
+    "file": "kaiju-mynock.mp3",
+    "duration": 1.2,
+    "sampleRate": 24000,
+    "peak": 0.5426,
+    "creature": "mynock",
+    "style": "chirp",
+    "fundamental": 380
+  },
+  "kaiju-geonosian-queen": {
+    "file": "kaiju-geonosian-queen.mp3",
+    "duration": 2.4,
+    "sampleRate": 24000,
+    "peak": 0.7568,
+    "creature": "geonosian-queen",
+    "style": "shriek",
+    "fundamental": 125
+  },
+  "kaiju-strike-windup": {
+    "file": "kaiju-strike-windup.mp3",
+    "duration": 0.6,
+    "sampleRate": 24000,
+    "peak": 0.4821
+  },
+  "kaiju-strike-impact": {
+    "file": "kaiju-strike-impact.mp3",
+    "duration": 0.85,
+    "sampleRate": 24000,
+    "peak": 0.333
+  },
+  "kaiju-bite-windup": {
+    "file": "kaiju-bite-windup.mp3",
+    "duration": 0.6,
+    "sampleRate": 24000,
+    "peak": 0.5937
+  },
+  "kaiju-bite-impact": {
+    "file": "kaiju-bite-impact.mp3",
+    "duration": 0.85,
+    "sampleRate": 24000,
+    "peak": 0.4655
+  },
+  "kaiju-sweep-windup": {
+    "file": "kaiju-sweep-windup.mp3",
+    "duration": 0.6,
+    "sampleRate": 24000,
+    "peak": 0.4792
+  },
+  "kaiju-sweep-impact": {
+    "file": "kaiju-sweep-impact.mp3",
+    "duration": 0.85,
+    "sampleRate": 24000,
+    "peak": 0.3592
+  },
+  "kaiju-travel-windup": {
+    "file": "kaiju-travel-windup.mp3",
+    "duration": 0.6,
+    "sampleRate": 24000,
+    "peak": 0.4054
+  },
+  "kaiju-travel-impact": {
+    "file": "kaiju-travel-impact.mp3",
+    "duration": 0.85,
+    "sampleRate": 24000,
+    "peak": 0.3025
+  },
+  "kaiju-spit-windup": {
+    "file": "kaiju-spit-windup.mp3",
+    "duration": 0.6,
+    "sampleRate": 24000,
+    "peak": 0.5133
+  },
+  "kaiju-spit-impact": {
+    "file": "kaiju-spit-impact.mp3",
+    "duration": 0.85,
+    "sampleRate": 24000,
+    "peak": 0.3894
+  },
+  "kaiju-cast-windup": {
+    "file": "kaiju-cast-windup.mp3",
+    "duration": 0.6,
+    "sampleRate": 24000,
+    "peak": 0.5152
+  },
+  "kaiju-cast-impact": {
+    "file": "kaiju-cast-impact.mp3",
+    "duration": 0.85,
+    "sampleRate": 24000,
+    "peak": 0.3682
+  },
+  "kaiju-throw-windup": {
+    "file": "kaiju-throw-windup.mp3",
+    "duration": 0.6,
+    "sampleRate": 24000,
+    "peak": 0.4215
+  },
+  "kaiju-throw-impact": {
+    "file": "kaiju-throw-impact.mp3",
+    "duration": 0.85,
+    "sampleRate": 24000,
+    "peak": 0.348
   }
 }

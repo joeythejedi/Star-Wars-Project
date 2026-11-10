@@ -6,7 +6,24 @@ import {
 } from './combat-sound-settings.js';
 // Short synthesized cues; no downloaded audio or autoplay before a user gesture.
 export function createKaijuAudio() {
-  let listener;
+  let listener,
+    disposed = false,
+    generation = 0;
+  const raw = new Map(),
+    decoded = new Map();
+  function preload(id) {
+    if (!raw.has(id))
+      raw.set(
+        id,
+        fetch(`assets/audio/${id}.mp3`)
+          .then((r) => {
+            if (!r.ok) throw Error('Missing Kaiju audio');
+            return r.arrayBuffer();
+          })
+          .catch(() => null)
+      );
+    return raw.get(id);
+  }
   let context,
     master,
     unlocked = false,
@@ -58,7 +75,57 @@ export function createKaijuAudio() {
       if (output !== master) output.disconnect();
     };
   }
+  function recording(id, position, gain) {
+    if (!ensureContext() || disposed) return;
+    const c = context,
+      token = generation,
+      requested = c.currentTime;
+    if (!decoded.has(id))
+      decoded.set(
+        id,
+        preload(id)
+          .then((data) => (data && !disposed ? c.decodeAudioData(data.slice(0)) : null))
+          .catch(() => null)
+      );
+    decoded.get(id).then((buffer) => {
+      if (
+        !buffer ||
+        disposed ||
+        token !== generation ||
+        !active ||
+        !settings.enabled ||
+        !settings.volume ||
+        c.currentTime - requested > 0.5
+      )
+        return;
+      const source = c.createBufferSource(),
+        volume = c.createGain(),
+        output = createSpatialSource(c, master, position, { reference: 14, rolloff: 0.5 });
+      source.buffer = buffer;
+      volume.gain.value = gain;
+      source.connect(volume);
+      volume.connect(output);
+      source.onended = () => {
+        source.disconnect();
+        volume.disconnect();
+        if (output !== master) output.disconnect();
+      };
+      source.start();
+    });
+  }
   return {
+    prepare(id, actions = []) {
+      if (!unlocked || !settings.enabled) return;
+      preload('kaiju-' + id);
+      for (const action of actions)
+        for (const stage of ['windup', 'impact']) preload(`kaiju-${action}-${stage}`);
+    },
+    creature(id, position) {
+      recording('kaiju-' + id, position, 0.7);
+    },
+    attack(action, stage, position) {
+      recording(`kaiju-${action}-${stage}`, position, stage === 'impact' ? 0.65 : 0.35);
+    },
     setListener(position, forward) {
       listener = { position, forward };
       setAudioListener(context, position, forward);
@@ -72,6 +139,7 @@ export function createKaijuAudio() {
     setActive(next) {
       if (active === next) return;
       active = next;
+      if (!next) generation++;
       if (!next) context?.suspend().catch(() => {});
       else if (unlocked && context) context.resume().catch(() => {});
     },
@@ -101,6 +169,10 @@ export function createKaijuAudio() {
       tone(330, 0.4, 0.05, 2);
     },
     dispose() {
+      disposed = true;
+      generation++;
+      raw.clear();
+      decoded.clear();
       stopSettings();
       context?.close();
     },

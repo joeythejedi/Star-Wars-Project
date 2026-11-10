@@ -1,3 +1,4 @@
+import { createKaijuSoundObserver, kaijuSoundAction } from './kaiju-sound-events.js';
 import { createWorldFoley } from './world-foley.js';
 import { createCharacterAudio } from './character-audio.js';
 import { passiveRecoveryState } from './hero-recovery.js';
@@ -40,6 +41,7 @@ const $ = (id) => document.getElementById(id);
 export let encounter, world;
 const keys = new Set(),
   audio = createKaijuAudio();
+const kaijuSounds = createKaijuSoundObserver(audio);
 const recoveryHUDs = {};
 let voicedHero = null;
 function syncHeroVoice() {
@@ -254,7 +256,12 @@ function init() {
     await audio.toggle();
     updateSoundButton();
   };
-  const unlockSound = () => audio.unlock();
+  const unlockSound = () => {
+    audio.unlock();
+    audio.prepare(encounter.beast.id, [
+      ...new Set(encounter.beast.phases.flatMap((p) => p.attacks).map(kaijuSoundAction)),
+    ]);
+  };
   addEventListener('pointerdown', unlockSound, { capture: true });
   addEventListener('keydown', unlockSound, { capture: true });
   addEventListener(
@@ -368,7 +375,6 @@ function init() {
 }
 let labels = [],
   lastPhase = -1,
-  lastAttack = null,
   lastContact = null,
   lastHealth = 180;
 function hud(dt = 0) {
@@ -539,9 +545,7 @@ function hud(dt = 0) {
       el.style.top = `${placement.y + placement.height}px`;
     }
   }
-  if (s.attack && s.attack !== lastAttack)
-    audio.roar({ x: s.boss.x, y: s.beast.height * 0.55, z: s.boss.z });
-  lastAttack = s.attack;
+  kaijuSounds.update(s);
   const contact = s.effects.findLast((e) => e.type === 'deflect');
   if (contact && contact !== lastContact) audio.ricochet(contact);
   lastContact = contact;

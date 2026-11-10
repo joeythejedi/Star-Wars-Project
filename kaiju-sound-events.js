@@ -1,0 +1,39 @@
+import { kaijuAttackActions } from './kaiju-choreography.js';
+export function kaijuSoundAction(name) {
+  return kaijuAttackActions[name] || 'strike';
+}
+export function createKaijuSoundObserver(audio) {
+  let state,
+    lastAttack,
+    sequence = 0,
+    lastImpact = -Infinity,
+    impacts = new WeakSet();
+  return {
+    update(s) {
+      if (state !== s) {
+        state = s;
+        lastAttack = null;
+        sequence = 0;
+        lastImpact = -Infinity;
+        impacts = new WeakSet();
+      }
+      if (s.status !== 'playing' || s.transition) return;
+      if (s.attack && s.attack !== lastAttack) {
+        lastAttack = s.attack;
+        sequence++;
+        const position = { x: s.boss.x, y: s.beast.height * 0.5, z: s.boss.z };
+        const action = kaijuSoundAction(s.attack.name);
+        audio.attack(action, 'windup', position);
+        if (/roar|screech|hiss/.test(s.attack.name) || sequence % 3 === 1)
+          audio.creature(s.beast.id, position);
+      }
+      for (const h of s.hazards) {
+        if (h.age < h.warning || impacts.has(h)) continue;
+        impacts.add(h);
+        if (s.time - lastImpact < 0.12) continue;
+        lastImpact = s.time;
+        audio.attack(kaijuSoundAction(h.attackName), 'impact', { x: h.x, y: h.y || 0, z: h.z });
+      }
+    },
+  };
+}
