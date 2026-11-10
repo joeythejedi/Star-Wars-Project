@@ -53,6 +53,7 @@ export function createSceneVoices(voices, random = Math.random) {
       const c = near[Math.floor(random() * near.length)];
       voices.emit('death', {
         speaker: residentVoice(c),
+        position: c.root.position,
         chance: 0.5,
         gain: c.animal ? 0.22 : 0.35,
       });
@@ -60,7 +61,11 @@ export function createSceneVoices(voices, random = Math.random) {
     casualty(enemy, player) {
       if (enemy.root.position.distanceTo(player) > 28) return;
       const speaker = enemyVoice(enemy);
-      voices.emit(voiceContent[speaker]?.lines.death ? 'death' : 'hurt', { speaker, gain: 0.6 });
+      voices.emit(voiceContent[speaker]?.lines.death ? 'death' : 'hurt', {
+        speaker,
+        gain: 0.6,
+        position: enemy.root.position,
+      });
     },
     update(dt, player, enemies = [], residents = [], quiet = false) {
       combatClock -= dt;
@@ -73,9 +78,11 @@ export function createSceneVoices(voices, random = Math.random) {
           (e) => !e.dead && e.root.visible && e.root.position.distanceTo(player) < 24
         );
         if (near.length) {
-          const speaker = enemyVoice(near[Math.floor(random() * near.length)]);
+          const enemy = near[Math.floor(random() * near.length)];
+          const speaker = enemyVoice(enemy);
           voices.emit(voiceContent[speaker]?.lines.combat ? 'combat' : 'attack', {
             speaker,
+            position: enemy.root.position,
             chance: 0.7,
             gain: 0.45,
           });
@@ -90,6 +97,7 @@ export function createSceneVoices(voices, random = Math.random) {
           const c = near[Math.floor(random() * near.length)];
           voices.emit(c.mood === 'fleeing' ? 'death' : 'combat', {
             speaker: residentVoice(c),
+            position: c.root.position,
             chance: 0.6,
             gain: c.animal ? 0.22 : 0.35,
           });

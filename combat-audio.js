@@ -1,3 +1,4 @@
+import { setAudioListener, createSpatialSource } from './spatial-audio.js';
 import { readCombatSoundSettings, observeCombatSoundSettings } from './combat-sound-settings.js';
 // Original synthesized effects. No film recordings or third-party audio.
 export class CombatAudio {
@@ -29,7 +30,11 @@ export class CombatAudio {
     this.context?.close();
     this.last.clear();
   }
-  play(type) {
+  setListener(position, forward) {
+    this.listener = { position, forward };
+    setAudioListener(this.context, position, forward);
+  }
+  play(type, position) {
     const settings = readCombatSoundSettings();
     if (this.disposed || !this.active || !settings.enabled || settings.volume === 0) return;
     try {
@@ -40,9 +45,20 @@ export class CombatAudio {
         this.master.connect(c.destination);
       }
       this.master.gain.value = settings.volume;
+      if (this.listener) setAudioListener(c, this.listener.position, this.listener.forward);
       const t = c.currentTime;
       if (t - (this.last.get(type) ?? -1) < 0.055) return;
       this.last.set(type, t);
+      const output = createSpatialSource(c, this.master, position);
+      let pending = 0;
+      const track = (source, ...nodes) => {
+        pending++;
+        source.onended = () => {
+          source.disconnect?.();
+          nodes.forEach((n) => n.disconnect?.());
+          if (--pending === 0 && output !== this.master) output.disconnect();
+        };
+      };
       const tone = (wave, from, to, duration, volume = 0.025) => {
         const o = c.createOscillator(),
           g = c.createGain();
@@ -52,7 +68,8 @@ export class CombatAudio {
         g.gain.setValueAtTime(volume, t);
         g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
         o.connect(g);
-        g.connect(this.master);
+        g.connect(output);
+        track(o, g);
         o.start(t);
         o.stop(t + duration);
       };
@@ -72,7 +89,8 @@ export class CombatAudio {
         source.buffer = data;
         source.connect(filter);
         filter.connect(g);
-        g.connect(this.master);
+        g.connect(output);
+        track(source, filter, g);
         source.start(t);
       };
       if (type === 'blaster' || type === 'enemy-shot') {

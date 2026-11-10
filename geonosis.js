@@ -2465,7 +2465,7 @@ function boot({
       effects.push(createCodyRocket(scene, origin, target, life));
     },
     explosion: (point) => {
-      combatSound.play('explosion');
+      combatSound.play('explosion', point);
       effects.push(createCodyExplosion(scene, point));
     },
     exert: (amount) => {
@@ -2721,7 +2721,8 @@ function boot({
     return hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
   function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8, tint = null) {
-    if (!friendly && origin.distanceTo(actor.root.position) < 35) combatSound.play('enemy-shot');
+    if (!friendly && origin.distanceTo(actor.root.position) < 35)
+      combatSound.play('enemy-shot', origin);
     ambient.gunfire(origin);
     sceneVoices.alarm(origin, ambient.civilians);
     pulse(origin, tint || (friendly ? '#8edcff' : '#ffb378'), 0.18);
@@ -3779,7 +3780,7 @@ function boot({
           rocket: (origin, target, life, freeze) =>
             effects.push(createCodyRocket(scene, origin, target, life, freeze)),
           explosion: (point) => {
-            combatSound.play('explosion');
+            combatSound.play('explosion', point);
             effects.push(createCodyExplosion(scene, point));
           },
           beam: (origin, target, color) => {
@@ -5156,6 +5157,9 @@ function boot({
     previous = now;
     time += dt;
     combatSound.setActive(state === 'playing' && !document.hidden);
+    const soundForward = camera.getWorldDirection(new THREE.Vector3());
+    combatSound.setListener(camera.position, soundForward);
+    voices.setListener(camera.position, soundForward);
     characterAudio.update(realDt, {
       hero,
       saber: !!actor.blade && (!hasGuardSaber(hero) || aiming) && !actor.blasterMode,
@@ -5173,7 +5177,7 @@ function boot({
           (enemy.duelMelee || enemy.blade) &&
           enemy.root.position.distanceTo(actor.root.position) < 24
         )
-          combatSound.play('saber');
+          combatSound.play('saber', enemy.root.position);
         enemySoundWindups.set(enemy, windup);
       }
     }
@@ -5341,7 +5345,7 @@ function boot({
           effect.mesh.position.lerpVectors(effect.origin, effect.target, t);
           effect.mesh.position.y += Math.sin(t * Math.PI) * 4;
           if (effect.life <= 0) {
-            combatSound.play('explosion');
+            combatSound.play('explosion', effect.target);
             pulse(effect.target, '#ffb85c', 5);
             for (const enemy of enemies)
               if (!enemy.dead && enemy.root.position.distanceTo(effect.target) < 6) {

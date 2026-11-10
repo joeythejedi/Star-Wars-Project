@@ -536,10 +536,11 @@ function hud(dt = 0) {
       el.style.top = `${placement.y + placement.height}px`;
     }
   }
-  if (s.attack && s.attack !== lastAttack) audio.roar();
+  if (s.attack && s.attack !== lastAttack)
+    audio.roar({ x: s.boss.x, y: s.beast.height * 0.55, z: s.boss.z });
   lastAttack = s.attack;
   const contact = s.effects.findLast((e) => e.type === 'deflect');
-  if (contact && contact !== lastContact) audio.ricochet();
+  if (contact && contact !== lastContact) audio.ricochet(contact);
   lastContact = contact;
   if (hp.hp < lastHealth) audio.impact();
   lastHealth = hp.hp;
@@ -568,6 +569,9 @@ function result() {
 }
 function frame(now) {
   audio.setActive(encounter.status === 'playing' && !document.hidden);
+  const soundForward = world.camera.getWorldDirection(world.camera.position.clone());
+  audio.setListener(world.camera.position, soundForward);
+  voices.setListener(world.camera.position, soundForward);
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
   characterAudio.update(dt, {
@@ -628,7 +632,7 @@ function frame(now) {
     for (const m of voiceBrood)
       if (m.hp <= 0) {
         voices.emit('kill');
-        voices.emit('death', { speaker: 'enemy-creature' });
+        voices.emit('death', { speaker: 'enemy-creature', position: m });
       }
     voiceBrood = [...encounter.minions];
     for (const key of ['Space', 'KeyE', 'ShiftLeft', 'ShiftRight']) keys.delete(key);

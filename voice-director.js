@@ -60,6 +60,7 @@ export function createVoiceDirector({
     last.set(key, clock);
     const line = {
       speaker,
+      position: options.position,
       event,
       pool: poolEvent,
       index,

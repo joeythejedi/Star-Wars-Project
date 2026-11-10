@@ -1,3 +1,4 @@
+import { createVoiceSpatialAudio } from './voice-spatial-audio.js';
 import { subtitleLane } from './hud-layout.js';
 import { createSoundscape } from './game-soundscape.js';
 import { heroes } from './frontlines-heroes.js';
@@ -20,6 +21,7 @@ export function createVoiceAudio({
     ? Math.max(0, Math.min(1, settings.volume))
     : 0.65;
   const audio = new Audio();
+  const spatial = createVoiceSpatialAudio(audio);
   audio.preload = 'none';
   audio.volume = settings.volume;
   const manifests = new Map();
@@ -153,6 +155,7 @@ export function createVoiceAudio({
           current = { ...line, cue, captionTime };
           audio.src = `assets/voices/${line.speaker}.mp3?v=${manifest.signature.slice(0, 12)}`;
           audio.volume = settings.volume * (line.gain ?? 1);
+          spatial.play(line.position);
           audio.onloadedmetadata = () => {
             if (mine !== token) return;
             audio.currentTime = cue.start;
@@ -210,6 +213,9 @@ export function createVoiceAudio({
       return controls.open;
     },
     sound,
+    setListener(position, forward) {
+      spatial.setListener(position, forward, current?.position);
+    },
     emit(event, options) {
       if (event === 'objective') sound.complete();
       return director.emit(event, options);
@@ -251,6 +257,7 @@ export function createVoiceAudio({
       document.removeEventListener('visibilitychange', visibility);
       director.clear();
       sound.dispose();
+      spatial.dispose();
       subtitle.remove();
       controls.remove();
       style.remove();
