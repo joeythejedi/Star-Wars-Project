@@ -366,6 +366,7 @@ function init() {
 let labels = [],
   lastPhase = -1,
   lastAttack = null,
+  lastContact = null,
   lastHealth = 180;
 function hud(dt = 0) {
   const s = encounter,
@@ -537,6 +538,9 @@ function hud(dt = 0) {
   }
   if (s.attack && s.attack !== lastAttack) audio.roar();
   lastAttack = s.attack;
+  const contact = s.effects.findLast((e) => e.type === 'deflect');
+  if (contact && contact !== lastContact) audio.ricochet();
+  lastContact = contact;
   if (hp.hp < lastHealth) audio.impact();
   lastHealth = hp.hp;
 }

@@ -552,3 +552,25 @@ test('partial console holds cancel on release and cosmetic impact scars stay bou
   assert.equal(s.scars.length, 16);
   assert.equal(new Set(s.scars.map((x) => x.id)).size, 16);
 });
+
+test('body armour and locked counters reject damage with visible contact rather than pass-through shots', () => {
+  const s = live('gorog'),
+    hp = s.phaseHp,
+    point = { x: 0, y: 14, z: -7 };
+  assert(fireKaiju(s, 'armour', 0, point));
+  assert.equal(s.phaseHp, hp);
+  assert(s.effects.some((e) => e.type === 'deflect' && e.y === 14));
+  assert.match(s.message, /ARMOURED/);
+  const bolt = s.effects.find((e) => e.type === 'bolt');
+  assert.deepEqual(bolt.to, point);
+  s.player.shot = 0;
+  const t = s.targets[0];
+  s.beast = {
+    ...s.beast,
+    phases: s.beast.phases.map((p, i) => (i ? p : { ...p, mechanic: 'winch' })),
+  };
+  const before = t.hp;
+  assert(fireKaiju(s, t.id, 0, t));
+  assert.equal(t.hp, before);
+  assert(s.effects.filter((e) => e.type === 'deflect').length >= 2);
+});

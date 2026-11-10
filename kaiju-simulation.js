@@ -1191,7 +1191,11 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   let target =
     targetId === 'weak'
       ? weakPoint(s)
-      : [...s.targets, ...s.minions].find((t) => t.id === targetId);
+      : targetId === 'armour' &&
+          aimPoint &&
+          [aimPoint.x, aimPoint.y, aimPoint.z].every(Number.isFinite)
+        ? { id: 'armour', ...aimPoint }
+        : [...s.targets, ...s.minions].find((t) => t.id === targetId);
   if (!target && melee) {
     const angle = direction ?? s.player.yaw;
     target = [
@@ -1225,7 +1229,17 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   const damage =
     (currentHero(s) === 'vizsla' && s.player.blasterMode ? 26 : hero.damage || 40) *
     kaijuHeroDamageScale(s, target);
-  if (target) hitKaijuTarget(s, target.id, damage);
+  if (target && !hitKaijuTarget(s, target.id, damage)) {
+    s.effects.push({
+      x: target.x,
+      y: target.y,
+      z: target.z,
+      type: 'deflect',
+      life: 0.24,
+      total: 0.24,
+    });
+    if (target.id === 'armour') notice(s, 'ARMOURED · use the marked phase counter');
+  }
   s.effects.push({
     ...s.player,
     y: s.player.y + 1.3,

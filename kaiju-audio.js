@@ -78,6 +78,10 @@ export function createKaijuAudio() {
       tone(73, 0.9, 0.1, 0.35, 'sawtooth');
       tone(43, 1.2, 0.08, 0.55, 'triangle');
     },
+    ricochet() {
+      tone(1800, 0.13, 0.025, 0.35, 'triangle');
+      tone(2900, 0.06, 0.01, 0.5);
+    },
     impact() {
       tone(100, 0.2, 0.06, 0.22, 'triangle');
     },

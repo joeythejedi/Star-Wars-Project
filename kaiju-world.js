@@ -611,6 +611,19 @@ export function createKaijuWorld(canvas, state) {
         }
       }
     }
+    // Authored counters retain their aiming priority. Otherwise a visible body surface
+    // catches the cosmetic bolt instead of letting it pass through the creature.
+    if (!hit) {
+      const contact = raycaster.intersectObject(rig.root, true).find((h) => {
+        for (let object = h.object; object; object = object.parent) {
+          if (!object.visible) return false;
+          if (object === rig.root) return true;
+        }
+        return false;
+      });
+      if (contact)
+        hit = { id: 'armour', x: contact.point.x, y: contact.point.y, z: contact.point.z };
+    }
     return {
       target: hit?.id,
       angle: Math.atan2(raycaster.ray.direction.x, raycaster.ray.direction.z),
@@ -909,6 +922,19 @@ export function createKaijuWorld(canvas, state) {
     for (const e of state.effects) {
       if (e.life <= endingEffectAge) continue;
       if (e.type === 'salvo') continue;
+      if (e.type === 'deflect') {
+        const fraction = 1 - e.life / e.total;
+        for (let i = 0; i < 7; i++) {
+          const angle = i * 2.399;
+          const tip = [
+            e.x + Math.cos(angle) * (0.2 + fraction * 1.1),
+            e.y + Math.sin(angle) * (0.2 + fraction * 1.1),
+            e.z + 0.3 * fraction,
+          ];
+          rod(effects, surface('#ffd39a', e.life / e.total), [e.x, e.y, e.z], tip, 0.035);
+        }
+        continue;
+      }
       if (e.type === 'choke') {
         if (e.phase !== state.phase) continue;
         const target = weakPoint(state);
