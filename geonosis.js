@@ -1,3 +1,4 @@
+import { createCharacterAudio } from './character-audio.js';
 import { createRecoveryHUD, passiveRecoveryVisual } from './recovery-feedback.js';
 import { CombatAudio } from './combat-audio.js';
 import {
@@ -335,6 +336,8 @@ function boot({
   const voices = createVoiceAudio({ hero, onSettings: () => pause() });
   const sceneVoices = createSceneVoices(voices);
   const combatSound = new CombatAudio();
+  const characterAudio = createCharacterAudio();
+  addEventListener('pagehide', () => characterAudio.dispose(), { once: true });
   const enemySoundWindups = new WeakMap();
   addEventListener('pagehide', () => combatSound.dispose(), { once: true });
   const signatureVisuals = createHeroAbilityVisuals(scene);
@@ -5152,6 +5155,12 @@ function boot({
     previous = now;
     time += dt;
     combatSound.setActive(state === 'playing' && !document.hidden);
+    characterAudio.update(realDt, {
+      hero,
+      saber: !!actor.blade && (!hasGuardSaber(hero) || aiming) && !actor.blasterMode,
+      jet: actor.jetting,
+      active: state === 'playing',
+    });
     if (state === 'playing') {
       update(dt);
       for (const enemy of enemies) {

@@ -1,3 +1,4 @@
+import { createCharacterAudio } from './character-audio.js';
 import { passiveRecoveryState } from './hero-recovery.js';
 import { createRecoveryHUD } from './recovery-feedback.js';
 import { nextKaijuObjective } from './kaiju-simulation.js';
@@ -50,6 +51,7 @@ function syncHeroVoice() {
     for (const id of ['briefing-back', 'pause-back', 'result-back']) $(id).href = backURL();
   }
 }
+const characterAudio = createCharacterAudio();
 let voiceBrood = [];
 let voices,
   voiceObserver,
@@ -354,6 +356,7 @@ function init() {
     () => {
       voices.dispose();
       audio.dispose();
+      characterAudio.dispose();
       world.dispose();
     },
     { once: true }
@@ -563,6 +566,14 @@ function frame(now) {
   audio.setActive(encounter.status === 'playing' && !document.hidden);
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
+  characterAudio.update(dt, {
+    hero: currentHero(encounter),
+    saber:
+      (currentPhase(encounter).role === 'saber' && !encounter.player.blasterMode) ||
+      (['sidious', 'plagueis'].includes(currentHero(encounter)) && guard),
+    jet: encounter.heroAbility?.kind === 'jet' && encounter.heroAbility.remaining > 0,
+    active: encounter.status === 'playing',
+  });
   if (!document.hidden) {
     const input = controls();
     syncHeroVoice();

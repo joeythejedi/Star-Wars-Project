@@ -106,5 +106,23 @@
     "duration": 2.2,
     "sampleRate": 24000,
     "peak": 0.3503
+  },
+  "saber-hum": {
+    "file": "saber-hum.mp3",
+    "duration": 4,
+    "sampleRate": 24000,
+    "peak": 0.1597
+  },
+  "jetpack-loop": {
+    "file": "jetpack-loop.mp3",
+    "duration": 4,
+    "sampleRate": 24000,
+    "peak": 0.5265
+  },
+  "vader-breath": {
+    "file": "vader-breath.mp3",
+    "duration": 6,
+    "sampleRate": 24000,
+    "peak": 0.3373
   }
 }

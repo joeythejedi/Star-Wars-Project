@@ -27,6 +27,9 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
     'terminal-complete',
     'ship-engine',
     'ship-pass',
+    'saber-hum',
+    'jetpack-loop',
+    'vader-breath',
     ...['gong', 'winch', 'pump'].flatMap((f) =>
       ['start', 'work', 'complete'].map((stage) => `${f}-${stage}`)
     ),
