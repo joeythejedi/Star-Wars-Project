@@ -9,7 +9,9 @@ const lineMaterial = (color) =>
     depthWrite: false,
     toneMapped: false,
   });
-function edge(parent, a, b, color, width = 0.1) {
+const defaultTools = { THREE, mesh };
+function createEdge(parent, a, b, color, width, tools) {
+  const { THREE, mesh } = tools;
   const delta = new THREE.Vector3(b.x - a.x, b.y - a.y, b.z - a.z),
     length = delta.length();
   if (length < 0.001) return;
@@ -26,7 +28,8 @@ function edge(parent, a, b, color, width = 0.1) {
   m.castShadow = false;
   m.receiveShadow = false;
 }
-function arc(parent, h, r, color, width, start = 0, span = Math.PI * 2) {
+function createArc(parent, h, r, color, width, start, span, tools) {
+  const { THREE, mesh } = tools;
   if (r < 0.1) return;
   const m = mesh(
     new THREE.TorusGeometry(r, width, 5, 80, span),
@@ -55,7 +58,10 @@ function arc(parent, h, r, color, width, start = 0, span = Math.PI * 2) {
   m.castShadow = false;
   m.receiveShadow = false;
 }
-export function drawKaijuThreat(s, h, parent) {
+export function drawKaijuThreat(s, h, parent, tools = defaultTools) {
+  const edge = (parent, a, b, color, width = 0.1) => createEdge(parent, a, b, color, width, tools);
+  const arc = (parent, h, r, color, width, start = 0, span = Math.PI * 2) =>
+    createArc(parent, h, r, color, width, start, span, tools);
   const active = h.age >= h.warning,
     color = active ? '#ff5e4e' : '#ffc65c',
     shadow = '#221b2d';

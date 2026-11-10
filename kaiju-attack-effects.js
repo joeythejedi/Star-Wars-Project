@@ -12,7 +12,9 @@ const translucent = (color, opacity) =>
     depthWrite: false,
     side: THREE.DoubleSide,
   });
-function beam(group, a, b, radius, mat) {
+const defaultTools = { THREE, material, mesh };
+function createBeam(group, a, b, radius, mat, tools) {
+  const { THREE, mesh } = tools;
   const start = new THREE.Vector3(...a),
     end = new THREE.Vector3(...b),
     delta = end.clone().sub(start);
@@ -22,8 +24,10 @@ function beam(group, a, b, radius, mat) {
   return m;
 }
 // Physical attack objects use the exact warning deadline used by damage. No damage disks.
-export function drawKaijuAttack(s, h, parent) {
-  drawKaijuThreat(s, h, parent);
+export function drawKaijuAttack(s, h, parent, tools = defaultTools) {
+  const { THREE, mesh, material } = tools;
+  const beam = (group, a, b, radius, mat) => createBeam(group, a, b, radius, mat, tools);
+  drawKaijuThreat(s, h, parent, tools);
   const beat = attackBeat(h),
     active = beat.active;
   const name = h.attackName || s.attack?.name || 'shockwave';
@@ -155,7 +159,7 @@ export function drawKaijuAttack(s, h, parent) {
           parent,
           ...from
         );
-    } else if (active) impactDust(s, h, parent);
+    } else if (active) impactDust(s, h, parent, tools);
     return;
   }
   if (h.conductor) {
@@ -201,7 +205,7 @@ export function drawKaijuAttack(s, h, parent) {
     return;
   }
   if (h.travellingWave) {
-    drawTravellingWave(h, parent);
+    drawTravellingWave(h, parent, tools);
     return;
   }
   if (
@@ -293,9 +297,10 @@ export function drawKaijuAttack(s, h, parent) {
       }
     return;
   }
-  if (active) impactDust(s, h, parent);
+  if (active) impactDust(s, h, parent, tools);
 }
-function impactDust(s, h, parent) {
+function impactDust(s, h, parent, tools = defaultTools) {
+  const { THREE, mesh } = tools;
   const fraction = clamp((h.age - h.warning) / Math.max(0.01, h.duration));
   const x = h.end ? (h.x + h.end.x) / 2 : h.x,
     z = h.end ? (h.z + h.end.z) / 2 : h.z;
@@ -314,7 +319,8 @@ function impactDust(s, h, parent) {
   }
 }
 
-function drawTravellingWave(h, parent) {
+function drawTravellingWave(h, parent, tools = defaultTools) {
+  const { THREE, mesh } = tools;
   const active = h.age >= h.warning;
   const wind = clamp(h.age / h.warning);
   const radius = active ? Math.max(0.08, shockwaveRadius(h)) : 0.8 + wind * 0.35;

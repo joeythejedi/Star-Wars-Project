@@ -1,3 +1,4 @@
+import { createKaijuEffectPool } from './kaiju-effect-pool.js';
 import { createMinionFeedback } from './kaiju-minion-feedback.js';
 import { passiveRecoveryState } from './hero-recovery.js';
 import { passiveRecoveryVisual } from './recovery-feedback.js';
@@ -546,6 +547,7 @@ export function createKaijuWorld(canvas, state) {
     effects = new THREE.Group();
   effects.name = 'kaiju-effects';
   scene.add(props, hazards, effects);
+  const attackPool = createKaijuEffectPool(hazards);
   const signatureVisuals = createHeroAbilityVisuals(scene);
   let handoff = null;
   let phase = -1,
@@ -904,8 +906,9 @@ export function createKaijuWorld(canvas, state) {
     targetMesh.rotation.set(state.time * 0.4, state.time, 0);
     weakHalo.position.copy(targetMesh.position);
     weakHalo.quaternion.copy(camera.quaternion);
-    clearDynamic(hazards);
-    state.hazards.forEach((h) => drawKaijuAttack(state, h, hazards));
+    attackPool.begin();
+    state.hazards.forEach((h) => drawKaijuAttack(state, h, hazards, attackPool.tools));
+    attackPool.end();
     clearDynamic(effects);
     for (const m of visibleMinions)
       if (m.warning > 0 || m.windup > 0) {
@@ -1133,6 +1136,7 @@ export function createKaijuWorld(canvas, state) {
       zoom = THREE.MathUtils.clamp(zoom + delta, 0.7, 1.4);
     },
     dispose() {
+      attackPool.dispose();
       signatureVisuals.dispose();
       removeEventListener('resize', resize);
       dispose(scene);
