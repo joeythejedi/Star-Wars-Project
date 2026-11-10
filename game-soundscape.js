@@ -1,3 +1,4 @@
+import { addCombatSoundControls } from './combat-sound-settings.js';
 import { soundtrackStore } from './soundtrack-store.js';
 export const soundtrackFiles = {
   hub: 'ship',
@@ -82,9 +83,19 @@ export function createSoundscape(controls) {
     status = controls.querySelector('.music-status');
   status.style.cssText = 'display:block;max-width:240px;margin-top:10px;line-height:1.4';
   file.style.maxWidth = '170px';
+  const stopCombatControls = addCombatSoundControls(controls);
   function persist() {
     try {
-      localStorage.setItem('outer-rim-sound-settings-v1', JSON.stringify(settings));
+      const combat = JSON.parse(localStorage.getItem('outer-rim-sound-settings-v1') || '{}');
+      localStorage.setItem(
+        'outer-rim-sound-settings-v1',
+        JSON.stringify({
+          ...combat,
+          ...settings,
+          combat: combat.combat,
+          combatEnabled: combat.combatEnabled,
+        })
+      );
     } catch {}
   }
   function setVolume(key, value) {
@@ -246,6 +257,7 @@ export function createSoundscape(controls) {
     },
     dispose() {
       disposed = true;
+      stopCombatControls();
       pauseAll();
       for (const a of [...music, engine, ...effects]) {
         a.removeAttribute('src');

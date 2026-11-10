@@ -1,9 +1,38 @@
+import {
+  readCombatSoundSettings,
+  saveCombatSoundSettings,
+  observeCombatSoundSettings,
+} from './combat-sound-settings.js';
 // Short synthesized cues; no downloaded audio or autoplay before a user gesture.
 export function createKaijuAudio() {
   let context,
-    enabled = false;
+    master,
+    unlocked = false,
+    active = true,
+    settings = readCombatSoundSettings();
+  const stopSettings = observeCombatSoundSettings((next) => {
+    settings = next;
+    if (master) master.gain.value = settings.enabled ? settings.volume : 0;
+  });
+  function ensureContext() {
+    if (!unlocked || !active || !settings.enabled || settings.volume === 0) return false;
+    try {
+      const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!Audio) return false;
+      context ||= new Audio();
+      if (!master) {
+        master = context.createGain();
+        master.connect(context.destination);
+      }
+      master.gain.value = settings.volume;
+      if (context.state === 'suspended') context.resume().catch(() => {});
+      return true;
+    } catch {
+      return false;
+    }
+  }
   function tone(frequency, duration, gain = 0.08, slide = 0.5, type = 'sine') {
-    if (!enabled || !context) return;
+    if (!ensureContext()) return;
     const oscillator = context.createOscillator(),
       volume = context.createGain(),
       t = context.currentTime;
@@ -16,7 +45,7 @@ export function createKaijuAudio() {
     volume.gain.setValueAtTime(gain, t);
     volume.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     oscillator.connect(volume);
-    volume.connect(context.destination);
+    volume.connect(master);
     oscillator.start(t);
     oscillator.stop(t + duration);
     oscillator.onended = () => {
@@ -25,19 +54,25 @@ export function createKaijuAudio() {
     };
   }
   return {
+    get enabled() {
+      return settings.enabled;
+    },
+    unlock() {
+      unlocked = true;
+    },
+    setActive(next) {
+      if (active === next) return;
+      active = next;
+      if (!next) context?.suspend().catch(() => {});
+      else if (unlocked && context) context.resume().catch(() => {});
+    },
     async toggle() {
-      enabled = !enabled;
-      if (enabled) {
-        const Audio = globalThis.AudioContext || globalThis.webkitAudioContext;
-        if (!Audio) {
-          enabled = false;
-          return false;
-        }
-        context ||= new Audio();
-        await context.resume();
+      settings = saveCombatSoundSettings({ enabled: !settings.enabled });
+      if (settings.enabled) {
+        unlocked = true;
         tone(180, 0.2);
       }
-      return enabled;
+      return settings.enabled;
     },
     roar() {
       tone(73, 0.9, 0.1, 0.35, 'sawtooth');
@@ -53,6 +88,7 @@ export function createKaijuAudio() {
       tone(330, 0.4, 0.05, 2);
     },
     dispose() {
+      stopSettings();
       context?.close();
     },
   };

@@ -1,3 +1,8 @@
+import {
+  readCombatSoundSettings,
+  saveCombatSoundSettings,
+  observeCombatSoundSettings,
+} from './combat-sound-settings.js';
 import { shipReturnURL } from './ship-return.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { createVoiceObserver } from './voice-observer.js';
@@ -259,7 +264,19 @@ function updateComms(state, mission) {
     mission.mode === 'duel';
 }
 const combatAudio = new CombatAudio();
-combatAudio.volume = preferences.volume;
+const syncCombatSound = () => {
+  const settings = readCombatSoundSettings();
+  soundOn = preferences.sound = settings.enabled;
+  combatAudio.volume = preferences.volume = settings.volume;
+  if ($('sound-toggle')) {
+    $('sound-toggle').textContent = `Combat FX: ${soundOn ? 'on' : 'off'}`;
+    $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
+  }
+  if ($('volume-preference')) $('volume-preference').value = settings.volume;
+};
+syncCombatSound();
+const stopCombatSoundSettings = observeCombatSoundSettings(syncCombatSound);
+addEventListener('pagehide', stopCombatSoundSettings, { once: true });
 document.body.classList.toggle('high-contrast', preferences.contrast);
 function sound(type) {
   if (soundOn) combatAudio.play(type);
@@ -591,6 +608,7 @@ for (const key of ['effects', 'comms', 'sound', 'contrast', 'music'])
 $('sound-toggle').onclick = () => {
   soundOn = !soundOn;
   preferences.sound = soundOn;
+  saveCombatSoundSettings({ enabled: soundOn });
   savePreferences();
   $('sound-toggle').textContent = `Combat FX: ${soundOn ? 'on' : 'off'}`;
   $('sound-toggle').setAttribute('aria-pressed', String(soundOn));
@@ -1884,6 +1902,7 @@ $('reset-bindings').onclick = () => {
 $('volume-preference').oninput = () => {
   preferences.volume = Number($('volume-preference').value);
   combatAudio.volume = preferences.volume;
+  saveCombatSoundSettings({ volume: preferences.volume });
   savePreferences();
 };
 $('shake-preference').oninput = () => {

@@ -1,3 +1,4 @@
+import { observeCombatSoundSettings } from './combat-sound-settings.js';
 import { placeWorldLabel } from './hud-layout.js';
 import { shipReturnURL } from './ship-return.js';
 import { kaijuAttackReadout } from './kaiju-threats.js';
@@ -209,11 +210,28 @@ function init() {
     resume();
   });
   $('result').addEventListener('cancel', (e) => e.preventDefault());
-  $('sound').onclick = async () => {
-    const enabled = await audio.toggle();
-    $('sound').textContent = enabled ? 'Combat FX on' : 'Combat FX off';
-    $('sound').setAttribute('aria-pressed', String(enabled));
+  const updateSoundButton = () => {
+    $('sound').textContent = audio.enabled ? 'Combat FX on' : 'Combat FX off';
+    $('sound').setAttribute('aria-pressed', String(audio.enabled));
   };
+  const stopSoundSettings = observeCombatSoundSettings(updateSoundButton);
+  updateSoundButton();
+  $('sound').onclick = async () => {
+    await audio.toggle();
+    updateSoundButton();
+  };
+  const unlockSound = () => audio.unlock();
+  addEventListener('pointerdown', unlockSound, { capture: true });
+  addEventListener('keydown', unlockSound, { capture: true });
+  addEventListener(
+    'pagehide',
+    () => {
+      stopSoundSettings();
+      removeEventListener('pointerdown', unlockSound, true);
+      removeEventListener('keydown', unlockSound, true);
+    },
+    { once: true }
+  );
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
       if (encounter.status === 'playing') {
@@ -497,6 +515,7 @@ function result() {
   $('result').showModal();
 }
 function frame(now) {
+  audio.setActive(encounter.status === 'playing' && !document.hidden);
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
   if (!document.hidden) {
