@@ -68,18 +68,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "mace",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "aayla": {
     "voice": "af_bella",
@@ -150,18 +151,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "aayla",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "kit": {
     "voice": "am_eric",
@@ -232,18 +234,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "kit",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "kiadi": {
     "voice": "bm_george",
@@ -314,18 +317,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "kiadi",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "luminara": {
     "voice": "bf_emma",
@@ -396,18 +400,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "luminara",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "shaakti": {
     "voice": "bf_isabella",
@@ -478,18 +483,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "shaakti",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "cody": {
     "voice": "am_michael",
@@ -558,20 +564,21 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Armour held.",
-        "I am hit!",
-        "Still in the fight.",
-        "Just a scratch.",
-        "That stung.",
-        "Close one.",
-        "I can move.",
-        "Taking hits!"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "cody",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "aurra": {
     "voice": "af_nicole",
@@ -640,20 +647,21 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Lucky shot.",
-        "That hurt.",
-        "Still breathing.",
-        "A scratch.",
-        "You will pay.",
-        "Too close.",
-        "Not finished.",
-        "I felt that."
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "aurra",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "vizsla": {
     "voice": "am_fenrir",
@@ -722,20 +730,21 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Argh!",
+        "Ah!",
         "Ugh!",
-        "Nothing!",
-        "Still standing!",
-        "You dare!",
-        "A scratch!",
-        "Again!",
-        "Not enough!",
-        "I felt that!",
-        "I will endure!"
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "vizsla",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "trench": {
     "voice": "bm_lewis",
@@ -806,18 +815,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Taking damage.",
-        "Damage sustained.",
-        "Still operational.",
-        "A minor setback.",
-        "Compromised!",
-        "Armour hit.",
-        "I felt that.",
-        "Unacceptable."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "trench",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "quinlan": {
     "voice": "am_echo",
@@ -888,18 +898,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "quinlan",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "gallia": {
     "voice": "bf_emma",
@@ -970,18 +981,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "gallia",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "saesee": {
     "voice": "bm_daniel",
@@ -1052,18 +1064,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "saesee",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "wolffe": {
     "voice": "am_michael",
@@ -1132,20 +1145,21 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Armour held.",
-        "I am hit!",
-        "Still in the fight.",
-        "Just a scratch.",
-        "That stung.",
-        "Close one.",
-        "I can move.",
-        "Taking hits!"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "wolffe",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "echo": {
     "voice": "am_liam",
@@ -1214,20 +1228,21 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Armour held.",
-        "I am hit!",
-        "Still in the fight.",
-        "Just a scratch.",
-        "That stung.",
-        "Close one.",
-        "I can move.",
-        "Taking hits!"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "echo",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "krell": {
     "voice": "am_onyx",
@@ -1296,20 +1311,21 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Argh!",
+        "Ah!",
         "Ugh!",
-        "Nothing!",
-        "Still standing!",
-        "You dare!",
-        "A scratch!",
-        "Again!",
-        "Not enough!",
-        "I felt that!",
-        "I will endure!"
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "krell",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "hondo": {
     "voice": "am_santa",
@@ -1378,20 +1394,21 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Lucky shot.",
-        "That hurt.",
-        "Still breathing.",
-        "A scratch.",
-        "You will pay.",
-        "Too close.",
-        "Not finished.",
-        "I felt that."
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "hondo",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "bossk": {
     "voice": "am_fenrir",
@@ -1460,20 +1477,21 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Lucky shot.",
-        "That hurt.",
-        "Still breathing.",
-        "A scratch.",
-        "You will pay.",
-        "Too close.",
-        "Not finished.",
-        "I felt that."
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "bossk",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "tambor": {
     "voice": "am_eric",
@@ -1544,18 +1562,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Taking damage.",
-        "Damage sustained.",
-        "Still operational.",
-        "A minor setback.",
-        "Compromised!",
-        "Armour hit.",
-        "I felt that.",
-        "Unacceptable."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "tambor",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "poggle": {
     "voice": "am_puck",
@@ -1790,20 +1809,21 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "You dare.",
-        "A glancing blow.",
-        "Not enough.",
-        "Still I stand.",
-        "A mistake.",
-        "I felt that.",
-        "You will regret that.",
-        "Is that all?"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "vader",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "yoda": {
     "voice": "bm_fable",
@@ -1874,18 +1894,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "yoda",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "talzin": {
     "voice": "bf_isabella",
@@ -1954,20 +1975,21 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "You dare.",
-        "A glancing blow.",
-        "Not enough.",
-        "Still I stand.",
-        "A mistake.",
-        "I felt that.",
-        "You will regret that.",
-        "Is that all?"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "talzin",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "embo": {
     "voice": "am_onyx",
@@ -2119,20 +2141,21 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Lucky shot.",
-        "That hurt.",
-        "Still breathing.",
-        "A scratch.",
-        "You will pay.",
-        "Too close.",
-        "Not finished.",
-        "I felt that."
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "cadbane",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "jango": {
     "voice": "am_michael",
@@ -2201,20 +2224,21 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Lucky shot.",
-        "That hurt.",
-        "Still breathing.",
-        "A scratch.",
-        "You will pay.",
-        "Too close.",
-        "Not finished.",
-        "I felt that."
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "jango",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "savage": {
     "voice": "am_onyx",
@@ -2283,20 +2307,21 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Argh!",
+        "Ah!",
         "Ugh!",
-        "Nothing!",
-        "Still standing!",
-        "You dare!",
-        "A scratch!",
-        "Again!",
-        "Not enough!",
-        "I felt that!",
-        "I will endure!"
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "savage",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "sidious": {
     "voice": "bm_daniel",
@@ -2365,20 +2390,21 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "You dare.",
-        "A glancing blow.",
-        "Not enough.",
-        "Still I stand.",
-        "A mistake.",
-        "I felt that.",
-        "You will regret that.",
-        "Is that all?"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "sidious",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "grievous": {
     "voice": "am_fenrir",
@@ -2447,20 +2473,21 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Argh!",
+        "Ah!",
         "Ugh!",
-        "Nothing!",
-        "Still standing!",
-        "You dare!",
-        "A scratch!",
-        "Again!",
-        "Not enough!",
-        "I felt that!",
-        "I will endure!"
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "grievous",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "plo": {
     "voice": "bm_george",
@@ -2531,18 +2558,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "plo",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "anakin": {
     "voice": "am_liam",
@@ -2613,18 +2641,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "anakin",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "rex": {
     "voice": "am_michael",
@@ -2693,20 +2722,21 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "Armour held.",
-        "I am hit!",
-        "Still in the fight.",
-        "Just a scratch.",
-        "That stung.",
-        "Close one.",
-        "I can move.",
-        "Taking hits!"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "rex",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "ahsoka": {
     "voice": "af_sky",
@@ -2777,18 +2807,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "ahsoka",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "obiwan": {
     "voice": "bm_george",
@@ -2859,18 +2890,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "Steady.",
-        "Still standing.",
-        "A glancing hit.",
-        "I felt that.",
-        "Not beaten yet.",
-        "Keep focused.",
-        "I am all right.",
-        "That was close."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "obiwan",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "maul": {
     "voice": "am_fenrir",
@@ -2939,20 +2971,21 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "You dare.",
-        "A glancing blow.",
-        "Not enough.",
-        "Still I stand.",
-        "A mistake.",
-        "I felt that.",
-        "You will regret that.",
-        "Is that all?"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "maul",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "dooku": {
     "voice": "bm_lewis",
@@ -3021,20 +3054,21 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "You dare.",
-        "A glancing blow.",
-        "Not enough.",
-        "Still I stand.",
-        "A mistake.",
-        "I felt that.",
-        "You will regret that.",
-        "Is that all?"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "dooku",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "ventress": {
     "voice": "af_nicole",
@@ -3103,20 +3137,21 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "You dare.",
-        "A glancing blow.",
-        "Not enough.",
-        "Still I stand.",
-        "A mistake.",
-        "I felt that.",
-        "You will regret that.",
-        "Is that all?"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "ventress",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "plagueis": {
     "voice": "bm_fable",
@@ -3185,20 +3220,21 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ugh!",
         "Ah!",
-        "You dare.",
-        "A glancing blow.",
-        "Not enough.",
-        "Still I stand.",
-        "A mistake.",
-        "I felt that.",
-        "You will regret that.",
-        "Is that all?"
+        "Ugh!",
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "plagueis",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "padme": {
     "voice": "af_heart",
@@ -3269,18 +3305,19 @@
       "hurt": [
         "Ah!",
         "Ugh!",
-        "I am all right.",
-        "Just a scratch.",
-        "That was close.",
-        "Still moving.",
-        "I felt that.",
-        "I can keep going.",
-        "Taking fire!",
-        "Not beaten yet."
+        "Hah!",
+        "Oof!",
+        "Ngh!",
+        "Argh!",
+        "Uh!",
+        "Hmph!",
+        "Gah!",
+        "Huh!"
       ]
     },
     "name": "padme",
-    "mode": "speech"
+    "mode": "speech",
+    "shortHurt": 1
   },
   "enemy-clone": {
     "name": "Clone trooper",

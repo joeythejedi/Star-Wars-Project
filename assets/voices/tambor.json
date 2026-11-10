@@ -1,7 +1,7 @@
 {
-  "signature": "fa932222200bf9944899cf80a8990b67455330b36880f43772eb61516bf924b7",
+  "signature": "e473605de85eb5086ca095c13813f779c459eb176f4025ac3699d2779a1128f1",
   "speaker": "tambor",
-  "duration": 112.28367,
+  "duration": 105.02775,
   "cues": {
     "arrival": [
       {
@@ -236,53 +236,53 @@
     "hurt": [
       {
         "start": 96.60771,
-        "duration": 0.81112,
+        "duration": 0.48196,
         "text": "Ah!"
       },
       {
-        "start": 97.63883,
-        "duration": 0.86858,
+        "start": 97.30967,
+        "duration": 0.52975,
         "text": "Ugh!"
       },
       {
-        "start": 98.72742,
-        "duration": 1.48812,
-        "text": "Taking damage."
+        "start": 98.05942,
+        "duration": 0.52321,
+        "text": "Hah!"
       },
       {
-        "start": 100.43554,
-        "duration": 1.75096,
-        "text": "Damage sustained."
+        "start": 98.80263,
+        "duration": 0.70808,
+        "text": "Oof!"
       },
       {
-        "start": 102.4065,
-        "duration": 1.70192,
-        "text": "Still operational."
+        "start": 99.73071,
+        "duration": 0.89746,
+        "text": "Ngh!"
       },
       {
-        "start": 104.32842,
-        "duration": 1.51417,
-        "text": "A minor setback."
+        "start": 100.84817,
+        "duration": 0.58154,
+        "text": "Argh!"
       },
       {
-        "start": 106.06258,
-        "duration": 1.32954,
-        "text": "Compromised!"
+        "start": 101.64971,
+        "duration": 0.48279,
+        "text": "Uh!"
       },
       {
-        "start": 107.61213,
-        "duration": 1.26746,
-        "text": "Armour hit."
+        "start": 102.3525,
+        "duration": 0.95,
+        "text": "Hmph!"
       },
       {
-        "start": 109.09958,
-        "duration": 1.305,
-        "text": "I felt that."
+        "start": 103.5225,
+        "duration": 0.51704,
+        "text": "Gah!"
       },
       {
-        "start": 110.62458,
-        "duration": 1.43908,
-        "text": "Unacceptable."
+        "start": 104.25954,
+        "duration": 0.54821,
+        "text": "Huh!"
       }
     ]
   }

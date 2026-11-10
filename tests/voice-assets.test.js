@@ -97,3 +97,18 @@ test('upgraded alien sprites retain non-English captions and short reactions wit
     assert(mean(reactions) < mean(speech), id + ' reactions are shorter than conversation');
   }
 });
+
+test('spoken hero hurt pools contain ten brief exertions rather than dialogue sentences', () => {
+  let revised = 0;
+  for (const [id, profile] of Object.entries(voiceContent)) {
+    if (!profile.shortHurt) continue;
+    revised++;
+    assert.equal(profile.lines.hurt.length, 10);
+    const data = JSON.parse(fs.readFileSync(path.join(root, 'assets/voices', id + '.json')));
+    for (const cue of data.cues.hurt) {
+      assert(cue.text.length < 12, id + ' concise caption');
+      assert(cue.duration <= 0.951, id + ' brief reaction');
+    }
+  }
+  assert.equal(revised, 37);
+});

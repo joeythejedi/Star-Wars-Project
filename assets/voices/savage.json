@@ -1,7 +1,7 @@
 {
-  "signature": "ed0bf49df091c8e9abe749b6586f8655966f4e9122009bb7486a088589030227",
+  "signature": "89d2e4cb1a368e64e7576a497563aa770328705210aad94f623e419549d0485e",
   "speaker": "savage",
-  "duration": 112.14667,
+  "duration": 105.80271,
   "cues": {
     "arrival": [
       {
@@ -236,53 +236,53 @@
     "hurt": [
       {
         "start": 97.17987,
-        "duration": 1.02175,
-        "text": "Argh!"
+        "duration": 0.51908,
+        "text": "Ah!"
       },
       {
-        "start": 98.42163,
-        "duration": 0.93333,
+        "start": 97.91896,
+        "duration": 0.57971,
         "text": "Ugh!"
       },
       {
-        "start": 99.57496,
-        "duration": 1.20713,
-        "text": "Nothing!"
+        "start": 98.71867,
+        "duration": 0.52704,
+        "text": "Hah!"
       },
       {
-        "start": 101.00208,
-        "duration": 1.60521,
-        "text": "Still standing!"
+        "start": 99.46571,
+        "duration": 0.60938,
+        "text": "Oof!"
       },
       {
-        "start": 102.82729,
-        "duration": 1.19029,
-        "text": "You dare!"
+        "start": 100.29508,
+        "duration": 0.95,
+        "text": "Ngh!"
       },
       {
-        "start": 104.23758,
-        "duration": 1.29137,
-        "text": "A scratch!"
+        "start": 101.46508,
+        "duration": 0.65625,
+        "text": "Argh!"
       },
       {
-        "start": 105.74896,
-        "duration": 1.15096,
-        "text": "Again!"
+        "start": 102.34133,
+        "duration": 0.47554,
+        "text": "Uh!"
       },
       {
-        "start": 107.11992,
-        "duration": 1.30825,
-        "text": "Not enough!"
+        "start": 103.03687,
+        "duration": 0.95,
+        "text": "Hmph!"
       },
       {
-        "start": 108.64817,
-        "duration": 1.39254,
-        "text": "I felt that!"
+        "start": 104.20687,
+        "duration": 0.63096,
+        "text": "Gah!"
       },
       {
-        "start": 110.26071,
-        "duration": 1.66596,
-        "text": "I will endure!"
+        "start": 105.05783,
+        "duration": 0.52487,
+        "text": "Huh!"
       }
     ]
   }

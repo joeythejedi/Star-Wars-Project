@@ -88,6 +88,12 @@ def build(item, model_dir, cache_dir):
                     t=np.arange(len(sample))/sr;sample*=.78+.22*np.sin(2*np.pi*42*t)
                 if ident in ('savage','bossk','grievous','vader','krell'):
                     sample=np.tanh(sample*1.5)/1.5
+            if event == 'hurt' and profile.get('shortHurt'):
+                # Trim TTS padding and keep exertions brief; do not clip the ends of words.
+                audible = np.flatnonzero(np.abs(sample) > .008)
+                if len(audible): sample = sample[max(0,audible[0]-240):min(len(sample),audible[-1]+720)]
+                if len(sample) > sr*.95:
+                    sample = np.interp(np.linspace(0,len(sample)-1,int(sr*.95)),np.arange(len(sample)),sample)
             assert np.isfinite(sample).all() and np.max(np.abs(sample))>.001,(ident,event,index)
             # Short fades avoid clicks; amplitude normalisation avoids clipping, not huge level jumps.
             fade=min(240,len(sample)//8);sample[:fade]*=np.linspace(0,1,fade);sample[-fade:]*=np.linspace(1,0,fade)

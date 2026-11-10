@@ -1,7 +1,7 @@
 {
-  "signature": "5be6c0c6f1282c44304e9f3d12048212b015396909f57a7172e24a327b3c58c1",
+  "signature": "b6761aa8411f4bdd4df9efd05ffc6f82f41e8bd572465fc89d8023c8d0cbf669",
   "speaker": "padme",
-  "duration": 92.99083,
+  "duration": 86.9255,
   "cues": {
     "arrival": [
       {
@@ -236,53 +236,53 @@
     "hurt": [
       {
         "start": 79.28321,
-        "duration": 0.84629,
+        "duration": 0.4445,
         "text": "Ah!"
       },
       {
-        "start": 80.3495,
-        "duration": 0.76192,
+        "start": 79.94771,
+        "duration": 0.44104,
         "text": "Ugh!"
       },
       {
-        "start": 81.33142,
-        "duration": 1.25854,
-        "text": "I am all right."
+        "start": 80.60875,
+        "duration": 0.45579,
+        "text": "Hah!"
       },
       {
-        "start": 82.80996,
-        "duration": 1.2265,
-        "text": "Just a scratch."
+        "start": 81.28454,
+        "duration": 0.49383,
+        "text": "Oof!"
       },
       {
-        "start": 84.25646,
-        "duration": 1.19458,
-        "text": "That was close."
+        "start": 81.99837,
+        "duration": 0.81121,
+        "text": "Ngh!"
       },
       {
-        "start": 85.67104,
-        "duration": 1.11021,
-        "text": "Still moving."
+        "start": 83.02958,
+        "duration": 0.52287,
+        "text": "Argh!"
       },
       {
-        "start": 87.00125,
-        "duration": 1.18296,
-        "text": "I felt that."
+        "start": 83.77246,
+        "duration": 0.40267,
+        "text": "Uh!"
       },
       {
-        "start": 88.40421,
-        "duration": 1.42996,
-        "text": "I can keep going."
+        "start": 84.39512,
+        "duration": 0.95,
+        "text": "Hmph!"
       },
       {
-        "start": 90.05417,
-        "duration": 1.17554,
-        "text": "Taking fire!"
+        "start": 85.56512,
+        "duration": 0.48567,
+        "text": "Gah!"
       },
       {
-        "start": 91.44971,
-        "duration": 1.32113,
-        "text": "Not beaten yet."
+        "start": 86.27079,
+        "duration": 0.43471,
+        "text": "Huh!"
       }
     ]
   }

@@ -1,7 +1,7 @@
 {
-  "signature": "fb4f109fb3d12a38eac43535f104e58bb8f6af834f0f99994b84d9c613898de4",
+  "signature": "c3628f016a6b6a21d6253df248586b21a23a3f671efee0b4c078a44fc7ce9c51",
   "speaker": "dooku",
-  "duration": 104.99379,
+  "duration": 99.43392,
   "cues": {
     "arrival": [
       {
@@ -236,53 +236,53 @@
     "hurt": [
       {
         "start": 91.13333,
-        "duration": 0.83058,
-        "text": "Ugh!"
-      },
-      {
-        "start": 92.18392,
-        "duration": 0.7875,
+        "duration": 0.4975,
         "text": "Ah!"
       },
       {
-        "start": 93.19142,
-        "duration": 1.00833,
-        "text": "You dare."
+        "start": 91.85083,
+        "duration": 0.52954,
+        "text": "Ugh!"
       },
       {
-        "start": 94.41975,
-        "duration": 1.51946,
-        "text": "A glancing blow."
+        "start": 92.60037,
+        "duration": 0.54312,
+        "text": "Hah!"
       },
       {
-        "start": 96.15921,
-        "duration": 1.1,
-        "text": "Not enough."
+        "start": 93.3635,
+        "duration": 0.53987,
+        "text": "Oof!"
       },
       {
-        "start": 97.47921,
-        "duration": 1.3535,
-        "text": "Still I stand."
+        "start": 94.12337,
+        "duration": 0.95,
+        "text": "Ngh!"
       },
       {
-        "start": 99.05271,
-        "duration": 1.18613,
-        "text": "A mistake."
+        "start": 95.29337,
+        "duration": 0.56533,
+        "text": "Argh!"
       },
       {
-        "start": 100.45883,
-        "duration": 1.17704,
-        "text": "I felt that."
+        "start": 96.07871,
+        "duration": 0.45825,
+        "text": "Uh!"
       },
       {
-        "start": 101.85587,
-        "duration": 1.53262,
-        "text": "You will regret that."
+        "start": 96.75696,
+        "duration": 0.95,
+        "text": "Hmph!"
       },
       {
-        "start": 103.6085,
-        "duration": 1.16529,
-        "text": "Is that all?"
+        "start": 97.92696,
+        "duration": 0.55112,
+        "text": "Gah!"
+      },
+      {
+        "start": 98.69808,
+        "duration": 0.51583,
+        "text": "Huh!"
       }
     ]
   }

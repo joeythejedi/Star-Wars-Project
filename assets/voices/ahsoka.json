@@ -1,7 +1,7 @@
 {
-  "signature": "74caf11c9890d89646f82429c17fa481ebaaf2d0baed789069e4de0b31ede790",
+  "signature": "f44214af61f5ab5f60f4c9ee32ae8c16b8492b7c072b41172af21c89af10019e",
   "speaker": "ahsoka",
-  "duration": 104.91671,
+  "duration": 97.58558,
   "cues": {
     "arrival": [
       {
@@ -236,53 +236,53 @@
     "hurt": [
       {
         "start": 88.60596,
-        "duration": 1.01375,
+        "duration": 0.58042,
         "text": "Ah!"
       },
       {
-        "start": 89.83971,
-        "duration": 1.04746,
+        "start": 89.40637,
+        "duration": 0.66225,
         "text": "Ugh!"
       },
       {
-        "start": 91.10717,
-        "duration": 1.11204,
-        "text": "Steady."
+        "start": 90.28862,
+        "duration": 0.56467,
+        "text": "Hah!"
       },
       {
-        "start": 92.43921,
-        "duration": 1.49279,
-        "text": "Still standing."
+        "start": 91.07329,
+        "duration": 0.64992,
+        "text": "Oof!"
       },
       {
-        "start": 94.152,
-        "duration": 1.63371,
-        "text": "A glancing hit."
+        "start": 91.94321,
+        "duration": 0.95,
+        "text": "Ngh!"
       },
       {
-        "start": 96.00571,
-        "duration": 1.45637,
-        "text": "I felt that."
+        "start": 93.11321,
+        "duration": 0.66525,
+        "text": "Argh!"
       },
       {
-        "start": 97.68208,
-        "duration": 1.66596,
-        "text": "Not beaten yet."
+        "start": 93.99846,
+        "duration": 0.55471,
+        "text": "Uh!"
       },
       {
-        "start": 99.56804,
-        "duration": 1.49896,
-        "text": "Keep focused."
+        "start": 94.77317,
+        "duration": 0.95,
+        "text": "Hmph!"
       },
       {
-        "start": 101.287,
-        "duration": 1.62338,
-        "text": "I am all right."
+        "start": 95.94317,
+        "duration": 0.61508,
+        "text": "Gah!"
       },
       {
-        "start": 103.13038,
-        "duration": 1.56633,
-        "text": "That was close."
+        "start": 96.77825,
+        "duration": 0.58733,
+        "text": "Huh!"
       }
     ]
   }

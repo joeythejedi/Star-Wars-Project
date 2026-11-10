@@ -1,7 +1,7 @@
 {
-  "signature": "fd1995c577af293ad21462fadd78f66eb570c13976021ae6025ed108da68808e",
+  "signature": "d7b68e59fb54c4896ac17b52df148bfc53cc39681d9eec7576a8c26d0396496d",
   "speaker": "wolffe",
-  "duration": 101.21171,
+  "duration": 94.34975,
   "cues": {
     "arrival": [
       {
@@ -236,53 +236,53 @@
     "hurt": [
       {
         "start": 85.63971,
-        "duration": 0.975,
-        "text": "Ugh!"
-      },
-      {
-        "start": 86.83471,
-        "duration": 0.96213,
+        "duration": 0.54004,
         "text": "Ah!"
       },
       {
-        "start": 88.01683,
-        "duration": 1.43033,
-        "text": "Armour held."
+        "start": 86.39975,
+        "duration": 0.55821,
+        "text": "Ugh!"
       },
       {
-        "start": 89.66717,
-        "duration": 1.35604,
-        "text": "I am hit!"
+        "start": 87.17796,
+        "duration": 0.58733,
+        "text": "Hah!"
       },
       {
-        "start": 91.24321,
-        "duration": 1.6,
-        "text": "Still in the fight."
+        "start": 87.98529,
+        "duration": 0.64621,
+        "text": "Oof!"
       },
       {
-        "start": 93.06321,
-        "duration": 1.59846,
-        "text": "Just a scratch."
+        "start": 88.8515,
+        "duration": 0.95,
+        "text": "Ngh!"
       },
       {
-        "start": 94.88167,
-        "duration": 1.29317,
-        "text": "That stung."
+        "start": 90.0215,
+        "duration": 0.60779,
+        "text": "Argh!"
       },
       {
-        "start": 96.39483,
-        "duration": 1.28487,
-        "text": "Close one."
+        "start": 90.84929,
+        "duration": 0.49346,
+        "text": "Uh!"
       },
       {
-        "start": 97.89971,
-        "duration": 1.46592,
-        "text": "I can move."
+        "start": 91.56275,
+        "duration": 0.95,
+        "text": "Hmph!"
       },
       {
-        "start": 99.58562,
-        "duration": 1.40608,
-        "text": "Taking hits!"
+        "start": 92.73275,
+        "duration": 0.632,
+        "text": "Gah!"
+      },
+      {
+        "start": 93.58475,
+        "duration": 0.545,
+        "text": "Huh!"
       }
     ]
   }
