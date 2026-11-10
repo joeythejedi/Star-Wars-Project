@@ -61,3 +61,13 @@ test('attack sound observer follows actual windup and impact deadlines, coalesce
   observer.update(s);
   assert.equal(calls.length, 4);
 });
+
+test('a creature defeat adds one low final vocal and cannot restart it on subsequent result frames', () => {
+  const calls = [],
+    observer = createKaijuSoundObserver({ attack() {}, creature: (...args) => calls.push(args) }),
+    s = { status: 'won', beast: { id: 'rancor', height: 12 }, boss: { x: 0, z: -7 } };
+  observer.update(s);
+  observer.update(s);
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0][2], { gain: 0.4, rate: 0.68 });
+});

@@ -75,7 +75,7 @@ export function createKaijuAudio() {
       if (output !== master) output.disconnect();
     };
   }
-  function recording(id, position, gain) {
+  function recording(id, position, gain, rate = 1) {
     if (!ensureContext() || disposed) return;
     const c = context,
       token = generation,
@@ -102,6 +102,7 @@ export function createKaijuAudio() {
         volume = c.createGain(),
         output = createSpatialSource(c, master, position, { reference: 14, rolloff: 0.5 });
       source.buffer = buffer;
+      source.playbackRate.value = rate;
       volume.gain.value = gain;
       source.connect(volume);
       volume.connect(output);
@@ -120,8 +121,8 @@ export function createKaijuAudio() {
       for (const action of actions)
         for (const stage of ['windup', 'impact']) preload(`kaiju-${action}-${stage}`);
     },
-    creature(id, position) {
-      recording('kaiju-' + id, position, 0.7);
+    creature(id, position, { gain = 0.7, rate = 1 } = {}) {
+      recording('kaiju-' + id, position, gain, rate);
     },
     attack(action, stage, position) {
       recording(`kaiju-${action}-${stage}`, position, stage === 'impact' ? 0.65 : 0.35);

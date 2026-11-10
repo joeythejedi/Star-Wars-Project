@@ -576,7 +576,10 @@ function result() {
   $('result').showModal();
 }
 function frame(now) {
-  audio.setActive(encounter.status === 'playing' && !document.hidden);
+  audio.setActive(
+    (encounter.status === 'playing' || (encounter.status === 'won' && victoryTime < 6)) &&
+      !document.hidden
+  );
   const soundForward = world.camera.getWorldDirection(world.camera.position.clone());
   audio.setListener(world.camera.position, soundForward);
   voices.setListener(world.camera.position, soundForward);

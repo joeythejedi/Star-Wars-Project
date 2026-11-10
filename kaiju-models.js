@@ -1,3 +1,4 @@
+import { applyKaijuReactions, clearKaijuReactionOffsets } from './kaiju-reactions.js';
 import { sampleKaijuWeight, applyKaijuWeight } from './kaiju-weight.js';
 import { buildQueenCreature, animateQueen } from './kaiju-queen-world.js';
 import { registerArm, resetAttackJoints, animateAttack } from './kaiju-choreography.js';
@@ -673,6 +674,7 @@ export function buildKaiju(beast, scene) {
   };
 }
 export function animateKaiju(rig, state, dt) {
+  clearKaijuReactionOffsets(rig);
   resetAttackJoints(rig);
   rig.body.rotation.y = 0;
   rig.body.scale.copy(rig.restScale);
@@ -790,4 +792,5 @@ export function animateKaiju(rig, state, dt) {
   animateQueen(rig, state);
   applyKaijuWeight(rig, state);
   animateAttack(rig, state);
+  applyKaijuReactions(rig, state, dt);
 }

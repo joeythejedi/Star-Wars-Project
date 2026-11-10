@@ -682,7 +682,19 @@ export function createKaijuWorld(canvas, state) {
         broodRigs.set(m.id, mini);
       }
       if (mini.queenGuard) animateQueenGuard(mini, state, m);
-      else animateKaiju(mini, { ...state, boss: m, attack: null, recovery: 0 }, dt);
+      else
+        animateKaiju(
+          mini,
+          {
+            ...state,
+            boss: m,
+            phaseHp: m.hp,
+            maxPhaseHp: m.maxHp || 50,
+            attack: null,
+            recovery: 0,
+          },
+          dt
+        );
       mini.root.visible = state.status === 'playing' || state.status === 'paused';
       mini.root.position.y = m.warning > 0 ? -Math.max(0, m.warning - 0.5) : 0;
       mini.root.rotation.y = Math.atan2(state.player.x - m.x, state.player.z - m.z);

@@ -6,6 +6,7 @@ export function createKaijuSoundObserver(audio) {
   let state,
     lastAttack,
     sequence = 0,
+    defeated = false,
     lastImpact = -Infinity,
     impacts = new WeakSet();
   return {
@@ -14,8 +15,17 @@ export function createKaijuSoundObserver(audio) {
         state = s;
         lastAttack = null;
         sequence = 0;
+        defeated = false;
         lastImpact = -Infinity;
         impacts = new WeakSet();
+      }
+      if (s.status === 'won' && !defeated) {
+        defeated = true;
+        audio.creature(
+          s.beast.id,
+          { x: s.boss.x, y: s.beast.height * 0.4, z: s.boss.z },
+          { gain: 0.4, rate: 0.68 }
+        );
       }
       if (s.status !== 'playing' || s.transition) return;
       if (s.attack && s.attack !== lastAttack) {
