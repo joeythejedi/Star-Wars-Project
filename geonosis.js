@@ -5168,8 +5168,8 @@ function boot({
       }
     }
     if (signatureEvent && state === 'playing' && !keys.has('KeyF')) {
-      signatureEvent.elapsed += realDt;
-      if (signatureEvent.shotElapsed !== undefined) signatureEvent.shotElapsed += realDt;
+      signatureEvent.elapsed += dt;
+      if (signatureEvent.shotElapsed !== undefined) signatureEvent.shotElapsed += dt;
       if (
         ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal'].includes(
           heroAbilitySpecs[signatureEvent.hero].kind
