@@ -1,5 +1,5 @@
 import { CombatAudio } from './combat-audio.js';
-import { syncAbilityFeedback } from './hero-ability-feedback.js';
+import { syncAbilityFeedback, placeAbilityVisual } from './hero-ability-feedback.js';
 import { heroControlHints } from './hero-control-hints.js';
 import { hasGuardSaber, canSaberGuard } from './hero-guard.js';
 import { shipReturnURL } from './ship-return.js';
@@ -3031,7 +3031,10 @@ function boot({
       duration: Math.max(1.2, signatureSpec?.duration || 0),
       radius: signatureSpec?.radius || signatureSpec?.range || 4,
     };
-    if (cloneWarsAbilities.activate(hero)) return;
+    if (cloneWarsAbilities.activate(hero)) {
+      placeAbilityVisual(signatureEvent, cloneWarsAbilities.presentation());
+      return;
+    }
     if (hero === 'tarfful') {
       roarTime = 6;
       for (const enemy of enemies) {

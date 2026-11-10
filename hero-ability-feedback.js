@@ -22,3 +22,12 @@ export function syncAbilityFeedback(visual, { position, active, hp, maxHp, movin
         ? 'RENEWAL PAUSED · STAND STILL'
         : 'RENEWAL · HEALING';
 }
+
+export function placeAbilityVisual(visual, active) {
+  if (!visual || visual.hero !== 'poggle') return;
+  if (!active?.origin || active.hero !== 'poggle') {
+    visual.duration = 0;
+    return;
+  }
+  visual.origin = { x: active.origin.x, y: active.origin.y, z: active.origin.z };
+}

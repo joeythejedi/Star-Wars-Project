@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { syncAbilityFeedback } from '../hero-ability-feedback.js';
+import { syncAbilityFeedback, placeAbilityVisual } from '../hero-ability-feedback.js';
 import { createHeroAbilityVisuals } from '../hero-ability-visuals.js';
 import { THREE } from '../frontlines-primitives.js';
 test('renewal presentation follows actual healing conditions without changing gameplay values', () => {
@@ -55,4 +55,16 @@ test('personal suit protection follows its bearer and disappears when exhausted,
   syncAbilityFeedback(ward, state);
   assert.deepEqual(ward.origin, { x: 0, y: 0, z: 0 });
   gfx.dispose();
+});
+
+test('beacon visuals use the actual placed field and never paint a successful field for a blocked placement', () => {
+  const visual = { hero: 'poggle', origin: { x: 0, y: 0, z: 0 }, duration: 5 };
+  const origin = { x: 0, y: 0, z: -10 };
+  placeAbilityVisual(visual, { hero: 'poggle', origin });
+  assert.deepEqual(visual.origin, origin);
+  origin.z = -30;
+  assert.equal(visual.origin.z, -10);
+  const blocked = { hero: 'poggle', origin: { x: 0, y: 0, z: 0 }, duration: 5 };
+  placeAbilityVisual(blocked, null);
+  assert.equal(blocked.duration, 0);
 });
