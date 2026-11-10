@@ -255,7 +255,7 @@ function init() {
           : { x: e.clientX, y: e.clientY };
         const aim = world.aim(at.x, at.y);
         encounter.holdingF = false;
-        if (fireKaiju(encounter, aim.target, aim.angle))
+        if (fireKaiju(encounter, aim.target, aim.angle, aim.point))
           audio.shot(currentPhase(encounter).role === 'saber');
       }
     }
@@ -526,7 +526,8 @@ function frame(now) {
     $('kaiju-reticle').style.top = `${at.y}px`;
     if (encounter.status === 'playing' && !input.interact && encounter.transition <= 0) {
       encounter.player.yaw = aim.angle;
-      if (mouseDown && fireKaiju(encounter, aim.target, aim.angle))
+      encounter.player.aimPoint = { x: aim.point.x, y: aim.point.y, z: aim.point.z };
+      if (mouseDown && fireKaiju(encounter, aim.target, aim.angle, aim.point))
         audio.shot(currentPhase(encounter).role === 'saber');
     }
     syncHeroVoice();

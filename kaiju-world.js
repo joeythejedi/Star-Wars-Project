@@ -601,6 +601,7 @@ export function createKaijuWorld(canvas, state) {
     return {
       target: hit?.id,
       angle: Math.atan2(raycaster.ray.direction.x, raycaster.ray.direction.z),
+      point: hit ? { x: hit.x, y: hit.y, z: hit.z } : raycaster.ray.at(80, new THREE.Vector3()),
     };
   }
   const clearDynamic = (group) => {
@@ -768,6 +769,30 @@ export function createKaijuWorld(canvas, state) {
       actor.lastSupportHits = state.supportHits;
       if (state.status === 'lost' && actor === player) poseCharacterDefeat(actor, dt);
       updateCharacterSkin(actor);
+      if (
+        actor === player &&
+        state.player.aimPoint &&
+        (role === 'blaster' || (actor.kind === 'vizsla' && state.player.blasterMode)) &&
+        (!heroes[actor.kind].force || actor.kind === 'vizsla') &&
+        !state.holdingF &&
+        !state.player.guarding &&
+        !dancing &&
+        state.status === 'playing'
+      ) {
+        for (const weapon of [actor.weapon, actor.offhand].filter(Boolean)) {
+          weapon.updateWorldMatrix(true, false);
+          const origin = weapon.getWorldPosition(new THREE.Vector3());
+          const target = new THREE.Vector3().copy(state.player.aimPoint);
+          if (origin.distanceToSquared(target) > 0.01) {
+            const facing = new THREE.Quaternion().setFromRotationMatrix(
+              new THREE.Matrix4().lookAt(origin, target, new THREE.Vector3(0, 1, 0))
+            );
+            weapon.quaternion.copy(
+              weapon.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(facing)
+            );
+          }
+        }
+      }
     }
     propMeshes.forEach((p, i) => {
       const t = state.targets[i];

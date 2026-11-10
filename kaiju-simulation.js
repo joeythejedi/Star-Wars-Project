@@ -1182,7 +1182,7 @@ export function stepKaiju(s, input, dt) {
     s.supportHits++;
   }
 }
-export function fireKaiju(s, targetId, direction) {
+export function fireKaiju(s, targetId, direction, aimPoint) {
   if (s.status !== 'playing' || s.transition || s.interaction || s.holdingF || s.player.shot > 0)
     return false;
   const phase = currentPhase(s),
@@ -1236,11 +1236,15 @@ export function fireKaiju(s, targetId, direction) {
         : hero.weapon === 'ichor'
           ? 'ichor'
           : 'bolt',
-    to: target || {
-      x: s.player.x + Math.sin(s.player.yaw) * 50,
-      y: 2,
-      z: s.player.z + Math.cos(s.player.yaw) * 50,
-    },
+    to: target
+      ? { x: target.x, y: target.y, z: target.z }
+      : aimPoint && [aimPoint.x, aimPoint.y, aimPoint.z].every(Number.isFinite)
+        ? { x: aimPoint.x, y: aimPoint.y, z: aimPoint.z }
+        : {
+            x: s.player.x + Math.sin(s.player.yaw) * 50,
+            y: s.player.y + 1.3,
+            z: s.player.z + Math.cos(s.player.yaw) * 50,
+          },
     life: 0.16,
     total: 0.16,
     color: hero.color || '#ffb66d',
