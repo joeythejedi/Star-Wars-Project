@@ -1,3 +1,4 @@
+import { buildKaijuLandmark, animateKaijuLandmark } from './kaiju-landmarks.js';
 import { collectKaijuScenery, solidKaijuScenery } from './kaiju-scenery.js';
 import { createKaijuEffectPool } from './kaiju-effect-pool.js';
 import { createMinionFeedback } from './kaiju-minion-feedback.js';
@@ -351,6 +352,8 @@ function buildArena(beast, scene) {
   // A lit starting pad provides a scale reference and a quiet briefing space.
   const pad = mesh(new THREE.RingGeometry(2.2, 2.35, 48), glow, group, 0, 0.06, 22);
   pad.rotation.x = -Math.PI / 2;
+  const landmark = buildKaijuLandmark(beast, group);
+  group.userData.landmark = landmark;
   group.userData.kaijuObstacles = collectKaijuScenery([group], beast.radius - 1);
   consolidateRig(group);
   return group;
@@ -658,6 +661,7 @@ export function createKaijuWorld(canvas, state) {
   };
   const broodRigs = new Map();
   function update(dt) {
+    animateKaijuLandmark(arena.userData.landmark, state.time);
     const visibleMinions = ['playing', 'paused'].includes(state.status) ? state.minions : [];
     for (const [id, mini] of broodRigs)
       if (

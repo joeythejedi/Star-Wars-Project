@@ -21,7 +21,8 @@ export function solidKaijuScenery(object) {
     Math.max(object.geometry.parameters.radiusTop, object.geometry.parameters.radiusBottom) < 0.2
   )
     return false;
-  for (let node = object; node; node = node.parent) if (!node.visible) return false;
+  for (let node = object; node; node = node.parent)
+    if (!node.visible || node.userData.noMoveCollision) return false;
   return true;
 }
 export function collectKaijuScenery(roots, radius, meshes = []) {
