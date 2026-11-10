@@ -47,3 +47,10 @@ export function kaijuLookDelta(dx, dy, preferences) {
     pitch: dy * 0.002 * preferences.sensitivity * (preferences.invertY ? -1 : 1),
   };
 }
+
+export function blendKaijuView(from, to, progress) {
+  const t = Math.max(0, Math.min(1, progress));
+  const ease = t * t * (3 - 2 * t);
+  const turn = Math.atan2(Math.sin(to.yaw - from.yaw), Math.cos(to.yaw - from.yaw));
+  return { yaw: from.yaw + turn * ease, pitch: from.pitch + (to.pitch - from.pitch) * ease };
+}

@@ -20,6 +20,7 @@ import {
   defaultKaijuPitch,
   kaijuCameraPose,
   kaijuLookDelta,
+  blendKaijuView,
 } from './kaiju-camera.js';
 import { currentHero } from './kaiju-simulation.js';
 import { installKaijuCutaway } from './kaiju-cutaway.js';
@@ -546,6 +547,7 @@ export function createKaijuWorld(canvas, state) {
   effects.name = 'kaiju-effects';
   scene.add(props, hazards, effects);
   const signatureVisuals = createHeroAbilityVisuals(scene);
+  let handoff = null;
   let phase = -1,
     propMeshes = [],
     zoom = 1,
@@ -659,12 +661,30 @@ export function createKaijuWorld(canvas, state) {
     }
     endingEffectAge = ['won', 'lost'].includes(state.status) ? endingEffectAge + dt : 0;
     if (phase !== state.phase) {
+      const target = {
+        yaw: Math.atan2(state.player.x - state.boss.x, state.player.z - state.boss.z),
+        pitch:
+          state.beast.id === 'geonosian-queen' && viewMode === 'grounded'
+            ? state.phase === 1
+              ? -0.08
+              : -0.25
+            : defaultKaijuPitch(state.beast, viewMode),
+      };
+      if (phase < 0) {
+        viewYaw = target.yaw;
+        viewPitch = target.pitch;
+      } else if (!cameraPreferences.reduceMotion)
+        handoff = { from: { yaw: viewYaw, pitch: viewPitch }, to: target, elapsed: 0 };
       phase = state.phase;
-      if (state.beast.id === 'geonosian-queen') viewPitch = state.phase === 1 ? -0.08 : -0.25;
-      viewYaw = Math.atan2(state.player.x - state.boss.x, state.player.z - state.boss.z);
-      viewPitch = defaultKaijuPitch(state.beast, viewMode);
       clearDynamic(props);
       propMeshes = state.targets.map((t) => buildProp(state, t, props));
+    }
+    if (handoff && state.status === 'playing') {
+      handoff.elapsed += dt;
+      const view = blendKaijuView(handoff.from, handoff.to, handoff.elapsed / 0.9);
+      viewYaw = view.yaw;
+      viewPitch = view.pitch;
+      if (handoff.elapsed >= 0.9) handoff = null;
     }
     const activeHero = currentHero(state),
       health = state.team[currentPhase(state).role];
@@ -1037,16 +1057,19 @@ export function createKaijuWorld(canvas, state) {
       return viewMode;
     },
     setView(mode) {
+      handoff = null;
       viewMode = mode === 'raised' ? 'raised' : 'grounded';
       viewPitch = defaultKaijuPitch(state.beast, viewMode);
     },
     look(dx, dy) {
+      handoff = null;
       const delta = kaijuLookDelta(dx, dy, cameraPreferences);
       viewYaw += delta.yaw;
       viewPitch = THREE.MathUtils.clamp(viewPitch + delta.pitch, -1.35, 0.7);
     },
     camera,
     setCameraPreferences(next) {
+      if (next.reduceMotion) handoff = null;
       cameraPreferences = { ...cameraPreferences, ...next };
     },
     setPerformance(enabled) {

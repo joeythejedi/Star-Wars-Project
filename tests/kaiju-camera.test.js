@@ -60,3 +60,17 @@ test('shared sensitivity scales both axes and invert-Y reverses only pitch', asy
   assert.equal(b.yaw, a.yaw * 2);
   assert.equal(b.pitch, -a.pitch * 2);
 });
+
+test('phase view blending follows the short turn with gentle endpoints', async () => {
+  const { blendKaijuView } = await import('../kaiju-camera.js');
+  const from = { yaw: Math.PI - 0.1, pitch: -0.4 },
+    to = { yaw: -Math.PI + 0.1, pitch: -0.08 };
+  assert.deepEqual(blendKaijuView(from, to, 0), from);
+  const halfway = blendKaijuView(from, to, 0.5);
+  assert(Math.abs(halfway.yaw - Math.PI) < 0.00001);
+  assert(Math.abs(halfway.pitch + 0.24) < 0.00001);
+  const end = blendKaijuView(from, to, 1);
+  assert(Math.abs(Math.sin(end.yaw - to.yaw)) < 0.00001);
+  assert(Math.abs(end.pitch - to.pitch) < 1e-10);
+  assert(Math.abs(blendKaijuView(from, to, 0.01).yaw - from.yaw) < 0.0001);
+});
