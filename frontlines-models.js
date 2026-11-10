@@ -1,3 +1,4 @@
+import { tailoredHeroDetails } from './character-surfaces.js';
 import { hasGuardSaber } from './hero-guard.js';
 import { markCloth } from './character-secondary-motion.js';
 import { dressCloneWarsHero } from './clone-wars-models.js';
@@ -789,6 +790,7 @@ export function buildHero(kind, scene) {
     flipPivot.position.y = 0.53;
     modelOffset.position.y = -0.53;
   }
+  tailoredHeroDetails(kind, head, body);
   consolidateRig(body);
   addContactShadow(root);
   return {

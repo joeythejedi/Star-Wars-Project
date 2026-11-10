@@ -1,3 +1,4 @@
+import { clothMaterial } from './character-surfaces.js';
 import { dressReinforcementHero } from './clone-wars-reinforcement-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { cloneWarsById } from './clone-wars-roster.js';
@@ -25,7 +26,7 @@ export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhan
   const c = cloneWarsById[kind];
   if (!c) return;
   const skin = material(c.skin),
-    cloth = material(c.cloth),
+    cloth = clothMaterial(c.cloth),
     dark = material('#20262c'),
     white = material('#e4dfce'),
     metal = material('#9da7ab', { metalness: 0.65, roughness: 0.4 });

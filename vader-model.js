@@ -1,10 +1,11 @@
+import { clothMaterial } from './character-surfaces.js';
 import { markCloth } from './character-secondary-motion.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
 export function dressVader(kind, head, body, arms) {
   if (kind !== 'vader') return;
   const armor = material('#11151b', { metalness: 0.65, roughness: 0.28 });
-  const cloth = material('#16171c', { roughness: 0.95 });
+  const cloth = clothMaterial('#16171c');
   const silver = material('#8a9297', { metalness: 0.85 });
   for (const part of [...head.children]) {
     part.traverse((o) => o.geometry?.dispose());
