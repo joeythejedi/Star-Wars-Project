@@ -56,3 +56,17 @@ export function createRecoveryHUD(anchor) {
     },
   };
 }
+
+export function passiveRecoveryVisual(hero, position, time, active) {
+  return active
+    ? {
+        hero,
+        passive: true,
+        origin: { x: position.x, y: position.y, z: position.z },
+        elapsed: time % 1,
+        duration: 2,
+        healing: true,
+        radius: 1.2,
+      }
+    : null;
+}

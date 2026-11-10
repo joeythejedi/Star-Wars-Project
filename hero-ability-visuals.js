@@ -133,7 +133,9 @@ export function createHeroAbilityVisuals(scene) {
         root.visible = false;
         return;
       }
-      const spec = heroAbilitySpecs[visual.hero] || { kind: 'wave' },
+      const spec = visual.passive
+          ? { kind: 'heal', radius: 1.2 }
+          : heroAbilitySpecs[visual.hero] || { kind: 'wave' },
         p = heroes[visual.hero];
       const time = visual.elapsed,
         progress = Math.min(1, time / visual.duration),
@@ -162,7 +164,8 @@ export function createHeroAbilityVisuals(scene) {
       const healingPaused = kind === 'heal' && visual.healing === false;
       recoveryMaterial.opacity = 0.9 * fade;
       recoveryIcons.forEach((icon, i) => {
-        icon.visible = kind === 'heal' && !healingPaused;
+        icon.visible = kind === 'heal' && !healingPaused && (!visual.passive || i < 3);
+        icon.scale.setScalar(visual.passive ? 0.6 : 1);
         const angle = i * 2.4 + time * 0.4;
         const r = 0.7 + (i % 3) * 0.25;
         icon.position.set(
@@ -172,16 +175,17 @@ export function createHeroAbilityVisuals(scene) {
         );
         icon.rotation.y = angle;
       });
-      dome.visible = shield && !healingPaused;
+      dome.visible = shield && !healingPaused && !visual.passive;
       dome.scale.setScalar(spec.radius || 2.5);
       dome.material.color.set(kind === 'heal' ? '#a4f4a3' : p.color || '#8cdbff');
       dome.material.opacity = 0.15 * fade;
-      core.visible = !projectile && !healingPaused;
+      core.visible = !projectile && !healingPaused && !visual.passive;
       core.position.set(0, 1.1, 0);
       if (mark) core.position.set(tx, ty, tz);
       core.scale.setScalar((storm ? 1.1 : 0.5) + Math.sin(time * 9) * 0.1);
       rings.forEach((ring, i) => {
-        ring.visible = !projectile && kind !== 'jet' && !directed && !mark;
+        ring.visible =
+          !projectile && kind !== 'jet' && !directed && !mark && (!visual.passive || i === 0);
         const r = (shield ? spec.radius || 2.5 : radius * burst) * (0.65 + i * 0.17);
         ring.scale.setScalar(Math.max(0.1, r));
         ring.position.set(0, 0.08 + i * 0.09, 0);

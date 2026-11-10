@@ -1,4 +1,4 @@
-import { createRecoveryHUD } from './recovery-feedback.js';
+import { createRecoveryHUD, passiveRecoveryVisual } from './recovery-feedback.js';
 import { CombatAudio } from './combat-audio.js';
 import {
   syncAbilityFeedback,
@@ -17,7 +17,7 @@ import { poseCharacterDefeat, fadeDefeatedCharacter } from './character-defeat-m
 import { characterAbilityGesture } from './character-presentation.js';
 import { finishCombatMotion } from './combat-motion.js';
 import { createStoryMedicalPacks } from './story-medical-packs.js';
-import { passiveHealing, regenerationDelay } from './hero-recovery.js';
+import { passiveHealing, regenerationDelay, passiveRecoveryState } from './hero-recovery.js';
 import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from './hero-traversal.js';
 import { setVizslaWeapon } from './vizsla-weapons.js';
 import { createStillnessTracker, findUnstuckPosition } from './player-unstuck.js';
@@ -5186,11 +5186,24 @@ function boot({
       moving: ['KeyW', 'KeyA', 'KeyS', 'KeyD'].some((key) => keys.has(key)),
       working: keys.has('KeyF'),
     });
-    abilityFeedbackLabel.hidden =
-      !feedback || state !== 'playing' || signatureEvent.elapsed >= signatureEvent.duration;
-    abilityFeedbackLabel.textContent = feedback;
+    const regeneration = passiveRecoveryState(hero, hp, maxHp, regenerationDelay - regenDelay);
+    const abilityFeedbackActive =
+      feedback && state === 'playing' && signatureEvent.elapsed < signatureEvent.duration;
+    abilityFeedbackLabel.textContent = [abilityFeedbackActive ? feedback : '', regeneration.message]
+      .filter(Boolean)
+      .join(' · ');
+    abilityFeedbackLabel.hidden = state !== 'playing' || !abilityFeedbackLabel.textContent;
     recoveryHUD.update({ hero, hp, maxHp, time: elapsed, running: state === 'playing' }, realDt);
-    signatureVisuals.update(signatureEvent);
+    const activeSignature =
+      signatureEvent && signatureEvent.elapsed < signatureEvent.duration
+        ? signatureEvent
+        : passiveRecoveryVisual(
+            hero,
+            actor.root.position,
+            time,
+            regeneration.active && state === 'playing'
+          );
+    signatureVisuals.update(activeSignature);
     const cast = effects.find(
       (e) => e.duelWindup && e.windupCaster?.castTime > 0 && !e.windupCaster.dead
     );

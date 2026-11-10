@@ -1,3 +1,4 @@
+import { passiveRecoveryState } from './hero-recovery.js';
 import { createRecoveryHUD } from './recovery-feedback.js';
 import { nextKaijuObjective } from './kaiju-simulation.js';
 import { readBattlePreferences, saveBattlePreferences } from './battle-preferences.js';
@@ -448,6 +449,7 @@ function hud(dt = 0) {
     $(`ability-effect-${role}`).textContent = [
       abilityUI.active,
       role === p.role && s.abilityFeedback,
+      role === p.role && passiveRecoveryState(s.config[role], member.hp, 180, member.quiet).message,
     ]
       .filter(Boolean)
       .join(' · ');

@@ -1,3 +1,5 @@
+import { passiveRecoveryState } from './hero-recovery.js';
+import { passiveRecoveryVisual } from './recovery-feedback.js';
 import { readBattlePreferences } from './battle-preferences.js';
 import { hasGuardSaber } from './hero-guard.js';
 import { poseSaber } from './saber-combat.js';
@@ -653,7 +655,19 @@ export function createKaijuWorld(canvas, state) {
       clearDynamic(props);
       propMeshes = state.targets.map((t) => buildProp(state, t, props));
     }
-    signatureVisuals.update(state.abilityVisual);
+    const activeHero = currentHero(state),
+      health = state.team[currentPhase(state).role];
+    const regeneration = passiveRecoveryState(activeHero, health.hp, 180, health.quiet);
+    const activeSignature =
+      state.abilityVisual && state.abilityVisual.elapsed < state.abilityVisual.duration
+        ? state.abilityVisual
+        : passiveRecoveryVisual(
+            activeHero,
+            state.player,
+            state.time,
+            regeneration.active && state.status === 'playing'
+          );
+    signatureVisuals.update(activeSignature);
     cutaway();
     animateKaiju(rig, state, dt);
     rig.root.visible = !(
