@@ -166,8 +166,8 @@
     "shortHurt": 1
   },
   "kit": {
-    "voice": "am_eric",
-    "pitch": 1.02,
+    "voice": "am_puck",
+    "pitch": 0.94,
     "lines": {
       "arrival": [
         "I have a good feeling about this.",
@@ -581,8 +581,8 @@
     "shortHurt": 1
   },
   "aurra": {
-    "voice": "af_nicole",
-    "pitch": 0.93,
+    "voice": "af_sarah",
+    "pitch": 0.94,
     "lines": {
       "arrival": [
         "Keep out of my sights.",
@@ -747,8 +747,8 @@
     "shortHurt": 1
   },
   "trench": {
-    "voice": "bm_lewis",
-    "pitch": 0.87,
+    "voice": "am_eric",
+    "pitch": 0.82,
     "lines": {
       "arrival": [
         "All pieces are in position.",
@@ -830,8 +830,8 @@
     "shortHurt": 1
   },
   "quinlan": {
-    "voice": "am_echo",
-    "pitch": 0.97,
+    "voice": "am_adam",
+    "pitch": 1.03,
     "lines": {
       "arrival": [
         "Let us take the less obvious route.",
@@ -913,8 +913,8 @@
     "shortHurt": 1
   },
   "gallia": {
-    "voice": "bf_emma",
-    "pitch": 1.04,
+    "voice": "bf_alice",
+    "pitch": 1.02,
     "lines": {
       "arrival": [
         "We must be swift and precise.",
@@ -996,8 +996,8 @@
     "shortHurt": 1
   },
   "saesee": {
-    "voice": "bm_daniel",
-    "pitch": 0.93,
+    "voice": "am_echo",
+    "pitch": 0.87,
     "lines": {
       "arrival": [
         "I have studied our approach.",
@@ -1909,8 +1909,8 @@
     "shortHurt": 1
   },
   "talzin": {
-    "voice": "bf_isabella",
-    "pitch": 0.85,
+    "voice": "bf_lily",
+    "pitch": 0.9,
     "lines": {
       "arrival": [
         "The spirits walk with me.",
@@ -3154,7 +3154,7 @@
     "shortHurt": 1
   },
   "plagueis": {
-    "voice": "bm_fable",
+    "voice": "bm_lewis",
     "pitch": 0.88,
     "lines": {
       "arrival": [

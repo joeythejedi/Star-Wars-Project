@@ -95,8 +95,8 @@ export const voiceContent = {
     shortHurt: 1,
   },
   kit: {
-    voice: 'am_eric',
-    pitch: 1.02,
+    voice: 'am_puck',
+    pitch: 0.94,
     lines: {
       arrival: ['I have a good feeling about this.', 'Let us see what awaits.'],
       win: ['That went rather well.', 'A little optimism helps.'],
@@ -330,8 +330,8 @@ export const voiceContent = {
     shortHurt: 1,
   },
   aurra: {
-    voice: 'af_nicole',
-    pitch: 0.93,
+    voice: 'af_sarah',
+    pitch: 0.94,
     lines: {
       arrival: ['Keep out of my sights.', 'I have a contract to finish.'],
       win: ['Payment had better be ready.', 'Another contract closed.'],
@@ -424,8 +424,8 @@ export const voiceContent = {
     shortHurt: 1,
   },
   trench: {
-    voice: 'bm_lewis',
-    pitch: 0.87,
+    voice: 'am_eric',
+    pitch: 0.82,
     lines: {
       arrival: ['All pieces are in position.', 'Commence the operation.'],
       win: ['An entirely predictable result.', 'Their resistance was accounted for.'],
@@ -471,8 +471,8 @@ export const voiceContent = {
     shortHurt: 1,
   },
   quinlan: {
-    voice: 'am_echo',
-    pitch: 0.97,
+    voice: 'am_adam',
+    pitch: 1.03,
     lines: {
       arrival: ['Let us take the less obvious route.', 'Try not to make too much noise.'],
       win: ['Clean enough for me.', 'We got what we came for.'],
@@ -518,8 +518,8 @@ export const voiceContent = {
     shortHurt: 1,
   },
   gallia: {
-    voice: 'bf_emma',
-    pitch: 1.04,
+    voice: 'bf_alice',
+    pitch: 1.02,
     lines: {
       arrival: ['We must be swift and precise.', 'Stay alert. I will lead.'],
       win: ['The operation is concluded.', 'A precise result. Well done.'],
@@ -565,8 +565,8 @@ export const voiceContent = {
     shortHurt: 1,
   },
   saesee: {
-    voice: 'bm_daniel',
-    pitch: 0.93,
+    voice: 'am_echo',
+    pitch: 0.87,
     lines: {
       arrival: ['I have studied our approach.', 'We are clear to begin.'],
       win: ['A controlled operation.', 'The mission has succeeded.'],
@@ -1104,8 +1104,8 @@ export const voiceContent = {
     shortHurt: 1,
   },
   talzin: {
-    voice: 'bf_isabella',
-    pitch: 0.85,
+    voice: 'bf_lily',
+    pitch: 0.9,
     lines: {
       arrival: ['The spirits walk with me.', 'Our enemies tread on borrowed ground.'],
       win: ['The spirits have answered.', 'Our will is fulfilled.'],
@@ -1820,7 +1820,7 @@ export const voiceContent = {
     shortHurt: 1,
   },
   plagueis: {
-    voice: 'bm_fable',
+    voice: 'bm_lewis',
     pitch: 0.88,
     lines: {
       arrival: ['Let us test their endurance.', 'There is much to learn here.'],

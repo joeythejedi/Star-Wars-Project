@@ -1,287 +1,287 @@
 {
-  "signature": "f01bf0a7a2e4aa127ebd12120d21a65e6e172716b3880c12a51f43bcf22e8d17",
+  "signature": "0d3688cc7588cf6b540966beccf86b8e4d8ac5c5a3ee6afd9a876159b02d647a",
   "speaker": "plagueis",
-  "duration": 139.52192,
+  "duration": 119.10796,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 3.01667,
+        "duration": 2.50758,
         "text": "Let us test their endurance."
       },
       {
-        "start": 3.23667,
-        "duration": 2.69167,
+        "start": 2.72758,
+        "duration": 2.14396,
         "text": "There is much to learn here."
       }
     ],
     "win": [
       {
-        "start": 6.14833,
-        "duration": 2.82125,
+        "start": 5.09154,
+        "duration": 2.26367,
         "text": "A useful demonstration."
       },
       {
-        "start": 9.18958,
-        "duration": 2.85833,
+        "start": 7.57521,
+        "duration": 2.33792,
         "text": "The experiment is complete."
       }
     ],
     "fail": [
       {
-        "start": 12.26792,
-        "duration": 3.51437,
+        "start": 10.13312,
+        "duration": 2.95679,
         "text": "The result requires further study."
       },
       {
-        "start": 16.00229,
-        "duration": 3.08942,
+        "start": 13.30992,
+        "duration": 2.36212,
         "text": "This is not the final outcome."
       }
     ],
     "energy": [
       {
-        "start": 19.31171,
-        "duration": 2.82425,
+        "start": 15.89204,
+        "duration": 2.11821,
         "text": "My reserves need time."
       },
       {
-        "start": 22.35596,
-        "duration": 2.99092,
+        "start": 18.23025,
+        "duration": 2.53183,
         "text": "Even power has its limits."
       }
     ],
     "ship": [
       {
-        "start": 25.56687,
-        "duration": 3.36892,
+        "start": 20.98208,
+        "duration": 2.72729,
         "text": "I require a quiet place to think."
       },
       {
-        "start": 29.15579,
-        "duration": 2.91821,
+        "start": 23.92938,
+        "duration": 2.65304,
         "text": "Let us examine the results."
       }
     ],
     "objective": [
       {
-        "start": 32.294,
-        "duration": 2.41063,
+        "start": 26.80242,
+        "duration": 2.02275,
         "text": "A variable resolved."
       },
       {
-        "start": 34.92462,
-        "duration": 2.30079,
+        "start": 29.04517,
+        "duration": 1.81592,
         "text": "Our work advances."
       }
     ],
     "ability": [
       {
-        "start": 37.44542,
-        "duration": 3.29617,
+        "start": 31.08108,
+        "duration": 2.86971,
         "text": "Life is more fragile than you know."
       },
       {
-        "start": 40.96158,
-        "duration": 2.76138,
+        "start": 34.17079,
+        "duration": 2.19092,
         "text": "Your strength will fail you."
       }
     ],
     "attack": [
       {
-        "start": 43.94296,
-        "duration": 1.46517,
+        "start": 36.58171,
+        "duration": 1.15,
         "text": "Be still!"
       },
       {
-        "start": 45.62812,
-        "duration": 1.22125,
+        "start": 37.95171,
+        "duration": 1.05154,
         "text": "Enough!"
       },
       {
-        "start": 47.06938,
-        "duration": 1.30533,
+        "start": 39.22325,
+        "duration": 1.02729,
         "text": "Yield!"
       }
     ],
     "kill": [
       {
-        "start": 48.59471,
-        "duration": 2.33942,
+        "start": 40.47054,
+        "duration": 1.91437,
         "text": "An instructive result."
       },
       {
-        "start": 51.15413,
-        "duration": 2.41063,
+        "start": 42.60492,
+        "duration": 1.9985,
         "text": "So little endurance."
       },
       {
-        "start": 53.78475,
-        "duration": 2.15533,
+        "start": 44.82342,
+        "duration": 1.76892,
         "text": "A limit revealed."
       },
       {
-        "start": 56.16008,
-        "duration": 1.997,
+        "start": 46.81233,
+        "duration": 1.4295,
         "text": "A poor choice."
       },
       {
-        "start": 58.37708,
-        "duration": 1.92425,
+        "start": 48.46183,
+        "duration": 1.53792,
         "text": "Another falls."
       },
       {
-        "start": 60.52133,
-        "duration": 1.75913,
+        "start": 50.21975,
+        "duration": 1.28408,
         "text": "You were warned."
       },
       {
-        "start": 62.50046,
-        "duration": 1.82729,
+        "start": 51.72383,
+        "duration": 1.44092,
         "text": "Kneel no more."
       },
       {
-        "start": 64.54775,
-        "duration": 2.27654,
+        "start": 53.38475,
+        "duration": 1.97425,
         "text": "Resistance ended."
       },
       {
-        "start": 67.04429,
-        "duration": 1.40833,
+        "start": 55.579,
+        "duration": 1.10154,
         "text": "Too late."
       },
       {
-        "start": 68.67262,
-        "duration": 2.47196,
+        "start": 56.90054,
+        "duration": 2.14396,
         "text": "Your weakness is clear."
       }
     ],
     "mission": [
       {
-        "start": 71.36458,
-        "duration": 3.63558,
+        "start": 59.2645,
+        "duration": 3.29617,
         "text": "Living systems are rarely predictable."
       },
       {
-        "start": 75.22017,
-        "duration": 3.36746,
+        "start": 62.78067,
+        "duration": 2.73712,
         "text": "Patience yields what force cannot."
       },
       {
-        "start": 78.80763,
-        "duration": 3.61133,
+        "start": 65.73779,
+        "duration": 3.19775,
         "text": "There is always a cost to transformation."
       },
       {
-        "start": 82.63896,
-        "duration": 3.225,
+        "start": 69.15554,
+        "duration": 2.47196,
         "text": "Observe the smallest changes."
       },
       {
-        "start": 86.08396,
-        "duration": 3.93942,
+        "start": 71.8475,
+        "duration": 3.55,
         "text": "Survival is the beginning of understanding."
       },
       {
-        "start": 90.24338,
-        "duration": 5.23412,
+        "start": 75.6175,
+        "duration": 4.81062,
         "text": "A change that cannot be measured should not be mistaken for progress."
       },
       {
-        "start": 95.6975,
-        "duration": 4.07046,
+        "start": 80.64812,
+        "duration": 3.62275,
         "text": "The body reveals what pride prefers to conceal."
       },
       {
-        "start": 99.98796,
-        "duration": 4.24321,
+        "start": 84.49088,
+        "duration": 4.12042,
         "text": "I study the interval between injury and recovery."
       },
       {
-        "start": 104.45117,
-        "duration": 4.21442,
+        "start": 88.83129,
+        "duration": 3.76821,
         "text": "An experiment is not improved by impatience."
       },
       {
-        "start": 108.88558,
-        "duration": 4.84771,
+        "start": 92.8195,
+        "duration": 4.68942,
         "text": "Understanding a limit is the first step toward questioning it."
       },
       {
-        "start": 113.95329,
-        "duration": 2.54625,
+        "start": 97.72892,
+        "duration": 2.22804,
         "text": "They cannot hide forever."
       },
       {
-        "start": 116.71954,
-        "duration": 3.48712,
+        "start": 100.17696,
+        "duration": 2.76592,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 120.42667,
-        "duration": 3.10379,
+        "start": 103.16287,
+        "duration": 2.61592,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 123.75046,
-        "duration": 2.00988,
+        "start": 105.99879,
+        "duration": 1.48942,
         "text": "We will proceed."
       },
       {
-        "start": 125.98033,
-        "duration": 2.88563,
+        "start": 107.70821,
+        "duration": 2.53183,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 129.08596,
-        "duration": 0.7055,
+        "start": 110.46004,
+        "duration": 0.53908,
         "text": "Ah!"
       },
       {
-        "start": 130.01146,
-        "duration": 0.66758,
+        "start": 111.21913,
+        "duration": 0.57408,
         "text": "Ugh!"
       },
       {
-        "start": 130.89904,
-        "duration": 0.8135,
+        "start": 112.01321,
+        "duration": 0.58888,
         "text": "Hah!"
       },
       {
-        "start": 131.93254,
-        "duration": 0.84146,
+        "start": 112.82208,
+        "duration": 0.58529,
         "text": "Oof!"
       },
       {
-        "start": 132.994,
+        "start": 113.62738,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 134.164,
-        "duration": 0.73958,
+        "start": 114.79738,
+        "duration": 0.61308,
         "text": "Argh!"
       },
       {
-        "start": 135.12358,
-        "duration": 0.93446,
+        "start": 115.63046,
+        "duration": 0.49079,
         "text": "Uh!"
       },
       {
-        "start": 136.27804,
+        "start": 116.34125,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 137.44804,
-        "duration": 0.87804,
+        "start": 117.51125,
+        "duration": 0.59762,
         "text": "Gah!"
       },
       {
-        "start": 138.54608,
-        "duration": 0.75583,
+        "start": 118.32887,
+        "duration": 0.55908,
         "text": "Huh!"
       }
     ]
