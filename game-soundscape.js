@@ -75,7 +75,7 @@ export function createSoundscape(controls) {
     last = new Map();
   controls.insertAdjacentHTML(
     'beforeend',
-    '<label>Music volume <input aria-label="Music volume" type="range" min="0" max="100" step="5"></label><label>Terminals / ships <input aria-label="Terminal and ship volume" type="range" min="0" max="100" step="5"></label><label>Your music <input aria-label="Choose your music file" type="file" accept=".mp3,.ogg,.wav,.m4a,audio/*"></label><button type="button" class="restore-score">Use game music</button><small class="music-status" role="status">Original game score · audio starts after a click or key.</small>'
+    '<label>Music volume <input aria-label="Music volume" type="range" min="0" max="100" step="5"></label><label>World / terminals / ships <input aria-label="Terminal and ship volume" type="range" min="0" max="100" step="5"></label><label>Your music <input aria-label="Choose your music file" type="file" accept=".mp3,.ogg,.wav,.m4a,audio/*"></label><button type="button" class="restore-score">Use game music</button><small class="music-status" role="status">Original game score · audio starts after a click or key.</small>'
   );
   const sliders = [
     controls.querySelector('[aria-label="Music volume"]'),

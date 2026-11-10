@@ -124,5 +124,101 @@
     "duration": 6,
     "sampleRate": 24000,
     "peak": 0.3373
+  },
+  "step-metal-0": {
+    "file": "step-metal-0.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3982
+  },
+  "step-metal-1": {
+    "file": "step-metal-1.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3695
+  },
+  "step-metal-2": {
+    "file": "step-metal-2.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3645
+  },
+  "step-stone-0": {
+    "file": "step-stone-0.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.2955
+  },
+  "step-stone-1": {
+    "file": "step-stone-1.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3311
+  },
+  "step-stone-2": {
+    "file": "step-stone-2.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.2827
+  },
+  "step-sand-0": {
+    "file": "step-sand-0.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3554
+  },
+  "step-sand-1": {
+    "file": "step-sand-1.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3603
+  },
+  "step-sand-2": {
+    "file": "step-sand-2.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3404
+  },
+  "step-soft-0": {
+    "file": "step-soft-0.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.2606
+  },
+  "step-soft-1": {
+    "file": "step-soft-1.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.2608
+  },
+  "step-soft-2": {
+    "file": "step-soft-2.mp3",
+    "duration": 0.38,
+    "sampleRate": 24000,
+    "peak": 0.3045
+  },
+  "ambient-wind": {
+    "file": "ambient-wind.mp3",
+    "duration": 12.0,
+    "sampleRate": 24000,
+    "peak": 0.3136
+  },
+  "ambient-forest": {
+    "file": "ambient-forest.mp3",
+    "duration": 12.0,
+    "sampleRate": 24000,
+    "peak": 0.4098
+  },
+  "ambient-industrial": {
+    "file": "ambient-industrial.mp3",
+    "duration": 12.0,
+    "sampleRate": 24000,
+    "peak": 0.2039
+  },
+  "ambient-water": {
+    "file": "ambient-water.mp3",
+    "duration": 12.0,
+    "sampleRate": 24000,
+    "peak": 0.3477
   }
 }

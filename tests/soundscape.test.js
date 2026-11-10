@@ -30,6 +30,8 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
     'saber-hum',
     'jetpack-loop',
     'vader-breath',
+    ...['wind', 'forest', 'industrial', 'water'].map((b) => `ambient-${b}`),
+    ...['metal', 'stone', 'sand', 'soft'].flatMap((s) => [0, 1, 2].map((v) => `step-${s}-${v}`)),
     ...['gong', 'winch', 'pump'].flatMap((f) =>
       ['start', 'work', 'complete'].map((stage) => `${f}-${stage}`)
     ),

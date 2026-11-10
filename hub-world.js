@@ -1,3 +1,4 @@
+import { createWorldFoley } from './world-foley.js';
 import { finishCombatMotion } from './combat-motion.js';
 import { kaijus } from './kaiju-content.js';
 import { createStationHologram, animateStationHologram } from './station-holograms.js';
@@ -89,6 +90,7 @@ function sign(parent, text, detail, x, y, z, color = '#b7e4f2') {
   return label;
 }
 export function createHubWorld(canvas, side, hero, onNear) {
+  const foley = createWorldFoley();
   const dark = side === 'dark',
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
@@ -470,6 +472,13 @@ export function createHubWorld(canvas, side, hero, onNear) {
     camera.position.x = THREE.MathUtils.clamp(camera.position.x, -21.4, 21.4);
     camera.position.z = THREE.MathUtils.clamp(camera.position.z, -24.3, 25.3);
     camera.lookAt(target);
+    foley.update(dt, {
+      position: actor.root.position,
+      biome: 'ship',
+      hero,
+      grounded: !blocked && !flight,
+      active: !document.hidden,
+    });
     renderer.render(scene, camera);
   }
   camera.position.set(0, 5.6, 19);
@@ -518,6 +527,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
       }
     },
     dispose() {
+      foley.dispose();
       removeEventListener('resize', resize);
       scene.traverse((o) => {
         o.geometry?.dispose();

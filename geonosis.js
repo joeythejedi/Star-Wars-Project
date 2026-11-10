@@ -1,3 +1,4 @@
+import { createWorldFoley } from './world-foley.js';
 import { createCharacterAudio } from './character-audio.js';
 import { createRecoveryHUD, passiveRecoveryVisual } from './recovery-feedback.js';
 import { CombatAudio } from './combat-audio.js';
@@ -337,6 +338,8 @@ function boot({
   const sceneVoices = createSceneVoices(voices);
   const combatSound = new CombatAudio();
   const characterAudio = createCharacterAudio();
+  const worldFoley = createWorldFoley();
+  addEventListener('pagehide', () => worldFoley.dispose(), { once: true });
   addEventListener('pagehide', () => characterAudio.dispose(), { once: true });
   const enemySoundWindups = new WeakMap();
   addEventListener('pagehide', () => combatSound.dispose(), { once: true });
@@ -5191,6 +5194,15 @@ function boot({
       )
         signatureEvent.origin.copy(actor.root.position);
     }
+    worldFoley.update(realDt, {
+      position: actor.root.position,
+      biome: currentPlanet.biome,
+      hero,
+      grounded: jumps === 0 && velocityY === 0 && !actor.jetting,
+      active:
+        state === 'playing' &&
+        (bossBattle || !sortie.active || ['operations', 'escape'].includes(sortie.phase)),
+    });
     followMarkedAbility(signatureEvent);
     const feedback = syncAbilityFeedback(signatureEvent, {
       position: actor.root.position,

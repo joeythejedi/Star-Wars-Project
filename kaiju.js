@@ -1,3 +1,4 @@
+import { createWorldFoley } from './world-foley.js';
 import { createCharacterAudio } from './character-audio.js';
 import { passiveRecoveryState } from './hero-recovery.js';
 import { createRecoveryHUD } from './recovery-feedback.js';
@@ -52,6 +53,7 @@ function syncHeroVoice() {
   }
 }
 const characterAudio = createCharacterAudio();
+const worldFoley = createWorldFoley();
 let voiceBrood = [];
 let voices,
   voiceObserver,
@@ -357,6 +359,7 @@ function init() {
       voices.dispose();
       audio.dispose();
       characterAudio.dispose();
+      worldFoley.dispose();
       world.dispose();
     },
     { once: true }
@@ -594,6 +597,13 @@ function frame(now) {
     )
       voices.emit('energy', { speaker: voiceHero });
     stepKaiju(encounter, input, dt);
+    worldFoley.update(dt, {
+      position: encounter.player,
+      biome: encounter.beast.biome,
+      hero: currentHero(encounter),
+      grounded: encounter.player.y === 0,
+      active: encounter.status === 'playing' && encounter.transition <= 0,
+    });
     syncHeroVoice();
     voiceObserver.observe({
       hero: currentHero(encounter),
