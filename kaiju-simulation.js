@@ -1,3 +1,10 @@
+import {
+  castKaijuHero,
+  updateKaijuHero,
+  kaijuHeroDamageScale,
+  kaijuHeroMitigation,
+  kaijuHeroSpeed,
+} from './kaiju-hero-abilities.js';
 import { shockwaveCrosses } from './kaiju-shockwaves.js';
 import { queenAnatomy, queenWeakPoints, queenReady, queenAttack } from './kaiju-queen.js';
 import {
@@ -18,7 +25,7 @@ import {
 import { passiveHealing } from './hero-recovery.js';
 import { stepBrood } from './kaiju-minions.js';
 import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from './hero-traversal.js';
-import { kaijuAbility } from './kaiju-abilities.js';
+import { kaijuAbility, isKaijuRangedHero as isBlasterHero } from './kaiju-abilities.js';
 import {
   expansionAnatomy,
   expansionWeakPoints,
@@ -27,7 +34,7 @@ import {
 } from './kaiju-expansion.js';
 import { kaijuById, kaijuDifficulties } from './kaiju-content.js';
 import { heroes } from './frontlines-heroes.js';
-import { isSaberHero, isBlasterHero } from './boss-battle-rules.js';
+import { isSaberHero } from './boss-battle-rules.js';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const point = (x, z, y = 0) => ({ x, z, y });
@@ -90,6 +97,7 @@ export function createKaiju(selection) {
       vy: 0,
       jumps: 0,
       jumpHeld: false,
+      flipElapsed: null,
       abilityHeld: false,
       blasterMode: false,
       invulnerable: 0,
@@ -205,6 +213,8 @@ function positionTargets(s) {
 }
 function startPhase(s) {
   s.minions = [];
+  s.heroAbility = null;
+  s.abilityVisual = null;
   s.broodClock = 16;
   const p = currentPhase(s);
   s.phaseTime = 0;
@@ -389,6 +399,22 @@ function bossLimit(s) {
     3
   );
 }
+export function stationReady(s, t) {
+  if (t.done || t.armed || s.transition > 0) return false;
+  const m = currentPhase(s).mechanic;
+  if (
+    !['activate', 'detonate', 'mine', 'gate', 'winch', ...expansionInteractionMechanics].includes(m)
+  )
+    return false;
+  return (
+    expansionInteractionReady(s, t) &&
+    (m !== 'gate' || (s.recovery > 0 && s.recoveryFrom === 'charge')) &&
+    (m !== 'winch' || (s.recovery > 0 && ['fist', 'double-fist'].includes(s.recoveryFrom)))
+  );
+}
+export function kaijuTargetColor(s, t) {
+  return stationReady(s, t) || targetReady(s, t) ? '#69dfff' : '#ff5364';
+}
 export function targetReady(s, t) {
   if (t.done) return false;
   if (s.minions.includes(t)) return t.warning <= 0;
@@ -447,6 +473,7 @@ export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
           vy: 0,
           jumps: 0,
           jumpHeld: false,
+          flipElapsed: null,
           abilityHeld: false,
           blasterMode: false,
           yaw: 0,
@@ -551,7 +578,7 @@ function hurt(s, amount, parryable = false) {
   activeHealth(s).quiet = 0;
   activeHealth(s).hp = Math.max(
     0,
-    activeHealth(s).hp - amount * s.difficulty.damage * (guarded ? 0.3 : 1)
+    activeHealth(s).hp - kaijuHeroMitigation(s, amount) * s.difficulty.damage * (guarded ? 0.3 : 1)
   );
   p.invulnerable = 0.75;
   s.shake = 0.45;
@@ -919,13 +946,7 @@ export function stepKaiju(s, input, dt) {
   // Holding F locks movement, guard and actions even before a valid prop is acquired.
   if (input.interact) {
     p.guarding = false;
-    if (
-      interactable &&
-      expansionInteractionReady(s, interactable) &&
-      (phase.mechanic !== 'gate' || (s.recovery > 0 && s.recoveryFrom === 'charge')) &&
-      (phase.mechanic !== 'winch' ||
-        (s.recovery > 0 && ['fist', 'double-fist'].includes(s.recoveryFrom)))
-    ) {
+    if (interactable && stationReady(s, interactable)) {
       if (s.interaction?.id !== interactable.id)
         s.interaction = { id: interactable.id, progress: 0 };
       s.interaction.progress += dt;
@@ -959,16 +980,14 @@ export function stepKaiju(s, input, dt) {
       health.energy -= 25;
       s.dodges++;
     }
-    const speed = (profile.speed || 7) * (p.dodge > 0 ? 3.2 : p.guarding ? 0.5 : 1.25);
+    const speed =
+      (profile.speed || 7) * kaijuHeroSpeed(s) * (p.dodge > 0 ? 3.2 : p.guarding ? 0.5 : 1.25);
     p.x += dx * speed * dt;
     p.z += dz * speed * dt;
-    if (input.jump && !p.jumpHeld && p.jumps < jumpLimit(currentHero(s), false)) {
+    if (input.jump && !p.jumpHeld && p.jumps < jumpLimit(currentHero(s), profile.force)) {
       p.jumps++;
-      p.vy = hasFloatJump(currentHero(s))
-        ? jumpSpeed(currentHero(s), profile.force, p.jumps)
-        : phase.role === 'saber'
-          ? 10
-          : 8;
+      if (p.jumps === 2 && !hasFloatJump(currentHero(s))) p.flipElapsed = 0;
+      p.vy = jumpSpeed(currentHero(s), profile.force, p.jumps);
     }
     const technique = kaijuAbility(currentHero(s), phase.role);
     if (
@@ -1000,14 +1019,7 @@ export function stepKaiju(s, input, dt) {
       if (canCast) {
         health.energy -= technique.cost;
         health.cooldown = technique.cooldown;
-        if (technique.id === 'weaponswap') {
-          p.blasterMode = !p.blasterMode;
-          p.shot = 0;
-          notice(
-            s,
-            p.blasterMode ? 'BLASTER EQUIPPED · E DARKSABER' : 'DARKSABER EQUIPPED · E BLASTER'
-          );
-        } else if (technique.id === 'choke') {
+        if (technique.id === 'choke') {
           s.effects.push({
             ...weak,
             type: 'choke',
@@ -1016,28 +1028,45 @@ export function stepKaiju(s, input, dt) {
             total: 3,
             color: '#ef6872',
           });
-          hitKaijuTarget(s, 'weak', 100);
-          notice(s, 'FORCE CHOKE · 100 DAMAGE · KAIJU RESISTS LIFT');
-        } else if (technique.id === 'bulwark') {
-          p.invulnerable = 2.5;
-          notice(s, 'TEAM TECHNIQUE · Team bulwark (2.5s)');
-        } else {
-          p.shot = 0;
-          s.effects.push({ ...p, type: 'salvo', life: 4, total: 4 });
-          notice(s, 'TEAM TECHNIQUE · overcharged blaster (4s)');
+          castKaijuHero(s, currentHero(s), health, {
+            notice,
+            weak: weakPoint,
+            exposed: vulnerable,
+            hit: hitKaijuTarget,
+          });
+        } else if (
+          !castKaijuHero(s, currentHero(s), health, {
+            notice,
+            weak: weakPoint,
+            exposed: vulnerable,
+            hit: hitKaijuTarget,
+          })
+        ) {
+          health.energy += technique.cost;
+          health.cooldown = 0;
         }
       }
     }
   }
+  if (s.status !== 'playing' || phase !== currentPhase(s)) return;
+  updateKaijuHero(s, health, dt, input, {
+    notice,
+    weak: weakPoint,
+    exposed: vulnerable,
+    hit: hitKaijuTarget,
+  });
+  if (s.status !== 'playing' || phase !== currentPhase(s)) return;
   p.abilityHeld = !!input.ability;
   p.jumpHeld = !!input.jump;
-  p.vy = hasFloatJump(currentHero(s))
-    ? fallingSpeed(currentHero(s), p.vy, dt, p.jumps === 2)
-    : p.vy - 25 * dt;
+  p.vy = fallingSpeed(currentHero(s), p.vy, dt, p.jumps === 2);
   p.y = Math.max(0, p.y + p.vy * dt);
   if (p.y === 0) {
     p.vy = 0;
     p.jumps = 0;
+    p.flipElapsed = null;
+  } else if (p.flipElapsed != null) {
+    p.flipElapsed += dt;
+    if (p.flipElapsed >= 0.48) p.flipElapsed = null;
   }
   const len = Math.hypot(p.x, p.z),
     limit = s.beast.radius - 2;
@@ -1148,7 +1177,7 @@ export function stepKaiju(s, input, dt) {
       total: 0.16,
       color: '#a5eccd',
     });
-    hitKaijuTarget(s, 'weak', 12);
+    hitKaijuTarget(s, 'weak', 12 * (s.heroAbility?.rally || 1));
     s.supportHits++;
   }
 }
@@ -1185,18 +1214,27 @@ export function fireKaiju(s, targetId, direction) {
     notice(s, 'SABER RANGE · move within 5m of the target');
     return false;
   }
+  const primaryCost = hero.weapon === 'lightning' ? 2 : hero.weapon === 'ichor' ? 4 : 0;
+  if (activeHealth(s).energy < primaryCost) return false;
+  // Giant targets retain the simulator's long aiming reach, including elevated weak points.
+  activeHealth(s).energy -= primaryCost;
   s.primaryActions++;
   s.player.shot = currentHero(s) === 'vizsla' && s.player.blasterMode ? 0.23 : hero.swing || 0.35;
   s.player.yaw = direction ?? s.player.yaw;
-  const overcharge = phase.role === 'blaster' && s.effects.some((e) => e.type === 'salvo');
   const damage =
     (currentHero(s) === 'vizsla' && s.player.blasterMode ? 26 : hero.damage || 40) *
-    (overcharge ? 1.7 : 1);
+    kaijuHeroDamageScale(s, target);
   if (target) hitKaijuTarget(s, target.id, damage);
   s.effects.push({
     ...s.player,
     y: s.player.y + 1.3,
-    type: melee ? 'slash' : 'bolt',
+    type: melee
+      ? 'slash'
+      : hero.weapon === 'lightning'
+        ? 'lightning'
+        : hero.weapon === 'ichor'
+          ? 'ichor'
+          : 'bolt',
     to: target || {
       x: s.player.x + Math.sin(s.player.yaw) * 50,
       y: 2,

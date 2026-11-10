@@ -17,7 +17,8 @@ import {
   kaijuConfig,
 } from '../kaiju-simulation.js';
 import { readKaijuRecords, recordKaijuClear, kaijuRecordKey } from '../kaiju-records.js';
-import { isSaberHero, isBlasterHero } from '../boss-battle-rules.js';
+import { isSaberHero } from '../boss-battle-rules.js';
+import { isKaijuRangedHero as isBlasterHero } from '../kaiju-abilities.js';
 const advance = (s, seconds, input = {}) => {
   for (let i = 0; i < Math.ceil(seconds / 0.05); i++) stepKaiju(s, input, 0.05);
 };

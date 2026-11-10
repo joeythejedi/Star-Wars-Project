@@ -1,0 +1,206 @@
+import { THREE, mesh } from './frontlines-primitives.js';
+import { heroes } from './frontlines-heroes.js';
+import { heroAbilitySpecs } from './kaiju-abilities.js';
+const glow = (color, opacity) =>
+  new THREE.MeshBasicMaterial({
+    color,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+// Fixed geometry pools: dramatic signatures without allocating a particle system every frame.
+export function createHeroAbilityVisuals(scene) {
+  const root = new THREE.Group();
+  root.name = 'hero-signature';
+  scene.add(root);
+  root.visible = false;
+  const energy = glow('#a4cfff', 0.7),
+    dustMat = glow('#b9a68c', 0.55),
+    coreMat = glow('#fff1cd', 0.75);
+  const particles = Array.from({ length: 32 }, () =>
+    mesh(new THREE.DodecahedronGeometry(0.12), dustMat, root)
+  );
+  const rings = Array.from({ length: 3 }, () => {
+    const m = mesh(new THREE.TorusGeometry(1, 0.035, 6, 64), energy, root);
+    m.rotation.x = Math.PI / 2;
+    return m;
+  });
+  const dome = mesh(
+    new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    glow('#8cdbff', 0.18),
+    root
+  );
+  const core = mesh(new THREE.SphereGeometry(0.5, 12, 8), coreMat, root);
+  const coordinates = new Float32Array(16 * 6 * 6);
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(coordinates, 3));
+  const bolts = new THREE.LineSegments(
+    geometry,
+    new THREE.LineBasicMaterial({
+      color: '#d5b9ff',
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+    })
+  );
+  root.add(bolts);
+  const prop = new THREE.Group();
+  root.add(prop);
+  const rocket = mesh(new THREE.CylinderGeometry(0.12, 0.18, 0.85, 10), glow('#b7c7cf', 1), prop);
+  rocket.rotation.x = Math.PI / 2;
+  const nose = mesh(new THREE.ConeGeometry(0.14, 0.35, 10), coreMat, prop, 0, 0, -0.55);
+  nose.rotation.x = -Math.PI / 2;
+  const flame = mesh(new THREE.SphereGeometry(0.25, 8, 6), glow('#ffac46', 0.8), prop, 0, 0, 0.6);
+  flame.scale.set(0.6, 0.6, 2);
+  const hat = mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.08, 24), energy, prop);
+  const blade = mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.5, 8), energy, prop);
+  root.traverse((m) => {
+    m.castShadow = false;
+    m.receiveShadow = false;
+    m.userData.noCollision = true;
+    m.userData.noMoveCollision = true;
+  });
+  let disposed = false;
+  return {
+    update(visual) {
+      if (disposed) return;
+      root.visible = !!visual && visual.elapsed < visual.duration;
+      if (!root.visible) return;
+      if (visual.projectileOwned) {
+        root.visible = false;
+        return;
+      }
+      const spec = heroAbilitySpecs[visual.hero] || { kind: 'wave' },
+        p = heroes[visual.hero];
+      const time = visual.elapsed,
+        progress = Math.min(1, time / visual.duration),
+        fade = Math.min(1, (1 - progress) * 4),
+        burst = Math.min(1, time * 5);
+      const radius = Math.min(visual.radius || spec.radius || 4, 18),
+        kind = spec.kind;
+      root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
+      energy.color.set(p.color || '#a5dfff');
+      energy.opacity = 0.6 * fade;
+      coreMat.opacity = 0.6 * fade;
+      dustMat.opacity = 0.45 * fade;
+      dustMat.color.set(kind === 'jet' ? '#ffc467' : '#b9a68c');
+      const directed =
+        ['lightning', 'choke', 'push', 'pull'].includes(kind) || visual.hero === 'echo';
+      const mark = kind === 'mark' || kind === 'premonition';
+      const target = visual.target || visual.origin;
+      const tx = target.x - visual.origin.x,
+        ty = (target.y || 1) - (visual.origin.y || 0),
+        tz = target.z - visual.origin.z;
+      const storm = ['storm', 'ion', 'snare'].includes(kind) && !directed,
+        shield = ['shield', 'heal'].includes(kind),
+        projectile = ['rocket', 'grenade', 'hat', 'saber', 'shot'].includes(kind);
+      dome.visible = shield;
+      dome.scale.setScalar(spec.radius || 2.5);
+      dome.material.color.set(kind === 'heal' ? '#a4f4a3' : p.color || '#8cdbff');
+      dome.material.opacity = 0.15 * fade;
+      core.visible = !projectile;
+      core.position.set(0, 1.1, 0);
+      if (mark) core.position.set(tx, ty, tz);
+      core.scale.setScalar((storm ? 1.1 : 0.5) + Math.sin(time * 9) * 0.1);
+      rings.forEach((ring, i) => {
+        ring.visible = !projectile && kind !== 'jet' && !directed && !mark;
+        const r = (shield ? spec.radius || 2.5 : radius * burst) * (0.65 + i * 0.17);
+        ring.scale.setScalar(Math.max(0.1, r));
+        ring.position.set(0, 0.08 + i * 0.09, 0);
+        ring.rotation.z = time * (i % 2 ? 1 : -1);
+      });
+      particles.forEach((m, i) => {
+        m.visible = !projectile && !directed && !mark;
+        const angle = i * 2.4 + time * (storm ? 3 : 1.4),
+          r = radius * (0.25 + (i % 7) / 10) * burst;
+        m.position.set(
+          Math.sin(angle) * r,
+          0.15 + (storm ? (i % 8) * 0.36 : Math.sin(time * 4 + i) * 0.5 + 0.5),
+          Math.cos(angle) * r
+        );
+        if (kind === 'jet')
+          m.position.set(
+            Math.sin(angle) * 0.35,
+            0.8 - (i % 8) * 0.2 - ((time * 3 + i * 0.1) % 1),
+            0.25 + Math.cos(angle) * 0.2
+          );
+        m.scale.setScalar((kind === 'jet' ? 0.7 : 1) * (1 + (i % 3) * 0.5));
+        m.rotation.set(time + i, time * 2, time);
+      });
+      bolts.visible = storm || kind === 'wave' || directed;
+      bolts.material.opacity = 0.8 * fade;
+      if (bolts.visible) {
+        let index = 0;
+        for (let i = 0; i < 16; i++) {
+          const angle = (i * Math.PI) / 8 + time * 0.8;
+          for (let j = 0; j < 6; j++)
+            for (const t of [j / 6, (j + 1) / 6]) {
+              const jitter = Math.sin(i * 13 + j * 7 + Math.floor(time * 18)) * 0.2;
+              coordinates[index++] = directed
+                ? tx * t + jitter
+                : Math.sin(angle) * radius * t + jitter;
+              coordinates[index++] = directed
+                ? 1.2 + (ty - 1.2) * t + jitter
+                : 0.9 + Math.sin(t * Math.PI) * (storm ? 2.2 : 0.5) + jitter;
+              coordinates[index++] = directed
+                ? tz * t - jitter
+                : Math.cos(angle) * radius * t - jitter;
+            }
+        }
+        geometry.attributes.position.needsUpdate = true;
+        geometry.computeBoundingSphere();
+      }
+      prop.visible = projectile;
+      if (projectile) {
+        const target = visual.target || visual.origin,
+          travel = Math.min(1, time / Math.max(0.2, spec.delay || 0.35));
+        const fraction = ['hat', 'saber'].includes(kind)
+          ? Math.sin(Math.min(1, time / 1.1) * Math.PI)
+          : travel;
+        prop.position.set(
+          (target.x - visual.origin.x) * fraction,
+          1.2 +
+            ((target.y || 1) - (visual.origin.y || 0) - 1.2) * fraction +
+            Math.sin(travel * Math.PI) * 2,
+          (target.z - visual.origin.z) * fraction
+        );
+        if (travel >= 1 && !['hat', 'saber'].includes(kind)) {
+          prop.visible = false;
+          core.visible = true;
+          core.position.set(
+            target.x - visual.origin.x,
+            (target.y || 1) - (visual.origin.y || 0),
+            target.z - visual.origin.z
+          );
+          core.scale.setScalar(Math.max(0.2, (spec.radius || 2) * (1 - progress) * 2));
+        }
+        prop.rotation.y =
+          kind === 'hat' || kind === 'saber'
+            ? time * 15
+            : Math.atan2(visual.origin.x - target.x, visual.origin.z - target.z);
+        rocket.visible = nose.visible = flame.visible = kind === 'rocket';
+        hat.visible = kind === 'hat';
+        blade.visible = kind === 'saber';
+        if (!['rocket', 'hat', 'saber'].includes(kind)) {
+          hat.visible = true;
+          hat.scale.setScalar(0.3);
+          hat.rotation.z = time * 8;
+        } else hat.scale.setScalar(1);
+      }
+    },
+    dispose() {
+      disposed = true;
+      scene.remove(root);
+      const geos = new Set(),
+        mats = new Set();
+      root.traverse((m) => {
+        if (m.geometry) geos.add(m.geometry);
+        if (m.material) mats.add(m.material);
+      });
+      geos.forEach((g) => g.dispose());
+      mats.forEach((m) => m.dispose());
+    },
+    root,
+  };
+}

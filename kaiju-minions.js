@@ -42,13 +42,14 @@ export function stepBrood(s, dt, hurt, notice) {
     m.warning = Math.max(0, m.warning - dt);
     if (m.warning > 0) continue;
     m.cooldown = Math.max(0, m.cooldown - dt);
-    const dx = s.player.x - m.x,
-      dz = s.player.z - m.z,
+    const goal = s.heroAbility?.kind === 'decoy' && !s.holdingF ? s.heroAbility.origin : s.player;
+    const dx = goal.x - m.x,
+      dz = goal.z - m.z,
       d = Math.hypot(dx, dz);
     if (m.windup > 0) {
       m.windup -= dt;
       if (m.windup <= 0) {
-        if (d < 2.4 && s.player.y < 2) hurt(s, 8, true);
+        if (goal === s.player && d < 2.4 && s.player.y < 2) hurt(s, 8, true);
         m.cooldown = 2;
       }
     } else if (d < 2 && m.cooldown <= 0) m.windup = 0.8;

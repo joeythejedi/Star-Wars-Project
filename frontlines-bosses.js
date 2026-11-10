@@ -148,8 +148,14 @@ export function prepareBoss(enemy, id) {
 }
 function warning(api, position, radius, life, color = '#ffab66') {
   const ring = mesh(
-    new THREE.TorusGeometry(radius, 0.075, 6, 40),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.9, depthWrite: false }),
+    new THREE.TorusGeometry(radius, 0.15, 8, 80),
+    new THREE.MeshBasicMaterial({
+      color,
+      transparent: true,
+      opacity: 0.95,
+      depthWrite: false,
+      toneMapped: false,
+    }),
     api.scene,
     position.x,
     0.12,

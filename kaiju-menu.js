@@ -2,7 +2,8 @@ import { readKaijuRecords } from './kaiju-records.js';
 import { kaijus, kaijuDifficulties } from './kaiju-content.js';
 import { kaijuConfig } from './kaiju-simulation.js';
 import { heroes } from './frontlines-heroes.js';
-import { isSaberHero, isBlasterHero } from './boss-battle-rules.js';
+import { isSaberHero } from './boss-battle-rules.js';
+import { isKaijuRangedHero as isBlasterHero } from './kaiju-abilities.js';
 export function renderKaijuMenu(parent, side) {
   const node = (tag, text, cls) => {
     const e = document.createElement(tag);
@@ -13,7 +14,7 @@ export function renderKaijuMenu(parent, side) {
   parent.append(
     node(
       'p',
-      `Two heroes. ${kaijus.length} colossal encounters. The lead swaps automatically as each phase demands blaster precision or close-range saber work. Your partner covers the retreat. This simulator never spends campaign lives or changes the story.`,
+      `Two heroes. ${kaijus.length} colossal encounters. The lead swaps automatically as each phase demands ranged precision or close-range saber work. Your partner covers the retreat. This simulator never spends campaign lives or changes the story.`,
       'subtle'
     )
   );
@@ -49,7 +50,7 @@ export function renderKaijuMenu(parent, side) {
   ])
     select(
       role,
-      `${role.toUpperCase()} HERO`,
+      role === 'blaster' ? 'RANGED HERO · BLASTER / FORCE' : 'SABER HERO',
       [
         ['random', `Random ${role} hero`],
         ...Object.entries(heroes)
@@ -98,7 +99,7 @@ export function renderKaijuMenu(parent, side) {
   parent.append(
     node(
       'p',
-      'WASD move · aim with the pointer · left mouse attack · right mouse saber guard/parry · Space jump · Shift dodge · E team technique · hold F at consoles · Escape pause. Amber means move; blue/green marks the phase counter. A blue weak point appears during recovery.',
+      'WASD move · aim with the pointer · left mouse attack · right mouse saber guard/parry · Space jump / double jump · Shift dodge · E personal ability · hold F at consoles · Escape pause. Amber warns of attacks; red station diamonds are locked and blue diamonds are ready. A blue weak point appears during recovery.',
       'subtle'
     )
   );

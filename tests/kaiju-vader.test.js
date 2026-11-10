@@ -36,8 +36,8 @@ test('Vader uses his named Force Choke with the story profile cost/cooldown inst
   assert.equal(ability.name, vaderProfile.ability);
   assert.equal(ability.cost, 45);
   assert.equal(ability.cooldown, 16);
-  assert.equal(kaijuAbility('anakin', 'saber').id, 'bulwark');
-  assert.equal(kaijuAbility('rex', 'blaster').id, 'overcharge');
+  assert.equal(kaijuAbility('anakin', 'saber').id, 'anakin');
+  assert.equal(kaijuAbility('rex', 'blaster').id, 'rex');
 });
 test('Force Choke damages an exposed giant once, keeps it grounded and cannot be spammed', () => {
   const s = ready(),

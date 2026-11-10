@@ -1,3 +1,4 @@
+import { kaijuAttackReadout } from './kaiju-threats.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { createVoiceObserver } from './voice-observer.js';
 import { kaijuAbility } from './kaiju-abilities.js';
@@ -16,6 +17,9 @@ import {
   activeHealth,
   weakPoint,
   vulnerable,
+  stationReady,
+  targetReady,
+  kaijuTargetColor,
 } from './kaiju-simulation.js';
 import { createKaijuWorld } from './kaiju-world.js';
 import { recordKaijuClear } from './kaiju-records.js';
@@ -25,6 +29,16 @@ const $ = (id) => document.getElementById(id);
 export let encounter, world;
 const keys = new Set(),
   audio = createKaijuAudio();
+let voicedHero = null;
+function syncHeroVoice() {
+  const hero = currentHero(encounter);
+  if (hero !== voicedHero) {
+    voicedHero = hero;
+    voices.reset(hero);
+    voiceObserver.reset();
+    voices.emit('arrival');
+  }
+}
 let voiceBrood = [];
 let voices,
   voiceObserver,
@@ -103,14 +117,8 @@ function init() {
   keepGameHostAwake();
   encounter = createKaiju(Object.fromEntries(new URLSearchParams(location.search)));
   voices = createVoiceAudio({ hero: currentHero(encounter), onSettings: pause });
-  voiceObserver = createVoiceObserver(voices, {
-    abilityPool: () =>
-      ['choke', 'weaponswap'].includes(
-        kaijuAbility(currentHero(encounter), currentPhase(encounter).role).id
-      )
-        ? 'ability'
-        : 'attack',
-  });
+  voiceObserver = createVoiceObserver(voices);
+  voicedHero = currentHero(encounter);
   world = createKaijuWorld($('kaiju-view'), encounter);
   performanceMode = new URLSearchParams(location.search).get('quality') === 'performance';
   const detail = () => {
@@ -164,9 +172,7 @@ function init() {
     card.querySelector('strong').textContent = profile.short || profile.name;
     card.querySelector('meter').setAttribute('aria-label', `${profile.name} health`);
     card.querySelector(`#energy-${role}`).setAttribute('aria-label', `${profile.name} energy`);
-    card
-      .querySelector('progress')
-      .setAttribute('aria-label', `${profile.name} team technique readiness`);
+    card.querySelector('progress').setAttribute('aria-label', `${profile.name} ability readiness`);
     $('team').append(card);
   }
   const abilityHelp = ['saber', 'blaster']
@@ -312,9 +318,26 @@ function hud() {
     'aria-valuetext',
     `Phase ${s.phase + 1} of ${s.beast.phases.length}, ${Math.ceil(s.phaseHp)} armour health remaining`
   );
-  $('phase-role').textContent = `${heroes[currentHero(s)].name} · ${p.role.toUpperCase()} LEADS`;
+  $('phase-role').textContent =
+    `${heroes[currentHero(s)].name} · ${p.role === 'blaster' ? 'RANGED' : p.role.toUpperCase()} LEADS`;
   $('phase-title').textContent = p.name;
+  let tell = document.getElementById('kaiju-attack-readout');
+  if (!tell) {
+    tell = document.createElement('aside');
+    tell.id = 'kaiju-attack-readout';
+    tell.setAttribute('role', 'status');
+    tell.style.cssText =
+      'position:fixed;top:335px;left:20px;width:270px;padding:12px;background:#101c29ed;border-left:4px solid #ffbf57;color:#fff;font:14px/1.5 system-ui;z-index:12;pointer-events:none';
+    document.body.append(tell);
+  }
+  const warning = kaijuAttackReadout(s);
+  tell.hidden = !warning || s.status !== 'playing';
+  if (warning) {
+    tell.style.borderColor = warning.active ? '#ff6559' : '#ffbf57';
+    tell.textContent = `${warning.name} · ${warning.active ? 'IMPACT' : warning.remaining.toFixed(1) + 's'} — ${warning.counter}`;
+  }
   $('phase-hint').textContent = p.instruction;
+  tell.style.top = `${Math.min(innerHeight - 250, document.querySelector('.phase-order').getBoundingClientRect().bottom + 10)}px`;
   $('counter-progress').textContent =
     `${s.completed}/${p.count} counters · ${vulnerable(s) ? 'WEAK POINT EXPOSED' : s.completed >= p.count ? 'Wait for attack recovery' : p.target}`;
   if (s.powerLink)
@@ -345,7 +368,7 @@ function hud() {
     $(`ability-progress-${role}`).value = Math.min(
       1,
       1 - member.cooldown / technique.cooldown,
-      member.energy / technique.cost
+      technique.cost > 0 ? member.energy / technique.cost : 1
     );
   }
   $('combat-time').textContent =
@@ -402,7 +425,12 @@ function hud() {
       (projected.visible || t === next);
     el.hidden = !visible;
     if (visible) {
-      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (expansionInteractionReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
+      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
+      if (id !== 'weak') {
+        const ready = stationReady(s, t) || targetReady(s, t);
+        el.textContent = `${ready ? 'READY' : 'WAIT'} · ${el.textContent}`;
+        el.style.borderColor = kaijuTargetColor(s, t);
+      }
       const width = Math.min(330, el.textContent.length * 5.8 + 16);
       const x = Math.max(width / 2 + 12, Math.min(innerWidth - width / 2 - 12, projected.x));
       const originY = Math.max(165, Math.min(innerHeight - 220, projected.y));
@@ -454,6 +482,7 @@ function frame(now) {
   previous = now;
   if (!document.hidden) {
     const input = controls();
+    syncHeroVoice();
     const voiceHero = currentHero(encounter);
     if (
       encounter.status === 'playing' &&
@@ -463,10 +492,7 @@ function frame(now) {
     )
       voices.emit('energy', { speaker: voiceHero });
     stepKaiju(encounter, input, dt);
-    if (voiceHero !== currentHero(encounter)) {
-      voices.reset(currentHero(encounter));
-      voiceObserver.reset();
-    }
+    syncHeroVoice();
     voiceObserver.observe({
       hero: currentHero(encounter),
       hp: activeHealth(encounter).hp,
@@ -498,6 +524,7 @@ function frame(now) {
       if (mouseDown && fireKaiju(encounter, aim.target, aim.angle))
         audio.shot(currentPhase(encounter).role === 'saber');
     }
+    syncHeroVoice();
     for (const m of voiceBrood)
       if (m.hp <= 0) {
         voices.emit('kill');

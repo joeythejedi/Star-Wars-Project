@@ -1,0 +1,212 @@
+import { heroAbilitySpecs } from './kaiju-abilities.js';
+import { heroes } from './frontlines-heroes.js';
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+export function castKaijuHero(s, id, health, api) {
+  const spec = heroAbilitySpecs[id],
+    p = s.player;
+  if (id === 'yoda' && health.hp >= 180) {
+    api.notice(s, 'FORCE HEAL · HEALTH ALREADY FULL');
+    return false;
+  }
+  const weak = api.weak(s);
+  const reach = spec.range || spec.radius || 8;
+  const forward = { x: Math.sin(p.yaw), z: Math.cos(p.yaw) };
+  const inCone = (t) => {
+    const d = dist(p, t);
+    return (
+      d <= reach && (d < 0.1 || ((t.x - p.x) * forward.x + (t.z - p.z) * forward.z) / d > 0.45)
+    );
+  };
+  const candidates = [
+    ...s.minions.filter((m) => m.warning <= 0 && inCone(m)),
+    ...(api.exposed(s) && inCone(weak) ? [weak] : []),
+  ].sort((a, b) => dist(p, a) - dist(p, b));
+  const aim = candidates[0];
+  const at = { x: p.x, y: p.y + 1, z: p.z };
+  const destination = aim
+    ? { ...aim }
+    : { x: p.x + forward.x * reach, y: 1, z: p.z + forward.z * reach };
+  const a = {
+    hero: id,
+    ...spec,
+    remaining: Math.max(
+      spec.duration || 1.2,
+      (spec.delay || 0) + ((spec.volleys || 1) - 1) * (spec.interval || 0.5) + 0.5
+    ),
+    elapsed: 0,
+    clock: 0,
+    origin: { ...at },
+    target: destination,
+    pending: spec.delay || 0,
+    shots: spec.volleys || 1,
+    phase: s.phase,
+  };
+  if (spec.forward)
+    a.origin = { x: p.x + forward.x * spec.forward, y: 1, z: p.z + forward.z * spec.forward };
+  if (id === 'cody') {
+    a.payloads = candidates.slice(0, 3).map((t) => ({ ...t }));
+    a.payloadIndex = 0;
+    a.shots = Math.max(1, a.payloads.length);
+  }
+  s.heroAbility = a;
+  s.abilityVisual = {
+    id: ++s.serial,
+    hero: id,
+    origin: { x: p.x, y: p.y, z: p.z },
+    target: destination,
+    duration: Math.max(1.2, spec.duration || 0),
+    elapsed: 0,
+    radius: spec.radius || spec.range || 4,
+  };
+  if (spec.forward) s.abilityVisual.origin = { x: a.origin.x, y: 0, z: a.origin.z };
+  if (id === 'vizsla') {
+    p.blasterMode = !p.blasterMode;
+    p.shot = 0;
+  }
+  if (id === 'yoda') health.hp = Math.min(180, health.hp + 36);
+  if (spec.exert) health.hp = Math.max(1, health.hp - spec.exert);
+  if (id === 'cadbane') {
+    p.vy = 11;
+    p.invulnerable = Math.max(p.invulnerable, 1);
+  }
+  if (id === 'ahsoka') {
+    p.vy = Math.max(p.vy, 5);
+    p.invulnerable = Math.max(p.invulnerable, 0.45);
+    p.x += forward.x * 4.2;
+    p.z += forward.z * 4.2;
+  }
+  if (id === 'grievous') p.shot = 0;
+  if (!spec.delay && (spec.damage || spec.stun)) damage(s, a, api);
+  if (spec.volleys > 1 && !spec.delay) {
+    a.shots--;
+    a.pending = spec.interval;
+    a.remaining = Math.max(a.remaining, spec.interval * spec.volleys + 0.1);
+  }
+  api.notice(
+    s,
+    `${heroes[id].ability.toUpperCase()}${id === 'vizsla' ? (p.blasterMode ? ' · BLASTER EQUIPPED' : ' · DARKSABER EQUIPPED') : ''}`
+  );
+  return true;
+}
+function damage(s, a, api) {
+  const center = a.delay ? a.target : a.origin;
+  const radius = a.radius || a.range || 8;
+  const area = !!a.radius;
+  function eligible(t) {
+    if (a.delay)
+      return (
+        Math.hypot(t.x - a.target.x, t.z - a.target.z, (t.y || 1) - (a.target.y || 1)) <=
+        (a.radius || 2) + (t.radius || 0)
+      );
+    if (area)
+      return (
+        Math.hypot(t.x - center.x, t.z - center.z, (t.y || 1) - center.y) <=
+        radius + (t.radius || 0)
+      );
+    const dx = t.x - s.player.x,
+      dz = t.z - s.player.z,
+      d = Math.hypot(dx, dz);
+    return (
+      d <= radius &&
+      (d < 0.1 || (Math.sin(s.player.yaw) * dx + Math.cos(s.player.yaw) * dz) / d > 0.45)
+    );
+  }
+  for (const m of [...s.minions])
+    if (m.warning <= 0 && eligible(m)) {
+      api.hit(s, m.id, a.damage || 0);
+      if (m.hp > 0) {
+        m.cooldown = Math.max(m.cooldown, a.stun || 0);
+        m.windup = 0;
+        if (['push', 'wave', 'storm'].includes(a.kind)) {
+          const d = dist(m, s.player) || 1;
+          m.x += ((m.x - s.player.x) / d) * 3;
+          m.z += ((m.z - s.player.z) / d) * 3;
+        }
+        if (a.kind === 'pull') {
+          const d = dist(m, s.player) || 1;
+          m.x = s.player.x + ((m.x - s.player.x) / d) * 2.5;
+          m.z = s.player.z + ((m.z - s.player.z) / d) * 2.5;
+        }
+      }
+    }
+  const weak = api.weak(s);
+  if (a.damage > 0 && api.exposed(s) && eligible(weak)) api.hit(s, 'weak', a.damage || 0);
+  if (a.kind === 'premonition')
+    for (const m of s.minions) if (eligible(m)) m.cooldown = Math.max(m.cooldown, 4);
+}
+export function updateKaijuHero(s, health, dt, input, api) {
+  if (s.abilityVisual && !input.interact) {
+    s.abilityVisual.elapsed += dt;
+    if (
+      ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal'].includes(
+        heroAbilitySpecs[s.abilityVisual.hero].kind
+      )
+    )
+      s.abilityVisual.origin = { x: s.player.x, y: s.player.y, z: s.player.z };
+  }
+  const a = s.heroAbility;
+  if (!a || a.phase !== s.phase) {
+    s.heroAbility = null;
+    return;
+  }
+  if (input.interact) return;
+  a.elapsed += dt;
+  a.remaining -= dt;
+  if (a.kind === 'jet') {
+    if (a.hero === 'jango') s.player.vy = input.jump ? 6 : Math.max(s.player.vy, -1.8);
+  }
+  if (a.energy) health.energy = Math.min(100, health.energy + a.energy * dt);
+  if (a.heal && a.hero !== 'yoda' && (!a.still || !(input.x || input.z)))
+    health.hp = Math.min(180, health.hp + a.heal * dt);
+  if (a.tick) {
+    a.clock += dt;
+    while (a.clock >= 0.5) {
+      a.clock -= 0.5;
+      damage(s, { ...a, damage: a.tick }, api);
+    }
+  }
+  if (a.pending > 0) {
+    a.pending -= dt;
+    if (a.pending <= 0) {
+      if (a.payloads?.[a.payloadIndex]) a.target = a.payloads[a.payloadIndex++];
+      damage(s, a, api);
+      if (['rocket', 'grenade'].includes(a.kind))
+        s.effects.push({
+          ...a.target,
+          type: 'ability-impact',
+          radius: a.radius || 3,
+          life: 0.5,
+          total: 0.5,
+          color: a.hero === 'padme' ? '#8fdfff' : '#ffb15d',
+        });
+      a.shots--;
+      if (a.shots > 0) a.pending = a.interval || 0.5;
+      else if (a.delay) a.remaining = Math.min(a.remaining, 0.5);
+    }
+  }
+  if (a.remaining <= 0) s.heroAbility = null;
+}
+export function kaijuHeroDamageScale(s, target) {
+  const a = s.heroAbility;
+  return a &&
+    !s.holdingF &&
+    a.phase === s.phase &&
+    (a.hero !== 'wolffe' || (a.target?.id && a.target.id === target?.id))
+    ? a.boost || 1
+    : 1;
+}
+export function kaijuHeroMitigation(s, amount) {
+  const a = s.heroAbility;
+  if (!a || s.holdingF || a.phase !== s.phase) return amount;
+  if (a.radius && dist(s.player, a.origin) > a.radius) return amount;
+  if (a.reserve) {
+    const absorbed = Math.min(amount, a.reserve);
+    a.reserve -= absorbed;
+    return amount - absorbed;
+  }
+  return amount * (a.mitigation ?? 1);
+}
+export function kaijuHeroSpeed(s) {
+  const a = s.heroAbility;
+  return a && !s.holdingF ? a.speed || 1 : 1;
+}

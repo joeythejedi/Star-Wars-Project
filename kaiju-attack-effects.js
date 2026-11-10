@@ -1,3 +1,4 @@
+import { drawKaijuThreat } from './kaiju-threats.js';
 import { shockwaveRadius, shockwaveHalfWidth } from './kaiju-shockwaves.js';
 import { orientKaijuWarning } from './kaiju-telegraphs.js';
 import { THREE, material, mesh } from './frontlines-primitives.js';
@@ -22,6 +23,7 @@ function beam(group, a, b, radius, mat) {
 }
 // Physical attack objects use the exact warning deadline used by damage. No damage disks.
 export function drawKaijuAttack(s, h, parent) {
+  drawKaijuThreat(s, h, parent);
   const beat = attackBeat(h),
     active = beat.active;
   const name = h.attackName || s.attack?.name || 'shockwave';
@@ -234,6 +236,44 @@ export function drawKaijuAttack(s, h, parent) {
     if (h.shape === 'cone') {
       wave.geometry.rotateZ(-h.spread);
       orientKaijuWarning(wave, h);
+    }
+    if (energy && h.shape === 'cone') {
+      for (let i = 0; i < 4; i++) {
+        const fraction = active
+          ? 1 - i * 0.12
+          : Math.max(0.04, Math.min(1, h.age / h.warning)) * (1 - i * 0.12);
+        const sound = mesh(
+          new THREE.TorusGeometry(
+            Math.max(0.2, h.radius * fraction),
+            0.13 + i * 0.035,
+            6,
+            80,
+            h.spread * 2
+          ),
+          translucent(active ? '#ffddbb' : '#f6ce85', 0.75 - i * 0.12),
+          parent,
+          h.x,
+          1.2 + Math.min(16, s.beast.height * 0.65) * (1 - fraction) + i * 0.8,
+          h.z
+        );
+        // Build each visible sound arc with the same world bearing as the danger fan.
+        const a = sound.geometry.attributes.position;
+        for (let v = 0; v < a.count; v++) {
+          const x = a.getX(v),
+            y = a.getY(v),
+            z = a.getZ(v),
+            start = h.angle - h.spread;
+          a.setXYZ(
+            v,
+            Math.sin(start) * x + Math.cos(start) * y,
+            z,
+            Math.cos(start) * x - Math.sin(start) * y
+          );
+        }
+        a.needsUpdate = true;
+        sound.geometry.computeBoundingSphere();
+        sound.name = 'sonic-wavefront';
+      }
     }
     if (active)
       for (let i = 0; i < 18; i++) {

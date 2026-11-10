@@ -1,3 +1,5 @@
+import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
+import { heroAbilitySpecs } from './kaiju-abilities.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { createSceneVoices } from './voice-scene.js';
 import { poseCharacterDefeat, fadeDefeatedCharacter } from './character-defeat-motion.js';
@@ -321,6 +323,11 @@ function boot({
     };
   const voices = createVoiceAudio({ hero, onSettings: () => pause() });
   const sceneVoices = createSceneVoices(voices);
+  const signatureVisuals = createHeroAbilityVisuals(scene);
+  let signatureEvent = null;
+  const rivalSignature = createHeroAbilityVisuals(scene);
+  addEventListener('pagehide', () => rivalSignature.dispose(), { once: true });
+  addEventListener('pagehide', () => signatureVisuals.dispose(), { once: true });
   let voiceObjectiveKey = null;
   addEventListener('pagehide', () => voices.dispose(), { once: true });
   const battleParams = new URLSearchParams(location.search);
@@ -1644,6 +1651,8 @@ function boot({
     state = 'playing';
     voices.reset(hero);
     sceneVoices.reset();
+    signatureEvent = null;
+    signatureVisuals.update(null);
     voiceObjectiveKey = null;
     voices.emit('arrival');
     $('hazard-status').textContent = '';
@@ -2929,6 +2938,16 @@ function boot({
     ability = profile.cooldown * shipBonuses.cooldown;
     characterAbilityGesture(actor, time, 1.1);
     const origin = actor.root.position.clone();
+    const signatureSpec = heroAbilitySpecs[hero];
+    signatureEvent = {
+      hero,
+      projectileOwned: ['cody', 'rex', 'padme', 'embo', 'maul'].includes(hero),
+      origin: origin.clone(),
+      target: aimPoint(),
+      elapsed: 0,
+      duration: Math.max(1.2, signatureSpec?.duration || 0),
+      radius: signatureSpec?.radius || signatureSpec?.range || 4,
+    };
     if (cloneWarsAbilities.activate(hero)) return;
     if (hero === 'tarfful') {
       roarTime = 6;
@@ -4991,6 +5010,33 @@ function boot({
     previous = now;
     time += dt;
     if (state === 'playing') update(dt);
+    if (signatureEvent && state === 'playing' && !keys.has('KeyF')) {
+      signatureEvent.elapsed += realDt;
+      if (
+        ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal'].includes(
+          heroAbilitySpecs[signatureEvent.hero].kind
+        )
+      )
+        signatureEvent.origin.copy(actor.root.position);
+    }
+    signatureVisuals.update(signatureEvent);
+    const cast = effects.find(
+      (e) => e.duelWindup && e.windupCaster?.castTime > 0 && !e.windupCaster.dead
+    );
+    const rivalHero = cast?.windupCaster.duelHero;
+    rivalSignature.update(
+      rivalHero && heroAbilitySpecs[rivalHero]
+        ? {
+            hero: rivalHero,
+            origin: cast.windupCaster.root.position,
+            target: cast.target,
+            elapsed: cast.max - cast.windupCaster.castTime,
+            duration: cast.max,
+            radius: cast.radius,
+            projectileOwned: cast.projectile,
+          }
+        : null
+    );
     voices.update(realDt, {
       active: !document.hidden && !['paused', 'menu', 'challenge'].includes(state),
       soundActive: !document.hidden && !['paused', 'menu'].includes(state),

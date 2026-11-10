@@ -1,3 +1,4 @@
+import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
 import { heroes } from './frontlines-heroes.js';
 import { poseCharacterDefeat } from './character-defeat-motion.js';
 import { characterAbilityGesture } from './character-presentation.js';
@@ -7,7 +8,6 @@ import { buildQueenGuard, animateQueenGuard } from './kaiju-queen-world.js';
 import { buildInteractionProp, updateInteractionProp } from './kaiju-interaction-props.js';
 import { drawKaijuAttack } from './kaiju-attack-effects.js';
 import { setVizslaWeapon } from './vizsla-weapons.js';
-import { kaijuAbility } from './kaiju-abilities.js';
 import { buildExpansionArena, buildExpansionProp } from './kaiju-expansion-world.js';
 import { defaultKaijuView, defaultKaijuPitch, kaijuCameraPose } from './kaiju-camera.js';
 import { currentHero } from './kaiju-simulation.js';
@@ -18,7 +18,13 @@ import { consolidateRig } from './frontlines-models.js';
 import { buildKaiju, animateKaiju } from './kaiju-models.js';
 import { createActor, animateActor } from './geonosis-actors.js';
 import { updateCharacterSkin } from './character-skin.js';
-import { currentPhase, weakPoint, vulnerable, targetReady } from './kaiju-simulation.js';
+import {
+  currentPhase,
+  weakPoint,
+  vulnerable,
+  targetReady,
+  kaijuTargetColor,
+} from './kaiju-simulation.js';
 import { poseCharacterDance, clearCharacterDance } from './character-dances.js';
 
 const surface = (color, opacity = 0.3) =>
@@ -526,6 +532,7 @@ export function createKaijuWorld(canvas, state) {
     effects = new THREE.Group();
   effects.name = 'kaiju-effects';
   scene.add(props, hazards, effects);
+  const signatureVisuals = createHeroAbilityVisuals(scene);
   let phase = -1,
     propMeshes = [],
     zoom = 1,
@@ -635,6 +642,7 @@ export function createKaijuWorld(canvas, state) {
       clearDynamic(props);
       propMeshes = state.targets.map((t) => buildProp(state, t, props));
     }
+    signatureVisuals.update(state.abilityVisual);
     cutaway();
     animateKaiju(rig, state, dt);
     rig.root.visible = !(
@@ -656,12 +664,27 @@ export function createKaijuWorld(canvas, state) {
         : state.player.yaw + Math.PI,
       0
     );
+    player.defending =
+      player.kind === 'grievous' && state.heroAbility?.hero === 'grievous' && !state.holdingF;
+    player.spinning =
+      player.kind === 'sidious' &&
+      state.heroAbility?.hero === 'sidious' &&
+      state.heroAbility.elapsed < 1 &&
+      !state.holdingF;
     const moved = Math.hypot(state.player.x - lastX, state.player.z - lastZ) / Math.max(dt, 0.001);
     lastX = state.player.x;
     lastZ = state.player.z;
     for (const actor of Object.values(actors)) {
       actor.chokeUntil = 0;
+      if (actor !== player) {
+        actor.defending = false;
+        actor.spinning = false;
+        actor.flipElapsed = null;
+        if (actor.flipPivot) actor.flipPivot.rotation.x = 0;
+      }
       if (actor.kind === 'vizsla') setVizslaWeapon(actor, state.player.blasterMode);
+      if (actor.kind === 'sidious' && actor.weapon)
+        actor.weapon.visible = actor === player && player.spinning;
     }
     const grip = state.effects.find((e) => e.type === 'choke' && e.phase === state.phase);
     if (currentHero(state) === 'vader' && grip && state.status === 'playing')
@@ -682,6 +705,11 @@ export function createKaijuWorld(canvas, state) {
       interacting: !!state.interaction,
       floorAt: () => 0,
     };
+    player.flipElapsed = state.player.flipElapsed ?? null;
+    if (player.flipPivot) {
+      const f = player.flipElapsed == null ? 0 : Math.min(1, player.flipElapsed / 0.48);
+      player.flipPivot.rotation.x = -Math.PI * 2 * (f * f * (3 - 2 * f));
+    }
     animateLocomotion(player, dt, {
       moving: Math.min(1, moved / 7),
       sprinting: state.player.dodge > 0,
@@ -767,9 +795,8 @@ export function createKaijuWorld(canvas, state) {
       p.diamond.position.y =
         (t.attached ? 3 : p.group.userData.stationTop || t.y + 2) +
         Math.sin(state.time * 2 + i) * 0.15;
-      p.diamond.material.color.set(
-        t.armed ? '#ffae62' : targetReady(state, t) ? '#a9f3aa' : '#69dfff'
-      );
+      p.diamond.material.color.set(kaijuTargetColor(state, t));
+      p.halo.material.color.set(kaijuTargetColor(state, t));
       p.halo.material.opacity = t.armed ? 0.9 : 0.55;
     });
     const weak = weakPoint(state);
@@ -793,22 +820,6 @@ export function createKaijuWorld(canvas, state) {
         );
         ring.rotation.x = -Math.PI / 2;
       }
-    if (
-      state.status === 'playing' &&
-      kaijuAbility(currentHero(state), currentPhase(state).role).id === 'bulwark' &&
-      state.player.invulnerable > 0 &&
-      state.team[currentPhase(state).role].cooldown > 9
-    ) {
-      const shield = mesh(
-        new THREE.SphereGeometry(1.6, 20, 14),
-        surface('#9ae0d5', 0.15),
-        effects,
-        state.player.x,
-        state.player.y + 1.2,
-        state.player.z
-      );
-      shield.scale.y = 1.1;
-    }
     for (const e of state.effects) {
       if (e.life <= endingEffectAge) continue;
       if (e.type === 'salvo') continue;
@@ -851,6 +862,58 @@ export function createKaijuWorld(canvas, state) {
           z
         );
         if (e.type === 'ice-fall') piece.rotation.z = Math.PI;
+        continue;
+      }
+      if (e.type === 'ability-impact') {
+        const f = 1 - e.life / e.total;
+        const flash = mesh(
+          new THREE.SphereGeometry(Math.max(0.1, (e.radius || 3) * f), 12, 8),
+          surface(e.color, (1 - f) * 0.65),
+          effects,
+          e.x,
+          e.y || 0.5,
+          e.z
+        );
+        for (let i = 0; i < 6; i++)
+          mesh(
+            new THREE.DodecahedronGeometry(0.18),
+            surface('#c5a47d', (1 - f) * 0.6),
+            effects,
+            e.x + Math.sin(i * 2.4) * f * 3,
+            (e.y || 0.5) + Math.sin(f * Math.PI) * 2,
+            e.z + Math.cos(i * 2.4) * f * 3
+          );
+        continue;
+      }
+      if (e.type === 'lightning') {
+        const points = [];
+        for (let j = 0; j <= 12; j++) {
+          const f = j / 12;
+          points.push(
+            new THREE.Vector3(
+              e.x + (e.to.x - e.x) * f + Math.sin(j * 4 + state.time * 50) * 0.25,
+              e.y + (e.to.y - e.y) * f + Math.sin(j * 7) * 0.2,
+              e.z + (e.to.z - e.z) * f
+            )
+          );
+        }
+        const line = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(points),
+          new THREE.LineBasicMaterial({ color: '#c6bdff' })
+        );
+        effects.add(line);
+        continue;
+      }
+      if (e.type === 'ichor') {
+        const f = 1 - e.life / e.total;
+        const orb = mesh(
+          new THREE.SphereGeometry(0.28, 10, 8),
+          surface('#72fa99', 0.85),
+          effects,
+          e.x + (e.to.x - e.x) * f,
+          e.y + (e.to.y - e.y) * f,
+          e.z + (e.to.z - e.z) * f
+        );
         continue;
       }
       if (e.type === 'bolt')
@@ -945,6 +1008,7 @@ export function createKaijuWorld(canvas, state) {
       zoom = THREE.MathUtils.clamp(zoom + delta, 0.7, 1.4);
     },
     dispose() {
+      signatureVisuals.dispose();
       removeEventListener('resize', resize);
       dispose(scene);
       renderer.dispose();

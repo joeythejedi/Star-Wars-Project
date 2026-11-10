@@ -1,35 +1,65 @@
-import { vaderProfile } from './vader-content.js';
-const bulwark = {
-  id: 'bulwark',
-  name: 'Team bulwark',
-  cost: 45,
-  cooldown: 12,
-  description: 'E grants 2.5 seconds of protection. Costs 45 energy; 12-second cooldown.',
-};
-const overcharge = {
-  id: 'overcharge',
-  name: 'Overcharged blaster',
-  cost: 45,
-  cooldown: 12,
-  description: 'E boosts blaster damage for four seconds. Costs 45 energy; 12-second cooldown.',
-};
-const choke = {
-  id: 'choke',
-  name: vaderProfile.ability,
-  cost: vaderProfile.cost,
-  cooldown: vaderProfile.cooldown,
-  description:
-    'E grips an exposed weak point within 18m in front of Vader for 100 base damage. Giant creatures resist lifting and interruption. Complete the phase counter first. Costs 45 energy; 16-second cooldown.',
-};
-export function kaijuAbility(hero, role) {
-  if (hero === 'vizsla')
-    return {
-      id: 'weaponswap',
-      name: 'Darksaber / blaster',
-      cost: 0,
-      cooldown: 0.6,
-      description:
-        'E toggles between Darksaber melee and blaster shots. No energy cost; 0.6-second swap cooldown.',
-    };
-  return hero === 'vader' && role === 'saber' ? choke : role === 'saber' ? bulwark : overcharge;
+import { isSaberHero } from './boss-battle-rules.js';
+import { heroes } from './frontlines-heroes.js';
+export const isKaijuRangedHero = (id) => !!heroes[id] && !isSaberHero(id);
+// Character identity/resources match ordinary missions. Giants retain their authored armour gates.
+export function kaijuAbility(hero) {
+  const p = heroes[hero];
+  if (!p) throw Error(`Unknown Kaiju hero: ${hero}`);
+  return {
+    id: hero === 'vader' ? 'choke' : hero === 'vizsla' ? 'weaponswap' : hero,
+    name: p.ability,
+    cost: p.cost,
+    cooldown: p.cooldown,
+    description: `${p.abilityDescription || p.ability}. Giants resist displacement; damage requires an exposed weak point. Minions can be affected normally.`,
+  };
 }
+export const heroAbilitySpecs = {
+  mace: { kind: 'mark', range: 14, damage: 115 },
+  aayla: { kind: 'dash', duration: 6, mitigation: 0.65, speed: 1.3 },
+  kit: { kind: 'wave', range: 7, damage: 65, stun: 1.5 },
+  kiadi: { kind: 'focus', duration: 8, energy: 7, mitigation: 0.8 },
+  luminara: { kind: 'shield', duration: 8, radius: 5, mitigation: 0.45 },
+  shaakti: { kind: 'heal', duration: 6, heal: 5, still: true },
+  cody: {
+    kind: 'rocket',
+    range: 22,
+    damage: 95,
+    delay: 1.2,
+    volleys: 3,
+    interval: 0.15,
+    radius: 2.5,
+  },
+  aurra: { kind: 'shot', range: 35, damage: 170 },
+  vizsla: { kind: 'swap' },
+  trench: { kind: 'ion', duration: 6, radius: 7, tick: 14 },
+  quinlan: { kind: 'decoy', duration: 5, radius: 4 },
+  gallia: { kind: 'sweep', range: 11, damage: 45, volleys: 2, interval: 1 },
+  saesee: { kind: 'premonition', range: 20, damage: 55, stun: 4 },
+  wolffe: { kind: 'mark', duration: 7, range: 24, boost: 1.45 },
+  echo: { kind: 'ion', range: 18, damage: 85, stun: 1.2 },
+  krell: { kind: 'sweep', range: 5, damage: 125, radius: 5, exert: 10, stun: 1 },
+  hondo: { kind: 'shot', range: 16, damage: 40, volleys: 3, interval: 0.5 },
+  bossk: { kind: 'hunt', duration: 8, boost: 1.25 },
+  tambor: { kind: 'shield', duration: 8, reserve: 65 },
+  poggle: { kind: 'beacon', duration: 5, radius: 4, tick: 12, forward: 10 },
+  tarfful: { kind: 'roar', duration: 6, radius: 8, stun: 1.2, rally: 1.25 },
+  vader: { kind: 'choke', range: 18, damage: 100, duration: 3 },
+  yoda: { kind: 'heal', heal: 36 },
+  talzin: { kind: 'snare', duration: 5, radius: 5, tick: 14, forward: 12, stun: 1 },
+  embo: { kind: 'hat', range: 20, damage: 85, delay: 0.55 },
+  cadbane: { kind: 'jet', duration: 1, speed: 2.4 },
+  jango: { kind: 'jet', duration: 6 },
+  savage: { kind: 'wave', radius: 8, damage: 105, stun: 1.5 },
+  sidious: { kind: 'storm', radius: 8, damage: 120, stun: 1 },
+  grievous: { kind: 'spin', duration: 6, mitigation: 0 },
+  plo: { kind: 'shield', duration: 6, radius: 5, mitigation: 0.3 },
+  anakin: { kind: 'pull', range: 18, damage: 20, stun: 1.25 },
+  rex: { kind: 'grenade', range: 22, radius: 5, damage: 95, delay: 0.85 },
+  ahsoka: { kind: 'dash', damage: 45, radius: 3, evade: 0.45 },
+  obiwan: { kind: 'push', range: 13, damage: 35, stun: 1.25 },
+  maul: { kind: 'saber', range: 20, damage: 85, delay: 0.55 },
+  dooku: { kind: 'lightning', range: 18, damage: 130, stun: 1 },
+  ventress: { kind: 'strike', radius: 3.5, damage: 65, stun: 1 },
+  plagueis: { kind: 'storm', radius: 6, damage: 50, stun: 1 },
+  padme: { kind: 'grenade', range: 22, radius: 5, damage: 45, delay: 0.85, stun: 3 },
+};
