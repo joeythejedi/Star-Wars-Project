@@ -4900,7 +4900,20 @@ function boot({
       ammo,
       ability,
       abilityDuration: profile.cooldown * shipBonuses.cooldown,
-      activeAbility: roarTime,
+      activeAbility:
+        cloneWarsAbilities.presentation()?.remaining ||
+        {
+          tarfful: roarTime,
+          grievous: grievousDefense,
+          sidious: sidiousSpin,
+          jango: jetTime,
+          cadbane: evadeTime,
+          plo: shelterTime,
+          quinlan: lureTime,
+          ahsoka: ward,
+          talzin: effects.find((e) => e.spiritSnare)?.life,
+        }[hero] ||
+        0,
       energy,
       sprinting,
     });

@@ -1,3 +1,4 @@
+import { abilityReadout } from './ability-readout.js';
 import { heroControlHints } from './hero-control-hints.js';
 import { observeCombatSoundSettings } from './combat-sound-settings.js';
 import { placeWorldLabel } from './hud-layout.js';
@@ -174,7 +175,7 @@ function init() {
       <div class="active-meters"><div class="telemetry-row"><span>ENERGY</span><b id="energy-label-${role}"></b></div>
       <meter id="energy-${role}" min="0" max="100" value="100"></meter>
       <div class="ability-readout"><span id="ability-label-${role}"></span><b id="ability-state-${role}"></b>
-      <progress id="ability-progress-${role}" max="1" value="1"></progress></div></div>`;
+      <progress id="ability-progress-${role}" max="1" value="1"></progress><small id="ability-effect-${role}" style="grid-column:1 / -1;color:#b9efce"></small></div></div>`;
     card.querySelector('img').src = profile.portrait;
     card.querySelector('img').alt = profile.name;
     card.querySelector('strong').textContent = profile.short || profile.name;
@@ -389,23 +390,30 @@ function hud() {
         ? `E · Swap · ${s.player.blasterMode ? 'BLASTER' : 'DARKSABER'}`
         : `E · ${technique.name}`;
     $(`ability-label-${role}`).title = technique.description;
-    $(`ability-state-${role}`).textContent =
-      member.cooldown > 0
-        ? `${Math.ceil(member.cooldown)}s`
-        : member.energy < technique.cost
-          ? 'LOW ENERGY'
-          : 'READY';
-    if (
-      role === p.role &&
-      s.abilityFeedback &&
-      s.abilityVisual?.elapsed < s.abilityVisual?.duration
-    )
-      $(`ability-state-${role}`).textContent = s.abilityFeedback;
-    $(`ability-progress-${role}`).value = Math.min(
-      1,
-      1 - member.cooldown / technique.cooldown,
-      technique.cost > 0 ? member.energy / technique.cost : 1
-    );
+    const active = role === p.role ? s.heroAbility : null;
+    const activeTime = active
+      ? active.duration || active.tick
+        ? active.remaining
+        : active.pending > 0
+          ? active.pending
+          : 0
+      : 0;
+    const abilityUI = abilityReadout({
+      name: technique.name,
+      cooldown: member.cooldown,
+      cooldownDuration: technique.cooldown,
+      energy: member.energy,
+      cost: technique.cost,
+      active: activeTime,
+    });
+    $(`ability-state-${role}`).textContent = abilityUI.state;
+    $(`ability-progress-${role}`).value = abilityUI.progress;
+    $(`ability-effect-${role}`).textContent = [
+      abilityUI.active,
+      role === p.role && s.abilityFeedback,
+    ]
+      .filter(Boolean)
+      .join(' · ');
   }
   $('combat-time').textContent =
     `${Math.floor(s.time / 60)}:${String(Math.floor(s.time % 60)).padStart(2, '0')}`;

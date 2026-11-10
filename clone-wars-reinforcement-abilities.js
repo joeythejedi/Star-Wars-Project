@@ -185,7 +185,16 @@ export function createReinforcementAbilities(api) {
       buff = volley = beacon = marked = previousPosition = null;
     },
     presentation: () =>
-      buff ? { hero: buff.id, remaining: buff.time, reserve: buff.reserve } : null,
+      buff
+        ? { hero: buff.id, remaining: buff.time, reserve: buff.reserve }
+        : beacon
+          ? { hero: 'poggle', remaining: beacon.time, origin: beacon.origin }
+          : volley
+            ? {
+                hero: volley.id,
+                remaining: Math.max(0, volley.left * volley.interval - volley.clock),
+              }
+            : null,
     snapshot: () => ({
       buff: buff ? { ...buff } : null,
       volley: volley?.left || 0,
