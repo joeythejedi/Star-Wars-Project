@@ -10,8 +10,8 @@ const people = ['rook', 'tala', 'officer', 'nima'].map((id) => ({
 
 test('all four crew have distinct Republic and simulator-deck conversations', () => {
   for (const side of ['light', 'dark']) {
-    const assignment = people.map((person) =>
-      crewBriefing(person, { side, missionTitle: 'The Last Crossing' }).text
+    const assignment = people.map(
+      (person) => crewBriefing(person, { side, missionTitle: 'The Last Crossing' }).text
     );
     const deck = people.map((person) => crewBriefing(person, { side }, 'deck').text);
     assert.equal(new Set(assignment).size, 4);
@@ -40,10 +40,13 @@ test('crew updates for pending, defeat, victory and completed story without save
   assert.equal(crewBriefing({ id: 'missing' }, {}), null);
 });
 
-test('every selectable deck topic has matching recorded static dialogue for both factions', async()=>{
- const {voiceContent}=await import('../voice-content.js');
- for(const id of ['rook','tala','officer','nima'])for(const side of ['light','dark'])for(const topic of ['assignment','deck']){
-  const message=crewBriefing({id,name:id},{side},topic),line=voiceContent['crew-'+id].lines[side+'-'+topic][0];
-  assert(message.text.endsWith(line));
- }
+test('every selectable deck topic has matching recorded static dialogue for both factions', async () => {
+  const { voiceContent } = await import('../voice-content.js');
+  for (const id of ['rook', 'tala', 'officer', 'nima'])
+    for (const side of ['light', 'dark'])
+      for (const topic of ['assignment', 'deck']) {
+        const message = crewBriefing({ id, name: id }, { side }, topic),
+          line = voiceContent['crew-' + id].lines[side + '-' + topic][0];
+        assert(message.text.endsWith(line));
+      }
 });

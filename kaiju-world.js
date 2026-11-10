@@ -1,3 +1,4 @@
+import { animateCharacterFace } from './character-face.js';
 import { buildHatchling, animateHatchling } from './kaiju-hatchlings.js';
 import { buildKaijuLandmark, animateKaijuLandmark } from './kaiju-landmarks.js';
 import { collectKaijuScenery, solidKaijuScenery } from './kaiju-scenery.js';
@@ -661,7 +662,7 @@ export function createKaijuWorld(canvas, state) {
     for (const child of [...group.children]) dispose(child);
   };
   const broodRigs = new Map();
-  function update(dt) {
+  function update(dt, speech) {
     animateKaijuLandmark(arena.userData.landmark, state.time);
     const visibleMinions = ['playing', 'paused'].includes(state.status) ? state.minions : [];
     for (const [id, mini] of broodRigs)
@@ -879,6 +880,7 @@ export function createKaijuWorld(canvas, state) {
         });
       actor.lastSupportHits = state.supportHits;
       if (state.status === 'lost' && actor === player) poseCharacterDefeat(actor, dt);
+      animateCharacterFace(actor, state.status === 'paused' ? 0 : dt, speech);
       updateCharacterSkin(actor);
       if (
         actor === player &&

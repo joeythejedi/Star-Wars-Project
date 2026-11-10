@@ -1,3 +1,4 @@
+import { animateCharacterFace } from './character-face.js';
 import { missionVoiceContext } from './voice-mission-context.js';
 import { createWorldFoley } from './world-foley.js';
 import { createCharacterAudio } from './character-audio.js';
@@ -5453,6 +5454,7 @@ function boot({
       unit.presentationControls.floorAt = terrain.floorAt;
       if ((state === 'won' && unit.dead) || (state === 'lost' && unit === actor))
         poseCharacterDefeat(unit, realDt, !!unit.objectiveBoss && !!mission.boss);
+      animateCharacterFace(unit, state === 'paused' ? 0 : realDt, voices.speech);
       updateCharacterSkin(unit);
     }
     squadOperation.afterBattle(realDt, missionEnding.active);

@@ -659,7 +659,7 @@ function frame(now) {
     voiceBrood = [...encounter.minions];
     for (const key of ['Space', 'KeyE', 'ShiftLeft', 'ShiftRight']) keys.delete(key);
     if (encounter.status !== 'paused') {
-      world.update(dt);
+      world.update(dt, voices.speech);
     }
     hud(dt);
     if (encounter.status === 'won') {

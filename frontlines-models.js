@@ -1,3 +1,4 @@
+import { installCharacterFace } from './character-face.js';
 import { tailoredHeroDetails } from './character-surfaces.js';
 import { hasGuardSaber } from './hero-guard.js';
 import { markCloth } from './character-secondary-motion.js';
@@ -791,6 +792,7 @@ export function buildHero(kind, scene) {
     modelOffset.position.y = -0.53;
   }
   tailoredHeroDetails(kind, head, body);
+  const face = installCharacterFace(kind, head);
   consolidateRig(body);
   addContactShadow(root);
   return {
@@ -798,6 +800,7 @@ export function buildHero(kind, scene) {
     flipPivot,
     body,
     head,
+    face,
     hat: head.getObjectByName('embo-hat'),
     weaponGripY: -0.35,
     arms,

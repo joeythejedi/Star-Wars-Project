@@ -209,6 +209,15 @@ export function createVoiceAudio({
   addEventListener('keydown', unlock, { capture: true });
   director.reset(hero);
   return {
+    get speech() {
+      return {
+        speaker: current?.speaker || '',
+        level:
+          current?.cue && !audio.paused && !current.mediaDone && settings.volume > 0
+            ? spatial.level()
+            : 0,
+      };
+    },
     get settingsOpen() {
       return controls.open;
     },

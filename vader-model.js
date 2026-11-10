@@ -7,6 +7,13 @@ export function dressVader(kind, head, body, arms) {
   const armor = material('#11151b', { metalness: 0.65, roughness: 0.28 });
   const cloth = clothMaterial('#16171c');
   const silver = material('#8a9297', { metalness: 0.85 });
+  const gloves = material('#14171b', { roughness: 0.65 });
+  body.traverse((part) => {
+    if (!part.isMesh || !part.material?.color) return;
+    const color = part.material.color.getHexString();
+    if (color === '38312d') part.material = cloth;
+    if (color === 'c3987c' || color === '352a25') part.material = gloves;
+  });
   for (const part of [...head.children]) {
     part.traverse((o) => o.geometry?.dispose());
     head.remove(part);

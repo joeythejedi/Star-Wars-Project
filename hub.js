@@ -768,7 +768,12 @@ function frame(now) {
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
   if (!document.hidden)
-    world?.update(dt, keys, traveling || $('ship-dialog').open || voices.settingsOpen);
+    world?.update(
+      dt,
+      keys,
+      traveling || $('ship-dialog').open || voices.settingsOpen,
+      voices.speech
+    );
   voices.update(dt, {
     active: !document.hidden && !traveling,
     soundActive: !document.hidden,

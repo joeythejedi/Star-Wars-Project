@@ -1,3 +1,4 @@
+import { animateCharacterFace } from '../character-face.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../frontlines-primitives.js';
@@ -332,4 +333,17 @@ test('extra Harch/Besalisk arms and Geonosian wings participate in motion and re
     finite(a);
     dispose(a);
   }
+});
+
+test('speaking mouth meshes remain visible and animated after actor skinning', () => {
+  const a = actor('mace');
+  assert(a.skin && a.face);
+  assert(a.face.opening.visible && a.face.lip.visible);
+  const before = a.face.opening.scale.y;
+  animateCharacterFace(a, 0.05, { speaker: 'mace', level: 0.8 });
+  updateCharacterSkin(a);
+  assert(a.face.opening.scale.y > before);
+  assert(a.face.opening.visible && a.face.lip.visible);
+  assert(a.face.opening.userData.dynamic);
+  dispose(a);
 });

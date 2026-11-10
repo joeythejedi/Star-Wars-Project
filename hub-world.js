@@ -1,3 +1,4 @@
+import { animateCharacterFace } from './character-face.js';
 import { createWorldFoley } from './world-foley.js';
 import { finishCombatMotion } from './combat-motion.js';
 import { kaijus } from './kaiju-content.js';
@@ -366,7 +367,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
     z < 25.2 &&
     !blockers.some((b) => Math.abs(x - b.x) < b.w + 0.65 && Math.abs(z - b.z) < b.d + 0.65) &&
     !crew.some((c) => Math.hypot(x - c.unit.root.position.x, z - c.unit.root.position.z) < 0.9);
-  function update(dt, keys, blocked) {
+  function update(dt, keys, blocked, speech) {
     time += dt;
     planet.rotation.y += dt * 0.008;
     if (flight) {
@@ -438,12 +439,18 @@ export function createHubWorld(canvas, side, hero, onNear) {
       unarmed: true,
       floorAt: () => 0,
     };
+    animateCharacterFace(actor, dt, speech);
     updateCharacterSkin(actor);
     for (const c of crew) {
       animateActor(c.unit, time, 0);
       c.unit.head && (c.unit.head.rotation.y = Math.sin(time * 0.4 + c.z) * 0.13);
       c.marker.material.opacity = 0.25 + 0.12 * (1 + Math.sin(time * 1.8 + c.x));
       finishCombatMotion(c.unit, time);
+      animateCharacterFace(
+        c.unit,
+        dt,
+        speech?.speaker === 'crew-' + c.id ? { ...speech, speaker: c.unit.kind } : null
+      );
       updateCharacterSkin(c.unit);
     }
     for (const s of stations) {
