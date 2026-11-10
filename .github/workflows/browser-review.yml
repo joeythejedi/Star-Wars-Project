@@ -25,6 +25,10 @@ jobs:
         env:
           BROWSER_REVIEW_BATCH: ${{ matrix.batch }}
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:presentation
+        if: matrix.batch == 'existing'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -9,7 +9,8 @@
     "test": "node --test",
     "check": "node scripts/check.mjs",
     "format": "prettier --write \"*.js\" \"*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
-    "format:check": "prettier --check \"*.js\" \"*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\""
+    "format:check": "prettier --check \"*.js\" \"*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
+    "test:presentation": "node scripts/presentation-review.mjs"
   },
   "engines": {
     "node": ">=20"

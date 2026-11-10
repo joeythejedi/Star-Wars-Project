@@ -26,3 +26,5 @@ For gameplay changes, review the affected character, interactions while holding 
 The existing `npm test` command is retained. Automated suites were not run for the 6.4 update; see its release notes for the checks actually performed. Do not report checks that were not executed as passing.
 
 Keep commits focused and describe what changed and how it was reviewed. Publishing code and verifying a live deployment are separate steps.
+
+For changes to combat feedback, audio or HUD layout, run `npm run test:presentation` with the game server running. This uses Node.js 22+ and local Chrome (`CHROME_BIN=/path/to/chrome` if needed), with no browser-package dependency. `BROWSER_REVIEW_URL` overrides the server URL. The controlled training fixture checks actual F/E input, apparatus audio, healing, paused health/effect clocks, three laptop layouts and positional voice playback. Screenshots go to `browser-review/`; review them as well as the assertions. The existing browser CI runs this once per workflow, alongside its broader gameplay review. It is a regression fixture, not a full unassisted playthrough or a substitute for listening/art review.
