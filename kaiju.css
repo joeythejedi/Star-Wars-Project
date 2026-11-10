@@ -488,3 +488,17 @@ header > div {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+.camera-preferences {
+  border: 1px solid #709c9d;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  margin: 16px 0;
+  font-size: 0.85rem;
+}
+.camera-preferences label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

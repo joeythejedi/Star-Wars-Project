@@ -1,3 +1,4 @@
+import { readBattlePreferences } from './battle-preferences.js';
 import { hasGuardSaber } from './hero-guard.js';
 import { poseSaber } from './saber-combat.js';
 import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
@@ -11,7 +12,12 @@ import { buildInteractionProp, updateInteractionProp } from './kaiju-interaction
 import { drawKaijuAttack } from './kaiju-attack-effects.js';
 import { setVizslaWeapon } from './vizsla-weapons.js';
 import { buildExpansionArena, buildExpansionProp } from './kaiju-expansion-world.js';
-import { defaultKaijuView, defaultKaijuPitch, kaijuCameraPose } from './kaiju-camera.js';
+import {
+  defaultKaijuView,
+  defaultKaijuPitch,
+  kaijuCameraPose,
+  kaijuLookDelta,
+} from './kaiju-camera.js';
 import { currentHero } from './kaiju-simulation.js';
 import { installKaijuCutaway } from './kaiju-cutaway.js';
 import { createKaijuSetpieces } from './kaiju-setpieces.js';
@@ -493,6 +499,7 @@ function buildProp(state, target, parent) {
   return { group, diamond, halo };
 }
 export function createKaijuWorld(canvas, state) {
+  let cameraPreferences = readBattlePreferences();
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -978,7 +985,7 @@ export function createKaijuWorld(canvas, state) {
       short: currentHero(state) === 'yoda',
     });
     camera.position.lerp(pose.position, 1 - Math.exp(-12 * dt));
-    shake = state.shake * 0.15;
+    shake = cameraPreferences.reduceMotion ? 0 : state.shake * 0.15;
     camera.position.x += Math.sin(state.time * 70) * shake;
     camera.lookAt(camera.position.clone().addScaledVector(pose.forward, 30));
     renderer.render(scene, camera);
@@ -1003,10 +1010,14 @@ export function createKaijuWorld(canvas, state) {
       viewPitch = defaultKaijuPitch(state.beast, viewMode);
     },
     look(dx, dy) {
-      viewYaw -= dx * 0.0025;
-      viewPitch = THREE.MathUtils.clamp(viewPitch + dy * 0.002, -1.35, 0.7);
+      const delta = kaijuLookDelta(dx, dy, cameraPreferences);
+      viewYaw += delta.yaw;
+      viewPitch = THREE.MathUtils.clamp(viewPitch + delta.pitch, -1.35, 0.7);
     },
     camera,
+    setCameraPreferences(next) {
+      cameraPreferences = { ...cameraPreferences, ...next };
+    },
     setPerformance(enabled) {
       renderer.setPixelRatio(enabled ? 0.7 : Math.min(devicePixelRatio, 1.5));
       renderer.shadowMap.enabled = !enabled;

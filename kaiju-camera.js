@@ -40,3 +40,10 @@ export function kaijuHealthSegments(state) {
       .map((_, index) => weights.slice(index + 1).reduce((sum, n) => sum + n, 0) / total),
   };
 }
+
+export function kaijuLookDelta(dx, dy, preferences) {
+  return {
+    yaw: -dx * 0.0025 * preferences.sensitivity,
+    pitch: dy * 0.002 * preferences.sensitivity * (preferences.invertY ? -1 : 1),
+  };
+}

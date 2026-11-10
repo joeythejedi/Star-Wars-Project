@@ -52,3 +52,11 @@ test('yellow dividers coincide with real phase transitions for differently weigh
     }
   }
 });
+
+test('shared sensitivity scales both axes and invert-Y reverses only pitch', async () => {
+  const { kaijuLookDelta } = await import('../kaiju-camera.js');
+  const a = kaijuLookDelta(100, 50, { sensitivity: 1, invertY: false });
+  const b = kaijuLookDelta(100, 50, { sensitivity: 2, invertY: true });
+  assert.equal(b.yaw, a.yaw * 2);
+  assert.equal(b.pitch, -a.pitch * 2);
+});

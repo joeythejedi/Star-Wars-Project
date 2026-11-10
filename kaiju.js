@@ -1,3 +1,4 @@
+import { readBattlePreferences, saveBattlePreferences } from './battle-preferences.js';
 import { abilityReadout } from './ability-readout.js';
 import { heroControlHints } from './hero-control-hints.js';
 import { observeCombatSoundSettings } from './combat-sound-settings.js';
@@ -129,6 +130,28 @@ function init() {
   voiceObserver = createVoiceObserver(voices);
   voicedHero = currentHero(encounter);
   world = createKaijuWorld($('kaiju-view'), encounter);
+  const cameraPreferences = readBattlePreferences();
+  const cameraSettings = () => {
+    $('kaiju-sensitivity').value = cameraPreferences.sensitivity;
+    $('kaiju-sensitivity-value').textContent = cameraPreferences.sensitivity.toFixed(1) + '×';
+    $('kaiju-invert').checked = cameraPreferences.invertY;
+    $('kaiju-reduce-motion').checked = cameraPreferences.reduceMotion;
+    world.setCameraPreferences(cameraPreferences);
+    saveBattlePreferences(cameraPreferences);
+  };
+  $('kaiju-sensitivity').oninput = (e) => {
+    cameraPreferences.sensitivity = Number(e.target.value);
+    cameraSettings();
+  };
+  $('kaiju-invert').onchange = (e) => {
+    cameraPreferences.invertY = e.target.checked;
+    cameraSettings();
+  };
+  $('kaiju-reduce-motion').onchange = (e) => {
+    cameraPreferences.reduceMotion = e.target.checked;
+    cameraSettings();
+  };
+  cameraSettings();
   performanceMode = new URLSearchParams(location.search).get('quality') === 'performance';
   const detail = () => {
     world.setPerformance(performanceMode);
