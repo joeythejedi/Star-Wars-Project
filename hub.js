@@ -1,3 +1,4 @@
+import { applyShipReturn } from './ship-return.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { renderKaijuMenu } from './kaiju-menu.js';
 import { renderBossBattleMenu } from './boss-battle-menu.js';
@@ -38,6 +39,7 @@ const $ = (id) => document.getElementById(id),
 const requestedSide = params.get('side');
 if (['light', 'dark'].includes(requestedSide) && requestedSide !== state.side)
   switchFleetSide(state, requestedSide);
+applyShipReturn(state, params);
 const roster = heroes.filter((h) => sideFor(h.id) === state.side);
 if (!roster.some((h) => h.id === state.hero)) state.hero = state.side === 'light' ? 'yoda' : 'maul';
 let world = null,

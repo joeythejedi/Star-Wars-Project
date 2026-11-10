@@ -26,14 +26,14 @@ export const expandedKaijus = [
     bodyRadius: 4.8,
     height: 15,
     introduction:
-      'A cybernetically augmented predator guards the dismantling line. Its control relays must be disconnected in sequence before you can strip the leg actuators and turn its own tail discharge against it.',
+      'A cybernetically augmented predator guards the dismantling line. Its control relays must be disconnected in any order before you can strip the leg actuators and turn its own tail discharge against it.',
     phases: [
       phase(
         'Disconnect the command chain',
         'blaster',
         'relay',
         3,
-        'Hold F at command relays in numbered order. A later relay cannot bypass an earlier one. Avoid the magnetic sweep, then fire into the opened chest regulator.',
+        'Hold F at each command relay in any order. Each relay counts once. Avoid the magnetic sweep, then fire into the opened chest regulator.',
         ['ion-rake', 'rock', 'tail'],
         { target: 'Command relay', weak: 'Chest regulator' }
       ),
@@ -319,7 +319,7 @@ export function expansionInteractionReady(s, target) {
   if (frontierInteractions.includes(s.beast.phases[s.phase].mechanic))
     return frontierReady(s, target);
   const m = s.beast.phases[s.phase].mechanic;
-  if (m === 'relay') return s.targets.find((t) => !t.done)?.id === target.id;
+  if (m === 'relay') return !target.done;
   if (m === 'overload') return s.recovery > 0 && s.recoveryFrom === 'tail';
   if (m === 'seal') return s.recovery > 0 && s.recoveryFrom === 'roll';
   if (m === 'vent') return s.attack?.name === 'pull';

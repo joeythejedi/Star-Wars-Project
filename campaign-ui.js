@@ -1,3 +1,4 @@
+import { shipReturnURL } from './ship-return.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { createVoiceObserver } from './voice-observer.js';
 import { assertPlayerSession } from './player-saves.js';
@@ -1589,7 +1590,10 @@ function returnToLobby() {
 }
 $('outcome-continue').onclick = () => {
   if (hubSide || $('campaign-outcome').dataset.won === 'false') {
-    location.href = `hub.html?side=${hubSide || sideFor(state.heroId)}&return=1`;
+    location.href = shipReturnURL(
+      `hub.html?side=${hubSide || sideFor(state.heroId)}&return=1`,
+      state.heroId
+    );
     return;
   }
   if (freeplayMode) {
@@ -1977,7 +1981,10 @@ if (freeplayMode) {
 
 if (hubSide) {
   const home = document.createElement('a');
-  home.href = `hub.html?side=${hubSide}`;
+  home.href = shipReturnURL(`hub.html?side=${hubSide}`, state.heroId);
+  home.addEventListener('click', () => {
+    home.href = shipReturnURL(`hub.html?side=${hubSide}`, state.heroId);
+  });
   home.className = 'text-button';
   home.textContent = '← Return to ship';
   document.querySelector('header nav')?.prepend(home);

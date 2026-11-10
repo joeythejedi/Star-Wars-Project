@@ -32,7 +32,7 @@ const hold = (s, t, n = 1.7) => {
 };
 test('five new encounters append after the earlier twenty without changing old identifiers or phase order', () => {
   assert.deepEqual(
-    kaijus.slice(20,25).map((k) => k.id),
+    kaijus.slice(20, 25).map((k) => k.id),
     ['krykna', 'mudhorn', 'gorax', 'klorslug', 'mynock']
   );
   assert.deepEqual(
@@ -99,7 +99,7 @@ test('partial paired holds cancel on release and F still locks movement, dodge, 
   assert(!fireKaiju(s, t.id));
   assert.equal(s.completed, 0);
 });
-test('sonic beacons require both numbered order and the correct recovery; steam and gantries require their named recovery', () => {
+test('sonic beacons accept any order during the correct recovery; steam and gantries require their named recovery', () => {
   for (const [id, phase, opening] of [
     ['krykna', 2, 'sonic-hiss'],
     ['mudhorn', 2, 'mud-fling'],
@@ -127,7 +127,10 @@ test('sonic beacons require both numbered order and the correct recovery; steam 
     s.recoveryFrom = opening;
     if (id === 'krykna') {
       hold(s, s.targets[1]);
-      assert(!s.targets[1].done);
+      assert(s.targets[1].done);
+      const completed = s.completed;
+      hold(s, s.targets[1]);
+      assert.equal(s.completed, completed);
       s.recovery = 6;
     }
     hold(s, s.targets[0]);

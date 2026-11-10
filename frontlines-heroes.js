@@ -26,7 +26,7 @@ export const heroes = {
     cost: 60,
     cooldown: 20,
     abilityDescription:
-      'Left click: 32 m lightning. E: spin a hidden red lightsaber and defeat every hostile within 8 m. Costs 60 energy; 20-second cooldown. Non-hostile bystanders are spared.',
+      'Left click: 32 m lightning. Right click: lightsaber guard and parry. E: spin a hidden red lightsaber and defeat every hostile within 8 m. Costs 60 energy; 20-second cooldown. Non-hostile bystanders are spared.',
     style: 'LONG-RANGE LIGHTNING / SITH WHIRLWIND',
   },
   grievous: {
@@ -183,7 +183,7 @@ Object.assign(heroes, {
     color: '#b3a1ff',
     ability: 'Essence circle',
     abilityDescription:
-      'Left click: 14 m lightning, 42 base damage per pulse. Hold right click: Force barrier, draining energy to absorb attacks from any direction. Passively regenerate 0.75 HP per second after 10 seconds without damage. E damages enemies within 6 m without instant healing.',
+      'Left click: 14 m lightning, 42 base damage per pulse. Hold right click: red lightsaber guard and directional parry. Passively regenerate 0.75 HP per second after 10 seconds without damage. E damages enemies within 6 m without instant healing.',
     cooldown: 9,
     cost: 40,
     style: 'WHAT IF / FORCE SORCERY',

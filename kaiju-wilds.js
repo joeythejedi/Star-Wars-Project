@@ -24,7 +24,7 @@ export const wildsKaijus = [
     bodyRadius: 6,
     height: 14,
     introduction:
-      'A giant blind arachnid has woven a nest between Atollon’s stone fingers. Its web anchors harden between volleys. Break them while the silk is being cast, disable the legs and pulse the nest’s sonic beacons in order.',
+      'A giant blind arachnid has woven a nest between Atollon’s stone fingers. Its web anchors harden between volleys. Break them while the silk is being cast, disable the legs and pulse the nest’s sonic beacons in any order.',
     phases: [
       p(
         'Break the casting anchors',
@@ -52,7 +52,7 @@ export const wildsKaijus = [
         'blaster',
         'beacon',
         3,
-        'After a sonic hiss, hold F at the numbered beacons IN ORDER. Their interference opens the dorsal sac; shoot it during recovery.',
+        'After a sonic hiss, hold F at the unused beacons in any order. Their interference opens the dorsal sac; shoot it during recovery.',
         ['sonic-hiss', 'webcast', 'acid-fan'],
         'Sonic beacon',
         'Dorsal sac',
@@ -340,12 +340,7 @@ export function wildsReady(s, target) {
       b = s.targets.indexOf(target);
     return b === (a ^ 1);
   }
-  if (m === 'beacon')
-    return (
-      s.recovery > 0 &&
-      s.recoveryFrom === 'sonic-hiss' &&
-      s.targets.find((t) => !t.done)?.id === target.id
-    );
+  if (m === 'beacon') return s.recovery > 0 && s.recoveryFrom === 'sonic-hiss' && !target.done;
   const window = {
     steam: 'mud-fling',
     gantry: 'timber-slam',

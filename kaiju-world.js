@@ -1,3 +1,5 @@
+import { hasGuardSaber } from './hero-guard.js';
+import { poseSaber } from './saber-combat.js';
 import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
 import { heroes } from './frontlines-heroes.js';
 import { poseCharacterDefeat } from './character-defeat-motion.js';
@@ -683,8 +685,8 @@ export function createKaijuWorld(canvas, state) {
         if (actor.flipPivot) actor.flipPivot.rotation.x = 0;
       }
       if (actor.kind === 'vizsla') setVizslaWeapon(actor, state.player.blasterMode);
-      if (actor.kind === 'sidious' && actor.weapon)
-        actor.weapon.visible = actor === player && player.spinning;
+      if (hasGuardSaber(actor.kind) && actor.weapon)
+        actor.weapon.visible = actor === player && (player.spinning || state.player.guarding);
     }
     const grip = state.effects.find((e) => e.type === 'choke' && e.phase === state.phase);
     if (currentHero(state) === 'vader' && grip && state.status === 'playing')
@@ -699,6 +701,7 @@ export function createKaijuWorld(canvas, state) {
         : heroes[player.kind].swing || 0.35;
     const primaryPose = Math.min(1, state.player.shot / primaryDuration);
     animateActor(player, state.time, Math.min(1, moved / 7), primaryPose, state.player.guarding);
+    if (hasGuardSaber(player.kind)) poseSaber(player, 0, null, state.player.guarding);
     player.presentationControls = {
       ...player.presentationControls,
       working: state.holdingF,

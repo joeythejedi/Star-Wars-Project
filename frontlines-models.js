@@ -1,3 +1,4 @@
+import { hasGuardSaber } from './hero-guard.js';
 import { markCloth } from './character-secondary-motion.js';
 import { dressCloneWarsHero } from './clone-wars-models.js';
 import { dressTarfful } from './tarfful-model.js';
@@ -576,7 +577,7 @@ export function buildHero(kind, scene) {
   const silver = material('#959c9f', { metalness: 0.85, roughness: 0.25 });
   if (
     (heroes[kind].force || heroes[kind].melee) &&
-    !['lightning', 'ichor'].includes(heroes[kind].weapon)
+    (!['lightning', 'ichor'].includes(heroes[kind].weapon) || plagueis)
   ) {
     rod(weapon, silver, [0, 0, 0.13], [0, 0, -0.2], 0.045);
     for (let i = 0; i < 5; i++)
@@ -584,7 +585,10 @@ export function buildHero(kind, scene) {
     rod(weapon, silver, [0, 0, -0.2], [0, 0, -0.28], 0.065);
     blade = rod(
       weapon,
-      material('#d4f5ff', { emissive: heroes[kind].color, emissiveIntensity: 4 }),
+      material('#d4f5ff', {
+        emissive: plagueis ? '#ff3030' : heroes[kind].color,
+        emissiveIntensity: 4,
+      }),
       [0, 0, -0.28],
       [0, 0, -2.05],
       0.025
@@ -592,7 +596,7 @@ export function buildHero(kind, scene) {
     const halo = rod(
       weapon,
       new THREE.MeshBasicMaterial({
-        color: heroes[kind].color,
+        color: plagueis ? '#ff4545' : heroes[kind].color,
         transparent: true,
         opacity: 0.24,
         depthWrite: false,
@@ -737,7 +741,7 @@ export function buildHero(kind, scene) {
       ellipsoid(arm, white, [0.1, 0.19, 0.11], [0, -0.53, 0]);
     }
   let forceBarrier;
-  if (plagueis || kind === 'talzin') {
+  if (kind === 'talzin') {
     forceBarrier = mesh(
       new THREE.SphereGeometry(1.35, 24, 16),
       new THREE.MeshBasicMaterial({
@@ -771,6 +775,7 @@ export function buildHero(kind, scene) {
   dressTarfful(kind, head, body, arms, weapon);
   dressVader(kind, head, body, arms);
   dressHuntersWitchesHero(kind, head, body, arms, weapon);
+  if (hasGuardSaber(kind)) weapon.visible = false;
   dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand);
   elbows[1].add(weapon);
   weapon.position.y = -0.35;

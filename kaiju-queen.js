@@ -13,7 +13,7 @@ export const geonosianQueen = {
   height: 21,
   stationary: true,
   introduction:
-    'Beneath Geonosis, Karina rules a cavern of eggs and resin. Silence the royal resonance gongs in order, sever the breeding cords when her abdomen rests, then clear her brood and purge the nursery. Read her lifted foreclaws, swelling throat and falling egg clusters: every strike has a visible wind-up.',
+    'Beneath Geonosis, Karina rules a cavern of eggs and resin. Silence the royal resonance gongs in any order, sever the breeding cords when her abdomen rests, then clear her brood and purge the nursery. Read her lifted foreclaws, swelling throat and falling egg clusters: every strike has a visible wind-up.',
   phases: [
     {
       name: 'Silence the royal chorus',
@@ -25,7 +25,7 @@ export const geonosianQueen = {
       weak: 'Throat membrane',
       attacks: ['royal-screech', 'egg-volley', 'royal-slam'],
       instruction:
-        'After a ROYAL SCREECH, hold F at the numbered resonance gongs in order. Three silenced gongs expose her throat during recovery. Dodge the raised foreclaws and falling egg clusters.',
+        'After a ROYAL SCREECH, hold F at the numbered resonance gongs in any order. Three silenced gongs expose her throat during recovery. Dodge the raised foreclaws and falling egg clusters.',
     },
     {
       name: 'Sever the breeding cords',
@@ -72,12 +72,7 @@ export const queenWeakPoints = {
 export function queenReady(s, t) {
   if (s.beast.id !== geonosianQueen.id || s.minions.includes(t)) return true;
   const m = s.beast.phases[s.phase].mechanic;
-  if (m === 'hive-bell')
-    return (
-      s.recovery > 0 &&
-      s.recoveryFrom === 'royal-screech' &&
-      s.targets.find((q) => !q.done)?.id === t.id
-    );
+  if (m === 'hive-bell') return s.recovery > 0 && s.recoveryFrom === 'royal-screech' && !t.done;
   if (m === 'hive-purge')
     return s.recovery > 0 && s.recoveryFrom === 'egg-volley' && s.minions.length === 0;
   if (m === 'cut') return s.recovery > 0 && s.recoveryFrom === 'royal-slam';

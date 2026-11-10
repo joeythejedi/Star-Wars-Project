@@ -1,3 +1,5 @@
+import { hasGuardSaber } from './hero-guard.js';
+import { shipReturnURL } from './ship-return.js';
 import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
 import { createVoiceAudio } from './voice-audio.js';
@@ -2019,7 +2021,7 @@ function boot({
       try {
         settleFleetMission(false);
       } catch {}
-      location.href = `hub.html?side=${hubSide}&return=1`;
+      location.href = shipReturnURL(`hub.html?side=${hubSide}&return=1`, hero);
     } else start();
   };
   $('return-ship').onclick = () => {
@@ -2030,7 +2032,7 @@ function boot({
       finish(false, 'Returned to ship before completing the operation.');
     }
     if (state === 'paused' && !bossBattle && !tutorialLesson) return;
-    location.href = `hub.html?side=${hubSide || sideFor(hero)}&return=1`;
+    location.href = shipReturnURL(`hub.html?side=${hubSide || sideFor(hero)}&return=1`, hero);
   };
   $('resume').onclick = resume;
   $('pause').onclick = pause;
@@ -2044,7 +2046,7 @@ function boot({
       return;
     }
     if (hubSide || $('result').dataset.won === 'false') {
-      location.href = `hub.html?side=${hubSide || sideFor(hero)}&return=1`;
+      location.href = shipReturnURL(`hub.html?side=${hubSide || sideFor(hero)}&return=1`, hero);
       return;
     }
     if (tutorialLesson) {
@@ -2112,7 +2114,7 @@ function boot({
     if (code === 'KeyE') useAbility();
     if (code === 'KeyP') resetPlayerPosition();
 
-    if (code === 'KeyT' && !keys.has('KeyF')) targeting.toggle(yaw, !!actor.blade);
+    if (code === 'KeyT' && !keys.has('KeyF')) targeting.toggle(yaw, isSaberHero(hero));
     if (code === 'KeyV' && !event.repeat) {
       shoulderSide *= -1;
       combatNotice(shoulderSide > 0 ? 'RIGHT SHOULDER' : 'LEFT SHOULDER');
@@ -2558,13 +2560,7 @@ function boot({
       combatNotice('FORCE SHELTER · ABSORBED');
       return 'absorbed';
     }
-    if (
-      !bypassGuard &&
-      ['plagueis', 'talzin'].includes(hero) &&
-      aiming &&
-      !keys.has('KeyF') &&
-      energy > 0
-    ) {
+    if (!bypassGuard && hero === 'talzin' && aiming && !keys.has('KeyF') && energy > 0) {
       const absorbed = Math.min(amount, energy / 0.7);
       energy = Math.max(0, energy - absorbed * 0.7);
       amount -= absorbed;
@@ -3329,7 +3325,7 @@ function boot({
     const focus = targeting.target;
     const distance = focus
       ? Math.min(8.5, 6.4 + focus.root.position.distanceTo(p) * 0.08)
-      : !meleeEquipped() && aiming
+      : !meleeEquipped() && !hasGuardSaber(hero) && aiming
         ? 4
         : 6.4;
     cameraTarget.set(p.x, p.y + (hero === 'yoda' ? 1.05 : 1.7), p.z);
@@ -3357,7 +3353,11 @@ function boot({
     } else camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
-      aiming && !meleeEquipped() ? 48 : sprinting && !preferences.reduceMotion ? 68 : 62,
+      aiming && !meleeEquipped() && !hasGuardSaber(hero)
+        ? 48
+        : sprinting && !preferences.reduceMotion
+          ? 68
+          : 62,
       1 - Math.exp(-10 * dt)
     );
     camera.updateProjectionMatrix();
@@ -4429,7 +4429,7 @@ function boot({
           }
       }
     const working = keys.has('KeyF');
-    yaw = targeting.update(dt, yaw, !!actor.blade && !working);
+    yaw = targeting.update(dt, yaw, isSaberHero(hero) && !working);
     if (working) attackBuffer = null;
     else if (attackBuffer) {
       attackBuffer.remaining -= dt;
@@ -4464,9 +4464,9 @@ function boot({
     actor.jetting = jetTime > 0;
     actor.rocketBooting = evadeTime > 0;
     sidiousSpin = Math.max(0, sidiousSpin - dt);
-    if (hero === 'sidious') {
-      actor.spinning = sidiousSpin > 0;
-      actor.weapon.visible = actor.spinning || aiming;
+    if (hasGuardSaber(hero)) {
+      actor.spinning = hero === 'sidious' && sidiousSpin > 0;
+      actor.weapon.visible = actor.spinning || (aiming && !working && energy > 1 && saber.canGuard);
     }
     grievousDefense = Math.max(0, grievousDefense - dt);
     if (hero === 'grievous') {
@@ -4877,7 +4877,7 @@ function boot({
       .join(' · ');
     $('combat-state').textContent = !meleeEquipped()
       ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
-      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? 'SABER READY' : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
+      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? (hasGuardSaber(hero) ? 'LIGHTNING READY · RIGHT CLICK SABER GUARD' : 'SABER READY') : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
     if (hero === 'vizsla')
       $('combat-state').textContent =
         `${actor.blasterMode ? 'BLASTER' : 'DARKSABER'} · ${$('combat-state').textContent}`;
@@ -4920,7 +4920,10 @@ function boot({
     };
   }
   function duelMenuURL() {
-    return `hub.html?${new URLSearchParams({ panel: 'bossBattle', side: hubSide || 'light', hero, enemy: bossBattle.enemy, planet: currentPlanet.id, difficulty: difficulty.id, rounds: String(bossBattle.rounds), arena: bossBattle.arena })}`;
+    return shipReturnURL(
+      `hub.html?${new URLSearchParams({ panel: 'bossBattle', side: hubSide || 'light', hero, enemy: bossBattle.enemy, planet: currentPlanet.id, difficulty: difficulty.id, rounds: String(bossBattle.rounds), arena: bossBattle.arena })}`,
+      hero
+    );
   }
   function updateDuelHUD() {
     const score = duelMatch.snapshot();
@@ -5265,7 +5268,7 @@ function boot({
     $('mission-copy').textContent =
       'This fleet deployment has already ended or was replaced. Return to your ship to launch a fresh mission.';
     const home = document.createElement('a');
-    home.href = `hub.html?side=${hubSide || 'light'}`;
+    home.href = shipReturnURL(`hub.html?side=${hubSide || 'light'}`, hero);
     home.textContent = 'Return to ship →';
     home.className = 'secondary';
     $('mission-copy').after(home);

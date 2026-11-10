@@ -49,19 +49,21 @@ test('the five additions have independent encounter scripts rather than duplicat
     assert.equal(k.phases[1].role, k.id === 'gundark' ? 'blaster' : 'saber');
   }
 });
-test('command relays cannot be activated out of order or completed by shooting their consoles', () => {
+test('command relays accept any order once each and cannot be completed by shooting', () => {
   const s = live('roggwart'),
     [first, later] = s.targets;
   Object.assign(s.player, { x: later.x, z: later.z });
   advance(s, 1.8, { interact: true });
-  assert.equal(s.completed, 0);
-  assert.equal(s.interaction, null);
-  assert.equal(hitKaijuTarget(s, later.id, 100), false);
+  assert.equal(s.completed, 1);
+  assert.equal(later.done, true);
+  advance(s, 1.8, { interact: true });
+  assert.equal(s.completed, 1);
+  assert.equal(hitKaijuTarget(s, first.id, 100), false);
   Object.assign(s.player, { x: first.x, z: first.z });
   advance(s, 1.8, { interact: true });
   assert.equal(first.done, true);
-  assert.equal(expansionInteractionReady(s, later), true);
-  assert.equal(s.completed, 1);
+  assert.equal(expansionInteractionReady(s, later), false);
+  assert.equal(s.completed, 2);
 });
 test('transformers, bulkheads and plasma vents require their specific opening before a held interaction counts', () => {
   for (const [id, window] of [

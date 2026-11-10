@@ -1,3 +1,4 @@
+import { shipReturnURL } from './ship-return.js';
 import { kaijuAttackReadout } from './kaiju-threats.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { createVoiceObserver } from './voice-observer.js';
@@ -37,6 +38,7 @@ function syncHeroVoice() {
     voices.reset(hero);
     voiceObserver.reset();
     voices.emit('arrival');
+    for (const id of ['briefing-back', 'pause-back', 'result-back']) $(id).href = backURL();
   }
 }
 let voiceBrood = [];
@@ -88,7 +90,10 @@ function clearInput() {
   draggingCamera = false;
 }
 function backURL() {
-  return `hub.html?${new URLSearchParams({ panel: 'kaijuClash', ...encounter.config, side: encounter.config.hub })}`;
+  return shipReturnURL(
+    `hub.html?${new URLSearchParams({ panel: 'kaijuClash', ...encounter.config, side: encounter.config.hub })}`,
+    currentHero(encounter)
+  );
 }
 function pause() {
   if (encounter.status !== 'playing') return;
@@ -189,6 +194,7 @@ function init() {
     beginKaiju(encounter);
     voices.reset(currentHero(encounter));
     voices.emit('arrival');
+    for (const id of ['briefing-back', 'pause-back', 'result-back']) $(id).href = backURL();
     clearInput();
     capturePointer();
     audio.handoff();
@@ -404,8 +410,7 @@ function hud() {
       (t) =>
         !t.done &&
         (p.mechanic !== 'circuit' || (!t.armed && expansionInteractionReady(s, t))) &&
-        (!['relay', 'rune', 'beacon', 'bell', 'hive-bell'].includes(p.mechanic) ||
-          t === s.targets.find((n) => !n.done))
+        (!['rune', 'bell'].includes(p.mechanic) || t === s.targets.find((n) => !n.done))
     )
     .sort(
       (a, b) =>

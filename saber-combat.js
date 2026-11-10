@@ -1,3 +1,4 @@
+import { hasGuardSaber } from './hero-guard.js';
 import { setEnemyReaction } from './enemy-reactions.js';
 import { THREE, mesh } from './frontlines-primitives.js';
 
@@ -235,7 +236,14 @@ export function poseSaber(actor, remaining, strike, guarding, direction = 'high'
   if (!actor.blade) return;
   if (guarding) {
     actor.arms[1].rotation.z = direction === 'left' ? 0.55 : direction === 'right' ? -0.7 : -0.1;
-    actor.weapon.rotation.y = direction === 'left' ? -1.1 : direction === 'right' ? 1.1 : 0;
+    actor.weapon.rotation.y =
+      direction === 'left'
+        ? -1.1
+        : direction === 'right'
+          ? 1.1
+          : hasGuardSaber(actor.kind)
+            ? -0.8
+            : 0;
     actor.weapon.rotation.x = direction === 'high' ? -0.7 : 0.2;
   }
   if (strike && remaining > 0 && !guarding) {

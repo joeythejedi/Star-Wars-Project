@@ -41,14 +41,16 @@ const finishPhase = (s) => {
   }
   advance(s, 4.2);
 };
-test('Queen appends safely and ordered gongs reject wrong order/opening and partial holds', () => {
+test('Queen appends safely and gongs accept any order but reject wrong openings, repeats and partial holds', () => {
   const s = live();
   assert.equal(kaijus.at(-1).id, 'geonosian-queen');
   assert.equal(s.beast.world, 'Geonosis · Royal catacomb nursery');
-  use(s, s.targets[1], 'royal-screech');
-  assert.equal(s.completed, 0);
+  use(s, s.targets[2], 'royal-screech');
+  assert.equal(s.completed, 1);
+  use(s, s.targets[2], 'royal-screech');
+  assert.equal(s.completed, 1);
   use(s, s.targets[0], 'royal-slam');
-  assert.equal(s.completed, 0);
+  assert.equal(s.completed, 1);
   const t = s.targets[0];
   Object.assign(s.player, { x: t.x, z: t.z });
   s.recoveryFrom = 'royal-screech';

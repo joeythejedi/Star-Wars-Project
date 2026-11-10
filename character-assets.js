@@ -1,3 +1,4 @@
+import { hasGuardSaber } from './hero-guard.js';
 import { THREE } from './frontlines-primitives.js';
 import { inspectCharacterArt, inspectGLBContainer } from './character-art-contract.js';
 let manifest;
@@ -118,7 +119,7 @@ export function animateCharacterArt(actor, time, moving, attacking, guarding, re
       : reload >= 0
         ? 'Reload'
         : attacking
-          ? actor.blade
+          ? actor.blade && !hasGuardSaber(actor.kind)
             ? actor.artHeavy
               ? 'Heavy'
               : `Light${actor.artChain || 1}`

@@ -351,8 +351,6 @@ export function loadFleet(storage = browserStorage()) {
   } catch {
     /* A damaged fleet save never changes the character-story chronicle. */
   }
-  if (!base.pending && !base.last && !base.story.started && base.side === 'light')
-    base.hero = 'yoda';
   base.stories[base.side] = base.story;
   return base;
 }
