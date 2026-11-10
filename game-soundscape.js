@@ -1,9 +1,13 @@
+import { habitatMusic } from './habitat-music.js';
 import { stationSoundFamily, stationSoundCue } from './station-audio.js';
 import { addCombatSoundControls } from './combat-sound-settings.js';
 import { soundtrackStore } from './soundtrack-store.js';
 export const soundtrackFiles = {
   hub: 'ship',
   explore: 'tension',
+  canopy: 'canopy',
+  frost: 'frost',
+  industry: 'industry',
   combat: 'battle',
   cinematic: 'flight',
   clashRise: 'clash-rise',
@@ -213,6 +217,7 @@ export function createSoundscape(controls) {
       {
         active: running = true,
         mood = 'explore',
+        biome = '',
         flight = 0,
         interacting = false,
         interactionKind = '',
@@ -227,7 +232,10 @@ export function createSoundscape(controls) {
       }
       dt = Math.max(0, Math.min(0.1, dt));
       clock += dt;
-      const target = selectMusic(dt, custom ? 'custom' : soundtrackFiles[mood] || 'tension');
+      const target = selectMusic(
+        dt,
+        custom ? 'custom' : soundtrackFiles[habitatMusic(mood, biome)] || 'tension'
+      );
       if (target !== mode) {
         mode = target;
         slot = 1 - slot;

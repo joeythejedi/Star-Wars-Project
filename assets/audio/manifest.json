@@ -562,5 +562,23 @@
     "duration": 10.0,
     "sampleRate": 24000,
     "peak": 0.0722
+  },
+  "canopy": {
+    "file": "canopy.mp3",
+    "duration": 130.909,
+    "sampleRate": 24000,
+    "peak": 0.0659
+  },
+  "frost": {
+    "file": "frost.mp3",
+    "duration": 145.455,
+    "sampleRate": 24000,
+    "peak": 0.0396
+  },
+  "industry": {
+    "file": "industry.mp3",
+    "duration": 110.769,
+    "sampleRate": 24000,
+    "peak": 0.0912
   }
 }

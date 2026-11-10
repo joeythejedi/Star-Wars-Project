@@ -19,6 +19,9 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
   );
   for (const id of [
     'ship',
+    'canopy',
+    'frost',
+    'industry',
     'tension',
     'battle',
     'flight',
@@ -42,7 +45,7 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
   ]) {
     const m = manifest[id];
     assert(m, id);
-    assert(m.duration > 0.1 && m.duration < 120);
+    assert(m.duration > 0.1 && m.duration < 180);
     assert.equal(m.sampleRate, 24000);
     assert(m.peak > 0 && m.peak < 1);
     const bytes = fs.readFileSync(new URL('../assets/audio/' + m.file, import.meta.url));

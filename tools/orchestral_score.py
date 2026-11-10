@@ -32,6 +32,28 @@ def render_score(name, bpm, bars, root, sr, font):
     phrases=[[0,2,7,5,3,2],[7,10,9,5,2,0],[3,5,2,0,-2,0],[12,9,7,5,2,3]]
     for bar in range(bars):
         at=bar*4*beat;chord=root+progression[(bar//2)%8]
+        if name in ('canopy','frost','industry'):
+            if name=='canopy':
+                cycle=[0,5,3,7,0,-2,5,0];chord=root+cycle[(bar//4)%8]
+                for interval in (0,7,14):note(0,chord+interval,at,3.9*beat,34)
+                note(2,chord-12,at,3.8*beat,38)
+                for step in range(8):note(4,chord+[12,19,14,22,17,19,24,21][(step+bar)%8],at+step*beat/2,.75*beat,30+step%3*4)
+                if bar%4 in (1,3):
+                    for step,interval in enumerate([24,26,31,28]):note(6,chord+interval,at+(step+.15)*beat,.8*beat,46)
+            elif name=='frost':
+                cycle=[0,-2,-5,3,0,7,-2,0];chord=root+cycle[(bar//4)%8]
+                for interval in (0,7,12):note(0,chord+interval,at,3.98*beat,28)
+                if bar%2==0:note(2,chord-12,at,7.5*beat,34)
+                for step in range(2):note(4,chord+[24,31,26,33][(bar+step)%4],at+step*2*beat,1.7*beat,35)
+                if bar%8 in (4,5,6):note(6,root+[24,26,27,31,29,26,24,19][bar%8],at+beat,2.4*beat,41)
+            else:
+                cycle=[0,0,-1,-5,0,3,-2,-7];chord=root+cycle[(bar//4)%8]
+                for interval in (0,7,15):note(0,chord+interval,at,3.9*beat,36)
+                for step in range(8):note(2,chord-12+[0,0,7,0,0,3,0,7][step],at+step*beat/2,.35*beat,49 if step%2==0 else 37)
+                for step in (0,1.5,3):note(5,36,at+step*beat,.65,42)
+                if bar%4==3:
+                    for step,interval in enumerate([12,13,19]):note(3,chord+interval,at+step*beat,1.4*beat,50)
+            continue
         if name in ('victory','defeat'):
             major=name=='victory';chord=root+([0,5,7,0][bar%4] if major else [0,-5,0][bar%3])
             for offset in (0,4 if major else 3,7):note(0,chord+offset,at,3.8*beat,60 if major else 40)

@@ -5249,6 +5249,7 @@ function boot({
         : null
     );
     voices.update(realDt, {
+      biome: currentPlanet.biome,
       active: !document.hidden && !['paused', 'menu', 'challenge'].includes(state),
       soundActive: !document.hidden && !['paused', 'menu'].includes(state),
       mood:
