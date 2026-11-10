@@ -1,3 +1,4 @@
+import { collectKaijuScenery, solidKaijuScenery } from './kaiju-scenery.js';
 import { createKaijuEffectPool } from './kaiju-effect-pool.js';
 import { createMinionFeedback } from './kaiju-minion-feedback.js';
 import { passiveRecoveryState } from './hero-recovery.js';
@@ -350,6 +351,7 @@ function buildArena(beast, scene) {
   // A lit starting pad provides a scale reference and a quiet briefing space.
   const pad = mesh(new THREE.RingGeometry(2.2, 2.35, 48), glow, group, 0, 0.06, 22);
   pad.rotation.x = -Math.PI / 2;
+  group.userData.kaijuObstacles = collectKaijuScenery([group], beast.radius - 1);
   consolidateRig(group);
   return group;
 }
@@ -548,6 +550,9 @@ export function createKaijuWorld(canvas, state) {
   effects.name = 'kaiju-effects';
   scene.add(props, hazards, effects);
   const attackPool = createKaijuEffectPool(hazards);
+  let sceneryClock = 0,
+    sceneryPhase = -1,
+    sceneryMeshes = [];
   const signatureVisuals = createHeroAbilityVisuals(scene);
   let handoff = null;
   let phase = -1,
@@ -623,9 +628,25 @@ export function createKaijuWorld(canvas, state) {
         }
         return false;
       });
-      if (contact)
+      if (contact) {
+        best = contact.distance * contact.distance;
         hit = { id: 'armour', x: contact.point.x, y: contact.point.y, z: contact.point.z };
+      }
     }
+    const obstacle = raycaster.intersectObjects(sceneryMeshes, false).find((contact) => {
+      if (!solidKaijuScenery(contact.object)) return false;
+      if (
+        (contact.point.x - state.player.x) * -Math.sin(viewYaw) +
+          (contact.point.z - state.player.z) * -Math.cos(viewYaw) <
+        0.2
+      )
+        return false;
+      for (let object = contact.object; object; object = object.parent)
+        if (object.userData.kaijuTarget === hit?.id) return false;
+      return contact.distance * contact.distance < best - 0.01;
+    });
+    if (obstacle)
+      hit = { id: 'cover', x: obstacle.point.x, y: obstacle.point.y, z: obstacle.point.z };
     return {
       target: hit?.id,
       angle: Math.atan2(raycaster.ray.direction.x, raycaster.ray.direction.z),
@@ -692,7 +713,11 @@ export function createKaijuWorld(canvas, state) {
         handoff = { from: { yaw: viewYaw, pitch: viewPitch }, to: target, elapsed: 0 };
       phase = state.phase;
       clearDynamic(props);
-      propMeshes = state.targets.map((t) => buildProp(state, t, props));
+      propMeshes = state.targets.map((t) => {
+        const p = buildProp(state, t, props);
+        p.group.userData.kaijuTarget = t.id;
+        return p;
+      });
     }
     if (handoff && state.status === 'playing') {
       handoff.elapsed += dt;
@@ -900,6 +925,17 @@ export function createKaijuWorld(canvas, state) {
       p.halo.material.color.set(kaijuTargetColor(state, t));
       p.halo.material.opacity = primary ? 0.85 : 0.3;
     });
+    sceneryClock -= dt;
+    if (sceneryClock <= 0 || sceneryPhase !== state.phase) {
+      sceneryMeshes = [];
+      state.scenery = collectKaijuScenery(
+        [arena, ...propMeshes.filter((_, i) => !state.targets[i]?.attached).map((p) => p.group)],
+        state.beast.radius - 1,
+        sceneryMeshes
+      );
+      sceneryClock = 0.2;
+      sceneryPhase = state.phase;
+    }
     const weak = weakPoint(state);
     targetMesh.visible = weakHalo.visible = vulnerable(state);
     targetMesh.position.set(weak.x, weak.y, weak.z);

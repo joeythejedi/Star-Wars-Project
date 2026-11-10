@@ -1,3 +1,4 @@
+import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 export const broodEncounters = new Set([
   'acklay',
   'rathtar',
@@ -49,13 +50,48 @@ export function stepBrood(s, dt, hurt, notice) {
     if (m.windup > 0) {
       m.windup -= dt;
       if (m.windup <= 0) {
-        if (goal === s.player && d < 2.4 && s.player.y < 2) hurt(s, 8, true);
+        if (
+          goal === s.player &&
+          d < 2.4 &&
+          s.player.y < 2 &&
+          !kaijuSceneryBlocksSegment(
+            { x: m.x, y: 1, z: m.z },
+            { x: s.player.x, y: s.player.y + 1, z: s.player.z },
+            s.scenery
+          )
+        )
+          hurt(s, 8, true);
         m.cooldown = 2;
       }
     } else if (d < 2 && m.cooldown <= 0) m.windup = 0.8;
     else if (d > 1.6) {
-      m.x += (dx / d) * dt * 3.5;
-      m.z += (dz / d) * dt * 3.5;
+      const obstructed = kaijuSceneryBlocksSegment(
+        { x: m.x, y: 1, z: m.z },
+        { x: goal.x, y: 1, z: goal.z },
+        s.scenery,
+        0.55
+      );
+      const side = [...String(m.id)].reduce((n, c) => n + c.charCodeAt(0), 0) % 2 ? 1 : -1;
+      let vx = dx / d,
+        vz = dz / d;
+      if (obstructed) {
+        const x = vx * 0.25 - vz * side,
+          z = vz * 0.25 + vx * side,
+          n = Math.hypot(x, z);
+        vx = x / n;
+        vz = z / n;
+      }
+      Object.assign(
+        m,
+        resolveKaijuScenery(
+          m,
+          { x: m.x + vx * dt * 3.5, y: 0, z: m.z + vz * dt * 3.5 },
+          s.scenery,
+          1.5,
+          0.5,
+          s.beast.radius - 2
+        )
+      );
     }
   }
 }

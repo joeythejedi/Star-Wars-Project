@@ -1,3 +1,4 @@
+import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 import { canSaberGuard } from './hero-guard.js';
 import {
   castKaijuHero,
@@ -919,6 +920,7 @@ export function stepKaiju(s, input, dt) {
   s.phaseTime += dt;
   stepWilds(s, notice);
   s.holdingF = !!input.interact;
+  const movementFrom = { x: s.player.x, z: s.player.z };
   const p = s.player,
     phase = currentPhase(s),
     profile = heroes[currentHero(s)],
@@ -1069,6 +1071,19 @@ export function stepKaiju(s, input, dt) {
     p.flipElapsed += dt;
     if (p.flipElapsed >= 0.48) p.flipElapsed = null;
   }
+  if (!input.interact)
+    Object.assign(
+      p,
+      resolveKaijuScenery(
+        movementFrom,
+        p,
+        s.scenery,
+        currentHero(s) === 'yoda' ? 1.2 : 2,
+        0.45,
+        s.beast.radius - 2
+      )
+    );
+  const beforeAttackMove = { x: p.x, z: p.z };
   const len = Math.hypot(p.x, p.z),
     limit = s.beast.radius - 2;
   if (len > limit) {
@@ -1146,6 +1161,18 @@ export function stepKaiju(s, input, dt) {
     }
   }
   if (!s.attack && s.recovery <= 0) s.bossYaw = Math.atan2(p.x - s.boss.x, p.z - s.boss.z);
+  if (!input.interact)
+    Object.assign(
+      p,
+      resolveKaijuScenery(
+        beforeAttackMove,
+        p,
+        s.scenery,
+        currentHero(s) === 'yoda' ? 1.2 : 2,
+        0.45,
+        s.beast.radius - 2
+      )
+    );
   positionTargets(s);
   stepHazards(s, dt);
   s.supportTimer -= dt;
@@ -1164,6 +1191,7 @@ export function stepKaiju(s, input, dt) {
   }
   if (
     vulnerable(s) &&
+    !kaijuSceneryBlocksSegment({ ...s.support, y: 1.4 }, weak, s.scenery) &&
     s.supportTimer <= 0 &&
     !input.interact &&
     (reserve === 'blaster' || (closeAssist && distance(s.support, weak) < 4.5))
@@ -1191,10 +1219,10 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   let target =
     targetId === 'weak'
       ? weakPoint(s)
-      : targetId === 'armour' &&
+      : ['armour', 'cover'].includes(targetId) &&
           aimPoint &&
           [aimPoint.x, aimPoint.y, aimPoint.z].every(Number.isFinite)
-        ? { id: 'armour', ...aimPoint }
+        ? { ...aimPoint, id: targetId }
         : [...s.targets, ...s.minions].find((t) => t.id === targetId);
   if (!target && melee) {
     const angle = direction ?? s.player.yaw;
@@ -1239,6 +1267,7 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
       total: 0.24,
     });
     if (target.id === 'armour') notice(s, 'ARMOURED · use the marked phase counter');
+    if (target.id === 'cover') notice(s, 'SCENERY HIT · FIND A CLEAR ANGLE');
   }
   s.effects.push({
     ...s.player,
