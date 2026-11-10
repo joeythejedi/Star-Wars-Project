@@ -8,10 +8,10 @@ globalThis.location = { search: '' };
 const { createLayout } = await import('../frontlines-layout.js');
 
 test('all twenty authored maps keep spawn, uplink, three objectives and extraction connected with actual scenery collision', () => {
-  for (const c of cloneWarsCharacters) {
+  for (const c of cloneWarsCharacters) for (const act of [1, 2, 3]) {
     const scene = new THREE.Scene(),
       obstacles = [],
-      layout = createLayout(c.world, 27);
+      layout = createLayout(c.world, 27, `story-${c.id}-${act}`);
     assert.equal(layout.variant, 0, 'authored scenery must not be mirrored independently');
     assert(buildCloneWarsWorld(scene, { id: c.world }, obstacles, layout));
     for (const w of layout.walls) obstacles.push({ ...w, w: w.w / 2, d: w.d / 2 });

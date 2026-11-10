@@ -1,3 +1,4 @@
+import { archiveRoute } from './archive-routes.js';
 import { cloneWarsLayouts } from './clone-wars-roster.js';
 import { fortressLayout } from './vader-content.js';
 import { huntersWitchesLayouts } from './hunters-witches-content.js';
@@ -446,7 +447,7 @@ const theatres = {
     ],
   },
 };
-export function createLayout(id, variant = 0) {
+export function createLayout(id, variant = 0, chapter = '') {
   if (
     id === 'geonosis-foundry' ||
     id === 'vader-fortress' ||
@@ -454,7 +455,7 @@ export function createLayout(id, variant = 0) {
     Object.hasOwn(cloneWarsLayouts, id)
   )
     variant = 0;
-  const source = theatres[id] || theatres.geonosis;
+  const source = archiveRoute(theatres[id] || theatres.geonosis, id, chapter);
   let state = [...`${id}:${variant}`].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7) || 1;
   const random = () => (state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296;
   const mirrored = variant !== 0 && random() > 0.5;
@@ -577,5 +578,6 @@ const free = params.has('practiceChapter') || !params.has('chapter');
 const seed = Number(params.get('seed'));
 export const layout = createLayout(
   currentPlanet.id,
-  free && Number.isSafeInteger(seed) && seed > 0 ? seed : 0
+  free && Number.isSafeInteger(seed) && seed > 0 ? seed : 0,
+  params.get('chapter') || params.get('practiceChapter') || ''
 );

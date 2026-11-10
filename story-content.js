@@ -116,6 +116,12 @@ const missions = [
   ['defence', 'Hold the evacuation uplink', 'flight'],
 ];
 const operationFor = (arc, i) => arc.operations?.[i] || missions[i];
+const approachFor = (hero, i) =>
+  cloneWarsArcs[hero] && i > 0
+    ? i === 1
+      ? 'Insert at the rear landing zone. Complete the field objectives across the northern site, evacuated landing zone and western site, then extract from the eastern position.'
+      : 'Insert at the rear landing zone and advance to the northern uplink. Hold there, then return to the original landing zone for extraction.'
+    : '';
 export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
   ...arc.maps.map((planet, i) => ({
     id: `story-${hero}-${i + 1}`,
@@ -143,14 +149,14 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     enemy: ['dooku', 'grievous'].includes(hero)
       ? 'Republic clone detachment'
       : 'Hostile security detail',
-    briefing: `${arc.briefings?.[i] || arc.titles[i]}. ${operationFor(arc, i)[1]}. Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
+    briefing: `${(arc.briefings?.[i] || arc.titles[i]).replace(/[.!?]$/, '')}. ${operationFor(arc, i)[1]}. ${approachFor(hero, i)} Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
     victory:
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {
       planet,
       mode: hero === 'anakin' && i === 0 ? 'foundry' : operationFor(arc, i)[0],
       label: operationFor(arc, i)[1],
-      briefing: arc.briefings?.[i],
+      briefing: [arc.briefings?.[i], approachFor(hero, i)].filter(Boolean).join(' ') || undefined,
       duration: operationFor(arc, i)[0] === 'defence' ? (hero === 'embo' ? 65 : 50) : undefined,
       deadline: i === 0 ? 240 : 0,
       challenge: operationFor(arc, i)[2],
