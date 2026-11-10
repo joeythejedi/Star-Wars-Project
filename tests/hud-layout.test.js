@@ -1,6 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rectanglesOverlap, placeWorldLabel, objectiveBearing } from '../hud-layout.js';
+import {
+  rectanglesOverlap,
+  placeWorldLabel,
+  objectiveBearing,
+  subtitleLane,
+} from '../hud-layout.js';
 test('world labels avoid instructions, warnings and one another at laptop sizes', () => {
   for (const [width, height] of [
     [1280, 720],
@@ -43,4 +48,22 @@ test('behind and offscreen objectives use an edge bearing instead of a label ove
   assert(right.x > 1300);
   const normal = objectiveBearing({ x: 600, y: 300, behind: false }, viewport);
   assert.equal(normal.edge, false);
+});
+
+test('subtitle lanes stay low and avoid overlapping telemetry/ammo at laptop widths', () => {
+  for (const width of [1280, 1366, 1440]) {
+    const reserved = [
+      { x: 32, y: 500, width: 270, height: 220 },
+      { x: width - 500, y: 620, width: 260, height: 90 },
+    ];
+    const lane = subtitleLane({ width, height: 768 }, 80, reserved);
+    const rect = {
+      x: lane.left - lane.maxWidth / 2,
+      y: 768 - lane.bottom - 80,
+      width: lane.maxWidth,
+      height: 80,
+    };
+    assert(rect.y > 650);
+    assert(reserved.every((r) => !rectanglesOverlap(rect, r, 0)));
+  }
 });

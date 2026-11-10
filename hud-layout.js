@@ -75,3 +75,29 @@ export function objectiveBearing(projected, viewport) {
     behind: projected.behind,
   };
 }
+
+export function subtitleLane(viewport, height, reserved = []) {
+  const bottom = 18,
+    top = viewport.height - bottom - height;
+  const blockers = reserved
+    .filter((r) => r.y + r.height > top && r.y < viewport.height - bottom)
+    .sort((a, b) => a.x - b.x);
+  const gaps = [];
+  let left = 18;
+  for (const r of blockers) {
+    if (r.x - left >= 220) gaps.push({ left, right: r.x - 12 });
+    left = Math.max(left, r.x + r.width + 12);
+  }
+  if (viewport.width - 18 - left >= 220) gaps.push({ left, right: viewport.width - 18 });
+  const gap = gaps.sort(
+    (a, b) =>
+      Math.abs((a.left + a.right) / 2 - viewport.width / 2) -
+      Math.abs((b.left + b.right) / 2 - viewport.width / 2)
+  )[0] || { left: 18, right: viewport.width - 18 };
+  const maxWidth = Math.max(160, Math.min(620, gap.right - gap.left));
+  return {
+    bottom,
+    maxWidth,
+    left: Math.max(gap.left + maxWidth / 2, Math.min(gap.right - maxWidth / 2, viewport.width / 2)),
+  };
+}

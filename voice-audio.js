@@ -1,3 +1,4 @@
+import { subtitleLane } from './hud-layout.js';
 import { createSoundscape } from './game-soundscape.js';
 import { heroes } from './frontlines-heroes.js';
 import { voiceContent } from './voice-content.js';
@@ -27,8 +28,8 @@ export function createVoiceAudio({
     token = 0;
   const style = document.createElement('style');
   style.textContent = `
-.voice-subtitle{position:fixed;bottom:145px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100vw - 36px));padding:10px 16px;background:rgba(7,18,28,.94);border-left:3px solid #79dfff;color:#fff;font:16px/1.4 system-ui;text-align:center;z-index:100;pointer-events:none;box-sizing:border-box;text-shadow:0 1px 2px #000}
-.voice-subtitle b{color:#9ae9ff;font-size:13px;display:block}.voice-settings{position:fixed;left:14px;top:72px;z-index:110;color:#edfaff;font:13px system-ui}.voice-settings summary{cursor:pointer;background:#102c39;border:1px solid #81a6b4;border-radius:5px;padding:7px 12px;list-style:none}.voice-settings[open]{padding:10px;background:#10232f;border:1px solid #81a6b4;border-radius:6px}.voice-settings label{display:flex;gap:8px;align-items:center;margin-top:12px}.voice-settings input[type=range]{width:125px}.voice-settings input:focus-visible,.voice-settings summary:focus-visible{outline:3px solid #ffdc83;outline-offset:3px}@media(max-width:700px){.voice-subtitle{bottom:160px;font-size:14px;max-width:85vw}.voice-settings{top:116px}}
+.voice-subtitle{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(620px,calc(100vw - 36px));padding:10px 16px;background:rgba(7,18,28,.94);border-left:3px solid #79dfff;color:#fff;font:16px/1.4 system-ui;text-align:center;z-index:100;pointer-events:none;box-sizing:border-box;text-shadow:0 1px 2px #000}
+.voice-subtitle b{color:#9ae9ff;font-size:13px;display:block}.voice-settings{position:fixed;left:14px;top:72px;z-index:110;color:#edfaff;font:13px system-ui}.voice-settings summary{cursor:pointer;background:#102c39;border:1px solid #81a6b4;border-radius:5px;padding:7px 12px;list-style:none}.voice-settings[open]{padding:10px;background:#10232f;border:1px solid #81a6b4;border-radius:6px}.voice-settings label{display:flex;gap:8px;align-items:center;margin-top:12px}.voice-settings input[type=range]{width:125px}.voice-settings input:focus-visible,.voice-settings summary:focus-visible{outline:3px solid #ffdc83;outline-offset:3px}@media(max-width:700px){.voice-subtitle{bottom:18px;font-size:14px;max-width:85vw}.voice-settings{top:116px}}
 `;
   const subtitle = document.createElement('div');
   subtitle.className = 'voice-subtitle';
@@ -72,6 +73,28 @@ export function createVoiceAudio({
       document.fullscreenElement ||
       document.body;
     if (subtitle.parentNode !== host) host.append(subtitle, controls);
+    if (!subtitle.hidden) {
+      const reserved = [
+        ...document.querySelectorAll(
+          '.telemetry, #team, #weapon-readout, #interaction, #interaction-timer'
+        ),
+      ]
+        .filter((el) => !el.hidden && el.getBoundingClientRect().height > 0)
+        .map((el) => {
+          const r = el.getBoundingClientRect();
+          return { x: r.x, y: r.y, width: r.width, height: r.height };
+        });
+      for (let i = 0; i < 2; i++) {
+        const lane = subtitleLane(
+          { width: innerWidth, height: innerHeight },
+          subtitle.getBoundingClientRect().height,
+          reserved
+        );
+        subtitle.style.left = lane.left + 'px';
+        subtitle.style.maxWidth = lane.maxWidth + 'px';
+        subtitle.style.bottom = lane.bottom + 'px';
+      }
+    }
   }
   function visibility() {
     if (document.hidden) {
