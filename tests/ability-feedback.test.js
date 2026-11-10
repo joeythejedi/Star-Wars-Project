@@ -136,3 +136,24 @@ test('marks follow the selected actor instead of an unrelated crosshair point an
     gfx.dispose();
   }
 });
+
+test('grenade and precision-shot powers have their own geometry rather than a spinning hat fallback', () => {
+  const gfx = createHeroAbilityVisuals(new THREE.Scene());
+  const visual = (hero) => ({
+    hero,
+    origin: { x: 0, y: 0, z: 0 },
+    target: { x: 4, y: 3, z: -10 },
+    elapsed: 0.1,
+    duration: 1.2,
+  });
+  gfx.update(visual('rex'));
+  assert(gfx.root.getObjectByName('ability-grenade').visible);
+  assert.equal(gfx.root.getObjectByName('ability-hat').visible, false);
+  gfx.update(visual('aurra'));
+  assert(gfx.root.getObjectByName('precision-shot-tracers').visible);
+  assert.equal(gfx.root.getObjectByName('ability-projectile').visible, false);
+  gfx.update(visual('embo'));
+  assert(gfx.root.getObjectByName('ability-hat').visible);
+  assert.equal(gfx.root.getObjectByName('precision-shot-tracers').visible, false);
+  gfx.dispose();
+});

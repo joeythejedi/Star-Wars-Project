@@ -131,9 +131,21 @@ export function kaijuAbilityOutcome(s, a, api) {
     : 'FACE THE EXPOSED WEAK POINT';
 }
 function damage(s, a, api) {
+  if (a.kind === 'shot' && s.abilityVisual) {
+    s.abilityVisual.shotTargets = [];
+    s.abilityVisual.shotElapsed = 0;
+    s.abilityVisual.origin = { x: s.player.x, y: s.player.y, z: s.player.z };
+  }
+  const trackShot = (t) => {
+    if (a.kind === 'shot' && s.abilityVisual) {
+      if (!s.abilityVisual.shotTargets.length) s.abilityVisual.target = { x: t.x, y: t.y, z: t.z };
+      s.abilityVisual.shotTargets.push({ x: t.x, y: t.y, z: t.z });
+    }
+  };
   const eligible = (t) => abilityTargetInReach(s, a, t);
   for (const m of [...s.minions])
     if (m.warning <= 0 && eligible(m)) {
+      trackShot(m);
       api.hit(s, m.id, a.damage || 0);
       if (m.hp > 0) {
         m.cooldown = Math.max(m.cooldown, a.stun || 0);
@@ -151,13 +163,17 @@ function damage(s, a, api) {
       }
     }
   const weak = api.weak(s);
-  if (a.damage > 0 && api.exposed(s) && eligible(weak)) api.hit(s, 'weak', a.damage || 0);
+  if (a.damage > 0 && api.exposed(s) && eligible(weak)) {
+    trackShot(weak);
+    api.hit(s, 'weak', a.damage || 0);
+  }
   if (a.kind === 'premonition')
     for (const m of s.minions) if (eligible(m)) m.cooldown = Math.max(m.cooldown, 4);
 }
 export function updateKaijuHero(s, health, dt, input, api) {
   if (s.abilityVisual && !input.interact) {
     s.abilityVisual.elapsed += dt;
+    if (s.abilityVisual.shotElapsed !== undefined) s.abilityVisual.shotElapsed += dt;
     if (
       ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal'].includes(
         heroAbilitySpecs[s.abilityVisual.hero].kind

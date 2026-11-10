@@ -2417,6 +2417,19 @@ function boot({
   }
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
   const cloneWarsAbilities = createCloneWarsAbilities({
+    aimedShot: (targets) => {
+      if (signatureEvent) {
+        signatureEvent.shotTargets = targets;
+        if (targets[0]) signatureEvent.target = targets[0];
+        signatureEvent.origin = {
+          x: actor.root.position.x,
+          y: actor.root.position.y,
+          z: actor.root.position.z,
+        };
+        signatureEvent.shotElapsed = 0;
+        combatSound.play('blaster');
+      }
+    },
     feedback: (result) => recordAbilityOutcome(signatureEvent, result),
     swapWeapon: () => {
       saberPending = false;
@@ -5156,6 +5169,7 @@ function boot({
     }
     if (signatureEvent && state === 'playing' && !keys.has('KeyF')) {
       signatureEvent.elapsed += realDt;
+      if (signatureEvent.shotElapsed !== undefined) signatureEvent.shotElapsed += realDt;
       if (
         ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal'].includes(
           heroAbilitySpecs[signatureEvent.hero].kind

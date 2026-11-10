@@ -53,8 +53,39 @@ export function createHeroAbilityVisuals(scene) {
   nose.rotation.x = -Math.PI / 2;
   const flame = mesh(new THREE.SphereGeometry(0.25, 8, 6), glow('#ffac46', 0.8), prop, 0, 0, 0.6);
   flame.scale.set(0.6, 0.6, 2);
+  prop.name = 'ability-projectile';
   const hat = mesh(new THREE.CylinderGeometry(0.7, 0.75, 0.08, 24), energy, prop);
+  hat.name = 'ability-hat';
   const blade = mesh(new THREE.CylinderGeometry(0.055, 0.055, 3.5, 8), energy, prop);
+  const grenade = new THREE.Group();
+  grenade.name = 'ability-grenade';
+  prop.add(grenade);
+  mesh(new THREE.SphereGeometry(0.22, 12, 10), glow('#87969b', 1), grenade);
+  mesh(new THREE.TorusGeometry(0.225, 0.035, 6, 16), glow('#a6e6ff', 1), grenade).rotation.x =
+    Math.PI / 2;
+  const pin = mesh(
+    new THREE.TorusGeometry(0.09, 0.02, 6, 12),
+    glow('#dce7eb', 1),
+    grenade,
+    0,
+    0.27,
+    0
+  );
+  const shotPositions = new Float32Array(18),
+    shotGeometry = new THREE.BufferGeometry();
+  shotGeometry.setAttribute('position', new THREE.BufferAttribute(shotPositions, 3));
+  const shotBeam = new THREE.LineSegments(
+    shotGeometry,
+    new THREE.LineBasicMaterial({
+      color: '#ffdc9b',
+      transparent: true,
+      opacity: 1,
+      depthWrite: false,
+      toneMapped: false,
+    })
+  );
+  shotBeam.name = 'precision-shot-tracers';
+  root.add(shotBeam);
   const recoveryMaterial = glow('#75ff9e', 0.9);
   recoveryMaterial.toneMapped = false;
   const recoveryBars = [
@@ -82,7 +113,7 @@ export function createHeroAbilityVisuals(scene) {
       if (!root.visible) return;
       if (visual.outcome === 'miss') {
         root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
-        dome.visible = core.visible = bolts.visible = prop.visible = false;
+        dome.visible = core.visible = bolts.visible = prop.visible = shotBeam.visible = false;
         particles.forEach((p) => (p.visible = false));
         recoveryIcons.forEach((p) => (p.visible = false));
         energy.color.set('#ffbc69');
@@ -197,7 +228,31 @@ export function createHeroAbilityVisuals(scene) {
         geometry.attributes.position.needsUpdate = true;
         geometry.computeBoundingSphere();
       }
-      prop.visible = projectile;
+      shotBeam.visible = false;
+      if (kind === 'shot') {
+        const shotAge = visual.shotElapsed ?? (spec.volleys ? time % (spec.interval || 0.5) : time);
+        shotBeam.visible = shotAge < 0.18;
+        shotBeam.material.opacity = Math.max(0, 1 - shotAge / 0.18) * fade;
+        shotBeam.material.color.set(p.color || '#ffdc9b');
+        const targets = (visual.shotTargets?.length ? visual.shotTargets : [target]).slice(0, 3);
+        targets.forEach((t, i) => {
+          shotPositions.set(
+            [
+              0,
+              1.2,
+              0,
+              t.x - visual.origin.x,
+              (t.y || 1) - (visual.origin.y || 0),
+              t.z - visual.origin.z,
+            ],
+            i * 6
+          );
+        });
+        shotGeometry.setDrawRange(0, targets.length * 2);
+        shotGeometry.attributes.position.needsUpdate = true;
+        shotGeometry.computeBoundingSphere();
+      }
+      prop.visible = projectile && kind !== 'shot';
       if (projectile) {
         const target = visual.target || visual.origin,
           travel = Math.min(1, time / Math.max(0.2, spec.delay || 0.35));
@@ -219,20 +274,23 @@ export function createHeroAbilityVisuals(scene) {
             (target.y || 1) - (visual.origin.y || 0),
             target.z - visual.origin.z
           );
-          core.scale.setScalar(Math.max(0.2, (spec.radius || 2) * (1 - progress) * 2));
+          core.scale.setScalar(
+            kind === 'shot'
+              ? 0.2 + 0.2 * (1 - progress)
+              : Math.max(0.2, (spec.radius || 2) * (1 - progress) * 2)
+          );
         }
         prop.rotation.y =
           kind === 'hat' || kind === 'saber'
             ? time * 15
             : Math.atan2(visual.origin.x - target.x, visual.origin.z - target.z);
+        if (kind === 'shot') prop.visible = false;
+        grenade.visible = kind === 'grenade';
+        grenade.rotation.z = time * 8;
         rocket.visible = nose.visible = flame.visible = kind === 'rocket';
         hat.visible = kind === 'hat';
         blade.visible = kind === 'saber';
-        if (!['rocket', 'hat', 'saber'].includes(kind)) {
-          hat.visible = true;
-          hat.scale.setScalar(0.3);
-          hat.rotation.z = time * 8;
-        } else hat.scale.setScalar(1);
+        hat.scale.setScalar(1);
       }
     },
     dispose() {
@@ -240,6 +298,35 @@ export function createHeroAbilityVisuals(scene) {
       scene.remove(root);
       const geos = new Set(),
         mats = new Set();
+      const grenade = new THREE.Group();
+      grenade.name = 'ability-grenade';
+      prop.add(grenade);
+      mesh(new THREE.SphereGeometry(0.22, 12, 10), glow('#87969b', 1), grenade);
+      mesh(new THREE.TorusGeometry(0.225, 0.035, 6, 16), glow('#a6e6ff', 1), grenade).rotation.x =
+        Math.PI / 2;
+      const pin = mesh(
+        new THREE.TorusGeometry(0.09, 0.02, 6, 12),
+        glow('#dce7eb', 1),
+        grenade,
+        0,
+        0.27,
+        0
+      );
+      const shotPositions = new Float32Array(18),
+        shotGeometry = new THREE.BufferGeometry();
+      shotGeometry.setAttribute('position', new THREE.BufferAttribute(shotPositions, 3));
+      const shotBeam = new THREE.LineSegments(
+        shotGeometry,
+        new THREE.LineBasicMaterial({
+          color: '#ffdc9b',
+          transparent: true,
+          opacity: 1,
+          depthWrite: false,
+          toneMapped: false,
+        })
+      );
+      shotBeam.name = 'precision-shot-tracers';
+      root.add(shotBeam);
       const recoveryMaterial = glow('#75ff9e', 0.9);
       recoveryMaterial.toneMapped = false;
       const recoveryBars = [

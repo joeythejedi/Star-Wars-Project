@@ -29,6 +29,7 @@ export function createReinforcementAbilities(api) {
   }
   function shot(kind) {
     const targets = cone(kind === 'gallia' ? 11 : 16, kind === 'gallia' ? 0.4 : 0.6);
+    if (kind === 'hondo') api.aimedShot?.(targets.slice(0, 2).map((e) => e.root.position.clone()));
     for (const e of targets.slice(0, kind === 'hondo' ? 2 : targets.length)) {
       hit(e, kind === 'gallia' ? 45 : 40, kind === 'gallia' ? 0.45 : 0);
       api.pulse(e.root.position.clone(), kind === 'gallia' ? '#82ceff' : '#efc279', 1.2);
