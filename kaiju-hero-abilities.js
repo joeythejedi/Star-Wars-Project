@@ -166,6 +166,21 @@ export function updateKaijuHero(s, health, dt, input, api) {
       s.abilityVisual.origin = { x: s.player.x, y: s.player.y, z: s.player.z };
   }
   const a = s.heroAbility;
+  if (
+    s.abilityVisual &&
+    a &&
+    ['mark', 'premonition'].includes(a.kind) &&
+    s.abilityVisual.outcome !== 'miss'
+  ) {
+    const target =
+      a.target.id === 'weak'
+        ? api.exposed(s)
+          ? api.weak(s)
+          : null
+        : s.minions.find((m) => m.id === a.target.id && m.hp > 0);
+    s.abilityVisual.targetVisible = !!target;
+    if (target) s.abilityVisual.target = { x: target.x, y: target.y, z: target.z };
+  }
   s.abilityFeedback = syncAbilityFeedback(s.abilityVisual, {
     position: s.player,
     active: a,

@@ -5,6 +5,7 @@ import {
   syncAbilityFeedback,
   placeAbilityVisual,
   recordAbilityOutcome,
+  followMarkedAbility,
 } from '../hero-ability-feedback.js';
 import { createHeroAbilityVisuals } from '../hero-ability-visuals.js';
 import { THREE } from '../frontlines-primitives.js';
@@ -104,4 +105,34 @@ test('target feedback is emitted for the actual cast and is not overwritten by u
   assert.equal(received[0].reason, 'NO CLEAR TARGET');
   for (let i = 0; i < 10; i++) controller.update(0.05, false, false);
   assert.equal(received.length, 1);
+});
+
+test('marks follow the selected actor instead of an unrelated crosshair point and disappear when it dies', () => {
+  const actor = { root: { position: new THREE.Vector3(4, 0, -6) }, dead: false };
+  for (const hero of ['mace', 'wolffe']) {
+    const visual = {
+      hero,
+      origin: { x: 0, y: 0, z: 0 },
+      target: { x: 99, y: 50, z: 99 },
+      duration: 7,
+      elapsed: 1,
+    };
+    recordAbilityOutcome(visual, {
+      success: true,
+      target: actor.root.position,
+      targetActor: actor,
+    });
+    actor.root.position.x += 3;
+    followMarkedAbility(visual);
+    assert.equal(visual.target.x, actor.root.position.x);
+    const gfx = createHeroAbilityVisuals(new THREE.Scene());
+    gfx.update(visual);
+    assert(gfx.root.visible);
+    actor.dead = true;
+    followMarkedAbility(visual);
+    gfx.update(visual);
+    assert.equal(gfx.root.visible, false);
+    actor.dead = false;
+    gfx.dispose();
+  }
 });

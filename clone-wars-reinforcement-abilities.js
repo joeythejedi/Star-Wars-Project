@@ -89,6 +89,7 @@ export function createReinforcementAbilities(api) {
         api.feedback?.({
           success: !!marked,
           target: marked?.root.position,
+          targetActor: marked,
           reason: 'NO CLEAR TARGET',
         });
         if (marked) api.pulse(marked.root.position.clone(), '#c5d8e6', 2);
@@ -170,6 +171,10 @@ export function createReinforcementAbilities(api) {
       if (working) {
         previousPosition = p().clone();
         return;
+      }
+      if (buff?.id === 'wolffe' && marked?.dead) {
+        buff = null;
+        marked = null;
       }
       if (buff) {
         const active = Math.min(dt, buff.time);

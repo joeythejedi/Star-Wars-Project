@@ -36,10 +36,26 @@ export function placeAbilityVisual(visual, active) {
 export function recordAbilityOutcome(visual, result) {
   if (!visual) return;
   visual.outcome = result.success ? 'success' : 'miss';
-  if (result.target) visual.target = { x: result.target.x, y: result.target.y, z: result.target.z };
+  if (result.target) {
+    visual.target = { x: result.target.x, y: result.target.y, z: result.target.z };
+    visual.targetSource = result.target;
+  }
+  visual.targetActor = result.targetActor;
   if (!result.success) {
     visual.reason = result.reason || 'NO CLEAR TARGET';
     visual.duration = 1.6;
     visual.projectileOwned = false;
   }
+}
+
+export function followMarkedAbility(visual) {
+  if (
+    !visual ||
+    visual.outcome === 'miss' ||
+    !['mark', 'premonition'].includes(heroAbilitySpecs[visual.hero]?.kind)
+  )
+    return;
+  visual.targetVisible = !visual.targetActor?.dead;
+  const position = visual.targetActor?.root?.position || visual.targetSource;
+  if (position) visual.target = { x: position.x, y: position.y, z: position.z };
 }

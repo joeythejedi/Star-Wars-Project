@@ -3,6 +3,7 @@ import {
   syncAbilityFeedback,
   placeAbilityVisual,
   recordAbilityOutcome,
+  followMarkedAbility,
 } from './hero-ability-feedback.js';
 import { heroControlHints } from './hero-control-hints.js';
 import { hasGuardSaber, canSaberGuard } from './hero-guard.js';
@@ -5160,6 +5161,7 @@ function boot({
       )
         signatureEvent.origin.copy(actor.root.position);
     }
+    followMarkedAbility(signatureEvent);
     const feedback = syncAbilityFeedback(signatureEvent, {
       position: actor.root.position,
       active: cloneWarsAbilities.presentation(),

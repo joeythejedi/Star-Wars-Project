@@ -80,7 +80,11 @@ export function createHeroAbilityVisuals(scene) {
         });
         return;
       }
-      if (visual.projectileOwned || (visual.hero === 'tambor' && visual.protection === false)) {
+      if (
+        visual.targetVisible === false ||
+        visual.projectileOwned ||
+        (visual.hero === 'tambor' && visual.protection === false)
+      ) {
         root.visible = false;
         return;
       }
