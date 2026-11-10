@@ -1,7 +1,7 @@
 {
-  "signature": "53526d350165868eddc816921571323bc37cfa65e8a311eed5852e62f9f17751",
+  "signature": "4da43d9f15829d2a9e61e09e74d977ea50e78c71b5851b6cd2279567bdeb5d91",
   "speaker": "trench",
-  "duration": 109.15567,
+  "duration": 117.52042,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 74.33312,
-        "duration": 2.24063,
-        "text": "Assess the next position."
+        "duration": 4.06821,
+        "text": "An enemy who believes he has surprised me is useful."
       },
       {
-        "start": 76.79375,
-        "duration": 1.93487,
-        "text": "Maintain the schedule."
+        "start": 78.62133,
+        "duration": 3.57779,
+        "text": "I account for losses. I do not celebrate them."
       },
       {
-        "start": 78.94863,
-        "duration": 2.78163,
-        "text": "We must account for interference."
+        "start": 82.41912,
+        "duration": 4.25442,
+        "text": "A retreat may be the opening move of a better attack."
       },
       {
-        "start": 81.95025,
-        "duration": 1.86279,
-        "text": "Observe the approach."
+        "start": 86.89354,
+        "duration": 3.94708,
+        "text": "The final exchange matters more than the first volley."
       },
       {
-        "start": 84.03304,
-        "duration": 2.84217,
-        "text": "No unnecessary expenditure."
+        "start": 91.06063,
+        "duration": 4.17933,
+        "text": "Their confidence is another resource I can exhaust."
       },
       {
-        "start": 87.09521,
+        "start": 95.45996,
         "duration": 3.24754,
         "text": "The objective remains our priority."
       },
       {
-        "start": 90.56275,
+        "start": 98.9275,
         "duration": 2.05896,
         "text": "Check the available route."
       },
       {
-        "start": 92.84171,
+        "start": 101.20646,
         "duration": 2.46287,
         "text": "Continue as directed."
       },
       {
-        "start": 95.52458,
+        "start": 103.88933,
         "duration": 2.42679,
         "text": "Keep the operation orderly."
       },
       {
-        "start": 98.17137,
+        "start": 106.53612,
         "duration": 2.31575,
         "text": "We require a clear result."
       }
     ],
     "hurt": [
       {
-        "start": 100.70713,
+        "start": 109.07188,
         "duration": 0.50158,
         "text": "Ah!"
       },
       {
-        "start": 101.42871,
+        "start": 109.79346,
         "duration": 0.539,
         "text": "Ugh!"
       },
       {
-        "start": 102.18771,
+        "start": 110.55246,
         "duration": 0.58483,
         "text": "Hah!"
       },
       {
-        "start": 102.99254,
+        "start": 111.35729,
         "duration": 0.57588,
         "text": "Oof!"
       },
       {
-        "start": 103.78842,
+        "start": 112.15317,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 104.95842,
+        "start": 113.32317,
         "duration": 0.59992,
         "text": "Argh!"
       },
       {
-        "start": 105.77833,
+        "start": 114.14308,
         "duration": 0.47146,
         "text": "Uh!"
       },
       {
-        "start": 106.46979,
+        "start": 114.83454,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 107.63979,
+        "start": 116.00454,
         "duration": 0.56533,
         "text": "Gah!"
       },
       {
-        "start": 108.42512,
+        "start": 116.78987,
         "duration": 0.51054,
         "text": "Huh!"
       }

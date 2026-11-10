@@ -1,7 +1,7 @@
 {
-  "signature": "ec66942a5c0a6fd4f4d15ecb8d6562ae2662b1d19740ab8d2524e35071b990e8",
+  "signature": "c048757a2398bb614515b2153dabe88aafa7b93dd1155086bbd76d437a60a647",
   "speaker": "aayla",
-  "duration": 79.25133,
+  "duration": 85.65404,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 53.25996,
-        "duration": 1.29375,
-        "text": "Watch the approach."
+        "duration": 3.57704,
+        "text": "Ryloth taught me what occupation takes from a family."
       },
       {
-        "start": 54.77371,
-        "duration": 1.84167,
-        "text": "Keep a clear path behind us."
+        "start": 57.057,
+        "duration": 2.88196,
+        "text": "There is courage in trusting the people beside you."
       },
       {
-        "start": 56.83537,
-        "duration": 1.59583,
-        "text": "There may be people nearby."
+        "start": 60.15896,
+        "duration": 2.375,
+        "text": "I will make room for hope, even here."
       },
       {
-        "start": 58.65121,
-        "duration": 1.33821,
-        "text": "We must see this through."
+        "start": 62.75396,
+        "duration": 2.88475,
+        "text": "A commander should know more than a soldier's number."
       },
       {
-        "start": 60.20942,
-        "duration": 2.14308,
-        "text": "Stay mindful of the wider battle."
+        "start": 65.85871,
+        "duration": 2.8965,
+        "text": "Patience gives us choices that anger cannot."
       },
       {
-        "start": 62.5725,
+        "start": 68.97521,
         "duration": 2.00762,
         "text": "A careful step can save a life."
       },
       {
-        "start": 64.80012,
+        "start": 71.20283,
         "duration": 1.375,
         "text": "We have time to think."
       },
       {
-        "start": 66.39512,
+        "start": 72.79783,
         "duration": 1.78267,
         "text": "Do not let fear set the pace."
       },
       {
-        "start": 68.39779,
+        "start": 74.8005,
         "duration": 1.81808,
         "text": "We should check the next passage."
       },
       {
-        "start": 70.43587,
+        "start": 76.83858,
         "duration": 1.30696,
         "text": "Let us keep moving."
       }
     ],
     "hurt": [
       {
-        "start": 71.96283,
+        "start": 78.36554,
         "duration": 0.38938,
         "text": "Ah!"
       },
       {
-        "start": 72.57221,
+        "start": 78.97492,
         "duration": 0.41304,
         "text": "Ugh!"
       },
       {
-        "start": 73.20525,
+        "start": 79.60796,
         "duration": 0.42821,
         "text": "Hah!"
       },
       {
-        "start": 73.85346,
+        "start": 80.25617,
         "duration": 0.47496,
         "text": "Oof!"
       },
       {
-        "start": 74.54842,
+        "start": 80.95113,
         "duration": 0.77879,
         "text": "Ngh!"
       },
       {
-        "start": 75.54721,
+        "start": 81.94992,
         "duration": 0.49175,
         "text": "Argh!"
       },
       {
-        "start": 76.25896,
+        "start": 82.66167,
         "duration": 0.34863,
         "text": "Uh!"
       },
       {
-        "start": 76.82758,
+        "start": 83.23029,
         "duration": 0.89292,
         "text": "Hmph!"
       },
       {
-        "start": 77.9405,
+        "start": 84.34321,
         "duration": 0.46087,
         "text": "Gah!"
       },
       {
-        "start": 78.62138,
+        "start": 85.02408,
         "duration": 0.40996,
         "text": "Huh!"
       }

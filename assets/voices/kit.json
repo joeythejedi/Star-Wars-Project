@@ -1,7 +1,7 @@
 {
-  "signature": "9dc7708b40e7b5d3a41407e4a7e5bb25a23d16b13b92b68f7a25499f2cc75c9a",
+  "signature": "3a5a8266a5ee7627bc03d35ef5ad126e15d27a0f9ef22230a6818cc422c98cb4",
   "speaker": "kit",
-  "duration": 85.06808,
+  "duration": 89.96871,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 56.88904,
-        "duration": 1.43925,
-        "text": "Watch the approach."
+        "duration": 2.57258,
+        "text": "I have navigated worse currents than these."
       },
       {
-        "start": 58.54829,
-        "duration": 1.934,
-        "text": "Keep a clear path behind us."
+        "start": 59.68162,
+        "duration": 2.84446,
+        "text": "A little humour keeps fear from doing all the talking."
       },
       {
-        "start": 60.70229,
-        "duration": 1.88237,
-        "text": "There may be people nearby."
+        "start": 62.74608,
+        "duration": 2.80262,
+        "text": "We can be serious without forgetting how to smile."
       },
       {
-        "start": 62.80467,
-        "duration": 1.66079,
-        "text": "We must see this through."
+        "start": 65.76871,
+        "duration": 3.22092,
+        "text": "The strongest current is not always the safest course."
       },
       {
-        "start": 64.68546,
-        "duration": 2.15425,
-        "text": "Stay mindful of the wider battle."
+        "start": 69.20963,
+        "duration": 2.53075,
+        "text": "A clear head is useful above the water, too."
       },
       {
-        "start": 67.05971,
+        "start": 71.96037,
         "duration": 2.15425,
         "text": "A careful step can save a life."
       },
       {
-        "start": 69.43396,
+        "start": 74.33463,
         "duration": 1.52421,
         "text": "We have time to think."
       },
       {
-        "start": 71.17817,
+        "start": 76.07883,
         "duration": 1.95492,
         "text": "Do not let fear set the pace."
       },
       {
-        "start": 73.35308,
+        "start": 78.25375,
         "duration": 1.92421,
         "text": "We should check the next passage."
       },
       {
-        "start": 75.49729,
+        "start": 80.39796,
         "duration": 1.48362,
         "text": "Let us keep moving."
       }
     ],
     "hurt": [
       {
-        "start": 77.20092,
+        "start": 82.10158,
         "duration": 0.42471,
         "text": "Ah!"
       },
       {
-        "start": 77.84562,
+        "start": 82.74629,
         "duration": 0.47296,
         "text": "Ugh!"
       },
       {
-        "start": 78.53858,
+        "start": 83.43925,
         "duration": 0.45946,
         "text": "Hah!"
       },
       {
-        "start": 79.21804,
-        "duration": 0.6245,
+        "start": 84.11871,
+        "duration": 0.62446,
         "text": "Oof!"
       },
       {
-        "start": 80.06254,
+        "start": 84.96317,
         "duration": 0.805,
         "text": "Ngh!"
       },
       {
-        "start": 81.08754,
+        "start": 85.98817,
         "duration": 0.517,
         "text": "Argh!"
       },
       {
-        "start": 81.82454,
+        "start": 86.72517,
         "duration": 0.43046,
         "text": "Uh!"
       },
       {
-        "start": 82.475,
+        "start": 87.37562,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 83.645,
+        "start": 88.54563,
         "duration": 0.49971,
         "text": "Gah!"
       },
       {
-        "start": 84.36471,
+        "start": 89.26533,
         "duration": 0.48337,
         "text": "Huh!"
       }

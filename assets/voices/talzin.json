@@ -1,7 +1,7 @@
 {
-  "signature": "e57e986ca314fa07e26acdc4188dbd1aa4d256f5ee68a9081596acdb85a73d6a",
+  "signature": "ad17152f5d1740179a8549990cf94563ae213ad1f53af5ffef6f57ab0fab6a11",
   "speaker": "talzin",
-  "duration": 107.32392,
+  "duration": 114.09404,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 72.24933,
-        "duration": 2.30904,
-        "text": "I sense their hesitation."
+        "duration": 3.57571,
+        "text": "The living world remembers what its conquerors forget."
       },
       {
-        "start": 74.77837,
-        "duration": 2.10825,
-        "text": "Watch the next approach."
+        "start": 76.04504,
+        "duration": 3.92387,
+        "text": "A thread pulled carelessly can unravel more than a spell."
       },
       {
-        "start": 77.10662,
-        "duration": 2.05804,
-        "text": "We have work to complete."
+        "start": 80.18892,
+        "duration": 3.50042,
+        "text": "I do not bargain away the future of my sisters."
       },
       {
-        "start": 79.38467,
-        "duration": 1.782,
-        "text": "Keep the way clear."
+        "start": 83.90933,
+        "duration": 2.76079,
+        "text": "Power is a debt as well as a gift."
       },
       {
-        "start": 81.38667,
-        "duration": 2.33412,
-        "text": "Patience sharpens purpose."
+        "start": 86.89012,
+        "duration": 3.60079,
+        "text": "The spirits do not answer simply because one shouts."
       },
       {
-        "start": 83.94079,
+        "start": 90.71092,
         "duration": 2.13333,
         "text": "They cannot hide forever."
       },
       {
-        "start": 86.29412,
+        "start": 93.06425,
         "duration": 2.78592,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 89.30004,
+        "start": 96.07017,
         "duration": 2.35925,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 91.87929,
+        "start": 98.64942,
         "duration": 1.70667,
         "text": "We will proceed."
       },
       {
-        "start": 93.80596,
+        "start": 100.57608,
         "duration": 2.43454,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 96.4605,
+        "start": 103.23063,
         "duration": 0.76304,
         "text": "Ah!"
       },
       {
-        "start": 97.44354,
+        "start": 104.21367,
         "duration": 0.95,
         "text": "Ugh!"
       },
       {
-        "start": 98.61354,
+        "start": 105.38367,
         "duration": 0.7945,
         "text": "Hah!"
       },
       {
-        "start": 99.62804,
+        "start": 106.39817,
         "duration": 0.80342,
         "text": "Oof!"
       },
       {
-        "start": 100.65146,
+        "start": 107.42158,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 101.82146,
+        "start": 108.59158,
         "duration": 0.95,
         "text": "Argh!"
       },
       {
-        "start": 102.99146,
+        "start": 109.76158,
         "duration": 0.91754,
         "text": "Uh!"
       },
       {
-        "start": 104.129,
+        "start": 110.89912,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 105.299,
+        "start": 112.06912,
         "duration": 0.81992,
         "text": "Gah!"
       },
       {
-        "start": 106.33892,
+        "start": 113.10904,
         "duration": 0.765,
         "text": "Huh!"
       }

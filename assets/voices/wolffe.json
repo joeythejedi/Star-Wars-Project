@@ -1,7 +1,7 @@
 {
-  "signature": "d7b68e59fb54c4896ac17b52df148bfc53cc39681d9eec7576a8c26d0396496d",
+  "signature": "337f56eca481f8316315e9401fbd7a7ee342766591e4771f0f0e649c79516b7d",
   "speaker": "wolffe",
-  "duration": 94.34975,
+  "duration": 104.277,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 64.25392,
-        "duration": 1.93942,
-        "text": "Watch the upper levels."
+        "duration": 3.16667,
+        "text": "The Wolfpack does not leave its own behind."
       },
       {
-        "start": 66.41333,
-        "duration": 1.59846,
-        "text": "Check your sectors."
+        "start": 67.64058,
+        "duration": 4.12125,
+        "text": "I would rather sound cautious than lose another brother."
       },
       {
-        "start": 68.23179,
-        "duration": 2.25458,
-        "text": "Stay off the open ground."
+        "start": 71.98183,
+        "duration": 3.77729,
+        "text": "A working eye does not help if you refuse to look."
       },
       {
-        "start": 70.70637,
-        "duration": 1.89092,
-        "text": "Keep a route to cover."
+        "start": 75.97912,
+        "duration": 4.0,
+        "text": "I remember the men behind every casualty count."
       },
       {
-        "start": 72.81729,
-        "duration": 1.72125,
-        "text": "Watch for movement."
+        "start": 80.19912,
+        "duration": 4.26667,
+        "text": "Orders matter. So does knowing who has to carry them out."
       },
       {
-        "start": 74.75854,
+        "start": 84.68579,
         "duration": 1.46592,
         "text": "Comms check."
       },
       {
-        "start": 76.44446,
+        "start": 86.37171,
         "duration": 1.84246,
         "text": "Check the next corner."
       },
       {
-        "start": 78.50692,
+        "start": 88.43417,
         "duration": 2.03638,
         "text": "We keep moving together."
       },
       {
-        "start": 80.76329,
+        "start": 90.69054,
         "duration": 2.37579,
         "text": "Save your shots for a target."
       },
       {
-        "start": 83.35908,
+        "start": 93.28633,
         "duration": 2.06062,
         "text": "Stay ready for contact."
       }
     ],
     "hurt": [
       {
-        "start": 85.63971,
+        "start": 95.56696,
         "duration": 0.54004,
         "text": "Ah!"
       },
       {
-        "start": 86.39975,
+        "start": 96.327,
         "duration": 0.55821,
         "text": "Ugh!"
       },
       {
-        "start": 87.17796,
+        "start": 97.10521,
         "duration": 0.58733,
         "text": "Hah!"
       },
       {
-        "start": 87.98529,
+        "start": 97.91254,
         "duration": 0.64621,
         "text": "Oof!"
       },
       {
-        "start": 88.8515,
+        "start": 98.77875,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 90.0215,
+        "start": 99.94875,
         "duration": 0.60779,
         "text": "Argh!"
       },
       {
-        "start": 90.84929,
+        "start": 100.77654,
         "duration": 0.49346,
         "text": "Uh!"
       },
       {
-        "start": 91.56275,
+        "start": 101.49,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 92.73275,
+        "start": 102.66,
         "duration": 0.632,
         "text": "Gah!"
       },
       {
-        "start": 93.58475,
+        "start": 103.512,
         "duration": 0.545,
         "text": "Huh!"
       }

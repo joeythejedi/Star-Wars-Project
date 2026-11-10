@@ -1,7 +1,7 @@
 {
-  "signature": "c3628f016a6b6a21d6253df248586b21a23a3f671efee0b4c078a44fc7ce9c51",
+  "signature": "292b0513068770470f9ffb953a6def5e924d60a1b71b669bd6b03b19ea439edf",
   "speaker": "dooku",
-  "duration": 99.43392,
+  "duration": 107.92146,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 68.934,
-        "duration": 2.20975,
-        "text": "I sense their hesitation."
+        "duration": 3.37571,
+        "text": "Competence is far more persuasive than volume."
       },
       {
-        "start": 71.36375,
-        "duration": 1.85279,
-        "text": "Watch the next approach."
+        "start": 72.52971,
+        "duration": 4.26458,
+        "text": "I prefer an opponent who understands the cost of refusal."
       },
       {
-        "start": 73.43654,
-        "duration": 1.79929,
-        "text": "We have work to complete."
+        "start": 77.01429,
+        "duration": 3.52083,
+        "text": "The Republic has mistaken its habits for principles."
       },
       {
-        "start": 75.45583,
-        "duration": 1.43196,
-        "text": "Keep the way clear."
+        "start": 80.75513,
+        "duration": 3.69862,
+        "text": "Courtesy does not require that I lower my guard."
       },
       {
-        "start": 77.10779,
-        "duration": 2.04371,
-        "text": "Patience sharpens purpose."
+        "start": 84.67375,
+        "duration": 2.96529,
+        "text": "A measured response can be rather final."
       },
       {
-        "start": 79.3715,
+        "start": 87.85904,
         "duration": 2.04237,
         "text": "They cannot hide forever."
       },
       {
-        "start": 81.63388,
+        "start": 90.12142,
         "duration": 2.53542,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 84.38929,
+        "start": 92.87683,
         "duration": 2.39792,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 87.00721,
+        "start": 95.49475,
         "duration": 1.36529,
         "text": "We will proceed."
       },
       {
-        "start": 88.5925,
+        "start": 97.08004,
         "duration": 2.32083,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 91.13333,
+        "start": 99.62087,
         "duration": 0.4975,
         "text": "Ah!"
       },
       {
-        "start": 91.85083,
+        "start": 100.33837,
         "duration": 0.52954,
         "text": "Ugh!"
       },
       {
-        "start": 92.60037,
+        "start": 101.08792,
         "duration": 0.54312,
         "text": "Hah!"
       },
       {
-        "start": 93.3635,
+        "start": 101.85104,
         "duration": 0.53987,
         "text": "Oof!"
       },
       {
-        "start": 94.12337,
+        "start": 102.61092,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 95.29337,
+        "start": 103.78092,
         "duration": 0.56533,
         "text": "Argh!"
       },
       {
-        "start": 96.07871,
+        "start": 104.56625,
         "duration": 0.45825,
         "text": "Uh!"
       },
       {
-        "start": 96.75696,
+        "start": 105.2445,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 97.92696,
+        "start": 106.4145,
         "duration": 0.55112,
         "text": "Gah!"
       },
       {
-        "start": 98.69808,
+        "start": 107.18563,
         "duration": 0.51583,
         "text": "Huh!"
       }

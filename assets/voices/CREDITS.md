@@ -5,3 +5,5 @@ Dialogue: original game dialogue authored for this project. Human-language speec
 The full per-speaker voice assignments, dialogue, processing modes and generation instructions are in [SOURCES.md](SOURCES.md) and `tools/voice-script.json`. Attribution to the open model/tool authors does not imply their endorsement of this game.
 
 Spoken playable-character hurt pools use ten short stock-voice exertions rather than full sentences. Offline trimming removes leading/trailing padding and bounds each revised reaction to 0.95 seconds. These remain synthetic approximations, not actor performances. Existing alien hurt performances are retained.
+
+The spoken heroes have five additional individually authored mission reflections each (185 lines replacing shared filler). These use their existing stock-voice assignments. Runtime scheduling defers reflections during imminent danger, rejects calm-only travel lines in combat, and lets injury/objective feedback interrupt a long reflection. The three playable alien performances and event pool sizes are unchanged.

@@ -1,7 +1,7 @@
 {
-  "signature": "ed35515ea8a0d1f9c4fd58c0f40befd7aa008957217d5d13eab3ceb801f768d4",
+  "signature": "1f29399e01f2212cc8d6db220373e0e5f2db270cab587c358db56df9c39b5020",
   "speaker": "hondo",
-  "duration": 99.35592,
+  "duration": 108.89708,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 71.36362,
-        "duration": 1.32363,
-        "text": "Watch the exits."
+        "duration": 3.80067,
+        "text": "A successful venture should leave room for a return visit."
       },
       {
-        "start": 72.90725,
-        "duration": 1.70746,
-        "text": "I do not like that angle."
+        "start": 75.38429,
+        "duration": 3.59225,
+        "text": "I prefer a profit that does not require a funeral."
       },
       {
-        "start": 74.83471,
-        "duration": 1.42721,
-        "text": "Keep the route clear."
+        "start": 79.19654,
+        "duration": 3.74696,
+        "text": "My reputation is complicated, but never boring."
       },
       {
-        "start": 76.48192,
-        "duration": 2.23496,
-        "text": "There is always another way around."
+        "start": 83.1635,
+        "duration": 2.55796,
+        "text": "A good escape route is an investment."
       },
       {
-        "start": 78.93688,
-        "duration": 1.51975,
-        "text": "Stay out of the open."
+        "start": 85.94146,
+        "duration": 4.05633,
+        "text": "Today I am being extremely reasonable. Remember this."
       },
       {
-        "start": 80.67663,
+        "start": 90.21779,
         "duration": 2.37996,
         "text": "No need to advertise our position."
       },
       {
-        "start": 83.27658,
+        "start": 92.81775,
         "duration": 2.13142,
         "text": "I am checking the next approach."
       },
       {
-        "start": 85.628,
+        "start": 95.16917,
         "duration": 1.64404,
         "text": "No time to waste."
       },
       {
-        "start": 87.49204,
+        "start": 97.03321,
         "duration": 2.09,
         "text": "Quiet does not mean empty."
       },
       {
-        "start": 89.80204,
+        "start": 99.34321,
         "duration": 1.40521,
         "text": "Keep your distance."
       }
     ],
     "hurt": [
       {
-        "start": 91.42725,
+        "start": 100.96842,
         "duration": 0.44479,
         "text": "Ah!"
       },
       {
-        "start": 92.09204,
+        "start": 101.63321,
         "duration": 0.48562,
         "text": "Ugh!"
       },
       {
-        "start": 92.79767,
+        "start": 102.33883,
         "duration": 0.46646,
         "text": "Hah!"
       },
       {
-        "start": 93.48413,
+        "start": 103.02529,
         "duration": 0.5175,
         "text": "Oof!"
       },
       {
-        "start": 94.22163,
+        "start": 103.76279,
         "duration": 0.87592,
         "text": "Ngh!"
       },
       {
-        "start": 95.31754,
+        "start": 104.85871,
         "duration": 0.53983,
         "text": "Argh!"
       },
       {
-        "start": 96.07738,
+        "start": 105.61854,
         "duration": 0.47292,
         "text": "Uh!"
       },
       {
-        "start": 96.77029,
+        "start": 106.31146,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 97.94029,
+        "start": 107.48146,
         "duration": 0.52454,
         "text": "Gah!"
       },
       {
-        "start": 98.68483,
+        "start": 108.226,
         "duration": 0.45108,
         "text": "Huh!"
       }

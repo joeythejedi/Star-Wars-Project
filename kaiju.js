@@ -630,6 +630,10 @@ function frame(now) {
       interacting: !!encounter.interaction && input.interact && encounter.status === 'playing',
       interactionKind: currentPhase(encounter).mechanic,
       chatter: encounter.status === 'playing' && encounter.transition <= 0,
+      missionContext:
+        encounter.attack || encounter.hazards.some((h) => h.age < h.warning + h.duration)
+          ? 'danger'
+          : 'combat',
       quiet: input.interact || encounter.transition > 0,
     });
     const at = aimPosition();

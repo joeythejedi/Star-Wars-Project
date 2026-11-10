@@ -1,7 +1,7 @@
 {
-  "signature": "368d9997b89d3b7a394dc93d62df08b6db7ec3eb3f5a880b7976ce15d9fadd80",
+  "signature": "3010319040219124260b5560ae8dfca1f0799eb7812dfea4e6d7ff30f1ac1bdb",
   "speaker": "grievous",
-  "duration": 83.07958,
+  "duration": 90.84704,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 57.44533,
-        "duration": 1.21133,
-        "text": "Let them come."
+        "duration": 3.28333,
+        "text": "A Jedi's confidence makes an excellent weakness."
       },
       {
-        "start": 58.87667,
-        "duration": 1.20988,
-        "text": "Keep moving."
+        "start": 60.94867,
+        "duration": 3.28333,
+        "text": "I expect my troops to understand a simple order."
       },
       {
-        "start": 60.30654,
-        "duration": 2.01133,
-        "text": "I am watching the next approach."
+        "start": 64.452,
+        "duration": 2.30225,
+        "text": "My collection rewards persistence."
       },
       {
-        "start": 62.53787,
-        "duration": 2.097,
-        "text": "This ground will not hold us back."
+        "start": 66.97425,
+        "duration": 3.45304,
+        "text": "There is no elegance in allowing an enemy to escape."
       },
       {
-        "start": 64.85488,
-        "duration": 1.84163,
-        "text": "The next enemy is waiting."
+        "start": 70.64729,
+        "duration": 3.81667,
+        "text": "I have survived repairs that would terrify a Jedi healer."
       },
       {
-        "start": 66.9165,
+        "start": 74.68396,
         "duration": 1.50225,
         "text": "Do not fall behind."
       },
       {
-        "start": 68.63875,
+        "start": 76.40621,
         "duration": 1.51367,
         "text": "I will see this through."
       },
       {
-        "start": 70.37242,
+        "start": 78.13988,
         "duration": 1.41667,
         "text": "No hesitation."
       },
       {
-        "start": 72.00908,
+        "start": 79.77654,
         "duration": 1.15,
         "text": "Stay ready."
       },
       {
-        "start": 73.37908,
+        "start": 81.14654,
         "duration": 1.56212,
         "text": "There is more work ahead."
       }
     ],
     "hurt": [
       {
-        "start": 75.16121,
+        "start": 82.92867,
         "duration": 0.48517,
         "text": "Ah!"
       },
       {
-        "start": 75.86638,
+        "start": 83.63383,
         "duration": 0.47913,
         "text": "Ugh!"
       },
       {
-        "start": 76.5655,
+        "start": 84.33296,
         "duration": 0.49554,
         "text": "Hah!"
       },
       {
-        "start": 77.28104,
+        "start": 85.0485,
         "duration": 0.50471,
         "text": "Oof!"
       },
       {
-        "start": 78.00575,
+        "start": 85.77321,
         "duration": 0.80929,
         "text": "Ngh!"
       },
       {
-        "start": 79.03504,
+        "start": 86.8025,
         "duration": 0.59017,
         "text": "Argh!"
       },
       {
-        "start": 79.84521,
+        "start": 87.61267,
         "duration": 0.43354,
         "text": "Uh!"
       },
       {
-        "start": 80.49875,
+        "start": 88.26621,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 81.66875,
+        "start": 89.43621,
         "duration": 0.49821,
         "text": "Gah!"
       },
       {
-        "start": 82.38696,
+        "start": 90.15442,
         "duration": 0.47263,
         "text": "Huh!"
       }

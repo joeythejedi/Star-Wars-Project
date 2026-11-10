@@ -1,7 +1,7 @@
 {
-  "signature": "531b2a5982d41936d804e825230c31fff0e0d131b579f6ab5161e3b71ce14f85",
+  "signature": "5c88add0c0d491cd970b5a308ea4f8b40c71a6bec5096bd768828f611ab2bf43",
   "speaker": "aurra",
-  "duration": 103.64467,
+  "duration": 114.94646,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 70.81029,
-        "duration": 1.62942,
-        "text": "Watch the exits."
+        "duration": 4.52904,
+        "text": "A patient hunter lets the target make the noise."
       },
       {
-        "start": 72.65971,
-        "duration": 2.00721,
-        "text": "I do not like that angle."
+        "start": 75.55933,
+        "duration": 4.12829,
+        "text": "I charge for results, not conversation."
       },
       {
-        "start": 74.88692,
-        "duration": 1.65233,
-        "text": "Keep the route clear."
+        "start": 79.90762,
+        "duration": 4.66667,
+        "text": "One clean angle is worth a hundred wild shots."
       },
       {
-        "start": 76.75925,
-        "duration": 2.92475,
-        "text": "There is always another way around."
+        "start": 84.79429,
+        "duration": 3.86383,
+        "text": "A contract never promised a fair fight."
       },
       {
-        "start": 79.904,
-        "duration": 1.972,
-        "text": "Stay out of the open."
+        "start": 88.87812,
+        "duration": 4.29967,
+        "text": "The loudest threat is rarely the one I watch."
       },
       {
-        "start": 82.096,
+        "start": 93.39779,
         "duration": 3.09604,
         "text": "No need to advertise our position."
       },
       {
-        "start": 85.41204,
+        "start": 96.71383,
         "duration": 2.5455,
         "text": "I am checking the next approach."
       },
       {
-        "start": 88.17754,
+        "start": 99.47933,
         "duration": 1.86813,
         "text": "No time to waste."
       },
       {
-        "start": 90.26567,
+        "start": 101.56746,
         "duration": 2.36346,
         "text": "Quiet does not mean empty."
       },
       {
-        "start": 92.84913,
+        "start": 104.15092,
         "duration": 1.53617,
         "text": "Keep your distance."
       }
     ],
     "hurt": [
       {
-        "start": 94.60529,
+        "start": 105.90708,
         "duration": 0.59421,
         "text": "Ah!"
       },
       {
-        "start": 95.4195,
+        "start": 106.72129,
         "duration": 0.62175,
         "text": "Ugh!"
       },
       {
-        "start": 96.26125,
+        "start": 107.56304,
         "duration": 0.65271,
         "text": "Hah!"
       },
       {
-        "start": 97.13396,
+        "start": 108.43575,
         "duration": 0.65704,
         "text": "Oof!"
       },
       {
-        "start": 98.011,
+        "start": 109.31279,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 99.181,
+        "start": 110.48279,
         "duration": 0.65412,
         "text": "Argh!"
       },
       {
-        "start": 100.05513,
+        "start": 111.35692,
         "duration": 0.49904,
         "text": "Uh!"
       },
       {
-        "start": 100.77417,
+        "start": 112.07596,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 101.94417,
+        "start": 113.24596,
         "duration": 0.67108,
         "text": "Gah!"
       },
       {
-        "start": 102.83525,
+        "start": 114.13704,
         "duration": 0.58942,
         "text": "Huh!"
       }

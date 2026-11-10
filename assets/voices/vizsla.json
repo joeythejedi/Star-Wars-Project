@@ -1,7 +1,7 @@
 {
-  "signature": "ceb53e8b3b27180cf7ace40c4d4d574b8f13555729c536e72a6f2fae85ecd98d",
+  "signature": "67913ad06bd637bc742f750b445bb3275d08c777ea32173448c14fcce96907b3",
   "speaker": "vizsla",
-  "duration": 76.91783,
+  "duration": 83.68533,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 52.78083,
-        "duration": 1.11037,
-        "text": "Let them come."
+        "duration": 2.84371,
+        "text": "Mandalore will not be ruled by hesitation."
       },
       {
-        "start": 54.11121,
-        "duration": 1.10904,
-        "text": "Keep moving."
+        "start": 55.84454,
+        "duration": 2.7535,
+        "text": "The blade means nothing without the will to carry it."
       },
       {
-        "start": 55.44025,
-        "duration": 1.84371,
-        "text": "I am watching the next approach."
+        "start": 58.81804,
+        "duration": 2.87642,
+        "text": "A clan earns loyalty through strength and purpose."
       },
       {
-        "start": 57.50396,
-        "duration": 1.92225,
-        "text": "This ground will not hold us back."
+        "start": 61.91446,
+        "duration": 3.1785,
+        "text": "I do not need a Jedi to explain a warrior's duty."
       },
       {
-        "start": 59.64621,
-        "duration": 1.68817,
-        "text": "The next enemy is waiting."
+        "start": 65.31296,
+        "duration": 2.78892,
+        "text": "Our name must outlast the people who oppose it."
       },
       {
-        "start": 61.55438,
+        "start": 68.32188,
         "duration": 1.37704,
         "text": "Do not fall behind."
       },
       {
-        "start": 63.15142,
+        "start": 69.91892,
         "duration": 1.3875,
         "text": "I will see this through."
       },
       {
-        "start": 64.75892,
+        "start": 71.52642,
         "duration": 1.29862,
         "text": "No hesitation."
       },
       {
-        "start": 66.27754,
+        "start": 73.04504,
         "duration": 1.05417,
         "text": "Stay ready."
       },
       {
-        "start": 67.55171,
+        "start": 74.31921,
         "duration": 1.43196,
         "text": "There is more work ahead."
       }
     ],
     "hurt": [
       {
-        "start": 69.20367,
+        "start": 75.97117,
         "duration": 0.47258,
         "text": "Ah!"
       },
       {
-        "start": 69.89625,
+        "start": 76.66375,
         "duration": 0.4495,
         "text": "Ugh!"
       },
       {
-        "start": 70.56575,
+        "start": 77.33325,
         "duration": 0.47975,
         "text": "Hah!"
       },
       {
-        "start": 71.2655,
+        "start": 78.033,
         "duration": 0.49133,
         "text": "Oof!"
       },
       {
-        "start": 71.97683,
+        "start": 78.74433,
         "duration": 0.755,
         "text": "Ngh!"
       },
       {
-        "start": 72.95183,
+        "start": 79.71933,
         "duration": 0.57396,
         "text": "Argh!"
       },
       {
-        "start": 73.74579,
+        "start": 80.51329,
         "duration": 0.427,
         "text": "Uh!"
       },
       {
-        "start": 74.39279,
+        "start": 81.16029,
         "duration": 0.93242,
         "text": "Hmph!"
       },
       {
-        "start": 75.54521,
+        "start": 82.31271,
         "duration": 0.47033,
         "text": "Gah!"
       },
       {
-        "start": 76.23554,
+        "start": 83.00304,
         "duration": 0.46229,
         "text": "Huh!"
       }

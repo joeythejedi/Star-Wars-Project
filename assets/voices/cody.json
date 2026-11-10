@@ -1,7 +1,7 @@
 {
-  "signature": "6cea0be7870394079e2828746e982c926977922d53ceb2a38987eb5afb92a194",
+  "signature": "96ce96087de4bf63b05445f54a0a50f3562c00f6ddfc003ea8b0638033381eef",
   "speaker": "cody",
-  "duration": 93.59396,
+  "duration": 103.62663,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 64.99283,
-        "duration": 1.81563,
-        "text": "Watch the upper levels."
+        "duration": 3.54046,
+        "text": "The general trusts me to make the details work."
       },
       {
-        "start": 67.02846,
-        "duration": 1.49642,
-        "text": "Check your sectors."
+        "start": 68.75329,
+        "duration": 3.51775,
+        "text": "No plan survives if the squad cannot follow it."
       },
       {
-        "start": 68.74487,
-        "duration": 2.11067,
-        "text": "Stay off the open ground."
+        "start": 72.49104,
+        "duration": 4.10783,
+        "text": "A clean withdrawal beats a heroic casualty report."
       },
       {
-        "start": 71.07554,
-        "duration": 1.77025,
-        "text": "Keep a route to cover."
+        "start": 76.81888,
+        "duration": 3.69929,
+        "text": "I check the equipment because I know who carries it."
       },
       {
-        "start": 73.06579,
-        "duration": 1.61138,
-        "text": "Watch for movement."
+        "start": 80.73817,
+        "duration": 3.97167,
+        "text": "We finish the job, then bring everyone we can home."
       },
       {
-        "start": 74.89717,
+        "start": 84.92983,
         "duration": 1.37237,
         "text": "Comms check."
       },
       {
-        "start": 76.48954,
+        "start": 86.52221,
         "duration": 1.72483,
         "text": "Check the next corner."
       },
       {
-        "start": 78.43438,
+        "start": 88.46704,
         "duration": 1.90642,
         "text": "We keep moving together."
       },
       {
-        "start": 80.56079,
+        "start": 90.59346,
         "duration": 2.22412,
         "text": "Save your shots for a target."
       },
       {
-        "start": 83.00492,
+        "start": 93.03758,
         "duration": 1.92908,
         "text": "Stay ready for contact."
       }
     ],
     "hurt": [
       {
-        "start": 85.154,
+        "start": 95.18667,
         "duration": 0.50813,
         "text": "Ah!"
       },
       {
-        "start": 85.88213,
+        "start": 95.91479,
         "duration": 0.52508,
         "text": "Ugh!"
       },
       {
-        "start": 86.62721,
+        "start": 96.65987,
         "duration": 0.55242,
         "text": "Hah!"
       },
       {
-        "start": 87.39963,
+        "start": 97.43229,
         "duration": 0.6075,
         "text": "Oof!"
       },
       {
-        "start": 88.22713,
+        "start": 98.25979,
         "duration": 0.93917,
         "text": "Ngh!"
       },
       {
-        "start": 89.38629,
+        "start": 99.41896,
         "duration": 0.57158,
         "text": "Argh!"
       },
       {
-        "start": 90.17788,
+        "start": 100.21054,
         "duration": 0.4645,
         "text": "Uh!"
       },
       {
-        "start": 90.86238,
+        "start": 100.89504,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 92.03238,
+        "start": 102.06504,
         "duration": 0.59421,
         "text": "Gah!"
       },
       {
-        "start": 92.84658,
+        "start": 102.87925,
         "duration": 0.52738,
         "text": "Huh!"
       }

@@ -200,3 +200,79 @@ test('gunfire alarms only nearby visible residents and shares a bounded cooldown
   s.alarm({}, [resident(5)]);
   assert.equal(heard.length, 2);
 });
+
+test('mission chatter defers through danger, filters calm-only filler and discards queued lines when context changes', async () => {
+  const { missionLineAllowed, missionVoiceContext } = await import('../voice-mission-context.js');
+  assert.equal(missionVoiceContext({ danger: true, combat: true }), 'danger');
+  assert.equal(missionVoiceContext({ escort: true }), 'escort');
+  const profile = { lines: { mission: ['We have time to think.', 'The squad comes first.'] } };
+  assert.equal(missionLineAllowed(profile, 0, 'combat'), false);
+  assert.equal(missionLineAllowed(profile, 0, 'calm'), true);
+  assert.equal(missionLineAllowed(profile, 1, 'danger'), false);
+  const heard = [],
+    d = createVoiceDirector({
+      content: { rex: profile },
+      random: () => 0,
+      play: (line, done) => {
+        heard.push(line);
+        done();
+      },
+    });
+  d.reset('rex');
+  advance(d, 80, { chatter: true, missionContext: 'danger' });
+  assert.equal(heard.length, 0);
+  advance(d, 0.1, { chatter: true, missionContext: 'combat' });
+  assert.equal(heard[0].text, 'The squad comes first.');
+  const queued = createVoiceDirector({
+    content: { rex: profile },
+    random: () => 0,
+    play: (line) => heard.push(line),
+  });
+  queued.reset('rex');
+  queued.emit('mission', { context: 'calm' });
+  queued.step(0.05, { missionContext: 'combat' });
+  assert.equal(heard.length, 1);
+});
+
+test('the new spoken hero mission reflections are original to each character and retain full event pools', () => {
+  const lines = new Set();
+  let count = 0;
+  for (const profile of Object.values(voiceContent)) {
+    if (!profile.shortHurt) continue;
+    for (const line of profile.lines.mission.slice(5, 10)) {
+      assert(!lines.has(line), 'shared character filler: ' + line);
+      lines.add(line);
+      count++;
+    }
+  }
+  assert.equal(count, 185);
+});
+
+test('injury or objective feedback interrupts a long reflection without letting its stale completion stop the new cue', () => {
+  const heard = [],
+    callbacks = [];
+  let stops = 0;
+  const d = createVoiceDirector({
+    content: voiceContent,
+    random: () => 0,
+    stop: () => stops++,
+    play: (line, done) => {
+      heard.push(line.event);
+      callbacks.push(done);
+    },
+  });
+  d.reset('rex');
+  d.emit('mission');
+  d.step(0.05);
+  d.damage(10, 100);
+  d.step(0.05);
+  assert.deepEqual(heard, ['mission', 'hurt']);
+  assert(stops >= 2);
+  callbacks[0]();
+  d.emit('objective');
+  d.step(0.05);
+  assert.deepEqual(heard, ['mission', 'hurt']);
+  callbacks[1]();
+  advance(d, 1);
+  assert.deepEqual(heard, ['mission', 'hurt', 'objective']);
+});

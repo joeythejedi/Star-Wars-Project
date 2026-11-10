@@ -1,3 +1,4 @@
+import { missionVoiceContext } from './voice-mission-context.js';
 import { createWorldFoley } from './world-foley.js';
 import { createCharacterAudio } from './character-audio.js';
 import { createRecoveryHUD, passiveRecoveryVisual } from './recovery-feedback.js';
@@ -5269,6 +5270,19 @@ function boot({
         keys.has('KeyF') &&
         !!document.getElementById('prompt')?.textContent.match(/(\d+(?:\.\d+)?)s\s*·\s*(\d+)%/),
       chatter: state === 'playing',
+      missionContext: missionVoiceContext({
+        danger: enemies.some(
+          (e) =>
+            !e.dead &&
+            (e.meleeWindup > 0 || e.castTime > 0) &&
+            e.root.position.distanceTo(actor.root.position) < 14
+        ),
+        combat: enemies.some(
+          (e) => !e.dead && e.root.position.distanceTo(actor.root.position) < 22
+        ),
+        escort: !!squadOperation.escort,
+        moving: ['KeyW', 'KeyA', 'KeyS', 'KeyD'].some((key) => keys.has(key)),
+      }),
       quiet: keys.has('KeyF') || foundry.cinematic || moments.active,
     });
     if (state === 'playing')

@@ -1,7 +1,7 @@
 {
-  "signature": "89d2e4cb1a368e64e7576a497563aa770328705210aad94f623e419549d0485e",
+  "signature": "995fc823d1e85a95f4dfa54e1ffcf110c3d884ecf51c21f147943a499d03cbea",
   "speaker": "savage",
-  "duration": 105.80271,
+  "duration": 111.05075,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 72.91567,
-        "duration": 1.618,
-        "text": "Let them come."
+        "duration": 4.06446,
+        "text": "I know what it means to be used by someone stronger."
       },
       {
-        "start": 74.75367,
-        "duration": 1.47567,
-        "text": "Keep moving."
+        "start": 77.20012,
+        "duration": 2.92512,
+        "text": "My strength belongs to me now."
       },
       {
-        "start": 76.44933,
-        "duration": 3.09138,
-        "text": "I am watching the next approach."
+        "start": 80.34525,
+        "duration": 3.06892,
+        "text": "I will not be made helpless again."
       },
       {
-        "start": 79.76071,
-        "duration": 2.80371,
-        "text": "This ground will not hold us back."
+        "start": 83.63417,
+        "duration": 3.55808,
+        "text": "There are chains a blade cannot cut for you."
       },
       {
-        "start": 82.78442,
-        "duration": 2.69817,
-        "text": "The next enemy is waiting."
+        "start": 87.41225,
+        "duration": 3.31838,
+        "text": "I have survived more than they can see."
       },
       {
-        "start": 85.70258,
+        "start": 90.95063,
         "duration": 2.29217,
         "text": "Do not fall behind."
       },
       {
-        "start": 88.21475,
+        "start": 93.46279,
         "duration": 2.29892,
         "text": "I will see this through."
       },
       {
-        "start": 90.73367,
+        "start": 95.98171,
         "duration": 2.24271,
         "text": "No hesitation."
       },
       {
-        "start": 93.19638,
+        "start": 98.44442,
         "duration": 1.35321,
         "text": "Stay ready."
       },
       {
-        "start": 94.76958,
+        "start": 100.01762,
         "duration": 2.19029,
         "text": "There is more work ahead."
       }
     ],
     "hurt": [
       {
-        "start": 97.17987,
+        "start": 102.42792,
         "duration": 0.51908,
         "text": "Ah!"
       },
       {
-        "start": 97.91896,
+        "start": 103.167,
         "duration": 0.57971,
         "text": "Ugh!"
       },
       {
-        "start": 98.71867,
+        "start": 103.96671,
         "duration": 0.52704,
         "text": "Hah!"
       },
       {
-        "start": 99.46571,
+        "start": 104.71375,
         "duration": 0.60938,
         "text": "Oof!"
       },
       {
-        "start": 100.29508,
+        "start": 105.54313,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 101.46508,
+        "start": 106.71313,
         "duration": 0.65625,
         "text": "Argh!"
       },
       {
-        "start": 102.34133,
+        "start": 107.58938,
         "duration": 0.47554,
         "text": "Uh!"
       },
       {
-        "start": 103.03687,
+        "start": 108.28492,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 104.20687,
+        "start": 109.45492,
         "duration": 0.63096,
         "text": "Gah!"
       },
       {
-        "start": 105.05783,
+        "start": 110.30588,
         "duration": 0.52487,
         "text": "Huh!"
       }

@@ -1,3 +1,4 @@
+import { missionLineAllowed } from './voice-mission-context.js';
 // Pure scheduling: one bounded conversation, driven only by active gameplay time.
 export const voicePriorities = {
   combat: 0,
@@ -52,9 +53,14 @@ export function createVoiceDirector({
     if (random() >= chance) return false;
     // Pairs remain independent 50/50 choices; larger pools choose uniformly among other lines.
     const lastIndex = previous.get(key);
-    const avoid = pool.length > 2 && lastIndex !== undefined;
-    let index = Math.floor(random() * (pool.length - Number(avoid)));
-    if (avoid && index >= lastIndex) index++;
+    let choices = pool
+      .map((_, i) => i)
+      .filter(
+        (i) => event !== 'mission' || missionLineAllowed(content[speaker], i, options.context)
+      );
+    if (!choices.length) return false;
+    if (pool.length > 2 && choices.length > 1) choices = choices.filter((i) => i !== lastIndex);
+    const index = choices[Math.floor(random() * choices.length)];
     previous.set(key, index);
     const priority = voicePriorities[event] ?? 1;
     last.set(key, clock);
@@ -69,6 +75,12 @@ export function createVoiceDirector({
       gain: Math.max(0, Math.min(1, options.gain ?? 1)),
       expires: clock + (priority >= 4 ? 14 : 4),
     };
+    if (priority >= 3 && active?.event === 'mission') {
+      stop();
+      busy = false;
+      active = null;
+      nextSpeech = clock;
+    }
     if (priority === 10) {
       queue = [];
       stop();
@@ -81,13 +93,20 @@ export function createVoiceDirector({
     queue = queue.slice(0, 4);
     return true;
   }
-  function step(dt, { active: running = true, chatter = false, quiet = false } = {}) {
+  function step(
+    dt,
+    { active: running = true, chatter = false, quiet = false, missionContext = 'calm' } = {}
+  ) {
     if (!running) return;
     clock += Math.max(0, Math.min(dt, 0.1));
-    queue = queue.filter((q) => q.expires > clock);
-    if (chatter && clock >= nextMission) {
+    queue = queue.filter(
+      (q) =>
+        q.expires > clock &&
+        (q.event !== 'mission' || missionLineAllowed(content[q.speaker], q.index, missionContext))
+    );
+    if (chatter && clock >= nextMission && missionContext !== 'danger') {
       nextMission = clock + 40 + random() * 35;
-      if (!quiet) emit('mission');
+      if (!quiet) emit('mission', { context: missionContext });
     }
     if (!busy && clock >= nextSpeech && queue.length) {
       const line = queue.shift();

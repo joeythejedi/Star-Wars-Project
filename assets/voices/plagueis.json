@@ -1,7 +1,7 @@
 {
-  "signature": "5bb7b7294ae6e743b5c102f20d1b304a356025ccbef26e9205eea3846b5fcec8",
+  "signature": "f01bf0a7a2e4aa127ebd12120d21a65e6e172716b3880c12a51f43bcf22e8d17",
   "speaker": "plagueis",
-  "duration": 130.29996,
+  "duration": 139.52192,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 90.24338,
-        "duration": 2.98104,
-        "text": "I sense their hesitation."
+        "duration": 5.23412,
+        "text": "A change that cannot be measured should not be mistaken for progress."
       },
       {
-        "start": 93.44442,
-        "duration": 2.59471,
-        "text": "Watch the next approach."
+        "start": 95.6975,
+        "duration": 4.07046,
+        "text": "The body reveals what pride prefers to conceal."
       },
       {
-        "start": 96.25912,
-        "duration": 2.56746,
-        "text": "We have work to complete."
+        "start": 99.98796,
+        "duration": 4.24321,
+        "text": "I study the interval between injury and recovery."
       },
       {
-        "start": 99.04658,
-        "duration": 2.20529,
-        "text": "Keep the way clear."
+        "start": 104.45117,
+        "duration": 4.21442,
+        "text": "An experiment is not improved by impatience."
       },
       {
-        "start": 101.47187,
-        "duration": 3.03942,
-        "text": "Patience sharpens purpose."
+        "start": 108.88558,
+        "duration": 4.84771,
+        "text": "Understanding a limit is the first step toward questioning it."
       },
       {
-        "start": 104.73129,
+        "start": 113.95329,
         "duration": 2.54625,
         "text": "They cannot hide forever."
       },
       {
-        "start": 107.49754,
+        "start": 116.71954,
         "duration": 3.48712,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 111.20467,
+        "start": 120.42667,
         "duration": 3.10379,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 114.52846,
+        "start": 123.75046,
         "duration": 2.00988,
         "text": "We will proceed."
       },
       {
-        "start": 116.75833,
+        "start": 125.98033,
         "duration": 2.88563,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 119.86396,
+        "start": 129.08596,
         "duration": 0.7055,
         "text": "Ah!"
       },
       {
-        "start": 120.78946,
+        "start": 130.01146,
         "duration": 0.66758,
         "text": "Ugh!"
       },
       {
-        "start": 121.67704,
+        "start": 130.89904,
         "duration": 0.8135,
         "text": "Hah!"
       },
       {
-        "start": 122.71054,
+        "start": 131.93254,
         "duration": 0.84146,
         "text": "Oof!"
       },
       {
-        "start": 123.772,
+        "start": 132.994,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 124.942,
+        "start": 134.164,
         "duration": 0.73958,
         "text": "Argh!"
       },
       {
-        "start": 125.90158,
+        "start": 135.12358,
         "duration": 0.93446,
         "text": "Uh!"
       },
       {
-        "start": 127.05604,
+        "start": 136.27804,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 128.22604,
-        "duration": 0.87808,
+        "start": 137.44804,
+        "duration": 0.87804,
         "text": "Gah!"
       },
       {
-        "start": 129.32413,
+        "start": 138.54608,
         "duration": 0.75583,
         "text": "Huh!"
       }

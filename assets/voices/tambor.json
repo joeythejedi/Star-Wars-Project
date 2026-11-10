@@ -1,7 +1,7 @@
 {
-  "signature": "e473605de85eb5086ca095c13813f779c459eb176f4025ac3699d2779a1128f1",
+  "signature": "668715f6efdd9d78ba673571fb6787be25a726dd204e058d69c453ca57268883",
   "speaker": "tambor",
-  "duration": 105.02775,
+  "duration": 113.26987,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 72.40833,
-        "duration": 2.03525,
-        "text": "Assess the next position."
+        "duration": 3.82529,
+        "text": "A useful experiment must produce a measurable result."
       },
       {
-        "start": 74.66358,
-        "duration": 1.85058,
-        "text": "Maintain the schedule."
+        "start": 76.45363,
+        "duration": 3.35942,
+        "text": "The machinery is expensive. So is incompetence."
       },
       {
-        "start": 76.73417,
-        "duration": 2.305,
-        "text": "We must account for interference."
+        "start": 80.03304,
+        "duration": 3.13871,
+        "text": "I prefer a repair schedule to an apology."
       },
       {
-        "start": 79.25917,
-        "duration": 1.87358,
-        "text": "Observe the approach."
+        "start": 83.39175,
+        "duration": 3.91038,
+        "text": "Production depends on details the generals rarely notice."
       },
       {
-        "start": 81.35275,
-        "duration": 2.56017,
-        "text": "No unnecessary expenditure."
+        "start": 87.52213,
+        "duration": 4.63292,
+        "text": "A design is only proven when it survives its operating conditions."
       },
       {
-        "start": 84.13292,
+        "start": 92.37504,
         "duration": 2.869,
         "text": "The objective remains our priority."
       },
       {
-        "start": 87.22192,
+        "start": 95.46404,
         "duration": 1.99771,
         "text": "Check the available route."
       },
       {
-        "start": 89.43963,
+        "start": 97.68175,
         "duration": 2.07129,
         "text": "Continue as directed."
       },
       {
-        "start": 91.73092,
+        "start": 99.97304,
         "duration": 2.23146,
         "text": "Keep the operation orderly."
       },
       {
-        "start": 94.18237,
+        "start": 102.4245,
         "duration": 2.20533,
         "text": "We require a clear result."
       }
     ],
     "hurt": [
       {
-        "start": 96.60771,
+        "start": 104.84983,
         "duration": 0.48196,
         "text": "Ah!"
       },
       {
-        "start": 97.30967,
+        "start": 105.55179,
         "duration": 0.52975,
         "text": "Ugh!"
       },
       {
-        "start": 98.05942,
+        "start": 106.30154,
         "duration": 0.52321,
         "text": "Hah!"
       },
       {
-        "start": 98.80263,
+        "start": 107.04475,
         "duration": 0.70808,
         "text": "Oof!"
       },
       {
-        "start": 99.73071,
+        "start": 107.97283,
         "duration": 0.89746,
         "text": "Ngh!"
       },
       {
-        "start": 100.84817,
+        "start": 109.09029,
         "duration": 0.58154,
         "text": "Argh!"
       },
       {
-        "start": 101.64971,
+        "start": 109.89183,
         "duration": 0.48279,
         "text": "Uh!"
       },
       {
-        "start": 102.3525,
+        "start": 110.59462,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 103.5225,
+        "start": 111.76462,
         "duration": 0.51704,
         "text": "Gah!"
       },
       {
-        "start": 104.25954,
+        "start": 112.50167,
         "duration": 0.54821,
         "text": "Huh!"
       }

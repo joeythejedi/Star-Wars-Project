@@ -1,7 +1,7 @@
 {
-  "signature": "58ec6aac706ab02a6660bb3421381a172ba5d7c957daaf16fcf9f7f9cabc5205",
+  "signature": "156cc0a796908ad08e27c206cdba6fb829d2f9e57f8bdb9228487f84b27ba0e6",
   "speaker": "bossk",
-  "duration": 83.61062,
+  "duration": 88.03012,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 54.28346,
-        "duration": 1.41629,
-        "text": "Watch the exits."
+        "duration": 2.36504,
+        "text": "A hunter who rushes goes hungry."
       },
       {
-        "start": 55.91975,
-        "duration": 1.74225,
-        "text": "I do not like that angle."
+        "start": 56.8685,
+        "duration": 2.37887,
+        "text": "The score matters more than the noise."
       },
       {
-        "start": 57.882,
-        "duration": 1.53412,
-        "text": "Keep the route clear."
+        "start": 59.46737,
+        "duration": 3.38125,
+        "text": "I have followed prey across less forgiving ground."
       },
       {
-        "start": 59.63612,
-        "duration": 2.3805,
-        "text": "There is always another way around."
+        "start": 63.06862,
+        "duration": 2.04067,
+        "text": "Fear leaves a trail of its own."
       },
       {
-        "start": 62.23662,
-        "duration": 1.66421,
-        "text": "Stay out of the open."
+        "start": 65.32929,
+        "duration": 2.99104,
+        "text": "There is no prize for wasting a good shot."
       },
       {
-        "start": 64.12083,
+        "start": 68.54033,
         "duration": 2.561,
         "text": "No need to advertise our position."
       },
       {
-        "start": 66.90183,
+        "start": 71.32133,
         "duration": 2.14475,
         "text": "I am checking the next approach."
       },
       {
-        "start": 69.26658,
+        "start": 73.68608,
         "duration": 1.67646,
         "text": "No time to waste."
       },
       {
-        "start": 71.16304,
+        "start": 75.58254,
         "duration": 2.05446,
         "text": "Quiet does not mean empty."
       },
       {
-        "start": 73.4375,
+        "start": 77.857,
         "duration": 1.50808,
         "text": "Keep your distance."
       }
     ],
     "hurt": [
       {
-        "start": 75.16558,
+        "start": 79.58508,
         "duration": 0.54646,
         "text": "Ah!"
       },
       {
-        "start": 75.93204,
+        "start": 80.35154,
         "duration": 0.51938,
         "text": "Ugh!"
       },
       {
-        "start": 76.67142,
+        "start": 81.09092,
         "duration": 0.55488,
         "text": "Hah!"
       },
       {
-        "start": 77.44629,
+        "start": 81.86579,
         "duration": 0.56837,
         "text": "Oof!"
       },
       {
-        "start": 78.23467,
+        "start": 82.65417,
         "duration": 0.87283,
         "text": "Ngh!"
       },
       {
-        "start": 79.3275,
+        "start": 83.747,
         "duration": 0.66512,
         "text": "Argh!"
       },
       {
-        "start": 80.21263,
+        "start": 84.63213,
         "duration": 0.49308,
         "text": "Uh!"
       },
       {
-        "start": 80.92571,
+        "start": 85.34521,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 82.09571,
+        "start": 86.51521,
         "duration": 0.54379,
         "text": "Gah!"
       },
       {
-        "start": 82.8595,
+        "start": 87.279,
         "duration": 0.53112,
         "text": "Huh!"
       }

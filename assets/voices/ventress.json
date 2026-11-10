@@ -1,7 +1,7 @@
 {
-  "signature": "3877101d7e1c5fd50453d224e3e4f0b4be63be86501345b34cb7d8aea1929f8b",
+  "signature": "e492666b4cfb3ead541e5b544ac80f256d4d96d0fb663bdeb76010162a7306c6",
   "speaker": "ventress",
-  "duration": 107.65963,
+  "duration": 121.75104,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 72.97804,
-        "duration": 2.20446,
-        "text": "I sense their hesitation."
+        "duration": 5.88467,
+        "text": "I have survived enough masters to recognise a bad bargain."
       },
       {
-        "start": 75.4025,
-        "duration": 2.11987,
-        "text": "Watch the next approach."
+        "start": 79.08271,
+        "duration": 3.74983,
+        "text": "My future is not theirs to arrange."
       },
       {
-        "start": 77.74237,
-        "duration": 1.96633,
-        "text": "We have work to complete."
+        "start": 83.05254,
+        "duration": 5.54908,
+        "text": "Trust is expensive. I do not hand it out casually."
       },
       {
-        "start": 79.92871,
-        "duration": 1.64346,
-        "text": "Keep the way clear."
+        "start": 88.82162,
+        "duration": 4.88767,
+        "text": "There is a difference between being alone and being helpless."
       },
       {
-        "start": 81.79217,
-        "duration": 2.51463,
-        "text": "Patience sharpens purpose."
+        "start": 93.92929,
+        "duration": 4.46892,
+        "text": "I keep my own counsel, and my blades close."
       },
       {
-        "start": 84.52679,
+        "start": 98.61821,
         "duration": 2.04946,
         "text": "They cannot hide forever."
       },
       {
-        "start": 86.79625,
+        "start": 100.88767,
         "duration": 3.17454,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 90.19079,
+        "start": 104.28221,
         "duration": 3.09138,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 93.50217,
+        "start": 107.59358,
         "duration": 1.55808,
         "text": "We will proceed."
       },
       {
-        "start": 95.28025,
+        "start": 109.37167,
         "duration": 2.91237,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 98.41263,
+        "start": 112.50404,
         "duration": 0.61908,
         "text": "Ah!"
       },
       {
-        "start": 99.25171,
+        "start": 113.34313,
         "duration": 0.64792,
         "text": "Ugh!"
       },
       {
-        "start": 100.11962,
+        "start": 114.21104,
         "duration": 0.68025,
         "text": "Hah!"
       },
       {
-        "start": 101.01987,
+        "start": 115.11129,
         "duration": 0.68475,
         "text": "Oof!"
       },
       {
-        "start": 101.92463,
+        "start": 116.01604,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 103.09462,
+        "start": 117.18604,
         "duration": 0.68171,
         "text": "Argh!"
       },
       {
-        "start": 103.99633,
+        "start": 118.08775,
         "duration": 0.51975,
         "text": "Uh!"
       },
       {
-        "start": 104.73608,
+        "start": 118.8275,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 105.90608,
+        "start": 119.9975,
         "duration": 0.69942,
         "text": "Gah!"
       },
       {
-        "start": 106.8255,
+        "start": 120.91692,
         "duration": 0.61413,
         "text": "Huh!"
       }

@@ -1,7 +1,7 @@
 {
-  "signature": "b6761aa8411f4bdd4df9efd05ffc6f82f41e8bd572465fc89d8023c8d0cbf669",
+  "signature": "3c6abaced05930ed6d6ddb75579ebe3ee91b998da55ccfbd52ec66821716867f",
   "speaker": "padme",
-  "duration": 86.9255,
+  "duration": 94.58813,
   "cues": {
     "arrival": [
       {
@@ -184,103 +184,103 @@
       },
       {
         "start": 59.95792,
-        "duration": 1.82042,
-        "text": "Keep a way out for everyone."
+        "duration": 3.02446,
+        "text": "A treaty should mean something to the people who live with it."
       },
       {
-        "start": 61.99833,
-        "duration": 1.96258,
-        "text": "Watch for anyone who needs help."
+        "start": 63.20238,
+        "duration": 3.55037,
+        "text": "I will not let urgency erase the question of what is right."
       },
       {
-        "start": 64.18092,
-        "duration": 1.74487,
-        "text": "We cannot stay in the open."
+        "start": 66.97275,
+        "duration": 3.60275,
+        "text": "The people paying for a war are rarely the ones who chose it."
       },
       {
-        "start": 66.14579,
-        "duration": 1.85242,
-        "text": "Let us check the next approach."
+        "start": 70.7955,
+        "duration": 3.29663,
+        "text": "A listening ear can open a door that a weapon cannot."
       },
       {
-        "start": 68.21821,
-        "duration": 1.66804,
-        "text": "There is still work to do."
+        "start": 74.31212,
+        "duration": 3.23675,
+        "text": "We should be able to explain our choices when this is over."
       },
       {
-        "start": 70.10625,
+        "start": 77.76887,
         "duration": 1.12042,
         "text": "Stay together."
       },
       {
-        "start": 71.44667,
+        "start": 79.10929,
         "duration": 2.33133,
         "text": "We must not lose sight of why we came."
       },
       {
-        "start": 73.998,
+        "start": 81.66062,
         "duration": 1.73471,
         "text": "Take a moment to look ahead."
       },
       {
-        "start": 75.95271,
+        "start": 83.61533,
         "duration": 1.39525,
         "text": "We should keep moving."
       },
       {
-        "start": 77.56796,
+        "start": 85.23058,
         "duration": 1.49525,
         "text": "Watch the far side."
       }
     ],
     "hurt": [
       {
-        "start": 79.28321,
+        "start": 86.94583,
         "duration": 0.4445,
         "text": "Ah!"
       },
       {
-        "start": 79.94771,
+        "start": 87.61033,
         "duration": 0.44104,
         "text": "Ugh!"
       },
       {
-        "start": 80.60875,
+        "start": 88.27138,
         "duration": 0.45579,
         "text": "Hah!"
       },
       {
-        "start": 81.28454,
+        "start": 88.94717,
         "duration": 0.49383,
         "text": "Oof!"
       },
       {
-        "start": 81.99837,
+        "start": 89.661,
         "duration": 0.81121,
         "text": "Ngh!"
       },
       {
-        "start": 83.02958,
+        "start": 90.69221,
         "duration": 0.52287,
         "text": "Argh!"
       },
       {
-        "start": 83.77246,
+        "start": 91.43508,
         "duration": 0.40267,
         "text": "Uh!"
       },
       {
-        "start": 84.39512,
+        "start": 92.05775,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 85.56512,
+        "start": 93.22775,
         "duration": 0.48567,
         "text": "Gah!"
       },
       {
-        "start": 86.27079,
+        "start": 93.93342,
         "duration": 0.43471,
         "text": "Huh!"
       }
