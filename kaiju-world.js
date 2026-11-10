@@ -1,3 +1,4 @@
+import { buildHatchling, animateHatchling } from './kaiju-hatchlings.js';
 import { buildKaijuLandmark, animateKaijuLandmark } from './kaiju-landmarks.js';
 import { collectKaijuScenery, solidKaijuScenery } from './kaiju-scenery.js';
 import { createKaijuEffectPool } from './kaiju-effect-pool.js';
@@ -679,13 +680,14 @@ export function createKaijuWorld(canvas, state) {
         mini =
           state.beast.id === 'geonosian-queen'
             ? buildQueenGuard(scene)
-            : buildKaiju(state.beast, scene);
-        if (!mini.queenGuard) mini.root.scale.setScalar(0.14);
+            : buildHatchling(state.beast, scene) || buildKaiju(state.beast, scene);
+        if (!mini.queenGuard && !mini.hatchling) mini.root.scale.setScalar(0.14);
         mini.feedback = createMinionFeedback();
         scene.add(mini.feedback.root);
         broodRigs.set(m.id, mini);
       }
       if (mini.queenGuard) animateQueenGuard(mini, state, m);
+      else if (mini.hatchling) animateHatchling(mini, state, m, dt);
       else
         animateKaiju(
           mini,
@@ -708,7 +710,7 @@ export function createKaijuWorld(canvas, state) {
         state.player,
         camera,
         state.status === 'playing' ? dt : 0,
-        mini.queenGuard ? 3.2 : state.beast.height * 0.14 + 0.5
+        mini.queenGuard ? 3.2 : mini.healthHeight || state.beast.height * 0.14 + 0.5
       );
     }
     endingEffectAge = ['won', 'lost'].includes(state.status) ? endingEffectAge + dt : 0;
