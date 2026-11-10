@@ -188,3 +188,45 @@ test('Quinlan diversion renders a pooled humanoid decoy at its actual lure origi
   assert.equal(scene.children.length, 0);
   globalThis.document = previousDocument;
 });
+
+test('ability families have distinct pooled silhouettes and keep Force pressure separate from lightning', () => {
+  const gfx = createHeroAbilityVisuals(new THREE.Scene());
+  const cases = [
+    ['grievous', 'saber-ability-arcs'],
+    ['poggle', 'deployed-field-emitter'],
+    ['wolffe', 'tactical-target-brackets'],
+    ['saesee', 'premonition-eye'],
+    ['obiwan', 'force-pressure-ribbons'],
+  ];
+  for (const [hero, name] of cases) {
+    const visual = {
+      hero,
+      origin: { x: 0, y: 0, z: 0 },
+      target: { x: 4, y: 1, z: -5 },
+      elapsed: 0.5,
+      duration: 6,
+    };
+    gfx.update(visual);
+    const family = gfx.root.getObjectByName(name);
+    assert(family?.visible, hero);
+    assert.equal(family.parent.visible, true);
+    assert.equal(
+      gfx.root.children.find(
+        (m) => m.type === 'LineSegments' && m !== gfx.root.getObjectByName('precision-shot-tracers')
+      ).visible,
+      false
+    );
+    const count = gfx.root.children.length;
+    gfx.update({ ...visual, elapsed: 0.8 });
+    assert.equal(gfx.root.children.length, count);
+  }
+  gfx.update({
+    hero: 'shaakti',
+    origin: { x: 0, y: 0, z: 0 },
+    elapsed: 0.5,
+    duration: 6,
+    healing: true,
+  });
+  assert.equal(gfx.root.getObjectByName('ability-families').visible, false);
+  gfx.dispose();
+});

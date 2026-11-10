@@ -1,3 +1,4 @@
+import { createAbilityShapes } from './hero-ability-shapes.js';
 import { buildHero } from './frontlines-models.js';
 import { animateActor } from './geonosis-actors.js';
 import { THREE, mesh } from './frontlines-primitives.js';
@@ -107,6 +108,7 @@ export function createHeroAbilityVisuals(scene) {
     m.userData.noCollision = true;
     m.userData.noMoveCollision = true;
   });
+  const families = createAbilityShapes(root);
   let disposed = false,
     decoy = null;
   const replacedMaterials = new Set();
@@ -116,6 +118,7 @@ export function createHeroAbilityVisuals(scene) {
       if (disposed) return;
       root.visible = !!visual && visual.elapsed < visual.duration;
       if (!root.visible) return;
+      families.hide();
       if (decoy) decoy.root.visible = false;
       if (visual.outcome === 'miss') {
         root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
@@ -184,6 +187,20 @@ export function createHeroAbilityVisuals(scene) {
         hologram.opacity = (0.45 + Math.sin(time * 19) * 0.035) * fade;
         return;
       }
+      if (families.update(visual, spec, p?.color)) {
+        for (const m of [
+          ...particles,
+          ...rings,
+          ...recoveryIcons,
+          prop,
+          shotBeam,
+          dome,
+          core,
+          bolts,
+        ])
+          m.visible = false;
+        return;
+      }
       energy.color.set(
         kind === 'heal' ? (visual.healing === false ? '#8fabb1' : '#75ff9e') : p.color || '#a5dfff'
       );
@@ -219,7 +236,7 @@ export function createHeroAbilityVisuals(scene) {
       dome.scale.setScalar(spec.radius || 2.5);
       dome.material.color.set(kind === 'heal' ? '#a4f4a3' : p.color || '#8cdbff');
       dome.material.opacity = 0.15 * fade;
-      core.visible = !projectile && !healingPaused && !visual.passive;
+      core.visible = !projectile && !healingPaused && !visual.passive && kind !== 'choke';
       core.position.set(0, 1.1, 0);
       if (mark) core.position.set(tx, ty, tz);
       core.scale.setScalar((storm ? 1.1 : 0.5) + Math.sin(time * 9) * 0.1);
@@ -249,7 +266,7 @@ export function createHeroAbilityVisuals(scene) {
         m.scale.setScalar((kind === 'jet' ? 0.7 : 1) * (1 + (i % 3) * 0.5));
         m.rotation.set(time + i, time * 2, time);
       });
-      bolts.visible = storm || kind === 'wave' || directed;
+      bolts.visible = storm || kind === 'wave' || (directed && kind !== 'choke');
       bolts.material.opacity = 0.8 * fade;
       if (bolts.visible) {
         let index = 0;

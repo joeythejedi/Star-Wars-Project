@@ -53,6 +53,7 @@ export function castKaijuHero(s, id, health, api) {
   s.abilityVisual = {
     id: ++s.serial,
     hero: id,
+    yaw: p.yaw + Math.PI,
     origin: { x: p.x, y: p.y, z: p.z },
     target: destination,
     duration: Math.max(spec.kind === 'heal' ? 2.4 : 1.2, spec.duration || 0),
