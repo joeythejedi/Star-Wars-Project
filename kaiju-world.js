@@ -1,3 +1,4 @@
+import { createMinionFeedback } from './kaiju-minion-feedback.js';
 import { passiveRecoveryState } from './hero-recovery.js';
 import { passiveRecoveryVisual } from './recovery-feedback.js';
 import { readBattlePreferences } from './battle-preferences.js';
@@ -627,6 +628,7 @@ export function createKaijuWorld(canvas, state) {
         state.status === 'lost'
       ) {
         dispose(mini.root);
+        dispose(mini.feedback.root);
         broodRigs.delete(id);
       }
     for (const m of visibleMinions) {
@@ -637,6 +639,8 @@ export function createKaijuWorld(canvas, state) {
             ? buildQueenGuard(scene)
             : buildKaiju(state.beast, scene);
         if (!mini.queenGuard) mini.root.scale.setScalar(0.14);
+        mini.feedback = createMinionFeedback();
+        scene.add(mini.feedback.root);
         broodRigs.set(m.id, mini);
       }
       if (mini.queenGuard) animateQueenGuard(mini, state, m);
@@ -645,6 +649,13 @@ export function createKaijuWorld(canvas, state) {
       mini.root.position.y = m.warning > 0 ? -Math.max(0, m.warning - 0.5) : 0;
       mini.root.rotation.y = Math.atan2(state.player.x - m.x, state.player.z - m.z);
       mini.body.rotation.x = m.windup > 0 ? -0.25 : 0;
+      mini.feedback.update(
+        m,
+        state.player,
+        camera,
+        state.status === 'playing' ? dt : 0,
+        mini.queenGuard ? 3.2 : state.beast.height * 0.14 + 0.5
+      );
     }
     endingEffectAge = ['won', 'lost'].includes(state.status) ? endingEffectAge + dt : 0;
     if (phase !== state.phase) {
