@@ -12,6 +12,7 @@ import {
   weakPoint,
   stationReady,
   kaijuTargetColor,
+  nextKaijuObjective,
   hitKaijuTarget,
 } from '../kaiju-simulation.js';
 import { createHeroAbilityVisuals } from '../hero-ability-visuals.js';
@@ -246,4 +247,19 @@ test('Rancor gate and Gorog winch turn blue only after their specific attack rec
     s.recoveryFrom = attack;
     assert.equal(kaijuTargetColor(s, t), '#69dfff');
   }
+});
+
+test('guidance selects a ready nearest counter, follows ordered/paired rules and switches to the actual weak point', () => {
+  const s = createKaiju({ beast: 'geonosian-queen', difficulty: 'training' });
+  beginKaiju(s);
+  s.transition = 0;
+  s.recovery = 10;
+  s.recoveryFrom = 'royal-screech';
+  const t = s.targets[2];
+  Object.assign(s.player, { x: t.x, z: t.z });
+  assert.equal(nextKaijuObjective(s).id, t.id);
+  t.done = true;
+  assert.notEqual(nextKaijuObjective(s).id, t.id);
+  s.completed = currentPhase(s).count;
+  assert.equal(nextKaijuObjective(s).id, 'weak');
 });

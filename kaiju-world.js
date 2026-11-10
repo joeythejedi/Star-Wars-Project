@@ -31,6 +31,7 @@ import {
   weakPoint,
   vulnerable,
   targetReady,
+  nextKaijuObjective,
   kaijuTargetColor,
 } from './kaiju-simulation.js';
 import { poseCharacterDance, clearCharacterDance } from './character-dances.js';
@@ -801,6 +802,7 @@ export function createKaijuWorld(canvas, state) {
         }
       }
     }
+    const nextObjective = nextKaijuObjective(state);
     propMeshes.forEach((p, i) => {
       const t = state.targets[i];
       p.group.visible =
@@ -830,9 +832,13 @@ export function createKaijuWorld(canvas, state) {
       p.diamond.position.y =
         (t.attached ? 3 : p.group.userData.stationTop || t.y + 2) +
         Math.sin(state.time * 2 + i) * 0.15;
+      const primary = t.id === nextObjective?.id;
+      p.diamond.material.transparent = true;
+      p.diamond.material.opacity = primary ? 1 : 0.5;
+      p.diamond.scale.setScalar(primary ? 1.25 : 0.8);
       p.diamond.material.color.set(kaijuTargetColor(state, t));
       p.halo.material.color.set(kaijuTargetColor(state, t));
-      p.halo.material.opacity = t.armed ? 0.9 : 0.55;
+      p.halo.material.opacity = primary ? 0.85 : 0.3;
     });
     const weak = weakPoint(state);
     targetMesh.visible = weakHalo.visible = vulnerable(state);

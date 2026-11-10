@@ -1251,3 +1251,15 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   });
   return true;
 }
+
+export function nextKaijuObjective(s) {
+  if (vulnerable(s)) return weakPoint(s);
+  let remaining = s.targets.filter((t) => !t.done);
+  const mechanic = currentPhase(s).mechanic;
+  if (['rune', 'bell'].includes(mechanic)) return remaining[0] || null;
+  if (mechanic === 'circuit' && s.powerLink)
+    remaining = remaining.filter((t) => !t.armed && expansionInteractionReady(s, t));
+  const ready = remaining.filter((t) => stationReady(s, t) || targetReady(s, t));
+  const candidates = ready.length ? ready : remaining;
+  return [...candidates].sort((a, b) => distance(a, s.player) - distance(b, s.player))[0] || null;
+}

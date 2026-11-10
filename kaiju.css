@@ -508,3 +508,13 @@ header > div {
   background: #092633f5;
   font-weight: 700;
 }
+
+.world-label.primary-objective {
+  font-size: 0.72rem;
+  border-width: 2px;
+  box-shadow: 0 0 8px #69dfff55;
+  opacity: 1;
+}
+.world-label.secondary-objective {
+  opacity: 0.66;
+}

@@ -1,3 +1,4 @@
+import { nextKaijuObjective } from './kaiju-simulation.js';
 import { readBattlePreferences, saveBattlePreferences } from './battle-preferences.js';
 import { abilityReadout } from './ability-readout.js';
 import { heroControlHints } from './hero-control-hints.js';
@@ -466,18 +467,7 @@ function hud() {
     audio.handoff();
     clearInput();
   }
-  const next = s.targets
-    .filter(
-      (t) =>
-        !t.done &&
-        (p.mechanic !== 'circuit' || (!t.armed && expansionInteractionReady(s, t))) &&
-        (!['rune', 'bell'].includes(p.mechanic) || t === s.targets.find((n) => !n.done))
-    )
-    .sort(
-      (a, b) =>
-        Math.hypot(a.x - s.player.x, a.z - s.player.z) -
-        Math.hypot(b.x - s.player.x, b.z - s.player.z)
-    )[0];
+  const next = nextKaijuObjective(s);
   const occupiedLabels = [];
   const reservedLabels = [
     ...document.querySelectorAll(
@@ -496,10 +486,12 @@ function hud() {
     // Keep a clamped bearing label even when the nearest required counter is outside the view.
     const visible =
       !t.done &&
-      (p.mechanic !== 'parry' || id === 'weak' || t === next) &&
+      (p.mechanic !== 'parry' || id === 'weak' || t.id === next?.id) &&
       (id !== 'weak' || vulnerable(s)) &&
-      (projected.visible || t === next);
+      (projected.visible || t.id === next?.id);
     el.hidden = !visible;
+    el.classList.toggle('primary-objective', id === next?.id);
+    el.classList.toggle('secondary-objective', id !== next?.id);
     if (visible) {
       const bearing = objectiveBearing(projected, { width: innerWidth, height: innerHeight });
       el.classList.toggle('edge-bearing', bearing.edge);
