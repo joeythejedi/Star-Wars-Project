@@ -2,7 +2,7 @@ import { readBattlePreferences, saveBattlePreferences } from './battle-preferenc
 import { abilityReadout } from './ability-readout.js';
 import { heroControlHints } from './hero-control-hints.js';
 import { observeCombatSoundSettings } from './combat-sound-settings.js';
-import { placeWorldLabel } from './hud-layout.js';
+import { placeWorldLabel, objectiveBearing } from './hud-layout.js';
 import { shipReturnURL } from './ship-return.js';
 import { kaijuAttackReadout } from './kaiju-threats.js';
 import { createVoiceAudio } from './voice-audio.js';
@@ -501,14 +501,16 @@ function hud() {
       (projected.visible || t === next);
     el.hidden = !visible;
     if (visible) {
-      el.textContent = `${projected.behind ? 'BEHIND YOU · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
+      const bearing = objectiveBearing(projected, { width: innerWidth, height: innerHeight });
+      el.classList.toggle('edge-bearing', bearing.edge);
+      el.textContent = `${bearing.edge ? bearing.arrow + ' ' + (projected.behind ? 'BEHIND YOU' : 'OFFSCREEN') + ' · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
       if (id !== 'weak') {
         const ready = stationReady(s, t) || targetReady(s, t);
         el.textContent = `${ready ? 'READY' : 'WAIT'} · ${el.textContent}`;
         el.style.borderColor = kaijuTargetColor(s, t);
       }
       const placement = placeWorldLabel(
-        projected,
+        bearing,
         { width: el.offsetWidth, height: el.offsetHeight },
         { width: innerWidth, height: innerHeight },
         reservedLabels,

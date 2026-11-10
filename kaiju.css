@@ -502,3 +502,9 @@ header > div {
   align-items: center;
   gap: 10px;
 }
+
+.world-label.edge-bearing {
+  border-width: 2px;
+  background: #092633f5;
+  font-weight: 700;
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rectanglesOverlap, placeWorldLabel } from '../hud-layout.js';
+import { rectanglesOverlap, placeWorldLabel, objectiveBearing } from '../hud-layout.js';
 test('world labels avoid instructions, warnings and one another at laptop sizes', () => {
   for (const [width, height] of [
     [1280, 720],
@@ -31,4 +31,16 @@ test('world labels avoid instructions, warnings and one another at laptop sizes'
       occupied.push(p);
     }
   }
+});
+
+test('behind and offscreen objectives use an edge bearing instead of a label over the monster', () => {
+  const viewport = { width: 1366, height: 768 };
+  const behind = objectiveBearing({ x: 683, y: 300, behind: true, bearing: Math.PI }, viewport);
+  assert.equal(behind.arrow, '↓');
+  assert(behind.y > 550);
+  const right = objectiveBearing({ x: 1600, y: 350, behind: false }, viewport);
+  assert.equal(right.arrow, '→');
+  assert(right.x > 1300);
+  const normal = objectiveBearing({ x: 600, y: 300, behind: false }, viewport);
+  assert.equal(normal.edge, false);
 });

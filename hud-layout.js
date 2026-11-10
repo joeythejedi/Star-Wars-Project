@@ -39,3 +39,39 @@ export function placeWorldLabel(point, size, viewport, reserved = [], occupied =
       )[0] || null
   );
 }
+
+export function objectiveBearing(projected, viewport) {
+  const offscreen =
+    projected.behind ||
+    projected.x < 12 ||
+    projected.x > viewport.width - 12 ||
+    projected.y < 140 ||
+    projected.y > viewport.height - 200;
+  if (!offscreen) return { ...projected, arrow: '', edge: false };
+  let dx, dy;
+  if (projected.behind) {
+    dx = Math.sin(projected.bearing ?? Math.PI);
+    dy = -Math.cos(projected.bearing ?? Math.PI);
+  } else {
+    dx = projected.x - viewport.width / 2;
+    dy = projected.y - viewport.height / 2;
+  }
+  if (Math.hypot(dx, dy) < 0.001) dy = 1;
+  const angle = Math.atan2(dx, -dy),
+    arrow = ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][
+      (Math.round(angle / (Math.PI / 4)) + 8) % 8
+    ];
+  const halfWidth = viewport.width / 2 - 28,
+    halfHeight = (viewport.height - 200 - 150) / 2;
+  const factor = Math.min(
+    halfWidth / Math.max(0.0001, Math.abs(dx)),
+    Math.max(12, halfHeight) / Math.max(0.0001, Math.abs(dy))
+  );
+  return {
+    x: viewport.width / 2 + dx * factor,
+    y: (150 + viewport.height - 200) / 2 + dy * factor,
+    arrow,
+    edge: true,
+    behind: projected.behind,
+  };
+}

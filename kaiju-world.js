@@ -1040,6 +1040,12 @@ export function createKaijuWorld(canvas, state) {
         x: ((v.x + 1) / 2) * innerWidth,
         y: ((1 - v.y) / 2) * innerHeight,
         visible: !behind && v.z < 1 && v.z > -1,
+        bearing: Math.atan2(
+          (point.x - state.player.x) * Math.cos(viewYaw) -
+            (point.z - state.player.z) * Math.sin(viewYaw),
+          -(point.x - state.player.x) * Math.sin(viewYaw) -
+            (point.z - state.player.z) * Math.cos(viewYaw)
+        ),
         behind,
       };
     },
