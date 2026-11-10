@@ -67,7 +67,7 @@ export function createHeroAbilityVisuals(scene) {
       if (disposed) return;
       root.visible = !!visual && visual.elapsed < visual.duration;
       if (!root.visible) return;
-      if (visual.projectileOwned) {
+      if (visual.projectileOwned || (visual.hero === 'tambor' && visual.protection === false)) {
         root.visible = false;
         return;
       }
@@ -81,7 +81,7 @@ export function createHeroAbilityVisuals(scene) {
         kind = spec.kind;
       root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
       energy.color.set(p.color || '#a5dfff');
-      energy.opacity = 0.6 * fade;
+      energy.opacity = (visual.healing === false ? 0.12 : 0.6) * fade;
       coreMat.opacity = 0.6 * fade;
       dustMat.opacity = 0.45 * fade;
       dustMat.color.set(kind === 'jet' ? '#ffc467' : '#b9a68c');
@@ -95,11 +95,12 @@ export function createHeroAbilityVisuals(scene) {
       const storm = ['storm', 'ion', 'snare'].includes(kind) && !directed,
         shield = ['shield', 'heal'].includes(kind),
         projectile = ['rocket', 'grenade', 'hat', 'saber', 'shot'].includes(kind);
-      dome.visible = shield;
+      const healingPaused = kind === 'heal' && visual.healing === false;
+      dome.visible = shield && !healingPaused;
       dome.scale.setScalar(spec.radius || 2.5);
       dome.material.color.set(kind === 'heal' ? '#a4f4a3' : p.color || '#8cdbff');
       dome.material.opacity = 0.15 * fade;
-      core.visible = !projectile;
+      core.visible = !projectile && !healingPaused;
       core.position.set(0, 1.1, 0);
       if (mark) core.position.set(tx, ty, tz);
       core.scale.setScalar((storm ? 1.1 : 0.5) + Math.sin(time * 9) * 0.1);
@@ -111,7 +112,7 @@ export function createHeroAbilityVisuals(scene) {
         ring.rotation.z = time * (i % 2 ? 1 : -1);
       });
       particles.forEach((m, i) => {
-        m.visible = !projectile && !directed && !mark;
+        m.visible = !projectile && !directed && !mark && !healingPaused;
         const angle = i * 2.4 + time * (storm ? 3 : 1.4),
           r = radius * (0.25 + (i % 7) / 10) * burst;
         m.position.set(

@@ -151,6 +151,12 @@ export function createCloneWarsAbilities(api) {
       }
       strikes = strikes.filter((s) => s.time > 0);
     },
+    presentation: () =>
+      buff
+        ? { hero: buff.id, remaining: buff.time }
+        : field
+          ? { hero: field.id, remaining: field.time, origin: field.origin }
+          : reinforcement.presentation(),
     snapshot: () => ({
       buff: buff ? { ...buff } : null,
       field: field ? { id: field.id, time: field.time } : null,

@@ -1,3 +1,4 @@
+import { syncAbilityFeedback } from './hero-ability-feedback.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
 import { heroes } from './frontlines-heroes.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -145,6 +146,14 @@ export function updateKaijuHero(s, health, dt, input, api) {
       s.abilityVisual.origin = { x: s.player.x, y: s.player.y, z: s.player.z };
   }
   const a = s.heroAbility;
+  s.abilityFeedback = syncAbilityFeedback(s.abilityVisual, {
+    position: s.player,
+    active: a,
+    hp: health.hp,
+    maxHp: 180,
+    moving: !!(input.x || input.z),
+    working: !!input.interact,
+  });
   if (!a || a.phase !== s.phase) {
     s.heroAbility = null;
     return;

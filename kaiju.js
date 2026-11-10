@@ -371,6 +371,12 @@ function hud() {
         : member.energy < technique.cost
           ? 'LOW ENERGY'
           : 'READY';
+    if (
+      role === p.role &&
+      s.abilityFeedback &&
+      s.abilityVisual?.elapsed < s.abilityVisual?.duration
+    )
+      $(`ability-state-${role}`).textContent = s.abilityFeedback;
     $(`ability-progress-${role}`).value = Math.min(
       1,
       1 - member.cooldown / technique.cooldown,

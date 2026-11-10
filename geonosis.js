@@ -1,3 +1,4 @@
+import { syncAbilityFeedback } from './hero-ability-feedback.js';
 import { hasGuardSaber } from './hero-guard.js';
 import { shipReturnURL } from './ship-return.js';
 import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
@@ -326,6 +327,13 @@ function boot({
   const voices = createVoiceAudio({ hero, onSettings: () => pause() });
   const sceneVoices = createSceneVoices(voices);
   const signatureVisuals = createHeroAbilityVisuals(scene);
+  const abilityFeedbackLabel = document.createElement('p');
+  abilityFeedbackLabel.id = 'ability-feedback';
+  abilityFeedbackLabel.setAttribute('role', 'status');
+  abilityFeedbackLabel.style.cssText =
+    'margin:8px 0 0;color:#b9efce;font-size:11px;line-height:1.4';
+  abilityFeedbackLabel.hidden = true;
+  $('ability-readout').after(abilityFeedbackLabel);
   let signatureEvent = null;
   const rivalSignature = createHeroAbilityVisuals(scene);
   addEventListener('pagehide', () => rivalSignature.dispose(), { once: true });
@@ -5022,6 +5030,17 @@ function boot({
       )
         signatureEvent.origin.copy(actor.root.position);
     }
+    const feedback = syncAbilityFeedback(signatureEvent, {
+      position: actor.root.position,
+      active: cloneWarsAbilities.presentation(),
+      hp,
+      maxHp,
+      moving: ['KeyW', 'KeyA', 'KeyS', 'KeyD'].some((key) => keys.has(key)),
+      working: keys.has('KeyF'),
+    });
+    abilityFeedbackLabel.hidden =
+      !feedback || state !== 'playing' || signatureEvent.elapsed >= signatureEvent.duration;
+    abilityFeedbackLabel.textContent = feedback;
     signatureVisuals.update(signatureEvent);
     const cast = effects.find(
       (e) => e.duelWindup && e.windupCaster?.castTime > 0 && !e.windupCaster.dead
