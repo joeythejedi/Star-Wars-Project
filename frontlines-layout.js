@@ -1,3 +1,4 @@
+import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
 import { archiveRoute } from './archive-routes.js';
 import { cloneWarsLayouts } from './clone-wars-roster.js';
 import { fortressLayout } from './vader-content.js';
@@ -576,8 +577,11 @@ export function createLayout(id, variant = 0, chapter = '') {
 const params = new URLSearchParams(location.search);
 const free = params.has('practiceChapter') || !params.has('chapter');
 const seed = Number(params.get('seed'));
-export const layout = createLayout(
-  currentPlanet.id,
-  free && Number.isSafeInteger(seed) && seed > 0 ? seed : 0,
-  params.get('chapter') || params.get('practiceChapter') || ''
-);
+export const layout =
+  params.get('arena') === '1'
+    ? createSurvivalArenaLayout(currentPlanet.id)
+    : createLayout(
+        currentPlanet.id,
+        free && Number.isSafeInteger(seed) && seed > 0 ? seed : 0,
+        params.get('chapter') || params.get('practiceChapter') || ''
+      );

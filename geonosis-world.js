@@ -1,3 +1,4 @@
+import { buildSurvivalArenaWorld } from './survival-arena-world.js';
 import { buildCloneWarsWorld } from './clone-wars-worlds.js';
 import { buildVaderFortress } from './vader-world.js';
 import { buildHuntersWitchesWorld } from './hunters-witches-worlds.js';
@@ -196,9 +197,11 @@ export function createWorld(canvas) {
     ),
     dark = material('#393b38');
   const customIdentity =
-    buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
-    buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
-    buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
+    new URLSearchParams(location.search).get('arena') === '1'
+      ? buildSurvivalArenaWorld(scene, currentPlanet)
+      : buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
+        buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
+        buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
   const identity =
     customIdentity ||
     (currentPlanet.id === 'jedi-temple'
@@ -601,7 +604,11 @@ export function createWorld(canvas) {
   const ship = new THREE.Group();
   scene.add(ship);
   ship.position.set(layout.exit[0], 0, layout.exit[1]);
-  if (currentPlanet.id === 'geonosis-foundry') ship.visible = false;
+  if (
+    currentPlanet.id === 'geonosis-foundry' ||
+    new URLSearchParams(location.search).get('arena') === '1'
+  )
+    ship.visible = false;
   const white = material('#d2d1bc'),
     red = material('#8a3d32');
   box(ship, white, [4, 2.2, 10], [0, 3.5, 0]);
@@ -653,6 +660,13 @@ export function createWorld(canvas) {
   dust.visible = currentPlanet.biome !== 'ocean';
   scene.add(dust);
   if (!identity && !expandedIdentity) dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
+  if (new URLSearchParams(location.search).get('arena') === '1') {
+    for (let i = obstacles.length - 1; i >= 0; i--)
+      if (obstacles[i].relay || obstacles[i].uplink) obstacles.splice(i, 1);
+    relays.forEach((r) => (r.group.visible = false));
+    uplink.visible = false;
+    extraction.visible = false;
+  }
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;

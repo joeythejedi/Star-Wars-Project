@@ -1,0 +1,29 @@
+# Arena survival
+
+Walk to the Arena station on the ship's rear port side, press F, then configure the run. It is also available through Esc → Arena setup. Pick any of the forty heroes, one of eight arenas (or random), and Easy, Medium, Hard or Nightmare. Arena uses the regular third-person controls, personal abilities, guard rules and traversal. Esc pauses and opens audio/display settings; P finds nearby safe ground.
+
+The arenas have dedicated combat layouts and stadium scenery: Geonosis execution grounds, Christophsis crystal streets, Ryloth canyon proving ground, Anaxes foundry yard, Mandalore combat dome, Dantooine windbreak outpost, Geonosian spire court and Felucian fungal clearing. The centre remains open for giants, while low cover and side lanes support infantry combat. Story map IDs/layouts are unchanged.
+
+## Waves and upgrades
+
+The opening waves introduce ordinary infantry. Rivals enter the wave pool from wave four and land-based Kaiju from wave six. Later rounds combine troops, rival heroes and up to three giants. All forty rival heroes and the infantry variant roster are available; twenty-two land-compatible Kaiju use their existing three-stage attack choreography. Giant stages change at two-thirds and one-third health. Arena giants take direct damage: the apparatus/counter objectives remain in Kaiju Clash. Aquatic/void encounters stay in Kaiju Clash rather than appearing on dry stadium floors.
+
+Incoming units have a two-second warning. Wave populations are bounded; enemy health continues increasing, while damage and spawn cadence have limits. New waves begin with a short countdown.
+
+After each cleared wave, combat stops and up to six upgrade cards appear. Choose **one** of eighteen upgrade types. Options include +5% damage, +30 maximum HP, modest armour/speed/energy/cooldown/reload changes, temporary opening shields, finishing damage and recovery supplies. Permanent bonuses have stack caps. Clearing a wave restores a little health and energy, even if the chosen card is not medical.
+
+Upgrades belong to the current run. Defeat/retry starts a fresh build. Best cleared-wave records are saved per hero, map and difficulty in the current player's browser save slot. Reloading does not resume an unfinished Arena run. Arena does not award or spend campaign credits, alter story progress, or record story casualties. Difficulty is selected before a run; changing it requires a new run so records remain comparable.
+
+## Implementation and review
+
+- `survival-arena-rules.js` owns bounded wave plans, upgrade offers/stack caps and isolated records.
+- `survival-arena-layouts.js` / `survival-arena-world.js` own the eight dedicated layouts and stadium architecture.
+- `survival-arena-director.js` owns countdowns, warned arrivals, wave completion and upgrade breaks.
+- `survival-arena-giant.js` adapts existing Kaiju simulation, animation, pooled attack effects and positional audio to regular combat.
+- `geonosis.js` supplies the existing combat/input/HUD callbacks; the story path is unchanged when `arena=1` is absent.
+
+Pure tests cover escalation, population/stack bounds, records, all arrival routes and all stadium builds. Browser review additionally exercises configuration, actual combat controls, reward choices, pause/retry and simultaneous Kaiju. Controlled progression fixtures are not a claim of an unassisted late-wave survival run.
+
+### Verification for this addition
+
+247 automated tests passed, including all eight layout arrival routes, capped upgrades, isolated records, character actions and giant contact damage. The syntax, formatting and presentation regression checks passed. Browser fixtures exercised Talzin's secondary/float jump, Plo's forward yellow lightning, Echo's four helpers and five-second expiry, paused settings, ship-to-Arena configuration, sixteen cleared waves with actual upgrade selections, defeat and native retry back to wave one, saved-record reload, and three simultaneous giants across all three attack stages. Progression used controlled enemy defeats; it was not an unaided sixteen-wave balance playthrough. The updated Plo/Echo voice banks also decoded successfully.

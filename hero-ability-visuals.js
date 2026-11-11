@@ -1,3 +1,4 @@
+import { createBadBatchVisuals } from './bad-batch-visuals.js';
 import { createAbilityShapes } from './hero-ability-shapes.js';
 import { buildHero } from './frontlines-models.js';
 import { animateActor } from './geonosis-actors.js';
@@ -109,6 +110,7 @@ export function createHeroAbilityVisuals(scene) {
     m.userData.noMoveCollision = true;
   });
   const families = createAbilityShapes(root);
+  const batch = createBadBatchVisuals(scene);
   let disposed = false,
     decoy = null;
   const replacedMaterials = new Set();
@@ -116,7 +118,12 @@ export function createHeroAbilityVisuals(scene) {
   return {
     update(visual) {
       if (disposed) return;
+      batch.update(visual);
       root.visible = !!visual && visual.elapsed < visual.duration;
+      if (visual?.hero === 'echo') {
+        root.visible = false;
+        return;
+      }
       if (!root.visible) return;
       families.hide();
       if (decoy) decoy.root.visible = false;
@@ -145,7 +152,7 @@ export function createHeroAbilityVisuals(scene) {
       const spec = visual.passive
           ? { kind: 'heal', radius: 1.2 }
           : heroAbilitySpecs[visual.hero] || { kind: 'wave' },
-        p = heroes[visual.hero];
+        p = visual.hero === 'plo' ? { ...heroes.plo, color: '#ffe26b' } : heroes[visual.hero];
       const time = visual.elapsed,
         progress = Math.min(1, time / visual.duration),
         fade = Math.min(1, (1 - progress) * 4),
@@ -356,6 +363,7 @@ export function createHeroAbilityVisuals(scene) {
     },
     dispose() {
       disposed = true;
+      batch.dispose();
       scene.remove(root);
       const geos = new Set(),
         mats = new Set();

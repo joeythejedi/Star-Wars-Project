@@ -14,7 +14,7 @@ export const duelSignatures = {
   sidious: ['spin', 8, 8],
   grievous: ['spin', 6, 5],
   rex: ['grenade', 24, 4],
-  plo: ['ward', 8, 5],
+  plo: ['lightning', 18, 3],
   padme: ['stungrenade', 24, 4],
   ventress: ['dash', 14, 3],
   savage: ['slam', 6, 5],
@@ -40,7 +40,7 @@ export const duelSignatures = {
   gallia: ['crosswind', 11, 4],
   saesee: ['premonition', 20, 3],
   wolffe: ['designation', 24, 3],
-  echo: ['ion', 18, 3],
+  echo: ['badbatch', 24, 5],
   krell: ['slam', 6, 5],
   hondo: ['volley', 20, 3],
   bossk: ['pursuit', 24, 3],
@@ -382,9 +382,12 @@ export function stepDuel(enemy, dt, api) {
       api.beam?.(
         position.clone().add(api.vector(0, 1.5, 0)),
         target.clone().add(api.vector(0, 1.2, 0)),
-        profile.color
+        enemy.duelHero === 'plo' ? '#ffe26b' : profile.color
       );
-    if (kind === 'weaponswap') {
+    if (kind === 'badbatch') {
+      api.spawnBatch?.(position);
+      api.notice('ECHO · BAD BATCH COVERING FIRE · FIVE SECONDS');
+    } else if (kind === 'weaponswap') {
       setVizslaWeapon(enemy, !enemy.blasterMode);
       enemy.duelMelee = !enemy.blasterMode;
       api.notice(enemy.blasterMode ? 'VIZSLA · BLASTER DRAWN' : 'VIZSLA · DARKSABER DRAWN');

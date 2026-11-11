@@ -2,6 +2,12 @@
 
 A laptop-first Star Wars action game centred on the Clone Wars, with forty heroes, 160 main story missions and 52 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
+## Arena survival
+
+Walk to the Arena station on the rear port side of either ship, or press Esc and choose Arena setup. Pick any hero, one of eight dedicated stadiums, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of up to six capped run upgrades between rounds. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
+
+Audio, graphics and combat-effects controls are now inside the pause menu. Talzin channels weak green lightning with right click and floats after her second jump; Plo Koon uses yellow Force Judgment, and Echo calls the Bad Batch for five seconds.
+
 ## Character preparations and victory dances
 
 All forty characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all eighty routines](docs/character-performances.md).
@@ -38,7 +44,7 @@ The two fleet chapters are appended as archive epilogues, preserving all existin
 
 ## Fleet command
 
-The game opens directly aboard the 3D **Venator Dawnwatch**, with Yoda leading the first story chapter. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station. **Escape** returns from a panel to the deck. On a fresh visit, Players & saves lets you continue your player or create another player without overwriting existing progress. There is no starting character selector.
+The game opens directly aboard the 3D **Venator Dawnwatch**, with Yoda leading the first story chapter. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station. **Escape** opens the controls/audio menu, or returns from a panel to the deck. On a fresh visit, Players & saves lets you continue your player or create another player without overwriting existing progress. There is no starting character selector.
 
 - **Next mission:** continue the ship’s fixed story. The Venator and dreadnought each have twenty chapters, one per side’s playable character. Each route keeps its own progress and difficulty. The dark route explicitly separates Plagueis’s What If prologue and Jango’s pre-war contract from the Clone Wars. Story difficulty can be changed between deployments or from the mission pause menu; deployment goes straight into the mission introduction.
 - **Upgrade:** spend earned fleet credits on three ranks each of field conditioning (+12% health), weapon calibration (+8% damage) and ability drills (8% shorter cooldown). New players start with zero credits. Story victories award 120; Freeplay victories award 35. Existing character-story saves remain independent.

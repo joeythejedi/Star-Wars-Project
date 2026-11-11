@@ -1,3 +1,10 @@
+import { spaceArenaGiants } from './survival-arena-spacing.js';
+import { dressBadBatchMember } from './bad-batch-members.js';
+import { animateSurvivalArenaWorld } from './survival-arena-world.js';
+import { createSurvivalArena } from './survival-arena-director.js';
+import { createArenaGiant } from './survival-arena-giant.js';
+import { kaijus } from './kaiju-content.js';
+import { updatePauseSettings } from './pause-settings.js';
 import { animateCharacterFace } from './character-face.js';
 import { missionVoiceContext } from './voice-mission-context.js';
 import { createWorldFoley } from './world-foley.js';
@@ -148,7 +155,22 @@ const canvas = $('battlefield');
 const shipParams = new URLSearchParams(location.search);
 const hubSide = ['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null;
 const bossBattle = readBossBattle(shipParams);
-const shipBonuses = bossBattle ? { health: 1, damage: 1, cooldown: 1 } : fleetBonuses();
+const arenaMode = shipParams.get('arena') === '1';
+if (arenaMode) document.body.classList.add('arena-mode');
+const arenaMission = () => ({
+  mode: 'elimination',
+  arena: true,
+  title: 'Arena',
+  label: 'Survive the wave',
+  verb: 'Survive',
+  foes: ['droid'],
+  count: 0,
+  waves: 0,
+  deadline: 0,
+  seconds: 0,
+});
+const shipBonuses =
+  bossBattle || arenaMode ? { health: 1, damage: 1, cooldown: 1 } : fleetBonuses();
 if (bossBattle) document.body.classList.add('boss-battle');
 const fleetDeployment = fleetMissionContext();
 $('hero-roster').innerHTML = Object.entries(heroes)
@@ -240,7 +262,13 @@ function boot({
         damage: damageEnemy,
       })
     : null;
-  const worldFeatures = createWorldFeatures(scene, currentPlanet, terrain, obstacles, gates);
+  const worldFeatures = createWorldFeatures(
+    scene,
+    arenaMode ? { ...currentPlanet, id: 'arena' } : currentPlanet,
+    terrain,
+    obstacles,
+    gates
+  );
   tacticalMap.setLandmarks(worldFeatures.features);
   const keys = new Set(),
     enemies = [],
@@ -394,9 +422,9 @@ function boot({
   pauseDifficulty.innerHTML = $('combat-difficulty').innerHTML;
   pauseDifficulty.value = difficulty.id;
   $('pause-difficulty-label').hidden = $('pause-difficulty-note').hidden =
-    !!bossBattle || !!tutorialLesson;
+    !!bossBattle || !!tutorialLesson || arenaMode;
   pauseDifficulty.onchange = () => {
-    if (state !== 'paused' || bossBattle || tutorialLesson) return;
+    if (state !== 'paused' || bossBattle || tutorialLesson || arenaMode) return;
     const next = getBattleDifficulty(pauseDifficulty.value);
     const legacy = { easy: 'story', medium: 'standard', hard: 'master', nightmare: 'nightmare' }[
       next.id
@@ -436,13 +464,15 @@ function boot({
     count: tutorialLesson.foes.length,
     deadline: 0,
   });
-  let mission = bossBattle
-      ? bossMission(bossBattle)
-      : tutorialLesson
-        ? tutorialMission()
-        : storyDeployment
-          ? { ...storyDeployment }
-          : operation(currentPlanet, hero),
+  let mission = arenaMode
+      ? arenaMission()
+      : bossBattle
+        ? bossMission(bossBattle)
+        : tutorialLesson
+          ? tutorialMission()
+          : storyDeployment
+            ? { ...storyDeployment }
+            : operation(currentPlanet, hero),
     jumps = 0;
   actor.flipElapsed = null;
   actor.flipPivot.rotation.x = 0;
@@ -524,6 +554,24 @@ function boot({
   }
   let nextObjective = null;
   function updateMarkers() {
+    if (arenaMode) {
+      markers.forEach((m) => (m.hidden = true));
+      const target = enemies
+        .filter((e) => !e.dead)
+        .sort(
+          (a, b) =>
+            a.root.position.distanceTo(actor.root.position) -
+            b.root.position.distanceTo(actor.root.position)
+        )[0];
+      nextObjective = target
+        ? {
+            position: target.root.position,
+            name: target.name || enemyNames[target.variant || target.kind] || 'HOSTILE',
+            height: target.arenaGiant ? target.arenaGiant.state.beast.height : 3,
+          }
+        : null;
+      return;
+    }
     if (bossBattle) {
       markers.forEach((m) => (m.hidden = true));
       const opponent = enemies.find((e) => !e.dead);
@@ -646,6 +694,7 @@ function boot({
     ...(squadOperation?.meshes || []),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
+  if (arenaMode) ambient.civilians.forEach((c) => (c.root.visible = false));
   const aftermath = createBattlefieldAftermath(scene, terrain);
   const arrivalScene = createMissionArrival(scene, camera, currentPlanet, layout, {
     camera: (target, desired) => constrainCamera(target, desired, staticMeshes(), raycaster),
@@ -797,48 +846,56 @@ function boot({
       combatNotice('HOSTILE ARRIVAL · AMBER SIGNAL');
     },
   });
-  const frontier = createFrontierBattlefield(scene, currentPlanet, layout, obstacles, relays, {
-    safe: (x, z) => !blocked(x, z, 0.8) && terrain.floorAt(x, z, 0.8) !== null,
-    player: () => actor.root.position,
-    enemies: () => enemies,
-    damage: damageEnemy,
-    destroyed(prop) {
-      aftermath.destroyed(prop);
-      ambient.noise(prop.position, prop.type === 'barrel' ? 35 : 15);
-    },
-    fire: fireBolt,
-    harm,
-    pulse,
-    notice: combatNotice,
-    liftArrived(lift, height) {
-      if (squad.order !== 'follow') return;
-      const platform = frontier.platforms.find(
-        (p) => p.height === height && Math.hypot(p.x - lift.position.x, p.z - lift.position.z) < 15
-      );
-      for (const [i, unit] of squad.members.entries())
-        if (
-          !unit.down &&
-          Math.hypot(
-            unit.root.position.x - lift.position.x,
-            unit.root.position.z - lift.position.z
-          ) < 10
-        ) {
-          const x = platform ? platform.x + (i - 1) * 3 : lift.position.x + (i - 1) * 1.2,
-            z = platform ? platform.z + 3 : lift.position.z;
-          if (!blocked(x, z, 0.5, height)) unit.root.position.set(x, height, z);
-        }
-    },
-    ride(x, y, z) {
-      actor.root.position.set(x, y, z);
-      velocityY = 0;
-    },
-    routes: () => {
-      navigator.clear();
-      tacticalMap.refresh();
-    },
-    challenge: beginFieldChallenge,
-    reinforcements: (won) => reinforcements.challenge(won),
-  });
+  const frontier = createFrontierBattlefield(
+    scene,
+    arenaMode ? { ...currentPlanet, id: 'arena' } : currentPlanet,
+    layout,
+    obstacles,
+    relays,
+    {
+      safe: (x, z) => !blocked(x, z, 0.8) && terrain.floorAt(x, z, 0.8) !== null,
+      player: () => actor.root.position,
+      enemies: () => enemies,
+      damage: damageEnemy,
+      destroyed(prop) {
+        aftermath.destroyed(prop);
+        ambient.noise(prop.position, prop.type === 'barrel' ? 35 : 15);
+      },
+      fire: fireBolt,
+      harm,
+      pulse,
+      notice: combatNotice,
+      liftArrived(lift, height) {
+        if (squad.order !== 'follow') return;
+        const platform = frontier.platforms.find(
+          (p) =>
+            p.height === height && Math.hypot(p.x - lift.position.x, p.z - lift.position.z) < 15
+        );
+        for (const [i, unit] of squad.members.entries())
+          if (
+            !unit.down &&
+            Math.hypot(
+              unit.root.position.x - lift.position.x,
+              unit.root.position.z - lift.position.z
+            ) < 10
+          ) {
+            const x = platform ? platform.x + (i - 1) * 3 : lift.position.x + (i - 1) * 1.2,
+              z = platform ? platform.z + 3 : lift.position.z;
+            if (!blocked(x, z, 0.5, height)) unit.root.position.set(x, height, z);
+          }
+      },
+      ride(x, y, z) {
+        actor.root.position.set(x, y, z);
+        velocityY = 0;
+      },
+      routes: () => {
+        navigator.clear();
+        tacticalMap.refresh();
+      },
+      challenge: beginFieldChallenge,
+      reinforcements: (won) => reinforcements.challenge(won),
+    }
+  );
   const battleAtmosphere = createBattleAtmosphere(scene, currentPlanet.id);
   const foundry = createFoundryMission(
     scene,
@@ -962,41 +1019,46 @@ function boot({
       spawnDebris(point);
     },
   });
-  const squadOperation = createSquadOperation(scene, currentPlanet.id, layout, {
-    hero: () => hero,
-    player: () => actor.root.position,
-    excluded: () => !!tutorialLesson || !!mission.boss,
-    playing: () => state === 'playing',
-    difficulty: () => difficulty.id,
-    aimPoint,
-    damage: damageEnemy,
-    pulse,
-    trainSpeed: (speed) => frontier.setTrainSpeed(speed),
-    escortHealth: () => Math.round(180 * Math.sqrt(difficulty.health)),
-    specialist: (role) => squad.members.some((u) => !u.down && u.variant === role),
-    direction: (p, target) => navigator.direction(p, target),
-    move,
-    clear: clearShot,
-    arrival: freeArrival,
-    spawn,
-    enemies: () => enemies,
-    dispose: releaseActor,
-    enlist: (unit) => squad.enlist(unit),
-    squadLost: (id) => checkpoint?.squadLosses?.includes(id),
-    obstacle: (collider) => obstacles.push(collider),
-    routes: () => navigator.clear(),
-    notice: combatNotice,
-    text: missionText,
-    prompt: (text) => {
-      $('prompt').textContent = text;
-    },
-    radio: (text) => battleAtmosphere.radio('SQUAD CONTROL', text),
-    finish,
-    challenge: beginFieldChallenge,
-    checkpoint: () => {
-      checkpointDelay = 0.8;
-    },
-  });
+  const squadOperation = createSquadOperation(
+    scene,
+    arenaMode ? 'arena' : currentPlanet.id,
+    layout,
+    {
+      hero: () => hero,
+      player: () => actor.root.position,
+      excluded: () => !!tutorialLesson || !!mission.boss,
+      playing: () => state === 'playing',
+      difficulty: () => difficulty.id,
+      aimPoint,
+      damage: damageEnemy,
+      pulse,
+      trainSpeed: (speed) => frontier.setTrainSpeed(speed),
+      escortHealth: () => Math.round(180 * Math.sqrt(difficulty.health)),
+      specialist: (role) => squad.members.some((u) => !u.down && u.variant === role),
+      direction: (p, target) => navigator.direction(p, target),
+      move,
+      clear: clearShot,
+      arrival: freeArrival,
+      spawn,
+      enemies: () => enemies,
+      dispose: releaseActor,
+      enlist: (unit) => squad.enlist(unit),
+      squadLost: (id) => checkpoint?.squadLosses?.includes(id),
+      obstacle: (collider) => obstacles.push(collider),
+      routes: () => navigator.clear(),
+      notice: combatNotice,
+      text: missionText,
+      prompt: (text) => {
+        $('prompt').textContent = text;
+      },
+      radio: (text) => battleAtmosphere.radio('SQUAD CONTROL', text),
+      finish,
+      challenge: beginFieldChallenge,
+      checkpoint: () => {
+        checkpointDelay = 0.8;
+      },
+    }
+  );
   const tutorial = createTutorial({
     text: missionText,
     prompt: (text) => ($('prompt').textContent = text),
@@ -1082,6 +1144,7 @@ function boot({
     return false;
   }
   function releaseActor(unit) {
+    unit.arenaGiant?.dispose();
     unit.artDisposed = true;
     unit.authoredArt?.release();
     unit.skin?.skeleton.dispose();
@@ -1104,7 +1167,7 @@ function boot({
   }
   function clearTransient() {
     clearCharacterDance(actor);
-    for (const e of enemies) clearCharacterDance(e);
+    for (const e of enemies) if (!e.arenaGiant) clearCharacterDance(e);
     cloneWarsAbilities.reset();
     actor.chokeUntil = 0;
     roarTime = 0;
@@ -1162,13 +1225,15 @@ function boot({
     profile = heroes[hero];
     $('theatre-eyebrow').textContent =
       `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : hero === 'vader' ? 'IMPERIAL ARCHIVE' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
-    mission = bossBattle
-      ? bossMission(bossBattle)
-      : tutorialLesson
-        ? tutorialMission()
-        : storyDeployment
-          ? { ...storyDeployment }
-          : operation(currentPlanet, hero);
+    mission = arenaMode
+      ? arenaMission()
+      : bossBattle
+        ? bossMission(bossBattle)
+        : tutorialLesson
+          ? tutorialMission()
+          : storyDeployment
+            ? { ...storyDeployment }
+            : operation(currentPlanet, hero);
     relays.forEach((relay) => {
       relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
     });
@@ -1281,6 +1346,13 @@ function boot({
         .map((kind) => tips[kind] || '')
         .filter(Boolean)
         .join(' ')}`;
+    if (arenaMode) {
+      $('mission-title').textContent = 'Arena · endless survival';
+      $('mission-copy').textContent =
+        'Survive troops, rivals and Kaiju. Choose one of six run upgrades after each wave. Esc pauses. Story saves and credits are separate.';
+      $('deploy').textContent = `Enter Arena as ${profile.name} →`;
+      if (arenaRun) arenaRun.reapply();
+    }
   }
   let checkpoint = null,
     checkpointKey = '',
@@ -1311,7 +1383,7 @@ function boot({
   }
   function offerCheckpoint() {
     checkpoint =
-      tutorialLesson || mission.boss || storyError
+      arenaMode || tutorialLesson || mission.boss || storyError
         ? null
         : readBattleCheckpoint(checkpointContext(), frontier.props.length);
     $('resume-checkpoint').hidden = !checkpoint;
@@ -1330,6 +1402,7 @@ function boot({
     recordBattleSquadLoss(checkpointContext(), unit.squadId);
   }
   function saveCheckpoint() {
+    if (arenaMode) return false;
     if (
       tutorialLesson ||
       (sortie.active && !['operations', 'escape'].includes(sortie.phase)) ||
@@ -1569,7 +1642,7 @@ function boot({
       duelCountdown = performanceDurations.arrival;
     }
     const saved = fromCheckpoint === true ? checkpoint : null;
-    if (!saved && !bossBattle) {
+    if (!saved && !bossBattle && !arenaMode) {
       checkpoint = null;
       clearBattleCheckpoint(checkpointContext());
     }
@@ -1690,7 +1763,11 @@ function boot({
     reinforcements.reset(
       difficulty.id,
       mission.foes || currentPlanet.foes,
-      !tutorialLesson && !mission.boss && !foundry.enabled && !squadOperation.eligible(),
+      !arenaMode &&
+        !tutorialLesson &&
+        !mission.boss &&
+        !foundry.enabled &&
+        !squadOperation.eligible(),
       {
         mode: mission.mode,
         count: mission.count,
@@ -1698,7 +1775,7 @@ function boot({
         approach: !!storyChapter?.storyMain,
       }
     );
-    if (tutorialLesson || mission.boss) {
+    if (!arenaMode && (tutorialLesson || mission.boss)) {
       for (let i = 0; i < (mission.count ?? 6); i++) {
         const point = layout.encounters[(i * 3) % layout.encounters.length];
         spawn(
@@ -1756,7 +1833,7 @@ function boot({
     medicalPacks.reset();
     medicalCheckpointPending = false;
     if (saved) restoreCheckpoint(saved);
-    if (!saved && !bossBattle) {
+    if (!saved && !bossBattle && !arenaMode) {
       $('hud').hidden = true;
       sortie.openingVisible(false);
       arrivalScene.start({
@@ -1797,6 +1874,7 @@ function boot({
         `Round ${duelMatch.snapshot().scores.reduce((a, b) => a + b, 0) + 1} · ${mission.title}`;
       $('status').textContent = `${currentPlanet.name} · ${difficulty.name} · Prepare to duel`;
     }
+    if (arenaRun) arenaRun.reset();
     update(0);
   }
   function requestPointer() {
@@ -1825,6 +1903,10 @@ function boot({
     requestPointer();
   }
   function finish(won, reason) {
+    if (arenaRun && state === 'playing') {
+      const cleared = arenaRun.finish();
+      reason = `Arena ended · ${cleared} waves cleared · ${kills} enemies defeated. ${reason}`;
+    }
     if (state !== 'playing') return;
     if (bossBattle) {
       finishDuel(won, reason);
@@ -2000,6 +2082,14 @@ function boot({
       $('retry').textContent = 'Retry level';
       $('choose').textContent = 'Back to ship';
     }
+    if (arenaMode) {
+      $('result-label').textContent = 'ARENA / RUN COMPLETE';
+      $('result-title').textContent = `${arenaRun.cleared} waves cleared`;
+      $('result-copy').textContent =
+        `${reason} Your best run is saved. This run's upgrades reset on retry; story progress is unchanged.`;
+      $('retry').textContent = 'New Arena run →';
+      $('choose').textContent = 'Arena setup';
+    }
     if (won && !tutorialLesson) {
       squadOperation.celebrate();
       keys.clear();
@@ -2070,6 +2160,10 @@ function boot({
     location.href = tutorialURL(tutorialIndex + 1);
   };
   $('choose').onclick = () => {
+    if (arenaMode) {
+      location.href = 'arena.html';
+      return;
+    }
     if (bossBattle) {
       location.href = duelMenuURL();
       return;
@@ -2306,8 +2400,10 @@ function boot({
     );
   });
   function spawn(x, z, kind = 'droid') {
-    const enemy =
-      bossBattle && kind === `boss-duel-${bossBattle.enemy}`
+    const arenaHero = arenaMode && kind.startsWith('arena-hero-') ? kind.slice(11) : null;
+    const enemy = arenaHero
+      ? prepareDuel(createActor(arenaHero, scene), arenaHero)
+      : bossBattle && kind === `boss-duel-${bossBattle.enemy}`
         ? prepareDuel(createActor(bossBattle.enemy, scene), bossBattle.enemy)
         : createActor(kind, scene);
     // Reinforcement routes may overlap a theatre's cover. Find a free arrival point.
@@ -2330,7 +2426,7 @@ function boot({
           ([a, b]) => terrain.floorAt(a, b, 0.6) !== null && !blocked(a, b, 0.7)
         ) || layout.spawn;
     }
-    if (bossBattle && enemy.duelHero) {
+    if ((bossBattle || arenaMode) && enemy.duelHero) {
       [arrivalX, arrivalZ] = findDuelSpawn(
         actor.root.position,
         layout.heading,
@@ -2491,8 +2587,175 @@ function boot({
     },
     gunfire: (origin) => ambient.gunfire(origin),
   });
+  const arenaRun = arenaMode
+    ? createSurvivalArena({
+        allowed: (perk) => {
+          const base = heroes[hero];
+          if (perk.id === 'reload')
+            return (
+              hero === 'vizsla' ||
+              (!base.force && !base.melee && !['ichor', 'lightning'].includes(base.weapon))
+            );
+          if (perk.id === 'efficiency') return base.cost > 0;
+          return true;
+        },
+        rosters: {
+          troops: [
+            'droid',
+            'heavy',
+            'security',
+            'commando',
+            'droideka',
+            'spider',
+            'stap',
+            ...Object.entries(enemyVariants)
+              .filter(([id, v]) => !id.startsWith('boss-') && !v.hero && id !== 'fallen-anakin')
+              .map(([id]) => id),
+          ],
+          heroes: Object.keys(heroes),
+          kaijus: kaijus
+            .filter((b) => !['sarlacc', 'exogorth', 'colo', 'summa'].includes(b.id))
+            .map((b) => b.id),
+        },
+        player: () => actor.root.position,
+        time: () => elapsed,
+        kills: () => kills,
+        assertSession: assertPlayerSession,
+        key: () => `${hero}:${currentPlanet.id}:${difficulty.id}`,
+        living: () => enemies.filter((e) => !e.dead),
+        notice: combatNotice,
+        clearRound: () => {
+          clearTransient();
+          relays.forEach((r) => (r.group.visible = false));
+          uplink.visible = false;
+          extraction.visible = false;
+          ambient.civilians.forEach((c) => (c.root.visible = false));
+        },
+        recover: (health, power) => {
+          hp = Math.min(maxHp, hp + health);
+          energy = Math.min(100, energy + power);
+        },
+        apply: (b, prior, id) => {
+          const base = heroes[hero];
+          profile = {
+            ...base,
+            speed: base.speed * b.speed,
+            cost: base.cost * b.cost,
+            cooldown: base.cooldown * b.cooldown,
+            swing: base.swing * b.haste,
+            ...(base.fireInterval ? { fireInterval: base.fireInterval * b.haste } : {}),
+          };
+          if (id === 'reset') {
+            maxHp = Math.round(((base.health || 100) + heroLevel * 8) * difficulty.health);
+            hp = maxHp;
+          } else {
+            maxHp += b.health - prior.health;
+            hp = Math.min(maxHp, hp + b.health - prior.health);
+          }
+          if (id === 'recovery') hp = Math.min(maxHp, hp + 35);
+          if (id === 'reserve') energy = 100;
+          if (id === 'supplies') {
+            hp = Math.min(maxHp, hp + 18);
+            energy = Math.min(100, energy + 25);
+          }
+          $('health').max = maxHp;
+          $('pause-ability').textContent =
+            `${base.abilityDescription || base.ability} Arena cost: ${profile.cost.toFixed(1)} energy; cooldown ${profile.cooldown.toFixed(1)}s.`;
+        },
+        suspend: () => {
+          combatSound.play('order');
+          voices.emit('objective');
+          state = 'arena-upgrade';
+          keys.clear();
+          mouseDown = aiming = false;
+          document.exitPointerLock?.();
+        },
+        resume: () => {
+          state = 'playing';
+          previous = performance.now();
+          requestPointer();
+        },
+        arrival: (member) => {
+          const candidates = layout.encounters
+            .map(([x, z]) => new THREE.Vector3(x, 0, z))
+            .filter(
+              (p) =>
+                !blocked(p.x, p.z, 1) &&
+                terrain.floorAt(p.x, p.z, 1) !== null &&
+                p.distanceTo(actor.root.position) > 15
+            );
+          candidates.sort((a, b) => {
+            const separation = (p) =>
+              Math.min(
+                p.distanceTo(actor.root.position),
+                ...enemies.filter((e) => !e.dead).map((e) => p.distanceTo(e.root.position))
+              );
+            return separation(b) - separation(a);
+          });
+          return candidates[0] || freeArrival(new THREE.Vector3(0, 0, -30));
+        },
+        warn: (p) => {
+          pulse(p.clone().add(new THREE.Vector3(0, 0.1, 0)), '#e9bc79', 2);
+          combatNotice('ARENA · HOSTILE ARRIVAL IN TWO SECONDS');
+        },
+        spawn: (member, p, plan) => {
+          const e = spawn(
+            p.x,
+            p.z,
+            member.type === 'hero'
+              ? 'arena-hero-' + member.id
+              : member.type === 'kaiju'
+                ? 'heavy'
+                : member.id
+          );
+          if (member.type === 'kaiju') {
+            releaseActor(e);
+            const beast = kaijus.find((b) => b.id === member.id);
+            const giant = createArenaGiant(scene, beast, hero, p, {
+              camera,
+              player: () => ({
+                position: actor.root.position,
+                velocity: velocityY,
+                guard: aiming && canSaberGuard(hero, actor.blasterMode),
+              }),
+              harm,
+            });
+            Object.assign(e, {
+              root: giant.rig.root,
+              body: giant.rig.body,
+              head: giant.rig.head,
+              skin: null,
+              arms: [],
+              legs: [],
+              arenaGiant: giant,
+              kind: 'arena-kaiju',
+              variant: 'arena-kaiju-' + beast.id,
+              name: beast.name,
+              objectiveBoss: true,
+              hp: 650,
+              dead: false,
+            });
+          }
+          e.hp *= plan.health * (member.type === 'hero' ? 0.75 : 1);
+          e.maxHp = e.hp;
+          e.cooldown = 3;
+          e.arenaWave = plan.wave;
+        },
+      })
+    : null;
+  if (arenaMode) {
+    $('mission-title').textContent = 'Arena · endless survival';
+    $('mission-copy').textContent =
+      'Survive increasingly varied waves. Choose one of six upgrades between rounds. Rivals arrive from wave 4; Kaiju from wave 6. Your story saves and credits are separate.';
+    for (const id of ['planet-select', 'resume-checkpoint']) {
+      const el = $(id);
+      if (el) el.hidden = true;
+    }
+    $('deploy').textContent = `Enter Arena as ${profile.name} →`;
+  }
   function damageEnemy(enemy, amount, options = {}) {
     if (enemy.dead) return;
+    amount *= arenaRun ? arenaRun.outgoing(enemy) : 1;
     amount *= keys.has('KeyF') ? 1 : cloneWarsAbilities.outgoingScale(enemy);
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
       saber.chipGuard(enemy, amount * 0.6);
@@ -2577,6 +2840,10 @@ function boot({
       ambient.noise(enemy.root.position, 12);
       enemy.deathTime = 1.4;
       kills++;
+      if (arenaRun) {
+        energy = Math.min(100, energy + arenaRun.bonuses.siphon);
+        hp = Math.min(maxHp, hp + arenaRun.bonuses.vitality);
+      }
       if (enemy.objectiveBoss) battleDirection.impact(1.5);
       enemyTactics.casualty(enemy, enemies);
       combatNotice(`${(enemyNames[enemy.variant || enemy.kind] || enemy.kind).toUpperCase()} DOWN`);
@@ -2590,6 +2857,7 @@ function boot({
   function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
     if (resumeProtection > 0) return 'absorbed';
+    if (arenaRun) amount = arenaRun.incoming(amount);
     regenDelay = regenerationDelay;
     if (hero === 'cadbane' && evadeTime > 0 && !bypassGuard) {
       combatNotice('ROCKET-BOOT EVASION');
@@ -2614,14 +2882,7 @@ function boot({
       combatNotice('FORCE SHELTER · ABSORBED');
       return 'absorbed';
     }
-    if (!bypassGuard && hero === 'talzin' && aiming && !keys.has('KeyF') && energy > 0) {
-      const absorbed = Math.min(amount, energy / 0.7);
-      energy = Math.max(0, energy - absorbed * 0.7);
-      amount -= absorbed;
-      const barrierName = hero === 'talzin' ? 'MAGICK WARD' : 'FORCE BARRIER';
-      combatNotice(`${barrierName} · ${energy > 0 ? 'ABSORBED' : 'ENERGY DEPLETED'}`);
-      if (amount <= 0) return 'absorbed';
-    }
+
     if (
       !bypassGuard &&
       hero === 'embo' &&
@@ -2709,7 +2970,7 @@ function boot({
   function beginReload() {
     if (!meleeEquipped() && reload <= 0 && ammo < 24) {
       combatSound.play('reload');
-      reload = 1.65;
+      reload = 1.65 * (arenaRun?.bonuses.reload || 1);
       tutorial.event('reload');
       attack = 0;
     }
@@ -2841,6 +3102,10 @@ function boot({
       voices.emit('attack');
       actor.artHeavy = currentStrike.heavy;
       actor.artChain = currentStrike.chain;
+      if (arenaRun) {
+        currentStrike.duration *= arenaRun.bonuses.haste;
+        currentStrike.impactAt *= arenaRun.bonuses.haste;
+      }
       cooldown = Math.max(profile.swing, currentStrike.duration + 0.03);
       attack = currentStrike.duration;
       actor.combo = ((actor.combo || 0) + 1) % 3;
@@ -2872,7 +3137,7 @@ function boot({
       voices.emit('attack');
       ammo--;
       combatStats.shots++;
-      cooldown = profile.fireInterval ?? (aiming ? 0.16 : 0.23);
+      cooldown = profile.fireInterval ?? (aiming ? 0.16 : 0.23) * (arenaRun?.bonuses.haste || 1);
       attack = 0.15;
       const firingWeapon =
         actor.offhand && ['cadbane', 'jango', 'rex'].includes(hero) && ammo % 2
@@ -2914,7 +3179,7 @@ function boot({
     raycaster.far = Infinity;
     return !covered;
   }
-  function lightningStrike(damage, range, breakShields) {
+  function lightningStrike(damage, range, breakShields, tint = '#a9bfff', interrupt = 0.8) {
     const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.6, 0)),
       forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const vertices = [];
@@ -2962,15 +3227,15 @@ function boot({
         enemy.shieldDelay = 5;
       }
       damageEnemy(enemy, damage);
-      enemy.stun = 0.8;
+      enemy.stun = Math.max(enemy.stun || 0, interrupt);
       arc(point);
-      pulse(point, '#a9bfff', 0.4);
+      pulse(point, tint, 0.4);
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
     const beam = new THREE.LineSegments(
       geometry,
-      new THREE.LineBasicMaterial({ color: '#c1caff', transparent: true, opacity: 1 })
+      new THREE.LineBasicMaterial({ color: tint, transparent: true, opacity: 1 })
     );
     scene.add(beam);
     effects.push({ mesh: beam, life: 0.2, max: 0.2, size: 1, fixed: true });
@@ -3257,29 +3522,8 @@ function boot({
       return;
     }
     if (hero === 'plo') {
-      const target = aimPoint();
-      target.y = 0;
-      const delta = target.clone().sub(origin);
-      delta.y = 0;
-      if (delta.length() > 12) target.copy(origin).addScaledVector(delta.normalize(), 12);
-      if (terrain.floorAt(target.x, target.z) === null) target.copy(origin);
-      target.y = 0;
-      shelterPosition = target.clone();
-      shelterTime = 6;
-      const dome = mesh(
-        new THREE.SphereGeometry(5, 28, 16, 0, Math.PI * 2, 0, Math.PI / 2),
-        new THREE.MeshBasicMaterial({
-          color: '#83d6ef',
-          transparent: true,
-          opacity: 0.13,
-          side: THREE.DoubleSide,
-          depthWrite: false,
-        }),
-        scene,
-        ...target.toArray()
-      );
-      effects.push({ mesh: dome, life: 6, max: 6, size: 1, fixed: true });
-      combatNotice('FORCE SHELTER · HOLD THE RESCUE POSITION');
+      lightningStrike(95, 18, true, '#ffe26b');
+      combatNotice('FORCE JUDGMENT · FORWARD YELLOW LIGHTNING');
       return;
     }
     if (hero === 'maul') {
@@ -3479,7 +3723,7 @@ function boot({
     } else camera.lookAt(camera.position.clone().addScaledVector(forward, 20));
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
-      aiming && !meleeEquipped() && !hasGuardSaber(hero)
+      aiming && hero !== 'talzin' && !meleeEquipped() && !hasGuardSaber(hero)
         ? 48
         : sprinting && !preferences.reduceMotion
           ? 68
@@ -3554,7 +3798,21 @@ function boot({
   }
   function updateEnemies(dt) {
     coordination.update(enemies, actor.root.position, time);
-    for (const enemy of enemies) {
+    for (const enemy of [...enemies]) {
+      if (enemy.supportLife != null && !enemy.dead) {
+        enemy.supportLife -= dt;
+        if (enemy.supportLife <= 0) {
+          enemy.dead = true;
+          enemy.retired = true;
+          enemy.root.visible = false;
+          continue;
+        }
+      }
+      if (enemy.retired) continue;
+      if (enemy.arenaGiant) {
+        enemy.arenaGiant.update(enemy, dt);
+        continue;
+      }
       stepAnimationFeedback(enemy, dt);
       recoverInactiveEnemy(enemy, dt);
       if (enemy.dead) {
@@ -3713,6 +3971,17 @@ function boot({
         continue;
       }
       const variantAPI = {
+        spawnBatch: (position) => {
+          if (enemies.some((e) => e.temporaryBatch && !e.dead)) return;
+          for (let i = 0; i < 4; i++) {
+            const unit = spawn(position.x + (i - 1.5) * 2, position.z + 3, 'clone-commando');
+            dressBadBatchMember(unit, i);
+            unit.supportLife = 5;
+            unit.temporaryBatch = true;
+            unit.hp = unit.maxHp = 65;
+            unit.cooldown = 1;
+          }
+        },
         scene,
         effects,
         enemies,
@@ -3777,7 +4046,7 @@ function boot({
           return !blocked;
         },
       };
-      if (bossBattle && enemy.duelHero) {
+      if ((bossBattle || arenaMode) && enemy.duelHero) {
         const moving = stepDuel(enemy, dt, {
           ...variantAPI,
           dangers: () => bossArena?.dangers() || [],
@@ -4189,6 +4458,12 @@ function boot({
     finish(won, reason);
   }
   function updateMission(dt) {
+    if (arenaRun) {
+      arenaRun.update(dt);
+      $('objective').textContent = `Arena · wave ${arenaRun.wave}`;
+      $('status').textContent = 'Defeat every hostile. Choose an upgrade between waves.';
+      return;
+    }
     if (bossBattle) {
       $('objective').textContent = `Defeat ${heroes[bossBattle.enemy].name}`;
       $('status').textContent =
@@ -4495,6 +4770,11 @@ function boot({
     $('prompt').textContent = prompt;
   }
   function update(dt) {
+    if (arenaRun && arenaRun.phase === 'countdown') {
+      arenaRun.update(dt);
+      updateCamera(dt);
+      return;
+    }
     if (bossBattle && duelCountdown > 0) {
       duelCountdown = Math.max(0, duelCountdown - dt);
       const text = duelCountdown > 0 ? String(Math.ceil(duelCountdown)) : 'FIGHT';
@@ -4514,7 +4794,7 @@ function boot({
       }
       if (duelCountdown === 0) {
         clearCharacterDance(actor);
-        for (const e of enemies) clearCharacterDance(e);
+        for (const e of enemies) if (!e.arenaGiant) clearCharacterDance(e);
       }
       updateCamera(dt);
       return;
@@ -4524,7 +4804,7 @@ function boot({
       return;
     }
     if (arrivalScene.active) {
-      if (!bossBattle) frontier.advance(dt);
+      if (!bossBattle && !arenaMode) frontier.advance(dt);
       arrivalScene.update(dt);
       return;
     }
@@ -4534,7 +4814,7 @@ function boot({
       foundry.frame(camera, dt);
       return;
     }
-    if (!bossBattle) frontier.advance(dt);
+    if (!bossBattle && !arenaMode) frontier.advance(dt);
     for (const field of effects)
       if (field.spiritSnare && field.life > 0) {
         for (const enemy of enemies)
@@ -4619,8 +4899,17 @@ function boot({
       !working && hp < maxHp && ['operations', 'escape'].includes(sortie.phase)
     );
     if (!working) hp = passiveHealing(hero, hp, maxHp, regenerationDelay - regenDelay, dt);
+    if (hero === 'talzin' && aiming && !working && cooldown <= 0 && energy >= 1.5) {
+      energy -= 1.5;
+      cooldown = 0.25;
+      attack = 0.15;
+      combatStats.shots++;
+      voices.emit('attack');
+      lightningStrike(5, 14, false, '#67ef8a', 0.08);
+      combatSound.play('lightning');
+    }
     if (actor.forceBarrier) {
-      const blocking = aiming && !keys.has('KeyF') && energy > 0;
+      const blocking = false;
       actor.forceBarrier.visible = blocking;
       if (blocking) {
         energy = Math.max(0, energy - dt * 10);
@@ -4657,7 +4946,8 @@ function boot({
           const delta = enemy.root.position.clone().sub(actor.root.position);
           if (
             delta.length() <
-              Math.max(currentStrike.reach, hero === 'savage' || hero === 'maul' ? 3.5 : 0) &&
+              Math.max(currentStrike.reach, hero === 'savage' || hero === 'maul' ? 3.5 : 0) +
+                (enemy.arenaGiant?.radius || 0) &&
             facing.dot(delta.normalize()) > currentStrike.arc
           ) {
             damageEnemy(
@@ -4679,7 +4969,10 @@ function boot({
     }
     hitTime = Math.max(0, hitTime - dt);
     hurt = Math.max(0, hurt - dt);
-    energy = Math.min(100, energy + dt * (aiming && profile.force ? 1 : 5));
+    energy = Math.min(
+      100,
+      energy + dt * ((aiming && profile.force ? 1 : 5) + (arenaRun?.bonuses.recharge || 0))
+    );
     if (reload > 0) {
       reload = Math.max(0, reload - dt);
       if (reload <= 0) ammo = 24;
@@ -4826,11 +5119,13 @@ function boot({
       working,
     });
     const squadPrompt = squad.update(dt, enemies, working, time);
-    ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
+    if (!arenaMode) ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
     aftermath.update(dt);
     updateEnemyReadability(enemies, time);
-    reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
+    if (!arenaMode)
+      reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
     updateEnemies(dt);
+    if (arenaRun) spaceArenaGiants(enemies, dt);
     updateBolts(dt);
     if (bossArena && state === 'playing')
       $('hazard-status').textContent = bossArena.update(dt, actor.root.position, enemies);
@@ -5161,6 +5456,7 @@ function boot({
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
     previous = now;
     time += dt;
+    if (arenaMode) animateSurvivalArenaWorld(scene, time);
     combatSound.setActive(state === 'playing' && !document.hidden);
     const soundForward = camera.getWorldDirection(new THREE.Vector3());
     combatSound.setListener(camera.position, soundForward);
@@ -5171,6 +5467,7 @@ function boot({
       jet: actor.jetting,
       active: state === 'playing',
     });
+    for (const e of enemies) e.arenaGiant?.setActive(state === 'playing');
     if (state === 'playing') {
       update(dt);
       for (const enemy of enemies) {
@@ -5190,11 +5487,11 @@ function boot({
       signatureEvent.elapsed += dt;
       if (signatureEvent.shotElapsed !== undefined) signatureEvent.shotElapsed += dt;
       if (
-        ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal'].includes(
+        ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support'].includes(
           heroAbilitySpecs[signatureEvent.hero].kind
         )
       )
-        signatureEvent.origin.copy(actor.root.position);
+        Object.assign(signatureEvent.origin, actor.root.position);
     }
     worldFoley.update(realDt, {
       position: actor.root.position,
@@ -5442,6 +5739,7 @@ function boot({
       state === 'playing' || state === 'paused'
     );
     controls.refreshHints($('hud'));
+    updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
     if (state === 'paused') controls.refreshHints($('pause-panel'));
     for (const unit of [
       actor,
@@ -5455,6 +5753,7 @@ function boot({
       if ((state === 'won' && unit.dead) || (state === 'lost' && unit === actor))
         poseCharacterDefeat(unit, realDt, !!unit.objectiveBoss && !!mission.boss);
       animateCharacterFace(unit, state === 'paused' ? 0 : realDt, voices.speech);
+      if (unit.arenaGiant) continue;
       updateCharacterSkin(unit);
     }
     squadOperation.afterBattle(realDt, missionEnding.active);

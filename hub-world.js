@@ -15,6 +15,14 @@ import { crewRoster } from './crew-roster.js';
 
 export const hubStations = [
   {
+    id: 'arena',
+    name: 'Arena',
+    detail: 'Endless waves · choose your upgrades',
+    x: -13,
+    z: 19,
+    color: '#dfb469',
+  },
+  {
     id: 'kaijuClash',
     name: 'Kaiju Clash',
     detail: `Two heroes · ${kaijus.length} colossal encounters`,

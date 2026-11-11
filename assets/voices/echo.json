@@ -1,7 +1,7 @@
 {
-  "signature": "929888cca55c0330908717a3e8eff53c341d98a39f05fb28afabfb4f24fbb7bc",
+  "signature": "698c34be057439e3af32d4c4ab9220adf31b52ff6a9c5d697fc661beef111bf1",
   "speaker": "echo",
-  "duration": 98.56179,
+  "duration": 98.46625,
   "cues": {
     "arrival": [
       {
@@ -78,209 +78,209 @@
     "ability": [
       {
         "start": 26.23125,
-        "duration": 1.94504,
-        "text": "Overloading their network!"
+        "duration": 1.7045,
+        "text": "Bad Batch, on me!"
       },
       {
-        "start": 28.39629,
-        "duration": 1.81446,
-        "text": "Let me into that circuit."
+        "start": 28.15575,
+        "duration": 1.95946,
+        "text": "Brothers, covering fire!"
       }
     ],
     "attack": [
       {
-        "start": 30.43075,
+        "start": 30.33521,
         "duration": 1.29829,
         "text": "Engaging!"
       },
       {
-        "start": 31.94904,
+        "start": 31.8535,
         "duration": 0.89967,
         "text": "There!"
       },
       {
-        "start": 33.06871,
+        "start": 32.97317,
         "duration": 0.95533,
         "text": "Now!"
       }
     ],
     "kill": [
       {
-        "start": 34.24404,
+        "start": 34.1485,
         "duration": 1.71475,
         "text": "Target disconnected."
       },
       {
-        "start": 36.17879,
+        "start": 36.08325,
         "duration": 1.58279,
         "text": "One less problem."
       },
       {
-        "start": 37.98158,
+        "start": 37.88604,
         "duration": 1.18692,
         "text": "That worked."
       },
       {
-        "start": 39.3885,
+        "start": 39.29296,
         "duration": 1.32925,
         "text": "Confirmed."
       },
       {
-        "start": 40.93775,
+        "start": 40.84221,
         "duration": 1.50517,
         "text": "Enemy down."
       },
       {
-        "start": 42.66292,
+        "start": 42.56737,
         "duration": 1.12237,
         "text": "Good hit."
       },
       {
-        "start": 44.00529,
+        "start": 43.90975,
         "duration": 1.13404,
         "text": "Got one."
       },
       {
-        "start": 45.35933,
+        "start": 45.26379,
         "duration": 1.84813,
         "text": "Hostile neutralised."
       },
       {
-        "start": 47.42746,
+        "start": 47.33192,
         "duration": 1.62546,
         "text": "One less hostile."
       },
       {
-        "start": 49.27292,
+        "start": 49.17737,
         "duration": 1.34088,
         "text": "Keep pushing."
       }
     ],
     "mission": [
       {
-        "start": 50.83379,
+        "start": 50.73825,
         "duration": 2.12375,
         "text": "Every system has a way in."
       },
       {
-        "start": 53.17754,
+        "start": 53.082,
         "duration": 2.11342,
         "text": "Keep an eye on the machinery."
       },
       {
-        "start": 55.51096,
+        "start": 55.41542,
         "duration": 2.01375,
         "text": "I have seen worse wiring."
       },
       {
-        "start": 57.74471,
+        "start": 57.64917,
         "duration": 2.25708,
         "text": "We are more than our serial numbers."
       },
       {
-        "start": 60.22179,
+        "start": 60.12625,
         "duration": 1.90242,
         "text": "No one gets written off."
       },
       {
-        "start": 62.34421,
+        "start": 62.24867,
         "duration": 3.266,
         "text": "I like knowing how a system fails before it fails us."
       },
       {
-        "start": 65.83021,
+        "start": 65.73467,
         "duration": 3.27767,
         "text": "There is usually a service route the designers forgot."
       },
       {
-        "start": 69.32788,
+        "start": 69.23233,
         "duration": 3.54158,
         "text": "A useful soldier asks the question everyone else skipped."
       },
       {
-        "start": 73.08946,
+        "start": 72.99392,
         "duration": 2.95946,
         "text": "I keep the details because the squad needs them."
       },
       {
-        "start": 76.26892,
+        "start": 76.17337,
         "duration": 3.23371,
         "text": "Even a locked system has to communicate with something."
       },
       {
-        "start": 79.72262,
+        "start": 79.62708,
         "duration": 1.31888,
         "text": "Comms check."
       },
       {
-        "start": 81.2615,
+        "start": 81.16596,
         "duration": 1.71475,
         "text": "Check the next corner."
       },
       {
-        "start": 83.19625,
+        "start": 83.10071,
         "duration": 1.79383,
         "text": "We keep moving together."
       },
       {
-        "start": 85.21008,
+        "start": 85.11454,
         "duration": 2.08862,
         "text": "Save your shots for a target."
       },
       {
-        "start": 87.51871,
+        "start": 87.42317,
         "duration": 2.01238,
         "text": "Stay ready for contact."
       }
     ],
     "hurt": [
       {
-        "start": 89.75108,
+        "start": 89.65554,
         "duration": 0.54737,
         "text": "Ah!"
       },
       {
-        "start": 90.51846,
+        "start": 90.42292,
         "duration": 0.61738,
         "text": "Ugh!"
       },
       {
-        "start": 91.35583,
+        "start": 91.26029,
         "duration": 0.56521,
         "text": "Hah!"
       },
       {
-        "start": 92.14104,
+        "start": 92.0455,
         "duration": 0.6365,
         "text": "Oof!"
       },
       {
-        "start": 92.99754,
+        "start": 92.902,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 94.16754,
+        "start": 94.072,
         "duration": 0.64179,
         "text": "Argh!"
       },
       {
-        "start": 95.02933,
+        "start": 94.93379,
         "duration": 0.49929,
         "text": "Uh!"
       },
       {
-        "start": 95.74863,
+        "start": 95.65308,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 96.91863,
+        "start": 96.82308,
         "duration": 0.588,
         "text": "Gah!"
       },
       {
-        "start": 97.72662,
+        "start": 97.63108,
         "duration": 0.61517,
         "text": "Huh!"
       }

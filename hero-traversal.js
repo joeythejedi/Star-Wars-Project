@@ -1,4 +1,5 @@
-export const hasFloatJump = (id) => ['vader', 'sidious', 'plagueis', 'vizsla'].includes(id);
+export const hasFloatJump = (id) =>
+  ['vader', 'sidious', 'plagueis', 'vizsla', 'talzin'].includes(id);
 export const jumpLimit = (id, force) => (force || hasFloatJump(id) ? 2 : 1);
 export const jumpSpeed = (id, force, count) =>
   hasFloatJump(id) && count === 2 ? 13.5 : force ? 8 : 6.2;

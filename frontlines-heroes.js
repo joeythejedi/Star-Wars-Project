@@ -55,10 +55,12 @@ export const heroes = {
     swing: 0.43,
     damage: 48,
     color: '#78cfff',
-    ability: 'Force shelter',
+    ability: 'Force Judgment',
+    abilityDescription:
+      'E: project yellow lightning forwards within 18 m, dealing 95 damage and disrupting shields. Costs 45 energy; 14-second cooldown.',
     cooldown: 14,
     cost: 45,
-    style: 'GUARDIAN / RESCUE SHELTER',
+    style: 'GUARDIAN / FORCE JUDGMENT',
   },
   anakin: {
     name: 'Anakin Skywalker',

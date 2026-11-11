@@ -15,11 +15,11 @@ export default {
   damage: 38,
   force: false,
   weapon: 'pistol',
-  ability: 'Remote overload',
+  ability: 'Bad Batch support',
   cost: 45,
   cooldown: 14,
   abilityDescription:
-    'E: chain an ion overload through up to three visible enemies within 18 m, dealing 85, 60 and 35 base damage. Shields are disabled; ordinary mechanical units are interrupted. Bosses resist the interruption. Costs 45 energy; 14-second cooldown.',
+    'E: call Hunter, Wrecker, Tech and Crosshair for five seconds of covering fire against visible enemies within 24 m. Costs 45 energy; 14-second cooldown',
   world: 'skako-signal-vault',
   planet: 'Skako Minor · signal vault',
   biome: 'industrial',

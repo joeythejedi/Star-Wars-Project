@@ -1070,7 +1070,7 @@ export function createKaijuWorld(canvas, state) {
         }
         const line = new THREE.Line(
           new THREE.BufferGeometry().setFromPoints(points),
-          new THREE.LineBasicMaterial({ color: '#c6bdff' })
+          new THREE.LineBasicMaterial({ color: e.color || '#c6bdff' })
         );
         effects.add(line);
         continue;

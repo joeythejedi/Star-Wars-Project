@@ -124,16 +124,29 @@ test('pursuit boosts damage without healing, reserve shields are consumed and de
   mark.controller.update(8, false, false);
   assert.equal(mark.controller.outgoingScale(mark.enemies[0]), 1);
 });
-test('decoys last five seconds; overload interrupts machines only; Krell pays exertion', () => {
+test('decoys and Bad Batch support last five seconds; Krell pays exertion', () => {
   const covert = fixture();
   covert.controller.activate('quinlan');
   assert.equal(covert.decoy.t, 5);
   const tech = fixture();
   tech.controller.activate('echo');
-  assert.equal(tech.enemies[0].shield, 0);
-  assert(tech.enemies[0].stun > 0);
-  assert.equal(tech.enemies[2].stun, undefined);
-  assert.equal(tech.enemies[3].stun, undefined);
+  assert.equal(tech.controller.presentation().remaining, 5);
+  tech.controller.update(0.1, false, false);
+  assert(tech.enemies.some((e) => e.hp < 1000));
+  const health = tech.enemies.map((e) => e.hp);
+  tech.controller.update(1, true, false);
+  assert.deepEqual(
+    tech.enemies.map((e) => e.hp),
+    health
+  );
+  for (let i = 0; i < 50; i++) tech.controller.update(0.1, false, false);
+  assert.equal(tech.controller.presentation(), null);
+  const after = tech.enemies.map((e) => e.hp);
+  tech.controller.update(1, false, false);
+  assert.deepEqual(
+    tech.enemies.map((e) => e.hp),
+    after
+  );
   const heavy = fixture();
   heavy.controller.activate('krell');
   assert.equal(heavy.exert, 10);

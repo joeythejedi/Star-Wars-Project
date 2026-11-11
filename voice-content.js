@@ -668,7 +668,7 @@ export const voiceContent = {
       energy: ['The interface needs power.', 'I am running low.'],
       ship: ['Good to be back aboard.', 'I will check the ship systems.'],
       objective: ['Connection secured.', 'That system is handled.'],
-      ability: ['Overloading their network!', 'Let me into that circuit.'],
+      ability: ['Bad Batch, on me!', 'Brothers, covering fire!'],
       attack: ['Engaging!', 'There!', 'Now!'],
       kill: [
         'Target disconnected.',
@@ -1453,7 +1453,7 @@ export const voiceContent = {
       energy: ['My strength needs a moment.', 'I must gather the Force.'],
       ship: ['It is good to see the crew.', 'Let us check on our people.'],
       objective: ['That is safely handled.', 'We may proceed.'],
-      ability: ['Stay within my shelter.', 'Stand together. I will protect you.'],
+      ability: ['Force Judgment!', 'Stand down!'],
       attack: ['Yield!', 'Stand down!', 'Enough!'],
       kill: [
         'A threat ended.',

@@ -1,3 +1,4 @@
+import { kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 import { syncAbilityFeedback, recordAbilityOutcome } from './hero-ability-feedback.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
 import { heroes } from './frontlines-heroes.js';
@@ -132,18 +133,25 @@ export function kaijuAbilityOutcome(s, a, api) {
     : 'FACE THE EXPOSED WEAK POINT';
 }
 function damage(s, a, api) {
-  if (a.kind === 'shot' && s.abilityVisual) {
+  if (['shot', 'support'].includes(a.kind) && s.abilityVisual) {
     s.abilityVisual.shotTargets = [];
     s.abilityVisual.shotElapsed = 0;
     s.abilityVisual.origin = { x: s.player.x, y: s.player.y, z: s.player.z };
   }
   const trackShot = (t) => {
-    if (a.kind === 'shot' && s.abilityVisual) {
+    if (['shot', 'support'].includes(a.kind) && s.abilityVisual) {
       if (!s.abilityVisual.shotTargets.length) s.abilityVisual.target = { x: t.x, y: t.y, z: t.z };
       s.abilityVisual.shotTargets.push({ x: t.x, y: t.y, z: t.z });
     }
   };
-  const eligible = (t) => abilityTargetInReach(s, a, t);
+  const eligible = (t) =>
+    abilityTargetInReach(s, a, t) &&
+    (!['support', 'lightning'].includes(a.kind) ||
+      !kaijuSceneryBlocksSegment(
+        { x: s.player.x, y: s.player.y + 1.4, z: s.player.z },
+        t,
+        s.scenery
+      ));
   for (const m of [...s.minions])
     if (m.warning <= 0 && eligible(m)) {
       trackShot(m);
@@ -176,7 +184,7 @@ export function updateKaijuHero(s, health, dt, input, api) {
     s.abilityVisual.elapsed += dt;
     if (s.abilityVisual.shotElapsed !== undefined) s.abilityVisual.shotElapsed += dt;
     if (
-      ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal'].includes(
+      ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support'].includes(
         heroAbilitySpecs[s.abilityVisual.hero].kind
       )
     )
@@ -219,7 +227,14 @@ export function updateKaijuHero(s, health, dt, input, api) {
   if (a.energy) health.energy = Math.min(100, health.energy + a.energy * dt);
   if (a.heal && a.hero !== 'yoda' && (!a.still || !(input.x || input.z)))
     health.hp = Math.min(180, health.hp + a.heal * dt);
-  if (a.tick) {
+  if (a.kind === 'support') {
+    a.clock += Math.min(dt, Math.max(0, a.remaining + dt));
+    while (a.clock >= 0.65) {
+      a.clock -= 0.65;
+      damage(s, { ...a, damage: 28 }, api);
+    }
+  }
+  if (a.tick && a.kind !== 'support') {
     a.clock += dt;
     while (a.clock >= 0.5) {
       a.clock -= 0.5;

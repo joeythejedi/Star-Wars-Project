@@ -14,7 +14,7 @@ export const huntersWitchesProfiles = {
     cost: 45,
     cooldown: 17,
     abilityDescription:
-      'Left click casts aimed green ichor orbs for 4 energy. Right click raises a draining magick ward. E places a five-metre spirit snare at your reticle, up to 18 m away: five seconds of damage and restraint. Bosses resist the restraint. No lightsaber.',
+      'Left click casts aimed green ichor orbs for 4 energy. Right click channels weak green lightning within 14 m. Double jump rises high and floats down. E places a five-metre spirit snare at your reticle, up to 18 m away: five seconds of damage and restraint. Bosses resist the restraint. No lightsaber.',
     style: 'NIGHTSISTER MAGICK / SPIRIT SNARE',
   },
   embo: {

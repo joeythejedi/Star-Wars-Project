@@ -1,0 +1,206 @@
+import { arenaWave, arenaOffers, arenaBonuses, recordArena } from './survival-arena-rules.js';
+export function createSurvivalArena(api) {
+  let wave = 0,
+    cleared = 0,
+    phase = 'idle',
+    clock = 0,
+    spawnClock = 0,
+    queue = [],
+    arrivals = [],
+    plan = null,
+    stacks = {},
+    offered = [],
+    shield = 0,
+    finished = false;
+  const status = document.createElement('section');
+  status.className = 'arena-run';
+  status.hidden = true;
+  status.setAttribute('aria-label', 'Arena survival status');
+  document.body.append(status);
+  const dialog = document.createElement('dialog');
+  dialog.className = 'arena-rewards';
+  dialog.setAttribute('aria-labelledby', 'arena-upgrade-title');
+  document.body.append(dialog);
+  const style = document.createElement('style');
+  style.textContent = `.arena-run{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 36px));background:#10202eea;border:1px solid #c8a66e;padding:12px;z-index:8;pointer-events:none}.game-paused .arena-run{display:none}.arena-run h2{margin:0;font-size:18px;color:#ebc68b}.arena-run p{margin:6px 0;font-size:13px}.arena-run meter{width:100%;height:8px}.arena-rewards{width:min(1000px,94vw);max-height:90vh;overflow:auto;background:#112332;color:#edf3f8;border:1px solid #c8a66e;padding:24px;border-radius:12px}.arena-rewards::backdrop{background:#000a}.arena-rewards .perk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.arena-rewards button{font:inherit;text-align:left;background:#183344;color:#f0f5fa;border:1px solid #6e96a6;border-radius:7px;padding:18px;cursor:pointer}.arena-rewards strong,.arena-rewards span{display:block;margin-bottom:8px}.arena-rewards button:focus-visible{outline:3px solid #e9c478;outline-offset:3px}.arena-mode #boss-status,.arena-mode #encounter-health{display:none!important}.arena-mode #unstuck-hint{top:auto;bottom:120px}.arena-mode #briefing h1{font-size:64px}@media(max-width:700px){.arena-rewards .perk-grid{grid-template-columns:1fr 1fr}.arena-run{width:calc(100vw - 28px)}}`;
+  document.head.append(style);
+  dialog.addEventListener('cancel', (e) => e.preventDefault());
+  function save() {
+    try {
+      api.assertSession();
+      recordArena(localStorage, api.key(), {
+        waves: cleared,
+        kills: api.kills(),
+        seconds: Math.round(api.time()),
+        upgrades: { ...stacks },
+      });
+    } catch {}
+  }
+  function next() {
+    wave++;
+    clock = 0;
+    spawnClock = 0;
+    phase = 'countdown';
+    plan = arenaWave(wave, api.rosters);
+    queue = [...plan.members];
+    arrivals = [];
+    shield = arenaBonuses(stacks).shield;
+    api.clearRound();
+    api.notice(`WAVE ${wave} · ${plan.label}`);
+  }
+  function pick(id) {
+    if (phase !== 'upgrade' || !offered.some((p) => p.id === id)) return false;
+    const before = arenaBonuses(stacks);
+    stacks[id] = (stacks[id] || 0) + 1;
+    const after = arenaBonuses(stacks);
+    api.apply(after, before, id);
+    dialog.close();
+    api.resume();
+    next();
+    return true;
+  }
+  function upgrade() {
+    cleared = wave;
+    phase = 'upgrade';
+    save();
+    api.recover(18 + arenaBonuses(stacks).between, 25);
+    api.suspend();
+    offered = arenaOffers(stacks, Math.random, api.allowed);
+    dialog.replaceChildren();
+    const title = document.createElement('h2');
+    title.id = 'arena-upgrade-title';
+    title.textContent = `Wave ${wave} cleared`;
+    const copy = document.createElement('p');
+    copy.textContent =
+      'Choose ONE upgrade for this run. Enemies and hazards are paused. All upgrades reset when you start a new run.';
+    const grid = document.createElement('div');
+    grid.className = 'perk-grid';
+    offered.forEach((perk) => {
+      const b = document.createElement('button');
+      b.dataset.perk = perk.id;
+      const name = document.createElement('strong'),
+        text = document.createElement('span'),
+        count = document.createElement('small');
+      name.textContent = perk.name;
+      text.textContent = perk.text;
+      count.textContent = `Taken ${stacks[perk.id] || 0}${perk.cap < 100 ? ' / ' + perk.cap : ''}`;
+      b.append(name, text, count);
+      b.onclick = () => pick(perk.id);
+      grid.append(b);
+    });
+    const build = document.createElement('p'),
+      b = arenaBonuses(stacks);
+    build.textContent = `Current build: +${Math.round((b.damage - 1) * 100)}% damage · +${b.health} max HP · ${Math.round((1 - b.incoming) * 100)}% damage reduction · +${Math.round((b.speed - 1) * 100)}% speed`;
+    dialog.append(title, copy, build, grid);
+    dialog.showModal();
+    grid.querySelector('button')?.focus();
+  }
+  const controller = {
+    reset() {
+      status.hidden = false;
+      dialog.close();
+      wave = cleared = 0;
+      stacks = {};
+      finished = false;
+      api.apply(arenaBonuses(), arenaBonuses(), 'reset');
+      next();
+    },
+    update(dt) {
+      if (phase === 'idle' || phase === 'upgrade' || finished) return;
+      clock += dt;
+      if (phase === 'countdown' && clock >= 3) {
+        phase = 'combat';
+        clock = 0;
+      }
+      if (phase === 'combat') {
+        spawnClock -= dt;
+        if (queue.length && spawnClock <= 0) {
+          const member = queue.shift(),
+            point = api.arrival(member);
+          arrivals.push({ member, point, left: 2 });
+          api.warn(point);
+          spawnClock = plan.delay;
+        }
+        for (const arrival of [...arrivals]) {
+          arrival.left -= dt;
+          if (arrival.left <= 0) {
+            api.spawn(arrival.member, arrival.point, plan);
+            arrivals.splice(arrivals.indexOf(arrival), 1);
+          }
+        }
+        if (!queue.length && !arrivals.length && !api.living().length) upgrade();
+      }
+      status.replaceChildren();
+      const heading = document.createElement('h2');
+      heading.textContent = `ARENA · WAVE ${wave} · ${phase === 'countdown' ? `STARTS IN ${Math.ceil(3 - clock)}` : plan.label}`;
+      const detail = document.createElement('p');
+      detail.textContent = `${api.living().length} active · ${queue.length + arrivals.length} incoming · ${cleared} cleared · Esc to pause`;
+      status.append(heading, detail);
+      for (const e of api
+        .living()
+        .filter((e) => e.arenaGiant || e.duelHero)
+        .slice(0, 6)) {
+        const line = document.createElement('p'),
+          bar = document.createElement('meter');
+        line.textContent = e.name || 'Colossus';
+        if (e.arenaGiant) {
+          const s = e.arenaGiant.state;
+          line.textContent += ` · PHASE ${s.phase + 1}${s.attack ? ' · ' + s.attack.name.replaceAll('-', ' ').toUpperCase() : ''}`;
+        }
+        bar.min = 0;
+        bar.max = e.maxHp;
+        bar.value = e.hp;
+        bar.setAttribute('aria-label', line.textContent + ' health');
+        status.append(line, bar);
+      }
+    },
+    reapply() {
+      api.apply(arenaBonuses(stacks), arenaBonuses(stacks), 'refresh');
+    },
+    get bonuses() {
+      return arenaBonuses(stacks);
+    },
+    get phase() {
+      return phase;
+    },
+    get wave() {
+      return wave;
+    },
+    get cleared() {
+      return cleared;
+    },
+    get elapsed() {
+      return clock;
+    },
+    outgoing(enemy) {
+      const b = arenaBonuses(stacks);
+      return (
+        b.damage *
+        (clock < 6 ? 1 + b.opening : 1) *
+        (enemy.hp / enemy.maxHp < 0.25 ? 1 + b.execution : 1)
+      );
+    },
+    incoming(amount) {
+      const absorbed = Math.min(shield, amount);
+      shield -= absorbed;
+      return (amount - absorbed) * arenaBonuses(stacks).incoming * (plan?.damage || 1);
+    },
+    finish() {
+      if (finished) return;
+      finished = true;
+      phase = 'ended';
+      save();
+      dialog.close();
+      status.textContent = `ARENA COMPLETE · ${cleared} waves cleared · ${api.kills()} enemies defeated`;
+      return cleared;
+    },
+    dispose() {
+      save();
+      dialog.remove();
+      status.remove();
+      style.remove();
+    },
+  };
+  addEventListener('pagehide', save, { once: true });
+  return controller;
+}

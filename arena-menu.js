@@ -1,0 +1,54 @@
+import { heroes } from './frontlines-heroes.js';
+import { portraitFor } from './portraits.js';
+import { battleDifficulties } from './frontlines-difficulty.js';
+import { arenaMaps } from './survival-arena-rules.js';
+import { playerSaves } from './player-saves.js';
+try {
+  playerSaves();
+} catch {}
+const $ = (id) => document.getElementById(id);
+$('hero').innerHTML =
+  '<option value="random">Random hero</option>' +
+  Object.entries(heroes)
+    .map(([id, h]) => `<option value="${id}">${h.name}</option>`)
+    .join('');
+$('map').innerHTML =
+  '<option value="random">Random arena</option>' +
+  arenaMaps.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+$('difficulty').innerHTML = battleDifficulties
+  .map((d) => `<option value="${d.id}" ${d.id === 'medium' ? 'selected' : ''}>${d.name}</option>`)
+  .join('');
+function refresh() {
+  const hero = heroes[$('hero').value];
+  $('hero-preview').replaceChildren();
+  if (hero) {
+    const image = document.createElement('img');
+    image.src = portraitFor($('hero').value);
+    image.alt = hero.name;
+    const text = document.createElement('p');
+    text.textContent = hero.abilityDescription || hero.ability;
+    $('hero-preview').append(image, text);
+  } else
+    $('hero-preview').textContent =
+      'Every playable hero is available, with their personal weapons, E ability and traversal.';
+  $('difficulty-copy').textContent = battleDifficulties.find(
+    (d) => d.id === $('difficulty').value
+  ).description;
+  let records = {};
+  try {
+    records = JSON.parse(localStorage.getItem('outer-rim-arena-records-v1') || '{}');
+  } catch {}
+  const best = records[`${$('hero').value}:${$('map').value}:${$('difficulty').value}`];
+  $('record').textContent = best
+    ? `Personal best: ${best.waves} waves cleared · ${best.kills} enemies defeated`
+    : 'Build a run. Set a new personal best.';
+}
+for (const id of ['hero', 'map', 'difficulty']) $(id).onchange = refresh;
+$('arena-config').onsubmit = (e) => {
+  e.preventDefault();
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const hero = $('hero').value === 'random' ? pick(Object.keys(heroes)) : $('hero').value,
+    map = $('map').value === 'random' ? pick(arenaMaps)[0] : $('map').value;
+  location.href = `geonosis.html?${new URLSearchParams({ arena: '1', hero, planet: map, combatDifficulty: $('difficulty').value })}`;
+};
+refresh();

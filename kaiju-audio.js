@@ -166,6 +166,10 @@ export function createKaijuAudio() {
     shot(saber) {
       tone(saber ? 180 : 650, 0.1, 0.035, saber ? 2 : 0.3, 'sawtooth');
     },
+    lightning(position) {
+      tone(260, 0.15, 0.035, 2.8, 'sawtooth', position);
+      tone(830, 0.11, 0.015, 0.45, 'triangle', position);
+    },
     handoff() {
       tone(330, 0.4, 0.05, 2);
     },

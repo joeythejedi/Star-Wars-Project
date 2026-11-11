@@ -23,7 +23,15 @@ export function createStationHologram(station, scene) {
     part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
     return part;
   };
-  if (station.id === 'kaijuClash') {
+  if (station.id === 'arena') {
+    const bowl = mesh(new THREE.CylinderGeometry(0.85, 0.65, 0.3, 24, 1, true), wire, root);
+    ring(0.85).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      box(root, bright, [0.07, 0.45, 0.07], [Math.sin(a) * 0.72, 0.3, Math.cos(a) * 0.72]);
+    }
+    mesh(new THREE.OctahedronGeometry(0.22), bright, root, 0, 0.5, 0);
+  } else if (station.id === 'kaijuClash') {
     const skull = mesh(new THREE.IcosahedronGeometry(0.55, 1), wire, root);
     skull.scale.set(1.15, 0.85, 0.85);
     for (const side of [-1, 1]) {

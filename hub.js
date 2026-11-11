@@ -1,3 +1,4 @@
+import { updatePauseSettings } from './pause-settings.js';
 import { applyShipReturn } from './ship-return.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { renderKaijuMenu } from './kaiju-menu.js';
@@ -647,14 +648,16 @@ function help() {
     node('h3', 'WASD or arrow keys · move'),
     node(
       'p',
-      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station or crew briefing. Escape closes a panel. Walk to the illuminated Next mission, Freeplay, Boss Battle, Kaiju Clash and Upgrade stations.'
+      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station or crew briefing. Escape opens the menu or closes a panel. Walk to the illuminated Next mission, Freeplay, Boss Battle, Kaiju Clash, Arena and Upgrade stations.'
     ),
     node('h3', 'One fleet, several perspectives'),
     node(
       'p',
       'The Republic briefing table starts a linear fleet story that changes playable characters between chapters. The story chooses your leader and mission. Freeplay offers every character and mission without changing the story. Ship transfers, repeat simulations and welcome-home dances do not change established lore.'
     ),
-    button('Meet the crew', crewDirectory)
+    button('Arena setup', arena),
+    button('Meet the crew', crewDirectory),
+    button('Players & saves', players)
   );
 }
 function bossBattle() {
@@ -663,7 +666,19 @@ function bossBattle() {
 function kaijuClash() {
   renderKaijuMenu(open('Kaiju Clash', 'SIMULATOR / COLOSSAL ENCOUNTERS'), state.side);
 }
-const services = { briefing, armoury, freeplay, transfer, bossBattle, kaijuClash };
+function arena() {
+  const content = open('Arena', 'SIMULATOR / ENDLESS SURVIVAL');
+  content.append(
+    node(
+      'p',
+      'Choose any hero and one of eight arenas. Survive infantry, rival heroes and colossal creatures. Pick one of up to six modest upgrades after each wave. Difficulty controls combat, and each run has its own upgrades.'
+    )
+  );
+  const link = node('a', 'Configure Arena →', 'primary');
+  link.href = 'arena.html';
+  content.append(link);
+}
+const services = { arena, briefing, armoury, freeplay, transfer, bossBattle, kaijuClash };
 $('ship-help').onclick = help;
 $('player-saves').onclick = players;
 try {
@@ -679,6 +694,11 @@ try {
   $('hub-error').hidden = false;
 }
 addEventListener('keydown', (event) => {
+  if (event.code === 'Escape' && !traveling && !$('ship-dialog').open) {
+    event.preventDefault();
+    help();
+    return;
+  }
   if (
     traveling ||
     $('ship-dialog').open ||
@@ -767,6 +787,7 @@ let previous = performance.now();
 function frame(now) {
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
+  updatePauseSettings($('ship-dialog'), $('ship-dialog').open, !$('ship-dialog').open);
   if (!document.hidden)
     world?.update(
       dt,
@@ -791,6 +812,7 @@ if (!homecomingInProgress && params.get('panel') === 'briefing') briefing();
 if (params.get('panel') === 'freeplay') freeplay();
 if (params.get('panel') === 'bossBattle') bossBattle();
 if (params.get('panel') === 'kaijuClash') kaijuClash();
+if (params.get('panel') === 'arena') arena();
 
 if (
   !params.has('return') &&

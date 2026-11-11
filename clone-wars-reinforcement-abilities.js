@@ -101,26 +101,8 @@ export function createReinforcementAbilities(api) {
         );
       }
       if (id === 'echo') {
-        const targets = cone(18).slice(0, 3);
-        api.feedback?.({
-          success: targets.length > 0,
-          target: targets[0]?.root.position,
-          reason: 'NO CLEAR OVERLOAD TARGET',
-        });
-        targets.forEach((e, i) => {
-          e.shield = 0;
-          e.shieldDelay = 5;
-          hit(
-            e,
-            [85, 60, 35][i],
-            !(e.variant || e.kind || '').startsWith('clone-') &&
-              /droid|heavy|commando|repair|spider|droideka|boss-vault/.test(e.variant || e.kind)
-              ? 1.2
-              : 0
-          );
-          api.pulse(e.root.position.clone(), '#93d9ed', 1.7);
-        });
-        api.notice('REMOTE OVERLOAD · SHIELDS DISABLED');
+        buff = { id, time: 5, clock: 0.65 };
+        api.notice('BAD BATCH · FIVE SECONDS OF COVERING FIRE');
       }
       if (id === 'krell') {
         for (const e of api.enemies())
@@ -179,6 +161,23 @@ export function createReinforcementAbilities(api) {
       }
       if (buff) {
         const active = Math.min(dt, buff.time);
+        if (buff.id === 'echo') {
+          buff.clock += active;
+          while (buff.clock >= 0.65) {
+            buff.clock -= 0.65;
+            const targets = cone(24);
+            const hits = [];
+            if (targets.length)
+              for (let i = 0; i < 4; i++) {
+                const target = targets[i % targets.length];
+                hits.push(target.root.position.clone());
+                hit(target, 7);
+                api.pulse(target.root.position.clone(), '#8bcaff', 0.25);
+              }
+            api.aimedShot?.(hits);
+            if (hits.length) api.gunfire(p().clone());
+          }
+        }
         buff.time -= dt;
         if (buff.time <= 0) {
           buff = null;

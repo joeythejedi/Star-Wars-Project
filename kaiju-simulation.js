@@ -261,6 +261,13 @@ function startPhase(s) {
   s.player.jumpHeld = false;
   notice(s, `${p.role.toUpperCase()} LEADS · ${p.name}`);
 }
+export function setArenaKaijuPhase(s, phase) {
+  if (!Number.isInteger(phase) || phase < 0 || phase >= s.beast.phases.length) return;
+  s.phase = phase;
+  startPhase(s);
+  s.transition = 0;
+  s.player.invulnerable = 0;
+}
 export function beginKaiju(s) {
   if (s.status === 'briefing') {
     s.status = 'playing';
@@ -555,7 +562,7 @@ export function mechanismHint(s) {
     }[m] || currentPhase(s).instruction
   );
 }
-function hurt(s, amount, parryable = false) {
+function hurt(s, amount, parryable = false, contact = false) {
   if (s.player.invulnerable > 0 || s.player.dodge > 0 || s.transition || s.status !== 'playing')
     return;
   const p = s.player;
@@ -582,8 +589,10 @@ function hurt(s, amount, parryable = false) {
     0,
     activeHealth(s).hp - kaijuHeroMitigation(s, amount) * s.difficulty.damage * (guarded ? 0.3 : 1)
   );
-  p.invulnerable = 0.75;
-  s.shake = 0.45;
+  if (!contact) {
+    p.invulnerable = 0.75;
+    s.shake = 0.45;
+  }
   if (activeHealth(s).hp <= 0) {
     s.status = 'lost';
     s.minions = [];
@@ -971,6 +980,33 @@ export function stepKaiju(s, input, dt) {
     s.interaction = null;
     if (guardPressed) p.guardAge = 0;
     p.guarding = !!input.guard && canSaberGuard(currentHero(s), s.player.blasterMode);
+    if (currentHero(s) === 'talzin' && input.guard && p.shot <= 0 && health.energy >= 1.5) {
+      health.energy -= 1.5;
+      p.shot = 0.25;
+      const end = { x: p.x + Math.sin(p.yaw) * 14, y: p.y + 1.4, z: p.z + Math.cos(p.yaw) * 14 };
+      const target = [
+        ...s.minions.filter((m) => m.warning <= 0),
+        ...(vulnerable(s) ? [weakPoint(s)] : []),
+      ].find(
+        (t) =>
+          Math.hypot(t.x - p.x, t.z - p.z) < 14 &&
+          ((t.x - p.x) * Math.sin(p.yaw) + (t.z - p.z) * Math.cos(p.yaw)) /
+            Math.max(0.01, Math.hypot(t.x - p.x, t.z - p.z)) >
+            0.8 &&
+          !kaijuSceneryBlocksSegment({ x: p.x, y: p.y + 1.4, z: p.z }, t, s.scenery)
+      );
+      const castOrigin = { x: p.x, y: p.y + 1.4, z: p.z };
+      s.secondaryShots = (s.secondaryShots || 0) + 1;
+      if (target) hitKaijuTarget(s, target.id, 5);
+      s.effects.push({
+        type: 'lightning',
+        ...castOrigin,
+        to: target || end,
+        color: '#67ef8a',
+        life: 0.2,
+        total: 0.2,
+      });
+    }
     let dx = input.x || 0,
       dz = input.z || 0;
     const length = Math.hypot(dx, dz);
@@ -1061,17 +1097,19 @@ export function stepKaiju(s, input, dt) {
   if (s.status !== 'playing' || phase !== currentPhase(s)) return;
   p.abilityHeld = !!input.ability;
   p.jumpHeld = !!input.jump;
-  p.vy = fallingSpeed(currentHero(s), p.vy, dt, p.jumps === 2);
-  p.y = Math.max(0, p.y + p.vy * dt);
-  if (p.y === 0) {
-    p.vy = 0;
-    p.jumps = 0;
-    p.flipElapsed = null;
-  } else if (p.flipElapsed != null) {
-    p.flipElapsed += dt;
-    if (p.flipElapsed >= 0.48) p.flipElapsed = null;
+  if (!s.arena) {
+    p.vy = fallingSpeed(currentHero(s), p.vy, dt, p.jumps === 2);
+    p.y = Math.max(0, p.y + p.vy * dt);
+    if (p.y === 0) {
+      p.vy = 0;
+      p.jumps = 0;
+      p.flipElapsed = null;
+    } else if (p.flipElapsed != null) {
+      p.flipElapsed += dt;
+      if (p.flipElapsed >= 0.48) p.flipElapsed = null;
+    }
   }
-  if (!input.interact)
+  if (!input.interact && !s.arena)
     Object.assign(
       p,
       resolveKaijuScenery(
@@ -1086,7 +1124,7 @@ export function stepKaiju(s, input, dt) {
   const beforeAttackMove = { x: p.x, z: p.z };
   const len = Math.hypot(p.x, p.z),
     limit = s.beast.radius - 2;
-  if (len > limit) {
+  if (!s.arena && len > limit) {
     p.x *= limit / len;
     p.z *= limit / len;
   }
@@ -1102,6 +1140,8 @@ export function stepKaiju(s, input, dt) {
     p.z = s.boss.z + (dz / d) * (s.beast.bodyRadius + 2);
     hurt(s, 15);
   }
+  if (distance(p, s.boss) < s.beast.bodyRadius * 0.55 && p.y < s.beast.height * 0.7)
+    hurt(s, 4 * dt, false, true);
   stepBrood(s, dt, hurt, notice);
   s.recovery = Math.max(0, s.recovery - dt);
   if (s.attack) {
@@ -1155,13 +1195,13 @@ export function stepKaiju(s, input, dt) {
   } else {
     const d = Math.hypot(s.boss.x, s.boss.z),
       limit = bossLimit(s);
-    if (d > limit) {
+    if (!s.arena && d > limit) {
       s.boss.x *= limit / d;
       s.boss.z *= limit / d;
     }
   }
   if (!s.attack && s.recovery <= 0) s.bossYaw = Math.atan2(p.x - s.boss.x, p.z - s.boss.z);
-  if (!input.interact)
+  if (!input.interact && !s.arena)
     Object.assign(
       p,
       resolveKaijuScenery(

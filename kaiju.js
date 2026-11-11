@@ -1,3 +1,4 @@
+import { updatePauseSettings } from './pause-settings.js';
 import { kaijuScoreMood } from './kaiju-music.js';
 import { createKaijuSoundObserver, kaijuSoundAction } from './kaiju-sound-events.js';
 import { createWorldFoley } from './world-foley.js';
@@ -604,7 +605,10 @@ function frame(now) {
       activeHealth(encounter).energy < kaijuAbility(voiceHero, currentPhase(encounter).role).cost
     )
       voices.emit('energy', { speaker: voiceHero });
+    const secondaryShots = encounter.secondaryShots || 0;
+    const secondaryOrigin = { ...encounter.player };
     stepKaiju(encounter, input, dt);
+    if ((encounter.secondaryShots || 0) > secondaryShots) audio.lightning(secondaryOrigin);
     worldFoley.update(dt, {
       position: encounter.player,
       biome: encounter.beast.biome,
@@ -661,6 +665,11 @@ function frame(now) {
     if (encounter.status !== 'paused') {
       world.update(dt, voices.speech);
     }
+    updatePauseSettings(
+      $('pause-menu'),
+      encounter.status === 'paused',
+      encounter.status === 'playing'
+    );
     hud(dt);
     if (encounter.status === 'won') {
       victoryTime += dt;
