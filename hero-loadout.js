@@ -1,3 +1,4 @@
+import { saberRhythm } from './saber-rhythms.js';
 import { heroes } from './frontlines-heroes.js';
 import { canSaberGuard } from './hero-guard.js';
 import { hasFloatJump, jumpLimit } from './hero-traversal.js';
@@ -11,7 +12,7 @@ export function heroLoadout(id, { kaiju = false, blasterMode = false } = {}) {
       : h.weapon === 'lightning'
         ? 'Force lightning'
         : saber
-          ? 'Lightsaber strikes'
+          ? saberRhythm(id).label
           : id === 'crosshair'
             ? 'Scoped sniper rifle'
             : id === 'commandos'

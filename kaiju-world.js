@@ -1,3 +1,5 @@
+import { createCameraFade } from './camera-fade.js';
+import { constrainCamera, cameraCollisionRadius } from './battle-targeting.js';
 import { createCommandoSquad } from './commando-squad.js';
 import { animateCharacterFace } from './character-face.js';
 import { buildHatchling, animateHatchling } from './kaiju-hatchlings.js';
@@ -561,6 +563,7 @@ export function createKaijuWorld(canvas, state) {
     saber: createActor(state.config.saber, scene),
     blaster: createActor(state.config.blaster, scene),
   };
+  const cameraFades = { saber: createCameraFade(), blaster: createCameraFade() };
   const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 350),
     raycaster = new THREE.Raycaster();
   const cutaway = installKaijuCutaway(arena, camera, state.player);
@@ -838,9 +841,11 @@ export function createKaijuWorld(canvas, state) {
       characterAbilityGesture(player, state.time, 1.1);
     player.lastAbilityCooldown = cooldown;
     const primaryDuration =
-      player.kind === 'vizsla' && state.player.blasterMode
+      state.player.primaryDuration ||
+      (player.kind === 'vizsla' && state.player.blasterMode
         ? 0.23
-        : heroes[player.kind].swing || 0.35;
+        : heroes[player.kind].swing || 0.35);
+    player.combo = (state.player.saberChain || 0) % 3;
     const primaryPose = Math.min(1, state.player.shot / primaryDuration);
     animateActor(player, state.time, Math.min(1, moved / 7), primaryPose, state.player.guarding);
     if (hasGuardSaber(player.kind)) poseSaber(player, 0, null, state.player.guarding);
@@ -1153,10 +1158,30 @@ export function createKaijuWorld(canvas, state) {
       mode: viewMode,
       short: currentHero(state) === 'yoda',
     });
+    const cameraFocus = new THREE.Vector3(
+      state.player.x,
+      state.player.y + (currentHero(state) === 'yoda' ? 1.05 : 1.7),
+      state.player.z
+    );
+    constrainCamera(
+      cameraFocus,
+      pose.position,
+      sceneryMeshes,
+      raycaster,
+      cameraCollisionRadius(camera)
+    );
     camera.position.lerp(pose.position, 1 - Math.exp(-12 * dt));
     shake = cameraPreferences.reduceMotion ? 0 : state.shake * 0.15;
     camera.position.x += Math.sin(state.time * 70) * shake;
+    constrainCamera(
+      cameraFocus,
+      camera.position,
+      sceneryMeshes,
+      raycaster,
+      cameraCollisionRadius(camera)
+    );
     camera.lookAt(camera.position.clone().addScaledVector(pose.forward, 30));
+    for (const [role, unit] of Object.entries(actors)) cameraFades[role].update(unit, camera, dt);
     if (deltaSquad.members.length) {
       const aim = {
         x: state.player.x + Math.sin(state.player.yaw) * 30,
@@ -1238,6 +1263,7 @@ export function createKaijuWorld(canvas, state) {
       zoom = THREE.MathUtils.clamp(zoom + delta, 0.7, 1.4);
     },
     dispose() {
+      Object.values(cameraFades).forEach((f) => f.dispose());
       attackPool.dispose();
       deltaSquad.dispose();
       signatureVisuals.dispose();

@@ -662,6 +662,7 @@ function frame(now) {
     voices.update(dt, {
       active: encounter.status !== 'paused' && encounter.status !== 'briefing',
       mood: kaijuScoreMood(encounter),
+      musicIntensity: encounter.transition > 0 ? 0.55 : encounter.recovery > 0 ? 0.8 : 1,
       interacting: !!encounter.interaction && input.interact && encounter.status === 'playing',
       interactionKind: currentPhase(encounter).mechanic,
       chatter: encounter.status === 'playing' && encounter.transition <= 0,

@@ -96,3 +96,10 @@ test('Kaiju score escalates at real phase changes and resolves once, with immedi
   assert.equal(choose(0.05, 'victory'), 'victory');
   assert.equal(choose(0.05, 'battle'), 'battle');
 });
+
+test('real combat urgency can enter battle immediately while ordinary proximity retains its musical hold',()=>{
+ const choose=createMusicSelector();assert.equal(choose(.05,'dunes'),'dunes');
+ assert.equal(choose(.05,'battle'),'dunes');assert.equal(choose(.05,'battle',true),'battle');
+ assert.equal(choose(.05,'dunes'),'battle');
+ for(let i=0;i<260;i++)choose(.05,'dunes');assert.equal(choose(.05,'dunes'),'dunes');
+});

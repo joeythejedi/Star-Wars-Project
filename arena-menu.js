@@ -1,3 +1,4 @@
+import { readArenaSuspension, arenaResumeURL } from './arena-suspend.js';
 import { arenaModifiers, arenaModifier, arenaRecordKey } from './arena-modifiers.js';
 import { readArenaSetup, arenaSetupKey } from './arena-setup.js';
 import { renderHeroLoadout } from './hero-loadout.js';
@@ -88,3 +89,23 @@ refresh();
 if (new URLSearchParams(location.search).get('focus') === 'hero') $('hero').focus();
 
 installGamepad(document.body);
+
+try {
+  const saved = readArenaSuspension(localStorage);
+  if (saved) {
+    const panel = document.createElement('section'),
+      heading = document.createElement('h2'),
+      copy = document.createElement('p'),
+      resume = document.createElement('button');
+    heading.textContent = 'Resume saved run';
+    copy.textContent = `${heroes[saved.config.hero].name} · ${arenaMaps.find(([id]) => id === saved.config.map)[1]} · ${battleDifficulties.find((d) => d.id === saved.config.difficulty)?.name} · ${arenaModifier(saved.config.modifier).name} · ${saved.cleared} waves cleared${saved.expedition ? ' · Expedition' : ''}`;
+    resume.textContent = 'Resume reward choice →';
+    resume.onclick = () => {
+      assertPlayerSession();
+      location.href = arenaResumeURL(saved);
+    };
+    panel.id = 'arena-resume';
+    panel.append(heading, copy, resume);
+    $('arena-config').before(panel);
+  }
+} catch {}

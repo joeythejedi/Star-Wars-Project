@@ -26,7 +26,7 @@ export function createMusicSelector() {
     candidate = '',
     stable = 0,
     age = 0;
-  return (dt, target) => {
+  return (dt, target, urgent = false) => {
     age += dt;
     if (candidate !== target) {
       candidate = target;
@@ -35,6 +35,7 @@ export function createMusicSelector() {
     if (
       target !== current &&
       (!current ||
+        (urgent && target === 'battle') ||
         target === 'flight' ||
         current === 'flight' ||
         target === 'custom' ||
@@ -73,6 +74,9 @@ export function createSoundscape(controls) {
     mode = '',
     slot = 0,
     fade = 1,
+    gains = [0, 0],
+    fadeFrom = [0, 0],
+    scoreLevel = 0.7,
     duck = 1,
     custom = null,
     customURL = '',
@@ -219,6 +223,8 @@ export function createSoundscape(controls) {
       {
         active: running = true,
         mood = 'explore',
+        musicUrgent = false,
+        musicIntensity = 1,
         biome = '',
         flight = 0,
         interacting = false,
@@ -236,11 +242,14 @@ export function createSoundscape(controls) {
       clock += dt;
       const target = selectMusic(
         dt,
-        custom ? 'custom' : soundtrackFiles[habitatMusic(mood, biome)] || 'tension'
+        custom ? 'custom' : soundtrackFiles[habitatMusic(mood, biome)] || 'tension',
+        musicUrgent
       );
       if (target !== mode) {
         mode = target;
-        slot = 1 - slot;
+        slot = gains[0] < gains[1] ? 0 : 1;
+        fadeFrom = [...gains];
+        fadeFrom[slot] = 0;
         const a = music[slot];
         a.pause();
         a.src = customURL || `assets/audio/${target}.mp3`;
@@ -251,8 +260,22 @@ export function createSoundscape(controls) {
       }
       fade = Math.min(1, fade + dt / 1.5);
       duck += ((speaking ? 0.3 : 1) - duck) * (1 - Math.exp(-dt / (speaking ? 0.12 : 0.8)));
+      const contrast =
+        target === 'custom' ||
+        target === 'battle' ||
+        target.startsWith('clash-') ||
+        target === 'flight'
+          ? 1
+          : target === 'ship'
+            ? 0.8
+            : 0.65;
+      scoreLevel += (contrast * clamp(musicIntensity) - scoreLevel) * (1 - Math.exp(-dt / 2));
       music.forEach((a, i) => {
-        a.volume = clamp(settings.music * duck * (i === slot ? fade : 1 - fade));
+        gains[i] =
+          i === slot
+            ? Math.sin((fade * Math.PI) / 2)
+            : fadeFrom[i] * Math.cos((fade * Math.PI) / 2);
+        a.volume = clamp(settings.music * duck * scoreLevel * gains[i]);
         if (a.volume > 0.001 && a.src && !(a.ended && !a.loop)) play(a);
         else a.pause();
       });

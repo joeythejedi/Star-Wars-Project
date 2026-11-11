@@ -19,6 +19,14 @@ export function reactToDamage(enemy, amount, options, source) {
     blocked ? 'blocked' : enemy.guardBroken > 0 ? 'stagger' : options.heavy ? 'knockback' : 'hit',
     blocked ? 0.24 : 0.36
   );
+  if (source && enemy.root) {
+    const direction = source
+      .clone()
+      .sub(enemy.root.position)
+      .applyAxisAngle({ x: 0, y: 1, z: 0 }, -enemy.root.rotation.y);
+    if (Math.abs(direction.x) > 0.1) enemy.reaction.side = direction.x > 0 ? 1 : -1;
+    enemy.reaction.forward = direction.z > 0 ? 1 : -1;
+  }
   if (blocked || enemy.objectiveBoss || !infantry.has(enemy.kind)) return;
   if (options.heavy && !enemy.forceMotion?.remaining) {
     const away = enemy.root.position.clone().sub(source).setY(0).normalize();
@@ -48,6 +56,7 @@ export function poseEnemyReaction(actor) {
     actor.knees?.forEach((knee) => (knee.rotation.x -= weight * 0.25));
   } else {
     actor.body.rotation.z += weight * reaction.side * 0.14;
-    actor.body.rotation.x -= weight * (reaction.kind === 'knockback' ? 0.24 : 0.08);
+    actor.body.rotation.x -=
+      weight * (reaction.kind === 'knockback' ? 0.24 : 0.08) * (reaction.forward || 1);
   }
 }

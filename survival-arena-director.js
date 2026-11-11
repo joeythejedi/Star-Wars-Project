@@ -2,6 +2,7 @@ import { expeditionWave, expeditionStages } from './arena-expedition.js';
 import { modifyArenaWave } from './arena-modifiers.js';
 import { createArenaReport } from './arena-report.js';
 import {
+  arenaPerks,
   arenaWave,
   arenaOffers,
   arenaBonuses,
@@ -77,7 +78,7 @@ export function createSurvivalArena(api) {
     next();
     return true;
   }
-  function upgrade() {
+  function upgrade(restored = null) {
     cleared = wave;
     phase = 'upgrade';
     save();
@@ -85,9 +86,14 @@ export function createSurvivalArena(api) {
       api.complete();
       return;
     }
-    api.recover(18 + arenaBonuses(stacks).between, 25);
+    if (!restored) api.recover(18 + arenaBonuses(stacks).between, 25);
     api.suspend();
-    offered = arenaOffers(stacks, Math.random, api.allowed, api.family?.());
+    offered = restored
+      ? restored.offered
+          .map((id) => arenaPerks.find((p) => p.id === id))
+          .filter((p) => p && (!api.allowed || api.allowed(p)) && (stacks[p.id] || 0) < p.cap)
+      : [];
+    if (!offered.length) offered = arenaOffers(stacks, Math.random, api.allowed, api.family?.());
     dialog.replaceChildren();
     const title = document.createElement('h2');
     title.id = 'arena-upgrade-title';
@@ -116,11 +122,38 @@ export function createSurvivalArena(api) {
       b = arenaBonuses(stacks);
     build.textContent = `Your build: ${Object.entries(stacks).filter(([, n]) => n > 0).length} upgrades collected. Choose one reward to continue.`;
     dialog.append(title, copy, build, grid);
+    if (api.suspendRun) {
+      const suspend = document.createElement('button');
+      suspend.type = 'button';
+      suspend.className = 'arena-suspend';
+      suspend.textContent = 'Save run & return to ship';
+      const detail = document.createElement('p');
+      detail.textContent =
+        'Resume this reward choice later. Your build, health and resources are saved. Temporary power effects end.';
+      suspend.onclick = () => {
+        try {
+          api.suspendRun({
+            cleared,
+            stacks: { ...stacks },
+            offered: offered.map((p) => p.id),
+            report: report.snapshot({ wave, cleared, stacks }),
+          });
+          phase = 'suspended';
+          finished = true;
+          dialog.close();
+          api.suspendExit();
+        } catch {
+          detail.textContent =
+            'Unable to save this run. Browser storage may be full or unavailable. You can keep playing.';
+        }
+      };
+      dialog.append(detail, suspend);
+    }
     dialog.showModal();
     grid.querySelector('button')?.focus();
   }
   const controller = {
-    reset() {
+    reset(saved = null) {
       status.hidden = false;
       dialog.close();
       wave = cleared = 0;
@@ -130,7 +163,18 @@ export function createSurvivalArena(api) {
       hudClock = 1;
       finished = false;
       api.apply(arenaBonuses(), arenaBonuses(), 'reset');
-      next();
+      if (saved) {
+        stacks = { ...saved.stacks };
+        wave = cleared = saved.cleared;
+        report = createArenaReport(saved.report);
+        plan = arenaWave(wave, api.rosters);
+        queue = [];
+        arrivals = [];
+        api.clearRound();
+        api.apply(arenaBonuses(stacks), arenaBonuses(), 'restore');
+        api.restorePlayer(saved.player);
+        upgrade(saved);
+      } else next();
     },
     update(dt) {
       if (phase === 'idle' || phase === 'upgrade' || finished) return;

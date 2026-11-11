@@ -129,25 +129,38 @@ export function createBattleTargeting(camera, api) {
   };
 }
 
-// Sample the camera's width and upper edge, rather than treating it as a point.
+// Sample the full camera footprint, including lower corners near low cover.
+export function cameraCollisionRadius(camera) {
+  const halfHeight = Math.tan(((camera.fov || 65) * Math.PI) / 360) * (camera.near || 0.1);
+  return Math.max(0.24, Math.hypot(halfHeight, halfHeight * (camera.aspect || 1)) * 1.1);
+}
 export function constrainCamera(target, desired, meshes, ray, radius = 0.24) {
   const delta = desired.clone().sub(target),
     length = delta.length();
   if (length < 0.001) return desired;
-  const direction = delta.normalize();
-  const side = new THREE.Vector3(direction.z, 0, -direction.x).normalize().multiplyScalar(radius);
+  const direction = delta.normalize(),
+    side = new THREE.Vector3(direction.z, 0, -direction.x).normalize().multiplyScalar(radius),
+    up = new THREE.Vector3(0, radius, 0);
+  const offsets = [new THREE.Vector3(), side, side.clone().negate(), up, up.clone().negate()];
+  for (const x of [-1, 1])
+    for (const y of [-1, 1])
+      offsets.push(
+        side.clone().multiplyScalar(x).addScaledVector(up, y).multiplyScalar(Math.SQRT1_2)
+      );
   let allowed = length;
-  for (const offset of [
-    new THREE.Vector3(),
-    side,
-    side.clone().negate(),
-    new THREE.Vector3(0, radius, 0),
-  ]) {
-    ray.set(target.clone().add(offset), direction);
+  const far = ray.far,
+    near = ray.near;
+  try {
+    ray.near = 0.03;
     ray.far = length;
-    const hit = ray.intersectObjects(meshes, false).find((h) => h.distance > 0.2);
-    if (hit) allowed = Math.min(allowed, Math.max(0.3, hit.distance - radius));
+    for (const offset of offsets) {
+      ray.set(target.clone().add(offset), direction);
+      const hit = ray.intersectObjects(meshes, false).find((h) => h.distance > 0.03);
+      if (hit) allowed = Math.min(allowed, Math.max(0.18, hit.distance - radius));
+    }
+  } finally {
+    ray.far = far;
+    ray.near = near;
   }
-  ray.far = Infinity;
   return desired.copy(target).addScaledVector(direction, allowed);
 }

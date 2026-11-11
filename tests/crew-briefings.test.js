@@ -50,3 +50,10 @@ test('every selectable deck topic has matching recorded static dialogue for both
         assert(message.text.endsWith(line));
       }
 });
+
+test('named archive contacts keep their identities, civilian priorities and existing timeline separate',async()=>{
+ const {crewRoster,archiveContacts}=await import('../crew-roster.js');
+ assert.equal(archiveContacts.length,2);assert.equal(crewRoster.light.length,6);assert.equal(crewRoster.dark.length,4);
+ for(const person of archiveContacts){assert(person.archive);assert(crewBriefing(person,{side:'light',missionTitle:'Relief'}).text.includes('Relief'));assert(crewBriefing(person,{side:'light'},'deck').text.includes('Recorded'));assert.equal(crewBriefing(person,{side:'dark'}),null);}
+ assert.match(crewBriefing(archiveContacts.find(p=>p.id==='satine'),{side:'light'}).text,/supply route|approaches/);
+});

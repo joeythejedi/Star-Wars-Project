@@ -1,3 +1,6 @@
+import { createCameraFade } from './camera-fade.js';
+import { createMeleeContact, meleeContactPoint } from './melee-contact.js';
+import { readArenaSuspension, storeArenaSuspension, takeArenaSuspension } from './arena-suspend.js';
 import { createWorldDiscoveries } from './world-discoveries.js';
 import { createCombatPractice, practiceTargets } from './combat-practice.js';
 import { arenaModifier, arenaRecordKey } from './arena-modifiers.js';
@@ -99,7 +102,11 @@ import { createBattlefieldAftermath } from './battlefield-aftermath.js';
 import { equipEnemyReadability, updateEnemyReadability } from './enemy-readability.js';
 import { findCheckpointLanding, checkpointPolicy } from './battle-checkpoint-safety.js';
 import { reactToDamage } from './enemy-reactions.js';
-import { createBattleTargeting, constrainCamera } from './battle-targeting.js';
+import {
+  createBattleTargeting,
+  constrainCamera,
+  cameraCollisionRadius,
+} from './battle-targeting.js';
 import { createBattleCoordination } from './battle-coordination.js';
 import { createDeploymentTransports } from './deployment-transports.js';
 import { createBattleDirection } from './battle-direction.js';
@@ -373,7 +380,8 @@ function boot({
     jetTime = 0,
     evadeTime = 0,
     rocketDirection = new THREE.Vector3(),
-    defenceElapsed = 0;
+    defenceElapsed = 0,
+    musicAlert = 0;
   let storyRunActive = false,
     difficulty = getBattleDifficulty('hard'),
     combatStats = {
@@ -693,6 +701,8 @@ function boot({
     });
   }
   let markerClock = 0;
+  const playerCameraFade = createCameraFade();
+  addEventListener('pagehide', () => playerCameraFade.dispose(), { once: true });
   const cameraTarget = new THREE.Vector3(),
     desiredCamera = new THREE.Vector3();
   const terrainMeshes = [];
@@ -811,6 +821,7 @@ function boot({
   });
   const saber = createSaberCombat({
     scene,
+    hero: () => hero,
     enemies: () => enemies,
     player: () => actor.root.position,
     actor: () => actor,
@@ -1224,6 +1235,7 @@ function boot({
     attackBuffer = null;
     targeting.reset();
     combatPresentation.reset();
+    meleeContact.reset();
     squad.reset(hero, false);
     sortie.reset(false, mission, []);
     navigator.clear();
@@ -1786,7 +1798,7 @@ function boot({
     energy = uplinkHP = 100;
     $('health').max = maxHp;
     ammo = hero === 'crosshair' ? 5 : 24;
-    reload = cooldown = ability = attack = elapsed = 0;
+    reload = cooldown = ability = attack = elapsed = musicAlert = 0;
     sprinting = false;
     locomotionSpeed = 0;
     operationStartedAt = 0;
@@ -1945,9 +1957,27 @@ function boot({
       $('status').textContent = `${currentPlanet.name} · ${difficulty.name} · Prepare to duel`;
     }
     commandos.reset(hero === 'commandos');
-    if (arenaRun) arenaRun.reset();
+    if (arenaRun) {
+      let restored = null;
+      if (!practiceMode && shipParams.has('resumeArena')) {
+        try {
+          const pending = readArenaSuspension(localStorage);
+          if (
+            pending &&
+            pending.id === shipParams.get('resumeArena') &&
+            pending.config.hero === hero &&
+            pending.config.map === currentPlanet.id &&
+            pending.config.difficulty === difficulty.id &&
+            pending.config.modifier === arenaEncounter.id &&
+            pending.expedition === arenaExpedition
+          )
+            restored = takeArenaSuspension(localStorage, pending.id);
+        } catch {}
+      }
+      arenaRun.reset(restored);
+    }
     worldDiscoveries.reset(currentPlanet.id, layout, !arenaMode && !bossBattle && !tutorialLesson);
-    update(0);
+    if (state === 'playing') update(0);
   }
   function requestPointer() {
     const result = canvas.requestPointerLock?.();
@@ -2414,6 +2444,7 @@ function boot({
     actor.flipPivot.rotation.x = 0;
     stillness.reset(actor.root.position);
     $('unstuck-hint').hidden = true;
+    updateCamera(1);
     combatNotice('POSITION RESET · progress and health preserved');
   }
   function tryJump() {
@@ -2630,6 +2661,8 @@ function boot({
   const offscreenThreats = createOffscreenThreats();
   const arenaAttackSchedule = createArenaAttackSchedule();
   const damageFeedback = createDamageFeedback();
+  const meleeContact = createMeleeContact(scene);
+  addEventListener('pagehide', () => meleeContact.dispose(), { once: true });
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
   const commandos = createCommandoSquad(scene, {
     player: () => actor,
@@ -2737,6 +2770,53 @@ function boot({
   });
   const arenaRun = arenaMode
     ? (practiceMode ? createCombatPractice : createSurvivalArena)({
+        suspendRun: (data) => {
+          assertPlayerSession();
+          storeArenaSuspension(localStorage, {
+            ...data,
+            version: 1,
+            id: crypto.randomUUID(),
+            config: {
+              hero,
+              map: currentPlanet.id,
+              difficulty: difficulty.id,
+              modifier: arenaEncounter.id,
+            },
+            expedition: arenaExpedition,
+            player: {
+              hp,
+              energy,
+              ammo,
+              ability,
+              reload,
+              elapsed,
+              kills,
+              stats: { ...combatStats },
+              squad: commandos.members.map((m) => ({ hp: m.hp, down: m.down })),
+            },
+          });
+        },
+        suspendExit: () => {
+          state = 'arena-suspended';
+          location.href = shipReturnURL(`hub.html?side=${hubSide || sideFor(hero)}&return=1`, hero);
+        },
+        restorePlayer: (saved) => {
+          hp = Math.max(1, Math.min(maxHp, saved.hp));
+          energy = saved.energy;
+          ammo = Math.min(profile.magazine || 24, saved.ammo);
+          ability = saved.ability;
+          reload = saved.reload;
+          elapsed = saved.elapsed;
+          kills = saved.kills;
+          combatStats = { ...saved.stats };
+          commandos.members.forEach((m, i) => {
+            const prior = saved.squad[i];
+            if (prior) {
+              m.down = prior.down;
+              m.hp = prior.down ? 0 : Math.min(m.maxHp, prior.hp);
+            }
+          });
+        },
         expedition: arenaExpedition,
         complete: () => finish(true, 'Expedition complete. Gorog and its escort defeated.'),
         practice: { target: practiceTarget, live: practiceLive },
@@ -2955,6 +3035,7 @@ function boot({
   }
   function damageEnemy(enemy, amount, options = {}) {
     if (enemy.dead) return;
+    if (state === 'playing') musicAlert = 5;
     amount *= arenaRun ? arenaRun.outgoing(enemy) : 1;
     amount *= keys.has('KeyF') ? 1 : cloneWarsAbilities.outgoingScale(enemy);
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
@@ -3065,6 +3146,7 @@ function boot({
   function harm(amount, source, bypassGuard = false) {
     if (state !== 'playing') return;
     if (resumeProtection > 0) return 'absorbed';
+    if (state === 'playing' && amount > 0) musicAlert = 5;
     if (arenaRun) amount = arenaRun.incoming(amount);
     regenDelay = regenerationDelay;
     if (hero === 'cadbane' && evadeTime > 0 && !bypassGuard) {
@@ -3167,7 +3249,10 @@ function boot({
     amount = arenaRun?.safeguard(amount, hp) ?? amount;
     combatStats.damageTaken += Math.min(Math.max(0, hp), amount);
     voices.damage(Math.min(Math.max(0, hp), amount), maxHp);
-    if (amount > 0) combatSound.play('hit');
+    if (amount > 0) {
+      combatSound.play('hit');
+      musicAlert = 5;
+    }
     hp -= amount;
     battleDirection.impact(0.7);
     regenDelay = regenerationDelay;
@@ -3302,11 +3387,6 @@ function boot({
       attackBuffer = null;
       currentStrike = saber.begin();
       if (!currentStrike) return;
-      if (hero === 'vader') {
-        currentStrike.duration = 0.55;
-        currentStrike.impactAt = 0.33;
-        currentStrike.guardDamage *= 1.4;
-      }
       combatSound.play(
         profile.weapon === 'lightning'
           ? 'lightning'
@@ -3943,9 +4023,22 @@ function boot({
       .add(cameraTarget)
       .add(shoulder);
     const cameraMeshes = staticMeshes();
-    constrainCamera(cameraTarget, desiredCamera, cameraMeshes, raycaster);
+    constrainCamera(
+      cameraTarget,
+      desiredCamera,
+      cameraMeshes,
+      raycaster,
+      cameraCollisionRadius(camera)
+    );
     camera.position.lerp(desiredCamera, 1 - Math.exp(-12 * dt));
-    constrainCamera(cameraTarget, camera.position, cameraMeshes, raycaster);
+    constrainCamera(
+      cameraTarget,
+      camera.position,
+      cameraMeshes,
+      raycaster,
+      cameraCollisionRadius(camera)
+    );
+    playerCameraFade.update(actor, camera, dt);
     const forward = new THREE.Vector3(
       -Math.sin(yaw) * Math.cos(pitch),
       -Math.sin(pitch - recoil),
@@ -4337,6 +4430,7 @@ function boot({
       };
       if ((bossBattle || arenaMode) && enemy.duelHero) {
         const moving = stepDuel(enemy, dt, {
+          playerAttacking: attack > 0.05,
           ...variantAPI,
           dangers: () => bossArena?.dangers() || [],
           supportCount: () => enemies.filter((e) => !e.dead && !e.duelHero).length,
@@ -5274,6 +5368,11 @@ function boot({
                 (enemy.arenaGiant?.radius || 0) &&
             facing.dot(delta.normalize()) > currentStrike.arc
           ) {
+            const contact = meleeContactPoint(
+              actor.root.position,
+              enemy.root.position,
+              enemy.arenaGiant ? enemy.arenaGiant.radius * 0.8 : 0.55
+            );
             damageEnemy(
               enemy,
               saber.damage(
@@ -5283,10 +5382,27 @@ function boot({
                   ? profile.damage * 0.65
                   : profile.damage * (1 + heroLevel * 0.1)) * currentStrike.multiplier
               ),
-              { guardResolved: true, heavy: currentStrike.heavy, blocked: enemy.lastGuardedStrike }
+              {
+                guardResolved: true,
+                heavy: currentStrike.heavy,
+                blocked: enemy.lastGuardedStrike,
+                hitPoint: contact,
+              }
             );
             battleDirection.strike(currentStrike.heavy, enemy.guardBroken > 0);
-            move(enemy.root, facing.x * 0.5, facing.z * 0.5, true);
+            meleeContact.hit(
+              contact,
+              facing,
+              enemy.lastGuardedStrike || enemy.shield > 0,
+              currentStrike.heavy
+            );
+            if (
+              !enemy.lastGuardedStrike &&
+              !enemy.arenaGiant &&
+              !enemy.objectiveBoss &&
+              !enemy.duelHero
+            )
+              move(enemy.root, facing.x * 0.25, facing.z * 0.25, false);
           }
         }
       }
@@ -5795,6 +5911,7 @@ function boot({
     const realDt = Math.max(0, Math.min((now - previous) / 1000, 0.04));
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
     previous = now;
+    if (state === 'playing') musicAlert = Math.max(0, musicAlert - realDt);
     time += dt;
     if (arenaMode) animateSurvivalArenaWorld(scene, time);
     combatSound.setActive(state === 'playing' && !document.hidden);
@@ -5890,10 +6007,13 @@ function boot({
       biome: currentPlanet.biome,
       active: !document.hidden && !['paused', 'menu', 'challenge'].includes(state),
       soundActive: !document.hidden && !['paused', 'menu'].includes(state),
+      musicUrgent: musicAlert > 0,
+      musicIntensity: state === 'arena-upgrade' ? 0.5 : 1,
       mood:
         arrivalScene.active || missionEnding.exterior || foundry.cinematic
           ? 'cinematic'
-          : bossBattle ||
+          : musicAlert > 0 ||
+              bossBattle ||
               enemies.some((e) => !e.dead && e.root.position.distanceTo(actor.root.position) < 22)
             ? 'combat'
             : 'explore',
@@ -6109,6 +6229,7 @@ function boot({
           name: heroes[e.duelHero]?.name || e.name || 'Enemy',
         }))
     );
+    meleeContact.update(dt, state === 'playing');
     damageFeedback.update(dt, state === 'playing');
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
     if (state === 'paused') controls.refreshHints($('pause-panel'));

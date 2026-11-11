@@ -584,7 +584,7 @@ function crewConversation(person) {
     );
     response.textContent = message?.text || 'No briefing available.';
     voices.reset(state.hero);
-    if (message)
+    if (message && !person.archive)
       voices.emit('crew', { speaker: 'crew-' + person.id, pool: state.side + '-' + message.topic });
     for (const [id, control] of choices) control.setAttribute('aria-pressed', String(id === topic));
   }
@@ -595,6 +595,16 @@ function crewConversation(person) {
   }
   content.append(node('p', person.role, 'subtle'), controls, response);
   showTopic('assignment');
+  if (person.id === 'yularen') content.append(button('View current fleet orders', briefing));
+  if (person.id === 'satine') {
+    content.append(
+      node('p', 'Optional relief simulations · story progress is unchanged.', 'subtle')
+    );
+    for (const id of ['story-obiwan-1', 'story-obiwan-3']) {
+      const chapter = getMission(id);
+      if (chapter) content.append(button(chapter.title, () => missionBriefing(chapter, 'medium')));
+    }
+  }
 }
 function crewDirectory() {
   const content = open('Meet the crew', 'DECK / CREW');

@@ -1,3 +1,6 @@
+import { rivalTactic, rivalManoeuvre } from './rival-tactics.js';
+import { canSaberGuard } from './hero-guard.js';
+import { saberRhythm } from './saber-rhythms.js';
 import { recoveryRate } from './hero-balance.js';
 import { passiveHealing } from './hero-recovery.js';
 import { setVizslaWeapon } from './vizsla-weapons.js';
@@ -119,6 +122,9 @@ export function prepareDuel(enemy, id) {
     telegraph: 0,
     rolling: false,
     duelMelee: melee,
+    saberManaged: canSaberGuard(id, false),
+    guard: canSaberGuard(id, false) ? 100 : 0,
+    maxGuard: canSaberGuard(id, false) ? 100 : 0,
     moveClock: 0,
     manoeuvre: 'rush',
     motionSeed:
@@ -173,14 +179,43 @@ export function stepDuel(enemy, dt, api) {
     enemy.motionSeed = (Math.imul(enemy.motionSeed, 1664525) + 1013904223) >>> 0;
     return api.random ? api.random() : enemy.motionSeed / 4294967296;
   };
+  const tactic = rivalTactic(enemy.duelHero, enemy.duelMelee);
+  const primaryRange = enemy.duelMelee
+    ? 3.6
+    : Math.min(tactic.range, profile.lightningRange || tactic.range);
+  enemy.counterGuard = Math.max(0, (enemy.counterGuard || 0) - dt);
+  enemy.counterRest = Math.max(0, (enemy.counterRest || 0) - dt);
+  if (
+    tactic.counter &&
+    canSaberGuard(enemy.duelHero, false) &&
+    api.playerAttacking &&
+    !enemy.sawPlayerStrike &&
+    distance < 4.5 &&
+    enemy.counterRest <= 0 &&
+    !(enemy.guardBroken > 0) &&
+    enemy.recovery <= 0 &&
+    enemy.castTime <= 0
+  ) {
+    enemy.counterGuard = 0.4;
+    enemy.counterRest = 2.5;
+    enemy.cooldown = Math.max(enemy.cooldown, 0.4);
+  }
+  enemy.sawPlayerStrike = !!api.playerAttacking;
+  enemy.tacticLabel = enemy.counterGuard > 0 ? 'COUNTER GUARD' : tactic.name;
   enemy.moveClock -= dt;
   enemy.specialClock -= dt;
   if (enemy.moveClock <= 0) {
-    enemy.moveClock = 0.55 + random() * 0.75;
-    const options = enemy.duelMelee
-      ? ['rush', 'rush', 'flank-left', 'flank-right', 'feint', 'burststep']
-      : ['flank-left', 'flank-right', 'retreat', 'burststep', 'advance'];
-    enemy.manoeuvre = options[Math.floor(random() * options.length)] || 'rush';
+    enemy.moveClock = tactic.interval + random() * 0.4;
+    enemy.manoeuvre = rivalManoeuvre(
+      enemy.duelHero,
+      {
+        distance,
+        health: enemy.hp / enemy.maxHp,
+        recentHit: enemy.recoveryQuiet < 1.2,
+        melee: enemy.duelMelee,
+      },
+      random
+    );
   }
   enemy.recovery = Math.max(0, enemy.recovery - dt);
   enemy.duelBuff = Math.max(0, enemy.duelBuff - dt);
@@ -209,7 +244,11 @@ export function stepDuel(enemy, dt, api) {
     api.pulse(position.clone(), profile.color, 4);
   }
   enemy.duelGuard =
-    enemy.duelMelee && enemy.recovery <= 0 && enemy.castTime <= 0 && enemy.duelCycle % 3 === 0;
+    canSaberGuard(enemy.duelHero, false) &&
+    !(enemy.guardBroken > 0) &&
+    enemy.recovery <= 0 &&
+    enemy.castTime <= 0 &&
+    (enemy.counterGuard > 0 || (enemy.duelMelee && enemy.duelCycle % 3 === 0));
   if (enemy.duelHero === 'tambor' && enemy.duelBuff <= 0) enemy.shield = 0;
   if (enemy.duelField) {
     const f = enemy.duelField;
@@ -285,14 +324,14 @@ export function stepDuel(enemy, dt, api) {
     begin(signature, radius, 1.2 * pace, profile.ability);
     return 0;
   }
-  if (enemy.cooldown <= 0 && distance < (enemy.duelMelee ? 3.6 : 34) && clear()) {
+  if (enemy.cooldown <= 0 && enemy.counterGuard <= 0 && distance < primaryRange && clear()) {
     begin(
       enemy.duelMelee ? 'strike' : 'shot',
       enemy.duelMelee ? 3.2 : 1.8,
       Math.max(
         enemy.duelMelee ? 0.22 : 0.25,
         (enemy.duelMelee
-          ? profile.swing * 0.95
+          ? saberRhythm(enemy.duelHero, (enemy.combo || 0) + 1).duration * 0.7
           : profile.weapon === 'sniper'
             ? 0.85
             : Math.max(0.22, profile.swing * 1.35)) * pace
@@ -305,9 +344,12 @@ export function stepDuel(enemy, dt, api) {
     moving = 1;
   const forward = direction.clone(),
     side = enemy.manoeuvre === 'flank-left' ? -1 : 1;
-  if (distance > (enemy.duelMelee ? 7 : 25) || !clear()) {
+  if (distance > (enemy.duelMelee ? 7 : tactic.range * 0.7) || !clear()) {
     /* close gaps and blocked firing lanes */
-  } else if (distance < (enemy.duelMelee ? 2.3 : 8) || enemy.manoeuvre === 'retreat')
+  } else if (
+    distance < (enemy.duelMelee ? Math.min(2.8, tactic.close) : tactic.close) ||
+    enemy.manoeuvre === 'retreat'
+  )
     direction.multiplyScalar(-1);
   else if (enemy.manoeuvre.startsWith('flank'))
     direction
@@ -563,7 +605,7 @@ export function stepDuel(enemy, dt, api) {
       (kind === 'strike'
         ? opening
           ? 1.1
-          : Math.max(0.16, profile.swing * 0.65)
+          : Math.max(0.16, saberRhythm(enemy.duelHero, enemy.combo || 3).duration * 0.5)
         : kind === 'shot'
           ? 0.18
           : 1.15) * pace;

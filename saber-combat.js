@@ -1,4 +1,5 @@
-import { hasGuardSaber } from './hero-guard.js';
+import { saberRhythm } from './saber-rhythms.js';
+import { canSaberGuard, hasGuardSaber } from './hero-guard.js';
 import { setEnemyReaction } from './enemy-reactions.js';
 import { THREE, mesh } from './frontlines-primitives.js';
 
@@ -37,13 +38,14 @@ export function createSaberCombat(api) {
     recovery = 0.35;
     chain = (chain % 3) + 1;
     chainWindow = 1.1;
+    const rhythm = saberRhythm(api.hero?.(), chain);
     return {
       heavy: false,
       chain,
-      duration: 0.38,
-      impactAt: 0.23,
+      duration: rhythm.duration,
+      impactAt: rhythm.impactAt,
       multiplier: 1 + (chain - 1) * 0.12,
-      guardDamage: chain === 3 ? 45 : 18,
+      guardDamage: (chain === 3 ? 45 : 18) * rhythm.guard,
       reach: 3.1,
       arc: 0.15,
     };
@@ -53,7 +55,10 @@ export function createSaberCombat(api) {
   }
   function defend(amount, source, window) {
     const enemy = attackerAt(source),
-      melee = enemy && meleeKinds.has(enemy.kind) && source.distanceTo(api.player()) < 5;
+      melee =
+        enemy &&
+        (enemy.duelMelee || meleeKinds.has(enemy.kind)) &&
+        source.distanceTo(api.player()) < 5;
     const required = enemy?.strikeSide || 'high';
     const perfect = window > 0 && (!melee || direction === required);
     const cost = perfect ? 0 : amount * (melee && direction !== required ? 1.6 : 0.75);
@@ -93,7 +98,10 @@ export function createSaberCombat(api) {
   }
   function damage(enemy, strike, amount) {
     enemy.lastGuardedStrike = false;
-    if (!meleeKinds.has(enemy.kind)) return amount;
+    const canGuard = enemy.duelHero
+      ? canSaberGuard(enemy.duelHero, false)
+      : meleeKinds.has(enemy.kind);
+    if (!canGuard) return amount;
     const toward = api.player().clone().sub(enemy.root.position).normalize(),
       facing = new THREE.Vector3(
         -Math.sin(enemy.root.rotation.y),
@@ -101,6 +109,7 @@ export function createSaberCombat(api) {
         -Math.cos(enemy.root.rotation.y)
       );
     if (enemy.guardBroken > 0) return amount * 1.35;
+    if (enemy.duelHero && !enemy.duelGuard) return amount;
     if ((enemy.meleeWindup || enemy.castTime || 0) > 0 || facing.dot(toward) < 0.2) return amount;
     enemy.guard = Math.max(0, (enemy.guard ?? 100) - strike.guardDamage);
     enemy.maxGuard = 100;

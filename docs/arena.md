@@ -12,7 +12,7 @@ Incoming units have a two-second warning. Wave populations are bounded; enemy he
 
 After each cleared wave, combat stops and up to six upgrade cards appear. Choose **one** of twenty-four upgrade types. Options include +5% damage, +30 maximum HP, modest armour/speed/energy/cooldown/reload changes, temporary opening shields, finishing damage and recovery supplies. Permanent bonuses have stack caps. Clearing a wave restores a little health and energy, even if the chosen card is not medical.
 
-Upgrades belong to the current run. Defeat/retry starts a fresh build. Best cleared-wave records are saved per hero, map and difficulty in the current player's browser save slot. Reloading does not resume an unfinished Arena run. Arena does not award or spend campaign credits, alter story progress, or record story casualties. Difficulty is selected before a run; changing it requires a new run so records remain comparable.
+Upgrades belong to the current run. Defeat/retry starts a fresh build. Best cleared-wave records are saved per hero, map and difficulty in the current player's browser save slot. At a reward break, choose **Save run & return to ship** to suspend the run. Arena setup then offers **Resume saved run**. This restores the same reward choice, build, health/resources, cooldowns, squad condition and report without another wave-clear heal. Temporary power effects end. Un-suspended combat cannot be restored after reloading. Arena does not award or spend campaign credits, alter story progress, or record story casualties. Difficulty is selected before a run; changing it requires a new run so records remain comparable.
 
 ## Implementation and review
 

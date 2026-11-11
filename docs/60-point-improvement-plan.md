@@ -31,13 +31,13 @@ Authorized 11 November 2026. Focus: the 3D game. Legacy side missions remain ava
 27. [x] Long-session performance and memory review
 28. [x] Better stuck prevention and route repairs
 29. [x] Environmental discoveries and local stories
-30. [ ] Arena suspend/resume between waves
-31. [ ] Better melee contact and reactions
-32. [ ] Better music transitions and quiet contrast
-33. [ ] Satine and Yularen mission-giving NPCs
-34. [ ] Distinct saber combat rhythms
-35. [ ] Personality-driven rival tactics
-36. [ ] Better camera collision and transitions
+30. [x] Arena suspend/resume between waves
+31. [x] Better melee contact and reactions
+32. [x] Better music transitions and quiet contrast
+33. [x] Satine and Yularen mission-giving NPCs
+34. [x] Distinct saber combat rhythms
+35. [x] Personality-driven rival tactics
+36. [x] Better camera collision and transitions
 37. [ ] Character-specific story mission mechanics
 38. [ ] Enemy teamwork and retreats
 39. [ ] Map variety through routes, elevation and moving landmarks
@@ -128,3 +128,21 @@ Checkpoint verification after item 16: **261 automated tests passed**, 323 modul
 - 29 complete: six distinct optional environmental props and local civilian stories, per-player collection and a pause-menu field journal. Native browser collected all six actual map props and confirmed reload persistence; bounded identity/storage/campaign-isolation tests passed. No mandatory holds or objective rewards were added.
 
 Checkpoint verification through item 29: **271 automated tests passed**, 334 modules passed syntax checks, formatting and diff checks passed, and the presentation and expanded Arena lifecycle/GPU cleanup browser gates passed locally. Item-specific controlled browser scenarios and laptop screenshots are recorded above; these are not full unaided campaign or late-wave balance playthroughs. Physical controller and hosted deployment checks remain unverified.
+
+- 30 complete: explicit between-wave suspension retains validated configuration, stacks, exact offered rewards, HP/resources/cooldowns, squad condition and combat report. Token-matched consumption prevents accidentally resuming a replacement save. Native save → ship → setup → resume preserved state without duplicate healing and advanced to wave three; malformed/overflow/storage-failure tests passed. Temporary power effects deliberately end and the UI says so.
+
+- 31 complete: fixed-size body-contact/clash sparks, source-directed recoil and no generic shove on guarded targets, rivals or giants. Native saber damage/contact/pause review passed; 1,000-contact pooling, surface-position, direction and disposal tests passed.
+
+- 32 complete: equal-power crossfades preserve the outgoing level, true combat can enter promptly, and exploration/reward breaks/Kaiju handoffs have quieter dynamic levels. Native real-MP3 review verified immediate damage-triggered battle, bounded volume and quieter reward break; selector/score tests passed. Custom music, mute/pause and voice ducking remain supported.
+
+- 33 complete: distinct Yularen/Satine archive projections on the Republic ship, contextual briefings, current fleet orders and two optional existing relief simulations. Native F/mission links/ship-allegiance and metadata/dialogue tests passed; laptop model review passed. These new archive contacts have text briefings rather than newly recorded voices.
+
+- 34 complete: six bounded three-strike saber rhythms with committed finishers and differentiated guard pressure. Shared player/AI/Kaiju timing and concise loadout descriptions; native Ahsoka/Dooku/Vader attacks and eleven rhythm/Kaiju-fidelity tests passed.
+
+- 35 complete: character-dependent pressure, measured advance, counter, hunter, skirmish, support and caster tactics; wounded ranged retreats and useful sniper spacing. Counter guards have a cooldown and real posture/flanking/break rules, fixing hero rivals previously posing without blocking saber hits. Native Obi-Wan guard/break and twelve tactical/duel regression tests passed.
+
+- 36 complete: full camera footprint including lower corners, ultrawide near-plane clearance, borrowed ray-state restoration and scenery collision in grounded Kaiju views. Safe relocation settles its camera immediately. Six geometry/view tests and native stadium-cover review passed. The held-F presentation fixture timed out once under concurrent checks, then passed unchanged on repeat with all interaction/healing/pause/audio/layout assertions; no functional regression was reproduced.
+
+Item 36 follow-up: close-cover screenshot review also prompted a screen-door hero fade in ordinary and Kaiju shoulder cameras, so a constrained camera can see through the player rather than filling the reticle with their back. Shader ownership/restore, opaque rendering and distance tests passed; actual compiled rendering was reviewed at laptop size. Shared external character art retains its existing material ownership; current procedural rigs use the fade.
+
+Checkpoint verification through item 36: **283 automated tests passed**, 339 modules passed syntax checks, formatting/diff checks passed, and both production browser commands (`test:presentation` and the expanded `test:arena-browser`) passed sequentially after the camera fade. The earlier presentation timeout and successful repeats are recorded under item 36. Native item-specific scenarios covered suspension, actual combat/counters, real music playback, archive contacts and camera cover; screenshot review included the close-camera fade. Physical controller, full unaided campaign balance and hosted deployment remain unverified.

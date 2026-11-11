@@ -1,9 +1,9 @@
 import { arenaPerks } from './survival-arena-rules.js';
 
 // Count actual health removed, not overkill, guards or shield damage.
-export function createArenaReport() {
-  let damage = 0;
-  const defeated = { troops: 0, rivals: 0, giants: 0 };
+export function createArenaReport(saved) {
+  let damage = saved?.damage || 0;
+  const defeated = { troops: 0, rivals: 0, giants: 0, ...saved?.defeated };
   return {
     hit(enemy, amount) {
       if (!(enemy.hp > 0) || !(amount > 0)) return;

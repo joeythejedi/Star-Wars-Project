@@ -4,6 +4,20 @@ export const crewTopics = [
 ];
 
 const crewLines = {
+  yularen: {
+    light: {
+      assignment:
+        'A fleet wins by bringing its crews home. Read the extraction plan before the first shot. I can bring up your current fleet orders.',
+      deck: 'Recorded command archive: reconnaissance, logistics and a clear retreat route matter as much as the strength of a strike force.',
+    },
+  },
+  satine: {
+    light: {
+      assignment:
+        'A supply route is a lifeline. Keep the approaches open and bring the people through. My diplomatic archive offers optional relief simulations.',
+      deck: 'Recorded diplomatic archive: peace requires hospitals, clean water and safe passage. A city is more than the ground on which armies fight.',
+    },
+  },
   rook: {
     light: {
       assignment:

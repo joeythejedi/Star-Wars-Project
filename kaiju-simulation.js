@@ -1,3 +1,4 @@
+import { saberRhythm } from './saber-rhythms.js';
 import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 import { canSaberGuard } from './hero-guard.js';
 import {
@@ -1299,7 +1300,17 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   if (currentHero(s) === 'commandos' && target)
     for (const hp of s.commandos)
       if (hp > 0) hitKaijuTarget(s, target.id, 14 * kaijuHeroDamageScale(s, target));
-  s.player.shot = currentHero(s) === 'vizsla' && s.player.blasterMode ? 0.23 : hero.swing || 0.35;
+  if (melee) {
+    s.player.saberChain =
+      s.time - (s.player.lastSaberAt ?? -99) > 1.1 ? 1 : ((s.player.saberChain || 0) % 3) + 1;
+    s.player.lastSaberAt = s.time;
+    s.player.shot = Math.max(
+      hero.swing || 0,
+      saberRhythm(currentHero(s), s.player.saberChain).duration + 0.03
+    );
+  } else
+    s.player.shot = currentHero(s) === 'vizsla' && s.player.blasterMode ? 0.23 : hero.swing || 0.35;
+  s.player.primaryDuration = s.player.shot;
   s.player.yaw = direction ?? s.player.yaw;
   const damage =
     (currentHero(s) === 'vizsla' && s.player.blasterMode ? 26 : hero.damage || 40) *
