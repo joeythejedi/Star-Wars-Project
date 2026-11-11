@@ -1,3 +1,5 @@
+import { createMapSideRoutes } from './map-side-routes.js';
+import { createSpecialistMissions } from './specialist-missions.js';
 import { createCameraFade } from './camera-fade.js';
 import { createMeleeContact, meleeContactPoint } from './melee-contact.js';
 import { readArenaSuspension, storeArenaSuspension, takeArenaSuspension } from './arena-suspend.js';
@@ -700,6 +702,7 @@ function boot({
       element.title = 'Follow the marker; use service lifts for objectives on upper floors.';
     });
   }
+  let sideRoutes = null;
   let markerClock = 0;
   const playerCameraFade = createCameraFade();
   addEventListener('pagehide', () => playerCameraFade.dispose(), { once: true });
@@ -723,6 +726,7 @@ function boot({
     ...(frontier?.meshes || []),
     ...(foundry?.meshes || []),
     ...(squadOperation?.meshes || []),
+    ...(sideRoutes?.meshes || []),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   if (arenaMode) ambient.civilians.forEach((c) => (c.root.visible = false));
@@ -885,7 +889,8 @@ function boot({
     obstacles,
     relays,
     {
-      safe: (x, z) => !blocked(x, z, 0.8) && terrain.floorAt(x, z, 0.8) !== null,
+      safe: (x, z, height = 0) =>
+        !blocked(x, z, 0.8, height) && terrain.floorAt(x, z, 0.8) !== null,
       player: () => actor.root.position,
       enemies: () => enemies,
       damage: damageEnemy,
@@ -1235,6 +1240,7 @@ function boot({
     attackBuffer = null;
     targeting.reset();
     combatPresentation.reset();
+    coordination.reset();
     meleeContact.reset();
     squad.reset(hero, false);
     sortie.reset(false, mission, []);
@@ -1977,6 +1983,11 @@ function boot({
       arenaRun.reset(restored);
     }
     worldDiscoveries.reset(currentPlanet.id, layout, !arenaMode && !bossBattle && !tutorialLesson);
+    specialistMissions.reset(
+      hero,
+      !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
+      mission.mode
+    );
     if (state === 'playing') update(0);
   }
   function requestPointer() {
@@ -2378,6 +2389,21 @@ function boot({
     sound: () => combatSound.play('order'),
   });
   addEventListener('pagehide', () => worldDiscoveries.dispose(), { once: true });
+  const specialistMissions = createSpecialistMissions(scene, {
+    relays,
+    members: () => commandos.members,
+    position: () => actor.root.position,
+    available: (r) => battleObjectives.available(r),
+  });
+  addEventListener('pagehide', () => specialistMissions.dispose(), { once: true });
+  if (!arenaMode && !bossBattle && !tutorialLesson && !mission.boss) {
+    sideRoutes = createMapSideRoutes(scene, currentPlanet, terrain, obstacles, layout, {
+      vantage: !['assault', 'elimination'].includes(mission.mode),
+      addVantage: (x, z, h) => frontier.addVantage(x, z, h),
+    });
+    navigator.clear();
+    addEventListener('pagehide', () => sideRoutes.dispose(), { once: true });
+  }
   const medicalPacks = createStoryMedicalPacks(scene, {
     enabled: () => isStoryRequest && !tutorialLesson && !bossBattle && !foundry.enabled,
     spawn: () => layout.spawn,
@@ -3282,7 +3308,15 @@ function boot({
           if (o.isMesh && !o.userData.noCombatCollision) objects.push(o);
         });
     const hits = raycaster.intersectObjects(objects, false).filter((hit) => hit.distance > 1);
-    return hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
+    const fuse =
+      hero === 'crosshair' && aiming
+        ? specialistMissions.intercept(
+            { playerShot: true, scoped: true },
+            raycaster.ray,
+            hits[0]?.distance || 120
+          )
+        : null;
+    return fuse?.point ?? hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
   function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8, tint = null) {
     if (!friendly && origin.distanceTo(actor.root.position) < 35)
@@ -3468,6 +3502,7 @@ function boot({
             : 1)
       );
       shot.playerShot = true;
+      shot.scoped = hero === 'crosshair' && aiming;
       commandos.fire(target);
       recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
     }
@@ -4129,7 +4164,7 @@ function boot({
   }
   function updateEnemies(dt) {
     if (arenaRun) arenaAttackSchedule.update(enemies, dt);
-    coordination.update(enemies, actor.root.position, time);
+    coordination.update(enemies, actor.root.position, elapsed);
     for (const enemy of [...enemies]) {
       if (enemy.supportLife != null && !enemy.dead) {
         enemy.supportLife -= dt;
@@ -4509,7 +4544,8 @@ function boot({
         move(enemy.root, separation.x * overlap, separation.z * overlap);
       }
       const melee = enemy.kind === 'boss' || enemy.kind === 'grievous' || enemy.kind === 'commando';
-      const tactic = coordination.directive(enemy) || enemyTactics.update(enemy, dt, target, time);
+      const tactic =
+        coordination.directive(enemy) || enemyTactics.update(enemy, dt, target, elapsed);
       if (tactic) delta.copy(tactic.direction);
       let moving = 0;
       if (
@@ -4748,6 +4784,11 @@ function boot({
           ? { foundryObject: wall.object }
           : wall.object.userData.fieldProp || 'wall';
       }
+      const fuse = specialistMissions.intercept(bolt, raycaster.ray, nearest);
+      if (fuse) {
+        nearest = fuse.distance;
+        impact = { relayFuse: fuse };
+      }
       const targets = bolt.friendly
         ? enemies.filter((e) => !e.dead)
         : [
@@ -4808,6 +4849,11 @@ function boot({
                 : 'BOLT DEFLECTED · AIM WITH RETICLE'
             );
           }
+        } else if (impact.relayFuse) {
+          if (impact.relayFuse.ready) {
+            completeRelay(impact.relayFuse.relay);
+            combatNotice('POWER FUSE SEVERED · SALVAGE GUN OFFLINE');
+          } else combatNotice('RELAY LOCKED · FOLLOW THE CURRENT OBJECTIVE');
         } else if (impact.foundryObject) {
           if (bolt.friendly) foundry.controlHit(impact.foundryObject, bolt.damage);
         } else if (impact.fieldProp) {
@@ -4852,6 +4898,19 @@ function boot({
     }
     finish(won, reason);
   }
+  function completeRelay(relay) {
+    if (!relay.active || !battleObjectives.available(relay)) return;
+    voices.emit('objective');
+    relay.active = false;
+    relay.forceComplete = false;
+    relay.challengeComplete = true;
+    relay.core.material.emissive.set('#282a29');
+    relay.ring.material.emissive.set('#282a29');
+    energy = Math.min(100, energy + 20);
+    reinforcements.objective(relay.group.position);
+    frontier.objective();
+    pulse(relay.group.position.clone().add(new THREE.Vector3(0, 2, 0)), '#8de3ff', 3);
+  }
   function updateMission(dt) {
     const interactionPressed = interactionTap;
     interactionTap = false;
@@ -4890,6 +4949,24 @@ function boot({
       if (enemies.some((e) => e.duelHero) && enemies.filter((e) => e.duelHero).every((e) => e.dead))
         finish(true, 'Opponent defeated.');
       return;
+    }
+    // Field lifts remain usable during authored squad operations as well as ordinary objectives.
+    if (
+      frontier.riding ||
+      frontier.lifts.some(
+        (lift) =>
+          Math.hypot(
+            actor.root.position.x - lift.position.x,
+            actor.root.position.z - lift.position.z
+          ) < 2.3 &&
+          (Math.abs(actor.root.position.y) < 1 || Math.abs(actor.root.position.y - lift.height) < 1)
+      )
+    ) {
+      const liftPrompt = frontier.update(dt, keys.has('KeyF'), false);
+      if (liftPrompt) {
+        $('prompt').textContent = liftPrompt;
+        return;
+      }
     }
     if (squadOperation.update(dt, actor.root.position, keys.has('KeyF'))) return;
     const assistance = ambient.assist(
@@ -4986,15 +5063,20 @@ function boot({
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
           const collecting = mission.mode === 'recovery';
+          const assistance = specialistMissions.assist(relay);
           prompt = collecting
             ? `F · Collect ${relay.name}`
             : holdPrompt(
-                `${relay.name} · ${mission.verb.toLowerCase()}`,
-                relay.progress,
-                mission.seconds
+                `${assistance.rate > 1 ? 'Squad link · ' : ''}${relay.name} · ${mission.verb.toLowerCase()}`,
+                relay.progress / assistance.rate,
+                mission.seconds / assistance.rate
               );
           if (working || relay.forceComplete || (collecting && interactionPressed)) {
-            relay.progress = collecting ? mission.seconds : relay.progress + dt;
+            if (working && assistance.rate > 1 && !relay.challengeComplete) {
+              relay.challengeComplete = true;
+              combatNotice('SQUAD LINK · HOLD F TO DISABLE THE RELAY');
+            }
+            relay.progress = collecting ? mission.seconds : relay.progress + dt * assistance.rate;
             const index = relays.indexOf(relay),
               sideTypes = ['splice', 'flight', 'precision', 'maze', 'puzzle', 'duel'];
             const type =
@@ -5011,15 +5093,7 @@ function boot({
               return;
             }
             if (relay.progress >= mission.seconds) {
-              voices.emit('objective');
-              relay.active = false;
-              relay.forceComplete = false;
-              relay.core.material.emissive.set('#282a29');
-              relay.ring.material.emissive.set('#282a29');
-              energy = Math.min(100, energy + 20);
-              reinforcements.objective(relay.group.position);
-              frontier.objective();
-              pulse(relay.group.position.clone().add(new THREE.Vector3(0, 2, 0)), '#8de3ff', 3);
+              completeRelay(relay);
             }
           }
         }
@@ -6230,6 +6304,11 @@ function boot({
         }))
     );
     meleeContact.update(dt, state === 'playing');
+    sideRoutes?.update(state === 'playing' ? dt : 0);
+    specialistMissions.update(
+      state === 'playing' ? dt : 0,
+      state === 'playing' && keys.has('KeyF')
+    );
     damageFeedback.update(dt, state === 'playing');
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
     if (state === 'paused') controls.refreshHints($('pause-panel'));

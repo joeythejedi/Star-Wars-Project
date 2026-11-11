@@ -219,7 +219,11 @@ test('all seventy-eight phases can complete their real environmental counters an
       s.recovery = 20;
       const weak = weakPoint(s);
       Object.assign(s.player, { x: weak.x, z: weak.z + 1 });
-      for (let i = 0; i < 100 && s.phase === phase && s.status === 'playing'; i++) {
+      for (
+        let i = 0;
+        i < 100 && s.phase === phase && s.status === 'playing' && !s.finalObjective;
+        i++
+      ) {
         s.holdingF = false;
         fireKaiju(s, 'weak');
         advance(s, 0.5);
@@ -228,6 +232,15 @@ test('all seventy-eight phases can complete their real environmental counters an
         assert.equal(s.phase, phase + 1, `${beast.id} handoff`);
         advance(s, 4.1);
       }
+    }
+    if (s.finalObjective) {
+      assert.equal(
+        s.status,
+        'playing',
+        'weak-point damage alone does not bypass extraction/capture'
+      );
+      Object.assign(s.player, { x: s.finalObjective.x, z: s.finalObjective.z, y: 0 });
+      advance(s, 5.1);
     }
     assert.equal(s.status, 'won', beast.id);
     assert.equal(s.hazards.length, 0);
@@ -483,7 +496,8 @@ test('all attached objectives stay reachable after the beast moves to each arena
       Object.assign(s, clean);
       finishCounter(s);
       s.recovery = 20;
-      while (s.status === 'playing' && s.phase === phase) hitKaijuTarget(s, 'weak', 120);
+      while (s.status === 'playing' && s.phase === phase && !s.finalObjective)
+        hitKaijuTarget(s, 'weak', 120);
       if (phase < 2) advance(s, 4.2);
     }
   }

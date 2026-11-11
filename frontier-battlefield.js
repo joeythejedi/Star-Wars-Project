@@ -103,7 +103,7 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
   }
   function platform(x, z, height, index) {
     const deck = solid([17, 0.6, 14], [x, height - 0.3, z]);
-    platforms.push({ x, z, w: 8.5, d: 7, height });
+    platforms.push({ x, z, w: 8.5, d: 7, height, optional: index === null });
     for (const side of [-1, 1]) {
       solid([0.4, height, 0.4], [x + side * 7, height / 2, z - 5]);
       solid([0.4, height, 0.4], [x + side * 7, height / 2, z + 5]);
@@ -127,14 +127,15 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     lifts.push({
       position: new THREE.Vector3(padX, 0, z + 4),
       height,
+      optional: index === null,
       pad,
       collider: liftCollider,
     });
-    relays[index].group.position.y = height;
+    if (index !== null) relays[index].group.position.y = height;
     const obstacle = obstacles.find(
       (o) => o.relay && Math.abs(o.x - x) < 0.1 && Math.abs(o.z - z) < 0.1
     );
-    if (obstacle) {
+    if (obstacle && index !== null) {
       obstacle.minY = height;
       obstacle.h = height + 4;
     }
@@ -423,7 +424,11 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
         interact = 0;
       }
       return holdPrompt(
-        position.y > 2 ? 'descend to lower deck' : 'ride lift to upper objective',
+        position.y > 2
+          ? 'descend to lower deck'
+          : lift.optional
+            ? 'ride lift to overlook'
+            : 'ride lift to upper objective',
         interact,
         0.6
       );
@@ -506,6 +511,27 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     liftFor,
     get riding() {
       return !!riding;
+    },
+    addVantage(x, z, height) {
+      const side = x > 0 ? -1 : 1,
+        padX = x + side * 10;
+      if (
+        anchors.some(([a, b]) => Math.abs(a - x) < 9 && Math.abs(b - z) < 8) ||
+        !api.safe(padX, z + 4) ||
+        ![-1, 1].every((s) => [-5, 5].every((d) => api.safe(x + s * 7, z + d))) ||
+        ![-7, 0, 7].every((dx) => [-5, 0, 5].every((dz) => api.safe(x + dx, z + dz, height)))
+      )
+        return null;
+      platform(x, z, height, null);
+      for (const s of [-1, 1]) {
+        solid([17, 0.9, 0.12], [x, height + 0.45, z + s * 6.8], gold);
+        if (s !== side) solid([0.12, 0.9, 14], [x + s * 8.3, height + 0.45, z], gold);
+        else {
+          solid([0.12, 0.9, 9], [x + s * 8.3, height + 0.45, z - 2.5], gold);
+          solid([0.12, 0.9, 1], [x + s * 8.3, height + 0.45, z + 6.5], gold);
+        }
+      }
+      return { x, z, height, lift: lifts.at(-1).position };
     },
     props,
     lifts,

@@ -66,6 +66,10 @@ export function createTerrain(scene, planet, arrangement = layout) {
       emissive: ['mustafar', 'vader-fortress'].includes(planet.id) ? '#ff6522' : '#72b9da',
       emissiveIntensity: 1.7,
     });
+  if (kamino) {
+    deck.roughness = 0.3;
+    deck.metalness = 0.45;
+  }
   for (const surface of surfaces) {
     const firstPart = group.children.length;
     if (circular(surface)) {

@@ -1,3 +1,4 @@
+import { isFieldHealer, treatmentCompatible } from './support-care.js';
 import { THREE } from './frontlines-primitives.js';
 
 export function createBattleCoordination(api) {
@@ -5,7 +6,9 @@ export function createBattleCoordination(api) {
   function update(enemies, player, time) {
     if (time < next) return;
     next = time + 0.65;
-    const alive = enemies.filter((e) => !e.dead && !e.objectiveBoss && !e.root.userData.flying);
+    const alive = enemies.filter(
+      (e) => !e.dead && !e.objectiveBoss && !e.arenaGiant && !e.training && !e.root.userData.flying
+    );
     alive.forEach((e) => {
       e.unitOrder = null;
     });
@@ -26,6 +29,8 @@ export function createBattleCoordination(api) {
         .filter(
           (e) =>
             e !== leader &&
+            !isFieldHealer(e) &&
+            e.hp > e.maxHp * 0.45 &&
             !e.unitOrder &&
             e.kind !== 'boss' &&
             e.root.position.distanceTo(leader.root.position) < 20
@@ -49,6 +54,53 @@ export function createBattleCoordination(api) {
           };
       });
       if (retreating) leader.unitOrder = { point: leader.retreatPoint, label: 'FALLING BACK' };
+    }
+    const healers = alive.filter(isFieldHealer),
+      appointments = new Map();
+    for (const unit of alive) {
+      if (isFieldHealer(unit) || unit.hp >= unit.maxHp * 0.5) continue;
+      const healer = healers
+        .filter(
+          (h) =>
+            treatmentCompatible(h, unit) &&
+            Math.abs(h.root.position.y - unit.root.position.y) < 2.5 &&
+            h.root.position.distanceTo(unit.root.position) < 18 &&
+            (appointments.get(h) || 0) < 2
+        )
+        .sort(
+          (a, b) =>
+            a.root.position.distanceToSquared(unit.root.position) -
+            b.root.position.distanceToSquared(unit.root.position)
+        )[0];
+      if (!healer) continue;
+      if (time >= (unit.clinicReady || 0)) {
+        unit.clinicUntil = time + 3.5;
+        unit.clinicReady = time + 14;
+      }
+      if (time >= unit.clinicUntil) continue;
+      const away = healer.root.position.clone().sub(player).setY(0).normalize();
+      const side = new THREE.Vector3(away.z, 0, -away.x);
+      const point = [
+        healer.root.position.clone().addScaledVector(away, 2),
+        healer.root.position.clone().addScaledVector(side, 2),
+        healer.root.position.clone().addScaledVector(side, -2),
+        healer.root.position.clone(),
+      ].find(api.safe);
+      if (!point) continue;
+      appointments.set(healer, (appointments.get(healer) || 0) + 1);
+      unit.unitOrder = {
+        point,
+        label: healer.variant === 'repair' ? 'WITHDRAWING FOR REPAIRS' : 'WITHDRAWING TO MEDIC',
+        canFire: false,
+      };
+      if (!healer.unitOrder) {
+        const retreat =
+          healer.root.position.distanceTo(player) < 8
+            ? healer.root.position.clone().addScaledVector(away, 4)
+            : healer.root.position.clone();
+        const safe = [retreat, healer.root.position.clone()].find(api.safe);
+        if (safe) healer.unitOrder = { point: safe, label: 'TREATMENT POSITION', canFire: false };
+      }
     }
     for (const unit of alive) {
       if (unit.kind === 'droideka' && !unit.rolling && unit.shield > 25) {
@@ -110,7 +162,7 @@ export function createBattleCoordination(api) {
     return {
       direction: settled ? new THREE.Vector3() : api.direction(enemy.root.position, order.point),
       moving: !settled,
-      canFire: true,
+      canFire: order.canFire !== false,
     };
   }
   return {

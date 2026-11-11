@@ -1,3 +1,4 @@
+import { treatmentCompatible, treatmentVisible } from './support-care.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { buildHero, ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 
@@ -287,7 +288,11 @@ export function stepClone(enemy, dt, api) {
     enemy.tacticClock = 6;
     const friends = api.enemies.filter(
       (e) =>
-        !e.dead && e.faction === 'republic' && e.root.position.distanceTo(enemy.root.position) < 10
+        !e.dead &&
+        e.faction === 'republic' &&
+        e.root.position.distanceTo(enemy.root.position) < 10 &&
+        (enemy.variant !== 'clone-medic' ||
+          (treatmentCompatible(enemy, e) && treatmentVisible(enemy, e, api.lineOfSight)))
     );
     for (const friend of friends) {
       if (enemy.variant === 'clone-medic') friend.hp = Math.min(friend.maxHp, friend.hp + 24);

@@ -38,12 +38,12 @@ Authorized 11 November 2026. Focus: the 3D game. Legacy side missions remain ava
 34. [x] Distinct saber combat rhythms
 35. [x] Personality-driven rival tactics
 36. [x] Better camera collision and transitions
-37. [ ] Character-specific story mission mechanics
-38. [ ] Enemy teamwork and retreats
-39. [ ] Map variety through routes, elevation and moving landmarks
-40. [ ] Planet-specific civilian activities
-41. [ ] More varied Kaiju victory conditions
-42. [ ] Environmental lighting, materials and scale
+37. [x] Character-specific story mission mechanics
+38. [x] Enemy teamwork and retreats
+39. [x] Map variety through routes, elevation and moving landmarks
+40. [x] Planet-specific civilian activities
+41. [x] More varied Kaiju victory conditions
+42. [x] Environmental lighting, materials and scale
 43. [ ] Wildlife feeding, nesting, hunting and avoidance
 44. [ ] Fives and an investigation-focused story
 45. [ ] Bo-Katan and aerial rescue gameplay
@@ -146,3 +146,17 @@ Checkpoint verification through item 29: **271 automated tests passed**, 334 mod
 Item 36 follow-up: close-cover screenshot review also prompted a screen-door hero fade in ordinary and Kaiju shoulder cameras, so a constrained camera can see through the player rather than filling the reticle with their back. Shader ownership/restore, opaque rendering and distance tests passed; actual compiled rendering was reviewed at laptop size. Shared external character art retains its existing material ownership; current procedural rigs use the fade.
 
 Checkpoint verification through item 36: **283 automated tests passed**, 339 modules passed syntax checks, formatting/diff checks passed, and both production browser commands (`test:presentation` and the expanded `test:arena-browser`) passed sequentially after the camera fade. The earlier presentation timeout and successful repeats are recorded under item 36. Native item-specific scenarios covered suspension, actual combat/counters, real music playback, archive contacts and camera cover; screenshot review included the close-camera fade. Physical controller, full unaided campaign balance and hosted deployment remain unverified.
+
+- 37 complete: authored Crosshair salvage-gun scope/fuse shooting and Delta foundry squad-link interactions, with visible fuse/lock and link effects. Existing hand-console/minigame routes remain available; relay progress uses the existing compatible checkpoint fields. Native real scoped/unscoped shots, actual held F and downed-helper behaviour passed, plus ownership/cover/link rule tests.
+
+- 38 complete: bounded, pause-aware wounded withdrawals to compatible field healers, healthy covering guards and alternate safe treatment rendezvous points. Medical/repair care respects life state, organic/mechanical identity, boss exclusions and real cover; repair casts keep their actual selected target. Three coordination/care tests and native healing, blocked-cover, retreat and pause checks passed.
+
+- 39 complete: connected Kamino maintenance and Mustafar refinery crossings, a reversible optional Anaxes overlook lift and animated noncolliding machinery. Variant connectivity/layout-compatibility tests and actual scene navigation checks passed; all required objectives remained reachable. Native F ascended and descended the lift. The browser check exposed squad-operation prompts masking lift interactions; lift priority now fixes that. Laptop screenshots reviewed.
+
+- 40 complete: safe background research displays, market produce stalls and maintenance benches with articulated work gestures and local activity selection. Native Kamino/Ryloth/Anaxes review verified actual gestures and gunfire evacuation interruption; laptop screenshots reviewed. Ambient collision, resident save ordering and mission objectives remain unchanged.
+
+- 41 complete: Zillo concludes with a grounded, pause-aware living capture field; Exogorth concludes with actual team extraction. Both retain all three combat phases, clear outstanding hazards and show an always-available bearing/blue beacon. Native deployment, movement into each goal, pause/capture and both victories passed; all-monster phase/attack regressions and finale tests passed. Arena giant finishes remain combat based.
+
+- 42 complete: bounded cool silhouette fills and low lava bounce for volcanic worlds, overcast ocean/ice/alien fills shared with Kaiju environments, and rain-washed Kamino deck roughness/reflection. These complement the human-scale workstations and large moving map machinery in 39–40. Native Mustafar/Kamino rendering and navigation review, laptop screenshots and no-extra-shadow-pass rules passed. This is a procedural-environment refinement, not replacement AAA assets.
+
+Checkpoint verification through item 42: **294 automated tests passed**, 346 modules passed syntax checks, formatting/diff checks passed, and the presentation and Arena lifecycle/GPU cleanup browser gates passed locally. Native item-specific scenarios covered scoped fuses/squad links, compatible treatment/retreat, map connectivity/lift travel, local activities/evacuation, capture/extraction and biome rendering. Laptop screenshots were reviewed. The old unbounded Kaiju geometry-test loop was updated to stop at a pending finale rather than assuming every victory follows immediately from damage. Physical controllers, hosted deployment and full unaided campaign balance remain unverified.

@@ -1,3 +1,4 @@
+import { applyEnvironmentLighting } from './environment-lighting.js';
 import { createCameraFade } from './camera-fade.js';
 import { constrainCamera, cameraCollisionRadius } from './battle-targeting.js';
 import { createCommandoSquad } from './commando-squad.js';
@@ -556,6 +557,7 @@ export function createKaijuWorld(canvas, state) {
   const fill = new THREE.DirectionalLight(state.beast.accent, 1.5);
   fill.position.set(20, 20, -20);
   scene.add(fill);
+  applyEnvironmentLighting(scene, renderer, state.beast);
   const arena = buildArena(state.beast, scene);
   const rig = buildKaiju(state.beast, scene);
   const setpieces = createKaijuSetpieces(scene, state);
@@ -593,6 +595,25 @@ export function createKaijuWorld(canvas, state) {
   const targetMesh = mesh(new THREE.OctahedronGeometry(1.7), surface('#7ee9ff', 0.5), scene);
   targetMesh.material.depthTest = false;
   targetMesh.renderOrder = 30;
+  const finaleBeacon = new THREE.Group();
+  const finaleRing = mesh(
+    new THREE.TorusGeometry(3, 0.09, 6, 48),
+    surface('#69dfff', 0.7),
+    finaleBeacon
+  );
+  finaleRing.rotation.x = Math.PI / 2;
+  const finaleDiamond = mesh(
+    new THREE.OctahedronGeometry(0.5),
+    new THREE.MeshBasicMaterial({ color: '#69dfff', depthTest: false }),
+    finaleBeacon,
+    0,
+    4,
+    0
+  );
+  finaleDiamond.renderOrder = 30;
+  scene.add(finaleBeacon);
+  finaleBeacon.visible = false;
+
   const weakHalo = mesh(
     new THREE.TorusGeometry(2.5, 0.09, 6, 32),
     new THREE.MeshBasicMaterial({ color: '#a2ecff', depthTest: false }),
@@ -940,6 +961,13 @@ export function createKaijuWorld(canvas, state) {
           }
         }
       }
+    }
+    finaleBeacon.visible = !!state.finalObjective && state.status === 'playing';
+    if (state.finalObjective) {
+      const f = state.finalObjective;
+      finaleBeacon.position.set(f.x, 0.15, f.z);
+      finaleDiamond.rotation.y = state.time;
+      finaleRing.material.emissiveIntensity = 0.7 + Math.sin(state.time * 3) * 0.2;
     }
     const nextObjective = nextKaijuObjective(state);
     propMeshes.forEach((p, i) => {

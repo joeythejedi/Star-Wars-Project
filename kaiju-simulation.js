@@ -1,3 +1,4 @@
+import { beginKaijuFinale, stepKaijuFinale } from './kaiju-finales.js';
 import { saberRhythm } from './saber-rhythms.js';
 import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 import { canSaberGuard } from './hero-guard.js';
@@ -323,6 +324,7 @@ function completeTarget(s, target) {
 }
 export function vulnerable(s) {
   return (
+    !s.finalObjective &&
     s.completed >= currentPhase(s).count &&
     s.recovery > 0 &&
     !s.transition &&
@@ -452,7 +454,8 @@ export function targetReady(s, t) {
   ].includes(mechanic);
 }
 export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
-  if (s.status !== 'playing' || s.transition || source !== currentPhase(s).role) return false;
+  if (s.status !== 'playing' || s.transition || s.finalObjective || source !== currentPhase(s).role)
+    return false;
   const minion = s.minions.find((m) => m.id === id);
   if (minion) {
     if (minion.warning > 0) return false;
@@ -469,6 +472,7 @@ export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
     s.hits++;
     if (s.phaseHp === 0) {
       if (s.phase === s.beast.phases.length - 1) {
+        if (beginKaijuFinale(s)) return true;
         s.status = 'won';
         s.minions = [];
         s.attack = null;
@@ -947,15 +951,22 @@ export function stepKaiju(s, input, dt) {
     member.energy = Math.min(100, member.energy + dt * 7);
     member.cooldown = Math.max(0, member.cooldown - dt);
   }
-  const interactable = s.targets.find(
-    (t) =>
-      !t.done &&
-      !t.armed &&
-      distance(t, p) < 3.5 &&
-      ['activate', 'detonate', 'mine', 'gate', 'winch', ...expansionInteractionMechanics].includes(
-        phase.mechanic
-      )
-  );
+  const interactable =
+    !s.finalObjective &&
+    s.targets.find(
+      (t) =>
+        !t.done &&
+        !t.armed &&
+        distance(t, p) < 3.5 &&
+        [
+          'activate',
+          'detonate',
+          'mine',
+          'gate',
+          'winch',
+          ...expansionInteractionMechanics,
+        ].includes(phase.mechanic)
+    );
   const guardPressed = !!input.guard && !p.guardHeld;
   p.guardHeld = !!input.guard;
   p.guardAge += dt;
@@ -1132,6 +1143,7 @@ export function stepKaiju(s, input, dt) {
     p.x *= limit / len;
     p.z *= limit / len;
   }
+  if (stepKaijuFinale(s, dt)) return;
   if (
     ['sarlacc', 'exogorth', 'colo'].includes(s.beast.id) &&
     distance(p, s.boss) < s.beast.bodyRadius + 2
@@ -1383,6 +1395,7 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
 }
 
 export function nextKaijuObjective(s) {
+  if (s.finalObjective) return s.finalObjective;
   if (vulnerable(s)) return weakPoint(s);
   let remaining = s.targets.filter((t) => !t.done);
   const mechanic = currentPhase(s).mechanic;

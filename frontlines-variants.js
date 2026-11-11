@@ -1,3 +1,4 @@
+import { treatmentCompatible, treatmentVisible } from './support-care.js';
 import { storyBosses, stepBoss, bossAttack, bossTactics } from './frontlines-bosses.js';
 import { cloneVariants, stepClone, cloneAttack } from './frontlines-clones.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -251,10 +252,15 @@ export function stepEnemyVariant(enemy, dt, api) {
           for (const friend of friends) friend.rallied = 5;
           api.pulse(enemy.root.position.clone(), '#e9cd71', 4);
         } else {
-          const target = friends
-            .filter((e) => e.hp < e.maxHp)
-            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-          if (target) target.hp = Math.min(target.maxHp, target.hp + 26);
+          const target = enemy.repairTarget;
+          if (
+            target &&
+            friends.includes(target) &&
+            treatmentCompatible(enemy, target) &&
+            treatmentVisible(enemy, target, api.lineOfSight)
+          )
+            target.hp = Math.min(target.maxHp, target.hp + 26);
+          enemy.repairTarget = null;
         }
       }
       if (id === 'mining' && api.player.distanceTo(enemy.castTarget) < 3.5)
@@ -273,9 +279,17 @@ export function stepEnemyVariant(enemy, dt, api) {
     );
     const target =
       id === 'repair'
-        ? friends.filter((e) => e.hp < e.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
+        ? friends
+            .filter(
+              (e) =>
+                e.hp < e.maxHp &&
+                treatmentCompatible(enemy, e) &&
+                treatmentVisible(enemy, e, api.lineOfSight)
+            )
+            .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]
         : friends[0];
     if (target) {
+      if (id === 'repair') enemy.repairTarget = target;
       enemy.castTime = 1.2;
       enemy.cooldown = Math.max(enemy.cooldown, 1.4);
       beam(

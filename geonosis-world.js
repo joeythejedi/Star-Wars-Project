@@ -1,3 +1,4 @@
+import { applyEnvironmentLighting } from './environment-lighting.js';
 import { buildSurvivalArenaWorld } from './survival-arena-world.js';
 import { buildCloneWarsWorld } from './clone-wars-worlds.js';
 import { buildVaderFortress } from './vader-world.js';
@@ -122,6 +123,7 @@ export function createWorld(canvas) {
         o.groundColor.set(witch ? '#352532' : '#334a3b');
       });
   }
+  applyEnvironmentLighting(scene, renderer, currentPlanet);
   const textureCanvas = document.createElement('canvas');
   textureCanvas.width = textureCanvas.height = 256;
   const context = textureCanvas.getContext('2d');

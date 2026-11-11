@@ -35,7 +35,7 @@ export const specialistCharacters = [
     ],
     briefings: [
       'Reach the scrap towers and recover the scouts’ signals.',
-      'Silence the guns covering the landing zone.',
+      'Shoot exposed power fuses while scoped, or work the marked consoles to silence the salvage guns.',
       'Protect the last transport while its crew boards.',
     ],
     ending:
@@ -91,7 +91,7 @@ export const specialistCharacters = [
     ],
     briefings: [
       'Move Delta through the bunker and recover the intelligence.',
-      'Break the relays feeding the foundry.',
+      'Two nearby squadmates can link a relay while you hold F. You can also use the consoles yourself.',
       'Keep your squad alive until extraction arrives.',
     ],
     ending:

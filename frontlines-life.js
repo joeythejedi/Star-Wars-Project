@@ -1,3 +1,4 @@
+import { createCivilianActivity } from './civilian-activities.js';
 import { finishAmbientMotion, resetAmbientMotion } from './ambient-motion.js';
 import { ambientResident, backgroundPoint } from './ambient-populations.js';
 import { residentShape, residentSkin, dressResident } from './ambient-resident-models.js';
@@ -77,7 +78,8 @@ export function buildBystander(scene, kind, index) {
     skin = material(residentSkin(kind, index)),
     dark = material('#303d42'),
     fur = material('#746045');
-  const legs = [],
+  const arms = [],
+    legs = [],
     animal = ['grazer', 'critter'].includes(kind),
     wookiee = kind === 'wookiee',
     droid = kind === 'droid';
@@ -123,14 +125,20 @@ export function buildBystander(scene, kind, index) {
         0.085
       );
       legs.push(leg);
-      if (kind !== 'dug')
+      if (kind !== 'dug') {
+        const arm = new THREE.Group();
+        arm.position.set(side * 0.24, torsoTop - 0.08, 0);
+        arm.userData.dynamic = true;
+        body.add(arm);
         rod(
-          body,
+          arm,
           wookiee ? fur : cloth,
-          [side * 0.24, torsoTop - 0.08, 0],
-          [side * 0.3, h * 0.4, -0.04],
+          [0, 0, 0],
+          [side * 0.06, h * 0.4 - torsoTop + 0.08, -0.04],
           0.075
         );
+        arms.push(arm);
+      }
     }
     if (wookiee) {
       rod(body, cloth, [-0.3, h * 0.8, -0.23], [0.28, h * 0.42, -0.23], 0.065);
@@ -143,7 +151,7 @@ export function buildBystander(scene, kind, index) {
     o.userData.noCombatCollision = true;
     o.userData.noMovementCollision = true;
   });
-  return { root, body, legs };
+  return { root, body, legs, arms };
 }
 export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
   const [name, kind] = populations[planet.id] || ['Local worker', 'worker'];
@@ -218,6 +226,12 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       progress: 0,
     });
   }
+  for (const [index, citizen] of civilians.entries())
+    if (
+      safe(citizen.home.x, citizen.home.z - 1.2) &&
+      awayFromObjectives(citizen.home.x, citizen.home.z - 1.2)
+    )
+      citizen.activity = createCivilianActivity(scene, citizen, planet.id, index);
   const addition = wildlifeAdditions[planet.id === 'utapau-basin' ? 'utapau' : planet.id];
   const safeFor = (c, x, z) =>
     safe(x, z) &&
@@ -422,6 +436,8 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       c.root.visible = safeFor(c, c.home.x, c.home.z);
       c.root.position.copy(c.home);
       c.target.copy(c.home);
+      c.activity?.root.position.copy(c.home).add(new THREE.Vector3(0, 0, -1.2));
+      c.activity?.update(0, false);
       c.body.position.y = 0;
       c.body.rotation.x = 0;
       c.resetAnimation?.();
@@ -451,7 +467,10 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     if (combat) noise(player, 20);
     for (let i = noises.length - 1; i >= 0; i--) if (noises[i].until < clock) noises.splice(i, 1);
     for (const c of civilians) {
-      if (!c.root.visible) continue;
+      if (!c.root.visible) {
+        c.activity?.update(0, false);
+        continue;
+      }
       c.timer -= dt;
       c.rethink -= dt;
       const p = c.root.position;
@@ -479,7 +498,8 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
           leader && leader.root.position.distanceTo(c.home) < 9 ? leader.root.position : c.home;
         const x = center.x + (random() - 0.5) * 6,
           z = center.z + (random() - 0.5) * 6;
-        if (safeFor(c, x, z) && Math.hypot(x - c.home.x, z - c.home.z) < 5)
+        if (c.activity && Math.floor(clock / 12) % 2 === 0) c.target.copy(c.home);
+        else if (safeFor(c, x, z) && Math.hypot(x - c.home.x, z - c.home.z) < 5)
           c.target.set(x, c.home.y, z);
         c.timer = 4 + random() * 5;
       }
@@ -488,6 +508,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       if (c.evacuating && (distance < 0.8 || c.evacuationElapsed >= 25)) {
         c.evacuated = true;
         c.root.visible = false;
+        c.activity?.update(0, false);
         c.collider.disabled = true;
         continue;
       }
@@ -535,6 +556,15 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         mood: c.mood,
         dt,
       });
+      const working =
+        !!c.activity &&
+        c.mood === 'idle' &&
+        !c.evacuating &&
+        !threat &&
+        p.distanceTo(c.home) < 0.6 &&
+        !moving;
+      c.activity?.update(dt, working);
+      if (working) c.root.rotation.y = 0;
       finishAmbientMotion(c, dt);
       c.collider.x = p.x;
       c.collider.z = p.z;

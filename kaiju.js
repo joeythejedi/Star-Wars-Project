@@ -395,7 +395,11 @@ function hud(dt = 0) {
   );
   $('phase-role').textContent =
     `${heroes[currentHero(s)].name} · ${p.role === 'blaster' ? 'RANGED' : p.role.toUpperCase()} LEADS`;
-  $('phase-title').textContent = p.name;
+  $('phase-title').textContent = s.finalObjective
+    ? s.finalObjective.kind === 'escape'
+      ? 'Get the team out'
+      : 'Capture the Zillo alive'
+    : p.name;
   document.querySelector('footer .controls span').textContent = heroControlHints(currentHero(s), {
     blasterMode: s.player.blasterMode,
     kaiju: true,
@@ -417,10 +421,15 @@ function hud(dt = 0) {
     tell.style.borderColor = warning.active ? '#ff6559' : '#ffbf57';
     tell.textContent = `${cue.symbol} ${cue.phase} · ${warning.name} · ${warning.active ? 'IMPACT' : warning.remaining.toFixed(1) + 's'} — ${warning.counter}`;
   }
-  $('phase-hint').textContent = p.instruction;
+  $('phase-hint').textContent = s.finalObjective?.instruction || p.instruction;
   tell.style.top = `${Math.min(innerHeight - 250, document.querySelector('.phase-order').getBoundingClientRect().bottom + 10)}px`;
   $('counter-progress').textContent =
     `${s.completed}/${p.count} counters · ${vulnerable(s) ? 'WEAK POINT EXPOSED' : s.completed >= p.count ? 'Wait for attack recovery' : p.target}`;
+  if (s.finalObjective)
+    $('counter-progress').textContent =
+      s.finalObjective.kind === 'escape'
+        ? 'Reach extraction · both heroes return together'
+        : `Capture field · ${Math.round((s.finalObjective.progress / 5) * 100)}% · stay inside the ring`;
   if (s.powerLink)
     $('counter-progress').textContent +=
       ` · LINK ${Math.max(0, s.powerLink.expires - s.phaseTime).toFixed(1)}s`;
@@ -495,7 +504,7 @@ function hud(dt = 0) {
     lastPhase = s.phase;
     $('world-labels').replaceChildren();
     labels = [];
-    for (const t of [...s.targets, { id: 'weak' }]) {
+    for (const t of [...s.targets, { id: 'weak' }, { id: 'finale' }]) {
       const el = document.createElement('span');
       el.className = `world-label${t.id === 'weak' ? ' weak' : ''}`;
       $('world-labels').append(el);
@@ -504,7 +513,7 @@ function hud(dt = 0) {
     audio.handoff();
     clearInput();
   }
-  const next = nextKaijuObjective(s);
+  const next = s.finalObjective || nextKaijuObjective(s);
   const occupiedLabels = [];
   const reservedLabels = [
     ...document.querySelectorAll(
@@ -517,11 +526,21 @@ function hud(dt = 0) {
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     });
   for (const { id, el } of labels) {
-    const t = id === 'weak' ? weakPoint(s) : s.targets.find((t) => t.id === id);
+    const t =
+      id === 'finale'
+        ? s.finalObjective
+        : id === 'weak'
+          ? weakPoint(s)
+          : s.targets.find((t) => t.id === id);
+    if (!t) {
+      el.hidden = true;
+      continue;
+    }
     const distance = Math.hypot(t.x - s.player.x, t.z - s.player.z),
       projected = world.project({ ...t, y: t.y + 2.8 });
     // Keep a clamped bearing label even when the nearest required counter is outside the view.
     const visible =
+      (!s.finalObjective || id === 'finale') &&
       !t.done &&
       (p.mechanic !== 'parry' || id === 'weak' || t.id === next?.id) &&
       (id !== 'weak' || vulnerable(s)) &&
@@ -532,12 +551,12 @@ function hud(dt = 0) {
     if (visible) {
       const bearing = objectiveBearing(projected, { width: innerWidth, height: innerHeight });
       el.classList.toggle('edge-bearing', bearing.edge);
-      el.textContent = `${bearing.edge ? bearing.arrow + ' ' + (projected.behind ? 'BEHIND YOU' : 'OFFSCREEN') + ' · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
+      el.textContent = `${bearing.edge ? bearing.arrow + ' ' + (projected.behind ? 'BEHIND YOU' : 'OFFSCREEN') + ' · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${id !== 'finale' && distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
       if (id !== 'weak') {
-        const ready = stationReady(s, t) || targetReady(s, t);
+        const ready = id === 'finale' || stationReady(s, t) || targetReady(s, t);
         const cue = readinessCue(ready);
         el.textContent = `${cue.symbol} ${cue.label} · ${el.textContent}`;
-        el.style.borderColor = kaijuTargetColor(s, t);
+        el.style.borderColor = id === 'finale' ? '#69dfff' : kaijuTargetColor(s, t);
       }
       const placement = placeWorldLabel(
         bearing,

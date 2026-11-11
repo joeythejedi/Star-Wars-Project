@@ -235,7 +235,7 @@ export const kaijus = [
         'blaster',
         'conductor',
         2,
-        'Stand near a marked conductor to attract a lightning strike. Leave after the warning locks. Two strikes power the grid and expose the dorsal seam.',
+        'Stand near a marked conductor to attract a lightning strike. Leave after the warning locks. Two strikes power the grid and expose the dorsal seam. Once subdued, stay in the blue capture zone to contain it alive.',
         ['lightning', 'tail', 'gas'],
         { target: 'Lightning conductor', weak: 'Dorsal seam', health: 440 }
       ),
@@ -461,7 +461,7 @@ export const kaijus = [
         'blaster',
         'activate',
         3,
-        'Hold F to open three wrecked shuttle coolant valves. The frozen throat exposes its nerve ring. Shoot during recovery; avoid the closing-jaw lanes.',
+        'Hold F to open three wrecked shuttle coolant valves. The frozen throat exposes its nerve ring. Shoot during recovery; avoid the closing-jaw lanes. Once the throat freezes, reach the blue extraction beacon.',
         ['collapse', 'acid-fan', 'pull'],
         { target: 'Coolant valve', weak: 'Frozen nerve ring', health: 420 }
       ),
