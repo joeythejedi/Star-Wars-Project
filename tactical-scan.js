@@ -11,6 +11,7 @@ export function createTacticalScan(scene) {
       }),
       scene
     );
+    o.castShadow = o.receiveShadow = false;
     o.visible = false;
     o.renderOrder = 29;
     o.userData.noCombatCollision = true;

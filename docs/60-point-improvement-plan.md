@@ -46,7 +46,7 @@ Authorized 11 November 2026. Focus: the 3D game. Legacy side missions remain ava
 42. [x] Environmental lighting, materials and scale
 43. [x] Wildlife feeding, nesting, hunting and avoidance
 44. [x] Fives and an investigation-focused story
-45. [ ] Bo-Katan and aerial rescue gameplay
+45. [x] Bo-Katan and aerial rescue gameplay
 46. [ ] Crosshair and precision encounters
 47. [ ] Hunter and tracking/ambush gameplay
 48. [ ] Republic Commandos (user revision: mirrored Delta Squad and revival)
@@ -168,3 +168,7 @@ Item 43 checkpoint: all **296 automated tests**, 347-module syntax check, format
 - 44 complete: playable Fives, ARC armour/scanner details, original illustrated portrait, two unique performances and 52 recorded stock-voice cues. Four original missions in a dedicated quarantine records wing include three evidence comparisons with harmless wrong answers/cancel, then transmitter sabotage, courier defence and a purge-controller finale. Recon uses pooled amber threat/blue record markers and interrupts only visible ordinary units; Kaiju minions respect scenery and giant armour gates. Native F/incorrect answer/cancel/correct conclusions/real E and laptop review passed; map connectivity, full chronicle round-trip, roster/art/audio/ability checks and all 298 automated tests passed. Historical roster-size assertions were updated for 45 heroes.
 
 Item 44 checkpoint: **298 tests passed**, 350 modules passed syntax checks, formatting/diff checks passed, and both production browser commands (`test:presentation`, `test:arena-browser`) passed. New Fives evidence/ability review used native keyboard input with controlled enemy removal and positioning; it is not a full unaided campaign balance playthrough. Existing save IDs and fleet ordering were retained; Fives appends to the light archive.
+
+- 45 complete: Bo-Katan’s first archive now rescues three rooftop scouts at progressively higher elevations, using her real floating double jump or reversible service lifts. Scouting beacons, waving NPCs and physically attached carrier winches replace generic recovery consoles/minigames. Native double-jump landing, F evacuation and both lift alternatives passed; actual cable attachment, stable frontier prop/save indices, completed-rescue restore, pause-clock rules and disposal tests passed. Other chapters retain their missions and existing save fields.
+
+Item 45 checkpoint: **299 automated tests**, 351-module syntax check, formatting/diff checks and the production presentation browser gate passed. Native play verified the double-jump landing, paused winch, F rescue, lift ascent and walking from each lift across its real walkway to the remaining scouts. Existing Arena lifecycle/GPU cleanup passed at item 44; this change adds no Arena encounter or record rule. Hosted deployment, physical controllers and full unaided campaign balance remain unverified.

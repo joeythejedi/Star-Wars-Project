@@ -1,3 +1,4 @@
+import { createAerialRescue } from './aerial-rescue.js';
 import { createInvestigationPanel } from './investigation-records.js';
 import { createTacticalScan } from './tactical-scan.js';
 import { createMapSideRoutes } from './map-side-routes.js';
@@ -1631,6 +1632,7 @@ function boot({
       relays[i].core.material.emissive.set(data.active ? '#24b9e2' : '#282a29');
       relays[i].ring.material.emissive.set(data.active ? '#24b9e2' : '#282a29');
     });
+    aerialRescue.restored();
     for (const data of saved.enemies) {
       const e = spawn(data.position[0], data.position[2], data.kind);
       e.root.position.fromArray(data.position);
@@ -1790,6 +1792,7 @@ function boot({
     aftermath.reset();
     frontier.reset();
     ambient.reset();
+    aerialRescue.reset();
     tacticalScan.reset();
     battleObjectives.reset();
     battleAtmosphere.reset();
@@ -2423,6 +2426,8 @@ function boot({
     navigator.clear();
     addEventListener('pagehide', () => sideRoutes.dispose(), { once: true });
   }
+  const aerialRescue = createAerialRescue(scene, relays, frontier, storyChapter?.id);
+  addEventListener('pagehide', () => aerialRescue.dispose(), { once: true });
   const medicalPacks = createStoryMedicalPacks(scene, {
     enabled: () => isStoryRequest && !tutorialLesson && !bossBattle && !foundry.enabled,
     spawn: () => layout.spawn,
@@ -5091,7 +5096,9 @@ function boot({
           const collecting = mission.mode === 'recovery';
           const assistance = specialistMissions.assist(relay);
           prompt = collecting
-            ? `F · Collect ${relay.name}`
+            ? aerialRescue.skipChallenge(relay)
+              ? `F · Signal evacuation for ${relay.name}`
+              : `F · Collect ${relay.name}`
             : holdPrompt(
                 `${assistance.rate > 1 ? 'Squad link · ' : ''}${relay.name} · ${mission.verb.toLowerCase()}`,
                 relay.progress / assistance.rate,
@@ -5120,6 +5127,7 @@ function boot({
             const hasChallenge = !!mission.challenge || (index + currentPlanet.id.length) % 3 === 0;
             if (
               hasChallenge &&
+              !aerialRescue.skipChallenge(relay) &&
               !relay.challengeComplete &&
               relay.progress >= Math.min(1, mission.seconds)
             ) {
@@ -6338,6 +6346,7 @@ function boot({
         }))
     );
     meleeContact.update(dt, state === 'playing');
+    aerialRescue.update(state === 'playing' ? dt : 0);
     tacticalScan.update(state === 'playing' ? dt : 0);
     sideRoutes?.update(state === 'playing' ? dt : 0);
     specialistMissions.update(

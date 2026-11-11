@@ -101,20 +101,28 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
         break;
       }
   }
-  function platform(x, z, height, index) {
-    const deck = solid([17, 0.6, 14], [x, height - 0.3, z]);
-    platforms.push({ x, z, w: 8.5, d: 7, height, optional: index === null });
+  function platform(x, z, height, index, compact = false) {
+    const width = compact ? 9 : 17,
+      depth = compact ? 8 : 14,
+      offset = compact ? 6 : 10,
+      entry = compact ? 2 : 4;
+    const deck = solid([width, 0.6, depth], [x, height - 0.3, z]);
+    platforms.push({ x, z, w: width / 2, d: depth / 2, height, optional: index === null });
     for (const side of [-1, 1]) {
-      solid([0.4, height, 0.4], [x + side * 7, height / 2, z - 5]);
-      solid([0.4, height, 0.4], [x + side * 7, height / 2, z + 5]);
+      solid([0.4, height, 0.4], [x + side * (width / 2 - 1.5), height / 2, z - (depth / 2 - 2)]);
+      solid([0.4, height, 0.4], [x + side * (width / 2 - 1.5), height / 2, z + (depth / 2 - 2)]);
     }
     const side = x > 0 ? -1 : 1,
-      padX = x + side * 10;
-    solid([5, 0.6, 4], [x + side * 8, height - 0.3, z + 4]);
-    const pad = box(root, dark, [3, 0.25, 3], [padX, -0.125, z + 4]);
+      padX = x + side * offset;
+    solid(compact ? [3, 0.6, 3] : [5, 0.6, 4], [
+      x + side * (compact ? 4.5 : 8),
+      height - 0.3,
+      z + entry,
+    ]);
+    const pad = box(root, dark, [3, 0.25, 3], [padX, -0.125, z + entry]);
     const liftCollider = {
       x: padX,
-      z: z + 4,
+      z: z + entry,
       w: 1.5,
       d: 1.5,
       minY: 0,
@@ -125,7 +133,7 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     obstacles.push(liftCollider);
     box(pad, glow, [2.4, 0.03, 2.4], [0, 0.14, 0]);
     lifts.push({
-      position: new THREE.Vector3(padX, 0, z + 4),
+      position: new THREE.Vector3(padX, 0, z + entry),
       height,
       optional: index === null,
       pad,
@@ -511,6 +519,26 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     liftFor,
     get riding() {
       return !!riding;
+    },
+    addRescueRoof(index, height) {
+      const relay = relays[index];
+      if (!relay) return null;
+      const { x, z } = relay.group.position,
+        side = x > 0 ? -1 : 1;
+      if (
+        !api.safe(x + side * 6, z + 2) ||
+        ![-3.2, 0, 3.2].every((dx) =>
+          [-2.5, 0, 2.5].every((dz) => api.safe(x + dx, z + dz, height))
+        )
+      )
+        return null;
+      platform(x, z, height, index, true);
+      for (const sign of [-1, 1]) {
+        solid([9, 0.85, 0.12], [x, height + 0.425, z + sign * 3.8], gold);
+        if (sign !== side) solid([0.12, 0.85, 8], [x + sign * 4.3, height + 0.425, z], gold);
+        else solid([0.12, 0.85, 4], [x + sign * 4.3, height + 0.425, z - 2], gold);
+      }
+      return { platform: platforms.at(-1), lift: lifts.at(-1) };
     },
     addVantage(x, z, height) {
       const side = x > 0 ? -1 : 1,

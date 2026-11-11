@@ -204,7 +204,7 @@ export const specialistCharacters = [
       ['defence', 'Protect the resistance landing zone', 'combat'],
     ],
     briefings: [
-      'Find the scouts above the occupied streets.',
+      'Boost and double jump to three rooftop scouts, or use their service lifts. Tap F beside each scout to signal evacuation.',
       'Disable the transmitters covering the escape route.',
       'Hold the rooftop until the resistance can leave.',
     ],
