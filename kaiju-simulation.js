@@ -114,6 +114,7 @@ export function createKaiju(selection) {
     support: { x: 3.5, z: 22.5, y: 0 },
     supportHits: 0,
     primaryActions: 0,
+    commandos: [18, 18, 18],
     holdingF: false,
     message: '',
     messageTime: 0,
@@ -583,6 +584,8 @@ function hurt(s, amount, parryable = false, contact = false) {
     s.effects.push({ ...p, type: 'burst', life: 0.6, total: 0.6, color: '#8be5ff' });
     return;
   }
+  if (currentHero(s) === 'commandos' && !contact)
+    s.commandos = s.commandos.map((h) => Math.max(0, h - amount * s.difficulty.damage * 0.65));
   const guarded = p.guarding && parryable && canSaberGuard(currentHero(s), s.player.blasterMode);
   activeHealth(s).quiet = 0;
   activeHealth(s).hp = Math.max(
@@ -1292,6 +1295,9 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   // Giant targets retain the simulator's long aiming reach, including elevated weak points.
   activeHealth(s).energy -= primaryCost;
   s.primaryActions++;
+  if (currentHero(s) === 'commandos' && target)
+    for (const hp of s.commandos)
+      if (hp > 0) hitKaijuTarget(s, target.id, 14 * kaijuHeroDamageScale(s, target));
   s.player.shot = currentHero(s) === 'vizsla' && s.player.blasterMode ? 0.23 : hero.swing || 0.35;
   s.player.yaw = direction ?? s.player.yaw;
   const damage =
@@ -1309,6 +1315,26 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
     if (target.id === 'armour') notice(s, 'ARMOURED · use the marked phase counter');
     if (target.id === 'cover') notice(s, 'SCENERY HIT · FIND A CLEAR ANGLE');
   }
+  if (currentHero(s) === 'commandos')
+    s.commandos.forEach((hp, i) => {
+      if (hp > 0)
+        s.effects.push({
+          x: s.player.x + [-1.6, 1.6, 0][i],
+          y: s.player.y + 1.3,
+          z: s.player.z + 2,
+          type: 'bolt',
+          to: target
+            ? { x: target.x, y: target.y, z: target.z }
+            : aimPoint || {
+                x: s.player.x + Math.sin(s.player.yaw) * 50,
+                y: s.player.y + 1.3,
+                z: s.player.z + Math.cos(s.player.yaw) * 50,
+              },
+          life: 0.16,
+          total: 0.16,
+          color: '#89daff',
+        });
+    });
   s.effects.push({
     ...s.player,
     y: s.player.y + 1.3,

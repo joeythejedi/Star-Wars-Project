@@ -1,40 +1,50 @@
 {
-  "signature": "a09ddd450c6c10343286bcd030ad4cb25c18cf3b96c001bf455bae505eb6a377",
+  "signature": "4c59263c27276a15d2052fe8173a1510fcb514ee059297dc20616cd45ac2609d",
   "speaker": "wildlife-varactyl",
-  "duration": 6.74233,
+  "duration": 8.854,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.77912,
+        "duration": 0.57525,
         "text": "[Varactyl: startled cry.]"
       },
       {
-        "start": 0.99913,
-        "duration": 0.68875,
+        "start": 0.79525,
+        "duration": 0.76987,
         "text": "[Varactyl: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.90787,
-        "duration": 0.99638,
+        "start": 1.78513,
+        "duration": 1.00008,
         "text": "[Varactyl: quiet contact call.]"
       },
       {
-        "start": 3.12425,
-        "duration": 1.02275,
+        "start": 3.00521,
+        "duration": 1.00333,
         "text": "[Varactyl: answering call.]"
       },
       {
-        "start": 4.367,
-        "duration": 0.90908,
+        "start": 4.22854,
+        "duration": 0.87917,
         "text": "[Varactyl: low murmur.]"
       },
       {
-        "start": 5.49608,
-        "duration": 1.02625,
+        "start": 5.32771,
+        "duration": 1.01562,
         "text": "[Varactyl: distant call.]"
+      },
+      {
+        "start": 6.56333,
+        "duration": 0.97729,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 7.76063,
+        "duration": 0.87338,
+        "text": "[Distant answering call]"
       }
     ]
   },

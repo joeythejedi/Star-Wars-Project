@@ -1,3 +1,5 @@
+import { installGamepad } from './gamepad-controls.js';
+import { createCommandoSquad } from './commando-squad.js';
 import { spaceArenaGiants } from './survival-arena-spacing.js';
 import { dressBadBatchMember } from './bad-batch-members.js';
 import { animateSurvivalArenaWorld } from './survival-arena-world.js';
@@ -478,7 +480,7 @@ function boot({
   actor.flipPivot.rotation.x = 0;
   let hp = 100,
     energy = 100,
-    ammo = 24,
+    ammo = hero === 'crosshair' ? 5 : 24,
     reload = 0,
     cooldown = 0,
     ability = 0,
@@ -917,7 +919,7 @@ function boot({
           squad.recruit('clone-medic', name, freeArrival(new THREE.Vector3(-13, 0, 3)));
         hp = Math.min(maxHp, hp + maxHp * 0.2);
         energy = Math.min(100, energy + 20);
-        ammo = 24;
+        ammo = hero === 'crosshair' ? 5 : 24;
         for (const unit of squad.members) {
           if (
             unit.root.position.y < 0 ||
@@ -1252,7 +1254,7 @@ function boot({
       `E — ${profile.ability}: costs ${profile.cost} energy; ${profile.cooldown}-second cooldown.`;
     if (bossBattle && hero === 'sidious')
       $('ability-detail').textContent =
-        'Boss Battle · E: Sith whirlwind deals 34% of the opponent’s base health before difficulty scaling, instead of instantly defeating the boss. Costs 60 energy; 20-second cooldown.';
+        'Unleash a powerful saber whirlwind. Bosses survive the first strike.';
     $('pause-ability').textContent = $('ability-detail').textContent;
     if (bossBattle) {
       document.title = `Boss Battle · ${mission.title}`;
@@ -1309,6 +1311,13 @@ function boot({
         button.disabled = true;
         button.hidden = button.dataset.hero !== hero;
       });
+    }
+    if (!storyError && !bossBattle && !tutorialLesson) {
+      const first = (mission.briefing || storyChapter?.briefing || currentPlanet.story || '').split(
+        /(?<=[.!?])\s/
+      )[0];
+      $('mission-copy').textContent =
+        `${first} ${mission.label || 'Complete the marked objectives'}.${mission.boss ? ' Defeat the commander.' : ' Then reach extraction.'}${terrain.elevated ? ' Watch the open edges.' : ''}`;
     }
     $('deployment-note').textContent = isFreeplayRequest
       ? 'Freeplay: replay freely. Campaign progress, lives and consequences are untouched.'
@@ -1502,7 +1511,9 @@ function boot({
     );
     squad.reset(
       hero,
-      !mission.boss && (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
+      hero !== 'commandos' &&
+        !mission.boss &&
+        (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
       foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null,
       tutorialLesson?.rescue || squadOperation.eligible() ? 1 : 3
     );
@@ -1520,7 +1531,7 @@ function boot({
     } = saved);
     hp = Math.max(saved.hp, maxHp * 0.5);
     energy = Math.max(saved.energy, 50);
-    ammo = 24;
+    ammo = hero === 'crosshair' ? 5 : 24;
     combatStats = { ...saved.stats };
     actor.root.position.fromArray(saved.position);
     velocityY = jumps = 0;
@@ -1719,7 +1730,7 @@ function boot({
     regenDelay = grievousDefense = sidiousSpin = defenceElapsed = 0;
     energy = uplinkHP = 100;
     $('health').max = maxHp;
-    ammo = 24;
+    ammo = hero === 'crosshair' ? 5 : 24;
     reload = cooldown = ability = attack = elapsed = 0;
     sprinting = false;
     locomotionSpeed = 0;
@@ -1815,7 +1826,9 @@ function boot({
     );
     squad.reset(
       hero,
-      !mission.boss && (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
+      hero !== 'commandos' &&
+        !mission.boss &&
+        (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
       foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null,
       tutorialLesson?.rescue || squadOperation.eligible() ? 1 : 3
     );
@@ -1874,6 +1887,7 @@ function boot({
         `Round ${duelMatch.snapshot().scores.reduce((a, b) => a + b, 0) + 1} · ${mission.title}`;
       $('status').textContent = `${currentPlanet.name} · ${difficulty.name} · Prepare to duel`;
     }
+    commandos.reset(hero === 'commandos');
     if (arenaRun) arenaRun.reset();
     update(0);
   }
@@ -2211,7 +2225,7 @@ function boot({
       foundry.skip();
       return;
     }
-    const code = controls.code(event.code);
+    const code = event.gamepad ? event.code : controls.code(event.code);
     if (code && state === 'playing') event.preventDefault();
     if (event.code === 'Escape') {
       if (state === 'playing') pause();
@@ -2245,7 +2259,7 @@ function boot({
     }
   });
   addEventListener('keyup', (event) => {
-    const code = controls.code(event.code);
+    const code = event.gamepad ? event.code : controls.code(event.code);
     keys.delete(code);
     if (code === 'Space' && velocityY > 3.5 && !(hasFloatJump(hero) && jumps === 2))
       velocityY = Math.max(3.5, velocityY * 0.65);
@@ -2363,7 +2377,7 @@ function boot({
       return;
     }
     if (state !== 'playing' || foundry.cinematic || arrivalScene.active || moments.active) return;
-    if (document.pointerLockElement !== canvas) {
+    if (document.pointerLockElement !== canvas && !event.gamepad) {
       requestPointer();
       return;
     }
@@ -2389,7 +2403,11 @@ function boot({
     if (event.button === 2) aiming = false;
   });
   addEventListener('mousemove', (event) => {
-    if (state !== 'playing' || arrivalScene.active || document.pointerLockElement !== canvas)
+    if (
+      state !== 'playing' ||
+      arrivalScene.active ||
+      (document.pointerLockElement !== canvas && !event.gamepad)
+    )
       return;
     if (aiming && actor.blade) saber.mouse(event.movementX, event.movementY);
     if (!targeting.target) yaw -= event.movementX * 0.0025 * preferences.sensitivity;
@@ -2520,7 +2538,41 @@ function boot({
     effects.push({ mesh: object, life, max: life, size });
   }
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
+  const commandos = createCommandoSquad(scene, {
+    player: () => actor,
+    yaw: () => yaw,
+    active: () => hero === 'commandos' && state === 'playing',
+    safe: (x, z) => !blocked(x, z, 0.55) && terrain.floorAt(x, z, 0.55) !== null,
+    fire: fireBolt,
+    dispose: releaseActor,
+  });
+  addEventListener('pagehide', () => commandos.dispose(), { once: true });
   const cloneWarsAbilities = createCloneWarsAbilities({
+    reviveCommandos: () => {
+      combatSound.play('revive');
+      return commandos.revive();
+    },
+    ricochet: (targets) => {
+      const points = [
+        actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)),
+        ...targets.map((e) => e.root.position.clone().add(new THREE.Vector3(0, 1.2, 0))),
+      ];
+      if (points.length > 1) {
+        const line = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints(points),
+          new THREE.LineBasicMaterial({ color: '#a8f5bd', transparent: true, opacity: 1 })
+        );
+        scene.add(line);
+        effects.push({ mesh: line, life: 0.45, max: 0.45, size: 1 });
+        combatSound.play('ricochet');
+      }
+    },
+    launch: () => {
+      velocityY = Math.max(velocityY, 9);
+      jumps = 1;
+    },
+    recentlyHurt: () => regenDelay > 0,
+    regrowSound: () => combatSound.play('regrow'),
     aimedShot: (targets) => {
       if (signatureEvent) {
         signatureEvent.shotTargets = targets;
@@ -2659,8 +2711,7 @@ function boot({
             energy = Math.min(100, energy + 25);
           }
           $('health').max = maxHp;
-          $('pause-ability').textContent =
-            `${base.abilityDescription || base.ability} Arena cost: ${profile.cost.toFixed(1)} energy; cooldown ${profile.cooldown.toFixed(1)}s.`;
+          $('pause-ability').textContent = `${base.abilityDescription || base.ability}`;
         },
         suspend: () => {
           combatSound.play('order');
@@ -2968,7 +3019,7 @@ function boot({
       );
   }
   function beginReload() {
-    if (!meleeEquipped() && reload <= 0 && ammo < 24) {
+    if (!meleeEquipped() && reload <= 0 && ammo < (hero === 'crosshair' ? 5 : 24)) {
       combatSound.play('reload');
       reload = 1.65 * (arenaRun?.bonuses.reload || 1);
       tutorial.event('reload');
@@ -3038,7 +3089,9 @@ function boot({
             ? 'magic'
             : meleeEquipped()
               ? 'saber'
-              : 'blaster'
+              : hero === 'crosshair'
+                ? 'sniper'
+                : 'blaster'
       );
       voices.emit('attack');
       energy -= 4;
@@ -3071,7 +3124,9 @@ function boot({
             ? 'magic'
             : meleeEquipped()
               ? 'saber'
-              : 'blaster'
+              : hero === 'crosshair'
+                ? 'sniper'
+                : 'blaster'
       );
       voices.emit('attack');
       energy -= 2;
@@ -3097,7 +3152,9 @@ function boot({
             ? 'magic'
             : meleeEquipped()
               ? 'saber'
-              : 'blaster'
+              : hero === 'crosshair'
+                ? 'sniper'
+                : 'blaster'
       );
       voices.emit('attack');
       actor.artHeavy = currentStrike.heavy;
@@ -3132,7 +3189,9 @@ function boot({
             ? 'magic'
             : meleeEquipped()
               ? 'saber'
-              : 'blaster'
+              : hero === 'crosshair'
+                ? 'sniper'
+                : 'blaster'
       );
       voices.emit('attack');
       ammo--;
@@ -3140,7 +3199,7 @@ function boot({
       cooldown = profile.fireInterval ?? (aiming ? 0.16 : 0.23) * (arenaRun?.bonuses.haste || 1);
       attack = 0.15;
       const firingWeapon =
-        actor.offhand && ['cadbane', 'jango', 'rex'].includes(hero) && ammo % 2
+        actor.offhand && ['cadbane', 'jango', 'rex', 'bokatan'].includes(hero) && ammo % 2
           ? actor.offhand
           : actor.weapon;
       actor.firingHand = firingWeapon === actor.offhand ? 0 : 1;
@@ -3164,6 +3223,7 @@ function boot({
           (hero === 'tarfful' && roarTime > 0 ? 1.5 : 1)
       );
       shot.playerShot = true;
+      commandos.fire(target);
       recoil = Math.min(0.04, recoil + (aiming ? 0.012 : 0.022));
     }
   }
@@ -3724,7 +3784,9 @@ function boot({
     camera.fov = THREE.MathUtils.lerp(
       camera.fov,
       aiming && hero !== 'talzin' && !meleeEquipped() && !hasGuardSaber(hero)
-        ? 48
+        ? hero === 'crosshair'
+          ? 24
+          : 48
         : sprinting && !preferences.reduceMotion
           ? 68
           : 62,
@@ -3905,6 +3967,7 @@ function boot({
       const allyTarget = !enemy.objectiveBoss
         ? [
             ...squad.members,
+            ...commandos.members,
             ...(squadOperation.escort && !squadOperation.escort.down
               ? [squadOperation.escort]
               : []),
@@ -3970,8 +4033,52 @@ function boot({
         animateActor(enemy, time, 0);
         continue;
       }
+      if (enemy.duelHero === 'commandos' && !enemy.deltaSquad) {
+        enemy.deltaSquad = Array.from({ length: 3 }, (_, i) => {
+          const u = spawn(
+            enemy.root.position.x + (i - 1) * 2,
+            enemy.root.position.z + 3,
+            'clone-commando'
+          );
+          u.name = ['Fixer', 'Scorch', 'Sev'][i];
+          u.hp = u.maxHp = 18;
+          u.deltaOwner = enemy;
+          u.cooldown = 0.6;
+          return u;
+        });
+      }
+      if (enemy.deltaOwner?.dead && !enemy.dead) {
+        enemy.dead = true;
+        enemy.retired = true;
+        enemy.root.visible = false;
+        continue;
+      }
       const variantAPI = {
         spawnBatch: (position) => {
+          if (enemy.duelHero === 'commandos') {
+            if (!enemy.deltaSquad)
+              enemy.deltaSquad = Array.from({ length: 3 }, (_, i) => {
+                const u = spawn(position.x + (i - 1) * 2, position.z + 3, 'clone-commando');
+                u.name = ['Fixer', 'Scorch', 'Sev'][i];
+                u.hp = u.maxHp = 18;
+                u.deltaOwner = enemy;
+                u.cooldown = 0.6;
+                return u;
+              });
+            else
+              for (const u of enemy.deltaSquad)
+                if (u.dead) {
+                  u.dead = false;
+                  u.retired = false;
+                  u.root.visible = true;
+                  u.hp = 18;
+                  u.root.position.copy(position);
+                  u.root.position.x += u === enemy.deltaSquad[0] ? -2 : 2;
+                  u.cooldown = 0.8;
+                }
+            return;
+          }
+
           if (enemies.some((e) => e.temporaryBatch && !e.dead)) return;
           for (let i = 0; i < 4; i++) {
             const unit = spawn(position.x + (i - 1.5) * 2, position.z + 3, 'clone-commando');
@@ -4102,7 +4209,14 @@ function boot({
         enemy,
         dt,
         allyTarget
-          ? { ...variantAPI, player: target, harm: (amount) => squad.harm(allyTarget, amount) }
+          ? {
+              ...variantAPI,
+              player: target,
+              harm: (amount) =>
+                allyTarget.commandoMember
+                  ? commandos.harm(allyTarget, amount)
+                  : squad.harm(allyTarget, amount),
+            }
           : variantAPI
       );
       const separation = enemy.root.position.clone().sub(player);
@@ -4250,8 +4364,10 @@ function boot({
             warning.rotation.x = Math.PI / 2;
             effects.push({ mesh: warning, life: 1.25, max: 1.25, size: 1, warning: true });
           } else if (melee) {
-            if (allyTarget) squad.harm(allyTarget, 19);
-            else harm(19, enemy.root.position);
+            if (allyTarget) {
+              if (allyTarget.commandoMember) commandos.harm(allyTarget, 19);
+              else squad.harm(allyTarget, 19);
+            } else harm(19, enemy.root.position);
             enemy.cooldown = 1.25;
             pulse(origin, '#da8dff', 2);
           } else {
@@ -4361,6 +4477,7 @@ function boot({
         : [
             { root: actor.root, player: true, kind: hero },
             ...squad.members.filter((u) => !u.down),
+            ...commandos.members.filter((u) => !u.down),
             ...(squadOperation.escort && !squadOperation.escort.down
               ? [squadOperation.escort]
               : []),
@@ -4419,7 +4536,8 @@ function boot({
         } else if (impact.fieldProp) {
           if (bolt.friendly) frontier.hit(impact, bolt.damage);
         } else if (impact.ally) {
-          squad.harm(impact, bolt.damage);
+          if (impact.commandoMember) commandos.harm(impact, bolt.damage);
+          else squad.harm(impact, bolt.damage);
         } else if (impact.uplink) {
           if (
             !(shelterTime > 0 && shelterPosition && uplink.position.distanceTo(shelterPosition) < 5)
@@ -4733,7 +4851,7 @@ function boot({
       },
       energize(amount) {
         energy = Math.min(100, energy + amount);
-        ammo = 24;
+        ammo = hero === 'crosshair' ? 5 : 24;
       },
       shield(duration, position) {
         fieldPosition = position.clone();
@@ -4875,7 +4993,7 @@ function boot({
       defenceElapsed += dt;
     jetTime = Math.max(0, jetTime - dt);
     evadeTime = Math.max(0, evadeTime - dt);
-    actor.jetting = jetTime > 0;
+    actor.jetting = jetTime > 0 || (hero === 'bokatan' && jumps > 0);
     actor.rocketBooting = evadeTime > 0;
     sidiousSpin = Math.max(0, sidiousSpin - dt);
     if (hasGuardSaber(hero)) {
@@ -4975,7 +5093,7 @@ function boot({
     );
     if (reload > 0) {
       reload = Math.max(0, reload - dt);
-      if (reload <= 0) ammo = 24;
+      if (reload <= 0) ammo = hero === 'crosshair' ? 5 : 24;
     }
     let x = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
       z = (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0);
@@ -5125,6 +5243,7 @@ function boot({
     if (!arenaMode)
       reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
     updateEnemies(dt);
+    if (hero === 'commandos') commandos.update(dt, time, aimPoint());
     if (arenaRun) spaceArenaGiants(enemies, dt);
     updateBolts(dt);
     if (bossArena && state === 'playing')
@@ -5319,7 +5438,7 @@ function boot({
       .filter(Boolean)
       .join(' · ');
     $('combat-state').textContent = !meleeEquipped()
-      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / 24 · R reload`}  /  ${ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
+      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / ${hero === 'crosshair' ? 5 : 24} · R reload`}  /  ${ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
       : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? (hasGuardSaber(hero) ? 'LIGHTNING READY · RIGHT CLICK SABER GUARD' : 'SABER READY') : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
     if (hero === 'vizsla')
       $('combat-state').textContent =
@@ -5487,7 +5606,7 @@ function boot({
       signatureEvent.elapsed += dt;
       if (signatureEvent.shotElapsed !== undefined) signatureEvent.shotElapsed += dt;
       if (
-        ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support'].includes(
+        ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support', 'regrow', 'revive'].includes(
           heroAbilitySpecs[signatureEvent.hero].kind
         )
       )
@@ -5815,3 +5934,5 @@ function boot({
   }
   requestAnimationFrame(frame);
 }
+
+installGamepad(document.getElementById('battlefield'));

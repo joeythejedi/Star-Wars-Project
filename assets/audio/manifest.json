@@ -580,5 +580,17 @@
     "duration": 110.769,
     "sampleRate": 24000,
     "peak": 0.0912
+  },
+  "dunes": {
+    "file": "dunes.mp3",
+    "duration": 113.684,
+    "sampleRate": 24000,
+    "peak": 0.0605
+  },
+  "skyline": {
+    "file": "skyline.mp3",
+    "duration": 97.959,
+    "sampleRate": 24000,
+    "peak": 0.0657
   }
 }

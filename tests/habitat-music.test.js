@@ -7,7 +7,7 @@ test('habitat exploration has distinct score palettes without overriding combat,
     assert.equal(choose('explore', biome), 'canopy');
   for (const biome of ['prison', 'foundry', 'hangar'])
     assert.equal(choose('explore', biome), 'industry');
-  assert.equal(choose('explore', 'dunes'), 'explore');
+  assert.equal(choose('explore', 'dunes'), 'dunes');
   for (const mood of ['combat', 'cinematic', 'victory', 'defeat', 'clashRise', 'custom', 'hub'])
     assert.equal(choose(mood, 'ice'), mood);
 });

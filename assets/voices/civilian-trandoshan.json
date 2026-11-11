@@ -1,40 +1,50 @@
 {
-  "signature": "fe4d9e8502a51ec8891f8681541f92c3c4159fc4267a0a8b37db7f0e4f082eda",
+  "signature": "d5e0aec5a407679b8c39acff4d4b7fd6cf0d0e1b61d73253cb5feeba2c9fc529",
   "speaker": "civilian-trandoshan",
-  "duration": 6.57329,
+  "duration": 9.21229,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.851,
+        "duration": 0.73921,
         "text": "[Trandoshan: startled cry.]"
       },
       {
-        "start": 1.071,
-        "duration": 0.75746,
+        "start": 0.95921,
+        "duration": 0.69267,
         "text": "[Trandoshan: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 2.04846,
-        "duration": 0.84358,
+        "start": 1.87187,
+        "duration": 1.05879,
         "text": "[Trandoshan: quiet contact call.]"
       },
       {
-        "start": 3.11204,
-        "duration": 0.86629,
+        "start": 3.15067,
+        "duration": 0.94658,
         "text": "[Trandoshan: answering call.]"
       },
       {
-        "start": 4.19833,
-        "duration": 1.03779,
+        "start": 4.31725,
+        "duration": 0.97183,
         "text": "[Trandoshan: low murmur.]"
       },
       {
-        "start": 5.45613,
-        "duration": 0.89717,
+        "start": 5.50908,
+        "duration": 1.01038,
         "text": "[Trandoshan: distant call.]"
+      },
+      {
+        "start": 6.73946,
+        "duration": 0.95329,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 7.91275,
+        "duration": 1.07954,
+        "text": "[Distant answering call]"
       }
     ]
   },

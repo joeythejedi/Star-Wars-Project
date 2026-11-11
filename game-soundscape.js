@@ -8,6 +8,8 @@ export const soundtrackFiles = {
   canopy: 'canopy',
   frost: 'frost',
   industry: 'industry',
+  dunes: 'dunes',
+  skyline: 'skyline',
   combat: 'battle',
   cinematic: 'flight',
   clashRise: 'clash-rise',

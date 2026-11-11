@@ -90,7 +90,7 @@ export function createSurvivalArena(api) {
     });
     const build = document.createElement('p'),
       b = arenaBonuses(stacks);
-    build.textContent = `Current build: +${Math.round((b.damage - 1) * 100)}% damage · +${b.health} max HP · ${Math.round((1 - b.incoming) * 100)}% damage reduction · +${Math.round((b.speed - 1) * 100)}% speed`;
+    build.textContent = `Your build: ${Object.entries(stacks).filter(([, n]) => n > 0).length} upgrades collected. Choose one reward to continue.`;
     dialog.append(title, copy, build, grid);
     dialog.showModal();
     grid.querySelector('button')?.focus();

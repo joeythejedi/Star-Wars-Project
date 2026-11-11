@@ -1,7 +1,7 @@
 {
-  "signature": "673c587945c076683663de5d096eb98eaed3ff2581657b25c5b1d15a5be75e97",
+  "signature": "2a35b38f0f3cb7386f5a36329d97a82ba163624212f5b0888fc078b8d9c0d66b",
   "speaker": "enemy-heavy",
-  "duration": 42.69079,
+  "duration": 44.44962,
   "cues": {
     "death": [
       {
@@ -105,6 +105,16 @@
         "start": 40.74325,
         "duration": 1.72754,
         "text": "Do not withdraw."
+      },
+      {
+        "start": 42.69079,
+        "duration": 0.66371,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 43.5745,
+        "duration": 0.65512,
+        "text": "[Distant answering call]"
       }
     ]
   }

@@ -10,7 +10,7 @@ import {
   stepBoss,
 } from '../frontlines-bosses.js';
 
-test('all twenty finales retain warned attacks, recovery and a second phase, including local commander aliases', () => {
+test('all archive finales retain warned attacks, recovery and a second phase, including local commander aliases', () => {
   for (const c of cloneWarsCharacters) {
     const enemy = { root: new THREE.Group() },
       scene = new THREE.Scene(),

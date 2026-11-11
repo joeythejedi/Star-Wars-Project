@@ -1,5 +1,6 @@
 // Additional archive signatures use the same resource gate and interaction lock as the original set.
 export function createReinforcementAbilities(api) {
+  let rockets = [];
   let buff = null,
     volley = null,
     beacon = null,
@@ -47,10 +48,49 @@ export function createReinforcementAbilities(api) {
     'bossk',
     'tambor',
     'poggle',
+    'crosshair',
+    'commandos',
+    'durge',
+    'bokatan',
   ]);
   return {
     activate(id) {
       if (!ids.has(id)) return false;
+      if (id === 'crosshair') {
+        const targets = api
+          .enemies()
+          .filter((e) => !e.dead)
+          .sort((a, b) => a.root.position.distanceTo(p()) - b.root.position.distanceTo(p()))
+          .slice(0, 3);
+        api.aimedShot?.(targets.map((e) => e.root.position.clone()));
+        api.ricochet?.(targets);
+        for (const e of targets) {
+          api.damage(e, 115, { guardResolved: true, noStagger: isBoss(e) });
+          api.pulse(e.root.position.clone(), '#a8f5bd', 1);
+        }
+        api.notice(targets.length ? 'RICOCHET · TARGETS HIT' : 'NO ENEMIES');
+      }
+      if (id === 'commandos') {
+        api.reviveCommandos?.();
+        api.pulse(p().clone(), '#84e8c1', 3);
+        api.notice('DELTA · GET BACK UP');
+      }
+      if (id === 'durge') {
+        api.regrowSound?.();
+        buff = { id, time: 5 };
+        for (const e of cone(8, -1)) hit(e, 60, 0.8);
+        api.pulse(p().clone(), '#c8896e', 6);
+        api.notice('GEN’DAI RESURGENCE');
+      }
+      if (id === 'bokatan') {
+        api.launch?.();
+        const targets = cone(26).slice(0, 3);
+        for (const e of targets) {
+          api.rocket?.(e.root.position.clone(), 0.35);
+          rockets.push({ point: e.root.position.clone(), left: 0.35 });
+        }
+        api.notice('NITE OWL ASSAULT');
+      }
       if (id === 'quinlan') {
         api.divert?.(p().clone(), 5);
         api.pulse(p().clone(), '#e4d075', 4);
@@ -155,12 +195,23 @@ export function createReinforcementAbilities(api) {
         previousPosition = p().clone();
         return;
       }
+      for (const rocket of rockets) {
+        rocket.left -= dt;
+        if (rocket.left <= 0) {
+          api.explosion?.(rocket.point);
+          for (const e of api.enemies())
+            if (!e.dead && e.root.position.distanceTo(rocket.point) < 3 && visible(e, rocket.point))
+              hit(e, 65, 0.4);
+        }
+      }
+      rockets = rockets.filter((r) => r.left > 0);
       if (buff?.id === 'wolffe' && marked?.dead) {
         buff = null;
         marked = null;
       }
       if (buff) {
         const active = Math.min(dt, buff.time);
+        if (buff.id === 'durge') api.heal?.(active * (api.recentlyHurt?.() ? 1 : 6));
         if (buff.id === 'echo') {
           buff.clock += active;
           while (buff.clock >= 0.65) {
@@ -208,6 +259,7 @@ export function createReinforcementAbilities(api) {
     },
     reset() {
       buff = volley = beacon = marked = previousPosition = null;
+      rockets = [];
     },
     presentation: () =>
       buff

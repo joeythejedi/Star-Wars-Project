@@ -19,6 +19,12 @@ export function createHeroAbilityVisuals(scene) {
   root.name = 'hero-signature';
   scene.add(root);
   root.visible = false;
+  const tendrils = Array.from({ length: 12 }, (_, i) => {
+    const t = mesh(new THREE.CylinderGeometry(0.035, 0.09, 1, 8), glow('#bd8873', 0.85), root);
+    t.name = 'gendai-tendril-' + i;
+    t.visible = false;
+    return t;
+  });
   const energy = glow('#a4cfff', 0.7),
     dustMat = glow('#b9a68c', 0.55),
     coreMat = glow('#fff1cd', 0.75);
@@ -126,6 +132,7 @@ export function createHeroAbilityVisuals(scene) {
       }
       if (!root.visible) return;
       families.hide();
+      tendrils.forEach((t) => (t.visible = false));
       if (decoy) decoy.root.visible = false;
       if (visual.outcome === 'miss') {
         root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
@@ -208,8 +215,25 @@ export function createHeroAbilityVisuals(scene) {
           m.visible = false;
         return;
       }
+      if (kind === 'regrow')
+        tendrils.forEach((t, i) => {
+          const angle = (i * Math.PI) / 6 + time * 0.5,
+            len = 1.2 + Math.sin(time * 5 + i) * 0.35;
+          t.visible = true;
+          t.position.set(
+            Math.cos(angle) * len * 0.4,
+            1 + Math.sin(time * 4 + i) * 0.2,
+            Math.sin(angle) * len * 0.4
+          );
+          t.rotation.set(Math.cos(angle) * 1.3, 0, Math.sin(angle) * 1.3);
+          t.scale.set(1, len, 1);
+        });
       energy.color.set(
-        kind === 'heal' ? (visual.healing === false ? '#8fabb1' : '#75ff9e') : p.color || '#a5dfff'
+        ['heal', 'regrow', 'revive'].includes(kind)
+          ? visual.healing === false
+            ? '#8fabb1'
+            : '#75ff9e'
+          : p.color || '#a5dfff'
       );
       energy.opacity = (visual.healing === false ? 0.12 : 0.6) * fade;
       coreMat.opacity = 0.6 * fade;
@@ -228,7 +252,10 @@ export function createHeroAbilityVisuals(scene) {
       const healingPaused = kind === 'heal' && visual.healing === false;
       recoveryMaterial.opacity = 0.9 * fade;
       recoveryIcons.forEach((icon, i) => {
-        icon.visible = kind === 'heal' && !healingPaused && (!visual.passive || i < 3);
+        icon.visible =
+          ['heal', 'regrow', 'revive'].includes(kind) &&
+          !healingPaused &&
+          (!visual.passive || i < 3);
         icon.scale.setScalar(visual.passive ? 0.6 : 1);
         const angle = i * 2.4 + time * 0.4;
         const r = 0.7 + (i % 3) * 0.25;

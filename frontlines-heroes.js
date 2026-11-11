@@ -1,3 +1,4 @@
+import { heroDescription } from './hero-copy.js';
 import { cloneWarsProfiles } from './clone-wars-roster.js';
 import { tarffulProfile } from './tarfful-content.js';
 import { vaderProfile } from './vader-content.js';
@@ -204,3 +205,6 @@ Object.assign(heroes, {
     style: 'BLASTER / STUN GRENADE',
   },
 });
+
+for (const [id, profile] of Object.entries(heroes))
+  profile.abilityDescription = heroDescription(id, profile.abilityDescription);

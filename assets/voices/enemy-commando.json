@@ -1,7 +1,7 @@
 {
-  "signature": "c7fcefe3fe6e51b715c21b4e89ce1789c7b6cb61343d9187587284090b757abb",
+  "signature": "4b28760bc828096a7ef5cf0b3c4c20eb022847b0f78185a12d0e56bbeffb282a",
   "speaker": "enemy-commando",
-  "duration": 40.13217,
+  "duration": 42.7105,
   "cues": {
     "death": [
       {
@@ -105,6 +105,16 @@
         "start": 37.84763,
         "duration": 2.06454,
         "text": "Attack window open."
+      },
+      {
+        "start": 40.13217,
+        "duration": 0.8885,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 41.24067,
+        "duration": 1.24983,
+        "text": "[Distant answering call]"
       }
     ]
   }

@@ -1,7 +1,7 @@
 {
-  "signature": "ae3608bb81c9b78c7478b82e4f8b29658bb5db11204a84af32f60beebfc0f027",
+  "signature": "9bb6f7148af7f13dcae8bff55d2f253693330f5e660ca6790588691553a750ef",
   "speaker": "enemy-droideka",
-  "duration": 44.43329,
+  "duration": 47.03483,
   "cues": {
     "death": [
       {
@@ -105,6 +105,16 @@
         "start": 42.16675,
         "duration": 2.04654,
         "text": "Engage target."
+      },
+      {
+        "start": 44.43329,
+        "duration": 0.92325,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 45.57654,
+        "duration": 1.23829,
+        "text": "[Distant answering call]"
       }
     ]
   }

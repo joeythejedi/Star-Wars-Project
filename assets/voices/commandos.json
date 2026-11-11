@@ -1,0 +1,289 @@
+{
+  "signature": "817d2b8e00a6c93098c31bf58bc4873230f828eee004654c3766d20fa413a3fd",
+  "speaker": "commandos",
+  "duration": 100.01958,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.83646,
+        "text": "Delta, form up."
+      },
+      {
+        "start": 2.05646,
+        "duration": 2.4275,
+        "text": "Squad, weapons ready."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.70396,
+        "duration": 2.43025,
+        "text": "Delta, mission complete."
+      },
+      {
+        "start": 7.35421,
+        "duration": 2.56221,
+        "text": "All four accounted for."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.13642,
+        "duration": 1.25192,
+        "text": "Fall back."
+      },
+      {
+        "start": 11.60833,
+        "duration": 2.02408,
+        "text": "We need another approach."
+      }
+    ],
+    "energy": [
+      {
+        "start": 13.85242,
+        "duration": 1.13329,
+        "text": "Not yet."
+      },
+      {
+        "start": 15.20571,
+        "duration": 1.57392,
+        "text": "Give me a moment."
+      }
+    ],
+    "ship": [
+      {
+        "start": 16.99963,
+        "duration": 1.39658,
+        "text": "Back aboard."
+      },
+      {
+        "start": 18.61621,
+        "duration": 2.47425,
+        "text": "Ready for the next mission."
+      }
+    ],
+    "objective": [
+      {
+        "start": 21.31046,
+        "duration": 1.44058,
+        "text": "That is done."
+      },
+      {
+        "start": 22.97104,
+        "duration": 1.35396,
+        "text": "Keep moving."
+      }
+    ],
+    "ability": [
+      {
+        "start": 24.545,
+        "duration": 2.00208,
+        "text": "Delta, get back up."
+      },
+      {
+        "start": 26.76708,
+        "duration": 2.12717,
+        "text": "On your feet, brothers."
+      }
+    ],
+    "attack": [
+      {
+        "start": 29.11425,
+        "duration": 0.95296,
+        "text": "Now!"
+      },
+      {
+        "start": 30.28721,
+        "duration": 0.98904,
+        "text": "Move!"
+      },
+      {
+        "start": 31.49625,
+        "duration": 1.15912,
+        "text": "Take this!"
+      }
+    ],
+    "hurt": [
+      {
+        "start": 32.87537,
+        "duration": 0.47963,
+        "text": "Ah!"
+      },
+      {
+        "start": 33.575,
+        "duration": 0.53521,
+        "text": "Ugh!"
+      },
+      {
+        "start": 34.33021,
+        "duration": 0.48688,
+        "text": "Hah!"
+      },
+      {
+        "start": 35.03708,
+        "duration": 0.56237,
+        "text": "Oof!"
+      },
+      {
+        "start": 35.81946,
+        "duration": 0.95,
+        "text": "Ngh!"
+      },
+      {
+        "start": 36.98946,
+        "duration": 0.60542,
+        "text": "Argh!"
+      },
+      {
+        "start": 37.81488,
+        "duration": 0.43962,
+        "text": "Uh!"
+      },
+      {
+        "start": 38.4745,
+        "duration": 0.95,
+        "text": "Hmph!"
+      },
+      {
+        "start": 39.6445,
+        "duration": 0.58217,
+        "text": "Gah!"
+      },
+      {
+        "start": 40.44667,
+        "duration": 0.48488,
+        "text": "Huh!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 41.15154,
+        "duration": 1.38767,
+        "text": "Target down."
+      },
+      {
+        "start": 42.75921,
+        "duration": 1.13329,
+        "text": "One less."
+      },
+      {
+        "start": 44.1125,
+        "duration": 0.95296,
+        "text": "Clear."
+      },
+      {
+        "start": 45.28546,
+        "duration": 1.15912,
+        "text": "Got you."
+      },
+      {
+        "start": 46.66458,
+        "duration": 1.52854,
+        "text": "That is settled."
+      },
+      {
+        "start": 48.41313,
+        "duration": 1.35396,
+        "text": "Keep moving."
+      },
+      {
+        "start": 49.98708,
+        "duration": 1.31888,
+        "text": "Stay down."
+      },
+      {
+        "start": 51.52596,
+        "duration": 1.36429,
+        "text": "Next target."
+      },
+      {
+        "start": 53.11025,
+        "duration": 1.58279,
+        "text": "Threat removed."
+      },
+      {
+        "start": 54.91304,
+        "duration": 1.46121,
+        "text": "Area clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 56.59425,
+        "duration": 2.17804,
+        "text": "Fixer, check our flank."
+      },
+      {
+        "start": 58.99229,
+        "duration": 2.69692,
+        "text": "Scorch, save it for the enemy."
+      },
+      {
+        "start": 61.90921,
+        "duration": 2.68867,
+        "text": "Sev, keep your eyes open."
+      },
+      {
+        "start": 64.81788,
+        "duration": 2.055,
+        "text": "Stay together, Delta."
+      },
+      {
+        "start": 67.09288,
+        "duration": 2.66188,
+        "text": "Nobody gets left behind."
+      },
+      {
+        "start": 69.97475,
+        "duration": 3.02546,
+        "text": "Fixer, watch that control panel."
+      },
+      {
+        "start": 73.22021,
+        "duration": 3.07975,
+        "text": "Scorch, we need that doorway intact."
+      },
+      {
+        "start": 76.51996,
+        "duration": 2.68388,
+        "text": "Sev, take the far approach."
+      },
+      {
+        "start": 79.42383,
+        "duration": 2.8715,
+        "text": "Delta stays together through this."
+      },
+      {
+        "start": 82.51533,
+        "duration": 2.02133,
+        "text": "Boss has the lead."
+      },
+      {
+        "start": 84.75667,
+        "duration": 2.47425,
+        "text": "One burst. All weapons."
+      },
+      {
+        "start": 87.45092,
+        "duration": 3.25429,
+        "text": "We recover our brothers before extraction."
+      },
+      {
+        "start": 90.92521,
+        "duration": 2.71617,
+        "text": "Keep those armour seals checked."
+      },
+      {
+        "start": 93.86137,
+        "duration": 2.94779,
+        "text": "Our next move needs all four of us."
+      },
+      {
+        "start": 97.02917,
+        "duration": 2.77042,
+        "text": "We were trained for worse than this."
+      }
+    ]
+  }
+}

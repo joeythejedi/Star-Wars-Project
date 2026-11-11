@@ -1,3 +1,4 @@
+import { installGamepad } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { applyShipReturn } from './ship-return.js';
 import { createVoiceAudio } from './voice-audio.js';
@@ -21,8 +22,6 @@ import {
   storyFor,
   fleetStories,
   switchFleetSide,
-  fleetUpgrades,
-  buyFleetUpgrade,
   launchFleetMission,
   settleFleetMission,
   sideFor,
@@ -294,37 +293,6 @@ function showLog() {
     content.append(card);
   }
 }
-function armoury() {
-  const content = open('Armoury & training', 'EQUIPMENT / PERSISTENT UPGRADES');
-  content.append(
-    node(
-      'p',
-      `${state.credits} fleet credits. Fleet story victories award 120; Freeplay victories award 35. Each upgrade has three ranks and applies to missions launched from this ship.`,
-      'subtle'
-    )
-  );
-  const grid = node('div', undefined, 'service-grid');
-  for (const item of fleetUpgrades) {
-    const rank = state.upgrades[item.id],
-      cost = item.cost * (rank + 1),
-      card = node('article', undefined, 'service-card'),
-      buy = button(rank === 3 ? 'Fully trained' : `Buy rank ${rank + 1} · ${cost} credits`, () => {
-        if (buyFleetUpgrade(state, item.id) && persist()) {
-          refreshStatus();
-          armoury();
-        }
-      });
-    buy.disabled = rank === 3 || cost > state.credits || !!state.pending;
-    card.append(
-      node('p', `RANK ${rank} / 3`, 'eyebrow'),
-      node('h3', item.name),
-      node('p', item.detail),
-      buy
-    );
-    grid.append(card);
-  }
-  content.append(grid);
-}
 function freeplay() {
   const content = open('Freeplay', 'SIMULATIONS / ALL CHARACTERS');
   if (pendingActions(content)) return;
@@ -482,7 +450,7 @@ function players() {
   content.append(
     node(
       'p',
-      'Choose your player or start fresh. Each slot keeps both stories, upgrades, checkpoints. Progress autosaves in this browser on this website; other players will not overwrite your slot.',
+      'Choose your player or start fresh. Each slot keeps your stories and checkpoints. Progress autosaves in this browser on this website; other players will not overwrite your slot.',
       'subtle'
     )
   );
@@ -648,7 +616,7 @@ function help() {
     node('h3', 'WASD or arrow keys · move'),
     node(
       'p',
-      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station or crew briefing. Escape opens the menu or closes a panel. Walk to the illuminated Next mission, Freeplay, Boss Battle, Kaiju Clash, Arena and Upgrade stations.'
+      'Shift runs. Hold and drag on the deck to turn the camera. F opens a nearby station or crew briefing. Escape opens the menu or closes a panel. Walk to the illuminated Next mission, Freeplay, Boss Battle, Kaiju Clash, Arena stations.'
     ),
     node('h3', 'One fleet, several perspectives'),
     node(
@@ -678,7 +646,7 @@ function arena() {
   link.href = 'arena.html';
   content.append(link);
 }
-const services = { arena, briefing, armoury, freeplay, transfer, bossBattle, kaijuClash };
+const services = { arena, briefing, freeplay, transfer, bossBattle, kaijuClash };
 $('ship-help').onclick = help;
 $('player-saves').onclick = players;
 try {
@@ -821,3 +789,9 @@ if (
   !params.has('panel')
 )
   players();
+
+installGamepad(document.getElementById('ship-view'));
+
+addEventListener('mousemove', (e) => {
+  if (e.gamepad && !$('ship-dialog').open) world?.turn(-e.movementX * 0.005);
+});

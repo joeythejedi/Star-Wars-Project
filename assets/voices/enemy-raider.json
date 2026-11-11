@@ -1,7 +1,7 @@
 {
-  "signature": "903d6553c73d0afab08fa2fb4898648d403239a6412d71b9778e586ff019315c",
+  "signature": "97ddc88ea9f7d9cd3397164d18772331976e64e212080ac507f9855b37a66fba",
   "speaker": "enemy-raider",
-  "duration": 28.9375,
+  "duration": 33.21008,
   "cues": {
     "death": [
       {
@@ -105,6 +105,16 @@
         "start": 27.07421,
         "duration": 1.64329,
         "text": "They are getting close!"
+      },
+      {
+        "start": 28.9375,
+        "duration": 1.85954,
+        "text": "Watch the far approach."
+      },
+      {
+        "start": 31.01704,
+        "duration": 1.97304,
+        "text": "Movement behind that cover."
       }
     ]
   }

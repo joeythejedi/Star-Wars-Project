@@ -1,40 +1,50 @@
 {
-  "signature": "47edd7a5c6c115508d9d7c507a5882f58bea5cb9b97e84cdc4ee41556aa9a629",
+  "signature": "8bc4c9dd3d9751cafc2b5430b5792cd27ab233b29509094c78e35375ec500583",
   "speaker": "civilian-wookiee",
-  "duration": 8.71038,
+  "duration": 12.08775,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.03513,
+        "duration": 1.01929,
         "text": "[Wookiee: startled cry.]"
       },
       {
-        "start": 1.25513,
-        "duration": 0.95758,
+        "start": 1.23929,
+        "duration": 1.11008,
         "text": "[Wookiee: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 2.43271,
-        "duration": 1.18775,
+        "start": 2.56937,
+        "duration": 1.423,
         "text": "[Wookiee: quiet contact call.]"
       },
       {
-        "start": 3.84046,
-        "duration": 1.44946,
+        "start": 4.21237,
+        "duration": 1.49058,
         "text": "[Wookiee: answering call.]"
       },
       {
-        "start": 5.50992,
-        "duration": 1.38575,
+        "start": 5.92296,
+        "duration": 1.38967,
         "text": "[Wookiee: low murmur.]"
       },
       {
-        "start": 7.11567,
-        "duration": 1.37471,
+        "start": 7.53263,
+        "duration": 1.21567,
         "text": "[Wookiee: distant call.]"
+      },
+      {
+        "start": 8.96829,
+        "duration": 1.36396,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 10.55225,
+        "duration": 1.3155,
+        "text": "[Distant answering call]"
       }
     ]
   },

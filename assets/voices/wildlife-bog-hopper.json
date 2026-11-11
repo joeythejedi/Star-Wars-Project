@@ -1,40 +1,50 @@
 {
-  "signature": "dc75131aa3e9fb5166635effeba9a4623c39609a15959b5b7cdba8f57e39fb2e",
+  "signature": "f79bbdd3f18e0b61791cf99bfd0377112035c7d4f050fa0443c5a47bfcf7334d",
   "speaker": "wildlife-bog-hopper",
-  "duration": 5.59488,
+  "duration": 7.32471,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.5185,
+        "duration": 0.49246,
         "text": "[Bog hopper: startled cry.]"
       },
       {
-        "start": 0.7385,
-        "duration": 0.57496,
+        "start": 0.71246,
+        "duration": 0.56508,
         "text": "[Bog hopper: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.53346,
-        "duration": 0.7665,
+        "start": 1.49754,
+        "duration": 0.77183,
         "text": "[Bog hopper: quiet contact call.]"
       },
       {
-        "start": 2.51996,
-        "duration": 0.84492,
+        "start": 2.48937,
+        "duration": 0.65992,
         "text": "[Bog hopper: answering call.]"
       },
       {
-        "start": 3.58487,
-        "duration": 0.75629,
+        "start": 3.36929,
+        "duration": 0.82904,
         "text": "[Bog hopper: low murmur.]"
       },
       {
-        "start": 4.56117,
-        "duration": 0.81371,
+        "start": 4.41833,
+        "duration": 0.78863,
         "text": "[Bog hopper: distant call.]"
+      },
+      {
+        "start": 5.42696,
+        "duration": 0.75942,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 6.40637,
+        "duration": 0.69833,
+        "text": "[Distant answering call]"
       }
     ]
   },

@@ -66,6 +66,8 @@ export function castKaijuHero(s, id, health, api) {
     p.blasterMode = !p.blasterMode;
     p.shot = 0;
   }
+  if (id === 'commandos') s.commandos = [18, 18, 18];
+  if (id === 'bokatan') p.vy = Math.max(p.vy, 10);
   if (id === 'yoda') health.hp = Math.min(180, health.hp + 36);
   if (spec.exert) health.hp = Math.max(1, health.hp - spec.exert);
   if (id === 'cadbane') {
@@ -82,7 +84,24 @@ export function castKaijuHero(s, id, health, api) {
   const outcome = kaijuAbilityOutcome(s, a, api);
   if (['mark', 'premonition'].includes(a.kind))
     recordAbilityOutcome(s.abilityVisual, { success: !!aim, target: aim, reason: outcome });
-  if (!spec.delay && (spec.damage || spec.stun)) damage(s, a, api);
+  if (id === 'crosshair') {
+    const targets = [...s.minions.filter((m) => m.warning <= 0), ...(api.exposed(s) ? [weak] : [])]
+      .sort((x, y) => dist(p, x) - dist(p, y))
+      .slice(0, 3);
+    for (const t of targets) {
+      api.hit(s, t.id, spec.damage);
+      s.effects.push({
+        type: 'lightning',
+        x: p.x,
+        y: p.y + 1.3,
+        z: p.z,
+        to: { ...t },
+        color: '#a8f5bd',
+        life: 0.3,
+        total: 0.3,
+      });
+    }
+  } else if (!spec.delay && (spec.damage || spec.stun)) damage(s, a, api);
   if (spec.volleys > 1 && !spec.delay) {
     a.shots--;
     a.pending = spec.interval;
@@ -226,7 +245,10 @@ export function updateKaijuHero(s, health, dt, input, api) {
   }
   if (a.energy) health.energy = Math.min(100, health.energy + a.energy * dt);
   if (a.heal && a.hero !== 'yoda' && (!a.still || !(input.x || input.z)))
-    health.hp = Math.min(180, health.hp + a.heal * dt);
+    health.hp = Math.min(
+      180,
+      health.hp + a.heal * dt * (a.hero === 'durge' && health.quiet < 2 ? 0.17 : 1)
+    );
   if (a.kind === 'support') {
     a.clock += Math.min(dt, Math.max(0, a.remaining + dt));
     while (a.clock >= 0.65) {

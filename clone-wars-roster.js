@@ -1,3 +1,5 @@
+import { heroDescription } from './hero-copy.js';
+import { specialistCharacters } from './specialist-characters.js';
 import quinlan from './cw-quinlan.js';
 import gallia from './cw-gallia.js';
 import saesee from './cw-saesee.js';
@@ -41,6 +43,7 @@ export const cloneWarsCharacters = [
   bossk,
   tambor,
   poggle,
+  ...specialistCharacters,
 ];
 export const cloneWarsById = Object.fromEntries(cloneWarsCharacters.map((c) => [c.id, c]));
 export const cloneWarsLightIds = cloneWarsCharacters
@@ -68,7 +71,7 @@ export const cloneWarsHeroes = cloneWarsCharacters.map((c) => ({
   attack: c.damage,
   combatStyle: c.force || c.melee ? 'saber' : 'blaster',
   special: c.ability,
-  specialText: c.abilityDescription,
+  specialText: heroDescription(c.id, c.abilityDescription),
   specialDamage: 90,
   lore: c.lore,
 }));
@@ -122,7 +125,10 @@ export const cloneWarsFleet = (side) =>
     .filter((c) => c.side === side)
     .map((c, i, all) => ({
       chapter: `story-${c.id}-1`,
-      year: 'CLONE WARS ARCHIVE · EARLIER RECORDING',
+      year:
+        c.id === 'durge'
+          ? 'CLONE WARS · LEGENDS ARCHIVE'
+          : 'CLONE WARS ARCHIVE · EARLIER RECORDING',
       title: c.titles[0],
       text: `${c.name} · ${c.planet}. ${c.briefings[0]} This recovered perspective predates the end of the war; it does not resurrect a fallen character.`,
       next: all[i + 1]

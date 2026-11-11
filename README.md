@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with forty heroes, 160 main story missions and 52 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with forty-four heroes, 176 main story missions and 56 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
 ## Arena survival
 
@@ -10,7 +10,7 @@ Audio, graphics and combat-effects controls are now inside the pause menu. Talzi
 
 ## Character preparations and victory dances
 
-All forty characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all eighty routines](docs/character-performances.md).
+All forty-four characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all eighty routines](docs/character-performances.md).
 
 ## Boss Battle aboard both ships
 
@@ -46,14 +46,13 @@ The two fleet chapters are appended as archive epilogues, preserving all existin
 
 The game opens directly aboard the 3D **Venator Dawnwatch**, with Yoda leading the first story chapter. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station. **Escape** opens the controls/audio menu, or returns from a panel to the deck. On a fresh visit, Players & saves lets you continue your player or create another player without overwriting existing progress. There is no starting character selector.
 
-- **Next mission:** continue the ship’s fixed story. The Venator and dreadnought each have twenty chapters, one per side’s playable character. Each route keeps its own progress and difficulty. The dark route explicitly separates Plagueis’s What If prologue and Jango’s pre-war contract from the Clone Wars. Story difficulty can be changed between deployments or from the mission pause menu; deployment goes straight into the mission introduction.
-- **Upgrade:** spend earned fleet credits on three ranks each of field conditioning (+12% health), weapon calibration (+8% damage) and ability drills (8% shorter cooldown). New players start with zero credits. Story victories award 120; Freeplay victories award 35. Existing character-story saves remain independent.
+- **Next mission:** continue the ship’s fixed story. The Venator has twenty-three chapters and the dreadnought twenty-one, one per side’s playable character. Each route keeps its own progress and difficulty. The dark route explicitly separates Plagueis’s What If prologue and Jango’s pre-war contract from the Clone Wars. Story difficulty can be changed between deployments or from the mission pause menu; deployment goes straight into the mission introduction.
 - **Freeplay:** filter all characters and missions by character, boss/field mission, search text and difficulty. Choose a route before departure. Simulations do not advance the fixed story. Dark-side characters return to the **Separatist dreadnought Obsidian**. The transfer shuttle also changes decks.
 - **Crew:** Rook, Tala Venn, Commander Varo and Nima Sorel remain non-combatant background characters. AI conversations and typed chat have been removed. No provider keys or crew passwords are used.
 
 Ship departures lead into the mission’s existing planet introduction. On return, the transport docks and the selected character performs a brief success celebration or disappointed shuffle; movement interrupts it. Fleet results settle before the return animation, so skipping or revisiting the hub cannot award the result twice. A pending deployment can be resumed, or explicitly withdrawn at the briefing table. Every difficulty has unlimited retries. Defeat never resets completed fleet chapters; difficulty adjusts combat rather than lives.
 
-Fleet progress uses a separate `outer-rim-fleet-v1` browser save. Existing character-story chronicles and permanent consequences remain independent. Starting a new fleet operation resets its chapters after an explicit in-game confirmation, retaining credits and upgrades. Players & saves provides up to six independent player slots, including separate checkpoints and existing character chronicles. Saves are local to this browser and site; they do not sync across devices.
+Fleet progress uses a separate `outer-rim-fleet-v1` browser save. Existing character-story chronicles and permanent consequences remain independent. Starting a new fleet operation resets its chapters after an explicit in-game confirmation, retaining legacy saved credits and ranks. Players & saves provides up to six independent player slots, including separate checkpoints and existing character chronicles. Saves are local to this browser and site; they do not sync across devices.
 
 **Yoda** joins the roster with four 3D chapters, a small original rig, green saber, agile movement and **Force Heal**: E restores 20% of maximum health, without damaging or stunning enemies. The new **Jedi Temple** map has a processional colonnade, twin archive galleries, bronze floor inlays, five-spire skyline and civilian archivists. Pillars, shelves and cover have matching collision bounds; objective approaches stay open.
 
@@ -167,11 +166,11 @@ Story layouts use stable seeds. Freeplay launches supply a seed which varies cov
 
 ## Freeplay
 
-Open **Freeplay** from the campaign hub or `freeplay.html`. All 263 chapters are available regardless of story progress. Filter by hero and mission type (3D ground, 2D ground, starfighter, specialist or squad operations), or search across hero names, planets, routes and objectives. Only matching routes are offered. Filters stay in the library URL for reloads and return visits. Use **☆ Save** on chapters or squad operations, then **Favourites only** to find them again; favourites belong to the active local player. Choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
+Open **Freeplay** from the campaign hub or `freeplay.html`. All 279 chapters are available regardless of story progress. Filter by hero and mission type (3D ground, 2D ground, starfighter, specialist or squad operations), or search across hero names, planets, routes and objectives. Only matching routes are offered. Filters stay in the library URL for reloads and return visits. Use **☆ Save** on chapters or squad operations, then **Favourites only** to find them again; favourites belong to the active local player. Choose a route, choose the mission difficulty, then launch. The selected combat rules apply in both 2D and 3D; Freeplay attempts remain replayable at every difficulty. Each route retains its assigned 3D, 2D, flight or specialist gameplay. Freeplay uses disposable sessions and never settles an active campaign deployment, changes campaign lives, awards campaign rewards or writes story consequences. Return to the library to replay any mission.
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all forty heroes and fifty-two named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all forty-four-four heroes and fifty-two named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
@@ -261,3 +260,5 @@ Tarfful is a Republic-allied Wookiee chieftain with a heavy bowcaster. His E roa
 ## Field droid slicing
 
 The 3D **Droid slicing** challenge now routes an actual signal from IN to OUT through several circuit layers. Arrows select a tile; Space or a mouse click rotates it; Enter submits a connected layer. The solved rotations are not shown. Easy has two 4×3 layers, Medium has three, Hard has three 5×4 layers, and Nightmare has four 5×4 layers. Training uses one gentler layer. Each board is guaranteed solvable and starts disconnected. Broken submissions cost time; the existing timeout and safe-abort rules remain in force.
+
+The ship’s permanent upgrade terminal has been retired. Legacy ranks remain readable but no longer affect combat; Arena upgrades still belong to each run. USB controllers using the browser’s standard mapping are supported in the 3D ship, missions, Boss Battle, Kaiju Clash and Arena. See [specialist update](docs/specialist-update.md).

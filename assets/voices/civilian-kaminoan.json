@@ -1,70 +1,80 @@
 {
-  "signature": "69d9b2dcc7ca089e750e9f201de0125dcc33b4592870c21f7139de3550afde88",
+  "signature": "d6798f65513e8583635252505bc8023ac55ba4a5498417669ecddb026cb7e606",
   "speaker": "civilian-kaminoan",
-  "duration": 25.74442,
+  "duration": 29.89771,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.77046,
+        "duration": 0.81929,
         "text": "[Gasp.]"
       },
       {
-        "start": 0.99046,
-        "duration": 1.06462,
+        "start": 1.03929,
+        "duration": 1.10242,
         "text": "[Startled cry.]"
       }
     ],
     "combat": [
       {
-        "start": 2.27508,
+        "start": 2.36171,
         "duration": 2.09067,
         "text": "The research must be protected."
       },
       {
-        "start": 4.58575,
+        "start": 4.67237,
         "duration": 2.176,
         "text": "Please keep clear of the equipment."
       },
       {
-        "start": 6.98175,
+        "start": 7.06837,
         "duration": 2.176,
         "text": "The corridors should remain secure."
       },
       {
-        "start": 9.37775,
+        "start": 9.46438,
         "duration": 2.304,
         "text": "Return to the sheltered laboratories."
       },
       {
-        "start": 11.90175,
+        "start": 11.98837,
         "duration": 2.26133,
         "text": "This disturbance is unacceptable."
       },
       {
-        "start": 14.38308,
+        "start": 14.46971,
         "duration": 2.112,
         "text": "I must check the medical station."
       },
       {
-        "start": 16.71508,
+        "start": 16.80171,
         "duration": 2.09067,
         "text": "The facility requires calm."
       },
       {
-        "start": 19.02575,
+        "start": 19.11238,
         "duration": 2.496,
         "text": "Stay away from the exposed platforms."
       },
       {
-        "start": 21.74175,
+        "start": 21.82838,
         "duration": 1.62133,
         "text": "We should move indoors."
       },
       {
-        "start": 23.58308,
+        "start": 23.66971,
         "duration": 1.94133,
         "text": "Is everyone accounted for?"
+      },
+      {
+        "start": 25.83104,
+        "duration": 1.856,
+        "text": "Keep away from the fighting."
+      },
+      {
+        "start": 27.90704,
+        "duration": 1.77067,
+        "text": "The far path is clear."
       }
     ]
   }

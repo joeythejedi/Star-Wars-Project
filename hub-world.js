@@ -1,3 +1,4 @@
+import { createCommandoSquad } from './commando-squad.js';
 import { animateCharacterFace } from './character-face.js';
 import { createWorldFoley } from './world-foley.js';
 import { finishCombatMotion } from './combat-motion.js';
@@ -45,14 +46,6 @@ export const hubStations = [
     x: 0,
     z: -12,
     color: '#8cdbf3',
-  },
-  {
-    id: 'armoury',
-    name: 'Upgrade',
-    detail: 'Permanent fleet upgrades',
-    x: 13,
-    z: 8,
-    color: '#edc785',
   },
   {
     id: 'freeplay',
@@ -237,7 +230,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
     ...s,
     ...(dark && s.id === 'briefing'
       ? { z: -8 }
-      : dark && ['armoury', 'freeplay'].includes(s.id)
+      : dark && s.id === 'freeplay'
         ? { x: -s.x, z: 5 }
         : {}),
   }));
@@ -381,6 +374,23 @@ export function createHubWorld(canvas, side, hero, onNear) {
     z < 25.2 &&
     !blockers.some((b) => Math.abs(x - b.x) < b.w + 0.65 && Math.abs(z - b.z) < b.d + 0.65) &&
     !crew.some((c) => Math.hypot(x - c.unit.root.position.x, z - c.unit.root.position.z) < 0.9);
+  const deltaSquad = createCommandoSquad(scene, {
+    player: () => actor,
+    yaw: () => yaw,
+    active: () => hero === 'commandos',
+    showHealth: () => false,
+    safe,
+    fire: () => {},
+    dispose: (unit) => {
+      unit.root.removeFromParent();
+      unit.root.traverse((o) => {
+        o.geometry?.dispose();
+        if (Array.isArray(o.material)) o.material.forEach((m) => m.dispose());
+        else o.material?.dispose();
+      });
+    },
+  });
+  deltaSquad.reset(hero === 'commandos');
   function update(dt, keys, blocked, speech) {
     time += dt;
     planet.rotation.y += dt * 0.008;
@@ -500,6 +510,12 @@ export function createHubWorld(canvas, side, hero, onNear) {
       grounded: !blocked && !flight,
       active: !document.hidden,
     });
+    if (hero === 'commandos')
+      deltaSquad.update(blocked ? 0 : dt, time, {
+        x: p.x - Math.sin(yaw) * 20,
+        y: 1.4,
+        z: p.z - Math.cos(yaw) * 20,
+      });
     renderer.render(scene, camera);
   }
   camera.position.set(0, 5.6, 19);
@@ -548,6 +564,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
       }
     },
     dispose() {
+      deltaSquad.dispose();
       foley.dispose();
       removeEventListener('resize', resize);
       scene.traverse((o) => {

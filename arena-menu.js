@@ -1,3 +1,4 @@
+import { installGamepad } from './gamepad-controls.js';
 import { heroes } from './frontlines-heroes.js';
 import { portraitFor } from './portraits.js';
 import { battleDifficulties } from './frontlines-difficulty.js';
@@ -52,3 +53,5 @@ $('arena-config').onsubmit = (e) => {
   location.href = `geonosis.html?${new URLSearchParams({ arena: '1', hero, planet: map, combatDifficulty: $('difficulty').value })}`;
 };
 refresh();
+
+installGamepad(document.body);

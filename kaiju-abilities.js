@@ -14,6 +14,10 @@ export function kaijuAbility(hero) {
   };
 }
 export const heroAbilitySpecs = {
+  crosshair: { kind: 'ricochet', range: 1000, damage: 115 },
+  commandos: { kind: 'revive' },
+  durge: { kind: 'regrow', duration: 5, heal: 6, radius: 8, damage: 60 },
+  bokatan: { kind: 'rocket', range: 26, damage: 65, delay: 0.35, volleys: 3, interval: 0.15 },
   mace: { kind: 'mark', range: 14, damage: 115 },
   aayla: { kind: 'dash', duration: 6, mitigation: 0.65, speed: 1.3 },
   kit: { kind: 'wave', range: 7, damage: 65, stun: 1.5 },

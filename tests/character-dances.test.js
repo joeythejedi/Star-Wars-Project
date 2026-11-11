@@ -18,7 +18,7 @@ const paint = new Proxy(
 );
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => paint }) };
 
-test('all forty actual character rigs have two distinct authored dances that preserve collision roots and restore joints', () => {
+test('all forty-four actual character rigs have two distinct authored dances that preserve collision roots and restore joints', () => {
   assert.deepEqual(Object.keys(characterDances).sort(), Object.keys(heroes).sort());
   const names = new Set(),
     motions = new Set();
@@ -60,8 +60,8 @@ test('all forty actual character rigs have two distinct authored dances that pre
     }
     assert(actor.root.matrix.equals(root));
   }
-  assert.equal(names.size, 80);
-  assert.equal(motions.size, 80);
+  assert.equal(names.size, 88);
+  assert.equal(motions.size, 88);
 });
 test('Grievous returns upright after defence and repeated turning attacks instead of accumulating roll', () => {
   const actor = createActor('grievous', new THREE.Scene(), { authored: false });

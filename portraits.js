@@ -1,5 +1,9 @@
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
+  crosshair: 'png',
+  commandos: 'png',
+  durge: 'png',
+  bokatan: 'png',
   quinlan: 'png',
   gallia: 'jpg',
   saesee: 'png',

@@ -42,6 +42,40 @@ export function buildCloneWarsWorld(scene, planet, obstacles, layout) {
     }
   }
   switch (c.id) {
+    case 'crosshair':
+      for (const side of [-1, 1])
+        for (let i = 0; i < 5; i++) {
+          box(group, metal, [6, 3 + (i % 2), 8], [side * 37, 1.5, -35 + i * 15]);
+          box(group, dark, [1, 12, 1], [side * 40, 6, -35 + i * 15]);
+          box(group, metal, [10, 0.6, 1], [side * 36, 11, -35 + i * 15]);
+        }
+      for (const z of [-18, 8]) box(group, metal, [10, 1.1, 2], [0, 0.55, z]);
+      break;
+    case 'commandos':
+      for (const side of [-1, 1])
+        for (let i = 0; i < 5; i++) {
+          box(group, stone, [7, 5, 9], [side * 38, 2.5, -39 + i * 16]);
+          cyl(side * 31, -39 + i * 16, 1.5, 5, metal);
+        }
+      for (const x of [-8, 8]) box(group, metal, [3, 1.2, 3], [x, 0.6, 7]);
+      break;
+    case 'durge':
+      for (const side of [-1, 1])
+        for (let i = 0; i < 6; i++) {
+          cyl(side * 37, -43 + i * 14, 1.8, 7 + (i % 3), stone);
+          box(group, stone, [8, 0.7, 3], [side * 37, 7 + (i % 3), -43 + i * 14]);
+        }
+      break;
+    case 'bokatan':
+      for (const side of [-1, 1])
+        for (let i = 0; i < 6; i++) {
+          box(group, stone, [9, 9 + (i % 3) * 4, 10], [side * 40, 4.5 + (i % 3) * 2, -40 + i * 15]);
+          for (let y = 2; y < 9; y += 3)
+            box(group, metal, [9.1, 0.3, 10.1], [side * 40, y, -40 + i * 15]);
+        }
+      for (const x of [-8, 8]) box(group, metal, [2, 1.2, 5], [x, 0.6, 4]);
+      break;
+
     case 'mace':
       for (const [x, z] of [
         [-39, 12],

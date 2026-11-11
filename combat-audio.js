@@ -93,7 +93,20 @@ export class CombatAudio {
         track(source, filter, g);
         source.start(t);
       };
-      if (type === 'blaster' || type === 'enemy-shot') {
+      if (type === 'sniper') {
+        tone('sawtooth', 1900, 80, 0.23, 0.035);
+        noise(0.18, 2400, 0.025);
+        tone('sine', 100, 40, 0.25, 0.03);
+      } else if (type === 'ricochet') {
+        for (let i = 0; i < 3; i++) tone('triangle', 1200 + i * 350, 500 + i * 180, 0.12, 0.018);
+        noise(0.08, 4500, 0.016);
+      } else if (type === 'regrow') {
+        noise(0.5, 600, 0.025);
+        tone('sine', 90, 150, 0.6, 0.025);
+      } else if (type === 'revive') {
+        tone('sine', 440, 880, 0.35, 0.022);
+        tone('triangle', 660, 990, 0.4, 0.012);
+      } else if (type === 'blaster' || type === 'enemy-shot') {
         const volume = type === 'enemy-shot' ? 0.5 : 1;
         tone('sawtooth', 1250, 110, 0.09, 0.018 * volume);
         tone('sine', 220, 60, 0.1, 0.025 * volume);

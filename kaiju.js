@@ -1,3 +1,4 @@
+import { installGamepad } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { kaijuScoreMood } from './kaiju-music.js';
 import { createKaijuSoundObserver, kaijuSoundAction } from './kaiju-sound-events.js';
@@ -323,12 +324,12 @@ function init() {
     }
     if (e.button === 2) guard = true;
     pointer = { x: e.clientX, y: e.clientY };
-    if (!document.pointerLockElement) capturePointer();
+    if (!document.pointerLockElement && !e.gamepad) capturePointer();
   });
   addEventListener('pointermove', (e) => {
     if (
       encounter.status === 'playing' &&
-      (document.pointerLockElement === $('kaiju-view') || draggingCamera)
+      (document.pointerLockElement === $('kaiju-view') || draggingCamera || e.gamepad)
     )
       world.look(e.movementX, e.movementY);
     pointer = { x: e.clientX, y: e.clientY };
@@ -591,7 +592,9 @@ function frame(now) {
     saber:
       (currentPhase(encounter).role === 'saber' && !encounter.player.blasterMode) ||
       (['sidious', 'plagueis'].includes(currentHero(encounter)) && guard),
-    jet: encounter.heroAbility?.kind === 'jet' && encounter.heroAbility.remaining > 0,
+    jet:
+      (encounter.heroAbility?.kind === 'jet' && encounter.heroAbility.remaining > 0) ||
+      (currentHero(encounter) === 'bokatan' && encounter.player.y > 0),
     active: encounter.status === 'playing',
   });
   if (!document.hidden) {
@@ -691,3 +694,5 @@ try {
   $('fatal').append(document.createElement('br'), back);
   console.error(e);
 }
+
+installGamepad(document.getElementById('kaiju-view'));

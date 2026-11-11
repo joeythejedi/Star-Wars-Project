@@ -32,6 +32,18 @@ def render_score(name, bpm, bars, root, sr, font):
     phrases=[[0,2,7,5,3,2],[7,10,9,5,2,0],[3,5,2,0,-2,0],[12,9,7,5,2,3]]
     for bar in range(bars):
         at=bar*4*beat;chord=root+progression[(bar//2)%8]
+        if name in ('dunes','skyline'):
+            cycle=([0,3,-2,-5,0,7,5,-2] if name=='dunes' else [0,5,-2,3,7,0,-5,-2])
+            chord=root+cycle[(bar//3)%8]
+            for interval in (0,7,12):note(0,chord+interval,at,3.8*beat,30 if name=='dunes' else 38)
+            note(2,chord-12,at,3.9*beat,42)
+            motif=([12,19,15,14,22,19] if name=='dunes' else [19,24,22,26,24,19])
+            for step,interval in enumerate(motif):note(4,chord+interval,at+step*beat*.6,beat*.8,33+bar%4*3)
+            if bar%3==2:
+                for step,interval in enumerate([24,27,26,31]):note(6 if name=='dunes' else 3,chord+interval,at+(step+.15)*beat,.9*beat,48)
+            if name=='skyline':
+                for step in (0,2):note(5,36,at+step*beat,.6,38)
+            continue
         if name in ('canopy','frost','industry'):
             if name=='canopy':
                 cycle=[0,5,3,7,0,-2,5,0];chord=root+cycle[(bar//4)%8]

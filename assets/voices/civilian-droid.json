@@ -1,7 +1,7 @@
 {
-  "signature": "1df1d617a3ef071e0ee16afc552fe9010ba21afe152a6dc6e9cf75f5a8ac833a",
+  "signature": "d253e0a4a68a107231a2b473de9a1d1594701e36353b680113f1e2e1c72de8c3",
   "speaker": "civilian-droid",
-  "duration": 21.05112,
+  "duration": 22.63646,
   "cues": {
     "death": [
       {
@@ -65,6 +65,16 @@
         "start": 18.50867,
         "duration": 2.32246,
         "text": "Normal operations will resume shortly."
+      },
+      {
+        "start": 21.05112,
+        "duration": 0.67642,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 21.94754,
+        "duration": 0.46892,
+        "text": "[Distant answering call]"
       }
     ]
   }

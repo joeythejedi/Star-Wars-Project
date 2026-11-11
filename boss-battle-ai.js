@@ -6,6 +6,10 @@ import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  crosshair: ['precision', 60, 2.2],
+  commandos: ['badbatch', 24, 5],
+  durge: ['regrow', 8, 5],
+  bokatan: ['salvo', 26, 4.5],
   anakin: ['pull', 18, 3.5],
   obiwan: ['push', 7, 7],
   ahsoka: ['dash', 14, 3],
@@ -134,6 +138,10 @@ export function prepareDuel(enemy, id) {
 }
 export function stepDuel(enemy, dt, api) {
   if (enemy.dead) return 0;
+  if (enemy.regrowTime > 0) {
+    enemy.regrowTime = Math.max(0, enemy.regrowTime - dt);
+    enemy.hp = Math.min(enemy.maxHp, enemy.hp + dt * 6);
+  }
   enemy.presentationShot = Math.max(0, (enemy.presentationShot || 0) - dt);
   const profile = heroes[enemy.duelHero],
     position = enemy.root.position,
@@ -386,7 +394,9 @@ export function stepDuel(enemy, dt, api) {
       );
     if (kind === 'badbatch') {
       api.spawnBatch?.(position);
-      api.notice('ECHO · BAD BATCH COVERING FIRE · FIVE SECONDS');
+      api.notice(
+        enemy.duelHero === 'commandos' ? 'DELTA · SQUAD REVIVAL' : 'ECHO · BAD BATCH COVERING FIRE'
+      );
     } else if (kind === 'weaponswap') {
       setVizslaWeapon(enemy, !enemy.blasterMode);
       enemy.duelMelee = !enemy.blasterMode;
@@ -502,6 +512,9 @@ export function stepDuel(enemy, dt, api) {
       if (nearby(enemy.castRadius)) api.harm(28 * power, position, true);
       if (kind === 'spin' && enemy.duelHero === 'grievous') enemy.duelBuff = 3;
       if (kind === 'slam' && enemy.duelHero === 'krell') enemy.hp = Math.max(1, enemy.hp - 10);
+    } else if (kind === 'regrow') {
+      enemy.regrowTime = 5;
+      if (marked(5)) api.harm(20, position);
     } else if (kind === 'drain') {
       if (marked(4)) {
         api.harm(20, position);

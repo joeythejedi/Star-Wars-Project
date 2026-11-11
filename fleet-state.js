@@ -369,13 +369,7 @@ export function saveFleet(state, storage = browserStorage()) {
   state.revision = revision;
 }
 export function buyFleetUpgrade(state, id) {
-  const item = fleetUpgrades.find((i) => i.id === id);
-  if (!item || state.upgrades[id] >= 3) return false;
-  const cost = item.cost * (state.upgrades[id] + 1);
-  if (state.credits < cost) return false;
-  state.credits -= cost;
-  state.upgrades[id]++;
-  return true;
+  return false; // Retired; legacy save ranks are preserved without affecting combat.
 }
 export function launchFleetMission(state, chapter, difficulty, mode = 'freeplay') {
   const mission = getMission(
@@ -458,11 +452,7 @@ export function fleetBonuses(
   params = new URLSearchParams(location.search),
   storage = browserStorage()
 ) {
-  const context = fleetMissionContext(params, storage),
-    r = context?.state.upgrades;
-  return r
-    ? { health: 1 + r.health * 0.12, damage: 1 + r.damage * 0.08, cooldown: 1 - r.recovery * 0.08 }
-    : { health: 1, damage: 1, cooldown: 1 };
+  return { health: 1, damage: 1, cooldown: 1 };
 }
 
 export function recordCharacterReturn(chapter, hero, won, storage = browserStorage()) {

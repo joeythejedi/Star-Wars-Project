@@ -1,3 +1,4 @@
+import { createCommandoSquad } from './commando-squad.js';
 import { animateCharacterFace } from './character-face.js';
 import { buildHatchling, animateHatchling } from './kaiju-hatchlings.js';
 import { buildKaijuLandmark, animateKaijuLandmark } from './kaiju-landmarks.js';
@@ -662,6 +663,19 @@ export function createKaijuWorld(canvas, state) {
     for (const child of [...group.children]) dispose(child);
   };
   const broodRigs = new Map();
+  const deltaSquad = createCommandoSquad(scene, {
+    player: () => actors.blaster,
+    yaw: () => state.player.yaw + Math.PI,
+    active: () =>
+      state.config[currentPhase(state).role] === 'commandos' && state.status === 'playing',
+    safe: () => true,
+    fire: () => {},
+    dispose: (actor) => {
+      actor.root.removeFromParent();
+      dispose(actor.root);
+    },
+  });
+  deltaSquad.reset(Object.values(state.config).includes('commandos'));
   function update(dt, speech) {
     animateKaijuLandmark(arena.userData.landmark, state.time);
     const visibleMinions = ['playing', 'paused'].includes(state.status) ? state.minions : [];
@@ -797,6 +811,7 @@ export function createKaijuWorld(canvas, state) {
         actor.flipElapsed = null;
         if (actor.flipPivot) actor.flipPivot.rotation.x = 0;
       }
+      actor.jetting = actor.kind === 'bokatan' && actor === player && state.player.y > 0;
       if (actor.kind === 'vizsla') setVizslaWeapon(actor, state.player.blasterMode);
       if (hasGuardSaber(actor.kind) && actor.weapon)
         actor.weapon.visible = actor === player && (player.spinning || state.player.guarding);
@@ -1124,6 +1139,19 @@ export function createKaijuWorld(canvas, state) {
     shake = cameraPreferences.reduceMotion ? 0 : state.shake * 0.15;
     camera.position.x += Math.sin(state.time * 70) * shake;
     camera.lookAt(camera.position.clone().addScaledVector(pose.forward, 30));
+    if (deltaSquad.members.length) {
+      const aim = {
+        x: state.player.x + Math.sin(state.player.yaw) * 30,
+        y: state.player.y + 1.5,
+        z: state.player.z + Math.cos(state.player.yaw) * 30,
+      };
+      deltaSquad.members.forEach((m, i) => {
+        m.hp = state.commandos[i];
+        m.down = m.hp <= 0;
+        m.flash = state.player.shot > 0 ? 0.15 : 0;
+      });
+      deltaSquad.update(dt, state.time, aim);
+    }
     renderer.render(scene, camera);
   }
   const initial = kaijuCameraPose(state.player, {
@@ -1193,6 +1221,7 @@ export function createKaijuWorld(canvas, state) {
     },
     dispose() {
       attackPool.dispose();
+      deltaSquad.dispose();
       signatureVisuals.dispose();
       removeEventListener('resize', resize);
       dispose(scene);

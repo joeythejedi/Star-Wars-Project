@@ -21,8 +21,8 @@ const counts = {
 const advance = (d, seconds, options) => {
   for (let i = 0; i < seconds * 20; i++) d.step(0.05, options);
 };
-test('all forty heroes have the full requested event pools, with personal dialogue and alien calls', () => {
-  assert.equal(Object.keys(heroes).length, 40);
+test('all forty-four heroes have the full requested event pools, with personal dialogue and alien calls', () => {
+  assert.equal(Object.keys(heroes).length, 44);
   for (const id of Object.keys(heroes)) {
     assert(voiceContent[id], id);
     for (const [event, count] of Object.entries(counts)) {
@@ -34,7 +34,7 @@ test('all forty heroes have the full requested event pools, with personal dialog
     assert(['speech', 'growl', 'alien', 'insect'].includes(voiceContent[id].mode));
   }
   for (const id of ['enemy-clone', 'enemy-droid']) {
-    assert.equal(voiceContent[id].lines.combat.length, 50);
+    assert(voiceContent[id].lines.combat.length >= 50);
     assert.equal(voiceContent[id].lines.death.length, 10);
   }
 });
@@ -245,7 +245,7 @@ test('the new spoken hero mission reflections are original to each character and
       count++;
     }
   }
-  assert.equal(count, 185);
+  assert.equal(count, 205);
 });
 
 test('injury or objective feedback interrupts a long reflection without letting its stale completion stop the new cue', () => {
@@ -284,8 +284,8 @@ test('authored wildlife and resident species select their own nonverbal recordin
     assert.equal(speaker, 'wildlife-' + species);
     assert.equal(voiceContent[speaker].performance, 'world-v1');
   }
-  for (const species of ['wookiee','trandoshan','ithorian','rodian','geonosian'])
+  for (const species of ['wookiee', 'trandoshan', 'ithorian', 'rodian', 'geonosian'])
     assert.equal(residentVoice({ localSpecies: species }), 'civilian-' + species);
-  for (const species of ['pauan','utai','quarren','lurmen','felucian'])
+  for (const species of ['pauan', 'utai', 'quarren', 'lurmen', 'felucian'])
     assert.equal(residentVoice({ localSpecies: species }), 'civilian-alien');
 });

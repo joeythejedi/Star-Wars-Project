@@ -136,7 +136,7 @@ export function animateActor(
       return t * t * (3 - 2 * t);
     };
     const kick = attacking > 0 ? Math.exp(-(1 - attacking) * 10) : 0;
-    const dual = actor.offhand && ['cadbane', 'jango', 'rex'].includes(actor.kind);
+    const dual = actor.offhand && ['cadbane', 'jango', 'rex', 'bokatan'].includes(actor.kind);
     const rightKick = dual && actor.firingHand === 0 ? 0 : kick;
     const leftKick = dual && actor.firingHand === 0 ? kick : 0;
     const breathing = Math.sin(time * 2.8) * 0.012;

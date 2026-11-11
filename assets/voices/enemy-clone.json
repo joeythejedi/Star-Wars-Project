@@ -1,7 +1,7 @@
 {
-  "signature": "031c72f4817a56a399572566ac63737331862f3dcf095db5e4b4b0c6eb228390",
+  "signature": "141ecddab8ff21bcb45470a21827f4ee66e9ff832f348785b91d5f8c3e01e2ce",
   "speaker": "enemy-clone",
-  "duration": 97.28775,
+  "duration": 99.39054,
   "cues": {
     "combat": [
       {
@@ -253,56 +253,66 @@
         "start": 81.86987,
         "duration": 1.536,
         "text": "We have contact!"
+      },
+      {
+        "start": 83.62587,
+        "duration": 0.461,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 84.30688,
+        "duration": 1.20179,
+        "text": "[Distant answering call]"
       }
     ],
     "death": [
       {
-        "start": 83.62587,
+        "start": 85.72867,
         "duration": 0.92063,
         "text": "Argh!"
       },
       {
-        "start": 84.7665,
+        "start": 86.86929,
         "duration": 0.858,
         "text": "Ugh!"
       },
       {
-        "start": 85.8445,
+        "start": 87.94729,
         "duration": 1.19329,
         "text": "I am hit!"
       },
       {
-        "start": 87.25779,
+        "start": 89.36058,
         "duration": 1.17333,
         "text": "Man down!"
       },
       {
-        "start": 88.65112,
+        "start": 90.75392,
         "duration": 1.25729,
         "text": "Need a medic!"
       },
       {
-        "start": 90.12842,
+        "start": 92.23121,
         "duration": 1.408,
         "text": "Armour breached!"
       },
       {
-        "start": 91.75642,
+        "start": 93.85921,
         "duration": 1.23467,
         "text": "Going down!"
       },
       {
-        "start": 93.21108,
+        "start": 95.31387,
         "duration": 1.26867,
         "text": "Cannot hold!"
       },
       {
-        "start": 94.69975,
+        "start": 96.80254,
         "duration": 1.30133,
         "text": "Tell the squad!"
       },
       {
-        "start": 96.22108,
+        "start": 98.32388,
         "duration": 0.84667,
         "text": "Ah!"
       }

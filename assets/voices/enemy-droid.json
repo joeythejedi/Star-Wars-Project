@@ -1,7 +1,7 @@
 {
-  "signature": "548a694544e10a1422a782fda2af6b288e4932ef50e6adf26a85bcce40a59c2d",
+  "signature": "8b56bb12e65c628b76506116d75434c83dbd9953cc5cba5c8b3fa31570f0f2d0",
   "speaker": "enemy-droid",
-  "duration": 90.28042,
+  "duration": 91.95971,
   "cues": {
     "combat": [
       {
@@ -253,56 +253,66 @@
         "start": 75.27204,
         "duration": 1.31238,
         "text": "All units, engage."
+      },
+      {
+        "start": 76.80442,
+        "duration": 0.76433,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 77.78875,
+        "duration": 0.47496,
+        "text": "[Distant answering call]"
       }
     ],
     "death": [
       {
-        "start": 76.80442,
+        "start": 78.48371,
         "duration": 1.14504,
         "text": "System failure!"
       },
       {
-        "start": 78.16946,
+        "start": 79.84875,
         "duration": 1.03458,
         "text": "Shutting down!"
       },
       {
-        "start": 79.42404,
+        "start": 81.10333,
         "duration": 1.21358,
         "text": "Critical damage!"
       },
       {
-        "start": 80.85762,
+        "start": 82.53692,
         "duration": 1.22162,
         "text": "Not in the manual!"
       },
       {
-        "start": 82.29925,
+        "start": 83.97854,
         "duration": 0.85679,
         "text": "Oh no!"
       },
       {
-        "start": 83.37604,
+        "start": 85.05533,
         "duration": 1.08579,
         "text": "Power failing!"
       },
       {
-        "start": 84.68183,
+        "start": 86.36113,
         "duration": 0.92533,
         "text": "I am hit!"
       },
       {
-        "start": 85.82717,
+        "start": 87.50646,
         "duration": 1.23458,
         "text": "Structural failure!"
       },
       {
-        "start": 87.28175,
+        "start": 88.96104,
         "duration": 1.25433,
         "text": "Cannot continue!"
       },
       {
-        "start": 88.75608,
+        "start": 90.43537,
         "duration": 1.30433,
         "text": "Roger, roger, oh!"
       }

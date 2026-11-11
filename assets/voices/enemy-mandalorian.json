@@ -1,7 +1,7 @@
 {
-  "signature": "2a40a9bf380f200dce9e4ca17aa9be3ce9835b0688e0ab50ac4d4a312c7d9d60",
+  "signature": "46c8dd4e9d67c370926676258acb757fa71859a60768d19aef7d09d08c458f72",
   "speaker": "enemy-mandalorian",
-  "duration": 26.01912,
+  "duration": 28.47846,
   "cues": {
     "death": [
       {
@@ -105,6 +105,16 @@
         "start": 24.57246,
         "duration": 1.22667,
         "text": "Do not give ground!"
+      },
+      {
+        "start": 26.01912,
+        "duration": 0.96567,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 27.20479,
+        "duration": 1.05367,
+        "text": "[Distant answering call]"
       }
     ]
   }

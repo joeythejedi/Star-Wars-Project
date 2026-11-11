@@ -1,0 +1,289 @@
+{
+  "signature": "ff2a916e2d818967a7dbdda24e0d8b2f48988f5afba414416982696e64186fe4",
+  "speaker": "bokatan",
+  "duration": 89.07458,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.61488,
+        "text": "Nite Owls, move."
+      },
+      {
+        "start": 1.83488,
+        "duration": 1.57221,
+        "text": "We take the rooftops."
+      }
+    ],
+    "win": [
+      {
+        "start": 3.62708,
+        "duration": 1.60521,
+        "text": "The route is ours."
+      },
+      {
+        "start": 5.45229,
+        "duration": 1.91458,
+        "text": "Mandalore still stands."
+      }
+    ],
+    "fail": [
+      {
+        "start": 7.58688,
+        "duration": 1.18058,
+        "text": "Fall back."
+      },
+      {
+        "start": 8.98746,
+        "duration": 1.99742,
+        "text": "We need another approach."
+      }
+    ],
+    "energy": [
+      {
+        "start": 11.20487,
+        "duration": 1.18058,
+        "text": "Not yet."
+      },
+      {
+        "start": 12.60546,
+        "duration": 1.38771,
+        "text": "Give me a moment."
+      }
+    ],
+    "ship": [
+      {
+        "start": 14.21317,
+        "duration": 1.26346,
+        "text": "Back aboard."
+      },
+      {
+        "start": 15.69662,
+        "duration": 1.92554,
+        "text": "Ready for the next mission."
+      }
+    ],
+    "objective": [
+      {
+        "start": 17.84217,
+        "duration": 1.25246,
+        "text": "That is done."
+      },
+      {
+        "start": 19.31462,
+        "duration": 1.21167,
+        "text": "Keep moving."
+      }
+    ],
+    "ability": [
+      {
+        "start": 20.74629,
+        "duration": 1.36633,
+        "text": "Death from above."
+      },
+      {
+        "start": 22.33263,
+        "duration": 1.29583,
+        "text": "Rockets away."
+      }
+    ],
+    "attack": [
+      {
+        "start": 23.84846,
+        "duration": 0.92946,
+        "text": "Now!"
+      },
+      {
+        "start": 24.99792,
+        "duration": 0.94175,
+        "text": "Move!"
+      },
+      {
+        "start": 26.15967,
+        "duration": 1.11846,
+        "text": "Take this!"
+      }
+    ],
+    "hurt": [
+      {
+        "start": 27.49813,
+        "duration": 0.54042,
+        "text": "Ah!"
+      },
+      {
+        "start": 28.25854,
+        "duration": 0.56529,
+        "text": "Ugh!"
+      },
+      {
+        "start": 29.04383,
+        "duration": 0.59321,
+        "text": "Hah!"
+      },
+      {
+        "start": 29.85704,
+        "duration": 0.59713,
+        "text": "Oof!"
+      },
+      {
+        "start": 30.67417,
+        "duration": 0.92125,
+        "text": "Ngh!"
+      },
+      {
+        "start": 31.81542,
+        "duration": 0.5945,
+        "text": "Argh!"
+      },
+      {
+        "start": 32.62992,
+        "duration": 0.45446,
+        "text": "Uh!"
+      },
+      {
+        "start": 33.30438,
+        "duration": 0.95,
+        "text": "Hmph!"
+      },
+      {
+        "start": 34.47438,
+        "duration": 0.60983,
+        "text": "Gah!"
+      },
+      {
+        "start": 35.30421,
+        "duration": 0.53608,
+        "text": "Huh!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 36.06029,
+        "duration": 1.36767,
+        "text": "Target down."
+      },
+      {
+        "start": 37.64796,
+        "duration": 1.09775,
+        "text": "One less."
+      },
+      {
+        "start": 38.96571,
+        "duration": 0.91133,
+        "text": "Clear."
+      },
+      {
+        "start": 40.09704,
+        "duration": 1.05633,
+        "text": "Got you."
+      },
+      {
+        "start": 41.37338,
+        "duration": 1.356,
+        "text": "That is settled."
+      },
+      {
+        "start": 42.94938,
+        "duration": 1.21167,
+        "text": "Keep moving."
+      },
+      {
+        "start": 44.38104,
+        "duration": 1.20133,
+        "text": "Stay down."
+      },
+      {
+        "start": 45.80237,
+        "duration": 1.28417,
+        "text": "Next target."
+      },
+      {
+        "start": 47.30654,
+        "duration": 1.41879,
+        "text": "Threat removed."
+      },
+      {
+        "start": 48.94533,
+        "duration": 1.13783,
+        "text": "Area clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 50.30317,
+        "duration": 1.67833,
+        "text": "Keep the rooftops clear."
+      },
+      {
+        "start": 52.2015,
+        "duration": 1.75017,
+        "text": "Watch the landing zone."
+      },
+      {
+        "start": 54.17167,
+        "duration": 1.61488,
+        "text": "We fight for our people."
+      },
+      {
+        "start": 56.00654,
+        "duration": 1.70746,
+        "text": "Leave an escape route."
+      },
+      {
+        "start": 57.934,
+        "duration": 2.18513,
+        "text": "Move before they pin us down."
+      },
+      {
+        "start": 60.33913,
+        "duration": 2.63108,
+        "text": "The jetpack gives us another route."
+      },
+      {
+        "start": 63.19021,
+        "duration": 2.95017,
+        "text": "Those rooftops belong to our people."
+      },
+      {
+        "start": 66.36038,
+        "duration": 2.01812,
+        "text": "A Nite Owl keeps moving."
+      },
+      {
+        "start": 68.5985,
+        "duration": 3.26217,
+        "text": "Their sight lines end where we take flight."
+      },
+      {
+        "start": 72.08067,
+        "duration": 3.61296,
+        "text": "The armour is a promise, not a disguise."
+      },
+      {
+        "start": 75.91362,
+        "duration": 2.268,
+        "text": "We need that landing pad clear."
+      },
+      {
+        "start": 78.40162,
+        "duration": 2.68092,
+        "text": "Save a rocket for their heavy weapons."
+      },
+      {
+        "start": 81.30254,
+        "duration": 2.20583,
+        "text": "We hold the escape route together."
+      },
+      {
+        "start": 83.72837,
+        "duration": 2.86733,
+        "text": "Our people need more than another battle."
+      },
+      {
+        "start": 86.81571,
+        "duration": 2.03887,
+        "text": "Make every landing count."
+      }
+    ]
+  }
+}

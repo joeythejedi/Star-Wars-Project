@@ -1,40 +1,50 @@
 {
-  "signature": "6dcb43b73fb4b73b141a89d1b437901e081eb3b52e5e545bc88a0c821aeac73e",
+  "signature": "6f604d3aec99f91f1ea3617c9582416592fe79e3c0bbb4e21702c56d5233a181",
   "speaker": "wildlife-blurrg",
-  "duration": 8.32338,
+  "duration": 11.43212,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.95071,
+        "duration": 1.00133,
         "text": "[Blurrg: startled cry.]"
       },
       {
-        "start": 1.17071,
-        "duration": 0.85483,
+        "start": 1.22133,
+        "duration": 1.087,
         "text": "[Blurrg: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 2.24554,
-        "duration": 1.35629,
+        "start": 2.52833,
+        "duration": 1.21725,
         "text": "[Blurrg: quiet contact call.]"
       },
       {
-        "start": 3.82183,
-        "duration": 1.38758,
+        "start": 3.96558,
+        "duration": 1.27592,
         "text": "[Blurrg: answering call.]"
       },
       {
-        "start": 5.42942,
-        "duration": 1.26329,
+        "start": 5.4615,
+        "duration": 1.23504,
         "text": "[Blurrg: low murmur.]"
       },
       {
-        "start": 6.91271,
-        "duration": 1.19067,
+        "start": 6.91654,
+        "duration": 1.25829,
         "text": "[Blurrg: distant call.]"
+      },
+      {
+        "start": 8.39483,
+        "duration": 1.29946,
+        "text": "[Alert call from cover]"
+      },
+      {
+        "start": 9.91429,
+        "duration": 1.29783,
+        "text": "[Distant answering call]"
       }
     ]
   },

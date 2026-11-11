@@ -1,3 +1,4 @@
+import { addSpecialistDetails } from './specialist-details.js';
 import { installCharacterFace } from './character-face.js';
 import { tailoredHeroDetails } from './character-surfaces.js';
 import { hasGuardSaber } from './hero-guard.js';
@@ -89,7 +90,7 @@ export function buildHero(kind, scene) {
   modelOffset.add(body);
   scene.add(root);
   const yoda = kind === 'yoda',
-    rex = ['rex', 'cody', 'wolffe', 'echo'].includes(kind),
+    rex = ['rex', 'cody', 'wolffe', 'echo', 'crosshair', 'commandos'].includes(kind),
     ahsoka = kind === 'ahsoka',
     obiwan = kind === 'obiwan',
     maul = kind === 'maul',
@@ -453,7 +454,18 @@ export function buildHero(kind, scene) {
     if (
       !ahsoka &&
       !padme &&
-      !['tarfful', 'aayla', 'aurra', 'vizsla', 'bossk', 'tambor', 'poggle', 'hondo'].includes(kind)
+      ![
+        'tarfful',
+        'aayla',
+        'aurra',
+        'vizsla',
+        'bossk',
+        'tambor',
+        'poggle',
+        'hondo',
+        'bokatan',
+        'durge',
+      ].includes(kind)
     )
       for (const side of [-1, 1]) {
         const tabard = panel(
@@ -471,7 +483,18 @@ export function buildHero(kind, scene) {
         tabard.rotation.z = side * -0.11;
       }
     if (
-      !['tarfful', 'aayla', 'aurra', 'vizsla', 'bossk', 'tambor', 'poggle', 'hondo'].includes(kind)
+      ![
+        'tarfful',
+        'aayla',
+        'aurra',
+        'vizsla',
+        'bossk',
+        'tambor',
+        'poggle',
+        'hondo',
+        'bokatan',
+        'durge',
+      ].includes(kind)
     ) {
       const skirt = mesh(
         new THREE.CylinderGeometry(
@@ -652,7 +675,8 @@ export function buildHero(kind, scene) {
     kind === 'krell' ||
     kind === 'rex' ||
     kind === 'cadbane' ||
-    kind === 'jango'
+    kind === 'jango' ||
+    kind === 'bokatan'
   ) {
     offhand = weapon.clone(true);
     arms[0].add(offhand);
@@ -793,6 +817,7 @@ export function buildHero(kind, scene) {
   }
   tailoredHeroDetails(kind, head, body);
   const face = installCharacterFace(kind, head);
+  addSpecialistDetails(kind, { root, body, head, weapon, arms });
   consolidateRig(body);
   addContactShadow(root);
   return {

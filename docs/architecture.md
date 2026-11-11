@@ -518,3 +518,9 @@ Alien performance profiles are opt-in in `tools/voice-script.json`. `tools/alien
 Arena upgrades are run-local, capped and filtered for the selected hero. Best records use `outer-rim-arena-records-v1`, included automatically in existing player-slot capture. Arena does not write story outcomes, rewards or casualties. See [Arena rules and verification](arena.md).
 
 `pause-settings.js` reparents existing audio/display controls into the paused panel/dialog while retaining their handlers and persisted settings. Combat and ship walking hide menu buttons; Escape opens the applicable menu. `bad-batch-members.js` provides the four original clone costume variants used by Echo's five-second covering-fire ability and his rival-AI adaptation.
+
+## Specialist characters and controller input
+
+`specialist-characters.js` appends Crosshair, Delta Squad, Durge and Bo-Katan through the existing roster/archive pipeline. `specialist-details.js` supplies their procedural equipment and silhouettes. `commando-squad.js` owns the three mirrored friendly actors; the main combat controller owns projectile collision and damage, while Kaiju simulation owns its corresponding fragile squad state. Revival never changes campaign casualty records. `hero-copy.js` provides short player-facing descriptions independently of numerical simulation settings.
+
+`gamepad-controls.js` reads the browser's standard mapping, routes marked input events through the existing 3D actions, and updates text prompts. Marked look/fire events work without pointer lock. Disconnect/blur releases held inputs. Legacy 2D input is unchanged. Retired fleet upgrade fields remain readable for save compatibility; `fleetBonuses` is neutral and purchases are disabled. Arena's per-run upgrade system is independent.
