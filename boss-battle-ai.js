@@ -10,6 +10,7 @@ import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  fives: ['premonition', 24, 3],
   crosshair: ['precision', 60, 2.2],
   commandos: ['badbatch', 24, 5],
   durge: ['regrow', 8, 5],

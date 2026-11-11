@@ -30,7 +30,7 @@ export function buildCloneWarsWorld(scene, planet, obstacles, layout) {
     });
     return part;
   };
-  if (['kit', 'shaakti', 'trench'].includes(c.id)) {
+  if (['kit', 'shaakti', 'trench', 'fives'].includes(c.id)) {
     // A real roof and end bulkheads make these dry interiors readable at eye level.
     const roof = box(group, dark, [87, 1, 99], [0, 12.5, -4]);
     roof.name = 'archive-roof';
@@ -42,6 +42,23 @@ export function buildCloneWarsWorld(scene, planet, obstacles, layout) {
     }
   }
   switch (c.id) {
+    case 'fives': {
+      const white = material('#c4d6dc'),
+        glass = material('#72b7cb', { transparent: true, opacity: 0.3, roughness: 0.2 });
+      for (const side of [-1, 1]) {
+        box(group, white, [1.2, 11, 96], [side * 43, 5.5, -4]);
+        for (const z of [-40, -20, 0, 20]) {
+          box(group, white, [5, 1, 7], [side * 36, 0.5, z]);
+          cyl(side * 36, z, 1.5, 4.5, glass, 3.25);
+          cyl(side * 36, z, 1.6, 0.3, metal, 5.65);
+          box(group, glow, [0.15, 2, 1.2], [side * 32.9, 2.5, z]);
+          box(group, dark, [0.8, 1.5, 1.8], [side * 32.3, 0.75, z]);
+        }
+      }
+      arch(0, -51, 15, 8, white);
+      break;
+    }
+
     case 'crosshair':
       for (const side of [-1, 1])
         for (let i = 0; i < 5; i++) {

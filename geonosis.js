@@ -1,3 +1,5 @@
+import { createInvestigationPanel } from './investigation-records.js';
+import { createTacticalScan } from './tactical-scan.js';
 import { createMapSideRoutes } from './map-side-routes.js';
 import { createSpecialistMissions } from './specialist-missions.js';
 import { createCameraFade } from './camera-fade.js';
@@ -1179,6 +1181,21 @@ function boot({
     );
     if (state === 'playing') requestPointer();
   }
+  const investigation = createInvestigationPanel({
+    open() {
+      state = 'investigation';
+      keys.clear();
+      mouseDown = aiming = false;
+      document.exitPointerLock?.();
+    },
+    close() {
+      state = 'playing';
+      keys.clear();
+      mouseDown = aiming = false;
+      requestPointer();
+    },
+    notice: combatNotice,
+  });
   const fieldChallenges = createFieldChallenges(resolveFieldChallenge);
   function beginFieldChallenge(target, type) {
     if (state !== 'playing' || fieldBypass) return;
@@ -1231,6 +1248,7 @@ function boot({
     for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
+    tacticalScan.reset();
     clearCharacterDance(actor);
     for (const e of enemies) if (!e.arenaGiant) clearCharacterDance(e);
     cloneWarsAbilities.reset();
@@ -1772,6 +1790,7 @@ function boot({
     aftermath.reset();
     frontier.reset();
     ambient.reset();
+    tacticalScan.reset();
     battleObjectives.reset();
     battleAtmosphere.reset();
     battleDirection.reset();
@@ -2699,7 +2718,14 @@ function boot({
     dispose: releaseActor,
   });
   addEventListener('pagehide', () => commandos.dispose(), { once: true });
+  const tacticalScan = createTacticalScan(scene);
+  addEventListener('pagehide', () => tacticalScan.dispose(), { once: true });
   const cloneWarsAbilities = createCloneWarsAbilities({
+    scan: (targets) =>
+      tacticalScan.start([
+        ...targets,
+        ...relays.filter((r) => r.active && r.group.position.distanceTo(actor.root.position) < 24),
+      ]),
     reviveCommandos: () => {
       combatSound.play('revive');
       return commandos.revive();
@@ -5077,6 +5103,14 @@ function boot({
               combatNotice('SQUAD LINK · HOLD F TO DISABLE THE RELAY');
             }
             relay.progress = collecting ? mission.seconds : relay.progress + dt * assistance.rate;
+            if (storyChapter?.id === 'story-fives-1' && !relay.challengeComplete) {
+              relay.progress = 0;
+              investigation.open(relays.indexOf(relay), () => {
+                relay.challengeComplete = true;
+                completeRelay(relay);
+              });
+              return;
+            }
             const index = relays.indexOf(relay),
               sideTypes = ['splice', 'flight', 'precision', 'maze', 'puzzle', 'duel'];
             const type =
@@ -6304,6 +6338,7 @@ function boot({
         }))
     );
     meleeContact.update(dt, state === 'playing');
+    tacticalScan.update(state === 'playing' ? dt : 0);
     sideRoutes?.update(state === 'playing' ? dt : 0);
     specialistMissions.update(
       state === 'playing' ? dt : 0,

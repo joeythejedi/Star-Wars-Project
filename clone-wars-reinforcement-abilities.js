@@ -39,6 +39,7 @@ export function createReinforcementAbilities(api) {
     if (kind === 'hondo') api.gunfire(p().clone());
   }
   const ids = new Set([
+    'fives',
     'quinlan',
     'gallia',
     'saesee',
@@ -57,6 +58,16 @@ export function createReinforcementAbilities(api) {
   return {
     activate(id) {
       if (!ids.has(id)) return false;
+      if (id === 'fives') {
+        const nearby = api
+          .enemies()
+          .filter((e) => !e.dead && e.root.position.distanceTo(p()) <= 24);
+        api.scan?.(nearby);
+        for (const e of nearby) if (visible(e) && !isBoss(e)) e.stun = Math.max(e.stun || 0, 1.2);
+        api.pulse(p().clone(), '#7edbff', 6);
+        api.notice('ARC RECON · AMBER THREATS / BLUE RECORDS');
+        return true;
+      }
       if (id === 'crosshair') {
         const targets = api
           .enemies()

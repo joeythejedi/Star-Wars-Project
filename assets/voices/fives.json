@@ -1,0 +1,289 @@
+{
+  "signature": "7f815237886ac2f003091e1c150dcefdb7acb2647190e2ee88edaf626b5d0eeb",
+  "speaker": "fives",
+  "duration": 90.61083,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.03571,
+        "text": "I want the original records."
+      },
+      {
+        "start": 2.25571,
+        "duration": 2.04717,
+        "text": "Check the evidence. Then we move."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.52287,
+        "duration": 1.81012,
+        "text": "The originals are safe."
+      },
+      {
+        "start": 6.553,
+        "duration": 1.96096,
+        "text": "Our brothers deserve the truth."
+      }
+    ],
+    "fail": [
+      {
+        "start": 8.73396,
+        "duration": 1.70237,
+        "text": "We need another way in."
+      },
+      {
+        "start": 10.65633,
+        "duration": 1.92796,
+        "text": "Keep the evidence. Fall back."
+      }
+    ],
+    "energy": [
+      {
+        "start": 12.80429,
+        "duration": 1.74546,
+        "text": "Scanner needs a moment."
+      },
+      {
+        "start": 14.76975,
+        "duration": 1.44108,
+        "text": "Let it recharge."
+      }
+    ],
+    "ship": [
+      {
+        "start": 16.43083,
+        "duration": 1.701,
+        "text": "I have a report to make."
+      },
+      {
+        "start": 18.35183,
+        "duration": 1.91787,
+        "text": "Let us compare those records."
+      }
+    ],
+    "objective": [
+      {
+        "start": 20.48971,
+        "duration": 2.11179,
+        "text": "That does not match their story."
+      },
+      {
+        "start": 22.8215,
+        "duration": 1.87338,
+        "text": "Keep the original copy."
+      }
+    ],
+    "ability": [
+      {
+        "start": 24.91487,
+        "duration": 1.62354,
+        "text": "Recon pulse out."
+      },
+      {
+        "start": 26.75842,
+        "duration": 1.96096,
+        "text": "Let us see what they are hiding."
+      }
+    ],
+    "attack": [
+      {
+        "start": 28.93937,
+        "duration": 1.03771,
+        "text": "Cover me!"
+      },
+      {
+        "start": 30.19708,
+        "duration": 1.14542,
+        "text": "Not today!"
+      },
+      {
+        "start": 31.5625,
+        "duration": 1.06667,
+        "text": "Stay back!"
+      }
+    ],
+    "hurt": [
+      {
+        "start": 32.84917,
+        "duration": 0.43642,
+        "text": "Ah!"
+      },
+      {
+        "start": 33.50558,
+        "duration": 0.48608,
+        "text": "Ugh!"
+      },
+      {
+        "start": 34.21167,
+        "duration": 0.47217,
+        "text": "Hah!"
+      },
+      {
+        "start": 34.90383,
+        "duration": 0.64225,
+        "text": "Oof!"
+      },
+      {
+        "start": 35.76608,
+        "duration": 0.82821,
+        "text": "Ngh!"
+      },
+      {
+        "start": 36.81429,
+        "duration": 0.53142,
+        "text": "Argh!"
+      },
+      {
+        "start": 37.56571,
+        "duration": 0.44229,
+        "text": "Uh!"
+      },
+      {
+        "start": 38.228,
+        "duration": 0.95,
+        "text": "Hmph!"
+      },
+      {
+        "start": 39.398,
+        "duration": 0.51358,
+        "text": "Gah!"
+      },
+      {
+        "start": 40.13158,
+        "duration": 0.49679,
+        "text": "Huh!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 40.84837,
+        "duration": 0.92729,
+        "text": "Clear."
+      },
+      {
+        "start": 41.99567,
+        "duration": 1.32054,
+        "text": "One less threat."
+      },
+      {
+        "start": 43.53621,
+        "duration": 1.167,
+        "text": "Keep moving."
+      },
+      {
+        "start": 44.92321,
+        "duration": 1.51721,
+        "text": "That lane is safe."
+      },
+      {
+        "start": 46.66042,
+        "duration": 1.6135,
+        "text": "Watch the next corner."
+      },
+      {
+        "start": 48.49392,
+        "duration": 1.16837,
+        "text": "I see you."
+      },
+      {
+        "start": 49.88229,
+        "duration": 1.12387,
+        "text": "Stay down."
+      },
+      {
+        "start": 51.22617,
+        "duration": 1.63504,
+        "text": "Not getting past me."
+      },
+      {
+        "start": 53.08121,
+        "duration": 1.36633,
+        "text": "Contact down."
+      },
+      {
+        "start": 54.66754,
+        "duration": 1.332,
+        "text": "We can advance."
+      }
+    ],
+    "mission": [
+      {
+        "start": 56.21954,
+        "duration": 2.02562,
+        "text": "Someone changed these orders."
+      },
+      {
+        "start": 58.46517,
+        "duration": 1.81012,
+        "text": "The times do not match."
+      },
+      {
+        "start": 60.49529,
+        "duration": 1.93942,
+        "text": "Show me the original scan."
+      },
+      {
+        "start": 62.65471,
+        "duration": 2.17646,
+        "text": "A signature does not make it true."
+      },
+      {
+        "start": 65.05117,
+        "duration": 2.28421,
+        "text": "My brothers are people, not numbers."
+      },
+      {
+        "start": 67.55537,
+        "duration": 2.15492,
+        "text": "We check each record ourselves."
+      },
+      {
+        "start": 69.93029,
+        "duration": 2.30575,
+        "text": "There has to be a source for that claim."
+      },
+      {
+        "start": 72.45604,
+        "duration": 1.59196,
+        "text": "Make a second copy."
+      },
+      {
+        "start": 74.268,
+        "duration": 2.13333,
+        "text": "I am not leaving anyone behind."
+      },
+      {
+        "start": 76.62133,
+        "duration": 2.00404,
+        "text": "An alarm before an arrival?"
+      },
+      {
+        "start": 78.84538,
+        "duration": 2.12192,
+        "text": "The medics kept their own records."
+      },
+      {
+        "start": 81.18729,
+        "duration": 2.32729,
+        "text": "That credential was already revoked."
+      },
+      {
+        "start": 83.73458,
+        "duration": 2.02562,
+        "text": "Facts first. Orders second."
+      },
+      {
+        "start": 85.98021,
+        "duration": 1.93942,
+        "text": "We owe them an honest answer."
+      },
+      {
+        "start": 88.13962,
+        "duration": 2.25121,
+        "text": "Do not let them erase the evidence."
+      }
+    ]
+  }
+}

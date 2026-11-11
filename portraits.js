@@ -1,5 +1,6 @@
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
+  fives: 'png',
   crosshair: 'png',
   commandos: 'png',
   durge: 'png',
@@ -48,6 +49,7 @@ export function portraitFor(id) {
     : `assets/${id}.svg`;
 }
 export function portraitAlt(id, name) {
+  if (id === 'fives') return `Original illustrated portrait of ${name}`;
   if (
     [
       'cody',

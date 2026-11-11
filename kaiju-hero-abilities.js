@@ -166,7 +166,7 @@ function damage(s, a, api) {
   };
   const eligible = (t) =>
     abilityTargetInReach(s, a, t) &&
-    (!['support', 'lightning'].includes(a.kind) ||
+    (!['support', 'lightning', 'recon'].includes(a.kind) ||
       !kaijuSceneryBlocksSegment(
         { x: s.player.x, y: s.player.y + 1.4, z: s.player.z },
         t,

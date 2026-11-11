@@ -172,7 +172,7 @@ Open **Freeplay** from the campaign hub or `freeplay.html`. All 279 chapters are
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all forty-four-four heroes and fifty-two named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all forty-five heroes and fifty-seven named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
@@ -264,3 +264,5 @@ Tarfful is a Republic-allied Wookiee chieftain with a heavy bowcaster. His E roa
 The 3D **Droid slicing** challenge now routes an actual signal from IN to OUT through several circuit layers. Arrows select a tile; Space or a mouse click rotates it; Enter submits a connected layer. The solved rotations are not shown. Easy has two 4×3 layers, Medium has three, Hard has three 5×4 layers, and Nightmare has four 5×4 layers. Training uses one gentler layer. Each board is guaranteed solvable and starts disconnected. Broken submissions cost time; the existing timeout and safe-abort rules remain in force.
 
 The ship’s permanent upgrade terminal has been retired. Legacy ranks remain readable but no longer affect combat; Arena upgrades still belong to each run. USB controllers using the browser’s standard mapping are supported in the 3D ship, missions, Boss Battle, Kaiju Clash and Arena. See [specialist update](docs/specialist-update.md).
+
+Fives joins the playable archives with ARC reconnaissance, a quarantine-records investigation and four original missions. His evidence review compares conflicting records without health penalties for a mistaken answer; established events and existing saved heroes remain intact.

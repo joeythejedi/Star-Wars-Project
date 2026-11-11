@@ -796,6 +796,24 @@ Object.assign(authored, {
     ],
   ],
 });
+authored.fives = [
+  [
+    'ARC receiver check',
+    [
+      [0.08, 0.15, 0, -1.1, -0.2, -0.8, 0.25, 0.05, 0, 0.1],
+      [0.12, -0.2, 0.04, -1.4, -0.1, -0.4, 0.2, -0.1, 0, -0.1],
+      [0, 0, 0, -0.5, -0.2, -0.8, 0.3, 0.1, 0, 0],
+    ],
+  ],
+  [
+    'A brother’s promise',
+    [
+      [0.05, -0.15, 0, -0.4, -0.2, -1.7, 0.4, 0.15, 0, 0.12],
+      [-0.1, 0.2, 0.05, -1.8, -0.35, -0.4, 0.3, -0.15, 0.03, -0.08],
+      [0, 0, 0, -0.6, -0.25, -1.1, 0.25, 0.08, 0, 0],
+    ],
+  ],
+];
 const neutral = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 export const performanceDurations = { arrival: 3, victory: 3.6 };
 export const characterDances = Object.fromEntries(

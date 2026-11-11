@@ -22,6 +22,26 @@ const tube = (parent, mat, points, radius) =>
   );
 
 export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand) {
+  if (kind === 'fives') {
+    const blue = material('#397aa7'),
+      black = material('#25313c'),
+      white = material('#dce2dc');
+    for (const side of [-1, 1]) {
+      box(head, blue, [0.055, 0.24, 0.025], [side * 0.16, -0.04, -0.275]);
+      box(body, black, [0.18, 0.43, 0.12], [side * 0.33, 1.6, 0.06]);
+      box(body, blue, [0.22, 0.38, 0.07], [side * 0.17, 1.6, -0.25]);
+      box(body, black, [0.28, 0.55, 0.07], [side * 0.27, 0.87, 0.17]);
+    }
+    box(arms[0], black, [0.24, 0.19, 0.31], [0, -0.28, 0]);
+    box(
+      arms[0],
+      material('#74dfff', { emissive: '#2d799a', emissiveIntensity: 1 }),
+      [0.12, 0.025, 0.2],
+      [0, -0.17, -0.02]
+    );
+    box(body, white, [0.38, 0.14, 0.12], [0, 1.38, -0.25]);
+    return;
+  }
   if (dressReinforcementHero(kind, head, body, arms, weapon, offhand)) return;
   const c = cloneWarsById[kind];
   if (!c) return;

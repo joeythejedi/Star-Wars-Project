@@ -327,5 +327,12 @@
     "source": "Generated for Outer Rim with OpenAI image generation, 2026-10-31",
     "image_type": "generated",
     "rights": "Generated cinematic fan art, not an official production still or actor photograph. Star Wars characters and settings remain the property of their respective owners."
+  },
+  {
+    "hero": "fives",
+    "file": "assets/portraits/fives.png",
+    "source": "assets/fives.svg",
+    "sha256": "07839d61c006a0e77c8037fb2a8fd7884f3d4dccc6cfddc0069d40c2000fc737",
+    "rights": "Original locally authored SVG illustration, rasterized for the game. Star Wars character rights remain with their owners."
   }
 ]

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#234358"/><stop offset="1" stop-color="#081421"/></linearGradient><linearGradient id="armor"><stop stop-color="#829ba8"/><stop offset=".38" stop-color="#f1f1df"/><stop offset=".7" stop-color="#ced7d2"/><stop offset="1" stop-color="#5c778a"/></linearGradient><linearGradient id="blue"><stop stop-color="#72b8db"/><stop offset="1" stop-color="#234e7b"/></linearGradient><radialGradient id="glow"><stop stop-color="#77d5ed" stop-opacity=".5"/><stop offset="1" stop-color="#31506a" stop-opacity="0"/></radialGradient><filter id="shadow"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-opacity=".5"/></filter></defs>
+<path fill="url(#bg)" d="M0 0h640v800H0z"/><ellipse fill="url(#glow)" cx="300" cy="260" rx="330" ry="330"/>
+<g fill="none" stroke="#8ed4e6" opacity=".18"><circle cx="320" cy="290" r="230"/><circle cx="320" cy="290" r="215"/><path d="M30 120h150v70H30zM440 150h170v80H440zM50 600h530M50 615h530M50 630h530"/></g>
+<g filter="url(#shadow)"><path fill="#152a3c" stroke="#5684a0" stroke-width="4" d="M177 468l143-30 143 30 100 171 40 161H37l40-161z"/>
+<path fill="url(#armor)" stroke="#38596d" stroke-width="4" d="M178 476l117 34-17 193-142-47-46-88zM462 476l-117 34 17 193 142-47 46-88z"/>
+<path fill="url(#blue)" d="M183 481l36 11-24 167-43-14zM457 481l-36 11 24 167 43-14z"/>
+<path fill="#243b4d" stroke="#7594a6" stroke-width="4" d="M129 473l70-20-2 89-105 47-28-37zM511 473l-70-20 2 89 105 47 28-37z"/>
+<path fill="#192c3b" stroke="#5a788b" stroke-width="4" d="M261 426h118v103H261z"/><path fill="#6e8a9a" d="M275 447h90v12h-90zm0 24h90v12h-90z"/>
+<path fill="url(#armor)" stroke="#38576a" stroke-width="5" d="M190 186q20-78 130-86 110 8 130 86l19 127-21 101-55 57H247l-55-57-21-101z"/>
+<path fill="url(#blue)" d="M302 102h36l14 126-32 26-32-26zM193 262l52 35-10 95-35-7-10-60zM447 262l-52 35 10 95 35-7 10-60z"/>
+<path fill="#07151f" stroke="#486777" stroke-width="4" d="M183 233l99 12 38 19 38-19 99-12-13 44-93 17-12 77h-38l-12-77-93-17z"/>
+<path fill="#5793b6" opacity=".6" d="M197 243l83 11 30 16h-24l-80-13zM443 243l-83 11-30 16h24l80-13z"/>
+<path fill="url(#armor)" stroke="#476477" stroke-width="4" d="M211 319l70 21 13 49h52l13-49 70-21-2 73-42 38H255l-42-38z"/>
+<path fill="#223c50" d="M237 352l34 14 6 34-35-15zM403 352l-34 14-6 34 35-15zM283 419h74v12h-74z"/>
+<g fill="#6a8798"><path d="M179 235h-18v106h19zM461 235h18v106h-19z"/><path d="M191 180l-3 20 59-20 11-20zM449 180l3 20-59-20-11-20z"/></g>
+<g stroke="#365d80" stroke-width="5"><path d="M233 181l13-24M245 183l13-24M257 185l13-24M269 187l13-24M281 189l13-24"/></g>
+<g stroke="#f0f3e4" stroke-width="2" opacity=".45"><path d="M203 211l33-8M205 220l15-4M378 323l27-8M366 332l13-4M145 559l18 9M439 615l27-13"/></g>
+<path fill="#1b3041" stroke="#6c8799" stroke-width="4" d="M90 677l450-58 27 55-449 83z"/><path fill="#0d1e2c" d="M144 693l358-50 6 16-358 59z"/>
+<path fill="#425d70" d="M408 665l30-102 31 6-19 92z"/>
+</g><path fill="#a2dcf0" d="M48 734h88v3H48zM504 734h88v3h-88z"/><text x="320" y="752" text-anchor="middle" fill="#d6edf3" font-family="sans-serif" letter-spacing="9" font-size="30">FIVES</text><text x="320" y="783" text-anchor="middle" fill="#83b9d1" font-family="sans-serif" letter-spacing="3" font-size="15">CT-5555 · ARC TROOPER</text></svg>

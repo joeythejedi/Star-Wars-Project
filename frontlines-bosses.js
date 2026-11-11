@@ -79,6 +79,7 @@ const archiveCommanders = {
   'boss-basalt': ['boss-tactical', 'Basalt repeater commandant', 920, 2.5, 18, '#a9b4c5'],
   'boss-observatory': ['boss-tactical', 'Storm-array coordinator', 970, 2.2, 20, '#a5c6ca'],
   'boss-relief': ['boss-security', 'Relief-canyon raider captain', 930, 3.1, 12, '#b8a58a'],
+  'boss-records-purge': ['boss-tactical', 'Archive purge controller', 980, 2.5, 22, '#72b8ef'],
   'boss-salvage': ['boss-tactical', 'Salvage enforcer', 980, 2.7, 24, '#a8d6bc'],
   'boss-delta-bunker': ['boss-tactical', 'Bunker commander', 1050, 2.4, 20, '#e8ba76'],
   'boss-siege-captain': ['boss-tactical', 'Republic siege captain', 1100, 3, 23, '#94c5e8'],

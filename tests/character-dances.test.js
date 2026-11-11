@@ -60,8 +60,8 @@ test('all forty-four actual character rigs have two distinct authored dances tha
     }
     assert(actor.root.matrix.equals(root));
   }
-  assert.equal(names.size, 88);
-  assert.equal(motions.size, 88);
+  assert.equal(names.size, Object.keys(heroes).length * 2);
+  assert.equal(motions.size, Object.keys(heroes).length * 2);
 });
 test('Grievous returns upright after defence and repeated turning attacks instead of accumulating roll', () => {
   const actor = createActor('grievous', new THREE.Scene(), { authored: false });

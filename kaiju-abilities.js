@@ -15,6 +15,7 @@ export function kaijuAbility(hero) {
   };
 }
 export const heroAbilitySpecs = {
+  fives: { kind: 'recon', radius: 24, stun: 1.2, duration: 6 },
   crosshair: { kind: 'ricochet', range: 1000, damage: 115 },
   commandos: { kind: 'revive' },
   durge: { kind: 'regrow', duration: 5, heal: recoveryRate('durge'), radius: 8, damage: 60 },
