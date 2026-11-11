@@ -1,3 +1,4 @@
+import { publishSoundCaption } from './sound-captions.js';
 import { setAudioListener, createSpatialSource } from './spatial-audio.js';
 import { readCombatSoundSettings, observeCombatSoundSettings } from './combat-sound-settings.js';
 // Original synthesized effects. No film recordings or third-party audio.
@@ -34,7 +35,9 @@ export class CombatAudio {
     this.listener = { position, forward };
     setAudioListener(this.context, position, forward);
   }
-  play(type, position) {
+  play(type, position, caption) {
+    if (!this.disposed && this.active && type === 'enemy-windup')
+      publishSoundCaption(caption || 'Weapon charging', position);
     const settings = readCombatSoundSettings();
     if (this.disposed || !this.active || !settings.enabled || settings.volume === 0) return;
     try {
@@ -93,7 +96,10 @@ export class CombatAudio {
         track(source, filter, g);
         source.start(t);
       };
-      if (type === 'sniper') {
+      if (type === 'enemy-windup') {
+        tone('triangle', 130, 360, 0.35, 0.015);
+        noise(0.18, 700, 0.012);
+      } else if (type === 'sniper') {
         tone('sawtooth', 1900, 80, 0.23, 0.035);
         noise(0.18, 2400, 0.025);
         tone('sine', 100, 40, 0.25, 0.03);

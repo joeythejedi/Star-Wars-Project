@@ -26,7 +26,7 @@ export const hubStations = [
   {
     id: 'kaijuClash',
     name: 'Kaiju Clash',
-    detail: `Two heroes · ${kaijus.length} colossal encounters`,
+    detail: `F · Two heroes against giant creatures`,
     x: -13,
     z: -5,
     color: '#94dca9',
@@ -34,7 +34,7 @@ export const hubStations = [
   {
     id: 'bossBattle',
     name: 'Boss Battle',
-    detail: 'Choose your rival · combat simulator',
+    detail: 'F · Duel a hero controlled by AI',
     x: 13,
     z: -5,
     color: '#ed9c87',
@@ -42,7 +42,7 @@ export const hubStations = [
   {
     id: 'briefing',
     name: 'Next mission',
-    detail: 'Continue the story',
+    detail: 'F · Continue your story',
     x: 0,
     z: -12,
     color: '#8cdbf3',
@@ -50,7 +50,7 @@ export const hubStations = [
   {
     id: 'freeplay',
     name: 'Freeplay',
-    detail: 'All characters · all missions',
+    detail: 'F · Choose any hero and mission',
     x: -13,
     z: 8,
     color: '#9bd5ba',
@@ -58,7 +58,7 @@ export const hubStations = [
   {
     id: 'transfer',
     name: 'Transfer shuttle',
-    detail: 'Visit the other ship',
+    detail: 'F · Visit the other ship',
     x: 0,
     z: 19,
     color: '#c5b1e7',
@@ -367,7 +367,14 @@ export function createHubWorld(canvas, side, hero, onNear) {
     performanceTime = 0,
     result = { won: false },
     currentNear = null,
-    flight = null;
+    flight = null,
+    trackedStation = null;
+  const route = document.createElement('p');
+  route.className = 'ship-route';
+  route.hidden = true;
+  route.style.cssText =
+    'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:8;padding:10px 18px;background:#102c3beb;border:1px solid #9edada;color:#edffff;font:14px system-ui;pointer-events:none';
+  document.body.append(route);
   const safe = (x, z) =>
     Math.abs(x) < 22.3 &&
     z > -25.5 &&
@@ -494,6 +501,22 @@ export function createHubWorld(canvas, side, hero, onNear) {
       currentNear = next;
       onNear(next);
     }
+    route.hidden = !trackedStation || blocked || !!flight;
+    if (trackedStation) {
+      const dx = trackedStation.x - p.x,
+        dz = trackedStation.z - p.z,
+        distance = Math.hypot(dx, dz),
+        a = Math.atan2(Math.sin(Math.atan2(-dx, -dz) - yaw), Math.cos(Math.atan2(-dx, -dz) - yaw));
+      const direction =
+        Math.abs(a) > 2.4
+          ? '↓ Turn around'
+          : a > 0.35
+            ? '← Left'
+            : a < -0.35
+              ? '→ Right'
+              : '↑ Ahead';
+      route.textContent = `${trackedStation.name} · ${Math.ceil(distance)}m · ${currentNear?.id === trackedStation.id ? 'F · Open' : direction}`;
+    }
     const target = p.clone().add(new THREE.Vector3(0, 1.2, 0));
     const desired = p.clone().add(new THREE.Vector3(Math.sin(yaw) * 9, 5.6, Math.cos(yaw) * 9));
     // Keep the follow camera inside the hull, including at the aft transfer bay.
@@ -556,6 +579,10 @@ export function createHubWorld(canvas, side, hero, onNear) {
     get performing() {
       return !!result;
     },
+    trackStation(id) {
+      trackedStation = stations.find((s) => s.id === id) || null;
+      return !!trackedStation;
+    },
     focus(id) {
       const s = [...stations, ...crew].find((s) => s.id === id);
       if (s) {
@@ -565,6 +592,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
     },
     dispose() {
       deltaSquad.dispose();
+      route.remove();
       foley.dispose();
       removeEventListener('resize', resize);
       scene.traverse((o) => {

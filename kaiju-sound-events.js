@@ -33,6 +33,10 @@ export function createKaijuSoundObserver(audio) {
         sequence++;
         const position = { x: s.boss.x, y: s.beast.height * 0.5, z: s.boss.z };
         const action = kaijuSoundAction(s.attack.name);
+        audio.caption?.(
+          `${s.beast.name} · ${String(s.attack.name || 'attack').replaceAll('-', ' ')} wind-up`,
+          position
+        );
         audio.attack(action, 'windup', position);
         if (/roar|screech|hiss/.test(s.attack.name) || sequence % 3 === 1)
           audio.creature(s.beast.id, position);

@@ -90,7 +90,7 @@ export function createBattleObjectives(planet, enabled, relays, uplink, mode, ap
       return complete;
     },
     snapshot() {
-      return { progress, triggered, complete };
+      return { progress, triggered, complete, authored: !!operations[planet] };
     },
     restore(saved) {
       ({ progress, triggered, complete } = saved);
@@ -103,6 +103,12 @@ export function createBattleObjectives(planet, enabled, relays, uplink, mode, ap
         (!operation.defence && !operation.elimination && relays.some((r) => r.active))
       )
         return false;
+      if (!operations[planet]) {
+        triggered = complete = true;
+        progress = 0;
+        api.radio('CONTROL', 'Objective secured. Proceed to extraction.');
+        return true;
+      }
       if (!triggered) {
         triggered = true;
         api.finalStage?.();

@@ -143,6 +143,7 @@ export function installGamepad(canvas) {
       edge = (k) => a[k] && !last[k];
     const menu =
       document.querySelector('dialog[open]') ||
+      document.querySelector('.field-challenge:not([hidden]) .field-challenge-card') ||
       document.querySelector('#arena-config') ||
       [
         ...document.querySelectorAll('#briefing,#pause-panel,#result,#pause-menu,#kaiju-briefing'),

@@ -1,9 +1,11 @@
+import { identifyFriendly } from './friendly-identification.js';
 import { updateCharacterSkin } from './character-skin.js';
 import { THREE } from './frontlines-primitives.js';
 import { createActor, animateActor } from './geonosis-actors.js';
 import { finishCombatMotion } from './combat-motion.js';
 export function createCommandoSquad(scene, api) {
   const members = [];
+  let training = { health: 0, damage: 1 };
   const panel = document.createElement('aside');
   panel.className = 'commando-health';
   panel.style.cssText =
@@ -20,6 +22,14 @@ export function createCommandoSquad(scene, api) {
   }
   const squad = {
     members,
+    setTraining(health = 0, damage = 1) {
+      const prior = training.health;
+      training = { health, damage };
+      for (const m of members) {
+        m.maxHp = 18 + health;
+        if (!m.down) m.hp = Math.min(m.maxHp, m.hp + health - prior);
+      }
+    },
     reset(enabled) {
       for (const m of members) api.dispose(m);
       members.length = 0;
@@ -28,8 +38,8 @@ export function createCommandoSquad(scene, api) {
           const m = createActor('commandos', scene);
           Object.assign(m, {
             name: names[i],
-            hp: 18,
-            maxHp: 18,
+            hp: 18 + training.health,
+            maxHp: 18 + training.health,
             down: false,
             ally: true,
             commandoMember: true,
@@ -37,6 +47,7 @@ export function createCommandoSquad(scene, api) {
             flash: 0,
           });
           m.root.name = names[i];
+          identifyFriendly(m, names[i]);
           m.root.traverse((o) => {
             if (o.material?.color && o.material.color.getHexString() === '3c6e9e')
               o.material.color.set(colors[i]);
@@ -51,7 +62,7 @@ export function createCommandoSquad(scene, api) {
       for (const m of members)
         if (!m.down) {
           const origin = m.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
-          api.fire(origin, target.clone(), true, 14, colors[m.slot]);
+          api.fire(origin, target.clone(), true, 14 * training.damage, colors[m.slot]);
           m.flash = 0.18;
         }
     },
@@ -67,7 +78,7 @@ export function createCommandoSquad(scene, api) {
       for (const m of members)
         if (m.down) {
           m.down = false;
-          m.hp = 18;
+          m.hp = m.maxHp;
           count++;
         }
       draw();
@@ -82,6 +93,7 @@ export function createCommandoSquad(scene, api) {
       for (const m of members) m.root.visible = true;
       const p = api.player().root.position;
       for (const m of members) {
+        m.friendlyTag?.update(p);
         if (m.down) {
           m.body.rotation.z = 1.35;
           continue;

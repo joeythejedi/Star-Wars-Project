@@ -1,3 +1,4 @@
+import { renderHeroLoadout } from './hero-loadout.js';
 import { createLayout } from './frontlines-layout.js';
 import { heroes } from './frontlines-heroes.js';
 import { planets } from './frontlines-content.js';
@@ -112,6 +113,11 @@ export function renderBossBattleMenu(parent, side) {
             : 'Revealed when you launch. Random opponents differ from your fighter.'
         )
       );
+      if (profile) {
+        const controls = node('p');
+        renderHeroLoadout(controls, choices[key].value);
+        card.append(controls);
+      }
       previews.append(card);
     }
     const values = Object.fromEntries(Object.entries(choices).map(([k, v]) => [k, v.value]));

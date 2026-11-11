@@ -10,7 +10,7 @@ export function createVoiceAudio({
   name = (id) => heroes[id]?.name || voiceContent[id]?.name || id,
   onSettings = () => {},
 } = {}) {
-  let settings = { volume: 0.65, subtitles: true },
+  let settings = { volume: 0.65, subtitles: true, incidental: true, soundCaptions: true },
     disposed = false,
     unlocked = false,
     paused = false;
@@ -41,11 +41,25 @@ export function createVoiceAudio({
   const controls = document.createElement('details');
   controls.className = 'voice-settings';
   controls.innerHTML =
-    '<summary>Audio</summary><label>Voice volume <input aria-label="Voice volume" type="range" min="0" max="100" step="5"></label><label><input type="checkbox"> Voice subtitles</label>';
+    '<summary>Audio</summary><label>Voice volume <input aria-label="Voice volume" type="range" min="0" max="100" step="5"></label><label><input type="checkbox"> Voice subtitles</label><label><input type="checkbox" class="incidental-voices"> Incidental chatter</label><label><input type="checkbox" class="sound-captions-toggle"> Sound captions</label>';
   const volume = controls.querySelector('[type=range]'),
     captions = controls.querySelector('[type=checkbox]');
   volume.value = settings.volume * 100;
   captions.checked = settings.subtitles !== false;
+  const soundCaptions = controls.querySelector('.sound-captions-toggle');
+  soundCaptions.checked = settings.soundCaptions !== false;
+  soundCaptions.onchange = () => {
+    settings.soundCaptions = soundCaptions.checked;
+    save();
+    document.dispatchEvent(new Event('outer-rim-caption-settings'));
+  };
+  const incidental = controls.querySelector('.incidental-voices');
+  incidental.checked = settings.incidental !== false;
+  incidental.onchange = () => {
+    settings.incidental = incidental.checked;
+    if (!incidental.checked) director.clearIncidental();
+    save();
+  };
   function save() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(settings));
@@ -227,6 +241,11 @@ export function createVoiceAudio({
     },
     emit(event, options) {
       if (event === 'objective') sound.complete();
+      if (
+        settings.incidental === false &&
+        ['mission', 'attack', 'kill', 'combat', 'death'].includes(event)
+      )
+        return false;
       return director.emit(event, options);
     },
     damage: director.damage,
@@ -253,7 +272,12 @@ export function createVoiceAudio({
       if (running && current?.cue && audio.currentTime >= current.cue.start + current.cue.duration)
         finishMedia();
       if (running && current?.remaining !== undefined && (current.remaining -= dt) <= 0) end();
-      if (unlocked) director.step(dt, { ...options, active: running });
+      if (unlocked)
+        director.step(dt, {
+          ...options,
+          active: running,
+          incidental: settings.incidental !== false,
+        });
       sound.update(dt, {
         ...options,
         active: options.soundActive ?? running,

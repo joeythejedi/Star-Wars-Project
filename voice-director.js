@@ -42,13 +42,14 @@ export function createVoiceDirector({
     hero = '',
     damage = 0;
   const last = new Map(),
-    previous = new Map();
+    previous = new Map(),
+    usedLines = new Map();
   function emit(event, options = {}) {
     const speaker = options.speaker || hero;
     const poolEvent = options.pool || event;
     const pool = content[speaker]?.lines[poolEvent];
     if (!pool?.length) return false;
-    const key = `${speaker}:${event}`;
+    const key = `${speaker}:${poolEvent}`;
     if (clock - (last.get(key) ?? -Infinity) < (cooldowns[event] || 0)) return false;
     const chance = options.chance ?? (event === 'kill' ? 0.1 : event === 'attack' ? 0.025 : 1);
     if (random() >= chance) return false;
@@ -60,9 +61,20 @@ export function createVoiceDirector({
         (i) => event !== 'mission' || missionLineAllowed(content[speaker], i, options.context)
       );
     if (!choices.length) return false;
-    if (pool.length > 2 && choices.length > 1) choices = choices.filter((i) => i !== lastIndex);
+    if (pool.length > 2 && choices.length > 1) {
+      let used = usedLines.get(key) || new Set();
+      let fresh = choices.filter((i) => !used.has(i));
+      if (!fresh.length) {
+        used = new Set();
+        fresh = choices.filter((i) => i !== lastIndex);
+      }
+      choices = fresh;
+      usedLines.set(key, used);
+    }
+
     const index = choices[Math.floor(random() * choices.length)];
     previous.set(key, index);
+    usedLines.get(key)?.add(index);
     const priority = voicePriorities[event] ?? 1;
     last.set(key, clock);
     const line = {
@@ -89,6 +101,7 @@ export function createVoiceDirector({
       active = null;
       nextSpeech = clock;
     }
+    if (priority >= 3 && !busy) nextSpeech = Math.min(nextSpeech, clock);
     queue.push(line);
     queue.sort((a, b) => b.priority - a.priority);
     queue = queue.slice(0, 4);
@@ -96,16 +109,23 @@ export function createVoiceDirector({
   }
   function step(
     dt,
-    { active: running = true, chatter = false, quiet = false, missionContext = 'calm' } = {}
+    {
+      active: running = true,
+      chatter = false,
+      quiet = false,
+      missionContext = 'calm',
+      incidental = true,
+    } = {}
   ) {
     if (!running) return;
     clock += Math.max(0, Math.min(dt, 0.1));
     queue = queue.filter(
       (q) =>
         q.expires > clock &&
+        (incidental || !['mission', 'attack', 'kill', 'combat', 'death'].includes(q.event)) &&
         (q.event !== 'mission' || missionLineAllowed(content[q.speaker], q.index, missionContext))
     );
-    if (chatter && clock >= nextMission && missionContext !== 'danger') {
+    if (chatter && incidental && clock >= nextMission && missionContext !== 'danger') {
       nextMission = clock + 40 + random() * 35;
       if (!quiet) emit('mission', { context: missionContext });
     }
@@ -118,7 +138,7 @@ export function createVoiceDirector({
         if (active !== line) return;
         busy = false;
         active = null;
-        nextSpeech = clock + 0.75;
+        nextSpeech = clock + (line.priority <= 2 ? 2.5 : 0.75);
       };
       play(line, done);
     }
@@ -147,6 +167,18 @@ export function createVoiceDirector({
       queue = [];
       last.clear();
       previous.clear();
+      usedLines.clear();
+    },
+    clearIncidental() {
+      queue = queue.filter(
+        (q) => !['mission', 'attack', 'kill', 'combat', 'death'].includes(q.event)
+      );
+      if (active && ['mission', 'attack', 'kill', 'combat', 'death'].includes(active.event)) {
+        stop();
+        busy = false;
+        active = null;
+        nextSpeech = clock;
+      }
     },
     clear() {
       stop();

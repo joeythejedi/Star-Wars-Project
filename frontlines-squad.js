@@ -1,3 +1,4 @@
+import { identifyFriendly } from './friendly-identification.js';
 import { cloneWarsLightIds } from './clone-wars-roster.js';
 import { casualtyMarker, squadRules } from './squad-casualties.js';
 import { THREE } from './frontlines-primitives.js';
@@ -80,6 +81,7 @@ export function createSquad(scene, api) {
         cooldown: 0.5 + i * 0.3,
         down: false,
       });
+      identifyFriendly(unit);
       unit.casualtyMarker = casualtyMarker(unit);
       unit.casualtyMarker.update();
       members.push(unit);
@@ -144,6 +146,7 @@ export function createSquad(scene, api) {
   function update(dt, enemies, working, time) {
     if (!members.length) return '';
     const player = api.player();
+    for (const unit of members) unit.friendlyTag?.update(player);
     medicalClock = Math.max(0, medicalClock - dt);
     if (medicalClock === 0) {
       const medic = members.find((u) => !u.down && u.variant === 'clone-medic');
@@ -308,6 +311,7 @@ export function createSquad(scene, api) {
         bleedout: 5,
         reviveProgress: 0,
       });
+      identifyFriendly(unit);
       unit.casualtyMarker = casualtyMarker(unit);
       unit.casualtyMarker.update();
       unit.root.visible = true;

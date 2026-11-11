@@ -41,6 +41,7 @@ import {
   weakPoint,
   vulnerable,
   targetReady,
+  stationReady,
   nextKaijuObjective,
   kaijuTargetColor,
 } from './kaiju-simulation.js';
@@ -510,7 +511,20 @@ function buildProp(state, target, parent) {
     0
   );
   halo.rotation.x = -Math.PI / 2;
-  return { group, diamond, halo };
+  const locked = new THREE.Group();
+  locked.name = 'locked-objective-cross';
+  group.add(locked);
+  for (const angle of [-Math.PI / 4, Math.PI / 4]) {
+    const bar = box(
+      locked,
+      new THREE.MeshBasicMaterial({ color: '#ffffff', depthTest: false }),
+      [0.12, 1.1, 0.08],
+      [0, 0, 0]
+    );
+    bar.rotation.z = angle;
+    bar.renderOrder = 22;
+  }
+  return { group, diamond, halo, locked };
 }
 export function createKaijuWorld(canvas, state) {
   let cameraPreferences = readBattlePreferences();
@@ -956,6 +970,10 @@ export function createKaijuWorld(canvas, state) {
       p.diamond.material.transparent = true;
       p.diamond.material.opacity = primary ? 1 : 0.5;
       p.diamond.scale.setScalar(primary ? 1.25 : 0.8);
+      p.locked.visible = !t.done && !(stationReady(state, t) || targetReady(state, t));
+      p.locked.position.copy(p.diamond.position);
+      p.locked.quaternion.copy(camera.quaternion);
+      p.locked.scale.copy(p.diamond.scale);
       p.diamond.material.color.set(kaijuTargetColor(state, t));
       p.halo.material.color.set(kaijuTargetColor(state, t));
       p.halo.material.opacity = primary ? 0.85 : 0.3;

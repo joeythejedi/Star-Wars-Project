@@ -1287,6 +1287,7 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
       .sort((a, b) => distance(a, s.player) - distance(b, s.player))[0];
   }
   if (melee && target && distance(target, s.player) > 5) {
+    s.shotRejection = { id: ++s.serial, reason: 'range' };
     notice(s, 'SABER RANGE · move within 5m of the target');
     return false;
   }
@@ -1304,6 +1305,15 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
     (currentHero(s) === 'vizsla' && s.player.blasterMode ? 26 : hero.damage || 40) *
     kaijuHeroDamageScale(s, target);
   if (target && !hitKaijuTarget(s, target.id, damage)) {
+    s.shotRejection = {
+      id: ++s.serial,
+      reason:
+        target.id === 'cover'
+          ? 'cover'
+          : target.id === 'armour' || target.id === 'weak'
+            ? 'armour'
+            : 'locked',
+    };
     s.effects.push({
       x: target.x,
       y: target.y,

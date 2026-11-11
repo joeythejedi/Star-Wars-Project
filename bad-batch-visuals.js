@@ -1,3 +1,4 @@
+import { identifyFriendly } from './friendly-identification.js';
 import { dressBadBatchMember, badBatchNames } from './bad-batch-members.js';
 import { THREE } from './frontlines-primitives.js';
 import { buildHero } from './frontlines-models.js';
@@ -24,6 +25,7 @@ export function createBadBatchVisuals(scene) {
         team = badBatchNames.map((name, i) => {
           const a = buildHero('rex', root);
           a.root.name = name;
+          identifyFriendly(a, name);
           dressBadBatchMember(a, i);
           return a;
         });

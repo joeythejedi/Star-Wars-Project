@@ -1,3 +1,6 @@
+import { createSoundCaptions } from './sound-captions.js';
+import { readinessCue, attackCue } from './visual-cues.js';
+import { createDamageFeedback } from './damage-feedback.js';
 import { installGamepad } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { kaijuScoreMood } from './kaiju-music.js';
@@ -408,8 +411,10 @@ function hud(dt = 0) {
   const warning = kaijuAttackReadout(s);
   tell.hidden = !warning || s.status !== 'playing';
   if (warning) {
+    const cue = attackCue(warning.counter, warning.active);
+    tell.style.borderStyle = cue.border;
     tell.style.borderColor = warning.active ? '#ff6559' : '#ffbf57';
-    tell.textContent = `${warning.name} · ${warning.active ? 'IMPACT' : warning.remaining.toFixed(1) + 's'} — ${warning.counter}`;
+    tell.textContent = `${cue.symbol} ${cue.phase} · ${warning.name} · ${warning.active ? 'IMPACT' : warning.remaining.toFixed(1) + 's'} — ${warning.counter}`;
   }
   $('phase-hint').textContent = p.instruction;
   tell.style.top = `${Math.min(innerHeight - 250, document.querySelector('.phase-order').getBoundingClientRect().bottom + 10)}px`;
@@ -502,7 +507,7 @@ function hud(dt = 0) {
   const occupiedLabels = [];
   const reservedLabels = [
     ...document.querySelectorAll(
-      '.phase-order, .boss-bar, header > div, #kaiju-attack-readout, #interaction, #notice, .voice-subtitle'
+      '.phase-order, .boss-bar, header > div, #kaiju-attack-readout, #interaction, #notice, .voice-subtitle, .sound-captions, .damage-reason, .commando-health'
     ),
   ]
     .filter((el) => !el.hidden && el.getBoundingClientRect().height > 0)
@@ -529,7 +534,8 @@ function hud(dt = 0) {
       el.textContent = `${bearing.edge ? bearing.arrow + ' ' + (projected.behind ? 'BEHIND YOU' : 'OFFSCREEN') + ' · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
       if (id !== 'weak') {
         const ready = stationReady(s, t) || targetReady(s, t);
-        el.textContent = `${ready ? 'READY' : 'WAIT'} · ${el.textContent}`;
+        const cue = readinessCue(ready);
+        el.textContent = `${cue.symbol} ${cue.label} · ${el.textContent}`;
         el.style.borderColor = kaijuTargetColor(s, t);
       }
       const placement = placeWorldLabel(
@@ -577,6 +583,9 @@ function result() {
   }
   $('result').showModal();
 }
+const soundCaptions = createSoundCaptions();
+const damageFeedback = createDamageFeedback();
+let lastShotRejection = 0;
 function frame(now) {
   audio.setActive(
     (encounter.status === 'playing' || (encounter.status === 'won' && victoryTime < 6)) &&
@@ -611,6 +620,12 @@ function frame(now) {
     const secondaryShots = encounter.secondaryShots || 0;
     const secondaryOrigin = { ...encounter.player };
     stepKaiju(encounter, input, dt);
+    if (encounter.shotRejection?.id !== lastShotRejection && encounter.shotRejection) {
+      lastShotRejection = encounter.shotRejection.id;
+      damageFeedback.show(encounter.shotRejection.reason);
+    }
+    soundCaptions.update(dt, encounter.status === 'playing', encounter.player, soundForward);
+    damageFeedback.update(dt, encounter.status === 'playing');
     if ((encounter.secondaryShots || 0) > secondaryShots) audio.lightning(secondaryOrigin);
     worldFoley.update(dt, {
       position: encounter.player,

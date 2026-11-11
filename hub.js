@@ -610,6 +610,30 @@ function crewDirectory() {
     contacts.append(button(`${person.name} · ${person.role}`, () => crewConversation(person)));
   content.append(contacts);
 }
+function stationDirectory() {
+  const content = open('Find a station', 'SHIP DIRECTORY');
+  content.append(node('p', 'Choose a station for a walking guide.'));
+  const purposes = {
+    briefing: 'Continue the story',
+    freeplay: 'Pick a hero and mission',
+    bossBattle: 'Duel an AI hero',
+    kaijuClash: 'Team up against a giant',
+    arena: 'Survive waves and choose upgrades',
+    transfer: 'Visit the other ship',
+  };
+  for (const station of world?.stations || []) {
+    const row = node('article', null, 'service-card');
+    row.append(
+      node('h3', station.name),
+      node('p', purposes[station.id]),
+      button('Guide me', () => {
+        world.trackStation(station.id);
+        close();
+      })
+    );
+    content.append(row);
+  }
+}
 function help() {
   const content = open('Your home between deployments', 'DECK / CONTROLS');
   content.append(
@@ -623,6 +647,7 @@ function help() {
       'p',
       'The Republic briefing table starts a linear fleet story that changes playable characters between chapters. The story chooses your leader and mission. Freeplay offers every character and mission without changing the story. Ship transfers, repeat simulations and welcome-home dances do not change established lore.'
     ),
+    button('Find a station', stationDirectory),
     button('Arena setup', arena),
     button('Meet the crew', crewDirectory),
     button('Players & saves', players)

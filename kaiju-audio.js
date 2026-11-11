@@ -1,3 +1,4 @@
+import { publishSoundCaption } from './sound-captions.js';
 import { setAudioListener, createSpatialSource } from './spatial-audio.js';
 import {
   readCombatSoundSettings,
@@ -121,6 +122,7 @@ export function createKaijuAudio() {
       for (const action of actions)
         for (const stage of ['windup', 'impact']) preload(`kaiju-${action}-${stage}`);
     },
+    caption: publishSoundCaption,
     creature(id, position, { gain = 0.7, rate = 1 } = {}) {
       recording('kaiju-' + id, position, gain, rate);
     },

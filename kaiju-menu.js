@@ -1,3 +1,5 @@
+import { firstSentence } from './mission-briefing.js';
+import { renderHeroLoadout } from './hero-loadout.js';
 import { readKaijuRecords } from './kaiju-records.js';
 import { kaijus, kaijuDifficulties } from './kaiju-content.js';
 import { kaijuConfig } from './kaiju-simulation.js';
@@ -65,17 +67,36 @@ export function renderKaijuMenu(parent, side) {
     Object.entries(kaijuDifficulties).map(([id, d]) => [id, d.name]),
     'standard'
   );
+  const loadouts = node('div', null, 'kaiju-loadouts');
+  const refreshHeroes = () => {
+    loadouts.replaceChildren();
+    for (const role of ['saber', 'blaster']) {
+      const id = selects[role].value,
+        card = node('article'),
+        title = node('h3', heroes[id]?.name || `Random ${role} hero`),
+        copy = node('p');
+      if (heroes[id]) renderHeroLoadout(copy, id, { kaiju: true });
+      else copy.textContent = 'Loadout is revealed at launch.';
+      card.append(title, copy);
+      loadouts.append(card);
+    }
+  };
+  selects.saber.onchange = selects.blaster.onchange = refreshHeroes;
+  refreshHeroes();
   const card = node('article', null, 'kaiju-dossier'),
     heading = node('h3'),
     description = node('p'),
     phases = node('ol');
-  card.append(heading, description, phases);
+  const plan = node('details'),
+    planTitle = node('summary', 'Phase plan');
+  plan.append(planTitle, phases);
+  card.append(heading, description, plan);
   const update = () => {
     const beast = kaijus.find((k) => k.id === selects.beast.value);
     heading.textContent = `${beast.name} — ${beast.epithet}`;
     const record = records.encounters[`${beast.id}:${selects.difficulty.value}`];
     description.textContent =
-      beast.introduction +
+      firstSentence(beast.introduction) +
       (record
         ? ` Cleared ${record.clears} time${record.clears === 1 ? '' : 's'} on this difficulty. Best: ${record.best.toFixed(1)}s.`
         : ' No clear recorded for this difficulty yet.');
@@ -95,7 +116,7 @@ export function renderKaijuMenu(parent, side) {
   const launch = node('button', 'Deploy the team');
   launch.type = 'submit';
   form.append(launch);
-  parent.append(form, card);
+  parent.append(form, loadouts, card);
   parent.append(
     node(
       'p',

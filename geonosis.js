@@ -1,3 +1,8 @@
+import { createSoundCaptions } from './sound-captions.js';
+import { arenaSetupURL } from './arena-setup.js';
+import { createDamageFeedback } from './damage-feedback.js';
+import { renderMissionBriefing } from './mission-briefing.js';
+import { renderHeroLoadout } from './hero-loadout.js';
 import { installGamepad } from './gamepad-controls.js';
 import { createCommandoSquad } from './commando-squad.js';
 import { spaceArenaGiants } from './survival-arena-spacing.js';
@@ -384,6 +389,7 @@ function boot({
     'margin:8px 0 0;color:#b9efce;font-size:11px;line-height:1.4';
   abilityFeedbackLabel.hidden = true;
   $('ability-readout').after(abilityFeedbackLabel);
+  let interactionTap = false;
   let signatureEvent = null;
   const rivalSignature = createHeroAbilityVisuals(scene);
   addEventListener('pagehide', () => rivalSignature.dispose(), { once: true });
@@ -1073,7 +1079,29 @@ function boot({
   });
   let challengeTarget = null,
     beaconChallengeComplete = false;
-  const fieldChallenges = createFieldChallenges((won, reason) => {
+  let fieldBypass = null;
+  function resolveFieldChallenge(won, reason) {
+    if (reason === 'field-bypass') {
+      const origin = actor.root.position.clone(),
+        guards = [];
+      fieldBypass = { target: challengeTarget, origin, guards };
+      challengeTarget = null;
+      state = 'playing';
+      keys.clear();
+      mouseDown = aiming = false;
+      const kind = mission.enemyFaction === 'republic' ? 'clone-trooper' : 'droid';
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3,
+          point = freeArrival(
+            origin.clone().add(new THREE.Vector3(Math.sin(a) * 16, 0, Math.cos(a) * 16))
+          );
+        guards.push(spawn(point.x, point.z, kind));
+      }
+      combatNotice('FIELD DEFENCE · CLEAR THE GUARDS, THEN RETURN HERE');
+      requestPointer();
+      return;
+    }
+
     const target = challengeTarget;
     challengeTarget = null;
     state = 'playing';
@@ -1121,9 +1149,10 @@ function boot({
             : 'CHALLENGE FAILED · 50% CURRENT HEALTH LOST · AMBUSH INBOUND'
     );
     if (state === 'playing') requestPointer();
-  });
+  }
+  const fieldChallenges = createFieldChallenges(resolveFieldChallenge);
   function beginFieldChallenge(target, type) {
-    if (state !== 'playing') return;
+    if (state !== 'playing' || fieldBypass) return;
     challengeTarget = target;
     voices.sound.interact();
     state = 'challenge';
@@ -1133,7 +1162,11 @@ function boot({
     const token = [
       ...`${currentPlanet.id}:${typeof target === 'string' ? target : relays.indexOf(target)}:${layout.variant}`,
     ].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
-    fieldChallenges.open(type, token, { difficulty: difficulty.id, training: !!tutorialLesson });
+    fieldChallenges.open(type, token, {
+      difficulty: difficulty.id,
+      training: !!tutorialLesson,
+      allowBypass: !tutorialLesson,
+    });
   }
   function storyDestination() {
     const progress = loadChronicle(localStorage).value;
@@ -1255,7 +1288,8 @@ function boot({
     if (bossBattle && hero === 'sidious')
       $('ability-detail').textContent =
         'Unleash a powerful saber whirlwind. Bosses survive the first strike.';
-    $('pause-ability').textContent = $('ability-detail').textContent;
+    renderHeroLoadout($('ability-detail'), hero, { blasterMode: actor.blasterMode });
+    renderHeroLoadout($('pause-ability'), hero, { blasterMode: actor.blasterMode });
     if (bossBattle) {
       document.title = `Boss Battle · ${mission.title}`;
       $('live-planet').textContent = `BOSS BATTLE / ${currentPlanet.name.toUpperCase()}`;
@@ -1312,13 +1346,15 @@ function boot({
         button.hidden = button.dataset.hero !== hero;
       });
     }
-    if (!storyError && !bossBattle && !tutorialLesson) {
-      const first = (mission.briefing || storyChapter?.briefing || currentPlanet.story || '').split(
-        /(?<=[.!?])\s/
-      )[0];
-      $('mission-copy').textContent =
-        `${first} ${mission.label || 'Complete the marked objectives'}.${mission.boss ? ' Defeat the commander.' : ' Then reach extraction.'}${terrain.elevated ? ' Watch the open edges.' : ''}`;
-    }
+    if (!storyError && !tutorialLesson)
+      renderMissionBriefing($('mission-copy'), {
+        mission: { ...mission, rounds: bossBattle?.rounds },
+        context: storyChapter?.briefing || mission.briefing || currentPlanet.story,
+        arena: arenaMode,
+        duel: !!bossBattle,
+        elevated: terrain.elevated,
+        hazard: !!currentPlanet.hazard,
+      });
     $('deployment-note').textContent = isFreeplayRequest
       ? 'Freeplay: replay freely. Campaign progress, lives and consequences are untouched.'
       : isStoryRequest
@@ -1746,6 +1782,8 @@ function boot({
     yaw = layout.heading;
     actor.root.rotation.y = yaw;
     pitch = 0.12;
+    fieldBypass = null;
+    interactionTap = false;
     wave = 0;
     waveDelay = 2;
     commander = false;
@@ -2102,7 +2140,7 @@ function boot({
       $('result-copy').textContent =
         `${reason} Your best run is saved. This run's upgrades reset on retry; story progress is unchanged.`;
       $('retry').textContent = 'New Arena run →';
-      $('choose').textContent = 'Arena setup';
+      $('choose').textContent = 'Change hero / setup';
     }
     if (won && !tutorialLesson) {
       squadOperation.celebrate();
@@ -2175,7 +2213,7 @@ function boot({
   };
   $('choose').onclick = () => {
     if (arenaMode) {
-      location.href = 'arena.html';
+      location.href = arenaSetupURL(hero, currentPlanet.id, difficulty.id, true);
       return;
     }
     if (bossBattle) {
@@ -2236,6 +2274,7 @@ function boot({
     if (!code) return;
     keys.add(code);
     if (event.repeat) return;
+    if (code === 'KeyF') interactionTap = true;
     if (code === 'KeyM') {
       tacticalMap.toggle();
       tutorial.event('map');
@@ -2537,6 +2576,8 @@ function boot({
     const life = size < 0.4 ? 0.12 : 0.4;
     effects.push({ mesh: object, life, max: life, size });
   }
+  const soundCaptions = createSoundCaptions();
+  const damageFeedback = createDamageFeedback();
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
   const commandos = createCommandoSquad(scene, {
     player: () => actor,
@@ -2571,6 +2612,7 @@ function boot({
       velocityY = Math.max(velocityY, 9);
       jumps = 1;
     },
+    supportDuration: () => 5 + (arenaRun?.bonuses.supportTime || 0),
     recentlyHurt: () => regenDelay > 0,
     regrowSound: () => combatSound.play('regrow'),
     aimedShot: (targets) => {
@@ -2609,7 +2651,8 @@ function boot({
         a.clone().add(new THREE.Vector3(0, 1.4, 0)),
         b.clone().add(new THREE.Vector3(0, 1.4, 0))
       ),
-    damage: damageEnemy,
+    damage: (e, n, options) =>
+      damageEnemy(e, n * (hero === 'echo' ? arenaRun?.bonuses.supportDamage || 1 : 1), options),
     rocket: (target, life) => {
       actor.root.updateMatrixWorld(true);
       const origin = actor.weapon
@@ -2641,9 +2684,24 @@ function boot({
   });
   const arenaRun = arenaMode
     ? createSurvivalArena({
+        family: () =>
+          ['echo', 'commandos'].includes(hero)
+            ? 'support'
+            : isSaberHero(hero)
+              ? 'blade'
+              : ['lightning', 'ichor'].includes(heroes[hero].weapon)
+                ? 'power'
+                : 'ranged',
         allowed: (perk) => {
           const base = heroes[hero];
-          if (perk.id === 'reload')
+          if (['riposte', 'guardfocus'].includes(perk.id)) return canSaberGuard(hero, false);
+          if (['supportPlating', 'supportFire', 'supportTime'].includes(perk.id))
+            return (
+              ['echo', 'commandos'].includes(hero) &&
+              !(perk.id === 'supportPlating' && hero === 'echo') &&
+              !(perk.id === 'supportTime' && hero === 'commandos')
+            );
+          if (['reload', 'steady'].includes(perk.id))
             return (
               hero === 'vizsla' ||
               (!base.force && !base.melee && !['ichor', 'lightning'].includes(base.weapon))
@@ -2707,11 +2765,13 @@ function boot({
           if (id === 'recovery') hp = Math.min(maxHp, hp + 35);
           if (id === 'reserve') energy = 100;
           if (id === 'supplies') {
+            ammo = profile.magazine || 24;
             hp = Math.min(maxHp, hp + 18);
             energy = Math.min(100, energy + 25);
           }
+          commandos.setTraining(b.supportHealth, b.supportDamage);
           $('health').max = maxHp;
-          $('pause-ability').textContent = `${base.abilityDescription || base.ability}`;
+          renderHeroLoadout($('pause-ability'), hero, { blasterMode: actor.blasterMode });
         },
         suspend: () => {
           combatSound.play('order');
@@ -2795,6 +2855,11 @@ function boot({
       })
     : null;
   if (arenaMode) {
+    const setupLink = document.createElement('a');
+    setupLink.href = arenaSetupURL(hero, currentPlanet.id, difficulty.id, true);
+    setupLink.textContent = 'Change hero / Arena setup';
+    setupLink.className = 'secondary';
+    $('pause-panel').append(setupLink);
     $('mission-title').textContent = 'Arena · endless survival';
     $('mission-copy').textContent =
       'Survive increasingly varied waves. Choose one of six upgrades between rounds. Rivals arrive from wave 4; Kaiju from wave 6. Your story saves and credits are separate.';
@@ -2830,14 +2895,15 @@ function boot({
         amount *= 0.2;
         options = { ...options, blocked: true };
         enemy.riposte = true;
-        combatNotice('DUELIST GUARD · BAIT THE ATTACK, THEN COUNTER');
+        damageFeedback.show('guard');
       }
     }
     if (enemy.shield > 0) {
       enemy.shield = Math.max(0, enemy.shield - amount);
       hitTime = 0.12;
       combatSound.play('guard');
-      combatNotice(enemy.shield > 0 ? 'SHIELD HIT' : 'SHIELD DISRUPTED');
+      if (enemy.shield > 0) damageFeedback.show('shield');
+      else combatNotice('SHIELD DISRUPTED');
       enemy.shieldDelay = 5;
       combatPresentation.hit(enemy, true);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#72a9ff', 1.5);
@@ -2846,7 +2912,7 @@ function boot({
     if (enemy.variant === 'fallen-anakin' && enemy.counterguard) {
       amount *= 0.25;
       options = { ...options, blocked: true };
-      combatNotice('COUNTERGUARD · WAIT FOR THE OPENING');
+      damageFeedback.show('guard');
     }
     if (enemy.castTime > 0 && !enemy.objectiveBoss && enemy.variant !== 'fallen-anakin') {
       enemy.castTime = 0;
@@ -2859,10 +2925,14 @@ function boot({
       bossBattle &&
       enemy.duelBuff > 0 &&
       ['aayla', 'quinlan', 'saesee', 'cadbane'].includes(enemy.duelHero)
-    )
+    ) {
       amount *= 0.6;
-    if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000)
+      damageFeedback.show('protected');
+    }
+    if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000) {
       amount *= 0.15;
+      damageFeedback.show('protected');
+    }
     combatSound.play(options.blocked ? 'guard' : 'enemy-hit');
     enemy.hp -= amount;
     if (
@@ -2965,9 +3035,13 @@ function boot({
         ? saber.defend(amount, source, parryWindow)
         : null;
     if (guardResult && !guardResult.broken) {
-      energy = Math.max(0, energy - amount * (hero === 'obiwan' ? 0.25 : 0.6));
+      energy = Math.max(
+        0,
+        energy - amount * (hero === 'obiwan' ? 0.25 : 0.6) * (arenaRun?.bonuses.guard || 1)
+      );
       const perfect = guardResult.perfect;
       if (perfect) {
+        arenaRun?.parry();
         combatStats.parries++;
         energy = Math.min(100, energy + 8);
         for (const enemy of enemies) {
@@ -3220,7 +3294,10 @@ function boot({
         true,
         (hero === 'vizsla' && actor.blasterMode ? 26 : profile.damage) *
           (1 + heroLevel * 0.1) *
-          (hero === 'tarfful' && roarTime > 0 ? 1.5 : 1)
+          (hero === 'tarfful' && roarTime > 0 ? 1.5 : 1) *
+          (aiming && ammo === (profile.magazine || 24) - 1
+            ? 1 + (arenaRun?.bonuses.steady || 0)
+            : 1)
       );
       shot.playerShot = true;
       commandos.fire(target);
@@ -3388,6 +3465,10 @@ function boot({
       radius: signatureSpec?.radius || signatureSpec?.range || 4,
     };
     if (cloneWarsAbilities.activate(hero)) {
+      signatureEvent.duration = Math.max(
+        signatureEvent.duration,
+        cloneWarsAbilities.presentation()?.remaining || 0
+      );
       placeAbilityVisual(signatureEvent, cloneWarsAbilities.presentation());
       return;
     }
@@ -4509,6 +4590,7 @@ function boot({
       bolt.mesh.position.addScaledVector(bolt.direction, nearest);
       bolt.life -= dt;
       if (impact) {
+        if (impact === 'wall' && bolt.playerShot) damageFeedback.show('cover');
         if (wall && nearest === wall.distance && impact === 'wall' && wall.face) {
           const normal = wall.face.normal.clone().transformDirection(wall.object.matrixWorld);
           aftermath.impact(wall.point, normal);
@@ -4576,6 +4658,22 @@ function boot({
     finish(won, reason);
   }
   function updateMission(dt) {
+    const interactionPressed = interactionTap;
+    interactionTap = false;
+    if (fieldBypass) {
+      const remaining = fieldBypass.guards.filter((e) => !e.dead).length,
+        near = actor.root.position.distanceTo(fieldBypass.origin) < 8;
+      $('objective').textContent = 'Secure the field position';
+      $('status').textContent = remaining
+        ? `Defeat the response team · ${remaining} remaining`
+        : 'Return to the console to finish the field task.';
+      if (!remaining && near) {
+        challengeTarget = fieldBypass.target;
+        fieldBypass = null;
+        resolveFieldChallenge(true, 'secured-in-field');
+      }
+      return;
+    }
     if (arenaRun) {
       arenaRun.update(dt);
       $('objective').textContent = `Arena · wave ${arenaRun.wave}`;
@@ -4688,13 +4786,16 @@ function boot({
         relay.ring.rotation.z += dt;
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
-          prompt = holdPrompt(
-            `${relay.name} · ${mission.verb.toLowerCase()}`,
-            relay.progress,
-            mission.seconds
-          );
-          if (working || relay.forceComplete) {
-            relay.progress += dt;
+          const collecting = mission.mode === 'recovery';
+          prompt = collecting
+            ? `F · Collect ${relay.name}`
+            : holdPrompt(
+                `${relay.name} · ${mission.verb.toLowerCase()}`,
+                relay.progress,
+                mission.seconds
+              );
+          if (working || relay.forceComplete || (collecting && interactionPressed)) {
+            relay.progress = collecting ? mission.seconds : relay.progress + dt;
             const index = relays.indexOf(relay),
               sideTypes = ['splice', 'flight', 'precision', 'maze', 'puzzle', 'duel'];
             const type =
@@ -5306,14 +5407,14 @@ function boot({
     if (!tutorialLesson && !foundry.enabled && !bossBattle) {
       const final = battleObjectives.snapshot(),
         count = relays.filter((r) => !r.active).length;
-      const labels = squadOperation.active
+      let labels = squadOperation.active
         ? ['Approach', 'Control site', 'Special operation', 'Extraction']
         : mission.mode === 'defence'
           ? ['Uplink', 'Hold perimeter', 'Final transmission', 'Extraction']
           : mission.mode === 'elimination'
             ? ['Clear approach', 'Confirm corridor', 'Final authorization', 'Extraction']
             : ['Access', 'Isolation', 'Mission objective', 'Final authorization', 'Extraction'];
-      const current = squadOperation.active
+      let current = squadOperation.active
         ? squadOperation.stage
         : mission.mode === 'defence'
           ? !beaconChallengeComplete && mission.challenge
@@ -5336,6 +5437,19 @@ function boot({
               : final.complete
                 ? 4
                 : 3;
+      if (!squadOperation.active && !final.authored) {
+        if (mission.mode === 'defence') {
+          labels = ['Uplink', 'Hold perimeter', 'Extraction'];
+          current =
+            !beaconChallengeComplete && mission.challenge ? 0 : !primaryReadyToExtract() ? 1 : 2;
+        } else if (mission.mode === 'elimination') {
+          labels = ['Defeat marked hostiles', 'Extraction'];
+          current = primaryReadyToExtract() ? 1 : 0;
+        } else {
+          labels = ['Access', 'Isolation', 'Mission objective', 'Extraction'];
+          current = Math.min(3, count);
+        }
+      }
       battleDirection.operation(labels, current);
     }
     markerClock -= dt;
@@ -5345,6 +5459,7 @@ function boot({
     }
     if (bossBattle) updateDuelHUD();
     combatPresentation.update(dt, {
+      trackedHealth: (e) => !!e.objectiveBoss || !!e.duelHero || !!e.arenaGiant,
       actor,
       profile,
       enemies,
@@ -5858,6 +5973,24 @@ function boot({
       state === 'playing' || state === 'paused'
     );
     controls.refreshHints($('hud'));
+    if (state === 'playing')
+      for (const enemy of enemies) {
+        const winding = (enemy.castTime > 0 || enemy.meleeWindup > 0) && !enemy.dead;
+        if (winding && !enemy.captionWindup)
+          combatSound.play(
+            'enemy-windup',
+            enemy.root.position,
+            `${heroes[enemy.duelHero]?.name || enemy.name || enemyNames[enemy.variant || enemy.kind] || 'Enemy'} · ${(enemy.castKind || enemy.attackTell || 'attack').replaceAll('-', ' ')} wind-up`
+          );
+        enemy.captionWindup = winding;
+      }
+    soundCaptions.update(
+      dt,
+      state === 'playing',
+      actor.root.position,
+      camera.getWorldDirection(new THREE.Vector3())
+    );
+    damageFeedback.update(dt, state === 'playing');
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
     if (state === 'paused') controls.refreshHints($('pause-panel'));
     for (const unit of [

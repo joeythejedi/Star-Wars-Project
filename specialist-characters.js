@@ -13,6 +13,7 @@ export const specialistCharacters = [
     fireInterval: 0.95,
     damage: 125,
     weapon: 'sniper',
+    magazine: 5,
     ability: 'Ricochet shot',
     cost: 45,
     cooldown: 14,

@@ -1,9 +1,11 @@
+import { readArenaSetup, arenaSetupKey } from './arena-setup.js';
+import { renderHeroLoadout } from './hero-loadout.js';
 import { installGamepad } from './gamepad-controls.js';
 import { heroes } from './frontlines-heroes.js';
 import { portraitFor } from './portraits.js';
 import { battleDifficulties } from './frontlines-difficulty.js';
 import { arenaMaps } from './survival-arena-rules.js';
-import { playerSaves } from './player-saves.js';
+import { assertPlayerSession, playerSaves } from './player-saves.js';
 try {
   playerSaves();
 } catch {}
@@ -19,6 +21,15 @@ $('map').innerHTML =
 $('difficulty').innerHTML = battleDifficulties
   .map((d) => `<option value="${d.id}" ${d.id === 'medium' ? 'selected' : ''}>${d.name}</option>`)
   .join('');
+const setup = (() => {
+  const query = new URLSearchParams(location.search);
+  try {
+    return readArenaSetup(localStorage, query);
+  } catch {
+    return readArenaSetup(null, query);
+  }
+})();
+for (const key of ['hero', 'map', 'difficulty']) $(key).value = setup[key];
 function refresh() {
   const hero = heroes[$('hero').value];
   $('hero-preview').replaceChildren();
@@ -27,7 +38,7 @@ function refresh() {
     image.src = portraitFor($('hero').value);
     image.alt = hero.name;
     const text = document.createElement('p');
-    text.textContent = hero.abilityDescription || hero.ability;
+    renderHeroLoadout(text, $('hero').value);
     $('hero-preview').append(image, text);
   } else
     $('hero-preview').textContent =
@@ -44,7 +55,19 @@ function refresh() {
     ? `Personal best: ${best.waves} waves cleared · ${best.kills} enemies defeated`
     : 'Build a run. Set a new personal best.';
 }
-for (const id of ['hero', 'map', 'difficulty']) $(id).onchange = refresh;
+for (const id of ['hero', 'map', 'difficulty'])
+  $(id).onchange = () => {
+    try {
+      assertPlayerSession();
+      localStorage.setItem(
+        arenaSetupKey,
+        JSON.stringify(
+          Object.fromEntries(['hero', 'map', 'difficulty'].map((k) => [k, $(k).value]))
+        )
+      );
+    } catch {}
+    refresh();
+  };
 $('arena-config').onsubmit = (e) => {
   e.preventDefault();
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -53,5 +76,6 @@ $('arena-config').onsubmit = (e) => {
   location.href = `geonosis.html?${new URLSearchParams({ arena: '1', hero, planet: map, combatDifficulty: $('difficulty').value })}`;
 };
 refresh();
+if (new URLSearchParams(location.search).get('focus') === 'hero') $('hero').focus();
 
 installGamepad(document.body);

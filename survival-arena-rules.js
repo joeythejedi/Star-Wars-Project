@@ -18,8 +18,20 @@ export const arenaPerks = [
   { id: 'haste', name: 'Practised strikes', text: 'Attack a little faster', cap: 8 },
   { id: 'recharge', name: 'Auxiliary cell', text: 'Recover energy faster', cap: 6 },
   { id: 'siphon', name: 'Scavenged energy', text: 'Gain energy when you defeat enemies', cap: 5 },
-  { id: 'recovery', name: 'Field dressing', text: 'Patch up your wounds', cap: Infinity },
-  { id: 'reserve', name: 'Emergency reserves', text: 'Refill your energy', cap: Infinity },
+  {
+    legacyOnly: true,
+    id: 'recovery',
+    name: 'Field dressing',
+    text: 'Patch up your wounds',
+    cap: Infinity,
+  },
+  {
+    legacyOnly: true,
+    id: 'reserve',
+    name: 'Emergency reserves',
+    text: 'Refill your energy',
+    cap: Infinity,
+  },
   { id: 'secondwind', name: 'Breathing room', text: 'Recover more health between waves', cap: 5 },
   { id: 'reload', name: 'Quick magazines', text: 'Reload faster', cap: 6 },
   {
@@ -48,15 +60,82 @@ export const arenaPerks = [
   },
   {
     id: 'supplies',
-    name: 'Medical supplies',
-    text: 'Recover some health and energy',
+    name: 'Field resupply',
+    text: 'Recover health and energy, and reload',
     cap: Infinity,
   },
 ];
+arenaPerks.push(
+  {
+    id: 'riposte',
+    name: 'Counterstroke',
+    text: 'Hit harder briefly after a perfect parry',
+    cap: 3,
+    family: 'blade',
+  },
+  {
+    id: 'guardfocus',
+    name: 'Steady guard',
+    text: 'Spend less energy while blocking',
+    cap: 3,
+    family: 'blade',
+  },
+  {
+    id: 'steady',
+    name: 'First-shot discipline',
+    text: 'Your first aimed shot after reloading hits harder',
+    cap: 2,
+    family: 'ranged',
+  },
+  {
+    id: 'supportPlating',
+    name: 'Squad armour',
+    text: 'Give your fragile squadmates more health',
+    cap: 3,
+    family: 'support',
+  },
+  {
+    id: 'supportTime',
+    name: 'Reinforcement beacon',
+    text: 'Your summoned help stays a little longer',
+    cap: 2,
+    family: 'support',
+  },
+  {
+    id: 'supportFire',
+    name: 'Coordinated fire',
+    text: 'Your summoned squad fires stronger shots',
+    cap: 3,
+    family: 'support',
+  }
+);
+for (const perk of arenaPerks)
+  perk.family ||= ['cooldown', 'efficiency', 'recharge', 'siphon'].includes(perk.id)
+    ? 'power'
+    : perk.id === 'reload'
+      ? 'ranged'
+      : ['health', 'armour', 'secondwind', 'vanguard', 'vitality', 'supplies'].includes(perk.id)
+        ? 'survival'
+        : 'weapon';
+export const arenaFamilyNames = {
+  blade: 'Saber duelist',
+  ranged: 'Blaster specialist',
+  support: 'Squad commander',
+  power: 'Power specialist',
+  survival: 'Survival',
+  weapon: 'Weapons',
+  mobility: 'Mobility',
+};
 export function arenaBonuses(stacks = {}) {
   const n = (id) =>
     Math.min(arenaPerks.find((p) => p.id === id)?.cap || 0, Math.max(0, stacks[id] || 0));
   return {
+    riposte: n('riposte') * 0.1,
+    guard: 1 - n('guardfocus') * 0.1,
+    steady: n('steady') * 0.2,
+    supportTime: n('supportTime') * 0.75,
+    supportHealth: n('supportPlating') * 8,
+    supportDamage: 1 + n('supportFire') * 0.12,
     damage: 1 + n('damage') * 0.05,
     health: n('health') * 30,
     incoming: 1 - n('armour') * 0.03,
@@ -74,36 +153,95 @@ export function arenaBonuses(stacks = {}) {
     vitality: n('vitality'),
   };
 }
-export function arenaOffers(stacks = {}, random = Math.random, allowed = () => true) {
-  const pool = arenaPerks.filter((p) => (stacks[p.id] || 0) < p.cap && allowed(p)),
+export function arenaOffers(stacks = {}, random = Math.random, allowed = () => true, family) {
+  const pool = arenaPerks.filter((p) => !p.legacyOnly && (stacks[p.id] || 0) < p.cap && allowed(p)),
     out = [];
+  for (let i = 0; i < 2; i++) {
+    const preferred = pool.filter((p) => p.family === family);
+    if (!preferred.length) break;
+    const chosen =
+      preferred[Math.min(preferred.length - 1, Math.floor(random() * preferred.length))];
+    out.push(chosen);
+    pool.splice(pool.indexOf(chosen), 1);
+  }
   while (pool.length && out.length < 6)
     out.push(pool.splice(Math.min(pool.length - 1, Math.floor(random() * pool.length)), 1)[0]);
   return out;
 }
+export const arenaDoctrines = [
+  {
+    name: 'REPAIR SCREEN',
+    ids: ['repair', 'commander', 'droid', 'droideka'],
+    advice: 'Break the repair and command units before the firing line.',
+  },
+  {
+    name: 'HUNTER PACK',
+    ids: ['assassin', 'commando', 'clone-arc', 'heavy'],
+    advice: 'Watch your flanks. Hunters close while heavy troops pin you down.',
+  },
+  {
+    name: 'CROSSFIRE',
+    ids: ['clone-marksman', 'sniper-droideka', 'security', 'clone-trooper'],
+    advice: 'Break long sight lines and move between cover.',
+  },
+  {
+    name: 'BREACH TEAM',
+    ids: ['heavy', 'clone-rocketeer', 'magna', 'commando'],
+    advice: 'Keep moving when the heavy weapons commit.',
+  },
+  {
+    name: 'MEDICAL ESCORT',
+    ids: ['clone-medic', 'clone-heavy', 'clone-commando', 'clone-trooper'],
+    advice: 'Separate the medics from the troops they protect.',
+  },
+  {
+    name: 'MIXED ASSAULT',
+    ids: [],
+    advice: 'Read the arrivals and deal with the most dangerous combination first.',
+  },
+];
 export function arenaWave(wave, rosters, random = Math.random) {
   wave = Math.max(1, Math.floor(wave));
   const pick = (pool) => pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
   const giantCount = wave < 6 ? 0 : Math.min(3, 1 + Math.floor((wave - 6) / 9));
   const heroCount = wave < 4 ? 0 : Math.min(3, 1 + Math.floor((wave - 4) / 10));
   const troops = Math.min(18, 3 + Math.floor(wave * 1.35));
+  const doctrine = wave >= 3 ? arenaDoctrines[(wave - 3) % arenaDoctrines.length] : null;
+  const themed = doctrine?.ids.filter((id) => rosters.troops.includes(id)) || [];
   const pool =
     wave === 1
       ? ['droid', 'security']
       : wave < 3
         ? ['droid', 'security', 'heavy', 'clone-trooper']
-        : rosters.troops;
+        : themed.length
+          ? themed
+          : rosters.troops;
   const members = Array.from({ length: troops }, () => ({ type: 'troop', id: pick(pool) }));
+  const drawUnique = (pool, count) => {
+    const bag = [...pool],
+      out = [];
+    while (out.length < count && bag.length) {
+      const id = pick(bag);
+      out.push(id);
+      bag.splice(bag.indexOf(id), 1);
+    }
+    return out;
+  };
+  const specials = [];
   if (wave % 3 === 1 || wave >= 12)
-    for (let i = 0; i < heroCount; i++) members.push({ type: 'hero', id: pick(rosters.heroes) });
+    for (const id of drawUnique(rosters.heroes, heroCount)) specials.push({ type: 'hero', id });
   if (wave % 3 === 0 || wave >= 15)
-    for (let i = 0; i < giantCount; i++) members.push({ type: 'kaiju', id: pick(rosters.kaijus) });
+    for (const id of drawUnique(rosters.kaijus, giantCount)) specials.push({ type: 'kaiju', id });
+  for (let i = 0; i < specials.length; i++)
+    members.splice(Math.min(members.length, 3 + i * 4), 0, specials[i]);
   return {
     wave,
     members,
-    health: 1 + (wave - 1) * 0.065,
-    damage: 1 + Math.min(2, (wave - 1) * 0.035),
-    delay: Math.max(0.55, 1.5 - wave * 0.015),
+    health: 1 + Math.min(0.9, (wave - 1) * 0.065),
+    damage: 1 + Math.min(1, (wave - 1) * 0.035),
+    delay: Math.max(0.8, 1.5 - wave * 0.015),
+    doctrine: doctrine?.name || 'OPENING PATROL',
+    advice: doctrine?.advice || 'Use the opening waves to learn your weapon and find cover.',
     label: members.some((m) => m.type === 'kaiju')
       ? 'COLOSSUS INCURSION'
       : members.some((m) => m.type === 'hero')

@@ -75,3 +75,58 @@ test('multiple giants separate smoothly without moving the player or creating in
   );
   assert(Number.isFinite(a.root.position.x));
 });
+
+test('late Arena waves cap durability, mix special arrivals and draw different rivals and giants', () => {
+  const rich = {
+    troops: [
+      'repair',
+      'commander',
+      'droid',
+      'droideka',
+      'assassin',
+      'heavy',
+      'clone-medic',
+      'clone-heavy',
+      'clone-commando',
+      'clone-trooper',
+    ],
+    heroes: ['a', 'b', 'c'],
+    kaijus: ['x', 'y', 'z'],
+  };
+  const wave = arenaWave(1000, rich, () => 0.1);
+  assert(wave.health <= 1.9);
+  assert(wave.damage <= 2);
+  assert(wave.members.findIndex((m) => m.type !== 'troop') < 6);
+  for (const type of ['hero', 'kaiju']) {
+    const ids = wave.members.filter((m) => m.type === type).map((m) => m.id);
+    assert.equal(new Set(ids).size, ids.length);
+  }
+  assert.notEqual(arenaWave(3, rich).doctrine, arenaWave(4, rich).doctrine);
+  assert(arenaWave(3, rich, () => 0).members.some((m) => m.id === 'repair'));
+  assert(arenaWave(7, rich, () => 0).members.some((m) => m.id === 'clone-medic'));
+});
+
+test('Arena build offers prioritise two relevant choices and keep specialist bonuses bounded', () => {
+  for (const family of ['blade', 'ranged', 'support', 'power']) {
+    const offers = arenaOffers(
+      {},
+      () => 0.5,
+      () => true,
+      family
+    );
+    assert(offers.filter((p) => p.family === family).length >= 2, family);
+    assert.equal(new Set(offers.map((p) => p.id)).size, 6);
+  }
+  const b = arenaBonuses({
+    riposte: 100,
+    guardfocus: 100,
+    steady: 100,
+    supportPlating: 100,
+    supportFire: 100,
+  });
+  assert(b.riposte <= 0.31);
+  assert(b.guard >= 0.69);
+  assert(b.steady <= 0.4);
+  assert(b.supportHealth <= 24);
+  assert(b.supportDamage <= 1.37);
+});

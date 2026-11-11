@@ -141,8 +141,8 @@ export function createReinforcementAbilities(api) {
         );
       }
       if (id === 'echo') {
-        buff = { id, time: 5, clock: 0.65 };
-        api.notice('BAD BATCH · FIVE SECONDS OF COVERING FIRE');
+        buff = { id, time: api.supportDuration?.() || 5, clock: 0.65 };
+        api.notice('BAD BATCH · COVERING FIRE');
       }
       if (id === 'krell') {
         for (const e of api.enemies())

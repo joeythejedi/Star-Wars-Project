@@ -35,7 +35,7 @@ export function createFieldChallenges(onResult) {
   panel.className = 'field-challenge';
   panel.hidden = true;
   panel.innerHTML =
-    '<div class="field-challenge-card" role="dialog" aria-modal="true" aria-labelledby="field-title"><p class="eyebrow">FIELD OBJECTIVE / BATTLE PAUSED</p><h2 id="field-title"></h2><p id="field-instructions"></p><canvas width="800" height="440" tabindex="0" aria-label="Interactive field challenge"></canvas><p id="field-progress" role="status"></p><button class="primary" id="field-begin">Begin challenge</button><button id="field-abort">Return to battle · objective unfinished</button></div>';
+    '<div class="field-challenge-card" role="dialog" aria-modal="true" aria-labelledby="field-title"><p class="eyebrow">FIELD OBJECTIVE / BATTLE PAUSED</p><h2 id="field-title"></h2><p id="field-instructions"></p><canvas width="800" height="440" tabindex="0" aria-label="Interactive field challenge"></canvas><p id="field-progress" role="status"></p><button class="primary" id="field-begin">Begin challenge</button><button id="field-bypass">Stay in 3D · defend this position</button><button id="field-abort">Return to battle · objective unfinished</button></div>';
   document.body.append(panel);
   const canvas = panel.querySelector('canvas'),
     ctx = canvas.getContext('2d'),
@@ -160,9 +160,13 @@ export function createFieldChallenges(onResult) {
   window.addEventListener('keyup', (e) => key(e, false), true);
   canvas.addEventListener('pointerdown', click);
   window.addEventListener('pointerup', () => keys.delete('Mouse0'));
+  panel.querySelector('#field-bypass').onclick = () => {
+    if (active && !running && slicingOptions.allowBypass) finish(false, 'field-bypass');
+  };
   panel.querySelector('#field-abort').onclick = () => finish(false, 'abort');
   panel.querySelector('#field-begin').onclick = () => {
     running = true;
+    panel.querySelector('#field-bypass').hidden = true;
     panel.querySelector('#field-begin').hidden = true;
     canvas.focus();
     previous = performance.now();
@@ -542,6 +546,7 @@ export function createFieldChallenges(onResult) {
           ? ` ${data.rules.layers} layers · ${data.rules.seconds}s total · ${data.rules.penalty}s penalty per broken submission.`
           : '');
       panel.querySelector('#field-begin').hidden = false;
+      panel.querySelector('#field-bypass').hidden = !options.allowBypass;
       status.textContent =
         'Complete this objective to resume battle. Failure costs half your current health and calls a large ambush (except in training). Escape leaves the objective unfinished without a penalty.';
       ctx.fillStyle = '#0c1722';
