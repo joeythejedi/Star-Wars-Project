@@ -1,6 +1,6 @@
 # Arena survival
 
-Walk to the Arena station on the ship's rear port side, press F, then configure the run. It is also available through Esc → Arena setup. Pick any of the forty heroes, one of eight arenas (or random), and Easy, Medium, Hard or Nightmare. Arena uses the regular third-person controls, personal abilities, guard rules and traversal. Esc pauses and opens audio/display settings; P finds nearby safe ground.
+Walk to the Arena station on the ship's forward-left side, press F, then configure the run. It is also available through Esc → Arena setup. Pick any of the forty heroes, one of eight arenas (or random), and Easy, Medium, Hard or Nightmare. Arena uses the regular third-person controls, personal abilities, guard rules and traversal. Esc pauses and opens audio/display settings; P finds nearby safe ground.
 
 The arenas have dedicated combat layouts and stadium scenery: Geonosis execution grounds, Christophsis crystal streets, Ryloth canyon proving ground, Anaxes foundry yard, Mandalore combat dome, Dantooine windbreak outpost, Geonosian spire court and Felucian fungal clearing. The centre remains open for giants, while low cover and side lanes support infantry combat. Story map IDs/layouts are unchanged.
 

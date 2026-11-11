@@ -16,10 +16,10 @@ import { crewRoster } from './crew-roster.js';
 export const hubStations = [
   {
     id: 'arena',
-    name: 'Arena',
-    detail: 'Endless waves · choose your upgrades',
-    x: -13,
-    z: 19,
+    name: 'Arena · Survival',
+    detail: 'F · Fight waves · choose upgrades',
+    x: -5,
+    z: -2,
     color: '#dfb469',
   },
   {
@@ -280,6 +280,12 @@ export function createHubWorld(canvas, side, hero, onNear) {
       continue;
     }
     solid(panel, station.id === 'briefing' ? 5 : 3, 1.1, 2, station.x, 0.55, station.z);
+    if (station.id === 'arena') {
+      const glow = material(station.color, { emissive: station.color, emissiveIntensity: 0.8 });
+      box(architecture, glow, [2.6, 0.06, 1.6], [station.x, 1.13, station.z]);
+      for (const side of [-1, 1])
+        box(architecture, glow, [0.16, 2.1, 0.16], [station.x + side * 1.7, 1.05, station.z - 0.6]);
+    }
     const ring = mesh(
       new THREE.TorusGeometry(station.id === 'briefing' ? 2 : 1, 0.035, 8, 48),
       new THREE.MeshBasicMaterial({ color: station.color }),
