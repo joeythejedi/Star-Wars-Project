@@ -18,19 +18,19 @@ Authorized 11 November 2026. Focus: the 3D game. Legacy side missions remain ava
 14. [x] Clearer ship station signage
 15. [x] Captions for important enemy attack sounds
 16. [x] Saber, blaster and support Arena build identities
-17. [ ] Cross-mode balance of exceptional powers
-18. [ ] Arena results breakdown
-19. [ ] Restrained offscreen-threat feedback
-20. [ ] Behaviour-changing Arena upgrades
-21. [ ] Searchable hero guide and training links
-22. [ ] Consistent current documentation
-23. [ ] Fair, readable simultaneous Kaiju attacks
-24. [ ] Optional Arena encounter modifiers
-25. [ ] Combat practice room and diagnostics
-26. [ ] Curated Arena expedition with a final encounter
-27. [ ] Long-session performance and memory review
-28. [ ] Better stuck prevention and route repairs
-29. [ ] Environmental discoveries and local stories
+17. [x] Cross-mode balance of exceptional powers
+18. [x] Arena results breakdown
+19. [x] Restrained offscreen-threat feedback
+20. [x] Behaviour-changing Arena upgrades
+21. [x] Searchable hero guide and training links
+22. [x] Consistent current documentation
+23. [x] Fair, readable simultaneous Kaiju attacks
+24. [x] Optional Arena encounter modifiers
+25. [x] Combat practice room and diagnostics
+26. [x] Curated Arena expedition with a final encounter
+27. [x] Long-session performance and memory review
+28. [x] Better stuck prevention and route repairs
+29. [x] Environmental discoveries and local stories
 30. [ ] Arena suspend/resume between waves
 31. [ ] Better melee contact and reactions
 32. [ ] Better music transitions and quiet contrast
@@ -100,3 +100,31 @@ First batch verification: 259 automated tests and the native held-F/healing/paus
 - 16 complete: family-labelled, hero-filtered rewards prioritise relevant build choices. Added parry follow-up/guard, first aimed shot, squad health/fire and temporary-help duration perks; ordinary modes retain base abilities. Tests cover bounds/offer relevance; native browser verified real parry/shot benefits and Delta armour/revival/fresh-run reset.
 
 Checkpoint verification after item 16: **261 automated tests passed**, 323 modules passed syntax checks, formatting/diff checks passed, and both `test:presentation` and `test:arena-browser` passed locally. The Arena regression also corrected the mission-panel selector after the shared HUD reparented that element. Screenshots and controlled browser fixtures reviewed the actual behaviours recorded above. Physical controller and hosted CI results remain outside these local checks.
+
+- 17 complete: bounded Sidious damage against bosses/rivals/giants, consistent Grievous resistance and proportional recovery across modes. Eleven focused tests and native browser checks verified boss survival, troop defeat and spin chip damage.
+
+- 18 complete: Arena-specific wave, enemy-class, actual HP damage and final-build report. Pure accounting tests and native combat-to-defeat browser report review passed; damage taken now excludes health overkill.
+
+- 19 complete: at most two nearby offscreen wind-up indicators, camera-relative bearing and close-range emphasis in main combat and Kaiju Clash. Bearing rules and native rear-windup/expiry/pause browser checks passed.
+
+- 20 complete: run-only third-defeat reload and once-per-wave lethal safeguard join the conditional parry/first-shot builds. Native reward selection/combat verified an actual reload and one-hit-only safeguard; offer filtering and caps passed.
+
+- 21 complete: searchable 44-hero reference with portraits, shared current controls, combat-style filters, selected-hero Arena links and explicit guided lessons. Native browser tested all entries, ricochet search, support filter, empty results and actual lesson navigation; laptop screenshot reviewed.
+
+- 22 complete: current README, Arena guide, architecture and package roster descriptions aligned with implemented systems, 24 active rewards, 88 performances and new verification commands; historical release evidence retained as historical. Syntax and link/source review passed.
+
+- 23 complete: Arena giant attacks alternate fairly, wait for lingering hazards and leave a short clear gap. The real three-giant simulation showed all three attacking with zero overlapping sequences; scheduler bounds/reset tests passed. Normal solo Kaiju choreography remains intact.
+
+- 24 complete: optional Rival Patrols and Beast Country rules, remembered setup, separate record keys and preserved result links. Eighty-wave composition/cap/compatibility tests and native saved setup → actual wave-two rival → results setup review passed.
+
+- 25 complete: safe 3D practice with all heroes, passive/reactive droid/shield/rival targets, respawns, nonlethal combat, diagnostics and paused drill reset. Native browser covered real shots/parry, respawn, reset and unchanged story/Arena records.
+
+- 26 complete: optional six-wave expedition with distinct patrol/convoy/duel/giant encounters, five build choices and a Gorog finale. Authored composition tests and actual controlled six-wave browser victory/record checks passed. Endless Arena retained.
+
+- 27 complete: fixed a reproduced colour-texture resurrection leak in the shared giant shadow pass with owned depth materials; ally badges now release texture/material resources. Eight real giant GPU cycles returned exactly to baseline and eight squad rebuilds stayed stable after warm-up. Threat/caption DOM reuse and a ten-Hz wave HUD reduce allocation; a 2,000-update allocation test passed. The shipped Arena browser gate now includes repeated GPU cleanup checks and passed.
+
+- 28 complete: safe reset validates supported, reachable exits at walkable height and excludes nearby hostiles/giant bodies. Eight recovery tests passed; native P moved clear of a giant with health unchanged. Existing authored-map and Arena connectivity suites passed in the broader run.
+
+- 29 complete: six distinct optional environmental props and local civilian stories, per-player collection and a pause-menu field journal. Native browser collected all six actual map props and confirmed reload persistence; bounded identity/storage/campaign-isolation tests passed. No mandatory holds or objective rewards were added.
+
+Checkpoint verification through item 29: **271 automated tests passed**, 334 modules passed syntax checks, formatting and diff checks passed, and the presentation and expanded Arena lifecycle/GPU cleanup browser gates passed locally. Item-specific controlled browser scenarios and laptop screenshots are recorded above; these are not full unaided campaign or late-wave balance playthroughs. Physical controller and hosted deployment checks remain unverified.

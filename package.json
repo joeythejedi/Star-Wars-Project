@@ -2,7 +2,7 @@
   "name": "outer-rim-operations",
   "version": "6.29.0",
   "private": true,
-  "description": "A Star Wars action game with forty heroes, fleet stories, Boss Battle and twenty-six Kaiju Clash encounters",
+  "description": "A Star Wars action game with forty-four heroes, fleet stories, Boss Battle and twenty-six Kaiju Clash encounters",
   "type": "module",
   "scripts": {
     "start": "node server.js",

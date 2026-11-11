@@ -12,12 +12,14 @@ test('Arena setup restores validated slot-local choices and resolved results lin
     hero: 'crosshair',
     map: 'felucia',
     difficulty: 'hard',
+    modifier: 'standard',
   });
   assert.equal(readArenaSetup(storage, new URLSearchParams('hero=talzin')).hero, 'talzin');
   assert.deepEqual(readArenaSetup({ getItem: () => '{broken' }), {
     hero: 'random',
     map: 'random',
     difficulty: 'medium',
+    modifier: 'standard',
   });
   assert(arenaSetupURL('rex', 'geonosis', 'hard').includes('hero=rex'));
   assert.equal(

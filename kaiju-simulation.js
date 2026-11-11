@@ -1183,7 +1183,7 @@ export function stepKaiju(s, input, dt) {
     }
   } else {
     s.nextAttack -= dt;
-    if (s.nextAttack <= 0) startAttack(s);
+    if (s.nextAttack <= 0 && !s.arenaDeferAttack) startAttack(s);
     if (!s.beast.stationary && s.recovery <= 0 && distance(s.boss, p) > 15) {
       const dx = p.x - s.boss.x,
         dz = p.z - s.boss.z,

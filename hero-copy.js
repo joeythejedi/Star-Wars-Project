@@ -28,8 +28,9 @@ const descriptions = {
   cadbane: 'Burst forward with your rocket boots.',
   jango: 'Fly briefly with your jetpack. Hold jump to climb.',
   savage: 'Slam the ground and send nearby enemies flying.',
-  sidious: 'Unleash a deadly saber whirlwind. Right click guards with your saber.',
-  grievous: 'Spin four sabers to block attacks and shred nearby enemies.',
+  sidious:
+    'Unleash a deadly saber whirlwind. Bosses resist it; cover blocks it. Right click guards.',
+  grievous: 'Spin four sabers to resist most attack damage and shred nearby enemies.',
   plo: 'Project yellow Force lightning ahead.',
   anakin: 'Pull enemies into lightsaber range.',
   rex: 'Throw an explosive grenade.',

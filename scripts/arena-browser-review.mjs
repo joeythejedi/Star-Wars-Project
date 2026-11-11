@@ -81,7 +81,7 @@ try {
         )
         .replace(
           '  const missionHUD = createMissionHUD();',
-          `window.arenaReview={scene,camera,renderer,enemies,arenaRun,damageEnemy,harm,get state(){return state},get actor(){return actor},get ammo(){return ammo},tick(){frame(previous+40)}};const missionHUD = createMissionHUD();`
+          `window.arenaReview={scene,camera,renderer,enemies,arenaRun,damageEnemy,harm,spawn,releaseActor,clearTransient,get state(){return state},get actor(){return actor},get ammo(){return ammo},tick(){frame(previous+40)}};const missionHUD = createMissionHUD();`
         );
       send('Fetch.fulfillRequest', {
         requestId: request.requestId,
@@ -174,6 +174,26 @@ try {
   await click('#deploy');
   await evaluate(`for(let i=0;i<100;i++)arenaReview.tick();true`);
   assert.equal(await evaluate(`arenaReview.state`), 'playing');
+  const memory = await evaluate(`(async()=>{
+    const r=arenaReview,{createArenaGiant}=await import('./survival-arena-giant.js'),{kaijus}=await import('./kaiju-content.js');
+    r.clearTransient();r.renderer.render(r.scene,r.camera);const baseline={...r.renderer.info.memory},samples=[];
+    for(let i=0;i<4;i++){
+      const e=r.spawn(0,-12,'heavy'),beast=kaijus.find(k=>k.id===(i%2?'rancor':'gorog'));r.releaseActor(e);
+      e.arenaGiant=createArenaGiant(r.scene,beast,'crosshair',e.root.position,{camera:r.camera,player:()=>({position:r.actor.root.position,velocity:0,guard:false}),harm:()=>{}});
+      e.root=e.arenaGiant.rig.root;e.skin=null;e.hp=e.maxHp=1200;
+      for(let n=0;n<8;n++)e.arenaGiant.update(e,.04);
+      r.renderer.render(r.scene,r.camera);r.clearTransient();r.renderer.render(r.scene,r.camera);samples.push({...r.renderer.info.memory});
+    }
+    return {baseline,samples};
+  })()`);
+  assert(
+    memory.samples.every(
+      (s) =>
+        s.geometries <= memory.baseline.geometries + 2 && s.textures <= memory.baseline.textures + 2
+    ),
+    'Giant cleanup must release GPU geometry and textures'
+  );
+
   assert.equal(await evaluate(`arenaReview.ammo`), 5);
   assert.equal(
     await evaluate(`getComputedStyle(document.querySelector('#hud .mission')).display`),

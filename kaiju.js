@@ -1,3 +1,4 @@
+import { createOffscreenThreats } from './offscreen-threats.js';
 import { createSoundCaptions } from './sound-captions.js';
 import { readinessCue, attackCue } from './visual-cues.js';
 import { createDamageFeedback } from './damage-feedback.js';
@@ -584,6 +585,7 @@ function result() {
   $('result').showModal();
 }
 const soundCaptions = createSoundCaptions();
+const offscreenThreats = createOffscreenThreats();
 const damageFeedback = createDamageFeedback();
 let lastShotRejection = 0;
 function frame(now) {
@@ -625,6 +627,14 @@ function frame(now) {
       damageFeedback.show(encounter.shotRejection.reason);
     }
     soundCaptions.update(dt, encounter.status === 'playing', encounter.player, soundForward);
+    offscreenThreats.update(
+      encounter.status === 'playing',
+      encounter.player,
+      world.camera,
+      encounter.attack && encounter.recovery <= 0 && !encounter.transition
+        ? [{ position: encounter.boss, name: encounter.beast.name }]
+        : []
+    );
     damageFeedback.update(dt, encounter.status === 'playing');
     if ((encounter.secondaryShots || 0) > secondaryShots) audio.lightning(secondaryOrigin);
     worldFoley.update(dt, {

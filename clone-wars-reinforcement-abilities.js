@@ -1,3 +1,4 @@
+import { recoveryRate } from './hero-balance.js';
 // Additional archive signatures use the same resource gate and interaction lock as the original set.
 export function createReinforcementAbilities(api) {
   let rockets = [];
@@ -211,7 +212,10 @@ export function createReinforcementAbilities(api) {
       }
       if (buff) {
         const active = Math.min(dt, buff.time);
-        if (buff.id === 'durge') api.heal?.(active * (api.recentlyHurt?.() ? 1 : 6));
+        if (buff.id === 'durge')
+          api.heal?.(
+            active * recoveryRate('durge', api.maxHealth?.() || 200, !!api.recentlyHurt?.())
+          );
         if (buff.id === 'echo') {
           buff.clock += active;
           while (buff.clock >= 0.65) {

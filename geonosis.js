@@ -1,3 +1,9 @@
+import { createWorldDiscoveries } from './world-discoveries.js';
+import { createCombatPractice, practiceTargets } from './combat-practice.js';
+import { arenaModifier, arenaRecordKey } from './arena-modifiers.js';
+import { createArenaAttackSchedule } from './survival-arena-attacks.js';
+import { createOffscreenThreats } from './offscreen-threats.js';
+import { capBossPowerDamage, whirlingDefenceMitigation } from './hero-balance.js';
 import { createSoundCaptions } from './sound-captions.js';
 import { arenaSetupURL } from './arena-setup.js';
 import { createDamageFeedback } from './damage-feedback.js';
@@ -162,7 +168,14 @@ const canvas = $('battlefield');
 const shipParams = new URLSearchParams(location.search);
 const hubSide = ['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null;
 const bossBattle = readBossBattle(shipParams);
-const arenaMode = shipParams.get('arena') === '1';
+const practiceMode = shipParams.get('practice') === '1';
+const practiceLive = shipParams.get('practiceLive') === '1';
+const practiceTarget = Object.hasOwn(practiceTargets, shipParams.get('practiceTarget'))
+  ? shipParams.get('practiceTarget')
+  : 'droid';
+const arenaMode = shipParams.get('arena') === '1' || practiceMode;
+const arenaExpedition = shipParams.get('expedition') === '1' && !practiceMode;
+const arenaEncounter = arenaModifier(arenaExpedition ? 'standard' : shipParams.get('modifier'));
 if (arenaMode) document.body.classList.add('arena-mode');
 const arenaMission = () => ({
   mode: 'elimination',
@@ -1179,6 +1192,7 @@ function boot({
     return false;
   }
   function releaseActor(unit) {
+    unit.friendlyTag?.dispose();
     unit.arenaGiant?.dispose();
     unit.artDisposed = true;
     unit.authoredArt?.release();
@@ -1395,7 +1409,12 @@ function boot({
       $('mission-title').textContent = 'Arena · endless survival';
       $('mission-copy').textContent =
         'Survive troops, rivals and Kaiju. Choose one of six run upgrades after each wave. Esc pauses. Story saves and credits are separate.';
-      $('deploy').textContent = `Enter Arena as ${profile.name} →`;
+      if (practiceMode) {
+        $('mission-title').textContent = 'Combat practice';
+        $('mission-copy').textContent =
+          'A safe simulator with repeat targets and live combat diagnostics. No campaign or Arena records change.';
+      }
+      $('deploy').textContent = `${practiceMode ? 'Practise' : 'Enter Arena'} as ${profile.name} →`;
       if (arenaRun) arenaRun.reapply();
     }
   }
@@ -1927,6 +1946,7 @@ function boot({
     }
     commandos.reset(hero === 'commandos');
     if (arenaRun) arenaRun.reset();
+    worldDiscoveries.reset(currentPlanet.id, layout, !arenaMode && !bossBattle && !tutorialLesson);
     update(0);
   }
   function requestPointer() {
@@ -1973,7 +1993,7 @@ function boot({
       return;
     }
     moments.skip();
-    if (won && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
+    if (won && !arenaMode && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
       try {
         const record = JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}');
         record[`${currentPlanet.id}:${hero}`] = {
@@ -2016,6 +2036,8 @@ function boot({
     mouseDown = aiming = false;
     document.exitPointerLock?.();
     renderBattleDebrief($('battle-debrief'), {
+      practice: practiceMode,
+      arena: arenaRun?.summary(),
       stats: combatStats,
       elapsed,
       kills,
@@ -2135,14 +2157,21 @@ function boot({
       $('choose').textContent = 'Back to ship';
     }
     if (arenaMode) {
-      $('result-label').textContent = 'ARENA / RUN COMPLETE';
-      $('result-title').textContent = `${arenaRun.cleared} waves cleared`;
-      $('result-copy').textContent =
-        `${reason} Your best run is saved. This run's upgrades reset on retry; story progress is unchanged.`;
-      $('retry').textContent = 'New Arena run →';
+      $('result-label').textContent = practiceMode
+        ? 'PRACTICE COMPLETE'
+        : arenaExpedition
+          ? 'EXPEDITION / ' + (won ? 'COMPLETE' : 'ENDED')
+          : 'ARENA / RUN COMPLETE';
+      $('result-title').textContent = practiceMode
+        ? 'Drill ended.'
+        : `${arenaRun.cleared} waves cleared`;
+      $('result-copy').textContent = practiceMode
+        ? 'Practice ended. No story or Arena records were changed.'
+        : `${reason} Your best run is saved. This run's upgrades reset on retry; story progress is unchanged.`;
+      $('retry').textContent = practiceMode ? 'Repeat drill →' : 'New Arena run →';
       $('choose').textContent = 'Change hero / setup';
     }
-    if (won && !tutorialLesson) {
+    if (won && !tutorialLesson && !arenaMode) {
       squadOperation.celebrate();
       keys.clear();
       $('result').hidden = true;
@@ -2212,8 +2241,12 @@ function boot({
     location.href = tutorialURL(tutorialIndex + 1);
   };
   $('choose').onclick = () => {
+    if (practiceMode) {
+      location.href = `practice.html?hero=${hero}`;
+      return;
+    }
     if (arenaMode) {
-      location.href = arenaSetupURL(hero, currentPlanet.id, difficulty.id, true);
+      location.href = arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id);
       return;
     }
     if (bossBattle) {
@@ -2306,6 +2339,15 @@ function boot({
   function meleeEquipped() {
     return (profile.force || profile.melee) && !(hero === 'vizsla' && actor.blasterMode);
   }
+  const worldDiscoveries = createWorldDiscoveries(scene, {
+    pause: $('pause-panel'),
+    floor: (x, z) => terrain.floorAt(x, z, 0.75),
+    blocked: (x, z, y) => blocked(x, z, 1, y, 2),
+    assertSession: assertPlayerSession,
+    notice: combatNotice,
+    sound: () => combatSound.play('order'),
+  });
+  addEventListener('pagehide', () => worldDiscoveries.dispose(), { once: true });
   const medicalPacks = createStoryMedicalPacks(scene, {
     enabled: () => isStoryRequest && !tutorialLesson && !bossBattle && !foundry.enabled,
     spawn: () => layout.spawn,
@@ -2328,7 +2370,14 @@ function boot({
     const destination = findUnstuckPosition(origin, {
       history: safeTrail,
       floor: (x, z) => terrain.floorAt(x, z, 0.65),
-      blocked: (x, z, y) => blocked(x, z, 0.75, y, playerHeight()),
+      blocked: (x, z, y) =>
+        blocked(x, z, 0.75, y, playerHeight()) ||
+        enemies.some(
+          (e) =>
+            !e.dead &&
+            Math.hypot(e.root.position.x - x, e.root.position.z - z) <
+              (e.arenaGiant ? e.arenaGiant.radius * 0.65 + 0.8 : 1.5)
+        ),
       clear: (a, b) => {
         const distance = Math.hypot(b.x - a.x, b.z - a.z);
         for (let i = 1; i <= Math.ceil(distance / 0.25); i++) {
@@ -2336,7 +2385,8 @@ function boot({
             x = a.x + (b.x - a.x) * t,
             z = a.z + (b.z - a.z) * t,
             y = a.y + (b.y - a.y) * t;
-          if (terrain.floorAt(x, z, 0.5) === null) return false;
+          const supported = terrain.floorAt(x, z, 0.5);
+          if (supported === null || Math.abs(supported - y) > 0.65) return false;
           if (
             obstacles.some(
               (o) =>
@@ -2577,6 +2627,8 @@ function boot({
     effects.push({ mesh: object, life, max: life, size });
   }
   const soundCaptions = createSoundCaptions();
+  const offscreenThreats = createOffscreenThreats();
+  const arenaAttackSchedule = createArenaAttackSchedule();
   const damageFeedback = createDamageFeedback();
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
   const commandos = createCommandoSquad(scene, {
@@ -2613,7 +2665,8 @@ function boot({
       jumps = 1;
     },
     supportDuration: () => 5 + (arenaRun?.bonuses.supportTime || 0),
-    recentlyHurt: () => regenDelay > 0,
+    maxHealth: () => maxHp,
+    recentlyHurt: () => regenDelay > Math.max(0, regenerationDelay - 2),
     regrowSound: () => combatSound.play('regrow'),
     aimedShot: (targets) => {
       if (signatureEvent) {
@@ -2683,7 +2736,16 @@ function boot({
     gunfire: (origin) => ambient.gunfire(origin),
   });
   const arenaRun = arenaMode
-    ? createSurvivalArena({
+    ? (practiceMode ? createCombatPractice : createSurvivalArena)({
+        expedition: arenaExpedition,
+        complete: () => finish(true, 'Expedition complete. Gorog and its escort defeated.'),
+        practice: { target: practiceTarget, live: practiceLive },
+        practicePoint: () =>
+          freeArrival(actor.root.position.clone().add(new THREE.Vector3(0, 0, -9))),
+        stats: () => combatStats,
+        resetStats: () => {
+          combatStats = { shots: 0, hits: 0, parries: 0, damageTaken: 0 };
+        },
         family: () =>
           ['echo', 'commandos'].includes(hero)
             ? 'support'
@@ -2701,7 +2763,7 @@ function boot({
               !(perk.id === 'supportPlating' && hero === 'echo') &&
               !(perk.id === 'supportTime' && hero === 'commandos')
             );
-          if (['reload', 'steady'].includes(perk.id))
+          if (['reload', 'steady', 'killreload'].includes(perk.id))
             return (
               hero === 'vizsla' ||
               (!base.force && !base.melee && !['ichor', 'lightning'].includes(base.weapon))
@@ -2731,10 +2793,13 @@ function boot({
         time: () => elapsed,
         kills: () => kills,
         assertSession: assertPlayerSession,
-        key: () => `${hero}:${currentPlanet.id}:${difficulty.id}`,
+        modifier: () => arenaEncounter.id,
+        key: () =>
+          arenaRecordKey(hero, currentPlanet.id, difficulty.id, arenaEncounter.id, arenaExpedition),
         living: () => enemies.filter((e) => !e.dead),
         notice: combatNotice,
         clearRound: () => {
+          arenaAttackSchedule.reset();
           clearTransient();
           relays.forEach((r) => (r.group.visible = false));
           uplink.visible = false;
@@ -2772,6 +2837,12 @@ function boot({
           commandos.setTraining(b.supportHealth, b.supportDamage);
           $('health').max = maxHp;
           renderHeroLoadout($('pause-ability'), hero, { blasterMode: actor.blasterMode });
+        },
+        reload: () => {
+          ammo = profile.magazine || 24;
+          reload = 0;
+          combatSound.play('reload');
+          combatNotice('SALVAGED MAGAZINE · RELOADED');
         },
         suspend: () => {
           combatSound.play('order');
@@ -2854,20 +2925,33 @@ function boot({
         },
       })
     : null;
+  if (practiceMode) {
+    const reset = document.createElement('button');
+    reset.textContent = 'Reset practice drill';
+    reset.onclick = () => arenaRun.reset();
+    $('pause-panel').append(reset);
+  }
   if (arenaMode) {
     const setupLink = document.createElement('a');
-    setupLink.href = arenaSetupURL(hero, currentPlanet.id, difficulty.id, true);
-    setupLink.textContent = 'Change hero / Arena setup';
+    setupLink.href = practiceMode
+      ? `practice.html?hero=${hero}`
+      : arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id);
+    setupLink.textContent = practiceMode ? 'Change practice drill' : 'Change hero / Arena setup';
     setupLink.className = 'secondary';
     $('pause-panel').append(setupLink);
     $('mission-title').textContent = 'Arena · endless survival';
     $('mission-copy').textContent =
-      'Survive increasingly varied waves. Choose one of six upgrades between rounds. Rivals arrive from wave 4; Kaiju from wave 6. Your story saves and credits are separate.';
+      `Survive varied waves and choose one upgrade between rounds. ${arenaEncounter.text} Your story saves and credits are separate.`;
     for (const id of ['planet-select', 'resume-checkpoint']) {
       const el = $(id);
       if (el) el.hidden = true;
     }
-    $('deploy').textContent = `Enter Arena as ${profile.name} →`;
+    if (practiceMode) {
+      $('mission-title').textContent = 'Combat practice';
+      $('mission-copy').textContent =
+        'A safe simulator with repeat targets and live combat diagnostics. No campaign or Arena records change.';
+    }
+    $('deploy').textContent = `${practiceMode ? 'Practise' : 'Enter Arena'} as ${profile.name} →`;
   }
   function damageEnemy(enemy, amount, options = {}) {
     if (enemy.dead) return;
@@ -2876,6 +2960,7 @@ function boot({
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
       saber.chipGuard(enemy, amount * 0.6);
     amount *= difficulty.damage * shipBonuses.damage * (powerBoost > 0 ? 1.35 : 1);
+    amount = capBossPowerDamage(enemy, amount, options.power);
     combatStats.hits++;
     enemyTactics.hit(enemy);
     if (
@@ -2930,10 +3015,11 @@ function boot({
       damageFeedback.show('protected');
     }
     if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000) {
-      amount *= 0.15;
+      amount *= whirlingDefenceMitigation;
       damageFeedback.show('protected');
     }
     combatSound.play(options.blocked ? 'guard' : 'enemy-hit');
+    arenaRun?.recordHit(enemy, amount);
     enemy.hp -= amount;
     if (
       !enemy.objectiveBoss &&
@@ -2962,6 +3048,7 @@ function boot({
       enemy.deathTime = 1.4;
       kills++;
       if (arenaRun) {
+        arenaRun.defeated();
         energy = Math.min(100, energy + arenaRun.bonuses.siphon);
         hp = Math.min(maxHp, hp + arenaRun.bonuses.vitality);
       }
@@ -2990,8 +3077,8 @@ function boot({
     }
     if (hero === 'tarfful' && roarTime > 0 && !bypassGuard) amount *= 0.6;
     if (grievousDefense > 0) {
-      combatNotice('WHIRLING DEFENSE · INVULNERABLE');
-      return 'absorbed';
+      combatNotice('WHIRLING DEFENCE · HEAVILY PROTECTED');
+      amount *= whirlingDefenceMitigation;
     }
     if (
       !bypassGuard &&
@@ -3077,7 +3164,8 @@ function boot({
       (fieldWard > 0 && fieldPosition && actor.root.position.distanceTo(fieldPosition) < 4.5
         ? 0.3
         : 1);
-    combatStats.damageTaken += amount;
+    amount = arenaRun?.safeguard(amount, hp) ?? amount;
+    combatStats.damageTaken += Math.min(Math.max(0, hp), amount);
     voices.damage(Math.min(Math.max(0, hp), amount), maxHp);
     if (amount > 0) combatSound.play('hit');
     hp -= amount;
@@ -3645,14 +3733,21 @@ function boot({
       actor.weapon.visible = true;
       let hits = 0;
       for (const enemy of enemies)
-        if (!enemy.dead && enemy.root.position.distanceTo(origin) < 8) {
+        if (
+          !enemy.dead &&
+          enemy.root.position.distanceTo(origin) < 8 &&
+          clearDamageLine(
+            origin.clone().add(new THREE.Vector3(0, 1.2, 0)),
+            enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0))
+          )
+        ) {
           enemy.shield = 0;
-          damageEnemy(enemy, bossBattle ? enemy.maxHp * 0.34 : 1000000);
+          damageEnemy(enemy, 1000000, { power: 'sidious' });
           hits++;
         }
       pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#ff6470', 8);
       combatNotice(
-        bossBattle ? 'SITH WHIRLWIND · BOSS DAMAGED' : `SITH WHIRLWIND · ${hits} HOSTILES DEFEATED`
+        bossBattle ? 'SITH WHIRLWIND · BOSS DAMAGED' : `SITH WHIRLWIND · ${hits} TARGETS HIT`
       );
       return;
     }
@@ -3940,6 +4035,7 @@ function boot({
     };
   }
   function updateEnemies(dt) {
+    if (arenaRun) arenaAttackSchedule.update(enemies, dt);
     coordination.update(enemies, actor.root.position, time);
     for (const enemy of [...enemies]) {
       if (enemy.supportLife != null && !enemy.dead) {
@@ -3954,6 +4050,11 @@ function boot({
       if (enemy.retired) continue;
       if (enemy.arenaGiant) {
         enemy.arenaGiant.update(enemy, dt);
+        continue;
+      }
+      if (practiceMode && !practiceLive && !enemy.dead) {
+        enemy.cooldown = 10;
+        enemy.castTime = enemy.meleeWindup = 0;
         continue;
       }
       stepAnimationFeedback(enemy, dt);
@@ -4676,8 +4777,12 @@ function boot({
     }
     if (arenaRun) {
       arenaRun.update(dt);
-      $('objective').textContent = `Arena · wave ${arenaRun.wave}`;
-      $('status').textContent = 'Defeat every hostile. Choose an upgrade between waves.';
+      $('objective').textContent = practiceMode
+        ? 'Combat practice'
+        : `Arena · wave ${arenaRun.wave}`;
+      $('status').textContent = practiceMode
+        ? 'Try attacks, guard and abilities. Esc resets the drill.'
+        : 'Defeat every hostile. Choose an upgrade between waves.';
       return;
     }
     if (bossBattle) {
@@ -5340,6 +5445,7 @@ function boot({
     const squadPrompt = squad.update(dt, enemies, working, time);
     if (!arenaMode) ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
     aftermath.update(dt);
+    worldDiscoveries.update(dt, actor.root.position, state === 'playing' && !working);
     updateEnemyReadability(enemies, time);
     if (!arenaMode)
       reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
@@ -5554,7 +5660,7 @@ function boot({
       .join(' · ');
     $('combat-state').textContent = !meleeEquipped()
       ? `${reload > 0 ? 'RELOADING…' : `${ammo} / ${hero === 'crosshair' ? 5 : 24} · R reload`}  /  ${ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
-      : `${grievousDefense > 0 ? `INVULNERABLE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? (hasGuardSaber(hero) ? 'LIGHTNING READY · RIGHT CLICK SABER GUARD' : 'SABER READY') : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
+      : `${grievousDefense > 0 ? `WHIRLING DEFENCE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? (hasGuardSaber(hero) ? 'LIGHTNING READY · RIGHT CLICK SABER GUARD' : 'SABER READY') : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
     if (hero === 'vizsla')
       $('combat-state').textContent =
         `${actor.blasterMode ? 'BLASTER' : 'DARKSABER'} · ${$('combat-state').textContent}`;
@@ -5989,6 +6095,19 @@ function boot({
       state === 'playing',
       actor.root.position,
       camera.getWorldDirection(new THREE.Vector3())
+    );
+    offscreenThreats.update(
+      state === 'playing',
+      actor.root.position,
+      camera,
+      enemies
+        .filter(
+          (e) => !e.dead && (e.castTime > 0 || e.meleeWindup > 0 || e.arenaGiant?.state.attack)
+        )
+        .map((e) => ({
+          position: e.root.position,
+          name: heroes[e.duelHero]?.name || e.name || 'Enemy',
+        }))
     );
     damageFeedback.update(dt, state === 'playing');
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');

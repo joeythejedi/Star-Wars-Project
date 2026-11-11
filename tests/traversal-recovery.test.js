@@ -182,3 +182,11 @@ test('medical cache highlights stay local and disappear after collection without
   packs.restore(saved);
   assert.equal(group.children[0].visible, false);
 });
+
+test('unstuck refuses high ledge exits and clear endpoints separated by a wall', () => {
+  const p={x:0,z:0,y:0};
+  const api={history:[{x:3,z:0}],floor:(x,z)=> x===3&&z===0 ? 0 : 4,blocked:()=>false,clear:()=>true};
+  assert.equal(findUnstuckPosition(p,api),null);
+  const blockedExits={...api,floor:()=>0,clear:(a)=>a.x===0&&a.z===0};
+  assert.equal(findUnstuckPosition(p,blockedExits),null);
+});

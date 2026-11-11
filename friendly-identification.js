@@ -21,6 +21,12 @@ export function identifyFriendly(unit, name = unit.name || 'Friendly') {
   let previous = '';
   const tag = {
     sprite,
+    dispose() {
+      texture.dispose();
+      material.dispose();
+      sprite.removeFromParent();
+      unit.friendlyTag = null;
+    },
     update(position) {
       const text = (unit.down ? 'REVIVE · ' : 'ALLY · ') + name;
       if (text !== previous) {

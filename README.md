@@ -2,15 +2,17 @@
 
 A laptop-first Star Wars action game centred on the Clone Wars, with forty-four heroes, 176 main story missions and 56 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
+[Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md)
+
 ## Arena survival
 
-Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of eight dedicated stadiums, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of up to six capped run upgrades between rounds. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
+Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of eight dedicated stadiums, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of up to six capped run upgrades between rounds. Optional encounter rules and a six-wave expedition ending with Gorog are also available. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
 
 Audio, graphics and combat-effects controls are now inside the pause menu. Talzin channels weak green lightning with right click and floats after her second jump; Plo Koon uses yellow Force Judgment, and Echo calls the Bad Batch for five seconds.
 
 ## Character preparations and victory dances
 
-All forty-four characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all eighty routines](docs/character-performances.md).
+All forty-four characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all eighty-eight routines](docs/character-performances.md).
 
 ## Boss Battle aboard both ships
 
@@ -130,7 +132,7 @@ WASD moves; hold Shift to sprint with smooth acceleration. Aiming, attacking, re
 
 - **Plo Koon:** blue saber, placed Force shelter, a four-mission Wolfpack story and fixed Cato Neimoidia ending. His 2D rally heals nearby allies; shelter extension supports patient rescue play.
 - **Anakin:** powerful blue saber; 3D E pulls enemies into saber range.
-- **Grievous:** four sabers, six seconds of invulnerable whirling defense, one jump and a four-mission Separatist story ending at Utapau.
+- **Grievous:** four sabers, a strongly protective whirling defense, one jump and a four-mission Separatist story ending at Utapau.
 - **Obi-Wan:** defensive saber style and a 13-metre Force push.
 - **Ahsoka:** paired green sabers and an acrobatic crossing.
 - **Rex:** aimed blaster fire and grenades; helmet filtration reduces gas damage.

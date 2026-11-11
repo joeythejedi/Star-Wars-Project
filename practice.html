@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Combat practice · Outer Rim</title>
+    <link rel="stylesheet" href="arena-menu.css" />
+  </head>
+  <body>
+    <main>
+      <a href="hero-guide.html">← Hero field guide</a>
+      <p class="eyebrow">SAFE SIMULATOR / NO STORY CONSEQUENCES</p>
+      <h1>Combat practice</h1>
+      <p>
+        Test your own weapons and ability against a passive target, or practise blocks against a
+        reactive opponent. You cannot be defeated. Targets return after defeat; Esc resets the
+        drill.
+      </p>
+      <form id="practice-config">
+        <label>Hero<select id="hero"></select></label>
+        <article id="hero-preview"></article>
+        <label
+          >Target<select id="target">
+            <option value="droid">Training droid</option>
+            <option value="shield">Shielded droideka</option>
+            <option value="rival">Saber rival · Maul</option>
+          </select></label
+        ><label
+          >Target behaviour<select id="behaviour">
+            <option value="passive">Passive · test attacks</option>
+            <option value="reactive">Reactive · practise defence</option>
+          </select></label
+        ><button class="primary">Start practice →</button>
+      </form>
+    </main>
+    <script type="module" src="practice-menu.js"></script>
+  </body>
+</html>

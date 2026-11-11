@@ -40,9 +40,16 @@ export function findUnstuckPosition(origin, api) {
           [-1, 0],
           [0, 1],
           [0, -1],
-        ].filter(
-          ([x, z]) => api.floor(p.x + x, p.z + z) !== null && !api.blocked(p.x + x, p.z + z, y)
-        ).length < 2
+        ].filter(([x, z]) => {
+          const exit = { x: p.x + x, z: p.z + z };
+          const floor = api.floor(exit.x, exit.z);
+          return (
+            floor !== null &&
+            Math.abs(floor - y) <= 0.6 &&
+            !api.blocked(exit.x, exit.z, floor) &&
+            api.clear({ ...p, y }, { ...exit, y: floor })
+          );
+        }).length < 2
       )
         return false;
       // Never pass through a solid barrier on the route to the candidate.

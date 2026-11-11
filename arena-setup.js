@@ -1,3 +1,4 @@
+import { arenaModifier } from './arena-modifiers.js';
 import { heroes } from './frontlines-heroes.js';
 import { arenaMaps } from './survival-arena-rules.js';
 import { battleDifficulties } from './frontlines-difficulty.js';
@@ -5,6 +6,7 @@ export const arenaSetupKey = 'outer-rim-arena-setup-v1';
 export function arenaSetup(value = {}) {
   const valid = (s, allowed, fallback) => (allowed.includes(s) ? s : fallback);
   return {
+    modifier: arenaModifier(value.modifier).id,
     hero: valid(value.hero, ['random', ...Object.keys(heroes)], 'random'),
     map: valid(value.map, ['random', ...arenaMaps.map(([id]) => id)], 'random'),
     difficulty: valid(
@@ -21,14 +23,16 @@ export function readArenaSetup(storage, query = new URLSearchParams()) {
   } catch {}
   return arenaSetup({
     ...saved,
-    ...Object.fromEntries([...query].filter(([k]) => ['hero', 'map', 'difficulty'].includes(k))),
+    ...Object.fromEntries(
+      [...query].filter(([k]) => ['hero', 'map', 'difficulty', 'modifier'].includes(k))
+    ),
   });
 }
-export function arenaSetupURL(hero, map, difficulty, focus = false) {
+export function arenaSetupURL(hero, map, difficulty, focus = false, modifier = 'standard') {
   return (
     'arena.html?' +
     new URLSearchParams({
-      ...arenaSetup({ hero, map, difficulty }),
+      ...arenaSetup({ hero, map, difficulty, modifier }),
       ...(focus ? { focus: 'hero' } : {}),
     })
   );

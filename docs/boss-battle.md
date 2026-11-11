@@ -12,7 +12,7 @@ Choose a single round, best of three or best of five. Each round begins with a t
 4. **Fast follow-ups.** Results offer a rematch with the same resolved configuration, a fighter swap and a return to the ship's setup with the previous choices retained. The pause menu also links to setup.
 5. **Separate records.** Completed matches record wins, losses and fastest winning combat time for each fighter/opponent/map/difficulty/match-length combination. Round countdowns and pauses do not inflate combat time. Up to 200 recent matchup records travel with the existing player-slot snapshot. Storage failures leave the match playable and explain that the record was not saved.
 
-Story, fleet, individual chronicles, permanent casualties, checkpoints, rewards and the ordinary simulator completion record are unchanged by a duel. Abandoned/reloaded matches award no result and begin fresh. Other tabs cannot save records into another active player's slot. Sidious's crowd-clearing whirlwind deals a bounded 34% of boss base health before difficulty scaling here; its ordinary operation behavior is unchanged.
+Story, fleet, individual chronicles, permanent casualties, checkpoints, rewards and the ordinary simulator completion record are unchanged by a duel. Abandoned/reloaded matches award no result and begin fresh. Other tabs cannot save records into another active player's slot. Sidious’s whirlwind is capped against bosses, rivals and Arena giants after damage amplification, and solid cover blocks the cast. Grievous’s spin strongly resists damage in every 3D mode while allowing chip damage. Sustained healing uses comparable proportions of maximum health across modes; Bossk and Plagueis retain their slow delayed regeneration.
 
 ## Code ownership
 

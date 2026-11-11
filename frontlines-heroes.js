@@ -27,7 +27,7 @@ export const heroes = {
     cost: 60,
     cooldown: 20,
     abilityDescription:
-      'Left click: 32 m lightning. Right click: lightsaber guard and parry. E: spin a hidden red lightsaber and defeat every hostile within 8 m. Costs 60 energy; 20-second cooldown. Non-hostile bystanders are spared.',
+      'Left click casts lightning. Right click guards with a lightsaber. E clears nearby troops with a deadly whirlwind; bosses resist it and cover blocks it.',
     style: 'LONG-RANGE LIGHTNING / SITH WHIRLWIND',
   },
   grievous: {
@@ -44,7 +44,7 @@ export const heroes = {
     cost: 45,
     cooldown: 18,
     abilityDescription:
-      'E: six seconds of complete invulnerability to attacks while spinning four sabers. Nearby enemies take 24 base damage per second. Costs 45 energy; 18-second cooldown. One jump only; falling remains fatal.',
+      'E: Spin four sabers to resist most attack damage and shred nearby enemies. One jump only; falling remains dangerous.',
     style: 'FOUR SABERS / INVULNERABLE DEFENSE',
   },
   plo: {

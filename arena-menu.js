@@ -1,3 +1,4 @@
+import { arenaModifiers, arenaModifier, arenaRecordKey } from './arena-modifiers.js';
 import { readArenaSetup, arenaSetupKey } from './arena-setup.js';
 import { renderHeroLoadout } from './hero-loadout.js';
 import { installGamepad } from './gamepad-controls.js';
@@ -21,6 +22,9 @@ $('map').innerHTML =
 $('difficulty').innerHTML = battleDifficulties
   .map((d) => `<option value="${d.id}" ${d.id === 'medium' ? 'selected' : ''}>${d.name}</option>`)
   .join('');
+$('modifier').innerHTML = arenaModifiers
+  .map((m) => `<option value="${m.id}">${m.name}</option>`)
+  .join('');
 const setup = (() => {
   const query = new URLSearchParams(location.search);
   try {
@@ -29,7 +33,7 @@ const setup = (() => {
     return readArenaSetup(null, query);
   }
 })();
-for (const key of ['hero', 'map', 'difficulty']) $(key).value = setup[key];
+for (const key of ['hero', 'map', 'difficulty', 'modifier']) $(key).value = setup[key];
 function refresh() {
   const hero = heroes[$('hero').value];
   $('hero-preview').replaceChildren();
@@ -50,19 +54,24 @@ function refresh() {
   try {
     records = JSON.parse(localStorage.getItem('outer-rim-arena-records-v1') || '{}');
   } catch {}
-  const best = records[`${$('hero').value}:${$('map').value}:${$('difficulty').value}`];
+  $('expedition').disabled = $('modifier').value !== 'standard';
+  $('modifier-copy').textContent = arenaModifier($('modifier').value).text;
+  const best =
+    records[
+      arenaRecordKey($('hero').value, $('map').value, $('difficulty').value, $('modifier').value)
+    ];
   $('record').textContent = best
     ? `Personal best: ${best.waves} waves cleared · ${best.kills} enemies defeated`
     : 'Build a run. Set a new personal best.';
 }
-for (const id of ['hero', 'map', 'difficulty'])
+for (const id of ['hero', 'map', 'difficulty', 'modifier'])
   $(id).onchange = () => {
     try {
       assertPlayerSession();
       localStorage.setItem(
         arenaSetupKey,
         JSON.stringify(
-          Object.fromEntries(['hero', 'map', 'difficulty'].map((k) => [k, $(k).value]))
+          Object.fromEntries(['hero', 'map', 'difficulty', 'modifier'].map((k) => [k, $(k).value]))
         )
       );
     } catch {}
@@ -73,7 +82,7 @@ $('arena-config').onsubmit = (e) => {
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const hero = $('hero').value === 'random' ? pick(Object.keys(heroes)) : $('hero').value,
     map = $('map').value === 'random' ? pick(arenaMaps)[0] : $('map').value;
-  location.href = `geonosis.html?${new URLSearchParams({ arena: '1', hero, planet: map, combatDifficulty: $('difficulty').value })}`;
+  location.href = `geonosis.html?${new URLSearchParams({ arena: '1', hero, planet: map, combatDifficulty: $('difficulty').value, modifier: $('modifier').value, ...(e.submitter?.value === 'expedition' ? { expedition: '1' } : {}) })}`;
 };
 refresh();
 if (new URLSearchParams(location.search).get('focus') === 'hero') $('hero').focus();

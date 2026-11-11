@@ -1,3 +1,4 @@
+import { arenaReportRows } from './arena-report.js';
 import { summarizeSquad } from './battle-debrief-summary.js';
 
 export function renderBattleDebrief(root, battle) {
@@ -5,7 +6,11 @@ export function renderBattleDebrief(root, battle) {
   root.replaceChildren();
   root.className = 'debrief';
   const title = document.createElement('h3');
-  title.textContent = 'Field report';
+  title.textContent = battle.practice
+    ? 'Practice report'
+    : battle.arena
+      ? 'Arena run report'
+      : 'Field report';
   const table = document.createElement('dl');
   const accuracy = stats.shots
     ? `${Math.round(Math.min(1, (stats.blasterHits || 0) / stats.shots) * 100)}%`
@@ -13,7 +18,7 @@ export function renderBattleDebrief(root, battle) {
   for (const [name, value] of [
     ['Mission time', `${Math.floor(elapsed / 60)}m ${Math.floor(elapsed % 60)}s`],
     ['Hostiles neutralised', kills],
-    ['Objectives secured', objectives],
+    ...(battle.arena ? arenaReportRows(battle.arena) : [['Objectives secured', objectives]]),
     ...(battle.support
       ? [
           [
@@ -39,7 +44,13 @@ export function renderBattleDebrief(root, battle) {
   if (stats.parries >= 3) commendations.push('Parry specialist');
   if (stats.precisionHits >= 3) commendations.push('Precision shooter');
   root.append(title, table);
-  if (battle.consequences?.length) {
+  if (battle.arena) {
+    const build = document.createElement('p');
+    build.className = 'arena-build-report';
+    build.textContent = `Final build: ${battle.arena.build.join(' · ') || 'No upgrades collected'}`;
+    root.append(build);
+  }
+  if (!battle.arena && battle.consequences?.length) {
     const consequences = document.createElement('ul');
     consequences.className = 'debrief-consequences';
     for (const text of battle.consequences) {

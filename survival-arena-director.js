@@ -1,3 +1,6 @@
+import { expeditionWave, expeditionStages } from './arena-expedition.js';
+import { modifyArenaWave } from './arena-modifiers.js';
+import { createArenaReport } from './arena-report.js';
 import {
   arenaWave,
   arenaOffers,
@@ -18,7 +21,11 @@ export function createSurvivalArena(api) {
     offered = [],
     shield = 0,
     counterTime = 0,
-    finished = false;
+    finished = false,
+    safeguardUsed = false,
+    salvageKills = 0,
+    hudClock = 0;
+  let report = createArenaReport();
   const status = document.createElement('section');
   status.className = 'arena-run';
   status.hidden = true;
@@ -45,10 +52,14 @@ export function createSurvivalArena(api) {
   }
   function next() {
     wave++;
+    safeguardUsed = false;
+    salvageKills = 0;
     clock = 0;
     spawnClock = 0;
     phase = 'countdown';
-    plan = arenaWave(wave, api.rosters);
+    plan = api.expedition
+      ? expeditionWave(wave, api.rosters)
+      : modifyArenaWave(arenaWave(wave, api.rosters), api.modifier?.(), api.rosters);
     queue = [...plan.members];
     arrivals = [];
     shield = arenaBonuses(stacks).shield;
@@ -70,6 +81,10 @@ export function createSurvivalArena(api) {
     cleared = wave;
     phase = 'upgrade';
     save();
+    if (api.expedition && wave === expeditionStages.length) {
+      api.complete();
+      return;
+    }
     api.recover(18 + arenaBonuses(stacks).between, 25);
     api.suspend();
     offered = arenaOffers(stacks, Math.random, api.allowed, api.family?.());
@@ -110,7 +125,9 @@ export function createSurvivalArena(api) {
       dialog.close();
       wave = cleared = 0;
       stacks = {};
+      report = createArenaReport();
       counterTime = 0;
+      hudClock = 1;
       finished = false;
       api.apply(arenaBonuses(), arenaBonuses(), 'reset');
       next();
@@ -141,9 +158,12 @@ export function createSurvivalArena(api) {
         }
         if (!queue.length && !arrivals.length && !api.living().length) upgrade();
       }
+      hudClock += dt;
+      if (hudClock < 0.1) return;
+      hudClock = 0;
       status.replaceChildren();
       const heading = document.createElement('h2');
-      heading.textContent = `ARENA · WAVE ${wave} · ${phase === 'countdown' ? `STARTS IN ${Math.ceil(3 - clock)}` : plan.label}`;
+      heading.textContent = `${api.expedition ? 'EXPEDITION' : 'ARENA'} · WAVE ${wave}${api.expedition ? ' / ' + expeditionStages.length : ''} · ${phase === 'countdown' ? `STARTS IN ${Math.ceil(3 - clock)}` : plan.label}`;
       const detail = document.createElement('p');
       detail.textContent = `${api.living().length} active · ${queue.length + arrivals.length} incoming · ${cleared} cleared · Esc to pause`;
       const tactics = document.createElement('p');
@@ -166,6 +186,23 @@ export function createSurvivalArena(api) {
         bar.setAttribute('aria-label', line.textContent + ' health');
         status.append(line, bar);
       }
+    },
+    safeguard(amount, hp) {
+      if (arenaBonuses(stacks).laststand && !safeguardUsed && amount >= hp && hp > 1) {
+        safeguardUsed = true;
+        api.notice('EMERGENCY SAFEGUARD · FIND COVER');
+        return hp - 1;
+      }
+      return amount;
+    },
+    defeated() {
+      if (arenaBonuses(stacks).killreload && ++salvageKills % 3 === 0) api.reload();
+    },
+    recordHit(enemy, amount) {
+      report.hit(enemy, amount);
+    },
+    summary() {
+      return report.snapshot({ wave, cleared, stacks });
     },
     reapply() {
       api.apply(arenaBonuses(stacks), arenaBonuses(stacks), 'refresh');

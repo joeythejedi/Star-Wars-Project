@@ -1,3 +1,4 @@
+import { recoveryRate } from './hero-balance.js';
 import { kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 import { syncAbilityFeedback, recordAbilityOutcome } from './hero-ability-feedback.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
@@ -193,7 +194,11 @@ function damage(s, a, api) {
   const weak = api.weak(s);
   if (a.damage > 0 && api.exposed(s) && eligible(weak)) {
     trackShot(weak);
-    api.hit(s, 'weak', a.damage || 0);
+    api.hit(
+      s,
+      'weak',
+      a.hero === 'sidious' ? Math.min(a.damage || 0, s.maxPhaseHp * 0.25) : a.damage || 0
+    );
   }
   if (a.kind === 'premonition')
     for (const m of s.minions) if (eligible(m)) m.cooldown = Math.max(m.cooldown, 4);
@@ -247,7 +252,7 @@ export function updateKaijuHero(s, health, dt, input, api) {
   if (a.heal && a.hero !== 'yoda' && (!a.still || !(input.x || input.z)))
     health.hp = Math.min(
       180,
-      health.hp + a.heal * dt * (a.hero === 'durge' && health.quiet < 2 ? 0.17 : 1)
+      health.hp + (a.hero === 'durge' ? recoveryRate('durge', 180, health.quiet < 2) : a.heal) * dt
     );
   if (a.kind === 'support') {
     a.clock += Math.min(dt, Math.max(0, a.remaining + dt));

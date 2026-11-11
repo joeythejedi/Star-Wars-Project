@@ -67,6 +67,20 @@ export const arenaPerks = [
 ];
 arenaPerks.push(
   {
+    id: 'laststand',
+    name: 'Emergency safeguard',
+    text: 'Survive one lethal hit each wave with a sliver of health',
+    cap: 1,
+    family: 'survival',
+  },
+  {
+    id: 'killreload',
+    name: 'Salvaged magazine',
+    text: 'Every third defeat reloads your blaster',
+    cap: 1,
+    family: 'ranged',
+  },
+  {
     id: 'riposte',
     name: 'Counterstroke',
     text: 'Hit harder briefly after a perfect parry',
@@ -130,6 +144,8 @@ export function arenaBonuses(stacks = {}) {
   const n = (id) =>
     Math.min(arenaPerks.find((p) => p.id === id)?.cap || 0, Math.max(0, stacks[id] || 0));
   return {
+    laststand: n('laststand') > 0,
+    killreload: n('killreload') > 0,
     riposte: n('riposte') * 0.1,
     guard: 1 - n('guardfocus') * 0.1,
     steady: n('steady') * 0.2,

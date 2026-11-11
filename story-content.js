@@ -15,7 +15,7 @@ export const sidiousHero = {
   combatStyle: 'lightning',
   special: 'Sith whirlwind',
   specialText:
-    'Long-range lightning. E spins a concealed red lightsaber and defeats every hostile within eight metres.',
+    'Long-range lightning and a deadly close-range saber whirlwind. Bosses resist the whirlwind and solid cover blocks it.',
   specialDamage: 1000,
   lore: 'Sidious hides behind the office of Chancellor Palpatine. His original covert operations lead to his established confrontation with Maul on Mandalore. His lightning reaches 32 metres; a short saber whirlwind clears nearby hostiles. These secret encounters do not publicly expose his identity.',
 };

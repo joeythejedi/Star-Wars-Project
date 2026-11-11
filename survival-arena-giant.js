@@ -27,10 +27,17 @@ export function createArenaGiant(scene, beast, hero, point, api) {
     sounds = createKaijuSoundObserver(audio);
   audio.unlock(); // The shared audio settings observer still controls actual playback.
   const cutaway = installKaijuCutaway(rig.root, api.camera, api.player().position);
+  // A private shadow material prevents the shared renderer depth pass retaining a
+  // removed creature's colour map and uploading it again after texture disposal.
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  rig.root.traverse((o) => {
+    if (o.isMesh) o.customDepthMaterial = depth;
+  });
   let deadTime = 0;
   return {
     rig,
     state,
+    allowAttack: true,
     radius: beast.bodyRadius,
     update(enemy, dt) {
       const player = api.player();
@@ -61,6 +68,7 @@ export function createArenaGiant(scene, beast, hero, point, api) {
         const health = state.team[state.beast.phases[state.phase].role];
         health.hp = 180;
         health.quiet = 0;
+        state.arenaDeferAttack = !this.allowAttack;
         stepKaiju(state, { x: 0, z: 0, guard: player.guard }, dt);
         const damage = 180 - health.hp;
         if (damage > 0) api.harm(damage, rig.root.position);
@@ -81,6 +89,7 @@ export function createArenaGiant(scene, beast, hero, point, api) {
       audio.setActive(active);
     },
     dispose() {
+      depth.dispose();
       audio.dispose();
       pool.dispose();
       hazards.removeFromParent();

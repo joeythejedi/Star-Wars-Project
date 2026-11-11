@@ -10,7 +10,7 @@ The opening waves introduce ordinary infantry. Rivals enter the wave pool from w
 
 Incoming units have a two-second warning. Wave populations are bounded; enemy health and damage have firm ceilings. Rotating repair screens, hunter packs, crossfire teams and medical escorts add tactical variety. Rival and giant arrivals mix into the infantry wave; each wave avoids duplicate rival or giant picks. New waves begin with a short countdown.
 
-After each cleared wave, combat stops and up to six upgrade cards appear. Choose **one** of twenty-two upgrade types. Options include +5% damage, +30 maximum HP, modest armour/speed/energy/cooldown/reload changes, temporary opening shields, finishing damage and recovery supplies. Permanent bonuses have stack caps. Clearing a wave restores a little health and energy, even if the chosen card is not medical.
+After each cleared wave, combat stops and up to six upgrade cards appear. Choose **one** of twenty-four upgrade types. Options include +5% damage, +30 maximum HP, modest armour/speed/energy/cooldown/reload changes, temporary opening shields, finishing damage and recovery supplies. Permanent bonuses have stack caps. Clearing a wave restores a little health and energy, even if the chosen card is not medical.
 
 Upgrades belong to the current run. Defeat/retry starts a fresh build. Best cleared-wave records are saved per hero, map and difficulty in the current player's browser save slot. Reloading does not resume an unfinished Arena run. Arena does not award or spend campaign credits, alter story progress, or record story casualties. Difficulty is selected before a run; changing it requires a new run so records remain comparable.
 
@@ -29,3 +29,15 @@ Pure tests cover escalation, population/stack bounds, records, all arrival route
 247 automated tests passed, including all eight layout arrival routes, capped upgrades, isolated records, character actions and giant contact damage. The syntax, formatting and presentation regression checks passed. Browser fixtures exercised Talzin's secondary/float jump, Plo's forward yellow lightning, Echo's four helpers and five-second expiry, paused settings, ship-to-Arena configuration, sixteen cleared waves with actual upgrade selections, defeat and native retry back to wave one, saved-record reload, and three simultaneous giants across all three attack stages. Progression used controlled enemy defeats; it was not an unaided sixteen-wave balance playthrough. The updated Plo/Echo voice banks also decoded successfully.
 
 Reward cards show their build family and prioritise choices relevant to the current hero. Saber builds can reward parries and improve guard efficiency; blaster builds reward a carefully aimed first round; squad builds strengthen fragile helpers or extend temporary support. These upgrades reset between runs.
+
+The final run report separates troop, hero rival and Kaiju defeats, waves reached/cleared, actual enemy health damage, accuracy, parries and final upgrade stacks. Damage totals exclude overkill. An emergency safeguard prevents one lethal hit per wave, leaving one HP; it does not grant immunity. Salvaged magazine reloads after every third defeat in that wave. Both perks have a single stack and reset on retry.
+
+## Optional encounters and expedition
+
+Standard encounters retain their existing record keys. Rival Patrols puts a champion into each wave from wave two; Beast Country introduces a giant each wave from wave three. These replace a troop slot, retain durability/population caps and keep separate records. Setup remembers the chosen rule.
+
+The **six-wave expedition** uses standard encounter rules: outer patrol, repair convoy, Dooku duel, Rancor, Bossk's hunter screen and a three-stage Gorog finale. Choose one reward after each of the first five encounters. Clearing the sixth wins the expedition; endless Arena remains available. Expedition records are separate from endless records.
+
+## Safe combat practice
+
+Open Combat practice from ship help or a character's Hero field guide card. Choose any hero and a passive or reactive droid, droideka or Maul target. Targets respawn, incoming damage leaves at least one HP, and diagnostics count health damage, shots, parries and damage received. Esc offers a drill reset and return to ship. Practice writes neither Arena records nor campaign outcomes.

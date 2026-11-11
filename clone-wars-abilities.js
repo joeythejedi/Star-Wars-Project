@@ -1,3 +1,4 @@
+import { recoveryRate } from './hero-balance.js';
 import { createReinforcementAbilities } from './clone-wars-reinforcement-abilities.js';
 import { cloneWarsById } from './clone-wars-roster.js';
 
@@ -136,7 +137,8 @@ export function createCloneWarsAbilities(api) {
       if (buff) {
         const active = Math.min(dt, buff.time);
         if (buff.id === 'kiadi') api.energy(7 * active);
-        if (buff.id === 'shaakti' && !moving) api.heal(5 * active);
+        if (buff.id === 'shaakti' && !moving)
+          api.heal((api.maxHealth ? recoveryRate('shaakti', api.maxHealth()) : 5) * active);
         buff.time -= dt;
         if (buff.time <= 0) buff = null;
       }

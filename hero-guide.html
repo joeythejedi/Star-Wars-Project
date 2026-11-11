@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hero field guide · Outer Rim</title>
+    <link rel="stylesheet" href="arena-menu.css" />
+    <link rel="stylesheet" href="hero-guide.css" />
+  </head>
+  <body>
+    <main>
+      <a href="hub.html">← Return to ship</a>
+      <p class="eyebrow">CHARACTERS / CONTROLS / PRACTICE</p>
+      <h1>Hero field guide</h1>
+      <p>
+        Find a character, weapon or ability. Practice and simulations leave your story unchanged.
+      </p>
+      <nav aria-label="Guided training">
+        <a
+          href="geonosis.html?tutorial=0&amp;hero=rex&amp;planet=geonosis&amp;combatDifficulty=easy"
+          >Blaster basics · Rex</a
+        >
+        <a
+          href="geonosis.html?tutorial=1&amp;hero=anakin&amp;planet=kamino&amp;combatDifficulty=easy"
+          >Saber basics · Anakin</a
+        >
+      </nav>
+      <form role="search" id="guide-search">
+        <label
+          >Search heroes<input type="search" id="search" placeholder="Name, weapon, ability…"
+        /></label>
+        <label
+          >Combat style<select id="style">
+            <option value="all">All heroes</option>
+            <option value="saber">Lightsaber guard</option>
+            <option value="ranged">Ranged / magic</option>
+            <option value="support">Squad support</option>
+          </select></label
+        >
+      </form>
+      <p id="count" role="status"></p>
+      <section id="heroes" aria-label="Hero reference"></section>
+      <p id="empty" hidden>No heroes match. Try another name, weapon or ability.</p>
+    </main>
+    <script type="module" src="hero-guide.js"></script>
+  </body>
+</html>

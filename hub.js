@@ -647,6 +647,12 @@ function help() {
       'p',
       'The Republic briefing table starts a linear fleet story that changes playable characters between chapters. The story chooses your leader and mission. Freeplay offers every character and mission without changing the story. Ship transfers, repeat simulations and welcome-home dances do not change established lore.'
     ),
+    button('Combat practice', () => {
+      location.href = 'practice.html';
+    }),
+    button('Hero field guide', () => {
+      location.href = 'hero-guide.html';
+    }),
     button('Find a station', stationDirectory),
     button('Arena setup', arena),
     button('Meet the crew', crewDirectory),

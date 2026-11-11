@@ -18,7 +18,7 @@ export default {
   cost: 45,
   cooldown: 18,
   abilityDescription:
-    'E: centre yourself for six seconds. Regenerate 5 HP per second while stationary; moving pauses the healing. Attacks and guard remain available. Holding F pauses renewal. Costs 45 energy; 18-second cooldown.',
+    'E: centre yourself for six seconds. Recover health while stationary; moving pauses the healing. Attacks and guard remain available. Holding F pauses renewal. Costs 45 energy; 18-second cooldown.',
   world: 'kamino-annex',
   planet: 'Kamino · training annex',
   biome: 'ocean',

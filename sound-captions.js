@@ -31,7 +31,8 @@ export function createSoundCaptions(parent = document.body) {
     lastTime = -99,
     position = null,
     forward = null,
-    enabled = true;
+    enabled = true,
+    rendered = '';
   const settings = () => {
     try {
       enabled =
@@ -67,11 +68,17 @@ export function createSoundCaptions(parent = document.body) {
         queue = queue.filter((q) => q.remaining > 0);
       }
       panel.hidden = !active || !enabled || !queue.length;
+      const lines = queue.map((q) => {
+        const bearing = captionBearing(q.position, position, forward);
+        return `♪ ${q.text}${bearing ? ' · ' + bearing : ''}`;
+      });
+      const signature = lines.join('\n');
+      if (signature === rendered) return;
+      rendered = signature;
       panel.replaceChildren();
-      for (const q of queue) {
-        const line = document.createElement('div'),
-          bearing = captionBearing(q.position, position, forward);
-        line.textContent = `♪ ${q.text}${bearing ? ' · ' + bearing : ''}`;
+      for (const text of lines) {
+        const line = document.createElement('div');
+        line.textContent = text;
         panel.append(line);
       }
     },

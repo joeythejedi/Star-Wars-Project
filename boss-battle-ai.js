@@ -1,3 +1,4 @@
+import { recoveryRate } from './hero-balance.js';
 import { passiveHealing } from './hero-recovery.js';
 import { setVizslaWeapon } from './vizsla-weapons.js';
 import { getBossDifficulty } from './boss-battle-difficulty.js';
@@ -140,7 +141,10 @@ export function stepDuel(enemy, dt, api) {
   if (enemy.dead) return 0;
   if (enemy.regrowTime > 0) {
     enemy.regrowTime = Math.max(0, enemy.regrowTime - dt);
-    enemy.hp = Math.min(enemy.maxHp, enemy.hp + dt * 6);
+    enemy.hp = Math.min(
+      enemy.maxHp,
+      enemy.hp + dt * recoveryRate('durge', enemy.maxHp, (enemy.recoveryQuiet || 0) < 2)
+    );
   }
   enemy.presentationShot = Math.max(0, (enemy.presentationShot || 0) - dt);
   const profile = heroes[enemy.duelHero],

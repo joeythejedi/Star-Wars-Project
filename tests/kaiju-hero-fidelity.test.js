@@ -122,7 +122,7 @@ test('healing, defence, rocket flight, weapon swap and delayed explosives have d
     },
   ];
   stepKaiju(q.s, {}, 0.05);
-  assert.equal(q.s.team.saber.hp, hp);
+  assert(q.s.team.saber.hp < hp && q.s.team.saber.hp > hp - 15);
   q = ready('jango');
   stepKaiju(q.s, { ability: true, jump: true }, 0.05);
   advance(q.s, 10, { jump: true });
