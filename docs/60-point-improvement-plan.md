@@ -44,7 +44,7 @@ Authorized 11 November 2026. Focus: the 3D game. Legacy side missions remain ava
 40. [x] Planet-specific civilian activities
 41. [x] More varied Kaiju victory conditions
 42. [x] Environmental lighting, materials and scale
-43. [ ] Wildlife feeding, nesting, hunting and avoidance
+43. [x] Wildlife feeding, nesting, hunting and avoidance
 44. [ ] Fives and an investigation-focused story
 45. [ ] Bo-Katan and aerial rescue gameplay
 46. [ ] Crosshair and precision encounters
@@ -160,3 +160,7 @@ Checkpoint verification through item 36: **283 automated tests passed**, 339 mod
 - 42 complete: bounded cool silhouette fills and low lava bounce for volcanic worlds, overcast ocean/ice/alien fills shared with Kaiju environments, and rain-washed Kamino deck roughness/reflection. These complement the human-scale workstations and large moving map machinery in 39–40. Native Mustafar/Kamino rendering and navigation review, laptop screenshots and no-extra-shadow-pass rules passed. This is a procedural-environment refinement, not replacement AAA assets.
 
 Checkpoint verification through item 42: **294 automated tests passed**, 346 modules passed syntax checks, formatting/diff checks passed, and the presentation and Arena lifecycle/GPU cleanup browser gates passed locally. Native item-specific scenarios covered scoped fuses/squad links, compatible treatment/retreat, map connectivity/lift travel, local activities/evacuation, capture/extraction and biome rendering. Laptop screenshots were reviewed. The old unbounded Kaiju geometry-test loop was updated to stop at a pending finale rather than assuming every victory follows immediately from damage. Physical controllers, hosted deployment and full unaided campaign balance remain unverified.
+
+- 43 complete: safe food/forage/home cycles, visible nests for nesting species, close-range predator stalking and prey avoidance, all subordinate to threat/evacuation rules. Native Naboo nesting/feeding and Dantooine stalking/prey flight passed; a real primary shot evacuated every visible ambient actor. Geometry, bounded habitat, save-index and behaviour regressions passed. Civilian workplaces now remain after their workers evacuate. No wildlife combat damage or mandatory objectives were added.
+
+Item 43 checkpoint: all **296 automated tests**, 347-module syntax check, formatting and diff checks passed. Its native ecology/evacuation review passed; the production presentation and Arena regressions passed at the immediately preceding 42 checkpoint. No physical-controller or hosted-deployment claim is made.

@@ -1,3 +1,4 @@
+import { wildlifeIntent, wildlifePredatorThreat, createWildlifeNest } from './wildlife-ecology.js';
 import { createCivilianActivity } from './civilian-activities.js';
 import { finishAmbientMotion, resetAmbientMotion } from './ambient-motion.js';
 import { ambientResident, backgroundPoint } from './ambient-populations.js';
@@ -213,6 +214,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       target: point.clone(),
       collider,
       animal,
+      ecologySpecies: animal ? fauna[1] : null,
       name: animal ? fauna[0] : localName,
       localSpecies: animal ? null : localKind,
       nonBlocking: true,
@@ -297,6 +299,12 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       });
     }
   }
+  const nested = new Set();
+  for (const c of civilians)
+    if (c.animal && !nested.has(c.species || c.ecologySpecies)) {
+      c.nest = createWildlifeNest(scene, c);
+      if (c.nest) nested.add(c.species || c.ecologySpecies);
+    }
   function protectedFrom(point, threat) {
     const delta = threat.clone().sub(point),
       length = delta.length();
@@ -443,6 +451,9 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       c.resetAnimation?.();
       resetAmbientMotion(c);
       c.mood = 'idle';
+      c.behaviour = '';
+      delete c.ecologyOffset;
+      if (c.nest) c.nest.position.copy(c.home);
       c.evacuating = c.evacuated = false;
       c.evacuationAttempts = 0;
       c.evacuationElapsed = 0;
@@ -477,7 +488,11 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       const enemy = enemies.find((e) => !e.dead && e.root.position.distanceTo(p) < 8);
       const heard = noises.find((n) => n.point.distanceTo(p) < n.radius);
       const startled = c.animal && player.distanceTo(p) < 3;
-      const threat = enemy?.root.position || heard?.point || (startled ? player : null);
+      const threat =
+        enemy?.root.position ||
+        heard?.point ||
+        (startled ? player : null) ||
+        wildlifePredatorThreat(c, civilians);
       if (threat && !c.evacuating) {
         c.alarmUntil = clock + 10;
         if (c.rethink <= 0 && (c.mood !== 'hiding' || !protectedFrom(p, threat)))
@@ -488,7 +503,10 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         c.target.copy(c.home);
         c.timer = 4;
       }
-      if (c.mood === 'idle' && c.timer <= 0) {
+      const intent = wildlifeIntent(c, clock, civilians, safeFor);
+      c.behaviour = intent?.mode || '';
+      if (intent) c.target.set(intent.x, c.home.y, intent.z);
+      if (!intent && c.mood === 'idle' && c.timer <= 0) {
         const leader = c.animal
           ? civilians.find(
               (other) => other.animal && other !== c && (!c.species || c.species === other.species)
@@ -556,6 +574,9 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         mood: c.mood,
         dt,
       });
+      if (!moving && c.behaviour === 'feeding')
+        c.body.rotation.x += 0.2 + Math.sin(clock * 2 + c.phase) * 0.06;
+      if (!moving && c.behaviour === 'nesting') c.body.position.y -= 0.08;
       const working =
         !!c.activity &&
         c.mood === 'idle' &&

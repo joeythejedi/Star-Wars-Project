@@ -64,7 +64,7 @@ export function createCivilianActivity(scene, citizen, planet, index) {
     root,
     update(dt, working) {
       clock += dt;
-      root.visible = citizen.root.visible;
+      root.visible = citizen.root.visible || !!citizen.evacuating || !!citizen.evacuated;
       moving.visible = working || kind !== 'maintenance';
       if (kind === 'research') moving.rotation.y = Math.sin(clock * 0.7) * 0.18;
       if (kind === 'market')
