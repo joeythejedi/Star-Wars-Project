@@ -13,6 +13,7 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'daro-relay-yard': ['Clone maintenance crew', 'clone'],
   'felucia-medical-grove': ['Field medical droid', 'droid'],
   'vanqor-ravine-trail': ['Ravine scavenger', 'critter'],
   'hoth-sled-trail': ['Snow burrower', 'critter'],

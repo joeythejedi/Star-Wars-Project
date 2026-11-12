@@ -1,6 +1,8 @@
+import { createEngineeringProbe } from './engineering-probe.js';
 import { recoveryRate } from './hero-balance.js';
 // Additional archive signatures use the same resource gate and interaction lock as the original set.
 export function createReinforcementAbilities(api) {
+  const probe = createEngineeringProbe(api);
   let rockets = [];
   let knife = null;
   let buff = null,
@@ -40,6 +42,7 @@ export function createReinforcementAbilities(api) {
     if (kind === 'hondo') api.gunfire(p().clone());
   }
   const ids = new Set([
+    'tech',
     'barriss',
     'hunter',
     'fives',
@@ -61,6 +64,10 @@ export function createReinforcementAbilities(api) {
   return {
     activate(id) {
       if (!ids.has(id)) return false;
+      if (id === 'tech') {
+        probe.activate();
+        return true;
+      }
       if (id === 'barriss') {
         const result = api.triage?.();
         api.feedback?.(result || { success: false, reason: 'NO WOUNDED ALLY IN REACH' });
@@ -236,6 +243,7 @@ export function createReinforcementAbilities(api) {
       return amount - absorbed;
     },
     update(dt, working, moving) {
+      probe.update(dt, working);
       if (working) {
         previousPosition = p().clone();
         return;
@@ -320,12 +328,14 @@ export function createReinforcementAbilities(api) {
       }
     },
     reset() {
+      probe.reset();
       buff = volley = beacon = marked = previousPosition = null;
       rockets = [];
       knife = null;
     },
     presentation: () =>
-      knife
+      probe.presentation() ||
+      (knife
         ? { hero: 'hunter', remaining: knife.time }
         : buff
           ? { hero: buff.id, remaining: buff.time, reserve: buff.reserve }
@@ -336,7 +346,7 @@ export function createReinforcementAbilities(api) {
                   hero: volley.id,
                   remaining: Math.max(0, volley.left * volley.interval - volley.clock),
                 }
-              : null,
+              : null),
     snapshot: () => ({
       buff: buff ? { ...buff } : null,
       volley: volley?.left || 0,

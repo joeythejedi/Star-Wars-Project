@@ -42,6 +42,29 @@ export function buildCloneWarsWorld(scene, planet, obstacles, layout) {
     }
   }
   switch (c.id) {
+    case 'tech': {
+      for (const side of [-1, 1])
+        for (let i = 0; i < 6; i++) {
+          const x = side * 40,
+            z = -43 + i * 15;
+          cyl(x, z, 1, 13 + (i % 3), wood);
+          const crown = mesh(
+            new THREE.SphereGeometry(1, 10, 8),
+            material('#3c624b'),
+            group,
+            x,
+            13 + (i % 3),
+            z
+          );
+          crown.scale.set(6, 3, 6);
+        }
+      for (const x of [-20, 20]) {
+        box(group, metal, [7, 4, 5], [x, 2, 35]);
+        for (let j = 0; j < 3; j++) box(group, glow, [0.2, 2, 0.1], [x - 2 + j * 2, 2, 32.45]);
+      }
+      for (const z of [-48, 42]) arch(0, z, 12, 8, metal);
+      break;
+    }
     case 'barriss': {
       const cap = material('#b9a3cb'),
         stalk = material('#899d75');

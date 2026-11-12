@@ -90,9 +90,17 @@ export function buildHero(kind, scene) {
   modelOffset.add(body);
   scene.add(root);
   const yoda = kind === 'yoda',
-    rex = ['rex', 'cody', 'wolffe', 'echo', 'crosshair', 'commandos', 'fives', 'hunter'].includes(
-      kind
-    ),
+    rex = [
+      'rex',
+      'cody',
+      'wolffe',
+      'echo',
+      'crosshair',
+      'commandos',
+      'fives',
+      'hunter',
+      'tech',
+    ].includes(kind),
     ahsoka = kind === 'ahsoka',
     obiwan = kind === 'obiwan',
     maul = kind === 'maul',

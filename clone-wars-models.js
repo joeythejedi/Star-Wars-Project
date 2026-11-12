@@ -22,6 +22,40 @@ const tube = (parent, mat, points, radius) =>
   );
 
 export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand) {
+  if (kind === 'tech') {
+    const pale = material('#aab2a4'),
+      dark = material('#303d3c'),
+      skin = material('#c1b09a'),
+      red = material('#9a4d42'),
+      glass = material('#91d5da', { emissive: '#416c70', emissiveIntensity: 0.4 });
+    body.traverse((o) => {
+      if (o.isMesh && o.material?.color) {
+        const h = o.material.color.getHexString();
+        if (['e3e6df', '3c6e9e'].includes(h)) o.material = pale;
+      }
+    });
+    for (const part of [...head.children]) {
+      part.traverse((o) => o.geometry?.dispose());
+      head.remove(part);
+    }
+    oval(head, skin, [0.235, 0.31, 0.23], [0, 0, 0]);
+    oval(head, dark, [0.25, 0.18, 0.24], [0, 0.21, 0.03]);
+    for (const side of [-1, 1]) {
+      mesh(new THREE.TorusGeometry(0.094, 0.023, 6, 16), dark, head, side * 0.11, 0.04, -0.232);
+      oval(head, glass, [0.076, 0.063, 0.015], [side * 0.11, 0.04, -0.247]);
+      box(head, pale, [0.032, 0.075, 0.18], [side * 0.23, 0.03, -0.05]);
+      box(body, red, [0.1, 0.35, 0.055], [side * 0.2, 1.61, -0.26]);
+      box(body, dark, [0.21, 0.3, 0.13], [side * 0.3, 1.07, -0.13]);
+    }
+    box(head, dark, [0.07, 0.025, 0.03], [0, 0.04, -0.25]);
+    box(body, pale, [0.43, 0.48, 0.22], [0, 1.6, 0.32]);
+    box(body, dark, [0.2, 0.35, 0.09], [0, 1.6, 0.46]);
+    box(arms[0], dark, [0.24, 0.22, 0.3], [0, -0.27, 0]);
+    box(arms[0], glass, [0.16, 0.03, 0.18], [0, -0.145, -0.02]);
+    for (let i = 0; i < 3; i++) box(body, pale, [0.05, 0.3, 0.07], [-0.34 + i * 0.07, 1.13, -0.21]);
+    box(weapon, dark, [0.16, 0.18, 0.24], [0, 0.03, -0.27]);
+    return;
+  }
   if (kind === 'hunter') {
     const dark = material('#303a3e'),
       red = material('#a44e43'),

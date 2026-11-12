@@ -22,7 +22,7 @@ const advance = (d, seconds, options) => {
   for (let i = 0; i < seconds * 20; i++) d.step(0.05, options);
 };
 test('all forty-four heroes have the full requested event pools, with personal dialogue and alien calls', () => {
-  assert.equal(Object.keys(heroes).length, 47);
+  assert.equal(Object.keys(heroes).length, 48);
   for (const id of Object.keys(heroes)) {
     assert(voiceContent[id], id);
     for (const [event, count] of Object.entries(counts)) {
@@ -245,7 +245,7 @@ test('the new spoken hero mission reflections are original to each character and
       count++;
     }
   }
-  assert.equal(count, 220);
+  assert.equal(count, 225);
 });
 
 test('injury or objective feedback interrupts a long reflection without letting its stale completion stop the new cue', () => {

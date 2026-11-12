@@ -15,6 +15,16 @@ export function kaijuAbility(hero) {
   };
 }
 export const heroAbilitySpecs = {
+  tech: {
+    kind: 'probe',
+    range: 18,
+    damage: 16,
+    delay: 0.4,
+    volleys: 4,
+    interval: 1.4,
+    duration: 6,
+    stun: 0.4,
+  },
   barriss: { kind: 'triage', range: 10, duration: 2.4 },
   hunter: { kind: 'knife', range: 3.2, damage: 80, delay: 0.22, duration: 0.55 },
   fives: { kind: 'recon', radius: 24, stun: 1.2, duration: 6 },

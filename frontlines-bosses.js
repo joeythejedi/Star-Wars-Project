@@ -79,6 +79,7 @@ const archiveCommanders = {
   'boss-basalt': ['boss-tactical', 'Basalt repeater commandant', 920, 2.5, 18, '#a9b4c5'],
   'boss-observatory': ['boss-tactical', 'Storm-array coordinator', 970, 2.2, 20, '#a5c6ca'],
   'boss-relief': ['boss-security', 'Relief-canyon raider captain', 930, 3.1, 12, '#b8a58a'],
+  'boss-relay-warden': ['boss-tactical', 1040, 2.6, 24, '#8bc9bd'],
   'boss-quarantine-sentinel': ['boss-tactical', 'Quarantine sentinel', 1000, 2.5, 22, '#88bd9a'],
   'boss-canopy-controller': [
     'boss-tactical',

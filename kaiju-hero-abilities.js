@@ -138,6 +138,15 @@ export function abilityTargetInReach(s, a, t) {
       (d < 0.1 || (Math.sin(s.player.yaw) * dx + Math.cos(s.player.yaw) * dz) / d > 0.5)
     );
   }
+  if (a.kind === 'probe') {
+    const dx = t.x - s.player.x,
+      dz = t.z - s.player.z,
+      d = Math.hypot(dx, dz);
+    return (
+      Math.hypot(dx, dz, (t.y || 1) - (s.player.y + 2)) <= 18 &&
+      (d < 0.1 || (Math.sin(s.player.yaw) * dx + Math.cos(s.player.yaw) * dz) / d > 0.45)
+    );
+  }
   const center = a.delay ? a.target : a.origin;
   const radius = a.radius || a.range || 8;
   const area = !!a.radius;
@@ -186,24 +195,23 @@ function damage(s, a, api) {
       s.abilityVisual.shotTargets.push({ x: t.x, y: t.y, z: t.z });
     }
   };
-  const knifeTarget =
-    a.kind === 'knife'
-      ? [...s.minions.filter((m) => m.warning <= 0), ...(api.exposed(s) ? [api.weak(s)] : [])]
-          .filter(
-            (t) =>
-              abilityTargetInReach(s, a, t) &&
-              !kaijuSceneryBlocksSegment(
-                { x: s.player.x, y: s.player.y + 1.4, z: s.player.z },
-                t,
-                s.scenery
-              )
-          )
-          .sort((x, y) => dist(s.player, x) - dist(s.player, y))[0]?.id
-      : null;
+  const knifeTarget = ['knife', 'probe'].includes(a.kind)
+    ? [...s.minions.filter((m) => m.warning <= 0), ...(api.exposed(s) ? [api.weak(s)] : [])]
+        .filter(
+          (t) =>
+            abilityTargetInReach(s, a, t) &&
+            !kaijuSceneryBlocksSegment(
+              { x: s.player.x, y: s.player.y + 1.4, z: s.player.z },
+              t,
+              s.scenery
+            )
+        )
+        .sort((x, y) => dist(s.player, x) - dist(s.player, y))[0]?.id
+    : null;
   const eligible = (t) =>
-    (a.kind !== 'knife' || t.id === knifeTarget) &&
+    (!['knife', 'probe'].includes(a.kind) || t.id === knifeTarget) &&
     abilityTargetInReach(s, a, t) &&
-    (!['support', 'lightning', 'recon', 'knife'].includes(a.kind) ||
+    (!['support', 'lightning', 'recon', 'knife', 'probe'].includes(a.kind) ||
       !kaijuSceneryBlocksSegment(
         { x: s.player.x, y: s.player.y + 1.4, z: s.player.z },
         t,
@@ -212,6 +220,10 @@ function damage(s, a, api) {
   for (const m of [...s.minions])
     if (m.warning <= 0 && eligible(m)) {
       trackShot(m);
+      if (a.kind === 'probe' && s.abilityVisual) {
+        s.abilityVisual.target = { ...m };
+        s.abilityVisual.probePulseAt = s.abilityVisual.elapsed;
+      }
       api.hit(s, m.id, a.damage || 0);
       if (m.hp > 0) {
         m.cooldown = Math.max(m.cooldown, a.stun || 0);
@@ -231,6 +243,10 @@ function damage(s, a, api) {
   const weak = api.weak(s);
   if (a.damage > 0 && api.exposed(s) && eligible(weak)) {
     trackShot(weak);
+    if (a.kind === 'probe' && s.abilityVisual) {
+      s.abilityVisual.target = { ...weak };
+      s.abilityVisual.probePulseAt = s.abilityVisual.elapsed;
+    }
     api.hit(
       s,
       'weak',
@@ -247,7 +263,7 @@ export function updateKaijuHero(s, health, dt, input, api) {
       s.abilityVisual.target = { x: s.player.x, y: s.player.y, z: s.player.z };
     if (s.abilityVisual.shotElapsed !== undefined) s.abilityVisual.shotElapsed += dt;
     if (
-      ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support'].includes(
+      ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support', 'probe'].includes(
         heroAbilitySpecs[s.abilityVisual.hero].kind
       )
     )

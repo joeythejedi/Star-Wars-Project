@@ -176,7 +176,7 @@ Open **Freeplay** from the campaign hub or `freeplay.html`. All 279 chapters are
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all forty-seven heroes and sixty-two named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all forty-eight heroes and sixty-three named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
@@ -272,3 +272,5 @@ The ship’s permanent upgrade terminal has been retired. Legacy ranks remain re
 Fives joins the playable archives with ARC reconnaissance, a quarantine-records investigation and four original missions. His evidence review compares conflicting records without health penalties for a mistaken answer; established events and existing saved heroes remain intact.
 
 Barriss Offee’s original earlier archive takes place in **Felucia · Medical grove**: stabilize three visible patients in any order, disable a false quarantine, protect an evacuation, then defeat its sentinel. Her field triage helps a nearby wounded organic ally or mends a small part of her own health; it cannot resurrect a lost squadmate. Her later canonical fate remains unchanged.
+
+Tech’s original earlier archive takes place in **Daro · Relay maintenance yard**. Turn each coupler’s beam toward its tall receiver, reconnect the grid, cut a tracking circuit and defend the evacuation relay before facing its warden. His four-pulse engineering probe rechecks aim and cover, disrupts ordinary droids and can remotely reconnect one nearby coupler. His established later fate is preserved.

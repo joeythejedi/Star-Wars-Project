@@ -348,5 +348,12 @@
     "source": "assets/barriss.svg",
     "sha256": "7bb86e03df79b3534d751509d5ce4e1b46c3f1b0283d1a7b996c8627452bec3e",
     "rights": "Original project vector illustration of the Star Wars character; no third-party image was downloaded."
+  },
+  {
+    "hero": "tech",
+    "file": "assets/portraits/tech.png",
+    "source": "assets/tech.svg",
+    "sha256": "1f6e420414016ce84592729362cde4c410e65ba6c8db70e68e72490d0583f9fe",
+    "rights": "Original project vector illustration of the Star Wars character; no third-party image was downloaded."
   }
 ]

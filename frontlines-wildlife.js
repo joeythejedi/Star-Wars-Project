@@ -3,6 +3,7 @@ import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 
 // Original low-poly fauna. Profiles deliberately exclude industrial interiors.
 const habitats = {
+  'daro-relay-yard': ['Daro canopy glider', 'glider', '#8aa77c', '#58746b'],
   'felucia-medical-grove': ['Grove gelagrub', 'grub', '#ba8159', '#61a5a4'],
   'vanqor-ravine-trail': ['Vanqor canopy glider', 'glider', '#9b8971', '#58634a'],
   'hoth-sled-trail': ['Hoth ice crawler', 'beetle', '#cbd7da', '#7f99a8'],

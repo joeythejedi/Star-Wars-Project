@@ -136,6 +136,8 @@ import { actorIntersection } from './battle-accuracy.js';
 import { createBattleObjectives } from './battle-objectives.js';
 import { createBattleAtmosphere } from './battle-atmosphere.js';
 import { triageTarget, applyAllyTriage } from './field-triage.js';
+import { createEngineeringProbeVisuals } from './engineering-probe-visuals.js';
+import { createEngineeringYard } from './engineering-yard.js';
 import { createFieldHospital } from './field-hospital.js';
 import { createHunterTracking } from './hunter-tracking.js';
 import { createReinforcements } from './frontlines-reinforcements.js';
@@ -739,7 +741,8 @@ function boot({
   }
   let sideRoutes = null,
     precisionEncounter = null,
-    fieldHospital = null;
+    fieldHospital = null,
+    engineeringYard = null;
   let markerClock = 0;
   const playerCameraFade = createCameraFade();
   addEventListener('pagehide', () => playerCameraFade.dispose(), { once: true });
@@ -766,6 +769,7 @@ function boot({
     ...(sideRoutes?.meshes || []),
     ...(precisionEncounter?.meshes || []).filter(visible),
     ...(fieldHospital?.meshes || []).filter(visible),
+    ...(engineeringYard?.meshes || []).filter(visible),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   if (arenaMode) ambient.civilians.forEach((c) => (c.root.visible = false));
@@ -1047,7 +1051,7 @@ function boot({
       !tutorialLesson &&
       !mission.boss &&
       !foundry.enabled &&
-      storyChapter?.id !== 'story-barriss-1',
+      !['story-barriss-1', 'story-tech-1'].includes(storyChapter?.id),
     relays,
     uplink,
     mission.mode,
@@ -1267,6 +1271,7 @@ function boot({
   }
   function releaseActor(unit) {
     unit.friendlyTag?.dispose();
+    unit.engineeringProbeVisuals?.dispose();
     unit.arenaGiant?.dispose();
     unit.artDisposed = true;
     unit.authoredArt?.release();
@@ -1690,6 +1695,7 @@ function boot({
     });
     aerialRescue.restored();
     fieldHospital.restored();
+    engineeringYard.restored();
     precisionEncounter?.restored();
     for (const data of saved.enemies) {
       const e = spawn(data.position[0], data.position[2], data.kind);
@@ -1938,6 +1944,7 @@ function boot({
       relay.core.material.emissive.set('#24b9e2');
       relay.ring.material.emissive.set('#24b9e2');
     }
+    engineeringYard.reset();
     uplink.visible = mission.mode === 'defence';
     $('briefing').hidden = $('pause-panel').hidden = $('result').hidden = true;
     $('hud').hidden = false;
@@ -2588,6 +2595,14 @@ function boot({
     releaseActor
   );
   addEventListener('pagehide', () => fieldHospital.dispose(), { once: true });
+  engineeringYard = createEngineeringYard(
+    scene,
+    relays,
+    obstacles,
+    !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
+    { complete: completeRelay, notice: combatNotice, sound: () => combatSound.play('decode') }
+  );
+  addEventListener('pagehide', () => engineeringYard.dispose(), { once: true });
   function medicalTarget() {
     return triageTarget(
       actor,
@@ -2965,6 +2980,23 @@ function boot({
       jumps = 1;
     },
     supportDuration: () => 5 + (arenaRun?.bonuses.supportTime || 0),
+    engineer: () =>
+      engineeringYard.assist(actor.root.position, (a, b) =>
+        clearDamageLine(
+          a.clone().add(new THREE.Vector3(0, 1.4, 0)),
+          b.clone().add(new THREE.Vector3(0, 2.7, 0))
+        )
+      ),
+    probeShot: (target, precise = false) => {
+      if (signatureEvent) {
+        recordAbilityOutcome(signatureEvent, {
+          success: true,
+          target: target.clone().add(new THREE.Vector3(0, precise ? 0 : 1.2, 0)),
+        });
+        signatureEvent.probePulseAt = signatureEvent.elapsed;
+      }
+      combatSound.play('lightning', target);
+    },
     triage: () => {
       const target = medicalTarget();
       if (!target) return null;
@@ -3896,6 +3928,7 @@ function boot({
     }
     const abilitySound =
       {
+        probe: 'order',
         triage: 'heal',
         heal: 'heal',
         shield: 'shield',
@@ -5373,6 +5406,11 @@ function boot({
         relay.ring.rotation.z += dt;
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
+          if (engineeringYard.has(relay)) {
+            prompt = engineeringYard.prompt(relay);
+            if (interactionPressed) engineeringYard.tap(relay);
+            continue;
+          }
           const collecting = mission.mode === 'recovery' && !fieldHospital.has(relay);
           const assistance = specialistMissions.assist(relay);
           prompt = collecting
@@ -6399,7 +6437,7 @@ function boot({
     );
     const rivalHero = cast?.windupCaster.duelHero;
     rivalSignature.update(
-      rivalHero && heroAbilitySpecs[rivalHero]
+      rivalHero && !['tech', 'barriss'].includes(rivalHero) && heroAbilitySpecs[rivalHero]
         ? {
             hero: rivalHero,
             origin: cast.windupCaster.root.position,
@@ -6641,6 +6679,7 @@ function boot({
     precisionEncounter.update(state === 'playing' ? dt : 0);
     aerialRescue.update(state === 'playing' ? dt : 0);
     fieldHospital.update(state === 'playing' ? dt : 0);
+    engineeringYard.update(state === 'playing' ? dt : 0);
     tacticalScan.update(state === 'playing' ? dt : 0);
     sideRoutes?.update(state === 'playing' ? dt : 0);
     specialistMissions.update(
@@ -6657,6 +6696,24 @@ function boot({
       ...squadOperation.captives.filter((c) => !c.joined),
       ...(squadOperation.escort ? [squadOperation.escort] : []),
     ]) {
+      if (unit.duelHero === 'tech') {
+        if (unit.probeActive && !unit.dead)
+          unit.engineeringProbeVisuals ||= createEngineeringProbeVisuals(scene);
+        const probe = unit.probeActive;
+        unit.engineeringProbeVisuals?.update(
+          probe && !unit.dead
+            ? {
+                hero: 'tech',
+                duration: 6,
+                elapsed: 6 - probe.time,
+                origin: unit.root.position,
+                target: probe.target,
+                probePulseAt: probe.pulseAt,
+                yaw: unit.root.rotation.y,
+              }
+            : null
+        );
+      }
       unit.presentationControls ||= {};
       unit.presentationControls.floorAt = terrain.floorAt;
       if ((state === 'won' && unit.dead) || (state === 'lost' && unit === actor))

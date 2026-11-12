@@ -1,4 +1,5 @@
 const descriptions = {
+  tech: 'Deploy a probe that strikes foes and disrupts droids. It can reconnect nearby broken power couplers.',
   barriss: 'Aid a wounded ally or mend your own wounds. Revive squadmates before they bleed out.',
   hunter:
     'Strike a nearby foe with a vibroknife. Rear strikes hurt troops much more; bosses resist the bonus.',

@@ -5,6 +5,10 @@ export function syncAbilityFeedback(visual, { position, active, hp, maxHp, movin
   if (!visual) return '';
   if (visual.outcome === 'miss') return visual.reason || 'NO CLEAR TARGET';
   const spec = heroAbilitySpecs[visual.hero];
+  if (spec.kind === 'probe') {
+    visual.origin = { x: position.x, y: position.y, z: position.z };
+    return '';
+  }
   if (visual.hero === 'tambor') {
     visual.origin = { x: position.x, y: position.y, z: position.z };
     visual.capacity = active?.reserve || 0;

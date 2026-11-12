@@ -850,6 +850,24 @@ authored.barriss = [
     ],
   ],
 ];
+authored.tech = [
+  [
+    'Diagnostic wrist sweep',
+    [
+      [0.08, -0.12, 0, -1.4, 0.2, -0.6, 0.1, 0.1, 0, 0.1],
+      [0.12, 0.22, 0.03, -1.1, -0.3, -1.2, 0.25, -0.1, 0, -0.1],
+      [0, 0, 0, -0.7, 0, -0.2, 0.1, 0, 0, 0],
+    ],
+  ],
+  [
+    'Satisfied calibration',
+    [
+      [-0.06, 0.18, 0, -0.8, 0.4, -0.8, -0.1, 0.1, 0, 0.08],
+      [0.06, -0.18, 0.02, -1.3, 0.1, -0.4, -0.2, -0.1, 0, -0.08],
+      [0, 0, 0, -0.2, 0.2, -0.6, 0.1, 0, 0, 0],
+    ],
+  ],
+];
 const neutral = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 export const performanceDurations = { arrival: 3, victory: 3.6 };
 export const characterDances = Object.fromEntries(

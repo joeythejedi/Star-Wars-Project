@@ -10,6 +10,7 @@ import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  tech: ['ion-probe', 18, 2],
   barriss: ['triage', 2.5, 2.4],
   hunter: ['knife', 3.2, 2.3],
   fives: ['premonition', 24, 3],
@@ -253,6 +254,22 @@ export function stepDuel(enemy, dt, api) {
     enemy.castTime <= 0 &&
     (enemy.counterGuard > 0 || (enemy.duelMelee && enemy.duelCycle % 3 === 0));
   if (enemy.duelHero === 'tambor' && enemy.duelBuff <= 0) enemy.shield = 0;
+  if (enemy.probeActive) {
+    const probe = enemy.probeActive,
+      used = Math.min(dt, probe.time);
+    probe.time -= used;
+    probe.delay -= used;
+    while (probe.left > 0 && probe.delay <= 0) {
+      probe.delay += 1.4;
+      probe.left--;
+      if (player.distanceTo(position) <= 18 && clear()) {
+        api.harm(12 * (enemy.phaseTwo ? 1.15 : 1), position);
+        probe.target = player.clone().add(api.vector(0, 1.2, 0));
+        probe.pulseAt = 6 - probe.time;
+      }
+    }
+    if (probe.time <= 0) enemy.probeActive = null;
+  }
   if (enemy.duelField) {
     const f = enemy.duelField;
     f.time -= dt;
@@ -479,6 +496,7 @@ export function stepDuel(enemy, dt, api) {
         'wolffe',
         'echo',
         'fives',
+        'tech',
         'barriss',
         'hunter',
       ].includes(enemy.duelHero);
@@ -545,8 +563,13 @@ export function stepDuel(enemy, dt, api) {
       const away = position.clone().sub(player).normalize();
       for (let i = 0; i < 10; i++)
         api.move(enemy.root, (away.x + away.z * 0.4) * 0.5, (away.z - away.x * 0.4) * 0.5);
-    } else if (kind === 'triage') enemy.hp = Math.min(enemy.maxHp, enemy.hp + 28);
-    else if (kind === 'heal') enemy.hp = Math.min(enemy.maxHp, enemy.hp + 55);
+    } else if (kind === 'ion-probe') {
+      enemy.probeActive = { time: 6, delay: 0.4, left: 4, target: null, pulseAt: -10 };
+    } else if (kind === 'triage') {
+      const before = enemy.hp;
+      enemy.hp = Math.min(enemy.maxHp, enemy.hp + 28);
+      if (enemy.hp > before) api.pulse(position.clone(), '#75ff9e', 1.5);
+    } else if (kind === 'heal') enemy.hp = Math.min(enemy.maxHp, enemy.hp + 55);
     else if (kind === 'pull' || kind === 'choke') {
       if (nearby(18)) {
         api.displacePlayer(position, Math.min(5, Math.max(0, distance - 3)));

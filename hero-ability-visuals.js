@@ -1,3 +1,4 @@
+import { createEngineeringProbeVisuals } from './engineering-probe-visuals.js';
 import { createBadBatchVisuals } from './bad-batch-visuals.js';
 import { createAbilityShapes } from './hero-ability-shapes.js';
 import { buildHero } from './frontlines-models.js';
@@ -117,6 +118,7 @@ export function createHeroAbilityVisuals(scene) {
   });
   const families = createAbilityShapes(root);
   const batch = createBadBatchVisuals(scene);
+  const engineeringProbe = createEngineeringProbeVisuals(scene);
   let disposed = false,
     decoy = null;
   const replacedMaterials = new Set();
@@ -125,8 +127,9 @@ export function createHeroAbilityVisuals(scene) {
     update(visual) {
       if (disposed) return;
       batch.update(visual);
+      engineeringProbe.update(visual);
       root.visible = !!visual && visual.elapsed < visual.duration;
-      if (visual?.hero === 'echo') {
+      if (['echo', 'tech'].includes(visual?.hero)) {
         root.visible = false;
         return;
       }
@@ -415,6 +418,7 @@ export function createHeroAbilityVisuals(scene) {
     dispose() {
       disposed = true;
       batch.dispose();
+      engineeringProbe.dispose();
       scene.remove(root);
       const geos = new Set(),
         mats = new Set();
