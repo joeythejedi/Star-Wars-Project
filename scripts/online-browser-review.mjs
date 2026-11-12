@@ -492,7 +492,10 @@ try {
     await a.send('Page.navigate', { url: base + '/hub.html?player=1&side=' + side });
     await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
     const ids = await a.evaluate('onlineShipReview.world.crew.map(p=>p.id)');
-    assert.deepEqual(ids, side === 'light' ? ['yularen', 'satine'] : []);
+    assert.deepEqual(
+      ids,
+      side === 'light' ? ['yularen', 'satine', 'mission-lead'] : ['mission-lead']
+    );
     assert(
       await a.evaluate(`onlineShipReview.world.stations.filter(s=>s.id==='online').length===1`)
     );
@@ -502,6 +505,24 @@ try {
       )
     );
     if (side === 'light') {
+      const firstLead = await a.evaluate(
+        `onlineShipReview.world.crew.find(p=>p.id==='mission-lead').kind`
+      );
+      assert.equal(firstLead, 'yoda');
+      await a.evaluate(
+        `(async()=>{const f=await import('./fleet-state.js');const s=f.loadFleet();s.story.step=1;s.story.completedHeroes=['yoda'];f.saveFleet(s);delete globalThis.onlineShipReview;return true})()`
+      );
+      await a.send('Page.reload');
+      await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
+      assert.equal(
+        await a.evaluate(`onlineShipReview.world.crew.find(p=>p.id==='mission-lead').kind`),
+        'anakin'
+      );
+      assert(
+        await a.evaluate(
+          `onlineShipReview.world.crew.find(p=>p.id==='mission-lead').unit.root.userData.archiveProjection`
+        )
+      );
       await a.key('keyDown', 'Escape', 'Escape', 27);
       await a.key('keyUp', 'Escape', 'Escape', 27);
       await until(() => a.evaluate(`document.getElementById('ship-dialog').open`));
@@ -511,8 +532,42 @@ try {
       assert(
         await a.evaluate(`document.getElementById('dialog-heading').textContent.includes('Satine')`)
       );
+      const nextTitle = await a.evaluate(
+        `(async()=>{const f=await import('./fleet-state.js');const {getMission}=await import('./campaign.js');const s=f.loadFleet();return getMission(f.storyFor(s)[s.story.step].chapter).title})()`
+      );
+      assert(
+        await a.evaluate(
+          `document.querySelector('.crew-response').textContent.includes(${JSON.stringify(nextTitle)})`
+        )
+      );
+      const adviserSave = await a.evaluate(`localStorage.getItem('outer-rim-fleet-v1')`);
+      await a.evaluate(
+        `onlineShipReview.world.focus('mission-lead');document.getElementById('ship-dialog').close();document.getElementById('ship-help').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent==='Mission advisers').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent.includes('Anakin Skywalker')).click();true`
+      );
+      assert(
+        await a.evaluate(
+          `document.querySelector('.crew-response').textContent.includes(${JSON.stringify(nextTitle)})`
+        )
+      );
+      assert.equal(await a.evaluate(`localStorage.getItem('outer-rim-fleet-v1')`), adviserSave);
+      await a.evaluate(
+        `for(let i=0;i<30;i++)onlineShipReview.world.update(.016,new Set(),true);window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),true);window.shipReviewRender=false;true`
+      );
+      const adviserShot = await a.send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(
+        'browser-review/mission-adviser-anakin.png',
+        Buffer.from(adviserShot.data, 'base64')
+      );
       await a.key('keyDown', 'Escape', 'Escape', 27);
       await a.key('keyUp', 'Escape', 'Escape', 27);
+      await a.evaluate(
+        `window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),false);window.shipReviewRender=false;true`
+      );
+      const leadShot = await a.send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(
+        'browser-review/mission-lead-hologram.png',
+        Buffer.from(leadShot.data, 'base64')
+      );
     }
     await a.evaluate(
       `onlineShipReview.world.focus('online');onlineShipReview.world.update(.05,new Set(['KeyW']),false);true`
@@ -537,7 +592,7 @@ try {
   assert.deepEqual([...a.missing, ...b.missing], []);
   console.log(
     process.env.ONLINE_REVIEW_PART === 'ship'
-      ? 'Ship-only review passed: both online stations, retained Satine/Yularen mission holograms and removed generic NPCs.'
+      ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
       : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
   );
 } finally {

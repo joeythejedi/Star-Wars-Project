@@ -1,3 +1,4 @@
+import { missionAdviserText } from './mission-advisers.js';
 export const crewTopics = [
   { id: 'assignment', label: 'Current assignment' },
   { id: 'deck', label: 'Life aboard' },
@@ -73,10 +74,10 @@ function missionSituation(fleet) {
     typeof fleet?.missionTitle === 'string' && fleet.missionTitle.trim()
       ? fleet.missionTitle.trim()
       : 'the next deployment';
-  if (fleet?.pending)
-    return `The deployment for ${mission} is still in progress; resume it or record a withdrawal before starting another.`;
   if (fleet?.complete)
     return 'The fleet story is complete. Freeplay missions remain available without rewriting its outcome.';
+  if (fleet?.pending)
+    return `The deployment for ${mission} is still in progress; resume it or record a withdrawal before starting another.`;
   if (fleet?.lastWon === false)
     return `After the last setback, the next briefing is ${mission}. There is time to regroup.`;
   if (fleet?.lastWon === true) return `With the last crew home, the next briefing is ${mission}.`;
@@ -86,12 +87,23 @@ function missionSituation(fleet) {
 export function crewBriefing(person, fleet, topic = 'assignment') {
   const side = fleet?.side === 'dark' ? 'dark' : 'light';
   const lines = crewLines[person?.id]?.[side];
-  if (!lines) return null;
+  if (!lines && !person?.missionLead) return null;
   const selected = crewTopics.some((entry) => entry.id === topic) ? topic : 'assignment';
-  return {
-    name: person.name,
-    role: person.role,
-    topic: selected,
-    text: selected === 'deck' ? lines.deck : `${missionSituation(fleet)} ${lines.assignment}`,
-  };
+  const mission = !fleet?.complete && missionAdviserText(person, fleet?.chapter);
+  const update = fleet?.pending
+    ? 'Deployment in progress. Resume it or record a withdrawal before starting another. '
+    : fleet?.lastWon === false
+      ? 'Regroup after the last setback. '
+      : fleet?.lastWon === true
+        ? 'The last crew is home. '
+        : '';
+  const text =
+    selected === 'deck'
+      ? person.missionLead
+        ? `Recorded mission-lead projection: ${person.name}. Review the current assignment before deploying.`
+        : lines.deck
+      : mission
+        ? update + mission
+        : `${missionSituation(fleet)} ${lines?.assignment || 'Review the mission briefing before deploying.'}`;
+  return { name: person.name, role: person.role, topic: selected, text };
 }

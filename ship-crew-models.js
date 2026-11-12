@@ -5,6 +5,15 @@ import { installCharacterSkin } from './character-skin.js';
 
 // Original adult crew share the humanoid skeleton, never a named hero's downloaded skin.
 export function createCrewActor(person, scene) {
+  if (person.missionLead) {
+    const actor = createActor(person.kind, scene, { authored: false });
+    actor.weapon && (actor.weapon.visible = false);
+    actor.offhand && (actor.offhand.visible = false);
+    projectArchive(actor);
+    actor.root.userData.crew = person.id;
+    return actor;
+  }
+
   if (person.species === 'clone') return createActor(person.kind, scene, { authored: false });
   const actor = buildHero(person.kind, scene);
   actor.weapon && (actor.weapon.visible = false);
@@ -99,36 +108,32 @@ export function createCrewActor(person, scene) {
     }
     mesh(new THREE.SphereGeometry(0.05, 8, 6), silver, actor.head, 0, 0.31, -0.18);
   }
-  if (person.archive) {
-    const originals = new Map();
-    actor.root.traverse((o) => {
-      if (o.material) {
-        let m = originals.get(o.material);
-        if (!m) {
-          m = o.material.clone();
-          m.transparent = true;
-          m.opacity = 0.72;
-          m.depthWrite = false;
-          if (m.emissive) {
-            m.emissive.set('#2675aa');
-            m.emissiveIntensity = 0.3;
-          }
-          originals.set(o.material, m);
-        }
-        o.material = m;
-      }
-    });
-    mesh(
-      new THREE.CylinderGeometry(0.7, 0.8, 0.12, 24),
-      material('#26384b'),
-      actor.root,
-      0,
-      0.02,
-      0
-    );
-    actor.root.userData.archiveProjection = true;
-  }
+  if (person.archive) projectArchive(actor);
   actor.root.userData.crew = person.id;
   installCharacterSkin(actor);
   return actor;
+}
+
+function projectArchive(actor) {
+  const originals = new Map();
+  actor.root.traverse((o) => {
+    if (!o.material) return;
+    const copy = (source) => {
+      if (!originals.has(source)) {
+        const m = source.clone();
+        m.transparent = true;
+        m.opacity = 0.72;
+        m.depthWrite = false;
+        if (m.emissive) {
+          m.emissive.set('#2675aa');
+          m.emissiveIntensity = 0.3;
+        }
+        originals.set(source, m);
+      }
+      return originals.get(source);
+    };
+    o.material = Array.isArray(o.material) ? o.material.map(copy) : copy(o.material);
+  });
+  mesh(new THREE.CylinderGeometry(0.7, 0.8, 0.12, 24), material('#26384b'), actor.root, 0, 0.02, 0);
+  actor.root.userData.archiveProjection = true;
 }

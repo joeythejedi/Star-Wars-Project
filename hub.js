@@ -1,3 +1,4 @@
+import { nextAdviserMission, missionAdvisers } from './mission-advisers.js';
 import { renderSpaceMenu } from './space-menu.js';
 import { installGamepad } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
@@ -571,17 +572,22 @@ function players() {
   content.append(actions);
 }
 function crewConversation(person) {
-  const content = open(person.name, 'CREW / DECK BRIEFING');
+  const content = open(
+    person.name,
+    person.archive ? 'MISSION / ARCHIVE PROJECTION' : 'CREW / DECK BRIEFING'
+  );
   const controls = node('div', undefined, 'panel-actions');
   const response = node('p', undefined, 'crew-response');
   const choices = [];
   function showTopic(topic) {
     const route = storyFor(state);
+    const chapter = nextAdviserMission(state, route);
     const message = crewBriefing(
       person,
       {
         side: state.side,
-        missionTitle: getMission(route[state.story.step]?.chapter)?.title,
+        missionTitle: chapter?.title,
+        chapter,
         pending: !!state.pending,
         complete: state.story.step >= route.length,
         lastWon: state.last?.won,
@@ -601,7 +607,7 @@ function crewConversation(person) {
   }
   content.append(node('p', person.role, 'subtle'), controls, response);
   showTopic('assignment');
-  if (person.id === 'yularen') content.append(button('View current fleet orders', briefing));
+  if (person.archive) content.append(button('View current fleet orders', briefing));
   if (person.id === 'satine') {
     content.append(
       node('p', 'Optional relief simulations · story progress is unchanged.', 'subtle')
@@ -745,10 +751,16 @@ $('player-saves').onclick = players;
 try {
   voices.reset(state.hero);
   voices.emit('ship');
-  world = createHubWorld($('ship-view'), state.side, state.hero, (near) => {
-    $('interact-prompt').hidden = !near;
-    $('interact-prompt').textContent = near ? `F · ${near.name}` : '';
-  });
+  world = createHubWorld(
+    $('ship-view'),
+    state.side,
+    state.hero,
+    (near) => {
+      $('interact-prompt').hidden = !near;
+      $('interact-prompt').textContent = near ? `F · ${near.name}` : '';
+    },
+    missionAdvisers(state.side, nextAdviserMission(state, storyFor(state)))
+  );
 } catch (error) {
   $('hub-error').textContent =
     `The ship renderer could not start: ${error.message}. Try reloading with hardware acceleration enabled.`;

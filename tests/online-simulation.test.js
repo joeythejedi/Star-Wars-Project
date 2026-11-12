@@ -61,7 +61,7 @@ const keep = (s, id, extra, n) => {
     tick(s);
   }
 };
-test('online roster has twelve explicit loadouts, and ship roster keeps only the two mission archives', () => {
+test('online roster has twelve explicit loadouts, and base archive roster retains the two mission archives', () => {
   assert.equal(onlineHeroes.length, 12);
   for (const id of onlineHeroes) {
     const p = onlineProfile(id);

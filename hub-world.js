@@ -117,7 +117,7 @@ function sign(parent, text, detail, x, y, z, color = '#b7e4f2') {
   label.castShadow = false;
   return label;
 }
-export function createHubWorld(canvas, side, hero, onNear) {
+export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster[side]) {
   const foley = createWorldFoley();
   const dark = side === 'dark',
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -367,7 +367,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
   if (actor.weapon) actor.weapon.visible = false;
   if (actor.offhand) actor.offhand.visible = false;
   actor.root.rotation.y = 0;
-  const crew = crewRoster[side].map((person) => {
+  const crew = advisers.map((person) => {
     const unit = createCrewActor(person, scene);
     unit.weapon && (unit.weapon.visible = false);
     unit.root.position.set(person.x, 0, person.z);

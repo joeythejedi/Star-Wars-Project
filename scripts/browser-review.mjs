@@ -272,7 +272,7 @@ try {
   );
   assert.equal(
     await evaluate(
-      'document.querySelector(".crew-response").textContent.includes("next briefing")'
+      `(async()=>{const {nextAdviserMission}=await import('./mission-advisers.js');const f=await import('./fleet-state.js');const s=f.loadFleet(),chapter=nextAdviserMission(s,f.storyFor(s));const text=document.querySelector('.crew-response').textContent;return !!chapter&&text.includes(chapter.title)&&text.includes(chapter.location)})()`
     ),
     true
   );
