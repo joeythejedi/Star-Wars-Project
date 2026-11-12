@@ -832,6 +832,24 @@ authored.hunter = [
     ],
   ],
 ];
+authored.barriss = [
+  [
+    'Field scanner check',
+    [
+      [0.08, -0.1, 0, -1.1, -0.2, -1.2, 0.3, 0.1, 0, 0.1],
+      [0.14, 0.15, 0.02, -1.4, 0.3, -0.7, 0.2, -0.1, 0, 0],
+      [0, 0, 0, -0.4, 0, -0.8, 0.1, 0, 0, 0],
+    ],
+  ],
+  [
+    'A moment of relief',
+    [
+      [-0.05, 0.1, 0, -1.2, 0.2, -1.2, -0.2, 0.1, 0, 0],
+      [0.08, -0.12, 0.03, -0.7, 0.4, -0.7, -0.4, -0.1, 0, 0.1],
+      [0, 0, 0, -0.4, 0, -0.4, 0, 0, 0, 0],
+    ],
+  ],
+];
 const neutral = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 export const performanceDurations = { arrival: 3, victory: 3.6 };
 export const characterDances = Object.fromEntries(

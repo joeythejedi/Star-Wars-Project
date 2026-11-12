@@ -15,6 +15,7 @@ export function kaijuAbility(hero) {
   };
 }
 export const heroAbilitySpecs = {
+  barriss: { kind: 'triage', range: 10, duration: 2.4 },
   hunter: { kind: 'knife', range: 3.2, damage: 80, delay: 0.22, duration: 0.55 },
   fives: { kind: 'recon', radius: 24, stun: 1.2, duration: 6 },
   crosshair: { kind: 'ricochet', range: 1000, damage: 115 },

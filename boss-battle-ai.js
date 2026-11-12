@@ -10,6 +10,7 @@ import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  barriss: ['triage', 2.5, 2.4],
   hunter: ['knife', 3.2, 2.3],
   fives: ['premonition', 24, 3],
   crosshair: ['precision', 60, 2.2],
@@ -271,7 +272,7 @@ export function stepDuel(enemy, dt, api) {
     if (f.time <= 0) enemy.duelField = null;
   }
   if (enemy.castTime > 0) {
-    if (enemy.castKind === 'medkit' && enemy.hp < enemy.healStartHp) {
+    if (['medkit', 'triage'].includes(enemy.castKind) && enemy.hp < enemy.healStartHp) {
       enemy.castTime = 0;
       enemy.recovery = 0.8;
       enemy.castLock = true;
@@ -387,6 +388,7 @@ export function stepDuel(enemy, dt, api) {
         false
       );
     enemy.castOrigin = position.clone();
+    if (kind === 'triage') enemy.healStartHp = enemy.hp;
     enemy.castRadius = radius;
     enemy.castLock = true;
     enemy.duelGuard = false;
@@ -406,6 +408,7 @@ export function stepDuel(enemy, dt, api) {
       'feint',
       'decoy',
       'premonition',
+      'triage',
       'medkit',
       'support',
     ].includes(kind);
@@ -476,6 +479,7 @@ export function stepDuel(enemy, dt, api) {
         'wolffe',
         'echo',
         'fives',
+        'barriss',
         'hunter',
       ].includes(enemy.duelHero);
       const count = Math.min(2, Math.max(0, rule.support - (api.supportCount?.() || 0)));
@@ -541,7 +545,8 @@ export function stepDuel(enemy, dt, api) {
       const away = position.clone().sub(player).normalize();
       for (let i = 0; i < 10; i++)
         api.move(enemy.root, (away.x + away.z * 0.4) * 0.5, (away.z - away.x * 0.4) * 0.5);
-    } else if (kind === 'heal') enemy.hp = Math.min(enemy.maxHp, enemy.hp + 55);
+    } else if (kind === 'triage') enemy.hp = Math.min(enemy.maxHp, enemy.hp + 28);
+    else if (kind === 'heal') enemy.hp = Math.min(enemy.maxHp, enemy.hp + 55);
     else if (kind === 'pull' || kind === 'choke') {
       if (nearby(18)) {
         api.displacePlayer(position, Math.min(5, Math.max(0, distance - 3)));

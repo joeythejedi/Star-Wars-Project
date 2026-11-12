@@ -32,7 +32,7 @@ test('every shipped voice line has matching text, a finite in-bounds audio cue a
       });
     }
   }
-  assert.equal(total, 2920);
+  assert.equal(total, 2972);
 });
 
 test('development server serves real seekable MP3 byte ranges and rejects invalid ranges', async (t) => {
@@ -110,5 +110,5 @@ test('spoken hero hurt pools contain ten brief exertions rather than dialogue se
       assert(cue.duration <= 0.951, id + ' brief reaction');
     }
   }
-  assert.equal(revised, 43);
+  assert.equal(revised, 44);
 });

@@ -167,6 +167,25 @@ export function createHeroAbilityVisuals(scene) {
       const radius = Math.min(visual.radius || spec.radius || 4, 18),
         kind = spec.kind;
       // Hunter's hand-held blade and contact sparks carry this physical action.
+      if (kind === 'triage') {
+        const recipient = visual.target || visual.origin;
+        root.position.set(recipient.x, recipient.y || 0, recipient.z);
+        for (const m of [...particles, ...rings, prop, shotBeam, dome, core, bolts])
+          m.visible = false;
+        recoveryMaterial.opacity = 0.9 * fade;
+        recoveryIcons.forEach((icon, i) => {
+          icon.visible = i < 6;
+          icon.scale.setScalar(0.75);
+          const angle = (i * Math.PI) / 3 + time * 0.4;
+          icon.position.set(
+            Math.sin(angle) * 0.65,
+            0.4 + ((time + i * 0.3) % 1.8),
+            Math.cos(angle) * 0.65
+          );
+          icon.rotation.y = angle;
+        });
+        return;
+      }
       if (kind === 'knife') {
         root.visible = false;
         return;

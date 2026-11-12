@@ -13,6 +13,7 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'felucia-medical-grove': ['Field medical droid', 'droid'],
   'vanqor-ravine-trail': ['Ravine scavenger', 'critter'],
   'hoth-sled-trail': ['Snow burrower', 'critter'],
   'tatooine-basin-trail': ['Basin womp rat', 'critter'],

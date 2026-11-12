@@ -135,6 +135,8 @@ import {
 import { actorIntersection } from './battle-accuracy.js';
 import { createBattleObjectives } from './battle-objectives.js';
 import { createBattleAtmosphere } from './battle-atmosphere.js';
+import { triageTarget, applyAllyTriage } from './field-triage.js';
+import { createFieldHospital } from './field-hospital.js';
 import { createHunterTracking } from './hunter-tracking.js';
 import { createReinforcements } from './frontlines-reinforcements.js';
 import { createFrontierBattlefield } from './frontier-battlefield.js';
@@ -736,7 +738,8 @@ function boot({
     });
   }
   let sideRoutes = null,
-    precisionEncounter = null;
+    precisionEncounter = null,
+    fieldHospital = null;
   let markerClock = 0;
   const playerCameraFade = createCameraFade();
   addEventListener('pagehide', () => playerCameraFade.dispose(), { once: true });
@@ -762,6 +765,7 @@ function boot({
     ...(squadOperation?.meshes || []),
     ...(sideRoutes?.meshes || []),
     ...(precisionEncounter?.meshes || []).filter(visible),
+    ...(fieldHospital?.meshes || []).filter(visible),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   if (arenaMode) ambient.civilians.forEach((c) => (c.root.visible = false));
@@ -1039,7 +1043,11 @@ function boot({
   );
   const battleObjectives = createBattleObjectives(
     currentPlanet.id,
-    !huntRun && !tutorialLesson && !mission.boss && !foundry.enabled,
+    !huntRun &&
+      !tutorialLesson &&
+      !mission.boss &&
+      !foundry.enabled &&
+      storyChapter?.id !== 'story-barriss-1',
     relays,
     uplink,
     mission.mode,
@@ -1681,6 +1689,7 @@ function boot({
       relays[i].ring.material.emissive.set(data.active ? '#24b9e2' : '#282a29');
     });
     aerialRescue.restored();
+    fieldHospital.restored();
     precisionEncounter?.restored();
     for (const data of saved.enemies) {
       const e = spawn(data.position[0], data.position[2], data.kind);
@@ -1864,6 +1873,7 @@ function boot({
     frontier.reset();
     ambient.reset();
     aerialRescue.reset();
+    fieldHospital.reset();
     precisionEncounter?.reset();
     tacticalScan.reset();
     battleObjectives.reset();
@@ -2570,6 +2580,26 @@ function boot({
   }
   const huntSigns = createHuntSigns(relays, huntContract, obstacles);
   addEventListener('pagehide', () => huntSigns.dispose(), { once: true });
+  fieldHospital = createFieldHospital(
+    scene,
+    relays,
+    obstacles,
+    !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
+    releaseActor
+  );
+  addEventListener('pagehide', () => fieldHospital.dispose(), { once: true });
+  function medicalTarget() {
+    return triageTarget(
+      actor,
+      [...fieldHospital.patients, ...squad.members],
+      (a, b) =>
+        clearDamageLine(
+          a.clone().add(new THREE.Vector3(0, 1.4, 0)),
+          b.clone().add(new THREE.Vector3(0, 1.4, 0))
+        ),
+      { hp, maxHp }
+    );
+  }
   const hunterTracking = createHunterTracking(
     scene,
     relays,
@@ -2935,6 +2965,25 @@ function boot({
       jumps = 1;
     },
     supportDuration: () => 5 + (arenaRun?.bonuses.supportTime || 0),
+    triage: () => {
+      const target = medicalTarget();
+      if (!target) return null;
+      const amount = target.self ? Math.min(maxHp - hp, target.amount) : applyAllyTriage(target);
+      if (target.self) hp += amount;
+      if (amount > 0) {
+        const relay = fieldHospital.relayFor(target.unit);
+        if (relay?.active) completeRelay(relay);
+        combatSound.play('heal');
+      }
+      return amount > 0
+        ? {
+            success: true,
+            target: target.unit.root.position,
+            targetActor: target.unit,
+            name: target.self ? 'SELF' : target.unit.name || 'ALLY',
+          }
+        : null;
+    },
     maxHealth: () => maxHp,
     recentlyHurt: () => regenDelay > Math.max(0, regenerationDelay - 2),
     regrowSound: () => combatSound.play('regrow'),
@@ -3829,6 +3878,10 @@ function boot({
   function useAbility() {
     if (bossBattle && duelCountdown > 0) return;
     if (keys.has('KeyF') || ability > 0) return;
+    if (hero === 'barriss' && !medicalTarget()) {
+      combatNotice('TRIAGE · NO WOUNDED ALLY IN REACH');
+      return;
+    }
     if (hero === 'commandos' && !commandos.members.some((m) => m.down)) {
       combatNotice('DELTA · ALL TROOPERS STANDING');
       return;
@@ -3843,6 +3896,7 @@ function boot({
     }
     const abilitySound =
       {
+        triage: 'heal',
         heal: 'heal',
         shield: 'shield',
         choke: 'force',
@@ -5150,6 +5204,7 @@ function boot({
       }
     }
     voices.emit('objective');
+    fieldHospital.complete(relay);
     relay.active = false;
     relay.forceComplete = false;
     relay.challengeComplete = true;
@@ -5318,7 +5373,7 @@ function boot({
         relay.ring.rotation.z += dt;
         const distance = position.distanceTo(relay.group.position);
         if (distance < 3.5) {
-          const collecting = mission.mode === 'recovery';
+          const collecting = mission.mode === 'recovery' && !fieldHospital.has(relay);
           const assistance = specialistMissions.assist(relay);
           prompt = collecting
             ? aerialRescue.skipChallenge(relay)
@@ -5357,6 +5412,7 @@ function boot({
             if (
               hasChallenge &&
               !hunterTracking.enabled &&
+              !fieldHospital.has(relay) &&
               !aerialRescue.skipChallenge(relay) &&
               !relay.challengeComplete &&
               relay.progress >= Math.min(1, mission.seconds)
@@ -6584,6 +6640,7 @@ function boot({
     meleeContact.update(dt, state === 'playing');
     precisionEncounter.update(state === 'playing' ? dt : 0);
     aerialRescue.update(state === 'playing' ? dt : 0);
+    fieldHospital.update(state === 'playing' ? dt : 0);
     tacticalScan.update(state === 'playing' ? dt : 0);
     sideRoutes?.update(state === 'playing' ? dt : 0);
     specialistMissions.update(

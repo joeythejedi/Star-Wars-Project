@@ -341,5 +341,12 @@
     "source": "assets/hunter.svg",
     "sha256": "36fe578b78216de5a0dc3cf26b70ac96e9132cf5529e7e6f43cf2d02c1369231",
     "rights": "Original project vector illustration of the Star Wars character; no third-party image was downloaded."
+  },
+  {
+    "hero": "barriss",
+    "file": "assets/portraits/barriss.png",
+    "source": "assets/barriss.svg",
+    "sha256": "7bb86e03df79b3534d751509d5ce4e1b46c3f1b0283d1a7b996c8627452bec3e",
+    "rights": "Original project vector illustration of the Star Wars character; no third-party image was downloaded."
   }
 ]

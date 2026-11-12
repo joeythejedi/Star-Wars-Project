@@ -106,6 +106,32 @@ export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhan
     part.traverse((o) => o.geometry?.dispose());
     head.remove(part);
   }
+  if (kind === 'barriss') {
+    oval(head, cloth, [0.3, 0.39, 0.29], [0, 0.03, 0.09]);
+    oval(head, skin, [0.235, 0.31, 0.235], [0, 0, 0]);
+    for (const side of [-1, 1]) {
+      oval(head, dark, [0.035, 0.022, 0.018], [side * 0.1, 0.05, -0.225]);
+      box(head, dark, [0.09, 0.018, 0.02], [side * 0.105, 0.105, -0.227]).rotation.z = side * 0.15;
+      for (let j = 0; j < 3; j++)
+        box(
+          head,
+          dark,
+          [0.035, 0.035, 0.012],
+          [side * (0.12 + j * 0.013), -0.025 - j * 0.055, -0.215 + j * 0.008]
+        ).rotation.z = Math.PI / 4;
+    }
+    box(body, cloth, [0.35, 0.4, 0.2], [-0.32, 1.1, 0.05]);
+    box(body, metal, [0.21, 0.07, 0.04], [-0.32, 1.12, -0.07]);
+    box(body, metal, [0.07, 0.21, 0.04], [-0.32, 1.12, -0.075]);
+    box(arms[0], dark, [0.23, 0.16, 0.29], [0, -0.3, 0]);
+    box(
+      arms[0],
+      material('#7fecab', { emissive: '#49aa78', emissiveIntensity: 0.7 }),
+      [0.13, 0.025, 0.18],
+      [0, -0.21, -0.02]
+    );
+    return;
+  }
   const helmet = kind === 'cody' || kind === 'vizsla';
   oval(
     head,

@@ -40,6 +40,7 @@ export function createReinforcementAbilities(api) {
     if (kind === 'hondo') api.gunfire(p().clone());
   }
   const ids = new Set([
+    'barriss',
     'hunter',
     'fives',
     'quinlan',
@@ -60,6 +61,12 @@ export function createReinforcementAbilities(api) {
   return {
     activate(id) {
       if (!ids.has(id)) return false;
+      if (id === 'barriss') {
+        const result = api.triage?.();
+        api.feedback?.(result || { success: false, reason: 'NO WOUNDED ALLY IN REACH' });
+        api.notice(result ? `FIELD TRIAGE · ${result.name}` : 'NO WOUNDED ALLY IN REACH');
+        return true;
+      }
       if (id === 'hunter') {
         const target = cone(3.2, 0.5)[0];
         const delta = target ? p().clone().sub(target.root.position) : null;

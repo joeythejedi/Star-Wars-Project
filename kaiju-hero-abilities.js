@@ -11,6 +11,10 @@ export function castKaijuHero(s, id, health, api) {
     api.notice(s, 'DELTA · ALL TROOPERS STANDING');
     return false;
   }
+  if (id === 'barriss' && health.hp >= 180) {
+    api.notice(s, 'TRIAGE · HEALTH ALREADY FULL');
+    return false;
+  }
   if (id === 'yoda' && health.hp >= 180) {
     api.notice(s, 'FORCE HEAL · HEALTH ALREADY FULL');
     return false;
@@ -74,6 +78,10 @@ export function castKaijuHero(s, id, health, api) {
   }
   if (id === 'commandos') s.commandos = s.commandos.map((hp) => (hp <= 0 ? 18 : hp));
   if (id === 'bokatan') p.vy = Math.max(p.vy, 10);
+  if (id === 'barriss') {
+    health.hp = Math.min(180, health.hp + 28);
+    s.abilityVisual.target = { x: p.x, y: p.y, z: p.z };
+  }
   if (id === 'yoda') health.hp = Math.min(180, health.hp + 36);
   if (spec.exert) health.hp = Math.max(1, health.hp - spec.exert);
   if (id === 'cadbane') {
@@ -235,6 +243,8 @@ function damage(s, a, api) {
 export function updateKaijuHero(s, health, dt, input, api) {
   if (s.abilityVisual && !input.interact) {
     s.abilityVisual.elapsed += dt;
+    if (s.abilityVisual.hero === 'barriss')
+      s.abilityVisual.target = { x: s.player.x, y: s.player.y, z: s.player.z };
     if (s.abilityVisual.shotElapsed !== undefined) s.abilityVisual.shotElapsed += dt;
     if (
       ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support'].includes(

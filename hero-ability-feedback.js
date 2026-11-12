@@ -52,7 +52,7 @@ export function followMarkedAbility(visual) {
   if (
     !visual ||
     visual.outcome === 'miss' ||
-    !['mark', 'premonition'].includes(heroAbilitySpecs[visual.hero]?.kind)
+    !['mark', 'premonition', 'triage'].includes(heroAbilitySpecs[visual.hero]?.kind)
   )
     return;
   visual.targetVisible = !visual.targetActor?.dead;

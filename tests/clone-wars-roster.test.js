@@ -7,18 +7,18 @@ globalThis.location = { search: '' };
 const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../fleet-state.js');
 
 test('forty-four story characters preserve both routes and append specialist perspectives and distinct fleet theatres', () => {
-  assert.equal(heroes.length, 46);
+  assert.equal(heroes.length, 47);
   for (const side of ['light', 'dark']) {
-    assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, side === 'light' ? 25 : 21);
-    assert.equal(fleetStories[side].length, side === 'light' ? 25 : 21);
+    assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, side === 'light' ? 26 : 21);
+    assert.equal(fleetStories[side].length, side === 'light' ? 26 : 21);
   }
   const entries = Object.values(fleetStories)
     .flat()
     .map((e) => chapters.find((c) => c.id === e.chapter));
   assert(entries.every(Boolean));
-  assert.equal(new Set(entries.map((e) => e.hero)).size, 46);
-  assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 46);
-  assert.equal(chapters.filter((c) => c.storyMain).length, 184);
+  assert.equal(new Set(entries.map((e) => e.hero)).size, 47);
+  assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 47);
+  assert.equal(chapters.filter((c) => c.storyMain).length, 188);
 });
 
 test('every addition has four authored missions, a recognisable portrait and a dedicated boss encounter', () => {
