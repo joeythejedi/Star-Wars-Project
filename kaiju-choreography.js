@@ -69,7 +69,7 @@ export function resetAttackJoints(rig) {
 }
 // Analytic two-bone IK: the actual connected wrist meets the committed impact point.
 // A modest reach extension accommodates the game's deliberately oversized attack range.
-export function placeStrikeHand(arm, worldPoint, weight = 1) {
+export function placeStrikeHand(arm, worldPoint, weight = 1, maxStretch = 2.8) {
   const chain = arm.strikeArm;
   if (!chain || !weight) return;
   arm.parent.updateWorldMatrix(true, false);
@@ -79,7 +79,7 @@ export function placeStrikeHand(arm, worldPoint, weight = 1) {
     l1 = upper.length(),
     l2 = lower.length();
   const reach = Math.max(1, goal.length() / ((l1 + l2) * 0.995));
-  const stretch = Math.min(2.8, reach);
+  const stretch = Math.min(maxStretch, reach);
   const extension = 1 + (stretch - 1) * weight;
   arm.scale.setScalar(extension);
   chain.hand.scale.setScalar(1 / extension);

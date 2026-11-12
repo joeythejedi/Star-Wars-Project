@@ -28,6 +28,8 @@ Choose your fighter, any AI-controlled player character, a named map theatre and
 
 ## Kaiju Clash
 
+Creatures have anatomy-specific weight and stride, planted-foot movement on grounded rigs, articulated Krykna knees and directional reactions to real weak-point damage. Wear accumulates during a fight; attack timing and phase rules stay the same.
+
 Walk up to the green simulator opposite Boss Battle on either ship. Pair a saber hero with a blaster hero and face twenty-six unique giant creatures, including the Gorog, rancor, Zillo Beast, exogorth, Roggwart, Rathtar, Summa-verminoth, Gundark and Mythosaur. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, individual hero abilities, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
 
 ## Forty-character story roster

@@ -1,5 +1,11 @@
 import { applyKaijuReactions, clearKaijuReactionOffsets } from './kaiju-reactions.js';
-import { sampleKaijuWeight, applyKaijuWeight } from './kaiju-weight.js';
+import {
+  sampleKaijuWeight,
+  applyKaijuWeight,
+  createKaijuFeet,
+  clearKaijuGrounding,
+  applyKaijuGrounding,
+} from './kaiju-weight.js';
 import { buildQueenCreature, animateQueen } from './kaiju-queen-world.js';
 import { registerArm, resetAttackJoints, animateAttack } from './kaiju-choreography.js';
 import {
@@ -671,9 +677,11 @@ export function buildKaiju(beast, scene) {
     harness,
     surfaces: mats,
     restScale: body.scale.clone(),
+    feet: createKaijuFeet(legs, root),
   };
 }
 export function animateKaiju(rig, state, dt) {
+  clearKaijuGrounding(rig);
   clearKaijuReactionOffsets(rig);
   resetAttackJoints(rig);
   rig.body.rotation.y = 0;
@@ -755,6 +763,7 @@ export function animateKaiju(rig, state, dt) {
     arm.rotation.z = a?.name === 'sweep' ? Math.sin(a.age * 3) * 0.7 : Math.sin(t + i) * 0.035;
   });
   rig.legs.forEach((leg, i) => {
+    leg.rotation.y = 0;
     leg.rotation.x =
       moving && weight.speed > 0.15
         ? Math.sin(weight.phase + i * 2) * 0.5
@@ -792,5 +801,6 @@ export function animateKaiju(rig, state, dt) {
   animateQueen(rig, state);
   applyKaijuWeight(rig, state);
   animateAttack(rig, state);
+  applyKaijuGrounding(rig, state);
   applyKaijuReactions(rig, state, dt);
 }

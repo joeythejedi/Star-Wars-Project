@@ -166,6 +166,9 @@ export function clearKaijuReactionOffsets(rig) {
   if (!motion?.offsets) return;
   rig.body.rotation.x -= motion.offsets.bodyX;
   rig.body.position.z -= motion.offsets.bodyZ;
+  rig.body.position.x -= motion.offsets.bodySide || 0;
+  rig.body.rotation.z -= motion.offsets.bodyRoll || 0;
+  rig.arms.forEach((arm, i) => (arm.rotation.x -= motion.offsets.armX?.[i] || 0));
   rig.heads.forEach((head, i) => {
     head.rotation.x -= motion.offsets.headX;
     head.rotation.z -= motion.offsets.headZ[i];
@@ -203,6 +206,11 @@ export function applyKaijuReactions(rig, s, dt) {
     phase: s.phase,
     hp: s.phaseHp,
     pulse: 0,
+    side: 0,
+    front: 1,
+    wear: 0,
+    skinColor: rig.surfaces.skin.color.clone(),
+    roughness: rig.surfaces.skin.roughness,
     body: pose(rig.body),
     arms: rig.arms.map(pose),
     legs: rig.legs.map(pose),
@@ -216,12 +224,26 @@ export function applyKaijuReactions(rig, s, dt) {
   });
   const profile = kaijuDefeatProfiles[rig.beast.id] || {};
   if (s.status === 'playing') {
-    if (motion.phase === s.phase && s.phaseHp < motion.hp)
-      motion.pulse = Math.min(1, motion.pulse + (motion.hp - s.phaseHp) / 60);
+    motion.pulse = Math.max(0, motion.pulse - dt * 3.5);
+    if ((motion.phase === s.phase || s.arena) && s.phaseHp < motion.hp) {
+      const damage = motion.hp - s.phaseHp,
+        max = Math.max(1, s.maxPhaseHp || 300);
+      motion.pulse = Math.min(1, motion.pulse + damage / Math.max(40, max * 0.15));
+      motion.wear = Math.min(1, motion.wear + (damage / max) * 0.65);
+      const dx = s.player.x - s.boss.x,
+        dz = s.player.z - s.boss.z,
+        length = Math.max(0.01, Math.hypot(dx, dz));
+      motion.side = (dx * Math.cos(s.bossYaw) - dz * Math.sin(s.bossYaw)) / length;
+      motion.front = (dx * Math.sin(s.bossYaw) + dz * Math.cos(s.bossYaw)) / length;
+    }
     motion.phase = s.phase;
     motion.hp = s.phaseHp;
-    motion.pulse = Math.max(0, motion.pulse - dt * 3.5);
     motion.finished = false;
+  }
+  // Wear follows real lost HP, never phase changes or rejected armour hits.
+  if (!(rig.beast.id === 'exogorth' && s.phase === 2)) {
+    rig.surfaces.skin.color.copy(motion.skinColor).multiplyScalar(1 - motion.wear * 0.35);
+    rig.surfaces.skin.roughness = Math.min(1, motion.roughness + motion.wear * 0.06);
   }
   if (s.status !== 'won') {
     motion.eyes.forEach((eye) => (eye.material.emissiveIntensity = eye.intensity));
@@ -238,13 +260,21 @@ export function applyKaijuReactions(rig, s, dt) {
     }
     motion.offsets = {
       bodyX: -hit * (rig.beast.height > 20 ? 0.018 : 0.045),
-      bodyZ: -hit * rig.beast.height * 0.006,
+      bodyZ: -hit * rig.beast.height * 0.006 * motion.front,
+      bodySide: -hit * rig.beast.height * 0.004 * motion.side,
+      bodyRoll: hit * motion.side * 0.035,
+      armX: rig.arms.map((arm) =>
+        !s.attack && Math.sign(arm.position.x) === Math.sign(motion.side) ? -hit * 0.14 : 0
+      ),
       headX: -hit * 0.1,
       headZ: rig.heads.map((_, i) => hit * (i % 2 ? -0.04 : 0.04)),
       tailY: rig.tails.map((_, i) => hit * Math.sin(i * 1.7) * 0.16),
     };
     rig.body.rotation.x += motion.offsets.bodyX;
-    rig.body.position.z -= hit * rig.beast.height * 0.006;
+    rig.body.position.z += motion.offsets.bodyZ;
+    rig.body.position.x += motion.offsets.bodySide;
+    rig.body.rotation.z += motion.offsets.bodyRoll;
+    rig.arms.forEach((arm, i) => (arm.rotation.x += motion.offsets.armX[i]));
     rig.heads.forEach((head, i) => {
       head.rotation.x -= hit * 0.1;
       head.rotation.z += hit * (i % 2 ? -0.04 : 0.04);

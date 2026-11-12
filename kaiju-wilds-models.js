@@ -1,3 +1,4 @@
+import { registerArm } from './kaiju-choreography.js';
 import { THREE, box, mesh, material } from './frontlines-primitives.js';
 export const wildsCreatureIds = new Set(['krykna', 'mudhorn', 'gorax', 'klorslug', 'mynock']);
 export function buildWildsCreature(beast, r) {
@@ -36,9 +37,13 @@ export function buildWildsCreature(beast, r) {
         const x = i === 0 ? 8 : 10,
           zFoot = i === 0 ? 2 : i === 2 ? -3 : z + 1;
         segment(root, m.shade, [0, 0, 0], [side * 5, 0.5, 0], 0.55, 0.4);
-        segment(root, m.skin, [side * 5, 0.5, 0], [side * (x - 3.1), -5.8, zFoot - z], 0.4, 0.15);
-        ball(root, [side * (x - 3.1), -5.8, zFoot - z], [0.4, 0.45, 0.4], m.flesh);
-        spike(root, m.bone, [side * (x - 3.1), -6.7, zFoot - z], [0.2, 1, 0.2]);
+        const knee = joint(root, [side * 5, 0.5, 0]);
+        const footAt = [side * (x - 8.1), -6.3, zFoot - z];
+        segment(knee, m.skin, [0, 0, 0], footAt, 0.4, 0.15);
+        const tip = joint(knee, footAt);
+        ball(tip, [0, 0, 0], [0.4, 0.45, 0.4], m.flesh);
+        spike(tip, m.bone, [0, -0.9, 0], [0.2, 1, 0.2]);
+        registerArm(root, knee, tip);
       }
     for (let i = 0; i < 6; i++)
       spike(
