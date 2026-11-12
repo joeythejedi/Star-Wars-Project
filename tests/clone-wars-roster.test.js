@@ -10,11 +10,16 @@ test('forty-four story characters preserve both routes and append specialist per
   assert.equal(heroes.length, 49);
   for (const side of ['light', 'dark']) {
     assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, side === 'light' ? 28 : 21);
-    assert.equal(fleetStories[side].length, side === 'light' ? 28 : 21);
+    assert.equal(
+      fleetStories[side].filter((e) => !chapters.find((c) => c.id === e.chapter)?.storyField)
+        .length,
+      side === 'light' ? 28 : 21
+    );
   }
   const entries = Object.values(fleetStories)
     .flat()
-    .map((e) => chapters.find((c) => c.id === e.chapter));
+    .map((e) => chapters.find((c) => c.id === e.chapter))
+    .filter((c) => !c?.storyField);
   assert(entries.every(Boolean));
   assert.equal(new Set(entries.map((e) => e.hero)).size, 49);
   assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 49);

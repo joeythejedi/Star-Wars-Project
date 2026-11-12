@@ -1,3 +1,4 @@
+import { storyTrailChapters } from './story-trails.js';
 import { cloneWarsHeroes, cloneWarsCharacters } from './clone-wars-roster.js';
 import { tarffulHero } from './tarfful-content.js';
 import { vaderHero } from './vader-content.js';
@@ -282,6 +283,7 @@ export const heroes = [
 ];
 export const chapters = [
   ...mainStoryChapters,
+  ...storyTrailChapters,
   ...grievousChapters,
   ...ploChapters,
   {
@@ -1997,12 +1999,15 @@ export function canEnter(progress, chapterId) {
   const chapter = chapters.find((c) => c.id === chapterId);
   if (
     !chapter ||
-    (!chapter.storyMain && mainStoryChapters.some((c) => c.hero === chapter.hero)) ||
+    (!chapter.storyMain &&
+      !chapter.storyField &&
+      mainStoryChapters.some((c) => c.hero === chapter.hero)) ||
     progress.operations?.[chapterId]?.failed ||
     progress.resolve === 0 ||
     progress.completed.includes(chapterId)
   )
     return false;
+  if (chapter.storyField) return true;
   const previous = heroChapters(chapter.hero)
     .slice(0, heroChapters(chapter.hero).indexOf(chapter))
     .filter((c) => !c.optional)

@@ -1,15 +1,15 @@
-# Hunt
+# Character field assignments
 
-The Hunt station is on the right side of both ships, opposite Freeplay. You can also find it through the ship directory.
+Standalone Hunt has been removed from both ships and their directories. Old Hunt board links open the character assignment list; old active survey/lair links explain that the mode is retired. Historical Hunt records remain in player saves.
 
-Choose any tracker, a partner with the other weapon role, and one of four difficulties. The tracker explores first; both heroes take their normal roles in the lair battle.
+Three earlier wartime assignments reuse the tracking habitats as story levels:
 
-- Vanqor: follow a gundark’s four-hand trail through the ravine.
-- Hoth: examine a wampa’s deep tracks, broken sled and cave approach.
-- Tatooine: read krayt footprints, a shed scale and tail furrows.
+- **Hunter — Brothers beyond the claw marks (Vanqor):** inspect three signs, hold F to free the pinned scout, then extract.
+- **Barriss — A pulse beneath the snow (Hoth):** follow a lost survey party, find its medic, then stabilise them with personal medical E or hold F. Reach 80 health before extraction.
+- **Bossk — The poacher’s false trail (Tatooine):** read the dragon trail, uncover the captain hiding behind the wildlife scare, defeat the captain, then extract with evidence.
 
-Follow the large prints and blue objective cue. Tap F to examine a sign. You can inspect the three signs in any order; pause to reread survey notes. Small wildlife stays in the background and is not a target. Return to rendezvous after finding all three signs, then choose **Enter the lair**.
+Blue guidance follows the signs and then the survivor or captain. The wildlife remains scenery, not a mandatory boss. These levels do not hand off to Kaiju Clash.
 
-Each lair uses its complete existing Kaiju encounter, including three phases, personal abilities and automatic team handoffs. The survey is new; these are not new creature attack sets. A defeat keeps the lair available from **Resume at the lair** on the Hunt board. Returning later also retains examined signs during a survey.
+Open **Character field assignments** at the Story briefing station for immediate Freeplay access. The levels also append to their respective fleet story routes, including previously completed saves, without renumbering existing chapters or changing established character outcomes. Freeplay leaves story progress untouched. Ordinary ground checkpoints retain signs, treatment/rescue progress and captain health; defeat retains campaign progress and permits retry. Story difficulty remains changeable.
 
-A new hunt replaces the current Hunt survey. Story progress, other simulator records and ordinary mission checkpoints remain separate. Completed hunts save their clears and best combined survey/battle time for the current player. Paused time does not advance the active clock. Physical controller behaviour and full unaided encounter balance still need player feedback.
+`test:story-trails-browser` checks native F/E input, checkpoint reload and extraction in all three levels. Combat damage and navigation are controlled fixtures; this is not an unassisted balance playthrough.

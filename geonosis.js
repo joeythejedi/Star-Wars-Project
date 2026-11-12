@@ -1,3 +1,5 @@
+import { storyTrailContract } from './story-trails.js';
+import { createStoryTrailMission } from './story-trail-mission.js';
 import { wreckingCorridorClear } from './wrecking-charge.js';
 import { createBreachingYard } from './breaching-yard.js';
 import { huntById, huntMission, huntCombatDifficulty } from './hunt-content.js';
@@ -220,9 +222,14 @@ const frontlineMission = () => ({
 const requestedHunt = shipParams.has('hunt');
 let huntRun = null;
 try {
-  if (requestedHunt) huntRun = huntLaunch(shipParams, localStorage, 'trail');
+  if (requestedHunt) huntRun = null;
 } catch {}
 const huntContract = huntRun ? huntById(huntRun.config.contract) : null;
+const storyTrailProfile = ['hunt', 'frontline', 'arena', 'practice', 'bossBattle', 'lesson'].some(
+  (key) => shipParams.has(key)
+)
+  ? null
+  : storyTrailContract(storyChapter?.id);
 const huntError =
   requestedHunt &&
   (!huntRun ||
@@ -701,6 +708,8 @@ function boot({
             height: 4.5,
           },
         ];
+    const fieldTarget = storyTrail.target();
+    if (fieldTarget) targets.splice(0, targets.length, fieldTarget);
     if (mission.mode === 'elimination') {
       targets.length = 0;
       const nearest = enemies
@@ -1622,6 +1631,7 @@ function boot({
       velocityY !== 0
     )
       return false;
+    storyTrail.checkpoint();
     checkpoint = {
       position: actor.root.position.toArray(),
       yaw,
@@ -1807,6 +1817,7 @@ function boot({
     sortie.restore(saved.sortie);
     reinforcements.restore(saved.reinforcements);
     hunterTracking.restored();
+    storyTrail.restored();
     battleObjectives.restore(saved.objectives);
     foundry.restore(saved.foundry);
     squadOperation.restore(saved.squadOperation);
@@ -1890,7 +1901,7 @@ function boot({
       } catch {}
       if (huntError || !current) {
         $('mission-copy').textContent =
-          'This Hunt survey was completed or replaced. Return to the Hunt board.';
+          'Standalone Hunt has been retired. Tracking assignments now appear in the character story archives.';
         $('deploy').disabled = true;
         return;
       }
@@ -1950,6 +1961,7 @@ function boot({
     ambient.reset();
     aerialRescue.reset();
     fieldHospital.reset();
+    storyTrail.reset();
     precisionEncounter?.reset();
     tacticalScan.reset();
     battleObjectives.reset();
@@ -2476,7 +2488,7 @@ function boot({
       const board = $('result').querySelector('a');
       board.hidden = false;
       board.href = shipReturnURL(huntBoardURL(), hero);
-      board.textContent = 'Return to Hunt board';
+      board.textContent = 'View character field assignments';
       $('retry').hidden = won;
       $('choose').classList.add('primary');
       $('result-label').textContent = won ? 'SURVEY COMPLETE' : 'SURVEY INTERRUPTED';
@@ -2716,7 +2728,8 @@ function boot({
     navigator.clear();
     addEventListener('pagehide', () => sideRoutes.dispose(), { once: true });
   }
-  const huntSigns = createHuntSigns(relays, huntContract, obstacles);
+  const huntSigns = createHuntSigns(relays, storyTrailProfile || huntContract, obstacles);
+  if (storyTrailProfile) relays.forEach((r, i) => (r.name = storyTrailProfile.clues[i]));
   addEventListener('pagehide', () => huntSigns.dispose(), { once: true });
   fieldHospital = createFieldHospital(
     scene,
@@ -2749,10 +2762,26 @@ function boot({
     }
   );
   addEventListener('pagehide', () => breachingYard.dispose(), { once: true });
+  const storyTrail = createStoryTrailMission(
+    scene,
+    relays,
+    storyTrailProfile ? storyChapter?.id : null,
+    {
+      enemies: () => enemies,
+      spawn,
+      complete: completeRelay,
+      available: (r) => battleObjectives.available(r),
+      notice: combatNotice,
+      sound: (type) => combatSound.play(type),
+      release: releaseActor,
+      safe: (p) => !blocked(p.x, p.z, 0.5, p.y) && terrain.floorAt(p.x, p.z, 0.5) !== null,
+    }
+  );
+  addEventListener('pagehide', () => storyTrail.dispose(), { once: true });
   function medicalTarget() {
     return triageTarget(
       actor,
-      [...fieldHospital.patients, ...squad.members],
+      [...fieldHospital.patients, ...storyTrail.patients, ...squad.members],
       (a, b) =>
         clearDamageLine(
           a.clone().add(new THREE.Vector3(0, 1.4, 0)),
@@ -2766,8 +2795,9 @@ function boot({
     relays,
     huntRun ? 'hunt' : !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
     {
-      trail: huntContract?.trail,
-      findings: huntContract?.findings,
+      storyTrail: !!storyTrailProfile,
+      trail: storyTrailProfile?.trail || huntContract?.trail,
+      findings: storyTrailProfile?.findings || huntContract?.findings,
       start: new THREE.Vector3(layout.spawn[0], 0, layout.spawn[1]),
       player: () => actor.root.position,
       enemies: () => enemies,
@@ -4740,6 +4770,7 @@ function boot({
     if (arenaRun) arenaAttackSchedule.update(enemies, dt);
     coordination.update(enemies, actor.root.position, elapsed);
     hunterTracking.update(dt);
+    storyTrail.update(dt, actor.root.position, keys.has('KeyF'));
     for (const enemy of [...enemies]) {
       if (hunterTracking.watching(enemy)) {
         animateActor(enemy, time, 0);
@@ -5701,6 +5732,11 @@ function boot({
           if (engineeringYard.has(relay)) {
             prompt = engineeringYard.prompt(relay);
             if (interactionPressed) engineeringYard.tap(relay);
+            continue;
+          }
+          if (storyTrail.enabled) {
+            prompt = storyTrail.prompt(relay);
+            if (interactionPressed) storyTrail.tap(relay);
             continue;
           }
           const collecting =
@@ -7133,15 +7169,15 @@ function boot({
     $('combat-difficulty').disabled = true;
     $('roster-intro').textContent = 'HUNT / CREATURE TRAILS';
     $('deployment-note').textContent =
-      'Three fresh signs, then a full lair battle. Your Hunt survey is saved separately.';
+      'Follow the character field assignments from your ship’s story briefing.';
     if (huntError) {
       $('deploy').disabled = true;
       $('mission-copy').textContent =
-        'This Hunt survey is unavailable, replaced or complete. Return to the Hunt board.';
+        'Standalone Hunt has been retired. Tracking assignments now appear in the character story archives.';
     }
     const board = document.createElement('a');
     board.href = shipReturnURL(huntBoardURL(), hero);
-    board.textContent = 'Return to Hunt board';
+    board.textContent = 'View character field assignments';
     board.className = 'secondary';
     $('mission-copy').after(board);
   }

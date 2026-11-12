@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [existing, continuation, frontline, controller, space]
+        batch: [existing, continuation, frontline, controller, space, trails]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,8 +34,8 @@ jobs:
         if: matrix.batch == 'existing'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-      - run: npm run test:hunt-browser
-        if: matrix.batch == 'existing'
+      - run: npm run test:story-trails-browser
+        if: matrix.batch == 'trails'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run test:frontline-browser

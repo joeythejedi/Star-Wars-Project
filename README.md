@@ -14,9 +14,11 @@ Walk to the **Starfighter Operations** terminal on the aft-left of either ship, 
 
 Mouse or WASD steers; Space brakes and Shift boosts. Left click fires twin cannons, F cycles targets, R launches a locked torpedo, **E uses the chosen ship’s power**, and **T always releases countermeasures**. The original two craft keep their familiar E countermeasures. New powers include cannon overdrive, an ion pulse, a proton barrage, buzz droids, proximity charges and interrupted field repair. Standard controller prompts and pause settings are supported. Secured stages survive defeat, reload and ship visits; old Rishi saves and records remain valid. See [space operations](docs/space.md).
 
-## Hunt
+## Character field assignments
 
-Walk to the Hunt station on the right side of either ship, opposite Freeplay. Choose a tracker, a partner and difficulty. Follow giant tracks through Vanqor, Hoth or Tatooine, tap F to inspect three natural signs, then rendezvous for the creature’s full three-phase lair encounter. Clues and survey notes persist; a defeat at the lair keeps your completed survey. Hunt clears and combined best times use their own record. See [Hunt](docs/hunt.md).
+The separate Hunt mode has been retired. Its tracking maps now host three character story assignments: Hunter follows a gundark trail to free a pinned scout on Vanqor; Barriss follows a Hoth sled route to stabilise a wounded medic with her own healing ability or F; Bossk tracks a poacher captain through Tatooine dragon furrows. Each finishes on its own ground map with normal extraction, rather than switching to Kaiju Clash.
+
+Find **Character field assignments** at the ship’s Story briefing, or select them in Freeplay. They also extend the completed light/dark story routes. Existing required chronicles, progress and historical Hunt records remain intact. See [field assignments](docs/hunt.md).
 
 ## Arena survival
 

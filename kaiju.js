@@ -155,11 +155,14 @@ function init() {
   }
   keepGameHostAwake();
   if (huntParams.has('hunt')) {
-    huntRun = huntLaunch(huntParams, localStorage, 'lair');
-    if (!huntRun)
-      throw Error(
-        'This Hunt lair was completed or replaced. Return to the Hunt board on your ship.'
-      );
+    $('fatal').hidden = false;
+    $('fatal').textContent =
+      'Standalone Hunt has been retired. Tracking is now part of the character field assignments.';
+    const back = document.createElement('a');
+    back.href = 'hub.html?panel=fieldAssignments';
+    back.textContent = 'View character field assignments';
+    $('fatal').append(document.createElement('br'), back);
+    return;
   }
   encounter = createKaiju(
     huntRun

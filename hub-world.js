@@ -34,14 +34,6 @@ export const hubStations = [
     color: '#8dd5e5',
   },
   {
-    id: 'hunt',
-    name: 'Hunt · Creature trails',
-    detail: 'F · Track a giant to its lair',
-    x: 13,
-    z: 8,
-    color: '#b8cf8d',
-  },
-  {
     id: 'arena',
     name: 'Arena · Survival',
     detail: 'F · Fight waves · choose upgrades',

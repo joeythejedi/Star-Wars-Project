@@ -15,7 +15,7 @@ export function inSearchCone(eye, yaw, target, clear) {
 
 // This authored solo encounter never replaces the required blue navigation marker.
 export function createHunterTracking(scene, relays, chapter, api) {
-  const enabled = chapter === 'story-hunter-1' || chapter === 'hunt';
+  const enabled = chapter === 'story-hunter-1' || chapter === 'hunt' || api.storyTrail === true;
   const patrols = chapter === 'story-hunter-1';
   const style = api.trail || null,
     legs = style?.legs === 4 ? 4 : 2,

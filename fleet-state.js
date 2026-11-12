@@ -1,3 +1,4 @@
+import { storyTrailEntries } from './story-trails.js';
 import { lightHeroes, sideFor } from './hero-factions.js';
 export { lightHeroes, sideFor };
 import { cloneWarsFleet } from './clone-wars-roster.js';
@@ -211,10 +212,13 @@ export const darkFleetStory = [
 // Append only: existing deck indices and completed-hero records retain their meaning.
 fleetStory.push(...cloneWarsFleet('light'));
 darkFleetStory.push(...cloneWarsFleet('dark'));
+fleetStory.push(...storyTrailEntries('light'));
+darkFleetStory.push(...storyTrailEntries('dark'));
 export const fleetStories = { light: fleetStory, dark: darkFleetStory };
 function advancePastCompleted(story, side) {
   while (
     story.step < fleetStories[side].length &&
+    !getMission(fleetStories[side][story.step].chapter).storyField &&
     story.completedHeroes.includes(getMission(fleetStories[side][story.step].chapter).hero)
   )
     story.step++;
@@ -425,7 +429,11 @@ export function settleFleetMission(
   if (pending.side !== state.side) switchFleetSide(state, pending.side);
   state.hero = pending.hero;
   if (won) {
-    if (pending.mode === 'story' && !state.story.completedHeroes.includes(pending.hero)) {
+    if (pending.mode === 'story' && getMission(pending.chapter).storyField) {
+      state.story.step++;
+      advancePastCompleted(state.story, state.side);
+      state.credits += 120;
+    } else if (pending.mode === 'story' && !state.story.completedHeroes.includes(pending.hero)) {
       state.story.completedHeroes.push(pending.hero);
       advancePastCompleted(state.story, state.side);
       state.credits += 120;

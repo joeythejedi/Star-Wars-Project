@@ -4,7 +4,7 @@ import { updatePauseSettings } from './pause-settings.js';
 import { applyShipReturn } from './ship-return.js';
 import { createVoiceAudio } from './voice-audio.js';
 import { renderFrontlineMenu } from './frontline-menu.js';
-import { renderHuntMenu } from './hunt-menu.js';
+import { storyTrails } from './story-trails.js';
 import { renderKaijuMenu } from './kaiju-menu.js';
 import { renderBossBattleMenu } from './boss-battle-menu.js';
 import {
@@ -276,7 +276,10 @@ function briefing() {
     describeRules();
     content.append(actions, rulesNote);
   }
-  content.append(button('Operation log', showLog));
+  content.append(
+    button('Character field assignments', fieldAssignments),
+    button('Operation log', showLog)
+  );
 }
 function showLog() {
   const content = open('Fleet operation log');
@@ -632,7 +635,6 @@ function stationDirectory() {
     bossBattle: 'Duel an AI hero',
     kaijuClash: 'Team up against a giant',
     arena: 'Survive waves and choose upgrades',
-    hunt: 'Track a giant to its lair',
     frontline: 'Capture posts and escort supplies',
     space: 'Fly a fighter and break a blockade',
     transfer: 'Visit the other ship',
@@ -685,9 +687,27 @@ function space() {
 function frontline() {
   renderFrontlineMenu(open('Frontline Assault', 'WAR ROOM / SECTOR OPERATIONS'), state.side);
 }
-function hunt() {
-  renderHuntMenu(open('Hunt', 'SURVEY / CREATURE LAIRS'), state.side);
+function fieldAssignments() {
+  const content = open('Character field assignments', 'STORY / RECOVERED ARCHIVES');
+  content.append(
+    node(
+      'p',
+      'Tracking is now part of character stories. These earlier assignments also extend each side’s story route; Freeplay lets you revisit them without changing campaign progress.'
+    )
+  );
+  for (const t of storyTrails) {
+    const card = node('article', null, 'service-card');
+    card.append(
+      node('h3', t.title),
+      node('p', t.briefing),
+      button('Play as ' + heroes.find((h) => h.id === t.hero).name, () =>
+        deploy(getMission(t.id), state.story.difficulty, 'freeplay')
+      )
+    );
+    content.append(card);
+  }
 }
+
 function bossBattle() {
   renderBossBattleMenu(open('Boss Battle', 'SIMULATOR / CHARACTER DUELS'), state.side);
 }
@@ -709,7 +729,6 @@ function arena() {
 const services = {
   space,
   frontline,
-  hunt,
   arena,
   briefing,
   freeplay,
@@ -851,7 +870,7 @@ if (params.get('panel') === 'freeplay') freeplay();
 if (params.get('panel') === 'bossBattle') bossBattle();
 if (params.get('panel') === 'kaijuClash') kaijuClash();
 if (params.get('panel') === 'arena') arena();
-if (params.get('panel') === 'hunt') hunt();
+if (['hunt', 'fieldAssignments'].includes(params.get('panel'))) fieldAssignments();
 if (params.get('panel') === 'frontline') frontline();
 
 if (
