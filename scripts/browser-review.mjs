@@ -298,10 +298,25 @@ try {
   );
   await send('Page.navigate', { url: `${baseURL}/hub.html?panel=bossBattle` });
   await waitFor(() => evaluate('!!document.getElementById("boss-hero")'));
-  assert.equal(await evaluate('document.getElementById("boss-hero").options.length'), 43);
-  assert.equal(await evaluate('document.getElementById("boss-enemy").options.length'), 43);
-  assert.equal(await evaluate('document.getElementById("boss-planet").options.length'), 53);
-  assert.equal(await evaluate('document.getElementById("boss-difficulty").options.length'), 11);
+  const bossCatalog = await evaluate(`(async()=>{
+    const [{heroes},{planets},{randomFighterChoices},{bossDifficulties}]=await Promise.all([
+      import('./frontlines-heroes.js'),import('./frontlines-content.js'),import('./boss-battle-rules.js'),import('./boss-battle-difficulty.js')
+    ]);
+    return {fighters:[...Object.keys(heroes),...randomFighterChoices.map(c=>c[0])].sort(),maps:['random',...planets.map(p=>p.id)].sort(),difficulties:['random',...bossDifficulties.map(d=>d.id)].sort()};
+  })()`);
+  for (const [select, expected] of [
+    ['hero', bossCatalog.fighters],
+    ['enemy', bossCatalog.fighters],
+    ['planet', bossCatalog.maps],
+    ['difficulty', bossCatalog.difficulties],
+  ])
+    assert.deepEqual(
+      await evaluate(
+        `Array.from(document.getElementById('boss-${select}').options,o=>o.value).sort()`
+      ),
+      expected,
+      `Complete boss ${select} catalog`
+    );
   assert.equal(await evaluate('document.getElementById("boss-arena").options.length'), 4);
   const duelHero = batch === 'continuation' ? 'echo' : 'anakin';
   const duelEnemy = batch === 'continuation' ? 'bossk' : 'maul';
@@ -340,7 +355,8 @@ try {
   assert.equal(await evaluate('document.getElementById("kaiju-difficulty").options.length'), 4);
   assert.equal(
     await evaluate(`(async () => {
-    const { isSaberHero, isBlasterHero } = await import('./boss-battle-rules.js');
+    const { isSaberHero } = await import('./boss-battle-rules.js');
+    const { isKaijuRangedHero: isBlasterHero } = await import('./kaiju-abilities.js');
     return [...document.getElementById('kaiju-saber').options].every(o => o.value === 'random' || isSaberHero(o.value)) &&
       [...document.getElementById('kaiju-blaster').options].every(o => o.value === 'random' || isBlasterHero(o.value));
   })()`),

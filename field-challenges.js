@@ -124,6 +124,11 @@ export function createFieldChallenges(onResult) {
   function key(event, down) {
     if (!active) return;
     if (event.ctrlKey || event.metaKey || ['Tab', 'F5'].includes(event.code)) return;
+    // Focused buttons own their native activation; Enter must not force the Begin action.
+    if (['Enter', 'Space'].includes(event.code) && event.target?.closest?.('button')) {
+      if (!down) keys.delete(event.code);
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     if (event.code === 'Escape' && down) {

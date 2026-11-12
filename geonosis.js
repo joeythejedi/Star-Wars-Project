@@ -1,3 +1,4 @@
+import { createPrecisionEncounter } from './precision-encounter.js';
 import { createAerialRescue } from './aerial-rescue.js';
 import { createInvestigationPanel } from './investigation-records.js';
 import { createTacticalScan } from './tactical-scan.js';
@@ -705,7 +706,8 @@ function boot({
       element.title = 'Follow the marker; use service lifts for objectives on upper floors.';
     });
   }
-  let sideRoutes = null;
+  let sideRoutes = null,
+    precisionEncounter = null;
   let markerClock = 0;
   const playerCameraFade = createCameraFade();
   addEventListener('pagehide', () => playerCameraFade.dispose(), { once: true });
@@ -730,6 +732,7 @@ function boot({
     ...(foundry?.meshes || []),
     ...(squadOperation?.meshes || []),
     ...(sideRoutes?.meshes || []),
+    ...(precisionEncounter?.meshes || []).filter(visible),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   if (arenaMode) ambient.civilians.forEach((c) => (c.root.visible = false));
@@ -1633,9 +1636,15 @@ function boot({
       relays[i].ring.material.emissive.set(data.active ? '#24b9e2' : '#282a29');
     });
     aerialRescue.restored();
+    precisionEncounter?.restored();
     for (const data of saved.enemies) {
       const e = spawn(data.position[0], data.position[2], data.kind);
-      e.root.position.fromArray(data.position);
+      // Old snapshots may predate new scenery; retain the validated arrival if their position is embedded.
+      if (
+        !blocked(data.position[0], data.position[2], 0.55, data.position[1]) &&
+        !precisionEncounter?.spawnBlocked(data.position[0], data.position[2])
+      )
+        e.root.position.fromArray(data.position);
       Object.assign(e, {
         hp: data.hp,
         maxHp: data.maxHp,
@@ -1793,6 +1802,7 @@ function boot({
     frontier.reset();
     ambient.reset();
     aerialRescue.reset();
+    precisionEncounter?.reset();
     tacticalScan.reset();
     battleObjectives.reset();
     battleAtmosphere.reset();
@@ -2426,7 +2436,20 @@ function boot({
     navigator.clear();
     addEventListener('pagehide', () => sideRoutes.dispose(), { once: true });
   }
-  const aerialRescue = createAerialRescue(scene, relays, frontier, storyChapter?.id);
+  precisionEncounter = createPrecisionEncounter(
+    scene,
+    relays,
+    obstacles,
+    frontier,
+    !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null
+  );
+  addEventListener('pagehide', () => precisionEncounter.dispose(), { once: true });
+  const aerialRescue = createAerialRescue(
+    scene,
+    relays,
+    frontier,
+    !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null
+  );
   addEventListener('pagehide', () => aerialRescue.dispose(), { once: true });
   const medicalPacks = createStoryMedicalPacks(scene, {
     enabled: () => isStoryRequest && !tutorialLesson && !bossBattle && !foundry.enabled,
@@ -2595,11 +2618,13 @@ function boot({
         ? prepareDuel(createActor(bossBattle.enemy, scene), bossBattle.enemy)
         : createActor(kind, scene);
     // Reinforcement routes may overlap a theatre's cover. Find a free arrival point.
+    const arrivalBlocked = (a, b, r) => blocked(a, b, r) || precisionEncounter?.spawnBlocked(a, b);
     let arrivalX = x,
       arrivalZ = z;
     for (
       let attempt = 0;
-      (blocked(arrivalX, arrivalZ, 0.7) || terrain.floorAt(arrivalX, arrivalZ, 0.6) === null) &&
+      (arrivalBlocked(arrivalX, arrivalZ, 0.7) ||
+        terrain.floorAt(arrivalX, arrivalZ, 0.6) === null) &&
       attempt < 80;
       attempt++
     ) {
@@ -2608,10 +2633,13 @@ function boot({
       arrivalX = THREE.MathUtils.clamp(x + Math.cos(angle) * radius, -47, 47);
       arrivalZ = THREE.MathUtils.clamp(z + Math.sin(angle) * radius, -51, 41);
     }
-    if (terrain.floorAt(arrivalX, arrivalZ, 0.4) === null || blocked(arrivalX, arrivalZ, 0.6)) {
+    if (
+      terrain.floorAt(arrivalX, arrivalZ, 0.4) === null ||
+      arrivalBlocked(arrivalX, arrivalZ, 0.6)
+    ) {
       [arrivalX, arrivalZ] =
         layout.encounters.find(
-          ([a, b]) => terrain.floorAt(a, b, 0.6) !== null && !blocked(a, b, 0.7)
+          ([a, b]) => terrain.floorAt(a, b, 0.6) !== null && !arrivalBlocked(a, b, 0.7)
         ) || layout.spawn;
     }
     if ((bossBattle || arenaMode) && enemy.duelHero) {
@@ -4882,8 +4910,16 @@ function boot({
           }
         } else if (impact.relayFuse) {
           if (impact.relayFuse.ready) {
+            if (bolt.playerShot) {
+              combatStats.blasterHits = (combatStats.blasterHits || 0) + 1;
+              combatStats.precisionHits = (combatStats.precisionHits || 0) + 1;
+            }
             completeRelay(impact.relayFuse.relay);
-            combatNotice('POWER FUSE SEVERED · SALVAGE GUN OFFLINE');
+            combatNotice(
+              precisionEncounter.captive(impact.relayFuse.relay)
+                ? 'SCOUT FREED · REFUGE OPEN'
+                : 'POWER FUSE SEVERED · SALVAGE GUN OFFLINE'
+            );
           } else combatNotice('RELAY LOCKED · FOLLOW THE CURRENT OBJECTIVE');
         } else if (impact.foundryObject) {
           if (bolt.friendly) foundry.controlHit(impact.foundryObject, bolt.damage);
@@ -5098,7 +5134,9 @@ function boot({
           prompt = collecting
             ? aerialRescue.skipChallenge(relay)
               ? `F · Signal evacuation for ${relay.name}`
-              : `F · Collect ${relay.name}`
+              : precisionEncounter.captive(relay)
+                ? `F · Use the release console for ${relay.name}`
+                : `F · Collect ${relay.name}`
             : holdPrompt(
                 `${assistance.rate > 1 ? 'Squad link · ' : ''}${relay.name} · ${mission.verb.toLowerCase()}`,
                 relay.progress / assistance.rate,
@@ -6346,6 +6384,7 @@ function boot({
         }))
     );
     meleeContact.update(dt, state === 'playing');
+    precisionEncounter.update(state === 'playing' ? dt : 0);
     aerialRescue.update(state === 'playing' ? dt : 0);
     tacticalScan.update(state === 'playing' ? dt : 0);
     sideRoutes?.update(state === 'playing' ? dt : 0);

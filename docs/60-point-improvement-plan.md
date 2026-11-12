@@ -47,7 +47,7 @@ Authorized 11 November 2026. Focus: the 3D game. Legacy side missions remain ava
 43. [x] Wildlife feeding, nesting, hunting and avoidance
 44. [x] Fives and an investigation-focused story
 45. [x] Bo-Katan and aerial rescue gameplay
-46. [ ] Crosshair and precision encounters
+46. [x] Crosshair and precision encounters
 47. [ ] Hunter and tracking/ambush gameplay
 48. [ ] Republic Commandos (user revision: mirrored Delta Squad and revival)
 49. [ ] Hunt/Tracking mode
@@ -172,3 +172,8 @@ Item 44 checkpoint: **298 tests passed**, 350 modules passed syntax checks, form
 - 45 complete: Bo-Katan’s first archive now rescues three rooftop scouts at progressively higher elevations, using her real floating double jump or reversible service lifts. Scouting beacons, waving NPCs and physically attached carrier winches replace generic recovery consoles/minigames. Native double-jump landing, F evacuation and both lift alternatives passed; actual cable attachment, stable frontier prop/save indices, completed-rescue restore, pause-clock rules and disposal tests passed. Other chapters retain their missions and existing save fields.
 
 Item 45 checkpoint: **299 automated tests**, 351-module syntax check, formatting/diff checks and the production presentation browser gate passed. Native play verified the double-jump landing, paused winch, F rescue, lift ascent and walking from each lift across its real walkway to the remaining scouts. Existing Arena lifecycle/GPU cleanup passed at item 44; this change adds no Arena encounter or record rule. Hosted deployment, physical controllers and full unaided campaign balance remain unverified.
+
+
+- 46 complete: Crosshair’s first salvage assignment now has two working firing perches, moving scoped rescue locks, physical retracting cage doors and scouts who walk into armoured refuges. Unscoped shots cannot free them; hand consoles and the optional 3D defence alternative remain available. Native scope/fire, lift/walkway travel, F/keyboard alternatives, pause, actual accuracy accounting and checkpoint reload passed. Old saved enemy positions embedded in new scenery are relocated without changing their health. Geometry ownership, completed-cage restore and existing gun-fuse/Delta-link regressions passed.
+
+Item 46 checkpoint: **300 automated tests**, 352-module syntax check, formatting and diff checks passed. Both complete browser CI batches passed locally with no gameplay errors or missing assets; the production presentation and Arena lifecycle/GPU cleanup gates also passed. Their laptop screenshots were reviewed. The broader CI script had pre-existing stale roster/map counts and used the wrong Kaiju ranged filter; it now compares complete catalogs against the authoritative registries and accepts the mode’s actual ranged Force users. These controlled checks are not full unaided campaign playthroughs; physical controllers and hosted deployment remain unverified.

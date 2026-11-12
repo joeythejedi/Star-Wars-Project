@@ -1,5 +1,7 @@
 import { THREE } from './frontlines-primitives.js';
 export function specialistMission(hero, chapter, mode) {
+  if (hero === 'crosshair' && chapter === 'story-crosshair-1' && mode === 'recovery')
+    return 'scoped-rescue';
   if (mode !== 'sabotage') return '';
   return hero === 'crosshair' && chapter === 'story-crosshair-2'
     ? 'scoped-fuses'

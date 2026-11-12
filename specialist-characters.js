@@ -2,6 +2,7 @@
 export const specialistCharacters = [
   {
     id: 'crosshair',
+    foes: ['droid', 'heavy', 'commando', 'sniper'],
     name: 'Crosshair',
     side: 'light',
     skin: '#bdb7aa',
@@ -34,7 +35,7 @@ export const specialistCharacters = [
       ['defence', 'Cover the evacuation', 'combat'],
     ],
     briefings: [
-      'Reach the scrap towers and recover the scouts’ signals.',
+      'Use the firing perches to cover three captive scouts. Shoot their moving blue release locks while scoped, or use each cage console to free them.',
       'Shoot exposed power fuses while scoped, or work the marked consoles to silence the salvage guns.',
       'Protect the last transport while its crew boards.',
     ],

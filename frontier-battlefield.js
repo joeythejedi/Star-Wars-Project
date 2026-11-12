@@ -520,6 +520,24 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     get riding() {
       return !!riding;
     },
+    addFiringPerch(x, z, height) {
+      const side = x > 0 ? -1 : 1;
+      if (
+        anchors.some(([a, b]) => Math.hypot(a - x, b - z) < 12) ||
+        !api.safe(x + side * 6, z + 2) ||
+        ![-3.2, 0, 3.2].every((dx) =>
+          [-2.5, 0, 2.5].every((dz) => api.safe(x + dx, z + dz, height))
+        )
+      )
+        return null;
+      platform(x, z, height, null, true);
+      for (const sign of [-1, 1]) {
+        solid([9, 0.85, 0.12], [x, height + 0.425, z + sign * 3.8], gold);
+        if (sign !== side) solid([0.12, 0.85, 8], [x + sign * 4.3, height + 0.425, z], gold);
+        else solid([0.12, 0.85, 4], [x + sign * 4.3, height + 0.425, z - 2], gold);
+      }
+      return { platform: platforms.at(-1), lift: lifts.at(-1) };
+    },
     addRescueRoof(index, height) {
       const relay = relays[index];
       if (!relay) return null;

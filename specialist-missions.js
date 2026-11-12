@@ -49,11 +49,11 @@ export function createSpecialistMissions(scene, api) {
       clear();
       type = specialistMission(hero, chapter, mode);
       time = 0;
-      if (type === 'scoped-fuses')
+      if (['scoped-fuses', 'scoped-rescue'].includes(type))
         for (const relay of api.relays) {
           const group = new THREE.Group();
           group.name = 'scoped-relay-fuse';
-          group.position.set(1.25, 2.85, 0);
+          group.position.set(1.25, 2.85, type === 'scoped-rescue' ? 1.58 : 0);
           relay.group.add(group);
           const glow = material('#7cdbf0', { emissive: '#2b94a8', emissiveIntensity: 1 }),
             metal = material('#4b5962');
@@ -77,7 +77,7 @@ export function createSpecialistMissions(scene, api) {
       return { rate: squadLinkRate(workers.length), workers };
     },
     intercept(bolt, ray, limit) {
-      if (type !== 'scoped-fuses') return null;
+      if (!['scoped-fuses', 'scoped-rescue'].includes(type)) return null;
       return scopedRelayContact(
         bolt,
         ray,
@@ -93,7 +93,9 @@ export function createSpecialistMissions(scene, api) {
     },
     update(dt, working) {
       time += dt;
-      for (const f of fuses) {
+      for (const [index, f] of fuses.entries()) {
+        if (type === 'scoped-rescue')
+          f.root.position.x = 1.25 + Math.sin(time * 1.1 + index) * 0.28;
         f.root.visible = f.relay.active;
         const ready = api.available(f.relay);
         f.cross.visible = !ready;
