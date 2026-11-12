@@ -4,6 +4,13 @@ import { cloneVariants, stepClone, cloneAttack } from './frontlines-clones.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from './frontlines-models.js';
 export const enemyVariants = {
+  'trail-commando': {
+    base: 'commando',
+    name: 'BX trail sentry',
+    hp: 105,
+    colour: '#a28b58',
+    tip: 'Amber beams show its search direction. Circle behind for a quiet knife strike; gunfire alerts nearby sentries.',
+  },
   ...cloneVariants,
   ...Object.fromEntries(
     Object.entries(storyBosses).map(([id, c]) => [

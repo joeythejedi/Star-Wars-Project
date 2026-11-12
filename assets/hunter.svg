@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
+<defs>
+<linearGradient id="bg" x2=".8" y2="1"><stop stop-color="#405b50"/><stop offset="1" stop-color="#101e24"/></linearGradient>
+<linearGradient id="skin" x2="1" y2=".3"><stop stop-color="#7b5141"/><stop offset=".48" stop-color="#c09476"/><stop offset=".8" stop-color="#ab795f"/><stop offset="1" stop-color="#6c4940"/></linearGradient>
+<linearGradient id="armour" x2="1" y2=".7"><stop stop-color="#697578"/><stop offset=".35" stop-color="#3d4a50"/><stop offset=".7" stop-color="#26333b"/><stop offset="1" stop-color="#151e27"/></linearGradient>
+<linearGradient id="red"><stop stop-color="#cf7362"/><stop offset="1" stop-color="#843c36"/></linearGradient>
+<linearGradient id="steel"><stop stop-color="#e0e2ce"/><stop offset=".5" stop-color="#8faaa6"/><stop offset="1" stop-color="#3b535a"/></linearGradient>
+<filter id="shadow"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-opacity=".4"/></filter>
+</defs>
+<path fill="url(#bg)" d="M0 0h640v800H0z"/>
+<g fill="#122e28" opacity=".7"><path d="M35 0h23l33 800H0zM510 0h45l85 800H485zM160 0h18l-12 800h-24z"/><path d="M0 40q130 30 220 160L0 140zM640 80Q480 100 420 260l220-80z"/></g>
+<g fill="none" stroke="#9dbba6" opacity=".15"><circle cx="320" cy="290" r="215"/><path d="M34 307h80m412 0h80M320 28v58M65 676h510"/></g>
+<g filter="url(#shadow)">
+<path fill="#18232c" stroke="#687776" stroke-width="4" d="M211 425l109-18 109 18 99 108 71 267H41l71-267z"/>
+<path fill="url(#armour)" stroke="#738080" stroke-width="4" d="M211 454l99 37-24 184-130-33-48-99zM429 454l-99 37 24 184 130-33 48-99z"/>
+<path fill="url(#red)" d="M211 464l27 11-28 151-35-9zM429 464l-27 11 28 151 35-9z"/>
+<path fill="url(#armour)" stroke="#77817e" stroke-width="4" d="M116 478l84-32-4 95-104 38-27-54zM524 478l-84-32 4 95 104 38 27-54z"/>
+<path fill="#202930" d="M271 400h98v106h-98z"/><g stroke="#72746b" stroke-width="8"><path d="M279 447h82M279 466h82M279 485h82"/></g>
+<path fill="#151f24" d="M183 197q-2-110 126-119 127-4 151 125l-8 189 30 94-80-33-33-76H260l-29 76-79 34 30-104z"/>
+<path fill="url(#skin)" stroke="#5e463d" stroke-width="4" d="M221 183q38-47 99-41 66 0 106 44l-11 143-27 58-68 45-68-45-27-58z"/>
+<path fill="#6c665b" d="M321 184l96 8-7 132-23 59-65 42z" opacity=".85"/>
+<path fill="#b4aa90" d="M345 250l51 8 7 40-26 20-33-13-12-31zM336 311l18 10 16-3 21 7-10 25-38-5z"/>
+<path fill="#20292a" d="M345 269l19-7 13 11-6 15-26-2zM386 272l14 8-7 17-13-12zM372 293l12 15-18 5z"/>
+<g stroke="#293132" stroke-width="7"><path d="M343 333l-1 22m15-21-1 24m16-21-1 17m14-15-2 11"/></g>
+<path fill="#1c2627" d="M236 239l49-8 15 10-10 10-49 3zM339 241l17-11 46 11-5 15-46-4z"/>
+<path fill="#ddd7be" d="M245 258l36-5 9 8-42 6zM350 261l9-8 34 7-3 8z"/><g fill="#302d28"><ellipse cx="271" cy="260" rx="6" ry="7"/><ellipse cx="365" cy="262" rx="6" ry="7"/></g>
+<path fill="none" stroke="#715242" stroke-width="5" d="M308 255l-8 57 19 8 14-8M280 359q39 11 75-1M273 373l15 7m57-1 13-7"/>
+<path fill="#20292b" d="M212 204l4-42 28-43 69-24 74 19 46 37 8 51-38-27-14-27-26 14-67-1-41 24z"/>
+<path fill="url(#red)" stroke="#693b35" stroke-width="3" d="M216 196l102-12 112 18-3 34-109-17-101 13z"/>
+<path fill="#78423a" d="M224 216l-35 84 4 64 20-26 26-116zM224 222l-9 96 15 34 14-119z"/>
+<g stroke="#89938c" stroke-width="2" opacity=".65"><path d="M163 539l32-8m-29 17 14-4m250 45 34 9m-30 0 19 5M237 494l18 7"/></g>
+<path fill="url(#armour)" stroke="#79827a" stroke-width="4" d="M93 645l160 53-18 89-153-49z"/>
+<path fill="url(#skin)" stroke="#57463c" stroke-width="4" d="M235 691l30-22 49 8 19 32-18 39-65-2z"/>
+<path fill="#26343b" stroke="#64716e" stroke-width="3" d="M291 721l83-96 21 17-80 101z"/>
+<path fill="#b4c0af" d="M352 627l47 39 8-11-47-39z"/>
+<path fill="url(#steel)" stroke="#a3b7ac" stroke-width="3" d="M372 623l88-128 31-17-5 54-88 112z"/>
+<path fill="none" stroke="#e6e6cf" stroke-width="3" d="M393 623l81-124"/>
+</g>
+<path fill="#9ebba8" d="M42 750h98v3H42zm458 0h98v3h-98z"/>
+<text x="320" y="758" text-anchor="middle" fill="#e0e4cf" font-family="sans-serif" letter-spacing="8" font-size="29">HUNTER</text>
+<text x="320" y="786" text-anchor="middle" fill="#a8c2b0" font-family="sans-serif" letter-spacing="3" font-size="15">CLONE FORCE 99 · TRACKER</text>
+</svg>

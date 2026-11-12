@@ -1,6 +1,7 @@
 import { THREE, material, mesh } from './frontlines-primitives.js';
 import { cloneWarsById } from './clone-wars-roster.js';
 const tones = {
+  hunter: '#b68a70',
   mace: '#785342',
   obiwan: '#c3987c',
   dooku: '#c3987c',

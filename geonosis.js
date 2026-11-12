@@ -132,6 +132,7 @@ import {
 import { actorIntersection } from './battle-accuracy.js';
 import { createBattleObjectives } from './battle-objectives.js';
 import { createBattleAtmosphere } from './battle-atmosphere.js';
+import { createHunterTracking } from './hunter-tracking.js';
 import { createReinforcements } from './frontlines-reinforcements.js';
 import { createFrontierBattlefield } from './frontier-battlefield.js';
 import { bossTactics } from './frontlines-bosses.js';
@@ -1257,6 +1258,7 @@ function boot({
     for (const e of enemies) if (!e.arenaGiant) clearCharacterDance(e);
     cloneWarsAbilities.reset();
     actor.chokeUntil = 0;
+    actor.hunterKnifePhase = null;
     roarTime = 0;
     actor.rallying = false;
     attackBuffer = null;
@@ -1552,6 +1554,8 @@ function boot({
           operationUnit: !!e.operationUnit,
           operationLeader: !!e.operationLeader,
           operationTarget: e.operationTarget || null,
+          trailAlerted: !!e.trailAlerted,
+          trailYaw: e.trailYaw || 0,
           legDamage: e.legDamage || 0,
           armDamage: e.armDamage || 0,
         })),
@@ -1600,13 +1604,18 @@ function boot({
     clearTransient();
     frontier.restore(saved.frontier);
     sortie.reset(
-      !!storyChapter?.storyMain && !mission.boss && !foundry.enabled && !squadOperation.eligible(),
+      !!storyChapter?.storyMain &&
+        !mission.boss &&
+        !foundry.enabled &&
+        !hunterTracking.enabled &&
+        !squadOperation.eligible(),
       mission,
       []
     );
     squad.reset(
       hero,
       hero !== 'commandos' &&
+        !hunterTracking.enabled &&
         !mission.boss &&
         (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
       foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null,
@@ -1656,6 +1665,8 @@ function boot({
         operationUnit: !!data.operationUnit,
         operationLeader: !!data.operationLeader,
         operationTarget: data.operationTarget || null,
+        trailAlerted: !!data.trailAlerted,
+        trailYaw: Number.isFinite(data.trailYaw) ? data.trailYaw : Math.PI,
         legDamage: data.legDamage || 0,
         armDamage: data.armDamage || 0,
         legImpaired: (data.legDamage || 0) > data.maxHp * 0.22,
@@ -1687,6 +1698,7 @@ function boot({
     frontier.restore(saved.frontier);
     sortie.restore(saved.sortie);
     reinforcements.restore(saved.reinforcements);
+    hunterTracking.restored();
     battleObjectives.restore(saved.objectives);
     foundry.restore(saved.foundry);
     squadOperation.restore(saved.squadOperation);
@@ -1885,6 +1897,7 @@ function boot({
         !tutorialLesson &&
         !mission.boss &&
         !foundry.enabled &&
+        !hunterTracking.enabled &&
         !squadOperation.eligible(),
       {
         mode: mission.mode,
@@ -1927,13 +1940,18 @@ function boot({
       relays[0].group.visible = tutorialLesson.checks.some(([key]) => key === 'interact');
     }
     sortie.reset(
-      !!storyChapter?.storyMain && !mission.boss && !foundry.enabled && !squadOperation.eligible(),
+      !!storyChapter?.storyMain &&
+        !mission.boss &&
+        !foundry.enabled &&
+        !hunterTracking.enabled &&
+        !squadOperation.eligible(),
       mission,
       enemies
     );
     squad.reset(
       hero,
       hero !== 'commandos' &&
+        !hunterTracking.enabled &&
         !mission.boss &&
         (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
       foundry.enabled ? (hero === 'rex' ? 'anakin' : 'rex') : null,
@@ -2020,6 +2038,7 @@ function boot({
       !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
       mission.mode
     );
+    if (!saved) hunterTracking.reset();
     if (state === 'playing') update(0);
   }
   function requestPointer() {
@@ -2436,6 +2455,22 @@ function boot({
     navigator.clear();
     addEventListener('pagehide', () => sideRoutes.dispose(), { once: true });
   }
+  const hunterTracking = createHunterTracking(
+    scene,
+    relays,
+    !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
+    {
+      start: new THREE.Vector3(layout.spawn[0], 0, layout.spawn[1]),
+      player: () => actor.root.position,
+      enemies: () => enemies,
+      spawn,
+      safe: (p) => !blocked(p.x, p.z, 0.55, p.y) && terrain.floorAt(p.x, p.z, 0.55) !== null,
+      direction: (from, to) => navigator.direction(from, to),
+      clear: clearShot,
+      notice: combatNotice,
+    }
+  );
+  addEventListener('pagehide', () => hunterTracking.dispose(), { once: true });
   precisionEncounter = createPrecisionEncounter(
     scene,
     relays,
@@ -2851,7 +2886,10 @@ function boot({
     energy: (amount) => {
       energy = Math.min(100, energy + amount);
     },
-    gunfire: (origin) => ambient.gunfire(origin),
+    gunfire: (origin) => {
+      ambient.gunfire(origin);
+      hunterTracking.noise(origin);
+    },
   });
   const arenaRun = arenaMode
     ? (practiceMode ? createCombatPractice : createSurvivalArena)({
@@ -3381,6 +3419,7 @@ function boot({
     if (!friendly && origin.distanceTo(actor.root.position) < 35)
       combatSound.play('enemy-shot', origin);
     ambient.gunfire(origin);
+    hunterTracking.noise(origin);
     sceneVoices.alarm(origin, ambient.civilians);
     pulse(origin, tint || (friendly ? '#8edcff' : '#ffb378'), 0.18);
     const direction = target.clone().sub(origin).normalize();
@@ -4224,7 +4263,12 @@ function boot({
   function updateEnemies(dt) {
     if (arenaRun) arenaAttackSchedule.update(enemies, dt);
     coordination.update(enemies, actor.root.position, elapsed);
+    hunterTracking.update(dt);
     for (const enemy of [...enemies]) {
+      if (hunterTracking.watching(enemy)) {
+        animateActor(enemy, time, 0);
+        continue;
+      }
       if (enemy.supportLife != null && !enemy.dead) {
         enemy.supportLife -= dt;
         if (enemy.supportLife <= 0) {
@@ -4558,6 +4602,14 @@ function boot({
           enemy.castTime > 0 ? Math.max(0.01, 1 - enemy.castTime / enemy.castDuration) : 0;
         const firingPose = enemy.presentationShot / 0.16;
         const attackPose = enemy.duelMelee ? progress : firingPose;
+        enemy.hunterKnifePhase =
+          enemy.duelHero === 'hunter' && enemy.castKind === 'knife'
+            ? enemy.castTime > 0
+              ? progress * 0.4
+              : enemy.recovery > 0
+                ? 0.4 + 0.6 * (1 - enemy.recovery / (enemy.hunterRecovery || 1.15))
+                : null
+            : null;
         animateActor(enemy, time, moving, attackPose, enemy.duelGuard);
         if (!enemy.duelMelee && enemy.castTime > 0) {
           if (enemy.muzzleFlash) enemy.muzzleFlash.visible = false;
@@ -4975,6 +5027,7 @@ function boot({
     relay.ring.material.emissive.set('#282a29');
     energy = Math.min(100, energy + 20);
     reinforcements.objective(relay.group.position);
+    hunterTracking.clue(relay);
     frontier.objective();
     pulse(relay.group.position.clone().add(new THREE.Vector3(0, 2, 0)), '#8de3ff', 3);
   }
@@ -5136,7 +5189,9 @@ function boot({
               ? `F · Signal evacuation for ${relay.name}`
               : precisionEncounter.captive(relay)
                 ? `F · Use the release console for ${relay.name}`
-                : `F · Collect ${relay.name}`
+                : hunterTracking.enabled
+                  ? `F · Examine ${relay.name}`
+                  : `F · Collect ${relay.name}`
             : holdPrompt(
                 `${assistance.rate > 1 ? 'Squad link · ' : ''}${relay.name} · ${mission.verb.toLowerCase()}`,
                 relay.progress / assistance.rate,
@@ -5165,6 +5220,7 @@ function boot({
             const hasChallenge = !!mission.challenge || (index + currentPlanet.id.length) % 3 === 0;
             if (
               hasChallenge &&
+              !hunterTracking.enabled &&
               !aerialRescue.skipChallenge(relay) &&
               !relay.challengeComplete &&
               relay.progress >= Math.min(1, mission.seconds)
@@ -5669,6 +5725,8 @@ function boot({
       return;
     }
     if (mouseDown) attackNow();
+    const knifePose = cloneWarsAbilities.presentation();
+    actor.hunterKnifePhase = knifePose?.hero === 'hunter' ? 1 - knifePose.remaining / 0.55 : null;
     animateActor(
       actor,
       time,

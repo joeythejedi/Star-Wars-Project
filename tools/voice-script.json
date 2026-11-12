@@ -3753,7 +3753,7 @@
     }
   },
   "civilian-twilek": {
-    "name": "Twi’lek resident",
+    "name": "Twi\u2019lek resident",
     "voice": "af_bella",
     "pitch": 1.03,
     "mode": "speech",
@@ -4245,7 +4245,7 @@
     }
   },
   "crew-rook": {
-    "name": "CT-4821 “Rook”",
+    "name": "CT-4821 \u201cRook\u201d",
     "voice": "am_michael",
     "pitch": 1,
     "mode": "speech",
@@ -4274,7 +4274,7 @@
         "I have the approach vectors marked. Secure the landing zone and keep the extraction lane clear; I cannot set down through a firefight."
       ],
       "light-deck": [
-        "Every pilot knows the sound of this ship’s engines. The deck plates tell me when the hyperdrive is running smoothly."
+        "Every pilot knows the sound of this ship\u2019s engines. The deck plates tell me when the hyperdrive is running smoothly."
       ],
       "dark-assignment": [
         "The exercise transports follow the same approach rules as a real gunship. Clear the marked landing area before calling extraction."
@@ -4300,7 +4300,7 @@
         "Our war-game objectives are deliberately strict. Protect the uplink, breach the route and finish the extraction; eliminating every guard is not always the task."
       ],
       "dark-deck": [
-        "I maintain the simulated command chain. Results stay separate from the Republic fleet’s actual campaign record."
+        "I maintain the simulated command chain. Results stay separate from the Republic fleet\u2019s actual campaign record."
       ]
     }
   },
@@ -4738,5 +4738,87 @@
     "name": "fives",
     "mode": "speech",
     "shortHurt": 1
+  },
+  "hunter": {
+    "voice": "am_onyx",
+    "pitch": 0.98,
+    "mode": "speech",
+    "lines": {
+      "arrival": [
+        "Stay low. Follow my lead.",
+        "Something moved through here."
+      ],
+      "win": [
+        "Everyone accounted for.",
+        "We bring our brothers home."
+      ],
+      "fail": [
+        "Fall back. We regroup.",
+        "We need another route."
+      ],
+      "energy": [
+        "Give me a moment.",
+        "Not ready yet."
+      ],
+      "ship": [
+        "Back with the squad.",
+        "Let us check on the others."
+      ],
+      "objective": [
+        "The trail continues.",
+        "That confirms it."
+      ],
+      "ability": [
+        "Quietly now.",
+        "You missed a spot."
+      ],
+      "attack": [
+        "Contact!",
+        "Cover me!",
+        "Move!"
+      ],
+      "hurt": [
+        "Uh!",
+        "Ah!",
+        "Gah!",
+        "Hng!",
+        "Ugh!",
+        "Argh!",
+        "Oof!",
+        "Ngh!",
+        "Hah!",
+        "Ow!"
+      ],
+      "kill": [
+        "Trail clear.",
+        "One less sentry.",
+        "Keep it quiet.",
+        "Good opening.",
+        "Threat down.",
+        "Moving on.",
+        "That worked.",
+        "Not our brothers.",
+        "Clear to cross.",
+        "Watch the flank."
+      ],
+      "mission": [
+        "Fresh tracks in the dirt.",
+        "They passed this way.",
+        "The wind is changing.",
+        "Stay out of their sight.",
+        "I will take the long way around.",
+        "No brother gets left behind.",
+        "A noisy approach has its price.",
+        "Look past the obvious path.",
+        "Someone tried to hide this trail.",
+        "Check the ground before you move.",
+        "Patience. We have an opening.",
+        "The canopy carries sound.",
+        "I know that signal.",
+        "Keep your eyes on the treeline.",
+        "We find them together."
+      ]
+    },
+    "shortHurt": true
   }
 }

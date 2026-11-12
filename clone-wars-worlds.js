@@ -42,6 +42,33 @@ export function buildCloneWarsWorld(scene, planet, obstacles, layout) {
     }
   }
   switch (c.id) {
+    case 'hunter': {
+      const leaves = material('#344b35');
+      for (const side of [-1, 1])
+        for (let i = 0; i < 6; i++) {
+          const x = side * 40,
+            z = -44 + i * 15;
+          cyl(x, z, 1.2, 17 + (i % 3), wood);
+          for (let j = 0; j < 3; j++) {
+            const crown = mesh(
+              new THREE.SphereGeometry(1, 10, 8),
+              leaves,
+              group,
+              x + side * j,
+              15 + j * 2,
+              z
+            );
+            crown.scale.set(7, 3, 7);
+          }
+          const brace = box(group, wood, [0.7, 6, 0.8], [x - side * 2, 2, z]);
+          brace.rotation.z = side * 0.65;
+        }
+      for (const z of [-48, 40]) {
+        box(group, wood, [12, 0.8, 4], [0, 0.4, z]);
+        for (const x of [-5, 5]) cyl(x, z, 0.3, 5, wood);
+      }
+      break;
+    }
     case 'fives': {
       const white = material('#c4d6dc'),
         glass = material('#72b7cb', { transparent: true, opacity: 0.3, roughness: 0.2 });

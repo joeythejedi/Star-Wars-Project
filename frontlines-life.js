@@ -13,6 +13,7 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'kashyyyk-shadow-track': ['Wookiee trail keeper', 'wookiee'],
   'kamino-records-wing': ['Kaminoan archive researcher', 'kaminoan'],
   'nalhutta-canals': ['Dock worker', 'worker'],
   'sullust-relay': ['Survey maintenance droid', 'droid'],

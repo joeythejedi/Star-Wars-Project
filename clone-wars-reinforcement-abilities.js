@@ -2,6 +2,7 @@ import { recoveryRate } from './hero-balance.js';
 // Additional archive signatures use the same resource gate and interaction lock as the original set.
 export function createReinforcementAbilities(api) {
   let rockets = [];
+  let knife = null;
   let buff = null,
     volley = null,
     beacon = null,
@@ -39,6 +40,7 @@ export function createReinforcementAbilities(api) {
     if (kind === 'hondo') api.gunfire(p().clone());
   }
   const ids = new Set([
+    'hunter',
     'fives',
     'quinlan',
     'gallia',
@@ -58,6 +60,30 @@ export function createReinforcementAbilities(api) {
   return {
     activate(id) {
       if (!ids.has(id)) return false;
+      if (id === 'hunter') {
+        const target = cone(3.2, 0.5)[0];
+        const delta = target ? p().clone().sub(target.root.position) : null;
+        const yaw = target?.root.rotation?.y || 0;
+        const behind =
+          delta &&
+          (-Math.sin(yaw) * delta.x - Math.cos(yaw) * delta.z) /
+            (Math.hypot(delta.x, delta.z) || 1) <
+            -0.35;
+        knife = { target, damage: behind && !isBoss(target) ? 150 : 80, time: 0.55, pending: 0.22 };
+        api.feedback?.({
+          success: !!target,
+          target: target?.root.position,
+          reason: 'KNIFE · MOVE CLOSE AND FACE A FOE',
+        });
+        api.notice(
+          target
+            ? behind
+              ? 'AMBUSH KNIFE · REAR STRIKE'
+              : 'AMBUSH KNIFE'
+            : 'KNIFE · MOVE CLOSE AND FACE A FOE'
+        );
+        return true;
+      }
       if (id === 'fives') {
         const nearby = api
           .enemies()
@@ -207,6 +233,20 @@ export function createReinforcementAbilities(api) {
         previousPosition = p().clone();
         return;
       }
+      if (knife) {
+        knife.time -= dt;
+        if (knife.pending > 0) {
+          knife.pending -= dt;
+          if (knife.pending <= 0) {
+            const e = knife.target;
+            if (e && !e.dead && e.root.position.distanceTo(p()) <= 3.4 && visible(e)) {
+              hit(e, knife.damage);
+              api.pulse(e.root.position.clone(), '#d1d5ca', 0.5);
+            }
+          }
+        }
+        if (knife.time <= 0) knife = null;
+      }
       for (const rocket of rockets) {
         rocket.left -= dt;
         if (rocket.left <= 0) {
@@ -275,18 +315,21 @@ export function createReinforcementAbilities(api) {
     reset() {
       buff = volley = beacon = marked = previousPosition = null;
       rockets = [];
+      knife = null;
     },
     presentation: () =>
-      buff
-        ? { hero: buff.id, remaining: buff.time, reserve: buff.reserve }
-        : beacon
-          ? { hero: 'poggle', remaining: beacon.time, origin: beacon.origin }
-          : volley
-            ? {
-                hero: volley.id,
-                remaining: Math.max(0, volley.left * volley.interval - volley.clock),
-              }
-            : null,
+      knife
+        ? { hero: 'hunter', remaining: knife.time }
+        : buff
+          ? { hero: buff.id, remaining: buff.time, reserve: buff.reserve }
+          : beacon
+            ? { hero: 'poggle', remaining: beacon.time, origin: beacon.origin }
+            : volley
+              ? {
+                  hero: volley.id,
+                  remaining: Math.max(0, volley.left * volley.interval - volley.clock),
+                }
+              : null,
     snapshot: () => ({
       buff: buff ? { ...buff } : null,
       volley: volley?.left || 0,

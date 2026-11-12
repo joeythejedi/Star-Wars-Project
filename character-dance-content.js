@@ -814,6 +814,24 @@ authored.fives = [
     ],
   ],
 ];
+authored.hunter = [
+  [
+    'Read the wind',
+    [
+      [0.1, -0.3, 0.05, 1.1, 0.5, -0.7, 0.2, 0.1, 0, 0.1],
+      [0.16, 0.25, 0.08, 0.8, 0.2, -1.2, 0.4, -0.2, 0.1, -0.1],
+      [0, 0, 0, 0.3, 0.1, -0.5, 0.1, 0.05, 0, 0],
+    ],
+  ],
+  [
+    'Brothers accounted for',
+    [
+      [0.06, 0.2, 0, 0.3, 0.1, -1.6, 0.25, 0.1, 0, 0.1],
+      [-0.1, -0.15, 0.03, -1.1, 0.15, -0.7, 0.4, -0.1, 0.04, -0.1],
+      [0, 0, 0, 0.25, 0.1, -0.3, 0.2, 0, 0, 0],
+    ],
+  ],
+];
 const neutral = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 export const performanceDurations = { arrival: 3, victory: 3.6 };
 export const characterDances = Object.fromEntries(

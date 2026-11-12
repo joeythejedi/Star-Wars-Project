@@ -166,6 +166,11 @@ export function createHeroAbilityVisuals(scene) {
         burst = Math.min(1, time * 5);
       const radius = Math.min(visual.radius || spec.radius || 4, 18),
         kind = spec.kind;
+      // Hunter's hand-held blade and contact sparks carry this physical action.
+      if (kind === 'knife') {
+        root.visible = false;
+        return;
+      }
       root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
       if (decoy) decoy.root.visible = false;
       if (kind === 'decoy') {

@@ -868,6 +868,8 @@ export function createKaijuWorld(canvas, state) {
         : heroes[player.kind].swing || 0.35);
     player.combo = (state.player.saberChain || 0) % 3;
     const primaryPose = Math.min(1, state.player.shot / primaryDuration);
+    player.hunterKnifePhase =
+      state.heroAbility?.hero === 'hunter' ? Math.min(1, state.heroAbility.elapsed / 0.55) : null;
     animateActor(player, state.time, Math.min(1, moved / 7), primaryPose, state.player.guarding);
     if (hasGuardSaber(player.kind)) poseSaber(player, 0, null, state.player.guarding);
     player.presentationControls = {

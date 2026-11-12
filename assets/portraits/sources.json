@@ -334,5 +334,12 @@
     "source": "assets/fives.svg",
     "sha256": "07839d61c006a0e77c8037fb2a8fd7884f3d4dccc6cfddc0069d40c2000fc737",
     "rights": "Original locally authored SVG illustration, rasterized for the game. Star Wars character rights remain with their owners."
+  },
+  {
+    "hero": "hunter",
+    "file": "assets/portraits/hunter.png",
+    "source": "assets/hunter.svg",
+    "sha256": "36fe578b78216de5a0dc3cf26b70ac96e9132cf5529e7e6f43cf2d02c1369231",
+    "rights": "Original project vector illustration of the Star Wars character; no third-party image was downloaded."
   }
 ]

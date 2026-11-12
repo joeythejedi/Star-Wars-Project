@@ -10,6 +10,7 @@ import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  hunter: ['knife', 3.2, 2.3],
   fives: ['premonition', 24, 3],
   crosshair: ['precision', 60, 2.2],
   commandos: ['badbatch', 24, 5],
@@ -277,7 +278,7 @@ export function stepDuel(enemy, dt, api) {
       api.notice('MEDKIT INTERRUPTED');
       return 0;
     }
-    if (enemy.castKind === 'strike' && distance > 2.2) {
+    if (['strike', 'knife'].includes(enemy.castKind) && distance > 2.2) {
       const d = api.direction;
       api.move(enemy.root, d.x * dt * 3.5, d.z * dt * 3.5);
     } else if (enemy.castKind === 'shot' && !['sniper', 'lightning'].includes(profile.weapon)) {
@@ -290,7 +291,7 @@ export function stepDuel(enemy, dt, api) {
     enemy.castLock = true;
     enemy.duelGuard = false;
     if (enemy.castTime === 0) resolve();
-    return enemy.castKind === 'strike' || enemy.castKind === 'shot' ? 0.8 : 0;
+    return ['strike', 'knife', 'shot'].includes(enemy.castKind) ? 0.8 : 0;
   }
   enemy.castLock = enemy.recovery > 0;
   if (enemy.castLock || enemy.stun > 0) return 0;
@@ -390,6 +391,7 @@ export function stepDuel(enemy, dt, api) {
     enemy.castLock = true;
     enemy.duelGuard = false;
     const self = [
+      'knife',
       'strike',
       'spin',
       'slam',
@@ -473,6 +475,8 @@ export function stepDuel(enemy, dt, api) {
         'saesee',
         'wolffe',
         'echo',
+        'fives',
+        'hunter',
       ].includes(enemy.duelHero);
       const count = Math.min(2, Math.max(0, rule.support - (api.supportCount?.() || 0)));
       for (let i = 0; i < count; i++) {
@@ -501,7 +505,7 @@ export function stepDuel(enemy, dt, api) {
         false,
         Math.max(9, profile.damage * 0.4) * power
       );
-    else if (kind === 'strike') {
+    else if (kind === 'strike' || kind === 'knife') {
       const yaw = enemy.root.rotation?.y;
       const facing =
         yaw === undefined ||
@@ -510,7 +514,8 @@ export function stepDuel(enemy, dt, api) {
           .sub(position)
           .normalize()
           .dot(api.vector(-Math.sin(yaw), 0, -Math.cos(yaw))) > 0.15;
-      if (nearby(3.5) && facing) api.harm(profile.damage * 0.38 * power, position);
+      if (nearby(3.5) && facing)
+        api.harm((kind === 'knife' ? 80 : profile.damage) * 0.38 * power, position);
     } else if (
       [
         'ward',
@@ -610,6 +615,7 @@ export function stepDuel(enemy, dt, api) {
         : kind === 'shot'
           ? 0.18
           : 1.15) * pace;
+    if (kind === 'knife') enemy.hunterRecovery = enemy.recovery;
     enemy.cooldown =
       enemy.recovery +
       (kind === 'strike' || kind === 'shot'

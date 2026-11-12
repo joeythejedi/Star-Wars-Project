@@ -48,7 +48,7 @@ Authorized 11 November 2026. Focus: the 3D game. Legacy side missions remain ava
 44. [x] Fives and an investigation-focused story
 45. [x] Bo-Katan and aerial rescue gameplay
 46. [x] Crosshair and precision encounters
-47. [ ] Hunter and tracking/ambush gameplay
+47. [x] Hunter and tracking/ambush gameplay
 48. [ ] Republic Commandos (user revision: mirrored Delta Squad and revival)
 49. [ ] Hunt/Tracking mode
 50. [ ] Barriss Offee character story
@@ -177,3 +177,8 @@ Item 45 checkpoint: **299 automated tests**, 351-module syntax check, formatting
 - 46 complete: Crosshair’s first salvage assignment now has two working firing perches, moving scoped rescue locks, physical retracting cage doors and scouts who walk into armoured refuges. Unscoped shots cannot free them; hand consoles and the optional 3D defence alternative remain available. Native scope/fire, lift/walkway travel, F/keyboard alternatives, pause, actual accuracy accounting and checkpoint reload passed. Old saved enemy positions embedded in new scenery are relocated without changing their health. Geometry ownership, completed-cage restore and existing gun-fuse/Delta-link regressions passed.
 
 Item 46 checkpoint: **300 automated tests**, 352-module syntax check, formatting and diff checks passed. Both complete browser CI batches passed locally with no gameplay errors or missing assets; the production presentation and Arena lifecycle/GPU cleanup gates also passed. Their laptop screenshots were reviewed. The broader CI script had pre-existing stale roster/map counts and used the wrong Kaiju ranged filter; it now compares complete catalogs against the authoritative registries and accepts the mode’s actual ranged Force users. These controlled checks are not full unaided campaign playthroughs; physical controllers and hosted deployment remain unverified.
+
+
+- 47 complete: playable Hunter with an original portrait, recognisable skull tattoo/headband/armour and physical vibroknife, two unique performances and 52 stock-voice cues. His four-part Kashyyyk archive opens with solo tracking: bounded instanced footprints, six visibly scanning sentries, cover-aware detection and local gunfire alerts. Clues use F taps; required blue navigation stays available, and later chapters return to normal squad combat. Delayed knife contact rechecks reach/cover, rewards rear approaches against troops and preserves boss resistance. Hunter rivals warn and animate the knife; Kaiju uses actual short, single-target contact without reaching remote weak points.
+
+Item 47 checkpoint: **303 automated tests**, 354-module syntax check, formatting/diff checks and both production presentation/Arena lifecycle gates passed. Native keyboard review covered held-F suspension, rear strikes, actual sentry vision, pause, clue taps, reload and all three clues through extraction victory. Hard difficulty and an actual Hunter AI knife cast also passed. The reload fixture exposed duplicated sentries after restore; this was fixed and the same fixture passed. An early-initialization mistake in missed-cast visuals was caught by the presentation unit tests and corrected before the final passing run. Portrait and laptop gameplay images were reviewed. These controlled checks do not establish full unaided campaign balance, physical-controller compatibility or hosted deployment; the voices are stock synthesis, not actor recordings. Hunter appends to the existing archive and existing save IDs remain intact.

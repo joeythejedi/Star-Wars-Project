@@ -22,6 +22,49 @@ const tube = (parent, mat, points, radius) =>
   );
 
 export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand) {
+  if (kind === 'hunter') {
+    const dark = material('#303a3e'),
+      red = material('#a44e43'),
+      skin = material('#b68a70'),
+      metal = material('#a6b4b3', { metalness: 0.7 });
+    body.traverse((o) => {
+      if (o.isMesh && o.material?.color) {
+        const h = o.material.color.getHexString();
+        if (['e3e6df', '3c6e9e'].includes(h)) o.material = dark;
+      }
+    });
+    for (const part of [...head.children]) {
+      part.traverse((o) => o.geometry?.dispose());
+      head.remove(part);
+    }
+    oval(head, skin, [0.235, 0.31, 0.225], [0, 0, 0]);
+    oval(head, dark, [0.25, 0.23, 0.23], [0, 0.17, 0.07]);
+    for (const side of [-1, 1]) {
+      oval(head, dark, [0.09, 0.31, 0.13], [side * 0.2, -0.1, 0.12]);
+      oval(head, material('#201d1c'), [0.044, 0.025, 0.023], [side * 0.105, 0.055, -0.219]);
+      box(head, dark, [0.11, 0.025, 0.026], [side * 0.1, 0.105, -0.225]).rotation.z = side * 0.15;
+      box(body, red, [0.16, 0.39, 0.06], [side * 0.21, 1.63, -0.26]);
+      box(arms[side < 0 ? 0 : 1], red, [0.25, 0.13, 0.28], [0, -0.18, 0]);
+    }
+    oval(head, material('#64594f'), [0.105, 0.15, 0.016], [0.12, -0.06, -0.225]);
+    oval(head, material('#292c2c'), [0.035, 0.035, 0.016], [0.12, 0.01, -0.241]);
+    for (let i = 0; i < 3; i++)
+      box(head, dark, [0.014, 0.065, 0.016], [0.07 + i * 0.035, -0.15, -0.232]);
+    box(head, red, [0.46, 0.085, 0.09], [0, 0.16, -0.205]);
+    for (const x of [-0.2, -0.14])
+      box(head, red, [0.045, 0.33, 0.025], [x, -0.03, 0.26]).rotation.z = -0.2;
+    box(body, dark, [0.26, 0.52, 0.17], [-0.3, 1.01, 0.08]);
+    const knife = new THREE.Group();
+    knife.name = 'hunter-knife';
+    arms[0].add(knife);
+    knife.position.set(0, -0.74, -0.03);
+    mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 8), dark, knife);
+    box(knife, metal, [0.19, 0.035, 0.07], [0, -0.12, 0]);
+    mesh(new THREE.ConeGeometry(0.065, 0.48, 4), metal, knife, 0, -0.37, 0).rotation.z = Math.PI;
+    knife.visible = false;
+    box(weapon, dark, [0.12, 0.14, 0.55], [0, 0.04, -0.35]);
+    return;
+  }
   if (kind === 'fives') {
     const blue = material('#397aa7'),
       black = material('#25313c'),

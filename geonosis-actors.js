@@ -197,6 +197,18 @@ export function animateActor(
   }
   refineCharacterMotion(actor, motion.clock, moving, attacking, guarding, reloadProgress);
   applyCharacterAbilityGesture(actor, time);
+  if (actor.kind === 'hunter') {
+    const knife = actor.arms[0].getObjectByName('hunter-knife');
+    const phase = actor.hunterKnifePhase;
+    if (knife) knife.visible = phase !== null && phase !== undefined;
+    if (phase !== null && phase !== undefined) {
+      const strike = Math.sin(Math.PI * Math.min(1, phase / 0.8));
+      actor.arms[0].rotation.set(0.5 + strike * 1.15, 0, 0.4 - strike * 0.8);
+      actor.elbows?.[0]?.rotation.set(-0.6 + strike * 0.5, 0, 0);
+      actor.arms[1].rotation.x = 0.3;
+      actor.body.rotation.y = -strike * 0.25;
+    }
+  }
   poseAuxiliaryLimbs(actor);
   animateCharacterArt(actor, motion.clock, moving, attacking, guarding, reloadProgress);
 }

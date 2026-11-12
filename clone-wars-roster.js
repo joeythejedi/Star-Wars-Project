@@ -1,3 +1,4 @@
+import hunter from './cw-hunter.js';
 import fives from './cw-fives.js';
 import { heroDescription } from './hero-copy.js';
 import { specialistCharacters } from './specialist-characters.js';
@@ -46,6 +47,7 @@ export const cloneWarsCharacters = [
   poggle,
   ...specialistCharacters,
   fives,
+  hunter,
 ];
 export const cloneWarsById = Object.fromEntries(cloneWarsCharacters.map((c) => [c.id, c]));
 export const cloneWarsLightIds = cloneWarsCharacters

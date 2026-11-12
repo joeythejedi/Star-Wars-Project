@@ -151,16 +151,22 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     enemy: ['dooku', 'grievous'].includes(hero)
       ? 'Republic clone detachment'
       : 'Hostile security detail',
-    briefing: `${(arc.briefings?.[i] || arc.titles[i]).replace(/[.!?]$/, '')}. ${operationFor(arc, i)[1]}. ${approachFor(hero, i)} Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
+    briefing:
+      hero === 'hunter' && i === 0
+        ? `${arc.briefings[0]} Return to the extraction point after finding all three clues. This original earlier assignment preserves established events.`
+        : `${(arc.briefings?.[i] || arc.titles[i]).replace(/[.!?]$/, '')}. ${operationFor(arc, i)[1]}. ${approachFor(hero, i)} Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
     victory:
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {
       planet,
       mode: hero === 'anakin' && i === 0 ? 'foundry' : operationFor(arc, i)[0],
       label: operationFor(arc, i)[1],
-      briefing: [arc.briefings?.[i], approachFor(hero, i)].filter(Boolean).join(' ') || undefined,
+      briefing:
+        hero === 'hunter' && i === 0
+          ? arc.briefings[0]
+          : [arc.briefings?.[i], approachFor(hero, i)].filter(Boolean).join(' ') || undefined,
       duration: operationFor(arc, i)[0] === 'defence' ? (hero === 'embo' ? 65 : 50) : undefined,
-      deadline: i === 0 ? 240 : 0,
+      deadline: i === 0 ? (hero === 'hunter' ? 420 : 240) : 0,
       challenge: operationFor(arc, i)[2],
       foes: arc.foes || (hero === 'vader' ? ['security', 'commando', 'rocket'] : undefined),
       enemyFaction:
