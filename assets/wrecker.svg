@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 0 640 800">
+<defs><radialGradient id="bg"><stop stop-color="#9d6f4f"/><stop offset="1" stop-color="#182c34"/></radialGradient><linearGradient id="skin" x2="1" y2=".3"><stop stop-color="#9a705b"/><stop offset=".5" stop-color="#d2ad8c"/><stop offset="1" stop-color="#8a6352"/></linearGradient><linearGradient id="steel" x2=".7" y2="1"><stop stop-color="#68716a"/><stop offset=".45" stop-color="#354243"/><stop offset="1" stop-color="#17292e"/></linearGradient><linearGradient id="red" x2="1" y2="1"><stop stop-color="#d98158"/><stop offset="1" stop-color="#773e35"/></linearGradient><pattern id="ribs" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M0 42V0h42" fill="none" stroke="#d0b484" stroke-opacity=".12"/></pattern></defs>
+<path fill="url(#bg)" d="M0 0h640v800H0z"/><path fill="url(#ribs)" d="M0 0h640v800H0z"/>
+<g opacity=".28" fill="#16292d"><path d="M15 440V75h40v365M530 420V92h55v328M0 95h640v24H0z"/><path d="M42 120l220 156-12 17L42 144M558 120L402 265l17 17 139-136"/></g>
+<path d="M23 800l18-181q8-66 111-101l122-43h104l118 43q102 35 110 101l20 181z" fill="#192c31" stroke="#9d9b7b" stroke-width="4"/>
+<path d="M252 444v100l73 65 75-66-9-100" fill="url(#skin)" stroke="#725244" stroke-width="3"/>
+<ellipse cx="193" cy="313" rx="29" ry="48" fill="#b4856a"/><ellipse cx="448" cy="313" rx="29" ry="48" fill="#a77a62"/>
+<path d="M198 255q-2-97 54-137 64-45 132-3 61 37 60 137l-14 126q-8 50-56 91-28 25-55 26-40-5-73-38-40-38-46-80z" fill="url(#skin)" stroke="#725347" stroke-width="4"/>
+<path d="M213 205q14-78 95-91 76-10 113 68-35-32-69-36-80-10-139 59" fill="#a98269" opacity=".65"/>
+<path d="M216 266q36-29 78-7l-1 18q-36-15-72 6M346 260q45-25 76 6l-4 16q-35-19-70-6" fill="#56483e"/>
+<path d="M220 292q37-20 69 2-30 23-66 4" fill="#d7d4b8" stroke="#6f5c4d" stroke-width="3"/><ellipse cx="254" cy="293" rx="9" ry="11" fill="#c6d2c6"/><circle cx="254" cy="293" r="3" fill="#e2e6d4"/>
+<path d="M349 293q34-22 65 1-30 21-63 4" fill="#ddd8b7" stroke="#6f5c4d" stroke-width="3"/><ellipse cx="380" cy="294" rx="9" ry="12" fill="#584d3e"/><circle cx="380" cy="294" r="4" fill="#1d2d2e"/><circle cx="383" cy="290" r="3" fill="#f4ead3"/>
+<path d="M253 176l-11 65 14 33-10 49 15 52" fill="none" stroke="#88594d" stroke-width="10" stroke-linejoin="round"/><path d="M255 178l-8 63 13 34-10 46 14 53" fill="none" stroke="#d0a88c" stroke-width="3"/>
+<path d="M311 284l-16 64q15 15 41 0" fill="none" stroke="#9a7058" stroke-width="7" stroke-linejoin="round"/>
+<path d="M267 391q55 35 107-3-5 39-51 42-40-1-56-39" fill="#654d42"/><path d="M279 395q46 18 84-2l-7 14q-41 12-70 0z" fill="#e8ddbc"/><path d="M273 434q49 24 94-6" fill="none" stroke="#ac8167" stroke-width="7"/>
+<path d="M54 625q12-59 120-87l45 91-33 104-133-25M587 625q-8-58-119-87l-43 91 32 104 134-25" fill="url(#steel)" stroke="#8b9182" stroke-width="4"/>
+<path d="M64 636l40-49 36 103-52 20M576 636l-41-49-36 103 52 20" fill="url(#red)"/>
+<path d="M205 553l115 74 119-74 23 184-140 52-143-51z" fill="url(#steel)" stroke="#839082" stroke-width="4"/>
+<path d="M223 583l25 17-14 105-22-9M419 583l-25 17 14 105 22-9" fill="url(#red)"/>
+<g fill="#d2cfb1" stroke="#9eaa99" stroke-width="2"><path d="M282 665q-4-34 38-35 40 1 38 35l-7 23-16 4-4 22h-22l-4-22-17-4z"/><path d="M285 721l69 31 8-11-72-33M350 718l-70 32-5-12 72-34"/></g><path d="M294 656l19 6-4 14-16-3M345 656l-19 6 4 14 16-3M317 680l-5 10h14z" fill="#25383b"/>
+<g stroke="#c1b59a" stroke-width="2" opacity=".5"><path d="M76 655l48 15M509 647l52-19M208 650l21 7M414 690l18-5M261 744l27-6"/></g>
+<path d="M0 763h640v37H0z" fill="#122831" fill-opacity=".95"/><text x="320" y="788" text-anchor="middle" fill="#ead6a5" font-family="sans-serif" font-weight="bold" font-size="20" letter-spacing="7">WRECKER · CLONE FORCE 99</text>
+</svg>

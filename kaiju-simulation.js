@@ -1270,6 +1270,7 @@ export function stepKaiju(s, input, dt) {
   }
 }
 export function fireKaiju(s, targetId, direction, aimPoint) {
+  if (s.heroAbility?.hero === 'wrecker' && s.heroAbility.elapsed < 0.65) return false;
   if (s.status !== 'playing' || s.transition || s.interaction || s.holdingF || s.player.shot > 0)
     return false;
   const phase = currentPhase(s),

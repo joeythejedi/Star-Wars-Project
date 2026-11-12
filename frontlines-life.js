@@ -13,6 +13,7 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'bracca-breaker-yard': ['Salvage crew', 'worker'],
   'geonosis-canyon-front': ['Geonosian foundry worker', 'geonosian'],
   'ryloth-canal-front': ['Twi’lek warehouse worker', 'twilek'],
   'muunilinst-western-front': ['Muun bank attendant', 'muun'],

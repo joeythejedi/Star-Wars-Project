@@ -1,3 +1,4 @@
+import { createWreckingChargeVisuals } from './wrecking-charge-visuals.js';
 import { createEngineeringProbeVisuals } from './engineering-probe-visuals.js';
 import { createBadBatchVisuals } from './bad-batch-visuals.js';
 import { createAbilityShapes } from './hero-ability-shapes.js';
@@ -131,6 +132,7 @@ export function createHeroAbilityVisuals(scene) {
   const families = createAbilityShapes(root);
   const batch = createBadBatchVisuals(scene);
   const engineeringProbe = createEngineeringProbeVisuals(scene);
+  const wreckingCharge = createWreckingChargeVisuals(scene);
   let disposed = false,
     decoy = null;
   const replacedMaterials = new Set();
@@ -140,8 +142,9 @@ export function createHeroAbilityVisuals(scene) {
       if (disposed) return;
       batch.update(visual);
       engineeringProbe.update(visual);
+      wreckingCharge.update(visual);
       root.visible = !!visual && visual.elapsed < visual.duration;
-      if (['echo', 'tech'].includes(visual?.hero)) {
+      if (['echo', 'tech', 'wrecker'].includes(visual?.hero)) {
         root.visible = false;
         return;
       }
@@ -471,6 +474,7 @@ export function createHeroAbilityVisuals(scene) {
       disposed = true;
       batch.dispose();
       engineeringProbe.dispose();
+      wreckingCharge.dispose();
       scene.remove(root);
       const geos = new Set(),
         mats = new Set();

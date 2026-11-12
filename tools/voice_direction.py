@@ -14,7 +14,7 @@ EVENT_SPEED = {'arrival': 0, 'hurt': .1, 'win': -.02, 'fail': -.035, 'energy': -
 PRONUNCIATION = {'Kashyyyk': 'Kash eek', 'Muunilinst': 'Moon ih linst',
                  "Gen’Dai": 'Jen dye', "Gen\'Dai": 'Jen dye',
                  "Twi’lek": 'Twee lek', "Twi\'lek": 'Twee lek'}
-CLONES = {'rex','cody','wolffe','echo','fives','hunter','tech','commandos'}
+CLONES = {'rex','cody','wolffe','echo','fives','hunter','tech','commandos', 'wrecker'}
 
 def spoken_text(text):
     for word, spoken in PRONUNCIATION.items():

@@ -355,5 +355,12 @@
     "source": "assets/tech.svg",
     "sha256": "1f6e420414016ce84592729362cde4c410e65ba6c8db70e68e72490d0583f9fe",
     "rights": "Original project vector illustration of the Star Wars character; no third-party image was downloaded."
+  },
+  {
+    "hero": "wrecker",
+    "file": "assets/portraits/wrecker.png",
+    "source": "assets/wrecker.svg",
+    "sha256": "0ba6784419178766e91560d0d5da18db59933edbaa30d70b789a10a5196d205e",
+    "rights": "Original project vector illustration of the Star Wars character; no third-party image was downloaded."
   }
 ]

@@ -1,0 +1,293 @@
+{
+  "signature": "eb2548f14897c9dde873195abf3c242aa6ce7ba9f2a4fe4ee24e73fef7b83440",
+  "speaker": "wrecker",
+  "duration": 134.94967,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.98417,
+        "text": "Right. Show me what needs breaking."
+      },
+      {
+        "start": 3.20417,
+        "duration": 3.28412,
+        "text": "We get the crew out. Then we make some noise."
+      }
+    ],
+    "win": [
+      {
+        "start": 6.70829,
+        "duration": 3.47304,
+        "text": "Everyone out? Good. Now that was a job!"
+      },
+      {
+        "start": 10.40133,
+        "duration": 2.69862,
+        "text": "Big problem. Smaller pieces."
+      }
+    ],
+    "fail": [
+      {
+        "start": 13.31996,
+        "duration": 3.88479,
+        "text": "We are not leaving anyone behind. We try again."
+      },
+      {
+        "start": 17.42475,
+        "duration": 2.65788,
+        "text": "That did not go how I planned."
+      }
+    ],
+    "energy": [
+      {
+        "start": 20.30262,
+        "duration": 2.57983,
+        "text": "Hang on. That one was heavy."
+      },
+      {
+        "start": 23.10246,
+        "duration": 2.81979,
+        "text": "Give me a second to catch my breath."
+      }
+    ],
+    "ship": [
+      {
+        "start": 26.14225,
+        "duration": 2.59987,
+        "text": "Tell me there is something to eat."
+      },
+      {
+        "start": 28.96213,
+        "duration": 3.51837,
+        "text": "Made it back. All the important bits, too."
+      }
+    ],
+    "objective": [
+      {
+        "start": 32.7005,
+        "duration": 2.37717,
+        "text": "There. Plenty of room now."
+      },
+      {
+        "start": 35.29767,
+        "duration": 2.62958,
+        "text": "You are clear. Keep moving!"
+      }
+    ],
+    "ability": [
+      {
+        "start": 38.14725,
+        "duration": 2.53758,
+        "text": "Heavy charge. Stand clear!"
+      },
+      {
+        "start": 40.90483,
+        "duration": 2.25425,
+        "text": "Got a delivery for you!"
+      }
+    ],
+    "attack": [
+      {
+        "start": 43.37908,
+        "duration": 0.8795,
+        "text": "Move!"
+      },
+      {
+        "start": 44.47858,
+        "duration": 1.18654,
+        "text": "Coming through!"
+      },
+      {
+        "start": 45.88513,
+        "duration": 1.08171,
+        "text": "Stay back!"
+      }
+    ],
+    "hurt": [
+      {
+        "start": 47.18683,
+        "duration": 0.49025,
+        "text": "Oof!"
+      },
+      {
+        "start": 47.89708,
+        "duration": 0.45517,
+        "text": "Ugh!"
+      },
+      {
+        "start": 48.57225,
+        "duration": 0.4025,
+        "text": "Ah!"
+      },
+      {
+        "start": 49.19475,
+        "duration": 0.3635,
+        "text": "Huh!"
+      },
+      {
+        "start": 49.77825,
+        "duration": 0.47992,
+        "text": "Ow!"
+      },
+      {
+        "start": 50.47817,
+        "duration": 0.74096,
+        "text": "Ngh!"
+      },
+      {
+        "start": 51.43912,
+        "duration": 0.48904,
+        "text": "Agh!"
+      },
+      {
+        "start": 52.14817,
+        "duration": 0.51046,
+        "text": "Urgh!"
+      },
+      {
+        "start": 52.87862,
+        "duration": 0.36829,
+        "text": "Hah!"
+      },
+      {
+        "start": 53.46692,
+        "duration": 0.85729,
+        "text": "Hrr!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 54.54421,
+        "duration": 1.17529,
+        "text": "That did it."
+      },
+      {
+        "start": 55.9395,
+        "duration": 1.52992,
+        "text": "Clear over here!"
+      },
+      {
+        "start": 57.68942,
+        "duration": 1.68971,
+        "text": "One less problem."
+      },
+      {
+        "start": 59.59913,
+        "duration": 1.77,
+        "text": "That was in the way."
+      },
+      {
+        "start": 61.58913,
+        "duration": 2.28871,
+        "text": "You picked the wrong corner."
+      },
+      {
+        "start": 64.09783,
+        "duration": 1.23325,
+        "text": "Stay down."
+      },
+      {
+        "start": 65.55108,
+        "duration": 1.19279,
+        "text": "Handled it."
+      },
+      {
+        "start": 66.96388,
+        "duration": 2.35483,
+        "text": "Keep going, I have this."
+      },
+      {
+        "start": 69.53871,
+        "duration": 2.19504,
+        "text": "Not getting past me."
+      },
+      {
+        "start": 71.95375,
+        "duration": 1.17887,
+        "text": "All clear."
+      }
+    ],
+    "mission": [
+      {
+        "start": 73.35263,
+        "duration": 4.04158,
+        "text": "A big charge is no good if you put it in the wrong place."
+      },
+      {
+        "start": 77.61421,
+        "duration": 4.19529,
+        "text": "Those beams are still holding. Let us keep them that way."
+      },
+      {
+        "start": 82.0295,
+        "duration": 4.169,
+        "text": "I can lift it. I am just checking where it needs to go."
+      },
+      {
+        "start": 86.4185,
+        "duration": 4.082,
+        "text": "The crew need a way out before we start breaking machinery."
+      },
+      {
+        "start": 90.7205,
+        "duration": 4.25079,
+        "text": "That pile looks heavy. Probably better to go around it."
+      },
+      {
+        "start": 95.19129,
+        "duration": 5.18208,
+        "text": "I like a good explosion. I like having everyone safely behind me more."
+      },
+      {
+        "start": 100.59337,
+        "duration": 3.80171,
+        "text": "Tech would have a very long name for that broken thing."
+      },
+      {
+        "start": 104.61508,
+        "duration": 3.57708,
+        "text": "We should leave them enough yard to work in tomorrow."
+      },
+      {
+        "start": 108.41217,
+        "duration": 4.05825,
+        "text": "The small switch is usually more trouble than the big door."
+      },
+      {
+        "start": 112.69042,
+        "duration": 3.80912,
+        "text": "Do not stand under anything that is making that noise."
+      },
+      {
+        "start": 116.71954,
+        "duration": 3.73121,
+        "text": "I am watching the other approach. You keep moving."
+      },
+      {
+        "start": 120.67075,
+        "duration": 3.12475,
+        "text": "A clear path makes everybody faster."
+      },
+      {
+        "start": 124.0155,
+        "duration": 3.69663,
+        "text": "If it starts to fall, move first and argue later."
+      },
+      {
+        "start": 127.93212,
+        "duration": 3.31288,
+        "text": "There ought to be a manual release around here."
+      },
+      {
+        "start": 131.465,
+        "duration": 3.26467,
+        "text": "We get them home. That is the important part."
+      }
+    ]
+  },
+  "direction": {
+    "style": "lively",
+    "version": 3
+  }
+}

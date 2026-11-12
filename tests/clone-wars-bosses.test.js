@@ -55,3 +55,18 @@ test('all archive finales retain warned attacks, recovery and a second phase, in
     assert(Number.isFinite(enemy.cooldown));
   }
 });
+
+test('every story boss has named, finite combat data and valid inherited tactics', () => {
+  for (const [id, boss] of Object.entries(storyBosses)) {
+    assert.equal(typeof boss.name, 'string', id);
+    assert(boss.name.length > 2, id);
+    assert(Number.isFinite(boss.hp) && boss.hp >= 100, id + ' vitality');
+    assert(Number.isFinite(boss.speed) && boss.speed > 0 && boss.speed < 15, id + ' speed');
+    assert(
+      Number.isFinite(boss.stopRange) && boss.stopRange > 0 && boss.stopRange <= 40,
+      id + ' reach'
+    );
+    assert.match(boss.colour, /^#[a-f\d]{6}$/i, id);
+    if (boss.pattern) assert(storyBosses[boss.pattern], id + ' pattern');
+  }
+});

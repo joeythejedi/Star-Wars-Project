@@ -71,6 +71,7 @@ export function duelWindup(scene, caster, point, radius, life, color, kind) {
     }),
     scene
   );
+  if (kind === 'demolition') part.visible = false; // The shared physical charge owns this presentation.
   return {
     mesh: part,
     life,

@@ -1,3 +1,5 @@
+import { wreckingCorridorClear } from './wrecking-charge.js';
+import { createBreachingYard } from './breaching-yard.js';
 import { huntById, huntMission, huntCombatDifficulty } from './hunt-content.js';
 import { huntLaunch, inspectHuntClue, enterHuntLair, huntLairURL } from './hunt-records.js';
 import { createHuntSigns } from './hunt-signs.js';
@@ -780,6 +782,7 @@ function boot({
     precisionEncounter = null,
     fieldHospital = null,
     engineeringYard = null,
+    breachingYard = null,
     frontlineBattle = null,
     frontlineField = null;
   let markerClock = 0;
@@ -809,6 +812,7 @@ function boot({
     ...(precisionEncounter?.meshes || []).filter(visible),
     ...(fieldHospital?.meshes || []).filter(visible),
     ...(engineeringYard?.meshes || []).filter(visible),
+    ...(breachingYard?.meshes || []).filter(visible),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   if (arenaMode) ambient.civilians.forEach((c) => (c.root.visible = false));
@@ -1091,7 +1095,7 @@ function boot({
       !tutorialLesson &&
       !mission.boss &&
       !foundry.enabled &&
-      !['story-barriss-1', 'story-tech-1'].includes(storyChapter?.id),
+      !['story-barriss-1', 'story-tech-1', 'story-wrecker-1'].includes(storyChapter?.id),
     relays,
     uplink,
     mission.mode,
@@ -1341,6 +1345,7 @@ function boot({
     cloneWarsAbilities.reset();
     actor.chokeUntil = 0;
     actor.hunterKnifePhase = null;
+    actor.wreckingPhase = null;
     roarTime = 0;
     actor.rallying = false;
     attackBuffer = null;
@@ -1747,6 +1752,7 @@ function boot({
     aerialRescue.restored();
     fieldHospital.restored();
     engineeringYard.restored();
+    breachingYard.restored();
     precisionEncounter?.restored();
     for (const data of saved.enemies) {
       const e = spawn(data.position[0], data.position[2], data.kind);
@@ -2009,6 +2015,7 @@ function boot({
       relay.ring.material.emissive.set('#24b9e2');
     }
     engineeringYard.reset();
+    breachingYard.reset();
     uplink.visible = mission.mode === 'defence';
     $('briefing').hidden = $('pause-panel').hidden = $('result').hidden = true;
     $('hud').hidden = false;
@@ -2727,6 +2734,21 @@ function boot({
     { complete: completeRelay, notice: combatNotice, sound: () => combatSound.play('decode') }
   );
   addEventListener('pagehide', () => engineeringYard.dispose(), { once: true });
+  breachingYard = createBreachingYard(
+    scene,
+    relays,
+    obstacles,
+    !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
+    {
+      complete: completeRelay,
+      release: releaseActor,
+      sound: (point) => {
+        combatSound.play('explosion', point);
+        ambient.gunfire(point);
+      },
+    }
+  );
+  addEventListener('pagehide', () => breachingYard.dispose(), { once: true });
   function medicalTarget() {
     return triageTarget(
       actor,
@@ -3108,6 +3130,28 @@ function boot({
     launch: () => {
       velocityY = Math.max(velocityY, 9);
       jumps = 1;
+    },
+    throwAim: aimPoint,
+    throwClear: (a, b) => {
+      if (!wreckingCorridorClear(a, b, obstacles)) return false;
+      const delta = new THREE.Vector3().subVectors(b, a),
+        length = delta.length();
+      if (length < 0.0001) return true;
+      raycaster.set(a, delta.divideScalar(length));
+      raycaster.far = length + 0.01;
+      const hit = raycaster
+        .intersectObjects(staticMeshes(), false)
+        .some((h) => h.distance > 0.01 && h.distance <= length + 0.01);
+      raycaster.far = Infinity;
+      return !hit;
+    },
+    breach: (point) => breachingYard.strike(point),
+    throwFrame: (a) => {
+      if (signatureEvent?.hero === 'wrecker') {
+        signatureEvent.rockPoint = a.point;
+        signatureEvent.rockAge = a.elapsed;
+        signatureEvent.rockHit = a.hit;
+      }
     },
     supportDuration: () => 5 + (arenaRun?.bonuses.supportTime || 0),
     engineer: () =>
@@ -3863,6 +3907,12 @@ function boot({
     attackNow();
   }
   function attackNow() {
+    if (
+      hero === 'wrecker' &&
+      cloneWarsAbilities.presentation()?.hero === 'wrecker' &&
+      cloneWarsAbilities.presentation().elapsed < 0.65
+    )
+      return;
     if (bossBattle && duelCountdown > 0) return;
     if (cooldown > 0 || keys.has('KeyF') || reload > 0) return;
     if (
@@ -5027,6 +5077,10 @@ function boot({
         });
         const progress =
           enemy.castTime > 0 ? Math.max(0.01, 1 - enemy.castTime / enemy.castDuration) : 0;
+        enemy.wreckingPhase =
+          enemy.duelHero === 'wrecker' && enemy.castKind === 'demolition' && enemy.castTime > 0
+            ? ((1 - enemy.castTime / enemy.castDuration) * 1.75) / 0.65
+            : null;
         const firingPose = enemy.presentationShot / 0.16;
         const attackPose = enemy.duelMelee ? progress : firingPose;
         enemy.hunterKnifePhase =
@@ -5468,6 +5522,7 @@ function boot({
     }
     voices.emit('objective');
     fieldHospital.complete(relay);
+    breachingYard.complete(relay);
     relay.active = false;
     relay.forceComplete = false;
     relay.challengeComplete = true;
@@ -5648,7 +5703,8 @@ function boot({
             if (interactionPressed) engineeringYard.tap(relay);
             continue;
           }
-          const collecting = mission.mode === 'recovery' && !fieldHospital.has(relay);
+          const collecting =
+            mission.mode === 'recovery' && !fieldHospital.has(relay) && !breachingYard.has(relay);
           const assistance = specialistMissions.assist(relay);
           prompt = collecting
             ? aerialRescue.skipChallenge(relay)
@@ -5688,6 +5744,7 @@ function boot({
               hasChallenge &&
               !hunterTracking.enabled &&
               !fieldHospital.has(relay) &&
+              !breachingYard.has(relay) &&
               !aerialRescue.skipChallenge(relay) &&
               !relay.challengeComplete &&
               relay.progress >= Math.min(1, mission.seconds)
@@ -6199,6 +6256,7 @@ function boot({
     if (mouseDown) attackNow();
     const knifePose = cloneWarsAbilities.presentation();
     actor.hunterKnifePhase = knifePose?.hero === 'hunter' ? 1 - knifePose.remaining / 0.55 : null;
+    actor.wreckingPhase = knifePose?.hero === 'wrecker' ? knifePose.elapsed / 0.65 : null;
     animateActor(
       actor,
       time,
@@ -6682,12 +6740,19 @@ function boot({
     );
     const rivalHero = cast?.windupCaster.duelHero;
     rivalSignature.update(
-      rivalHero && !['tech', 'barriss', 'durge'].includes(rivalHero) && heroAbilitySpecs[rivalHero]
+      rivalHero &&
+        !['tech', 'barriss', 'durge'].includes(rivalHero) &&
+        (rivalHero !== 'wrecker' || cast.windupCaster.castKind === 'demolition') &&
+        heroAbilitySpecs[rivalHero]
         ? {
             hero: rivalHero,
             origin: cast.windupCaster.root.position,
             target: cast.target,
             elapsed: cast.max - cast.windupCaster.castTime,
+            rockAge:
+              rivalHero === 'wrecker'
+                ? (1 - cast.windupCaster.castTime / cast.max) * 1.75
+                : undefined,
             duration: cast.max,
             radius: cast.radius,
             projectileOwned: cast.projectile,
@@ -6925,6 +6990,7 @@ function boot({
     aerialRescue.update(state === 'playing' ? dt : 0);
     fieldHospital.update(state === 'playing' ? dt : 0);
     engineeringYard.update(state === 'playing' ? dt : 0);
+    breachingYard.update(state === 'playing' ? dt : 0);
     tacticalScan.update(state === 'playing' ? dt : 0);
     sideRoutes?.update(state === 'playing' ? dt : 0);
     specialistMissions.update(

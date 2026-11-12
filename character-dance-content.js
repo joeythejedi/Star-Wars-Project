@@ -868,6 +868,24 @@ authored.tech = [
     ],
   ],
 ];
+authored.wrecker = [
+  [
+    'Demolitionist knuckle check',
+    [
+      [0.12, 0, 0, -1.6, -0.2, -1.5, 0.2, 0.08, 0, 0.05],
+      [-0.04, 0.12, 0, -0.6, 0.65, -0.6, -0.65, -0.1, 0.03, -0.08],
+      [0.09, 0, 0, -0.1, 0.3, -0.1, -0.3, 0.12, 0, 0.08],
+    ],
+  ],
+  [
+    'Big victory stomp',
+    [
+      [-0.1, -0.25, -0.07, -2, 0.6, -1.5, -0.5, 0.5, 0.07, -0.1],
+      [0.1, 0.25, 0.07, -1.5, 0.5, -2, -0.6, -0.5, 0.05, 0.1],
+      [-0.06, 0, 0, -1.9, 0.7, -1.9, -0.7, 0.12, 0.09, -0.1],
+    ],
+  ],
+];
 const neutral = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 export const performanceDurations = { arrival: 3, victory: 3.6 };
 export const characterDances = Object.fromEntries(

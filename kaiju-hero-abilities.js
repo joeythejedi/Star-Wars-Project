@@ -1,3 +1,4 @@
+import { wreckingPoint, wreckingLift, wreckingImpact } from './wrecking-charge.js';
 import { beginRegrowth, pressureRegrowth, stepRegrowth } from './gen-dai-regrowth.js';
 import { recoveryRate } from './hero-balance.js';
 import { kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
@@ -26,7 +27,9 @@ export function castKaijuHero(s, id, health, api) {
   const inCone = (t) => {
     const d = dist(p, t);
     return (
-      d <= reach && (d < 0.1 || ((t.x - p.x) * forward.x + (t.z - p.z) * forward.z) / d > 0.45)
+      (id !== 'wrecker' || Math.hypot(t.x - p.x, (t.y || 1) - p.y - 2.25, t.z - p.z) <= 22) &&
+      d <= reach &&
+      (d < 0.1 || ((t.x - p.x) * forward.x + (t.z - p.z) * forward.z) / d > 0.45)
     );
   };
   const candidates = [
@@ -73,6 +76,11 @@ export function castKaijuHero(s, id, health, api) {
     elapsed: 0,
     radius: spec.radius || spec.range || 4,
   };
+  if (id === 'wrecker') {
+    a.origin = { x: p.x, y: p.y + 2.25, z: p.z };
+    s.abilityVisual.rockPoint = { x: p.x, y: p.y + 1.2, z: p.z };
+    s.abilityVisual.rockAge = 0;
+  }
   if (spec.forward) s.abilityVisual.origin = { x: a.origin.x, y: 0, z: a.origin.z };
   if (id === 'vizsla') {
     p.blasterMode = !p.blasterMode;
@@ -211,6 +219,7 @@ function damage(s, a, api) {
         .sort((x, y) => dist(s.player, x) - dist(s.player, y))[0]?.id
     : null;
   const eligible = (t) =>
+    (a.kind !== 'demolition' || !kaijuSceneryBlocksSegment(a.target, t, s.scenery)) &&
     (!['knife', 'probe'].includes(a.kind) || t.id === knifeTarget) &&
     abilityTargetInReach(s, a, t) &&
     (!['support', 'lightning', 'recon', 'knife', 'probe'].includes(a.kind) ||
@@ -327,6 +336,27 @@ export function updateKaijuHero(s, health, dt, input, api) {
       damage(s, { ...a, damage: a.tick }, api);
     }
   }
+  if (a.kind === 'demolition' && a.shots <= 0 && s.abilityVisual)
+    s.abilityVisual.rockAge = wreckingImpact + Math.max(0, a.elapsed - a.impactAt);
+  if (a.kind === 'demolition' && a.shots > 0) {
+    if (a.elapsed < wreckingLift) a.origin = { x: s.player.x, y: s.player.y + 2.25, z: s.player.z };
+    const point = wreckingPoint(a.origin, a.target, a.elapsed);
+    if (a.elapsed < wreckingLift) point.y -= 1.05 * (1 - a.elapsed / wreckingLift);
+    if (
+      a.elapsed > wreckingLift &&
+      a.point &&
+      kaijuSceneryBlocksSegment(a.point, point, s.scenery)
+    ) {
+      a.target = { ...a.point };
+      a.pending = 0.00001;
+    }
+    a.point = point;
+    if (s.abilityVisual) {
+      s.abilityVisual.rockPoint = point;
+      s.abilityVisual.rockAge = a.elapsed;
+      s.abilityVisual.rockHit = false;
+    }
+  }
   if (a.pending > 0) {
     a.pending -= dt;
     if (a.pending <= 0) {
@@ -335,7 +365,13 @@ export function updateKaijuHero(s, health, dt, input, api) {
       damage(s, a, api);
       if (outcome && s.phase === a.phase && s.status === 'playing')
         api.notice(s, `${heroes[a.hero].ability.toUpperCase()} · ${outcome}`);
-      if (['rocket', 'grenade'].includes(a.kind))
+      if (a.kind === 'demolition' && s.abilityVisual) {
+        a.impactAt = a.elapsed;
+        s.abilityVisual.rockHit = true;
+        s.abilityVisual.rockPoint = { ...a.target };
+        s.abilityVisual.rockAge = wreckingImpact;
+      }
+      if (['rocket', 'grenade', 'demolition'].includes(a.kind))
         s.effects.push({
           ...a.target,
           type: 'ability-impact',

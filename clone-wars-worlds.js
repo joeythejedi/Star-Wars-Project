@@ -42,6 +42,33 @@ export function buildCloneWarsWorld(scene, planet, obstacles, layout) {
     }
   }
   switch (c.id) {
+    case 'wrecker': {
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 5; i++) {
+          const x = side * 41,
+            z = 30 - i * 17;
+          box(group, dark, [6, 2.8, 11], [x, 1.4, z]);
+          for (const dx of [-2, 2]) box(group, stone, [1.1, 5.5, 9], [x + dx, 3, z]);
+          const hull = mesh(
+            new THREE.CylinderGeometry(3, 4, 10, 8, 1, true),
+            metal,
+            group,
+            x,
+            6,
+            z
+          );
+          hull.rotation.x = Math.PI / 2;
+        }
+        box(group, metal, [1.4, 14, 1.4], [side * 31, 7, -46]);
+      }
+      box(group, metal, [64, 1.2, 2], [0, 14, -46]);
+      for (const x of [-20, 20]) {
+        cyl(x, 37, 2, 3, wood);
+        box(group, glow, [2.5, 0.12, 0.12], [x, 2.5, 34.95]);
+      }
+      arch(0, -50, 14, 10, metal);
+      break;
+    }
     case 'tech': {
       for (const side of [-1, 1])
         for (let i = 0; i < 6; i++) {

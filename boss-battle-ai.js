@@ -11,6 +11,7 @@ import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  wrecker: ['demolition', 22, 4],
   tech: ['ion-probe', 18, 2],
   barriss: ['triage', 2.5, 2.4],
   hunter: ['knife', 3.2, 2.3],
@@ -344,7 +345,7 @@ export function stepDuel(enemy, dt, api) {
   const [signature, range, radius] = duelSignatures[enemy.duelHero];
   if (enemy.signatureClock <= 0 && distance <= range + 2 && clear()) {
     enemy.signatureClock = Math.max(6, profile.cooldown || 12) * (enemy.phaseTwo ? 0.8 : 1);
-    begin(signature, radius, 1.2 * pace, profile.ability);
+    begin(signature, radius, (enemy.duelHero === 'wrecker' ? 1.75 : 1.2) * pace, profile.ability);
     return 0;
   }
   if (enemy.cooldown <= 0 && enemy.counterGuard <= 0 && distance < primaryRange && clear()) {
@@ -620,9 +621,9 @@ export function stepDuel(enemy, dt, api) {
       api.harm(
         (kind === 'precision' ? 32 : kind === 'shatter' ? 26 : 24) * power,
         position,
-        kind === 'grenade' || kind === 'salvo'
+        kind === 'grenade' || kind === 'salvo' || kind === 'demolition'
       );
-    if (kind === 'salvo') api.explosion?.(target.clone());
+    if (['salvo', 'demolition'].includes(kind)) api.explosion?.(target.clone());
     api.pulse(
       ['slam', 'spin', 'flame', 'roar', 'ward', 'reserve', 'heal', 'push'].includes(kind)
         ? position.clone()

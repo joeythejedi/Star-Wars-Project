@@ -15,6 +15,7 @@ export function kaijuAbility(hero) {
   };
 }
 export const heroAbilitySpecs = {
+  wrecker: { kind: 'demolition', range: 22, radius: 4, damage: 80, delay: 1.75, duration: 2.2 },
   tech: {
     kind: 'probe',
     range: 18,

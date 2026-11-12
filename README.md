@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with forty-eight heroes, 192 main story missions and 66 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with forty-nine heroes, 196 main story missions and 67 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
 [Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md)
 
@@ -20,7 +20,7 @@ Audio, graphics and combat-effects controls are now inside the pause menu. Talzi
 
 ## Character preparations and victory dances
 
-All forty-eight characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all ninety-six routines](docs/character-performances.md).
+All forty-nine characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all ninety-eight routines](docs/character-performances.md).
 
 ## Boss Battle aboard both ships
 
@@ -286,3 +286,5 @@ Tech’s original earlier archive takes place in **Daro · Relay maintenance yar
 Durge’s Gen’Dai resurgence rewards finding cover: damage briefly stops healing, and sustained hits can rupture the channel. The same counterplay applies to his Boss Battle rival. Curved living tendrils and clear recovery/suppression messages show what is happening; the power retains its original short duration and resource cost.
 
 Spoken heroes now use event-specific delivery pacing, with faster combat exertions and calmer ship dialogue, while keeping their original stock voice assignments. Embo’s mission speech uses fifteen distinct articulated phrases. Bossk has a restrained rasp and Trench has original mandible clicks around intelligible speech. Subtitles retain the authored words; these are synthetic performances, not the television actors.
+
+Wrecker joins the earlier Clone Force 99 archives with a dedicated Bracca breaker yard. His demolition throw lifts a heavy charge, follows an aimed arc and scatters foes on impact. In his opening mission, hold F to plant charges or throw one at a marked barrier; three trapped engineers escape through the cleared gates. Completed breaches reconstruct from checkpoints. His later chapters disable automated gate locks, defend evacuation and face the breaker foreman.

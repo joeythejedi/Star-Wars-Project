@@ -868,6 +868,8 @@ export function createKaijuWorld(canvas, state) {
         : heroes[player.kind].swing || 0.35);
     player.combo = (state.player.saberChain || 0) % 3;
     const primaryPose = Math.min(1, state.player.shot / primaryDuration);
+    player.wreckingPhase =
+      state.heroAbility?.hero === 'wrecker' ? state.heroAbility.elapsed / 0.65 : null;
     player.hunterKnifePhase =
       state.heroAbility?.hero === 'hunter' ? Math.min(1, state.heroAbility.elapsed / 0.55) : null;
     animateActor(player, state.time, Math.min(1, moved / 7), primaryPose, state.player.guarding);
@@ -908,6 +910,7 @@ export function createKaijuWorld(canvas, state) {
     if (state.supportHits > (companion.lastSupportHits ?? state.supportHits))
       companion.supportShot = supportDuration;
     else companion.supportShot = Math.max(0, (companion.supportShot || 0) - dt);
+    companion.wreckingPhase = null;
     const supportPose = Math.min(1, companion.supportShot / supportDuration);
     animateActor(
       companion,

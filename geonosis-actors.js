@@ -209,6 +209,16 @@ export function animateActor(
       actor.body.rotation.y = -strike * 0.25;
     }
   }
+  if (actor.kind === 'wrecker') {
+    const phase = actor.wreckingPhase;
+    const lifting = phase !== null && phase !== undefined && phase < 1;
+    actor.weapon.visible = !lifting;
+    if (lifting) {
+      const lift = Math.max(0, Math.min(1, phase));
+      actor.arms.forEach((arm, i) => arm.rotation.set(-0.5 - lift * 2, 0, i ? -0.3 : 0.3));
+      actor.elbows?.forEach((e) => (e.rotation.x = -0.7));
+    }
+  }
   poseAuxiliaryLimbs(actor);
   animateCharacterArt(actor, motion.clock, moving, attacking, guarding, reloadProgress);
 }

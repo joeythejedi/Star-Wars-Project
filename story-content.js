@@ -154,7 +154,9 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     briefing:
       hero === 'hunter' && i === 0
         ? `${arc.briefings[0]} Return to the extraction point after finding all three clues. This original earlier assignment preserves established events.`
-        : `${(arc.briefings?.[i] || arc.titles[i]).replace(/[.!?]$/, '')}. ${operationFor(arc, i)[1]}. ${approachFor(hero, i)} Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
+        : hero === 'wrecker' && i === 0
+          ? arc.briefings[0]
+          : `${(arc.briefings?.[i] || arc.titles[i]).replace(/[.!?]$/, '')}. ${operationFor(arc, i)[1]}. ${approachFor(hero, i)} Secure the landing zone${i === 0 ? ' and breach the control shutter' : ''}, then complete the field objective. Field objectives can launch short flight, slicing, precision, maze, puzzle or combat challenges. Once the objective is secured, reach the extraction point and hold F to board before the extraction window closes. Finish the side objective to continue this same 3D deployment. This local encounter is original; established events remain unchanged.`,
     victory:
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {

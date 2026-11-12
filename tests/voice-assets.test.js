@@ -33,7 +33,7 @@ test('every shipped voice line has matching text, a finite in-bounds audio cue a
       });
     }
   }
-  assert.equal(total, 3024);
+  assert.equal(total, 3076);
 });
 
 test('development server serves real seekable MP3 byte ranges and rejects invalid ranges', async (t) => {
@@ -114,7 +114,7 @@ test('spoken hero hurt pools contain ten brief exertions rather than dialogue se
       assert(cue.duration <= 0.951, id + ' brief reaction');
     }
   }
-  assert.equal(revised, 45);
+  assert.equal(revised, 46);
 });
 
 test('every spoken hero ships its explicit direction revision and native aliens never fall back to English stock speech', () => {
@@ -136,7 +136,7 @@ test('every spoken hero ships its explicit direction revision and native aliens 
       );
     }
   }
-  assert.equal(directed, 45);
+  assert.equal(directed, 46);
 });
 
 test('voice manifest cache identity changes with dialogue, voice assignment and delivery profile', () => {

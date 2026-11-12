@@ -1,4 +1,6 @@
 const descriptions = {
+  wrecker:
+    'Heave and throw a heavy demolition charge. Its blast breaks marked barriers and scatters nearby troops.',
   tech: 'Deploy a probe that strikes foes and disrupts droids. It can reconnect nearby broken power couplers.',
   barriss: 'Aid a wounded ally or mend your own wounds. Revive squadmates before they bleed out.',
   hunter:

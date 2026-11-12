@@ -1,3 +1,4 @@
+import wrecker from './cw-wrecker.js';
 import tech from './cw-tech.js';
 import barriss from './cw-barriss.js';
 import hunter from './cw-hunter.js';
@@ -52,6 +53,7 @@ export const cloneWarsCharacters = [
   hunter,
   barriss,
   tech,
+  wrecker,
 ];
 export const cloneWarsById = Object.fromEntries(cloneWarsCharacters.map((c) => [c.id, c]));
 export const cloneWarsLightIds = cloneWarsCharacters

@@ -22,6 +22,40 @@ const tube = (parent, mat, points, radius) =>
   );
 
 export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand) {
+  if (kind === 'wrecker') {
+    body.scale.set(1.18, 1.06, 1.12);
+    const armor = material('#353e3f'),
+      red = material('#ab5140'),
+      skin = material('#b7967f'),
+      pale = material('#dad7bd');
+    body.traverse((o) => {
+      if (
+        o.isMesh &&
+        o.material?.color &&
+        ['e3e6df', '3c6e9e'].includes(o.material.color.getHexString())
+      )
+        o.material = armor;
+    });
+    for (const child of [...head.children]) {
+      child.traverse((o) => o.geometry?.dispose());
+      head.remove(child);
+    }
+    oval(head, skin, [0.28, 0.34, 0.25], [0, 0, 0]);
+    for (const side of [-1, 1]) {
+      box(body, red, [0.14, 0.33, 0.06], [side * 0.23, 1.62, -0.27]);
+      oval(arms[side < 0 ? 0 : 1], armor, [0.25, 0.3, 0.26], [0, -0.08, 0]);
+    }
+    box(head, pale, [0.09, 0.035, 0.025], [-0.115, 0.035, -0.25]);
+    const scar = box(head, red, [0.018, 0.29, 0.02], [-0.12, 0.04, -0.257]);
+    scar.rotation.z = 0.18;
+    box(head, armor, [0.08, 0.027, 0.025], [0.115, 0.08, -0.25]);
+    box(body, armor, [0.69, 0.55, 0.22], [0, 1.45, -0.25]);
+    for (const side of [-1, 1]) box(body, pale, [0.11, 0.07, 0.025], [side * 0.1, 1.59, -0.377]);
+    box(body, pale, [0.09, 0.13, 0.025], [0, 1.48, -0.377]);
+    box(body, red, [0.34, 0.15, 0.24], [0, 1.1, -0.3]);
+    box(body, armor, [0.44, 0.56, 0.24], [0, 1.42, 0.29]);
+    return true;
+  }
   if (kind === 'tech') {
     const pale = material('#aab2a4'),
       dark = material('#303d3c'),

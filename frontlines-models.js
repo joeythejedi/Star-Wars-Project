@@ -100,6 +100,7 @@ export function buildHero(kind, scene) {
       'fives',
       'hunter',
       'tech',
+      'wrecker',
     ].includes(kind),
     ahsoka = kind === 'ahsoka',
     obiwan = kind === 'obiwan',

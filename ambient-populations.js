@@ -1,5 +1,10 @@
 // Ambient residents only: story heroes, clone detachments, enemies and escorts keep their roles.
 const residents = {
+  'bracca-breaker-yard': [
+    ['Human scrapper', 'human'],
+    ['Rodian salvage mechanic', 'rodian'],
+    ['Sullustan crane operator', 'sullustan'],
+  ],
   kamino: [
     ['Kaminoan researcher', 'kaminoan'],
     ['Kaminoan medical technician', 'kaminoan'],

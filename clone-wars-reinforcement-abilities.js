@@ -1,9 +1,11 @@
+import { createWreckingCharge } from './wrecking-charge.js';
 import { beginRegrowth, pressureRegrowth, stepRegrowth } from './gen-dai-regrowth.js';
 import { createEngineeringProbe } from './engineering-probe.js';
 import { recoveryRate } from './hero-balance.js';
 // Additional archive signatures use the same resource gate and interaction lock as the original set.
 export function createReinforcementAbilities(api) {
   const probe = createEngineeringProbe(api);
+  const wrecking = createWreckingCharge(api);
   let rockets = [];
   let knife = null;
   let buff = null,
@@ -43,6 +45,7 @@ export function createReinforcementAbilities(api) {
     if (kind === 'hondo') api.gunfire(p().clone());
   }
   const ids = new Set([
+    'wrecker',
     'tech',
     'barriss',
     'hunter',
@@ -65,6 +68,10 @@ export function createReinforcementAbilities(api) {
   return {
     activate(id) {
       if (!ids.has(id)) return false;
+      if (id === 'wrecker') {
+        wrecking.activate();
+        return true;
+      }
       if (id === 'tech') {
         probe.activate();
         return true;
@@ -254,6 +261,7 @@ export function createReinforcementAbilities(api) {
     },
     update(dt, working, moving) {
       probe.update(dt, working);
+      wrecking.update(dt, working);
       if (working) {
         previousPosition = p().clone();
         return;
@@ -339,11 +347,13 @@ export function createReinforcementAbilities(api) {
     },
     reset() {
       probe.reset();
+      wrecking.reset();
       buff = volley = beacon = marked = previousPosition = null;
       rockets = [];
       knife = null;
     },
     presentation: () =>
+      wrecking.presentation() ||
       probe.presentation() ||
       (knife
         ? { hero: 'hunter', remaining: knife.time }

@@ -38,3 +38,5 @@ The earlier ten simple SVG illustrations remain in this directory as archived or
 Adi Gallia and Saesee Tiin use unmodified reference portraits from the same revision-pinned Star Wars Characters collection; exact source paths, native dimensions and hashes appear in `sources.json`. Quinlan Vos, Wolffe, Echo, Pong Krell, Hondo Ohnaka, Bossk, Wat Tambor and Poggle use generated cinematic fan-art portraits created for this project on 2026-10-31. They are not official stills or actor photographs. Wolffe’s right cybernetic eye was corrected in the image tool. The new portraits use the same shared lookup and card framing as the existing roster.
 
 Crosshair, Delta Squad, Durge and Bo-Katan PNG portraits are original renders of the project’s procedural character models, generated locally with Three.js. They are not sourced photographs or television artwork.
+
+Wrecker uses an original project vector illustration (`assets/wrecker.svg`), rendered locally to PNG. The scar, clouded eye, demolition armour and skull insignia were authored for this game; no outside image or actor photograph was used.
