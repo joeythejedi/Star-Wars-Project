@@ -3,6 +3,9 @@ import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 
 // Original low-poly fauna. Profiles deliberately exclude industrial interiors.
 const habitats = {
+  'vanqor-ravine-trail': ['Vanqor canopy glider', 'glider', '#9b8971', '#58634a'],
+  'hoth-sled-trail': ['Hoth ice crawler', 'beetle', '#cbd7da', '#7f99a8'],
+  'tatooine-basin-trail': ['Dune rock beetle', 'beetle', '#a28657', '#5d4934'],
   'nalhutta-canals': ['Canal scavenger', 'beetle', '#7b8563', '#b3a76b'],
   'aleen-relief': ['Aleen canyon grazer', 'grazer', '#b1a281', '#7e7057'],
   'umbara-command-court': ['Umbaran night crawler', 'grub', '#51476a', '#78a6af'],

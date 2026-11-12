@@ -1,6 +1,6 @@
 # Clone Wars archive expansion
 
-Current roster: **46 heroes (25 light, 21 dark/independent), 184 main story chapters and 58 simulator theatres**. Hunter adds an original four-part Kashyyyk tracking assignment, a quiet first operation with readable sentries, and a close-range ambush knife. Fives, Crosshair, Delta Squad, Bo-Katan and Durge retain their earlier additions. The release notes below describe their original checkpoints.
+Current roster: **46 heroes (25 light, 21 dark/independent), 184 main story chapters and 61 simulator theatres**. Hunter adds an original four-part Kashyyyk tracking assignment, a quiet first operation with readable sentries, and a close-range ambush knife. Fives, Crosshair, Delta Squad, Bo-Katan and Durge retain their earlier additions. The release notes below describe their original checkpoints.
 
 The complete story roster contains **20 Republic/light perspectives and 20 shadow/dark or independent perspectives**, with 160 main chapters and forty distinct fleet assignment theatres. All earlier characters and chapters remain. The original ten archive additions below brought the roster to thirty; the further recovered assignments below add ten more.
 

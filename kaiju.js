@@ -1,3 +1,5 @@
+import { huntLaunch, huntLairURL, huntTeam, completeHunt } from './hunt-records.js';
+import { huntById } from './hunt-content.js';
 import { createOffscreenThreats } from './offscreen-threats.js';
 import { createSoundCaptions } from './sound-captions.js';
 import { readinessCue, attackCue } from './visual-cues.js';
@@ -46,6 +48,9 @@ import { createKaijuAudio } from './kaiju-audio.js';
 import { heroes } from './frontlines-heroes.js';
 const $ = (id) => document.getElementById(id);
 export let encounter, world;
+let huntRun = null;
+const huntParams = new URLSearchParams(location.search);
+const huntBoardURL = () => `hub.html?side=${huntRun?.config.hub || 'light'}&panel=hunt&return=1`;
 const keys = new Set(),
   audio = createKaijuAudio();
 const kaijuSounds = createKaijuSoundObserver(audio);
@@ -112,6 +117,7 @@ function clearInput() {
   draggingCamera = false;
 }
 function backURL() {
+  if (huntRun) return shipReturnURL(huntBoardURL(), currentHero(encounter));
   return shipReturnURL(
     `hub.html?${new URLSearchParams({ panel: 'kaijuClash', ...encounter.config, side: encounter.config.hub })}`,
     currentHero(encounter)
@@ -133,6 +139,11 @@ function resume() {
   capturePointer();
 }
 function restart() {
+  if (huntRun) {
+    const current = huntLaunch(huntParams, localStorage, 'lair');
+    location.href = current ? huntLairURL(current) : backURL();
+    return;
+  }
   location.href = `kaiju.html?${new URLSearchParams({ ...encounter.config, ...(performanceMode ? { quality: 'performance' } : {}) })}`;
 }
 function init() {
@@ -142,7 +153,23 @@ function init() {
     /* Optional simulator records must not prevent offline play. */
   }
   keepGameHostAwake();
-  encounter = createKaiju(Object.fromEntries(new URLSearchParams(location.search)));
+  if (huntParams.has('hunt')) {
+    huntRun = huntLaunch(huntParams, localStorage, 'lair');
+    if (!huntRun)
+      throw Error(
+        'This Hunt lair was completed or replaced. Return to the Hunt board on your ship.'
+      );
+  }
+  encounter = createKaiju(
+    huntRun
+      ? {
+          beast: huntById(huntRun.config.contract).beast,
+          ...huntTeam(huntRun.config),
+          difficulty: huntRun.config.difficulty,
+          hub: huntRun.config.hub,
+        }
+      : Object.fromEntries(new URLSearchParams(location.search))
+  );
   voices = createVoiceAudio({ hero: currentHero(encounter), onSettings: pause });
   voiceObserver = createVoiceObserver(voices);
   voicedHero = currentHero(encounter);
@@ -182,10 +209,18 @@ function init() {
   detail();
   for (const id of ['briefing-back', 'pause-back', 'result-back']) $(id).href = backURL();
   const beast = encounter.beast;
+  if (huntRun) {
+    document.title = `Hunt · ${beast.name}`;
+    document.querySelector('#kaiju-hud header .eyebrow').textContent =
+      'SHIP SIMULATOR / HUNT · LAIR';
+    $('kaiju-view').setAttribute('aria-label', 'Hunt lair battlefield');
+  }
   $('beast-name').textContent = beast.name;
   $('beast-map').textContent = beast.world;
   $('briefing-title').textContent = `${beast.name} · ${beast.epithet}`;
-  $('briefing-copy').textContent = beast.introduction;
+  $('briefing-copy').textContent = huntRun
+    ? `Hunt · ${huntById(huntRun.config.contract).name}. Your survey located the lair. ${beast.introduction}`
+    : beast.introduction;
   for (const [i, p] of beast.phases.entries()) {
     const li = document.createElement('li'),
       title = document.createElement('strong'),
@@ -594,13 +629,24 @@ function result() {
     `${won ? 'All three phases cleared.' : `Reached phase ${encounter.phase + 1}. ${currentPhase(encounter).instruction}`} ${Math.floor(encounter.time)} seconds · ${encounter.hits} weak-point hits · ${encounter.parries} parries · ${encounter.dodges} dodges · ${encounter.supportHits} partner assists. Campaign progress, lives and credits are unchanged.`;
   if (won) {
     try {
-      recordKaijuClear(encounter, localStorage);
-      $('save-note').textContent = 'Simulator clear and best time saved for this player.';
+      if (huntRun) {
+        if (!completeHunt(localStorage, huntRun.id, encounter))
+          throw Error('This Hunt was already recorded or replaced.');
+        $('save-note').textContent =
+          `Complete Hunt and best combined time saved · ${Math.round(huntRun.trace.seconds + encounter.time)}s.`;
+        $('result-retry').textContent = 'Back to Hunt board';
+      } else {
+        recordKaijuClear(encounter, localStorage);
+        $('save-note').textContent = 'Simulator clear and best time saved for this player.';
+      }
     } catch (e) {
       $('save-note').textContent =
         `The fight is won, but its simulator record could not be saved: ${e.message}`;
     }
   }
+  if (huntRun && !won)
+    $('save-note').textContent =
+      'Your survey remains complete. Retry the lair or resume it later from the Hunt board.';
   $('result').showModal();
 }
 const soundCaptions = createSoundCaptions();
@@ -731,10 +777,11 @@ try {
   init();
 } catch (e) {
   $('fatal').hidden = false;
-  $('fatal').textContent =
-    `Kaiju Clash could not start: ${e.message}. Return to the ship or reload with hardware acceleration enabled.`;
+  $('fatal').textContent = huntParams.has('hunt')
+    ? `Hunt could not start: ${e.message}`
+    : `Kaiju Clash could not start: ${e.message}. Return to the ship or reload with hardware acceleration enabled.`;
   const back = document.createElement('a');
-  back.href = 'hub.html?panel=kaijuClash';
+  back.href = huntParams.has('hunt') ? 'hub.html?panel=hunt' : 'hub.html?panel=kaijuClash';
   back.textContent = 'Back to ship';
   $('fatal').append(document.createElement('br'), back);
   console.error(e);

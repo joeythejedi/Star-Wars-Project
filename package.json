@@ -11,7 +11,8 @@
     "format": "prettier --write \"*.js\" \"*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
     "format:check": "prettier --check \"*.js\" \"*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
     "test:presentation": "node scripts/presentation-review.mjs",
-    "test:arena-browser": "node scripts/arena-browser-review.mjs"
+    "test:arena-browser": "node scripts/arena-browser-review.mjs",
+    "test:hunt-browser": "node scripts/hunt-browser-review.mjs"
   },
   "engines": {
     "node": ">=20"

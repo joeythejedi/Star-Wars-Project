@@ -23,7 +23,31 @@ export function createStationHologram(station, scene) {
     part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
     return part;
   };
-  if (station.id === 'arena') {
+  if (station.id === 'hunt') {
+    const orbit = ring(0.8);
+    orbit.rotation.x = Math.PI / 2;
+    for (let i = 0; i < 4; i++) {
+      const paw = mesh(
+        new THREE.SphereGeometry(0.19, 8, 6),
+        wire,
+        root,
+        (i % 2 ? 1 : -1) * 0.28,
+        0.2 + i * 0.12,
+        (i - 1.5) * 0.25
+      );
+      paw.scale.set(0.7, 0.3, 1.4);
+      for (let toe = 0; toe < 3; toe++)
+        mesh(
+          new THREE.ConeGeometry(0.04, 0.15, 5),
+          bright,
+          paw,
+          (toe - 1) * 0.35,
+          0,
+          -1
+        ).rotation.x = -Math.PI / 2;
+    }
+    mesh(new THREE.OctahedronGeometry(0.17), bright, root, 0, 0.95, 0);
+  } else if (station.id === 'arena') {
     const bowl = mesh(new THREE.CylinderGeometry(0.85, 0.65, 0.3, 24, 1, true), wire, root);
     ring(0.85).rotation.x = Math.PI / 2;
     for (let i = 0; i < 6; i++) {

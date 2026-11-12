@@ -13,6 +13,9 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'vanqor-ravine-trail': ['Ravine scavenger', 'critter'],
+  'hoth-sled-trail': ['Snow burrower', 'critter'],
+  'tatooine-basin-trail': ['Basin womp rat', 'critter'],
   'kashyyyk-shadow-track': ['Wookiee trail keeper', 'wookiee'],
   'kamino-records-wing': ['Kaminoan archive researcher', 'kaminoan'],
   'nalhutta-canals': ['Dock worker', 'worker'],

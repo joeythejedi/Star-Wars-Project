@@ -1,3 +1,4 @@
+import { buildHuntWorld } from './hunt-world.js';
 import { applyEnvironmentLighting } from './environment-lighting.js';
 import { buildSurvivalArenaWorld } from './survival-arena-world.js';
 import { buildCloneWarsWorld } from './clone-wars-worlds.js';
@@ -201,7 +202,8 @@ export function createWorld(canvas) {
   const customIdentity =
     new URLSearchParams(location.search).get('arena') === '1'
       ? buildSurvivalArenaWorld(scene, currentPlanet)
-      : buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
+      : buildHuntWorld(scene, currentPlanet, obstacles, layout) ||
+        buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
         buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
         buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
   const identity =

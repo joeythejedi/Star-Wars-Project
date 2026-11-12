@@ -672,3 +672,42 @@ img[src$='portraits/ventress.png'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.hunt-hero-card img {
+  float: left;
+  object-fit: cover;
+  margin: 0 12px 6px 0;
+  border: 1px solid #75998b;
+  border-radius: 8px;
+}
+.hunt-hero-card {
+  display: flow-root;
+}
+
+.hunt-setup {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hunt-setup > label {
+  align-self: start;
+}
+.hunt-setup > article,
+.hunt-setup > p,
+.hunt-setup > button,
+.hunt-setup > details {
+  grid-column: 1 / -1;
+}
+.hunt-setup .kaiju-loadouts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 700px) {
+  .hunt-setup,
+  .hunt-setup .kaiju-loadouts {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hunt-setup > p[role='alert']:empty {
+  display: none;
+}

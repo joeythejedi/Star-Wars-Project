@@ -1,4 +1,7 @@
 const descriptions = {
+  hunter:
+    'Strike a nearby foe with a vibroknife. Rear strikes hurt troops much more; bosses resist the bonus.',
+  fives: 'Reveal nearby threats and records. Visible ordinary troops briefly lose their targeting.',
   mace: 'Expose an enemy’s weakness and break their guard.',
   aayla: 'Move faster and shrug off incoming attacks.',
   kit: 'Unleash a wave that knocks nearby enemies off balance.',

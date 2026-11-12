@@ -1,3 +1,4 @@
+import { huntWorlds, huntById } from './hunt-content.js';
 import { cloneWarsWorlds } from './clone-wars-roster.js';
 import { fortressWorld } from './vader-content.js';
 import { huntersWitchesWorlds } from './hunters-witches-content.js';
@@ -10,6 +11,7 @@ import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
   ...cloneWarsWorlds,
+  ...huntWorlds,
   templeWorld,
   fortressWorld,
   ...huntersWitchesWorlds,
@@ -349,6 +351,7 @@ export const currentPlanet =
     (p) =>
       p.id ===
       (storyDeployment?.planet ||
+        huntById(new URLSearchParams(location.search).get('hunt'))?.world ||
         (new URLSearchParams(location.search).get('planet') === 'rishi'
           ? 'rodia'
           : new URLSearchParams(location.search).get('planet')))

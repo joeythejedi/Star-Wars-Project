@@ -1,3 +1,6 @@
+import { huntById, huntMission, huntCombatDifficulty } from './hunt-content.js';
+import { huntLaunch, inspectHuntClue, enterHuntLair, huntLairURL } from './hunt-records.js';
+import { createHuntSigns } from './hunt-signs.js';
 import { createPrecisionEncounter } from './precision-encounter.js';
 import { createAerialRescue } from './aerial-rescue.js';
 import { createInvestigationPanel } from './investigation-records.js';
@@ -180,7 +183,28 @@ import { createActor, animateActor } from './geonosis-actors.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');
 const shipParams = new URLSearchParams(location.search);
-const hubSide = ['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null;
+const requestedHunt = shipParams.has('hunt');
+let huntRun = null;
+try {
+  if (requestedHunt) huntRun = huntLaunch(shipParams, localStorage, 'trail');
+} catch {}
+const huntContract = huntRun ? huntById(huntRun.config.contract) : null;
+const huntError =
+  requestedHunt &&
+  (!huntRun ||
+    shipParams.has('arena') ||
+    shipParams.has('practice') ||
+    shipParams.has('expedition') ||
+    shipParams.has('fleet') ||
+    shipParams.has('lesson') ||
+    shipParams.has('bossBattle') ||
+    shipParams.has('chapter') ||
+    shipParams.has('practiceChapter') ||
+    shipParams.has('tutorial'));
+const huntBoardURL = () => `hub.html?side=${huntRun?.config.hub || 'light'}&panel=hunt&return=1`;
+const hubSide =
+  huntRun?.config.hub ||
+  (['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null);
 const bossBattle = readBossBattle(shipParams);
 const practiceMode = shipParams.get('practice') === '1';
 const practiceLive = shipParams.get('practiceLive') === '1';
@@ -204,9 +228,9 @@ const arenaMission = () => ({
   seconds: 0,
 });
 const shipBonuses =
-  bossBattle || arenaMode ? { health: 1, damage: 1, cooldown: 1 } : fleetBonuses();
+  bossBattle || arenaMode || requestedHunt ? { health: 1, damage: 1, cooldown: 1 } : fleetBonuses();
 if (bossBattle) document.body.classList.add('boss-battle');
-const fleetDeployment = fleetMissionContext();
+const fleetDeployment = requestedHunt ? null : fleetMissionContext();
 $('hero-roster').innerHTML = Object.entries(heroes)
   .filter(([id]) => !bossBattle || id === bossBattle.hero)
   .map(
@@ -239,7 +263,7 @@ $('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / LIVE OPERA
 
 let storyState = null,
   storyError = '';
-if (isStoryRequest) {
+if (isStoryRequest && !requestedHunt) {
   try {
     storyState = loadStory();
     if (!storyState.available)
@@ -323,7 +347,7 @@ function boot({
   );
   const controls = createBattleControls($('control-settings'), () => {
     keys.clear();
-    if (shipParams.get('autodeploy') === '1' && fleetDeployment)
+    if (!requestedHunt && shipParams.get('autodeploy') === '1' && fleetDeployment)
       start(shipParams.has('resume') && !!checkpoint);
     document.documentElement.classList.remove('ship-deployment');
     controls.refreshHints(document.body);
@@ -366,6 +390,7 @@ function boot({
   $('quality').addEventListener('change', applyQuality);
   applyQuality();
   let hero =
+      huntRun?.config.hero ||
       bossBattle?.hero ||
       tutorialLesson?.hero ||
       storyChapter?.hero ||
@@ -430,7 +455,8 @@ function boot({
     savedBattleDifficulty = localStorage.getItem('outer-rim-3d-difficulty') || '';
   } catch {}
   difficulty = (bossBattle ? getBossDifficulty : getBattleDifficulty)(
-    battleParams.get('combatDifficulty') ||
+    (huntRun ? huntCombatDifficulty[huntRun.config.difficulty] : null) ||
+      battleParams.get('combatDifficulty') ||
       savedBattleDifficulty ||
       (isStoryRequest ? storyState?.progress?.difficulty : battleParams.get('difficulty')) ||
       'hard'
@@ -500,15 +526,17 @@ function boot({
     count: tutorialLesson.foes.length,
     deadline: 0,
   });
-  let mission = arenaMode
-      ? arenaMission()
-      : bossBattle
-        ? bossMission(bossBattle)
-        : tutorialLesson
-          ? tutorialMission()
-          : storyDeployment
-            ? { ...storyDeployment }
-            : operation(currentPlanet, hero),
+  let mission = huntRun
+      ? huntMission(huntContract)
+      : arenaMode
+        ? arenaMission()
+        : bossBattle
+          ? bossMission(bossBattle)
+          : tutorialLesson
+            ? tutorialMission()
+            : storyDeployment
+              ? { ...storyDeployment }
+              : operation(currentPlanet, hero),
     jumps = 0;
   actor.flipElapsed = null;
   actor.flipPivot.rotation.x = 0;
@@ -1011,7 +1039,7 @@ function boot({
   );
   const battleObjectives = createBattleObjectives(
     currentPlanet.id,
-    !tutorialLesson && !mission.boss && !foundry.enabled,
+    !huntRun && !tutorialLesson && !mission.boss && !foundry.enabled,
     relays,
     uplink,
     mission.mode,
@@ -1309,6 +1337,7 @@ function boot({
   }
   function select(next) {
     hero =
+      huntRun?.config.hero ||
       bossBattle?.hero ||
       tutorialLesson?.hero ||
       ((isStoryRequest || isFreeplayRequest) && storyChapter ? storyChapter.hero : next);
@@ -1316,15 +1345,17 @@ function boot({
     profile = heroes[hero];
     $('theatre-eyebrow').textContent =
       `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : hero === 'vader' ? 'IMPERIAL ARCHIVE' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
-    mission = arenaMode
-      ? arenaMission()
-      : bossBattle
-        ? bossMission(bossBattle)
-        : tutorialLesson
-          ? tutorialMission()
-          : storyDeployment
-            ? { ...storyDeployment }
-            : operation(currentPlanet, hero);
+    mission = huntRun
+      ? huntMission(huntContract)
+      : arenaMode
+        ? arenaMission()
+        : bossBattle
+          ? bossMission(bossBattle)
+          : tutorialLesson
+            ? tutorialMission()
+            : storyDeployment
+              ? { ...storyDeployment }
+              : operation(currentPlanet, hero);
     relays.forEach((relay) => {
       relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
     });
@@ -1337,6 +1368,10 @@ function boot({
       button.classList.toggle('selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
+    if (huntRun) {
+      $('theatre-eyebrow').textContent = `HUNT / ${currentPlanet.name.toUpperCase()}`;
+      $('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / HUNT SURVEY`;
+    }
     $('deploy').textContent = `Deploy as ${profile.short} →`;
     $('ability-detail').textContent =
       profile.abilityDescription ||
@@ -1489,7 +1524,7 @@ function boot({
   }
   function offerCheckpoint() {
     checkpoint =
-      arenaMode || tutorialLesson || mission.boss || storyError
+      huntRun || arenaMode || tutorialLesson || mission.boss || storyError
         ? null
         : readBattleCheckpoint(checkpointContext(), frontier.props.length);
     $('resume-checkpoint').hidden = !checkpoint;
@@ -1502,13 +1537,13 @@ function boot({
       : '';
   }
   function recordSquadLoss(unit) {
-    if (tutorialLesson) return;
+    if (tutorialLesson || huntRun) return;
     if (checkpoint)
       checkpoint.squadLosses = [...new Set([...(checkpoint.squadLosses || []), unit.squadId])];
     recordBattleSquadLoss(checkpointContext(), unit.squadId);
   }
   function saveCheckpoint() {
-    if (arenaMode) return false;
+    if (arenaMode || huntRun) return false;
     if (
       tutorialLesson ||
       (sortie.active && !['operations', 'escape'].includes(sortie.phase)) ||
@@ -1739,6 +1774,7 @@ function boot({
     navigator.clear();
   }
   function checkpointUpdate(dt) {
+    if (huntRun) return;
     if (
       tutorialLesson ||
       (sortie.active && !['operations', 'escape'].includes(sortie.phase)) ||
@@ -1762,13 +1798,26 @@ function boot({
     }
   }
   function start(fromCheckpoint = false) {
+    if (requestedHunt) {
+      let current = null;
+      try {
+        current = huntLaunch(shipParams, localStorage, 'trail');
+      } catch {}
+      if (huntError || !current) {
+        $('mission-copy').textContent =
+          'This Hunt survey was completed or replaced. Return to the Hunt board.';
+        $('deploy').disabled = true;
+        return;
+      }
+      huntRun = current;
+    }
     if (bossBattle) {
       if (duelMatch.snapshot().complete) duelMatch.reset();
       duelMatch.start();
       duelCountdown = performanceDurations.arrival;
     }
     const saved = fromCheckpoint === true ? checkpoint : null;
-    if (!saved && !bossBattle && !arenaMode) {
+    if (!saved && !bossBattle && !arenaMode && !huntRun) {
       checkpoint = null;
       clearBattleCheckpoint(checkpointContext());
     }
@@ -2040,6 +2089,15 @@ function boot({
       !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
       mission.mode
     );
+    if (huntRun) {
+      huntRun.clues.forEach((found, i) => {
+        relays[i].active = !found;
+        relays[i].challengeComplete = true;
+      });
+      elapsed = huntRun.trace.seconds;
+      kills = huntRun.trace.kills;
+      combatStats.damageTaken = huntRun.trace.damage;
+    }
     if (!saved) hunterTracking.reset();
     if (state === 'playing') update(0);
   }
@@ -2050,6 +2108,25 @@ function boot({
     });
   }
   function pause() {
+    if (huntRun) {
+      let notes = document.getElementById('hunt-pause-notes');
+      if (!notes) {
+        notes = document.createElement('details');
+        notes.id = 'hunt-pause-notes';
+        $('pause-panel').append(notes);
+      }
+      notes.replaceChildren();
+      const summary = document.createElement('summary');
+      summary.textContent = `Survey notes · ${huntRun.clues.filter(Boolean).length}/3`;
+      notes.append(summary);
+      huntRun.clues.forEach((found, i) => {
+        if (found) {
+          const p = document.createElement('p');
+          p.textContent = huntContract.findings[i];
+          notes.append(p);
+        }
+      });
+    }
     $('current-controls').textContent = heroControlHints(hero, { blasterMode: actor.blasterMode });
     if (state !== 'playing') return;
     state = 'paused';
@@ -2087,7 +2164,7 @@ function boot({
       return;
     }
     moments.skip();
-    if (won && !arenaMode && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
+    if (won && !huntRun && !arenaMode && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
       try {
         const record = JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}');
         record[`${currentPlanet.id}:${hero}`] = {
@@ -2122,7 +2199,7 @@ function boot({
     }
     if (won) {
       checkpoint = null;
-      clearBattleCheckpoint(checkpointContext());
+      if (!huntRun) clearBattleCheckpoint(checkpointContext());
     }
     if (won && tutorialLesson) tutorial.finish();
     state = 'ended';
@@ -2265,6 +2342,32 @@ function boot({
       $('retry').textContent = practiceMode ? 'Repeat drill →' : 'New Arena run →';
       $('choose').textContent = 'Change hero / setup';
     }
+    if (huntRun) {
+      const board = $('result').querySelector('a');
+      board.hidden = false;
+      board.href = shipReturnURL(huntBoardURL(), hero);
+      board.textContent = 'Return to Hunt board';
+      $('retry').hidden = won;
+      $('choose').classList.add('primary');
+      $('result-label').textContent = won ? 'SURVEY COMPLETE' : 'SURVEY INTERRUPTED';
+      $('result-title').textContent = won ? 'The lair is located.' : 'Regroup at the rendezvous.';
+      $('choose').textContent = won ? 'Enter the lair →' : 'Return to Hunt board';
+      $('result-copy').textContent = won
+        ? 'All three fresh signs are recorded. Meet your partner for the full lair battle.'
+        : 'Examined signs remain recorded. Resume the survey from the Hunt board.';
+      if (won)
+        try {
+          huntRun = enterHuntLair(localStorage, huntRun.id, {
+            seconds: elapsed,
+            damage: combatStats.damageTaken,
+            kills,
+          });
+        } catch (error) {
+          $('result-label').textContent = 'SURVEY NOT SAVED';
+          $('result-copy').textContent = error.message;
+          $('choose').textContent = 'Return to Hunt board';
+        }
+    }
     if (won && !tutorialLesson && !arenaMode) {
       squadOperation.celebrate();
       keys.clear();
@@ -2326,7 +2429,10 @@ function boot({
       finish(false, 'Returned to ship before completing the operation.');
     }
     if (state === 'paused' && !bossBattle && !tutorialLesson) return;
-    location.href = shipReturnURL(`hub.html?side=${hubSide || sideFor(hero)}&return=1`, hero);
+    location.href = shipReturnURL(
+      huntRun ? huntBoardURL() : `hub.html?side=${hubSide || sideFor(hero)}&return=1`,
+      hero
+    );
   };
   $('resume').onclick = resume;
   $('pause').onclick = pause;
@@ -2335,6 +2441,11 @@ function boot({
     location.href = tutorialURL(tutorialIndex + 1);
   };
   $('choose').onclick = () => {
+    if (huntRun) {
+      location.href =
+        huntRun.stage === 'lair' ? huntLairURL(huntRun) : shipReturnURL(huntBoardURL(), hero);
+      return;
+    }
     if (practiceMode) {
       location.href = `practice.html?hero=${hero}`;
       return;
@@ -2457,11 +2568,15 @@ function boot({
     navigator.clear();
     addEventListener('pagehide', () => sideRoutes.dispose(), { once: true });
   }
+  const huntSigns = createHuntSigns(relays, huntContract, obstacles);
+  addEventListener('pagehide', () => huntSigns.dispose(), { once: true });
   const hunterTracking = createHunterTracking(
     scene,
     relays,
-    !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
+    huntRun ? 'hunt' : !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
     {
+      trail: huntContract?.trail,
+      findings: huntContract?.findings,
       start: new THREE.Vector3(layout.spawn[0], 0, layout.spawn[1]),
       player: () => actor.root.position,
       enemies: () => enemies,
@@ -5019,6 +5134,21 @@ function boot({
   }
   function completeRelay(relay) {
     if (!relay.active || !battleObjectives.available(relay)) return;
+    if (huntRun) {
+      try {
+        huntRun = inspectHuntClue(localStorage, huntRun.id, relays.indexOf(relay), {
+          seconds: elapsed,
+          damage: combatStats.damageTaken,
+          kills,
+        });
+      } catch (error) {
+        keys.delete('KeyF');
+        interactionTap = false;
+        relay.progress = 0;
+        combatNotice(error.message);
+        return;
+      }
+    }
     voices.emit('objective');
     relay.active = false;
     relay.forceComplete = false;
@@ -5026,9 +5156,13 @@ function boot({
     relay.core.material.emissive.set('#282a29');
     relay.ring.material.emissive.set('#282a29');
     energy = Math.min(100, energy + 20);
-    reinforcements.objective(relay.group.position);
-    hunterTracking.clue(relay);
-    frontier.objective();
+    if (!huntRun) {
+      reinforcements.objective(relay.group.position);
+      frontier.objective();
+    }
+    if (huntRun && huntRun.clues.every(Boolean))
+      combatNotice('SURVEY COMPLETE · RETURN TO RENDEZVOUS');
+    else hunterTracking.clue(relay);
     pulse(relay.group.position.clone().add(new THREE.Vector3(0, 2, 0)), '#8de3ff', 3);
   }
   function updateMission(dt) {
@@ -5176,7 +5310,9 @@ function boot({
         ? `${mission.verb} · ${3 - active.length}/3`
         : enemies.some((e) => (e.kind === 'boss' || e.objectiveBoss) && !e.dead)
           ? `Defeat the ${mission.enemyFaction === 'republic' ? 'Republic commando captain' : 'MagnaGuard commander'}`
-          : 'Return to the gunship';
+          : huntRun
+            ? 'Return to rendezvous'
+            : 'Return to the gunship';
       for (const relay of active) {
         if (!battleObjectives.available(relay)) continue;
         relay.ring.rotation.z += dt;
@@ -5264,7 +5400,7 @@ function boot({
           `${mission.title} complete. Your forces secured the objective on ${currentPlanet.name}.`
         );
       $('status').textContent =
-        `${enemies.filter((e) => !e.dead).length} hostile units ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${hasFloatJump(hero) ? `E ${profile.ability} / Space twice: high jump, slow descent` : profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : `E ${profile.ability} / R reload`}`;
+        `${huntRun ? `${huntRun.clues.filter(Boolean).length}/3 fresh signs recorded` : `${enemies.filter((e) => !e.dead).length} hostile units`} ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${hasFloatJump(hero) ? `E ${profile.ability} / Space twice: high jump, slow descent` : profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : `E ${profile.ability} / R reload`}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
       if (living === 0 && reinforcements.pending === 0 && wave < mission.waves) {
@@ -5883,6 +6019,10 @@ function boot({
           labels = ['Access', 'Isolation', 'Mission objective', 'Extraction'];
           current = Math.min(3, count);
         }
+      }
+      if (huntRun) {
+        labels = ['Fresh signs', 'Rendezvous'];
+        current = count < 3 ? 0 : 1;
       }
       battleDirection.operation(labels, current);
     }
@@ -6509,7 +6649,7 @@ function boot({
     home.className = 'secondary';
     $('mission-copy').after(home);
   }
-  if (shipParams.get('autodeploy') === '1' && fleetDeployment)
+  if (!requestedHunt && shipParams.get('autodeploy') === '1' && fleetDeployment)
     start(shipParams.has('resume') && !!checkpoint);
   document.documentElement.classList.remove('ship-deployment');
   controls.refreshHints(document.body);
@@ -6524,6 +6664,24 @@ function boot({
     $('planet-select').disabled = true;
     $('deployment-note').textContent =
       'Each lesson switches hero and planet. Finish the checklist to continue.';
+  }
+  if (requestedHunt) {
+    $('hero-roster').hidden = true;
+    $('planet-select').disabled = true;
+    $('combat-difficulty').disabled = true;
+    $('roster-intro').textContent = 'HUNT / CREATURE TRAILS';
+    $('deployment-note').textContent =
+      'Three fresh signs, then a full lair battle. Your Hunt survey is saved separately.';
+    if (huntError) {
+      $('deploy').disabled = true;
+      $('mission-copy').textContent =
+        'This Hunt survey is unavailable, replaced or complete. Return to the Hunt board.';
+    }
+    const board = document.createElement('a');
+    board.href = shipReturnURL(huntBoardURL(), hero);
+    board.textContent = 'Return to Hunt board';
+    board.className = 'secondary';
+    $('mission-copy').after(board);
   }
   requestAnimationFrame(frame);
 }

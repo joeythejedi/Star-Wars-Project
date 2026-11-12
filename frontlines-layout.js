@@ -1,3 +1,4 @@
+import { huntLayouts } from './hunt-content.js';
 import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
 import { archiveRoute } from './archive-routes.js';
 import { cloneWarsLayouts } from './clone-wars-roster.js';
@@ -11,6 +12,7 @@ import { currentPlanet } from './frontlines-content.js';
 // Playable layouts, separate from distant scenery. Coordinates are metres (x, z).
 const theatres = {
   ...cloneWarsLayouts,
+  ...huntLayouts,
   'jedi-temple': templeLayout,
   'geonosis-foundry': foundryLayout,
   ...frontierLayouts,
@@ -453,7 +455,8 @@ export function createLayout(id, variant = 0, chapter = '') {
     id === 'geonosis-foundry' ||
     id === 'vader-fortress' ||
     Object.hasOwn(huntersWitchesLayouts, id) ||
-    Object.hasOwn(cloneWarsLayouts, id)
+    Object.hasOwn(cloneWarsLayouts, id) ||
+    Object.hasOwn(huntLayouts, id)
   )
     variant = 0;
   const source = archiveRoute(theatres[id] || theatres.geonosis, id, chapter);

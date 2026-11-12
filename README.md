@@ -4,6 +4,10 @@ A laptop-first Star Wars action game centred on the Clone Wars, with forty-four 
 
 [Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md)
 
+## Hunt
+
+Walk to the Hunt station on the right side of either ship, opposite Freeplay. Choose a tracker, a partner and difficulty. Follow giant tracks through Vanqor, Hoth or Tatooine, tap F to inspect three natural signs, then rendezvous for the creature’s full three-phase lair encounter. Clues and survey notes persist; a defeat at the lair keeps your completed survey. Hunt clears and combined best times use their own record. See [Hunt](docs/hunt.md).
+
 ## Arena survival
 
 Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of eight dedicated stadiums, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of up to six capped run upgrades between rounds. Optional encounter rules and a six-wave expedition ending with Gorog are also available. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
@@ -172,7 +176,7 @@ Open **Freeplay** from the campaign hub or `freeplay.html`. All 279 chapters are
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all forty-six heroes and fifty-eight named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with all forty-six heroes and sixty-one named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
