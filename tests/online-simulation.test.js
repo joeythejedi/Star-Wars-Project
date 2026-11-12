@@ -1,0 +1,411 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  onlineHeroes,
+  onlineProfile,
+  onlineSolids,
+  cleanOnlineInput,
+  solidAt,
+  clearOnline,
+} from '../online-rules.js';
+import {
+  createOnlineMatch,
+  stepOnlineMatch,
+  onlineInput,
+  hurtOnline,
+  chooseOnlinePerk,
+  onlineSnapshot,
+  clearOnlineInputs,
+} from '../online-simulation.js';
+import { createOnlineNavigation } from '../online-navigation.js';
+import { crewRoster, archiveContacts } from '../crew-roster.js';
+const input = (seq, extra = {}) => ({
+  seq,
+  x: 0,
+  z: 0,
+  yaw: 0,
+  pitch: 0,
+  fire: false,
+  guard: false,
+  revive: false,
+  jump: 0,
+  ability: 0,
+  dodge: 0,
+  reload: 0,
+  ...extra,
+});
+const match = (mode = 'duel', a = 'rex', b = 'barriss') => {
+  const s = createOnlineMatch(
+    { mode, map: 'geonosis', difficulty: 'normal' },
+    [
+      { id: 'p1', hero: a, name: 'One' },
+      { id: 'p2', hero: b, name: 'Two' },
+    ],
+    () => 0.2
+  );
+  s.stage = 'combat';
+  if (mode === 'coop') {
+    s.wave = 1;
+    s.queue = [{ type: 'troop', id: 'droid' }];
+    s.spawnClock = 1000;
+  }
+  return s;
+};
+const tick = (s, n = 1) => {
+  for (let i = 0; i < n; i++) stepOnlineMatch(s, 0.05);
+};
+const keep = (s, id, extra, n) => {
+  for (let i = 0; i < n; i++) {
+    const p = s.players.find((p) => p.id === id);
+    onlineInput(s, id, input(p.input.seq + 1, extra));
+    tick(s);
+  }
+};
+test('online roster has twelve explicit loadouts, and ship roster keeps only the two mission archives', () => {
+  assert.equal(onlineHeroes.length, 12);
+  for (const id of onlineHeroes) {
+    const p = onlineProfile(id);
+    assert(p.power.cost > 0 && p.power.cooldown > 0);
+    assert(Number.isFinite(p.damage));
+  }
+  assert.deepEqual(
+    crewRoster.light.map((p) => p.id),
+    ['yularen', 'satine']
+  );
+  assert.deepEqual(crewRoster.dark, []);
+  assert(archiveContacts.every((p) => p.archive));
+});
+test('untrusted inputs cannot supply health, positions, velocity, damage, nonfinite aim or speed; duplicate actions rejected', () => {
+  const s = match(),
+    p = s.players[0];
+  assert.equal(cleanOnlineInput(input(0, { yaw: NaN })), null);
+  assert.equal(onlineInput(s, p.id, input(1, { x: 1e6, z: 1e6, hp: 99999, damage: 99999 })), true);
+  tick(s);
+  assert(Math.hypot(p.x, p.z - 18) < 0.4);
+  assert.equal(p.hp, 200);
+  assert.equal(onlineInput(s, p.id, input(1, { x: 0 })), false);
+  keep(s, p.id, { jump: 1 }, 2);
+  const count = p.jumps;
+  keep(s, p.id, { jump: 1 }, 2);
+  assert.equal(p.jumps, count);
+});
+test('stale movement/fire stops without a release message; cover blocks actual swept bolts', () => {
+  const s = match(),
+    p = s.players[0],
+    t = s.players[1];
+  onlineInput(s, p.id, input(1, { x: 1 }));
+  tick(s, 20);
+  assert(p.x < 3);
+  p.x = -24;
+  p.z = 6;
+  t.x = -24;
+  t.z = -17;
+  t.y = 0;
+  keep(s, p.id, { fire: true }, 60);
+  assert.equal(t.hp, 200);
+  assert(!clearOnline(p, t, s.solids));
+  assert(s.bolts.length < 128);
+});
+test('actual blaster shots settle two duel rounds once; mutual defeats do not invent a winner', () => {
+  const s = match();
+  s.players[1].hp = 20;
+  keep(s, 'p1', { fire: true }, 20);
+  assert.equal(s.stage, 'round');
+  assert.equal(s.players[0].score, 1);
+  tick(s, 130);
+  assert.equal(s.stage, 'combat');
+  s.players[1].hp = 20;
+  keep(s, 'p1', { fire: true }, 30);
+  assert.equal(s.stage, 'ended');
+  assert.equal(s.winner, 'p1');
+  tick(s, 40);
+  assert.equal(s.players[0].score, 2);
+  const tie = match();
+  hurtOnline(tie, tie.players[0], 300, tie.players[1], true);
+  hurtOnline(tie, tie.players[1], 300, tie.players[0], true);
+  tick(tie);
+  assert.equal(tie.stage, 'round');
+  assert(tie.players.every((p) => p.score === 0));
+});
+test('saber guard is directional and costs energy; blaster aiming does not block damage', () => {
+  const s = match('duel', 'anakin', 'rex'),
+    p = s.players[0],
+    t = s.players[1];
+  onlineInput(s, p.id, input(1, { guard: true }));
+  tick(s);
+  const before = p.energy;
+  hurtOnline(s, p, 40, t);
+  assert(p.hp > 190);
+  assert(p.energy < before);
+  t.z = 30;
+  hurtOnline(s, p, 40, t);
+  assert(p.hp < 160);
+  onlineInput(s, t.id, input(1, { guard: true }));
+  tick(s);
+  assert(!t.guard);
+  const hp = t.hp;
+  hurtOnline(s, t, 20, p);
+  assert.equal(t.hp, hp - 20);
+});
+test('F revival locks movement, attack, jump and E, resets on release/distance/damage, and cannot revive a dead casualty', () => {
+  const s = match('coop', 'rex', 'barriss'),
+    [helper, t] = s.players;
+  helper.x = 0;
+  t.x = 1;
+  helper.z = t.z = 0;
+  hurtOnline(s, t, 300, helper, true);
+  assert(t.down);
+  keep(s, helper.id, { revive: true, x: 1, fire: true, ability: 1, jump: 1 }, 20);
+  assert.equal(helper.x, 0);
+  assert.equal(helper.y, 0);
+  assert.equal(helper.cooldown, 0);
+  assert.equal(s.bolts.length, 0);
+  assert(t.reviveProgress > 0);
+  keep(s, helper.id, {}, 1);
+  assert.equal(t.reviveProgress, 0);
+  keep(s, helper.id, { revive: true }, 20);
+  hurtOnline(s, helper, 1, { x: 0, z: 1 }, true);
+  tick(s);
+  assert.equal(t.reviveProgress, 0);
+  keep(s, helper.id, { revive: true }, 70);
+  assert(!t.down);
+  assert(t.hp >= 80);
+  assert(t.dodge > 0);
+  hurtOnline(s, t, 300, helper, true);
+  t.dodge = 0;
+  hurtOnline(s, t, 300, helper, true);
+  tick(s, 510);
+  assert(t.dead);
+  keep(s, helper.id, { revive: true }, 70);
+  assert(t.dead);
+});
+test('both teammates down ends run; healing cannot resurrect; wave rewards require one valid choice per player', () => {
+  const s = match('coop', 'barriss', 'rex'),
+    [p, t] = s.players;
+  p.x = t.x = 0;
+  p.z = 0;
+  t.z = -2;
+  hurtOnline(s, t, 300, p, true);
+  keep(s, p.id, { ability: 1 }, 1);
+  assert(t.down);
+  assert.equal(p.energy, 100);
+  hurtOnline(s, p, 300, t, true);
+  tick(s);
+  assert.equal(s.stage, 'ended');
+  const w = match('coop');
+  w.queue = [];
+  tick(w);
+  assert.equal(w.stage, 'upgrade');
+  const ids = w.players.map((p) => p.offers[0]);
+  assert.equal(chooseOnlinePerk(w, 'p1', 'bogus'), false);
+  assert(chooseOnlinePerk(w, 'p1', ids[0]));
+  assert.equal(chooseOnlinePerk(w, 'p1', ids[0]), false);
+  tick(w);
+  assert.equal(w.stage, 'upgrade');
+  assert(chooseOnlinePerk(w, 'p2', ids[1]));
+  tick(w);
+  assert.equal(w.wave, 2);
+  assert.equal(w.stage, 'countdown');
+});
+test('every online power has actual bounded effects, respects cover, and never consumes energy without a required target', () => {
+  for (const hero of onlineHeroes) {
+    const s = match('duel', hero, 'rex'),
+      p = s.players[0],
+      t = s.players[1];
+    p.x = t.x = 0;
+    p.z = 4;
+    t.z = 0;
+    p.yaw = 0;
+    t.hp = 200;
+    p.hp = 150;
+    onlineInput(s, p.id, input(1, { ability: 1 }));
+    tick(s);
+    assert(p.cooldown > 0, hero);
+    assert(p.energy < 100, hero);
+    assert(
+      s.events.some((e) => e.type === 'ability'),
+      hero
+    );
+    assert(t.hp >= 95, hero);
+    for (let i = 0; i < 200; i++) assert(Number.isFinite(p[k(i)]));
+  }
+  const s = match('duel', 'vader');
+  s.players[1].x = 40;
+  keep(s, 'p1', { ability: 1 }, 1);
+  assert.equal(s.players[0].energy, 100);
+  assert.equal(s.players[0].cooldown, 0);
+  function k(i) {
+    return ['hp', 'energy', 'x', 'y', 'z'][i % 5];
+  }
+});
+test('medical triage prefers the wounded teammate; ricochet hits three clear targets without shooting through cover', () => {
+  const s = match('coop', 'barriss', 'rex'),
+    p = s.players[0],
+    t = s.players[1];
+  p.x = t.x = 0;
+  p.z = 3;
+  t.z = 0;
+  p.hp = 150;
+  t.hp = 50;
+  keep(s, p.id, { ability: 1 }, 1);
+  assert.equal(t.hp, 85);
+  assert.equal(p.hp, 150);
+  const r = match('coop', 'crosshair', 'rex');
+  r.players[0].x = 0;
+  r.players[0].z = 8;
+  r.enemies = [0, 1, 2].map((i) => ({
+    id: 'e' + i,
+    x: i,
+    y: 0,
+    z: 0,
+    hp: 150,
+    maxHp: 150,
+    radius: 0.65,
+    dead: false,
+    fireClock: 999,
+    stun: 0,
+    choked: 0,
+    attack: 0,
+    type: 'troop',
+    kind: 'droid',
+    damage: 0,
+  }));
+  keep(r, 'p1', { ability: 1 }, 1);
+  assert(r.enemies.every((e) => e.hp === 60));
+  assert.equal(r.events.filter((e) => e.type === 'beam').length, 3);
+});
+test('jumping clears a continuous giant shockwave; grounded players are hit once, with cover respected', () => {
+  const s = match('coop'),
+    p = s.players[0],
+    t = s.players[1];
+  p.x = 0;
+  p.z = 8;
+  t.x = 0;
+  t.z = 8;
+  t.y = 2;
+  t.vy = 1;
+  s.enemies = [
+    {
+      id: 'e',
+      x: 0,
+      y: 0,
+      z: 0,
+      hp: 100,
+      maxHp: 100,
+      dead: false,
+      stun: 100,
+      choked: 0,
+      attack: 0,
+    },
+  ];
+  s.hazards = [
+    {
+      id: 1,
+      type: 'wave',
+      owner: 'e',
+      x: 0,
+      z: 0,
+      age: 0.6,
+      duration: 1.5,
+      radius: 7.2,
+      hit: [],
+      damage: 30,
+    },
+  ];
+  tick(s, 2);
+  assert.equal(p.hp, 170);
+  assert.equal(t.hp, 200);
+  tick(s, 4);
+  assert.equal(p.hp, 170);
+});
+test('navigation routes around solid walls and never walks an enemy through them; snapshots omit input/private state', () => {
+  const solids = onlineSolids('geonosis'),
+    nav = createOnlineNavigation(solids),
+    p = { x: -24, z: 8, y: 0, radius: 0.65 },
+    target = { x: -24, z: -22 };
+  for (let i = 0; i < 600; i++) {
+    nav.step(p, target, 5, 0.05);
+    assert(!solidAt(solids, p.x, p.z, 0.6));
+  }
+  assert(Math.hypot(p.x - target.x, p.z - target.z) < 4);
+  const s = match();
+  onlineInput(s, 'p1', input(1, { fire: true }));
+  tick(s);
+  clearOnlineInputs(s);
+  const snapshot = onlineSnapshot(s);
+  assert(!('input' in snapshot.players[0]));
+  assert(!JSON.stringify(snapshot).includes('token'));
+  assert(!snapshot.players[0].guard);
+});
+
+test('Bad Batch support fires real friendly bolts from clear helper positions and expires while its owner is down', () => {
+  const s = match('coop', 'echo', 'rex'),
+    p = s.players[0];
+  p.x = 0;
+  p.z = 10;
+  s.enemies = [
+    {
+      id: 'support-target',
+      x: 0,
+      y: 0,
+      z: 0,
+      hp: 1000,
+      maxHp: 1000,
+      radius: 0.65,
+      dead: false,
+      fireClock: 999,
+      stun: 999,
+      choked: 0,
+      attack: 0,
+      type: 'troop',
+      kind: 'droid',
+      damage: 0,
+    },
+  ];
+  keep(s, p.id, { ability: 1 }, 1);
+  assert(p.support > 4);
+  assert(s.bolts.some((b) => b.owner === p.id && b.team === 'player' && Math.abs(b.x - p.x) > 1));
+  hurtOnline(s, p, 1000, s.enemies[0], true);
+  tick(s, 110);
+  assert.equal(p.support, 0);
+});
+
+test('capped builds keep their bonuses and receive truthful resupply offers in long survival runs', () => {
+  const s = match('coop');
+  s.queue = [];
+  for (const p of s.players) {
+    p.perks = { damage: 8, health: 6, armour: 6, haste: 6, energy: 6, medic: 4 };
+    p.hp = 100;
+    p.energy = 20;
+  }
+  tick(s);
+  assert.equal(s.stage, 'upgrade');
+  for (const p of s.players) {
+    assert.deepEqual(p.offers, ['supplies']);
+    assert(chooseOnlinePerk(s, p.id, 'supplies'));
+    assert.equal(p.perks.damage, 8);
+    assert.equal(p.hp, 148);
+    assert.equal(p.energy, 100);
+  }
+});
+
+test('downed airborne teammates fall, and a grounded rescuer can revive on elevated cover', () => {
+  const s = match('coop'),
+    [p, t] = s.players;
+  p.x = t.x = 10;
+  p.z = t.z = 28;
+  p.y = t.y = 1.4;
+  p.vy = t.vy = 0;
+  p.jumps = t.jumps = 0;
+  hurtOnline(s, t, 1000, p, true);
+  keep(s, p.id, { revive: true }, 65);
+  assert(!t.down);
+  t.dodge = 0;
+  t.y = 5;
+  t.vy = 0;
+  t.jumps = 1;
+  hurtOnline(s, t, 1000, p, true);
+  tick(s, 20);
+  assert(t.y < 5);
+  assert(t.y >= 1.4);
+});

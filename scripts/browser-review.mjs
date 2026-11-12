@@ -257,17 +257,17 @@ try {
   await waitFor(() => evaluate('document.getElementById("ship-dialog").open'));
   await evaluate(`
     Array.from(document.querySelectorAll('#dialog-content button'))
-      .find((button) => button.textContent === 'Meet the crew').click();
+      .find((button) => button.textContent === 'Mission advisers').click();
     true
   `);
   const savedBeforeConversation = await evaluate('JSON.stringify({ ...localStorage })');
   await evaluate(`
     Array.from(document.querySelectorAll('#dialog-content button'))
-      .find((button) => button.textContent.includes('Rook')).click();
+      .find((button) => button.textContent.includes('Satine')).click();
     true
   `);
   assert.equal(
-    await evaluate('document.getElementById("dialog-heading").textContent.includes("Rook")'),
+    await evaluate('document.getElementById("dialog-heading").textContent.includes("Satine")'),
     true
   );
   assert.equal(
@@ -283,7 +283,7 @@ try {
   `);
   assert.equal(
     await evaluate(
-      'document.querySelector(".crew-response").textContent.includes("nobody eats alone")'
+      'document.querySelector(".crew-response").textContent.includes("Recorded diplomatic archive")'
     ),
     true
   );
@@ -294,7 +294,7 @@ try {
     Buffer.from(crewScreenshot.data, 'base64')
   );
   console.log(
-    'Ship hub: opened crew directory, viewed Rook briefing, changed topic, no save write'
+    'Ship hub: opened crew directory, viewed Satine mission hologram briefing, changed topic, no save write'
   );
   await send('Page.navigate', { url: `${baseURL}/hub.html?panel=bossBattle` });
   await waitFor(() => evaluate('!!document.getElementById("boss-hero")'));

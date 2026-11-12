@@ -1,6 +1,6 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.40.0",
+  "version": "6.41.0",
   "private": true,
   "description": "A Star Wars action game with forty-nine heroes, story missions, Arena, Frontline Assault, Boss Battle, Kaiju Clash and Starfighter Operations",
   "type": "module",
@@ -17,12 +17,16 @@
     "test:controller-browser": "node scripts/controller-browser-review.mjs",
     "test:space-browser": "node scripts/space-browser-review.mjs",
     "test:space-expansion-browser": "node scripts/space-expansion-browser-review.mjs",
-    "test:story-trails-browser": "node scripts/hunt-browser-review.mjs"
+    "test:story-trails-browser": "node scripts/hunt-browser-review.mjs",
+    "test:online-browser": "node scripts/online-browser-review.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "prettier": "3.6.2"
+  },
+  "dependencies": {
+    "ws": "^8.22.2"
   }
 }

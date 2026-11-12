@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [existing, continuation, frontline, controller, space, trails]
+        batch: [existing, continuation, frontline, controller, space, trails, online]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +20,7 @@ jobs:
           node-version: 22
       - uses: browser-actions/setup-chrome@v2
         id: chrome
+      - run: npm ci --omit=dev
       - run: node server.js > /tmp/outer-rim-server.log 2>&1 &
       - run: node scripts/browser-review.mjs
         if: matrix.batch == 'existing' || matrix.batch == 'continuation'
@@ -52,6 +53,10 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run test:space-expansion-browser
         if: matrix.batch == 'space'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:online-browser
+        if: matrix.batch == 'online'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4

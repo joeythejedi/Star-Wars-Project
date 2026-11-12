@@ -18,6 +18,14 @@ import { crewRoster } from './crew-roster.js';
 
 export const hubStations = [
   {
+    id: 'online',
+    name: 'Online · Two players',
+    detail: 'F · Team Arena · 1v1 duels',
+    x: 13,
+    z: 8,
+    color: '#87d4ff',
+  },
+  {
     id: 'space',
     name: 'Starfighter Operations',
     detail: 'F · Dogfight · escort · break the blockade',

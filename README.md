@@ -4,6 +4,14 @@ A laptop-first Star Wars action game centred on the Clone Wars, with forty-nine 
 
 [Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md)
 
+## Online · Two players
+
+Walk to the **Online · Two players** station on the right side of either ship, or open [online play](online.html). Create a private room and send the invite link to your friend. Both players choose Ready; the room creator starts.
+
+**Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. The first online roster has twelve heroes with distinct, server-controlled powers and eight Arena maps. Other heroes remain available in the existing single-player modes.
+
+Both laptops use the same Render server: <https://star-wars-project-g1qf.onrender.com/>. The existing free Node service handles room codes and authoritative combat over secure WebSockets; no router setup, database or paid API is needed. GitHub Pages alone cannot run the server. Free Render services can sleep, restart and exhaust free allowances; temporary matches end on a server restart. Read [online controls, hosting and limits](docs/online.md).
+
 ## Frontline Assault
 
 Walk to the three-flag station on either ship. Pick any hero, one of three dedicated battlefields and a difficulty. Capture a forward post, escort and repair a vulnerable hover carrier, then defeat the opposing commander and secure their position. Allies fight alongside you; bounded flanking squads contest the route. Losing keeps secured sectors, and pause lets you return to the ship and resume. Repairs use finite supplies and energy. Simulation records stay separate from story progress.
@@ -68,7 +76,7 @@ The game opens directly aboard the 3D **Venator Dawnwatch**, with Yoda leading t
 
 - **Next mission:** continue the ship’s fixed story. The Venator has twenty-three chapters and the dreadnought twenty-one, one per side’s playable character. Each route keeps its own progress and difficulty. The dark route explicitly separates Plagueis’s What If prologue and Jango’s pre-war contract from the Clone Wars. Story difficulty can be changed between deployments or from the mission pause menu; deployment goes straight into the mission introduction.
 - **Freeplay:** filter all characters and missions by character, boss/field mission, search text and difficulty. Choose a route before departure. Simulations do not advance the fixed story. Dark-side characters return to the **Separatist dreadnought Obsidian**. The transfer shuttle also changes decks.
-- **Crew:** Rook, Tala Venn, Commander Varo and Nima Sorel remain non-combatant background characters. AI conversations and typed chat have been removed. No provider keys or crew passwords are used.
+- **Mission advisers:** Yularen and Satine remain as briefing holograms. The four background NPCs—Rook, Tala Venn, Commander Varo and Nima Sorel—have been removed from both ships. AI conversations and typed chat have been removed. No provider keys or crew passwords are used.
 
 Ship departures lead into the mission’s existing planet introduction. On return, the transport docks and the selected character performs a brief success celebration or disappointed shuffle; movement interrupts it. Fleet results settle before the return animation, so skipping or revisiting the hub cannot award the result twice. A pending deployment can be resumed, or explicitly withdrawn at the briefing table. Every difficulty has unlimited retries. Defeat never resets completed fleet chapters; difficulty adjusts combat rather than lives.
 

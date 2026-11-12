@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Online · Outer Rim</title>
+    <link rel="stylesheet" href="online.css" />
+  </head>
+  <body>
+    <canvas
+      id="online-view"
+      aria-label="Online arena. WASD move, mouse aim, click attack, E power, F revive, Space jump, Shift evade, Esc pause."
+      tabindex="0"
+    ></canvas>
+    <main id="online-panel">
+      <p class="eyebrow">OUTER RIM / TWO PLAYERS ONLINE</p>
+      <h1 id="panel-title">Team up. Or face off.</h1>
+      <p id="panel-copy">
+        Private rooms for two laptops. Survive Arena together and revive your teammate, or fight a
+        best-of-three duel.
+      </p>
+      <p id="connection" role="status" aria-live="polite">Connect to a game server to begin.</p>
+      <section id="connect-form">
+        <label
+          >Your name <input id="player-name" maxlength="20" value="Player" autocomplete="nickname"
+        /></label>
+        <label
+          >Game server
+          <input
+            id="server-url"
+            type="url"
+            placeholder="https://your-game.onrender.com"
+            spellcheck="false"
+        /></label>
+        <p class="muted">
+          Use the same server address on both laptops. Free servers may take a minute to wake up.
+          <a href="docs/online.md" target="_blank" rel="noopener">Free setup guide</a>
+        </p>
+        <label
+          >Your hero
+          <select id="entry-hero"></select
+        ></label>
+        <div class="actions">
+          <button id="create-room">Create private room</button
+          ><label
+            >Room code
+            <input id="join-code" maxlength="8" autocomplete="off" spellcheck="false" /></label
+          ><button id="join-room">Join room</button>
+        </div>
+        <button id="reconnect" hidden>Reconnect to my room</button>
+      </section>
+      <section id="lobby" hidden>
+        <div class="room-line">
+          <strong id="room-code"></strong><button id="copy-invite">Copy invite link</button>
+        </div>
+        <ul id="players"></ul>
+        <label
+          >Your hero
+          <select id="lobby-hero"></select
+        ></label>
+        <p id="power-copy"></p>
+        <div class="settings">
+          <label
+            >Mode
+            <select id="online-mode">
+              <option value="coop">Co-op Arena</option>
+              <option value="duel">1v1 duel · best of three</option>
+            </select></label
+          ><label
+            >Map
+            <select id="online-map"></select></label
+          ><label
+            >Arena difficulty
+            <select id="online-difficulty">
+              <option value="easy">Easy</option>
+              <option value="normal">Normal</option>
+              <option value="hard">Hard</option>
+              <option value="nightmare">Nightmare</option>
+            </select></label
+          >
+        </div>
+        <p id="lobby-note">Both players choose Ready. The room creator starts the match.</p>
+        <div class="actions">
+          <button id="ready">Ready</button><button id="start-match">Start match</button
+          ><button id="leave-lobby" class="secondary">Leave room</button>
+        </div>
+      </section>
+      <section id="match-menu" hidden>
+        <p id="menu-status"></p>
+        <div id="perk-list"></div>
+        <div class="actions">
+          <button id="resume-online" hidden>Resume / return to match</button
+          ><button id="rematch" hidden>Vote for rematch</button
+          ><button id="back-lobby" hidden>Return room to lobby</button
+          ><button id="leave-match" class="secondary">Leave room</button>
+        </div>
+      </section>
+      <details id="online-help">
+        <summary>Controls and online rules</summary>
+        <p>
+          WASD move · mouse aim (click the arena to capture mouse) · left click attack · right click
+          saber guard / blaster aim · E power · hold F beside your downed teammate to revive · Space
+          jump (twice for Jedi/Sith) · Shift evade · R reload · Esc pause.
+        </p>
+        <p>
+          Pausing or hiding a tab pauses the shared match. Both players must resume. A lost
+          connection reserves your place for 30 seconds. Matches are temporary and never change
+          story saves. Co-op has no friendly fire. Twelve heroes are supported in this first online
+          roster; their powers have online balance values.
+        </p>
+        <label>Sound <input id="online-sound" type="checkbox" checked /></label
+        ><label
+          >Graphics
+          <select id="online-quality">
+            <option value="normal">Normal</option>
+            <option value="low">Performance</option>
+          </select></label
+        >
+      </details>
+      <a id="back-ship" class="secondary" href="hub.html">Return to ship</a>
+    </main>
+    <section id="online-hud" hidden aria-label="Match status">
+      <div id="match-heading">
+        <strong id="wave-title"></strong><span id="network-status"></span>
+        <p id="objective-copy"></p>
+      </div>
+      <div id="local-vitals">
+        <strong id="hero-name"></strong><span id="health-label"></span
+        ><meter id="online-health" min="0" max="200" value="200"></meter
+        ><span id="energy-label"></span
+        ><meter id="online-energy" min="0" max="100" value="100"></meter>
+        <p id="ability-label"></p>
+        <p id="ammo-label"></p>
+      </div>
+      <div id="partner-vitals">
+        <strong id="partner-name"></strong
+        ><meter id="partner-health" min="0" max="200" value="200"></meter
+        ><span id="partner-status"></span>
+      </div>
+      <div id="crosshair" aria-hidden="true">+</div>
+      <div id="revive-info" role="status" hidden>
+        <span></span><progress max="1" value="0"></progress>
+      </div>
+      <p id="combat-toast" role="status"></p>
+      <div id="unit-labels"></div>
+      <button id="pause-online">Pause / help</button>
+    </section>
+    <script type="module" src="online.js"></script>
+  </body>
+</html>

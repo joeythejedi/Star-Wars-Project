@@ -1,0 +1,587 @@
+import { THREE, material, mesh, box } from './frontlines-primitives.js';
+import { buildSurvivalArenaWorld, animateSurvivalArenaWorld } from './survival-arena-world.js';
+import { createActor, animateActor } from './geonosis-actors.js';
+import { animateLocomotion } from './frontlines-motion.js';
+import { updateCharacterSkin } from './character-skin.js';
+import { characterAbilityGesture } from './character-presentation.js';
+import { poseCharacterDefeat } from './character-defeat-motion.js';
+import { poseCharacterDance, clearCharacterDance } from './character-dances.js';
+import { releaseCharacterArtIn } from './character-assets.js';
+import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
+import {
+  onlineSolids,
+  onlineProfile,
+  onlineSupportPoints,
+  moveOnline,
+  segmentBox,
+} from './online-rules.js';
+import { kaijus } from './kaiju-content.js';
+import { buildKaiju, animateKaiju } from './kaiju-models.js';
+import { createCodyRocket } from './cody-rocket.js';
+import { createKaiju } from './kaiju-simulation.js';
+const palettes = {
+  geonosis: ['#8e725c', '#a58259'],
+  christophsis: ['#8ca5ba', '#617d8a'],
+  ryloth: ['#b19b81', '#89765f'],
+  anaxes: ['#899da7', '#64747a'],
+  mandalore: ['#708e9c', '#63747e'],
+  'dantooine-outpost': ['#93aaa0', '#788a63'],
+  'geonosis-spire-court': ['#997760', '#9b794e'],
+  felucia: ['#8fa8a1', '#637862'],
+};
+export function createOnlineWorld(canvas, map) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(),
+    camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 260),
+    [sky, ground] = palettes[map] || palettes.geonosis;
+  scene.background = new THREE.Color(sky);
+  scene.fog = new THREE.Fog(sky, 70, 190);
+  scene.add(new THREE.HemisphereLight('#e1f2ff', '#544635', 2.1));
+  const sun = new THREE.DirectionalLight('#ffe6c2', 2.6);
+  sun.position.set(-35, 65, 30);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 140 });
+  scene.add(sun);
+  mesh(new THREE.PlaneGeometry(300, 300), material(ground), scene).rotation.x = -Math.PI / 2;
+  buildSurvivalArenaWorld(scene, { id: map, ground, sky });
+  const solids = onlineSolids(map),
+    layout = createSurvivalArenaLayout(map);
+  for (const s of solids) {
+    box(scene, material('#535b59'), [s.w, s.h, s.d], [s.x, s.h / 2, s.z]);
+    box(scene, material('#8d9d9e'), [s.w + 0.12, 0.1, s.d + 0.12], [s.x, s.h + 0.05, s.z]);
+  }
+  for (const [x, z] of layout.encounters.filter((_, i) => i % 4 === 0)) {
+    const ring = mesh(
+      new THREE.TorusGeometry(2, 0.12, 6, 24),
+      material('#79bed0', { emissive: '#326e83' }),
+      scene,
+      x,
+      0.1,
+      z
+    );
+    ring.rotation.x = -Math.PI / 2;
+  }
+  const actors = new Map(),
+    giants = new Map(),
+    labels = new Map(),
+    effects = [],
+    rockets = new Map(),
+    helpers = new Map(),
+    seen = new Set(),
+    bolts = new THREE.InstancedMesh(
+      new THREE.CylinderGeometry(0.055, 0.055, 1.6, 6),
+      new THREE.MeshBasicMaterial({ color: '#ffffff' }),
+      128
+    ),
+    hazards = new THREE.Group();
+  bolts.frustumCulled = false;
+  bolts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  scene.add(bolts, hazards);
+  const dummy = new THREE.Object3D(),
+    labelHost = document.getElementById('unit-labels');
+  let latest = null,
+    previous = null,
+    received = 0,
+    endTime = 0,
+    disposed = false,
+    localId = null,
+    roundKey = '',
+    renderEnabled = true;
+  function actorFor(p) {
+    let a = actors.get(p.id);
+    const kind = p.hero || p.kind;
+    if (a && a.kind !== kind) {
+      releaseCharacterArtIn(a.root);
+      disposeObject(a.root);
+      actors.delete(p.id);
+      a = null;
+    }
+    if (!a) {
+      a = createActor(kind, scene);
+      a.onlinePosition = new THREE.Vector3(p.x, p.y, p.z);
+      actors.set(p.id, a);
+    }
+    return a;
+  }
+  function labelFor(id) {
+    if (!labels.has(id)) {
+      const div = document.createElement('div');
+      div.className = 'unit-tag';
+      const span = document.createElement('span'),
+        meter = document.createElement('meter');
+      meter.min = 0;
+      div.append(span, meter);
+      labelHost.append(div);
+      labels.set(id, div);
+    }
+    return labels.get(id);
+  }
+  function effect(e) {
+    if (seen.has(e.id)) return;
+    seen.add(e.id);
+    if (seen.size > 400) seen.delete(seen.values().next().value);
+    if (e.type === 'ability') {
+      const a = actors.get(e.owner);
+      if (a) characterAbilityGesture(a, latest.time, 1);
+    }
+    if (
+      [
+        'shot',
+        'warning',
+        'hit',
+        'down',
+        'defeat',
+        'result',
+        'swing',
+        'rocket',
+        'wave-clear',
+        'bleedout',
+      ].includes(e.type)
+    )
+      return;
+    let obj,
+      life = 0.6;
+    if (
+      e.type === 'beam' ||
+      (e.type === 'ability' && ['pull', 'push', 'choke', 'lightning'].includes(e.typeName))
+    ) {
+      const from = new THREE.Vector3(e.x, e.y + 1.5, e.z),
+        to = new THREE.Vector3(e.tx ?? e.x, e.ty ?? e.y + 2, e.tz ?? e.z),
+        d = to.clone().sub(from);
+      obj = mesh(
+        new THREE.CylinderGeometry(e.typeName === 'choke' ? 0.15 : 0.07, 0.07, d.length(), 6),
+        new THREE.MeshBasicMaterial({
+          color: e.color || '#99e9ff',
+          transparent: true,
+          opacity: 0.8,
+        }),
+        scene
+      );
+      obj.position.copy(from.add(to).multiplyScalar(0.5));
+      obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+      life = e.typeName === 'choke' ? 0.8 : 0.4;
+    } else {
+      obj = mesh(
+        new THREE.TorusGeometry(1, 0.08, 6, 32),
+        new THREE.MeshBasicMaterial({
+          color: e.color || '#83dced',
+          transparent: true,
+          opacity: 0.9,
+        }),
+        scene,
+        e.x,
+        0.25,
+        e.z
+      );
+      obj.rotation.x = -Math.PI / 2;
+      obj.userData.radius = e.radius || 3;
+    }
+    effects.push({ obj, left: life, life });
+    while (effects.length > 48) {
+      const old = effects.shift();
+      old.obj.removeFromParent();
+      old.obj.geometry.dispose();
+      old.obj.material.dispose();
+    }
+  }
+  function giantFor(e) {
+    let g = giants.get(e.id);
+    if (!g) {
+      const beast = kaijus.find((b) => b.id === e.kind);
+      if (!beast) return null;
+      const rig = buildKaiju(beast, scene),
+        state = createKaiju({ beast: e.kind, saber: 'anakin', blaster: 'rex' });
+      state.arena = true;
+      state.targets = [];
+      rig.root.scale.setScalar(0.65);
+      g = { rig, state };
+      giants.set(e.id, g);
+    }
+    return g;
+  }
+  function disposeObject(root) {
+    const gs = new Set(),
+      ms = new Set();
+    root.traverse((o) => {
+      if (o.geometry) gs.add(o.geometry);
+      if (o.material)
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) ms.add(m);
+    });
+    root.removeFromParent();
+    gs.forEach((g) => g.dispose());
+    ms.forEach((m) => m.dispose());
+  }
+  function cleanup() {
+    releaseCharacterArtIn(scene);
+    const geometries = new Set(),
+      materials = new Set(),
+      textures = new Set();
+    scene.traverse((o) => {
+      if (o.geometry) geometries.add(o.geometry);
+      if (o.material)
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          materials.add(m);
+          for (const v of Object.values(m)) if (v?.isTexture) textures.add(v);
+        }
+    });
+    geometries.forEach((g) => g.dispose());
+    materials.forEach((m) => m.dispose());
+    textures.forEach((t) => t.dispose());
+    for (const div of labels.values()) div.remove();
+    actors.clear();
+    giants.clear();
+    labels.clear();
+    helpers.clear();
+    rockets.clear();
+  }
+  function resize() {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', resize);
+  return {
+    scene,
+    camera,
+    renderer,
+    solids,
+    setQuality(low) {
+      renderer.setPixelRatio(low ? 0.75 : Math.min(devicePixelRatio, 1.25));
+      renderer.shadowMap.enabled = !low;
+      resize();
+    },
+    snapshot(s, id) {
+      localId = id;
+      previous = latest;
+      latest = s;
+      received = performance.now();
+      const key = s.round + ':' + s.config.mode;
+      if (roundKey && roundKey !== key) {
+        for (const a of actors.values()) {
+          releaseCharacterArtIn(a.root);
+          disposeObject(a.root);
+        }
+        actors.clear();
+      }
+      roundKey = key;
+      for (const e of s.events) effect(e);
+    },
+    frame(dt, input, pending = [], paused = false) {
+      if (!latest || disposed) return;
+      const s = latest,
+        p = s.players.find((p) => p.id === localId);
+      if (!p) return;
+      if (!paused && s.stage === 'ended') endTime += dt;
+      else if (s.stage !== 'ended') endTime = 0;
+      const elapsed = Math.min(0.1, (performance.now() - received) / 1000),
+        ids = new Set([...s.players, ...s.enemies].map((p) => p.id)),
+        renderTime = s.time + (paused ? 0 : elapsed),
+        prevTime = previous?.time || s.time,
+        alpha = Math.min(1, elapsed / Math.max(0.05, s.time - prevTime));
+      for (const [id, a] of actors)
+        if (!ids.has(id)) {
+          releaseCharacterArtIn(a.root);
+          disposeObject(a.root);
+          actors.delete(id);
+          labels.get(id)?.remove();
+          labels.delete(id);
+        }
+      for (const [id, g] of giants)
+        if (!ids.has(id)) {
+          disposeObject(g.rig.root);
+          giants.delete(id);
+          labels.get(id)?.remove();
+          labels.delete(id);
+        }
+      for (const u of [...s.players, ...s.enemies]) {
+        if (u.type === 'kaiju') {
+          const g = giantFor(u);
+          if (!g) continue;
+          const st = g.state;
+          st.status = u.dead ? 'won' : 'playing';
+          st.time = renderTime;
+          st.phase = u.phase;
+          st.boss = { x: u.x, z: u.z };
+          st.bossYaw = u.yaw + Math.PI;
+          st.recovery = u.attack;
+          st.attackIndex = 0;
+          st.attack =
+            u.windup > 0 || u.attack > 0
+              ? {
+                  id: 1,
+                  name: 'fist',
+                  age: u.attackAge + (paused ? 0 : elapsed),
+                  duration: 1.7,
+                  from: st.boss,
+                  to: { x: u.x, z: u.z + 5 },
+                }
+              : null;
+          st.hazards = st.attack
+            ? [
+                {
+                  attackId: 1,
+                  shape: 'circle',
+                  x: u.x,
+                  z: u.z + 5,
+                  radius: 4,
+                  age: u.attackAge + (paused ? 0 : elapsed),
+                  warning: 1.3,
+                  duration: 0.4,
+                  damage: 30,
+                },
+              ]
+            : [];
+          animateKaiju(g.rig, st, paused ? 0 : dt);
+        } else {
+          const a = actorFor(u),
+            old =
+              previous?.players.find((p) => p.id === u.id) ||
+              previous?.enemies.find((p) => p.id === u.id) ||
+              u;
+          let at = {
+            x: old.x + (u.x - old.x) * alpha,
+            y: old.y + (u.y - old.y) * alpha,
+            z: old.z + (u.z - old.z) * alpha,
+          };
+          if (u.id === localId) {
+            at = { x: u.x, y: u.y, z: u.z };
+            if (!paused && s.stage === 'combat' && !u.down && !u.dead && !u.stun && !input.revive) {
+              for (const item of pending.filter((i) => i.seq > (u.ack ?? -1))) {
+                const speed =
+                  onlineProfile(u.hero).speed *
+                  (item.guard ? (onlineProfile(u.hero).saber ? 0.55 : 0.7) : 1);
+                moveOnline(at, (item.x * speed) / 30, (item.z * speed) / 30, solids);
+              }
+            }
+          }
+          const pos = new THREE.Vector3(at.x, at.y + (u.choked > 0 ? 2 : 0), at.z),
+            moved = a.onlinePosition.distanceTo(pos);
+          a.onlinePosition.lerp(pos, 1 - Math.exp(-dt * 20));
+          a.root.position.copy(a.onlinePosition);
+          const yaw = u.id === localId ? input.yaw : u.yaw;
+          a.root.rotation.set(0, yaw, 0);
+          a.dead = u.dead;
+          a.down = u.down;
+          if (!u.down && !u.dead && a.presentationDefeat) {
+            const d = a.presentationDefeat;
+            d.pivot.position.copy(d.position);
+            d.pivot.rotation.copy(d.rotation);
+            a.body.rotation.copy(d.body);
+            a.body.position.y = d.bodyY;
+            a.presentationDefeat = null;
+          }
+          const attack = u.attack > 0 ? u.attack / onlineProfile(u.hero).cadence : 0;
+          animateActor(
+            a,
+            renderTime,
+            Math.min(1, moved * 8),
+            attack,
+            u.guard,
+            u.reload > 0 ? 1 - u.reload / 2 : -1
+          );
+          if (u.dead || u.down) poseCharacterDefeat(a, paused ? 0 : dt, u.down);
+          else {
+            animateLocomotion(a, paused ? 0 : dt, {
+              moving: Math.min(1, moved * 8),
+              sprinting: false,
+              vertical: u.vy || 0,
+              grounded: u.y < 0.1,
+              landing: false,
+              yaw,
+            });
+            if (s.stage === 'countdown' && s.round === 1)
+              poseCharacterDance(a, u.hero, 'arrival', 3 - s.clock + (paused ? 0 : elapsed));
+            else if (
+              s.stage === 'ended' &&
+              (s.winner === u.id || (s.config.mode === 'coop' && s.winner))
+            )
+              poseCharacterDance(a, u.hero, 'victory', Math.min(3.5, endTime));
+            else clearCharacterDance(a);
+          }
+          updateCharacterSkin(a);
+        }
+        const div = labelFor(u.id);
+        div.hidden = u.id === localId || u.dead;
+        div.className =
+          'unit-tag ' + (s.players.includes(u) ? 'ally' : 'enemy') + (u.down ? ' down' : '');
+        div.firstChild.textContent = u.down ? 'HOLD F · REVIVE ' + u.name : u.name || u.kind;
+        div.lastChild.max = u.maxHp;
+        div.lastChild.value = u.hp;
+      }
+      for (const player of s.players) {
+        const show =
+          player.hero === 'echo' &&
+          player.support > 0 &&
+          !player.down &&
+          !player.dead &&
+          s.stage === 'combat';
+        let squad = helpers.get(player.id);
+        if (!show && squad) {
+          for (const a of squad) {
+            releaseCharacterArtIn(a.root);
+            disposeObject(a.root);
+          }
+          helpers.delete(player.id);
+          continue;
+        }
+        if (show) {
+          if (!squad) {
+            squad = ['hunter', 'wrecker', 'tech', 'crosshair'].map((id) => {
+              const a = createActor(id, scene);
+              a.root.name = 'online-bad-batch-' + id;
+              return a;
+            });
+            helpers.set(player.id, squad);
+          }
+          const points = onlineSupportPoints(player, solids);
+          squad.forEach((a, i) => {
+            a.root.position.set(points[i].x, points[i].y, points[i].z);
+            a.root.rotation.set(0, player.yaw, 0);
+            animateActor(a, renderTime, 0.3, player.supportClock < 0.12 ? 0.5 : 0);
+            updateCharacterSkin(a);
+          });
+        }
+      }
+      const ordinaryBolts = s.bolts.filter((b) => b.kind !== 'rocket');
+      for (const [id, effect] of rockets)
+        if (!s.bolts.some((b) => b.id === id)) {
+          disposeObject(effect.mesh);
+          rockets.delete(id);
+        }
+      for (const b of s.bolts.filter((b) => b.kind === 'rocket')) {
+        let effect = rockets.get(b.id);
+        if (!effect) {
+          effect = createCodyRocket(
+            scene,
+            new THREE.Vector3(b.x, b.y, b.z),
+            new THREE.Vector3(b.x + b.vx, b.y + b.vy, b.z + b.vz),
+            1,
+            false
+          );
+          rockets.set(b.id, effect);
+        }
+        effect.mesh.position.set(b.x, b.y, b.z);
+        effect.mesh.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          new THREE.Vector3(b.vx, b.vy, b.vz).normalize()
+        );
+      }
+      for (let i = 0; i < ordinaryBolts.length && i < 128; i++) {
+        const b = ordinaryBolts[i];
+        dummy.position.set(b.x, b.y, b.z);
+        dummy.quaternion.setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          new THREE.Vector3(b.vx, b.vy, b.vz).normalize()
+        );
+        dummy.scale.setScalar(b.kind === 'rocket' ? 2 : 1);
+        dummy.updateMatrix();
+        bolts.setMatrixAt(i, dummy.matrix);
+        bolts.setColorAt(i, new THREE.Color(b.color));
+      }
+      bolts.count = Math.min(128, ordinaryBolts.length);
+      bolts.instanceMatrix.needsUpdate = true;
+      if (bolts.instanceColor) bolts.instanceColor.needsUpdate = true;
+      // Reuse a bounded set of warning meshes; the simulation owns their continuous radius.
+      while (hazards.children.length < s.hazards.length) {
+        const ring = mesh(
+          new THREE.RingGeometry(0.8, 1.2, 64),
+          new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.85 }),
+          hazards
+        );
+        ring.rotation.x = -Math.PI / 2;
+        const positions = ring.geometry.attributes.position;
+        ring.userData.angles = Array.from({ length: positions.count }, (_, i) =>
+          Math.atan2(positions.getY(i), positions.getX(i))
+        );
+        ring.userData.inner = Array.from(
+          { length: positions.count },
+          (_, i) => Math.hypot(positions.getX(i), positions.getY(i)) < 1
+        );
+      }
+      hazards.children.forEach((o, i) => {
+        const h = s.hazards[i];
+        o.visible = !!h;
+        if (!h) return;
+        o.position.set(h.x, 0.15, h.z);
+        const radius = Math.max(0.4, h.radius + (h.type === 'wave' && !paused ? elapsed * 12 : 0)),
+          positions = o.geometry.attributes.position;
+        for (let n = 0; n < positions.count; n++) {
+          const r = radius + (o.userData.inner[n] ? -0.3 : 0.3),
+            angle = o.userData.angles[n];
+          positions.setXYZ(n, Math.cos(angle) * r, Math.sin(angle) * r, 0);
+        }
+        positions.needsUpdate = true;
+        o.geometry.computeBoundingSphere();
+        o.material.color.set(h.color);
+        o.material.opacity = h.type === 'wave' ? 1 : 0.45 + Math.sin(s.time * 9) * 0.3;
+      });
+      for (let i = effects.length - 1; i >= 0; i--) {
+        const e = effects[i];
+        if (!paused) e.left -= dt;
+        e.obj.material.opacity = Math.max(0, e.left / e.life);
+        if (e.obj.userData.radius)
+          e.obj.scale.setScalar((1 - e.left / e.life) * e.obj.userData.radius + 0.2);
+        if (e.left <= 0) {
+          e.obj.removeFromParent();
+          e.obj.geometry.dispose();
+          e.obj.material.dispose();
+          effects.splice(i, 1);
+        }
+      }
+      const a = actors.get(localId),
+        focus = p.dead ? s.players.find((t) => !t.dead && !t.down) || p : p,
+        center =
+          a && focus === p ? a.root.position.clone() : new THREE.Vector3(focus.x, focus.y, focus.z);
+      const yaw = input.yaw,
+        pitch = input.pitch,
+        d = input.guard ? 4.5 : 6.5,
+        target = center.clone().add(new THREE.Vector3(0, 1.7, 0)),
+        desired = target
+          .clone()
+          .add(
+            new THREE.Vector3(
+              Math.sin(yaw) * Math.cos(pitch) * d,
+              1.1 - Math.sin(pitch) * d,
+              Math.cos(yaw) * Math.cos(pitch) * d
+            )
+          );
+      let fraction = 1;
+      for (const wall of solids) {
+        const hit = segmentBox(target, desired, wall, 0.25);
+        if (hit !== null) fraction = Math.min(fraction, Math.max(0.1, hit - 0.05));
+      }
+      desired.lerpVectors(target, desired, fraction);
+      camera.position.lerp(desired, 1 - Math.exp(-dt * 16));
+      const aim = target
+        .clone()
+        .add(new THREE.Vector3(-Math.sin(yaw) * 50, Math.tan(pitch) * 50, -Math.cos(yaw) * 50));
+      camera.lookAt(aim);
+      camera.updateMatrixWorld(true);
+      for (const [id, div] of labels) {
+        if (div.hidden) continue;
+        const u = [...s.players, ...s.enemies].find((u) => u.id === id);
+        if (!u) continue;
+        const v = new THREE.Vector3(u.x, u.y + (u.type === 'kaiju' ? 7 : 3), u.z).project(camera);
+        div.hidden = v.z > 1 || v.z < -1 || Math.abs(v.x) > 1.1 || Math.abs(v.y) > 1.1;
+        div.style.left = (v.x * 0.5 + 0.5) * innerWidth + 'px';
+        div.style.top = (-v.y * 0.5 + 0.5) * innerHeight + 'px';
+      }
+      if (!paused) animateSurvivalArenaWorld(scene, s.time);
+      if (renderEnabled) renderer.render(scene, camera);
+    },
+    setRenderEnabled(value) {
+      renderEnabled = value;
+    },
+    dispose() {
+      disposed = true;
+      removeEventListener('resize', resize);
+      cleanup();
+      renderer.dispose();
+    },
+  };
+}

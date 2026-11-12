@@ -613,11 +613,11 @@ function crewConversation(person) {
   }
 }
 function crewDirectory() {
-  const content = open('Meet the crew', 'DECK / CREW');
+  const content = open('Mission advisers', 'DECK / ARCHIVES');
   content.append(
     node(
       'p',
-      'Choose a crew member for an optional briefing, or walk up to them on the deck and press F.',
+      'Speak with a mission adviser, or approach their hologram on the deck and press F.',
       'subtle'
     )
   );
@@ -637,6 +637,7 @@ function stationDirectory() {
     arena: 'Survive waves and choose upgrades',
     frontline: 'Capture posts and escort supplies',
     space: 'Fly a fighter and break a blockade',
+    online: 'Join a friend online · team survival or 1v1',
     transfer: 'Visit the other ship',
   };
   for (const station of world?.stations || []) {
@@ -673,7 +674,7 @@ function help() {
     }),
     button('Find a station', stationDirectory),
     button('Arena setup', arena),
-    button('Meet the crew', crewDirectory),
+    button('Mission advisers', crewDirectory),
     button('Players & saves', players)
   );
 }
@@ -727,6 +728,9 @@ function arena() {
   content.append(link);
 }
 const services = {
+  online: () => {
+    location.href = 'online.html?side=' + state.side;
+  },
   space,
   frontline,
   arena,

@@ -1,8 +1,9 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { attachOnlineServer } from './online-server.js';
 import path from 'node:path';
-const root = fileURLToPath(new URL('.', import.meta.url));
+const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)));
 const types = {
   '.html': 'text/html',
   '.css': 'text/css',
@@ -17,23 +18,33 @@ const types = {
   '.mp3': 'audio/mpeg',
   '.md': 'text/plain',
 };
-http
-  .createServer(async (req, res) => {
+export function createGameServer(options = {}) {
+  const server = http.createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       // Preserve the old read-only health path for existing Render service settings.
       if (['/api/health', '/api/crew'].includes(pathname) && req.method === 'GET') {
         res
-          .writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+          .writeHead(200, {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'no-store',
+            'Access-Control-Allow-Origin': '*',
+          })
           .end(
             JSON.stringify(
-              pathname === '/api/crew' ? { ok: true, enabled: false, removed: true } : { ok: true }
+              pathname === '/api/crew'
+                ? { ok: true, enabled: false, removed: true }
+                : { ok: true, online: online.status() }
             )
           );
         return;
       }
       const file = path.resolve(root, '.' + (pathname === '/' ? '/index.html' : pathname));
-      if (!file.startsWith(root) || !Object.hasOwn(types, path.extname(file))) {
+      if (
+        !file.startsWith(root + path.sep) ||
+        pathname.includes('/node_modules/') ||
+        !Object.hasOwn(types, path.extname(file))
+      ) {
         res.writeHead(404).end('Not found');
         return;
       }
@@ -80,7 +91,13 @@ http
     } catch {
       res.writeHead(404).end('Not found');
     }
-  })
-  .listen(Number(process.env.PORT) || 3000, '0.0.0.0', () =>
+  });
+  const online = attachOnlineServer(server, options);
+  server.online = online;
+  server.on('close', () => online.close());
+  return server;
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+  createGameServer().listen(Number(process.env.PORT) || 3000, '0.0.0.0', () =>
     console.log('Outer Rim Operations listening on port ' + (process.env.PORT || 3000))
   );
