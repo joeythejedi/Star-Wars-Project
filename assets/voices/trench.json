@@ -1,289 +1,293 @@
 {
-  "signature": "b3f36319462d93a49a6b2e4af04d6cea587619f9c570355041186816d76c127a",
+  "signature": "20a9237bb2b64e5df9ad53c3f39f482ca3f8e5c1ff031843611457058b14109d",
   "speaker": "trench",
-  "duration": 116.19437,
+  "duration": 121.61,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.3415,
+        "duration": 2.46529,
         "text": "All pieces are in position."
       },
       {
-        "start": 2.5615,
-        "duration": 2.07963,
+        "start": 2.68529,
+        "duration": 2.20742,
         "text": "Commence the operation."
       }
     ],
     "win": [
       {
-        "start": 4.86113,
-        "duration": 2.75608,
+        "start": 5.11271,
+        "duration": 2.94579,
         "text": "An entirely predictable result."
       },
       {
-        "start": 7.83721,
-        "duration": 2.82196,
+        "start": 8.2785,
+        "duration": 3.00783,
         "text": "Their resistance was accounted for."
       }
     ],
     "fail": [
       {
-        "start": 10.87917,
-        "duration": 2.10733,
+        "start": 11.50633,
+        "duration": 2.31346,
         "text": "A temporary reversal."
       },
       {
-        "start": 13.2065,
-        "duration": 2.65367,
+        "start": 14.03979,
+        "duration": 2.87983,
         "text": "I shall revise the calculation."
       }
     ],
     "energy": [
       {
-        "start": 16.08017,
-        "duration": 2.44554,
+        "start": 17.13962,
+        "duration": 2.60625,
         "text": "The system must recharge."
       },
       {
-        "start": 18.74571,
-        "duration": 2.57563,
+        "start": 19.96588,
+        "duration": 2.7455,
         "text": "Power reserves are insufficient."
       }
     ],
     "ship": [
       {
-        "start": 21.54133,
-        "duration": 2.32767,
+        "start": 22.93137,
+        "duration": 2.5425,
         "text": "Bring me the tactical report."
       },
       {
-        "start": 24.089,
-        "duration": 2.49758,
+        "start": 25.69387,
+        "duration": 2.72175,
         "text": "I expect a full accounting."
       }
     ],
     "objective": [
       {
-        "start": 26.80658,
-        "duration": 2.0415,
+        "start": 28.63563,
+        "duration": 2.12913,
         "text": "A useful advantage."
       },
       {
-        "start": 29.06808,
-        "duration": 2.41954,
+        "start": 30.98475,
+        "duration": 2.50225,
         "text": "The calculation advances."
       }
     ],
     "ability": [
       {
-        "start": 31.70763,
-        "duration": 2.31546,
+        "start": 33.707,
+        "duration": 2.36287,
         "text": "Activate the ion web."
       },
       {
-        "start": 34.24308,
-        "duration": 1.46096,
+        "start": 36.28988,
+        "duration": 1.51608,
         "text": "Close the net."
       }
     ],
     "attack": [
       {
-        "start": 35.92404,
-        "duration": 1.60979,
+        "start": 38.02596,
+        "duration": 1.59825,
         "text": "Eliminate them!"
       },
       {
-        "start": 37.75383,
-        "duration": 1.30329,
+        "start": 39.84421,
+        "duration": 1.30792,
         "text": "Proceed!"
       },
       {
-        "start": 39.27712,
-        "duration": 1.13333,
+        "start": 41.37212,
+        "duration": 1.14533,
         "text": "Fire!"
       }
     ],
     "kill": [
       {
-        "start": 40.63046,
-        "duration": 1.97725,
+        "start": 42.73746,
+        "duration": 2.02425,
         "text": "A variable removed."
       },
       {
-        "start": 42.82771,
-        "duration": 2.40571,
+        "start": 44.98171,
+        "duration": 2.44158,
         "text": "Exactly as calculated."
       },
       {
-        "start": 45.45342,
-        "duration": 2.28779,
+        "start": 47.64329,
+        "duration": 2.3305,
         "text": "Their position has collapsed."
       },
       {
-        "start": 47.96121,
-        "duration": 1.93742,
+        "start": 50.19379,
+        "duration": 1.98937,
         "text": "Target eliminated."
       },
       {
-        "start": 50.11863,
-        "duration": 1.88538,
+        "start": 52.40317,
+        "duration": 1.94162,
         "text": "Obstacle removed."
       },
       {
-        "start": 52.224,
-        "duration": 1.30483,
+        "start": 54.56479,
+        "duration": 1.36017,
         "text": "Confirmed."
       },
       {
-        "start": 53.74883,
-        "duration": 1.31708,
+        "start": 56.14496,
+        "duration": 1.37371,
         "text": "Proceed."
       },
       {
-        "start": 55.28592,
-        "duration": 1.77971,
+        "start": 57.73867,
+        "duration": 1.8255,
         "text": "One less variable."
       },
       {
-        "start": 57.28563,
-        "duration": 1.79188,
+        "start": 59.78417,
+        "duration": 1.84446,
         "text": "A useful result."
       },
       {
-        "start": 59.2975,
-        "duration": 1.11954,
+        "start": 61.84862,
+        "duration": 1.17325,
         "text": "Clear."
       }
     ],
     "mission": [
       {
-        "start": 60.63704,
-        "duration": 2.65367,
+        "start": 63.24188,
+        "duration": 2.85312,
         "text": "Patience is a weapon of command."
       },
       {
-        "start": 63.51071,
-        "duration": 2.26175,
+        "start": 66.315,
+        "duration": 2.44608,
         "text": "Every escape has a cost."
       },
       {
-        "start": 65.99246,
-        "duration": 2.91383,
+        "start": 68.98108,
+        "duration": 3.12363,
         "text": "Their courage does not alter the numbers."
       },
       {
-        "start": 69.12629,
-        "duration": 2.88783,
+        "start": 72.32471,
+        "duration": 3.09696,
         "text": "Observe before committing the reserve."
       },
       {
-        "start": 72.23413,
-        "duration": 2.54962,
+        "start": 75.64167,
+        "duration": 2.74883,
         "text": "I do not repeat an error twice."
       },
       {
-        "start": 75.00375,
-        "duration": 3.72033,
+        "start": 78.6105,
+        "duration": 3.96046,
         "text": "An enemy who believes he has surprised me is useful."
       },
       {
-        "start": 78.94408,
-        "duration": 3.30408,
+        "start": 82.79096,
+        "duration": 3.52929,
         "text": "I account for losses. I do not celebrate them."
       },
       {
-        "start": 82.46817,
-        "duration": 3.66833,
+        "start": 86.54025,
+        "duration": 3.89904,
         "text": "A retreat may be the opening move of a better attack."
       },
       {
-        "start": 86.3565,
-        "duration": 3.77237,
+        "start": 90.65929,
+        "duration": 4.00913,
         "text": "The final exchange matters more than the first volley."
       },
       {
-        "start": 90.34888,
-        "duration": 3.74638,
+        "start": 94.88842,
+        "duration": 3.9935,
         "text": "Their confidence is another resource I can exhaust."
       },
       {
-        "start": 94.31525,
-        "duration": 3.04392,
+        "start": 99.10192,
+        "duration": 3.26321,
         "text": "The objective remains our priority."
       },
       {
-        "start": 97.57917,
-        "duration": 2.11954,
+        "start": 102.58513,
+        "duration": 2.30058,
         "text": "Check the available route."
       },
       {
-        "start": 99.91871,
-        "duration": 2.19758,
+        "start": 105.10571,
+        "duration": 2.38275,
         "text": "Continue as directed."
       },
       {
-        "start": 102.33629,
-        "duration": 2.3675,
+        "start": 107.70846,
+        "duration": 2.55362,
         "text": "Keep the operation orderly."
       },
       {
-        "start": 104.92379,
-        "duration": 2.33979,
+        "start": 110.48208,
+        "duration": 2.52775,
         "text": "We require a clear result."
       }
     ],
     "hurt": [
       {
-        "start": 107.48358,
-        "duration": 0.507,
+        "start": 113.22983,
+        "duration": 0.47679,
         "text": "Ah!"
       },
       {
-        "start": 108.21058,
-        "duration": 0.55958,
+        "start": 113.92663,
+        "duration": 0.53879,
         "text": "Ugh!"
       },
       {
-        "start": 108.99017,
-        "duration": 0.54954,
+        "start": 114.68542,
+        "duration": 0.52038,
         "text": "Hah!"
       },
       {
-        "start": 109.75971,
-        "duration": 0.74542,
+        "start": 115.42579,
+        "duration": 0.69842,
         "text": "Oof!"
       },
       {
-        "start": 110.72513,
-        "duration": 0.94975,
+        "start": 116.34421,
+        "duration": 0.87133,
         "text": "Ngh!"
       },
       {
-        "start": 111.89487,
-        "duration": 0.61458,
+        "start": 117.43554,
+        "duration": 0.58646,
         "text": "Argh!"
       },
       {
-        "start": 112.72946,
-        "duration": 0.50967,
+        "start": 118.242,
+        "duration": 0.47621,
         "text": "Uh!"
       },
       {
-        "start": 113.45913,
+        "start": 118.93821,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 114.62913,
-        "duration": 0.54608,
+        "start": 120.10821,
+        "duration": 0.51208,
         "text": "Gah!"
       },
       {
-        "start": 115.39521,
-        "duration": 0.57917,
+        "start": 120.84029,
+        "duration": 0.54971,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "dry",
+    "version": 3
   }
 }

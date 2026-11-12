@@ -1,289 +1,293 @@
 {
-  "signature": "1ff02db83aaac9682512423abec207ad464c39ac3c74d6e933aaf816364ba447",
+  "signature": "3135443b3a11906f168b7b5cfd44e623df337f35300f939cb821520c11f044b9",
   "speaker": "tech",
-  "duration": 137.64442,
+  "duration": 138.68304,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.95987,
+        "duration": 2.98496,
         "text": "Let us establish what is still functional."
       },
       {
-        "start": 3.17988,
-        "duration": 3.40583,
+        "start": 3.20496,
+        "duration": 3.43371,
         "text": "The machinery is old. Its principles are not."
       }
     ],
     "win": [
       {
-        "start": 6.80571,
-        "duration": 2.91846,
+        "start": 6.85867,
+        "duration": 2.99808,
         "text": "The system is stable. We can proceed."
       },
       {
-        "start": 9.94417,
-        "duration": 3.08417,
+        "start": 10.07675,
+        "duration": 3.17862,
         "text": "An acceptable result. Everyone made it out."
       }
     ],
     "fail": [
       {
-        "start": 13.24833,
-        "duration": 2.53596,
+        "start": 13.47537,
+        "duration": 2.65025,
         "text": "That approach requires revision."
       },
       {
-        "start": 16.00429,
-        "duration": 2.85504,
+        "start": 16.34562,
+        "duration": 2.98229,
         "text": "We have insufficient cover. Withdraw."
       }
     ],
     "energy": [
       {
-        "start": 19.07933,
-        "duration": 2.33979,
+        "start": 19.54792,
+        "duration": 2.39321,
         "text": "The probe is recharging."
       },
       {
-        "start": 21.63912,
-        "duration": 2.44333,
+        "start": 22.16112,
+        "duration": 2.50217,
         "text": "I require a little more power."
       }
     ],
     "ship": [
       {
-        "start": 24.30246,
-        "duration": 2.29838,
+        "start": 24.88329,
+        "duration": 2.39763,
         "text": "I will run the diagnostics."
       },
       {
-        "start": 26.82083,
-        "duration": 3.07446,
+        "start": 27.50092,
+        "duration": 3.20904,
         "text": "The flight systems appear satisfactory."
       }
     ],
     "objective": [
       {
-        "start": 30.11529,
-        "duration": 1.88546,
+        "start": 30.92996,
+        "duration": 1.84912,
         "text": "Connection established."
       },
       {
-        "start": 32.22075,
-        "duration": 2.76379,
+        "start": 32.99908,
+        "duration": 2.71233,
         "text": "That circuit is now operational."
       }
     ],
     "ability": [
       {
-        "start": 35.20454,
-        "duration": 1.532,
+        "start": 35.93142,
+        "duration": 1.47771,
         "text": "Probe deployed."
       },
       {
-        "start": 36.95654,
-        "duration": 2.56637,
+        "start": 37.62913,
+        "duration": 2.47929,
         "text": "Applying an electronic solution."
       }
     ],
     "attack": [
       {
-        "start": 39.74292,
-        "duration": 1.36633,
+        "start": 40.32842,
+        "duration": 1.2565,
         "text": "Move aside!"
       },
       {
-        "start": 41.32925,
-        "duration": 1.677,
+        "start": 41.80492,
+        "duration": 1.54242,
         "text": "Covering the circuit!"
       },
       {
-        "start": 43.22625,
-        "duration": 1.51129,
+        "start": 43.56733,
+        "duration": 1.39213,
         "text": "Hostile ahead!"
       }
     ],
     "hurt": [
       {
-        "start": 44.95754,
-        "duration": 0.62917,
+        "start": 45.17946,
+        "duration": 0.56817,
         "text": "Ah!"
       },
       {
-        "start": 45.80671,
-        "duration": 0.61329,
+        "start": 45.96762,
+        "duration": 0.54529,
         "text": "Uh!"
       },
       {
-        "start": 46.64,
-        "duration": 0.95,
+        "start": 46.73292,
+        "duration": 0.91329,
         "text": "Ngh!"
       },
       {
-        "start": 47.81,
-        "duration": 0.68521,
+        "start": 47.86621,
+        "duration": 0.60354,
         "text": "Gah!"
       },
       {
-        "start": 48.71521,
+        "start": 48.68975,
         "duration": 0.95,
         "text": "Hng!"
       },
       {
-        "start": 49.88521,
-        "duration": 0.62442,
+        "start": 49.85975,
+        "duration": 0.55112,
         "text": "Ow!"
       },
       {
-        "start": 50.72962,
-        "duration": 0.60892,
+        "start": 50.63088,
+        "duration": 0.52879,
         "text": "Ugh!"
       },
       {
-        "start": 51.55854,
-        "duration": 0.64487,
+        "start": 51.37967,
+        "duration": 0.5815,
         "text": "Hah!"
       },
       {
-        "start": 52.42342,
-        "duration": 0.60629,
+        "start": 52.18117,
+        "duration": 0.5375,
         "text": "Oof!"
       },
       {
-        "start": 53.24971,
-        "duration": 0.69454,
+        "start": 52.93867,
+        "duration": 0.62833,
         "text": "Argh!"
       }
     ],
     "kill": [
       {
-        "start": 54.16425,
-        "duration": 1.85246,
+        "start": 53.787,
+        "duration": 1.78079,
         "text": "One less interruption."
       },
       {
-        "start": 56.23671,
-        "duration": 1.96571,
+        "start": 55.78779,
+        "duration": 1.89179,
         "text": "The approach is clear."
       },
       {
-        "start": 58.42242,
-        "duration": 2.02913,
+        "start": 57.89958,
+        "duration": 1.9525,
         "text": "That unit is offline."
       },
       {
-        "start": 60.67154,
-        "duration": 1.46988,
+        "start": 60.07208,
+        "duration": 1.41604,
         "text": "Threat removed."
       },
       {
-        "start": 62.36142,
-        "duration": 1.60521,
+        "start": 61.70813,
+        "duration": 1.54071,
         "text": "Continue moving."
       },
       {
-        "start": 64.18663,
-        "duration": 1.84271,
+        "start": 63.46883,
+        "duration": 1.77333,
         "text": "The line is holding."
       },
       {
-        "start": 66.24933,
-        "duration": 2.22525,
+        "start": 65.46217,
+        "duration": 2.14425,
         "text": "That should improve our chances."
       },
       {
-        "start": 68.69458,
-        "duration": 1.78058,
+        "start": 67.82642,
+        "duration": 1.71033,
         "text": "A precise solution."
       },
       {
-        "start": 70.69517,
-        "duration": 1.75983,
+        "start": 69.75675,
+        "duration": 1.695,
         "text": "Watch the other approach."
       },
       {
-        "start": 72.675,
-        "duration": 1.39938,
+        "start": 71.67175,
+        "duration": 1.34192,
         "text": "You may advance."
       }
     ],
     "mission": [
       {
-        "start": 74.29438,
-        "duration": 4.03692,
+        "start": 73.23367,
+        "duration": 4.17488,
         "text": "A broken system can still contain useful information."
       },
       {
-        "start": 78.55129,
-        "duration": 4.18192,
+        "start": 77.62854,
+        "duration": 4.32754,
         "text": "The emergency circuit should be independent of the main grid."
       },
       {
-        "start": 82.95321,
-        "duration": 3.44858,
+        "start": 82.17608,
+        "duration": 3.56913,
         "text": "I would prefer to inspect the wiring before we touch it."
       },
       {
-        "start": 86.62179,
-        "duration": 4.22458,
+        "start": 85.96521,
+        "duration": 4.37775,
         "text": "Do not confuse an illuminated panel with a working machine."
       },
       {
-        "start": 91.06637,
-        "duration": 4.411,
+        "start": 90.56296,
+        "duration": 4.56787,
         "text": "A short circuit is generally easier to prevent than to repair."
       },
       {
-        "start": 95.69737,
-        "duration": 4.19292,
+        "start": 95.35083,
+        "duration": 4.33971,
         "text": "The direction of the conduit tells us where the power should go."
       },
       {
-        "start": 100.11029,
-        "duration": 4.78379,
+        "start": 99.91054,
+        "duration": 4.94879,
         "text": "There is usually a manual release. Finding it is the difficulty."
       },
       {
-        "start": 105.11408,
-        "duration": 3.89317,
+        "start": 105.07933,
+        "duration": 4.02954,
         "text": "These components were not designed to operate in this weather."
       },
       {
-        "start": 109.22725,
-        "duration": 3.73725,
+        "start": 109.32887,
+        "duration": 3.86521,
         "text": "I have accounted for the obvious faults. There may be others."
       },
       {
-        "start": 113.1845,
-        "duration": 3.78963,
+        "start": 113.41408,
+        "duration": 3.92579,
         "text": "Please avoid shooting the equipment we are trying to restore."
       },
       {
-        "start": 117.19412,
-        "duration": 3.86279,
+        "start": 117.55988,
+        "duration": 3.993,
         "text": "The probe can handle a connection if we give it a clear path."
       },
       {
-        "start": 121.27692,
-        "duration": 4.17221,
+        "start": 121.77287,
+        "duration": 4.32212,
         "text": "An improvised repair still requires the correct polarity."
       },
       {
-        "start": 125.66912,
-        "duration": 3.05375,
+        "start": 126.315,
+        "duration": 3.15796,
         "text": "I believe the next junction is just ahead."
       },
       {
-        "start": 128.94287,
-        "duration": 4.23433,
+        "start": 129.69296,
+        "duration": 4.38146,
         "text": "A stable power supply would make this considerably simpler."
       },
       {
-        "start": 133.39721,
-        "duration": 4.02721,
+        "start": 134.29442,
+        "duration": 4.16862,
         "text": "We should preserve the diagnostic records for the next crew."
       }
     ]
+  },
+  "direction": {
+    "style": "dry",
+    "version": 3
   }
 }

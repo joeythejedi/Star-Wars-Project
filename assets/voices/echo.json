@@ -1,289 +1,293 @@
 {
-  "signature": "698c34be057439e3af32d4c4ab9220adf31b52ff6a9c5d697fc661beef111bf1",
+  "signature": "2d923247ed169e5013d146f55c1a7b74b462d8c2017167892753e0c809b07d27",
   "speaker": "echo",
-  "duration": 98.46625,
+  "duration": 92.96712,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.00208,
+        "duration": 1.87717,
         "text": "I will find us a way through."
       },
       {
-        "start": 2.22208,
-        "duration": 2.11342,
+        "start": 2.09717,
+        "duration": 1.98567,
         "text": "Check your signals. We are moving."
       }
     ],
     "win": [
       {
-        "start": 4.5555,
-        "duration": 1.89071,
+        "start": 4.30283,
+        "duration": 1.81146,
         "text": "The plan held together."
       },
       {
-        "start": 6.66621,
-        "duration": 2.15462,
+        "start": 6.33429,
+        "duration": 2.05583,
         "text": "All systems accounted for."
       }
     ],
     "fail": [
       {
-        "start": 9.04083,
-        "duration": 1.68388,
+        "start": 8.61013,
+        "duration": 1.63496,
         "text": "We need another route."
       },
       {
-        "start": 10.94471,
-        "duration": 2.21033,
+        "start": 10.46508,
+        "duration": 2.14838,
         "text": "Break contact. I will cover."
       }
     ],
     "energy": [
       {
-        "start": 13.37504,
-        "duration": 2.09004,
+        "start": 12.83346,
+        "duration": 1.99025,
         "text": "The interface needs power."
       },
       {
-        "start": 15.68508,
-        "duration": 1.72513,
+        "start": 15.04371,
+        "duration": 1.63954,
         "text": "I am running low."
       }
     ],
     "ship": [
       {
-        "start": 17.63021,
-        "duration": 1.83646,
+        "start": 16.90325,
+        "duration": 1.78371,
         "text": "Good to be back aboard."
       },
       {
-        "start": 19.68667,
-        "duration": 2.11204,
+        "start": 18.90696,
+        "duration": 2.05063,
         "text": "I will check the ship systems."
       }
     ],
     "objective": [
       {
-        "start": 22.01871,
-        "duration": 1.80412,
+        "start": 21.17758,
+        "duration": 1.65475,
         "text": "Connection secured."
       },
       {
-        "start": 24.04283,
-        "duration": 1.96842,
+        "start": 23.05233,
+        "duration": 1.80983,
         "text": "That system is handled."
       }
     ],
     "ability": [
       {
-        "start": 26.23125,
-        "duration": 1.7045,
+        "start": 25.08217,
+        "duration": 1.53746,
         "text": "Bad Batch, on me!"
       },
       {
-        "start": 28.15575,
-        "duration": 1.95946,
+        "start": 26.83963,
+        "duration": 1.77492,
         "text": "Brothers, covering fire!"
       }
     ],
     "attack": [
       {
-        "start": 30.33521,
-        "duration": 1.29829,
+        "start": 28.83454,
+        "duration": 1.12579,
         "text": "Engaging!"
       },
       {
-        "start": 31.8535,
-        "duration": 0.89967,
+        "start": 30.18033,
+        "duration": 0.76833,
         "text": "There!"
       },
       {
-        "start": 32.97317,
-        "duration": 0.95533,
+        "start": 31.16867,
+        "duration": 0.81733,
         "text": "Now!"
       }
     ],
     "kill": [
       {
-        "start": 34.1485,
-        "duration": 1.71475,
+        "start": 32.206,
+        "duration": 1.53729,
         "text": "Target disconnected."
       },
       {
-        "start": 36.08325,
-        "duration": 1.58279,
+        "start": 33.96329,
+        "duration": 1.42646,
         "text": "One less problem."
       },
       {
-        "start": 37.88604,
-        "duration": 1.18692,
+        "start": 35.60975,
+        "duration": 1.07042,
         "text": "That worked."
       },
       {
-        "start": 39.29296,
-        "duration": 1.32925,
+        "start": 36.90017,
+        "duration": 1.19346,
         "text": "Confirmed."
       },
       {
-        "start": 40.84221,
-        "duration": 1.50517,
+        "start": 38.31363,
+        "duration": 1.34871,
         "text": "Enemy down."
       },
       {
-        "start": 42.56737,
-        "duration": 1.12237,
+        "start": 39.88233,
+        "duration": 1.00858,
         "text": "Good hit."
       },
       {
-        "start": 43.90975,
-        "duration": 1.13404,
+        "start": 41.11092,
+        "duration": 1.01617,
         "text": "Got one."
       },
       {
-        "start": 45.26379,
-        "duration": 1.84813,
+        "start": 42.34708,
+        "duration": 1.65888,
         "text": "Hostile neutralised."
       },
       {
-        "start": 47.33192,
-        "duration": 1.62546,
+        "start": 44.22596,
+        "duration": 1.46275,
         "text": "One less hostile."
       },
       {
-        "start": 49.17737,
-        "duration": 1.34088,
+        "start": 45.90871,
+        "duration": 1.20592,
         "text": "Keep pushing."
       }
     ],
     "mission": [
       {
-        "start": 50.73825,
-        "duration": 2.12375,
+        "start": 47.33463,
+        "duration": 2.045,
         "text": "Every system has a way in."
       },
       {
-        "start": 53.082,
-        "duration": 2.11342,
+        "start": 49.59963,
+        "duration": 2.033,
         "text": "Keep an eye on the machinery."
       },
       {
-        "start": 55.41542,
-        "duration": 2.01375,
+        "start": 51.85263,
+        "duration": 1.93921,
         "text": "I have seen worse wiring."
       },
       {
-        "start": 57.64917,
-        "duration": 2.25708,
+        "start": 54.01183,
+        "duration": 2.17033,
         "text": "We are more than our serial numbers."
       },
       {
-        "start": 60.12625,
-        "duration": 1.90242,
+        "start": 56.40217,
+        "duration": 1.8295,
         "text": "No one gets written off."
       },
       {
-        "start": 62.24867,
-        "duration": 3.266,
+        "start": 58.45167,
+        "duration": 3.15096,
         "text": "I like knowing how a system fails before it fails us."
       },
       {
-        "start": 65.73467,
-        "duration": 3.27767,
+        "start": 61.82263,
+        "duration": 3.15342,
         "text": "There is usually a service route the designers forgot."
       },
       {
-        "start": 69.23233,
-        "duration": 3.54158,
+        "start": 65.19604,
+        "duration": 3.41654,
         "text": "A useful soldier asks the question everyone else skipped."
       },
       {
-        "start": 72.99392,
-        "duration": 2.95946,
+        "start": 68.83258,
+        "duration": 2.84529,
         "text": "I keep the details because the squad needs them."
       },
       {
-        "start": 76.17337,
-        "duration": 3.23371,
+        "start": 71.89787,
+        "duration": 3.1145,
         "text": "Even a locked system has to communicate with something."
       },
       {
-        "start": 79.62708,
-        "duration": 1.31888,
+        "start": 75.23238,
+        "duration": 1.26679,
         "text": "Comms check."
       },
       {
-        "start": 81.16596,
-        "duration": 1.71475,
+        "start": 76.71917,
+        "duration": 1.64688,
         "text": "Check the next corner."
       },
       {
-        "start": 83.10071,
-        "duration": 1.79383,
+        "start": 78.58604,
+        "duration": 1.72113,
         "text": "We keep moving together."
       },
       {
-        "start": 85.11454,
-        "duration": 2.08862,
+        "start": 80.52717,
+        "duration": 2.00842,
         "text": "Save your shots for a target."
       },
       {
-        "start": 87.42317,
-        "duration": 2.01238,
+        "start": 82.75558,
+        "duration": 1.93525,
         "text": "Stay ready for contact."
       }
     ],
     "hurt": [
       {
-        "start": 89.65554,
-        "duration": 0.54737,
+        "start": 84.91083,
+        "duration": 0.47742,
         "text": "Ah!"
       },
       {
-        "start": 90.42292,
-        "duration": 0.61738,
+        "start": 85.60825,
+        "duration": 0.5485,
         "text": "Ugh!"
       },
       {
-        "start": 91.26029,
-        "duration": 0.56521,
+        "start": 86.37675,
+        "duration": 0.50225,
         "text": "Hah!"
       },
       {
-        "start": 92.0455,
-        "duration": 0.6365,
+        "start": 87.099,
+        "duration": 0.53021,
         "text": "Oof!"
       },
       {
-        "start": 92.902,
-        "duration": 0.95,
+        "start": 87.84921,
+        "duration": 0.85904,
         "text": "Ngh!"
       },
       {
-        "start": 94.072,
-        "duration": 0.64179,
+        "start": 88.92825,
+        "duration": 0.56663,
         "text": "Argh!"
       },
       {
-        "start": 94.93379,
-        "duration": 0.49929,
+        "start": 89.71488,
+        "duration": 0.44096,
         "text": "Uh!"
       },
       {
-        "start": 95.65308,
+        "start": 90.37583,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 96.82308,
-        "duration": 0.588,
+        "start": 91.54583,
+        "duration": 0.43921,
         "text": "Gah!"
       },
       {
-        "start": 97.63108,
-        "duration": 0.61517,
+        "start": 92.20504,
+        "duration": 0.54208,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "brisk",
+    "version": 3
   }
 }

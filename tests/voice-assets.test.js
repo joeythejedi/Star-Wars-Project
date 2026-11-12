@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { voiceContent } from '../voice-content.js';
+import { voiceManifestURL } from '../voice-audio.js';
 const root = path.resolve(import.meta.dirname, '..');
 test('every shipped voice line has matching text, a finite in-bounds audio cue and a real MP3 asset', () => {
   const script = JSON.parse(fs.readFileSync(path.join(root, 'tools/voice-script.json')));
@@ -84,8 +85,11 @@ test('upgraded alien sprites retain non-English captions and short reactions wit
   for (const id of ['embo', 'poggle', 'tarfful', 'enemy-geonosian', 'civilian-alien']) {
     const profile = voiceContent[id];
     const data = JSON.parse(fs.readFileSync(path.join(root, 'assets/voices', id + '.json')));
-    assert.equal(profile.performance, 'alien-v1');
-    assert.deepEqual(data.performance, { style: 'alien-v1', version: 1 });
+    assert.equal(profile.performance, id === 'embo' ? 'alien-v2' : 'alien-v1');
+    assert.deepEqual(data.performance, {
+      style: profile.performance,
+      version: id === 'embo' ? 2 : 1,
+    });
     assert(
       Object.values(profile.lines)
         .flat()
@@ -111,4 +115,38 @@ test('spoken hero hurt pools contain ten brief exertions rather than dialogue se
     }
   }
   assert.equal(revised, 45);
+});
+
+test('every spoken hero ships its explicit direction revision and native aliens never fall back to English stock speech', () => {
+  const styles = new Set(['measured', 'warm', 'brisk', 'command', 'menacing', 'dry', 'lively']);
+  let directed = 0;
+  for (const [id, profile] of Object.entries(voiceContent)) {
+    if (!profile.lines.arrival) continue;
+    const bank = JSON.parse(fs.readFileSync(path.join(root, 'assets/voices', id + '.json')));
+    if (profile.mode === 'speech') {
+      assert(styles.has(profile.direction), id);
+      assert.deepEqual(bank.direction, { style: profile.direction, version: 3 }, id);
+      directed++;
+    } else {
+      assert(['alien-v1', 'alien-v2'].includes(profile.performance));
+      assert(
+        Object.values(profile.lines)
+          .flat()
+          .every((line) => line.startsWith('['))
+      );
+    }
+  }
+  assert.equal(directed, 45);
+});
+
+test('voice manifest cache identity changes with dialogue, voice assignment and delivery profile', () => {
+  const profile = voiceContent.rex;
+  const first = voiceManifestURL('rex', profile);
+  assert.equal(first, voiceManifestURL('rex', structuredClone(profile)));
+  assert.match(first, /^assets\/voices\/rex\.json\?v=delivery3-/);
+  assert.notEqual(first, voiceManifestURL('rex', { ...profile, direction: 'measured' }));
+  assert.notEqual(first, voiceManifestURL('rex', { ...profile, pitch: 0.8 }));
+  const edited = structuredClone(profile);
+  edited.lines.arrival[0] += ' Move.';
+  assert.notEqual(first, voiceManifestURL('rex', edited));
 });

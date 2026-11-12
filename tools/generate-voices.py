@@ -10,6 +10,7 @@ import soundfile as sf
 from scipy.signal import butter, sosfilt
 import alien_performances
 import world_performances
+import voice_direction
 ROOT = Path(__file__).resolve().parents[1]
 BAKE_VERSION = 2
 
@@ -30,7 +31,8 @@ def build(item, model_dir, cache_dir):
     ident, profile = item
     out = ROOT / 'assets/voices'
     spec = {'bakeVersion':BAKE_VERSION,'profile':profile}
-    if profile.get('performance'): spec['alienVersion'] = alien_performances.VERSION
+    if profile.get('performance'): spec['alienVersion'] = 2 if profile.get('performance') == 'alien-v2' else alien_performances.VERSION
+    if profile.get('direction'): spec['directionVersion'] = voice_direction.VERSION
     if profile.get('performance') == 'world-v1': spec['worldVersion'] = world_performances.VERSION
     signature = hashlib.sha256(json.dumps(spec, sort_keys=True).encode()).hexdigest()
     meta_path = out / (ident + '.json')
@@ -39,12 +41,12 @@ def build(item, model_dir, cache_dir):
         if old.get('signature') == signature:
             return ident, 'cached'
     sr = 24000
-    def speech(text, voice):
-        key = hashlib.sha256((voice+'|'+text).encode()).hexdigest()
+    def speech(text, voice, speed=.98):
+        key = hashlib.sha256((voice+'|'+text+('' if speed == .98 else '|speed:'+str(speed))).encode()).hexdigest()
         cached = Path(cache_dir)/(key+'.wav')
         if cached.exists():
             return sf.read(cached)[0]
-        sample,_ = get_kokoro(model_dir).create(text,voice=voice,speed=.98,lang='en-gb' if voice.startswith('b') else 'en-us')
+        sample,_ = get_kokoro(model_dir).create(text,voice=voice,speed=speed,lang='en-gb' if voice.startswith('b') else 'en-us')
         tmp = cached.with_suffix('.'+str(os.getpid())+'.wav')
         sf.write(tmp,sample,sr,subtype='PCM_16');tmp.replace(cached)
         return sample
@@ -59,7 +61,7 @@ def build(item, model_dir, cache_dir):
             nonverbal = mode in ('growl','insect','alien','grazer','small','bird') or text.startswith('[')
             if profile.get('performance') == 'world-v1':
                 sample = world_performances.render(ident,event,index,rng,sr)
-            elif profile.get('performance') == 'alien-v1':
+            elif profile.get('performance') in ('alien-v1', 'alien-v2'):
                 sample = alien_performances.render(ident,event,index,rng,sr,speech)
             elif nonverbal:
                 # Original non-speech calls, not English TTS reading translated subtitles.
@@ -75,14 +77,9 @@ def build(item, model_dir, cache_dir):
                 sample += rng.standard_normal(len(t))*(.10 if vocal_mode in ('growl','grazer','breath') else .025)
                 sample *= env*(.7+.3*np.sin(t*(55 if mode=='insect' else 20)))
             else:
-                key = hashlib.sha256((profile['voice']+'|'+text).encode()).hexdigest()
-                cached = Path(cache_dir)/(key+'.wav')
-                if cached.exists():
-                    sample,_ = sf.read(cached)
-                else:
-                    sample,_ = get_kokoro(model_dir).create(text,voice=profile['voice'],speed=.98,lang='en-gb' if profile['voice'].startswith('b') else 'en-us')
-                    tmp = cached.with_suffix('.'+str(os.getpid())+'.wav')
-                    sf.write(tmp,sample,sr,subtype='PCM_16');tmp.replace(cached)
+                direction = profile.get('direction')
+                sample = speech(voice_direction.spoken_text(text) if direction else text, profile['voice'])
+                if direction: sample = voice_direction.stretch(sample, voice_direction.speed(direction, event), sr)
                 # Fixed stock-voice pitch variation creates identities without cloning actors.
                 pitch = profile['pitch']
                 sample = np.interp(np.arange(0,len(sample),pitch),np.arange(len(sample)),sample)
@@ -92,6 +89,8 @@ def build(item, model_dir, cache_dir):
                     t=np.arange(len(sample))/sr;sample*=.78+.22*np.sin(2*np.pi*42*t)
                 if ident in ('savage','bossk','grievous','vader','krell'):
                     sample=np.tanh(sample*1.5)/1.5
+            if profile.get('direction'):
+                sample = voice_direction.shape(sample, ident, event, sr, rng)
             if event == 'hurt' and profile.get('shortHurt'):
                 # Trim TTS padding and keep exertions brief; do not clip the ends of words.
                 audible = np.flatnonzero(np.abs(sample) > .008)
@@ -101,7 +100,7 @@ def build(item, model_dir, cache_dir):
             assert np.isfinite(sample).all() and np.max(np.abs(sample))>.001,(ident,event,index)
             # Short fades avoid clicks; amplitude normalisation avoids clipping, not huge level jumps.
             fade=min(240,len(sample)//8);sample[:fade]*=np.linspace(0,1,fade);sample[-fade:]*=np.linspace(1,0,fade)
-            peak=np.max(np.abs(sample));sample=sample*min(2.5,.80/peak)
+            peak=np.max(np.abs(sample));sample=sample*min(2.5,(voice_direction.phrase_gain(event) if profile.get('direction') else .80)/peak)
             duration=len(sample)/sr
             cues[event].append({'start':round(cursor/sr,5),'duration':round(duration,5),'text':text})
             parts.extend([sample,np.zeros(int(sr*.22))]);cursor+=len(sample)+int(sr*.22)
@@ -111,7 +110,8 @@ def build(item, model_dir, cache_dir):
         subprocess.run(['ffmpeg','-y','-v','error','-i',wav.name,'-c:a','libmp3lame','-b:a','64k',str(mp3)],check=True)
         mp3.replace(out/(ident+'.mp3'))
     meta = {'signature':signature,'speaker':ident,'duration':round(cursor/sr,5),'cues':cues}
-    if profile.get('performance'): meta['performance'] = {'style':profile['performance'],'version':alien_performances.VERSION}
+    if profile.get('performance'): meta['performance'] = {'style':profile['performance'],'version':2 if profile['performance']=='alien-v2' else alien_performances.VERSION}
+    if profile.get('direction'): meta['direction'] = {'style':profile['direction'],'version':voice_direction.VERSION}
     meta_path.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
     return ident, round(cursor/sr,1)
 

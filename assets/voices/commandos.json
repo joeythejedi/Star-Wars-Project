@@ -1,289 +1,293 @@
 {
-  "signature": "817d2b8e00a6c93098c31bf58bc4873230f828eee004654c3766d20fa413a3fd",
+  "signature": "0cd19575a61749fc46b1f88d24c040b8f580595724e01eb54d756bd447878878",
   "speaker": "commandos",
-  "duration": 100.01958,
+  "duration": 97.31446,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.83646,
+        "duration": 1.79083,
         "text": "Delta, form up."
       },
       {
-        "start": 2.05646,
-        "duration": 2.4275,
+        "start": 2.01083,
+        "duration": 2.37217,
         "text": "Squad, weapons ready."
       }
     ],
     "win": [
       {
-        "start": 4.70396,
+        "start": 4.603,
         "duration": 2.43025,
         "text": "Delta, mission complete."
       },
       {
-        "start": 7.35421,
+        "start": 7.25325,
         "duration": 2.56221,
         "text": "All four accounted for."
       }
     ],
     "fail": [
       {
-        "start": 10.13642,
-        "duration": 1.25192,
+        "start": 10.03546,
+        "duration": 1.26004,
         "text": "Fall back."
       },
       {
-        "start": 11.60833,
-        "duration": 2.02408,
+        "start": 11.5155,
+        "duration": 2.04113,
         "text": "We need another approach."
       }
     ],
     "energy": [
       {
-        "start": 13.85242,
-        "duration": 1.13329,
+        "start": 13.77662,
+        "duration": 1.11029,
         "text": "Not yet."
       },
       {
-        "start": 15.20571,
-        "duration": 1.57392,
+        "start": 15.10692,
+        "duration": 1.55758,
         "text": "Give me a moment."
       }
     ],
     "ship": [
       {
-        "start": 16.99963,
-        "duration": 1.39658,
+        "start": 16.8845,
+        "duration": 1.40304,
         "text": "Back aboard."
       },
       {
-        "start": 18.61621,
-        "duration": 2.47425,
+        "start": 18.50754,
+        "duration": 2.50383,
         "text": "Ready for the next mission."
       }
     ],
     "objective": [
       {
-        "start": 21.31046,
-        "duration": 1.44058,
+        "start": 21.23137,
+        "duration": 1.369,
         "text": "That is done."
       },
       {
-        "start": 22.97104,
-        "duration": 1.35396,
+        "start": 22.82037,
+        "duration": 1.284,
         "text": "Keep moving."
       }
     ],
     "ability": [
       {
-        "start": 24.545,
-        "duration": 2.00208,
+        "start": 24.32437,
+        "duration": 1.88121,
         "text": "Delta, get back up."
       },
       {
-        "start": 26.76708,
-        "duration": 2.12717,
+        "start": 26.42558,
+        "duration": 1.99583,
         "text": "On your feet, brothers."
       }
     ],
     "attack": [
       {
-        "start": 29.11425,
-        "duration": 0.95296,
+        "start": 28.64142,
+        "duration": 0.83962,
         "text": "Now!"
       },
       {
-        "start": 30.28721,
-        "duration": 0.98904,
+        "start": 29.70104,
+        "duration": 0.87321,
         "text": "Move!"
       },
       {
-        "start": 31.49625,
-        "duration": 1.15912,
+        "start": 30.79425,
+        "duration": 1.02858,
         "text": "Take this!"
       }
     ],
     "hurt": [
       {
-        "start": 32.87537,
-        "duration": 0.47963,
+        "start": 32.04283,
+        "duration": 0.39354,
         "text": "Ah!"
       },
       {
-        "start": 33.575,
-        "duration": 0.53521,
+        "start": 32.65637,
+        "duration": 0.44596,
         "text": "Ugh!"
       },
       {
-        "start": 34.33021,
-        "duration": 0.48688,
+        "start": 33.32233,
+        "duration": 0.38092,
         "text": "Hah!"
       },
       {
-        "start": 35.03708,
-        "duration": 0.56237,
+        "start": 33.92325,
+        "duration": 0.49288,
         "text": "Oof!"
       },
       {
-        "start": 35.81946,
-        "duration": 0.95,
+        "start": 34.63612,
+        "duration": 0.75529,
         "text": "Ngh!"
       },
       {
-        "start": 36.98946,
-        "duration": 0.60542,
+        "start": 35.61142,
+        "duration": 0.50671,
         "text": "Argh!"
       },
       {
-        "start": 37.81488,
-        "duration": 0.43962,
+        "start": 36.33812,
+        "duration": 0.3955,
         "text": "Uh!"
       },
       {
-        "start": 38.4745,
-        "duration": 0.95,
+        "start": 36.95363,
+        "duration": 0.85925,
         "text": "Hmph!"
       },
       {
-        "start": 39.6445,
-        "duration": 0.58217,
+        "start": 38.03287,
+        "duration": 0.44858,
         "text": "Gah!"
       },
       {
-        "start": 40.44667,
-        "duration": 0.48488,
+        "start": 38.70146,
+        "duration": 0.37571,
         "text": "Huh!"
       }
     ],
     "kill": [
       {
-        "start": 41.15154,
-        "duration": 1.38767,
+        "start": 39.29717,
+        "duration": 1.29483,
         "text": "Target down."
       },
       {
-        "start": 42.75921,
-        "duration": 1.13329,
+        "start": 40.812,
+        "duration": 1.05271,
         "text": "One less."
       },
       {
-        "start": 44.1125,
-        "duration": 0.95296,
+        "start": 42.08471,
+        "duration": 0.87738,
         "text": "Clear."
       },
       {
-        "start": 45.28546,
-        "duration": 1.15912,
+        "start": 43.18208,
+        "duration": 1.07483,
         "text": "Got you."
       },
       {
-        "start": 46.66458,
-        "duration": 1.52854,
+        "start": 44.47692,
+        "duration": 1.42892,
         "text": "That is settled."
       },
       {
-        "start": 48.41313,
-        "duration": 1.35396,
+        "start": 46.12583,
+        "duration": 1.26058,
         "text": "Keep moving."
       },
       {
-        "start": 49.98708,
-        "duration": 1.31888,
+        "start": 47.60642,
+        "duration": 1.22558,
         "text": "Stay down."
       },
       {
-        "start": 51.52596,
-        "duration": 1.36429,
+        "start": 49.052,
+        "duration": 1.27412,
         "text": "Next target."
       },
       {
-        "start": 53.11025,
-        "duration": 1.58279,
+        "start": 50.54613,
+        "duration": 1.47342,
         "text": "Threat removed."
       },
       {
-        "start": 54.91304,
-        "duration": 1.46121,
+        "start": 52.23954,
+        "duration": 1.35742,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 56.59425,
-        "duration": 2.17804,
+        "start": 53.81696,
+        "duration": 2.18108,
         "text": "Fixer, check our flank."
       },
       {
-        "start": 58.99229,
-        "duration": 2.69692,
+        "start": 56.21804,
+        "duration": 2.70354,
         "text": "Scorch, save it for the enemy."
       },
       {
-        "start": 61.90921,
-        "duration": 2.68867,
+        "start": 59.14158,
+        "duration": 2.69783,
         "text": "Sev, keep your eyes open."
       },
       {
-        "start": 64.81788,
-        "duration": 2.055,
+        "start": 62.05942,
+        "duration": 2.05021,
         "text": "Stay together, Delta."
       },
       {
-        "start": 67.09288,
-        "duration": 2.66188,
+        "start": 64.32962,
+        "duration": 2.66562,
         "text": "Nobody gets left behind."
       },
       {
-        "start": 69.97475,
-        "duration": 3.02546,
+        "start": 67.21525,
+        "duration": 3.03371,
         "text": "Fixer, watch that control panel."
       },
       {
-        "start": 73.22021,
-        "duration": 3.07975,
+        "start": 70.46896,
+        "duration": 3.08942,
         "text": "Scorch, we need that doorway intact."
       },
       {
-        "start": 76.51996,
-        "duration": 2.68388,
+        "start": 73.77837,
+        "duration": 2.68833,
         "text": "Sev, take the far approach."
       },
       {
-        "start": 79.42383,
-        "duration": 2.8715,
+        "start": 76.68671,
+        "duration": 2.87875,
         "text": "Delta stays together through this."
       },
       {
-        "start": 82.51533,
-        "duration": 2.02133,
+        "start": 79.78546,
+        "duration": 2.01783,
         "text": "Boss has the lead."
       },
       {
-        "start": 84.75667,
-        "duration": 2.47425,
+        "start": 82.02329,
+        "duration": 2.47754,
         "text": "One burst. All weapons."
       },
       {
-        "start": 87.45092,
-        "duration": 3.25429,
+        "start": 84.72083,
+        "duration": 3.26421,
         "text": "We recover our brothers before extraction."
       },
       {
-        "start": 90.92521,
-        "duration": 2.71617,
+        "start": 88.20504,
+        "duration": 2.72217,
         "text": "Keep those armour seals checked."
       },
       {
-        "start": 93.86137,
-        "duration": 2.94779,
+        "start": 91.14721,
+        "duration": 2.95096,
         "text": "Our next move needs all four of us."
       },
       {
-        "start": 97.02917,
-        "duration": 2.77042,
+        "start": 94.31817,
+        "duration": 2.77629,
         "text": "We were trained for worse than this."
       }
     ]
+  },
+  "direction": {
+    "style": "command",
+    "version": 3
   }
 }

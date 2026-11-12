@@ -1,289 +1,293 @@
 {
-  "signature": "81d413f9add3c9d51db7928effed047f48dca02f183f8bfdb21f8a65ba82ca32",
+  "signature": "0e925782ed2065e5853d0b95f5edbb7086a1bac911fc44dbea4d7637f842f183",
   "speaker": "rex",
-  "duration": 98.42854,
+  "duration": 96.33479,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.0,
+        "duration": 1.96183,
         "text": "Five-oh-first, move out."
       },
       {
-        "start": 2.22,
-        "duration": 2.71533,
+        "start": 2.18183,
+        "duration": 2.67029,
         "text": "Keep it tight. We have a job to do."
       }
     ],
     "win": [
       {
-        "start": 5.15533,
+        "start": 5.07212,
         "duration": 1.59467,
         "text": "Good work, brothers."
       },
       {
-        "start": 6.97,
+        "start": 6.88679,
         "duration": 2.84733,
         "text": "Mission complete. Everyone sound off."
       }
     ],
     "fail": [
       {
-        "start": 10.03733,
-        "duration": 2.112,
+        "start": 9.95412,
+        "duration": 2.13425,
         "text": "Fall back and cover the wounded."
       },
       {
-        "start": 12.36933,
-        "duration": 2.29067,
+        "start": 12.30837,
+        "duration": 2.31658,
         "text": "We regroup. We do not quit."
       }
     ],
     "energy": [
       {
-        "start": 14.88,
-        "duration": 1.728,
+        "start": 14.84496,
+        "duration": 1.71408,
         "text": "I need a recharge."
       },
       {
-        "start": 16.828,
-        "duration": 1.96267,
+        "start": 16.77904,
+        "duration": 1.953,
         "text": "Equipment is not ready."
       }
     ],
     "ship": [
       {
-        "start": 19.01067,
-        "duration": 1.55333,
+        "start": 18.95204,
+        "duration": 1.56763,
         "text": "Home in one piece."
       },
       {
-        "start": 20.784,
-        "duration": 1.94133,
+        "start": 20.73967,
+        "duration": 1.96296,
         "text": "Let us get everyone checked."
       }
     ],
     "objective": [
       {
-        "start": 22.94533,
-        "duration": 1.64267,
+        "start": 22.92263,
+        "duration": 1.56838,
         "text": "Objective secured."
       },
       {
-        "start": 24.808,
-        "duration": 1.89867,
+        "start": 24.711,
+        "duration": 1.82225,
         "text": "That is one for the report."
       }
     ],
     "ability": [
       {
-        "start": 26.92667,
-        "duration": 1.28,
+        "start": 26.75325,
+        "duration": 1.2135,
         "text": "Grenade out!"
       },
       {
-        "start": 28.42667,
-        "duration": 1.344,
+        "start": 28.18675,
+        "duration": 1.27583,
         "text": "Clear the blast!"
       }
     ],
     "attack": [
       {
-        "start": 29.99067,
-        "duration": 1.15929,
+        "start": 29.68258,
+        "duration": 1.0495,
         "text": "Contact!"
       },
       {
-        "start": 31.36996,
-        "duration": 1.23596,
+        "start": 30.95208,
+        "duration": 1.12133,
         "text": "Engaging!"
       },
       {
-        "start": 32.82592,
-        "duration": 1.17333,
+        "start": 32.29342,
+        "duration": 1.05517,
         "text": "Keep moving!"
       }
     ],
     "kill": [
       {
-        "start": 34.21925,
-        "duration": 1.09667,
+        "start": 33.56858,
+        "duration": 1.03729,
         "text": "Got one."
       },
       {
-        "start": 35.53592,
-        "duration": 1.28,
+        "start": 34.82588,
+        "duration": 1.21079,
         "text": "Target down."
       },
       {
-        "start": 37.03592,
-        "duration": 1.536,
+        "start": 36.25667,
+        "duration": 1.44063,
         "text": "That lane is clear."
       },
       {
-        "start": 38.79192,
-        "duration": 1.10667,
+        "start": 37.91729,
+        "duration": 1.04496,
         "text": "Confirmed."
       },
       {
-        "start": 40.11858,
-        "duration": 1.36533,
+        "start": 39.18225,
+        "duration": 1.28871,
         "text": "Enemy down."
       },
       {
-        "start": 41.70392,
-        "duration": 1.07396,
+        "start": 40.69096,
+        "duration": 1.01654,
         "text": "Good hit."
       },
       {
-        "start": 42.99788,
-        "duration": 1.41667,
+        "start": 41.9275,
+        "duration": 1.33754,
         "text": "That is dealt with."
       },
       {
-        "start": 44.63454,
-        "duration": 1.792,
+        "start": 43.48504,
+        "duration": 1.68933,
         "text": "Hostile neutralised."
       },
       {
-        "start": 46.64654,
-        "duration": 1.51467,
+        "start": 45.39437,
+        "duration": 1.42592,
         "text": "One less hostile."
       },
       {
-        "start": 48.38121,
-        "duration": 1.18063,
+        "start": 47.04029,
+        "duration": 1.11154,
         "text": "Keep pushing."
       }
     ],
     "mission": [
       {
-        "start": 49.78183,
-        "duration": 2.176,
+        "start": 48.37183,
+        "duration": 2.18063,
         "text": "Experience keeps you alive."
       },
       {
-        "start": 52.17783,
-        "duration": 2.96862,
+        "start": 50.77246,
+        "duration": 2.97237,
         "text": "A good soldier watches their brother's back."
       },
       {
-        "start": 55.36646,
-        "duration": 2.24,
+        "start": 53.96483,
+        "duration": 2.247,
         "text": "Check your ammo before you need it."
       },
       {
-        "start": 57.82646,
-        "duration": 1.87733,
+        "start": 56.43183,
+        "duration": 1.87683,
         "text": "We are not just numbers."
       },
       {
-        "start": 59.92379,
-        "duration": 2.492,
+        "start": 58.52867,
+        "duration": 2.49662,
         "text": "Keep your eyes open. All of them."
       },
       {
-        "start": 62.63579,
-        "duration": 2.77663,
+        "start": 61.24529,
+        "duration": 2.78075,
         "text": "A brother is more than the armour he wears."
       },
       {
-        "start": 65.63242,
-        "duration": 2.816,
+        "start": 64.24604,
+        "duration": 2.81975,
         "text": "I know what it costs when an order is wrong."
       },
       {
-        "start": 68.66842,
-        "duration": 3.75467,
+        "start": 67.28579,
+        "duration": 3.76375,
         "text": "We learn a little more every time we bring someone home."
       },
       {
-        "start": 72.64308,
-        "duration": 3.31267,
+        "start": 71.26954,
+        "duration": 3.32275,
         "text": "Experience should make us careful, not careless."
       },
       {
-        "start": 76.17575,
-        "duration": 4.18133,
+        "start": 74.81229,
+        "duration": 4.19504,
         "text": "I will take a squad that trusts each other over a perfect parade."
       },
       {
-        "start": 80.57708,
-        "duration": 1.29,
+        "start": 79.22733,
+        "duration": 1.29033,
         "text": "Comms check."
       },
       {
-        "start": 82.08708,
-        "duration": 1.62133,
+        "start": 80.73767,
+        "duration": 1.62037,
         "text": "Check the next corner."
       },
       {
-        "start": 83.92842,
-        "duration": 1.792,
+        "start": 82.57804,
+        "duration": 1.78942,
         "text": "We keep moving together."
       },
       {
-        "start": 85.94042,
-        "duration": 2.09067,
+        "start": 84.58746,
+        "duration": 2.09367,
         "text": "Save your shots for a target."
       },
       {
-        "start": 88.25108,
-        "duration": 1.81333,
+        "start": 86.90112,
+        "duration": 1.81467,
         "text": "Stay ready for contact."
       }
     ],
     "hurt": [
       {
-        "start": 90.28442,
-        "duration": 0.48004,
+        "start": 88.93579,
+        "duration": 0.40971,
         "text": "Ah!"
       },
       {
-        "start": 90.98446,
-        "duration": 0.496,
+        "start": 89.5655,
+        "duration": 0.42596,
         "text": "Ugh!"
       },
       {
-        "start": 91.70046,
-        "duration": 0.52167,
+        "start": 90.21146,
+        "duration": 0.45337,
         "text": "Hah!"
       },
       {
-        "start": 92.44213,
-        "duration": 0.57346,
+        "start": 90.88483,
+        "duration": 0.47421,
         "text": "Oof!"
       },
       {
-        "start": 93.23558,
-        "duration": 0.88517,
+        "start": 91.57904,
+        "duration": 0.79033,
         "text": "Ngh!"
       },
       {
-        "start": 94.34075,
-        "duration": 0.53967,
+        "start": 92.58938,
+        "duration": 0.48604,
         "text": "Argh!"
       },
       {
-        "start": 95.10042,
-        "duration": 0.43904,
+        "start": 93.29542,
+        "duration": 0.38262,
         "text": "Uh!"
       },
       {
-        "start": 95.75946,
-        "duration": 0.95,
+        "start": 93.89804,
+        "duration": 0.89792,
         "text": "Hmph!"
       },
       {
-        "start": 96.92946,
-        "duration": 0.56096,
+        "start": 95.01596,
+        "duration": 0.47292,
         "text": "Gah!"
       },
       {
-        "start": 97.71042,
-        "duration": 0.49812,
+        "start": 95.70888,
+        "duration": 0.40592,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "command",
+    "version": 3
   }
 }

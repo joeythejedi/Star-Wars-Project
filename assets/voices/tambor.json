@@ -1,289 +1,293 @@
 {
-  "signature": "668715f6efdd9d78ba673571fb6787be25a726dd204e058d69c453ca57268883",
+  "signature": "ff9620b9deb74148a975929593a6766cf51583627d38baf046641af6e1e435c2",
   "speaker": "tambor",
-  "duration": 113.26987,
+  "duration": 114.10458,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.10883,
+        "duration": 2.12204,
         "text": "Begin the field assessment."
       },
       {
-        "start": 2.32883,
-        "duration": 2.50117,
+        "start": 2.34204,
+        "duration": 2.51667,
         "text": "Our investment must be protected."
       }
     ],
     "win": [
       {
-        "start": 5.05,
-        "duration": 2.02225,
+        "start": 5.07871,
+        "duration": 2.07446,
         "text": "An acceptable return."
       },
       {
-        "start": 7.29225,
-        "duration": 2.15788,
+        "start": 7.37317,
+        "duration": 2.21346,
         "text": "Production may continue."
       }
     ],
     "fail": [
       {
-        "start": 9.67013,
-        "duration": 2.69733,
+        "start": 9.80663,
+        "duration": 2.81763,
         "text": "The losses require explanation."
       },
       {
-        "start": 12.58746,
-        "duration": 2.02225,
+        "start": 12.84425,
+        "duration": 2.11683,
         "text": "Suspend the operation."
       }
     ],
     "energy": [
       {
-        "start": 14.82971,
-        "duration": 2.09579,
+        "start": 15.18108,
+        "duration": 2.14146,
         "text": "Reserve pressure is low."
       },
       {
-        "start": 17.1455,
-        "duration": 2.15788,
+        "start": 17.54254,
+        "duration": 2.20229,
         "text": "The suit must recharge."
       }
     ],
     "ship": [
       {
-        "start": 19.52338,
-        "duration": 2.36554,
+        "start": 19.96483,
+        "duration": 2.46625,
         "text": "Prepare my technical report."
       },
       {
-        "start": 22.10892,
-        "duration": 2.55021,
+        "start": 22.65108,
+        "duration": 2.66529,
         "text": "I require a maintenance station."
       }
     ],
     "objective": [
       {
-        "start": 24.87912,
-        "duration": 2.04675,
+        "start": 25.53637,
+        "duration": 2.01721,
         "text": "That asset is secured."
       },
       {
-        "start": 27.14588,
-        "duration": 1.94867,
+        "start": 27.77358,
+        "duration": 1.92442,
         "text": "An efficiency gained."
       }
     ],
     "ability": [
       {
-        "start": 29.31454,
-        "duration": 2.15629,
+        "start": 29.918,
+        "duration": 2.09546,
         "text": "Engaging reserve pressure."
       },
       {
-        "start": 31.69083,
-        "duration": 1.96171,
+        "start": 32.23346,
+        "duration": 1.91596,
         "text": "Stabilising the suit."
       }
     ],
     "attack": [
       {
-        "start": 33.87254,
-        "duration": 1.33104,
+        "start": 34.36942,
+        "duration": 1.23313,
         "text": "Remove them!"
       },
       {
-        "start": 35.42358,
-        "duration": 1.22837,
+        "start": 35.82254,
+        "duration": 1.12908,
         "text": "Proceed!"
       },
       {
-        "start": 36.87196,
-        "duration": 1.42912,
+        "start": 37.17162,
+        "duration": 1.31667,
         "text": "Clear the area!"
       }
     ],
     "kill": [
       {
-        "start": 38.52108,
-        "duration": 2.03525,
+        "start": 38.70829,
+        "duration": 1.97296,
         "text": "An obstruction removed."
       },
       {
-        "start": 40.77633,
-        "duration": 2.18083,
+        "start": 40.90125,
+        "duration": 2.11329,
         "text": "A tolerable expenditure."
       },
       {
-        "start": 43.17717,
-        "duration": 2.15788,
+        "start": 43.23454,
+        "duration": 2.08767,
         "text": "The asset is neutralised."
       },
       {
-        "start": 45.55504,
-        "duration": 1.82608,
+        "start": 45.54221,
+        "duration": 1.77137,
         "text": "Target eliminated."
       },
       {
-        "start": 47.60113,
-        "duration": 1.77704,
+        "start": 47.53358,
+        "duration": 1.72637,
         "text": "Obstacle removed."
       },
       {
-        "start": 49.59817,
-        "duration": 1.22988,
+        "start": 49.47996,
+        "duration": 1.17833,
         "text": "Confirmed."
       },
       {
-        "start": 51.04804,
-        "duration": 1.24142,
+        "start": 50.87829,
+        "duration": 1.19108,
         "text": "Proceed."
       },
       {
-        "start": 52.50946,
-        "duration": 1.67742,
+        "start": 52.28937,
+        "duration": 1.61692,
         "text": "One less variable."
       },
       {
-        "start": 54.40687,
-        "duration": 1.68892,
+        "start": 54.12629,
+        "duration": 1.63479,
         "text": "A useful result."
       },
       {
-        "start": 56.31579,
-        "duration": 1.05521,
+        "start": 55.98108,
+        "duration": 1.00212,
         "text": "Clear."
       }
     ],
     "mission": [
       {
-        "start": 57.591,
-        "duration": 2.57317,
+        "start": 57.20321,
+        "duration": 2.66337,
         "text": "Unplanned downtime is costly."
       },
       {
-        "start": 60.38417,
-        "duration": 2.52571,
+        "start": 60.08658,
+        "duration": 2.61008,
         "text": "These conditions are not optimal."
       },
       {
-        "start": 63.12987,
-        "duration": 2.77092,
+        "start": 62.91667,
+        "duration": 2.86888,
         "text": "Quality control appears to be lacking."
       },
       {
-        "start": 66.12079,
-        "duration": 2.75787,
+        "start": 66.00554,
+        "duration": 2.85583,
         "text": "Resources must be used efficiently."
       },
       {
-        "start": 69.09867,
-        "duration": 3.08967,
+        "start": 69.08137,
+        "duration": 3.20229,
         "text": "I expect the machinery to remain intact."
       },
       {
-        "start": 72.40833,
-        "duration": 3.82529,
+        "start": 72.50367,
+        "duration": 3.96333,
         "text": "A useful experiment must produce a measurable result."
       },
       {
-        "start": 76.45363,
-        "duration": 3.35942,
+        "start": 76.687,
+        "duration": 3.47008,
         "text": "The machinery is expensive. So is incompetence."
       },
       {
-        "start": 80.03304,
-        "duration": 3.13871,
+        "start": 80.37708,
+        "duration": 3.25342,
         "text": "I prefer a repair schedule to an apology."
       },
       {
-        "start": 83.39175,
-        "duration": 3.91038,
+        "start": 83.8505,
+        "duration": 4.04229,
         "text": "Production depends on details the generals rarely notice."
       },
       {
-        "start": 87.52213,
-        "duration": 4.63292,
+        "start": 88.11279,
+        "duration": 4.798,
         "text": "A design is only proven when it survives its operating conditions."
       },
       {
-        "start": 92.37504,
-        "duration": 2.869,
+        "start": 93.13079,
+        "duration": 2.972,
         "text": "The objective remains our priority."
       },
       {
-        "start": 95.46404,
-        "duration": 1.99771,
+        "start": 96.32279,
+        "duration": 2.06467,
         "text": "Check the available route."
       },
       {
-        "start": 97.68175,
-        "duration": 2.07129,
+        "start": 98.60746,
+        "duration": 2.14213,
         "text": "Continue as directed."
       },
       {
-        "start": 99.97304,
-        "duration": 2.23146,
+        "start": 100.96958,
+        "duration": 2.30317,
         "text": "Keep the operation orderly."
       },
       {
-        "start": 102.4245,
-        "duration": 2.20533,
+        "start": 103.49275,
+        "duration": 2.27879,
         "text": "We require a clear result."
       }
     ],
     "hurt": [
       {
-        "start": 104.84983,
-        "duration": 0.48196,
+        "start": 105.99154,
+        "duration": 0.45175,
         "text": "Ah!"
       },
       {
-        "start": 105.55179,
-        "duration": 0.52975,
+        "start": 106.66329,
+        "duration": 0.51017,
         "text": "Ugh!"
       },
       {
-        "start": 106.30154,
-        "duration": 0.52321,
+        "start": 107.39346,
+        "duration": 0.49275,
         "text": "Hah!"
       },
       {
-        "start": 107.04475,
-        "duration": 0.70808,
+        "start": 108.10621,
+        "duration": 0.66054,
         "text": "Oof!"
       },
       {
-        "start": 107.97283,
-        "duration": 0.89746,
+        "start": 108.98675,
+        "duration": 0.83208,
         "text": "Ngh!"
       },
       {
-        "start": 109.09029,
-        "duration": 0.58154,
+        "start": 110.03883,
+        "duration": 0.55504,
         "text": "Argh!"
       },
       {
-        "start": 109.89183,
-        "duration": 0.48279,
+        "start": 110.81387,
+        "duration": 0.45533,
         "text": "Uh!"
       },
       {
-        "start": 110.59462,
+        "start": 111.48921,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 111.76462,
-        "duration": 0.51704,
+        "start": 112.65921,
+        "duration": 0.48496,
         "text": "Gah!"
       },
       {
-        "start": 112.50167,
-        "duration": 0.54821,
+        "start": 113.36417,
+        "duration": 0.52042,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "dry",
+    "version": 3
   }
 }

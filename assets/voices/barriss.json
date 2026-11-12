@@ -1,289 +1,293 @@
 {
-  "signature": "534ffefffa8e7c1fc7b7397968493cac3a7e2d1b2cdaec439915e9d2e1804b60",
+  "signature": "e47678b53d941cefadfc61ace6e4219d1495c55833a64bdd00d08b4907d2a802",
   "speaker": "barriss",
-  "duration": 104.19383,
+  "duration": 107.35417,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.94133,
+        "duration": 2.01408,
         "text": "Keep the wounded behind us."
       },
       {
-        "start": 2.16133,
-        "duration": 2.37333,
+        "start": 2.23408,
+        "duration": 2.46567,
         "text": "A steady hand. A clear mind."
       }
     ],
     "win": [
       {
-        "start": 4.75467,
-        "duration": 1.63,
+        "start": 4.91975,
+        "duration": 1.72863,
         "text": "They have a chance now."
       },
       {
-        "start": 6.60467,
-        "duration": 2.112,
+        "start": 6.86838,
+        "duration": 2.23988,
         "text": "The evacuation can proceed."
       }
     ],
     "fail": [
       {
-        "start": 8.93667,
-        "duration": 1.856,
+        "start": 9.32825,
+        "duration": 2.00317,
         "text": "We need a safer approach."
       },
       {
-        "start": 11.01267,
-        "duration": 2.32067,
+        "start": 11.55142,
+        "duration": 2.50483,
         "text": "Fall back. We can still help them."
       }
     ],
     "energy": [
       {
-        "start": 13.55333,
-        "duration": 1.664,
+        "start": 14.27625,
+        "duration": 1.75829,
         "text": "I need to focus."
       },
       {
-        "start": 15.43733,
-        "duration": 1.42933,
+        "start": 16.25454,
+        "duration": 1.5035,
         "text": "Give me a moment."
       }
     ],
     "ship": [
       {
-        "start": 17.08667,
-        "duration": 1.89867,
+        "start": 17.97804,
+        "duration": 2.04933,
         "text": "I will check on the patients."
       },
       {
-        "start": 19.20533,
-        "duration": 1.83467,
+        "start": 20.24738,
+        "duration": 1.9755,
         "text": "There is still work to do."
       }
     ],
     "objective": [
       {
-        "start": 21.26,
-        "duration": 1.44929,
+        "start": 22.44288,
+        "duration": 1.46579,
         "text": "That will help them."
       },
       {
-        "start": 22.92929,
-        "duration": 2.09067,
+        "start": 24.12867,
+        "duration": 2.11683,
         "text": "One step closer to safety."
       }
     ],
     "ability": [
       {
-        "start": 25.23996,
+        "start": 26.4655,
         "duration": 1.74933,
         "text": "Hold still. I can help."
       },
       {
-        "start": 27.20929,
+        "start": 28.43483,
         "duration": 1.30133,
         "text": "Stay with us."
       }
     ],
     "attack": [
       {
-        "start": 28.73062,
-        "duration": 1.42796,
+        "start": 29.95617,
+        "duration": 1.35742,
         "text": "Stand aside!"
       },
       {
-        "start": 30.37858,
-        "duration": 1.31133,
+        "start": 31.53358,
+        "duration": 1.24875,
         "text": "No closer!"
       },
       {
-        "start": 31.90992,
-        "duration": 1.00867,
+        "start": 33.00233,
+        "duration": 0.95446,
         "text": "Enough!"
       }
     ],
     "hurt": [
       {
-        "start": 33.13858,
-        "duration": 0.68129,
+        "start": 34.17679,
+        "duration": 0.62517,
         "text": "Ah!"
       },
       {
-        "start": 34.03988,
-        "duration": 0.78592,
+        "start": 35.02196,
+        "duration": 0.72667,
         "text": "Uh!"
       },
       {
-        "start": 35.04579,
+        "start": 35.96863,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 36.21579,
-        "duration": 0.70292,
+        "start": 37.13862,
+        "duration": 0.6245,
         "text": "Gah!"
       },
       {
-        "start": 37.13871,
+        "start": 37.98313,
         "duration": 0.95,
         "text": "Hng!"
       },
       {
-        "start": 38.30871,
-        "duration": 0.631,
+        "start": 39.15313,
+        "duration": 0.61367,
         "text": "Ow!"
       },
       {
-        "start": 39.15971,
-        "duration": 0.93837,
+        "start": 39.98679,
+        "duration": 0.885,
         "text": "Ugh!"
       },
       {
-        "start": 40.31808,
-        "duration": 0.68133,
+        "start": 41.09179,
+        "duration": 0.59679,
         "text": "Hah!"
       },
       {
-        "start": 41.21942,
-        "duration": 0.68892,
+        "start": 41.90858,
+        "duration": 0.64792,
         "text": "Oof!"
       },
       {
-        "start": 42.12833,
-        "duration": 0.90225,
+        "start": 42.7765,
+        "duration": 0.84437,
         "text": "Argh!"
       }
     ],
     "kill": [
       {
-        "start": 43.25058,
-        "duration": 1.62133,
+        "start": 43.84087,
+        "duration": 1.60983,
         "text": "The path is safer."
       },
       {
-        "start": 45.09192,
-        "duration": 1.68533,
+        "start": 45.67071,
+        "duration": 1.67925,
         "text": "That threat is over."
       },
       {
-        "start": 46.99725,
-        "duration": 1.83329,
+        "start": 47.56996,
+        "duration": 1.82354,
         "text": "Keep the stretchers moving."
       },
       {
-        "start": 49.05054,
-        "duration": 1.418,
+        "start": 49.6135,
+        "duration": 1.40708,
         "text": "Clear this way."
       },
       {
-        "start": 50.68854,
-        "duration": 1.63133,
+        "start": 51.24058,
+        "duration": 1.62333,
         "text": "You will not reach them."
       },
       {
-        "start": 52.53988,
-        "duration": 1.70529,
+        "start": 53.08392,
+        "duration": 1.697,
         "text": "A necessary opening."
       },
       {
-        "start": 54.46517,
-        "duration": 1.54467,
+        "start": 55.00092,
+        "duration": 1.53896,
         "text": "We can move forward."
       },
       {
-        "start": 56.22983,
-        "duration": 1.62133,
+        "start": 56.75988,
+        "duration": 1.61246,
         "text": "Stay behind cover."
       },
       {
-        "start": 58.07117,
-        "duration": 1.49333,
+        "start": 58.59233,
+        "duration": 1.48971,
         "text": "The line holds."
       },
       {
-        "start": 59.7845,
-        "duration": 1.792,
+        "start": 60.30204,
+        "duration": 1.78454,
         "text": "Watch the next approach."
       }
     ],
     "mission": [
       {
-        "start": 61.7965,
-        "duration": 2.89,
+        "start": 62.30658,
+        "duration": 3.08771,
         "text": "The medical camp cannot take another bombardment."
       },
       {
-        "start": 64.9065,
-        "duration": 2.368,
+        "start": 65.61429,
+        "duration": 2.52467,
         "text": "Listen before you decide where to go."
       },
       {
-        "start": 67.4945,
-        "duration": 2.34667,
+        "start": 68.35896,
+        "duration": 2.50679,
         "text": "Fear makes every wound feel deeper."
       },
       {
-        "start": 70.06117,
-        "duration": 2.28267,
+        "start": 71.08575,
+        "duration": 2.43592,
         "text": "We should check the evacuation route."
       },
       {
-        "start": 72.56383,
-        "duration": 2.38933,
+        "start": 73.74167,
+        "duration": 2.54958,
         "text": "Do not rush past someone who needs us."
       },
       {
-        "start": 75.17317,
-        "duration": 2.85867,
+        "start": 76.51125,
+        "duration": 3.06071,
         "text": "A quiet word can steady a frightened patient."
       },
       {
-        "start": 78.25183,
-        "duration": 2.92267,
+        "start": 79.79196,
+        "duration": 3.12038,
         "text": "These clones deserve more than a number on a report."
       },
       {
-        "start": 81.3945,
-        "duration": 3.398,
+        "start": 83.13233,
+        "duration": 3.63446,
         "text": "I learned to keep my hands steady before I learned to fight."
       },
       {
-        "start": 85.0125,
-        "duration": 2.90133,
+        "start": 86.98679,
+        "duration": 3.09813,
         "text": "Leave the clean supplies sealed until we need them."
       },
       {
-        "start": 88.13383,
-        "duration": 2.496,
+        "start": 90.30492,
+        "duration": 2.66171,
         "text": "A field shelter is still a place of care."
       },
       {
-        "start": 90.84983,
-        "duration": 2.59133,
+        "start": 93.18663,
+        "duration": 2.76829,
         "text": "The Force does not make us immune to doubt."
       },
       {
-        "start": 93.66117,
-        "duration": 2.496,
+        "start": 96.17492,
+        "duration": 2.66008,
         "text": "I will not leave a patient out in the open."
       },
       {
-        "start": 96.37717,
-        "duration": 2.42067,
+        "start": 99.055,
+        "duration": 2.58175,
         "text": "The next transport needs a clear signal."
       },
       {
-        "start": 99.01783,
-        "duration": 2.41067,
+        "start": 101.85675,
+        "duration": 2.57217,
         "text": "Let us finish this without more wounded."
       },
       {
-        "start": 101.6485,
-        "duration": 2.32533,
+        "start": 104.64892,
+        "duration": 2.48525,
         "text": "We must make room for the next stretcher."
       }
     ]
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
   }
 }

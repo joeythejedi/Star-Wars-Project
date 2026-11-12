@@ -1,289 +1,293 @@
 {
-  "signature": "1f29399e01f2212cc8d6db220373e0e5f2db270cab587c358db56df9c39b5020",
+  "signature": "d903baa8d0e442cba8024784cfa905a393824365115f7bd32d92078fe3339dca",
   "speaker": "hondo",
-  "duration": 108.89708,
+  "duration": 101.95892,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.52363,
+        "duration": 2.35087,
         "text": "A fine opportunity for enterprise!"
       },
       {
-        "start": 2.74363,
-        "duration": 2.7625,
+        "start": 2.57088,
+        "duration": 2.57196,
         "text": "Let us negotiate from a better position."
       }
     ],
     "win": [
       {
-        "start": 5.72612,
-        "duration": 1.789,
+        "start": 5.36283,
+        "duration": 1.69433,
         "text": "A profitable conclusion!"
       },
       {
-        "start": 7.73513,
-        "duration": 2.4725,
+        "start": 7.27717,
+        "duration": 2.34558,
         "text": "I knew we would make excellent partners."
       }
     ],
     "fail": [
       {
-        "start": 10.42763,
-        "duration": 1.63946,
+        "start": 9.84275,
+        "duration": 1.57583,
         "text": "A small business setback."
       },
       {
-        "start": 12.28708,
-        "duration": 2.03175,
+        "start": 11.63858,
+        "duration": 1.95013,
         "text": "I should have asked for a deposit."
       }
     ],
     "energy": [
       {
-        "start": 14.53883,
-        "duration": 2.6175,
+        "start": 13.80871,
+        "duration": 2.46929,
         "text": "My equipment is on a short holiday."
       },
       {
-        "start": 17.37633,
-        "duration": 1.66088,
+        "start": 16.498,
+        "duration": 1.56038,
         "text": "A moment, my friend."
       }
     ],
     "ship": [
       {
-        "start": 19.25721,
-        "duration": 2.32754,
+        "start": 18.27838,
+        "duration": 2.24279,
         "text": "Ah, a ship with possibilities!"
       },
       {
-        "start": 21.80475,
-        "duration": 2.71133,
+        "start": 20.74117,
+        "duration": 2.61108,
         "text": "Perhaps there is time for refreshments."
       }
     ],
     "objective": [
       {
-        "start": 24.73608,
-        "duration": 2.32754,
+        "start": 23.57225,
+        "duration": 2.11212,
         "text": "Another successful transaction."
       },
       {
-        "start": 27.28363,
-        "duration": 2.57867,
+        "start": 25.90438,
+        "duration": 2.34725,
         "text": "See? A very reasonable arrangement."
       }
     ],
     "ability": [
       {
-        "start": 30.08229,
-        "duration": 2.61879,
+        "start": 28.47162,
+        "duration": 2.35446,
         "text": "Let us discuss heavy firepower!"
       },
       {
-        "start": 32.92108,
-        "duration": 2.57737,
+        "start": 31.04608,
+        "duration": 2.30892,
         "text": "My friends, a little covering fire!"
       }
     ],
     "attack": [
       {
-        "start": 35.71846,
-        "duration": 1.10554,
+        "start": 33.575,
+        "duration": 0.93942,
         "text": "For business!"
       },
       {
-        "start": 37.044,
-        "duration": 1.45892,
+        "start": 34.73442,
+        "duration": 1.24696,
         "text": "Nothing personal!"
       },
       {
-        "start": 38.72292,
-        "duration": 1.09583,
+        "start": 36.20137,
+        "duration": 0.9385,
         "text": "Surprise!"
       }
     ],
     "kill": [
       {
-        "start": 40.03875,
-        "duration": 2.23621,
+        "start": 37.35988,
+        "duration": 1.99067,
         "text": "An unfortunate negotiation."
       },
       {
-        "start": 42.49496,
-        "duration": 1.79029,
+        "start": 39.57054,
+        "duration": 1.59337,
         "text": "You should have taken the offer."
       },
       {
-        "start": 44.50525,
-        "duration": 2.50292,
+        "start": 41.38392,
+        "duration": 2.22942,
         "text": "A satisfied customer. Almost."
       },
       {
-        "start": 47.22817,
-        "duration": 1.14696,
+        "start": 43.83333,
+        "duration": 1.02171,
         "text": "Mark down."
       },
       {
-        "start": 48.59513,
-        "duration": 1.34308,
+        "start": 45.07504,
+        "duration": 1.19229,
         "text": "Contract work."
       },
       {
-        "start": 50.15821,
-        "duration": 0.96054,
+        "start": 46.48733,
+        "duration": 0.85108,
         "text": "Got one."
       },
       {
-        "start": 51.33875,
-        "duration": 1.16767,
+        "start": 47.55842,
+        "duration": 1.04,
         "text": "Stay down."
       },
       {
-        "start": 52.72642,
-        "duration": 1.07508,
+        "start": 48.81842,
+        "duration": 0.95713,
         "text": "Clean hit."
       },
       {
-        "start": 54.0215,
-        "duration": 1.33596,
+        "start": 49.99554,
+        "duration": 1.18471,
         "text": "No trouble now."
       },
       {
-        "start": 55.57746,
-        "duration": 1.32363,
+        "start": 51.40025,
+        "duration": 1.17529,
         "text": "Not fast enough."
       }
     ],
     "mission": [
       {
-        "start": 57.12108,
-        "duration": 2.7625,
+        "start": 52.79554,
+        "duration": 2.63408,
         "text": "I have survived worse business partners."
       },
       {
-        "start": 60.10358,
-        "duration": 2.19225,
+        "start": 55.64963,
+        "duration": 2.08613,
         "text": "There is always a reasonable price."
       },
       {
-        "start": 62.51583,
-        "duration": 3.03175,
+        "start": 57.95575,
+        "duration": 2.88558,
         "text": "This is not theft. This is initiative."
       },
       {
-        "start": 65.76758,
-        "duration": 3.11458,
+        "start": 61.06133,
+        "duration": 2.96946,
         "text": "Trust is valuable. Collateral is better."
       },
       {
-        "start": 69.10217,
-        "duration": 2.04146,
+        "start": 64.25079,
+        "duration": 1.93971,
         "text": "We must leave room for profit."
       },
       {
-        "start": 71.36362,
-        "duration": 3.80067,
+        "start": 66.4105,
+        "duration": 3.62325,
         "text": "A successful venture should leave room for a return visit."
       },
       {
-        "start": 75.38429,
-        "duration": 3.59225,
+        "start": 70.25375,
+        "duration": 3.42775,
         "text": "I prefer a profit that does not require a funeral."
       },
       {
-        "start": 79.19654,
-        "duration": 3.74696,
+        "start": 73.9015,
+        "duration": 3.57133,
         "text": "My reputation is complicated, but never boring."
       },
       {
-        "start": 83.1635,
-        "duration": 2.55796,
+        "start": 77.69283,
+        "duration": 2.43246,
         "text": "A good escape route is an investment."
       },
       {
-        "start": 85.94146,
-        "duration": 4.05633,
+        "start": 80.34529,
+        "duration": 3.86817,
         "text": "Today I am being extremely reasonable. Remember this."
       },
       {
-        "start": 90.21779,
-        "duration": 2.37996,
+        "start": 84.43346,
+        "duration": 2.26379,
         "text": "No need to advertise our position."
       },
       {
-        "start": 92.81775,
-        "duration": 2.13142,
+        "start": 86.91725,
+        "duration": 2.02746,
         "text": "I am checking the next approach."
       },
       {
-        "start": 95.16917,
-        "duration": 1.64404,
+        "start": 89.16471,
+        "duration": 1.56513,
         "text": "No time to waste."
       },
       {
-        "start": 97.03321,
-        "duration": 2.09,
+        "start": 90.94983,
+        "duration": 1.99108,
         "text": "Quiet does not mean empty."
       },
       {
-        "start": 99.34321,
-        "duration": 1.40521,
+        "start": 93.16092,
+        "duration": 1.33671,
         "text": "Keep your distance."
       }
     ],
     "hurt": [
       {
-        "start": 100.96842,
-        "duration": 0.44479,
+        "start": 94.71762,
+        "duration": 0.40067,
         "text": "Ah!"
       },
       {
-        "start": 101.63321,
-        "duration": 0.48562,
+        "start": 95.33829,
+        "duration": 0.42417,
         "text": "Ugh!"
       },
       {
-        "start": 102.33883,
-        "duration": 0.46646,
+        "start": 95.98246,
+        "duration": 0.39337,
         "text": "Hah!"
       },
       {
-        "start": 103.02529,
-        "duration": 0.5175,
+        "start": 96.59583,
+        "duration": 0.44971,
         "text": "Oof!"
       },
       {
-        "start": 103.76279,
-        "duration": 0.87592,
+        "start": 97.26554,
+        "duration": 0.77129,
         "text": "Ngh!"
       },
       {
-        "start": 104.85871,
-        "duration": 0.53983,
+        "start": 98.25683,
+        "duration": 0.46537,
         "text": "Argh!"
       },
       {
-        "start": 105.61854,
-        "duration": 0.47292,
+        "start": 98.94221,
+        "duration": 0.42171,
         "text": "Uh!"
       },
       {
-        "start": 106.31146,
-        "duration": 0.95,
+        "start": 99.58392,
+        "duration": 0.87713,
         "text": "Hmph!"
       },
       {
-        "start": 107.48146,
-        "duration": 0.52454,
+        "start": 100.68104,
+        "duration": 0.45663,
         "text": "Gah!"
       },
       {
-        "start": 108.226,
-        "duration": 0.45108,
+        "start": 101.35767,
+        "duration": 0.38125,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "lively",
+    "version": 3
   }
 }

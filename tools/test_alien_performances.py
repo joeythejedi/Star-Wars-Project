@@ -37,6 +37,7 @@ class Performances(unittest.TestCase):
 
     def test_embo_has_enough_articulated_phrases_for_the_mission_pool(self):
         self.assertGreaterEqual(len(set(alien.PHRASES)), 15)
+        self.assertEqual(len({alien.phrase_for('mission', i) for i in range(15)}), 15)
         for ident in alien.PROFILES:
             self.assertFalse(np.array_equal(self.render(ident), self.render(ident, seed=19)))
 

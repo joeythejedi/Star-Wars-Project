@@ -1,289 +1,293 @@
 {
-  "signature": "337f56eca481f8316315e9401fbd7a7ee342766591e4771f0f0e649c79516b7d",
+  "signature": "d47d2ad599f4efaa913bce57f17033a18d31c295f5f8a4d64d7b1090aa79a8e0",
   "speaker": "wolffe",
-  "duration": 104.277,
+  "duration": 102.0275,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.11442,
+        "duration": 2.07912,
         "text": "Wolfpack, keep it sharp."
       },
       {
-        "start": 2.33442,
-        "duration": 2.32729,
+        "start": 2.29913,
+        "duration": 2.28887,
         "text": "Nobody gets left behind."
       }
     ],
     "win": [
       {
-        "start": 4.88171,
+        "start": 4.808,
         "duration": 1.85379,
         "text": "Good hunting, brothers."
       },
       {
-        "start": 6.9555,
+        "start": 6.88179,
         "duration": 1.76971,
         "text": "The pack pulled through."
       }
     ],
     "fail": [
       {
-        "start": 8.94521,
-        "duration": 1.76517,
+        "start": 8.8715,
+        "duration": 1.78308,
         "text": "Fall back, together."
       },
       {
-        "start": 10.93037,
-        "duration": 2.4485,
+        "start": 10.87458,
+        "duration": 2.47908,
         "text": "We are not losing anyone else."
       }
     ],
     "energy": [
       {
-        "start": 13.59887,
-        "duration": 2.23033,
+        "start": 13.57367,
+        "duration": 2.22071,
         "text": "Systems are running low."
       },
       {
-        "start": 16.04921,
-        "duration": 1.96367,
+        "start": 16.01438,
+        "duration": 1.94783,
         "text": "I need a recharge."
       }
     ],
     "ship": [
       {
-        "start": 18.23287,
-        "duration": 1.81821,
+        "start": 18.18221,
+        "duration": 1.83883,
         "text": "Sound off, Wolfpack."
       },
       {
-        "start": 20.27108,
-        "duration": 1.86667,
+        "start": 20.24104,
+        "duration": 1.88375,
         "text": "Get the wounded checked."
       }
     ],
     "objective": [
       {
-        "start": 22.35775,
-        "duration": 1.93942,
+        "start": 22.34479,
+        "duration": 1.86862,
         "text": "That position is clear."
       },
       {
-        "start": 24.51717,
-        "duration": 1.50304,
+        "start": 24.43342,
+        "duration": 1.4495,
         "text": "Keep it moving."
       }
     ],
     "ability": [
       {
-        "start": 26.24021,
-        "duration": 1.76971,
+        "start": 26.10292,
+        "duration": 1.67333,
         "text": "Marking the target!"
       },
       {
-        "start": 28.22992,
-        "duration": 2.43258,
+        "start": 27.99625,
+        "duration": 2.30313,
         "text": "Wolfpack, concentrate fire!"
       }
     ],
     "attack": [
       {
-        "start": 30.8825,
-        "duration": 1.31742,
+        "start": 30.51938,
+        "duration": 1.19263,
         "text": "Contact!"
       },
       {
-        "start": 32.41992,
-        "duration": 1.22042,
+        "start": 31.932,
+        "duration": 1.096,
         "text": "Take them!"
       },
       {
-        "start": 33.86033,
-        "duration": 0.93637,
+        "start": 33.248,
+        "duration": 0.83479,
         "text": "Push!"
       }
     ],
     "kill": [
       {
-        "start": 35.01671,
-        "duration": 1.33333,
+        "start": 34.30279,
+        "duration": 1.25967,
         "text": "One down."
       },
       {
-        "start": 36.57004,
-        "duration": 1.86667,
+        "start": 35.78246,
+        "duration": 1.76067,
         "text": "That one is finished."
       },
       {
-        "start": 38.65671,
-        "duration": 1.30754,
+        "start": 37.76313,
+        "duration": 1.23379,
         "text": "Clear shot."
       },
       {
-        "start": 40.18425,
-        "duration": 1.25758,
+        "start": 39.21692,
+        "duration": 1.18746,
         "text": "Confirmed."
       },
       {
-        "start": 41.66183,
-        "duration": 1.55154,
+        "start": 40.62438,
+        "duration": 1.46446,
         "text": "Enemy down."
       },
       {
-        "start": 43.43337,
-        "duration": 1.22042,
+        "start": 42.30883,
+        "duration": 1.15517,
         "text": "Good hit."
       },
       {
-        "start": 44.87379,
-        "duration": 1.24625,
+        "start": 43.684,
+        "duration": 1.17875,
         "text": "Got one."
       },
       {
-        "start": 46.34004,
-        "duration": 2.03638,
+        "start": 45.08275,
+        "duration": 1.91971,
         "text": "Hostile neutralised."
       },
       {
-        "start": 48.59642,
-        "duration": 1.72125,
+        "start": 47.22246,
+        "duration": 1.62037,
         "text": "One less hostile."
       },
       {
-        "start": 50.53767,
-        "duration": 1.34163,
+        "start": 49.06283,
+        "duration": 1.26313,
         "text": "Keep pushing."
       }
     ],
     "mission": [
       {
-        "start": 52.09929,
-        "duration": 2.10913,
+        "start": 50.54596,
+        "duration": 2.10792,
         "text": "I am watching the flank."
       },
       {
-        "start": 54.42842,
-        "duration": 3.15154,
+        "start": 52.87387,
+        "duration": 3.15679,
         "text": "A bad feeling is reason to check twice."
       },
       {
-        "start": 57.79996,
-        "duration": 1.91517,
+        "start": 56.25067,
+        "duration": 1.91683,
         "text": "The pack stays together."
       },
       {
-        "start": 59.93512,
-        "duration": 1.86667,
+        "start": 58.3875,
+        "duration": 1.86458,
         "text": "Keep the comms clear."
       },
       {
-        "start": 62.02179,
-        "duration": 2.01213,
+        "start": 60.47208,
+        "duration": 2.01517,
         "text": "We look after our own."
       },
       {
-        "start": 64.25392,
-        "duration": 3.16667,
+        "start": 62.70725,
+        "duration": 3.17663,
         "text": "The Wolfpack does not leave its own behind."
       },
       {
-        "start": 67.64058,
-        "duration": 4.12125,
+        "start": 66.10388,
+        "duration": 4.13275,
         "text": "I would rather sound cautious than lose another brother."
       },
       {
-        "start": 71.98183,
-        "duration": 3.77729,
+        "start": 70.45663,
+        "duration": 3.78171,
         "text": "A working eye does not help if you refuse to look."
       },
       {
-        "start": 75.97912,
-        "duration": 4.0,
+        "start": 74.45833,
+        "duration": 4.01083,
         "text": "I remember the men behind every casualty count."
       },
       {
-        "start": 80.19912,
-        "duration": 4.26667,
+        "start": 78.68917,
+        "duration": 4.28171,
         "text": "Orders matter. So does knowing who has to carry them out."
       },
       {
-        "start": 84.68579,
-        "duration": 1.46592,
+        "start": 83.19088,
+        "duration": 1.46629,
         "text": "Comms check."
       },
       {
-        "start": 86.37171,
-        "duration": 1.84246,
+        "start": 84.87717,
+        "duration": 1.84137,
         "text": "Check the next corner."
       },
       {
-        "start": 88.43417,
-        "duration": 2.03638,
+        "start": 86.93854,
+        "duration": 2.03346,
         "text": "We keep moving together."
       },
       {
-        "start": 90.69054,
-        "duration": 2.37579,
+        "start": 89.192,
+        "duration": 2.37917,
         "text": "Save your shots for a target."
       },
       {
-        "start": 93.28633,
-        "duration": 2.06062,
+        "start": 91.79117,
+        "duration": 2.06212,
         "text": "Stay ready for contact."
       }
     ],
     "hurt": [
       {
-        "start": 95.56696,
-        "duration": 0.54004,
+        "start": 94.07329,
+        "duration": 0.46,
         "text": "Ah!"
       },
       {
-        "start": 96.327,
-        "duration": 0.55821,
+        "start": 94.75329,
+        "duration": 0.47821,
         "text": "Ugh!"
       },
       {
-        "start": 97.10521,
-        "duration": 0.58733,
+        "start": 95.4515,
+        "duration": 0.50971,
         "text": "Hah!"
       },
       {
-        "start": 97.91254,
-        "duration": 0.64621,
+        "start": 96.18121,
+        "duration": 0.53342,
         "text": "Oof!"
       },
       {
-        "start": 98.77875,
-        "duration": 0.95,
+        "start": 96.93462,
+        "duration": 0.89267,
         "text": "Ngh!"
       },
       {
-        "start": 99.94875,
-        "duration": 0.60779,
+        "start": 98.04729,
+        "duration": 0.5465,
         "text": "Argh!"
       },
       {
-        "start": 100.77654,
-        "duration": 0.49346,
+        "start": 98.81379,
+        "duration": 0.40971,
         "text": "Uh!"
       },
       {
-        "start": 101.49,
+        "start": 99.4435,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 102.66,
-        "duration": 0.632,
+        "start": 100.6135,
+        "duration": 0.52387,
         "text": "Gah!"
       },
       {
-        "start": 103.512,
-        "duration": 0.545,
+        "start": 101.35738,
+        "duration": 0.45012,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "command",
+    "version": 3
   }
 }

@@ -5,6 +5,13 @@ import { heroes } from './frontlines-heroes.js';
 import { voiceContent } from './voice-content.js';
 import { createVoiceDirector } from './voice-director.js';
 const storageKey = 'outer-rim-voice-settings-v1';
+// Cache identity includes authored content and the offline delivery revision.
+export function voiceManifestURL(speaker, profile = voiceContent[speaker]) {
+  let hash = 2166136261;
+  for (const character of JSON.stringify(profile || null))
+    hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
+  return `assets/voices/${encodeURIComponent(speaker)}.json?v=delivery3-${(hash >>> 0).toString(16)}`;
+}
 export function createVoiceAudio({
   hero,
   name = (id) => heroes[id]?.name || voiceContent[id]?.name || id,
@@ -189,7 +196,7 @@ export function createVoiceAudio({
     if (!manifests.has(speaker))
       manifests.set(
         speaker,
-        fetch(`assets/voices/${speaker}.json`)
+        fetch(voiceManifestURL(speaker))
           .then((r) => {
             if (!r.ok) throw Error('Voice unavailable');
             return r.json();

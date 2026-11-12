@@ -1,289 +1,293 @@
 {
-  "signature": "0cc1b8f6947ae6d66fd15ce9b1d726d90d17ad00649af0b26b6a73c520422ba0",
+  "signature": "83603ade7918a66ad9f62c47ef7c457ebd58f1ac3dd9d119d54e56379917bb5a",
   "speaker": "aurra",
-  "duration": 91.57263,
+  "duration": 91.93237,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.52129,
+        "duration": 1.52892,
         "text": "Keep out of my sights."
       },
       {
-        "start": 1.74129,
-        "duration": 1.72408,
+        "start": 1.74892,
+        "duration": 1.73479,
         "text": "I have a contract to finish."
       }
     ],
     "win": [
       {
-        "start": 3.68538,
-        "duration": 1.89504,
+        "start": 3.70371,
+        "duration": 1.94304,
         "text": "Payment had better be ready."
       },
       {
-        "start": 5.80042,
-        "duration": 1.80288,
+        "start": 5.86675,
+        "duration": 1.84942,
         "text": "Another contract closed."
       }
     ],
     "fail": [
       {
-        "start": 7.82329,
-        "duration": 2.00854,
+        "start": 7.93617,
+        "duration": 2.09825,
         "text": "This job was badly priced."
       },
       {
-        "start": 10.05183,
-        "duration": 2.18721,
+        "start": 10.25442,
+        "duration": 2.28117,
         "text": "Next time, I choose the ground."
       }
     ],
     "energy": [
       {
-        "start": 12.45904,
-        "duration": 1.6,
+        "start": 12.75558,
+        "duration": 1.6325,
         "text": "The shot needs time."
       },
       {
-        "start": 14.27904,
-        "duration": 1.52129,
+        "start": 14.60808,
+        "duration": 1.55104,
         "text": "My reserves are low."
       }
     ],
     "ship": [
       {
-        "start": 16.02033,
-        "duration": 1.77096,
+        "start": 16.37912,
+        "duration": 1.84546,
         "text": "I am here for my payment."
       },
       {
-        "start": 18.01129,
-        "duration": 2.00712,
+        "start": 18.44458,
+        "duration": 2.09742,
         "text": "No unnecessary questions."
       }
     ],
     "objective": [
       {
-        "start": 20.23842,
-        "duration": 1.64542,
+        "start": 20.762,
+        "duration": 1.61542,
         "text": "That part is handled."
       },
       {
-        "start": 22.10383,
-        "duration": 1.74679,
+        "start": 22.59742,
+        "duration": 1.71437,
         "text": "One less complication."
       }
     ],
     "ability": [
       {
-        "start": 24.07062,
-        "duration": 1.134,
+        "start": 24.53179,
+        "duration": 1.09271,
         "text": "Hold still."
       },
       {
-        "start": 25.42462,
-        "duration": 1.86025,
+        "start": 25.8445,
+        "duration": 1.79621,
         "text": "One shot is all I need."
       }
     ],
     "attack": [
       {
-        "start": 27.50487,
-        "duration": 1.10075,
+        "start": 27.86071,
+        "duration": 1.01038,
         "text": "Too slow!"
       },
       {
-        "start": 28.82562,
-        "duration": 0.93121,
+        "start": 29.09108,
+        "duration": 0.85458,
         "text": "Mine!"
       },
       {
-        "start": 29.97683,
-        "duration": 1.04471,
+        "start": 30.16567,
+        "duration": 0.95725,
         "text": "Got you!"
       }
     ],
     "kill": [
       {
-        "start": 31.24154,
-        "duration": 1.12342,
+        "start": 31.34292,
+        "duration": 1.07662,
         "text": "Easy money."
       },
       {
-        "start": 32.58496,
-        "duration": 1.48654,
+        "start": 32.63954,
+        "duration": 1.42775,
         "text": "Should have kept moving."
       },
       {
-        "start": 34.2915,
-        "duration": 1.25958,
+        "start": 34.28729,
+        "duration": 1.20867,
         "text": "A clean mark."
       },
       {
-        "start": 35.77108,
-        "duration": 1.14613,
+        "start": 35.71596,
+        "duration": 1.09946,
         "text": "Mark down."
       },
       {
-        "start": 37.13721,
-        "duration": 1.305,
+        "start": 37.03542,
+        "duration": 1.25454,
         "text": "Contract work."
       },
       {
-        "start": 38.66221,
-        "duration": 1.04471,
+        "start": 38.50996,
+        "duration": 1.00154,
         "text": "Got one."
       },
       {
-        "start": 39.92692,
-        "duration": 1.14613,
+        "start": 39.7315,
+        "duration": 1.09979,
         "text": "Stay down."
       },
       {
-        "start": 41.29304,
-        "duration": 1.11279,
+        "start": 41.05129,
+        "duration": 1.06563,
         "text": "Clean hit."
       },
       {
-        "start": 42.62583,
-        "duration": 1.37167,
+        "start": 42.33692,
+        "duration": 1.31496,
         "text": "No trouble now."
       },
       {
-        "start": 44.2175,
-        "duration": 1.42904,
+        "start": 43.87188,
+        "duration": 1.37567,
         "text": "Not fast enough."
       }
     ],
     "mission": [
       {
-        "start": 45.86654,
-        "duration": 1.98442,
+        "start": 45.46754,
+        "duration": 2.051,
         "text": "I do not work for promises."
       },
       {
-        "start": 48.07096,
-        "duration": 2.16742,
+        "start": 47.73854,
+        "duration": 2.23929,
         "text": "Someone here is worth more alive."
       },
       {
-        "start": 50.45837,
-        "duration": 2.31417,
+        "start": 50.19783,
+        "duration": 2.39579,
         "text": "A good sightline beats a good speech."
       },
       {
-        "start": 52.99254,
-        "duration": 2.24608,
+        "start": 52.81363,
+        "duration": 2.32292,
         "text": "No witnesses need to get in the way."
       },
       {
-        "start": 55.45862,
-        "duration": 1.656,
+        "start": 55.35654,
+        "duration": 1.71258,
         "text": "Patience makes the shot."
       },
       {
-        "start": 57.33463,
-        "duration": 3.16454,
+        "start": 57.28912,
+        "duration": 3.27708,
         "text": "A patient hunter lets the target make the noise."
       },
       {
-        "start": 60.71917,
-        "duration": 2.77875,
+        "start": 60.78621,
+        "duration": 2.87979,
         "text": "I charge for results, not conversation."
       },
       {
-        "start": 63.71792,
-        "duration": 3.18725,
+        "start": 63.886,
+        "duration": 3.2995,
         "text": "One clean angle is worth a hundred wild shots."
       },
       {
-        "start": 67.12517,
-        "duration": 2.69996,
+        "start": 67.4055,
+        "duration": 2.788,
         "text": "A contract never promised a fair fight."
       },
       {
-        "start": 70.04512,
-        "duration": 2.89363,
+        "start": 70.4135,
+        "duration": 2.98875,
         "text": "The loudest threat is rarely the one I watch."
       },
       {
-        "start": 73.15875,
-        "duration": 2.31417,
+        "start": 73.62225,
+        "duration": 2.39621,
         "text": "No need to advertise our position."
       },
       {
-        "start": 75.69292,
-        "duration": 2.00712,
+        "start": 76.23846,
+        "duration": 2.07729,
         "text": "I am checking the next approach."
       },
       {
-        "start": 77.92004,
-        "duration": 1.55462,
+        "start": 78.53575,
+        "duration": 1.6015,
         "text": "No time to waste."
       },
       {
-        "start": 79.69467,
-        "duration": 1.89504,
+        "start": 80.35725,
+        "duration": 1.95588,
         "text": "Quiet does not mean empty."
       },
       {
-        "start": 81.80971,
-        "duration": 1.37308,
+        "start": 82.53312,
+        "duration": 1.41225,
         "text": "Keep your distance."
       }
     ],
     "hurt": [
       {
-        "start": 83.40279,
-        "duration": 0.50721,
+        "start": 84.16537,
+        "duration": 0.47025,
         "text": "Ah!"
       },
       {
-        "start": 84.13,
-        "duration": 0.50054,
+        "start": 84.85563,
+        "duration": 0.46292,
         "text": "Ugh!"
       },
       {
-        "start": 84.85054,
-        "duration": 0.55163,
+        "start": 85.53854,
+        "duration": 0.51342,
         "text": "Hah!"
       },
       {
-        "start": 85.62217,
-        "duration": 0.57258,
+        "start": 86.27196,
+        "duration": 0.54008,
         "text": "Oof!"
       },
       {
-        "start": 86.41475,
-        "duration": 0.85058,
+        "start": 87.03204,
+        "duration": 0.79596,
         "text": "Ngh!"
       },
       {
-        "start": 87.48533,
-        "duration": 0.53087,
+        "start": 88.048,
+        "duration": 0.49117,
         "text": "Argh!"
       },
       {
-        "start": 88.23621,
-        "duration": 0.42917,
+        "start": 88.75917,
+        "duration": 0.38754,
         "text": "Uh!"
       },
       {
-        "start": 88.88537,
-        "duration": 0.95,
+        "start": 89.36671,
+        "duration": 0.9175,
         "text": "Hmph!"
       },
       {
-        "start": 90.05537,
-        "duration": 0.57712,
+        "start": 90.50421,
+        "duration": 0.52408,
         "text": "Gah!"
       },
       {
-        "start": 90.8525,
-        "duration": 0.50013,
+        "start": 91.24829,
+        "duration": 0.46408,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "dry",
+    "version": 3
   }
 }

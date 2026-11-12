@@ -80,7 +80,8 @@
     },
     "name": "mace",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "aayla": {
     "voice": "af_bella",
@@ -163,7 +164,8 @@
     },
     "name": "aayla",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "warm"
   },
   "kit": {
     "voice": "am_puck",
@@ -246,7 +248,8 @@
     },
     "name": "kit",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "warm"
   },
   "kiadi": {
     "voice": "bm_george",
@@ -329,7 +332,8 @@
     },
     "name": "kiadi",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "luminara": {
     "voice": "bf_emma",
@@ -412,7 +416,8 @@
     },
     "name": "luminara",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "shaakti": {
     "voice": "bf_isabella",
@@ -495,7 +500,8 @@
     },
     "name": "shaakti",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "cody": {
     "voice": "am_michael",
@@ -578,7 +584,8 @@
     },
     "name": "cody",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "command"
   },
   "aurra": {
     "voice": "af_sarah",
@@ -661,7 +668,8 @@
     },
     "name": "aurra",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "dry"
   },
   "vizsla": {
     "voice": "am_fenrir",
@@ -744,7 +752,8 @@
     },
     "name": "vizsla",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "command"
   },
   "trench": {
     "voice": "am_eric",
@@ -827,7 +836,8 @@
     },
     "name": "trench",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "dry"
   },
   "quinlan": {
     "voice": "am_adam",
@@ -910,7 +920,8 @@
     },
     "name": "quinlan",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "lively"
   },
   "gallia": {
     "voice": "bf_alice",
@@ -993,7 +1004,8 @@
     },
     "name": "gallia",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "warm"
   },
   "saesee": {
     "voice": "am_echo",
@@ -1076,7 +1088,8 @@
     },
     "name": "saesee",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "wolffe": {
     "voice": "am_michael",
@@ -1159,7 +1172,8 @@
     },
     "name": "wolffe",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "command"
   },
   "echo": {
     "voice": "am_liam",
@@ -1242,7 +1256,8 @@
     },
     "name": "echo",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "brisk"
   },
   "krell": {
     "voice": "am_onyx",
@@ -1325,7 +1340,8 @@
     },
     "name": "krell",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "hondo": {
     "voice": "am_santa",
@@ -1408,7 +1424,8 @@
     },
     "name": "hondo",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "lively"
   },
   "bossk": {
     "voice": "am_fenrir",
@@ -1491,7 +1508,8 @@
     },
     "name": "bossk",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "dry"
   },
   "tambor": {
     "voice": "am_eric",
@@ -1574,7 +1592,8 @@
     },
     "name": "tambor",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "dry"
   },
   "poggle": {
     "voice": "am_puck",
@@ -1823,7 +1842,8 @@
     },
     "name": "vader",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "yoda": {
     "voice": "bm_fable",
@@ -1906,7 +1926,8 @@
     },
     "name": "yoda",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "talzin": {
     "voice": "bf_lily",
@@ -1989,7 +2010,8 @@
     },
     "name": "talzin",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "embo": {
     "voice": "am_onyx",
@@ -2072,7 +2094,7 @@
     },
     "name": "embo",
     "mode": "alien",
-    "performance": "alien-v1"
+    "performance": "alien-v2"
   },
   "cadbane": {
     "voice": "am_echo",
@@ -2155,7 +2177,8 @@
     },
     "name": "cadbane",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "dry"
   },
   "jango": {
     "voice": "am_michael",
@@ -2238,7 +2261,8 @@
     },
     "name": "jango",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "dry"
   },
   "savage": {
     "voice": "am_onyx",
@@ -2321,7 +2345,8 @@
     },
     "name": "savage",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "sidious": {
     "voice": "bm_daniel",
@@ -2404,7 +2429,8 @@
     },
     "name": "sidious",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "grievous": {
     "voice": "am_fenrir",
@@ -2487,7 +2513,8 @@
     },
     "name": "grievous",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "plo": {
     "voice": "bm_george",
@@ -2570,7 +2597,8 @@
     },
     "name": "plo",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "anakin": {
     "voice": "am_liam",
@@ -2653,7 +2681,8 @@
     },
     "name": "anakin",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "brisk"
   },
   "rex": {
     "voice": "am_michael",
@@ -2736,7 +2765,8 @@
     },
     "name": "rex",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "command"
   },
   "ahsoka": {
     "voice": "af_sky",
@@ -2819,7 +2849,8 @@
     },
     "name": "ahsoka",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "brisk"
   },
   "obiwan": {
     "voice": "bm_george",
@@ -2902,7 +2933,8 @@
     },
     "name": "obiwan",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "maul": {
     "voice": "am_fenrir",
@@ -2985,7 +3017,8 @@
     },
     "name": "maul",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "dooku": {
     "voice": "bm_lewis",
@@ -3068,7 +3101,8 @@
     },
     "name": "dooku",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "ventress": {
     "voice": "af_nicole",
@@ -3151,7 +3185,8 @@
     },
     "name": "ventress",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "menacing"
   },
   "plagueis": {
     "voice": "bm_lewis",
@@ -3234,7 +3269,8 @@
     },
     "name": "plagueis",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "measured"
   },
   "padme": {
     "voice": "af_heart",
@@ -3317,7 +3353,8 @@
     },
     "name": "padme",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "warm"
   },
   "enemy-clone": {
     "name": "Clone trooper",
@@ -3753,7 +3790,7 @@
     }
   },
   "civilian-twilek": {
-    "name": "Twi\u2019lek resident",
+    "name": "Twi’lek resident",
     "voice": "af_bella",
     "pitch": 1.03,
     "mode": "speech",
@@ -4245,7 +4282,7 @@
     }
   },
   "crew-rook": {
-    "name": "CT-4821 \u201cRook\u201d",
+    "name": "CT-4821 “Rook”",
     "voice": "am_michael",
     "pitch": 1,
     "mode": "speech",
@@ -4274,7 +4311,7 @@
         "I have the approach vectors marked. Secure the landing zone and keep the extraction lane clear; I cannot set down through a firefight."
       ],
       "light-deck": [
-        "Every pilot knows the sound of this ship\u2019s engines. The deck plates tell me when the hyperdrive is running smoothly."
+        "Every pilot knows the sound of this ship’s engines. The deck plates tell me when the hyperdrive is running smoothly."
       ],
       "dark-assignment": [
         "The exercise transports follow the same approach rules as a real gunship. Clear the marked landing area before calling extraction."
@@ -4300,7 +4337,7 @@
         "Our war-game objectives are deliberately strict. Protect the uplink, breach the route and finish the extraction; eliminating every guard is not always the task."
       ],
       "dark-deck": [
-        "I maintain the simulated command chain. Results stay separate from the Republic fleet\u2019s actual campaign record."
+        "I maintain the simulated command chain. Results stay separate from the Republic fleet’s actual campaign record."
       ]
     }
   },
@@ -4405,7 +4442,8 @@
         "Hold the lane for me.",
         "A moving target still leaves an opening."
       ]
-    }
+    },
+    "direction": "dry"
   },
   "commandos": {
     "voice": "am_onyx",
@@ -4488,7 +4526,8 @@
         "Our next move needs all four of us.",
         "We were trained for worse than this."
       ]
-    }
+    },
+    "direction": "command"
   },
   "durge": {
     "voice": "am_fenrir",
@@ -4571,7 +4610,8 @@
         "I have centuries of patience.",
         "There is always another contract."
       ]
-    }
+    },
+    "direction": "menacing"
   },
   "bokatan": {
     "voice": "af_nicole",
@@ -4654,7 +4694,8 @@
         "Our people need more than another battle.",
         "Make every landing count."
       ]
-    }
+    },
+    "direction": "command"
   },
   "fives": {
     "voice": "am_eric",
@@ -4737,7 +4778,8 @@
     },
     "name": "fives",
     "mode": "speech",
-    "shortHurt": 1
+    "shortHurt": 1,
+    "direction": "brisk"
   },
   "hunter": {
     "voice": "am_onyx",
@@ -4819,7 +4861,8 @@
         "We find them together."
       ]
     },
-    "shortHurt": true
+    "shortHurt": true,
+    "direction": "dry"
   },
   "barriss": {
     "voice": "bf_isabella",
@@ -4901,7 +4944,8 @@
         "Let us finish this without more wounded.",
         "We must make room for the next stretcher."
       ]
-    }
+    },
+    "direction": "measured"
   },
   "tech": {
     "voice": "bm_george",
@@ -4983,6 +5027,7 @@
         "A stable power supply would make this considerably simpler.",
         "We should preserve the diagnostic records for the next crew."
       ]
-    }
+    },
+    "direction": "dry"
   }
 }

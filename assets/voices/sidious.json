@@ -1,289 +1,293 @@
 {
-  "signature": "53dafc71b4ab15fdbc192f649dcf1f5ba4829efa642a8dfc775590c23b9f59d7",
+  "signature": "d7c95470c16b26910f1ef897c716fc57cb5e7b55defd9c92f183c1d09891750e",
   "speaker": "sidious",
-  "duration": 117.22708,
+  "duration": 121.59075,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.30933,
+        "duration": 2.42004,
         "text": "Everything is in motion."
       },
       {
-        "start": 2.52933,
-        "duration": 2.18375,
+        "start": 2.64004,
+        "duration": 2.28892,
         "text": "Let us see their resolve."
       }
     ],
     "win": [
       {
-        "start": 4.93308,
-        "duration": 2.02017,
+        "start": 5.14896,
+        "duration": 2.15796,
         "text": "As I intended."
       },
       {
-        "start": 7.17325,
-        "duration": 2.65504,
+        "start": 7.52692,
+        "duration": 2.84475,
         "text": "A most satisfactory result."
       }
     ],
     "fail": [
       {
-        "start": 10.04829,
-        "duration": 2.25817,
+        "start": 10.59167,
+        "duration": 2.4695,
         "text": "A setback, nothing more."
       },
       {
-        "start": 12.52646,
-        "duration": 2.54267,
+        "start": 13.28117,
+        "duration": 2.78063,
         "text": "There are other paths to power."
       }
     ],
     "energy": [
       {
-        "start": 15.28913,
-        "duration": 2.59538,
+        "start": 16.28179,
+        "duration": 2.77183,
         "text": "Patience. My strength returns."
       },
       {
-        "start": 18.1045,
-        "duration": 1.41475,
+        "start": 19.27362,
+        "duration": 1.50667,
         "text": "Not yet."
       }
     ],
     "ship": [
       {
-        "start": 19.73925,
-        "duration": 2.07133,
+        "start": 21.00029,
+        "duration": 2.25458,
         "text": "Now, the next matter."
       },
       {
-        "start": 22.03058,
-        "duration": 2.21008,
+        "start": 23.47488,
+        "duration": 2.40846,
         "text": "There is much to arrange."
       }
     ],
     "objective": [
       {
-        "start": 24.46067,
-        "duration": 2.35042,
+        "start": 26.10333,
+        "duration": 2.40533,
         "text": "Excellent. Continue."
       },
       {
-        "start": 27.03108,
-        "duration": 2.15892,
+        "start": 28.72867,
+        "duration": 2.20021,
         "text": "Another piece in place."
       }
     ],
     "ability": [
       {
-        "start": 29.41,
-        "duration": 2.84187,
+        "start": 31.14888,
+        "duration": 2.85988,
         "text": "Witness the power of the dark side!"
       },
       {
-        "start": 32.47187,
-        "duration": 2.23333,
+        "start": 34.22875,
+        "duration": 2.24871,
         "text": "Let fear consume you!"
       }
     ],
     "attack": [
       {
-        "start": 34.92521,
-        "duration": 1.2395,
+        "start": 36.69746,
+        "duration": 1.18242,
         "text": "Fall!"
       },
       {
-        "start": 36.38471,
-        "duration": 1.27754,
+        "start": 38.09987,
+        "duration": 1.22083,
         "text": "Kneel!"
       },
       {
-        "start": 37.88225,
-        "duration": 1.2395,
+        "start": 39.54071,
+        "duration": 1.18258,
         "text": "Suffer!"
       }
     ],
     "kill": [
       {
-        "start": 39.34175,
-        "duration": 2.02171,
+        "start": 40.94329,
+        "duration": 2.02075,
         "text": "How disappointing."
       },
       {
-        "start": 41.58346,
-        "duration": 2.43021,
+        "start": 43.18404,
+        "duration": 2.43383,
         "text": "Your courage was misplaced."
       },
       {
-        "start": 44.23367,
-        "duration": 2.30779,
+        "start": 45.83787,
+        "duration": 2.30929,
         "text": "An unfortunate choice."
       },
       {
-        "start": 46.76146,
-        "duration": 1.68762,
+        "start": 48.36717,
+        "duration": 1.68437,
         "text": "A poor choice."
       },
       {
-        "start": 48.66908,
-        "duration": 1.8,
+        "start": 50.27154,
+        "duration": 1.79708,
         "text": "Another falls."
       },
       {
-        "start": 50.68908,
-        "duration": 1.57675,
+        "start": 52.28863,
+        "duration": 1.57617,
         "text": "You were warned."
       },
       {
-        "start": 52.48583,
-        "duration": 1.78525,
+        "start": 54.08479,
+        "duration": 1.78229,
         "text": "Kneel no more."
       },
       {
-        "start": 54.49108,
-        "duration": 2.13413,
+        "start": 56.08708,
+        "duration": 2.1355,
         "text": "Resistance ended."
       },
       {
-        "start": 56.84521,
-        "duration": 1.43954,
+        "start": 58.44258,
+        "duration": 1.44246,
         "text": "Too late."
       },
       {
-        "start": 58.50475,
-        "duration": 2.22017,
+        "start": 60.10504,
+        "duration": 2.21796,
         "text": "Your weakness is clear."
       }
     ],
     "mission": [
       {
-        "start": 60.94492,
-        "duration": 2.61863,
+        "start": 62.543,
+        "duration": 2.8245,
         "text": "Fear makes such willing servants."
       },
       {
-        "start": 63.78354,
-        "duration": 2.48142,
+        "start": 65.5875,
+        "duration": 2.67767,
         "text": "Their certainty is useful."
       },
       {
-        "start": 66.48496,
-        "duration": 2.71783,
+        "start": 68.48517,
+        "duration": 2.93017,
         "text": "A patient hand moves unseen."
       },
       {
-        "start": 69.42279,
-        "duration": 2.60383,
+        "start": 71.63533,
+        "duration": 2.80096,
         "text": "They see only what they expect."
       },
       {
-        "start": 72.24662,
-        "duration": 2.92792,
+        "start": 74.65629,
+        "duration": 3.15546,
         "text": "Power rewards those who understand it."
       },
       {
-        "start": 75.39454,
-        "duration": 3.22717,
+        "start": 78.03175,
+        "duration": 3.47954,
         "text": "A patient hand can move more than an army."
       },
       {
-        "start": 78.84171,
-        "duration": 3.71167,
+        "start": 81.73129,
+        "duration": 4.01479,
         "text": "The most useful ambition belongs to someone else."
       },
       {
-        "start": 82.77338,
-        "duration": 3.8225,
+        "start": 85.96608,
+        "duration": 4.13179,
         "text": "I find certainty remarkably easy to encourage."
       },
       {
-        "start": 86.81588,
-        "duration": 2.64188,
+        "start": 90.31788,
+        "duration": 2.84492,
         "text": "One need not shout to be obeyed."
       },
       {
-        "start": 89.67775,
-        "duration": 4.107,
+        "start": 93.38279,
+        "duration": 4.43288,
         "text": "A small concession can purchase a very large mistake."
       },
       {
-        "start": 94.00475,
-        "duration": 2.33258,
+        "start": 98.03567,
+        "duration": 2.52287,
         "text": "They cannot hide forever."
       },
       {
-        "start": 96.55733,
-        "duration": 2.86667,
+        "start": 100.77854,
+        "duration": 3.09033,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 99.644,
-        "duration": 2.65663,
+        "start": 104.08888,
+        "duration": 2.862,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 102.52062,
-        "duration": 1.79846,
+        "start": 107.17087,
+        "duration": 1.93208,
         "text": "We will proceed."
       },
       {
-        "start": 104.53908,
-        "duration": 2.47983,
+        "start": 109.32296,
+        "duration": 2.67242,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 107.23892,
-        "duration": 0.6935,
+        "start": 112.21537,
+        "duration": 0.64633,
         "text": "Ah!"
       },
       {
-        "start": 108.15242,
-        "duration": 0.80971,
+        "start": 113.08171,
+        "duration": 0.75683,
         "text": "Ugh!"
       },
       {
-        "start": 109.18212,
-        "duration": 0.70596,
+        "start": 114.05854,
+        "duration": 0.59042,
         "text": "Hah!"
       },
       {
-        "start": 110.10808,
-        "duration": 0.95,
+        "start": 114.86896,
+        "duration": 0.72108,
         "text": "Oof!"
       },
       {
-        "start": 111.27808,
+        "start": 115.81004,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 112.44808,
-        "duration": 0.69563,
+        "start": 116.98004,
+        "duration": 0.64508,
         "text": "Argh!"
       },
       {
-        "start": 113.36371,
-        "duration": 0.64283,
+        "start": 117.84512,
+        "duration": 0.6015,
         "text": "Uh!"
       },
       {
-        "start": 114.22654,
+        "start": 118.66662,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 115.39654,
-        "duration": 0.71304,
+        "start": 119.83662,
+        "duration": 0.66104,
         "text": "Gah!"
       },
       {
-        "start": 116.32958,
-        "duration": 0.6775,
+        "start": 120.71767,
+        "duration": 0.65308,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
   }
 }

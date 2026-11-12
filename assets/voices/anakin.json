@@ -1,289 +1,293 @@
 {
-  "signature": "3504964cb5e6b09cceef6211fdcf7ed90c7bc0d3fb7c758d5fbd2dfefa209f3d",
+  "signature": "eb205e04ebaed64c24f062ddf6ccbba7de1959401a70549e9d827eb0e68edb06",
   "speaker": "anakin",
-  "duration": 101.03862,
+  "duration": 95.59317,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.98167,
+        "duration": 1.858,
         "text": "I will find us a way through."
       },
       {
-        "start": 2.20167,
-        "duration": 2.14425,
+        "start": 2.078,
+        "duration": 2.01142,
         "text": "All right. Let us make this work."
       }
     ],
     "win": [
       {
-        "start": 4.56592,
-        "duration": 1.44762,
+        "start": 4.30942,
+        "duration": 1.38387,
         "text": "See? That worked."
       },
       {
-        "start": 6.23354,
-        "duration": 2.43267,
+        "start": 5.91329,
+        "duration": 2.33038,
         "text": "Mission accomplished. Told you."
       }
     ],
     "fail": [
       {
-        "start": 8.88621,
-        "duration": 1.83062,
+        "start": 8.46367,
+        "duration": 1.77754,
         "text": "We are getting out of here."
       },
       {
-        "start": 10.93683,
-        "duration": 1.97146,
+        "start": 10.46121,
+        "duration": 1.91467,
         "text": "I am not giving up on this."
       }
     ],
     "energy": [
       {
-        "start": 13.12829,
-        "duration": 1.58708,
+        "start": 12.59587,
+        "duration": 1.51379,
         "text": "I need a second."
       },
       {
-        "start": 14.93538,
-        "duration": 1.78575,
+        "start": 14.32967,
+        "duration": 1.70096,
         "text": "Not enough strength yet."
       }
     ],
     "ship": [
       {
-        "start": 16.94112,
-        "duration": 2.60137,
+        "start": 16.25062,
+        "duration": 2.52958,
         "text": "Finally, a chance to fix that wiring."
       },
       {
-        "start": 19.7625,
-        "duration": 1.81771,
+        "start": 19.00021,
+        "duration": 1.7655,
         "text": "Good to be back aboard."
       }
     ],
     "objective": [
       {
-        "start": 21.80021,
-        "duration": 2.02521,
+        "start": 20.98571,
+        "duration": 1.85908,
         "text": "That is one problem solved."
       },
       {
-        "start": 24.04542,
-        "duration": 1.83946,
+        "start": 23.06479,
+        "duration": 1.68863,
         "text": "Ready for the next part."
       }
     ],
     "ability": [
       {
-        "start": 26.10487,
-        "duration": 1.08775,
+        "start": 24.97342,
+        "duration": 0.98183,
         "text": "Come here!"
       },
       {
-        "start": 27.41262,
-        "duration": 1.75513,
+        "start": 26.17525,
+        "duration": 1.58421,
         "text": "You are not getting away!"
       }
     ],
     "attack": [
       {
-        "start": 29.38775,
-        "duration": 0.94425,
+        "start": 27.97946,
+        "duration": 0.80254,
         "text": "Move!"
       },
       {
-        "start": 30.552,
-        "duration": 1.13125,
+        "start": 29.002,
+        "duration": 0.97571,
         "text": "Got you!"
       },
       {
-        "start": 31.90325,
-        "duration": 1.14288,
+        "start": 30.19771,
+        "duration": 0.98513,
         "text": "Try me!"
       }
     ],
     "kill": [
       {
-        "start": 33.26613,
-        "duration": 1.71904,
+        "start": 31.40283,
+        "duration": 1.5515,
         "text": "That takes care of you."
       },
       {
-        "start": 35.20517,
-        "duration": 1.54487,
+        "start": 33.17433,
+        "duration": 1.39192,
         "text": "Should have stayed back."
       },
       {
-        "start": 36.97004,
-        "duration": 1.56662,
+        "start": 34.78625,
+        "duration": 1.41187,
         "text": "One less problem."
       },
       {
-        "start": 38.75667,
-        "duration": 1.6,
+        "start": 36.41813,
+        "duration": 1.44025,
         "text": "The path is clear."
       },
       {
-        "start": 40.57667,
-        "duration": 1.67687,
+        "start": 38.07838,
+        "duration": 1.50762,
         "text": "That threat is over."
       },
       {
-        "start": 42.47354,
-        "duration": 1.45921,
+        "start": 39.806,
+        "duration": 1.31325,
         "text": "We can advance."
       },
       {
-        "start": 44.15275,
-        "duration": 1.31704,
+        "start": 41.33925,
+        "duration": 1.1835,
         "text": "Keep moving."
       },
       {
-        "start": 45.68979,
-        "duration": 1.38096,
+        "start": 42.74275,
+        "duration": 1.23713,
         "text": "Stay alert."
       },
       {
-        "start": 47.29075,
-        "duration": 1.6755,
+        "start": 44.19987,
+        "duration": 1.50954,
         "text": "No further harm."
       },
       {
-        "start": 49.18625,
-        "duration": 1.63333,
+        "start": 45.92942,
+        "duration": 1.47108,
         "text": "The fight goes on."
       }
     ],
     "mission": [
       {
-        "start": 51.03958,
-        "duration": 2.12383,
+        "start": 47.6205,
+        "duration": 2.04567,
         "text": "There has to be a faster way."
       },
       {
-        "start": 53.38342,
-        "duration": 2.3735,
+        "start": 49.88617,
+        "duration": 2.28842,
         "text": "I can fix this if we get a moment."
       },
       {
-        "start": 55.97692,
-        "duration": 2.32996,
+        "start": 52.39458,
+        "duration": 2.23704,
         "text": "I am not leaving anyone behind."
       },
       {
-        "start": 58.52687,
-        "duration": 2.50546,
+        "start": 54.85162,
+        "duration": 2.41079,
         "text": "Sometimes you have to trust your instincts."
       },
       {
-        "start": 61.25233,
-        "duration": 2.05854,
+        "start": 57.48242,
+        "duration": 1.98029,
         "text": "I have a plan. Most of one."
       },
       {
-        "start": 63.53088,
-        "duration": 3.58779,
+        "start": 59.68271,
+        "duration": 3.45312,
         "text": "I know the plan. I am looking for the part that can work better."
       },
       {
-        "start": 67.33867,
-        "duration": 3.74492,
+        "start": 63.35583,
+        "duration": 3.61054,
         "text": "I will not abandon someone because the odds look tidy on a chart."
       },
       {
-        "start": 71.30358,
-        "duration": 3.32587,
+        "start": 67.18637,
+        "duration": 3.20671,
         "text": "A machine usually tells you what is wrong, if you listen."
       },
       {
-        "start": 74.84946,
-        "duration": 2.78846,
+        "start": 70.61308,
+        "duration": 2.68429,
         "text": "I have never found waiting easier than trying."
       },
       {
-        "start": 77.85792,
-        "duration": 3.31092,
+        "start": 73.51738,
+        "duration": 3.19158,
         "text": "We can argue about my methods after everyone is safe."
       },
       {
-        "start": 81.38883,
-        "duration": 2.29663,
+        "start": 76.92896,
+        "duration": 2.20662,
         "text": "A careful step can save a life."
       },
       {
-        "start": 83.90546,
-        "duration": 1.73063,
+        "start": 79.35558,
+        "duration": 1.667,
         "text": "We have time to think."
       },
       {
-        "start": 85.85608,
-        "duration": 2.07892,
+        "start": 81.24258,
+        "duration": 2.00492,
         "text": "Do not let fear set the pace."
       },
       {
-        "start": 88.155,
-        "duration": 2.04696,
+        "start": 83.4675,
+        "duration": 1.96971,
         "text": "We should check the next passage."
       },
       {
-        "start": 90.42196,
-        "duration": 1.63196,
+        "start": 85.65721,
+        "duration": 1.56717,
         "text": "Let us keep moving."
       }
     ],
     "hurt": [
       {
-        "start": 92.27392,
-        "duration": 0.54217,
+        "start": 87.44437,
+        "duration": 0.47492,
         "text": "Ah!"
       },
       {
-        "start": 93.03608,
-        "duration": 0.6115,
+        "start": 88.13929,
+        "duration": 0.5475,
         "text": "Ugh!"
       },
       {
-        "start": 93.86758,
-        "duration": 0.55983,
+        "start": 88.90679,
+        "duration": 0.50192,
         "text": "Hah!"
       },
       {
-        "start": 94.64742,
-        "duration": 0.63046,
+        "start": 89.62871,
+        "duration": 0.56708,
         "text": "Oof!"
       },
       {
-        "start": 95.49787,
-        "duration": 0.95,
+        "start": 90.41579,
+        "duration": 0.85279,
         "text": "Ngh!"
       },
       {
-        "start": 96.66787,
-        "duration": 0.6345,
+        "start": 91.48858,
+        "duration": 0.56417,
         "text": "Argh!"
       },
       {
-        "start": 97.52237,
-        "duration": 0.49458,
+        "start": 92.27275,
+        "duration": 0.43975,
         "text": "Uh!"
       },
       {
-        "start": 98.23696,
+        "start": 92.9325,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 99.40696,
-        "duration": 0.58237,
+        "start": 94.1025,
+        "duration": 0.51354,
         "text": "Gah!"
       },
       {
-        "start": 100.20933,
-        "duration": 0.60929,
+        "start": 94.83604,
+        "duration": 0.53712,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "brisk",
+    "version": 3
   }
 }

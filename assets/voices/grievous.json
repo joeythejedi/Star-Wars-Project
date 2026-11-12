@@ -1,289 +1,293 @@
 {
-  "signature": "3010319040219124260b5560ae8dfca1f0799eb7812dfea4e6d7ff30f1ac1bdb",
+  "signature": "400f071b7818898b109dda5878a3c65c16f31632ef9b390784d52d46457e1bf2",
   "speaker": "grievous",
-  "duration": 90.84704,
+  "duration": 94.41817,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.63637,
+        "duration": 1.71371,
         "text": "Run while you still can!"
       },
       {
-        "start": 1.85638,
-        "duration": 1.84163,
+        "start": 1.93371,
+        "duration": 1.93046,
         "text": "I have been waiting for a fight."
       }
     ],
     "win": [
       {
-        "start": 3.918,
-        "duration": 2.20379,
+        "start": 4.08417,
+        "duration": 2.36388,
         "text": "Another victory for my collection!"
       },
       {
-        "start": 6.34179,
-        "duration": 1.69617,
+        "start": 6.66804,
+        "duration": 1.80475,
         "text": "Their defence was pathetic."
       }
     ],
     "fail": [
       {
-        "start": 8.25796,
-        "duration": 1.9985,
+        "start": 8.69279,
+        "duration": 2.17054,
         "text": "This is a tactical withdrawal!"
       },
       {
-        "start": 10.47646,
-        "duration": 1.97579,
+        "start": 11.08333,
+        "duration": 2.15892,
         "text": "You have not seen the last of me!"
       }
     ],
     "energy": [
       {
-        "start": 12.67225,
-        "duration": 1.73183,
+        "start": 13.46225,
+        "duration": 1.83696,
         "text": "My systems need power."
       },
       {
-        "start": 14.62408,
-        "duration": 1.20988,
+        "start": 15.51921,
+        "duration": 1.27271,
         "text": "Not ready yet."
       }
     ],
     "ship": [
       {
-        "start": 16.05396,
-        "duration": 1.69617,
+        "start": 17.01192,
+        "duration": 1.83692,
         "text": "Prepare my next assault."
       },
       {
-        "start": 17.97012,
-        "duration": 1.41667,
+        "start": 19.06883,
+        "duration": 1.53875,
         "text": "Where is my report?"
       }
     ],
     "objective": [
       {
-        "start": 19.60679,
-        "duration": 1.69087,
+        "start": 20.82758,
+        "duration": 1.71837,
         "text": "At last. Move on!"
       },
       {
-        "start": 21.51767,
-        "duration": 1.78033,
+        "start": 22.76596,
+        "duration": 1.80833,
         "text": "That position is ours."
       }
     ],
     "ability": [
       {
-        "start": 23.518,
-        "duration": 1.80458,
+        "start": 24.79429,
+        "duration": 1.81121,
         "text": "Try to follow my blades!"
       },
       {
-        "start": 25.54258,
-        "duration": 1.5265,
+        "start": 26.8255,
+        "duration": 1.52479,
         "text": "Now face all of me!"
       }
     ],
     "attack": [
       {
-        "start": 27.28908,
-        "duration": 0.87046,
+        "start": 28.57029,
+        "duration": 0.82412,
         "text": "Die!"
       },
       {
-        "start": 28.37954,
-        "duration": 1.08867,
+        "start": 29.61442,
+        "duration": 1.03258,
         "text": "Too slow!"
       },
       {
-        "start": 29.68821,
-        "duration": 1.08867,
+        "start": 30.867,
+        "duration": 1.03042,
         "text": "Face me!"
       }
     ],
     "kill": [
       {
-        "start": 30.99687,
-        "duration": 1.38104,
+        "start": 32.11742,
+        "duration": 1.37342,
         "text": "Another trophy."
       },
       {
-        "start": 32.59792,
-        "duration": 1.09013,
+        "start": 33.71083,
+        "duration": 1.08421,
         "text": "Is that all?"
       },
       {
-        "start": 33.90804,
-        "duration": 1.57496,
+        "start": 35.01504,
+        "duration": 1.57283,
         "text": "Your training failed you."
       },
       {
-        "start": 35.703,
-        "duration": 0.98033,
+        "start": 36.80788,
+        "duration": 0.97983,
         "text": "Broken."
       },
       {
-        "start": 36.90333,
-        "duration": 1.39246,
+        "start": 38.00771,
+        "duration": 1.3805,
         "text": "No match for me."
       },
       {
-        "start": 38.51579,
-        "duration": 1.27125,
+        "start": 39.60821,
+        "duration": 1.26167,
         "text": "Another falls."
       },
       {
-        "start": 40.00704,
-        "duration": 1.13862,
+        "start": 41.08987,
+        "duration": 1.12829,
         "text": "Stay down."
       },
       {
-        "start": 41.36567,
-        "duration": 1.00304,
+        "start": 42.43817,
+        "duration": 0.998,
         "text": "Too weak."
       },
       {
-        "start": 42.58871,
-        "duration": 1.21133,
+        "start": 43.65617,
+        "duration": 1.20287,
         "text": "Out of my way."
       },
       {
-        "start": 44.02004,
-        "duration": 1.10304,
+        "start": 45.07904,
+        "duration": 1.09875,
         "text": "You failed."
       }
     ],
     "mission": [
       {
-        "start": 45.34308,
-        "duration": 2.47196,
+        "start": 46.39779,
+        "duration": 2.66096,
         "text": "I have no patience for incompetence."
       },
       {
-        "start": 48.03504,
-        "duration": 2.60458,
+        "start": 49.27875,
+        "duration": 2.80567,
         "text": "The Jedi rely too much on their tricks."
       },
       {
-        "start": 50.85963,
-        "duration": 1.50225,
+        "start": 52.30442,
+        "duration": 1.61521,
         "text": "Keep the routes clear."
       },
       {
-        "start": 52.58187,
-        "duration": 1.92729,
+        "start": 54.13963,
+        "duration": 2.07313,
         "text": "I prefer my enemies cornered."
       },
       {
-        "start": 54.72917,
-        "duration": 2.49617,
+        "start": 56.43275,
+        "duration": 2.68621,
         "text": "There is always room for another trophy."
       },
       {
-        "start": 57.44533,
-        "duration": 3.28333,
+        "start": 59.33896,
+        "duration": 3.54596,
         "text": "A Jedi's confidence makes an excellent weakness."
       },
       {
-        "start": 60.94867,
-        "duration": 3.28333,
+        "start": 63.10492,
+        "duration": 3.53804,
         "text": "I expect my troops to understand a simple order."
       },
       {
-        "start": 64.452,
-        "duration": 2.30225,
+        "start": 66.86296,
+        "duration": 2.4805,
         "text": "My collection rewards persistence."
       },
       {
-        "start": 66.97425,
-        "duration": 3.45304,
+        "start": 69.56346,
+        "duration": 3.72525,
         "text": "There is no elegance in allowing an enemy to escape."
       },
       {
-        "start": 70.64729,
-        "duration": 3.81667,
+        "start": 73.50871,
+        "duration": 4.13533,
         "text": "I have survived repairs that would terrify a Jedi healer."
       },
       {
-        "start": 74.68396,
-        "duration": 1.50225,
+        "start": 77.86404,
+        "duration": 1.60987,
         "text": "Do not fall behind."
       },
       {
-        "start": 76.40621,
-        "duration": 1.51367,
+        "start": 79.69392,
+        "duration": 1.61875,
         "text": "I will see this through."
       },
       {
-        "start": 78.13988,
-        "duration": 1.41667,
+        "start": 81.53267,
+        "duration": 1.51583,
         "text": "No hesitation."
       },
       {
-        "start": 79.77654,
-        "duration": 1.15,
+        "start": 83.2685,
+        "duration": 1.23346,
         "text": "Stay ready."
       },
       {
-        "start": 81.14654,
-        "duration": 1.56212,
+        "start": 84.72196,
+        "duration": 1.68354,
         "text": "There is more work ahead."
       }
     ],
     "hurt": [
       {
-        "start": 82.92867,
-        "duration": 0.48517,
+        "start": 86.6255,
+        "duration": 0.47954,
         "text": "Ah!"
       },
       {
-        "start": 83.63383,
-        "duration": 0.47913,
+        "start": 87.32504,
+        "duration": 0.45725,
         "text": "Ugh!"
       },
       {
-        "start": 84.33296,
-        "duration": 0.49554,
+        "start": 88.00229,
+        "duration": 0.47087,
         "text": "Hah!"
       },
       {
-        "start": 85.0485,
-        "duration": 0.50471,
+        "start": 88.69317,
+        "duration": 0.4975,
         "text": "Oof!"
       },
       {
-        "start": 85.77321,
-        "duration": 0.80929,
+        "start": 89.41067,
+        "duration": 0.78671,
         "text": "Ngh!"
       },
       {
-        "start": 86.8025,
-        "duration": 0.59017,
+        "start": 90.41738,
+        "duration": 0.58471,
         "text": "Argh!"
       },
       {
-        "start": 87.61267,
-        "duration": 0.43354,
+        "start": 91.22208,
+        "duration": 0.42558,
         "text": "Uh!"
       },
       {
-        "start": 88.26621,
+        "start": 91.86767,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 89.43621,
-        "duration": 0.49821,
+        "start": 93.03767,
+        "duration": 0.48512,
         "text": "Gah!"
       },
       {
-        "start": 90.15442,
-        "duration": 0.47263,
+        "start": 93.74279,
+        "duration": 0.45537,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
   }
 }

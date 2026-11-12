@@ -18,6 +18,10 @@ PHRASES = [
     'Thah koh, roh veh.', 'Voh reh. Sha kah.',
 ]
 
+def phrase_for(event, index):
+    # Seven is coprime to twenty: every mission cue gets a distinct articulated phrase.
+    return PHRASES[(index * 7 + sum(map(ord, event))) % len(PHRASES)]
+
 def envelope(n, sr, attack=.025, release=.09):
     e = np.ones(n)
     a, r = min(n // 3, int(attack * sr)), min(n // 2, int(release * sr))
@@ -49,7 +53,7 @@ def render(ident, event, index, rng, sr, speech):
     forceful = event in ('attack', 'ability', 'win', 'death')
     if ident == 'embo':
         # Actual syllable articulation; subtitles translate the intent, not these sounds.
-        phrase = PHRASES[(index * 5 + sum(map(ord, event))) % len(PHRASES)]
+        phrase = phrase_for(event, index)
         if pain: phrase = ['Hah.', 'Uhh.', 'Ahh.', 'Huh.'][index % 4]
         elif event == 'attack': phrase = ['Koh!', 'Sha vah!', 'Thah!'][index % 3]
         raw = np.asarray(speech(phrase, 'am_onyx'), dtype=np.float64)

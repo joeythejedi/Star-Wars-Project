@@ -1,289 +1,293 @@
 {
-  "signature": "3c6abaced05930ed6d6ddb75579ebe3ee91b998da55ccfbd52ec66821716867f",
+  "signature": "4afcac3a7dfd5fbe1715344f7649a5f15563a97c4e93ee6680708a5db0697f0b",
   "speaker": "padme",
-  "duration": 94.58813,
+  "duration": 93.54083,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.9585,
+        "duration": 1.93013,
         "text": "We have people counting on us."
       },
       {
-        "start": 2.1785,
-        "duration": 1.8755,
+        "start": 2.15013,
+        "duration": 1.84754,
         "text": "Let us get everyone through this."
       }
     ],
     "win": [
       {
-        "start": 4.274,
-        "duration": 1.58233,
+        "start": 4.21767,
+        "duration": 1.59067,
         "text": "We made a difference today."
       },
       {
-        "start": 6.07633,
-        "duration": 1.72996,
+        "start": 6.02833,
+        "duration": 1.74017,
         "text": "Thank you. All of you."
       }
     ],
     "fail": [
       {
-        "start": 8.02629,
-        "duration": 1.98433,
+        "start": 7.9885,
+        "duration": 2.02808,
         "text": "We must get everyone to safety."
       },
       {
-        "start": 10.23062,
-        "duration": 1.63604,
+        "start": 10.23658,
+        "duration": 1.66775,
         "text": "We will find another way."
       }
     ],
     "energy": [
       {
-        "start": 12.08667,
-        "duration": 1.92929,
+        "start": 12.12433,
+        "duration": 1.92946,
         "text": "My equipment needs a moment."
       },
       {
-        "start": 14.23596,
-        "duration": 1.35579,
+        "start": 14.27379,
+        "duration": 1.35312,
         "text": "I am running low."
       }
     ],
     "ship": [
       {
-        "start": 15.81175,
-        "duration": 2.29933,
+        "start": 15.84692,
+        "duration": 2.35208,
         "text": "It is good to see familiar faces."
       },
       {
-        "start": 18.33108,
-        "duration": 1.58096,
+        "start": 18.419,
+        "duration": 1.61554,
         "text": "Let us hear from the crew."
       }
     ],
     "objective": [
       {
-        "start": 20.13204,
-        "duration": 1.74487,
+        "start": 20.25454,
+        "duration": 1.67325,
         "text": "That should help the people here."
       },
       {
-        "start": 22.09692,
-        "duration": 2.44492,
+        "start": 22.14779,
+        "duration": 2.35242,
         "text": "Objective complete. Keep moving."
       }
     ],
     "ability": [
       {
-        "start": 24.76183,
-        "duration": 1.4095,
+        "start": 24.72021,
+        "duration": 1.33613,
         "text": "Stun grenade out!"
       },
       {
-        "start": 26.39133,
-        "duration": 2.24629,
+        "start": 26.27633,
+        "duration": 2.13467,
         "text": "Stay clear. This will stop them."
       }
     ],
     "attack": [
       {
-        "start": 28.85762,
-        "duration": 1.05513,
+        "start": 28.631,
+        "duration": 0.96679,
         "text": "Stay back!"
       },
       {
-        "start": 30.13275,
-        "duration": 0.82725,
+        "start": 29.81779,
+        "duration": 0.75804,
         "text": "Now!"
       },
       {
-        "start": 31.18,
-        "duration": 0.82725,
+        "start": 30.79583,
+        "duration": 0.76062,
         "text": "Move!"
       }
     ],
     "kill": [
       {
-        "start": 32.22725,
-        "duration": 1.18296,
+        "start": 31.77646,
+        "duration": 1.12775,
         "text": "Threat stopped."
       },
       {
-        "start": 33.63021,
-        "duration": 1.33267,
+        "start": 33.12421,
+        "duration": 1.25408,
         "text": "That clears the way."
       },
       {
-        "start": 35.18288,
-        "duration": 1.17413,
+        "start": 34.59829,
+        "duration": 1.12213,
         "text": "We can move."
       },
       {
-        "start": 36.577,
-        "duration": 1.23812,
+        "start": 35.94042,
+        "duration": 1.18146,
         "text": "The way is clear."
       },
       {
-        "start": 38.03513,
-        "duration": 1.29321,
+        "start": 37.34188,
+        "duration": 1.23217,
         "text": "One less threat."
       },
       {
-        "start": 39.54833,
-        "duration": 1.09729,
+        "start": 38.79404,
+        "duration": 1.03737,
         "text": "Keep moving."
       },
       {
-        "start": 40.86563,
-        "duration": 1.10883,
+        "start": 40.05142,
+        "duration": 1.05888,
         "text": "They are down."
       },
       {
-        "start": 42.19446,
-        "duration": 1.30342,
+        "start": 41.33029,
+        "duration": 1.24121,
         "text": "We can advance."
       },
       {
-        "start": 43.71787,
-        "duration": 1.01021,
+        "start": 42.7915,
+        "duration": 0.95946,
         "text": "Good shot."
       },
       {
-        "start": 44.94808,
-        "duration": 1.23404,
+        "start": 43.97096,
+        "duration": 1.16421,
         "text": "That stopped them."
       }
     ],
     "mission": [
       {
-        "start": 46.40212,
-        "duration": 2.57208,
+        "start": 45.35517,
+        "duration": 2.60654,
         "text": "These people deserve more than another battle."
       },
       {
-        "start": 49.19421,
-        "duration": 2.549,
+        "start": 48.18171,
+        "duration": 2.57788,
         "text": "We should listen before deciding for them."
       },
       {
-        "start": 51.96321,
-        "duration": 2.50546,
+        "start": 50.97958,
+        "duration": 2.53279,
         "text": "Courage does not require a uniform."
       },
       {
-        "start": 54.68867,
-        "duration": 2.22379,
+        "start": 53.73237,
+        "duration": 2.25017,
         "text": "There must be room for a better future."
       },
       {
-        "start": 57.13246,
-        "duration": 2.60546,
+        "start": 56.20254,
+        "duration": 2.63875,
         "text": "Let us leave this place better than we found it."
       },
       {
-        "start": 59.95792,
-        "duration": 3.02446,
+        "start": 59.06129,
+        "duration": 3.06425,
         "text": "A treaty should mean something to the people who live with it."
       },
       {
-        "start": 63.20238,
-        "duration": 3.55037,
+        "start": 62.34554,
+        "duration": 3.60025,
         "text": "I will not let urgency erase the question of what is right."
       },
       {
-        "start": 66.97275,
-        "duration": 3.60275,
+        "start": 66.16579,
+        "duration": 3.6485,
         "text": "The people paying for a war are rarely the ones who chose it."
       },
       {
-        "start": 70.7955,
-        "duration": 3.29663,
+        "start": 70.03429,
+        "duration": 3.3395,
         "text": "A listening ear can open a door that a weapon cannot."
       },
       {
-        "start": 74.31212,
-        "duration": 3.23675,
+        "start": 73.59379,
+        "duration": 3.27742,
         "text": "We should be able to explain our choices when this is over."
       },
       {
-        "start": 77.76887,
-        "duration": 1.12042,
+        "start": 77.09121,
+        "duration": 1.12979,
         "text": "Stay together."
       },
       {
-        "start": 79.10929,
-        "duration": 2.33133,
+        "start": 78.441,
+        "duration": 2.36042,
         "text": "We must not lose sight of why we came."
       },
       {
-        "start": 81.66062,
-        "duration": 1.73471,
+        "start": 81.02142,
+        "duration": 1.75638,
         "text": "Take a moment to look ahead."
       },
       {
-        "start": 83.61533,
-        "duration": 1.39525,
+        "start": 82.99779,
+        "duration": 1.40942,
         "text": "We should keep moving."
       },
       {
-        "start": 85.23058,
-        "duration": 1.49525,
+        "start": 84.62721,
+        "duration": 1.51329,
         "text": "Watch the far side."
       }
     ],
     "hurt": [
       {
-        "start": 86.94583,
-        "duration": 0.4445,
+        "start": 86.3605,
+        "duration": 0.42208,
         "text": "Ah!"
       },
       {
-        "start": 87.61033,
-        "duration": 0.44104,
+        "start": 87.00258,
+        "duration": 0.39337,
         "text": "Ugh!"
       },
       {
-        "start": 88.27138,
-        "duration": 0.45579,
+        "start": 87.61596,
+        "duration": 0.41854,
         "text": "Hah!"
       },
       {
-        "start": 88.94717,
-        "duration": 0.49383,
+        "start": 88.2545,
+        "duration": 0.44696,
         "text": "Oof!"
       },
       {
-        "start": 89.661,
-        "duration": 0.81121,
+        "start": 88.92146,
+        "duration": 0.73054,
         "text": "Ngh!"
       },
       {
-        "start": 90.69221,
-        "duration": 0.52287,
+        "start": 89.872,
+        "duration": 0.49167,
         "text": "Argh!"
       },
       {
-        "start": 91.43508,
-        "duration": 0.40267,
+        "start": 90.58367,
+        "duration": 0.38242,
         "text": "Uh!"
       },
       {
-        "start": 92.05775,
-        "duration": 0.95,
+        "start": 91.18608,
+        "duration": 0.84962,
         "text": "Hmph!"
       },
       {
-        "start": 93.22775,
-        "duration": 0.48567,
+        "start": 92.25571,
+        "duration": 0.44646,
         "text": "Gah!"
       },
       {
-        "start": 93.93342,
-        "duration": 0.43471,
+        "start": 92.92217,
+        "duration": 0.39867,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "warm",
+    "version": 3
   }
 }

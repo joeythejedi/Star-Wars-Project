@@ -1,289 +1,293 @@
 {
-  "signature": "90ca545163e7736d77ee3432d5d1f0d0fb671aeae6622c1722ea0172d606bd95",
+  "signature": "2bcdeb3853310bc867e4b6cbc08b00af76effa3fae633a4ab78a22a362226b68",
   "speaker": "plo",
-  "duration": 118.22271,
+  "duration": 122.41317,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.48279,
+        "duration": 2.58267,
         "text": "We will bring everyone home."
       },
       {
-        "start": 2.70279,
-        "duration": 2.27325,
+        "start": 2.80267,
+        "duration": 2.36638,
         "text": "Keep faith with one another."
       }
     ],
     "win": [
       {
-        "start": 5.19604,
-        "duration": 2.27183,
+        "start": 5.38904,
+        "duration": 2.41408,
         "text": "We have done well together."
       },
       {
-        "start": 7.68788,
-        "duration": 2.29667,
+        "start": 8.02313,
+        "duration": 2.43817,
         "text": "The mission is complete."
       }
     ],
     "fail": [
       {
-        "start": 10.20454,
-        "duration": 2.48354,
+        "start": 10.68129,
+        "duration": 2.679,
         "text": "Fall back. We leave no one."
       },
       {
-        "start": 12.90808,
-        "duration": 2.56704,
+        "start": 13.58029,
+        "duration": 2.76983,
         "text": "We will find a wiser approach."
       }
     ],
     "energy": [
       {
-        "start": 15.69513,
-        "duration": 2.60146,
+        "start": 16.57013,
+        "duration": 2.75163,
         "text": "My strength needs a moment."
       },
       {
-        "start": 18.51658,
-        "duration": 2.13258,
+        "start": 19.54175,
+        "duration": 2.25563,
         "text": "I must gather the Force."
       }
     ],
     "ship": [
       {
-        "start": 20.86917,
-        "duration": 2.34358,
+        "start": 22.01738,
+        "duration": 2.52142,
         "text": "It is good to see the crew."
       },
       {
-        "start": 23.43275,
-        "duration": 2.34358,
+        "start": 24.75879,
+        "duration": 2.53437,
         "text": "Let us check on our people."
       }
     ],
     "objective": [
       {
-        "start": 25.99633,
-        "duration": 2.17946,
+        "start": 27.51317,
+        "duration": 2.21079,
         "text": "That is safely handled."
       },
       {
-        "start": 28.39579,
-        "duration": 1.64025,
+        "start": 29.94396,
+        "duration": 1.65579,
         "text": "We may proceed."
       }
     ],
     "ability": [
       {
-        "start": 30.25604,
+        "start": 31.81975,
         "duration": 1.66371,
         "text": "Force Judgment!"
       },
       {
-        "start": 32.13975,
+        "start": 33.70346,
         "duration": 1.51212,
         "text": "Stand down!"
       }
     ],
     "attack": [
       {
-        "start": 33.87188,
-        "duration": 1.13554,
+        "start": 35.43558,
+        "duration": 1.07092,
         "text": "Yield!"
       },
       {
-        "start": 35.22742,
-        "duration": 1.51212,
+        "start": 36.7265,
+        "duration": 1.43479,
         "text": "Stand down!"
       },
       {
-        "start": 36.95954,
-        "duration": 1.11213,
+        "start": 38.38129,
+        "duration": 1.04721,
         "text": "Enough!"
       }
     ],
     "kill": [
       {
-        "start": 38.29167,
-        "duration": 1.74508,
+        "start": 39.6485,
+        "duration": 1.72946,
         "text": "A threat ended."
       },
       {
-        "start": 40.25675,
-        "duration": 2.22633,
+        "start": 41.59796,
+        "duration": 2.20196,
         "text": "You need fight no more."
       },
       {
-        "start": 42.70308,
-        "duration": 1.94504,
+        "start": 44.01992,
+        "duration": 1.93275,
         "text": "The way is safer."
       },
       {
-        "start": 44.86812,
-        "duration": 2.01538,
+        "start": 46.17267,
+        "duration": 1.99896,
         "text": "The path is clear."
       },
       {
-        "start": 47.1035,
-        "duration": 2.14363,
+        "start": 48.39162,
+        "duration": 2.12342,
         "text": "That threat is over."
       },
       {
-        "start": 49.46713,
-        "duration": 1.559,
+        "start": 50.73504,
+        "duration": 1.545,
         "text": "We can advance."
       },
       {
-        "start": 51.24612,
-        "duration": 1.45271,
+        "start": 52.50004,
+        "duration": 1.43771,
         "text": "Keep moving."
       },
       {
-        "start": 52.91883,
-        "duration": 1.46521,
+        "start": 54.15775,
+        "duration": 1.45204,
         "text": "Stay alert."
       },
       {
-        "start": 54.60404,
-        "duration": 1.82783,
+        "start": 55.82979,
+        "duration": 1.81329,
         "text": "No further harm."
       },
       {
-        "start": 56.65187,
-        "duration": 1.74508,
+        "start": 57.86308,
+        "duration": 1.72817,
         "text": "The fight goes on."
       }
     ],
     "mission": [
       {
-        "start": 58.61696,
-        "duration": 3.12821,
+        "start": 59.81125,
+        "duration": 3.34104,
         "text": "Our soldiers are people, not numbers."
       },
       {
-        "start": 61.96517,
-        "duration": 3.42196,
+        "start": 63.37229,
+        "duration": 3.65037,
         "text": "A calm word can steady a frightened heart."
       },
       {
-        "start": 65.60712,
-        "duration": 3.03446,
+        "start": 67.24267,
+        "duration": 3.24383,
         "text": "We owe each other our best judgement."
       },
       {
-        "start": 68.86158,
-        "duration": 2.50767,
+        "start": 70.7065,
+        "duration": 2.67604,
         "text": "There is strength in caring."
       },
       {
-        "start": 71.58925,
-        "duration": 2.64833,
+        "start": 73.60254,
+        "duration": 2.82313,
         "text": "No one should face this alone."
       },
       {
-        "start": 74.45758,
-        "duration": 3.63296,
+        "start": 76.64567,
+        "duration": 3.88042,
         "text": "I will not measure these men by a serial number."
       },
       {
-        "start": 78.31054,
-        "duration": 4.45346,
+        "start": 80.74608,
+        "duration": 4.76262,
         "text": "Compassion is a responsibility, not a distraction."
       },
       {
-        "start": 82.984,
-        "duration": 3.98458,
+        "start": 85.72871,
+        "duration": 4.25687,
         "text": "A calm commander gives others room to be brave."
       },
       {
-        "start": 87.18858,
-        "duration": 4.35021,
+        "start": 90.20558,
+        "duration": 4.64667,
         "text": "We can answer violence without becoming careless with life."
       },
       {
-        "start": 91.75879,
-        "duration": 4.17213,
+        "start": 95.07225,
+        "duration": 4.45308,
         "text": "The smallest voice may be the one we most need to hear."
       },
       {
-        "start": 96.15092,
-        "duration": 2.83446,
+        "start": 99.74533,
+        "duration": 3.02358,
         "text": "A careful step can save a life."
       },
       {
-        "start": 99.20538,
-        "duration": 1.95458,
+        "start": 102.98892,
+        "duration": 2.08517,
         "text": "We have time to think."
       },
       {
-        "start": 101.37996,
-        "duration": 2.33263,
+        "start": 105.29408,
+        "duration": 2.4835,
         "text": "Do not let fear set the pace."
       },
       {
-        "start": 103.93258,
-        "duration": 2.51871,
+        "start": 107.99758,
+        "duration": 2.68763,
         "text": "We should check the next passage."
       },
       {
-        "start": 106.67129,
-        "duration": 1.82783,
+        "start": 110.90521,
+        "duration": 1.95762,
         "text": "Let us keep moving."
       }
     ],
     "hurt": [
       {
-        "start": 108.71913,
-        "duration": 0.66408,
+        "start": 113.08283,
+        "duration": 0.64842,
         "text": "Ah!"
       },
       {
-        "start": 109.60321,
-        "duration": 0.61187,
+        "start": 113.95125,
+        "duration": 0.60454,
         "text": "Ugh!"
       },
       {
-        "start": 110.43508,
-        "duration": 0.67875,
+        "start": 114.77579,
+        "duration": 0.66296,
         "text": "Hah!"
       },
       {
-        "start": 111.33383,
-        "duration": 0.63208,
+        "start": 115.65875,
+        "duration": 0.60971,
         "text": "Oof!"
       },
       {
-        "start": 112.18592,
+        "start": 116.48846,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 113.35592,
-        "duration": 0.73379,
+        "start": 117.65846,
+        "duration": 0.71537,
         "text": "Argh!"
       },
       {
-        "start": 114.30971,
-        "duration": 0.62913,
+        "start": 118.59383,
+        "duration": 0.61817,
         "text": "Uh!"
       },
       {
-        "start": 115.15883,
+        "start": 119.432,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 116.32883,
-        "duration": 0.71675,
+        "start": 120.602,
+        "duration": 0.67963,
         "text": "Gah!"
       },
       {
-        "start": 117.26558,
-        "duration": 0.73713,
+        "start": 121.50163,
+        "duration": 0.69154,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
   }
 }

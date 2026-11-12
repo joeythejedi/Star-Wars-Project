@@ -1,289 +1,293 @@
 {
-  "signature": "e492666b4cfb3ead541e5b544ac80f256d4d96d0fb663bdeb76010162a7306c6",
+  "signature": "f8637774a6fbd56c1085f01b4e31f76a6545ce97c530b5d4c45b3e1267e31bf0",
   "speaker": "ventress",
-  "duration": 121.75104,
+  "duration": 127.35863,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.91837,
+        "duration": 2.009,
         "text": "Try not to bore me."
       },
       {
-        "start": 2.13837,
-        "duration": 1.96633,
+        "start": 2.229,
+        "duration": 2.056,
         "text": "I will find the opening."
       }
     ],
     "win": [
       {
-        "start": 4.32471,
-        "duration": 2.64871,
+        "start": 4.505,
+        "duration": 2.83896,
         "text": "That was almost entertaining."
       },
       {
-        "start": 7.19342,
-        "duration": 1.71388,
+        "start": 7.56396,
+        "duration": 1.83533,
         "text": "The job is done."
       }
     ],
     "fail": [
       {
-        "start": 9.12729,
-        "duration": 1.79696,
+        "start": 9.61929,
+        "duration": 1.95467,
         "text": "I know when to leave."
       },
       {
-        "start": 11.14425,
-        "duration": 3.09138,
+        "start": 11.79396,
+        "duration": 3.37354,
         "text": "Next time, I choose the terms."
       }
     ],
     "energy": [
       {
-        "start": 14.45562,
-        "duration": 1.606,
+        "start": 15.3875,
+        "duration": 1.706,
         "text": "Give me a moment."
       },
       {
-        "start": 16.28162,
-        "duration": 2.564,
+        "start": 17.3135,
+        "duration": 2.74075,
         "text": "My strength is running low."
       }
     ],
     "ship": [
       {
-        "start": 19.06563,
-        "duration": 2.27942,
+        "start": 20.27425,
+        "duration": 2.48054,
         "text": "At least the floor is dry."
       },
       {
-        "start": 21.56504,
-        "duration": 3.47487,
+        "start": 22.97479,
+        "duration": 3.79667,
         "text": "I suppose a report is expected."
       }
     ],
     "objective": [
       {
-        "start": 25.25992,
-        "duration": 1.773,
+        "start": 26.99146,
+        "duration": 1.812,
         "text": "One less nuisance."
       },
       {
-        "start": 27.25292,
-        "duration": 2.03821,
+        "start": 29.02346,
+        "duration": 2.08121,
         "text": "That is out of the way."
       }
     ],
     "ability": [
       {
-        "start": 29.51112,
-        "duration": 1.55808,
+        "start": 31.32467,
+        "duration": 1.56008,
         "text": "Do not blink."
       },
       {
-        "start": 31.28921,
-        "duration": 1.69142,
+        "start": 33.10475,
+        "duration": 1.70125,
         "text": "Let us get closer."
       }
     ],
     "attack": [
       {
-        "start": 33.20063,
-        "duration": 1.34233,
+        "start": 35.026,
+        "duration": 1.30021,
         "text": "Too slow!"
       },
       {
-        "start": 34.76296,
-        "duration": 1.07867,
+        "start": 36.54621,
+        "duration": 1.04633,
         "text": "Mine!"
       },
       {
-        "start": 36.06162,
-        "duration": 1.36633,
+        "start": 37.81254,
+        "duration": 1.32808,
         "text": "Try again!"
       }
     ],
     "kill": [
       {
-        "start": 37.64796,
-        "duration": 1.70263,
+        "start": 39.36062,
+        "duration": 1.69825,
         "text": "You made that easy."
       },
       {
-        "start": 39.57058,
-        "duration": 1.73783,
+        "start": 41.27887,
+        "duration": 1.73958,
         "text": "A fatal mistake."
       },
       {
-        "start": 41.52842,
-        "duration": 1.27042,
+        "start": 43.23846,
+        "duration": 1.26954,
         "text": "Goodbye."
       },
       {
-        "start": 43.01883,
-        "duration": 1.43821,
+        "start": 44.728,
+        "duration": 1.43538,
         "text": "A poor choice."
       },
       {
-        "start": 44.67704,
-        "duration": 1.52137,
+        "start": 46.38338,
+        "duration": 1.52083,
         "text": "Another falls."
       },
       {
-        "start": 46.41842,
-        "duration": 1.48617,
+        "start": 48.12421,
+        "duration": 1.48604,
         "text": "You were warned."
       },
       {
-        "start": 48.12458,
-        "duration": 1.48617,
+        "start": 49.83025,
+        "duration": 1.48758,
         "text": "Kneel no more."
       },
       {
-        "start": 49.83075,
-        "duration": 2.06067,
+        "start": 51.53783,
+        "duration": 2.06233,
         "text": "Resistance ended."
       },
       {
-        "start": 52.11142,
-        "duration": 1.31838,
+        "start": 53.82017,
+        "duration": 1.31829,
         "text": "Too late."
       },
       {
-        "start": 53.64979,
-        "duration": 2.13254,
+        "start": 55.35846,
+        "duration": 2.13121,
         "text": "Your weakness is clear."
       }
     ],
     "mission": [
       {
-        "start": 56.00233,
-        "duration": 2.14383,
+        "start": 57.70967,
+        "duration": 2.31604,
         "text": "Everyone wants something."
       },
       {
-        "start": 58.36617,
-        "duration": 3.36633,
+        "start": 60.24571,
+        "duration": 3.63729,
         "text": "I have had enough of other people's wars."
       },
       {
-        "start": 61.9525,
-        "duration": 3.52283,
+        "start": 64.103,
+        "duration": 3.79979,
         "text": "Stay out of reach until it matters."
       },
       {
-        "start": 65.69533,
-        "duration": 2.97304,
+        "start": 68.12279,
+        "duration": 3.20792,
         "text": "Trust is a dangerous luxury."
       },
       {
-        "start": 68.88837,
-        "duration": 3.86967,
+        "start": 71.55071,
+        "duration": 4.18521,
         "text": "A quiet step can end a noisy fight."
       },
       {
-        "start": 72.97804,
-        "duration": 5.88467,
+        "start": 75.95592,
+        "duration": 6.36354,
         "text": "I have survived enough masters to recognise a bad bargain."
       },
       {
-        "start": 79.08271,
-        "duration": 3.74983,
+        "start": 82.53946,
+        "duration": 4.05087,
         "text": "My future is not theirs to arrange."
       },
       {
-        "start": 83.05254,
-        "duration": 5.54908,
+        "start": 86.81033,
+        "duration": 5.99425,
         "text": "Trust is expensive. I do not hand it out casually."
       },
       {
-        "start": 88.82162,
-        "duration": 4.88767,
+        "start": 93.02458,
+        "duration": 5.28158,
         "text": "There is a difference between being alone and being helpless."
       },
       {
-        "start": 93.92929,
-        "duration": 4.46892,
+        "start": 98.52617,
+        "duration": 4.828,
         "text": "I keep my own counsel, and my blades close."
       },
       {
-        "start": 98.61821,
-        "duration": 2.04946,
+        "start": 103.57417,
+        "duration": 2.20429,
         "text": "They cannot hide forever."
       },
       {
-        "start": 100.88767,
-        "duration": 3.17454,
+        "start": 105.99846,
+        "duration": 3.42488,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 104.28221,
-        "duration": 3.09138,
+        "start": 109.64333,
+        "duration": 3.33892,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 107.59358,
-        "duration": 1.55808,
+        "start": 113.20225,
+        "duration": 1.66925,
         "text": "We will proceed."
       },
       {
-        "start": 109.37167,
-        "duration": 2.91237,
+        "start": 115.0915,
+        "duration": 3.145,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 112.50404,
-        "duration": 0.61908,
+        "start": 118.4565,
+        "duration": 0.57629,
         "text": "Ah!"
       },
       {
-        "start": 113.34313,
-        "duration": 0.64792,
+        "start": 119.25279,
+        "duration": 0.61642,
         "text": "Ugh!"
       },
       {
-        "start": 114.21104,
-        "duration": 0.68025,
+        "start": 120.08921,
+        "duration": 0.62617,
         "text": "Hah!"
       },
       {
-        "start": 115.11129,
-        "duration": 0.68475,
+        "start": 120.93537,
+        "duration": 0.65083,
         "text": "Oof!"
       },
       {
-        "start": 116.01604,
+        "start": 121.80621,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 117.18604,
-        "duration": 0.68171,
+        "start": 122.97621,
+        "duration": 0.65183,
         "text": "Argh!"
       },
       {
-        "start": 118.08775,
-        "duration": 0.51975,
+        "start": 123.84804,
+        "duration": 0.48133,
         "text": "Uh!"
       },
       {
-        "start": 118.8275,
+        "start": 124.54937,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 119.9975,
-        "duration": 0.69942,
+        "start": 125.71937,
+        "duration": 0.61742,
         "text": "Gah!"
       },
       {
-        "start": 120.91692,
-        "duration": 0.61413,
+        "start": 126.55679,
+        "duration": 0.58183,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
   }
 }

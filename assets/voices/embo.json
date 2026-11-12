@@ -1,293 +1,293 @@
 {
-  "signature": "9b12f18c495fb370b4b217272261f157c58928b0ed37df7d23bb0c920c089a47",
+  "signature": "78f3e4a1273c25cc7b356ad363c0759e6a40a4defbdb91769ebcc3c34a6a0360",
   "speaker": "embo",
-  "duration": 89.99896,
+  "duration": 91.37758,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.85142,
+        "duration": 1.86787,
         "text": "[Low words: The contract begins.]"
       },
       {
-        "start": 2.07142,
-        "duration": 1.954,
+        "start": 2.08787,
+        "duration": 1.79625,
         "text": "[Murmurs: I take the high ground.]"
       }
     ],
     "win": [
       {
-        "start": 4.24542,
-        "duration": 1.74875,
+        "start": 4.10412,
+        "duration": 1.68717,
         "text": "[Quiet words: The contract is complete.]"
       },
       {
-        "start": 6.21417,
-        "duration": 1.66458,
+        "start": 6.01129,
+        "duration": 2.45142,
         "text": "[Nods with a satisfied murmur.]"
       }
     ],
     "fail": [
       {
-        "start": 8.09875,
-        "duration": 1.99362,
+        "start": 8.68271,
+        "duration": 1.91775,
         "text": "[Low words: We withdraw.]"
       },
       {
-        "start": 10.31237,
-        "duration": 2.01025,
+        "start": 10.82046,
+        "duration": 1.63929,
         "text": "[Murmurs: Another approach.]"
       }
     ],
     "energy": [
       {
-        "start": 12.54262,
-        "duration": 1.77483,
+        "start": 12.67975,
+        "duration": 1.77579,
         "text": "[Short words: Not yet.]"
       },
       {
-        "start": 14.53746,
-        "duration": 1.80258,
+        "start": 14.67554,
+        "duration": 1.97171,
         "text": "[Murmurs: Give it time.]"
       }
     ],
     "ship": [
       {
-        "start": 16.56004,
-        "duration": 1.74158,
+        "start": 16.86725,
+        "duration": 1.76475,
         "text": "[Quiet greeting.]"
       },
       {
-        "start": 18.52163,
-        "duration": 2.56363,
+        "start": 18.852,
+        "duration": 1.94092,
         "text": "[Murmurs: Time to settle accounts.]"
       }
     ],
     "objective": [
       {
-        "start": 21.30525,
-        "duration": 1.81396,
+        "start": 21.01292,
+        "duration": 1.83488,
         "text": "[Low words: Secured.]"
       },
       {
-        "start": 23.33921,
-        "duration": 1.71388,
+        "start": 23.06779,
+        "duration": 1.68,
         "text": "[Murmurs: Continue.]"
       }
     ],
     "ability": [
       {
-        "start": 25.27308,
-        "duration": 1.80558,
+        "start": 24.96779,
+        "duration": 1.79192,
         "text": "[Calls: Watch the hat.]"
       },
       {
-        "start": 27.29867,
-        "duration": 1.79483,
+        "start": 26.97971,
+        "duration": 2.06308,
         "text": "[Short challenge.]"
       }
     ],
     "attack": [
       {
-        "start": 29.3135,
-        "duration": 0.63392,
+        "start": 29.26279,
+        "duration": 0.61325,
         "text": "[Sharp exclamation.]"
       },
       {
-        "start": 30.16742,
-        "duration": 0.94204,
+        "start": 30.09604,
+        "duration": 0.93421,
         "text": "[Battle grunt.]"
       },
       {
-        "start": 31.32946,
-        "duration": 0.58142,
+        "start": 31.25025,
+        "duration": 0.56763,
         "text": "[Low challenge.]"
       }
     ],
     "kill": [
       {
-        "start": 32.13088,
-        "duration": 1.711,
+        "start": 32.03787,
+        "duration": 1.72863,
         "text": "[Quiet confirmation.]"
       },
       {
-        "start": 34.06188,
-        "duration": 1.83058,
+        "start": 33.9865,
+        "duration": 1.78404,
         "text": "[Satisfied grunt.]"
       },
       {
-        "start": 36.11246,
-        "duration": 1.941,
+        "start": 35.99054,
+        "duration": 1.69213,
         "text": "[Low words: Clear.]"
       },
       {
-        "start": 38.27346,
-        "duration": 1.93979,
+        "start": 37.90267,
+        "duration": 1.79271,
         "text": "[Satisfied call.]"
       },
       {
-        "start": 40.43325,
-        "duration": 1.676,
+        "start": 39.91537,
+        "duration": 1.791,
         "text": "[Short confirmation.]"
       },
       {
-        "start": 42.32925,
-        "duration": 1.82696,
+        "start": 41.92638,
+        "duration": 1.94171,
         "text": "[Triumphant cry.]"
       },
       {
-        "start": 44.37621,
-        "duration": 1.958,
+        "start": 44.08808,
+        "duration": 1.72033,
         "text": "[Low rumble.]"
       },
       {
-        "start": 46.55421,
-        "duration": 1.89283,
+        "start": 46.02842,
+        "duration": 2.0145,
         "text": "[Sharp exclamation.]"
       },
       {
-        "start": 48.66704,
-        "duration": 1.72829,
+        "start": 48.26292,
+        "duration": 1.71817,
         "text": "[Approving grunt.]"
       },
       {
-        "start": 50.61533,
-        "duration": 1.79087,
+        "start": 50.20108,
+        "duration": 1.96242,
         "text": "[Quiet chitter.]"
       }
     ],
     "mission": [
       {
-        "start": 52.62621,
-        "duration": 1.76342,
+        "start": 52.3835,
+        "duration": 1.71525,
         "text": "[Murmurs: A quiet approach is best.]"
       },
       {
-        "start": 54.60963,
-        "duration": 1.78283,
+        "start": 54.31875,
+        "duration": 2.00992,
         "text": "[Low words: Mind the footing.]"
       },
       {
-        "start": 56.61246,
-        "duration": 1.71496,
+        "start": 56.54867,
+        "duration": 1.77554,
         "text": "[Murmurs: Check the distance.]"
       },
       {
-        "start": 58.54742,
-        "duration": 1.80183,
+        "start": 58.54421,
+        "duration": 2.06787,
         "text": "[Low words: A contract is a promise.]"
       },
       {
-        "start": 60.56925,
-        "duration": 1.76087,
+        "start": 60.83208,
+        "duration": 1.92408,
         "text": "[Murmurs: Patience brings the opening.]"
       },
       {
-        "start": 62.55013,
-        "duration": 1.85383,
+        "start": 62.97617,
+        "duration": 1.85667,
         "text": "[Watchful call.]"
       },
       {
-        "start": 64.62396,
-        "duration": 1.80267,
+        "start": 65.05283,
+        "duration": 1.92146,
         "text": "[Low warning.]"
       },
       {
-        "start": 66.64663,
-        "duration": 1.84521,
+        "start": 67.19429,
+        "duration": 1.60187,
         "text": "[Quiet communication.]"
       },
       {
-        "start": 68.71183,
-        "duration": 1.75046,
+        "start": 69.01617,
+        "duration": 1.89712,
         "text": "[Determined murmur.]"
       },
       {
-        "start": 70.68229,
-        "duration": 1.79287,
+        "start": 71.13329,
+        "duration": 1.77358,
         "text": "[Searching call.]"
       },
       {
-        "start": 72.69517,
-        "duration": 1.76704,
+        "start": 73.12687,
+        "duration": 1.78992,
         "text": "[Soft acknowledgement.]"
       },
       {
-        "start": 74.68221,
-        "duration": 1.85504,
+        "start": 75.13679,
+        "duration": 2.15179,
         "text": "[Alert trill.]"
       },
       {
-        "start": 76.75725,
-        "duration": 1.7315,
+        "start": 77.50858,
+        "duration": 1.68008,
         "text": "[Steady rumble.]"
       },
       {
-        "start": 78.70875,
-        "duration": 1.7625,
+        "start": 79.40867,
+        "duration": 2.58487,
         "text": "[Impatient call.]"
       },
       {
-        "start": 80.69125,
-        "duration": 1.75087,
+        "start": 82.21354,
+        "duration": 1.70196,
         "text": "[Quiet rallying sound.]"
       }
     ],
     "hurt": [
       {
-        "start": 82.66213,
-        "duration": 0.55337,
+        "start": 84.1355,
+        "duration": 0.54504,
         "text": "[Pained grunt.]"
       },
       {
-        "start": 83.4355,
-        "duration": 0.49362,
+        "start": 84.90054,
+        "duration": 0.48842,
         "text": "[Sharp gasp.]"
       },
       {
-        "start": 84.14912,
-        "duration": 0.51196,
+        "start": 85.60896,
+        "duration": 0.49362,
         "text": "[Angry growl.]"
       },
       {
-        "start": 84.88108,
-        "duration": 0.48754,
+        "start": 86.32258,
+        "duration": 0.48208,
         "text": "[Strained breath.]"
       },
       {
-        "start": 85.58862,
-        "duration": 0.56163,
+        "start": 87.02467,
+        "duration": 0.55525,
         "text": "[Short cry.]"
       },
       {
-        "start": 86.37025,
-        "duration": 0.49117,
+        "start": 87.79992,
+        "duration": 0.47258,
         "text": "[Defiant call.]"
       },
       {
-        "start": 87.08142,
-        "duration": 0.51033,
+        "start": 88.4925,
+        "duration": 0.50171,
         "text": "[Low hiss.]"
       },
       {
-        "start": 87.81175,
-        "duration": 0.47467,
+        "start": 89.21421,
+        "duration": 0.48079,
         "text": "[Startled grunt.]"
       },
       {
-        "start": 88.50642,
-        "duration": 0.55783,
+        "start": 89.915,
+        "duration": 0.54921,
         "text": "[Ragged exhale.]"
       },
       {
-        "start": 89.28425,
-        "duration": 0.49471,
+        "start": 90.68421,
+        "duration": 0.47337,
         "text": "[Determined rumble.]"
       }
     ]
   },
   "performance": {
-    "style": "alien-v1",
-    "version": 1
+    "style": "alien-v2",
+    "version": 2
   }
 }

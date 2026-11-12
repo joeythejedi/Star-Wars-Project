@@ -1,289 +1,293 @@
 {
-  "signature": "d750be584f250a423a4f8627386b8dc09f0f003054056bbc1d615ce93b5977e6",
+  "signature": "4ed21c33bfbb9a0a6c5dc3a09ffc08fc5fd464048564fb0dbae037cc2127cbeb",
   "speaker": "talzin",
-  "duration": 120.92413,
+  "duration": 125.73592,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.2985,
+        "duration": 2.40742,
         "text": "The spirits walk with me."
       },
       {
-        "start": 2.5185,
-        "duration": 2.96371,
+        "start": 2.62742,
+        "duration": 3.11079,
         "text": "Our enemies tread on borrowed ground."
       }
     ],
     "win": [
       {
-        "start": 5.70221,
-        "duration": 2.22737,
+        "start": 5.95821,
+        "duration": 2.38475,
         "text": "The spirits have answered."
       },
       {
-        "start": 8.14958,
-        "duration": 2.27479,
+        "start": 8.56296,
+        "duration": 2.43283,
         "text": "Our will is fulfilled."
       }
     ],
     "fail": [
       {
-        "start": 10.64438,
-        "duration": 2.2985,
+        "start": 11.21579,
+        "duration": 2.50804,
         "text": "The mist will shelter us."
       },
       {
-        "start": 13.16287,
-        "duration": 2.39483,
+        "start": 13.94383,
+        "duration": 2.62158,
         "text": "This thread is not severed."
       }
     ],
     "energy": [
       {
-        "start": 15.77771,
-        "duration": 2.31113,
+        "start": 16.78542,
+        "duration": 2.46417,
         "text": "The spirits need time."
       },
       {
-        "start": 18.30883,
-        "duration": 2.21633,
+        "start": 19.46958,
+        "duration": 2.35975,
         "text": "My power must gather."
       }
     ],
     "ship": [
       {
-        "start": 20.74517,
-        "duration": 2.59558,
+        "start": 22.04933,
+        "duration": 2.82696,
         "text": "The echoes are quieter here."
       },
       {
-        "start": 23.56075,
-        "duration": 2.72667,
+        "start": 25.09629,
+        "duration": 2.97667,
         "text": "Let us hear what the shadows know."
       }
     ],
     "objective": [
       {
-        "start": 26.50742,
-        "duration": 2.3,
+        "start": 28.29296,
+        "duration": 2.34804,
         "text": "The binding is complete."
       },
       {
-        "start": 29.02742,
-        "duration": 2.32075,
+        "start": 30.861,
+        "duration": 2.37312,
         "text": "Another thread is tied."
       }
     ],
     "ability": [
       {
-        "start": 31.56817,
-        "duration": 1.95558,
+        "start": 33.45412,
+        "duration": 1.96412,
         "text": "Spirits, bind them!"
       },
       {
-        "start": 33.74375,
-        "duration": 2.1815,
+        "start": 35.63825,
+        "duration": 2.19917,
         "text": "The mist will hold you."
       }
     ],
     "attack": [
       {
-        "start": 36.14525,
-        "duration": 1.47037,
+        "start": 38.05742,
+        "duration": 1.406,
         "text": "Be bound!"
       },
       {
-        "start": 37.83563,
-        "duration": 1.80225,
+        "start": 39.68342,
+        "duration": 1.72471,
         "text": "Fall silent!"
       },
       {
-        "start": 39.85787,
-        "duration": 1.32662,
+        "start": 41.62812,
+        "duration": 1.26988,
         "text": "Begone!"
       }
     ],
     "kill": [
       {
-        "start": 41.4045,
-        "duration": 2.27479,
+        "start": 43.118,
+        "duration": 2.28246,
         "text": "The spirits claim their due."
       },
       {
-        "start": 43.89929,
-        "duration": 2.09633,
+        "start": 45.62046,
+        "duration": 2.09858,
         "text": "Your thread is cut."
       },
       {
-        "start": 46.21563,
-        "duration": 2.003,
+        "start": 47.93904,
+        "duration": 2.00121,
         "text": "The mist remembers."
       },
       {
-        "start": 48.43863,
-        "duration": 1.84813,
+        "start": 50.16025,
+        "duration": 1.84908,
         "text": "A poor choice."
       },
       {
-        "start": 50.50675,
-        "duration": 1.83704,
+        "start": 52.22933,
+        "duration": 1.83983,
         "text": "Another falls."
       },
       {
-        "start": 52.56379,
-        "duration": 1.66,
+        "start": 54.28917,
+        "duration": 1.66104,
         "text": "You were warned."
       },
       {
-        "start": 54.44379,
-        "duration": 1.81483,
+        "start": 56.17021,
+        "duration": 1.81358,
         "text": "Kneel no more."
       },
       {
-        "start": 56.47863,
-        "duration": 2.15625,
+        "start": 58.20379,
+        "duration": 2.15354,
         "text": "Resistance ended."
       },
       {
-        "start": 58.85487,
-        "duration": 1.43408,
+        "start": 60.57733,
+        "duration": 1.427,
         "text": "Too late."
       },
       {
-        "start": 60.50896,
-        "duration": 2.26371,
+        "start": 62.22433,
+        "duration": 2.26517,
         "text": "Your weakness is clear."
       }
     ],
     "mission": [
       {
-        "start": 62.99267,
-        "duration": 2.16892,
+        "start": 64.7095,
+        "duration": 2.34025,
         "text": "Power leaves an echo."
       },
       {
-        "start": 65.38158,
-        "duration": 3.04596,
+        "start": 67.26975,
+        "duration": 3.29038,
         "text": "Dathomir does not forget its children."
       },
       {
-        "start": 68.64754,
-        "duration": 2.88,
+        "start": 70.78012,
+        "duration": 3.10483,
         "text": "The living are not the only witnesses."
       },
       {
-        "start": 71.74754,
-        "duration": 2.51333,
+        "start": 74.10496,
+        "duration": 2.71358,
         "text": "Listen beneath the silence."
       },
       {
-        "start": 74.48087,
-        "duration": 2.97483,
+        "start": 77.03854,
+        "duration": 3.21058,
         "text": "A broken bond can still draw blood."
       },
       {
-        "start": 77.67571,
-        "duration": 3.71113,
+        "start": 80.46913,
+        "duration": 4.00408,
         "text": "The living world remembers what its conquerors forget."
       },
       {
-        "start": 81.60683,
-        "duration": 3.78075,
+        "start": 84.69321,
+        "duration": 4.07904,
         "text": "A thread pulled carelessly can unravel more than a spell."
       },
       {
-        "start": 85.60758,
-        "duration": 3.66225,
+        "start": 88.99225,
+        "duration": 3.961,
         "text": "I do not bargain away the future of my sisters."
       },
       {
-        "start": 89.48983,
-        "duration": 3.02075,
+        "start": 93.17325,
+        "duration": 3.26425,
         "text": "Power is a debt as well as a gift."
       },
       {
-        "start": 92.73058,
-        "duration": 3.78075,
+        "start": 96.6575,
+        "duration": 4.07904,
         "text": "The spirits do not answer simply because one shouts."
       },
       {
-        "start": 96.73133,
-        "duration": 2.31113,
+        "start": 100.95654,
+        "duration": 2.48808,
         "text": "They cannot hide forever."
       },
       {
-        "start": 99.26246,
-        "duration": 3.01112,
+        "start": 103.66463,
+        "duration": 3.24613,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 102.49358,
-        "duration": 2.65558,
+        "start": 107.13075,
+        "duration": 2.85971,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 105.36917,
-        "duration": 1.86075,
+        "start": 110.21046,
+        "duration": 2.00954,
         "text": "We will proceed."
       },
       {
-        "start": 107.44992,
-        "duration": 2.54817,
+        "start": 112.44,
+        "duration": 2.74613,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 110.21808,
-        "duration": 0.80196,
+        "start": 115.40613,
+        "duration": 0.75025,
         "text": "Ah!"
       },
       {
-        "start": 111.24004,
-        "duration": 0.82471,
+        "start": 116.37637,
+        "duration": 0.77863,
         "text": "Ugh!"
       },
       {
-        "start": 112.28475,
-        "duration": 0.86533,
+        "start": 117.375,
+        "duration": 0.80879,
         "text": "Hah!"
       },
       {
-        "start": 113.37008,
-        "duration": 0.84408,
+        "start": 118.40379,
+        "duration": 0.78679,
         "text": "Oof!"
       },
       {
-        "start": 114.43417,
+        "start": 119.41058,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 115.60417,
-        "duration": 0.81479,
+        "start": 120.58058,
+        "duration": 0.76321,
         "text": "Argh!"
       },
       {
-        "start": 116.63896,
-        "duration": 0.771,
+        "start": 121.56379,
+        "duration": 0.73125,
         "text": "Uh!"
       },
       {
-        "start": 117.62996,
+        "start": 122.51504,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 118.79996,
-        "duration": 0.85721,
+        "start": 123.68504,
+        "duration": 0.81942,
         "text": "Gah!"
       },
       {
-        "start": 119.87717,
-        "duration": 0.82696,
+        "start": 124.72446,
+        "duration": 0.79146,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
   }
 }

@@ -1,289 +1,293 @@
 {
-  "signature": "67913ad06bd637bc742f750b445bb3275d08c777ea32173448c14fcce96907b3",
+  "signature": "995ef980f8fb74a1c31a141523fa8c0bef4dc3ae673444b9804d50bbb888a7ce",
   "speaker": "vizsla",
-  "duration": 83.68533,
+  "duration": 81.4505,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.69863,
+        "duration": 1.65979,
         "text": "Mandalore will remember this."
       },
       {
-        "start": 1.91863,
-        "duration": 1.7875,
+        "start": 1.87979,
+        "duration": 1.741,
         "text": "We take the ground ourselves."
       }
     ],
     "win": [
       {
-        "start": 3.92612,
+        "start": 3.84079,
         "duration": 1.71037,
         "text": "Victory belongs to the bold."
       },
       {
-        "start": 5.8565,
+        "start": 5.77117,
         "duration": 1.47642,
         "text": "Our strength is proven."
       }
     ],
     "fail": [
       {
-        "start": 7.55292,
-        "duration": 1.61112,
+        "start": 7.46758,
+        "duration": 1.62479,
         "text": "We withdraw, not surrender."
       },
       {
-        "start": 9.38404,
-        "duration": 1.56667,
+        "start": 9.31237,
+        "duration": 1.57983,
         "text": "This score is not settled."
       }
     ],
     "energy": [
       {
-        "start": 11.17071,
-        "duration": 1.55625,
+        "start": 11.11221,
+        "duration": 1.53429,
         "text": "My equipment needs time."
       },
       {
-        "start": 12.94696,
-        "duration": 1.25558,
+        "start": 12.8665,
+        "duration": 1.24229,
         "text": "I need more power."
       }
     ],
     "ship": [
       {
-        "start": 14.42254,
-        "duration": 1.37704,
+        "start": 14.32879,
+        "duration": 1.38692,
         "text": "Back among warriors."
       },
       {
-        "start": 16.01958,
-        "duration": 1.74308,
+        "start": 15.93571,
+        "duration": 1.75979,
         "text": "Prepare the next operation."
       }
     ],
     "objective": [
       {
-        "start": 17.98267,
-        "duration": 1.6215,
+        "start": 17.9155,
+        "duration": 1.53533,
         "text": "This position is ours."
       },
       {
-        "start": 19.82417,
-        "duration": 1.77704,
+        "start": 19.67083,
+        "duration": 1.68804,
         "text": "Another obstacle removed."
       }
     ],
     "ability": [
       {
-        "start": 21.82121,
-        "duration": 1.71037,
+        "start": 21.57888,
+        "duration": 1.59967,
         "text": "A weapon for every range."
       },
       {
-        "start": 23.75158,
-        "duration": 1.32083,
+        "start": 23.39854,
+        "duration": 1.23175,
         "text": "Changing weapons."
       }
     ],
     "attack": [
       {
-        "start": 25.29242,
-        "duration": 1.15483,
+        "start": 24.85029,
+        "duration": 1.02537,
         "text": "For Mandalore!"
       },
       {
-        "start": 26.66725,
-        "duration": 0.99792,
+        "start": 26.09567,
+        "duration": 0.88346,
         "text": "Face me!"
       },
       {
-        "start": 27.88517,
-        "duration": 0.86458,
+        "start": 27.19912,
+        "duration": 0.76779,
         "text": "Strike!"
       }
     ],
     "kill": [
       {
-        "start": 28.96975,
-        "duration": 1.33262,
+        "start": 28.18692,
+        "duration": 1.24279,
         "text": "You lacked resolve."
       },
       {
-        "start": 30.52238,
-        "duration": 1.5,
+        "start": 29.64971,
+        "duration": 1.39642,
         "text": "You could not hold the line."
       },
       {
-        "start": 32.24238,
-        "duration": 1.68683,
+        "start": 31.26612,
+        "duration": 1.56817,
         "text": "Another challenger falls."
       },
       {
-        "start": 34.14921,
-        "duration": 0.89863,
+        "start": 33.05429,
+        "duration": 0.83137,
         "text": "Broken."
       },
       {
-        "start": 35.26783,
-        "duration": 1.27642,
+        "start": 34.10567,
+        "duration": 1.1905,
         "text": "No match for me."
       },
       {
-        "start": 36.76425,
-        "duration": 1.16529,
+        "start": 35.51617,
+        "duration": 1.07808,
         "text": "Another falls."
       },
       {
-        "start": 38.14954,
-        "duration": 1.04371,
+        "start": 36.81425,
+        "duration": 0.968,
         "text": "Stay down."
       },
       {
-        "start": 39.41325,
-        "duration": 0.91946,
+        "start": 38.00225,
+        "duration": 0.85579,
         "text": "Too weak."
       },
       {
-        "start": 40.55271,
-        "duration": 1.11037,
+        "start": 39.07804,
+        "duration": 1.03392,
         "text": "Out of my way."
       },
       {
-        "start": 41.88308,
-        "duration": 1.01113,
+        "start": 40.33196,
+        "duration": 0.94121,
         "text": "You failed."
       }
     ],
     "mission": [
       {
-        "start": 43.11421,
-        "duration": 2.20208,
+        "start": 41.49317,
+        "duration": 2.20267,
         "text": "Tradition means nothing without strength."
       },
       {
-        "start": 45.53629,
-        "duration": 1.67642,
+        "start": 43.91583,
+        "duration": 1.67125,
         "text": "A warrior earns their place."
       },
       {
-        "start": 47.43271,
-        "duration": 1.68817,
+        "start": 45.80708,
+        "duration": 1.68625,
         "text": "Never depend on one weapon."
       },
       {
-        "start": 49.34087,
-        "duration": 1.35625,
+        "start": 47.71333,
+        "duration": 1.353,
         "text": "Keep your armour ready."
       },
       {
-        "start": 50.91712,
-        "duration": 1.64371,
+        "start": 49.28633,
+        "duration": 1.64088,
         "text": "We write our own future."
       },
       {
-        "start": 52.78083,
-        "duration": 2.84371,
+        "start": 51.14721,
+        "duration": 2.85267,
         "text": "Mandalore will not be ruled by hesitation."
       },
       {
-        "start": 55.84454,
-        "duration": 2.7535,
+        "start": 54.21988,
+        "duration": 2.757,
         "text": "The blade means nothing without the will to carry it."
       },
       {
-        "start": 58.81804,
-        "duration": 2.87642,
+        "start": 57.19687,
+        "duration": 2.886,
         "text": "A clan earns loyalty through strength and purpose."
       },
       {
-        "start": 61.91446,
-        "duration": 3.1785,
+        "start": 60.30288,
+        "duration": 3.184,
         "text": "I do not need a Jedi to explain a warrior's duty."
       },
       {
-        "start": 65.31296,
-        "duration": 2.78892,
+        "start": 63.70687,
+        "duration": 2.7935,
         "text": "Our name must outlast the people who oppose it."
       },
       {
-        "start": 68.32188,
-        "duration": 1.37704,
+        "start": 66.72038,
+        "duration": 1.37258,
         "text": "Do not fall behind."
       },
       {
-        "start": 69.91892,
-        "duration": 1.3875,
+        "start": 68.31296,
+        "duration": 1.37621,
         "text": "I will see this through."
       },
       {
-        "start": 71.52642,
-        "duration": 1.29862,
+        "start": 69.90917,
+        "duration": 1.29721,
         "text": "No hesitation."
       },
       {
-        "start": 73.04504,
-        "duration": 1.05417,
+        "start": 71.42637,
+        "duration": 1.05175,
         "text": "Stay ready."
       },
       {
-        "start": 74.31921,
-        "duration": 1.43196,
+        "start": 72.69813,
+        "duration": 1.43804,
         "text": "There is more work ahead."
       }
     ],
     "hurt": [
       {
-        "start": 75.97117,
-        "duration": 0.47258,
+        "start": 74.35617,
+        "duration": 0.41792,
         "text": "Ah!"
       },
       {
-        "start": 76.66375,
-        "duration": 0.4495,
+        "start": 74.99408,
+        "duration": 0.39633,
         "text": "Ugh!"
       },
       {
-        "start": 77.33325,
-        "duration": 0.47975,
+        "start": 75.61042,
+        "duration": 0.41279,
         "text": "Hah!"
       },
       {
-        "start": 78.033,
-        "duration": 0.49133,
+        "start": 76.24321,
+        "duration": 0.43038,
         "text": "Oof!"
       },
       {
-        "start": 78.74433,
-        "duration": 0.755,
+        "start": 76.89358,
+        "duration": 0.68175,
         "text": "Ngh!"
       },
       {
-        "start": 79.71933,
-        "duration": 0.57396,
+        "start": 77.79533,
+        "duration": 0.51421,
         "text": "Argh!"
       },
       {
-        "start": 80.51329,
-        "duration": 0.427,
+        "start": 78.52954,
+        "duration": 0.37292,
         "text": "Uh!"
       },
       {
-        "start": 81.16029,
-        "duration": 0.93242,
+        "start": 79.12246,
+        "duration": 0.84071,
         "text": "Hmph!"
       },
       {
-        "start": 82.31271,
-        "duration": 0.47033,
+        "start": 80.18317,
+        "duration": 0.42862,
         "text": "Gah!"
       },
       {
-        "start": 83.00304,
-        "duration": 0.46229,
+        "start": 80.83179,
+        "duration": 0.39871,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "command",
+    "version": 3
   }
 }

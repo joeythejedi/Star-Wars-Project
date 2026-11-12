@@ -1,289 +1,293 @@
 {
-  "signature": "4d9966015c5ff32ef74165584b4cd6419781ffed32ee785c2c4959fac0aeeba6",
+  "signature": "2cdab5dab47ef1c0f19766adb23e1e48d7e9b0d48893d987cc2ab2cddefb047a",
   "speaker": "vader",
-  "duration": 130.45288,
+  "duration": 136.44088,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.91296,
+        "duration": 3.06292,
         "text": "Resistance will be dealt with."
       },
       {
-        "start": 3.13296,
-        "duration": 2.30246,
+        "start": 3.28292,
+        "duration": 2.41767,
         "text": "You cannot hide from me."
       }
     ],
     "win": [
       {
-        "start": 5.65542,
-        "duration": 2.965,
+        "start": 5.92058,
+        "duration": 3.19371,
         "text": "Your resistance was pointless."
       },
       {
-        "start": 8.84042,
-        "duration": 2.939,
+        "start": 9.33429,
+        "duration": 3.15654,
         "text": "The objective is secured."
       }
     ],
     "fail": [
       {
-        "start": 11.99942,
-        "duration": 2.965,
+        "start": 12.71083,
+        "duration": 3.24288,
         "text": "This failure will be corrected."
       },
       {
-        "start": 15.18442,
-        "duration": 1.848,
+        "start": 16.17371,
+        "duration": 2.01404,
         "text": "We will return."
       }
     ],
     "energy": [
       {
-        "start": 17.25242,
-        "duration": 2.75687,
+        "start": 18.40775,
+        "duration": 2.95317,
         "text": "My strength must return."
       },
       {
-        "start": 20.22929,
-        "duration": 1.41629,
+        "start": 21.58092,
+        "duration": 1.50408,
         "text": "Not yet."
       }
     ],
     "ship": [
       {
-        "start": 21.86558,
-        "duration": 2.88537,
+        "start": 23.305,
+        "duration": 3.14412,
         "text": "Prepare the next operation."
       },
       {
-        "start": 24.97096,
-        "duration": 2.33904,
+        "start": 26.66913,
+        "duration": 2.54683,
         "text": "I expect your report."
       }
     ],
     "objective": [
       {
-        "start": 27.53,
-        "duration": 1.43004,
+        "start": 29.43596,
+        "duration": 1.45308,
         "text": "Proceed."
       },
       {
-        "start": 29.18004,
-        "duration": 3.00492,
+        "start": 31.10904,
+        "duration": 3.07104,
         "text": "That obstacle is removed."
       }
     ],
     "ability": [
       {
-        "start": 32.40496,
-        "duration": 2.73088,
+        "start": 34.40008,
+        "duration": 2.74825,
         "text": "Your defiance ends here."
       },
       {
-        "start": 35.35583,
-        "duration": 1.93663,
+        "start": 37.36833,
+        "duration": 1.946,
         "text": "You will be silent."
       }
     ],
     "attack": [
       {
-        "start": 37.51246,
-        "duration": 1.26017,
+        "start": 39.53433,
+        "duration": 1.20583,
         "text": "Yield!"
       },
       {
-        "start": 38.99262,
-        "duration": 1.23417,
+        "start": 40.96017,
+        "duration": 1.18167,
         "text": "Enough!"
       },
       {
-        "start": 40.44679,
-        "duration": 1.19592,
+        "start": 42.36183,
+        "duration": 1.14167,
         "text": "Fall!"
       }
     ],
     "kill": [
       {
-        "start": 41.86271,
-        "duration": 1.57238,
+        "start": 43.7235,
+        "duration": 1.57008,
         "text": "You were warned."
       },
       {
-        "start": 43.65508,
-        "duration": 2.45692,
+        "start": 45.51358,
+        "duration": 2.45825,
         "text": "Your resistance ends."
       },
       {
-        "start": 46.332,
-        "duration": 1.66421,
+        "start": 48.19183,
+        "duration": 1.65987,
         "text": "You have failed."
       },
       {
-        "start": 48.21621,
-        "duration": 1.83254,
+        "start": 50.07171,
+        "duration": 1.83046,
         "text": "A poor choice."
       },
       {
-        "start": 50.26875,
-        "duration": 1.79429,
+        "start": 52.12217,
+        "duration": 1.79062,
         "text": "Another falls."
       },
       {
-        "start": 52.28304,
-        "duration": 1.99025,
+        "start": 54.13279,
+        "duration": 1.99558,
         "text": "That is dealt with."
       },
       {
-        "start": 54.49329,
-        "duration": 1.82196,
+        "start": 56.34837,
+        "duration": 1.82008,
         "text": "Kneel no more."
       },
       {
-        "start": 56.53525,
-        "duration": 2.36504,
+        "start": 58.38846,
+        "duration": 2.36442,
         "text": "Resistance ended."
       },
       {
-        "start": 59.12029,
-        "duration": 1.39025,
+        "start": 60.97288,
+        "duration": 1.389,
         "text": "Too late."
       },
       {
-        "start": 60.73054,
-        "duration": 2.60079,
+        "start": 62.58187,
+        "duration": 2.61058,
         "text": "Your weakness is clear."
       }
     ],
     "mission": [
       {
-        "start": 63.55133,
-        "duration": 3.54962,
+        "start": 65.41246,
+        "duration": 3.83375,
         "text": "Do not confuse patience with mercy."
       },
       {
-        "start": 67.32096,
-        "duration": 2.39267,
+        "start": 69.46621,
+        "duration": 2.58733,
         "text": "I sense your fear."
       },
       {
-        "start": 69.93363,
-        "duration": 3.66746,
+        "start": 72.27354,
+        "duration": 3.96658,
         "text": "The Force reveals more than your eyes."
       },
       {
-        "start": 73.82108,
-        "duration": 3.435,
+        "start": 76.46013,
+        "duration": 3.70637,
         "text": "There will be no unnecessary delays."
       },
       {
-        "start": 77.47608,
-        "duration": 3.17313,
+        "start": 80.3865,
+        "duration": 3.42279,
         "text": "Nothing will stand in my way."
       },
       {
-        "start": 80.86921,
-        "duration": 4.34387,
+        "start": 84.02929,
+        "duration": 4.69362,
         "text": "The mission will proceed according to my orders."
       },
       {
-        "start": 85.43308,
-        "duration": 5.19025,
+        "start": 88.94292,
+        "duration": 5.60771,
         "text": "I have no use for excuses disguised as explanations."
       },
       {
-        "start": 90.84333,
-        "duration": 4.81058,
+        "start": 94.77062,
+        "duration": 5.18979,
         "text": "Resistance does not alter the outcome I require."
       },
       {
-        "start": 95.87392,
-        "duration": 4.66833,
+        "start": 100.18042,
+        "duration": 5.03958,
         "text": "Their preparations will not protect them indefinitely."
       },
       {
-        "start": 100.76225,
-        "duration": 4.29183,
+        "start": 105.44,
+        "duration": 4.63083,
         "text": "I expect discipline before I demand victory."
       },
       {
-        "start": 105.27408,
-        "duration": 2.63904,
+        "start": 110.29083,
+        "duration": 2.84783,
         "text": "They cannot hide forever."
       },
       {
-        "start": 108.13313,
-        "duration": 3.48533,
+        "start": 113.35867,
+        "duration": 3.76133,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 111.83846,
-        "duration": 3.135,
+        "start": 117.34,
+        "duration": 3.38025,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 115.19346,
-        "duration": 1.80817,
+        "start": 120.94025,
+        "duration": 1.94921,
         "text": "We will proceed."
       },
       {
-        "start": 117.22163,
-        "duration": 2.95125,
+        "start": 123.10946,
+        "duration": 3.18633,
         "text": "Let them wonder what comes next."
       }
     ],
     "hurt": [
       {
-        "start": 120.39288,
-        "duration": 0.73258,
+        "start": 126.51579,
+        "duration": 0.71029,
         "text": "Ah!"
       },
       {
-        "start": 121.34546,
-        "duration": 0.674,
+        "start": 127.44608,
+        "duration": 0.663,
         "text": "Ugh!"
       },
       {
-        "start": 122.23946,
-        "duration": 0.76387,
+        "start": 128.32908,
+        "duration": 0.75192,
         "text": "Hah!"
       },
       {
-        "start": 123.22333,
-        "duration": 0.69542,
+        "start": 129.301,
+        "duration": 0.68333,
         "text": "Oof!"
       },
       {
-        "start": 124.13875,
+        "start": 130.20433,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 125.30875,
-        "duration": 0.80996,
+        "start": 131.37433,
+        "duration": 0.79704,
         "text": "Argh!"
       },
       {
-        "start": 126.33871,
-        "duration": 0.69379,
+        "start": 132.39138,
+        "duration": 0.68925,
         "text": "Uh!"
       },
       {
-        "start": 127.2525,
+        "start": 133.30062,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 128.4225,
-        "duration": 0.79075,
+        "start": 134.47063,
+        "duration": 0.75917,
         "text": "Gah!"
       },
       {
-        "start": 129.43325,
-        "duration": 0.79963,
+        "start": 135.44979,
+        "duration": 0.77108,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
   }
 }

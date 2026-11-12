@@ -1,289 +1,293 @@
 {
-  "signature": "7f815237886ac2f003091e1c150dcefdb7acb2647190e2ee88edaf626b5d0eeb",
+  "signature": "0a64a8d435a9564941e3968e1d514954c5093c98e1f767ee4f0d27f931513491",
   "speaker": "fives",
-  "duration": 90.61083,
+  "duration": 85.8725,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.03571,
+        "duration": 1.92538,
         "text": "I want the original records."
       },
       {
-        "start": 2.25571,
-        "duration": 2.04717,
+        "start": 2.14538,
+        "duration": 1.934,
         "text": "Check the evidence. Then we move."
       }
     ],
     "win": [
       {
-        "start": 4.52287,
-        "duration": 1.81012,
+        "start": 4.29938,
+        "duration": 1.74154,
         "text": "The originals are safe."
       },
       {
-        "start": 6.553,
-        "duration": 1.96096,
+        "start": 6.26092,
+        "duration": 1.8905,
         "text": "Our brothers deserve the truth."
       }
     ],
     "fail": [
       {
-        "start": 8.73396,
-        "duration": 1.70237,
+        "start": 8.37142,
+        "duration": 1.66996,
         "text": "We need another way in."
       },
       {
-        "start": 10.65633,
-        "duration": 1.92796,
+        "start": 10.26137,
+        "duration": 1.88138,
         "text": "Keep the evidence. Fall back."
       }
     ],
     "energy": [
       {
-        "start": 12.80429,
-        "duration": 1.74546,
+        "start": 12.36275,
+        "duration": 1.677,
         "text": "Scanner needs a moment."
       },
       {
-        "start": 14.76975,
-        "duration": 1.44108,
+        "start": 14.25975,
+        "duration": 1.38467,
         "text": "Let it recharge."
       }
     ],
     "ship": [
       {
-        "start": 16.43083,
-        "duration": 1.701,
+        "start": 15.86442,
+        "duration": 1.66317,
         "text": "I have a report to make."
       },
       {
-        "start": 18.35183,
-        "duration": 1.91787,
+        "start": 17.74758,
+        "duration": 1.8785,
         "text": "Let us compare those records."
       }
     ],
     "objective": [
       {
-        "start": 20.48971,
-        "duration": 2.11179,
+        "start": 19.84608,
+        "duration": 1.95258,
         "text": "That does not match their story."
       },
       {
-        "start": 22.8215,
-        "duration": 1.87338,
+        "start": 22.01867,
+        "duration": 1.73592,
         "text": "Keep the original copy."
       }
     ],
     "ability": [
       {
-        "start": 24.91487,
-        "duration": 1.62354,
+        "start": 23.97458,
+        "duration": 1.47008,
         "text": "Recon pulse out."
       },
       {
-        "start": 26.75842,
-        "duration": 1.96096,
+        "start": 25.66467,
+        "duration": 1.78292,
         "text": "Let us see what they are hiding."
       }
     ],
     "attack": [
       {
-        "start": 28.93937,
-        "duration": 1.03771,
+        "start": 27.66758,
+        "duration": 0.89992,
         "text": "Cover me!"
       },
       {
-        "start": 30.19708,
-        "duration": 1.14542,
+        "start": 28.7875,
+        "duration": 0.99054,
         "text": "Not today!"
       },
       {
-        "start": 31.5625,
-        "duration": 1.06667,
+        "start": 29.99804,
+        "duration": 0.91679,
         "text": "Stay back!"
       }
     ],
     "hurt": [
       {
-        "start": 32.84917,
-        "duration": 0.43642,
+        "start": 31.13483,
+        "duration": 0.38925,
         "text": "Ah!"
       },
       {
-        "start": 33.50558,
-        "duration": 0.48608,
+        "start": 31.74408,
+        "duration": 0.42146,
         "text": "Ugh!"
       },
       {
-        "start": 34.21167,
-        "duration": 0.47217,
+        "start": 32.38554,
+        "duration": 0.41533,
         "text": "Hah!"
       },
       {
-        "start": 34.90383,
-        "duration": 0.64225,
+        "start": 33.02087,
+        "duration": 0.55792,
         "text": "Oof!"
       },
       {
-        "start": 35.76608,
-        "duration": 0.82821,
+        "start": 33.79879,
+        "duration": 0.68388,
         "text": "Ngh!"
       },
       {
-        "start": 36.81429,
-        "duration": 0.53142,
+        "start": 34.70267,
+        "duration": 0.4595,
         "text": "Argh!"
       },
       {
-        "start": 37.56571,
-        "duration": 0.44229,
+        "start": 35.38217,
+        "duration": 0.38925,
         "text": "Uh!"
       },
       {
-        "start": 38.228,
-        "duration": 0.95,
+        "start": 35.99142,
+        "duration": 0.85875,
         "text": "Hmph!"
       },
       {
-        "start": 39.398,
-        "duration": 0.51358,
+        "start": 37.07017,
+        "duration": 0.42196,
         "text": "Gah!"
       },
       {
-        "start": 40.13158,
-        "duration": 0.49679,
+        "start": 37.71213,
+        "duration": 0.42979,
         "text": "Huh!"
       }
     ],
     "kill": [
       {
-        "start": 40.84837,
-        "duration": 0.92729,
+        "start": 38.36192,
+        "duration": 0.82683,
         "text": "Clear."
       },
       {
-        "start": 41.99567,
-        "duration": 1.32054,
+        "start": 39.40875,
+        "duration": 1.18925,
         "text": "One less threat."
       },
       {
-        "start": 43.53621,
-        "duration": 1.167,
+        "start": 40.818,
+        "duration": 1.05254,
         "text": "Keep moving."
       },
       {
-        "start": 44.92321,
-        "duration": 1.51721,
+        "start": 42.09054,
+        "duration": 1.37283,
         "text": "That lane is safe."
       },
       {
-        "start": 46.66042,
-        "duration": 1.6135,
+        "start": 43.68337,
+        "duration": 1.46775,
         "text": "Watch the next corner."
       },
       {
-        "start": 48.49392,
-        "duration": 1.16837,
+        "start": 45.37112,
+        "duration": 1.05371,
         "text": "I see you."
       },
       {
-        "start": 49.88229,
-        "duration": 1.12387,
+        "start": 46.64483,
+        "duration": 1.01017,
         "text": "Stay down."
       },
       {
-        "start": 51.22617,
-        "duration": 1.63504,
+        "start": 47.875,
+        "duration": 1.48313,
         "text": "Not getting past me."
       },
       {
-        "start": 53.08121,
-        "duration": 1.36633,
+        "start": 49.57812,
+        "duration": 1.23504,
         "text": "Contact down."
       },
       {
-        "start": 54.66754,
-        "duration": 1.332,
+        "start": 51.03317,
+        "duration": 1.20283,
         "text": "We can advance."
       }
     ],
     "mission": [
       {
-        "start": 56.21954,
-        "duration": 2.02562,
+        "start": 52.456,
+        "duration": 1.96017,
         "text": "Someone changed these orders."
       },
       {
-        "start": 58.46517,
-        "duration": 1.81012,
+        "start": 54.63617,
+        "duration": 1.75471,
         "text": "The times do not match."
       },
       {
-        "start": 60.49529,
-        "duration": 1.93942,
+        "start": 56.61088,
+        "duration": 1.87717,
         "text": "Show me the original scan."
       },
       {
-        "start": 62.65471,
-        "duration": 2.17646,
+        "start": 58.70804,
+        "duration": 2.11292,
         "text": "A signature does not make it true."
       },
       {
-        "start": 65.05117,
-        "duration": 2.28421,
+        "start": 61.04096,
+        "duration": 2.20879,
         "text": "My brothers are people, not numbers."
       },
       {
-        "start": 67.55537,
-        "duration": 2.15492,
+        "start": 63.46975,
+        "duration": 2.08808,
         "text": "We check each record ourselves."
       },
       {
-        "start": 69.93029,
-        "duration": 2.30575,
+        "start": 65.77783,
+        "duration": 2.2305,
         "text": "There has to be a source for that claim."
       },
       {
-        "start": 72.45604,
-        "duration": 1.59196,
+        "start": 68.22833,
+        "duration": 1.54763,
         "text": "Make a second copy."
       },
       {
-        "start": 74.268,
-        "duration": 2.13333,
+        "start": 69.99596,
+        "duration": 2.06729,
         "text": "I am not leaving anyone behind."
       },
       {
-        "start": 76.62133,
-        "duration": 2.00404,
+        "start": 72.28325,
+        "duration": 1.94508,
         "text": "An alarm before an arrival?"
       },
       {
-        "start": 78.84538,
-        "duration": 2.12192,
+        "start": 74.44833,
+        "duration": 2.05367,
         "text": "The medics kept their own records."
       },
       {
-        "start": 81.18729,
-        "duration": 2.32729,
+        "start": 76.722,
+        "duration": 2.25537,
         "text": "That credential was already revoked."
       },
       {
-        "start": 83.73458,
-        "duration": 2.02562,
+        "start": 79.19737,
+        "duration": 1.96054,
         "text": "Facts first. Orders second."
       },
       {
-        "start": 85.98021,
-        "duration": 1.93942,
+        "start": 81.37792,
+        "duration": 1.87846,
         "text": "We owe them an honest answer."
       },
       {
-        "start": 88.13962,
-        "duration": 2.25121,
+        "start": 83.47638,
+        "duration": 2.17612,
         "text": "Do not let them erase the evidence."
       }
     ]
+  },
+  "direction": {
+    "style": "brisk",
+    "version": 3
   }
 }

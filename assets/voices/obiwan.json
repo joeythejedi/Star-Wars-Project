@@ -1,289 +1,293 @@
 {
-  "signature": "69db463adcbe5ca50c1fb2a1401ee5802249a494d2209ecd5f722d4cf30d6db1",
+  "signature": "35e5b6f444cf4822dbbb45b90eb7cb913dfdb23b26a1070578525dd110caefe6",
   "speaker": "obiwan",
-  "duration": 114.89792,
+  "duration": 118.89046,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.60263,
+        "duration": 2.70754,
         "text": "Let us proceed with a little care."
       },
       {
-        "start": 2.82262,
-        "duration": 2.65425,
+        "start": 2.92754,
+        "duration": 2.76575,
         "text": "I trust we have considered the exit."
       }
     ],
     "win": [
       {
-        "start": 5.69688,
-        "duration": 2.13267,
+        "start": 5.91329,
+        "duration": 2.26629,
         "text": "A satisfactory outcome."
       },
       {
-        "start": 8.04954,
-        "duration": 2.8385,
+        "start": 8.39958,
+        "duration": 3.01875,
         "text": "Well done. A little patience paid off."
       }
     ],
     "fail": [
       {
-        "start": 11.10804,
-        "duration": 2.43662,
+        "start": 11.63833,
+        "duration": 2.6345,
         "text": "We shall try another approach."
       },
       {
-        "start": 13.76467,
-        "duration": 2.51896,
+        "start": 14.49283,
+        "duration": 2.717,
         "text": "Discretion seems appropriate."
       }
     ],
     "energy": [
       {
-        "start": 16.50362,
-        "duration": 2.28042,
+        "start": 17.42983,
+        "duration": 2.40533,
         "text": "A moment to compose myself."
       },
       {
-        "start": 19.00404,
-        "duration": 2.19413,
+        "start": 20.05517,
+        "duration": 2.32033,
         "text": "My strength needs time."
       }
     ],
     "ship": [
       {
-        "start": 21.41817,
-        "duration": 2.41571,
+        "start": 22.5955,
+        "duration": 2.60513,
         "text": "A civilised moment at last."
       },
       {
-        "start": 24.05388,
-        "duration": 2.73921,
+        "start": 25.42063,
+        "duration": 2.96167,
         "text": "I believe a debrief is in order."
       }
     ],
     "objective": [
       {
-        "start": 27.01308,
-        "duration": 2.12292,
+        "start": 28.60229,
+        "duration": 2.15075,
         "text": "That should simplify matters."
       },
       {
-        "start": 29.356,
-        "duration": 2.24446,
+        "start": 30.97304,
+        "duration": 2.27287,
         "text": "Nicely handled. Onward."
       }
     ],
     "ability": [
       {
-        "start": 31.82046,
+        "start": 33.46592,
         "duration": 1.77708,
         "text": "Give us a little space."
       },
       {
-        "start": 33.81754,
+        "start": 35.463,
         "duration": 1.34775,
         "text": "Do step back."
       }
     ],
     "attack": [
       {
-        "start": 35.38529,
-        "duration": 1.01308,
+        "start": 37.03075,
+        "duration": 0.95542,
         "text": "Yield!"
       },
       {
-        "start": 36.61838,
-        "duration": 1.00325,
+        "start": 38.20617,
+        "duration": 0.95008,
         "text": "Steady!"
       },
       {
-        "start": 37.84163,
-        "duration": 0.99217,
+        "start": 39.37625,
+        "duration": 0.93429,
         "text": "Enough!"
       }
     ],
     "kill": [
       {
-        "start": 39.05379,
-        "duration": 1.47321,
+        "start": 40.53054,
+        "duration": 1.45588,
         "text": "That settles that."
       },
       {
-        "start": 40.747,
-        "duration": 2.06992,
+        "start": 42.20642,
+        "duration": 2.05463,
         "text": "An unfortunate approach."
       },
       {
-        "start": 43.03692,
-        "duration": 2.06992,
+        "start": 44.48104,
+        "duration": 2.053,
         "text": "You rather overcommitted."
       },
       {
-        "start": 45.32683,
-        "duration": 1.798,
+        "start": 46.75404,
+        "duration": 1.78337,
         "text": "The path is clear."
       },
       {
-        "start": 47.34483,
-        "duration": 1.91246,
+        "start": 48.75742,
+        "duration": 1.89442,
         "text": "That threat is over."
       },
       {
-        "start": 49.47729,
-        "duration": 1.39088,
+        "start": 50.87183,
+        "duration": 1.37837,
         "text": "We can advance."
       },
       {
-        "start": 51.08817,
-        "duration": 1.29604,
+        "start": 52.47021,
+        "duration": 1.28267,
         "text": "Keep moving."
       },
       {
-        "start": 52.60421,
-        "duration": 1.30721,
+        "start": 53.97288,
+        "duration": 1.29546,
         "text": "Stay alert."
       },
       {
-        "start": 54.13142,
-        "duration": 1.63071,
+        "start": 55.48833,
+        "duration": 1.61775,
         "text": "No further harm."
       },
       {
-        "start": 55.98213,
-        "duration": 1.55688,
+        "start": 57.32608,
+        "duration": 1.54179,
         "text": "The fight goes on."
       }
     ],
     "mission": [
       {
-        "start": 57.759,
-        "duration": 3.62879,
+        "start": 59.08787,
+        "duration": 3.88025,
         "text": "I prefer plans that include a return journey."
       },
       {
-        "start": 61.60779,
-        "duration": 2.29871,
+        "start": 63.18812,
+        "duration": 2.46042,
         "text": "Do not let the noise distract you."
       },
       {
-        "start": 64.1265,
-        "duration": 3.26208,
+        "start": 65.86854,
+        "duration": 3.48546,
         "text": "There is usually a less dramatic solution."
       },
       {
-        "start": 67.60858,
-        "duration": 2.52029,
+        "start": 69.574,
+        "duration": 2.689,
         "text": "We should avoid troubling the locals."
       },
       {
-        "start": 70.34888,
-        "duration": 2.74904,
+        "start": 72.483,
+        "duration": 2.93875,
         "text": "Patience is cheaper than repairs."
       },
       {
-        "start": 73.31792,
-        "duration": 4.08892,
+        "start": 75.64175,
+        "duration": 4.36787,
         "text": "I had hoped diplomacy might involve fewer blaster bolts."
       },
       {
-        "start": 77.62683,
-        "duration": 4.51696,
+        "start": 80.22962,
+        "duration": 4.82583,
         "text": "Patience remains useful, even when my companions disagree."
       },
       {
-        "start": 82.36379,
-        "duration": 3.99283,
+        "start": 85.27546,
+        "duration": 4.26529,
         "text": "A clever plan should still include a sensible way home."
       },
       {
-        "start": 86.57663,
-        "duration": 3.92029,
+        "start": 89.76075,
+        "duration": 4.19279,
         "text": "Being prepared is rarely as exciting as being rescued."
       },
       {
-        "start": 90.71692,
-        "duration": 3.29283,
+        "start": 94.17354,
+        "duration": 3.51375,
         "text": "We can be decisive without being discourteous."
       },
       {
-        "start": 94.22975,
-        "duration": 2.52879,
+        "start": 97.90729,
+        "duration": 2.69754,
         "text": "A careful step can save a life."
       },
       {
-        "start": 96.97854,
-        "duration": 1.74379,
+        "start": 100.82483,
+        "duration": 1.86033,
         "text": "We have time to think."
       },
       {
-        "start": 98.94233,
-        "duration": 2.08108,
+        "start": 102.90517,
+        "duration": 2.21567,
         "text": "Do not let fear set the pace."
       },
       {
-        "start": 101.24342,
-        "duration": 2.24708,
+        "start": 105.34083,
+        "duration": 2.39779,
         "text": "We should check the next passage."
       },
       {
-        "start": 103.7105,
-        "duration": 1.63071,
+        "start": 107.95862,
+        "duration": 1.7465,
         "text": "Let us keep moving."
       }
     ],
     "hurt": [
       {
-        "start": 105.56121,
-        "duration": 0.63462,
+        "start": 109.92512,
+        "duration": 0.60121,
         "text": "Ah!"
       },
       {
-        "start": 106.41583,
-        "duration": 0.61454,
+        "start": 110.74633,
+        "duration": 0.58092,
         "text": "Ugh!"
       },
       {
-        "start": 107.25038,
-        "duration": 0.65079,
+        "start": 111.54725,
+        "duration": 0.61658,
         "text": "Hah!"
       },
       {
-        "start": 108.12117,
-        "duration": 0.61183,
+        "start": 112.38383,
+        "duration": 0.55821,
         "text": "Oof!"
       },
       {
-        "start": 108.953,
+        "start": 113.16204,
         "duration": 0.95,
         "text": "Ngh!"
       },
       {
-        "start": 110.123,
-        "duration": 0.70096,
+        "start": 114.33204,
+        "duration": 0.65175,
         "text": "Argh!"
       },
       {
-        "start": 111.04396,
-        "duration": 0.61887,
+        "start": 115.20379,
+        "duration": 0.57221,
         "text": "Uh!"
       },
       {
-        "start": 111.88283,
+        "start": 115.996,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 113.05283,
-        "duration": 0.69154,
+        "start": 117.166,
+        "duration": 0.62446,
         "text": "Gah!"
       },
       {
-        "start": 113.96438,
-        "duration": 0.71354,
+        "start": 118.01046,
+        "duration": 0.66,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
   }
 }

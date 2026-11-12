@@ -1,289 +1,293 @@
 {
-  "signature": "ff2a916e2d818967a7dbdda24e0d8b2f48988f5afba414416982696e64186fe4",
+  "signature": "9d1cc4992dc054c36ba4e44a75367ea9759a06fbdf439e0387e2b6626d82f74b",
   "speaker": "bokatan",
-  "duration": 89.07458,
+  "duration": 87.21887,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.61488,
+        "duration": 1.57717,
         "text": "Nite Owls, move."
       },
       {
-        "start": 1.83488,
-        "duration": 1.57221,
+        "start": 1.79717,
+        "duration": 1.53038,
         "text": "We take the rooftops."
       }
     ],
     "win": [
       {
-        "start": 3.62708,
+        "start": 3.54754,
         "duration": 1.60521,
         "text": "The route is ours."
       },
       {
-        "start": 5.45229,
+        "start": 5.37275,
         "duration": 1.91458,
         "text": "Mandalore still stands."
       }
     ],
     "fail": [
       {
-        "start": 7.58688,
-        "duration": 1.18058,
+        "start": 7.50733,
+        "duration": 1.18983,
         "text": "Fall back."
       },
       {
-        "start": 8.98746,
-        "duration": 1.99742,
+        "start": 8.91717,
+        "duration": 2.02029,
         "text": "We need another approach."
       }
     ],
     "energy": [
       {
-        "start": 11.20487,
-        "duration": 1.18058,
+        "start": 11.15746,
+        "duration": 1.169,
         "text": "Not yet."
       },
       {
-        "start": 12.60546,
-        "duration": 1.38771,
+        "start": 12.54646,
+        "duration": 1.381,
         "text": "Give me a moment."
       }
     ],
     "ship": [
       {
-        "start": 14.21317,
-        "duration": 1.26346,
+        "start": 14.14746,
+        "duration": 1.2705,
         "text": "Back aboard."
       },
       {
-        "start": 15.69662,
-        "duration": 1.92554,
+        "start": 15.63796,
+        "duration": 1.95083,
         "text": "Ready for the next mission."
       }
     ],
     "objective": [
       {
-        "start": 17.84217,
-        "duration": 1.25246,
+        "start": 17.80879,
+        "duration": 1.20871,
         "text": "That is done."
       },
       {
-        "start": 19.31462,
-        "duration": 1.21167,
+        "start": 19.2375,
+        "duration": 1.15167,
         "text": "Keep moving."
       }
     ],
     "ability": [
       {
-        "start": 20.74629,
-        "duration": 1.36633,
+        "start": 20.60917,
+        "duration": 1.27825,
         "text": "Death from above."
       },
       {
-        "start": 22.33263,
-        "duration": 1.29583,
+        "start": 22.10742,
+        "duration": 1.21313,
         "text": "Rockets away."
       }
     ],
     "attack": [
       {
-        "start": 23.84846,
-        "duration": 0.92946,
+        "start": 23.54054,
+        "duration": 0.84504,
         "text": "Now!"
       },
       {
-        "start": 24.99792,
-        "duration": 0.94175,
+        "start": 24.60558,
+        "duration": 0.85567,
         "text": "Move!"
       },
       {
-        "start": 26.15967,
-        "duration": 1.11846,
+        "start": 25.68125,
+        "duration": 1.01937,
         "text": "Take this!"
       }
     ],
     "hurt": [
       {
-        "start": 27.49813,
-        "duration": 0.54042,
+        "start": 26.92063,
+        "duration": 0.46629,
         "text": "Ah!"
       },
       {
-        "start": 28.25854,
-        "duration": 0.56529,
+        "start": 27.60692,
+        "duration": 0.50267,
         "text": "Ugh!"
       },
       {
-        "start": 29.04383,
-        "duration": 0.59321,
+        "start": 28.32958,
+        "duration": 0.50142,
         "text": "Hah!"
       },
       {
-        "start": 29.85704,
-        "duration": 0.59713,
+        "start": 29.051,
+        "duration": 0.53312,
         "text": "Oof!"
       },
       {
-        "start": 30.67417,
-        "duration": 0.92125,
+        "start": 29.80412,
+        "duration": 0.83954,
         "text": "Ngh!"
       },
       {
-        "start": 31.81542,
-        "duration": 0.5945,
+        "start": 30.86367,
+        "duration": 0.53775,
         "text": "Argh!"
       },
       {
-        "start": 32.62992,
-        "duration": 0.45446,
+        "start": 31.62142,
+        "duration": 0.40721,
         "text": "Uh!"
       },
       {
-        "start": 33.30438,
+        "start": 32.24862,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 34.47438,
-        "duration": 0.60983,
+        "start": 33.41862,
+        "duration": 0.50733,
         "text": "Gah!"
       },
       {
-        "start": 35.30421,
-        "duration": 0.53608,
+        "start": 34.14596,
+        "duration": 0.47592,
         "text": "Huh!"
       }
     ],
     "kill": [
       {
-        "start": 36.06029,
-        "duration": 1.36767,
+        "start": 34.84188,
+        "duration": 1.275,
         "text": "Target down."
       },
       {
-        "start": 37.64796,
-        "duration": 1.09775,
+        "start": 36.33687,
+        "duration": 1.041,
         "text": "One less."
       },
       {
-        "start": 38.96571,
-        "duration": 0.91133,
+        "start": 37.59788,
+        "duration": 0.86742,
         "text": "Clear."
       },
       {
-        "start": 40.09704,
-        "duration": 1.05633,
+        "start": 38.68529,
+        "duration": 1.00496,
         "text": "Got you."
       },
       {
-        "start": 41.37338,
-        "duration": 1.356,
+        "start": 39.91025,
+        "duration": 1.28354,
         "text": "That is settled."
       },
       {
-        "start": 42.94938,
-        "duration": 1.21167,
+        "start": 41.41379,
+        "duration": 1.131,
         "text": "Keep moving."
       },
       {
-        "start": 44.38104,
-        "duration": 1.20133,
+        "start": 42.76479,
+        "duration": 1.13813,
         "text": "Stay down."
       },
       {
-        "start": 45.80237,
-        "duration": 1.28417,
+        "start": 44.12292,
+        "duration": 1.21875,
         "text": "Next target."
       },
       {
-        "start": 47.30654,
-        "duration": 1.41879,
+        "start": 45.56167,
+        "duration": 1.32212,
         "text": "Threat removed."
       },
       {
-        "start": 48.94533,
-        "duration": 1.13783,
+        "start": 47.10379,
+        "duration": 1.07879,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 50.30317,
-        "duration": 1.67833,
+        "start": 48.40258,
+        "duration": 1.67813,
         "text": "Keep the rooftops clear."
       },
       {
-        "start": 52.2015,
-        "duration": 1.75017,
+        "start": 50.30071,
+        "duration": 1.74896,
         "text": "Watch the landing zone."
       },
       {
-        "start": 54.17167,
-        "duration": 1.61488,
+        "start": 52.26967,
+        "duration": 1.61279,
         "text": "We fight for our people."
       },
       {
-        "start": 56.00654,
-        "duration": 1.70746,
+        "start": 54.10246,
+        "duration": 1.70908,
         "text": "Leave an escape route."
       },
       {
-        "start": 57.934,
-        "duration": 2.18513,
+        "start": 56.03154,
+        "duration": 2.18679,
         "text": "Move before they pin us down."
       },
       {
-        "start": 60.33913,
-        "duration": 2.63108,
+        "start": 58.43833,
+        "duration": 2.63512,
         "text": "The jetpack gives us another route."
       },
       {
-        "start": 63.19021,
-        "duration": 2.95017,
+        "start": 61.29346,
+        "duration": 2.95271,
         "text": "Those rooftops belong to our people."
       },
       {
-        "start": 66.36038,
-        "duration": 2.01812,
+        "start": 64.46617,
+        "duration": 2.01867,
         "text": "A Nite Owl keeps moving."
       },
       {
-        "start": 68.5985,
-        "duration": 3.26217,
+        "start": 66.70483,
+        "duration": 3.26912,
         "text": "Their sight lines end where we take flight."
       },
       {
-        "start": 72.08067,
-        "duration": 3.61296,
+        "start": 70.19396,
+        "duration": 3.62113,
         "text": "The armour is a promise, not a disguise."
       },
       {
-        "start": 75.91362,
-        "duration": 2.268,
+        "start": 74.03508,
+        "duration": 2.27179,
         "text": "We need that landing pad clear."
       },
       {
-        "start": 78.40162,
-        "duration": 2.68092,
+        "start": 76.52688,
+        "duration": 2.68733,
         "text": "Save a rocket for their heavy weapons."
       },
       {
-        "start": 81.30254,
-        "duration": 2.20583,
+        "start": 79.43421,
+        "duration": 2.20696,
         "text": "We hold the escape route together."
       },
       {
-        "start": 83.72837,
-        "duration": 2.86733,
+        "start": 81.86117,
+        "duration": 2.87108,
         "text": "Our people need more than another battle."
       },
       {
-        "start": 86.81571,
-        "duration": 2.03887,
+        "start": 84.95225,
+        "duration": 2.04663,
         "text": "Make every landing count."
       }
     ]
+  },
+  "direction": {
+    "style": "command",
+    "version": 3
   }
 }

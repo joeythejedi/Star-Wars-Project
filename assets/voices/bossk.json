@@ -1,289 +1,293 @@
 {
-  "signature": "156cc0a796908ad08e27c206cdba6fb829d2f9e57f8bdb9228487f84b27ba0e6",
+  "signature": "dde82259759134d38b9488a106110a7e0da215122ce28d5795d7db3451ad7489",
   "speaker": "bossk",
-  "duration": 88.03012,
+  "duration": 87.89,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.44229,
+        "duration": 1.44596,
         "text": "The hunt begins."
       },
       {
-        "start": 1.66229,
-        "duration": 1.62442,
+        "start": 1.66596,
+        "duration": 1.62729,
         "text": "I can smell the trail."
       }
     ],
     "win": [
       {
-        "start": 3.50671,
-        "duration": 1.44229,
+        "start": 3.51325,
+        "duration": 1.47487,
         "text": "The prey is caught."
       },
       {
-        "start": 5.169,
-        "duration": 1.19592,
+        "start": 5.20812,
+        "duration": 1.21871,
         "text": "A good hunt."
       }
     ],
     "fail": [
       {
-        "start": 6.58492,
-        "duration": 2.01629,
+        "start": 6.64683,
+        "duration": 2.09917,
         "text": "The trail is not cold yet."
       },
       {
-        "start": 8.82121,
-        "duration": 1.52033,
+        "start": 8.966,
+        "duration": 1.57458,
         "text": "I will hunt them again."
       }
     ],
     "energy": [
       {
-        "start": 10.56154,
-        "duration": 1.43171,
+        "start": 10.76058,
+        "duration": 1.46008,
         "text": "Need a little time."
       },
       {
-        "start": 12.21325,
-        "duration": 1.52033,
+        "start": 12.44067,
+        "duration": 1.54975,
         "text": "Not enough strength."
       }
     ],
     "ship": [
       {
-        "start": 13.95358,
-        "duration": 1.41629,
+        "start": 14.21042,
+        "duration": 1.46663,
         "text": "Time to collect."
       },
       {
-        "start": 15.58987,
-        "duration": 1.88621,
+        "start": 15.89704,
+        "duration": 1.95917,
         "text": "I want the next bounty."
       }
     ],
     "objective": [
       {
-        "start": 17.69608,
-        "duration": 1.50808,
+        "start": 18.07621,
+        "duration": 1.47567,
         "text": "The trail is clear."
       },
       {
-        "start": 19.42417,
-        "duration": 1.52033,
+        "start": 19.77188,
+        "duration": 1.47979,
         "text": "One step nearer."
       }
     ],
     "ability": [
       {
-        "start": 21.1645,
-        "duration": 1.91058,
+        "start": 21.47167,
+        "duration": 1.83958,
         "text": "Run. I enjoy the chase."
       },
       {
-        "start": 23.29508,
-        "duration": 1.80817,
+        "start": 23.53125,
+        "duration": 1.74721,
         "text": "You cannot lose my scent."
       }
     ],
     "attack": [
       {
-        "start": 25.32325,
-        "duration": 0.98621,
+        "start": 25.49846,
+        "duration": 0.89733,
         "text": "Mine!"
       },
       {
-        "start": 26.52946,
-        "duration": 1.14229,
+        "start": 26.61579,
+        "duration": 1.03558,
         "text": "Found you!"
       },
       {
-        "start": 27.89175,
-        "duration": 0.93417,
+        "start": 27.87138,
+        "duration": 0.85333,
         "text": "Run!"
       }
     ],
     "kill": [
       {
-        "start": 29.04592,
-        "duration": 1.09183,
+        "start": 28.94471,
+        "duration": 1.03812,
         "text": "Caught you."
       },
       {
-        "start": 30.35775,
-        "duration": 1.23417,
+        "start": 30.20283,
+        "duration": 1.17892,
         "text": "Easy prey."
       },
       {
-        "start": 31.81192,
-        "duration": 1.36425,
+        "start": 31.60175,
+        "duration": 1.29987,
         "text": "The hunt pays."
       },
       {
-        "start": 33.39617,
-        "duration": 1.23417,
+        "start": 33.12163,
+        "duration": 1.18346,
         "text": "Mark down."
       },
       {
-        "start": 34.85033,
-        "duration": 1.40246,
+        "start": 34.52508,
+        "duration": 1.33558,
         "text": "Contract work."
       },
       {
-        "start": 36.47279,
-        "duration": 1.11629,
+        "start": 36.08067,
+        "duration": 1.07175,
         "text": "Got one."
       },
       {
-        "start": 37.80908,
-        "duration": 1.22192,
+        "start": 37.37242,
+        "duration": 1.1635,
         "text": "Stay down."
       },
       {
-        "start": 39.251,
-        "duration": 1.19433,
+        "start": 38.75592,
+        "duration": 1.14167,
         "text": "Clean hit."
       },
       {
-        "start": 40.66533,
-        "duration": 1.50808,
+        "start": 40.11758,
+        "duration": 1.44383,
         "text": "No trouble now."
       },
       {
-        "start": 42.39342,
-        "duration": 1.41629,
+        "start": 41.78142,
+        "duration": 1.35583,
         "text": "Not fast enough."
       }
     ],
     "mission": [
       {
-        "start": 44.02971,
-        "duration": 1.41792,
+        "start": 43.35725,
+        "duration": 1.45617,
         "text": "Fear has a scent."
       },
       {
-        "start": 45.66763,
-        "duration": 1.88458,
+        "start": 45.03342,
+        "duration": 1.939,
         "text": "I can wait longer than you."
       },
       {
-        "start": 47.77221,
-        "duration": 1.62442,
+        "start": 47.19242,
+        "duration": 1.66404,
         "text": "Tracks do not lie."
       },
       {
-        "start": 49.61662,
-        "duration": 1.75612,
+        "start": 49.07646,
+        "duration": 1.80262,
         "text": "Keep the bounty intact."
       },
       {
-        "start": 51.59275,
-        "duration": 2.47071,
+        "start": 51.09908,
+        "duration": 2.54396,
         "text": "Some prey makes the chase worthwhile."
       },
       {
-        "start": 54.28346,
-        "duration": 2.36504,
+        "start": 53.86304,
+        "duration": 2.44488,
         "text": "A hunter who rushes goes hungry."
       },
       {
-        "start": 56.8685,
-        "duration": 2.37887,
+        "start": 56.52792,
+        "duration": 2.46171,
         "text": "The score matters more than the noise."
       },
       {
-        "start": 59.46737,
-        "duration": 3.38125,
+        "start": 59.20963,
+        "duration": 3.50804,
         "text": "I have followed prey across less forgiving ground."
       },
       {
-        "start": 63.06862,
-        "duration": 2.04067,
+        "start": 62.93767,
+        "duration": 2.11596,
         "text": "Fear leaves a trail of its own."
       },
       {
-        "start": 65.32929,
-        "duration": 2.99104,
+        "start": 65.27362,
+        "duration": 3.0935,
         "text": "There is no prize for wasting a good shot."
       },
       {
-        "start": 68.54033,
-        "duration": 2.561,
+        "start": 68.58713,
+        "duration": 2.63987,
         "text": "No need to advertise our position."
       },
       {
-        "start": 71.32133,
-        "duration": 2.14475,
+        "start": 71.447,
+        "duration": 2.20792,
         "text": "I am checking the next approach."
       },
       {
-        "start": 73.68608,
-        "duration": 1.67646,
+        "start": 73.87492,
+        "duration": 1.7155,
         "text": "No time to waste."
       },
       {
-        "start": 75.58254,
-        "duration": 2.05446,
+        "start": 75.81042,
+        "duration": 2.12379,
         "text": "Quiet does not mean empty."
       },
       {
-        "start": 77.857,
-        "duration": 1.50808,
+        "start": 78.15421,
+        "duration": 1.54508,
         "text": "Keep your distance."
       }
     ],
     "hurt": [
       {
-        "start": 79.58508,
-        "duration": 0.54646,
+        "start": 79.91929,
+        "duration": 0.49579,
         "text": "Ah!"
       },
       {
-        "start": 80.35154,
-        "duration": 0.51938,
+        "start": 80.63508,
+        "duration": 0.47454,
         "text": "Ugh!"
       },
       {
-        "start": 81.09092,
-        "duration": 0.55488,
+        "start": 81.32962,
+        "duration": 0.48979,
         "text": "Hah!"
       },
       {
-        "start": 81.86579,
-        "duration": 0.56837,
+        "start": 82.03942,
+        "duration": 0.49562,
         "text": "Oof!"
       },
       {
-        "start": 82.65417,
-        "duration": 0.87283,
+        "start": 82.75504,
+        "duration": 0.81617,
         "text": "Ngh!"
       },
       {
-        "start": 83.747,
-        "duration": 0.66512,
+        "start": 83.79121,
+        "duration": 0.60558,
         "text": "Argh!"
       },
       {
-        "start": 84.63213,
-        "duration": 0.49308,
+        "start": 84.61679,
+        "duration": 0.44362,
         "text": "Uh!"
       },
       {
-        "start": 85.34521,
+        "start": 85.28042,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 86.51521,
-        "duration": 0.54379,
+        "start": 86.45042,
+        "duration": 0.51692,
         "text": "Gah!"
       },
       {
-        "start": 87.279,
-        "duration": 0.53112,
+        "start": 87.18733,
+        "duration": 0.48267,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "dry",
+    "version": 3
   }
 }

@@ -46,6 +46,7 @@ export const voiceContent = {
     name: 'mace',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   aayla: {
     voice: 'af_bella',
@@ -93,6 +94,7 @@ export const voiceContent = {
     name: 'aayla',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'warm',
   },
   kit: {
     voice: 'am_puck',
@@ -140,6 +142,7 @@ export const voiceContent = {
     name: 'kit',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'warm',
   },
   kiadi: {
     voice: 'bm_george',
@@ -187,6 +190,7 @@ export const voiceContent = {
     name: 'kiadi',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   luminara: {
     voice: 'bf_emma',
@@ -234,6 +238,7 @@ export const voiceContent = {
     name: 'luminara',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   shaakti: {
     voice: 'bf_isabella',
@@ -281,6 +286,7 @@ export const voiceContent = {
     name: 'shaakti',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   cody: {
     voice: 'am_michael',
@@ -328,6 +334,7 @@ export const voiceContent = {
     name: 'cody',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'command',
   },
   aurra: {
     voice: 'af_sarah',
@@ -375,6 +382,7 @@ export const voiceContent = {
     name: 'aurra',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'dry',
   },
   vizsla: {
     voice: 'am_fenrir',
@@ -422,6 +430,7 @@ export const voiceContent = {
     name: 'vizsla',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'command',
   },
   trench: {
     voice: 'am_eric',
@@ -469,6 +478,7 @@ export const voiceContent = {
     name: 'trench',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'dry',
   },
   quinlan: {
     voice: 'am_adam',
@@ -516,6 +526,7 @@ export const voiceContent = {
     name: 'quinlan',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'lively',
   },
   gallia: {
     voice: 'bf_alice',
@@ -563,6 +574,7 @@ export const voiceContent = {
     name: 'gallia',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'warm',
   },
   saesee: {
     voice: 'am_echo',
@@ -610,6 +622,7 @@ export const voiceContent = {
     name: 'saesee',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   wolffe: {
     voice: 'am_michael',
@@ -657,6 +670,7 @@ export const voiceContent = {
     name: 'wolffe',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'command',
   },
   echo: {
     voice: 'am_liam',
@@ -704,6 +718,7 @@ export const voiceContent = {
     name: 'echo',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'brisk',
   },
   krell: {
     voice: 'am_onyx',
@@ -751,6 +766,7 @@ export const voiceContent = {
     name: 'krell',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   hondo: {
     voice: 'am_santa',
@@ -798,6 +814,7 @@ export const voiceContent = {
     name: 'hondo',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'lively',
   },
   bossk: {
     voice: 'am_fenrir',
@@ -845,6 +862,7 @@ export const voiceContent = {
     name: 'bossk',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'dry',
   },
   tambor: {
     voice: 'am_eric',
@@ -892,6 +910,7 @@ export const voiceContent = {
     name: 'tambor',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'dry',
   },
   poggle: {
     voice: 'am_puck',
@@ -1055,6 +1074,7 @@ export const voiceContent = {
     name: 'vader',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   yoda: {
     voice: 'bm_fable',
@@ -1102,6 +1122,7 @@ export const voiceContent = {
     name: 'yoda',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   talzin: {
     voice: 'bf_lily',
@@ -1149,6 +1170,7 @@ export const voiceContent = {
     name: 'talzin',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   embo: {
     voice: 'am_onyx',
@@ -1206,7 +1228,7 @@ export const voiceContent = {
     },
     name: 'embo',
     mode: 'alien',
-    performance: 'alien-v1',
+    performance: 'alien-v2',
   },
   cadbane: {
     voice: 'am_echo',
@@ -1254,6 +1276,7 @@ export const voiceContent = {
     name: 'cadbane',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'dry',
   },
   jango: {
     voice: 'am_michael',
@@ -1301,6 +1324,7 @@ export const voiceContent = {
     name: 'jango',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'dry',
   },
   savage: {
     voice: 'am_onyx',
@@ -1348,6 +1372,7 @@ export const voiceContent = {
     name: 'savage',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   sidious: {
     voice: 'bm_daniel',
@@ -1395,6 +1420,7 @@ export const voiceContent = {
     name: 'sidious',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   grievous: {
     voice: 'am_fenrir',
@@ -1442,6 +1468,7 @@ export const voiceContent = {
     name: 'grievous',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   plo: {
     voice: 'bm_george',
@@ -1489,6 +1516,7 @@ export const voiceContent = {
     name: 'plo',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   anakin: {
     voice: 'am_liam',
@@ -1536,6 +1564,7 @@ export const voiceContent = {
     name: 'anakin',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'brisk',
   },
   rex: {
     voice: 'am_michael',
@@ -1583,6 +1612,7 @@ export const voiceContent = {
     name: 'rex',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'command',
   },
   ahsoka: {
     voice: 'af_sky',
@@ -1630,6 +1660,7 @@ export const voiceContent = {
     name: 'ahsoka',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'brisk',
   },
   obiwan: {
     voice: 'bm_george',
@@ -1677,6 +1708,7 @@ export const voiceContent = {
     name: 'obiwan',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   maul: {
     voice: 'am_fenrir',
@@ -1724,6 +1756,7 @@ export const voiceContent = {
     name: 'maul',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   dooku: {
     voice: 'bm_lewis',
@@ -1771,6 +1804,7 @@ export const voiceContent = {
     name: 'dooku',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   ventress: {
     voice: 'af_nicole',
@@ -1818,6 +1852,7 @@ export const voiceContent = {
     name: 'ventress',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'menacing',
   },
   plagueis: {
     voice: 'bm_lewis',
@@ -1865,6 +1900,7 @@ export const voiceContent = {
     name: 'plagueis',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'measured',
   },
   padme: {
     voice: 'af_heart',
@@ -1912,6 +1948,7 @@ export const voiceContent = {
     name: 'padme',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'warm',
   },
   'enemy-clone': {
     name: 'Clone trooper',
@@ -2895,6 +2932,7 @@ export const voiceContent = {
         'A moving target still leaves an opening.',
       ],
     },
+    direction: 'dry',
   },
   commandos: {
     voice: 'am_onyx',
@@ -2942,6 +2980,7 @@ export const voiceContent = {
         'We were trained for worse than this.',
       ],
     },
+    direction: 'command',
   },
   durge: {
     voice: 'am_fenrir',
@@ -2989,6 +3028,7 @@ export const voiceContent = {
         'There is always another contract.',
       ],
     },
+    direction: 'menacing',
   },
   bokatan: {
     voice: 'af_nicole',
@@ -3036,6 +3076,7 @@ export const voiceContent = {
         'Make every landing count.',
       ],
     },
+    direction: 'command',
   },
   fives: {
     voice: 'am_eric',
@@ -3083,6 +3124,7 @@ export const voiceContent = {
     name: 'fives',
     mode: 'speech',
     shortHurt: 1,
+    direction: 'brisk',
   },
   hunter: {
     voice: 'am_onyx',
@@ -3129,6 +3171,7 @@ export const voiceContent = {
       ],
     },
     shortHurt: true,
+    direction: 'dry',
   },
   barriss: {
     voice: 'bf_isabella',
@@ -3175,6 +3218,7 @@ export const voiceContent = {
         'We must make room for the next stretcher.',
       ],
     },
+    direction: 'measured',
   },
   tech: {
     voice: 'bm_george',
@@ -3224,5 +3268,6 @@ export const voiceContent = {
         'We should preserve the diagnostic records for the next crew.',
       ],
     },
+    direction: 'dry',
   },
 };

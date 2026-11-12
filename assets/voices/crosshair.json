@@ -1,289 +1,293 @@
 {
-  "signature": "74a955a73308f5c6009e2b8a953e3f25b88113ea0ce51ee2caf8bf36479a5b32",
+  "signature": "2e118739a3463e038d809b71ce9b44f4e50ce77f041aaa888bffcabf5bc3707f",
   "speaker": "crosshair",
-  "duration": 82.80537,
+  "duration": 82.99667,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.99283,
+        "duration": 2.00971,
         "text": "One shot. Keep moving."
       },
       {
-        "start": 2.21283,
-        "duration": 1.39717,
+        "start": 2.22971,
+        "duration": 1.40217,
         "text": "I have the angle."
       }
     ],
     "win": [
       {
-        "start": 3.83,
-        "duration": 1.20287,
+        "start": 3.85188,
+        "duration": 1.23113,
         "text": "Clean shot."
       },
       {
-        "start": 5.25288,
-        "duration": 1.51183,
+        "start": 5.303,
+        "duration": 1.551,
         "text": "All targets down."
       }
     ],
     "fail": [
       {
-        "start": 6.98471,
-        "duration": 1.157,
+        "start": 7.074,
+        "duration": 1.20517,
         "text": "Fall back."
       },
       {
-        "start": 8.36171,
-        "duration": 1.78713,
+        "start": 8.49917,
+        "duration": 1.86154,
         "text": "We need another approach."
       }
     ],
     "energy": [
       {
-        "start": 10.36883,
-        "duration": 1.08821,
+        "start": 10.58071,
+        "duration": 1.11567,
         "text": "Not yet."
       },
       {
-        "start": 11.67704,
-        "duration": 1.30679,
+        "start": 11.91638,
+        "duration": 1.3305,
         "text": "Give me a moment."
       }
     ],
     "ship": [
       {
-        "start": 13.20383,
-        "duration": 1.17996,
+        "start": 13.46687,
+        "duration": 1.22637,
         "text": "Back aboard."
       },
       {
-        "start": 14.60379,
-        "duration": 1.79929,
+        "start": 14.91325,
+        "duration": 1.87538,
         "text": "Ready for the next mission."
       }
     ],
     "objective": [
       {
-        "start": 16.62308,
-        "duration": 1.21504,
+        "start": 17.00862,
+        "duration": 1.189,
         "text": "That is done."
       },
       {
-        "start": 18.05813,
-        "duration": 1.21504,
+        "start": 18.41763,
+        "duration": 1.19246,
         "text": "Keep moving."
       }
     ],
     "ability": [
       {
-        "start": 19.49317,
-        "duration": 1.79929,
+        "start": 19.83008,
+        "duration": 1.73917,
         "text": "Three targets. One shot."
       },
       {
-        "start": 21.51246,
-        "duration": 1.36346,
+        "start": 21.78925,
+        "duration": 1.31888,
         "text": "Watch the bounce."
       }
     ],
     "attack": [
       {
-        "start": 23.09592,
-        "duration": 0.86954,
+        "start": 23.32812,
+        "duration": 0.79925,
         "text": "Now!"
       },
       {
-        "start": 24.18546,
-        "duration": 0.90467,
+        "start": 24.34737,
+        "duration": 0.83025,
         "text": "Move!"
       },
       {
-        "start": 25.31012,
-        "duration": 1.10033,
+        "start": 25.39763,
+        "duration": 1.01287,
         "text": "Take this!"
       }
     ],
     "hurt": [
       {
-        "start": 26.63046,
-        "duration": 0.51687,
+        "start": 26.6305,
+        "duration": 0.47492,
         "text": "Ah!"
       },
       {
-        "start": 27.36733,
-        "duration": 0.51396,
+        "start": 27.32542,
+        "duration": 0.48467,
         "text": "Ugh!"
       },
       {
-        "start": 28.10129,
-        "duration": 0.54979,
+        "start": 28.03008,
+        "duration": 0.50287,
         "text": "Hah!"
       },
       {
-        "start": 28.87108,
-        "duration": 0.53375,
+        "start": 28.75296,
+        "duration": 0.49362,
         "text": "Oof!"
       },
       {
-        "start": 29.62483,
-        "duration": 0.95,
+        "start": 29.46658,
+        "duration": 0.87633,
         "text": "Ngh!"
       },
       {
-        "start": 30.79483,
-        "duration": 0.60354,
+        "start": 30.56292,
+        "duration": 0.56342,
         "text": "Argh!"
       },
       {
-        "start": 31.61838,
-        "duration": 0.46671,
+        "start": 31.34633,
+        "duration": 0.43946,
         "text": "Uh!"
       },
       {
-        "start": 32.30508,
+        "start": 32.00579,
         "duration": 0.95,
         "text": "Hmph!"
       },
       {
-        "start": 33.47508,
-        "duration": 0.566,
+        "start": 33.17579,
+        "duration": 0.53296,
         "text": "Gah!"
       },
       {
-        "start": 34.26108,
-        "duration": 0.54242,
+        "start": 33.92875,
+        "duration": 0.50829,
         "text": "Huh!"
       }
     ],
     "kill": [
       {
-        "start": 35.0235,
-        "duration": 1.23796,
+        "start": 34.65704,
+        "duration": 1.18904,
         "text": "Target down."
       },
       {
-        "start": 36.48146,
-        "duration": 1.07737,
+        "start": 36.06608,
+        "duration": 1.03012,
         "text": "One less."
       },
       {
-        "start": 37.77883,
-        "duration": 0.87096,
+        "start": 37.31621,
+        "duration": 0.84088,
         "text": "Clear."
       },
       {
-        "start": 38.86979,
-        "duration": 1.05446,
+        "start": 38.37708,
+        "duration": 1.01588,
         "text": "Got you."
       },
       {
-        "start": 40.14425,
-        "duration": 1.23796,
+        "start": 39.61296,
+        "duration": 1.189,
         "text": "That is settled."
       },
       {
-        "start": 41.60221,
-        "duration": 1.21504,
+        "start": 41.02196,
+        "duration": 1.16663,
         "text": "Keep moving."
       },
       {
-        "start": 43.03725,
-        "duration": 1.17996,
+        "start": 42.40858,
+        "duration": 1.13563,
         "text": "Stay down."
       },
       {
-        "start": 44.43721,
-        "duration": 1.28383,
+        "start": 43.76421,
+        "duration": 1.23246,
         "text": "Next target."
       },
       {
-        "start": 45.94104,
-        "duration": 1.35129,
+        "start": 45.21667,
+        "duration": 1.30225,
         "text": "Threat removed."
       },
       {
-        "start": 47.51233,
-        "duration": 1.21362,
+        "start": 46.73892,
+        "duration": 1.16387,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 48.94596,
-        "duration": 2.03946,
+        "start": 48.12279,
+        "duration": 2.10517,
         "text": "A clear line is all I need."
       },
       {
-        "start": 51.20542,
-        "duration": 1.31758,
+        "start": 50.44796,
+        "duration": 1.36033,
         "text": "Too much noise."
       },
       {
-        "start": 52.743,
-        "duration": 1.54696,
+        "start": 52.02829,
+        "duration": 1.59512,
         "text": "Find higher ground."
       },
       {
-        "start": 54.50996,
-        "duration": 1.54554,
+        "start": 53.84342,
+        "duration": 1.59696,
         "text": "Keep out of my sights."
       },
       {
-        "start": 56.2755,
-        "duration": 1.88963,
+        "start": 55.66038,
+        "duration": 1.94654,
         "text": "I work better at a distance."
       },
       {
-        "start": 58.38513,
-        "duration": 2.63587,
+        "start": 57.82692,
+        "duration": 2.72904,
         "text": "The higher position gives me a cleaner shot."
       },
       {
-        "start": 61.241,
-        "duration": 2.55629,
+        "start": 60.77596,
+        "duration": 2.64979,
         "text": "I can bank a bolt around that obstacle."
       },
       {
-        "start": 64.01729,
-        "duration": 1.833,
+        "start": 63.64575,
+        "duration": 1.89112,
         "text": "Let them come into the open."
       },
       {
-        "start": 66.07029,
-        "duration": 2.65879,
+        "start": 65.75687,
+        "duration": 2.74425,
         "text": "Do not mistake patience for hesitation."
       },
       {
-        "start": 68.94908,
-        "duration": 1.752,
+        "start": 68.72113,
+        "duration": 1.80921,
         "text": "Three targets will do."
       },
       {
-        "start": 70.92108,
-        "duration": 2.55488,
+        "start": 70.75033,
+        "duration": 2.63779,
         "text": "That rifle report will draw attention."
       },
       {
-        "start": 73.69596,
-        "duration": 1.95988,
+        "start": 73.60813,
+        "duration": 2.02738,
         "text": "I do not need a second warning."
       },
       {
-        "start": 75.87583,
-        "duration": 2.21221,
+        "start": 75.8555,
+        "duration": 2.28475,
         "text": "The scope sees what the eye misses."
       },
       {
-        "start": 78.30804,
-        "duration": 1.55913,
+        "start": 78.36025,
+        "duration": 1.615,
         "text": "Hold the lane for me."
       },
       {
-        "start": 80.08717,
-        "duration": 2.49821,
+        "start": 80.19525,
+        "duration": 2.58142,
         "text": "A moving target still leaves an opening."
       }
     ]
+  },
+  "direction": {
+    "style": "dry",
+    "version": 3
   }
 }

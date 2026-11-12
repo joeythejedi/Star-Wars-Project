@@ -1,289 +1,293 @@
 {
-  "signature": "9221180239e04c0a255c5f0a44c22b68f7760e2734321338bfa79834c9c7a5a2",
+  "signature": "f0c4e24af740b81671faf1914735d0b0bbf66e0ca6cb5ca69d93af866c6b9d9d",
   "speaker": "quinlan",
-  "duration": 86.36683,
+  "duration": 80.91208,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.00712,
+        "duration": 1.863,
         "text": "Let us take the less obvious route."
       },
       {
-        "start": 2.22713,
-        "duration": 1.85117,
+        "start": 2.083,
+        "duration": 1.71896,
         "text": "Try not to make too much noise."
       }
     ],
     "win": [
       {
-        "start": 4.29829,
-        "duration": 1.21037,
+        "start": 4.02196,
+        "duration": 1.14892,
         "text": "Clean enough for me."
       },
       {
-        "start": 5.72867,
-        "duration": 1.52104,
+        "start": 5.39088,
+        "duration": 1.44167,
         "text": "We got what we came for."
       }
     ],
     "fail": [
       {
-        "start": 7.46971,
-        "duration": 1.35537,
+        "start": 7.05254,
+        "duration": 1.30304,
         "text": "Time to disappear."
       },
       {
-        "start": 9.04508,
-        "duration": 1.67575,
+        "start": 8.57558,
+        "duration": 1.61333,
         "text": "We will find another way in."
       }
     ],
     "energy": [
       {
-        "start": 10.94083,
-        "duration": 1.2725,
+        "start": 10.40892,
+        "duration": 1.19988,
         "text": "I need a breather."
       },
       {
-        "start": 12.43333,
-        "duration": 1.23108,
+        "start": 11.82879,
+        "duration": 1.15746,
         "text": "Give me a second."
       }
     ],
     "ship": [
       {
-        "start": 13.88442,
-        "duration": 1.66604,
+        "start": 13.20625,
+        "duration": 1.59933,
         "text": "I could use a quiet corner."
       },
       {
-        "start": 15.77046,
-        "duration": 1.86217,
+        "start": 15.02558,
+        "duration": 1.79904,
         "text": "Now for the part with paperwork."
       }
     ],
     "objective": [
       {
-        "start": 17.85262,
-        "duration": 1.36508,
+        "start": 17.04462,
+        "duration": 1.23733,
         "text": "That is our way through."
       },
       {
-        "start": 19.43771,
-        "duration": 1.42846,
+        "start": 18.50196,
+        "duration": 1.295,
         "text": "One mystery solved."
       }
     ],
     "ability": [
       {
-        "start": 21.08617,
-        "duration": 1.29321,
+        "start": 20.01696,
+        "duration": 1.15583,
         "text": "Watch the shadows."
       },
       {
-        "start": 22.59937,
-        "duration": 1.14825,
+        "start": 21.39279,
+        "duration": 1.02812,
         "text": "Look over there."
       }
     ],
     "attack": [
       {
-        "start": 23.96763,
-        "duration": 1.03492,
+        "start": 22.64092,
+        "duration": 0.88438,
         "text": "Surprise!"
       },
       {
-        "start": 25.22254,
-        "duration": 1.01296,
+        "start": 23.74529,
+        "duration": 0.86571,
         "text": "Too close!"
       },
       {
-        "start": 26.4555,
-        "duration": 0.81683,
+        "start": 24.831,
+        "duration": 0.69637,
         "text": "Move!"
       }
     ],
     "kill": [
       {
-        "start": 27.49233,
-        "duration": 1.4175,
+        "start": 25.74738,
+        "duration": 1.25975,
         "text": "You looked the wrong way."
       },
       {
-        "start": 29.12983,
-        "duration": 1.36508,
+        "start": 27.22713,
+        "duration": 1.21696,
         "text": "That takes care of you."
       },
       {
-        "start": 30.71492,
-        "duration": 1.47962,
+        "start": 28.66408,
+        "duration": 1.31942,
         "text": "Bad place to stand."
       },
       {
-        "start": 32.41454,
-        "duration": 1.30417,
+        "start": 30.2035,
+        "duration": 1.16083,
         "text": "The path is clear."
       },
       {
-        "start": 33.93871,
-        "duration": 1.4175,
+        "start": 31.58433,
+        "duration": 1.26283,
         "text": "That threat is over."
       },
       {
-        "start": 35.57621,
-        "duration": 1.18967,
+        "start": 33.06717,
+        "duration": 1.05862,
         "text": "We can advance."
       },
       {
-        "start": 36.98588,
-        "duration": 1.09708,
+        "start": 34.34579,
+        "duration": 0.97575,
         "text": "Keep moving."
       },
       {
-        "start": 38.30296,
-        "duration": 1.06537,
+        "start": 35.54154,
+        "duration": 0.94558,
         "text": "Stay alert."
       },
       {
-        "start": 39.58833,
-        "duration": 1.33467,
+        "start": 36.70712,
+        "duration": 1.18996,
         "text": "No further harm."
       },
       {
-        "start": 41.143,
-        "duration": 1.32363,
+        "start": 38.11708,
+        "duration": 1.17533,
         "text": "The fight goes on."
       }
     ],
     "mission": [
       {
-        "start": 42.68662,
-        "duration": 2.03887,
+        "start": 39.51242,
+        "duration": 1.94067,
         "text": "This place leaves quite an impression."
       },
       {
-        "start": 44.9455,
-        "duration": 1.92429,
+        "start": 41.67308,
+        "duration": 1.83408,
         "text": "There is a story in every scar."
       },
       {
-        "start": 47.08979,
-        "duration": 2.11071,
+        "start": 43.72717,
+        "duration": 2.00975,
         "text": "I prefer to know who is following us."
       },
       {
-        "start": 49.4205,
-        "duration": 2.21942,
+        "start": 45.95692,
+        "duration": 2.11475,
         "text": "Sometimes the straight road is the trap."
       },
       {
-        "start": 51.85992,
-        "duration": 2.23496,
+        "start": 48.29167,
+        "duration": 2.128,
         "text": "A little misdirection goes a long way."
       },
       {
-        "start": 54.31488,
-        "duration": 2.75279,
+        "start": 50.63967,
+        "duration": 2.62575,
         "text": "Objects keep traces that people try to bury."
       },
       {
-        "start": 57.28767,
-        "duration": 2.74175,
+        "start": 53.48542,
+        "duration": 2.61392,
         "text": "The official version is rarely the whole story."
       },
       {
-        "start": 60.24942,
-        "duration": 2.68092,
+        "start": 56.31933,
+        "duration": 2.55833,
         "text": "I have learned to listen before I reach for an answer."
       },
       {
-        "start": 63.15033,
-        "duration": 2.44208,
+        "start": 59.09767,
+        "duration": 2.32746,
         "text": "A shadow can hide a threat, or a way through."
       },
       {
-        "start": 65.81242,
-        "duration": 2.95987,
+        "start": 61.64513,
+        "duration": 2.82467,
         "text": "I am not interested in looking like the perfect Jedi."
       },
       {
-        "start": 68.99229,
-        "duration": 1.98642,
+        "start": 64.68979,
+        "duration": 1.89058,
         "text": "A careful step can save a life."
       },
       {
-        "start": 71.19871,
-        "duration": 1.45892,
+        "start": 66.80038,
+        "duration": 1.39067,
         "text": "We have time to think."
       },
       {
-        "start": 72.87762,
-        "duration": 1.789,
+        "start": 68.41104,
+        "duration": 1.7015,
         "text": "Do not let fear set the pace."
       },
       {
-        "start": 74.88662,
-        "duration": 1.74887,
+        "start": 70.33254,
+        "duration": 1.66646,
         "text": "We should check the next passage."
       },
       {
-        "start": 76.8555,
-        "duration": 1.36508,
+        "start": 72.219,
+        "duration": 1.29808,
         "text": "Let us keep moving."
       }
     ],
     "hurt": [
       {
-        "start": 78.44058,
-        "duration": 0.47054,
+        "start": 73.73708,
+        "duration": 0.40467,
         "text": "Ah!"
       },
       {
-        "start": 79.13112,
-        "duration": 0.46792,
+        "start": 74.36175,
+        "duration": 0.41167,
         "text": "Ugh!"
       },
       {
-        "start": 79.81904,
-        "duration": 0.50029,
+        "start": 74.99342,
+        "duration": 0.43892,
         "text": "Hah!"
       },
       {
-        "start": 80.53933,
-        "duration": 0.48579,
+        "start": 75.65233,
+        "duration": 0.41179,
         "text": "Oof!"
       },
       {
-        "start": 81.24513,
-        "duration": 0.869,
+        "start": 76.28413,
+        "duration": 0.74679,
         "text": "Ngh!"
       },
       {
-        "start": 82.33413,
-        "duration": 0.54883,
+        "start": 77.25092,
+        "duration": 0.47996,
         "text": "Argh!"
       },
       {
-        "start": 83.10296,
-        "duration": 0.42529,
+        "start": 77.95087,
+        "duration": 0.37062,
         "text": "Uh!"
       },
       {
-        "start": 83.74825,
-        "duration": 0.95,
+        "start": 78.5415,
+        "duration": 0.83129,
         "text": "Hmph!"
       },
       {
-        "start": 84.91825,
-        "duration": 0.51496,
+        "start": 79.59279,
+        "duration": 0.4485,
         "text": "Gah!"
       },
       {
-        "start": 85.65321,
-        "duration": 0.49362,
+        "start": 80.26129,
+        "duration": 0.43079,
         "text": "Huh!"
       }
     ]
+  },
+  "direction": {
+    "style": "lively",
+    "version": 3
   }
 }
