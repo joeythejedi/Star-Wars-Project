@@ -1,6 +1,8 @@
 # Character model credits
 
-No external character GLBs are bundled. The workshop exports the game's original procedural geometry and baked animation as an editable starting point. Exporting does not turn that reference art into a new production model.
+Four original production GLBs (`showcase-anakin`, `showcase-obiwan`, `showcase-ahsoka`, `showcase-maul`) are built from the editable Blender source in `tools/art/build_showcase.py`. Project-authored meshes, smooth deformation weights, 29-joint facial/hand rigs and twelve motion clips were created for this game; no downloaded meshes, scans, textures or reference-rig exports were used. The source and generated files are project contributions under the repository terms. Star Wars character designs remain the property of their respective rights holders.
+
+The workshop exports the game's original procedural geometry and baked animation as an editable starting point. Exporting does not turn that reference art into a new production model.
 
 Add the artist, original source, licence and any required attribution here when adding an authored model. Star Wars characters and designs belong to their respective rights holders. The Three.js loader, exporter and utilities are MIT-licensed; see `vendor/three/LICENSE`.
 

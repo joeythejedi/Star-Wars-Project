@@ -25,8 +25,8 @@ export function createCameraFade() {
         owner = actor.root;
       }
       actor.root.traverse((o) => {
-        // Shared downloaded art has its own instance/material lifetime.
-        if (!o.isMesh || o.userData.sharedArt) return;
+        // Templates share geometry; only instance-owned materials may receive fade shaders.
+        if (!o.isMesh || (o.userData.sharedArt && !o.userData.instanceMaterial)) return;
         for (const material of Array.isArray(o.material) ? o.material : [o.material]) {
           if (
             !material ||

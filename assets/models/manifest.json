@@ -1,4 +1,29 @@
 {
   "version": 1,
-  "characters": {}
+  "characters": {
+    "anakin": {
+      "file": "assets/models/showcase-anakin.glb",
+      "sha256": "c6da36d28e7782f71fcc9bbab9ed54d0391317dcff1a59a4c1a6b746f2cae7bf",
+      "source": "tools/art/build_showcase.py",
+      "scale": 1.22
+    },
+    "obiwan": {
+      "file": "assets/models/showcase-obiwan.glb",
+      "sha256": "a3f6c81e7a988e89578ea9c6e231dae319f7e868cc05bb1ce48b5ca53fb32be2",
+      "source": "tools/art/build_showcase.py",
+      "scale": 1.22
+    },
+    "ahsoka": {
+      "file": "assets/models/showcase-ahsoka.glb",
+      "sha256": "d254ccc5edc2065917d2a81a27a592d3fed791cd52867c63eb2d6d6b4a5a59c0",
+      "source": "tools/art/build_showcase.py",
+      "scale": 1.22
+    },
+    "maul": {
+      "file": "assets/models/showcase-maul.glb",
+      "sha256": "911a2e4611010adf11ab0bba96455fe40fd5d0c33787815303a58bc3cf39b507",
+      "source": "tools/art/build_showcase.py",
+      "scale": 1.22
+    }
+  }
 }

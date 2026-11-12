@@ -1,3 +1,4 @@
+import { releaseCharacterArtIn } from './character-assets.js';
 import { controllerMovement } from './gamepad-controls.js';
 import { createCommandoSquad } from './commando-squad.js';
 import { animateCharacterFace } from './character-face.js';
@@ -609,6 +610,7 @@ export function createHubWorld(canvas, side, hero, onNear) {
       }
     },
     dispose() {
+      releaseCharacterArtIn(scene);
       deltaSquad.dispose();
       route.remove();
       foley.dispose();

@@ -1,3 +1,4 @@
+import { syncArtPresentation } from './character-art-retarget.js';
 import { finishCharacterPresentation } from './character-presentation.js';
 import { THREE } from './frontlines-primitives.js';
 
@@ -183,7 +184,13 @@ export function installCharacterSkin(actor) {
     mesh.bind(skeleton);
     meshes.push(mesh);
   }
-  actor.skin = { skeleton, meshes, links };
+  actor.skin = {
+    skeleton,
+    meshes,
+    links,
+    bindParentQuaternion: parent.getWorldQuaternion(new THREE.Quaternion()),
+    bindParentMatrix: parent.matrixWorld.clone(),
+  };
 }
 export function updateCharacterSkin(actor) {
   finishCharacterPresentation(actor);
@@ -201,4 +208,5 @@ export function updateCharacterSkin(actor) {
     }
     if (!node.visible) bone.scale.setScalar(0.0001);
   }
+  syncArtPresentation(actor);
 }

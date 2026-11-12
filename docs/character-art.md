@@ -2,7 +2,9 @@
 
 Open `art-studio.html` through `npm start`. The workshop previews original characters, their animation clips, three lighting arrangements and a skeleton overlay. Drag to orbit; scroll to zoom. Export a starting rig as a self-contained binary glTF (`.glb`), edit it in Blender, and import the result into the workshop to validate it before adding it to the game.
 
-The standard workflow currently covers the fourteen humanoid hero rigs. Grievous retains a separate four-arm procedural rig; his workshop preview is available, but standard export and runtime replacement are intentionally unavailable for that specialised rig. No new externally authored character models ship in this update.
+The standard workflow covers the humanoid hero rigs. Grievous retains a separate four-arm procedural rig; his workshop preview is available, but standard export and runtime replacement are intentionally unavailable for that specialised rig. Four original Blender-authored showcase models now ship for Anakin, Obi-Wan, Ahsoka and Maul. Rebuild them with `blender -b --python tools/art/build_showcase.py` (Blender 4.3), then update each manifest SHA-256. Their runtime scale is 1.22 to match existing gameplay proportions. This is stylised project art, not cinematic scans or television assets.
+
+Each has tailored clothing, individual facial features, articulated fingers, Jaw/Eyelid joints and twelve distinct baked clips. Runtime hand-frame correction keeps real gameplay weapons attached; the existing performance, defeat, ability and F-working poses retarget by rest frames. Actual swing/reload progress owns clip time, preserving combat timing and repeated attacks. Original face amplitude/blink clocks drive imported facial joints. Instance skeletons and materials are independent; shared geometry remains owned by the bounded template cache. Close-camera fading affects only instance materials. Failed or missing imports retain the existing playable rig. No save IDs, damage values, collision volumes or controls change.
 
 ## Authoring contract
 

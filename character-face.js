@@ -1,6 +1,8 @@
 import { THREE, material, mesh } from './frontlines-primitives.js';
 import { cloneWarsById } from './clone-wars-roster.js';
 const tones = {
+  ahsoka: '#bd7951',
+  maul: '#b44c3c',
   wrecker: '#b7967f',
   tech: '#c1b09a',
   barriss: '#a6b284',

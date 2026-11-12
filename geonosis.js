@@ -6254,6 +6254,8 @@ function boot({
       return;
     }
     if (mouseDown) attackNow();
+    actor.artJump = jumps;
+    actor.artAirborne = jumps > 0 || velocityY !== 0;
     const knifePose = cloneWarsAbilities.presentation();
     actor.hunterKnifePhase = knifePose?.hero === 'hunter' ? 1 - knifePose.remaining / 0.55 : null;
     actor.wreckingPhase = knifePose?.hero === 'wrecker' ? knifePose.elapsed / 0.65 : null;

@@ -184,7 +184,7 @@ Open **Freeplay** from the campaign hub or `freeplay.html`. All 279 chapters are
 
 `geonosis.html` without a chapter parameter is a standalone simulator with all forty-eight heroes and sixty-three named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
-The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The models and environments remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
+The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The environments and most models remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 
 ## Campaigns and saves
 
@@ -264,7 +264,7 @@ Lightsaber characters can press **T** for optional duel focus and use the mouse 
 
 Furnace Nine now offers optional dispatch jamming, a trooper rescue and power sabotage before the central console slice. Each changes the guardian encounter; the field report records preparation. Retry returns to a safe stage entrance with a short protection window and preserves support choices, cleared objectives, terrain and enemy health. Standard mission objectives also provide difficulty-scaled recovery windows before unannounced reserves arrive.
 
-Developers can open [the character workshop](art-studio.html) to preview rigs, export GLBs and validate edited character art. See [the authoring workflow](docs/character-art.md). The original procedural models remain the default; the workshop is an art pipeline, not a claim that externally authored production characters are already included.
+Developers can open [the character workshop](art-studio.html) to preview rigs, export GLBs and validate edited character art. See [the authoring workflow](docs/character-art.md). Anakin, Obi-Wan, Ahsoka and Maul now use original Blender-authored showcase meshes and twelve baked animation clips, including working facial/hand joints. Other heroes retain their procedural rigs; unavailable imports fall back safely. The editable Blender source is included.
 
 Tarfful is a Republic-allied Wookiee chieftain with a heavy bowcaster. His E roar lasts six seconds: 40% less weapon damage received, 50% stronger personal shots, and 35% stronger allied fire within 12 m. It briefly staggers visible ordinary enemies within 8 m; bosses resist it. He has no Force powers or double jump. Four original wartime relief missions visit Kashyyyk, Felucia, a Venator and Anaxes. His Kashyyyk defence also follows Plo Koon in the fixed Republic dossier; older completed Republic saves can continue without losing credits or upgrades. His later assistance to Yoda remains unchanged.
 

@@ -1,3 +1,4 @@
+import { releaseCharacterArtIn } from './character-assets.js';
 import { applyEnvironmentLighting } from './environment-lighting.js';
 import { createCameraFade } from './camera-fade.js';
 import { constrainCamera, cameraCollisionRadius } from './battle-targeting.js';
@@ -68,6 +69,7 @@ function rod(parent, mat, a, b, r = 0.1) {
   return m;
 }
 function dispose(root) {
+  releaseCharacterArtIn(root);
   const geometries = new Set(),
     materials = new Set(),
     textures = new Set();
@@ -868,6 +870,10 @@ export function createKaijuWorld(canvas, state) {
         : heroes[player.kind].swing || 0.35);
     player.combo = (state.player.saberChain || 0) % 3;
     const primaryPose = Math.min(1, state.player.shot / primaryDuration);
+    player.artJump = state.player.jumps;
+    player.artAirborne = state.player.y > 0;
+    player.artChain = player.combo + 1;
+    player.artHeavy = false;
     player.wreckingPhase =
       state.heroAbility?.hero === 'wrecker' ? state.heroAbility.elapsed / 0.65 : null;
     player.hunterKnifePhase =
