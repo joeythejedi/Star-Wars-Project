@@ -1,10 +1,18 @@
+import {
+  readControllerSettings,
+  controllerAxis,
+  controllerLook,
+  createControllerSettings,
+} from './controller-settings.js';
+let stick = null;
+export function controllerMovement(x, z) {
+  return stick && Math.hypot(stick.x, stick.z) > 0 ? stick : { x, z };
+}
 // Standard browser mapping covers USB DualSense and other standard-mapped controllers.
-export function readGamepad(pad) {
-  const down = (i) => !!pad?.buttons?.[i]?.pressed;
-  const axis = (i) => {
-    const n = Number(pad?.axes?.[i]) || 0;
-    return Math.abs(n) < 0.18 ? 0 : Math.sign(n) * Math.min(1, (Math.abs(n) - 0.18) / 0.82);
-  };
+export function readGamepad(pad, settings = readControllerSettings()) {
+  const down = (i) => !!pad?.buttons?.[i]?.pressed || Number(pad?.buttons?.[i]?.value) > 0.55;
+  const axis = (i) =>
+    controllerAxis(pad?.axes?.[i], settings.deadzone, i >= 2 && settings.precision);
   return {
     x: axis(0),
     z: axis(1),
@@ -38,6 +46,10 @@ export const controllerLabels = {
   KeyT: 'R1',
   KeyP: 'R3',
   KeyM: 'Create',
+  KeyV: 'D-pad ↓',
+  Digit1: 'D-pad ↑',
+  Digit2: 'D-pad ←',
+  Digit3: 'D-pad →',
   KeyW: 'Left stick',
   KeyA: 'Left stick',
   KeyS: 'Left stick',
@@ -45,6 +57,10 @@ export const controllerLabels = {
 };
 export function controllerText(text) {
   return text
+    .replace(
+      'Click the battlefield to capture the mouse.',
+      'Right stick look · R2 attack · Options menu'
+    )
     .replace(/\bWASD(?:\s*\/\s*arrows)?\b/gi, 'Left stick')
     .replace(/\b(?:LMB|left click)\b/gi, 'R2')
     .replace(/\b(?:RMB|right click)\b/gi, 'L2')
@@ -63,11 +79,26 @@ export function installGamepad(canvas) {
     last = {},
     previous = performance.now(),
     connected = false,
-    lastNav = 0;
+    lastNav = 0,
+    suspended = false,
+    needsNeutral = true,
+    padIndex = null,
+    settings = readControllerSettings();
+  const settingsPanel = createControllerSettings((value) => {
+    settings = value;
+  });
   const originals = new WeakMap();
   const mark = (e) => {
     Object.defineProperty(e, 'gamepad', { value: true });
     return e;
+  };
+  const motion = (event, props) => {
+    // MouseEvent's native integer movement fields would erase fine stick input.
+    Object.defineProperties(event, {
+      movementX: { value: props.movementX },
+      movementY: { value: props.movementY },
+    });
+    return mark(event);
   };
   const key = (type, code) => {
     const key =
@@ -81,8 +112,10 @@ export function installGamepad(canvas) {
     );
   };
   function release() {
+    stick = null;
     for (const code of held) key('keyup', code);
     held.clear();
+    last = {};
     for (const button of [0, 2]) {
       window.dispatchEvent(mark(new MouseEvent('mouseup', { button, bubbles: true })));
       window.dispatchEvent(mark(new PointerEvent('pointerup', { button, bubbles: true })));
@@ -94,9 +127,13 @@ export function installGamepad(canvas) {
     'position:fixed;right:16px;bottom:4px;z-index:12;font:11px system-ui;color:#c9e5f1;background:#102331d9;padding:5px 9px;pointer-events:none';
   badge.hidden = true;
   document.body.append(badge);
+  const style = document.createElement('style');
+  style.textContent =
+    '.controller-settings{width:100%;max-width:650px}.controller-settings label{display:inline-flex;flex-direction:column;gap:5px;margin:10px 16px 10px 0}.controller-settings select{min-width:145px}.controller-settings p{max-width:65ch}';
+  document.head.append(style);
   function prompts(enabled) {
     for (const root of document.querySelectorAll(
-      'p,small,span,label,summary,button,h2,.controls,.subtle'
+      'p,small,span,label,summary,button,h2,.controls,.subtle,#prompt,.practice-status'
     )) {
       if (root === badge || root.closest('select,input,textarea')) continue;
       const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -120,37 +157,59 @@ export function installGamepad(canvas) {
   function frame(now) {
     const dt = Math.min(0.05, (now - previous) / 1000);
     previous = now;
+    const settingsHost = document.querySelector('.pause-settings');
+    if (settingsHost && settingsPanel.parentElement !== settingsHost)
+      settingsHost.append(settingsPanel);
     const pad = [...navigator.getGamepads()].find((p) => p?.connected && p.mapping === 'standard');
-    if (!pad || document.hidden) {
+    if (!pad || document.hidden || suspended) {
       if (connected) {
         release();
         connected = false;
+        padIndex = null;
+        needsNeutral = true;
         badge.hidden = true;
         prompts(false);
       }
       requestAnimationFrame(frame);
       return;
     }
+    if (connected && padIndex !== pad.index) {
+      release();
+      needsNeutral = true;
+    }
+    padIndex = pad.index;
     if (!connected) {
       connected = true;
       badge.hidden = false;
       badge.textContent =
         canvas.id === 'ship-view'
           ? 'Controller · Left stick move · △ interact · Options menu'
-          : 'Controller · L1 ability · △ interact · × jump · Options pause';
+          : 'Controller · L1 ability · △ interact · × jump · L2 guard / aim · R2 attack · Options pause';
     }
-    const a = readGamepad(pad),
+    if (needsNeutral) {
+      if (pad.buttons.some((b) => b?.pressed || b?.value > 0.55)) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      needsNeutral = false;
+    }
+    const a = readGamepad(pad, settings),
       edge = (k) => a[k] && !last[k];
     const menu =
       document.querySelector('dialog[open]') ||
       document.querySelector('.field-challenge:not([hidden]) .field-challenge-card') ||
-      document.querySelector('#arena-config') ||
+      [...document.querySelectorAll('#arena-config')].find((e) => e.getClientRects().length) ||
       [
         ...document.querySelectorAll('#briefing,#pause-panel,#result,#pause-menu,#kaiju-briefing'),
       ].find((e) => !e.hidden && getComputedStyle(e).display !== 'none');
     const wanted = new Set();
     if (menu) {
-      if (held.size) release();
+      stick = null;
+      if (held.size || last.fire || last.aim) {
+        const snapshot = last;
+        release();
+        last = snapshot;
+      }
       const items = [...menu.querySelectorAll('button,a[href],select,input,summary')].filter(
         (e) => !e.disabled && e.getClientRects().length
       );
@@ -161,10 +220,22 @@ export function installGamepad(canvas) {
         lastNav = now;
         const index = items.indexOf(document.activeElement),
           direction = a.up || a.z < -0.6 ? -1 : 1;
-        items[(index + direction + items.length) % items.length].focus();
+        const next =
+          index < 0
+            ? direction > 0
+              ? 0
+              : items.length - 1
+            : (index + direction + items.length) % items.length;
+        items[next].focus();
       }
       if (edge('left') || edge('right')) {
         const el = document.activeElement;
+        if (el?.tagName === 'INPUT' && el.type === 'range') {
+          if (a.left) el.stepDown();
+          else el.stepUp();
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        }
         if (el?.tagName === 'SELECT') {
           el.selectedIndex = Math.max(
             0,
@@ -186,6 +257,8 @@ export function installGamepad(canvas) {
         }
       }
     } else {
+      const length = Math.max(1, Math.hypot(a.x, a.z));
+      stick = { x: a.x / length, z: a.z / length };
       if (a.x < -0.12) wanted.add('KeyA');
       if (a.x > 0.12) wanted.add('KeyD');
       if (a.z < -0.12) wanted.add('KeyW');
@@ -201,6 +274,10 @@ export function installGamepad(canvas) {
         pause: 'Escape',
         sprint: 'ShiftLeft',
         reset: 'KeyP',
+        up: 'Digit1',
+        left: 'Digit2',
+        right: 'Digit3',
+        down: 'KeyV',
       }))
         if (a[name]) wanted.add(code);
       for (const code of held) if (!wanted.has(code)) key('keyup', code);
@@ -235,24 +312,39 @@ export function installGamepad(canvas) {
           );
         }
       if (a.lookX || a.lookY) {
+        const look = controllerLook(a, settings, dt);
         const props = {
           bubbles: true,
           clientX: innerWidth / 2,
           clientY: innerHeight / 2,
-          movementX: a.lookX * dt * 550,
-          movementY: a.lookY * dt * 420,
+          movementX: look.x,
+          movementY: look.y,
         };
-        window.dispatchEvent(mark(new MouseEvent('mousemove', props)));
-        window.dispatchEvent(mark(new PointerEvent('pointermove', props)));
+        window.dispatchEvent(motion(new MouseEvent('mousemove', props), props));
+        window.dispatchEvent(motion(new PointerEvent('pointermove', props), props));
       }
     }
     held = wanted;
     last = a;
+    badge.hidden = !!menu;
     prompts(true);
     requestAnimationFrame(frame);
   }
-  addEventListener('gamepaddisconnected', release);
-  addEventListener('blur', release);
-  addEventListener('pagehide', release, { once: true });
+  addEventListener('gamepaddisconnected', () => {
+    needsNeutral = true;
+    release();
+  });
+  addEventListener('blur', () => {
+    suspended = true;
+    needsNeutral = true;
+    release();
+  });
+  addEventListener('focus', () => {
+    suspended = false;
+  });
+  addEventListener('pagehide', () => {
+    needsNeutral = true;
+    release();
+  });
   requestAnimationFrame(frame);
 }

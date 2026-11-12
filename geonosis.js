@@ -21,7 +21,7 @@ import { arenaSetupURL } from './arena-setup.js';
 import { createDamageFeedback } from './damage-feedback.js';
 import { renderMissionBriefing } from './mission-briefing.js';
 import { renderHeroLoadout } from './hero-loadout.js';
-import { installGamepad } from './gamepad-controls.js';
+import { installGamepad, controllerMovement } from './gamepad-controls.js';
 import { createCommandoSquad } from './commando-squad.js';
 import { spaceArenaGiants } from './survival-arena-spacing.js';
 import { dressBadBatchMember } from './bad-batch-members.js';
@@ -2924,9 +2924,14 @@ function boot({
     )
       return;
     if (aiming && actor.blade) saber.mouse(event.movementX, event.movementY);
-    if (!targeting.target) yaw -= event.movementX * 0.0025 * preferences.sensitivity;
+    if (!targeting.target)
+      yaw -= event.movementX * 0.0025 * (event.gamepad ? 1 : preferences.sensitivity);
     pitch = THREE.MathUtils.clamp(
-      pitch + event.movementY * 0.002 * preferences.sensitivity * (preferences.invertY ? -1 : 1),
+      pitch +
+        event.movementY *
+          0.002 *
+          (event.gamepad ? 1 : preferences.sensitivity) *
+          (!event.gamepad && preferences.invertY ? -1 : 1),
       -0.45,
       0.85
     );
@@ -6089,8 +6094,10 @@ function boot({
       reload = Math.max(0, reload - dt);
       if (reload <= 0) ammo = hero === 'crosshair' ? 5 : 24;
     }
-    let x = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
-      z = (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0);
+    let { x, z } = controllerMovement(
+      (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0),
+      (keys.has('KeyS') ? 1 : 0) - (keys.has('KeyW') ? 1 : 0)
+    );
     const moving = Math.hypot(x, z);
     cloneWarsAbilities.update(dt, working, moving);
     sprinting = !!(
@@ -6103,7 +6110,10 @@ function boot({
       (keys.has('ShiftLeft') || keys.has('ShiftRight'))
     );
     const targetSpeed =
-      profile.speed * cloneWarsAbilities.speedScale() * (aiming ? 0.53 : sprinting ? 1.55 : 1);
+      profile.speed *
+      cloneWarsAbilities.speedScale() *
+      Math.min(1, moving) *
+      (aiming ? 0.53 : sprinting ? 1.55 : 1);
     locomotionSpeed = THREE.MathUtils.damp(
       locomotionSpeed,
       moving && !working ? targetSpeed : 0,

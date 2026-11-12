@@ -4,7 +4,7 @@ import { createOffscreenThreats } from './offscreen-threats.js';
 import { createSoundCaptions } from './sound-captions.js';
 import { readinessCue, attackCue } from './visual-cues.js';
 import { createDamageFeedback } from './damage-feedback.js';
-import { installGamepad } from './gamepad-controls.js';
+import { installGamepad, controllerMovement } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { kaijuScoreMood } from './kaiju-music.js';
 import { createKaijuSoundObserver, kaijuSoundAction } from './kaiju-sound-events.js';
@@ -88,8 +88,9 @@ const controls = () => {
   const z =
     Number(keys.has('KeyS') || keys.has('ArrowDown')) -
     Number(keys.has('KeyW') || keys.has('ArrowUp'));
+  const movement = controllerMovement(x, z);
   return {
-    ...kaijuMovement(x, z, world?.heading || 0),
+    ...kaijuMovement(movement.x, movement.z, world?.heading || 0),
     interact: keys.has('KeyF'),
     guard,
     jump: keys.has('Space'),
@@ -370,7 +371,7 @@ function init() {
       encounter.status === 'playing' &&
       (document.pointerLockElement === $('kaiju-view') || draggingCamera || e.gamepad)
     )
-      world.look(e.movementX, e.movementY);
+      world.look(e.movementX, e.movementY, !!e.gamepad);
     pointer = { x: e.clientX, y: e.clientY };
   });
   document.addEventListener('pointerlockchange', () => {

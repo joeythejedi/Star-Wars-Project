@@ -1247,9 +1247,13 @@ export function createKaijuWorld(canvas, state) {
       viewMode = mode === 'raised' ? 'raised' : 'grounded';
       viewPitch = defaultKaijuPitch(state.beast, viewMode);
     },
-    look(dx, dy) {
+    look(dx, dy, controller = false) {
       handoff = null;
-      const delta = kaijuLookDelta(dx, dy, cameraPreferences);
+      const delta = kaijuLookDelta(
+        dx,
+        dy,
+        controller ? { sensitivity: 1, invertY: false } : cameraPreferences
+      );
       viewYaw += delta.yaw;
       viewPitch = THREE.MathUtils.clamp(viewPitch + delta.pitch, -1.35, 0.7);
     },

@@ -1,3 +1,4 @@
+import { controllerMovement } from './gamepad-controls.js';
 import { createCommandoSquad } from './commando-squad.js';
 import { animateCharacterFace } from './character-face.js';
 import { createWorldFoley } from './world-foley.js';
@@ -434,15 +435,16 @@ export function createHubWorld(canvas, side, hero, onNear) {
     let moving = 0;
     const p = actor.root.position;
     if (!blocked && !result && !flight) {
-      const dx =
+      const keyboardX =
           (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) -
           (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0),
-        dz =
+        keyboardZ =
           (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) -
           (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0);
+      const { x: dx, z: dz } = controllerMovement(keyboardX, keyboardZ);
       if (dx || dz) {
         const len = Math.hypot(dx, dz),
-          speed = keys.has('ShiftLeft') ? 7 : 4.8,
+          speed = (keys.has('ShiftLeft') ? 7 : 4.8) * Math.min(1, len),
           x = (dx * Math.cos(yaw) + dz * Math.sin(yaw)) / len,
           z = (-dx * Math.sin(yaw) + dz * Math.cos(yaw)) / len;
         const nx = p.x + x * speed * dt,

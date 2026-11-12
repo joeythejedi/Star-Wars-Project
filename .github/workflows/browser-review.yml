@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [existing, continuation, frontline]
+        batch: [existing, continuation, frontline, controller]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,7 +22,7 @@ jobs:
         id: chrome
       - run: node server.js > /tmp/outer-rim-server.log 2>&1 &
       - run: node scripts/browser-review.mjs
-        if: matrix.batch != 'frontline'
+        if: matrix.batch == 'existing' || matrix.batch == 'continuation'
         env:
           BROWSER_REVIEW_BATCH: ${{ matrix.batch }}
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
@@ -40,6 +40,10 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run test:frontline-browser
         if: matrix.batch == 'frontline'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:controller-browser
+        if: matrix.batch == 'controller'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4

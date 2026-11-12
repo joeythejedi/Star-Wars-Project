@@ -273,6 +273,8 @@ The 3D **Droid slicing** challenge now routes an actual signal from IN to OUT th
 
 The ship’s permanent upgrade terminal has been retired. Legacy ranks remain readable but no longer affect combat; Arena upgrades still belong to each run. USB controllers using the browser’s standard mapping are supported in the 3D ship, missions, Boss Battle, Kaiju Clash and Arena. See [specialist update](docs/specialist-update.md).
 
+Controller movement is analog. Pause and open **Controller** to adjust stick drift, look speed, precision response, inversion and steadier L2 aiming. These settings are separate from mouse look. Disconnecting or leaving the window releases attacks; release the triggers before reconnecting or returning. Use the D-pad for menus, × to confirm and ○ to return. Ground squad orders use D-pad ↑/←/→; ↓ swaps camera shoulder. Prompts switch to PlayStation labels. Verification uses a simulated standard controller; physical DualSense hardware has not been tested here.
+
 Fives joins the playable archives with ARC reconnaissance, a quarantine-records investigation and four original missions. His evidence review compares conflicting records without health penalties for a mistaken answer; established events and existing saved heroes remain intact.
 
 Barriss Offee’s original earlier archive takes place in **Felucia · Medical grove**: stabilize three visible patients in any order, disable a false quarantine, protect an evacuation, then defeat its sentinel. Her field triage helps a nearby wounded organic ally or mends a small part of her own health; it cannot resurrect a lost squadmate. Her later canonical fate remains unchanged.
