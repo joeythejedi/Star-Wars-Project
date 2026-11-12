@@ -123,6 +123,7 @@ export function createCloneWarsAbilities(api) {
     },
     outgoingScale: reinforcement.outgoingScale,
     mitigate: reinforcement.mitigate,
+    hurt: reinforcement.hurt,
     incomingScale() {
       if (buff?.id === 'aayla') return 0.65;
       if (buff?.id === 'kiadi') return 0.8;

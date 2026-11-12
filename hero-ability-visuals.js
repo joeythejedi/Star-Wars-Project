@@ -20,8 +20,20 @@ export function createHeroAbilityVisuals(scene) {
   root.name = 'hero-signature';
   scene.add(root);
   root.visible = false;
+  const flesh = new THREE.MeshStandardMaterial({
+    color: '#996c60',
+    roughness: 0.78,
+    transparent: true,
+    opacity: 0.92,
+    emissive: '#352018',
+    emissiveIntensity: 0.25,
+  });
   const tendrils = Array.from({ length: 12 }, (_, i) => {
-    const t = mesh(new THREE.CylinderGeometry(0.035, 0.09, 1, 8), glow('#bd8873', 0.85), root);
+    const geometry = new THREE.CylinderGeometry(0.025, 0.075, 1, 6, 12, true);
+    geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+    geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 3);
+    const t = mesh(geometry, flesh, root);
+    t.userData.rest = new Float32Array(geometry.attributes.position.array);
     t.name = 'gendai-tendril-' + i;
     t.visible = false;
     return t;
@@ -244,16 +256,41 @@ export function createHeroAbilityVisuals(scene) {
       }
       if (kind === 'regrow')
         tendrils.forEach((t, i) => {
-          const angle = (i * Math.PI) / 6 + time * 0.5,
-            len = 1.2 + Math.sin(time * 5 + i) * 0.35;
-          t.visible = true;
-          t.position.set(
-            Math.cos(angle) * len * 0.4,
-            1 + Math.sin(time * 4 + i) * 0.2,
-            Math.sin(angle) * len * 0.4
-          );
-          t.rotation.set(Math.cos(angle) * 1.3, 0, Math.sin(angle) * 1.3);
-          t.scale.set(1, len, 1);
+          const angle = (i * Math.PI) / 6,
+            emergence = Math.min(1, time * 5, Math.max(0, (visual.duration - time) * 3)),
+            len = (visual.healing === false ? 0.5 : 1.1) + Math.sin(time * 4 + i) * 0.12;
+          t.visible = !visual.regrowthBroken;
+          if (
+            !t.visible ||
+            (t.userData.poseTime === time &&
+              t.userData.poseHealing === visual.healing &&
+              t.userData.poseDuration === visual.duration)
+          )
+            return;
+          t.userData.poseTime = time;
+          t.userData.poseHealing = visual.healing;
+          t.userData.poseDuration = visual.duration;
+          t.material.color.set(visual.healing === false ? '#996c60' : '#7da47c');
+          t.material.emissive.set(visual.healing === false ? '#352018' : '#24402b');
+          t.position.set(Math.sin(angle) * 0.25, 0.85 + (i % 3) * 0.27, Math.cos(angle) * 0.25);
+          t.rotation.set(0, angle, 0);
+          t.scale.setScalar(emergence);
+          const positions = t.geometry.attributes.position,
+            rest = t.userData.rest;
+          for (let v = 0; v < positions.count; v++) {
+            const n = v * 3,
+              u = rest[n + 1] + 0.5,
+              bend = Math.sin(Math.PI * u),
+              phase = time * 3 + i + u * 4;
+            positions.setXYZ(
+              v,
+              rest[n] + bend * Math.sin(phase) * 0.23,
+              rest[n + 2] + u * 0.2 + bend * Math.cos(phase) * 0.22,
+              u * len
+            );
+          }
+          positions.needsUpdate = true;
+          t.geometry.computeVertexNormals();
         });
       energy.color.set(
         ['heal', 'regrow', 'revive'].includes(kind)
@@ -263,6 +300,10 @@ export function createHeroAbilityVisuals(scene) {
           : p.color || '#a5dfff'
       );
       energy.opacity = (visual.healing === false ? 0.12 : 0.6) * fade;
+      if (kind === 'regrow' && time < 0.35) {
+        energy.color.set('#d7936f');
+        energy.opacity = 0.8 * (1 - time / 0.35);
+      }
       coreMat.opacity = 0.6 * fade;
       dustMat.opacity = 0.45 * fade;
       dustMat.color.set(kind === 'jet' ? '#ffc467' : '#b9a68c');
@@ -276,7 +317,7 @@ export function createHeroAbilityVisuals(scene) {
       const storm = ['storm', 'ion', 'snare'].includes(kind) && !directed,
         shield = ['shield', 'heal'].includes(kind),
         projectile = ['rocket', 'grenade', 'hat', 'saber', 'shot'].includes(kind);
-      const healingPaused = kind === 'heal' && visual.healing === false;
+      const healingPaused = ['heal', 'regrow'].includes(kind) && visual.healing === false;
       recoveryMaterial.opacity = 0.9 * fade;
       recoveryIcons.forEach((icon, i) => {
         icon.visible =
@@ -304,7 +345,18 @@ export function createHeroAbilityVisuals(scene) {
       rings.forEach((ring, i) => {
         ring.visible =
           !projectile && kind !== 'jet' && !directed && !mark && (!visual.passive || i === 0);
-        const r = (shield ? spec.radius || 2.5 : radius * burst) * (0.65 + i * 0.17);
+        if (kind === 'regrow')
+          ring.visible =
+            i === 0 && !visual.regrowthBroken && (time < 0.35 || visual.healing === true);
+        const r =
+          (kind === 'regrow'
+            ? time < 0.35
+              ? (radius * Math.min(1, time / 0.2)) / 0.65
+              : 1.2
+            : shield
+              ? spec.radius || 2.5
+              : radius * burst) *
+          (0.65 + i * 0.17);
         ring.scale.setScalar(Math.max(0.1, r));
         ring.position.set(0, 0.08 + i * 0.09, 0);
         ring.rotation.z = time * (i % 2 ? 1 : -1);

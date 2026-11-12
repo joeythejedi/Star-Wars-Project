@@ -12,6 +12,6 @@ export function capBossPowerDamage(enemy, amount, power) {
 }
 export function recoveryRate(hero, maxHealth = 180, recentlyHurt = false) {
   if (hero === 'shaakti') return maxHealth * 0.04;
-  if (hero === 'durge') return maxHealth * (recentlyHurt ? 0.005 : 0.03);
+  if (hero === 'durge') return maxHealth * (recentlyHurt ? 0 : 0.03);
   return 0;
 }

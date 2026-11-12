@@ -7,6 +7,7 @@ import {
   updateKaijuHero,
   kaijuHeroDamageScale,
   kaijuHeroMitigation,
+  kaijuHeroHurt,
   kaijuHeroSpeed,
 } from './kaiju-hero-abilities.js';
 import { shockwaveCrosses } from './kaiju-shockwaves.js';
@@ -593,10 +594,12 @@ function hurt(s, amount, parryable = false, contact = false) {
     s.commandos = s.commandos.map((h) => Math.max(0, h - amount * s.difficulty.damage * 0.65));
   const guarded = p.guarding && parryable && canSaberGuard(currentHero(s), s.player.blasterMode);
   activeHealth(s).quiet = 0;
+  const hpBefore = activeHealth(s).hp;
   activeHealth(s).hp = Math.max(
     0,
     activeHealth(s).hp - kaijuHeroMitigation(s, amount) * s.difficulty.damage * (guarded ? 0.3 : 1)
   );
+  if (kaijuHeroHurt(s, hpBefore - activeHealth(s).hp)) notice(s, 'REGROWTH BROKEN · FIND COVER');
   if (!contact) {
     p.invulnerable = 0.75;
     s.shake = 0.45;

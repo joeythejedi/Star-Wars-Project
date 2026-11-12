@@ -1,3 +1,4 @@
+import { beginRegrowth, pressureRegrowth, stepRegrowth } from './gen-dai-regrowth.js';
 import { recoveryRate } from './hero-balance.js';
 import { kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 import { syncAbilityFeedback, recordAbilityOutcome } from './hero-ability-feedback.js';
@@ -60,6 +61,7 @@ export function castKaijuHero(s, id, health, api) {
     a.payloadIndex = 0;
     a.shots = Math.max(1, a.payloads.length);
   }
+  if (id === 'durge') a.regrowth = beginRegrowth(health.quiet < 2);
   s.heroAbility = a;
   s.abilityVisual = {
     id: ++s.serial,
@@ -298,6 +300,7 @@ export function updateKaijuHero(s, health, dt, input, api) {
     return;
   }
   if (input.interact) return;
+  if (a.regrowth) a.regrowthHealing = stepRegrowth(a.regrowth, Math.min(dt, a.remaining));
   a.elapsed += dt;
   a.remaining -= dt;
   if (a.kind === 'jet') {
@@ -307,7 +310,8 @@ export function updateKaijuHero(s, health, dt, input, api) {
   if (a.heal && a.hero !== 'yoda' && (!a.still || !(input.x || input.z)))
     health.hp = Math.min(
       180,
-      health.hp + (a.hero === 'durge' ? recoveryRate('durge', 180, health.quiet < 2) : a.heal) * dt
+      health.hp +
+        (a.hero === 'durge' ? recoveryRate('durge', 180) * a.regrowthHealing : a.heal * dt)
     );
   if (a.kind === 'support') {
     a.clock += Math.min(dt, Math.max(0, a.remaining + dt));
@@ -355,6 +359,19 @@ export function kaijuHeroDamageScale(s, target) {
     (a.hero !== 'wolffe' || (a.target?.id && a.target.id === target?.id))
     ? a.boost || 1
     : 1;
+}
+export function kaijuHeroHurt(s, amount) {
+  const a = s.heroAbility;
+  if (a?.hero !== 'durge' || a.phase !== s.phase) return false;
+  if (pressureRegrowth(a.regrowth, amount, 180)) {
+    s.heroAbility = null;
+    if (s.abilityVisual?.hero === 'durge') {
+      s.abilityVisual.regrowthBroken = true;
+      s.abilityVisual.duration = Math.min(s.abilityVisual.duration, s.abilityVisual.elapsed + 0.8);
+    }
+    return true;
+  }
+  return false;
 }
 export function kaijuHeroMitigation(s, amount) {
   const a = s.heroAbility;

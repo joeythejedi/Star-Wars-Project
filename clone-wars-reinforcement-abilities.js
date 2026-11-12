@@ -1,3 +1,4 @@
+import { beginRegrowth, pressureRegrowth, stepRegrowth } from './gen-dai-regrowth.js';
 import { createEngineeringProbe } from './engineering-probe.js';
 import { recoveryRate } from './hero-balance.js';
 // Additional archive signatures use the same resource gate and interaction lock as the original set.
@@ -129,7 +130,7 @@ export function createReinforcementAbilities(api) {
       }
       if (id === 'durge') {
         api.regrowSound?.();
-        buff = { id, time: 5 };
+        buff = { id, time: 5, regrowth: beginRegrowth(!!api.recentlyHurt?.()) };
         for (const e of cone(8, -1)) hit(e, 60, 0.8);
         api.pulse(p().clone(), '#c8896e', 6);
         api.notice('GEN’DAI RESURGENCE');
@@ -230,6 +231,15 @@ export function createReinforcementAbilities(api) {
     },
     outgoingScale: (e) =>
       buff?.id === 'bossk' ? 1.25 : buff?.id === 'wolffe' && marked === e ? 1.45 : 1,
+    hurt(amount) {
+      if (buff?.id !== 'durge') return false;
+      if (pressureRegrowth(buff.regrowth, amount, api.maxHealth?.() || 200)) {
+        buff = null;
+        api.notice('REGROWTH BROKEN · FIND COVER');
+        return true;
+      }
+      return false;
+    },
     mitigate(amount) {
       if (buff?.id !== 'tambor') return amount;
       const absorbed = Math.min(amount, buff.reserve);
@@ -278,10 +288,10 @@ export function createReinforcementAbilities(api) {
       }
       if (buff) {
         const active = Math.min(dt, buff.time);
-        if (buff.id === 'durge')
-          api.heal?.(
-            active * recoveryRate('durge', api.maxHealth?.() || 200, !!api.recentlyHurt?.())
-          );
+        if (buff.id === 'durge') {
+          const healingSeconds = stepRegrowth(buff.regrowth, active);
+          api.heal?.(healingSeconds * recoveryRate('durge', api.maxHealth?.() || 200));
+        }
         if (buff.id === 'echo') {
           buff.clock += active;
           while (buff.clock >= 0.65) {
@@ -338,7 +348,7 @@ export function createReinforcementAbilities(api) {
       (knife
         ? { hero: 'hunter', remaining: knife.time }
         : buff
-          ? { hero: buff.id, remaining: buff.time, reserve: buff.reserve }
+          ? { hero: buff.id, remaining: buff.time, reserve: buff.reserve, regrowth: buff.regrowth }
           : beacon
             ? { hero: 'poggle', remaining: beacon.time, origin: beacon.origin }
             : volley

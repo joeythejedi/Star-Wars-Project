@@ -15,6 +15,21 @@ export function syncAbilityFeedback(visual, { position, active, hp, maxHp, movin
     visual.protection = visual.capacity > 0 && !working;
     return visual.protection ? `SUIT RESERVE · ${Math.ceil(visual.capacity)} protection` : '';
   }
+  if (spec.kind === 'regrow') {
+    const recovering = !!active && active.remaining > 0;
+    visual.healing = recovering && hp < maxHp && !working && (active.regrowth?.quiet || 0) >= 2;
+    visual.origin = { x: position.x, y: position.y, z: position.z };
+    if (visual.regrowthBroken) return 'REGROWTH BROKEN · FIND COVER';
+    return !recovering
+      ? ''
+      : working
+        ? 'REGROWTH PAUSED · INTERACTING'
+        : (active.regrowth?.quiet || 0) < 2
+          ? 'REGROWTH SUPPRESSED · FIND COVER'
+          : hp >= maxHp
+            ? 'REGROWTH · HEALTH FULL'
+            : 'REGROWTH · HEALING';
+  }
   if (spec.kind !== 'heal') return '';
   if (visual.hero === 'yoda') return '';
   visual.healing = !!active && active.remaining > 0 && hp < maxHp && !moving && !working;

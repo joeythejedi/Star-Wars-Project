@@ -48,7 +48,7 @@ const descriptions = {
   padme: 'Throw a grenade that stuns nearby enemies.',
   crosshair: 'Fire a ricochet through up to three enemies. Aim to steady your sniper.',
   commandos: 'Your squad follows your aim and fire. Revive fallen squadmates.',
-  durge: 'Regrow damaged tissue and lash nearby enemies with tendrils.',
+  durge: 'Regrow and lash out. Take cover: sustained hits can break your recovery.',
   bokatan: 'Boost into the air and launch wrist rockets. Double jump uses your jetpack.',
 };
 export function heroDescription(id, fallback = 'Use your special ability.') {

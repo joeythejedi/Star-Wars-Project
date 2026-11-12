@@ -136,6 +136,7 @@ import { actorIntersection } from './battle-accuracy.js';
 import { createBattleObjectives } from './battle-objectives.js';
 import { createBattleAtmosphere } from './battle-atmosphere.js';
 import { triageTarget, applyAllyTriage } from './field-triage.js';
+import { pressureRegrowth } from './gen-dai-regrowth.js';
 import { createEngineeringProbeVisuals } from './engineering-probe-visuals.js';
 import { createEngineeringYard } from './engineering-yard.js';
 import { createFieldHospital } from './field-hospital.js';
@@ -1272,6 +1273,7 @@ function boot({
   function releaseActor(unit) {
     unit.friendlyTag?.dispose();
     unit.engineeringProbeVisuals?.dispose();
+    unit.regrowthVisuals?.dispose();
     unit.arenaGiant?.dispose();
     unit.artDisposed = true;
     unit.authoredArt?.release();
@@ -3416,6 +3418,18 @@ function boot({
     }
     combatSound.play(options.blocked ? 'guard' : 'enemy-hit');
     arenaRun?.recordHit(enemy, amount);
+    if (
+      enemy.duelHero === 'durge' &&
+      enemy.regrowTime > 0 &&
+      pressureRegrowth(enemy.regrowth, Math.min(enemy.hp, amount), enemy.maxHp)
+    ) {
+      enemy.regrowTime = 0;
+      enemy.castTime = 0;
+      enemy.duelGuard = false;
+      enemy.recovery = Math.max(enemy.recovery, 1.2);
+      combatNotice('DURGE · REGENERATION BROKEN');
+      combatSound.play('guard', enemy.root.position, 'Regrowth interrupted');
+    }
     enemy.hp -= amount;
     if (
       !enemy.objectiveBoss &&
@@ -3567,6 +3581,11 @@ function boot({
     if (amount > 0) {
       combatSound.play('hit');
       musicAlert = 5;
+    }
+    if (cloneWarsAbilities.hurt(Math.min(hp, amount)) && signatureEvent?.hero === 'durge') {
+      signatureEvent.regrowthBroken = true;
+      signatureEvent.duration = Math.min(signatureEvent.duration, signatureEvent.elapsed + 0.8);
+      combatSound.play('guard', actor.root.position, 'Regrowth interrupted');
     }
     hp -= amount;
     battleDirection.impact(0.7);
@@ -6437,7 +6456,7 @@ function boot({
     );
     const rivalHero = cast?.windupCaster.duelHero;
     rivalSignature.update(
-      rivalHero && !['tech', 'barriss'].includes(rivalHero) && heroAbilitySpecs[rivalHero]
+      rivalHero && !['tech', 'barriss', 'durge'].includes(rivalHero) && heroAbilitySpecs[rivalHero]
         ? {
             hero: rivalHero,
             origin: cast.windupCaster.root.position,
@@ -6696,6 +6715,21 @@ function boot({
       ...squadOperation.captives.filter((c) => !c.joined),
       ...(squadOperation.escort ? [squadOperation.escort] : []),
     ]) {
+      if (unit.duelHero === 'durge') {
+        if (unit.regrowTime > 0 && !unit.dead)
+          unit.regrowthVisuals ||= createHeroAbilityVisuals(scene);
+        unit.regrowthVisuals?.update(
+          unit.regrowTime > 0 && !unit.dead
+            ? {
+                hero: 'durge',
+                duration: 5,
+                elapsed: 5 - unit.regrowTime,
+                origin: unit.root.position,
+                healing: unit.hp < unit.maxHp && (unit.regrowth?.quiet || 0) >= 2,
+              }
+            : null
+        );
+      }
       if (unit.duelHero === 'tech') {
         if (unit.probeActive && !unit.dead)
           unit.engineeringProbeVisuals ||= createEngineeringProbeVisuals(scene);

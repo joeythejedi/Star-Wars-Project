@@ -132,7 +132,7 @@ export const specialistCharacters = [
     cost: 55,
     cooldown: 22,
     abilityDescription:
-      'E: Regrow damaged tissue and lash nearby enemies with living tendrils. Taking hits slows your recovery.',
+      'E: Regrow damaged tissue and lash nearby enemies with living tendrils. Taking hits stops healing briefly; sustained fire can break your recovery.',
     world: 'muunilinst-durge-yard',
     planet: 'Muunilinst · Siege yard',
     biome: 'city',

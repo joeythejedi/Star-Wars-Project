@@ -1,6 +1,7 @@
 import { rivalTactic, rivalManoeuvre } from './rival-tactics.js';
 import { canSaberGuard } from './hero-guard.js';
 import { saberRhythm } from './saber-rhythms.js';
+import { beginRegrowth, stepRegrowth } from './gen-dai-regrowth.js';
 import { recoveryRate } from './hero-balance.js';
 import { passiveHealing } from './hero-recovery.js';
 import { setVizslaWeapon } from './vizsla-weapons.js';
@@ -149,13 +150,6 @@ export function prepareDuel(enemy, id) {
 }
 export function stepDuel(enemy, dt, api) {
   if (enemy.dead) return 0;
-  if (enemy.regrowTime > 0) {
-    enemy.regrowTime = Math.max(0, enemy.regrowTime - dt);
-    enemy.hp = Math.min(
-      enemy.maxHp,
-      enemy.hp + dt * recoveryRate('durge', enemy.maxHp, (enemy.recoveryQuiet || 0) < 2)
-    );
-  }
   enemy.presentationShot = Math.max(0, (enemy.presentationShot || 0) - dt);
   const profile = heroes[enemy.duelHero],
     position = enemy.root.position,
@@ -241,6 +235,15 @@ export function stepDuel(enemy, dt, api) {
   else enemy.recoveryQuiet = (enemy.recoveryQuiet || 0) + dt;
   enemy.hp = passiveHealing(enemy.duelHero, enemy.hp, enemy.maxHp, enemy.recoveryQuiet, dt);
   enemy.lastRecoveryHp = enemy.hp;
+  if (enemy.regrowTime > 0) {
+    const active = Math.min(dt, enemy.regrowTime);
+    enemy.regrowTime = Math.max(0, enemy.regrowTime - dt);
+    const healingSeconds = stepRegrowth(enemy.regrowth, active);
+    enemy.hp = Math.min(
+      enemy.maxHp,
+      enemy.hp + healingSeconds * recoveryRate('durge', enemy.maxHp)
+    );
+  }
   if (!enemy.phaseTwo && enemy.hp <= enemy.maxHp * 0.5) {
     enemy.phaseTwo = true;
     enemy.signatureClock = Math.min(enemy.signatureClock, 2);
@@ -594,6 +597,7 @@ export function stepDuel(enemy, dt, api) {
       if (kind === 'slam' && enemy.duelHero === 'krell') enemy.hp = Math.max(1, enemy.hp - 10);
     } else if (kind === 'regrow') {
       enemy.regrowTime = 5;
+      enemy.regrowth = beginRegrowth((enemy.recoveryQuiet || 0) < 2);
       if (marked(5)) api.harm(20, position);
     } else if (kind === 'drain') {
       if (marked(4)) {

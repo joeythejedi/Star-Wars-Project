@@ -13,6 +13,14 @@ export function encounterHealthEntries(enemies, escort, names = {}, defence = nu
         ? 'Furnace Guardian · IG-100'
         : names[unit.variant || unit.kind] || unit.name || 'Commander',
       role: 'BOSS',
+      hint:
+        unit.duelHero === 'durge' && unit.regrowTime > 0
+          ? unit.hp >= unit.maxHp
+            ? 'Health full · pressure breaks regrowth'
+            : (unit.regrowth?.quiet || 0) < 2
+              ? 'Regrowth suppressed · keep hitting to break it'
+              : 'Regrowing · sustained hits break the channel'
+          : '',
     }));
   if (escort && !escort.down && escort.hp > 0)
     entries.push({ unit: escort, name: escort.name || 'Mission escort', role: 'ESCORT' });
