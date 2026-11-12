@@ -1,8 +1,8 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.37.0",
+  "version": "6.38.0",
   "private": true,
-  "description": "A Star Wars action game with forty-eight heroes, story missions, Arena, Frontline Assault, Boss Battle and Kaiju Clash",
+  "description": "A Star Wars action game with forty-nine heroes, story missions, Arena, Frontline Assault, Boss Battle, Kaiju Clash and Starfighter Operations",
   "type": "module",
   "scripts": {
     "start": "node server.js",
@@ -14,7 +14,8 @@
     "test:arena-browser": "node scripts/arena-browser-review.mjs",
     "test:hunt-browser": "node scripts/hunt-browser-review.mjs",
     "test:frontline-browser": "node scripts/frontline-browser-review.mjs",
-    "test:controller-browser": "node scripts/controller-browser-review.mjs"
+    "test:controller-browser": "node scripts/controller-browser-review.mjs",
+    "test:space-browser": "node scripts/space-browser-review.mjs"
   },
   "engines": {
     "node": ">=20"

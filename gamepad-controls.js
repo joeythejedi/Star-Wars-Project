@@ -200,7 +200,9 @@ export function installGamepad(canvas) {
       document.querySelector('.field-challenge:not([hidden]) .field-challenge-card') ||
       [...document.querySelectorAll('#arena-config')].find((e) => e.getClientRects().length) ||
       [
-        ...document.querySelectorAll('#briefing,#pause-panel,#result,#pause-menu,#kaiju-briefing'),
+        ...document.querySelectorAll(
+          '#briefing,#pause-panel,#result,#pause-menu,#kaiju-briefing,#space-panel'
+        ),
       ].find((e) => !e.hidden && getComputedStyle(e).display !== 'none');
     const wanted = new Set();
     if (menu) {

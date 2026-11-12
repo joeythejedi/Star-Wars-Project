@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [existing, continuation, frontline, controller]
+        batch: [existing, continuation, frontline, controller, space]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,6 +44,10 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run test:controller-browser
         if: matrix.batch == 'controller'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:space-browser
+        if: matrix.batch == 'space'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4

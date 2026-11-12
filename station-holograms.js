@@ -23,7 +23,23 @@ export function createStationHologram(station, scene) {
     part.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
     return part;
   };
-  if (station.id === 'hunt') {
+  if (station.id === 'space') {
+    const craft = new THREE.Group();
+    root.add(craft);
+    craft.rotation.x = -0.3;
+    const hull = mesh(new THREE.ConeGeometry(0.22, 1.5, 6), wire, craft);
+    hull.rotation.x = -Math.PI / 2;
+    box(craft, wire, [1.7, 0.12, 0.65], [0, 0, 0.2]);
+    for (const side of [-1, 1]) {
+      box(craft, bright, [0.07, 0.07, 0.8], [side * 0.7, 0, -0.1]);
+      box(craft, wire, [0.12, 0.65, 0.6], [side * 0.7, 0.22, 0.25]);
+    }
+    const lock = ring(0.9);
+    lock.rotation.y = Math.PI / 2;
+    lock.rotation.z = 0.35;
+    rod(root, [-0.5, 0.1, -0.8], [-0.5, 0.1, -1.2], 0.015, bright);
+    rod(root, [0.5, 0.1, -0.8], [0.5, 0.1, -1.2], 0.015, bright);
+  } else if (station.id === 'hunt') {
     const orbit = ring(0.8);
     orbit.rotation.x = Math.PI / 2;
     for (let i = 0; i < 4; i++) {

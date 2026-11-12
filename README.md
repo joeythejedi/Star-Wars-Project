@@ -8,6 +8,12 @@ A laptop-first Star Wars action game centred on the Clone Wars, with forty-nine 
 
 Walk to the three-flag station on either ship. Pick any hero, one of three dedicated battlefields and a difficulty. Capture a forward post, escort and repair a vulnerable hover carrier, then defeat the opposing commander and secure their position. Allies fight alongside you; bounded flanking squads contest the route. Losing keeps secured sectors, and pause lets you return to the ship and resume. Repairs use finite supplies and energy. Simulation records stay separate from story progress.
 
+## Starfighter Operations
+
+Walk to the **Starfighter Operations** terminal on the aft-left of either ship, near the transfer shuttle, or use the ship directory for a walking guide. Fly an interceptor or a tougher strike fighter through the Rishi debris corridor: clear enemy fighters, escort a vulnerable evacuation shuttle, then disable a blockade frigate's shields, engine banks and bridge. Four difficulties change enemy numbers, toughness and attack pressure. Destroying a frigate system silences its turret.
+
+Mouse or WASD steers; Space brakes and Shift boosts. Left click fires twin cannons. F cycles targets, R fires a torpedo after a clear lock, and E diverts nearby incoming missiles. The green pip shows laser lead; the blue diamond tracks the shuttle. Standard controller prompts and pause settings are supported. Secured stages survive defeat, reload and ship visits; results use a separate bank and never settle story missions. See [space operations](docs/space.md).
+
 ## Hunt
 
 Walk to the Hunt station on the right side of either ship, opposite Freeplay. Choose a tracker, a partner and difficulty. Follow giant tracks through Vanqor, Hoth or Tatooine, tap F to inspect three natural signs, then rendezvous for the creature’s full three-phase lair encounter. Clues and survey notes persist; a defeat at the lair keeps your completed survey. Hunt clears and combined best times use their own record. See [Hunt](docs/hunt.md).

@@ -9,3 +9,5 @@ Add the artist, original source, licence and any required attribution here when 
 The shared cloth weave and tailored seams in `character-surfaces.js` are original procedural art. Archive costumes and Vader's cape use a subtle woven map/bump response; Mace, Obi-Wan, Dooku and Vader have additional tailored details. These remain procedural rigs, not downloaded or newly sculpted production GLBs.
 
 `kaiju-hatchlings.js` contains four original procedural juvenile designs: three-eyed six-legged Acklay, tentacled Rathtar, segmented K'lor'slug and membrane-winged Mynock. They use independent proportions and articulated limbs rather than adult model scale copies. No external models or textures were used.
+
+`space-world.js` builds the original faction-painted interceptor/strike craft, evacuation shuttle and articulated blockade frigate for Starfighter Operations. Its starfield, planet texture, asteroids, bolts and bursts are generated locally from project-authored geometry and functions. No external spacecraft meshes, film images or downloaded textures were used.

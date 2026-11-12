@@ -1,3 +1,4 @@
+import { renderSpaceMenu } from './space-menu.js';
 import { installGamepad } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { applyShipReturn } from './ship-return.js';
@@ -633,6 +634,7 @@ function stationDirectory() {
     arena: 'Survive waves and choose upgrades',
     hunt: 'Track a giant to its lair',
     frontline: 'Capture posts and escort supplies',
+    space: 'Fly a fighter and break a blockade',
     transfer: 'Visit the other ship',
   };
   for (const station of world?.stations || []) {
@@ -673,6 +675,13 @@ function help() {
     button('Players & saves', players)
   );
 }
+function space() {
+  renderSpaceMenu(
+    open('Starfighter Operations', 'FLIGHT DECK / RISHI BLOCKADE'),
+    state.side,
+    state.hero
+  );
+}
 function frontline() {
   renderFrontlineMenu(open('Frontline Assault', 'WAR ROOM / SECTOR OPERATIONS'), state.side);
 }
@@ -697,7 +706,17 @@ function arena() {
   link.href = 'arena.html';
   content.append(link);
 }
-const services = { frontline, hunt, arena, briefing, freeplay, transfer, bossBattle, kaijuClash };
+const services = {
+  space,
+  frontline,
+  hunt,
+  arena,
+  briefing,
+  freeplay,
+  transfer,
+  bossBattle,
+  kaijuClash,
+};
 $('ship-help').onclick = help;
 $('player-saves').onclick = players;
 try {
@@ -848,3 +867,5 @@ installGamepad(document.getElementById('ship-view'));
 addEventListener('mousemove', (e) => {
   if (e.gamepad && !$('ship-dialog').open) world?.turn(-e.movementX * 0.005);
 });
+
+if (params.get('panel') === 'space') space();

@@ -18,6 +18,14 @@ import { crewRoster } from './crew-roster.js';
 
 export const hubStations = [
   {
+    id: 'space',
+    name: 'Starfighter Operations',
+    detail: 'F · Dogfight · escort · break the blockade',
+    x: -7,
+    z: 16,
+    color: '#8cbcec',
+  },
+  {
     id: 'frontline',
     name: 'Frontline Assault',
     detail: 'F · Capture · escort · push the front',

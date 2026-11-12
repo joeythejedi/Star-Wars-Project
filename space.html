@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Starfighter operation · Outer Rim</title>
+    <link rel="stylesheet" href="space.css" />
+  </head>
+  <body>
+    <canvas id="space-view" aria-label="Three-dimensional space battle"></canvas>
+    <main id="space-hud" hidden>
+      <section class="objective-panel">
+        <small id="stage-label"></small>
+        <h1 id="objective"></h1>
+        <p id="flight-status"></p>
+      </section>
+      <section id="capital-health" class="capital-health" hidden>
+        <strong>BLOCKADE FRIGATE</strong>
+        <div class="capital-gauge">
+          <meter
+            id="capital-meter"
+            aria-label="Frigate systems health"
+            min="0"
+            max="1"
+            value="1"
+          ></meter
+          ><i style="left: 35.14%"></i><i style="left: 72.97%"></i>
+        </div>
+        <span>Shields → engines → bridge</span>
+      </section>
+      <section id="escort-health" class="escort-health" hidden>
+        <strong>EVACUATION SHUTTLE</strong
+        ><meter
+          aria-label="Evacuation shuttle hull"
+          id="escort-meter"
+          min="0"
+          max="300"
+          value="300"
+        ></meter
+        ><span id="escort-label"></span>
+      </section>
+      <div id="flight-reticle" class="reticle" aria-hidden="true"></div>
+      <div id="target-marker" class="target-marker" hidden>
+        <span id="target-name"></span><span id="target-lock"></span>
+      </div>
+      <div id="escort-marker" hidden aria-hidden="true">◆<span>Evacuation shuttle</span></div>
+      <div id="lead-pip" hidden aria-hidden="true"></div>
+      <p id="bearing" class="bearing"></p>
+      <p id="flight-notice" role="status" hidden></p>
+      <section class="flight-health">
+        <strong id="fighter-name"></strong
+        ><label
+          >HULL <meter id="hull-meter" min="0" value="1"></meter
+          ><span id="hull-label"></span></label
+        ><label>SHIELDS <meter id="shield-meter" min="0" value="1"></meter></label
+        ><label>BOOST <meter id="boost-meter" min="0" max="100" value="100"></meter></label>
+        <p id="resources"></p>
+      </section>
+      <p id="flight-hints" class="flight-hints"></p>
+    </main>
+    <section id="space-panel" class="overlay" aria-labelledby="panel-title">
+      <div class="panel">
+        <small>STARFIGHTER OPERATIONS / RISHI</small>
+        <h2 id="panel-title">Debris corridor</h2>
+        <p id="panel-copy">Loading the operation…</p>
+        <div id="brief-controls">
+          <p>Mouse or WASD steers · Space brakes · Shift boosts</p>
+          <p>
+            Left click fires · F cycles targets · R launches a locked torpedo · E releases
+            countermeasures
+          </p>
+          <p>
+            Keep the selected target in your sights until LOCKED. Follow its lead pip with lasers.
+            Countermeasures divert incoming missiles; boosts recharge when released.
+          </p>
+        </div>
+        <p id="save-error" role="alert" hidden></p>
+        <div class="actions">
+          <button id="deploy-space" hidden>Launch fighter →</button
+          ><button id="resume" hidden>Resume flight →</button
+          ><button id="continue-space" hidden>Continue operation →</button
+          ><button id="retry-space" hidden>Retry current stage →</button
+          ><button id="retry-save" hidden>Retry saving →</button
+          ><a id="space-back" href="hub.html?panel=space">Return to ship →</a>
+        </div>
+        <section class="pause-settings"><h3>Audio and controller settings</h3></section>
+      </div>
+    </section>
+    <script type="module" src="space.js"></script>
+  </body>
+</html>
