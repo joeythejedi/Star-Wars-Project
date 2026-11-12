@@ -1,3 +1,4 @@
+import { frontlineByWorld } from './frontline-content.js';
 import { holdPrompt } from './interaction-prompt.js';
 import { hangarVista } from './hangar-presentation.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -36,7 +37,19 @@ export function createFrontierBattlefield(scene, planet, layout, obstacles, rela
     obstacles.push(collider);
     return { mesh: o, collider };
   }
+  const convoy = frontlineByWorld(planet.id);
   function safeProp(x, z) {
+    if (
+      convoy &&
+      convoy.path.slice(1).some(([bx, bz], i) => {
+        const [ax, az] = convoy.path[i];
+        const dx = bx - ax,
+          dz = bz - az;
+        const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+        return Math.hypot(x - ax - t * dx, z - az - t * dz) < 4.6;
+      })
+    )
+      return false;
     if (planet.id === 'geonosis-foundry') return false;
     return (
       Math.abs(x) < 45 &&

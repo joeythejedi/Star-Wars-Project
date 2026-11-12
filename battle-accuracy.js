@@ -3,6 +3,19 @@ import { THREE } from './frontlines-primitives.js';
 // A vertical capsule follows the body instead of a large invisible torso sphere.
 export function actorIntersection(ray, target) {
   const base = target.root.position;
+  if (target.frontlineCarrier) {
+    const c = Math.abs(Math.cos(target.root.rotation.y)),
+      s = Math.abs(Math.sin(target.root.rotation.y)),
+      w = 1.4 * c + 2.2 * s,
+      d = 1.4 * s + 2.2 * c;
+    return ray.intersectBox(
+      new THREE.Box3(
+        new THREE.Vector3(base.x - w, base.y + 0.1, base.z - d),
+        new THREE.Vector3(base.x + w, base.y + 1.9, base.z + d)
+      ),
+      new THREE.Vector3()
+    );
+  }
   if (target.uplink || target.shield > 0 || target.kind === 'stap') {
     const center = base.clone().add(new THREE.Vector3(0, target.kind === 'stap' ? 2 : 1.2, 0));
     return ray.intersectSphere(

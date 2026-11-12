@@ -1,4 +1,6 @@
-import { cloneWarsLightIds, cloneWarsFleet } from './clone-wars-roster.js';
+import { lightHeroes, sideFor } from './hero-factions.js';
+export { lightHeroes, sideFor };
+import { cloneWarsFleet } from './clone-wars-roster.js';
 import { assertPlayerSession } from './player-saves.js';
 import { chapters, getMission } from './campaign.js';
 import { freeplayURL } from './frontlines-campaign.js';
@@ -11,18 +13,6 @@ const browserStorage = () => {
     return null;
   }
 };
-export const lightHeroes = new Set([
-  ...cloneWarsLightIds,
-  'anakin',
-  'obiwan',
-  'ahsoka',
-  'rex',
-  'plo',
-  'padme',
-  'yoda',
-  'tarfful',
-]);
-export const sideFor = (hero) => (lightHeroes.has(hero) ? 'light' : 'dark');
 export const fleetStory = [
   {
     chapter: 'story-yoda-1',

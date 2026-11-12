@@ -2,6 +2,7 @@ import { installGamepad } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { applyShipReturn } from './ship-return.js';
 import { createVoiceAudio } from './voice-audio.js';
+import { renderFrontlineMenu } from './frontline-menu.js';
 import { renderHuntMenu } from './hunt-menu.js';
 import { renderKaijuMenu } from './kaiju-menu.js';
 import { renderBossBattleMenu } from './boss-battle-menu.js';
@@ -631,6 +632,7 @@ function stationDirectory() {
     kaijuClash: 'Team up against a giant',
     arena: 'Survive waves and choose upgrades',
     hunt: 'Track a giant to its lair',
+    frontline: 'Capture posts and escort supplies',
     transfer: 'Visit the other ship',
   };
   for (const station of world?.stations || []) {
@@ -671,6 +673,9 @@ function help() {
     button('Players & saves', players)
   );
 }
+function frontline() {
+  renderFrontlineMenu(open('Frontline Assault', 'WAR ROOM / SECTOR OPERATIONS'), state.side);
+}
 function hunt() {
   renderHuntMenu(open('Hunt', 'SURVEY / CREATURE LAIRS'), state.side);
 }
@@ -692,7 +697,7 @@ function arena() {
   link.href = 'arena.html';
   content.append(link);
 }
-const services = { hunt, arena, briefing, freeplay, transfer, bossBattle, kaijuClash };
+const services = { frontline, hunt, arena, briefing, freeplay, transfer, bossBattle, kaijuClash };
 $('ship-help').onclick = help;
 $('player-saves').onclick = players;
 try {
@@ -828,6 +833,7 @@ if (params.get('panel') === 'bossBattle') bossBattle();
 if (params.get('panel') === 'kaijuClash') kaijuClash();
 if (params.get('panel') === 'arena') arena();
 if (params.get('panel') === 'hunt') hunt();
+if (params.get('panel') === 'frontline') frontline();
 
 if (
   !params.has('return') &&

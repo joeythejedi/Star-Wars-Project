@@ -1,8 +1,12 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with forty-four heroes, 176 main story missions and 56 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with forty-eight heroes, 192 main story missions and 66 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
 [Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md)
+
+## Frontline Assault
+
+Walk to the three-flag station on either ship. Pick any hero, one of three dedicated battlefields and a difficulty. Capture a forward post, escort and repair a vulnerable hover carrier, then defeat the opposing commander and secure their position. Allies fight alongside you; bounded flanking squads contest the route. Losing keeps secured sectors, and pause lets you return to the ship and resume. Repairs use finite supplies and energy. Simulation records stay separate from story progress.
 
 ## Hunt
 
@@ -16,7 +20,7 @@ Audio, graphics and combat-effects controls are now inside the pause menu. Talzi
 
 ## Character preparations and victory dances
 
-All forty-four characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all eighty-eight routines](docs/character-performances.md).
+All forty-eight characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all ninety-six routines](docs/character-performances.md).
 
 ## Boss Battle aboard both ships
 

@@ -1,3 +1,4 @@
+import { frontlineLayout } from './frontline-content.js';
 import { huntLayouts } from './hunt-content.js';
 import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
 import { archiveRoute } from './archive-routes.js';
@@ -451,6 +452,8 @@ const theatres = {
   },
 };
 export function createLayout(id, variant = 0, chapter = '') {
+  const frontline = frontlineLayout(id);
+  if (frontline) return frontline;
   if (
     id === 'geonosis-foundry' ||
     id === 'vader-fortress' ||

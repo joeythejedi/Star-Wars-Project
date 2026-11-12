@@ -47,6 +47,16 @@ export function createStationHologram(station, scene) {
         ).rotation.x = -Math.PI / 2;
     }
     mesh(new THREE.OctahedronGeometry(0.17), bright, root, 0, 0.95, 0);
+  } else if (station.id === 'frontline') {
+    for (let i = 0; i < 3; i++) {
+      const z = (i - 1) * 0.65;
+      box(root, wire, [1.3, 0.08, 0.42], [0, 0.05, z]);
+      box(root, bright, [0.045, 0.7, 0.045], [-0.4, 0.4, z]);
+      box(root, bright, [0.4, 0.25, 0.025], [-0.2, 0.6, z]);
+    }
+    rod(root, [0.6, 0.2, 0.8], [0.6, 0.2, -0.8], 0.035, bright);
+    mesh(new THREE.ConeGeometry(0.1, 0.3, 6), bright, root, 0.6, 0.2, -0.9).rotation.x =
+      -Math.PI / 2;
   } else if (station.id === 'arena') {
     const bowl = mesh(new THREE.CylinderGeometry(0.85, 0.65, 0.3, 24, 1, true), wire, root);
     ring(0.85).rotation.x = Math.PI / 2;

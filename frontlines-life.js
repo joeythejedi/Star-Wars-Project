@@ -13,6 +13,9 @@ import { wildlifeAdditions } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
+  'geonosis-canyon-front': ['Geonosian foundry worker', 'geonosian'],
+  'ryloth-canal-front': ['Twi’lek warehouse worker', 'twilek'],
+  'muunilinst-western-front': ['Muun bank attendant', 'muun'],
   'daro-relay-yard': ['Clone maintenance crew', 'clone'],
   'felucia-medical-grove': ['Field medical droid', 'droid'],
   'vanqor-ravine-trail': ['Ravine scavenger', 'critter'],

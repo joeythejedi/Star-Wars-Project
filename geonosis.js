@@ -136,6 +136,10 @@ import { actorIntersection } from './battle-accuracy.js';
 import { createBattleObjectives } from './battle-objectives.js';
 import { createBattleAtmosphere } from './battle-atmosphere.js';
 import { triageTarget, applyAllyTriage } from './field-triage.js';
+import { frontlineById, frontlineRules } from './frontline-content.js';
+import { frontlineLaunch, saveFrontline } from './frontline-records.js';
+import { createFrontlineField } from './frontline-world.js';
+import { createFrontlineBattle } from './frontline-battle.js';
 import { pressureRegrowth } from './gen-dai-regrowth.js';
 import { createEngineeringProbeVisuals } from './engineering-probe-visuals.js';
 import { createEngineeringYard } from './engineering-yard.js';
@@ -188,6 +192,29 @@ import { createActor, animateActor } from './geonosis-actors.js';
 const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');
 const shipParams = new URLSearchParams(location.search);
+const requestedFrontline = shipParams.has('frontline');
+let frontlineRun = null;
+try {
+  if (requestedFrontline) frontlineRun = frontlineLaunch(shipParams, localStorage);
+} catch {}
+const frontlineError = requestedFrontline && !frontlineRun;
+const frontlineBoardURL = () =>
+  `hub.html?panel=frontline&side=${frontlineRun?.config.hub || 'light'}&return=1`;
+const frontlineMission = () => ({
+  mode: 'elimination',
+  title: 'Frontline Assault',
+  label: 'Push the front',
+  verb: 'Secure sectors',
+  count: 0,
+  foes:
+    sideFor(frontlineRun.config.hero) === 'light'
+      ? ['droid', 'heavy', 'commando']
+      : ['clone-trooper', 'clone-heavy', 'clone-marksman'],
+  waves: 0,
+  deadline: 0,
+  seconds: 0,
+  enemyFaction: sideFor(frontlineRun.config.hero) === 'light' ? 'separatist' : 'republic',
+});
 const requestedHunt = shipParams.has('hunt');
 let huntRun = null;
 try {
@@ -197,6 +224,7 @@ const huntContract = huntRun ? huntById(huntRun.config.contract) : null;
 const huntError =
   requestedHunt &&
   (!huntRun ||
+    shipParams.has('frontline') ||
     shipParams.has('arena') ||
     shipParams.has('practice') ||
     shipParams.has('expedition') ||
@@ -208,6 +236,7 @@ const huntError =
     shipParams.has('tutorial'));
 const huntBoardURL = () => `hub.html?side=${huntRun?.config.hub || 'light'}&panel=hunt&return=1`;
 const hubSide =
+  frontlineRun?.config.hub ||
   huntRun?.config.hub ||
   (['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null);
 const bossBattle = readBossBattle(shipParams);
@@ -233,9 +262,11 @@ const arenaMission = () => ({
   seconds: 0,
 });
 const shipBonuses =
-  bossBattle || arenaMode || requestedHunt ? { health: 1, damage: 1, cooldown: 1 } : fleetBonuses();
+  bossBattle || arenaMode || requestedHunt || requestedFrontline
+    ? { health: 1, damage: 1, cooldown: 1 }
+    : fleetBonuses();
 if (bossBattle) document.body.classList.add('boss-battle');
-const fleetDeployment = requestedHunt ? null : fleetMissionContext();
+const fleetDeployment = requestedHunt || requestedFrontline ? null : fleetMissionContext();
 $('hero-roster').innerHTML = Object.entries(heroes)
   .filter(([id]) => !bossBattle || id === bossBattle.hero)
   .map(
@@ -268,7 +299,7 @@ $('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / LIVE OPERA
 
 let storyState = null,
   storyError = '';
-if (isStoryRequest && !requestedHunt) {
+if (isStoryRequest && !requestedHunt && !requestedFrontline) {
   try {
     storyState = loadStory();
     if (!storyState.available)
@@ -395,6 +426,7 @@ function boot({
   $('quality').addEventListener('change', applyQuality);
   applyQuality();
   let hero =
+      frontlineRun?.config.hero ||
       huntRun?.config.hero ||
       bossBattle?.hero ||
       tutorialLesson?.hero ||
@@ -460,7 +492,8 @@ function boot({
     savedBattleDifficulty = localStorage.getItem('outer-rim-3d-difficulty') || '';
   } catch {}
   difficulty = (bossBattle ? getBossDifficulty : getBattleDifficulty)(
-    (huntRun ? huntCombatDifficulty[huntRun.config.difficulty] : null) ||
+    frontlineRun?.config.difficulty ||
+      (huntRun ? huntCombatDifficulty[huntRun.config.difficulty] : null) ||
       battleParams.get('combatDifficulty') ||
       savedBattleDifficulty ||
       (isStoryRequest ? storyState?.progress?.difficulty : battleParams.get('difficulty')) ||
@@ -489,9 +522,9 @@ function boot({
   pauseDifficulty.innerHTML = $('combat-difficulty').innerHTML;
   pauseDifficulty.value = difficulty.id;
   $('pause-difficulty-label').hidden = $('pause-difficulty-note').hidden =
-    !!bossBattle || !!tutorialLesson || arenaMode;
+    !!bossBattle || !!tutorialLesson || arenaMode || !!frontlineRun;
   pauseDifficulty.onchange = () => {
-    if (state !== 'paused' || bossBattle || tutorialLesson || arenaMode) return;
+    if (state !== 'paused' || bossBattle || tutorialLesson || arenaMode || frontlineRun) return;
     const next = getBattleDifficulty(pauseDifficulty.value);
     const legacy = { easy: 'story', medium: 'standard', hard: 'master', nightmare: 'nightmare' }[
       next.id
@@ -531,17 +564,19 @@ function boot({
     count: tutorialLesson.foes.length,
     deadline: 0,
   });
-  let mission = huntRun
-      ? huntMission(huntContract)
-      : arenaMode
-        ? arenaMission()
-        : bossBattle
-          ? bossMission(bossBattle)
-          : tutorialLesson
-            ? tutorialMission()
-            : storyDeployment
-              ? { ...storyDeployment }
-              : operation(currentPlanet, hero),
+  let mission = frontlineRun
+      ? frontlineMission()
+      : huntRun
+        ? huntMission(huntContract)
+        : arenaMode
+          ? arenaMission()
+          : bossBattle
+            ? bossMission(bossBattle)
+            : tutorialLesson
+              ? tutorialMission()
+              : storyDeployment
+                ? { ...storyDeployment }
+                : operation(currentPlanet, hero),
     jumps = 0;
   actor.flipElapsed = null;
   actor.flipPivot.rotation.x = 0;
@@ -682,6 +717,7 @@ function boot({
         name: 'TRAINING TERMINAL · HOLD F',
         height: 4,
       });
+    if (frontlineBattle) targets.splice(0, targets.length, ...frontlineBattle.signals);
     if (!targets.length) {
       const boss = enemies.find(
         (e) => !e.dead && (e.objectiveBoss || e.kind === 'boss' || e.operationLeader)
@@ -701,7 +737,7 @@ function boot({
     if (sortieTarget) targets.splice(0, targets.length, sortieTarget);
     const liftTarget = targets[0] && frontier.liftFor(targets[0].position, actor.root.position);
     if (liftTarget) targets.unshift(liftTarget);
-    if (readyToExtract() && !sortieTarget && !operationTarget)
+    if (!frontlineRun && readyToExtract() && !sortieTarget && !operationTarget)
       targets.splice(0, targets.length, {
         position: new THREE.Vector3(layout.exit[0], 0, layout.exit[1]),
         name: 'EXTRACTION',
@@ -743,7 +779,9 @@ function boot({
   let sideRoutes = null,
     precisionEncounter = null,
     fieldHospital = null,
-    engineeringYard = null;
+    engineeringYard = null,
+    frontlineBattle = null,
+    frontlineField = null;
   let markerClock = 0;
   const playerCameraFade = createCameraFade();
   addEventListener('pagehide', () => playerCameraFade.dispose(), { once: true });
@@ -835,7 +873,7 @@ function boot({
     return floor;
   }
   const squad = createSquad(scene, {
-    difficulty: () => difficulty.id,
+    difficulty: () => (frontlineRun ? 'easy' : difficulty.id),
     casualty: recordSquadLoss,
     losses: () => checkpoint?.squadLosses || [],
     player: () => actor.root.position,
@@ -1048,7 +1086,8 @@ function boot({
   );
   const battleObjectives = createBattleObjectives(
     currentPlanet.id,
-    !huntRun &&
+    !frontlineRun &&
+      !huntRun &&
       !tutorialLesson &&
       !mission.boss &&
       !foundry.enabled &&
@@ -1352,6 +1391,7 @@ function boot({
   }
   function select(next) {
     hero =
+      frontlineRun?.config.hero ||
       huntRun?.config.hero ||
       bossBattle?.hero ||
       tutorialLesson?.hero ||
@@ -1360,17 +1400,19 @@ function boot({
     profile = heroes[hero];
     $('theatre-eyebrow').textContent =
       `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : hero === 'vader' ? 'IMPERIAL ARCHIVE' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
-    mission = huntRun
-      ? huntMission(huntContract)
-      : arenaMode
-        ? arenaMission()
-        : bossBattle
-          ? bossMission(bossBattle)
-          : tutorialLesson
-            ? tutorialMission()
-            : storyDeployment
-              ? { ...storyDeployment }
-              : operation(currentPlanet, hero);
+    mission = frontlineRun
+      ? frontlineMission()
+      : huntRun
+        ? huntMission(huntContract)
+        : arenaMode
+          ? arenaMission()
+          : bossBattle
+            ? bossMission(bossBattle)
+            : tutorialLesson
+              ? tutorialMission()
+              : storyDeployment
+                ? { ...storyDeployment }
+                : operation(currentPlanet, hero);
     relays.forEach((relay) => {
       relay.group.visible = !['defence', 'elimination'].includes(mission.mode);
     });
@@ -1509,6 +1551,13 @@ function boot({
       $('deploy').textContent = `${practiceMode ? 'Practise' : 'Enter Arena'} as ${profile.name} →`;
       if (arenaRun) arenaRun.reapply();
     }
+    if (frontlineRun) {
+      $('theatre-eyebrow').textContent = 'FRONTLINE ASSAULT / SIMULATION';
+      $('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / FRONTLINE ASSAULT`;
+      $('mission-copy').textContent =
+        frontlineById(frontlineRun.config.operation).description +
+        ' Capture by standing in the cleared zone. Stay alongside the carrier; hold F to repair with energy and limited field supplies. Secured sectors survive defeat.';
+    }
   }
   let checkpoint = null,
     checkpointKey = '',
@@ -1539,7 +1588,7 @@ function boot({
   }
   function offerCheckpoint() {
     checkpoint =
-      huntRun || arenaMode || tutorialLesson || mission.boss || storyError
+      requestedFrontline || huntRun || arenaMode || tutorialLesson || mission.boss || storyError
         ? null
         : readBattleCheckpoint(checkpointContext(), frontier.props.length);
     $('resume-checkpoint').hidden = !checkpoint;
@@ -1552,13 +1601,13 @@ function boot({
       : '';
   }
   function recordSquadLoss(unit) {
-    if (tutorialLesson || huntRun) return;
+    if (tutorialLesson || huntRun || frontlineRun) return;
     if (checkpoint)
       checkpoint.squadLosses = [...new Set([...(checkpoint.squadLosses || []), unit.squadId])];
     recordBattleSquadLoss(checkpointContext(), unit.squadId);
   }
   function saveCheckpoint() {
-    if (arenaMode || huntRun) return false;
+    if (arenaMode || huntRun || frontlineRun) return false;
     if (
       tutorialLesson ||
       (sortie.active && !['operations', 'escape'].includes(sortie.phase)) ||
@@ -1664,7 +1713,7 @@ function boot({
       []
     );
     squad.reset(
-      hero,
+      frontlineRun ? (sideFor(hero) === 'light' ? 'rex' : 'dooku') : hero,
       hero !== 'commandos' &&
         !hunterTracking.enabled &&
         !mission.boss &&
@@ -1791,7 +1840,7 @@ function boot({
     navigator.clear();
   }
   function checkpointUpdate(dt) {
-    if (huntRun) return;
+    if (huntRun || frontlineRun) return;
     if (
       tutorialLesson ||
       (sortie.active && !['operations', 'escape'].includes(sortie.phase)) ||
@@ -1815,6 +1864,19 @@ function boot({
     }
   }
   function start(fromCheckpoint = false) {
+    if (requestedFrontline) {
+      let current;
+      try {
+        current = frontlineLaunch(shipParams, localStorage);
+      } catch {}
+      if (frontlineError || !current) {
+        $('mission-copy').textContent =
+          'This operation was replaced or completed. Return to the war room.';
+        $('deploy').disabled = true;
+        return;
+      }
+      frontlineRun = current;
+    }
     if (requestedHunt) {
       let current = null;
       try {
@@ -1834,7 +1896,7 @@ function boot({
       duelCountdown = performanceDurations.arrival;
     }
     const saved = fromCheckpoint === true ? checkpoint : null;
-    if (!saved && !bossBattle && !arenaMode && !huntRun) {
+    if (!saved && !bossBattle && !arenaMode && !huntRun && !frontlineRun) {
       checkpoint = null;
       clearBattleCheckpoint(checkpointContext());
     }
@@ -1962,7 +2024,8 @@ function boot({
     reinforcements.reset(
       difficulty.id,
       mission.foes || currentPlanet.foes,
-      !arenaMode &&
+      !frontlineRun &&
+        !arenaMode &&
         !tutorialLesson &&
         !mission.boss &&
         !foundry.enabled &&
@@ -2018,7 +2081,7 @@ function boot({
       enemies
     );
     squad.reset(
-      hero,
+      frontlineRun ? (sideFor(hero) === 'light' ? 'rex' : 'dooku') : hero,
       hero !== 'commandos' &&
         !hunterTracking.enabled &&
         !mission.boss &&
@@ -2102,7 +2165,11 @@ function boot({
       }
       arenaRun.reset(restored);
     }
-    worldDiscoveries.reset(currentPlanet.id, layout, !arenaMode && !bossBattle && !tutorialLesson);
+    worldDiscoveries.reset(
+      currentPlanet.id,
+      layout,
+      !frontlineRun && !arenaMode && !bossBattle && !tutorialLesson
+    );
     specialistMissions.reset(
       hero,
       !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
@@ -2116,6 +2183,23 @@ function boot({
       elapsed = huntRun.trace.seconds;
       kills = huntRun.trace.kills;
       combatStats.damageTaken = huntRun.trace.damage;
+    }
+    if (frontlineRun) {
+      elapsed = frontlineRun.trace.seconds;
+      kills = frontlineRun.trace.kills;
+      combatStats.damageTaken = frontlineRun.trace.damage;
+      const op = frontlineById(frontlineRun.config.operation),
+        spot =
+          frontlineRun.stage === 0
+            ? layout.spawn
+            : frontlineRun.stage === 1
+              ? op.post
+              : op.path.at(-1);
+      actor.root.position.set(spot[0], 0, spot[1] + (frontlineRun.stage ? 5 : 0));
+      if (frontlineRun.stage > 0) arrivalScene.skip();
+      frontlineBattle.start(frontlineRun);
+      navigator.clear();
+      updateCamera(1);
     }
     if (!saved) hunterTracking.reset();
     if (state === 'playing') update(0);
@@ -2182,8 +2266,20 @@ function boot({
       $('resume').disabled = $('restart').disabled = true;
       return;
     }
+    if (frontlineRun) {
+      if (!won && !persistFrontline(frontlineBattle.stage, true)) return;
+      frontlineBattle.stop();
+    }
     moments.skip();
-    if (won && !huntRun && !arenaMode && !tutorialLesson && !isStoryRequest && !isFreeplayRequest) {
+    if (
+      won &&
+      !frontlineRun &&
+      !huntRun &&
+      !arenaMode &&
+      !tutorialLesson &&
+      !isStoryRequest &&
+      !isFreeplayRequest
+    ) {
       try {
         const record = JSON.parse(localStorage.getItem('outer-rim-3d-record') || '{}');
         record[`${currentPlanet.id}:${hero}`] = {
@@ -2218,7 +2314,7 @@ function boot({
     }
     if (won) {
       checkpoint = null;
-      if (!huntRun) clearBattleCheckpoint(checkpointContext());
+      if (!huntRun && !frontlineRun) clearBattleCheckpoint(checkpointContext());
     }
     if (won && tutorialLesson) tutorial.finish();
     state = 'ended';
@@ -2286,6 +2382,14 @@ function boot({
       ]
         .filter(Boolean)
         .join(' ');
+    }
+    if (frontlineRun) {
+      $('result-label').textContent = won ? 'FRONT SECURED' : 'SECTOR RETRY';
+      $('result-title').textContent = frontlineById(frontlineRun.config.operation).name;
+      $('result-copy').textContent =
+        `${reason} ${frontlineRun.stage}/3 sectors secured · ${kills} enemies defeated · ${Math.round(elapsed)}s. Story progress is unchanged.`;
+      $('retry').textContent = won ? 'Choose another operation' : 'Retry this sector';
+      $('choose').textContent = 'Return to war room';
     }
     if (tutorialLesson) {
       $('result-label').textContent = won ? 'LESSON COMPLETE' : 'TRAINING RETRY';
@@ -2414,6 +2518,11 @@ function boot({
   $('deploy').onclick = start;
   $('resume-checkpoint').onclick = () => start(true);
   $('retry').onclick = () => {
+    if (frontlineRun) {
+      if (frontlineRun.stage === 3) location.href = shipReturnURL(frontlineBoardURL(), hero);
+      else start();
+      return;
+    }
     if (!shipParams.has('fleet')) {
       start(true);
       return;
@@ -2428,6 +2537,10 @@ function boot({
     }
   };
   $('restart').onclick = () => {
+    if (frontlineRun) {
+      if (frontlineBattle.save()) start();
+      return;
+    }
     if (bossBattle) {
       duelMatch.reset();
       start();
@@ -2442,6 +2555,11 @@ function boot({
   };
   $('return-ship').onclick = () => {
     if (state !== 'paused') return;
+    if (frontlineRun) {
+      const saved = frontlineBattle.save();
+      location.href = saved ? shipReturnURL(frontlineBoardURL(), hero) : frontlineBoardURL();
+      return;
+    }
     if (!bossBattle && !tutorialLesson) {
       saveCheckpoint();
       state = 'playing';
@@ -2460,6 +2578,10 @@ function boot({
     location.href = tutorialURL(tutorialIndex + 1);
   };
   $('choose').onclick = () => {
+    if (frontlineRun) {
+      location.href = shipReturnURL(frontlineBoardURL(), hero);
+      return;
+    }
     if (huntRun) {
       location.href =
         huntRun.stage === 'lair' ? huntLairURL(huntRun) : shipReturnURL(huntBoardURL(), hero);
@@ -2810,7 +2932,8 @@ function boot({
     );
   });
   function spawn(x, z, kind = 'droid') {
-    const arenaHero = arenaMode && kind.startsWith('arena-hero-') ? kind.slice(11) : null;
+    const arenaHero =
+      (arenaMode || frontlineRun) && kind.startsWith('arena-hero-') ? kind.slice(11) : null;
     const enemy = arenaHero
       ? prepareDuel(createActor(arenaHero, scene), arenaHero)
       : bossBattle && kind === `boss-duel-${bossBattle.enemy}`
@@ -2841,7 +2964,7 @@ function boot({
           ([a, b]) => terrain.floorAt(a, b, 0.6) !== null && !arrivalBlocked(a, b, 0.7)
         ) || layout.spawn;
     }
-    if ((bossBattle || arenaMode) && enemy.duelHero) {
+    if ((bossBattle || arenaMode || frontlineRun) && enemy.duelHero) {
       [arrivalX, arrivalZ] = findDuelSpawn(
         actor.root.position,
         layout.heading,
@@ -2983,6 +3106,12 @@ function boot({
     },
     supportDuration: () => 5 + (arenaRun?.bonuses.supportTime || 0),
     engineer: () =>
+      frontlineBattle?.repairWithProbe(actor.root.position, (a, b) =>
+        clearDamageLine(
+          a.clone().add(new THREE.Vector3(0, 1.4, 0)),
+          b.clone().add(new THREE.Vector3(0, 1.4, 0))
+        )
+      ) ||
       engineeringYard.assist(actor.root.position, (a, b) =>
         clearDamageLine(
           a.clone().add(new THREE.Vector3(0, 1.4, 0)),
@@ -3322,6 +3451,74 @@ function boot({
         },
       })
     : null;
+  function persistFrontline(stage, defeat = false) {
+    try {
+      frontlineRun = saveFrontline(
+        localStorage,
+        frontlineRun.id,
+        stage,
+        { seconds: elapsed, kills, damage: combatStats.damageTaken },
+        { defeat, side: sideFor(hero) }
+      );
+      return true;
+    } catch (error) {
+      state = 'paused';
+      keys.clear();
+      $('pause-panel').hidden = false;
+      $('pause-ability').textContent = error.message;
+      $('resume').disabled = $('restart').disabled = true;
+      document.exitPointerLock?.();
+      return false;
+    }
+  }
+  if (frontlineRun) {
+    const op = frontlineById(frontlineRun.config.operation);
+    frontlineField = createFrontlineField(scene, op, relays, obstacles, sideFor(hero));
+    frontlineField.stage(frontlineRun.stage);
+    frontlineField.moveCarrier({ x: op.path[0][0], z: op.path[0][1] }, 0);
+    frontlineBattle = createFrontlineBattle(frontlineRun.config, frontlineField, {
+      player: () => actor.root.position,
+      enemies: () => enemies,
+      save: persistFrontline,
+      notice: combatNotice,
+      spawn: (x, z, stage) => {
+        const kinds =
+          sideFor(hero) === 'light'
+            ? ['droid', 'heavy', 'commando', 'repair']
+            : ['clone-trooper', 'clone-heavy', 'clone-marksman', 'clone-medic'];
+        const e = spawn(x, z, kinds[(Math.abs(Math.round(x + z)) + stage) % kinds.length]);
+        e.cooldown = Math.max(e.cooldown, 2);
+        return e;
+      },
+      captain: ([x, z], id) => {
+        const index = ['geonosis-push', 'ryloth-relief', 'muunilinst-advance'].indexOf(id),
+          enemy = (
+            sideFor(hero) === 'light'
+              ? ['grievous', 'ventress', 'durge']
+              : ['obiwan', 'rex', 'anakin']
+          )[index];
+        return spawn(x, z, 'arena-hero-' + enemy);
+      },
+      repairEnergy: (amount) => {
+        const paid = Math.min(energy, amount);
+        energy -= paid;
+        return paid;
+      },
+      repairCue: () =>
+        combatSound.play('decode', frontlineField.carrier.root.position, 'Carrier repair'),
+      resupply: () => {
+        hp = Math.min(maxHp, hp + maxHp * 0.2);
+        energy = Math.min(100, energy + 35);
+        ammo = profile.magazine || 24;
+        voices.emit('objective');
+        combatSound.play('heal');
+      },
+      complete: () =>
+        finish(true, 'The forward post, supply route and command position are secured.'),
+      fail: (reason) => finish(false, reason),
+    });
+    addEventListener('pagehide', () => frontlineField.dispose(), { once: true });
+  }
   if (practiceMode) {
     const reset = document.createElement('button');
     reset.textContent = 'Reset practice drill';
@@ -4376,7 +4573,10 @@ function boot({
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
       .add(cameraTarget)
       .add(shoulder);
-    const cameraMeshes = staticMeshes();
+    const cameraMeshes = [
+      ...staticMeshes(),
+      ...(frontlineField?.cameraMeshes || []).filter(visible),
+    ];
     constrainCamera(
       cameraTarget,
       desiredCamera,
@@ -4602,6 +4802,7 @@ function boot({
         ? [
             ...squad.members,
             ...commandos.members,
+            ...(frontlineBattle?.escort ? [frontlineBattle.escort] : []),
             ...(squadOperation.escort && !squadOperation.escort.down
               ? [squadOperation.escort]
               : []),
@@ -4787,7 +4988,7 @@ function boot({
           return !blocked;
         },
       };
-      if ((bossBattle || arenaMode) && enemy.duelHero) {
+      if ((bossBattle || arenaMode || frontlineRun) && enemy.duelHero) {
         const moving = stepDuel(enemy, dt, {
           playerAttacking: attack > 0.05,
           ...variantAPI,
@@ -4856,9 +5057,11 @@ function boot({
               ...variantAPI,
               player: target,
               harm: (amount) =>
-                allyTarget.commandoMember
-                  ? commandos.harm(allyTarget, amount)
-                  : squad.harm(allyTarget, amount),
+                allyTarget.frontlineCarrier
+                  ? frontlineBattle.damageCarrier(amount)
+                  : allyTarget.commandoMember
+                    ? commandos.harm(allyTarget, amount)
+                    : squad.harm(allyTarget, amount),
             }
           : variantAPI
       );
@@ -5009,7 +5212,8 @@ function boot({
             effects.push({ mesh: warning, life: 1.25, max: 1.25, size: 1, warning: true });
           } else if (melee) {
             if (allyTarget) {
-              if (allyTarget.commandoMember) commandos.harm(allyTarget, 19);
+              if (allyTarget.frontlineCarrier) frontlineBattle.damageCarrier(19);
+              else if (allyTarget.commandoMember) commandos.harm(allyTarget, 19);
               else squad.harm(allyTarget, 19);
             } else harm(19, enemy.root.position);
             enemy.cooldown = 1.25;
@@ -5127,6 +5331,7 @@ function boot({
             { root: actor.root, player: true, kind: hero },
             ...squad.members.filter((u) => !u.down),
             ...commandos.members.filter((u) => !u.down),
+            ...(frontlineBattle?.escort ? [frontlineBattle.escort] : []),
             ...(squadOperation.escort && !squadOperation.escort.down
               ? [squadOperation.escort]
               : []),
@@ -5199,7 +5404,8 @@ function boot({
         } else if (impact.fieldProp) {
           if (bolt.friendly) frontier.hit(impact, bolt.damage);
         } else if (impact.ally) {
-          if (impact.commandoMember) commandos.harm(impact, bolt.damage);
+          if (impact.frontlineCarrier) frontlineBattle.damageCarrier(bolt.damage);
+          else if (impact.commandoMember) commandos.harm(impact, bolt.damage);
           else squad.harm(impact, bolt.damage);
         } else if (impact.uplink) {
           if (
@@ -5287,6 +5493,13 @@ function boot({
         fieldBypass = null;
         resolveFieldChallenge(true, 'secured-in-field');
       }
+      return;
+    }
+    if (frontlineBattle) {
+      frontlineBattle.update(dt, keys.has('KeyF'));
+      $('objective').textContent = frontlineBattle.title;
+      $('status').textContent = frontlineBattle.status;
+      $('prompt').textContent = frontlineBattle.prompt(actor.root.position, keys.has('KeyF'));
       return;
     }
     if (arenaRun) {
@@ -6133,7 +6346,10 @@ function boot({
           current = Math.min(3, count);
         }
       }
-      if (huntRun) {
+      if (frontlineBattle) {
+        labels = ['Forward post', 'Supply carrier', 'Command position'];
+        current = frontlineBattle.stage;
+      } else if (huntRun) {
         labels = ['Fresh signs', 'Rendezvous'];
         current = count < 3 ? 0 : 1;
       }
@@ -6653,7 +6869,7 @@ function boot({
     encounterHealth.update(
       encounterHealthEntries(
         enemies,
-        squadOperation.escort,
+        frontlineBattle?.escort || squadOperation.escort,
         enemyNames,
         mission.mode === 'defence' && uplink.visible ? defenceHealth : null
       ),
@@ -6812,6 +7028,26 @@ function boot({
     $('planet-select').disabled = true;
     $('deployment-note').textContent =
       'Each lesson switches hero and planet. Finish the checklist to continue.';
+  }
+  if (requestedFrontline) {
+    $('hero-roster').hidden = true;
+    $('planet-select').disabled = true;
+    $('combat-difficulty').disabled = true;
+    $('roster-intro').textContent = 'FRONTLINE ASSAULT / WAR ROOM';
+    $('deployment-note').textContent =
+      'Capture · escort · defeat the commander. Secured sectors survive a defeat.';
+    $('mission-title').textContent = 'Frontline Assault';
+    $('mission-copy').textContent = frontlineError
+      ? 'This operation is unavailable, replaced or complete. Return to the war room.'
+      : frontlineById(frontlineRun.config.operation).description +
+        ' Stay in the capture zone after clearing defenders. Escort from alongside the carrier; hold F nearby to repair it with energy and limited field supplies.';
+    if (frontlineError) $('deploy').disabled = true;
+    const board = document.createElement('a');
+    board.href = frontlineBoardURL();
+    board.textContent = 'Return to war room';
+    board.className = 'secondary';
+    $('mission-copy').after(board);
+    $('restart').textContent = 'Restart current sector';
   }
   if (requestedHunt) {
     $('hero-roster').hidden = true;

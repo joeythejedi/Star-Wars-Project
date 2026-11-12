@@ -3,6 +3,9 @@ import { ellipsoid, rod, consolidateRig } from './frontlines-models.js';
 
 // Original low-poly fauna. Profiles deliberately exclude industrial interiors.
 const habitats = {
+  'geonosis-canyon-front': ['Canyon rock beetle', 'beetle', '#a37550', '#68583a'],
+  'ryloth-canal-front': ['Young rycrit', 'grazer', '#b49d79', '#766751'],
+  'muunilinst-western-front': ['Avenue glider', 'glider', '#8c9a8b', '#617269'],
   'daro-relay-yard': ['Daro canopy glider', 'glider', '#8aa77c', '#58746b'],
   'felucia-medical-grove': ['Grove gelagrub', 'grub', '#ba8159', '#61a5a4'],
   'vanqor-ravine-trail': ['Vanqor canopy glider', 'glider', '#9b8971', '#58634a'],

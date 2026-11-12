@@ -16,6 +16,14 @@ import { crewRoster } from './crew-roster.js';
 
 export const hubStations = [
   {
+    id: 'frontline',
+    name: 'Frontline Assault',
+    detail: 'F · Capture · escort · push the front',
+    x: 5,
+    z: 9,
+    color: '#8dd5e5',
+  },
+  {
     id: 'hunt',
     name: 'Hunt · Creature trails',
     detail: 'F · Track a giant to its lair',
