@@ -1559,6 +1559,7 @@ function boot({
           legDamage: e.legDamage || 0,
           armDamage: e.armDamage || 0,
         })),
+      commandos: commandos.snapshot(),
       squadLosses: checkpoint?.squadLosses || [],
       squad: squad.members.map((u) => ({
         squadId: u.squadId,
@@ -2013,6 +2014,7 @@ function boot({
       $('status').textContent = `${currentPlanet.name} · ${difficulty.name} · Prepare to duel`;
     }
     commandos.reset(hero === 'commandos');
+    if (saved) commandos.restore(saved.commandos);
     if (arenaRun) {
       let restored = null;
       if (!practiceMode && shipParams.has('resumeArena')) {
@@ -2915,7 +2917,7 @@ function boot({
               elapsed,
               kills,
               stats: { ...combatStats },
-              squad: commandos.members.map((m) => ({ hp: m.hp, down: m.down })),
+              squad: commandos.snapshot(),
             },
           });
         },
@@ -2932,13 +2934,7 @@ function boot({
           elapsed = saved.elapsed;
           kills = saved.kills;
           combatStats = { ...saved.stats };
-          commandos.members.forEach((m, i) => {
-            const prior = saved.squad[i];
-            if (prior) {
-              m.down = prior.down;
-              m.hp = prior.down ? 0 : Math.min(m.maxHp, prior.hp);
-            }
-          });
+          commandos.restore(saved.squad);
         },
         expedition: arenaExpedition,
         complete: () => finish(true, 'Expedition complete. Gorog and its escort defeated.'),
@@ -3718,6 +3714,10 @@ function boot({
   function useAbility() {
     if (bossBattle && duelCountdown > 0) return;
     if (keys.has('KeyF') || ability > 0) return;
+    if (hero === 'commandos' && !commandos.members.some((m) => m.down)) {
+      combatNotice('DELTA · ALL TROOPERS STANDING');
+      return;
+    }
     if (energy < profile.cost) {
       voices.emit('energy');
       return;

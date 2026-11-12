@@ -1,3 +1,4 @@
+import { commandoVitals } from './commando-vitals.js';
 import { identifyFriendly } from './friendly-identification.js';
 import { updateCharacterSkin } from './character-skin.js';
 import { THREE } from './frontlines-primitives.js';
@@ -56,6 +57,14 @@ export function createCommandoSquad(scene, api) {
           members.push(m);
         }
       draw();
+    },
+    snapshot: () => members.map((m) => ({ hp: m.hp, down: m.down })),
+    restore(value) {
+      const restored = commandoVitals(value, members[0]?.maxHp);
+      if (!restored || members.length !== 3) return false;
+      members.forEach((m, i) => Object.assign(m, restored[i]));
+      draw();
+      return true;
     },
     fire(target) {
       if (!api.active()) return;

@@ -1,3 +1,4 @@
+import { commandoVitals } from './commando-vitals.js';
 import { assertPlayerSession } from './player-saves.js';
 const storageKey = 'outer-rim-3d-checkpoint-v2';
 const vector = (value) =>
@@ -61,6 +62,9 @@ function validCheckpoint(value) {
       (Array.isArray(value.medicalPacks) &&
         value.medicalPacks.length <= 2 &&
         value.medicalPacks.every((id) => Number.isInteger(id) && id >= 0 && id < 2))) &&
+    (value.commandos === undefined ||
+      (Array.isArray(value.commandos) &&
+        (value.commandos.length === 0 || !!commandoVitals(value.commandos, 1000)))) &&
     finiteFields(value, [
       'yaw',
       'elapsed',

@@ -7,6 +7,10 @@ const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function castKaijuHero(s, id, health, api) {
   const spec = heroAbilitySpecs[id],
     p = s.player;
+  if (id === 'commandos' && s.commandos.every((hp) => hp > 0)) {
+    api.notice(s, 'DELTA · ALL TROOPERS STANDING');
+    return false;
+  }
   if (id === 'yoda' && health.hp >= 180) {
     api.notice(s, 'FORCE HEAL · HEALTH ALREADY FULL');
     return false;
@@ -68,7 +72,7 @@ export function castKaijuHero(s, id, health, api) {
     p.blasterMode = !p.blasterMode;
     p.shot = 0;
   }
-  if (id === 'commandos') s.commandos = [18, 18, 18];
+  if (id === 'commandos') s.commandos = s.commandos.map((hp) => (hp <= 0 ? 18 : hp));
   if (id === 'bokatan') p.vy = Math.max(p.vy, 10);
   if (id === 'yoda') health.hp = Math.min(180, health.hp + 36);
   if (spec.exert) health.hp = Math.max(1, health.hp - spec.exert);
