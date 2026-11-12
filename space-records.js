@@ -1,3 +1,4 @@
+import { spaceOperations, spaceOperation } from './space-content.js';
 import { assertPlayerSession } from './player-saves.js';
 import { heroes } from './frontlines-heroes.js';
 import { spaceRules, spaceCraft } from './space-combat.js';
@@ -8,8 +9,15 @@ export function spaceConfig(c) {
     Object.hasOwn(spaceRules, c.difficulty) &&
     Object.hasOwn(spaceCraft, c.craft) &&
     Object.hasOwn(heroes, c.hero) &&
-    ['light', 'dark'].includes(c.hub)
-    ? { difficulty: c.difficulty, craft: c.craft, hero: c.hero, hub: c.hub }
+    ['light', 'dark'].includes(c.hub) &&
+    spaceOperation(c.operation || 'rishi')
+    ? {
+        difficulty: c.difficulty,
+        craft: c.craft,
+        hero: c.hero,
+        hub: c.hub,
+        operation: c.operation || 'rishi',
+      }
     : null;
 }
 function cleanRun(r) {
@@ -45,14 +53,15 @@ export function readSpaceOperations(storage) {
   const d = { version: 1, run: null, records: {} };
   if (raw?.version !== 1) return d;
   d.run = cleanRun(raw.run);
-  for (const side of ['light', 'dark'])
-    for (const craft of Object.keys(spaceCraft))
-      for (const difficulty of Object.keys(spaceRules)) {
-        const key = `${side}:${craft}:${difficulty}`,
-          r = raw.records?.[key];
-        if (r && validNumber(r.best) && r.best > 0 && Number.isInteger(r.clears) && r.clears > 0)
-          d.records[key] = { best: r.best, clears: Math.min(9999, r.clears) };
-      }
+  for (const operation of spaceOperations)
+    for (const side of ['light', 'dark'])
+      for (const craft of Object.keys(spaceCraft))
+        for (const difficulty of Object.keys(spaceRules)) {
+          const key = spaceRecordKey({ hub: side, craft, difficulty, operation: operation.id }),
+            r = raw.records?.[key];
+          if (r && validNumber(r.best) && r.best > 0 && Number.isInteger(r.clears) && r.clears > 0)
+            d.records[key] = { best: r.best, clears: Math.min(9999, r.clears) };
+        }
   return d;
 }
 function write(storage, data) {
@@ -121,7 +130,7 @@ export function saveSpaceStage(
   r.kills = kills;
   if (defeat) r.losses = Math.min(9999, r.losses + 1);
   if (advanced && stage === 3) {
-    const key = `${r.config.hub}:${r.config.craft}:${r.config.difficulty}`,
+    const key = spaceRecordKey(r.config),
       old = d.records[key];
     d.records[key] = {
       clears: Math.min(9999, (old?.clears || 0) + 1),
@@ -129,4 +138,11 @@ export function saveSpaceStage(
     };
   }
   return write(storage, d);
+}
+
+export function spaceRecordKey(config) {
+  const legacy = `${config.hub}:${config.craft}:${config.difficulty}`;
+  return !config.operation || config.operation === 'rishi'
+    ? legacy
+    : `${config.operation}:${legacy}`;
 }

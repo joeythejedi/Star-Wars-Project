@@ -1,8 +1,12 @@
+import { buildSpaceSite, createSpacePowerArt } from './space-mission-art.js';
+import { buildExpandedFighter, buildExpandedCapital } from './space-expanded-art.js';
+import { spaceCraft, spaceOperation, capitalNames } from './space-content.js';
 import { THREE } from './frontlines-primitives.js';
-import { spaceAsteroids, spaceTargets, flightForward } from './space-combat.js';
+import { spaceRocksFor, spaceTargets, flightForward, spaceStage } from './space-combat.js';
 import { consolidateRig } from './frontlines-models.js';
 const v = (p) => new THREE.Vector3(p.x, p.y, p.z);
 export function buildSpaceFighter(side = 'light', craft = 'interceptor') {
+  if (!['interceptor', 'strike'].includes(craft)) return buildExpandedFighter(side, craft);
   const root = new THREE.Group(),
     hull = new THREE.MeshStandardMaterial({
       color: side === 'light' ? '#c4c8bf' : '#6d8087',
@@ -82,7 +86,8 @@ export function buildSpaceFighter(side = 'light', craft = 'interceptor') {
   consolidateRig(root);
   return root;
 }
-function buildCapital(side) {
+function buildCapital(side, kind = 'munificent') {
+  if (kind !== 'munificent') return buildExpandedCapital(side, kind);
   const root = new THREE.Group(),
     hull = new THREE.MeshStandardMaterial({
       color: side === 'dark' ? '#9da5a8' : '#778b96',
@@ -175,6 +180,8 @@ function shuttle(side) {
   return root;
 }
 export function createSpaceWorld(canvas, config) {
+  const operation = spaceOperation(config.operation || 'rishi'),
+    spaceAsteroids = spaceRocksFor(operation.id);
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -196,7 +203,7 @@ export function createSpaceWorld(canvas, config) {
   scene.add(rim);
   const stars = new THREE.BufferGeometry(),
     positions = [];
-  let seed = 6351;
+  let seed = operation.seed;
   const random = () => {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
@@ -244,13 +251,28 @@ export function createSpaceWorld(canvas, config) {
           ) * 0.8,
         ice = Math.max(0, (Math.abs(py) - 0.87) * 6),
         mix = Math.min(0.8, cloud + ice),
-        base = land
-          ? [91 + terrain * 15, 113 + terrain * 10, 84]
-          : coast
-            ? [52, 104, 126]
-            : [25, 65, 99],
+        base =
+          operation.id === 'kamino'
+            ? [32, 75, 111]
+            : operation.id === 'geonosis'
+              ? [145 + terrain * 20, 87 + terrain * 15, 53]
+              : operation.id === 'ryloth'
+                ? [125 + terrain * 18, 113 + terrain * 8, 89]
+                : operation.id === 'coruscant'
+                  ? [100 + terrain * 12, 94 + terrain * 9, 83]
+                  : land
+                    ? [91 + terrain * 15, 113 + terrain * 10, 84]
+                    : coast
+                      ? [52, 104, 126]
+                      : [25, 65, 99],
         i = (y * 512 + x) * 4;
       for (let c = 0; c < 3; c++) image.data[i + c] = base[c] * (1 - mix) + 220 * mix;
+      if (operation.id === 'coruscant') {
+        const road =
+          Math.abs(Math.sin(longitude * 190)) < 0.13 || Math.abs(Math.sin(latitude * 190)) < 0.12;
+        const c = road ? [185, 144, 72] : [43 + terrain * 8, 47 + terrain * 8, 57 + terrain * 8];
+        for (let channel = 0; channel < 3; channel++) image.data[i + channel] = c[channel];
+      }
       image.data[i + 3] = 255;
     }
   planetContext.putImageData(image, 0, 0);
@@ -258,7 +280,13 @@ export function createSpaceWorld(canvas, config) {
   planetTexture.colorSpace = THREE.SRGBColorSpace;
   const planet = new THREE.Mesh(
     new THREE.SphereGeometry(290, 48, 32),
-    new THREE.MeshStandardMaterial({ map: planetTexture, roughness: 1 })
+    new THREE.MeshStandardMaterial({
+      map: planetTexture,
+      roughness: 1,
+      emissiveMap: operation.id === 'coruscant' ? planetTexture : null,
+      emissive: operation.id === 'coruscant' ? '#b99d7b' : '#000000',
+      emissiveIntensity: 0.22,
+    })
   );
   planet.position.set(610, -330, -770);
   scene.add(planet);
@@ -286,7 +314,7 @@ export function createSpaceWorld(canvas, config) {
   rockGeometry.computeVertexNormals();
   const rocks = new THREE.InstancedMesh(
       rockGeometry,
-      new THREE.MeshStandardMaterial({ color: '#81766a', roughness: 0.95 }),
+      new THREE.MeshStandardMaterial({ color: operation.rock, roughness: 0.95 }),
       spaceAsteroids.length
     ),
     dummy = new THREE.Object3D();
@@ -299,11 +327,15 @@ export function createSpaceWorld(canvas, config) {
   });
   scene.add(rocks);
   const player = buildSpaceFighter(config.hub, config.craft),
-    capital = buildCapital(config.hub),
+    capital = buildCapital(config.hub, operation.capital),
     escort = shuttle(config.hub),
     enemies = new Map(),
     targets = new Map();
   scene.add(player, capital, escort);
+  const station = buildSpaceSite('station'),
+    pods = new Map(),
+    powers = createSpacePowerArt(scene);
+  scene.add(station);
   const opposite = config.hub === 'light' ? 'dark' : 'light';
   const boltGeometry = new THREE.CylinderGeometry(0.16, 0.16, 5, 6);
   boltGeometry.rotateX(Math.PI / 2);
@@ -312,8 +344,19 @@ export function createSpaceWorld(canvas, config) {
     new THREE.MeshBasicMaterial({ toneMapped: false }),
     180
   );
+  bolts.name = 'SpaceBoltPool';
+  // Positions span a new battle volume every frame; a cached bound can hide live shots.
+  bolts.frustumCulled = false;
   bolts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(bolts);
+  const mines = new THREE.InstancedMesh(
+    new THREE.TorusGeometry(0.9, 0.24, 6, 12),
+    new THREE.MeshBasicMaterial({ color: '#ffd47c', toneMapped: false }),
+    180
+  );
+  mines.name = 'SpaceMinePool';
+  mines.frustumCulled = false;
+  scene.add(mines);
   const targetMaterial = new THREE.MeshStandardMaterial({
     color: '#b6985e',
     emissive: '#77501d',
@@ -348,7 +391,7 @@ export function createSpaceWorld(canvas, config) {
       new THREE.Vector3(),
       new THREE.Vector3(0, 0, -1),
     ]),
-    warnings = Array.from({ length: 5 }, () => {
+    warnings = Array.from({ length: 7 }, () => {
       const line = new THREE.Line(
         warningGeometry,
         new THREE.LineBasicMaterial({ color: '#ffb55c', transparent: true, opacity: 0.85 })
@@ -369,8 +412,12 @@ export function createSpaceWorld(canvas, config) {
   }
   addEventListener('resize', resize);
   resize();
+  const facingMatrix = new THREE.Matrix4(),
+    origin = new THREE.Vector3(),
+    up = new THREE.Vector3(0, 1, 0);
   function orient(root, dir, roll = 0) {
-    root.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), v(dir).normalize());
+    facingMatrix.lookAt(origin, v(dir).normalize(), up);
+    root.quaternion.setFromRotationMatrix(facingMatrix);
     root.rotateZ(roll);
   }
   function effect(event) {
@@ -390,17 +437,28 @@ export function createSpaceWorld(canvas, config) {
     player.traverse((o) => {
       if (o.name === 'EngineGlow') o.scale.y = 0.75 + (s.player.speed / s.craft.speed) * 0.35;
     });
+    powers.update(s);
     player.position.copy(v(s.player));
     orient(player, flightForward(s.player.yaw, s.player.pitch), s.player.bank);
     bank = s.player.bank;
     for (const e of s.enemies) {
       let root = enemies.get(e.id);
       if (!root) {
-        root = buildSpaceFighter(opposite, 'interceptor');
+        const enemyCraft =
+          opposite === 'light'
+            ? e.role === 'bomber'
+              ? 'ywing'
+              : e.role === 'interceptor'
+                ? 'eta2'
+                : e.role === 'ace'
+                  ? 'delta7'
+                  : 'interceptor'
+            : e.spec?.craft || 'interceptor';
+        root = buildSpaceFighter(opposite, enemyCraft);
         enemies.set(e.id, root);
         scene.add(root);
       }
-      root.visible = !e.dead && s.stage !== 2;
+      root.visible = !e.dead;
       if (root.visible) {
         root.position.copy(v(e));
         orient(root, e.dir, e.bank);
@@ -412,13 +470,13 @@ export function createSpaceWorld(canvas, config) {
         dispose(root);
         enemies.delete(id);
       }
-    capital.visible = s.stage === 2;
+    capital.visible = spaceStage(s) === 'capital';
     if (capital.visible)
       capital.traverse((o) => {
         if (o.name.startsWith('CapitalEngine_'))
           o.visible = !s.targets[o.name.endsWith('-1') ? 2 : 3]?.dead;
       });
-    if (s.stage === 2)
+    if (spaceStage(s) === 'capital')
       capital.userData.guns.forEach((gun, i) => {
         const t = s.turrets[i];
         gun.mount.visible = !s.targets[i].dead;
@@ -428,17 +486,33 @@ export function createSpaceWorld(canvas, config) {
             t.aim || { x: s.player.x - t.x, y: s.player.y - t.y, z: s.player.z - t.z }
           );
           gun.charge.visible = t.warning > 0;
-          gun.charge.scale.setScalar(0.5 + (1 - t.warning / 0.7) * 0.8);
+          gun.charge.scale.setScalar(0.5 + (1 - t.warning / (t.heavy ? 1.2 : 0.7)) * 0.8);
         }
       });
-    escort.visible = s.stage === 1;
+    escort.visible = spaceStage(s) === 'escort';
+    station.visible = spaceStage(s) === 'defend';
+    station.position.copy(v(s.escort));
+    for (const pod of s.pods) {
+      let root = pods.get(pod.id);
+      if (!root) {
+        root = buildSpaceSite('pod');
+        pods.set(pod.id, root);
+        scene.add(root);
+      }
+      root.visible = !pod.rescued;
+      root.position.copy(v(pod));
+      const beacon = root.getObjectByName('PodBeacon');
+      beacon.position.y = 4 + Math.sin(s.time * 3) * 0.3;
+      beacon.rotation.y = s.time;
+    }
+    for (const [id, root] of pods)
+      if (!s.pods.some((p) => p.id === id)) {
+        dispose(root);
+        pods.delete(id);
+      }
     escort.position.copy(v(s.escort));
-    if (s.stage === 1) {
-      const route = [
-        { x: -60, y: 0, z: -10 },
-        { x: 20, y: 15, z: -90 },
-        { x: 120, y: 30, z: -150 },
-      ];
+    if (spaceStage(s) === 'escort') {
+      const route = s.operation.route.slice(1).map(([x, y, z]) => ({ x, y, z }));
       const next = route[Math.min(2, s.escort.leg)];
       orient(escort, { x: next.x - s.escort.x, y: next.y - s.escort.y, z: next.z - s.escort.z });
     }
@@ -446,13 +520,15 @@ export function createSpaceWorld(canvas, config) {
     for (const t of s.targets) {
       let root = targets.get(t.id);
       if (!root) {
-        root = new THREE.Group();
-        const part = new THREE.Mesh(
-          new THREE.CylinderGeometry(4, 4, 5, 12),
-          targetMaterial.clone()
-        );
-        part.rotation.x = Math.PI / 2;
-        root.add(part);
+        root = t.kind ? buildSpaceSite(t.kind) : new THREE.Group();
+        if (!t.kind) {
+          const part = new THREE.Mesh(
+            new THREE.CylinderGeometry(4, 4, 5, 12),
+            targetMaterial.clone()
+          );
+          part.rotation.x = Math.PI / 2;
+          root.add(part);
+        }
         const marker = new THREE.Mesh(new THREE.OctahedronGeometry(7, 0), markerMaterial.clone());
         marker.name = 'TargetMarker';
         marker.renderOrder = 5;
@@ -461,7 +537,7 @@ export function createSpaceWorld(canvas, config) {
         scene.add(root);
       }
       root.position.copy(v(t));
-      root.visible = !t.dead && s.stage === 2;
+      root.visible = !t.dead;
       root.getObjectByName('TargetMarker').visible = active.has(t.id);
     }
     for (const [id, root] of targets)
@@ -469,32 +545,48 @@ export function createSpaceWorld(canvas, config) {
         dispose(root);
         targets.delete(id);
       }
-    s.bolts.forEach((b, i) => {
+    const streams = s.bolts.filter((b) => b.kind !== 'mine'),
+      charges = s.bolts.filter((b) => b.kind === 'mine');
+    streams.forEach((b, i) => {
       dummy.position.copy(v(b));
       dummy.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), v(b.dir));
-      dummy.scale.setScalar(b.guided ? 2 : 1);
+      dummy.scale.setScalar(b.kind === 'ion' ? 3 : b.guided ? 2 : 1);
       dummy.updateMatrix();
       bolts.setMatrixAt(i, dummy.matrix);
       bolts.setColorAt(
         i,
         new THREE.Color(
-          b.owner === 'player'
-            ? b.guided
-              ? '#beeaff'
-              : '#72ffad'
-            : b.guided
-              ? '#ffaf65'
-              : '#ff5950'
+          b.kind === 'overdrive'
+            ? '#ffe49b'
+            : b.kind === 'ion'
+              ? '#dba4ff'
+              : b.owner === 'player'
+                ? b.guided
+                  ? '#beeaff'
+                  : '#72ffad'
+                : b.guided
+                  ? '#ffaf65'
+                  : '#ff5950'
         )
       );
     });
-    bolts.count = s.bolts.length;
+    bolts.count = streams.length;
     bolts.instanceMatrix.needsUpdate = true;
     if (bolts.instanceColor) bolts.instanceColor.needsUpdate = true;
+    charges.forEach((b, i) => {
+      dummy.position.copy(v(b));
+      dummy.rotation.set(s.time, 0, s.time * 0.7);
+      dummy.scale.setScalar(1);
+      dummy.updateMatrix();
+      mines.setMatrixAt(i, dummy.matrix);
+    });
+    mines.count = charges.length;
+    mines.instanceMatrix.needsUpdate = true;
     warnings.forEach((line, i) => {
-      const t = s.stage === 2 ? s.turrets?.[i] : null;
+      const t = spaceStage(s) === 'capital' ? s.turrets?.[i] : null;
       line.visible = !!t?.aim && t.warning > 0;
       if (line.visible) {
+        line.material.color.set(t.heavy ? '#dba4ff' : '#ffb55c');
         line.position.copy(v(t));
         line.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), v(t.aim));
         line.scale.z = 200;

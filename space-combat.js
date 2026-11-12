@@ -1,3 +1,11 @@
+import {
+  spaceCraft,
+  spaceOperation,
+  spaceEnemyRoles,
+  capitalBlueprint,
+  capitalSolids,
+} from './space-content.js';
+import { useSpacePower, stepSpacePower } from './space-abilities.js';
 // A separate 3D sortie. Rendering, input, audio and persistence belong to its coordinator.
 export const spaceRules = {
   easy: { enemies: 3, damage: 0.65, hp: 0.8, aim: 0.15, interval: 2.6 },
@@ -5,10 +13,7 @@ export const spaceRules = {
   hard: { enemies: 5, damage: 1.3, hp: 1.15, aim: 0.23, interval: 1.8 },
   nightmare: { enemies: 6, damage: 1.55, hp: 1.3, aim: 0.26, interval: 1.5 },
 };
-export const spaceCraft = {
-  interceptor: { hull: 170, shields: 100, speed: 31, turn: 1.15, damage: 24, fire: 0.19 },
-  strike: { hull: 230, shields: 120, speed: 26, turn: 0.9, damage: 32, fire: 0.24 },
-};
+export { spaceCraft } from './space-content.js';
 export const spaceStageNames = [
   'Clear the debris corridor',
   'Protect the evacuation shuttle',
@@ -38,6 +43,21 @@ export const spaceAsteroids = Array.from({ length: 32 }, (_, i) => {
     radius: 7 + (i % 4) * 3,
   };
 });
+export function spaceRocksFor(id = 'rishi') {
+  if (id === 'rishi') return spaceAsteroids;
+  const seed = spaceOperation(id)?.seed || 1;
+  return spaceAsteroids.map((o, i) => {
+    const a = i * 2.39996323 + seed * 0.001,
+      r = 230 + (i % 5) * 40;
+    return {
+      x: Math.cos(a) * r,
+      y: Math.sin(i * 1.9 + seed) * 115,
+      z: Math.sin(a) * r - 35,
+      radius: o.radius,
+    };
+  });
+}
+export const spaceStage = (s) => s.operation.stages[s.stage];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const finite = (v) => (Number.isFinite(v) ? v : 0);
 const axis = (v) => clamp(finite(v), -1, 1);
@@ -95,8 +115,13 @@ export function spaceSegmentBox(a, b, c, pad = 0) {
   return lo;
 }
 const blocked = (s, a, b, pad = 0) =>
-  spaceAsteroids.some((o) => spaceSegmentSphere(a, b, o, o.radius + pad) !== null) ||
-  (s.stage === 2 && spaceCapitalSolids.some((solid) => spaceSegmentBox(a, b, solid, pad) !== null));
+  s.rocks.some((o) => spaceSegmentSphere(a, b, o, o.radius + pad) !== null) ||
+  (s.stage === 2 &&
+    s.solids.some((solid) =>
+      solid.kind === 'sphere'
+        ? spaceSegmentSphere(a, b, solid, solid.radius + pad) !== null
+        : spaceSegmentBox(a, b, solid, pad) !== null
+    ));
 const turn = (from, to, angle) => {
   const a = Math.acos(clamp(dot(from, to), -1, 1));
   if (a <= angle) return { ...to };
@@ -112,20 +137,33 @@ function emit(s, type, extra = {}) {
 }
 function fighter(s, i) {
   const a = i * 2.4 + s.stage * 0.7,
-    base = s.stage === 1 ? s.escort : point(0, 0, -10);
+    base = ['escort', 'defend'].includes(spaceStage(s)) ? s.escort : point(0, 0, -10),
+    role = s.operation.roster[i % s.operation.roster.length],
+    spec = spaceEnemyRoles[role];
   return {
     id: ++s.serial,
     x: base.x + Math.cos(a) * 95,
     y: base.y + Math.sin(a * 1.3) * 35,
     z: base.z - 55 + Math.sin(a) * 65,
     dir: flightForward(a, 0),
-    hp: 68 * s.rules.hp,
-    maxHp: 68 * s.rules.hp,
+    role,
+    name:
+      role === 'ace'
+        ? 'Ace pilot'
+        : role === 'bomber'
+          ? 'Heavy bomber'
+          : role === 'interceptor'
+            ? 'Fast interceptor'
+            : 'Enemy fighter',
+    spec,
+    stun: 0,
+    hp: spec.hp * s.rules.hp,
+    maxHp: spec.hp * s.rules.hp,
     radius: 3.8,
     cooldown: 1 + i * 0.33,
     evade: 0,
     bank: 0,
-    ace: i % 3 === 2,
+    ace: !!spec.missile,
     dead: false,
   };
 }
@@ -140,6 +178,9 @@ function setup(s, stage) {
   s.selected = null;
   s.nextWave = 0;
   s.hit = 0;
+  s.power = s.buzz = null;
+  s.pods = [];
+  s.wingClock = s.blueprint.carrier ? 3 : 12;
   s.player = {
     x: 0,
     y: 8,
@@ -151,29 +192,35 @@ function setup(s, stage) {
     hp: s.craft.hull,
     shield: s.craft.shields,
     energy: 100,
-    torpedoes: 4,
+    torpedoes: s.craft.torpedoes,
+    abilityCooldown: 0,
+    abilityRetry: 0,
     fire: 0,
     torpedoCooldown: 0,
     flare: 0,
     invulnerable: 2,
     lastHit: 0,
   };
-  s.escort = { x: -120, y: -12, z: 65, hp: 300, maxHp: 300, leg: 0, progress: 0 };
-  if (stage === 1) {
-    s.player.x = -120;
-    s.player.y = 0;
-    s.player.z = 105;
+  const origin = s.operation.route[0];
+  s.escort = { x: origin[0], y: origin[1], z: origin[2], hp: 300, maxHp: 300, leg: 0, progress: 0 };
+  if (spaceStage(s) === 'escort') {
+    s.player.x = origin[0];
+    s.player.y = origin[1] + 12;
+    s.player.z = origin[2] + 40;
   }
-  if (stage === 2) {
+  if (spaceStage(s) === 'defend') {
+    Object.assign(s.escort, { x: 0, y: 0, z: 0, hp: 380, maxHp: 380 });
+  }
+  if (spaceStage(s) === 'rescue')
+    s.pods = [
+      [-60, 15, 25],
+      [65, -20, -25],
+      [0, 45, -95],
+    ].map(([x, y, z], i) => ({ id: 'pod-' + i, x, y, z, rescued: false, progress: 0 }));
+  if (spaceStage(s) === 'capital') {
     s.player.z = 30;
     s.player.y = 35;
-    s.targets = [
-      [-25, 10, -156, 'Port shield', 100, 0],
-      [25, 10, -156, 'Starboard shield', 100, 0],
-      [-8, -1, -120, 'Port engine bank', 140, 1],
-      [8, -1, -120, 'Starboard engine bank', 140, 1],
-      [0, 20, -178, 'Command bridge', 260, 2],
-    ].map(([x, y, z, name, hp, tier], i) => ({
+    s.targets = s.blueprint.targets.map(([x, y, z, name, hp, tier], i) => ({
       id: 'capital-' + i,
       x,
       y,
@@ -185,19 +232,59 @@ function setup(s, stage) {
       radius: 5,
       dead: false,
     }));
-    s.turrets = [
-      [-18, 10, -135],
-      [18, 10, -135],
-      [-18, 10, -210],
-      [18, 10, -210],
-      [0, 23, -178],
-    ].map(([x, y, z], i) => ({ x, y, z, owner: i, cooldown: 1 + i * 0.5, warning: 0, aim: null }));
-  } else for (let i = 0; i < s.rules.enemies; i++) s.enemies.push(fighter(s, i));
+    s.turrets = s.blueprint.turrets.map(([x, y, z], i) => ({
+      x,
+      y,
+      z,
+      owner: i,
+      cooldown: 1 + i * 0.5,
+      warning: 0,
+      aim: null,
+      heavy: s.blueprint.heavy && (i === 2 || i === 3),
+    }));
+  } else {
+    if (spaceStage(s) === 'strike')
+      s.targets = [
+        [-70, 8, -15],
+        [0, 25, -100],
+        [75, -8, -35],
+      ].map(([x, y, z], i) => ({
+        id: 'relay-' + i,
+        x,
+        y,
+        z,
+        name: 'Relay platform ' + (i + 1),
+        hp: 100 * s.rules.hp,
+        maxHp: 100 * s.rules.hp,
+        radius: 7,
+        dead: false,
+        kind: 'relay',
+      }));
+    if (spaceStage(s) === 'raid')
+      s.targets = [
+        [-35, 10, -25],
+        [35, -15, -60],
+      ].map(([x, y, z], i) => ({
+        id: 'transport-' + i,
+        x,
+        y,
+        z,
+        name: 'Munitions transport ' + (i + 1),
+        hp: 180 * s.rules.hp,
+        maxHp: 180 * s.rules.hp,
+        radius: 8,
+        dead: false,
+        kind: 'transport',
+        dir: point(0, 0, -1),
+      }));
+    for (let i = 0; i < s.rules.enemies; i++) s.enemies.push(fighter(s, i));
+  }
   s.status = 'playing';
 }
 export function createSpaceCombat(config, stage = 0) {
   if (
     !Object.hasOwn(spaceRules, config?.difficulty) ||
+    !spaceOperation(config?.operation || 'rishi') ||
     !Object.hasOwn(spaceCraft, config?.craft) ||
     !Number.isInteger(stage) ||
     stage < 0 ||
@@ -205,7 +292,11 @@ export function createSpaceCombat(config, stage = 0) {
   )
     throw Error('Invalid space operation');
   const s = {
-    config: { ...config },
+    config: { ...config, operation: config.operation || 'rishi' },
+    operation: spaceOperation(config.operation || 'rishi'),
+    blueprint: capitalBlueprint(spaceOperation(config.operation || 'rishi')?.capital),
+    solids: capitalSolids(spaceOperation(config.operation || 'rishi')?.capital, spaceCapitalSolids),
+    rocks: spaceRocksFor(config.operation || 'rishi'),
     rules: spaceRules[config.difficulty],
     craft: spaceCraft[config.craft],
     stage,
@@ -226,26 +317,39 @@ export function createSpaceCombat(config, stage = 0) {
   return s;
 }
 export function spaceTargets(s) {
-  if (s.stage !== 2) return s.enemies.filter((e) => !e.dead);
   const alive = s.targets.filter((t) => !t.dead),
-    tier = Math.min(...alive.map((t) => t.tier));
-  return alive.filter((t) => t.tier === tier);
+    tier = Math.min(...alive.map((t) => t.tier ?? 0));
+  return [...alive.filter((t) => (t.tier ?? 0) === tier), ...s.enemies.filter((e) => !e.dead)];
 }
 export function spaceObjective(s) {
   if (s.status === 'won') return 'Blockade disabled · evacuation corridor open';
-  if (s.stage === 0)
+  if (spaceStage(s) === 'rescue')
+    return `Rescue escape pods · ${s.pods.filter((p) => p.rescued).length}/3 recovered · brake nearby`;
+  if (spaceStage(s) === 'strike')
+    return `Destroy the relay platforms · ${s.targets.filter((t) => !t.dead).length} remaining`;
+  if (spaceStage(s) === 'raid')
+    return `Stop the transports · ${s.targets.filter((t) => !t.dead).length} remaining · ${Math.ceil(Math.max(0, ...s.targets.filter((t) => !t.dead).map((t) => (t.z + 280) / 6)))}s to jump`;
+  if (spaceStage(s) === 'defend')
+    return `Defend the relief station · ${Math.max(0, Math.ceil(45 - s.stageTime))}s remaining`;
+  if (spaceStage(s) === 'dogfight')
     return `Destroy the fighters · ${s.enemies.filter((e) => !e.dead).length} remaining`;
-  if (s.stage === 1)
+  if (spaceStage(s) === 'escort')
     return s.escort.progress < 1
       ? distance(s.player, s.escort) > 180
         ? 'Regroup with the shuttle · it is waiting'
         : `Stay near the shuttle · ${Math.floor(s.escort.progress * 100)}% through the corridor`
       : 'Shuttle is clear · destroy the remaining pursuers';
-  const tier = spaceTargets(s)[0]?.tier;
+  const tier = spaceTargets(s).find((t) => t.tier !== undefined)?.tier;
   return tier === 0
-    ? 'Destroy both shield generators on the outer wings'
+    ? `Destroy the shield generators · ${s.targets.filter((t) => t.tier === 0 && !t.dead).length} remaining`
     : tier === 1
-      ? 'Destroy both exposed engine banks at the stern'
+      ? s.operation.capital === 'lucrehulk'
+        ? 'Destroy the marked hangars to stop fighter launches'
+        : s.operation.capital === 'venator'
+          ? 'Destroy both drives to halt carrier launches'
+          : s.blueprint.heavy
+            ? 'Destroy both heavy ion arrays'
+            : 'Destroy both exposed engine banks at the stern'
       : 'Strike the raised command bridge';
 }
 export function cycleSpaceTarget(s) {
@@ -256,7 +360,14 @@ export function cycleSpaceTarget(s) {
   s.lockTime = 0;
   return s.selected;
 }
-function shot(s, owner, from, dir, damage, { guided = false, target = null, speed = 160 } = {}) {
+function shot(
+  s,
+  owner,
+  from,
+  dir,
+  damage,
+  { guided = false, target = null, speed = 160, kind = 'laser', life } = {}
+) {
   if (s.bolts.length >= 180) return;
   s.bolts.push({
     id: ++s.serial,
@@ -269,7 +380,8 @@ function shot(s, owner, from, dir, damage, { guided = false, target = null, spee
     guided,
     target,
     speed,
-    life: guided ? 6 : 3.2,
+    kind,
+    life: life ?? (guided ? 6 : 3.2),
   });
 }
 function playerHit(s, amount) {
@@ -281,6 +393,10 @@ function playerHit(s, amount) {
   p.shield -= shield;
   p.hp = Math.max(0, p.hp - (n - shield));
   p.lastHit = s.time;
+  if (s.power?.kind === 'repair') {
+    s.power = null;
+    emit(s, 'repair-interrupted');
+  }
   s.damage += n;
   s.hit = 0.3;
   emit(s, 'hurt');
@@ -325,6 +441,17 @@ export function stepSpaceCombat(s, input, dt) {
   p.flare = Math.max(0, p.flare - dt);
   p.invulnerable = Math.max(0, p.invulnerable - dt);
   s.hit = Math.max(0, s.hit - dt);
+  const powerAPI = {
+    targets: () => spaceTargets(s),
+    blocked: (a, b) => blocked(s, a, b),
+    hit: (t, n) => targetHit(s, t, n),
+    emit: (type, data) => emit(s, type, data),
+    forward: () => flightForward(p.yaw, p.pitch),
+    fire: (from, dir, damage, options) => shot(s, 'player', from, dir, damage, options),
+    flare: () => flare(s),
+  };
+  stepSpacePower(s, dt, powerAPI);
+  if (input.ability) useSpacePower(s, powerAPI);
   const yaw = axis(input.yaw),
     pitch = axis(input.pitch);
   p.yaw += yaw * s.craft.turn * dt + clamp(finite(input.lookX), -0.15, 0.15);
@@ -388,16 +515,33 @@ export function stepSpaceCombat(s, input, dt) {
     s.lockTime = 0;
   }
   if (input.fire && p.fire <= 0) {
-    p.fire = s.craft.fire;
+    p.fire = s.craft.fire * (s.power?.kind === 'overdrive' ? 0.65 : 1);
     s.shots++;
     const convergence = { ...p };
     move(convergence, forward, 250);
-    const right = point(Math.cos(p.yaw), 0, Math.sin(p.yaw));
+    const rawRight = point(Math.cos(p.yaw), 0, Math.sin(p.yaw)),
+      rawUp = point(
+        -Math.sin(p.yaw) * Math.sin(p.pitch),
+        Math.cos(p.pitch),
+        Math.cos(p.yaw) * Math.sin(p.pitch)
+      ),
+      right = point(
+        rawRight.x * Math.cos(p.bank) + rawUp.x * Math.sin(p.bank),
+        rawUp.y * Math.sin(p.bank),
+        rawRight.z * Math.cos(p.bank) + rawUp.z * Math.sin(p.bank)
+      );
     for (const sign of [-1, 1]) {
       const muzzle = { ...p };
       move(muzzle, forward, 3.2);
-      move(muzzle, right, sign * (s.config.craft === 'strike' ? 3.7 : 2.6));
-      shot(s, 'player', muzzle, unit(sub(convergence, muzzle)), s.craft.damage / 2, { speed: 205 });
+      move(muzzle, right, sign * s.craft.muzzle);
+      shot(
+        s,
+        'player',
+        muzzle,
+        unit(sub(convergence, muzzle)),
+        (s.craft.damage / 2) * (s.power?.kind === 'overdrive' ? 1.2 : 1),
+        { speed: 205, kind: s.power?.kind === 'overdrive' ? 'overdrive' : 'laser' }
+      );
     }
     emit(s, 'laser');
   }
@@ -413,22 +557,17 @@ export function stepSpaceCombat(s, input, dt) {
       emit(s, 'lock-needed');
     }
   }
-  if (input.flare && p.flare <= 0) {
-    p.flare = 9;
-    let count = 0;
-    for (const b of s.bolts)
-      if (b.owner === 'enemy' && b.guided && distance(b, p) < 180) {
-        b.life = 0;
-        count++;
-      }
-    emit(s, 'flare', { count });
-  }
+  if (input.flare) flare(s);
   // Attack runs turn through 3D space; close passes break off before re-engaging.
   for (const e of s.enemies) {
     if (e.dead) continue;
+    e.stun = Math.max(0, (e.stun || 0) - dt);
+    if (e.stun > 0) continue;
     e.cooldown -= dt;
     e.evade = Math.max(0, e.evade - dt);
-    const defend = s.stage === 1 && s.escort.progress < 1 && e.id % 2 === 0,
+    const defend =
+        (spaceStage(s) === 'defend' || (spaceStage(s) === 'escort' && s.escort.progress < 1)) &&
+        (e.role === 'bomber' || e.id % 2 === 0),
       prey = defend ? s.escort : p,
       delta = sub(prey, e),
       range = length(delta);
@@ -444,10 +583,10 @@ export function stepSpaceCombat(s, input, dt) {
             )
           );
     const prior = e.dir;
-    e.dir = turn(e.dir, goal, (e.ace ? 1.55 : 1.1) * dt);
+    e.dir = turn(e.dir, goal, (e.spec?.turn || (e.ace ? 1.55 : 1.1)) * dt);
     e.bank += (clamp((e.dir.x - prior.x) * 40, -0.8, 0.8) - e.bank) * (1 - Math.exp(-dt * 6));
     const start = { ...e };
-    move(e, e.dir, (e.ace ? 35 : 27) * dt);
+    move(e, e.dir, (e.spec?.speed || (e.ace ? 35 : 27)) * dt);
     if (blocked(s, start, e, e.radius)) {
       e.x = start.x;
       e.y = start.y;
@@ -462,7 +601,7 @@ export function stepSpaceCombat(s, input, dt) {
       dot(e.dir, unit(delta)) > Math.cos(s.rules.aim) &&
       e.cooldown <= 0
     ) {
-      e.cooldown = s.rules.interval + (e.id % 3) * 0.22;
+      e.cooldown = s.rules.interval * (e.spec?.interval || 1) + (e.id % 3) * 0.22;
       const aim = unit(
         sub(
           point(
@@ -473,7 +612,7 @@ export function stepSpaceCombat(s, input, dt) {
           e
         )
       );
-      shot(s, 'enemy', e, aim, e.ace ? 18 : 12, {
+      shot(s, 'enemy', e, aim, e.spec?.damage || (e.ace ? 18 : 12), {
         guided: e.ace,
         target: defend ? 'escort' : 'player',
         speed: e.ace ? 66 : 125,
@@ -486,13 +625,8 @@ export function stepSpaceCombat(s, input, dt) {
       e.evade = 2;
     }
   }
-  if (s.stage === 1) {
-    const route = [
-      point(-120, -12, 65),
-      point(-60, 0, -10),
-      point(20, 15, -90),
-      point(120, 30, -150),
-    ];
+  if (spaceStage(s) === 'escort') {
+    const route = s.operation.route.map(([x, y, z]) => point(x, y, z));
     const next = route[s.escort.leg + 1];
     if (next && distance(p, s.escort) < 180) {
       const d = sub(next, s.escort),
@@ -515,7 +649,45 @@ export function stepSpaceCombat(s, input, dt) {
       emit(s, 'reinforcements');
     }
   }
-  if (s.stage === 2)
+  if (spaceStage(s) === 'rescue')
+    for (const pod of s.pods)
+      if (!pod.rescued) {
+        if (distance(p, pod) < 14 && p.speed < 18) {
+          pod.progress += dt;
+          if (pod.progress >= 1) {
+            pod.rescued = true;
+            emit(s, 'pod-rescued');
+          }
+        } else pod.progress = Math.max(0, pod.progress - dt);
+      }
+  if (spaceStage(s) === 'raid')
+    for (const t of s.targets)
+      if (!t.dead) {
+        t.z -= 6 * dt;
+        if (t.z <= -280 && s.status === 'playing') {
+          s.status = 'lost';
+          emit(s, 'defeat', {
+            reason: 'A munitions transport escaped. Secured stages are retained.',
+          });
+        }
+      }
+  if (spaceStage(s) === 'defend' && s.stageTime > 15 * (s.nextWave + 1) && s.nextWave < 2) {
+    s.nextWave++;
+    spawnWing(s, 3);
+  }
+  if (
+    spaceStage(s) === 'capital' &&
+    s.blueprint.carrier &&
+    s.targets.filter((t) => t.tier === 0).every((t) => t.dead) &&
+    s.targets.some((t) => t.tier === 1 && !t.dead)
+  ) {
+    s.wingClock -= dt;
+    if (s.wingClock <= 0) {
+      s.wingClock = 18;
+      spawnWing(s, 3);
+    }
+  }
+  if (spaceStage(s) === 'capital')
     for (const t of s.turrets) {
       if (s.targets[t.owner]?.dead) {
         t.aim = null;
@@ -525,8 +697,11 @@ export function stepSpaceCombat(s, input, dt) {
       t.cooldown -= dt;
       t.warning = Math.max(0, t.warning - dt);
       if (t.cooldown <= 0 && distance(t, p) < 370 && !blocked(s, t, p)) {
-        t.cooldown = 2.4 / s.rules.damage;
-        t.warning = 0.7;
+        t.cooldown = t.heavy
+          ? 8
+          : (s.operation.capital === 'lucrehulk' ? 3.6 : 2.4) / s.rules.damage;
+        t.warning = t.heavy ? 1.2 : 0.7;
+        if (t.heavy) emit(s, 'ion-warning');
         t.aim = unit(
           sub(
             point(
@@ -539,7 +714,10 @@ export function stepSpaceCombat(s, input, dt) {
         );
       }
       if (t.aim && t.warning === 0) {
-        shot(s, 'enemy', t, t.aim, 18, { speed: 145 });
+        shot(s, 'enemy', t, t.aim, t.heavy ? 44 : s.operation.capital === 'lucrehulk' ? 12 : 18, {
+          speed: t.heavy ? 190 : 145,
+          kind: t.heavy ? 'ion' : 'laser',
+        });
         t.aim = null;
         emit(s, 'turret');
       }
@@ -567,23 +745,30 @@ export function stepSpaceCombat(s, input, dt) {
         hit = { kind, target: t };
       }
     };
-    for (const rock of spaceAsteroids) consider(rock, 'rock', rock.radius);
-    if (s.stage === 2) {
-      for (const solid of spaceCapitalSolids) {
-        const t = spaceSegmentBox(start, b, solid);
+    for (const rock of s.rocks) consider(rock, 'rock', rock.radius);
+    if (spaceStage(s) === 'capital')
+      for (const solid of s.solids) {
+        const t =
+          solid.kind === 'sphere'
+            ? spaceSegmentSphere(start, b, solid, solid.radius)
+            : spaceSegmentBox(start, b, solid);
         if (t !== null && t < best) {
           best = t;
           hit = { kind: 'hull' };
         }
       }
-    }
     if (b.owner === 'player') {
-      for (const t of s.stage === 2 ? s.targets : targets)
-        if (!t.dead)
-          consider(t, targets.includes(t) ? 'target' : 'armour', t.radius + (b.guided ? 1 : 0.7));
+      for (const t of [...s.targets, ...s.enemies])
+        if (!t.dead && (b.kind !== 'mine' || !blocked(s, b, t)))
+          consider(
+            t,
+            targets.includes(t) ? 'target' : 'armour',
+            t.radius + (b.kind === 'mine' ? 7 : b.guided ? 1 : 0.7)
+          );
     } else {
-      consider(p, 'player', 2.6);
-      if (s.stage === 1 && s.escort.progress < 1) consider(s.escort, 'escort', 6);
+      consider(p, 'player', b.kind === 'ion' ? 5 : 2.6);
+      if (spaceStage(s) === 'defend' || (spaceStage(s) === 'escort' && s.escort.progress < 1))
+        consider(s.escort, 'escort', 6);
     }
     if (hit) {
       b.life = 0;
@@ -596,19 +781,29 @@ export function stepSpaceCombat(s, input, dt) {
         emit(s, 'escort-hit');
         if (s.escort.hp === 0 && s.status === 'playing') {
           s.status = 'lost';
-          emit(s, 'defeat', { reason: 'The evacuation shuttle was disabled.' });
+          emit(s, 'defeat', {
+            reason:
+              spaceStage(s) === 'defend'
+                ? 'The relief station was disabled.'
+                : 'The evacuation shuttle was disabled.',
+          });
         }
       }
     }
   }
   s.bolts = s.bolts.filter((b) => b.life > 0);
   if (s.status !== 'playing') return;
-  const clear =
-    s.stage === 2
-      ? s.targets.every((t) => t.dead)
-      : s.stage === 1
-        ? s.escort.progress >= 1
-        : s.enemies.every((e) => e.dead);
+  const kind = spaceStage(s),
+    clear =
+      kind === 'capital' || kind === 'strike' || kind === 'raid'
+        ? s.targets.every((t) => t.dead)
+        : kind === 'escort'
+          ? s.escort.progress >= 1
+          : kind === 'rescue'
+            ? s.pods.every((p) => p.rescued)
+            : kind === 'defend'
+              ? s.stageTime >= 45 && s.escort.hp > 0
+              : s.enemies.every((e) => e.dead);
   if (clear) {
     s.status = s.stage === 2 ? 'won' : 'secured';
     emit(s, 'secured', { stage: s.stage + 1 });
@@ -618,9 +813,15 @@ export function spaceLeadPoint(player, target, speed = 205) {
   const relative = sub(target, player),
     velocity = target.dir
       ? {
-          x: target.dir.x * (target.ace ? 35 : 27),
-          y: target.dir.y * (target.ace ? 35 : 27),
-          z: target.dir.z * (target.ace ? 35 : 27),
+          x:
+            target.dir.x *
+            (target.kind === 'transport' ? 6 : target.spec?.speed || (target.ace ? 35 : 27)),
+          y:
+            target.dir.y *
+            (target.kind === 'transport' ? 6 : target.spec?.speed || (target.ace ? 35 : 27)),
+          z:
+            target.dir.z *
+            (target.kind === 'transport' ? 6 : target.spec?.speed || (target.ace ? 35 : 27)),
         }
       : point();
   const a = dot(velocity, velocity) - speed * speed,
@@ -633,4 +834,36 @@ export function spaceLeadPoint(player, target, speed = 205) {
     y: target.y + velocity.y * t,
     z: target.z + velocity.z * t,
   };
+}
+
+function flare(s) {
+  const p = s.player;
+  if (p.flare > 0) return;
+  p.flare = 9;
+  let count = 0;
+  for (const b of s.bolts)
+    if (b.owner === 'enemy' && b.guided && distance(b, p) < 180) {
+      b.life = 0;
+      count++;
+    }
+  emit(s, 'flare', { count });
+}
+function spawnWing(s, count) {
+  const room = Math.max(0, 8 - s.enemies.filter((e) => !e.dead).length);
+  s.enemies = s.enemies.filter((e) => !e.dead);
+  for (let i = 0; i < Math.min(count, room); i++) {
+    const e = fighter(s, s.serial + i);
+    if (spaceStage(s) === 'capital') {
+      const hangars = s.targets.filter((t) => t.tier === 1 && !t.dead),
+        h = hangars[i % hangars.length];
+      if (h) {
+        e.x = h.x;
+        e.y = h.y + 18;
+        e.z = h.z + 12;
+        e.dir = point(0, 0, 1);
+      }
+    }
+    s.enemies.push(e);
+  }
+  if (room) emit(s, 'reinforcements');
 }

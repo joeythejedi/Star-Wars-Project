@@ -1,3 +1,4 @@
+import { spaceCraft, spaceOperations, spaceOperation, spaceAbilities } from './space-content.js';
 import { beginSpaceOperation, readSpaceOperations, spaceURL } from './space-records.js';
 import { battleDifficulties } from './frontlines-difficulty.js';
 const node = (tag, text, cls) => {
@@ -12,7 +13,7 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
   parent.append(
     node(
       'p',
-      'Rishi · Debris corridor. Clear enemy fighters, escort an evacuation shuttle, then dismantle a capital ship. Each secured stage stays saved; defeat retries the current stage. Story progress is separate.'
+      'Choose a theatre and ship. Secured stages stay saved after defeat or ship visits. Story progress is separate.'
     )
   );
   if (pending) {
@@ -21,7 +22,10 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
     resume.id = 'space-resume';
     resume.href = spaceURL(pending);
     card.append(
-      node('h3', `${pending.stage}/3 stages secured · ${pending.config.difficulty}`),
+      node(
+        'h3',
+        `${spaceOperation(pending.config.operation).name} · ${pending.stage}/3 secured · ${pending.config.difficulty}`
+      ),
       resume
     );
     parent.append(card);
@@ -29,23 +33,21 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
   const form = node('form', null, 'boss-setup'),
     ship = node('select'),
     difficulty = node('select'),
+    operation = node('select'),
+    briefing = node('p'),
+    loadout = node('article', null, 'service-card'),
     error = node('p');
   ship.id = 'space-craft';
   difficulty.id = 'space-difficulty';
-  for (const [id, label] of [
-    [
-      'interceptor',
-      hub === 'dark' ? 'Separatist interceptor · nimble' : 'Republic interceptor · nimble',
-    ],
-    [
-      'strike',
-      hub === 'dark' ? 'Separatist strike fighter · tougher' : 'Republic strike fighter · tougher',
-    ],
-  ])
-    ship.add(new Option(label, id));
+  operation.id = 'space-operation';
+  for (const o of spaceOperations) operation.add(new Option(o.name, o.id));
+  for (const [id, c] of Object.entries(spaceCraft)) ship.add(new Option(c.name, id));
   for (const d of battleDifficulties) difficulty.add(new Option(d.name, d.id));
-  difficulty.value = 'medium';
+  difficulty.value = data.run?.config.difficulty || 'medium';
+  ship.value = data.run?.config.craft || 'interceptor';
+  operation.value = data.run?.config.operation || 'rishi';
   for (const [label, select] of [
+    ['OPERATION', operation],
     ['FIGHTER', ship],
     ['DIFFICULTY', difficulty],
   ]) {
@@ -63,6 +65,7 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
     try {
       const run = beginSpaceOperation(localStorage, {
         craft: ship.value,
+        operation: operation.value,
         difficulty: difficulty.value,
         hub,
         hero,
@@ -72,7 +75,25 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
       error.textContent = e.message;
     }
   };
-  parent.append(form);
+  const refresh = () => {
+    briefing.textContent = spaceOperation(operation.value).description;
+    loadout.replaceChildren(
+      node('h3', spaceCraft[ship.value].name),
+      node('p', spaceCraft[ship.value].description),
+      node(
+        'p',
+        'E · ' +
+          spaceAbilities[spaceCraft[ship.value].ability].name +
+          ' / T · universal countermeasures' +
+          (spaceCraft[ship.value].ability === 'countermeasures'
+            ? ''
+            : ' · Ability uses boost energy')
+      )
+    );
+  };
+  ship.onchange = operation.onchange = refresh;
+  refresh();
+  parent.append(form, briefing, loadout);
   const details = node('details'),
     list = node('ul');
   details.append(node('summary', 'Space records'));

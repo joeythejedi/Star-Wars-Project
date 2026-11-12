@@ -276,6 +276,14 @@ try {
   assert.equal(await evaluate('flightReview.sim.stage'), 1);
   await click('#deploy-space');
   await evaluate('flightReview.tick();true');
+  const laserVisibility = await evaluate(
+    `(async()=>{const {THREE}=await import('./frontlines-primitives.js');const mouse=new MouseEvent('mousedown',{button:0,bubbles:true});Object.defineProperty(mouse,'gamepad',{value:true});document.getElementById('space-view').dispatchEvent(mouse);for(let i=0;i<8;i++)flightReview.tick();dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));const pool=flightReview.world.scene.getObjectByName('SpaceBoltPool');let calls=0;pool.onBeforeRender=()=>calls++;pool.boundingSphere=new THREE.Sphere(new THREE.Vector3(9000,9000,9000),.1);pool.frustumCulled=true;flightReview.world.draw();const hidden=calls;pool.frustumCulled=false;flightReview.world.draw();return {hidden,visible:calls,count:pool.count};})()`
+  );
+  assert.equal(laserVisibility.hidden, 0);
+  assert(
+    laserVisibility.visible > 0 && laserVisibility.count > 0,
+    'Live escort lasers remain rendered despite obsolete bounds'
+  );
   await shot('escort');
   const second = await evaluate(pilot);
   assert.equal(second.status, 'secured');

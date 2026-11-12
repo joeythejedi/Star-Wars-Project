@@ -1,6 +1,7 @@
+import { spaceAbilities, spaceOperation, capitalNames } from './space-content.js';
 import {
   createSpaceCombat,
-  spaceStageNames,
+  spaceStage,
   spaceTargets,
   spaceObjective,
   spaceLeadPoint,
@@ -136,6 +137,17 @@ function resetFlightPresentation() {
   captions?.dispose();
   captions = createSoundCaptions();
 }
+function stageTitle(stage) {
+  return {
+    dogfight: 'Clear the fighter screen',
+    escort: 'Escort the evacuation ship',
+    capital: 'Disable the enemy capital ship',
+    strike: 'Destroy the relay platforms',
+    rescue: 'Recover the escape pods',
+    defend: 'Defend the relief station',
+    raid: 'Intercept the munitions convoy',
+  }[sim.operation.stages[stage]];
+}
 function resupply() {
   if (pendingSave || fatal) return;
   if (advanceSpaceStage(sim)) {
@@ -169,6 +181,29 @@ function retry() {
 }
 function handle(event) {
   world.effect(event);
+  if (event.type === 'power') {
+    notice(spaceAbilities[event.kind].name.toUpperCase(), 2);
+    sounds.play(
+      event.kind === 'ion'
+        ? 'shield'
+        : event.kind === 'barrage'
+          ? 'rocket'
+          : event.kind === 'repair'
+            ? 'heal'
+            : 'order'
+    );
+  }
+  if (event.type === 'power-unavailable') notice(event.text, 1.5);
+  if (event.type === 'pod-rescued') {
+    notice('ESCAPE POD RECOVERED');
+    voices.emit('objective');
+    sounds.play('order');
+  }
+  if (event.type === 'repair-interrupted') notice('FIELD REPAIR INTERRUPTED', 1.5);
+  if (event.type === 'ion-warning') {
+    notice('HEAVY ION LANCE · TURN OUT OF THE PURPLE LINE', 2);
+    sounds.play('enemy-windup', null, 'Heavy ion lance charging');
+  }
   if (event.type === 'laser') shots.shot(false);
   if (['hurt', 'collision', 'escort-hit'].includes(event.type)) sounds.play('hit');
   if (event.type === 'impact') sounds.play('enemy-hit', event);
@@ -180,9 +215,13 @@ function handle(event) {
   if (event.type === 'torpedo') sounds.play('rocket');
   if (event.type === 'missile') {
     notice(
-      event.target === 'escort'
-        ? 'MISSILE TRACKING SHUTTLE · E countermeasures'
-        : 'MISSILE INBOUND · E countermeasures',
+      (event.target === 'escort'
+        ? spaceStage(sim) === 'defend'
+          ? 'MISSILE TRACKING STATION'
+          : 'MISSILE TRACKING SHUTTLE'
+        : 'MISSILE INBOUND') +
+        ' · ' +
+        (sim.player.flare > 0 ? 'EVADE' : (gamepad ? 'R1' : 'T') + ' countermeasures'),
       3
     );
     sounds.play('enemy-windup', null, 'Missile inbound · countermeasures ready');
@@ -198,7 +237,14 @@ function handle(event) {
         : 'No torpedoes · lasers remain available.',
       1.5
     );
-  if (event.type === 'reinforcements') notice('PURSUERS INBOUND · PROTECT THE SHUTTLE');
+  if (event.type === 'reinforcements')
+    notice(
+      spaceStage(sim) === 'capital'
+        ? 'CARRIER LAUNCH · FIGHTERS INBOUND'
+        : spaceStage(sim) === 'defend'
+          ? 'BOMBERS INBOUND · DEFEND THE STATION'
+          : 'PURSUERS INBOUND · PROTECT THE SHUTTLE'
+    );
   if (event.type === 'boundary') notice('Returning to the combat area');
   if (event.type === 'secured') {
     save(event.stage, () => {
@@ -206,12 +252,12 @@ function handle(event) {
       if (event.stage === 3)
         showPanel(
           'Blockade broken',
-          `Evacuation corridor secured · ${Math.round(run.seconds)} active seconds · ${run.kills} targets destroyed. Your fleet story is unchanged.`
+          `${sim.operation.name} secured · ${Math.round(run.seconds)} active seconds · ${run.kills} targets destroyed. Your fleet story is unchanged.`
         );
       else
         showPanel(
           'Sector secured',
-          `${event.stage}/3 stages saved. Resupply, then ${spaceStageNames[event.stage].toLowerCase()}.`,
+          `${event.stage}/3 stages saved. Resupply, then ${stageTitle(event.stage).toLowerCase()}.`,
           ['continue-space']
         );
     });
@@ -234,21 +280,40 @@ function hud() {
   const p = sim.player,
     target = spaceTargets(sim).find((t) => t.id === sim.selected);
   $('stage-label').textContent =
-    `RISHI · STAGE ${sim.stage + 1}/3 · ${run.config.difficulty.toUpperCase()}`;
+    `${sim.operation.name.toUpperCase()} · ${sim.stage + 1}/3 · ${run.config.difficulty.toUpperCase()}`;
   $('objective').textContent = spaceObjective(sim);
   $('flight-status').textContent = sim.boundary
     ? 'Combat boundary · turn toward the markers'
-    : `${Math.round(p.speed)} m/s · ${sim.stage === 2 ? 'Yellow lines warn fire · destroying systems silences guns.' : 'Blue frame: target · green pip: laser lead'}`;
+    : `${Math.round(p.speed)} m/s · ${sim.stage === 2 ? 'Tracer lines warn fire · destroying systems silences guns.' : 'Blue frame: target · green pip: laser lead'}`;
   $('capital-health').hidden = sim.stage !== 2;
-  $('escort-health').hidden = sim.stage !== 1;
+  $('escort-health').hidden = !['escort', 'defend'].includes(spaceStage(sim));
   if (sim.stage === 2) {
+    $('capital-health').querySelector('strong').textContent = capitalNames[sim.operation.capital];
+    document.querySelector('#capital-health > span').textContent =
+      sim.operation.capital === 'lucrehulk'
+        ? 'Shields → hangars → tower'
+        : sim.operation.capital === 'providence'
+          ? 'Shields → ion arrays → spire'
+          : sim.operation.capital === 'venator'
+            ? 'Shields → drives → bridge'
+            : 'Shields → engines → bridge';
+    const total = sim.targets.reduce((n, t) => n + t.maxHp, 0);
+    document.querySelectorAll('.capital-gauge i').forEach((line, i) => {
+      const remaining = sim.targets
+        .filter((t) => t.tier >= (i === 0 ? 2 : 1))
+        .reduce((n, t) => n + t.maxHp, 0);
+      line.style.left = (remaining / total) * 100 + '%';
+    });
     $('capital-meter').value =
       sim.targets.reduce((n, t) => n + t.hp, 0) / sim.targets.reduce((n, t) => n + t.maxHp, 0);
   }
-  if (sim.stage === 1) {
+  if (['escort', 'defend'].includes(spaceStage(sim))) {
+    $('escort-meter').max = sim.escort.maxHp;
+    $('escort-health').querySelector('strong').textContent =
+      spaceStage(sim) === 'defend' ? 'RELIEF STATION' : 'EVACUATION SHUTTLE';
     $('escort-meter').value = sim.escort.hp;
     $('escort-label').textContent =
-      `${Math.ceil(sim.escort.hp)} hull · ${Math.round(sim.escort.progress * 100)}% to safety`;
+      `${Math.ceil(sim.escort.hp)} hull · ${spaceStage(sim) === 'defend' ? Math.max(0, Math.ceil(45 - sim.stageTime)) + 's to relief' : Math.round(sim.escort.progress * 100) + '% to safety'}`;
   }
   $('hull-meter').max = sim.craft.hull;
   $('hull-meter').value = p.hp;
@@ -257,7 +322,11 @@ function hud() {
   $('shield-meter').value = p.shield;
   $('boost-meter').value = p.energy;
   $('resources').textContent =
-    `${p.torpedoes} torpedoes · ${p.flare > 0 ? `countermeasures ${Math.ceil(p.flare)}s` : 'countermeasures ready'}`;
+    `${p.torpedoes} torpedoes · ${gamepad ? 'R1' : 'T'} ${p.flare > 0 ? 'decoys ' + Math.ceil(p.flare) + 's' : 'decoys ready'}`;
+  const ability = spaceAbilities[sim.craft.ability],
+    cooldown = sim.craft.ability === 'countermeasures' ? p.flare : p.abilityCooldown;
+  $('ship-ability').textContent =
+    `${gamepad ? 'L1' : 'E'} · ${ability.name} · ${cooldown > 0 ? Math.ceil(cooldown) + 's' : 'READY'}${sim.power ? ' · ACTIVE' : ''}`;
   document.body.classList.toggle('damage-flash', sim.hit > 0);
   const marker = $('target-marker'),
     bearing = $('bearing'),
@@ -268,7 +337,8 @@ function hud() {
   if (target) {
     const projected = world.project(target),
       range = Math.round(Math.hypot(target.x - p.x, target.y - p.y, target.z - p.z));
-    $('target-name').textContent = (target.name || 'Enemy fighter') + ` · ${range}m`;
+    $('target-name').textContent =
+      (target.name || 'Enemy fighter') + ` · ${Math.ceil(target.hp)} hull · ${range}m`;
     $('target-lock').textContent =
       sim.lockTime >= 1
         ? 'LOCKED · R torpedo'
@@ -302,19 +372,47 @@ function hud() {
   }
   const escortMarker = $('escort-marker');
   escortMarker.hidden = true;
-  if (sim.stage === 1) {
-    const e = world.project(sim.escort),
-      range = Math.round(Math.hypot(sim.escort.x - p.x, sim.escort.y - p.y, sim.escort.z - p.z));
+  const required =
+    spaceStage(sim) === 'rescue'
+      ? sim.pods
+          .filter((p) => !p.rescued)
+          .sort(
+            (a, b) =>
+              Math.hypot(a.x - p.x, a.y - p.y, a.z - p.z) -
+              Math.hypot(b.x - p.x, b.y - p.y, b.z - p.z)
+          )[0]
+      : ['escort', 'defend'].includes(spaceStage(sim))
+        ? sim.escort
+        : null;
+  if (required) {
+    if (spaceStage(sim) === 'rescue' && required.progress > 0)
+      $('flight-status').textContent =
+        'Recovering pod · ' + Math.floor(required.progress * 100) + '% · keep braking';
+    const e = world.project(required),
+      range = Math.round(Math.hypot(required.x - p.x, required.y - p.y, required.z - p.z)),
+      label =
+        spaceStage(sim) === 'rescue'
+          ? 'Escape pod'
+          : spaceStage(sim) === 'defend'
+            ? 'Relief station'
+            : 'Shuttle';
     if (e.visible) {
       escortMarker.hidden = false;
       escortMarker.style.left = e.x + 'px';
       escortMarker.style.top = e.y + 'px';
-      escortMarker.querySelector('span').textContent = 'Shuttle · ' + range + 'm';
-    } else if (range > 135) {
-      const a = Math.atan2(sim.escort.x - p.x, -(sim.escort.z - p.z)) - p.yaw;
-      const angle = Math.atan2(Math.sin(a), Math.cos(a));
+      escortMarker.querySelector('span').textContent = label + ' · ' + range + 'm';
+    } else if (spaceStage(sim) === 'rescue' || range > 135) {
+      const a = Math.atan2(required.x - p.x, -(required.z - p.z)) - p.yaw,
+        angle = Math.atan2(Math.sin(a), Math.cos(a));
       bearing.hidden = false;
-      bearing.textContent = (angle < 0 ? '←' : '→') + ' Regroup with shuttle · ' + range + 'm';
+      bearing.textContent =
+        (angle < 0 ? '←' : '→') +
+        ' ' +
+        label +
+        ' · ' +
+        range +
+        'm' +
+        (required.y - p.y > 20 ? ' · climb ↑' : required.y - p.y < -20 ? ' · descend ↓' : '');
     }
   }
   const aim = flightForward(p.yaw, p.pitch),
@@ -322,9 +420,9 @@ function hud() {
   $('flight-reticle').style.left = reticle.x + 'px';
   $('flight-reticle').style.top = reticle.y + 'px';
   const hints =
-    'Mouse / WASD steer · Space brake · Shift boost\nLMB fire · F target · R torpedo · E countermeasures · Esc pause';
+    'Mouse / WASD steer · Space brake · Shift boost\nLMB fire · F target · R torpedo · E ability · T countermeasures · Esc pause';
   $('flight-hints').textContent = gamepad
-    ? 'Left stick / right stick steer · × brake · L3 boost\nR2 fire · △ target · □ torpedo · L1 countermeasures · Options pause'
+    ? 'Left stick / right stick steer · × brake · L3 boost\nR2 fire · △ target · □ torpedo · L1 ability · R1 countermeasures · Options pause'
     : hints;
 }
 function frame(now) {
@@ -348,7 +446,8 @@ function frame(now) {
           brake: keys.has('Space'),
           fire,
           torpedo: keys.has('KeyR'),
-          flare: keys.has('KeyE'),
+          ability: keys.has('KeyE'),
+          flare: keys.has('KeyT'),
           cycle,
         },
         dt
@@ -417,13 +516,14 @@ function initialize() {
       `hub.html?side=${run.config.hub}&panel=space&return=1`,
       run.config.hero
     );
-    $('fighter-name').textContent =
-      run.config.craft === 'strike' ? 'STRIKE FIGHTER' : 'INTERCEPTOR';
+    $('space-location').textContent =
+      'STARFIGHTER OPERATIONS / ' + sim.operation.name.split(' · ')[0].toUpperCase();
+    $('fighter-name').textContent = sim.craft.name.toUpperCase();
     world.update(sim, 1 / 60);
     world.draw();
     showPanel(
-      'Rishi · Debris corridor',
-      `${spaceStageNames[sim.stage]}. ${run.stage}/3 stages secured. Your last secured stage survives defeat or a ship visit.`,
+      sim.operation.name,
+      `${stageTitle(sim.stage)}. ${run.stage}/3 stages secured. Your last secured stage survives defeat or a ship visit.`,
       ['deploy-space']
     );
     canvas.tabIndex = 0;
@@ -466,7 +566,9 @@ addEventListener('keydown', (e) => {
   }
   if (!started || sim?.status !== 'playing' || !panel.hidden) return;
   if (
-    ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyE', 'KeyR', 'KeyF'].includes(e.code)
+    ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyE', 'KeyR', 'KeyF', 'KeyT'].includes(
+      e.code
+    )
   ) {
     e.preventDefault();
     keys.add(e.code);

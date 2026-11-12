@@ -10,9 +10,9 @@ Walk to the three-flag station on either ship. Pick any hero, one of three dedic
 
 ## Starfighter Operations
 
-Walk to the **Starfighter Operations** terminal on the aft-left of either ship, near the transfer shuttle, or use the ship directory for a walking guide. Fly an interceptor or a tougher strike fighter through the Rishi debris corridor: clear enemy fighters, escort a vulnerable evacuation shuttle, then disable a blockade frigate's shields, engine banks and bridge. Four difficulties change enemy numbers, toughness and attack pressure. Destroying a frigate system silences its turret.
+Walk to the **Starfighter Operations** terminal on the aft-left of either ship, near the transfer shuttle, or follow the ship directory. Choose from eight craft, including Delta-7, Eta-2, Y-wing, Vulture, Hyena and Belbullab-22. Five three-stage operations cover Rishi, Geonosis, Kamino, Ryloth and Coruscant: dogfights, escape-pod recovery, relay strikes, convoy interception, station defence, shuttle escorts and capital-ship assaults. Fight mixed interceptors, bombers and aces, plus Munificent, Lucrehulk, Venator and Providence capital ships. Carriers launch reinforcements until their launch systems are disabled; heavy ion guns warn before firing.
 
-Mouse or WASD steers; Space brakes and Shift boosts. Left click fires twin cannons. F cycles targets, R fires a torpedo after a clear lock, and E diverts nearby incoming missiles. The green pip shows laser lead; the blue diamond tracks the shuttle. Standard controller prompts and pause settings are supported. Secured stages survive defeat, reload and ship visits; results use a separate bank and never settle story missions. See [space operations](docs/space.md).
+Mouse or WASD steers; Space brakes and Shift boosts. Left click fires twin cannons, F cycles targets, R launches a locked torpedo, **E uses the chosen ship’s power**, and **T always releases countermeasures**. The original two craft keep their familiar E countermeasures. New powers include cannon overdrive, an ion pulse, a proton barrage, buzz droids, proximity charges and interrupted field repair. Standard controller prompts and pause settings are supported. Secured stages survive defeat, reload and ship visits; old Rishi saves and records remain valid. See [space operations](docs/space.md).
 
 ## Hunt
 
