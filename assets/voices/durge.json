@@ -1,294 +1,294 @@
 {
-  "signature": "8ec008b40ec39b31dad07301ff1975f5553579e9274f2fa54be0da5eb36f757e",
+  "signature": "51b35680e4194041f19e620dad2c98fd7bb0106bd73c7334a18bd53436ab31eb",
   "speaker": "durge",
-  "duration": 91.31029,
+  "duration": 112.79712,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.88117,
+        "duration": 2.51904,
         "text": "You cannot keep me down."
       },
       {
-        "start": 2.10117,
-        "duration": 2.6695,
+        "start": 2.73904,
+        "duration": 2.97587,
         "text": "Another contract. More wreckage."
       }
     ],
     "win": [
       {
-        "start": 4.99067,
-        "duration": 1.97104,
+        "start": 5.93492,
+        "duration": 2.59842,
         "text": "The contract is closed."
       },
       {
-        "start": 7.18171,
-        "duration": 2.61696,
+        "start": 8.75333,
+        "duration": 2.97758,
         "text": "Still standing. As always."
       }
     ],
     "fail": [
       {
-        "start": 10.01867,
-        "duration": 1.31196,
+        "start": 11.95092,
+        "duration": 1.59242,
         "text": "Fall back."
       },
       {
-        "start": 11.55063,
-        "duration": 1.9865,
+        "start": 13.76333,
+        "duration": 2.61983,
         "text": "We need another approach."
       }
     ],
     "energy": [
       {
-        "start": 13.75713,
-        "duration": 1.19479,
+        "start": 16.60317,
+        "duration": 1.50546,
         "text": "Not yet."
       },
       {
-        "start": 15.17192,
-        "duration": 1.486,
+        "start": 18.32862,
+        "duration": 1.96558,
         "text": "Give me a moment."
       }
     ],
     "ship": [
       {
-        "start": 16.87792,
-        "duration": 1.36258,
+        "start": 20.51421,
+        "duration": 1.71117,
         "text": "Back aboard."
       },
       {
-        "start": 18.4605,
-        "duration": 1.94358,
+        "start": 22.44537,
+        "duration": 2.77096,
         "text": "Ready for the next mission."
       }
     ],
     "objective": [
       {
-        "start": 20.62408,
-        "duration": 1.20863,
+        "start": 25.43633,
+        "duration": 1.61183,
         "text": "That is done."
       },
       {
-        "start": 22.05271,
-        "duration": 1.31221,
+        "start": 27.26817,
+        "duration": 1.61662,
         "text": "Keep moving."
       }
     ],
     "ability": [
       {
-        "start": 23.58492,
-        "duration": 1.24454,
+        "start": 29.10479,
+        "duration": 1.60717,
         "text": "I grow back."
       },
       {
-        "start": 25.04946,
-        "duration": 1.72983,
+        "start": 30.93196,
+        "duration": 2.33325,
         "text": "You only made me angry."
       }
     ],
     "attack": [
       {
-        "start": 26.99929,
-        "duration": 0.90471,
+        "start": 33.48521,
+        "duration": 1.09221,
         "text": "Now!"
       },
       {
-        "start": 28.124,
-        "duration": 0.93054,
+        "start": 34.79742,
+        "duration": 1.22829,
         "text": "Move!"
       },
       {
-        "start": 29.27454,
-        "duration": 1.07646,
+        "start": 36.24571,
+        "duration": 1.38154,
         "text": "Take this!"
       }
     ],
     "hurt": [
       {
-        "start": 30.571,
-        "duration": 0.3415,
+        "start": 37.84725,
+        "duration": 0.37367,
         "text": "[sharp gasp]"
       },
       {
-        "start": 31.1325,
-        "duration": 0.46342,
+        "start": 38.44092,
+        "duration": 0.51608,
         "text": "[pain grunt]"
       },
       {
-        "start": 31.81592,
-        "duration": 0.37817,
+        "start": 39.177,
+        "duration": 0.42696,
         "text": "[strained exhale]"
       },
       {
-        "start": 32.41408,
-        "duration": 0.29271,
+        "start": 39.82396,
+        "duration": 0.31596,
         "text": "[short gasp]"
       },
       {
-        "start": 32.92679,
-        "duration": 0.58096,
+        "start": 40.35992,
+        "duration": 0.61571,
         "text": "[low grunt]"
       },
       {
-        "start": 33.72775,
-        "duration": 0.658,
+        "start": 41.19562,
+        "duration": 0.73137,
         "text": "[pained cry]"
       },
       {
-        "start": 34.60575,
-        "duration": 0.36588,
+        "start": 42.147,
+        "duration": 0.40904,
         "text": "[sharp exhale]"
       },
       {
-        "start": 35.19163,
-        "duration": 0.52442,
+        "start": 42.77604,
+        "duration": 0.53504,
         "text": "[strained grunt]"
       },
       {
-        "start": 35.93604,
-        "duration": 0.40946,
+        "start": 43.53108,
+        "duration": 0.44746,
         "text": "[breathy gasp]"
       },
       {
-        "start": 36.5655,
-        "duration": 0.63392,
+        "start": 44.19854,
+        "duration": 0.70646,
         "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 37.41942,
-        "duration": 1.27412,
+        "start": 45.125,
+        "duration": 1.61954,
         "text": "Target down."
       },
       {
-        "start": 38.91354,
-        "duration": 1.10867,
+        "start": 46.96454,
+        "duration": 1.45321,
         "text": "One less."
       },
       {
-        "start": 40.24221,
-        "duration": 0.92012,
+        "start": 48.63775,
+        "duration": 1.24004,
         "text": "Clear."
       },
       {
-        "start": 41.38233,
-        "duration": 1.13088,
+        "start": 50.09779,
+        "duration": 1.42617,
         "text": "Got you."
       },
       {
-        "start": 42.73321,
-        "duration": 1.31842,
+        "start": 51.74396,
+        "duration": 1.67808,
         "text": "That is settled."
       },
       {
-        "start": 44.27163,
-        "duration": 1.29592,
+        "start": 53.64204,
+        "duration": 1.585,
         "text": "Keep moving."
       },
       {
-        "start": 45.78754,
-        "duration": 1.21083,
+        "start": 55.44704,
+        "duration": 1.51908,
         "text": "Stay down."
       },
       {
-        "start": 47.21838,
-        "duration": 1.37621,
+        "start": 57.18612,
+        "duration": 1.64358,
         "text": "Next target."
       },
       {
-        "start": 48.81458,
-        "duration": 1.3725,
+        "start": 59.04971,
+        "duration": 1.82862,
         "text": "Threat removed."
       },
       {
-        "start": 50.40708,
-        "duration": 1.193,
+        "start": 61.09833,
+        "duration": 1.55458,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 51.82008,
-        "duration": 2.27925,
+        "start": 62.87292,
+        "duration": 2.91342,
         "text": "Your weapons will not be enough."
       },
       {
-        "start": 54.31933,
-        "duration": 1.92129,
+        "start": 66.00633,
+        "duration": 2.48671,
         "text": "I have survived worse."
       },
       {
-        "start": 56.46063,
-        "duration": 2.17183,
+        "start": 68.71304,
+        "duration": 2.99329,
         "text": "A little damage means nothing."
       },
       {
-        "start": 58.85246,
-        "duration": 2.17404,
+        "start": 71.92633,
+        "duration": 2.86212,
         "text": "I will collect what I am owed."
       },
       {
-        "start": 61.2465,
-        "duration": 1.92904,
+        "start": 75.00846,
+        "duration": 2.47138,
         "text": "You cannot outlast me."
       },
       {
-        "start": 63.39554,
-        "duration": 2.47417,
+        "start": 77.69983,
+        "duration": 3.21367,
         "text": "They never learn to check the remains."
       },
       {
-        "start": 66.08971,
-        "duration": 3.14113,
+        "start": 81.1335,
+        "duration": 3.79117,
         "text": "This armour has outlived entire armies."
       },
       {
-        "start": 69.45083,
-        "duration": 2.81817,
+        "start": 85.14467,
+        "duration": 3.68696,
         "text": "The wound will close before they reload."
       },
       {
-        "start": 72.489,
-        "duration": 3.54779,
+        "start": 89.05163,
+        "duration": 4.08033,
         "text": "A bounty is a bounty, whatever side pays."
       },
       {
-        "start": 76.25679,
-        "duration": 2.19925,
+        "start": 93.35196,
+        "duration": 2.90179,
         "text": "Let them waste their ammunition."
       },
       {
-        "start": 78.67604,
-        "duration": 2.56079,
+        "start": 96.47375,
+        "duration": 3.24458,
         "text": "My body has more ways to fight."
       },
       {
-        "start": 81.45683,
-        "duration": 2.25008,
+        "start": 99.93833,
+        "duration": 3.02621,
         "text": "Their barricades will not last."
       },
       {
-        "start": 83.92692,
-        "duration": 2.07392,
+        "start": 103.18454,
+        "duration": 2.89858,
         "text": "Pain does not mean defeat."
       },
       {
-        "start": 86.22083,
-        "duration": 2.17742,
+        "start": 106.30312,
+        "duration": 2.93508,
         "text": "I have centuries of patience."
       },
       {
-        "start": 88.61825,
-        "duration": 2.47204,
+        "start": 109.45821,
+        "duration": 3.11892,
         "text": "There is always another contract."
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "menacing",

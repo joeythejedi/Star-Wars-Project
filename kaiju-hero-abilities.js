@@ -112,19 +112,16 @@ export function castKaijuHero(s, id, health, api) {
     const targets = [...s.minions.filter((m) => m.warning <= 0), ...(api.exposed(s) ? [weak] : [])]
       .sort((x, y) => dist(p, x) - dist(p, y))
       .slice(0, 3);
-    for (const t of targets) {
-      api.hit(s, t.id, spec.damage);
-      s.effects.push({
-        type: 'lightning',
-        x: p.x,
-        y: p.y + 1.3,
-        z: p.z,
-        to: { ...t },
-        color: '#a8f5bd',
-        life: 0.3,
-        total: 0.3,
-      });
+    s.abilityVisual.shotTargets = targets.map((t) => ({ x: t.x, y: t.y || 1.2, z: t.z }));
+    s.abilityVisual.shotElapsed = 0;
+    let length = 0,
+      previous = { x: p.x, y: p.y + 1.35, z: p.z };
+    for (const target of s.abilityVisual.shotTargets) {
+      length += Math.hypot(target.x - previous.x, target.y - previous.y, target.z - previous.z);
+      previous = target;
     }
+    s.abilityVisual.duration = Math.max(s.abilityVisual.duration, length / 150 + 0.15);
+    for (const t of targets) api.hit(s, t.id, spec.damage);
   } else if (!spec.delay && (spec.damage || spec.stun)) damage(s, a, api);
   if (spec.volleys > 1 && !spec.delay) {
     a.shots--;

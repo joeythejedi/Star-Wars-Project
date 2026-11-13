@@ -115,6 +115,7 @@ function toggleView() {
   $('camera-view').textContent = `Camera: ${world.viewMode} · C to switch`;
 }
 function clearInput() {
+  world?.clearScope?.();
   keys.clear();
   mouseDown = false;
   guard = false;
@@ -365,7 +366,7 @@ function init() {
         const aim = world.aim(at.x, at.y);
         encounter.holdingF = false;
         if (fireKaiju(encounter, aim.target, aim.angle, aim.point))
-          audio.shot(currentPhase(encounter).role === 'saber');
+          audio.shot(currentPhase(encounter).role === 'saber', currentHero(encounter));
       }
     }
     if (e.button === 2) guard = true;
@@ -560,7 +561,7 @@ function hud(dt = 0) {
   const occupiedLabels = [];
   const reservedLabels = [
     ...document.querySelectorAll(
-      '.phase-order, .boss-bar, header > div, #kaiju-attack-readout, #interaction, #notice, .voice-subtitle, .sound-captions, .commando-health'
+      '.phase-order, .boss-bar, header > div, #kaiju-attack-readout, #interaction, #notice, #phase-transition, .voice-subtitle, .sound-captions, .commando-health'
     ),
   ]
     .filter((el) => !el.hidden && el.getBoundingClientRect().height > 0)
@@ -587,14 +588,14 @@ function hud(dt = 0) {
       !t.done &&
       (p.mechanic !== 'parry' || id === 'weak' || t.id === next?.id) &&
       (id !== 'weak' || vulnerable(s)) &&
-      (projected.visible || t.id === next?.id);
+      (id === next?.id || id === 'weak' || id === 'finale');
     el.hidden = !visible;
     el.classList.toggle('primary-objective', id === next?.id);
     el.classList.toggle('secondary-objective', id !== next?.id);
     if (visible) {
       const bearing = objectiveBearing(projected, { width: innerWidth, height: innerHeight });
       el.classList.toggle('edge-bearing', bearing.edge);
-      el.textContent = `${bearing.edge ? bearing.arrow + ' ' + (projected.behind ? 'BEHIND YOU' : 'OFFSCREEN') + ' · ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${id !== 'finale' && distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
+      el.textContent = `${bearing.edge ? bearing.arrow + ' ' + (projected.behind ? 'BEHIND' : '') + ' ' : ''}${id === 'weak' ? 'EXPOSED · ' : t.armed ? 'ARMED · ' : ''}${t.name} · ${Math.round(distance)}m${id !== 'finale' && distance < 3.5 && ['activate', 'gate', 'detonate', 'mine', 'winch', ...expansionInteractionMechanics].includes(p.mechanic) && !t.armed ? (stationReady(s, t) ? ' · HOLD F' : ' · WAIT FOR OPENING') : ''}`;
       if (id !== 'weak') {
         const ready = id === 'finale' || stationReady(s, t) || targetReady(s, t);
         const cue = readinessCue(ready);
@@ -747,7 +748,7 @@ function frame(now) {
       encounter.player.yaw = aim.angle;
       encounter.player.aimPoint = { x: aim.point.x, y: aim.point.y, z: aim.point.z };
       if (mouseDown && fireKaiju(encounter, aim.target, aim.angle, aim.point))
-        audio.shot(currentPhase(encounter).role === 'saber');
+        audio.shot(currentPhase(encounter).role === 'saber', currentHero(encounter));
     }
     syncHeroVoice();
     for (const m of voiceBrood)

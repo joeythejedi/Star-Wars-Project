@@ -1,7 +1,7 @@
 {
-  "signature": "6cf6234f97b479f5a85d85109fda581daeeb505d08f865bc8a5d6800ccd9147a",
+  "signature": "fbb4adecf693990bef3247cdef6b118ad94a5bbf313929c66d5e5c138aab6bcd",
   "speaker": "bokatan",
-  "duration": 85.17092,
+  "duration": 85.18042,
   "cues": {
     "arrival": [
       {
@@ -112,175 +112,175 @@
       },
       {
         "start": 27.4125,
-        "duration": 0.36896,
+        "duration": 0.36475,
         "text": "[pain grunt]"
       },
       {
-        "start": 28.00146,
-        "duration": 0.30354,
+        "start": 27.99725,
+        "duration": 0.30062,
         "text": "[strained exhale]"
       },
       {
-        "start": 28.525,
+        "start": 28.51788,
         "duration": 0.23304,
         "text": "[short gasp]"
       },
       {
-        "start": 28.97804,
-        "duration": 0.44862,
+        "start": 28.97092,
+        "duration": 0.45212,
         "text": "[low grunt]"
       },
       {
-        "start": 29.64667,
-        "duration": 0.5245,
+        "start": 29.64304,
+        "duration": 0.527,
         "text": "[pained cry]"
       },
       {
-        "start": 30.39117,
+        "start": 30.39004,
         "duration": 0.29129,
         "text": "[sharp exhale]"
       },
       {
-        "start": 30.90246,
-        "duration": 0.39958,
+        "start": 30.90133,
+        "duration": 0.4175,
         "text": "[strained grunt]"
       },
       {
-        "start": 31.52204,
-        "duration": 0.33087,
+        "start": 31.53883,
+        "duration": 0.32521,
         "text": "[breathy gasp]"
       },
       {
-        "start": 32.07292,
-        "duration": 0.501,
+        "start": 32.08404,
+        "duration": 0.49938,
         "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 32.79392,
+        "start": 32.80342,
         "duration": 1.275,
         "text": "Target down."
       },
       {
-        "start": 34.28892,
+        "start": 34.29842,
         "duration": 1.041,
         "text": "One less."
       },
       {
-        "start": 35.54992,
+        "start": 35.55942,
         "duration": 0.86742,
         "text": "Clear."
       },
       {
-        "start": 36.63733,
+        "start": 36.64683,
         "duration": 1.00496,
         "text": "Got you."
       },
       {
-        "start": 37.86229,
+        "start": 37.87179,
         "duration": 1.28354,
         "text": "That is settled."
       },
       {
-        "start": 39.36583,
+        "start": 39.37533,
         "duration": 1.131,
         "text": "Keep moving."
       },
       {
-        "start": 40.71683,
+        "start": 40.72633,
         "duration": 1.13813,
         "text": "Stay down."
       },
       {
-        "start": 42.07496,
+        "start": 42.08446,
         "duration": 1.21875,
         "text": "Next target."
       },
       {
-        "start": 43.51371,
+        "start": 43.52321,
         "duration": 1.32212,
         "text": "Threat removed."
       },
       {
-        "start": 45.05583,
+        "start": 45.06533,
         "duration": 1.07879,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 46.35462,
+        "start": 46.36413,
         "duration": 1.67813,
         "text": "Keep the rooftops clear."
       },
       {
-        "start": 48.25275,
+        "start": 48.26225,
         "duration": 1.74896,
         "text": "Watch the landing zone."
       },
       {
-        "start": 50.22171,
+        "start": 50.23121,
         "duration": 1.61279,
         "text": "We fight for our people."
       },
       {
-        "start": 52.0545,
+        "start": 52.064,
         "duration": 1.70908,
         "text": "Leave an escape route."
       },
       {
-        "start": 53.98358,
+        "start": 53.99308,
         "duration": 2.18679,
         "text": "Move before they pin us down."
       },
       {
-        "start": 56.39037,
+        "start": 56.39988,
         "duration": 2.63512,
         "text": "The jetpack gives us another route."
       },
       {
-        "start": 59.2455,
+        "start": 59.255,
         "duration": 2.95271,
         "text": "Those rooftops belong to our people."
       },
       {
-        "start": 62.41821,
+        "start": 62.42771,
         "duration": 2.01867,
         "text": "A Nite Owl keeps moving."
       },
       {
-        "start": 64.65687,
+        "start": 64.66638,
         "duration": 3.26912,
         "text": "Their sight lines end where we take flight."
       },
       {
-        "start": 68.146,
+        "start": 68.1555,
         "duration": 3.62113,
         "text": "The armour is a promise, not a disguise."
       },
       {
-        "start": 71.98713,
+        "start": 71.99662,
         "duration": 2.27179,
         "text": "We need that landing pad clear."
       },
       {
-        "start": 74.47892,
+        "start": 74.48842,
         "duration": 2.68733,
         "text": "Save a rocket for their heavy weapons."
       },
       {
-        "start": 77.38625,
+        "start": 77.39575,
         "duration": 2.20696,
         "text": "We hold the escape route together."
       },
       {
-        "start": 79.81321,
+        "start": 79.82271,
         "duration": 2.87108,
         "text": "Our people need more than another battle."
       },
       {
-        "start": 82.90429,
+        "start": 82.91379,
         "duration": 2.04663,
         "text": "Make every landing count."
       }
@@ -288,7 +288,7 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "command",

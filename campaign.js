@@ -1,3 +1,4 @@
+import { storyFieldChapters } from './story-field-content.js';
 import { storyTrailChapters } from './story-trails.js';
 import { cloneWarsHeroes, cloneWarsCharacters } from './clone-wars-roster.js';
 import { tarffulHero } from './tarfful-content.js';
@@ -284,6 +285,7 @@ export const heroes = [
 export const chapters = [
   ...mainStoryChapters,
   ...storyTrailChapters,
+  ...storyFieldChapters,
   ...grievousChapters,
   ...ploChapters,
   {

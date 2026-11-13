@@ -1,55 +1,55 @@
 {
-  "signature": "1b88e337c4512df4c7d4cf9213a0a30f6d84e048377f38cc4e67c5a8a3284eda",
+  "signature": "e96e3e22720e03c4192902fa914f3b0445bf143013f8cec999cb6bd9bee7fc1a",
   "speaker": "wildlife-frost-burrower",
-  "duration": 5.73875,
+  "duration": 6.22921,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.28637,
+        "duration": 0.34675,
         "text": "[Frost burrower: startled cry.]"
       },
       {
-        "start": 0.50638,
-        "duration": 0.31254,
+        "start": 0.56675,
+        "duration": 0.35975,
         "text": "[Frost burrower: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.03892,
-        "duration": 0.64371,
+        "start": 1.1465,
+        "duration": 0.64154,
         "text": "[Frost burrower: quiet contact call.]"
       },
       {
-        "start": 1.90263,
-        "duration": 0.5365,
+        "start": 2.00804,
+        "duration": 0.62071,
         "text": "[Frost burrower: answering call.]"
       },
       {
-        "start": 2.65912,
-        "duration": 0.51525,
+        "start": 2.84875,
+        "duration": 0.63738,
         "text": "[Frost burrower: low murmur.]"
       },
       {
-        "start": 3.39438,
-        "duration": 0.53671,
+        "start": 3.70613,
+        "duration": 0.50454,
         "text": "[Frost burrower: distant call.]"
       },
       {
-        "start": 4.15108,
-        "duration": 0.54587,
+        "start": 4.43067,
+        "duration": 0.64279,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 4.91696,
-        "duration": 0.60179,
+        "start": 5.29346,
+        "duration": 0.71575,
         "text": "[Distant answering call]"
       }
     ]
   },
   "performance": {
     "style": "world-v1",
-    "version": 1
+    "version": 2
   }
 }

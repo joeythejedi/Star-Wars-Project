@@ -1,119 +1,119 @@
 {
-  "signature": "f1dd5c9968b1c4f17f6542cad4cce2a8e0a909ee8827280e6cfeb06b0e3b2cd0",
+  "signature": "1d2f01e76e4de2c97df2d5823c5432d4a5d4b2aa34c94e8e60977248f766ee7a",
   "speaker": "enemy-droideka",
-  "duration": 46.46308,
+  "duration": 29.25287,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.66279,
-        "text": "Shield failure."
+        "duration": 0.2,
+        "text": "[Power short.]"
       },
       {
-        "start": 1.88279,
-        "duration": 1.72404,
-        "text": "Core damaged."
+        "start": 0.42,
+        "duration": 0.225,
+        "text": "[Metallic sputter.]"
       },
       {
-        "start": 3.82683,
-        "duration": 2.20854,
-        "text": "Stabilisers lost."
+        "start": 0.865,
+        "duration": 0.25,
+        "text": "[Vocoder break.]"
       },
       {
-        "start": 6.25537,
-        "duration": 1.95042,
-        "text": "Weapons offline."
+        "start": 1.335,
+        "duration": 0.275,
+        "text": "[Servo failure.]"
       },
       {
-        "start": 8.42579,
-        "duration": 1.82483,
-        "text": "Unit collapsing."
+        "start": 1.83,
+        "duration": 0.3,
+        "text": "[Power fades.]"
       },
       {
-        "start": 10.47063,
-        "duration": 1.6,
-        "text": "Power failure."
+        "start": 2.35,
+        "duration": 0.325,
+        "text": "[Static burst.]"
       },
       {
-        "start": 12.29063,
-        "duration": 2.03179,
-        "text": "Drive destroyed."
+        "start": 2.895,
+        "duration": 0.2,
+        "text": "[Broken circuit.]"
       },
       {
-        "start": 14.54242,
-        "duration": 2.38221,
-        "text": "Catastrophic damage."
+        "start": 3.315,
+        "duration": 0.225,
+        "text": "[Motor stalls.]"
       },
       {
-        "start": 17.14463,
-        "duration": 2.13254,
-        "text": "Shutdown sequence."
+        "start": 3.76,
+        "duration": 0.25,
+        "text": "[Short alarm.]"
       },
       {
-        "start": 19.49717,
-        "duration": 2.14267,
-        "text": "Unit terminated."
+        "start": 4.23,
+        "duration": 0.275,
+        "text": "[System dies.]"
       }
     ],
     "combat": [
       {
-        "start": 21.85983,
+        "start": 4.725,
         "duration": 2.01863,
         "text": "Deploying shields."
       },
       {
-        "start": 24.09846,
+        "start": 6.96363,
         "duration": 1.64962,
         "text": "Target locked."
       },
       {
-        "start": 25.96808,
+        "start": 8.83325,
         "duration": 1.35392,
         "text": "Suppressing."
       },
       {
-        "start": 27.542,
+        "start": 10.40717,
         "duration": 2.65196,
         "text": "Rolling into position."
       },
       {
-        "start": 30.41396,
+        "start": 13.27913,
         "duration": 2.8535,
         "text": "Hold firing solution."
       },
       {
-        "start": 33.48746,
+        "start": 16.35262,
         "duration": 2.12096,
         "text": "Enemy approaching."
       },
       {
-        "start": 35.82842,
+        "start": 18.69358,
         "duration": 1.78375,
         "text": "Weapons active."
       },
       {
-        "start": 37.83217,
+        "start": 20.69733,
         "duration": 2.02171,
         "text": "Maintain pressure."
       },
       {
-        "start": 40.07388,
+        "start": 22.93904,
         "duration": 1.87288,
         "text": "Block the corridor."
       },
       {
-        "start": 42.16675,
+        "start": 25.03192,
         "duration": 2.04654,
         "text": "Engage target."
       },
       {
-        "start": 44.43329,
-        "duration": 0.55433,
+        "start": 27.29846,
+        "duration": 0.50604,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 45.20763,
-        "duration": 1.03546,
+        "start": 28.0245,
+        "duration": 1.00838,
         "text": "[Distant answering call]"
       }
     ]

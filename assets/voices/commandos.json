@@ -1,7 +1,7 @@
 {
-  "signature": "413ef9727a06a81836b9b5bb90c303ff1f2a5daba4475b7bcee83d5755173201",
+  "signature": "a9bffafe9d05f83e5b162b293c0ae931623749933802c1de7bd0620133d517e7",
   "speaker": "commandos",
-  "duration": 96.11987,
+  "duration": 96.11617,
   "cues": {
     "arrival": [
       {
@@ -107,180 +107,180 @@
     "hurt": [
       {
         "start": 32.04283,
-        "duration": 0.28867,
+        "duration": 0.28608,
         "text": "[sharp gasp]"
       },
       {
-        "start": 32.5515,
-        "duration": 0.39179,
+        "start": 32.54892,
+        "duration": 0.383,
         "text": "[pain grunt]"
       },
       {
-        "start": 33.16329,
-        "duration": 0.31442,
+        "start": 33.15192,
+        "duration": 0.31762,
         "text": "[strained exhale]"
       },
       {
-        "start": 33.69771,
+        "start": 33.68954,
         "duration": 0.24746,
         "text": "[short gasp]"
       },
       {
-        "start": 34.16517,
-        "duration": 0.46704,
+        "start": 34.157,
+        "duration": 0.47804,
         "text": "[low grunt]"
       },
       {
-        "start": 34.85221,
-        "duration": 0.54471,
+        "start": 34.85504,
+        "duration": 0.54496,
         "text": "[pained cry]"
       },
       {
-        "start": 35.61692,
-        "duration": 0.30929,
+        "start": 35.62,
+        "duration": 0.30854,
         "text": "[sharp exhale]"
       },
       {
-        "start": 36.14621,
-        "duration": 0.41604,
+        "start": 36.14854,
+        "duration": 0.43712,
         "text": "[strained grunt]"
       },
       {
-        "start": 36.78225,
-        "duration": 0.34425,
+        "start": 36.80567,
+        "duration": 0.34392,
         "text": "[breathy gasp]"
       },
       {
-        "start": 37.3465,
-        "duration": 0.53608,
+        "start": 37.36958,
+        "duration": 0.50929,
         "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 38.10258,
+        "start": 38.09887,
         "duration": 1.29483,
         "text": "Target down."
       },
       {
-        "start": 39.61742,
+        "start": 39.61371,
         "duration": 1.05271,
         "text": "One less."
       },
       {
-        "start": 40.89012,
+        "start": 40.88642,
         "duration": 0.87738,
         "text": "Clear."
       },
       {
-        "start": 41.9875,
+        "start": 41.98379,
         "duration": 1.07483,
         "text": "Got you."
       },
       {
-        "start": 43.28233,
+        "start": 43.27862,
         "duration": 1.42892,
         "text": "That is settled."
       },
       {
-        "start": 44.93125,
+        "start": 44.92754,
         "duration": 1.26058,
         "text": "Keep moving."
       },
       {
-        "start": 46.41183,
+        "start": 46.40812,
         "duration": 1.22558,
         "text": "Stay down."
       },
       {
-        "start": 47.85742,
+        "start": 47.85371,
         "duration": 1.27412,
         "text": "Next target."
       },
       {
-        "start": 49.35154,
+        "start": 49.34783,
         "duration": 1.47342,
         "text": "Threat removed."
       },
       {
-        "start": 51.04496,
+        "start": 51.04125,
         "duration": 1.35742,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 52.62237,
+        "start": 52.61867,
         "duration": 2.18108,
         "text": "Fixer, check our flank."
       },
       {
-        "start": 55.02346,
+        "start": 55.01975,
         "duration": 2.70354,
         "text": "Scorch, save it for the enemy."
       },
       {
-        "start": 57.947,
+        "start": 57.94329,
         "duration": 2.69783,
         "text": "Sev, keep your eyes open."
       },
       {
-        "start": 60.86483,
+        "start": 60.86113,
         "duration": 2.05021,
         "text": "Stay together, Delta."
       },
       {
-        "start": 63.13504,
+        "start": 63.13133,
         "duration": 2.66562,
         "text": "Nobody gets left behind."
       },
       {
-        "start": 66.02067,
+        "start": 66.01696,
         "duration": 3.03371,
         "text": "Fixer, watch that control panel."
       },
       {
-        "start": 69.27438,
+        "start": 69.27067,
         "duration": 3.08942,
         "text": "Scorch, we need that doorway intact."
       },
       {
-        "start": 72.58379,
+        "start": 72.58008,
         "duration": 2.68833,
         "text": "Sev, take the far approach."
       },
       {
-        "start": 75.49213,
+        "start": 75.48842,
         "duration": 2.87875,
         "text": "Delta stays together through this."
       },
       {
-        "start": 78.59087,
+        "start": 78.58717,
         "duration": 2.01783,
         "text": "Boss has the lead."
       },
       {
-        "start": 80.82871,
+        "start": 80.825,
         "duration": 2.47754,
         "text": "One burst. All weapons."
       },
       {
-        "start": 83.52625,
+        "start": 83.52254,
         "duration": 3.26421,
         "text": "We recover our brothers before extraction."
       },
       {
-        "start": 87.01046,
+        "start": 87.00675,
         "duration": 2.72217,
         "text": "Keep those armour seals checked."
       },
       {
-        "start": 89.95262,
+        "start": 89.94892,
         "duration": 2.95096,
         "text": "Our next move needs all four of us."
       },
       {
-        "start": 93.12358,
+        "start": 93.11987,
         "duration": 2.77629,
         "text": "We were trained for worse than this."
       }
@@ -288,7 +288,7 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "command",

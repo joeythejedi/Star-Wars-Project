@@ -1,3 +1,4 @@
+import { arrangeStationPanel } from './station-layout.js';
 import { renderArenaSetup } from './arena-form.js';
 import { nextAdviserMission, missionAdvisers } from './mission-advisers.js';
 import { renderSpaceMenu } from './space-menu.js';
@@ -134,7 +135,10 @@ function open(title, label = 'FLEET SERVICES') {
   keys.clear();
   $('dialog-heading').textContent = title;
   $('dialog-label').textContent = label;
+  $('ship-dialog').querySelector('.station-action-dock')?.remove();
+  $('ship-dialog').classList.remove('station-dialog');
   $('dialog-content').replaceChildren();
+  queueMicrotask(() => arrangeStationPanel($('dialog-content')));
   if (!$('ship-dialog').open) $('ship-dialog').showModal();
   return $('dialog-content');
 }
@@ -319,7 +323,9 @@ function freeplay() {
     count = node('p', undefined, 'subtle');
   character.setAttribute('aria-label', 'Freeplay character');
   character.add(new Option('All characters', 'all'));
-  heroes.forEach((h) => character.add(new Option(h.name, h.id)));
+  [...heroes]
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .forEach((h) => character.add(new Option(h.name, h.id)));
   character.value = 'all';
   const type = node('select');
   type.setAttribute('aria-label', 'Mission type');

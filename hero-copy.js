@@ -42,7 +42,7 @@ const descriptions = {
   anakin: 'Pull enemies into lightsaber range.',
   rex: 'Throw an explosive grenade.',
   ahsoka: 'Leap through danger with an acrobatic burst.',
-  obiwan: 'Push enemies back. Watch for ledges.',
+  obiwan: 'Automatically block and return attacks from every direction for a short time.',
   maul: 'Throw your double-bladed lightsaber.',
   dooku: 'Blast enemies ahead with powerful lightning.',
   ventress: 'Lunge into a vicious close-range strike.',

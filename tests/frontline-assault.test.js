@@ -286,8 +286,8 @@ const paint = new Proxy(
   { get: (o, k) => o[k] || (() => {}) }
 );
 globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => paint }) };
-test('all three original fronts have physically clear carrier routes, owned field models, and restored legacy terminal collision', () => {
-  assert.equal(frontlineOperations.length, 3);
+test('all six fronts have physically clear carrier routes, owned field models, and restored legacy terminal collision', () => {
+  assert.equal(frontlineOperations.length, 6);
   for (const op of frontlineOperations) {
     const scene = new THREE.Scene(),
       layout = frontlineLayout(op.world),

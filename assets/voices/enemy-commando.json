@@ -1,119 +1,119 @@
 {
-  "signature": "7ca5dcf475d184320149980135abfb4994a5f6b5f484f35d19439d89a9879ea1",
+  "signature": "4e379c15598821f70fc63b7b4abd30b3707b038d4eab20b48f929db56631d04c",
   "speaker": "enemy-commando",
-  "duration": 42.01275,
+  "duration": 27.68163,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.6975,
-        "text": "Mission failure."
+        "duration": 0.2,
+        "text": "[Power short.]"
       },
       {
-        "start": 1.9175,
-        "duration": 1.92692,
-        "text": "Unit compromised."
+        "start": 0.42,
+        "duration": 0.225,
+        "text": "[Metallic sputter.]"
       },
       {
-        "start": 4.06442,
-        "duration": 1.70683,
-        "text": "Critical breach."
+        "start": 0.865,
+        "duration": 0.25,
+        "text": "[Vocoder break.]"
       },
       {
-        "start": 5.99125,
-        "duration": 1.94983,
-        "text": "System terminated."
+        "start": 1.335,
+        "duration": 0.275,
+        "text": "[Servo failure.]"
       },
       {
-        "start": 8.16108,
-        "duration": 1.88104,
-        "text": "Losing control."
+        "start": 1.83,
+        "duration": 0.3,
+        "text": "[Power fades.]"
       },
       {
-        "start": 10.26212,
-        "duration": 1.81071,
-        "text": "Damage critical."
+        "start": 2.35,
+        "duration": 0.325,
+        "text": "[Static burst.]"
       },
       {
-        "start": 12.29283,
-        "duration": 1.44371,
-        "text": "Core failure."
+        "start": 2.895,
+        "duration": 0.2,
+        "text": "[Broken circuit.]"
       },
       {
-        "start": 13.95654,
-        "duration": 1.29608,
-        "text": "Shutdown."
+        "start": 3.315,
+        "duration": 0.225,
+        "text": "[Motor stalls.]"
       },
       {
-        "start": 15.47263,
-        "duration": 1.46383,
-        "text": "Unit lost."
+        "start": 3.76,
+        "duration": 0.25,
+        "text": "[Short alarm.]"
       },
       {
-        "start": 17.15646,
-        "duration": 1.65162,
-        "text": "Signal fading."
+        "start": 4.23,
+        "duration": 0.275,
+        "text": "[System dies.]"
       }
     ],
     "combat": [
       {
-        "start": 19.02808,
+        "start": 4.725,
         "duration": 1.73121,
         "text": "Flanking target."
       },
       {
-        "start": 20.97929,
+        "start": 6.67621,
         "duration": 1.92692,
         "text": "Maintain stealth."
       },
       {
-        "start": 23.12621,
+        "start": 8.82312,
         "duration": 1.94983,
         "text": "Close with the enemy."
       },
       {
-        "start": 25.29604,
+        "start": 10.99296,
         "duration": 1.94983,
         "text": "Target isolated."
       },
       {
-        "start": 27.46588,
+        "start": 13.16279,
         "duration": 1.86742,
         "text": "Execute attack."
       },
       {
-        "start": 29.55329,
+        "start": 15.25021,
         "duration": 1.75412,
         "text": "Change approach."
       },
       {
-        "start": 31.52742,
+        "start": 17.22433,
         "duration": 1.78496,
         "text": "Track the hostile."
       },
       {
-        "start": 33.53238,
+        "start": 19.22929,
         "duration": 1.87954,
         "text": "Protect the asset."
       },
       {
-        "start": 35.63192,
+        "start": 21.32883,
         "duration": 1.99571,
         "text": "Advance silently."
       },
       {
-        "start": 37.84763,
+        "start": 23.54454,
         "duration": 2.06454,
         "text": "Attack window open."
       },
       {
-        "start": 40.13217,
-        "duration": 0.828,
+        "start": 25.82908,
+        "duration": 0.60588,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 41.18017,
-        "duration": 0.61258,
+        "start": 26.65496,
+        "duration": 0.80667,
         "text": "[Distant answering call]"
       }
     ]

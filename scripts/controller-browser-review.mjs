@@ -184,6 +184,9 @@ try {
   assert.equal(await evaluate(`document.getElementById('frontline-difficulty').value`), 'hard');
   await button(14);
   assert.equal(await evaluate(`document.getElementById('frontline-difficulty').value`), 'medium');
+  await button(1);
+  await click('#ship-help');
+  await evaluate(`controllerShip.tick();stepPad();true`);
   await evaluate(
     `document.querySelector('.controller-settings').open=true;document.getElementById('controller-deadzone').focus();true`
   );

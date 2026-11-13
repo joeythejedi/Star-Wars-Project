@@ -1,81 +1,85 @@
 {
-  "signature": "8de5c63f3afa4d6f00fc43f0ab92c40259cd81bf6a9625fd85b0f1bd69487fa9",
+  "signature": "185591c93ecb3b97f6af70ad8ad08859dbdc9636d90ea0eeae0454d30270066b",
   "speaker": "civilian-kaminoan",
-  "duration": 29.94233,
+  "duration": 33.81058,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.03917,
+        "duration": 0.35,
         "text": "[Gasp.]"
       },
       {
-        "start": 1.25917,
-        "duration": 0.92717,
+        "start": 0.57,
+        "duration": 0.47496,
         "text": "[Startled cry.]"
       }
     ],
     "combat": [
       {
-        "start": 2.40633,
-        "duration": 2.09067,
+        "start": 1.26496,
+        "duration": 2.48817,
         "text": "The research must be protected."
       },
       {
-        "start": 4.717,
-        "duration": 2.176,
+        "start": 3.97313,
+        "duration": 2.60975,
         "text": "Please keep clear of the equipment."
       },
       {
-        "start": 7.113,
-        "duration": 2.176,
+        "start": 6.80288,
+        "duration": 2.66737,
         "text": "The corridors should remain secure."
       },
       {
-        "start": 9.509,
-        "duration": 2.304,
+        "start": 9.69025,
+        "duration": 2.73404,
         "text": "Return to the sheltered laboratories."
       },
       {
-        "start": 12.033,
-        "duration": 2.26133,
+        "start": 12.64429,
+        "duration": 2.79792,
         "text": "This disturbance is unacceptable."
       },
       {
-        "start": 14.51433,
-        "duration": 2.112,
+        "start": 15.66221,
+        "duration": 2.49863,
         "text": "I must check the medical station."
       },
       {
-        "start": 16.84633,
-        "duration": 2.09067,
+        "start": 18.38083,
+        "duration": 2.52225,
         "text": "The facility requires calm."
       },
       {
-        "start": 19.157,
-        "duration": 2.496,
+        "start": 21.12308,
+        "duration": 2.82292,
         "text": "Stay away from the exposed platforms."
       },
       {
-        "start": 21.873,
-        "duration": 1.62133,
+        "start": 24.166,
+        "duration": 2.14446,
         "text": "We should move indoors."
       },
       {
-        "start": 23.71433,
-        "duration": 1.94133,
+        "start": 26.53046,
+        "duration": 2.32083,
         "text": "Is everyone accounted for?"
       },
       {
-        "start": 25.87567,
-        "duration": 1.856,
+        "start": 29.07129,
+        "duration": 2.18892,
         "text": "Keep away from the fighting."
       },
       {
-        "start": 27.95167,
-        "duration": 1.77067,
+        "start": 31.48021,
+        "duration": 2.11037,
         "text": "The far path is clear."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
   }
 }

@@ -1,94 +1,94 @@
 {
-  "signature": "f1cccb1b561eb3e80be3fdd776e8125e6d036dee82f5b10b05f01582966bc962",
+  "signature": "9d8bb8d3f151c391190ddedc8ecd0c286e022af348024b61dfd18f7ebef621af",
   "speaker": "enemy-creature",
-  "duration": 17.02117,
+  "duration": 19.516,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.76958,
+        "duration": 0.76583,
         "text": "[Dying growl.]"
       },
       {
-        "start": 0.98958,
-        "duration": 1.01608,
+        "start": 0.98583,
+        "duration": 0.98283,
         "text": "[Broken snarl.]"
       },
       {
-        "start": 2.22567,
-        "duration": 0.57567,
+        "start": 2.18867,
+        "duration": 0.99608,
         "text": "[Final hiss.]"
       },
       {
-        "start": 3.02133,
-        "duration": 0.56167,
+        "start": 3.40475,
+        "duration": 0.73367,
         "text": "[Pained howl.]"
       },
       {
-        "start": 3.803,
-        "duration": 0.95571,
+        "start": 4.35842,
+        "duration": 0.9875,
         "text": "[Ragged cry.]"
       },
       {
-        "start": 4.97871,
-        "duration": 0.5015,
+        "start": 5.56592,
+        "duration": 1.13025,
         "text": "[Weak rumble.]"
       },
       {
-        "start": 5.70021,
-        "duration": 0.78596,
+        "start": 6.91617,
+        "duration": 0.92537,
         "text": "[Short yelp.]"
       },
       {
-        "start": 6.70617,
-        "duration": 0.49004,
+        "start": 8.06154,
+        "duration": 0.91692,
         "text": "[Fading call.]"
       },
       {
-        "start": 7.41621,
-        "duration": 0.93263,
+        "start": 9.19846,
+        "duration": 0.67842,
         "text": "[Strained grunt.]"
       },
       {
-        "start": 8.56883,
-        "duration": 0.52787,
+        "start": 10.09688,
+        "duration": 1.19858,
         "text": "[Last exhale.]"
       }
     ],
     "combat": [
       {
-        "start": 9.31671,
-        "duration": 1.04125,
+        "start": 11.51546,
+        "duration": 0.95596,
         "text": "[Threatening growl.]"
       },
       {
-        "start": 10.57796,
-        "duration": 0.88825,
+        "start": 12.69142,
+        "duration": 0.77367,
         "text": "[Warning snarl.]"
       },
       {
-        "start": 11.68621,
-        "duration": 0.87629,
+        "start": 13.68508,
+        "duration": 0.75371,
         "text": "[Territorial call.]"
       },
       {
-        "start": 12.7825,
-        "duration": 0.74438,
+        "start": 14.65879,
+        "duration": 1.17833,
         "text": "[Agitated hiss.]"
       },
       {
-        "start": 13.74687,
-        "duration": 0.98429,
+        "start": 16.05712,
+        "duration": 1.18308,
         "text": "[Challenge roar.]"
       },
       {
-        "start": 14.95117,
-        "duration": 1.01937,
+        "start": 17.46021,
+        "duration": 0.46571,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 16.19054,
-        "duration": 0.61062,
+        "start": 18.14592,
+        "duration": 1.15008,
         "text": "[Distant answering call]"
       }
     ]

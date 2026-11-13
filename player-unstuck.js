@@ -7,11 +7,12 @@ export function createStillnessTracker() {
       anchor = { x: p.x, z: p.z };
       seconds = 0;
     },
-    update(p, dt) {
+    update(p, dt, attemptingMovement = true) {
       if (!anchor || Math.hypot(p.x - anchor.x, p.z - anchor.z) > 0.35) {
         anchor = { x: p.x, z: p.z };
         seconds = 0;
-      } else seconds += dt;
+      } else if (attemptingMovement) seconds += dt;
+      else seconds = 0;
       return seconds >= 10;
     },
   };

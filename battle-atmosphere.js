@@ -4,6 +4,16 @@ import { THREE, box, material } from './frontlines-primitives.js';
 export function createBattleAtmosphere(scene, planet) {
   const root = new THREE.Group();
   scene.add(root);
+  if (
+    [
+      'naboo-otoh-gunga',
+      'gunga-bubble-front',
+      'ilum-jedi-sanctuary',
+      'ilum-sanctuary-front',
+      'coruscant-chancellor-office',
+    ].includes(planet)
+  )
+    root.visible = false;
   const traffic = [],
     bolts = [];
   const hull = material('#667685', { metalness: 0.6, roughness: 0.42 });

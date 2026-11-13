@@ -1,3 +1,4 @@
+import { tacticalLineAllowed } from './voice-tactical-context.js';
 import { voiceContent } from './voice-content.js';
 export function enemyVoice(enemy) {
   if (voiceContent[enemy.duelHero]) return enemy.duelHero;
@@ -92,6 +93,7 @@ export function createSceneVoices(voices, random = Math.random) {
             position: enemy.root.position,
             chance: 0.7,
             gain: 0.45,
+            lineAllowed: (text) => tacticalLineAllowed(text, enemy, player),
           });
         }
       }

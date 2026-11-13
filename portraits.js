@@ -1,3 +1,4 @@
+import { paintedPortraits } from './portrait-collection.js';
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
   wrecker: 'png',
@@ -48,11 +49,16 @@ const sourcedPortraits = {
   plagueis: 'png',
 };
 export function portraitFor(id) {
+  if (paintedPortraits.has(id) || id === 'bokatan') return `assets/portraits/repainted/${id}.webp`;
+  if (['savage', 'rex', 'ahsoka'].includes(id))
+    return `assets/portraits/repainted/${id}-framed.svg`;
   return Object.hasOwn(sourcedPortraits, id)
     ? `assets/portraits/${id}.${sourcedPortraits[id]}`
     : `assets/${id}.svg`;
 }
 export function portraitAlt(id, name) {
+  if (id === 'bokatan') return `Original rendered helmet portrait of ${name}`;
+  if (paintedPortraits.has(id)) return `Original generated game portrait of ${name}`;
   if (['fives', 'hunter', 'barriss', 'tech', 'wrecker'].includes(id))
     return `Original illustrated portrait of ${name}`;
   if (

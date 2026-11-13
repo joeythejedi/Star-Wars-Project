@@ -1,7 +1,7 @@
 {
-  "signature": "917f9da891e29cbc7fc9ddca896f89be099c9b63e48a0f3b9eb5cd8da121eb92",
+  "signature": "54dfa222a59e6a9a7f11b1757051ee5543afe39ea118bde7d1b61a631bf0c0ad",
   "speaker": "bossk",
-  "duration": 86.73096,
+  "duration": 86.78096,
   "cues": {
     "arrival": [
       {
@@ -241,54 +241,54 @@
       },
       {
         "start": 80.48079,
-        "duration": 0.46342,
+        "duration": 0.46267,
         "text": "[pain grunt]"
       },
       {
-        "start": 81.16421,
-        "duration": 0.37658,
+        "start": 81.16346,
+        "duration": 0.38525,
         "text": "[strained exhale]"
       },
       {
-        "start": 81.76079,
+        "start": 81.76871,
         "duration": 0.29271,
         "text": "[short gasp]"
       },
       {
-        "start": 82.2735,
-        "duration": 0.56283,
+        "start": 82.28142,
+        "duration": 0.584,
         "text": "[low grunt]"
       },
       {
-        "start": 83.05633,
-        "duration": 0.64758,
+        "start": 83.08542,
+        "duration": 0.67246,
         "text": "[pained cry]"
       },
       {
-        "start": 83.92392,
+        "start": 83.97787,
         "duration": 0.36588,
         "text": "[sharp exhale]"
       },
       {
-        "start": 84.50979,
-        "duration": 0.52442,
+        "start": 84.56375,
+        "duration": 0.51425,
         "text": "[strained grunt]"
       },
       {
-        "start": 85.25421,
-        "duration": 0.40258,
+        "start": 85.298,
+        "duration": 0.41229,
         "text": "[breathy gasp]"
       },
       {
-        "start": 85.87679,
-        "duration": 0.63417,
+        "start": 85.93029,
+        "duration": 0.63067,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "dry",

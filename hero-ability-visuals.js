@@ -184,6 +184,46 @@ export function createHeroAbilityVisuals(scene) {
         burst = Math.min(1, time * 5);
       const radius = Math.min(visual.radius || spec.radius || 4, 18),
         kind = spec.kind;
+      if (kind === 'ricochet') {
+        root.position.set(visual.origin.x, visual.origin.y || 0, visual.origin.z);
+        root.rotation.y = 0;
+        for (const m of [...particles, ...rings, prop, dome, core, bolts, ...recoveryIcons])
+          m.visible = false;
+        const points = [
+          { x: visual.origin.x, y: (visual.origin.y || 0) + 1.35, z: visual.origin.z },
+          ...(visual.shotTargets || []),
+        ];
+        const age = visual.shotElapsed ?? time;
+        let travelled = age * 150,
+          previous = points[0];
+        shotBeam.visible = false;
+        for (const next of points.slice(1)) {
+          const length = Math.hypot(next.x - previous.x, next.y - previous.y, next.z - previous.z);
+          if (travelled <= length + 5) {
+            const head = Math.min(1, travelled / Math.max(0.01, length));
+            const tail = Math.max(0, (travelled - 5) / Math.max(0.01, length));
+            for (const [i, t] of [tail, head].entries())
+              shotPositions.set(
+                [
+                  previous.x + (next.x - previous.x) * t - visual.origin.x,
+                  previous.y + (next.y - previous.y) * t - (visual.origin.y || 0),
+                  previous.z + (next.z - previous.z) * t - visual.origin.z,
+                ],
+                i * 3
+              );
+            shotBeam.visible = true;
+            break;
+          }
+          travelled -= length;
+          previous = next;
+        }
+        shotBeam.material.color.set('#b9f5ce');
+        shotBeam.material.opacity = 1;
+        shotGeometry.setDrawRange(0, 2);
+        shotGeometry.attributes.position.needsUpdate = true;
+        shotGeometry.computeBoundingSphere();
+        return;
+      }
       // Hunter's hand-held blade and contact sparks carry this physical action.
       if (kind === 'triage') {
         const recipient = visual.target || visual.origin;

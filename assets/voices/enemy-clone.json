@@ -1,7 +1,7 @@
 {
-  "signature": "793484ffd2629ead1ef95d57a9dfdec0241799fb380769393328f95b90072f74",
+  "signature": "f5de418465972b084c02bd3c1a2d03a8df7ce6146d20294fbf9481d875359edd",
   "speaker": "enemy-clone",
-  "duration": 98.523,
+  "duration": 98.23713,
   "cues": {
     "combat": [
       {
@@ -256,63 +256,63 @@
       },
       {
         "start": 83.62587,
-        "duration": 0.96558,
+        "duration": 0.61683,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 84.81146,
-        "duration": 0.81633,
+        "start": 84.46271,
+        "duration": 0.87921,
         "text": "[Distant answering call]"
       }
     ],
     "death": [
       {
-        "start": 85.84779,
+        "start": 85.56192,
         "duration": 0.336,
         "text": "[sharp gasp]"
       },
       {
-        "start": 86.40379,
+        "start": 86.11792,
         "duration": 0.45596,
         "text": "[pain grunt]"
       },
       {
-        "start": 87.07975,
+        "start": 86.79387,
         "duration": 1.19329,
         "text": "I am hit!"
       },
       {
-        "start": 88.49304,
+        "start": 88.20717,
         "duration": 1.17333,
         "text": "Man down!"
       },
       {
-        "start": 89.88638,
+        "start": 89.6005,
         "duration": 1.25729,
         "text": "Need a medic!"
       },
       {
-        "start": 91.36367,
+        "start": 91.07779,
         "duration": 1.408,
         "text": "Armour breached!"
       },
       {
-        "start": 92.99167,
+        "start": 92.70579,
         "duration": 1.23467,
         "text": "Going down!"
       },
       {
-        "start": 94.44633,
+        "start": 94.16046,
         "duration": 1.26867,
         "text": "Cannot hold!"
       },
       {
-        "start": 95.935,
+        "start": 95.64912,
         "duration": 1.30133,
         "text": "Tell the squad!"
       },
       {
-        "start": 97.45633,
+        "start": 97.17046,
         "duration": 0.84667,
         "text": "Ah!"
       }
@@ -320,6 +320,6 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   }
 }

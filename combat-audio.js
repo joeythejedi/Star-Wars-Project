@@ -1,3 +1,4 @@
+import { weaponSoundProfile } from './weapon-sound-profile.js';
 import { publishSoundCaption } from './sound-captions.js';
 import { setAudioListener, createSpatialSource } from './spatial-audio.js';
 import { readCombatSoundSettings, observeCombatSoundSettings } from './combat-sound-settings.js';
@@ -114,8 +115,13 @@ export class CombatAudio {
         tone('triangle', 660, 990, 0.4, 0.012);
       } else if (type === 'blaster' || type === 'enemy-shot') {
         const volume = type === 'enemy-shot' ? 0.5 : 1;
-        tone('sawtooth', 1250, 110, 0.09, 0.018 * volume);
-        tone('sine', 220, 60, 0.1, 0.025 * volume);
+        const p = weaponSoundProfile(this.weapon, type === 'enemy-shot');
+        tone(p.wave, p.start, p.end, p.duration, 0.018 * volume);
+        tone('sine', p.body, 50, p.duration + 0.04, 0.025 * volume);
+        noise(p.duration * 0.6, p.noise, 0.007 * volume);
+      } else if (type === 'tendril') {
+        noise(0.16, 850, 0.032);
+        tone('sine', 180, 55, 0.2, 0.02);
       } else if (type === 'saber') {
         tone('triangle', 165, 65, 0.18, 0.035);
         noise(0.11, 1700, 0.025);

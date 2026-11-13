@@ -1,5 +1,7 @@
 export function missionLineAllowed(profile, index, context = 'calm') {
   if (context === 'danger') return false;
+  const tag = profile?.missionContexts?.[index];
+  if (tag && tag !== 'any' && tag !== context) return false;
   const text = profile?.lines?.mission?.[index] || '';
   // Character reflections remain available; calm-only travel filler should not interrupt combat.
   if (

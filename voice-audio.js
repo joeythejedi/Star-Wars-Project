@@ -10,7 +10,7 @@ export function voiceManifestURL(speaker, profile = voiceContent[speaker]) {
   let hash = 2166136261;
   for (const character of JSON.stringify(profile || null))
     hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
-  return `assets/voices/${encodeURIComponent(speaker)}.json?v=delivery4-${(hash >>> 0).toString(16)}`;
+  return `assets/voices/${encodeURIComponent(speaker)}.json?v=delivery5-${(hash >>> 0).toString(16)}`;
 }
 export function createVoiceAudio({
   hero,
@@ -20,7 +20,8 @@ export function createVoiceAudio({
   let settings = { volume: 0.65, subtitles: true, incidental: true, soundCaptions: true },
     disposed = false,
     unlocked = false,
-    paused = false;
+    paused = false,
+    voiceHero = hero;
   try {
     Object.assign(settings, JSON.parse(localStorage.getItem(storageKey) || '{}'));
   } catch {}
@@ -99,7 +100,7 @@ export function createVoiceAudio({
     if (!subtitle.hidden) {
       const reserved = [
         ...document.querySelectorAll(
-          '.telemetry, #team, #weapon-readout, #interaction, #interaction-timer'
+          '.telemetry, #team, #weapon-readout, #interaction, #interaction-timer, #local-vitals, #partner-vitals, .flight-health, .flight-hints, #revive-info'
         ),
       ]
         .filter((el) => !el.hidden && el.getBoundingClientRect().height > 0)
@@ -257,6 +258,7 @@ export function createVoiceAudio({
     },
     damage: director.damage,
     reset(speaker) {
+      voiceHero = speaker;
       director.reset(speaker);
       load(speaker).catch(() => {});
     },
@@ -269,7 +271,7 @@ export function createVoiceAudio({
         subtitle.hidden = true;
       }
       if (running && paused) {
-        paused = false;
+        ((paused = false), (voiceHero = hero));
         if (current) {
           subtitle.hidden = settings.subtitles === false;
           if (current.cue && !current.mediaDone && unlocked && settings.volume)
@@ -286,6 +288,7 @@ export function createVoiceAudio({
           incidental: settings.incidental !== false,
         });
       sound.update(dt, {
+        musicHero: voiceHero,
         ...options,
         active: options.soundActive ?? running,
         speaking: !!current?.cue && !current.mediaDone && !audio.paused && settings.volume > 0,

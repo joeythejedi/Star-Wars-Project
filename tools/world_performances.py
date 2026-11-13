@@ -1,9 +1,17 @@
 """Original species calls: formants, breath, chirps and clicks; no sampled animals or actors."""
 import numpy as np
 from alien_performances import voice_syllable, filtered_noise, envelope
-VERSION = 1
+VERSION = 2
 # Pitch, formants, breath, syllable duration, call count. Each habitat has its own contour.
 PROFILES = {
+ 'gungan': (145,(480,1000,2400),.24,.2,4),
+ 'duros': (120,(360,1300,2800),.18,.24,3),
+ 'moncal': (105,(330,900,2100),.28,.28,3),
+ 'quarren': (82,(270,650,1800),.52,.22,4),
+ 'neimoidian': (190,(520,1600,2900),.12,.31,3),
+ 'pauan': (76,(300,800,1700),.2,.4,2),
+ 'lurmen': (690,(1050,2100,3700),.06,.12,5),
+ 'sullustan': (250,(650,1750,3300),.12,.16,4),
  'blurrg': (72,(290,650,1700),.4,.32,3),
  'peko': (980,(1400,2600,4100),.03,.13,4),
  'varactyl': (510,(750,1800,3300),.12,.23,3),

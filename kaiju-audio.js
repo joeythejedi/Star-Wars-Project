@@ -1,3 +1,5 @@
+import { kaijuAudioProfile } from './kaiju-audio-profile.js';
+import { weaponSoundProfile } from './weapon-sound-profile.js';
 import { publishSoundCaption } from './sound-captions.js';
 import { setAudioListener, createSpatialSource } from './spatial-audio.js';
 import {
@@ -9,7 +11,10 @@ import {
 export function createKaijuAudio() {
   let listener,
     disposed = false,
-    generation = 0;
+    generation = 0,
+    vocalSequence = 0,
+    bodyScale = 1,
+    timbre = kaijuAudioProfile();
   const raw = new Map(),
     decoded = new Map();
   function preload(id) {
@@ -117,17 +122,33 @@ export function createKaijuAudio() {
   }
   return {
     prepare(id, actions = []) {
+      timbre = kaijuAudioProfile(id);
+      bodyScale = ['gorog', 'krayt', 'zillo', 'summa', 'mythosaur', 'exogorth'].includes(id)
+        ? 1.55
+        : ['nexu', 'mynock', 'krykna', 'oggdo'].includes(id)
+          ? 0.75
+          : 1;
       if (!unlocked || !settings.enabled) return;
-      preload('kaiju-' + id);
+      for (const suffix of ['', '-challenge', '-pain', '-defeat']) preload('kaiju-' + id + suffix);
       for (const action of actions)
         for (const stage of ['windup', 'impact']) preload(`kaiju-${action}-${stage}`);
     },
     caption: publishSoundCaption,
-    creature(id, position, { gain = 0.7, rate = 1 } = {}) {
-      recording('kaiju-' + id, position, gain, rate);
+    creature(id, position, { gain = 0.7, rate = 1, event = 'call' } = {}) {
+      const suffix =
+        rate < 0.75
+          ? '-defeat'
+          : event === 'pain'
+            ? '-pain'
+            : ['', '-challenge'][vocalSequence++ % 2];
+      recording('kaiju-' + id + suffix, position, gain, rate < 0.75 ? 1 : rate);
     },
     attack(action, stage, position) {
-      recording(`kaiju-${action}-${stage}`, position, stage === 'impact' ? 0.65 : 0.35);
+      recording(`kaiju-${action}-${stage}`, position, stage === 'impact' ? 0.56 : 0.3, timbre.rate);
+      if (stage === 'impact') {
+        tone(timbre.body, timbre.tail, bodyScale > 1 ? 0.035 : 0.018, 0.5, timbre.wave, position);
+        tone(timbre.body * timbre.overtone, timbre.tail * 0.6, 0.009, 0.6, 'sine', position);
+      } else tone(timbre.body * 2, 0.28, 0.012, timbre.overtone, timbre.wave, position);
     },
     setListener(position, forward) {
       listener = { position, forward };
@@ -165,8 +186,13 @@ export function createKaijuAudio() {
     impact() {
       tone(100, 0.2, 0.06, 0.22, 'triangle');
     },
-    shot(saber) {
-      tone(saber ? 180 : 650, 0.1, 0.035, saber ? 2 : 0.3, 'sawtooth');
+    shot(saber, hero) {
+      if (saber) tone(hero === 'durge' ? 95 : 180, 0.13, 0.035, 2, 'sawtooth');
+      else {
+        const p = weaponSoundProfile(hero);
+        tone(p.start, p.duration, 0.035, p.end / p.start, p.wave);
+        tone(p.body, p.duration * 1.4, 0.018, 0.55, 'triangle');
+      }
     },
     lightning(position) {
       tone(260, 0.15, 0.035, 2.8, 'sawtooth', position);

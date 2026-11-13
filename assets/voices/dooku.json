@@ -1,7 +1,7 @@
 {
-  "signature": "8e09cd98a22c2da04d9a33e119c64037924e96846003642e1c3d4f4e31983803",
+  "signature": "17b38182b91a616bde0c6179781f07f2b7448ad7ec0f19eb9013578d0b285a97",
   "speaker": "dooku",
-  "duration": 109.46942,
+  "duration": 109.47371,
   "cues": {
     "arrival": [
       {
@@ -241,54 +241,54 @@
       },
       {
         "start": 103.94112,
-        "duration": 0.37608,
+        "duration": 0.38296,
         "text": "[pain grunt]"
       },
       {
-        "start": 104.53721,
-        "duration": 0.29975,
+        "start": 104.54408,
+        "duration": 0.30833,
         "text": "[strained exhale]"
       },
       {
-        "start": 105.05696,
+        "start": 105.07242,
         "duration": 0.25,
         "text": "[short gasp]"
       },
       {
-        "start": 105.52696,
-        "duration": 0.46717,
+        "start": 105.54242,
+        "duration": 0.47908,
         "text": "[low grunt]"
       },
       {
-        "start": 106.21412,
-        "duration": 0.55283,
+        "start": 106.2415,
+        "duration": 0.53433,
         "text": "[pained cry]"
       },
       {
-        "start": 106.98696,
-        "duration": 0.308,
+        "start": 106.99583,
+        "duration": 0.3125,
         "text": "[sharp exhale]"
       },
       {
-        "start": 107.51496,
-        "duration": 0.4285,
+        "start": 107.52833,
+        "duration": 0.41608,
         "text": "[strained grunt]"
       },
       {
-        "start": 108.16346,
-        "duration": 0.34567,
+        "start": 108.16442,
+        "duration": 0.33821,
         "text": "[breathy gasp]"
       },
       {
-        "start": 108.72912,
-        "duration": 0.52029,
+        "start": 108.72262,
+        "duration": 0.53108,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "measured",

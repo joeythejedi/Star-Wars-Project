@@ -39,7 +39,7 @@ export function createWorldFoley() {
   };
   globalThis.document?.addEventListener?.('visibilitychange', visibility);
   return {
-    update(dt, { position, biome, grounded = true, active = true, hero } = {}) {
+    update(dt, { position, biome, grounded = true, active = true, hero, surface } = {}) {
       const delta =
         previous && position ? Math.hypot(position.x - previous.x, position.z - previous.z) : 0;
       previous = position ? { x: position.x, z: position.z } : null;
@@ -53,8 +53,9 @@ export function createWorldFoley() {
         const v = JSON.parse(localStorage.getItem('outer-rim-sound-settings-v1') || '{}').effects;
         if (Number.isFinite(v)) effects = Math.max(0, Math.min(1, v));
       } catch {}
-      const profile = environmentAudioProfile(biome),
+      const profile = { ...environmentAudioProfile(biome) },
         src = `assets/audio/ambient-${profile.bed}.mp3`;
+      if (['metal', 'stone', 'sand', 'soft'].includes(surface)) profile.step = surface;
       if (!bed.src.endsWith(src)) {
         bed.pause();
         bed.src = src;

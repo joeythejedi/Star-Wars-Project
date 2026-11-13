@@ -75,21 +75,21 @@ test('Kaiju effects require a gesture, obey shared mute/volume and suspend on pa
     assert.equal(oscillators, 0);
     a.unlock();
     a.shot(false);
-    assert.equal(oscillators, 1);
+    assert.equal(oscillators, 2);
     saveCombatSoundSettings({ volume: 0.2 });
     assert.equal(ctx.gains[0].gain.value, 0.2);
     saveCombatSoundSettings({ enabled: false });
     a.shot(false);
-    assert.equal(oscillators, 1);
+    assert.equal(oscillators, 2);
     assert.equal(ctx.gains[0].gain.value, 0);
     saveCombatSoundSettings({ enabled: true });
     a.setActive(false);
     a.shot(false);
-    assert.equal(oscillators, 1);
+    assert.equal(oscillators, 2);
     assert.equal(ctx.state, 'suspended');
     a.setActive(true);
     a.shot(false);
-    assert.equal(oscillators, 2);
+    assert.equal(oscillators, 4);
     a.dispose();
     assert(closed);
   } finally {

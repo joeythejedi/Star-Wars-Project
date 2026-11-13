@@ -54,7 +54,10 @@ def render(ident, event, index, rng, sr, speech):
     if ident == 'embo':
         # Actual syllable articulation; subtitles translate the intent, not these sounds.
         phrase = phrase_for(event, index)
-        if pain: phrase = ['Hah.', 'Uhh.', 'Ahh.', 'Huh.'][index % 4]
+        if pain:
+            import vocal_performances
+            raw=speech(vocal_performances.seed_text(index),'am_onyx')
+            return vocal_performances.render(raw,index,sr,rng,event=='death')
         elif event == 'attack': phrase = ['Koh!', 'Sha vah!', 'Thah!'][index % 3]
         raw = np.asarray(speech(phrase, 'am_onyx'), dtype=np.float64)
         active = np.flatnonzero(np.abs(raw) > .004)

@@ -1,3 +1,4 @@
+import { storyFieldEntries } from './story-field-content.js';
 import { storyTrailEntries } from './story-trails.js';
 import { lightHeroes, sideFor } from './hero-factions.js';
 export { lightHeroes, sideFor };
@@ -214,6 +215,8 @@ fleetStory.push(...cloneWarsFleet('light'));
 darkFleetStory.push(...cloneWarsFleet('dark'));
 fleetStory.push(...storyTrailEntries('light'));
 darkFleetStory.push(...storyTrailEntries('dark'));
+fleetStory.push(...storyFieldEntries('light'));
+darkFleetStory.push(...storyFieldEntries('dark'));
 export const fleetStories = { light: fleetStory, dark: darkFleetStory };
 function advancePastCompleted(story, side) {
   while (

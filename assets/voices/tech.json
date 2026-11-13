@@ -1,7 +1,7 @@
 {
-  "signature": "ec44a8693702f6167422ad8058cd31992f92793eb5f8cc67dd3832cb9be38b33",
+  "signature": "8adaee2a39be95cd07a09a182b6aebf1a0fdad3edd2895a2efa983da63ca61fc",
   "speaker": "tech",
-  "duration": 135.91712,
+  "duration": 135.977,
   "cues": {
     "arrival": [
       {
@@ -112,175 +112,175 @@
       },
       {
         "start": 45.67133,
-        "duration": 0.36021,
+        "duration": 0.36896,
         "text": "[pain grunt]"
       },
       {
-        "start": 46.25154,
-        "duration": 0.30075,
+        "start": 46.26029,
+        "duration": 0.30338,
         "text": "[strained exhale]"
       },
       {
-        "start": 46.77229,
+        "start": 46.78367,
         "duration": 0.23304,
         "text": "[short gasp]"
       },
       {
-        "start": 47.22533,
-        "duration": 0.44704,
+        "start": 47.23671,
+        "duration": 0.44958,
         "text": "[low grunt]"
       },
       {
-        "start": 47.89238,
-        "duration": 0.5195,
+        "start": 47.90629,
+        "duration": 0.53787,
         "text": "[pained cry]"
       },
       {
-        "start": 48.63188,
+        "start": 48.66417,
         "duration": 0.29129,
         "text": "[sharp exhale]"
       },
       {
-        "start": 49.14317,
-        "duration": 0.40483,
+        "start": 49.17546,
+        "duration": 0.40917,
         "text": "[strained grunt]"
       },
       {
-        "start": 49.768,
-        "duration": 0.32612,
+        "start": 49.80463,
+        "duration": 0.33404,
         "text": "[breathy gasp]"
       },
       {
-        "start": 50.31412,
-        "duration": 0.48696,
+        "start": 50.35867,
+        "duration": 0.50229,
         "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 51.02108,
+        "start": 51.08096,
         "duration": 1.78079,
         "text": "One less interruption."
       },
       {
-        "start": 53.02188,
+        "start": 53.08175,
         "duration": 1.89179,
         "text": "The approach is clear."
       },
       {
-        "start": 55.13367,
+        "start": 55.19354,
         "duration": 1.9525,
         "text": "That unit is offline."
       },
       {
-        "start": 57.30617,
+        "start": 57.36604,
         "duration": 1.41604,
         "text": "Threat removed."
       },
       {
-        "start": 58.94221,
+        "start": 59.00208,
         "duration": 1.54071,
         "text": "Continue moving."
       },
       {
-        "start": 60.70292,
+        "start": 60.76279,
         "duration": 1.77333,
         "text": "The line is holding."
       },
       {
-        "start": 62.69625,
+        "start": 62.75612,
         "duration": 2.14425,
         "text": "That should improve our chances."
       },
       {
-        "start": 65.0605,
+        "start": 65.12037,
         "duration": 1.71033,
         "text": "A precise solution."
       },
       {
-        "start": 66.99083,
+        "start": 67.05071,
         "duration": 1.695,
         "text": "Watch the other approach."
       },
       {
-        "start": 68.90583,
+        "start": 68.96571,
         "duration": 1.34192,
         "text": "You may advance."
       }
     ],
     "mission": [
       {
-        "start": 70.46775,
+        "start": 70.52763,
         "duration": 4.17488,
         "text": "A broken system can still contain useful information."
       },
       {
-        "start": 74.86262,
+        "start": 74.9225,
         "duration": 4.32754,
         "text": "The emergency circuit should be independent of the main grid."
       },
       {
-        "start": 79.41017,
+        "start": 79.47004,
         "duration": 3.56913,
         "text": "I would prefer to inspect the wiring before we touch it."
       },
       {
-        "start": 83.19929,
+        "start": 83.25917,
         "duration": 4.37775,
         "text": "Do not confuse an illuminated panel with a working machine."
       },
       {
-        "start": 87.79704,
+        "start": 87.85692,
         "duration": 4.56787,
         "text": "A short circuit is generally easier to prevent than to repair."
       },
       {
-        "start": 92.58492,
+        "start": 92.64479,
         "duration": 4.33971,
         "text": "The direction of the conduit tells us where the power should go."
       },
       {
-        "start": 97.14463,
+        "start": 97.2045,
         "duration": 4.94879,
         "text": "There is usually a manual release. Finding it is the difficulty."
       },
       {
-        "start": 102.31342,
+        "start": 102.37329,
         "duration": 4.02954,
         "text": "These components were not designed to operate in this weather."
       },
       {
-        "start": 106.56296,
+        "start": 106.62283,
         "duration": 3.86521,
         "text": "I have accounted for the obvious faults. There may be others."
       },
       {
-        "start": 110.64817,
+        "start": 110.70804,
         "duration": 3.92579,
         "text": "Please avoid shooting the equipment we are trying to restore."
       },
       {
-        "start": 114.79396,
+        "start": 114.85383,
         "duration": 3.993,
         "text": "The probe can handle a connection if we give it a clear path."
       },
       {
-        "start": 119.00696,
+        "start": 119.06683,
         "duration": 4.32212,
         "text": "An improvised repair still requires the correct polarity."
       },
       {
-        "start": 123.54908,
+        "start": 123.60896,
         "duration": 3.15796,
         "text": "I believe the next junction is just ahead."
       },
       {
-        "start": 126.92704,
+        "start": 126.98692,
         "duration": 4.38146,
         "text": "A stable power supply would make this considerably simpler."
       },
       {
-        "start": 131.5285,
+        "start": 131.58838,
         "duration": 4.16862,
         "text": "We should preserve the diagnostic records for the next crew."
       }
@@ -288,7 +288,7 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "dry",

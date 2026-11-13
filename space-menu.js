@@ -1,3 +1,4 @@
+import { modelPreview } from './mode-previews.js';
 import { spaceCraft, spaceOperations, spaceOperation, spaceAbilities } from './space-content.js';
 import { beginSpaceOperation, readSpaceOperations, spaceURL } from './space-records.js';
 import { battleDifficulties } from './frontlines-difficulty.js';
@@ -78,6 +79,7 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
   const refresh = () => {
     briefing.textContent = spaceOperation(operation.value).description;
     loadout.replaceChildren(
+      modelPreview('craft', ship.value, spaceCraft[ship.value].name),
       node('h3', spaceCraft[ship.value].name),
       node('p', spaceCraft[ship.value].description),
       node(

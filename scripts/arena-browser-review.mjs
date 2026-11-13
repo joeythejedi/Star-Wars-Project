@@ -169,7 +169,7 @@ try {
   const storyBefore = await evaluate(
     `(async()=>{const{loadFleet}=await import('./fleet-state.js');return loadFleet().stories})()`
   );
-  await click('#arena-config button');
+  await click('#arena-launch');
   await waitFor(() => evaluate(`!!window.arenaReview`), 90000);
   if (await evaluate(`arenaReview.state==='menu'`)) await click('#deploy');
   await evaluate(`for(let i=0;i<100;i++)arenaReview.tick();true`);

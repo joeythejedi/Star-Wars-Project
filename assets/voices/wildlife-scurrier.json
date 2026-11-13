@@ -1,55 +1,55 @@
 {
-  "signature": "6d2fc2bd34343f4c7a243a06a9baf8795be167601211ed4e5200df0ebd07d31a",
+  "signature": "a442f3814eedca978581014b09c6a578cfaffd297371a39611212fafe439d3a5",
   "speaker": "wildlife-scurrier",
-  "duration": 8.06025,
+  "duration": 8.3425,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.68621,
+        "duration": 0.73508,
         "text": "[Scurrier: startled cry.]"
       },
       {
-        "start": 0.90621,
-        "duration": 0.64217,
+        "start": 0.95508,
+        "duration": 0.78312,
         "text": "[Scurrier: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.76838,
-        "duration": 0.77517,
+        "start": 1.95821,
+        "duration": 0.80854,
         "text": "[Scurrier: quiet contact call.]"
       },
       {
-        "start": 2.76354,
-        "duration": 0.80112,
+        "start": 2.98675,
+        "duration": 0.80446,
         "text": "[Scurrier: answering call.]"
       },
       {
-        "start": 3.78467,
-        "duration": 0.80358,
+        "start": 4.01121,
+        "duration": 0.83579,
         "text": "[Scurrier: low murmur.]"
       },
       {
-        "start": 4.80825,
-        "duration": 0.86954,
+        "start": 5.067,
+        "duration": 0.86738,
         "text": "[Scurrier: distant call.]"
       },
       {
-        "start": 5.89779,
-        "duration": 0.90775,
+        "start": 6.15437,
+        "duration": 0.88225,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 7.02554,
-        "duration": 0.81471,
+        "start": 7.25662,
+        "duration": 0.86587,
         "text": "[Distant answering call]"
       }
     ]
   },
   "performance": {
     "style": "world-v1",
-    "version": 1
+    "version": 2
   }
 }

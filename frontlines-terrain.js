@@ -7,6 +7,18 @@ export function createTerrain(scene, planet, arrangement = layout) {
   const elevated = arrangement.decks.length > 0;
   const surfaces = arrangement.decks.map((s) => ({ ...s }));
   const kamino = planet.id === 'kamino';
+  const surfaceAt = (x, z) => {
+    const floor = surfaces.find(
+      (s) => Math.abs(x - s.x) <= s.w / 2 && Math.abs(z - s.z) <= s.d / 2
+    );
+    if (!floor) return null;
+    if (floor.soundSurface) return floor.soundSurface;
+    return /kashyyyk|endor|forest/.test(planet.id)
+      ? 'soft'
+      : /temple|naboo|jedha|mortis/.test(planet.id)
+        ? 'stone'
+        : 'metal';
+  };
   const circular = (s) => kamino && s.w >= 16 && s.d >= 16;
   const inside = (x, z) =>
     surfaces.some((s) =>
@@ -41,7 +53,16 @@ export function createTerrain(scene, planet, arrangement = layout) {
     surface.parts?.forEach((p) => (p.visible = false));
   };
   if (!elevated)
-    return { floorAt, elevated, surfaces, obstacles, addSurface, removeSurface, animate() {} };
+    return {
+      floorAt,
+      surfaceAt,
+      elevated,
+      surfaces,
+      obstacles,
+      addSurface,
+      removeSurface,
+      animate() {},
+    };
   const deck = wornMaterial(
       ['coruscant', 'venator', 'ord-mantell-train'].includes(planet.id)
         ? '#687d8d'
@@ -213,6 +234,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
   registerScenery(group, obstacles, arrangement);
   return {
     floorAt,
+    surfaceAt,
     surfaces,
     elevated,
     obstacles,

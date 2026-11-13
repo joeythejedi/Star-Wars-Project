@@ -1,7 +1,7 @@
 {
-  "signature": "5256fe157f84c7787a3ba2f0d4a67a68203efcb3eb011e7c509d07a33ff5ffc1",
+  "signature": "eb2b6b441248b0fe48aebab08c8fbc7c1ea04892a0ee703a07cb58540068f5ac",
   "speaker": "hondo",
-  "duration": 100.52263,
+  "duration": 100.54671,
   "cues": {
     "arrival": [
       {
@@ -236,59 +236,59 @@
     "hurt": [
       {
         "start": 94.71762,
-        "duration": 0.27187,
+        "duration": 0.27092,
         "text": "[sharp gasp]"
       },
       {
-        "start": 95.2095,
-        "duration": 0.34787,
+        "start": 95.20854,
+        "duration": 0.35904,
         "text": "[pain grunt]"
       },
       {
-        "start": 95.77738,
-        "duration": 0.2925,
+        "start": 95.78758,
+        "duration": 0.29671,
         "text": "[strained exhale]"
       },
       {
-        "start": 96.28987,
+        "start": 96.30429,
         "duration": 0.23304,
         "text": "[short gasp]"
       },
       {
-        "start": 96.74292,
-        "duration": 0.43679,
+        "start": 96.75733,
+        "duration": 0.45025,
         "text": "[low grunt]"
       },
       {
-        "start": 97.39971,
-        "duration": 0.51846,
+        "start": 97.42758,
+        "duration": 0.51183,
         "text": "[pained cry]"
       },
       {
-        "start": 98.13817,
-        "duration": 0.28821,
+        "start": 98.15942,
+        "duration": 0.29129,
         "text": "[sharp exhale]"
       },
       {
-        "start": 98.64638,
-        "duration": 0.39908,
+        "start": 98.67071,
+        "duration": 0.40208,
         "text": "[strained grunt]"
       },
       {
-        "start": 99.26546,
-        "duration": 0.32204,
+        "start": 99.29279,
+        "duration": 0.32279,
         "text": "[breathy gasp]"
       },
       {
-        "start": 99.8075,
-        "duration": 0.49512,
+        "start": 99.83558,
+        "duration": 0.49112,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "lively",

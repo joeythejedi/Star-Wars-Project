@@ -1,3 +1,5 @@
+import { storyModeContext, completeStoryMode } from './story-mode-bridge.js';
+import { spaceScoreMood } from './score-state.js';
 import { spaceAbilities, spaceOperation, capitalNames } from './space-content.js';
 import {
   createSpaceCombat,
@@ -49,6 +51,7 @@ let run,
   fatal = false,
   disposed = false,
   noticeClock = 0,
+  storyAssignment = null,
   gamepad = false,
   hadPointerLock = false;
 const panel = $('space-panel');
@@ -164,6 +167,7 @@ function retry() {
   if (pendingSave || fatal) return;
   try {
     run = claimSpaceOperation(localStorage, run.id);
+    storyAssignment = storyModeContext('flight', run, localStorage);
     baseSeconds = run.seconds;
     baseKills = run.kills;
     sim = createSpaceCombat(run.config, run.stage);
@@ -249,12 +253,13 @@ function handle(event) {
   if (event.type === 'secured') {
     save(event.stage, () => {
       voices.emit(event.stage === 3 ? 'win' : 'objective');
-      if (event.stage === 3)
+      if (event.stage === 3) {
+        const storyResult = completeStoryMode('flight', run, localStorage);
         showPanel(
           'Blockade broken',
-          `${sim.operation.name} secured · ${Math.round(run.seconds)} active seconds · ${run.kills} targets destroyed. Your fleet story is unchanged.`
+          `${sim.operation.name} secured · ${Math.round(run.seconds)} active seconds · ${run.kills} targets destroyed. ${storyResult?.mode === 'story' ? 'The fleet story has advanced.' : 'Your fleet story is unchanged.'}`
         );
-      else
+      } else
         showPanel(
           'Sector secured',
           `${event.stage}/3 stages saved. Resupply, then ${stageTitle(event.stage).toLowerCase()}.`,
@@ -472,14 +477,7 @@ function frame(now) {
       active,
       missionContext: 'danger',
       chatter: false,
-      mood:
-        sim.status === 'won'
-          ? 'victory'
-          : sim.status === 'lost'
-            ? 'defeat'
-            : sim.stage === 2
-              ? 'boss'
-              : 'battle',
+      mood: spaceScoreMood(sim.status, sim.stage),
       flight: sim.status === 'playing' ? 0.45 + (sim.player.speed / sim.craft.speed) * 0.2 : 0,
       musicUrgent: sim.stage === 2,
       musicIntensity: sim.stage === 2 ? 1.1 : 0.85,
@@ -503,6 +501,7 @@ function initialize() {
         'No active sortie. Start or resume one at the Starfighter Operations station on your ship.'
       );
     run = claimSpaceOperation(localStorage, run.id);
+    storyAssignment = storyModeContext('flight', run, localStorage);
     baseSeconds = run.seconds;
     baseKills = run.kills;
     sim = createSpaceCombat(run.config, run.stage);
@@ -513,7 +512,7 @@ function initialize() {
     sounds = new CombatAudio();
     captions = createSoundCaptions();
     $('space-back').href = shipReturnURL(
-      `hub.html?side=${run.config.hub}&panel=space&return=1`,
+      `hub.html?side=${run.config.hub}&${storyAssignment ? '' : 'panel=space&'}return=1`,
       run.config.hero
     );
     $('space-location').textContent =

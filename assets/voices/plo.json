@@ -1,7 +1,7 @@
 {
-  "signature": "ebfb58fe7135523d039afedb9c3c7a0f175fc652c46cfedf79bbd4a415ce2a12",
+  "signature": "8666f133a414e4643992ea398566b03b805e664a30e3fa0ca3d0f4a119b2ad52",
   "speaker": "plo",
-  "duration": 119.33996,
+  "duration": 123.05237,
   "cues": {
     "arrival": [
       {
@@ -209,86 +209,86 @@
       },
       {
         "start": 99.74533,
-        "duration": 3.02358,
-        "text": "A careful step can save a life."
+        "duration": 3.20504,
+        "text": "My men are people, not equipment."
       },
       {
-        "start": 102.98892,
-        "duration": 2.08517,
-        "text": "We have time to think."
+        "start": 103.17038,
+        "duration": 3.48779,
+        "text": "I will bring as many home as I can."
       },
       {
-        "start": 105.29408,
-        "duration": 2.4835,
-        "text": "Do not let fear set the pace."
+        "start": 106.87817,
+        "duration": 3.07092,
+        "text": "A calm voice can steady a squad."
       },
       {
-        "start": 107.99758,
-        "duration": 2.68763,
-        "text": "We should check the next passage."
+        "start": 110.16908,
+        "duration": 3.18717,
+        "text": "The mask does not hide my concern."
       },
       {
-        "start": 110.90521,
-        "duration": 1.95762,
-        "text": "Let us keep moving."
+        "start": 113.57625,
+        "duration": 2.9535,
+        "text": "No one is expendable to me."
       }
     ],
     "hurt": [
       {
-        "start": 113.08283,
-        "duration": 0.30558,
+        "start": 116.74975,
+        "duration": 0.30762,
         "text": "[sharp gasp]"
       },
       {
-        "start": 113.60842,
-        "duration": 0.39487,
+        "start": 117.27738,
+        "duration": 0.40817,
         "text": "[pain grunt]"
       },
       {
-        "start": 114.22329,
-        "duration": 0.33521,
+        "start": 117.90554,
+        "duration": 0.33837,
         "text": "[strained exhale]"
       },
       {
-        "start": 114.7785,
+        "start": 118.46392,
         "duration": 0.26375,
         "text": "[short gasp]"
       },
       {
-        "start": 115.26225,
-        "duration": 0.49942,
+        "start": 118.94767,
+        "duration": 0.50192,
         "text": "[low grunt]"
       },
       {
-        "start": 115.98167,
-        "duration": 0.58183,
+        "start": 119.66958,
+        "duration": 0.58683,
         "text": "[pained cry]"
       },
       {
-        "start": 116.7835,
-        "duration": 0.32471,
+        "start": 120.47642,
+        "duration": 0.32833,
         "text": "[sharp exhale]"
       },
       {
-        "start": 117.32821,
-        "duration": 0.45387,
+        "start": 121.02475,
+        "duration": 0.45467,
         "text": "[strained grunt]"
       },
       {
-        "start": 118.00208,
-        "duration": 0.35817,
+        "start": 121.69942,
+        "duration": 0.36662,
         "text": "[breathy gasp]"
       },
       {
-        "start": 118.58025,
-        "duration": 0.53971,
+        "start": 122.28604,
+        "duration": 0.54633,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "measured",

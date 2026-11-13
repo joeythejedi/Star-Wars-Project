@@ -1,7 +1,7 @@
 {
-  "signature": "632546e2f4d47460e94e4d30369aa8ab9ba7ee886ee0508aae3e02322b72142c",
+  "signature": "ce24412a1be1323f276775915f436c4823a6e167ef940f83096e425c52903a77",
   "speaker": "enemy-droid",
-  "duration": 92.15246,
+  "duration": 83.18221,
   "cues": {
     "combat": [
       {
@@ -256,65 +256,65 @@
       },
       {
         "start": 76.80442,
-        "duration": 0.64738,
+        "duration": 0.65175,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 77.67179,
-        "duration": 0.78467,
+        "start": 77.67617,
+        "duration": 0.56104,
         "text": "[Distant answering call]"
       }
     ],
     "death": [
       {
-        "start": 78.67646,
-        "duration": 1.14504,
-        "text": "System failure!"
+        "start": 78.45721,
+        "duration": 0.2,
+        "text": "[Power short.]"
       },
       {
-        "start": 80.0415,
-        "duration": 1.03458,
-        "text": "Shutting down!"
+        "start": 78.87721,
+        "duration": 0.225,
+        "text": "[Metallic sputter.]"
       },
       {
-        "start": 81.29608,
-        "duration": 1.21358,
-        "text": "Critical damage!"
+        "start": 79.32221,
+        "duration": 0.25,
+        "text": "[Vocoder break.]"
       },
       {
-        "start": 82.72967,
-        "duration": 1.22162,
-        "text": "Not in the manual!"
+        "start": 79.79221,
+        "duration": 0.275,
+        "text": "[Servo failure.]"
       },
       {
-        "start": 84.17129,
-        "duration": 0.85679,
-        "text": "Oh no!"
+        "start": 80.28721,
+        "duration": 0.3,
+        "text": "[Power fades.]"
       },
       {
-        "start": 85.24808,
-        "duration": 1.08579,
-        "text": "Power failing!"
+        "start": 80.80721,
+        "duration": 0.325,
+        "text": "[Static burst.]"
       },
       {
-        "start": 86.55388,
-        "duration": 0.92533,
-        "text": "I am hit!"
+        "start": 81.35221,
+        "duration": 0.2,
+        "text": "[Broken circuit.]"
       },
       {
-        "start": 87.69921,
-        "duration": 1.23458,
-        "text": "Structural failure!"
+        "start": 81.77221,
+        "duration": 0.225,
+        "text": "[Motor stalls.]"
       },
       {
-        "start": 89.15379,
-        "duration": 1.25433,
-        "text": "Cannot continue!"
+        "start": 82.21721,
+        "duration": 0.25,
+        "text": "[Short alarm.]"
       },
       {
-        "start": 90.62812,
-        "duration": 1.30433,
-        "text": "Roger, roger, oh!"
+        "start": 82.68721,
+        "duration": 0.275,
+        "text": "[System dies.]"
       }
     ]
   }

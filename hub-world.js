@@ -107,7 +107,7 @@ function sign(parent, text, detail, x, y, z, color = '#b7e4f2') {
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;
   const label = mesh(
-    new THREE.PlaneGeometry(5, 1.25),
+    new THREE.PlaneGeometry(3.8, 0.95),
     new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide }),
     parent,
     x,

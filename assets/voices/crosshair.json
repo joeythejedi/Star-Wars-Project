@@ -1,7 +1,7 @@
 {
-  "signature": "1013e6074db58b639aa99c1f6c1624588f2a1b73c5ab5976075aae64afe9d7bc",
+  "signature": "3a867eaa22541d9c1cef6d235cc10129822327692661afa58d675279acc2fb59",
   "speaker": "crosshair",
-  "duration": 81.30654,
+  "duration": 81.307,
   "cues": {
     "arrival": [
       {
@@ -117,170 +117,170 @@
       },
       {
         "start": 27.78021,
-        "duration": 0.34075,
+        "duration": 0.34413,
         "text": "[strained exhale]"
       },
       {
-        "start": 28.34096,
+        "start": 28.34433,
         "duration": 0.25808,
         "text": "[short gasp]"
       },
       {
-        "start": 28.81904,
-        "duration": 0.50746,
+        "start": 28.82242,
+        "duration": 0.5135,
         "text": "[low grunt]"
       },
       {
-        "start": 29.5465,
-        "duration": 0.60625,
+        "start": 29.55592,
+        "duration": 0.59796,
         "text": "[pained cry]"
       },
       {
-        "start": 30.37275,
+        "start": 30.37388,
         "duration": 0.32258,
         "text": "[sharp exhale]"
       },
       {
-        "start": 30.91533,
+        "start": 30.91646,
         "duration": 0.46237,
         "text": "[strained grunt]"
       },
       {
-        "start": 31.59771,
-        "duration": 0.37004,
+        "start": 31.59883,
+        "duration": 0.36938,
         "text": "[breathy gasp]"
       },
       {
-        "start": 32.18775,
+        "start": 32.18821,
         "duration": 0.55917,
         "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 32.96692,
+        "start": 32.96737,
         "duration": 1.18904,
         "text": "Target down."
       },
       {
-        "start": 34.37596,
+        "start": 34.37642,
         "duration": 1.03012,
         "text": "One less."
       },
       {
-        "start": 35.62608,
+        "start": 35.62654,
         "duration": 0.84088,
         "text": "Clear."
       },
       {
-        "start": 36.68696,
+        "start": 36.68742,
         "duration": 1.01588,
         "text": "Got you."
       },
       {
-        "start": 37.92283,
+        "start": 37.92329,
         "duration": 1.189,
         "text": "That is settled."
       },
       {
-        "start": 39.33183,
+        "start": 39.33229,
         "duration": 1.16663,
         "text": "Keep moving."
       },
       {
-        "start": 40.71846,
+        "start": 40.71892,
         "duration": 1.13563,
         "text": "Stay down."
       },
       {
-        "start": 42.07408,
+        "start": 42.07454,
         "duration": 1.23246,
         "text": "Next target."
       },
       {
-        "start": 43.52654,
+        "start": 43.527,
         "duration": 1.30225,
         "text": "Threat removed."
       },
       {
-        "start": 45.04879,
+        "start": 45.04925,
         "duration": 1.16387,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 46.43267,
+        "start": 46.43312,
         "duration": 2.10517,
         "text": "A clear line is all I need."
       },
       {
-        "start": 48.75783,
+        "start": 48.75829,
         "duration": 1.36033,
         "text": "Too much noise."
       },
       {
-        "start": 50.33817,
+        "start": 50.33863,
         "duration": 1.59512,
         "text": "Find higher ground."
       },
       {
-        "start": 52.15329,
+        "start": 52.15375,
         "duration": 1.59696,
         "text": "Keep out of my sights."
       },
       {
-        "start": 53.97025,
+        "start": 53.97071,
         "duration": 1.94654,
         "text": "I work better at a distance."
       },
       {
-        "start": 56.13679,
+        "start": 56.13725,
         "duration": 2.72904,
         "text": "The higher position gives me a cleaner shot."
       },
       {
-        "start": 59.08583,
+        "start": 59.08629,
         "duration": 2.64979,
         "text": "I can bank a bolt around that obstacle."
       },
       {
-        "start": 61.95562,
+        "start": 61.95608,
         "duration": 1.89112,
         "text": "Let them come into the open."
       },
       {
-        "start": 64.06675,
+        "start": 64.06721,
         "duration": 2.74425,
         "text": "Do not mistake patience for hesitation."
       },
       {
-        "start": 67.031,
+        "start": 67.03146,
         "duration": 1.80921,
         "text": "Three targets will do."
       },
       {
-        "start": 69.06021,
+        "start": 69.06067,
         "duration": 2.63779,
         "text": "That rifle report will draw attention."
       },
       {
-        "start": 71.918,
+        "start": 71.91846,
         "duration": 2.02738,
         "text": "I do not need a second warning."
       },
       {
-        "start": 74.16537,
+        "start": 74.16583,
         "duration": 2.28475,
         "text": "The scope sees what the eye misses."
       },
       {
-        "start": 76.67012,
+        "start": 76.67058,
         "duration": 1.615,
         "text": "Hold the lane for me."
       },
       {
-        "start": 78.50513,
+        "start": 78.50558,
         "duration": 2.58142,
         "text": "A moving target still leaves an opening."
       }
@@ -288,7 +288,7 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "dry",

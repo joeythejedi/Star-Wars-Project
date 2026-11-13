@@ -1,119 +1,119 @@
 {
-  "signature": "f2fc05786be04eebc49487b8ce820e98ba63b8154c9a0d2d9d0aaad5f683fdee",
+  "signature": "cff220dd8a6b652ca90e9f367cba2c1e251f7ec3921f9ed1b4c431956752b253",
   "speaker": "enemy-magna",
-  "duration": 33.73112,
+  "duration": 22.61246,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.44179,
-        "text": "Guard unit failing."
+        "duration": 0.2,
+        "text": "[Power short.]"
       },
       {
-        "start": 1.66179,
-        "duration": 1.33408,
-        "text": "Critical damage."
+        "start": 0.42,
+        "duration": 0.225,
+        "text": "[Metallic sputter.]"
       },
       {
-        "start": 3.21588,
-        "duration": 1.28721,
-        "text": "Staff offline."
+        "start": 0.865,
+        "duration": 0.25,
+        "text": "[Vocoder break.]"
       },
       {
-        "start": 4.72308,
-        "duration": 1.20588,
-        "text": "Motor failure."
+        "start": 1.335,
+        "duration": 0.275,
+        "text": "[Servo failure.]"
       },
       {
-        "start": 6.14896,
-        "duration": 1.28862,
-        "text": "Defence breached."
+        "start": 1.83,
+        "duration": 0.3,
+        "text": "[Power fades.]"
       },
       {
-        "start": 7.65758,
-        "duration": 1.39342,
-        "text": "Unit disabled."
+        "start": 2.35,
+        "duration": 0.325,
+        "text": "[Static burst.]"
       },
       {
-        "start": 9.271,
-        "duration": 1.28862,
-        "text": "Core unstable."
+        "start": 2.895,
+        "duration": 0.2,
+        "text": "[Broken circuit.]"
       },
       {
-        "start": 10.77962,
-        "duration": 1.40583,
-        "text": "Shutdown required."
+        "start": 3.315,
+        "duration": 0.225,
+        "text": "[Motor stalls.]"
       },
       {
-        "start": 12.40546,
-        "duration": 1.11213,
-        "text": "Power lost."
+        "start": 3.76,
+        "duration": 0.25,
+        "text": "[Short alarm.]"
       },
       {
-        "start": 13.73758,
-        "duration": 1.51063,
-        "text": "Systems terminated."
+        "start": 4.23,
+        "duration": 0.275,
+        "text": "[System dies.]"
       }
     ],
     "combat": [
       {
-        "start": 15.46821,
+        "start": 4.725,
         "duration": 1.28862,
         "text": "Guard the commander."
       },
       {
-        "start": 16.97683,
+        "start": 6.23362,
         "duration": 1.42929,
         "text": "Enemy within reach."
       },
       {
-        "start": 18.62612,
+        "start": 7.88292,
         "duration": 1.41542,
         "text": "Close formation."
       },
       {
-        "start": 20.26154,
+        "start": 9.51833,
         "duration": 1.59196,
         "text": "Intercept the attacker."
       },
       {
-        "start": 22.0735,
+        "start": 11.33029,
         "duration": 1.58096,
         "text": "Electrostaff ready."
       },
       {
-        "start": 23.87446,
+        "start": 13.13125,
         "duration": 1.24175,
         "text": "No passage."
       },
       {
-        "start": 25.33621,
+        "start": 14.593,
         "duration": 1.35754,
         "text": "Target in range."
       },
       {
-        "start": 26.91375,
+        "start": 16.17054,
         "duration": 1.34654,
         "text": "Maintain guard."
       },
       {
-        "start": 28.48029,
+        "start": 17.73708,
         "duration": 1.22788,
         "text": "Counterattack."
       },
       {
-        "start": 29.92817,
+        "start": 19.18496,
         "duration": 1.137,
         "text": "Stand ready."
       },
       {
-        "start": 31.28517,
-        "duration": 0.757,
+        "start": 20.54196,
+        "duration": 0.59929,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 32.26217,
-        "duration": 1.24896,
+        "start": 21.36125,
+        "duration": 1.03121,
         "text": "[Distant answering call]"
       }
     ]

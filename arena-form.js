@@ -1,3 +1,5 @@
+import { drawLayoutPreview } from './mode-previews.js';
+import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
 import { arenaProfile } from './arena-content.js';
 import { readArenaSuspension, arenaResumeURL } from './arena-suspend.js';
 import { arenaModifiers, arenaModifier, arenaRecordKey } from './arena-modifiers.js';
@@ -20,8 +22,9 @@ export function renderArenaSetup(parent, side = 'light') {
       <p id="difficulty-copy"></p>
       <label class="arena-wide">Encounter rules<select id="modifier"></select></label>
       <p id="modifier-copy"></p>
-      <button class="primary" value="endless">Enter endless Arena →</button>
+      <button id="arena-launch" class="primary" value="endless">Enter endless Arena →</button>
     </form>
+    <figure id="arena-map-preview"></figure>
     <p id="record"></p>
     <aside>
       <h2>Escalation</h2>
@@ -37,6 +40,7 @@ export function renderArenaSetup(parent, side = 'light') {
   $('hero').innerHTML =
     '<option value="random">Random hero</option>' +
     Object.entries(heroes)
+      .sort((a, b) => a[1].name.localeCompare(b[1].name))
       .map(([id, h]) => `<option value="${id}">${h.name}</option>`)
       .join('');
   $('map').innerHTML =
@@ -78,6 +82,13 @@ export function renderArenaSetup(parent, side = 'light') {
       records = JSON.parse(localStorage.getItem('outer-rim-arena-records-v1') || '{}');
     } catch {}
     const map = arenaProfile($('map').value);
+    $('arena-map-preview').hidden = $('map').value === 'random';
+    if (!$('arena-map-preview').hidden)
+      drawLayoutPreview(
+        $('arena-map-preview'),
+        createSurvivalArenaLayout($('map').value),
+        map.name
+      );
     $('arena-map-copy').textContent =
       $('map').value === 'random'
         ? 'A random arena, from compact pits to large coliseums.'

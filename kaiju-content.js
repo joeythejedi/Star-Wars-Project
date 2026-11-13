@@ -473,9 +473,9 @@ export const kaijus = [
   geonosianQueen,
 ];
 export const kaijuDifficulties = {
-  training: { name: 'Training', damage: 0.45, health: 0.7, tempo: 1.2, parry: 0.65 },
-  standard: { name: 'Standard', damage: 1, health: 1, tempo: 1, parry: 0.4 },
-  veteran: { name: 'Veteran', damage: 1.4, health: 1.2, tempo: 0.85, parry: 0.3 },
+  training: { name: 'Easy', damage: 0.45, health: 0.7, tempo: 1.2, parry: 0.65 },
+  standard: { name: 'Medium', damage: 1, health: 1, tempo: 1, parry: 0.4 },
+  veteran: { name: 'Hard', damage: 1.4, health: 1.2, tempo: 0.85, parry: 0.3 },
   nightmare: { name: 'Nightmare', damage: 1.8, health: 1.4, tempo: 0.75, parry: 0.24 },
 };
 export const kaijuById = (id) => kaijus.find((k) => k.id === id) || kaijus[0];

@@ -518,3 +518,45 @@ header > div {
 .world-label.secondary-objective {
   opacity: 0.66;
 }
+
+/* Phase handoffs and notices use the instruction corner, keeping the creature visible. */
+#phase-transition {
+  inset: auto;
+  top: 350px;
+  left: 18px;
+  width: 290px;
+  padding: 12px;
+  text-align: left;
+  border-left: 3px solid #e6bf72;
+  background: #102431ee;
+}
+#phase-transition h2 {
+  font-size: 17px;
+  margin: 6px 0;
+}
+#phase-transition p {
+  font-size: 13px;
+  margin: 0;
+}
+#notice {
+  top: auto;
+  bottom: 190px;
+  left: auto;
+  right: 18px;
+  transform: none;
+  max-width: 290px;
+  text-align: left;
+  font-size: 14px;
+  border-left: 2px solid #e6bf72;
+}
+.world-label {
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 7px 10px;
+}
+.world-label.secondary-objective {
+  display: none;
+}
+#phase-track {
+  font-size: 12px;
+}

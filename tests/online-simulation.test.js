@@ -442,3 +442,18 @@ test('front-facing projectile guard fully stops damage even with depleted energy
   hurtOnline(s, p, 20, t, false, true);
   assert.equal(p.hp, hp - 20);
 });
+
+test('hurt events preserve actual fractional health loss and clamp overkill for shared voice thresholds', () => {
+  const s = match('coop', 'rex', 'obiwan'),
+    p = s.players[0],
+    source = { x: p.x, z: p.z - 3 };
+  const before = p.hp;
+  hurtOnline(s, p, 0.2, source, true);
+  hurtOnline(s, p, 0.2, source, true);
+  let events = s.events.filter((e) => e.type === 'hit' && e.owner === p.id);
+  assert(Math.abs(events.reduce((sum, e) => sum + e.amount, 0) - (before - p.hp)) < 1e-8);
+  assert(events.every((e) => e.amount > 0 && e.amount < 1));
+  hurtOnline(s, p, 9999, source, true);
+  events = s.events.filter((e) => e.type === 'hit' && e.owner === p.id);
+  assert(Math.abs(events.reduce((sum, e) => sum + e.amount, 0) - before) < 1e-8);
+});

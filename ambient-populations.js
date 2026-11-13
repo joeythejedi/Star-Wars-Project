@@ -1,5 +1,20 @@
 // Ambient residents only: story heroes, clone detachments, enemies and escorts keep their roles.
 const residents = {
+  'naboo-otoh-gunga': [
+    ['Gungan transit keeper', 'gungan'],
+    ['Gungan shield engineer', 'gungan'],
+  ],
+  'gunga-bubble-front': [['Gungan shelter keeper', 'gungan']],
+  'tatooine-lars-homestead': [['Moisture-farm service droid', 'droid']],
+  'coruscant-chancellor-office': [['Executive protocol droid', 'droid']],
+  'ilum-jedi-sanctuary': [['Temple service droid', 'droid']],
+  'ilum-sanctuary-front': [['Temple service droid', 'droid']],
+  'naboo-theed-palace': [['Naboo palace attendant', 'human']],
+  'theed-liberation-front': [['Naboo relief worker', 'human']],
+  'naboo-palace-hangar': [
+    ['Naboo hangar mechanic', 'human'],
+    ['Royal astromech', 'droid'],
+  ],
   'bracca-breaker-yard': [
     ['Human scrapper', 'human'],
     ['Rodian salvage mechanic', 'rodian'],

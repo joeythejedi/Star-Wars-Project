@@ -231,7 +231,7 @@ try {
     await page.set('#hero', 'crosshair');
     await page.set('#map', 'mandalore');
     await page.set('#difficulty', 'hard');
-    await page.click('#arena-config button[value=endless]');
+    await page.click('#arena-launch');
     await arrived();
     assert.equal(await page.evaluate('terminalReview.state'), 'playing');
     assert.equal(await page.evaluate('terminalReview.hero'), 'crosshair');
@@ -352,7 +352,7 @@ try {
     await page.set('#boss-hero', 'rex');
     await page.set('#boss-enemy', 'grievous');
     await page.set('#boss-planet', 'geonosis');
-    await page.click('#dialog-content form button[type=submit]');
+    await page.click('#station-launch');
     await arrived();
     assert.equal(await page.evaluate('terminalReview.state'), 'playing');
     assert.equal(await page.evaluate('terminalReview.hero'), 'rex');
@@ -364,7 +364,7 @@ try {
     assert(await page.evaluate(`document.getElementById('briefing').hidden`));
     await panel('kaijuClash', '#kaiju-beast');
     await page.set('#kaiju-beast', 'wampa');
-    await page.click('#dialog-content form button[type=submit]');
+    await page.click('#station-launch');
     await arrived();
     assert.equal(await page.evaluate('terminalReview.status'), 'playing');
     assert.equal(await page.evaluate('terminalReview.config.beast'), 'wampa');

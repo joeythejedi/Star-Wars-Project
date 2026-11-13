@@ -1,3 +1,5 @@
+import { modelPreview } from './mode-previews.js';
+import { portraitFor } from './portraits.js';
 import { firstSentence } from './mission-briefing.js';
 import { renderHeroLoadout } from './hero-loadout.js';
 import { readKaijuRecords } from './kaiju-records.js';
@@ -16,7 +18,7 @@ export function renderKaijuMenu(parent, side) {
   parent.append(
     node(
       'p',
-      `Two heroes. ${kaijus.length} colossal encounters. The lead swaps automatically as each phase demands ranged precision or close-range saber work. Your partner covers the retreat. This simulator never spends campaign lives or changes the story.`,
+      `Two heroes, ${kaijus.length} giants. Swap roles at each phase. Your partner helps you fight.`,
       'subtle'
     )
   );
@@ -56,6 +58,7 @@ export function renderKaijuMenu(parent, side) {
       [
         ['random', `Random ${role} hero`],
         ...Object.entries(heroes)
+          .sort((a, b) => a[1].name.localeCompare(b[1].name))
           .filter(([id]) => predicate(id))
           .map(([id, h]) => [id, h.name]),
       ],
@@ -77,6 +80,12 @@ export function renderKaijuMenu(parent, side) {
         copy = node('p');
       if (heroes[id]) renderHeroLoadout(copy, id, { kaiju: true });
       else copy.textContent = 'Loadout is revealed at launch.';
+      if (heroes[id]) {
+        const image = node('img');
+        image.src = portraitFor(id);
+        image.alt = heroes[id].name;
+        card.append(image);
+      }
       card.append(title, copy);
       loadouts.append(card);
     }
@@ -93,6 +102,8 @@ export function renderKaijuMenu(parent, side) {
   card.append(heading, description, plan);
   const update = () => {
     const beast = kaijus.find((k) => k.id === selects.beast.value);
+    card.querySelector('.mode-model-preview')?.remove();
+    card.prepend(modelPreview('kaiju', beast.id, beast.name));
     heading.textContent = `${beast.name} — ${beast.epithet}`;
     const record = records.encounters[`${beast.id}:${selects.difficulty.value}`];
     description.textContent =

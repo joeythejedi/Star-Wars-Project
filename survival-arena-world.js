@@ -1,3 +1,4 @@
+import { dressArena } from './arena-dressing.js';
 import { arenaProfile } from './arena-content.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { consolidateRig } from './frontlines-models.js';
@@ -26,6 +27,11 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
     dark = material('#28343e', { roughness: 0.7 }),
     accent = material(planet.id === 'geonosis' ? '#a65535' : '#508d9c', { roughness: 0.6 }),
     light = new THREE.MeshBasicMaterial({ color: planet.id === 'felucia' ? '#b0e4ab' : '#d9bb79' });
+  if (!legacy) {
+    const dressing = new THREE.Group();
+    root.add(dressing);
+    dressArena(dressing, planet, profile.theme);
+  }
   const fans = [];
   for (let i = 0; i < 32; i++) {
     const a = (i * Math.PI) / 16,
@@ -41,7 +47,7 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
   }
   for (let i = 0; i < 4; i++) {
     const r = 47 + i * 2.5,
-      y = 4 + i * 2;
+      y = 13 + i * 2;
     const tier = mesh(new THREE.RingGeometry(r, r + 3, 64), stone, root, 0, y, 0);
     tier.rotation.x = -Math.PI / 2;
     const riser = mesh(new THREE.CylinderGeometry(r, r, 2, 64, 1, true), dark, root, 0, y - 1, 0);
@@ -238,17 +244,35 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
     material('#514b49'),
     192
   );
+  const heads = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(0.15, 8, 6),
+    material('#ad8e70'),
+    192
+  );
+  const cheering = new THREE.InstancedMesh(
+    new THREE.CylinderGeometry(0.05, 0.05, 0.55, 5),
+    material('#787469'),
+    96
+  );
+  const audience = [];
   const matrix = new THREE.Matrix4();
   for (let i = 0; i < 192; i++) {
     const tier = i % 3,
       a = (Math.floor(i / 3) * Math.PI) / 32,
       r = 49 + tier * 2.5;
-    matrix.makeTranslation(Math.sin(a) * r, 5 + tier * 2, Math.cos(a) * r);
+    matrix.makeScale(0.8 + (i % 3) * 0.15, 1 + (i % 4) * 0.08, 0.9);
+    matrix.setPosition(Math.sin(a) * r, 14 + tier * 2, Math.cos(a) * r);
+    audience.push({ x: Math.sin(a) * r, y: 14 + tier * 2, z: Math.cos(a) * r, angle: a });
     crowd.setMatrixAt(i, matrix);
+    matrix.setPosition(Math.sin(a) * r, 14.52 + tier * 2, Math.cos(a) * r);
+    heads.setMatrixAt(i, matrix);
+    heads.setColorAt(i, new THREE.Color(['#b79373', '#88735c', '#648482', '#aa9673'][i % 4]));
     crowd.setColorAt(i, new THREE.Color(['#67594d', '#81705b', '#47535b', '#7a6944'][i % 4]));
   }
   crowd.castShadow = false;
-  root.add(crowd);
+  root.add(crowd, heads, cheering);
+  for (const o of [crowd, heads, cheering]) o.userData.dynamic = true;
+  root.userData.audience = { people: audience, arms: cheering, last: -1 };
   // Simulator floor has a readable boundary; every fight lane remains clear in the centre.
   const ring = mesh(
     new THREE.RingGeometry(legacy ? 29.33 : 44, legacy ? 29.41 : 44.12, 80),
@@ -270,5 +294,19 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
   return true;
 }
 export function animateSurvivalArenaWorld(scene, time) {
+  const crowd = scene.userData.arenaScenery?.userData.audience;
+  if (crowd && time - crowd.last > 0.18) {
+    crowd.last = time;
+    const pose = new THREE.Object3D();
+    for (let i = 0; i < 96; i++) {
+      const p = crowd.people[i * 2],
+        side = i % 2 ? -1 : 1;
+      pose.position.set(p.x + side * 0.23, p.y + 0.32, p.z);
+      pose.rotation.set(0.15, p.angle, side * (0.55 + Math.sin(time * 1.5 + i) * 0.45));
+      pose.updateMatrix();
+      crowd.arms.setMatrixAt(i, pose.matrix);
+    }
+    crowd.arms.instanceMatrix.needsUpdate = true;
+  }
   for (const fan of scene.userData.arenaScenery?.userData.fans || []) fan.rotation.z = time * 0.22;
 }

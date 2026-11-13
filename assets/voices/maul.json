@@ -1,7 +1,7 @@
 {
-  "signature": "b6b83fd21ef3b3824c4dfe2455a5225b05f7d60e9ad354d039a694de79a52a4c",
+  "signature": "0b112d5076df4e8159ede2f8abfd62cb9a21c0bc2e0a4afdbb76d047bbfc3433",
   "speaker": "maul",
-  "duration": 91.7115,
+  "duration": 91.74117,
   "cues": {
     "arrival": [
       {
@@ -241,54 +241,54 @@
       },
       {
         "start": 85.85708,
-        "duration": 0.41758,
+        "duration": 0.41092,
         "text": "[pain grunt]"
       },
       {
-        "start": 86.49467,
-        "duration": 0.34292,
+        "start": 86.488,
+        "duration": 0.34837,
         "text": "[strained exhale]"
       },
       {
-        "start": 87.05758,
+        "start": 87.05638,
         "duration": 0.26375,
         "text": "[short gasp]"
       },
       {
-        "start": 87.54133,
-        "duration": 0.52421,
+        "start": 87.54013,
+        "duration": 0.5275,
         "text": "[low grunt]"
       },
       {
-        "start": 88.28554,
-        "duration": 0.58637,
+        "start": 88.28763,
+        "duration": 0.60783,
         "text": "[pained cry]"
       },
       {
-        "start": 89.09192,
+        "start": 89.11546,
         "duration": 0.32971,
         "text": "[sharp exhale]"
       },
       {
-        "start": 89.64163,
+        "start": 89.66517,
         "duration": 0.47254,
         "text": "[strained grunt]"
       },
       {
-        "start": 90.33417,
-        "duration": 0.36588,
+        "start": 90.35771,
+        "duration": 0.37488,
         "text": "[breathy gasp]"
       },
       {
-        "start": 90.92004,
-        "duration": 0.57146,
+        "start": 90.95258,
+        "duration": 0.56858,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "menacing",

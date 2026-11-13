@@ -1,7 +1,7 @@
 {
-  "signature": "eacc153dea0729b603a467c1a8aaac64ff7c133960bf6921da57d64a81253541",
+  "signature": "51db7e4bf482b506502c1ae6e8e5918d059e20b5cdac653d3b4734190bb1acec",
   "speaker": "echo",
-  "duration": 90.81304,
+  "duration": 90.85271,
   "cues": {
     "arrival": [
       {
@@ -236,59 +236,59 @@
     "hurt": [
       {
         "start": 84.91083,
-        "duration": 0.27587,
+        "duration": 0.26592,
         "text": "[sharp gasp]"
       },
       {
-        "start": 85.40671,
-        "duration": 0.35333,
+        "start": 85.39675,
+        "duration": 0.39096,
         "text": "[pain grunt]"
       },
       {
-        "start": 85.98004,
-        "duration": 0.29129,
+        "start": 86.00771,
+        "duration": 0.319,
         "text": "[strained exhale]"
       },
       {
-        "start": 86.49133,
-        "duration": 0.24417,
+        "start": 86.54671,
+        "duration": 0.23246,
         "text": "[short gasp]"
       },
       {
-        "start": 86.9555,
-        "duration": 0.47025,
+        "start": 86.99917,
+        "duration": 0.44654,
         "text": "[low grunt]"
       },
       {
-        "start": 87.64575,
-        "duration": 0.52529,
+        "start": 87.66571,
+        "duration": 0.53967,
         "text": "[pained cry]"
       },
       {
-        "start": 88.39104,
-        "duration": 0.29767,
+        "start": 88.42538,
+        "duration": 0.30929,
         "text": "[sharp exhale]"
       },
       {
-        "start": 88.90871,
-        "duration": 0.40504,
+        "start": 88.95467,
+        "duration": 0.39708,
         "text": "[strained grunt]"
       },
       {
-        "start": 89.53375,
-        "duration": 0.33154,
+        "start": 89.57175,
+        "duration": 0.31996,
         "text": "[breathy gasp]"
       },
       {
-        "start": 90.08529,
-        "duration": 0.50775,
+        "start": 90.11171,
+        "duration": 0.521,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "brisk",

@@ -14,8 +14,8 @@ jobs:
       matrix:
         batch: [existing, continuation, frontline, controller, space, trails, online, terminals]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - uses: browser-actions/setup-chrome@v2
@@ -40,6 +40,10 @@ jobs:
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run test:frontline-browser
+        if: matrix.batch == 'frontline'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:story-field-browser
         if: matrix.batch == 'frontline'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}

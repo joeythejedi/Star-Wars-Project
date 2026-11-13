@@ -37,7 +37,8 @@ test('every addition has four authored missions, a recognisable portrait and a d
     const art = readFileSync(cloneWarsProfiles[c.id].portrait);
     assert(
       art.subarray(0, 2).equals(Buffer.from([0xff, 0xd8])) ||
-        art.subarray(1, 4).toString() === 'PNG',
+        art.subarray(1, 4).toString() === 'PNG' ||
+        (art.subarray(0, 4).toString() === 'RIFF' && art.subarray(8, 12).toString() === 'WEBP'),
       `${c.id}: readable raster portrait`
     );
     assert.equal(new Set(cloneWarsArcs[c.id].operations.map((o) => o[0])).size, 3);

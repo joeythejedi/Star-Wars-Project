@@ -1,55 +1,55 @@
 {
-  "signature": "6f4a8330608d54086b10c97c947165fdbb26e75dee4d1fd5864400020d469d5e",
+  "signature": "1f6f5498803bf19a0fa67f8296c38dff3e7d73f76ac0148fd87f1e01f1b480c6",
   "speaker": "wildlife-wyyyschokk",
-  "duration": 8.88554,
+  "duration": 8.89387,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.92358,
+        "duration": 0.85133,
         "text": "[Wyyyschokk: startled cry.]"
       },
       {
-        "start": 1.14358,
-        "duration": 0.73583,
+        "start": 1.07133,
+        "duration": 0.81512,
         "text": "[Wyyyschokk: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 2.09942,
-        "duration": 0.88808,
+        "start": 2.10646,
+        "duration": 0.95671,
         "text": "[Wyyyschokk: quiet contact call.]"
       },
       {
-        "start": 3.2075,
-        "duration": 0.89854,
+        "start": 3.28317,
+        "duration": 0.96104,
         "text": "[Wyyyschokk: answering call.]"
       },
       {
-        "start": 4.32604,
-        "duration": 0.86842,
+        "start": 4.46421,
+        "duration": 0.96292,
         "text": "[Wyyyschokk: low murmur.]"
       },
       {
-        "start": 5.41446,
-        "duration": 0.89767,
+        "start": 5.64712,
+        "duration": 0.90538,
         "text": "[Wyyyschokk: distant call.]"
       },
       {
-        "start": 6.53212,
-        "duration": 1.03917,
+        "start": 6.7725,
+        "duration": 0.87279,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 7.79129,
-        "duration": 0.87425,
+        "start": 7.86529,
+        "duration": 0.80858,
         "text": "[Distant answering call]"
       }
     ]
   },
   "performance": {
     "style": "world-v1",
-    "version": 1
+    "version": 2
   }
 }

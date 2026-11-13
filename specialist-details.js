@@ -128,7 +128,7 @@ export function addSpecialistDetails(kind, { body, head, weapon, arms }) {
       );
     for (let i = 0; i < 4; i++)
       box(head, black, [0.045, 0.17, 0.035], [(i - 1.5) * 0.065, -0.12, -0.285]);
-    barrel(0.45);
+
     box(body, red, [0.25, 0.25, 0.025], [0, 1.6, -0.36]);
   }
 }

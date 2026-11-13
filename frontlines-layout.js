@@ -1,3 +1,4 @@
+import { landmarkLayouts } from './landmark-content.js';
 import { frontlineLayout } from './frontline-content.js';
 import { huntLayouts } from './hunt-content.js';
 import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
@@ -12,6 +13,7 @@ import { currentPlanet } from './frontlines-content.js';
 
 // Playable layouts, separate from distant scenery. Coordinates are metres (x, z).
 const theatres = {
+  ...landmarkLayouts,
   ...cloneWarsLayouts,
   ...huntLayouts,
   'jedi-temple': templeLayout,
@@ -459,7 +461,8 @@ export function createLayout(id, variant = 0, chapter = '') {
     id === 'vader-fortress' ||
     Object.hasOwn(huntersWitchesLayouts, id) ||
     Object.hasOwn(cloneWarsLayouts, id) ||
-    Object.hasOwn(huntLayouts, id)
+    Object.hasOwn(huntLayouts, id) ||
+    Object.hasOwn(landmarkLayouts, id)
   )
     variant = 0;
   const source = archiveRoute(theatres[id] || theatres.geonosis, id, chapter);
@@ -512,6 +515,8 @@ export function createLayout(id, variant = 0, chapter = '') {
       continue;
     covers.push([x, z, 3 + random() * 3, 1.5, 1.2 + random() * 0.8]);
   }
+  if (Object.hasOwn(landmarkLayouts, id))
+    covers.splice(0, covers.length, ...source.covers.map((p) => [...p]));
   if (id === 'geonosis-foundry')
     covers.splice(
       0,

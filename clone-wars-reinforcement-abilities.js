@@ -122,11 +122,16 @@ export function createReinforcementAbilities(api) {
           .filter((e) => !e.dead)
           .sort((a, b) => a.root.position.distanceTo(p()) - b.root.position.distanceTo(p()))
           .slice(0, 3);
-        api.aimedShot?.(targets.map((e) => e.root.position.clone()));
+        api.aimedShot?.(
+          targets.map((e) => {
+            const point = e.root.position.clone();
+            point.y += 1.2;
+            return point;
+          })
+        );
         api.ricochet?.(targets);
         for (const e of targets) {
           api.damage(e, 115, { guardResolved: true, noStagger: isBoss(e) });
-          api.pulse(e.root.position.clone(), '#a8f5bd', 1);
         }
         api.notice(targets.length ? 'RICOCHET · TARGETS HIT' : 'NO ENEMIES');
       }

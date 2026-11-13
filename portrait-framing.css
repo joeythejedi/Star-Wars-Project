@@ -67,3 +67,7 @@ img[src$='portraits/tambor.png'],
 img[src$='portraits/poggle.png'] {
   object-position: 50% 25% !important;
 }
+img[src*='portraits/repainted/'] {
+  object-fit: cover;
+  object-position: 50% 23% !important;
+}

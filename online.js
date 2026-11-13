@@ -1,3 +1,4 @@
+import { onlineScoreMood } from './score-state.js';
 import { shipReturnURL } from './ship-return.js';
 import {
   onlineHeroes,
@@ -45,7 +46,10 @@ const option = (value, text) => {
   e.textContent = text;
   return e;
 };
-for (const id of onlineHeroes) $('lobby-hero').append(option(id, onlineProfile(id).name));
+for (const id of [...onlineHeroes].sort((a, b) =>
+  onlineProfile(a).name.localeCompare(onlineProfile(b).name)
+))
+  $('lobby-hero').append(option(id, onlineProfile(id).name));
 for (const [id, name] of onlineMaps) $('online-map').append(option(id, name));
 $('join-code').value = params.get('room') || '';
 let gameServer =
@@ -138,7 +142,10 @@ const client = createOnlineClient({
         if (e.id > eventSeen) {
           eventSeen = e.id;
           const position = new THREE.Vector3(e.x, e.y, e.z);
-          if (e.type === 'shot') sound.play('blaster', position);
+          if (e.type === 'shot') {
+            sound.weapon = room.match.players.find((p) => p.id === e.owner)?.hero;
+            sound.play('blaster', position);
+          }
           if (e.type === 'swing') sound.play('saber', position);
           if (e.type === 'block') sound.play('parry', position);
           if (['blast', 'slam'].includes(e.type)) sound.play('explosion', position);
@@ -153,7 +160,7 @@ const client = createOnlineClient({
           }
           if (e.owner === localId) {
             if (e.type === 'ability') voices.emit('ability');
-            if (e.type === 'hit') voices.emit('hurt');
+            if (e.type === 'hit') voices.damage(e.amount || 0, p?.maxHp || 200);
           }
           if (e.type === 'down')
             toast(
@@ -563,7 +570,7 @@ function frame(now) {
       active,
       soundActive: active,
       chatter: false,
-      mood: room.match.stage === 'ended' ? 'victory' : 'combat',
+      mood: onlineScoreMood(room.match, localId),
       biome: room.config.map,
       missionContext: 'danger',
     });

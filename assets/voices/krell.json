@@ -1,7 +1,7 @@
 {
-  "signature": "eea67edbe8a575c342787fcd9b0ba42a809ce082fa1756920f08041d20bdd57b",
+  "signature": "724b44dd92f2eb6186a003886f53e00701fcd7297ac32f4ebf9cdf574a3e7cf9",
   "speaker": "krell",
-  "duration": 125.22608,
+  "duration": 125.1475,
   "cues": {
     "arrival": [
       {
@@ -236,59 +236,59 @@
     "hurt": [
       {
         "start": 118.61896,
-        "duration": 0.32558,
+        "duration": 0.32129,
         "text": "[sharp gasp]"
       },
       {
-        "start": 119.16454,
-        "duration": 0.43654,
+        "start": 119.16025,
+        "duration": 0.42725,
         "text": "[pain grunt]"
       },
       {
-        "start": 119.82108,
-        "duration": 0.35496,
+        "start": 119.8075,
+        "duration": 0.36092,
         "text": "[strained exhale]"
       },
       {
-        "start": 120.39604,
+        "start": 120.38842,
         "duration": 0.27908,
         "text": "[short gasp]"
       },
       {
-        "start": 120.89512,
-        "duration": 0.53425,
+        "start": 120.8875,
+        "duration": 0.53508,
         "text": "[low grunt]"
       },
       {
-        "start": 121.64938,
-        "duration": 0.63733,
+        "start": 121.64258,
+        "duration": 0.61862,
         "text": "[pained cry]"
       },
       {
-        "start": 122.50671,
-        "duration": 0.34887,
+        "start": 122.48121,
+        "duration": 0.34667,
         "text": "[sharp exhale]"
       },
       {
-        "start": 123.07558,
-        "duration": 0.49392,
+        "start": 123.04788,
+        "duration": 0.49721,
         "text": "[strained grunt]"
       },
       {
-        "start": 123.7895,
-        "duration": 0.39725,
+        "start": 123.76508,
+        "duration": 0.38575,
         "text": "[breathy gasp]"
       },
       {
-        "start": 124.40675,
-        "duration": 0.59933,
+        "start": 124.37083,
+        "duration": 0.55667,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "menacing",

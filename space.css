@@ -353,3 +353,14 @@ meter::-webkit-meter-optimum-value {
 .direct-space-launch #space-panel {
   visibility: hidden;
 }
+#flight-notice {
+  bottom: auto;
+  top: 145px;
+  left: 18px;
+  transform: none;
+  max-width: 330px;
+  text-align: left;
+  font-size: 14px;
+  padding: 9px 12px;
+  border-left: 2px solid #e9c37d;
+}

@@ -1,3 +1,4 @@
+import { landmarkWorlds } from './landmark-content.js';
 import { arenaWorlds } from './arena-content.js';
 import { frontlineWorlds, frontlineById } from './frontline-content.js';
 import { huntWorlds, huntById } from './hunt-content.js';
@@ -12,6 +13,7 @@ import { cloneVariants, cloneRosterFor } from './frontlines-clones.js';
 import { storyDeployment } from './frontlines-campaign.js';
 // Original Clone Wars operations; mission outcomes do not rewrite named characters' fates.
 export const planets = [
+  ...landmarkWorlds,
   ...cloneWarsWorlds,
   ...huntWorlds,
   ...frontlineWorlds,

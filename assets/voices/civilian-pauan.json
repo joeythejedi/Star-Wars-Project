@@ -1,0 +1,75 @@
+{
+  "signature": "6e7210f87297a00c275d737e2d137ee110706232aa8f91823cb78dbc438bd048",
+  "speaker": "civilian-pauan",
+  "duration": 13.36192,
+  "cues": {
+    "combat": [
+      {
+        "start": 0.0,
+        "duration": 0.917,
+        "text": "[Quiet greeting.]"
+      },
+      {
+        "start": 1.137,
+        "duration": 1.12133,
+        "text": "[Answering murmur.]"
+      },
+      {
+        "start": 2.47833,
+        "duration": 0.90271,
+        "text": "[Conversation from shelter.]"
+      },
+      {
+        "start": 3.60104,
+        "duration": 1.05604,
+        "text": "[A worried question.]"
+      },
+      {
+        "start": 4.87708,
+        "duration": 1.02429,
+        "text": "[Reassuring reply.]"
+      },
+      {
+        "start": 6.12137,
+        "duration": 0.99508,
+        "text": "[Distant call.]"
+      },
+      {
+        "start": 7.33646,
+        "duration": 1.0025,
+        "text": "[Soft farewell.]"
+      },
+      {
+        "start": 8.55896,
+        "duration": 0.86117,
+        "text": "[Cautious greeting.]"
+      },
+      {
+        "start": 9.64012,
+        "duration": 0.81437,
+        "text": "[Relieved murmur.]"
+      },
+      {
+        "start": 10.6745,
+        "duration": 0.99133,
+        "text": "[Call to a neighbour.]"
+      }
+    ],
+    "death": [
+      {
+        "start": 11.88583,
+        "duration": 0.47963,
+        "text": "[Startled alarm.]"
+      },
+      {
+        "start": 12.58546,
+        "duration": 0.55646,
+        "text": "[Urgent warning.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "world-v1",
+    "version": 2
+  }
+}

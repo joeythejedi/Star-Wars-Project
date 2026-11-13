@@ -1,55 +1,55 @@
 {
-  "signature": "1c82845132664822e7ce21fe6a06b24ca3c2fb947782ce3bd75e3e4ff4ed09f4",
+  "signature": "7fb773501b6fbfa347ad3ac9cd41539606d239dc0dca360823964fe299c25703",
   "speaker": "civilian-rodian",
-  "duration": 9.60221,
+  "duration": 9.34771,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.92108,
+        "duration": 0.84692,
         "text": "[Rodian: startled cry.]"
       },
       {
-        "start": 1.14108,
-        "duration": 0.86862,
+        "start": 1.06692,
+        "duration": 0.72779,
         "text": "[Rodian: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 2.22971,
-        "duration": 1.00042,
+        "start": 2.01471,
+        "duration": 1.02225,
         "text": "[Rodian: quiet contact call.]"
       },
       {
-        "start": 3.45012,
-        "duration": 1.05379,
+        "start": 3.25696,
+        "duration": 1.01121,
         "text": "[Rodian: answering call.]"
       },
       {
-        "start": 4.72392,
-        "duration": 1.14879,
+        "start": 4.48817,
+        "duration": 1.01042,
         "text": "[Rodian: low murmur.]"
       },
       {
-        "start": 6.09271,
-        "duration": 0.95671,
+        "start": 5.71858,
+        "duration": 0.86308,
         "text": "[Rodian: distant call.]"
       },
       {
-        "start": 7.26942,
-        "duration": 0.99154,
+        "start": 6.80167,
+        "duration": 1.02842,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 8.48096,
-        "duration": 0.90125,
+        "start": 8.05008,
+        "duration": 1.07763,
         "text": "[Distant answering call]"
       }
     ]
   },
   "performance": {
     "style": "world-v1",
-    "version": 1
+    "version": 2
   }
 }

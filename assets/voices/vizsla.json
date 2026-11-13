@@ -1,7 +1,7 @@
 {
-  "signature": "0c616533967a7094669f76c5e4f8cceb02e8d9497b6227f06a2169777da345d2",
+  "signature": "0ec9dfb0de1e7019c9777636769d1b1c8432c453e30f5d1ccd262d030850e8da",
   "speaker": "vizsla",
-  "duration": 80.52804,
+  "duration": 80.54446,
   "cues": {
     "arrival": [
       {
@@ -246,49 +246,49 @@
       },
       {
         "start": 75.48367,
-        "duration": 0.32096,
+        "duration": 0.33133,
         "text": "[strained exhale]"
       },
       {
-        "start": 76.02463,
+        "start": 76.035,
         "duration": 0.25,
         "text": "[short gasp]"
       },
       {
-        "start": 76.49462,
-        "duration": 0.5,
+        "start": 76.505,
+        "duration": 0.48462,
         "text": "[low grunt]"
       },
       {
-        "start": 77.21462,
-        "duration": 0.56308,
+        "start": 77.20963,
+        "duration": 0.58092,
         "text": "[pained cry]"
       },
       {
-        "start": 77.99771,
+        "start": 78.01054,
         "duration": 0.3125,
         "text": "[sharp exhale]"
       },
       {
-        "start": 78.53021,
-        "duration": 0.44792,
+        "start": 78.54304,
+        "duration": 0.44479,
         "text": "[strained grunt]"
       },
       {
-        "start": 79.19813,
-        "duration": 0.34825,
+        "start": 79.20783,
+        "duration": 0.3565,
         "text": "[breathy gasp]"
       },
       {
-        "start": 79.76637,
-        "duration": 0.54167,
+        "start": 79.78433,
+        "duration": 0.54012,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "command",

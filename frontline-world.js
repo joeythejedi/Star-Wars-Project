@@ -1,3 +1,4 @@
+import { buildLandmarkWorld } from './landmark-world.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { frontlineByWorld } from './frontline-content.js';
 import { registerScenery } from './frontlines-collision.js';
@@ -6,6 +7,8 @@ import { identifyFriendly } from './friendly-identification.js';
 export function buildFrontlineWorld(scene, planet, obstacles, layout) {
   const operation = frontlineByWorld(planet.id);
   if (!operation) return false;
+  if (operation.landmark)
+    return buildLandmarkWorld(scene, planet, obstacles, layout, operation.landmark);
   const root = new THREE.Group();
   root.name = 'frontline-theatre';
   scene.add(root);

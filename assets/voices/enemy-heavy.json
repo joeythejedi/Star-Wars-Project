@@ -1,119 +1,119 @@
 {
-  "signature": "f93743000f2e851f15e96241bd00119f5a35a3b8dde6b18cba6fcb1fdc129abd",
+  "signature": "68fef55a20ae43f20388c2cd0f40a8906884de0d044fea089346637d6ee432a7",
   "speaker": "enemy-heavy",
-  "duration": 44.72758,
+  "duration": 28.44367,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 2.19279,
-        "text": "Critical systems lost!"
+        "duration": 0.2,
+        "text": "[Power short.]"
       },
       {
-        "start": 2.41279,
-        "duration": 1.61163,
-        "text": "Armour failure!"
+        "start": 0.42,
+        "duration": 0.225,
+        "text": "[Metallic sputter.]"
       },
       {
-        "start": 4.24442,
-        "duration": 2.50508,
-        "text": "Weapon system failing!"
+        "start": 0.865,
+        "duration": 0.25,
+        "text": "[Vocoder break.]"
       },
       {
-        "start": 6.9695,
-        "duration": 1.40146,
-        "text": "Core breach!"
+        "start": 1.335,
+        "duration": 0.275,
+        "text": "[Servo failure.]"
       },
       {
-        "start": 8.59096,
-        "duration": 1.44783,
-        "text": "Power lost!"
+        "start": 1.83,
+        "duration": 0.3,
+        "text": "[Power fades.]"
       },
       {
-        "start": 10.25879,
-        "duration": 1.92388,
-        "text": "Unit disabled!"
+        "start": 2.35,
+        "duration": 0.325,
+        "text": "[Static burst.]"
       },
       {
-        "start": 12.40267,
-        "duration": 1.75075,
-        "text": "Structural damage!"
+        "start": 2.895,
+        "duration": 0.2,
+        "text": "[Broken circuit.]"
       },
       {
-        "start": 14.37342,
-        "duration": 1.91017,
-        "text": "Shutdown imminent!"
+        "start": 3.315,
+        "duration": 0.225,
+        "text": "[Motor stalls.]"
       },
       {
-        "start": 16.50358,
-        "duration": 1.86667,
-        "text": "Failure detected!"
+        "start": 3.76,
+        "duration": 0.25,
+        "text": "[Short alarm.]"
       },
       {
-        "start": 18.59025,
-        "duration": 2.48192,
-        "text": "Combat unit offline!"
+        "start": 4.23,
+        "duration": 0.275,
+        "text": "[System dies.]"
       }
     ],
     "combat": [
       {
-        "start": 21.29217,
+        "start": 4.725,
         "duration": 1.54204,
         "text": "Target locked."
       },
       {
-        "start": 23.05421,
+        "start": 6.48704,
         "duration": 2.408,
         "text": "Heavy weapons ready."
       },
       {
-        "start": 25.68221,
+        "start": 9.11504,
         "duration": 2.11233,
         "text": "Suppress the target."
       },
       {
-        "start": 28.01454,
+        "start": 11.44737,
         "duration": 1.30363,
         "text": "Advancing."
       },
       {
-        "start": 29.53817,
+        "start": 12.971,
         "duration": 2.35075,
         "text": "Combat mode active."
       },
       {
-        "start": 32.10892,
+        "start": 15.54175,
         "duration": 2.43404,
         "text": "Hold the firing lane."
       },
       {
-        "start": 34.76296,
+        "start": 18.19579,
         "duration": 1.64712,
         "text": "Threat confirmed."
       },
       {
-        "start": 36.63008,
+        "start": 20.06292,
         "duration": 2.02754,
         "text": "Engage at range."
       },
       {
-        "start": 38.87763,
+        "start": 22.31046,
         "duration": 1.64562,
         "text": "Armour holding."
       },
       {
-        "start": 40.74325,
+        "start": 24.17608,
         "duration": 1.72754,
         "text": "Do not withdraw."
       },
       {
-        "start": 42.69079,
-        "duration": 0.76654,
+        "start": 26.12363,
+        "duration": 1.02533,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 43.67733,
-        "duration": 0.83025,
+        "start": 27.36896,
+        "duration": 0.85471,
         "text": "[Distant answering call]"
       }
     ]

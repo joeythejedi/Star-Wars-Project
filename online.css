@@ -330,3 +330,18 @@ progress {
 #revive-info:not([hidden]) + #combat-toast {
   top: 220px;
 }
+#combat-toast {
+  left: auto;
+  right: 18px;
+  top: 110px;
+  transform: none;
+  text-align: left;
+  max-width: 270px;
+  border-left: 2px solid #e9c37d;
+  font-size: 14px;
+}
+#online-panel {
+  border-radius: 7px;
+  border-color: #6b8ca260;
+  background: #101f2df5;
+}

@@ -196,10 +196,11 @@ export function hurtOnline(s, t, damage, source, unguardable = false, projectile
     t.shield -= shield;
     damage -= shield;
   }
+  const before = t.hp;
   t.hp = Math.max(0, t.hp - damage);
   t.lastHurt = s.time;
   t.reviveProgress = 0;
-  emit(s, 'hit', t, { amount: Math.round(damage) });
+  emit(s, 'hit', t, { amount: before - t.hp });
   if (t.hp === 0) {
     if (s.players.includes(t) && s.config.mode === 'coop') {
       t.down = true;
@@ -333,9 +334,18 @@ function power(s, p) {
         clearOnline(chain.at(-1), t, s.solids)
       )
         chain.push(t);
-    let from = p;
+    let from = p,
+      delay = 0;
     for (const t of chain) {
-      emit(s, 'beam', from, { tx: t.x, ty: t.y + 1.5, tz: t.z, color: '#a9e5ff' });
+      emit(s, 'beam', from, {
+        tx: t.x,
+        ty: t.y + 1.5,
+        tz: t.z,
+        color: '#a9e5ff',
+        ricochet: true,
+        delay,
+      });
+      delay += Math.hypot(t.x - from.x, t.y - from.y, t.z - from.z) / 150;
       hurtOnline(s, t, duel ? 48 : 90, p);
       from = t;
     }

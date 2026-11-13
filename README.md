@@ -1,8 +1,8 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with forty-nine heroes, 196 main story missions and 67 distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with forty-nine heroes, 196 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
-[Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md)
+[Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md) · [Presentation/story upgrade status](docs/presentation-story-tracker.md)
 
 ## Online · Two players
 
@@ -14,13 +14,19 @@ Both laptops use the same Render server: <https://star-wars-project-g1qf.onrende
 
 ## Frontline Assault
 
-Walk to the three-flag station on either ship. Pick any hero, one of three dedicated battlefields and a difficulty. Capture a forward post, escort and repair a vulnerable hover carrier, then defeat the opposing commander and secure their position. Allies fight alongside you; bounded flanking squads contest the route. Losing keeps secured sectors, and pause lets you return to the ship and resume. Repairs use finite supplies and energy. Simulation records stay separate from story progress.
+Walk to the three-flag station on either ship. Pick any hero, one of six dedicated battlefields and a difficulty. Capture a forward post, escort and repair a vulnerable hover carrier, then defeat the opposing commander and secure their position. Allies fight alongside you; bounded flanking squads contest the route. Losing keeps secured sectors, and pause lets you return to the ship and resume. Repairs use finite supplies and energy. Simulation records stay separate from story progress; the authored Theed relief assignment can also appear in the fleet story.
 
 ## Starfighter Operations
 
 Walk to the **Starfighter Operations** terminal on the aft-left of either ship, near the transfer shuttle, or follow the ship directory. Choose from eight craft, including Delta-7, Eta-2, Y-wing, Vulture, Hyena and Belbullab-22. Five three-stage operations cover Rishi, Geonosis, Kamino, Ryloth and Coruscant: dogfights, escape-pod recovery, relay strikes, convoy interception, station defence, shuttle escorts and capital-ship assaults. Fight mixed interceptors, bombers and aces, plus Munificent, Lucrehulk, Venator and Providence capital ships. Carriers launch reinforcements until their launch systems are disabled; heavy ion guns warn before firing.
 
 Mouse or WASD steers; Space brakes and Shift boosts. Left click fires twin cannons, F cycles targets, R launches a locked torpedo, **E uses the chosen ship’s power**, and **T always releases countermeasures**. The original two craft keep their familiar E countermeasures. New powers include cannon overdrive, an ion pulse, a proton barrage, buzz droids, proximity charges and interrupted field repair. Standard controller prompts and pause settings are supported. Secured stages survive defeat, reload and ship visits; old Rishi saves and records remain valid. See [space operations](docs/space.md).
+
+## Familiar locations and story variety
+
+Eight new fleet assignments extend the existing light/dark routes without moving or replacing saved chapters. Escort Ilum's caretaker, hold the Lars homestead, recover a cipher from the Chancellor's office, bring shield cells through Otoh Gunga, raise Theed's signal banners and defend the royal hangar. A Theed Frontline operation and Ryloth Starfighter sortie also settle their own story chapters. Find them in Story or Freeplay. Existing Fortress Vader remains on Mustafar.
+
+Durge now fights with melee tendril lashes. Crosshair has a first-person scope and a travelling shot that bounces through up to three targets.
 
 ## Character field assignments
 

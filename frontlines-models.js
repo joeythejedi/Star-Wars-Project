@@ -1,3 +1,5 @@
+import { refineSpecialistHelmet } from './detailed-helmets.js';
+import { refineHeroSilhouette } from './character-refinement.js';
 import { addSpecialistDetails } from './specialist-details.js';
 import { installCharacterFace } from './character-face.js';
 import { tailoredHeroDetails } from './character-surfaces.js';
@@ -611,7 +613,21 @@ export function buildHero(kind, scene) {
   weapon.position.set(0, -0.74, -0.06);
   let blade, muzzleFlash, powerCell;
   const silver = material('#959c9f', { metalness: 0.85, roughness: 0.25 });
-  if (
+  if (kind === 'durge') {
+    const tissue = material('#9c685e', { roughness: 0.7 });
+    const lashes = new THREE.Group();
+    lashes.name = 'durge-primary-tendrils';
+    weapon.add(lashes);
+    for (let i = 0; i < 5; i++) {
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3((i - 2) * 0.045, 0, 0),
+        new THREE.Vector3((i - 2) * 0.12, 0.08, -0.65),
+        new THREE.Vector3((i - 2) * 0.16, Math.sin(i) * 0.15, -1.4),
+        new THREE.Vector3((i - 2) * 0.14, 0.1, -2.35),
+      ]);
+      mesh(new THREE.TubeGeometry(curve, 18, 0.035 + i * 0.004, 5, false), tissue, lashes);
+    }
+  } else if (
     (heroes[kind].force || heroes[kind].melee) &&
     (!['lightning', 'ichor'].includes(heroes[kind].weapon) || plagueis)
   ) {
@@ -826,6 +842,8 @@ export function buildHero(kind, scene) {
     flipPivot.position.y = 0.53;
     modelOffset.position.y = -0.53;
   }
+  refineSpecialistHelmet(kind, head);
+  refineHeroSilhouette(kind, { head, body, arms });
   tailoredHeroDetails(kind, head, body);
   const face = installCharacterFace(kind, head);
   addSpecialistDetails(kind, { root, body, head, weapon, arms });

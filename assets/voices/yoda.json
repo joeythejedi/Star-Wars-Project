@@ -1,7 +1,7 @@
 {
-  "signature": "49531b5071de7f7161b1080ff1424fe45582ad83e9e40a6777e452089008653b",
+  "signature": "f2cc3a08cf6547eb252a14d06c8757be070d79b64c92e84c464a257dd0995858",
   "speaker": "yoda",
-  "duration": 117.71013,
+  "duration": 120.45146,
   "cues": {
     "arrival": [
       {
@@ -209,86 +209,86 @@
       },
       {
         "start": 98.51308,
-        "duration": 2.86925,
-        "text": "A careful step can save a life."
+        "duration": 3.27329,
+        "text": "Much to learn, a quiet place may hold."
       },
       {
-        "start": 101.60233,
-        "duration": 2.12408,
-        "text": "We have time to think."
+        "start": 102.00638,
+        "duration": 3.1265,
+        "text": "Small, a kindness need not remain."
       },
       {
-        "start": 103.94642,
-        "duration": 2.72096,
-        "text": "Do not let fear set the pace."
+        "start": 105.35287,
+        "duration": 2.85279,
+        "text": "See beyond this moment, we must."
       },
       {
-        "start": 106.88738,
-        "duration": 2.60417,
-        "text": "We should check the next passage."
+        "start": 108.42567,
+        "duration": 2.79588,
+        "text": "Judge by size, I would not."
       },
       {
-        "start": 109.71154,
-        "duration": 2.18583,
-        "text": "Let us keep moving."
+        "start": 111.44154,
+        "duration": 3.20458,
+        "text": "A teacher also a student remains."
       }
     ],
     "hurt": [
       {
-        "start": 112.11737,
-        "duration": 0.26108,
+        "start": 114.86612,
+        "duration": 0.25971,
         "text": "[sharp gasp]"
       },
       {
-        "start": 112.59846,
-        "duration": 0.3225,
+        "start": 115.34583,
+        "duration": 0.32412,
         "text": "[pain grunt]"
       },
       {
-        "start": 113.14096,
-        "duration": 0.277,
+        "start": 115.88996,
+        "duration": 0.28413,
         "text": "[strained exhale]"
       },
       {
-        "start": 113.63796,
-        "duration": 0.22858,
+        "start": 116.39408,
+        "duration": 0.22333,
         "text": "[short gasp]"
       },
       {
-        "start": 114.08654,
-        "duration": 0.40496,
+        "start": 116.83742,
+        "duration": 0.39879,
         "text": "[low grunt]"
       },
       {
-        "start": 114.7115,
-        "duration": 0.49712,
+        "start": 117.45621,
+        "duration": 0.47121,
         "text": "[pained cry]"
       },
       {
-        "start": 115.42862,
-        "duration": 0.28433,
+        "start": 118.14742,
+        "duration": 0.27371,
         "text": "[sharp exhale]"
       },
       {
-        "start": 115.93296,
-        "duration": 0.37017,
+        "start": 118.64113,
+        "duration": 0.39654,
         "text": "[strained grunt]"
       },
       {
-        "start": 116.52312,
-        "duration": 0.30108,
+        "start": 119.25767,
+        "duration": 0.30283,
         "text": "[breathy gasp]"
       },
       {
-        "start": 117.04421,
-        "duration": 0.44592,
+        "start": 119.7805,
+        "duration": 0.45096,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "measured",

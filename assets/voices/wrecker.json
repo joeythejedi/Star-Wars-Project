@@ -1,7 +1,7 @@
 {
-  "signature": "761bcb4958a9697ba3d44dc368ad8f1a4c1620e983e0b4faa220db29e2bb9269",
+  "signature": "3f32b5d97b13ae0aa01c3340d2b7e4621e734fb2be97ce438369a7855a02177a",
   "speaker": "wrecker",
-  "duration": 133.84258,
+  "duration": 133.81421,
   "cues": {
     "arrival": [
       {
@@ -107,180 +107,180 @@
     "hurt": [
       {
         "start": 47.18308,
-        "duration": 0.30438,
+        "duration": 0.29613,
         "text": "[sharp gasp]"
       },
       {
-        "start": 47.70746,
-        "duration": 0.41137,
+        "start": 47.69921,
+        "duration": 0.39129,
         "text": "[pain grunt]"
       },
       {
-        "start": 48.33883,
-        "duration": 0.33354,
+        "start": 48.3105,
+        "duration": 0.33596,
         "text": "[strained exhale]"
       },
       {
-        "start": 48.89238,
+        "start": 48.86646,
         "duration": 0.26088,
         "text": "[short gasp]"
       },
       {
-        "start": 49.37325,
-        "duration": 0.4995,
+        "start": 49.34733,
+        "duration": 0.489,
         "text": "[low grunt]"
       },
       {
-        "start": 50.09275,
-        "duration": 0.56642,
+        "start": 50.05633,
+        "duration": 0.573,
         "text": "[pained cry]"
       },
       {
-        "start": 50.87917,
-        "duration": 0.32612,
+        "start": 50.84933,
+        "duration": 0.32479,
         "text": "[sharp exhale]"
       },
       {
-        "start": 51.42529,
-        "duration": 0.43771,
+        "start": 51.39413,
+        "duration": 0.45879,
         "text": "[strained grunt]"
       },
       {
-        "start": 52.083,
-        "duration": 0.36233,
+        "start": 52.07292,
+        "duration": 0.35867,
         "text": "[breathy gasp]"
       },
       {
-        "start": 52.66533,
-        "duration": 0.55425,
+        "start": 52.65158,
+        "duration": 0.53963,
         "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 53.43958,
+        "start": 53.41121,
         "duration": 1.17512,
         "text": "That did it."
       },
       {
-        "start": 54.83471,
+        "start": 54.80633,
         "duration": 1.53008,
         "text": "Clear over here!"
       },
       {
-        "start": 56.58479,
+        "start": 56.55642,
         "duration": 1.68933,
         "text": "One less problem."
       },
       {
-        "start": 58.49412,
+        "start": 58.46575,
         "duration": 1.76992,
         "text": "That was in the way."
       },
       {
-        "start": 60.48404,
+        "start": 60.45567,
         "duration": 2.2885,
         "text": "You picked the wrong corner."
       },
       {
-        "start": 62.99254,
+        "start": 62.96417,
         "duration": 1.23325,
         "text": "Stay down."
       },
       {
-        "start": 64.44579,
+        "start": 64.41742,
         "duration": 1.19808,
         "text": "Handled it."
       },
       {
-        "start": 65.86387,
+        "start": 65.8355,
         "duration": 2.35475,
         "text": "Keep going, I have this."
       },
       {
-        "start": 68.43863,
+        "start": 68.41025,
         "duration": 2.19504,
         "text": "Not getting past me."
       },
       {
-        "start": 70.85367,
+        "start": 70.82529,
         "duration": 1.17887,
         "text": "All clear."
       }
     ],
     "mission": [
       {
-        "start": 72.25254,
+        "start": 72.22417,
         "duration": 4.04142,
         "text": "A big charge is no good if you put it in the wrong place."
       },
       {
-        "start": 76.51396,
+        "start": 76.48558,
         "duration": 4.19475,
         "text": "Those beams are still holding. Let us keep them that way."
       },
       {
-        "start": 80.92871,
+        "start": 80.90033,
         "duration": 4.16883,
         "text": "I can lift it. I am just checking where it needs to go."
       },
       {
-        "start": 85.31754,
+        "start": 85.28917,
         "duration": 4.07625,
         "text": "The crew need a way out before we start breaking machinery."
       },
       {
-        "start": 89.61379,
+        "start": 89.58542,
         "duration": 4.25079,
         "text": "That pile looks heavy. Probably better to go around it."
       },
       {
-        "start": 94.08458,
+        "start": 94.05621,
         "duration": 5.18213,
         "text": "I like a good explosion. I like having everyone safely behind me more."
       },
       {
-        "start": 99.48671,
+        "start": 99.45833,
         "duration": 3.80171,
         "text": "Tech would have a very long name for that broken thing."
       },
       {
-        "start": 103.50842,
+        "start": 103.48004,
         "duration": 3.57704,
         "text": "We should leave them enough yard to work in tomorrow."
       },
       {
-        "start": 107.30546,
+        "start": 107.27708,
         "duration": 4.05829,
         "text": "The small switch is usually more trouble than the big door."
       },
       {
-        "start": 111.58375,
+        "start": 111.55537,
         "duration": 3.80921,
         "text": "Do not stand under anything that is making that noise."
       },
       {
-        "start": 115.61296,
+        "start": 115.58458,
         "duration": 3.73121,
         "text": "I am watching the other approach. You keep moving."
       },
       {
-        "start": 119.56417,
+        "start": 119.53579,
         "duration": 3.12462,
         "text": "A clear path makes everybody faster."
       },
       {
-        "start": 122.90879,
+        "start": 122.88042,
         "duration": 3.69654,
         "text": "If it starts to fall, move first and argue later."
       },
       {
-        "start": 126.82533,
+        "start": 126.79696,
         "duration": 3.31308,
         "text": "There ought to be a manual release around here."
       },
       {
-        "start": 130.35842,
+        "start": 130.33004,
         "duration": 3.26417,
         "text": "We get them home. That is the important part."
       }
@@ -288,7 +288,7 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "lively",

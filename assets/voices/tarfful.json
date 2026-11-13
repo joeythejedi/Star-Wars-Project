@@ -1,287 +1,287 @@
 {
-  "signature": "dae35cb4bf0eeae367e7846db7aec71de7a82fd33d2704dc2305ad42815ccb95",
+  "signature": "f9b65e0aac635c6bc7115cba7ece63a2fdbc092390e1c4d9f35a6bd7469d873c",
   "speaker": "tarfful",
-  "duration": 87.86513,
+  "duration": 84.86196,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 1.65133,
+        "duration": 1.74492,
         "text": "[Roars: We defend our home.]"
       },
       {
-        "start": 1.87133,
-        "duration": 2.04283,
+        "start": 1.96492,
+        "duration": 2.05033,
         "text": "[Growls: Stay together.]"
       }
     ],
     "win": [
       {
-        "start": 4.13417,
-        "duration": 1.94771,
+        "start": 4.23525,
+        "duration": 1.78704,
         "text": "[Roars in triumph.]"
       },
       {
-        "start": 6.30187,
-        "duration": 1.94762,
+        "start": 6.24229,
+        "duration": 1.89104,
         "text": "[Rumbles: Our people endure.]"
       }
     ],
     "fail": [
       {
-        "start": 8.4695,
-        "duration": 2.14463,
+        "start": 8.35333,
+        "duration": 2.27358,
         "text": "[Growls: Fall back together.]"
       },
       {
-        "start": 10.83413,
-        "duration": 1.37275,
+        "start": 10.84692,
+        "duration": 1.26654,
         "text": "[Roars: We will return.]"
       }
     ],
     "energy": [
       {
-        "start": 12.42688,
-        "duration": 1.27229,
+        "start": 12.33346,
+        "duration": 1.34054,
         "text": "[Grunts: I need a moment.]"
       },
       {
-        "start": 13.91917,
-        "duration": 1.29833,
+        "start": 13.894,
+        "duration": 1.15471,
         "text": "[Rumbles: Not enough strength.]"
       }
     ],
     "ship": [
       {
-        "start": 15.4375,
-        "duration": 2.39846,
+        "start": 15.26871,
+        "duration": 1.89712,
         "text": "[Rumbles in greeting.]"
       },
       {
-        "start": 18.05596,
-        "duration": 2.01283,
+        "start": 17.38583,
+        "duration": 1.45892,
         "text": "[Growls: Our warriors return.]"
       }
     ],
     "objective": [
       {
-        "start": 20.28879,
-        "duration": 1.44204,
+        "start": 19.06475,
+        "duration": 1.34658,
         "text": "[Grunts: The path is open.]"
       },
       {
-        "start": 21.95083,
-        "duration": 1.22117,
+        "start": 20.63133,
+        "duration": 2.29346,
         "text": "[Rumbles: Good work.]"
       }
     ],
     "ability": [
       {
-        "start": 23.392,
-        "duration": 1.56408,
+        "start": 23.14479,
+        "duration": 1.145,
         "text": "[Rallying roar.]"
       },
       {
-        "start": 25.17608,
-        "duration": 2.26162,
+        "start": 24.50979,
+        "duration": 2.09704,
         "text": "[Roars: Stand with me!]"
       }
     ],
     "attack": [
       {
-        "start": 27.65771,
-        "duration": 0.71225,
+        "start": 26.82683,
+        "duration": 0.4585,
         "text": "[Battle roar.]"
       },
       {
-        "start": 28.58996,
-        "duration": 0.40496,
+        "start": 27.50533,
+        "duration": 0.70171,
         "text": "[Snarl.]"
       },
       {
-        "start": 29.21492,
-        "duration": 0.52475,
+        "start": 28.42704,
+        "duration": 0.35754,
         "text": "[Forceful grunt.]"
       }
     ],
     "kill": [
       {
-        "start": 29.95967,
-        "duration": 1.77483,
+        "start": 29.00458,
+        "duration": 1.12387,
         "text": "[Grunts in approval.]"
       },
       {
-        "start": 31.9545,
-        "duration": 1.70204,
+        "start": 30.34846,
+        "duration": 1.81929,
         "text": "[Growls: One less threat.]"
       },
       {
-        "start": 33.87654,
-        "duration": 2.25133,
+        "start": 32.38775,
+        "duration": 1.22479,
         "text": "[Short triumphant roar.]"
       },
       {
-        "start": 36.34788,
-        "duration": 2.27937,
+        "start": 33.83254,
+        "duration": 2.23633,
         "text": "[Satisfied call.]"
       },
       {
-        "start": 38.84725,
-        "duration": 1.54992,
+        "start": 36.28887,
+        "duration": 2.36046,
         "text": "[Short confirmation.]"
       },
       {
-        "start": 40.61717,
-        "duration": 2.17062,
+        "start": 38.86933,
+        "duration": 1.51438,
         "text": "[Triumphant cry.]"
       },
       {
-        "start": 43.00779,
-        "duration": 2.00287,
+        "start": 40.60371,
+        "duration": 1.74658,
         "text": "[Low rumble.]"
       },
       {
-        "start": 45.23067,
-        "duration": 1.19029,
+        "start": 42.57029,
+        "duration": 2.29833,
         "text": "[Sharp exclamation.]"
       },
       {
-        "start": 46.64096,
-        "duration": 1.24063,
+        "start": 45.08863,
+        "duration": 1.35804,
         "text": "[Approving grunt.]"
       },
       {
-        "start": 48.10158,
-        "duration": 2.45658,
+        "start": 46.66667,
+        "duration": 1.42646,
         "text": "[Quiet chitter.]"
       }
     ],
     "mission": [
       {
-        "start": 50.77817,
-        "duration": 2.30975,
+        "start": 48.31312,
+        "duration": 1.73033,
         "text": "[Rumbles: Remember the forest.]"
       },
       {
-        "start": 53.30792,
-        "duration": 1.98604,
+        "start": 50.26346,
+        "duration": 1.47346,
         "text": "[Growls: Protect the little ones.]"
       },
       {
-        "start": 55.51396,
-        "duration": 1.23346,
+        "start": 51.95692,
+        "duration": 1.18683,
         "text": "[Grunts: We move as one.]"
       },
       {
-        "start": 56.96742,
-        "duration": 1.02571,
+        "start": 53.36375,
+        "duration": 1.38254,
         "text": "[Rumbles: Listen to the ground.]"
       },
       {
-        "start": 58.21312,
-        "duration": 1.98121,
+        "start": 54.96629,
+        "duration": 1.70388,
         "text": "[Growls: Our roots are strong.]"
       },
       {
-        "start": 60.41433,
-        "duration": 1.81871,
+        "start": 56.89017,
+        "duration": 1.68392,
         "text": "[Watchful call.]"
       },
       {
-        "start": 62.45304,
-        "duration": 1.83204,
+        "start": 58.79408,
+        "duration": 1.97846,
         "text": "[Low warning.]"
       },
       {
-        "start": 64.50508,
-        "duration": 1.62879,
+        "start": 60.99254,
+        "duration": 1.36108,
         "text": "[Quiet communication.]"
       },
       {
-        "start": 66.35388,
-        "duration": 2.14296,
+        "start": 62.57362,
+        "duration": 1.73792,
         "text": "[Determined murmur.]"
       },
       {
-        "start": 68.71683,
-        "duration": 1.57158,
+        "start": 64.53154,
+        "duration": 1.48058,
         "text": "[Searching call.]"
       },
       {
-        "start": 70.50842,
-        "duration": 2.241,
+        "start": 66.23212,
+        "duration": 1.36229,
         "text": "[Soft acknowledgement.]"
       },
       {
-        "start": 72.96942,
-        "duration": 2.08917,
+        "start": 67.81442,
+        "duration": 1.31787,
         "text": "[Alert trill.]"
       },
       {
-        "start": 75.27858,
-        "duration": 1.67183,
+        "start": 69.35229,
+        "duration": 1.97804,
         "text": "[Steady rumble.]"
       },
       {
-        "start": 77.17042,
-        "duration": 1.51308,
+        "start": 71.55033,
+        "duration": 1.67208,
         "text": "[Impatient call.]"
       },
       {
-        "start": 78.9035,
-        "duration": 1.24479,
+        "start": 73.44242,
+        "duration": 1.74404,
         "text": "[Quiet rallying sound.]"
       }
     ],
     "hurt": [
       {
-        "start": 80.36829,
-        "duration": 0.50975,
+        "start": 75.40646,
+        "duration": 0.97146,
         "text": "[Pained grunt.]"
       },
       {
-        "start": 81.09804,
-        "duration": 0.74587,
+        "start": 76.59792,
+        "duration": 0.83904,
         "text": "[Sharp gasp.]"
       },
       {
-        "start": 82.06392,
-        "duration": 0.44483,
+        "start": 77.65696,
+        "duration": 0.57346,
         "text": "[Angry growl.]"
       },
       {
-        "start": 82.72875,
-        "duration": 0.46304,
+        "start": 78.45042,
+        "duration": 0.71004,
         "text": "[Strained breath.]"
       },
       {
-        "start": 83.41179,
-        "duration": 0.80225,
+        "start": 79.38046,
+        "duration": 0.88642,
         "text": "[Short cry.]"
       },
       {
-        "start": 84.43404,
-        "duration": 0.46879,
+        "start": 80.48687,
+        "duration": 0.78633,
         "text": "[Defiant call.]"
       },
       {
-        "start": 85.12283,
-        "duration": 0.46763,
+        "start": 81.49321,
+        "duration": 0.81312,
         "text": "[Low hiss.]"
       },
       {
-        "start": 85.81046,
-        "duration": 0.52342,
+        "start": 82.52633,
+        "duration": 0.85621,
         "text": "[Startled grunt.]"
       },
       {
-        "start": 86.55388,
-        "duration": 0.44138,
+        "start": 83.60254,
+        "duration": 0.46571,
         "text": "[Ragged exhale.]"
       },
       {
-        "start": 87.21525,
-        "duration": 0.42988,
+        "start": 84.28825,
+        "duration": 0.35371,
         "text": "[Determined rumble.]"
       }
     ]

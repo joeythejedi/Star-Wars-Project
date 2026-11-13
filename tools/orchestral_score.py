@@ -4,7 +4,7 @@ import ctypes.util
 from pathlib import Path
 import numpy as np
 
-def render_score(name, bpm, bars, root, sr, font):
+def render_score(name, bpm, bars, root, sr, font, variation=0):
     lib=C.CDLL(ctypes.util.find_library('fluidsynth'))
     def bind(name, result, args):
         f=getattr(lib,name);f.restype=result;f.argtypes=args;return f
@@ -20,16 +20,23 @@ def render_score(name, bpm, bars, root, sr, font):
     on=bind('fluid_synth_noteon',integer,[pointer,integer,integer,integer])
     off=bind('fluid_synth_noteoff',integer,[pointer,integer,integer])
     render=bind('fluid_synth_write_float',integer,[pointer,integer,pointer,integer,integer,pointer,integer,integer])
-    for channel,preset,pan in [(0,48,35),(1,42,82),(2,43,64),(3,60,85),(4,46,38),(5,47,64),(6,73,75)]:
+    palettes=[(48,42,43,60,46,47,73),(49,45,43,61,46,47,68),(48,42,43,70,11,47,71),(44,48,43,60,46,47,72),(49,42,43,69,8,47,73),(48,45,43,61,46,47,75),(49,42,43,60,11,47,68)]
+    presets=palettes[variation%len(palettes)]
+    for channel,preset,pan in [(i,p,[35,82,64,85,38,64,75][i]) for i,p in enumerate(presets)]:
         program(synth,channel,preset);cc(synth,channel,10,pan)
     events=[];beat=60/bpm
     def note(channel,pitch,start,duration,velocity):
+        section=int(start/(32*beat))
+        if variation and channel in (1,3,6) and (section+variation)%5==0:return
+        velocity=max(18,min(110,round(velocity*(.82+.035*((section+variation)%6))))) if variation else velocity
         events.append((round(start*sr),1,channel,pitch,velocity))
         events.append((round((start+duration)*sr),0,channel,pitch,0))
     battle=name in ('battle','clash-rise','clash-finale')
-    progression=[0,-5,-2,-7,0,3,-2,-5]
+    progression=[[0,-5,-2,-7,0,3,-2,-5],[0,3,5,-2,0,-5,7,-2],[0,-2,-5,3,-7,0,5,-2],[0,7,3,-5,0,-2,5,-7]][variation%4]
     if name.startswith('clash-'):progression=[0,-2,3,-5,0,-7,3,-2]
     phrases=[[0,2,7,5,3,2],[7,10,9,5,2,0],[3,5,2,0,-2,0],[12,9,7,5,2,3]]
+    if variation:
+        phrases=[p[variation%len(p):]+p[:variation%len(p)] for p in phrases]
     for bar in range(bars):
         at=bar*4*beat;chord=root+progression[(bar//2)%8]
         if name in ('dunes','skyline'):

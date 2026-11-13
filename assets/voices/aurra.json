@@ -1,7 +1,7 @@
 {
-  "signature": "e12d431e8e7f65c2638a0175baa76a425bddcd51b338ca05365b03d02fc437a7",
+  "signature": "7608def7014b11ddb05180231195ed9089b36a72e76db5f8efa9bd4cf171a592",
   "speaker": "aurra",
-  "duration": 90.45071,
+  "duration": 90.45496,
   "cues": {
     "arrival": [
       {
@@ -241,54 +241,54 @@
       },
       {
         "start": 84.68325,
-        "duration": 0.40429,
+        "duration": 0.40346,
         "text": "[pain grunt]"
       },
       {
-        "start": 85.30754,
-        "duration": 0.34004,
+        "start": 85.30671,
+        "duration": 0.34046,
         "text": "[strained exhale]"
       },
       {
-        "start": 85.86758,
+        "start": 85.86717,
         "duration": 0.25533,
         "text": "[short gasp]"
       },
       {
-        "start": 86.34292,
-        "duration": 0.507,
+        "start": 86.3425,
+        "duration": 0.50646,
         "text": "[low grunt]"
       },
       {
-        "start": 87.06992,
-        "duration": 0.58746,
+        "start": 87.06896,
+        "duration": 0.58833,
         "text": "[pained cry]"
       },
       {
-        "start": 87.87738,
+        "start": 87.87729,
         "duration": 0.31917,
         "text": "[sharp exhale]"
       },
       {
-        "start": 88.41654,
-        "duration": 0.45746,
+        "start": 88.41646,
+        "duration": 0.45579,
         "text": "[strained grunt]"
       },
       {
-        "start": 89.094,
-        "duration": 0.3635,
+        "start": 89.09225,
+        "duration": 0.37121,
         "text": "[breathy gasp]"
       },
       {
-        "start": 89.6775,
-        "duration": 0.55321,
+        "start": 89.68346,
+        "duration": 0.5515,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "dry",

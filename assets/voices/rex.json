@@ -1,7 +1,7 @@
 {
-  "signature": "3bc57ad1c50b8d21192fa12db2c5a330ab05a0ffd3e922b1bbba484aff8022f6",
+  "signature": "66e550788376f1c40719d7d939ad6a296d78ed1256e81ec8e133a0d7e21fd8eb",
   "speaker": "rex",
-  "duration": 94.83258,
+  "duration": 94.86971,
   "cues": {
     "arrival": [
       {
@@ -236,59 +236,59 @@
     "hurt": [
       {
         "start": 88.93579,
-        "duration": 0.28,
+        "duration": 0.2785,
         "text": "[sharp gasp]"
       },
       {
-        "start": 89.43579,
-        "duration": 0.36517,
+        "start": 89.43429,
+        "duration": 0.37288,
         "text": "[pain grunt]"
       },
       {
-        "start": 90.02096,
-        "duration": 0.29696,
+        "start": 90.02717,
+        "duration": 0.30525,
         "text": "[strained exhale]"
       },
       {
-        "start": 90.53792,
+        "start": 90.55242,
         "duration": 0.24,
         "text": "[short gasp]"
       },
       {
-        "start": 90.99792,
-        "duration": 0.45279,
+        "start": 91.01242,
+        "duration": 0.45604,
         "text": "[low grunt]"
       },
       {
-        "start": 91.67071,
-        "duration": 0.53954,
+        "start": 91.68846,
+        "duration": 0.53892,
         "text": "[pained cry]"
       },
       {
-        "start": 92.43025,
+        "start": 92.44737,
         "duration": 0.3,
         "text": "[sharp exhale]"
       },
       {
-        "start": 92.95025,
-        "duration": 0.39904,
+        "start": 92.96738,
+        "duration": 0.41296,
         "text": "[strained grunt]"
       },
       {
-        "start": 93.56929,
-        "duration": 0.322,
+        "start": 93.60033,
+        "duration": 0.32612,
         "text": "[breathy gasp]"
       },
       {
-        "start": 94.11129,
-        "duration": 0.50129,
+        "start": 94.14646,
+        "duration": 0.50325,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "command",

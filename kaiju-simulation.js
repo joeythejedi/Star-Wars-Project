@@ -975,6 +975,7 @@ export function stepKaiju(s, input, dt) {
         ].includes(phase.mechanic)
     );
   const guardPressed = !!input.guard && !p.guardHeld;
+  p.scoped = currentHero(s) === 'crosshair' && !!input.guard && !input.interact;
   p.guardHeld = !!input.guard;
   p.guardAge += dt;
   // Holding F locks movement, guard and actions even before a valid prop is acquired.

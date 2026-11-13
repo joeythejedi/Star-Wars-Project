@@ -1,7 +1,7 @@
 {
-  "signature": "02fba0a2a8cefc453cab586e7aec89d7ea2ab48083580dda24434599acee82ce",
+  "signature": "f9bab6ee1143c67d5ab9e1c687f8b2f4e05b14ffccd56b6a730c3e9023d39be9",
   "speaker": "cody",
-  "duration": 99.84142,
+  "duration": 99.93421,
   "cues": {
     "arrival": [
       {
@@ -241,54 +241,54 @@
       },
       {
         "start": 94.28196,
-        "duration": 0.38696,
+        "duration": 0.39437,
         "text": "[pain grunt]"
       },
       {
-        "start": 94.88892,
-        "duration": 0.31354,
+        "start": 94.89633,
+        "duration": 0.33179,
         "text": "[strained exhale]"
       },
       {
-        "start": 95.42246,
+        "start": 95.44813,
         "duration": 0.25533,
         "text": "[short gasp]"
       },
       {
-        "start": 95.89779,
-        "duration": 0.46804,
+        "start": 95.92346,
+        "duration": 0.46717,
         "text": "[low grunt]"
       },
       {
-        "start": 96.58583,
-        "duration": 0.54937,
+        "start": 96.61062,
+        "duration": 0.58367,
         "text": "[pained cry]"
       },
       {
-        "start": 97.35521,
+        "start": 97.41429,
         "duration": 0.31917,
         "text": "[sharp exhale]"
       },
       {
-        "start": 97.89437,
-        "duration": 0.41817,
+        "start": 97.95346,
+        "duration": 0.44288,
         "text": "[strained grunt]"
       },
       {
-        "start": 98.53254,
-        "duration": 0.34013,
+        "start": 98.61633,
+        "duration": 0.34113,
         "text": "[breathy gasp]"
       },
       {
-        "start": 99.09267,
-        "duration": 0.52875,
+        "start": 99.17746,
+        "duration": 0.53675,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "command",

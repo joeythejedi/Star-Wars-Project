@@ -54,7 +54,9 @@ export function renderFrontlineMenu(parent, hub = 'light') {
   select(
     'hero',
     'HERO',
-    Object.entries(heroes).map(([id, h]) => [id, h.name]),
+    Object.entries(heroes)
+      .sort((a, b) => a[1].name.localeCompare(b[1].name))
+      .map(([id, h]) => [id, h.name]),
     data.run?.config.hero || 'rex'
   );
   select(

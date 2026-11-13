@@ -58,7 +58,9 @@ export function createVoiceDirector({
     let choices = pool
       .map((_, i) => i)
       .filter(
-        (i) => event !== 'mission' || missionLineAllowed(content[speaker], i, options.context)
+        (i) =>
+          (event !== 'mission' || missionLineAllowed(content[speaker], i, options.context)) &&
+          (!options.lineAllowed || options.lineAllowed(pool[i]))
       );
     if (!choices.length) return false;
     if (pool.length > 2 && choices.length > 1) {

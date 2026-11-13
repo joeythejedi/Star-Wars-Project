@@ -97,7 +97,10 @@ test('old completed fleets reach appended assignments; defeats, reload and dupli
       assert.equal(settleFleetMission(true, params, storage), null);
       assert.equal(loadFleet(storage).story.step, current.story.step + 1);
     }
-    assert.equal(loadFleet(storage).credits, 17 + 120 * (side === 'light' ? 2 : 1));
+    assert.equal(
+      loadFleet(storage).credits,
+      17 + 120 * fleetStories[side].slice(old.length).length
+    );
   }
 });
 test('Hunter must free the scout after the three clues; pause and unavailable clues do not advance', () => {

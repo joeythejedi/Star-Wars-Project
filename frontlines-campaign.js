@@ -253,7 +253,7 @@ export function campaignDeployment(chapter) {
     title: chapter.title,
     verb: config.label,
     seconds: config.seconds || 2.5,
-    waves: 3,
+    waves: config.waves ?? 3,
     deadline: config.deadline || 0,
     chapterId: chapter.id,
     hero: chapter.hero,
@@ -280,6 +280,8 @@ export function freeplayURL(
   seed = Math.floor(Math.random() * 2147483646) + 1
 ) {
   const config = campaignDeployment(chapter);
+  if (['flight', 'frontline'].includes(config?.field?.kind))
+    return `story-deployment.html?${new URLSearchParams({ practiceChapter: chapter.id, difficulty, seed })}`;
   return config
     ? `geonosis.html?${new URLSearchParams({
         practiceChapter: chapter.id,

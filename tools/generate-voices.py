@@ -13,7 +13,7 @@ import world_performances
 import voice_direction
 import vocal_performances
 ROOT = Path(__file__).resolve().parents[1]
-BAKE_VERSION = 3
+BAKE_VERSION = 4
 
 _KOKORO = None
 def get_kokoro(model_dir):
@@ -41,6 +41,9 @@ def build(item, model_dir, cache_dir):
     if meta_path.exists() and (out / (ident + '.mp3')).exists():
         old = json.loads(meta_path.read_text())
         if old.get('signature') == signature:
+            if profile.get('performance') == 'world-v1' and old.get('performance',{}).get('version') != world_performances.VERSION:
+                old['performance']={'style':'world-v1','version':world_performances.VERSION}
+                meta_path.write_text(json.dumps(old,ensure_ascii=False,indent=2)+'\n')
             return ident, 'cached'
     sr = 24000
     def speech(text, voice, speed=.98):
@@ -63,10 +66,14 @@ def build(item, model_dir, cache_dir):
             nonverbal = mode in ('growl','insect','alien','grazer','small','bird') or text.startswith('[')
             vocal=profile.get('exertion')=='vocal-v1' and text.startswith('[') and event in ('hurt','death','attack')
             if vocal:
-                sample=vocal_performances.render(speech('Ah!',profile['voice']),index,sr,rng,event=='death')
+                sample=vocal_performances.render(speech(vocal_performances.seed_text(index),profile['voice']),index,sr,rng,event=='death')
                 pitch=profile['pitch'];sample=np.interp(np.arange(0,len(sample),pitch),np.arange(len(sample)),sample)
                 if mode=='radio' or ident in ('vader','grievous','tambor','trench','plo'):
                     sample=sosfilt(butter(2,[220,4800],btype='bandpass',fs=sr,output='sos'),sample)
+            elif profile.get('electronicReactions') and event=='death':
+                t=np.arange(int(sr*(.2+.025*(index%6))))/sr
+                sample=(np.sin(2*np.pi*(460+index*65)*t*np.exp(-t*5))*.12+rng.normal(0,.12,len(t)))*np.exp(-t*13)
+                sample=sosfilt(butter(2,[250,5000],btype='bandpass',fs=sr,output='sos'),sample)
             elif profile.get('performance') == 'world-v1':
                 sample = world_performances.render(ident,event,index,rng,sr)
             elif profile.get('performance') in ('alien-v1', 'alien-v2'):
@@ -114,6 +121,14 @@ def build(item, model_dir, cache_dir):
             peak=np.max(np.abs(sample));sample=sample*min(2.5,(voice_direction.phrase_gain(event) if profile.get('direction') else .80)/peak)
             if vocal:
                 rms=np.sqrt(np.mean(sample**2));sample*=min(1,.12/max(rms,1e-6))
+            # Category loudness is measured over the voiced portion, with bounded gain.
+            if not nonverbal or vocal:
+                voiced=sample[np.abs(sample)>.012]
+                if len(voiced):
+                    target=.10 if vocal else .135 if event in ('attack','ability','combat') else .12
+                    sample*=min(1.7,max(.55,target/max(.001,np.sqrt(np.mean(voiced**2)))))
+                    sample=np.tanh(sample*1.18)/1.18
+                    sample*=min(1,.78/max(.001,np.max(np.abs(sample))))
             duration=len(sample)/sr
             cues[event].append({'start':round(cursor/sr,5),'duration':round(duration,5),'text':text})
             parts.extend([sample,np.zeros(int(sr*.22))]);cursor+=len(sample)+int(sr*.22)
@@ -123,7 +138,7 @@ def build(item, model_dir, cache_dir):
         subprocess.run(['ffmpeg','-y','-v','error','-i',wav.name,'-c:a','libmp3lame','-b:a','64k',str(mp3)],check=True)
         mp3.replace(out/(ident+'.mp3'))
     meta = {'signature':signature,'speaker':ident,'duration':round(cursor/sr,5),'cues':cues}
-    if profile.get('performance'): meta['performance'] = {'style':profile['performance'],'version':2 if profile['performance']=='alien-v2' else alien_performances.VERSION}
+    if profile.get('performance'): meta['performance'] = {'style':profile['performance'],'version':world_performances.VERSION if profile['performance']=='world-v1' else 2 if profile['performance']=='alien-v2' else alien_performances.VERSION}
     if profile.get('exertion'):meta['exertion']={'style':profile['exertion'],'version':vocal_performances.VERSION}
     if profile.get('direction'): meta['direction'] = {'style':profile['direction'],'version':voice_direction.VERSION}
     meta_path.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')

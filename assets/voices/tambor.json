@@ -1,7 +1,7 @@
 {
-  "signature": "d508f2818bec6a07e1857ac30d8bc5b82f27f55beccd0d661ad1ce1d94463fa4",
+  "signature": "c2faaba9731b6c5185d13bf423d4b4a2d70da7faef62fc3ea1755efac7dbfaf0",
   "speaker": "tambor",
-  "duration": 112.25125,
+  "duration": 112.36387,
   "cues": {
     "arrival": [
       {
@@ -236,59 +236,59 @@
     "hurt": [
       {
         "start": 105.99154,
-        "duration": 0.32188,
+        "duration": 0.30721,
         "text": "[sharp gasp]"
       },
       {
-        "start": 106.53342,
-        "duration": 0.39296,
+        "start": 106.51875,
+        "duration": 0.42004,
         "text": "[pain grunt]"
       },
       {
-        "start": 107.14638,
-        "duration": 0.32883,
+        "start": 107.15879,
+        "duration": 0.35308,
         "text": "[strained exhale]"
       },
       {
-        "start": 107.69521,
-        "duration": 0.27587,
+        "start": 107.73188,
+        "duration": 0.25196,
         "text": "[short gasp]"
       },
       {
-        "start": 108.19108,
-        "duration": 0.50675,
+        "start": 108.20383,
+        "duration": 0.50104,
         "text": "[low grunt]"
       },
       {
-        "start": 108.91783,
-        "duration": 0.55858,
+        "start": 108.92488,
+        "duration": 0.604,
         "text": "[pained cry]"
       },
       {
-        "start": 109.69642,
-        "duration": 0.32325,
+        "start": 109.74887,
+        "duration": 0.34475,
         "text": "[sharp exhale]"
       },
       {
-        "start": 110.23967,
-        "duration": 0.44029,
+        "start": 110.31363,
+        "duration": 0.42912,
         "text": "[strained grunt]"
       },
       {
-        "start": 110.89996,
-        "duration": 0.36371,
+        "start": 110.96275,
+        "duration": 0.37225,
         "text": "[breathy gasp]"
       },
       {
-        "start": 111.48367,
-        "duration": 0.54758,
+        "start": 111.555,
+        "duration": 0.58888,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "dry",

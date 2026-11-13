@@ -1,55 +1,55 @@
 {
-  "signature": "14cab6f8a18cb3427e36c11908971d1ea315e85caff1386025557fbedb4a3c22",
+  "signature": "9ebca35a40974497bddb5eceb6f87397345ffc85e6da217548b5aabb8ca5355f",
   "speaker": "wildlife-peko",
-  "duration": 8.7265,
+  "duration": 8.45867,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.67963,
+        "duration": 0.74413,
         "text": "[Peko: startled cry.]"
       },
       {
-        "start": 0.89963,
-        "duration": 0.79617,
+        "start": 0.96413,
+        "duration": 0.68979,
         "text": "[Peko: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.91579,
-        "duration": 0.93563,
+        "start": 1.87392,
+        "duration": 0.84246,
         "text": "[Peko: quiet contact call.]"
       },
       {
-        "start": 3.07142,
-        "duration": 0.93188,
+        "start": 2.93637,
+        "duration": 0.83367,
         "text": "[Peko: answering call.]"
       },
       {
-        "start": 4.22329,
-        "duration": 0.90121,
+        "start": 3.99004,
+        "duration": 0.85908,
         "text": "[Peko: low murmur.]"
       },
       {
-        "start": 5.3445,
-        "duration": 0.96246,
+        "start": 5.06912,
+        "duration": 0.85917,
         "text": "[Peko: distant call.]"
       },
       {
-        "start": 6.52696,
-        "duration": 0.93112,
+        "start": 6.14829,
+        "duration": 0.87429,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 7.67808,
-        "duration": 0.82842,
+        "start": 7.24258,
+        "duration": 0.99608,
         "text": "[Distant answering call]"
       }
     ]
   },
   "performance": {
     "style": "world-v1",
-    "version": 1
+    "version": 2
   }
 }

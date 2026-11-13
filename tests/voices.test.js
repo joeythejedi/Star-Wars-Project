@@ -284,8 +284,8 @@ test('authored wildlife and resident species select their own nonverbal recordin
     assert.equal(speaker, 'wildlife-' + species);
     assert.equal(voiceContent[speaker].performance, 'world-v1');
   }
-  for (const species of ['wookiee', 'trandoshan', 'ithorian', 'rodian', 'geonosian'])
+  for (const species of ['wookiee', 'trandoshan', 'ithorian', 'rodian', 'geonosian','pauan','quarren','lurmen','gungan','duros','moncal','neimoidian','sullustan'])
     assert.equal(residentVoice({ localSpecies: species }), 'civilian-' + species);
-  for (const species of ['pauan', 'utai', 'quarren', 'lurmen', 'felucian'])
+  for (const species of ['utai', 'felucian'])
     assert.equal(residentVoice({ localSpecies: species }), 'civilian-alien');
 });

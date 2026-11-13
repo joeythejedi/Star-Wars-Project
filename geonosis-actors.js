@@ -34,6 +34,13 @@ export function animateActor(
   reloadProgress = -1
 ) {
   const motion = captureCharacterMotion(actor, time, moving, attacking, guarding, reloadProgress);
+  if (actor.kind === 'durge') {
+    const lashes = actor.weapon?.getObjectByName('durge-primary-tendrils');
+    if (lashes) {
+      lashes.scale.z = 0.17 + Math.sin(Math.min(1, Math.max(0, attacking)) * Math.PI) * 0.83;
+      lashes.rotation.y = Math.sin(time * 13) * 0.1 * attacking;
+    }
+  }
   if (actor.kind === 'grievous') {
     animateGrievous(actor, motion.clock, motion.weight, attacking, guarding);
     applyCharacterAbilityGesture(actor, time);

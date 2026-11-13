@@ -592,5 +592,717 @@
     "duration": 97.959,
     "sampleRate": 24000,
     "peak": 0.0657
+  },
+  "battle-republic": {
+    "file": "battle-republic.mp3",
+    "duration": 139.636,
+    "sampleRate": 24000,
+    "peak": 0.1833,
+    "bpm": 110,
+    "originalArrangement": true
+  },
+  "battle-shadow": {
+    "file": "battle-shadow.mp3",
+    "duration": 147.692,
+    "sampleRate": 24000,
+    "peak": 0.1464,
+    "bpm": 104,
+    "originalArrangement": true
+  },
+  "battle-frontline": {
+    "file": "battle-frontline.mp3",
+    "duration": 144.0,
+    "sampleRate": 24000,
+    "peak": 0.1918,
+    "bpm": 120,
+    "originalArrangement": true
+  },
+  "battle-vanguard": {
+    "file": "battle-vanguard.mp3",
+    "duration": 150.0,
+    "sampleRate": 24000,
+    "peak": 0.1701,
+    "bpm": 128,
+    "originalArrangement": true
+  },
+  "flight-alt": {
+    "file": "flight-alt.mp3",
+    "duration": 137.143,
+    "sampleRate": 24000,
+    "peak": 0.1047,
+    "bpm": 112,
+    "originalArrangement": true
+  },
+  "ship-watch": {
+    "file": "ship-watch.mp3",
+    "duration": 160.0,
+    "sampleRate": 24000,
+    "peak": 0.0967,
+    "bpm": 72,
+    "originalArrangement": true
+  },
+  "ship-quiet": {
+    "file": "ship-quiet.mp3",
+    "duration": 141.176,
+    "sampleRate": 24000,
+    "peak": 0.1085,
+    "bpm": 68,
+    "originalArrangement": true
+  },
+  "clash-rise-alt": {
+    "file": "clash-rise-alt.mp3",
+    "duration": 128.0,
+    "sampleRate": 24000,
+    "peak": 0.1387,
+    "bpm": 120,
+    "originalArrangement": true
+  },
+  "clash-finale-alt": {
+    "file": "clash-finale-alt.mp3",
+    "duration": 130.909,
+    "sampleRate": 24000,
+    "peak": 0.2231,
+    "bpm": 132,
+    "originalArrangement": true
+  },
+  "clash-finale-long": {
+    "file": "clash-finale-long.mp3",
+    "duration": 139.13,
+    "sampleRate": 24000,
+    "peak": 0.2197,
+    "bpm": 138,
+    "originalArrangement": true
+  },
+  "explore-alt": {
+    "file": "explore-alt.mp3",
+    "duration": 125.217,
+    "sampleRate": 24000,
+    "peak": 0.092,
+    "bpm": 92,
+    "originalArrangement": true
+  },
+  "kaiju-gorog-challenge": {
+    "file": "kaiju-gorog-challenge.mp3",
+    "duration": 2.576,
+    "sampleRate": 24000,
+    "peak": 0.4692,
+    "performance": "challenge",
+    "species": "gorog"
+  },
+  "kaiju-gorog-pain": {
+    "file": "kaiju-gorog-pain.mp3",
+    "duration": 1.288,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "gorog"
+  },
+  "kaiju-gorog-defeat": {
+    "file": "kaiju-gorog-defeat.mp3",
+    "duration": 3.304,
+    "sampleRate": 24000,
+    "peak": 0.6154,
+    "performance": "defeat",
+    "species": "gorog"
+  },
+  "kaiju-rancor-challenge": {
+    "file": "kaiju-rancor-challenge.mp3",
+    "duration": 1.932,
+    "sampleRate": 24000,
+    "peak": 0.4494,
+    "performance": "challenge",
+    "species": "rancor"
+  },
+  "kaiju-rancor-pain": {
+    "file": "kaiju-rancor-pain.mp3",
+    "duration": 0.966,
+    "sampleRate": 24000,
+    "peak": 0.689,
+    "performance": "pain",
+    "species": "rancor"
+  },
+  "kaiju-rancor-defeat": {
+    "file": "kaiju-rancor-defeat.mp3",
+    "duration": 2.478,
+    "sampleRate": 24000,
+    "peak": 0.6008,
+    "performance": "defeat",
+    "species": "rancor"
+  },
+  "kaiju-sarlacc-challenge": {
+    "file": "kaiju-sarlacc-challenge.mp3",
+    "duration": 2.76,
+    "sampleRate": 24000,
+    "peak": 0.474,
+    "performance": "challenge",
+    "species": "sarlacc"
+  },
+  "kaiju-sarlacc-pain": {
+    "file": "kaiju-sarlacc-pain.mp3",
+    "duration": 1.38,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "sarlacc"
+  },
+  "kaiju-sarlacc-defeat": {
+    "file": "kaiju-sarlacc-defeat.mp3",
+    "duration": 3.54,
+    "sampleRate": 24000,
+    "peak": 0.5861,
+    "performance": "defeat",
+    "species": "sarlacc"
+  },
+  "kaiju-wampa-challenge": {
+    "file": "kaiju-wampa-challenge.mp3",
+    "duration": 1.748,
+    "sampleRate": 24000,
+    "peak": 0.5177,
+    "performance": "challenge",
+    "species": "wampa"
+  },
+  "kaiju-wampa-pain": {
+    "file": "kaiju-wampa-pain.mp3",
+    "duration": 0.874,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "wampa"
+  },
+  "kaiju-wampa-defeat": {
+    "file": "kaiju-wampa-defeat.mp3",
+    "duration": 2.242,
+    "sampleRate": 24000,
+    "peak": 0.6738,
+    "performance": "defeat",
+    "species": "wampa"
+  },
+  "kaiju-zillo-challenge": {
+    "file": "kaiju-zillo-challenge.mp3",
+    "duration": 2.392,
+    "sampleRate": 24000,
+    "peak": 0.4508,
+    "performance": "challenge",
+    "species": "zillo"
+  },
+  "kaiju-zillo-pain": {
+    "file": "kaiju-zillo-pain.mp3",
+    "duration": 1.196,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "zillo"
+  },
+  "kaiju-zillo-defeat": {
+    "file": "kaiju-zillo-defeat.mp3",
+    "duration": 3.068,
+    "sampleRate": 24000,
+    "peak": 0.6485,
+    "performance": "defeat",
+    "species": "zillo"
+  },
+  "kaiju-krayt-challenge": {
+    "file": "kaiju-krayt-challenge.mp3",
+    "duration": 2.116,
+    "sampleRate": 24000,
+    "peak": 0.4794,
+    "performance": "challenge",
+    "species": "krayt"
+  },
+  "kaiju-krayt-pain": {
+    "file": "kaiju-krayt-pain.mp3",
+    "duration": 1.058,
+    "sampleRate": 24000,
+    "peak": 0.6905,
+    "performance": "pain",
+    "species": "krayt"
+  },
+  "kaiju-krayt-defeat": {
+    "file": "kaiju-krayt-defeat.mp3",
+    "duration": 2.714,
+    "sampleRate": 24000,
+    "peak": 0.5201,
+    "performance": "defeat",
+    "species": "krayt"
+  },
+  "kaiju-acklay-challenge": {
+    "file": "kaiju-acklay-challenge.mp3",
+    "duration": 1.38,
+    "sampleRate": 24000,
+    "peak": 0.404,
+    "performance": "challenge",
+    "species": "acklay"
+  },
+  "kaiju-acklay-pain": {
+    "file": "kaiju-acklay-pain.mp3",
+    "duration": 0.69,
+    "sampleRate": 24000,
+    "peak": 0.6679,
+    "performance": "pain",
+    "species": "acklay"
+  },
+  "kaiju-acklay-defeat": {
+    "file": "kaiju-acklay-defeat.mp3",
+    "duration": 1.77,
+    "sampleRate": 24000,
+    "peak": 0.5624,
+    "performance": "defeat",
+    "species": "acklay"
+  },
+  "kaiju-reek-challenge": {
+    "file": "kaiju-reek-challenge.mp3",
+    "duration": 1.564,
+    "sampleRate": 24000,
+    "peak": 0.4492,
+    "performance": "challenge",
+    "species": "reek"
+  },
+  "kaiju-reek-pain": {
+    "file": "kaiju-reek-pain.mp3",
+    "duration": 0.782,
+    "sampleRate": 24000,
+    "peak": 0.6824,
+    "performance": "pain",
+    "species": "reek"
+  },
+  "kaiju-reek-defeat": {
+    "file": "kaiju-reek-defeat.mp3",
+    "duration": 2.006,
+    "sampleRate": 24000,
+    "peak": 0.6369,
+    "performance": "defeat",
+    "species": "reek"
+  },
+  "kaiju-nexu-challenge": {
+    "file": "kaiju-nexu-challenge.mp3",
+    "duration": 1.288,
+    "sampleRate": 24000,
+    "peak": 0.4659,
+    "performance": "challenge",
+    "species": "nexu"
+  },
+  "kaiju-nexu-pain": {
+    "file": "kaiju-nexu-pain.mp3",
+    "duration": 0.644,
+    "sampleRate": 24000,
+    "peak": 0.715,
+    "performance": "pain",
+    "species": "nexu"
+  },
+  "kaiju-nexu-defeat": {
+    "file": "kaiju-nexu-defeat.mp3",
+    "duration": 1.652,
+    "sampleRate": 24000,
+    "peak": 0.5853,
+    "performance": "defeat",
+    "species": "nexu"
+  },
+  "kaiju-exogorth-challenge": {
+    "file": "kaiju-exogorth-challenge.mp3",
+    "duration": 2.944,
+    "sampleRate": 24000,
+    "peak": 0.446,
+    "performance": "challenge",
+    "species": "exogorth"
+  },
+  "kaiju-exogorth-pain": {
+    "file": "kaiju-exogorth-pain.mp3",
+    "duration": 1.472,
+    "sampleRate": 24000,
+    "peak": 0.7398,
+    "performance": "pain",
+    "species": "exogorth"
+  },
+  "kaiju-exogorth-defeat": {
+    "file": "kaiju-exogorth-defeat.mp3",
+    "duration": 3.776,
+    "sampleRate": 24000,
+    "peak": 0.569,
+    "performance": "defeat",
+    "species": "exogorth"
+  },
+  "kaiju-roggwart-challenge": {
+    "file": "kaiju-roggwart-challenge.mp3",
+    "duration": 1.84,
+    "sampleRate": 24000,
+    "peak": 0.4803,
+    "performance": "challenge",
+    "species": "roggwart"
+  },
+  "kaiju-roggwart-pain": {
+    "file": "kaiju-roggwart-pain.mp3",
+    "duration": 0.92,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "roggwart"
+  },
+  "kaiju-roggwart-defeat": {
+    "file": "kaiju-roggwart-defeat.mp3",
+    "duration": 2.36,
+    "sampleRate": 24000,
+    "peak": 0.6503,
+    "performance": "defeat",
+    "species": "roggwart"
+  },
+  "kaiju-rathtar-challenge": {
+    "file": "kaiju-rathtar-challenge.mp3",
+    "duration": 1.472,
+    "sampleRate": 24000,
+    "peak": 0.43,
+    "performance": "challenge",
+    "species": "rathtar"
+  },
+  "kaiju-rathtar-pain": {
+    "file": "kaiju-rathtar-pain.mp3",
+    "duration": 0.736,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "rathtar"
+  },
+  "kaiju-rathtar-defeat": {
+    "file": "kaiju-rathtar-defeat.mp3",
+    "duration": 1.888,
+    "sampleRate": 24000,
+    "peak": 0.5771,
+    "performance": "defeat",
+    "species": "rathtar"
+  },
+  "kaiju-summa-challenge": {
+    "file": "kaiju-summa-challenge.mp3",
+    "duration": 3.22,
+    "sampleRate": 24000,
+    "peak": 0.4242,
+    "performance": "challenge",
+    "species": "summa"
+  },
+  "kaiju-summa-pain": {
+    "file": "kaiju-summa-pain.mp3",
+    "duration": 1.61,
+    "sampleRate": 24000,
+    "peak": 0.7483,
+    "performance": "pain",
+    "species": "summa"
+  },
+  "kaiju-summa-defeat": {
+    "file": "kaiju-summa-defeat.mp3",
+    "duration": 4.13,
+    "sampleRate": 24000,
+    "peak": 0.6361,
+    "performance": "defeat",
+    "species": "summa"
+  },
+  "kaiju-gundark-challenge": {
+    "file": "kaiju-gundark-challenge.mp3",
+    "duration": 1.656,
+    "sampleRate": 24000,
+    "peak": 0.4294,
+    "performance": "challenge",
+    "species": "gundark"
+  },
+  "kaiju-gundark-pain": {
+    "file": "kaiju-gundark-pain.mp3",
+    "duration": 0.828,
+    "sampleRate": 24000,
+    "peak": 0.6942,
+    "performance": "pain",
+    "species": "gundark"
+  },
+  "kaiju-gundark-defeat": {
+    "file": "kaiju-gundark-defeat.mp3",
+    "duration": 2.124,
+    "sampleRate": 24000,
+    "peak": 0.6213,
+    "performance": "defeat",
+    "species": "gundark"
+  },
+  "kaiju-mythosaur-challenge": {
+    "file": "kaiju-mythosaur-challenge.mp3",
+    "duration": 2.76,
+    "sampleRate": 24000,
+    "peak": 0.4338,
+    "performance": "challenge",
+    "species": "mythosaur"
+  },
+  "kaiju-mythosaur-pain": {
+    "file": "kaiju-mythosaur-pain.mp3",
+    "duration": 1.38,
+    "sampleRate": 24000,
+    "peak": 0.7157,
+    "performance": "pain",
+    "species": "mythosaur"
+  },
+  "kaiju-mythosaur-defeat": {
+    "file": "kaiju-mythosaur-defeat.mp3",
+    "duration": 3.54,
+    "sampleRate": 24000,
+    "peak": 0.6447,
+    "performance": "defeat",
+    "species": "mythosaur"
+  },
+  "kaiju-oggdo-challenge": {
+    "file": "kaiju-oggdo-challenge.mp3",
+    "duration": 1.472,
+    "sampleRate": 24000,
+    "peak": 0.428,
+    "performance": "challenge",
+    "species": "oggdo"
+  },
+  "kaiju-oggdo-pain": {
+    "file": "kaiju-oggdo-pain.mp3",
+    "duration": 0.736,
+    "sampleRate": 24000,
+    "peak": 0.6876,
+    "performance": "pain",
+    "species": "oggdo"
+  },
+  "kaiju-oggdo-defeat": {
+    "file": "kaiju-oggdo-defeat.mp3",
+    "duration": 1.888,
+    "sampleRate": 24000,
+    "peak": 0.5989,
+    "performance": "defeat",
+    "species": "oggdo"
+  },
+  "kaiju-terentatek-challenge": {
+    "file": "kaiju-terentatek-challenge.mp3",
+    "duration": 2.024,
+    "sampleRate": 24000,
+    "peak": 0.4585,
+    "performance": "challenge",
+    "species": "terentatek"
+  },
+  "kaiju-terentatek-pain": {
+    "file": "kaiju-terentatek-pain.mp3",
+    "duration": 1.012,
+    "sampleRate": 24000,
+    "peak": 0.7385,
+    "performance": "pain",
+    "species": "terentatek"
+  },
+  "kaiju-terentatek-defeat": {
+    "file": "kaiju-terentatek-defeat.mp3",
+    "duration": 2.596,
+    "sampleRate": 24000,
+    "peak": 0.6168,
+    "performance": "defeat",
+    "species": "terentatek"
+  },
+  "kaiju-drexl-challenge": {
+    "file": "kaiju-drexl-challenge.mp3",
+    "duration": 1.564,
+    "sampleRate": 24000,
+    "peak": 0.4446,
+    "performance": "challenge",
+    "species": "drexl"
+  },
+  "kaiju-drexl-pain": {
+    "file": "kaiju-drexl-pain.mp3",
+    "duration": 0.782,
+    "sampleRate": 24000,
+    "peak": 0.7458,
+    "performance": "pain",
+    "species": "drexl"
+  },
+  "kaiju-drexl-defeat": {
+    "file": "kaiju-drexl-defeat.mp3",
+    "duration": 2.006,
+    "sampleRate": 24000,
+    "peak": 0.6805,
+    "performance": "defeat",
+    "species": "drexl"
+  },
+  "kaiju-colo-challenge": {
+    "file": "kaiju-colo-challenge.mp3",
+    "duration": 2.484,
+    "sampleRate": 24000,
+    "peak": 0.4253,
+    "performance": "challenge",
+    "species": "colo"
+  },
+  "kaiju-colo-pain": {
+    "file": "kaiju-colo-pain.mp3",
+    "duration": 1.242,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "colo"
+  },
+  "kaiju-colo-defeat": {
+    "file": "kaiju-colo-defeat.mp3",
+    "duration": 3.186,
+    "sampleRate": 24000,
+    "peak": 0.6409,
+    "performance": "defeat",
+    "species": "colo"
+  },
+  "kaiju-fambaa-challenge": {
+    "file": "kaiju-fambaa-challenge.mp3",
+    "duration": 2.392,
+    "sampleRate": 24000,
+    "peak": 0.4708,
+    "performance": "challenge",
+    "species": "fambaa"
+  },
+  "kaiju-fambaa-pain": {
+    "file": "kaiju-fambaa-pain.mp3",
+    "duration": 1.196,
+    "sampleRate": 24000,
+    "peak": 0.6919,
+    "performance": "pain",
+    "species": "fambaa"
+  },
+  "kaiju-fambaa-defeat": {
+    "file": "kaiju-fambaa-defeat.mp3",
+    "duration": 3.068,
+    "sampleRate": 24000,
+    "peak": 0.6624,
+    "performance": "defeat",
+    "species": "fambaa"
+  },
+  "kaiju-krykna-challenge": {
+    "file": "kaiju-krykna-challenge.mp3",
+    "duration": 1.38,
+    "sampleRate": 24000,
+    "peak": 0.4561,
+    "performance": "challenge",
+    "species": "krykna"
+  },
+  "kaiju-krykna-pain": {
+    "file": "kaiju-krykna-pain.mp3",
+    "duration": 0.69,
+    "sampleRate": 24000,
+    "peak": 0.6852,
+    "performance": "pain",
+    "species": "krykna"
+  },
+  "kaiju-krykna-defeat": {
+    "file": "kaiju-krykna-defeat.mp3",
+    "duration": 1.77,
+    "sampleRate": 24000,
+    "peak": 0.5439,
+    "performance": "defeat",
+    "species": "krykna"
+  },
+  "kaiju-mudhorn-challenge": {
+    "file": "kaiju-mudhorn-challenge.mp3",
+    "duration": 1.656,
+    "sampleRate": 24000,
+    "peak": 0.4723,
+    "performance": "challenge",
+    "species": "mudhorn"
+  },
+  "kaiju-mudhorn-pain": {
+    "file": "kaiju-mudhorn-pain.mp3",
+    "duration": 0.828,
+    "sampleRate": 24000,
+    "peak": 0.7123,
+    "performance": "pain",
+    "species": "mudhorn"
+  },
+  "kaiju-mudhorn-defeat": {
+    "file": "kaiju-mudhorn-defeat.mp3",
+    "duration": 2.124,
+    "sampleRate": 24000,
+    "peak": 0.599,
+    "performance": "defeat",
+    "species": "mudhorn"
+  },
+  "kaiju-gorax-challenge": {
+    "file": "kaiju-gorax-challenge.mp3",
+    "duration": 2.3,
+    "sampleRate": 24000,
+    "peak": 0.4893,
+    "performance": "challenge",
+    "species": "gorax"
+  },
+  "kaiju-gorax-pain": {
+    "file": "kaiju-gorax-pain.mp3",
+    "duration": 1.15,
+    "sampleRate": 24000,
+    "peak": 0.7378,
+    "performance": "pain",
+    "species": "gorax"
+  },
+  "kaiju-gorax-defeat": {
+    "file": "kaiju-gorax-defeat.mp3",
+    "duration": 2.95,
+    "sampleRate": 24000,
+    "peak": 0.6433,
+    "performance": "defeat",
+    "species": "gorax"
+  },
+  "kaiju-klorslug-challenge": {
+    "file": "kaiju-klorslug-challenge.mp3",
+    "duration": 1.84,
+    "sampleRate": 24000,
+    "peak": 0.4479,
+    "performance": "challenge",
+    "species": "klorslug"
+  },
+  "kaiju-klorslug-pain": {
+    "file": "kaiju-klorslug-pain.mp3",
+    "duration": 0.92,
+    "sampleRate": 24000,
+    "peak": 0.7331,
+    "performance": "pain",
+    "species": "klorslug"
+  },
+  "kaiju-klorslug-defeat": {
+    "file": "kaiju-klorslug-defeat.mp3",
+    "duration": 2.36,
+    "sampleRate": 24000,
+    "peak": 0.6331,
+    "performance": "defeat",
+    "species": "klorslug"
+  },
+  "kaiju-mynock-challenge": {
+    "file": "kaiju-mynock-challenge.mp3",
+    "duration": 1.104,
+    "sampleRate": 24000,
+    "peak": 0.4767,
+    "performance": "challenge",
+    "species": "mynock"
+  },
+  "kaiju-mynock-pain": {
+    "file": "kaiju-mynock-pain.mp3",
+    "duration": 0.552,
+    "sampleRate": 24000,
+    "peak": 0.7076,
+    "performance": "pain",
+    "species": "mynock"
+  },
+  "kaiju-mynock-defeat": {
+    "file": "kaiju-mynock-defeat.mp3",
+    "duration": 1.416,
+    "sampleRate": 24000,
+    "peak": 0.5338,
+    "performance": "defeat",
+    "species": "mynock"
+  },
+  "kaiju-geonosian-queen-challenge": {
+    "file": "kaiju-geonosian-queen-challenge.mp3",
+    "duration": 2.208,
+    "sampleRate": 24000,
+    "peak": 0.5088,
+    "performance": "challenge",
+    "species": "geonosian-queen"
+  },
+  "kaiju-geonosian-queen-pain": {
+    "file": "kaiju-geonosian-queen-pain.mp3",
+    "duration": 1.104,
+    "sampleRate": 24000,
+    "peak": 0.75,
+    "performance": "pain",
+    "species": "geonosian-queen"
+  },
+  "kaiju-geonosian-queen-defeat": {
+    "file": "kaiju-geonosian-queen-defeat.mp3",
+    "duration": 2.832,
+    "sampleRate": 24000,
+    "peak": 0.6489,
+    "performance": "defeat",
+    "species": "geonosian-queen"
   }
 }

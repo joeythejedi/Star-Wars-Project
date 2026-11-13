@@ -1,54 +1,54 @@
 {
-  "signature": "61e0fa902ec5a3f22910f3b9042d51096acfa34058fa50f7cfa82258f686fe60",
+  "signature": "a910fee1ee37c6aa610eb766629d4d783574fca314cdf9b719c6cff9f67a08ef",
   "speaker": "wildlife-grazer",
-  "duration": 8.42371,
+  "duration": 9.81479,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.07258,
+        "duration": 1.18663,
         "text": "[Startled bellow.]"
       },
       {
-        "start": 1.29258,
-        "duration": 0.47017,
+        "start": 1.40663,
+        "duration": 0.70575,
         "text": "[Distressed call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.98275,
-        "duration": 1.17567,
+        "start": 2.33237,
+        "duration": 0.63692,
         "text": "[Low grazing call.]"
       },
       {
-        "start": 3.37842,
-        "duration": 0.49454,
+        "start": 3.18929,
+        "duration": 1.14642,
         "text": "[Soft herd call.]"
       },
       {
-        "start": 4.09296,
-        "duration": 0.80596,
+        "start": 4.55571,
+        "duration": 1.03025,
         "text": "[Contented rumble.]"
       },
       {
-        "start": 5.11892,
-        "duration": 0.73962,
+        "start": 5.80596,
+        "duration": 0.58537,
         "text": "[Alert bellow.]"
       },
       {
-        "start": 6.07854,
-        "duration": 0.46667,
+        "start": 6.61133,
+        "duration": 1.0645,
         "text": "[Quiet snort.]"
       },
       {
-        "start": 6.76521,
-        "duration": 0.73133,
+        "start": 7.89583,
+        "duration": 0.99338,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 7.71654,
-        "duration": 0.48717,
+        "start": 9.10921,
+        "duration": 0.48558,
         "text": "[Distant answering call]"
       }
     ]

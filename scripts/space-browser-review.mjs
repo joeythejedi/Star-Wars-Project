@@ -222,7 +222,7 @@ try {
   );
   await waitFor(() =>
     evaluate(
-      `reviewAudio.some(a=>['battle','tension','flight'].some(name=>a.src.endsWith('/'+name+'.mp3'))&&!a.paused&&a.readyState>=2)`
+      `import('./score-library.js').then(({scorePools})=>reviewAudio.some(a=>scorePools.flight.some(name=>a.src.endsWith('/'+name+'.mp3'))&&!a.paused&&a.readyState>=2))`
     )
   );
 

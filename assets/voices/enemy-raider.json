@@ -1,5 +1,5 @@
 {
-  "signature": "c78cc526f1ba14bf10cebb6b79bcbb366a6e21460a08ad36fc941d832506fcb5",
+  "signature": "dca818604f99edf571e2ac107a0241095e6af7f06d9063c821ef4a1f0fc3bd4a",
   "speaker": "enemy-raider",
   "duration": 32.39158,
   "cues": {
@@ -120,6 +120,6 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   }
 }

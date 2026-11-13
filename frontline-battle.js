@@ -186,7 +186,7 @@ export function createFrontlineBattle(config, world, api) {
           api.repairCue?.();
         }
       }
-      if (near && distance(player, p) > 3 && !working && !contest(p)) {
+      if (near && !working && !contest(p)) {
         const target = point(operation.path[leg]),
           dx = target.x - p.x,
           dz = target.z - p.z,
@@ -217,11 +217,7 @@ export function createFrontlineBattle(config, world, api) {
       }
       if (carrier.hp < carrier.maxHp)
         return 'FIELD REPAIR SUPPLIES EXHAUSTED · PROTECT THE CARRIER';
-      return working
-        ? 'Release F · stay alongside the carrier'
-        : distance(p, carrier.root.position) <= 3
-          ? 'Give the carrier room · stand alongside it'
-          : 'Stay alongside the carrier';
+      return working ? 'Release F · stay alongside the carrier' : 'Stay alongside the carrier';
     },
   };
 }

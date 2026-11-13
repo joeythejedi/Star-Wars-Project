@@ -9,14 +9,16 @@ export function defaultKaijuPitch(beast, mode) {
 }
 export function kaijuCameraPose(
   player,
-  { yaw, pitch, zoom = 1, mode = 'grounded', short = false }
+  { yaw, pitch, zoom = 1, mode = 'grounded', short = false, scoped = false }
 ) {
-  const distance = (mode === 'raised' ? 14 : 6.4) * zoom;
+  const distance = scoped ? 0 : (mode === 'raised' ? 14 : 6.4) * zoom;
   const height = short ? 1.05 : 1.7;
-  const shoulder = 0.65;
+  const shoulder = scoped ? 0 : 0.65;
   const position = new THREE.Vector3(
     player.x + Math.sin(yaw) * distance + Math.cos(yaw) * shoulder,
-    Math.max(player.y + 1.25, player.y + height + 1 + Math.sin(pitch) * distance),
+    scoped
+      ? player.y + height
+      : Math.max(player.y + 1.25, player.y + height + 1 + Math.sin(pitch) * distance),
     player.z + Math.cos(yaw) * distance - Math.sin(yaw) * shoulder
   );
   const forward = new THREE.Vector3(

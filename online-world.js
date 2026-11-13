@@ -1,3 +1,4 @@
+import { createSniperScope } from './sniper-scope.js';
 import { poseSaber } from './saber-combat.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { buildSurvivalArenaWorld, animateSurvivalArenaWorld } from './survival-arena-world.js';
@@ -31,6 +32,7 @@ const palettes = {
   felucia: ['#8fa8a1', '#637862'],
 };
 export function createOnlineWorld(canvas, map) {
+  const sniperScope = createSniperScope();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
   renderer.setSize(innerWidth, innerHeight);
@@ -129,6 +131,7 @@ export function createOnlineWorld(canvas, map) {
     if (e.type === 'ability') {
       const a = actors.get(e.owner);
       if (a) characterAbilityGesture(a, latest.time, 1);
+      if (e.typeName === 'ricochet') return;
     }
     if (
       [
@@ -165,6 +168,15 @@ export function createOnlineWorld(canvas, map) {
       );
       obj.position.copy(from.add(to).multiplyScalar(0.5));
       obj.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+      if (e.ricochet) {
+        obj.userData.tracer = {
+          from: new THREE.Vector3(e.x, e.y + 1.5, e.z),
+          to: new THREE.Vector3(e.tx, e.ty, e.tz),
+          length: d.length(),
+          delay: e.delay || 0,
+        };
+        obj.visible = false;
+      }
       life = e.typeName === 'choke' ? 0.8 : 0.4;
     } else {
       obj = mesh(
@@ -182,6 +194,8 @@ export function createOnlineWorld(canvas, map) {
       obj.rotation.x = -Math.PI / 2;
       obj.userData.radius = e.radius || 3;
     }
+    if (obj.userData.tracer)
+      life = obj.userData.tracer.delay + obj.userData.tracer.length / 150 + 0.04;
     effects.push({ obj, left: life, life });
     while (effects.length > 48) {
       const old = effects.shift();
@@ -526,6 +540,16 @@ export function createOnlineWorld(canvas, map) {
         const e = effects[i];
         if (!paused) e.left -= dt;
         e.obj.material.opacity = Math.max(0, e.left / e.life);
+        if (e.obj.userData.tracer) {
+          const t = e.obj.userData.tracer,
+            age = e.life - e.left - t.delay,
+            head = Math.min(t.length, Math.max(0, age * 150)),
+            tail = Math.min(t.length, Math.max(0, age * 150 - 5));
+          e.obj.visible = age >= 0 && head > tail;
+          e.obj.material.opacity = 1;
+          e.obj.scale.y = (head - tail) / Math.max(0.001, t.length);
+          e.obj.position.copy(t.from).lerp(t.to, (head + tail) / 2 / Math.max(0.001, t.length));
+        }
         if (e.obj.userData.radius)
           e.obj.scale.setScalar((1 - e.left / e.life) * e.obj.userData.radius + 0.2);
         if (e.left <= 0) {
@@ -557,8 +581,20 @@ export function createOnlineWorld(canvas, map) {
         const hit = segmentBox(target, desired, wall, 0.25);
         if (hit !== null) fraction = Math.min(fraction, Math.max(0.1, hit - 0.05));
       }
-      desired.lerpVectors(target, desired, fraction);
-      camera.position.lerp(desired, 1 - Math.exp(-dt * 16));
+      const scoped =
+        p.hero === 'crosshair' &&
+        input.guard &&
+        !input.interact &&
+        !p.dead &&
+        !p.down &&
+        s.stage === 'combat';
+      sniperScope.update(scoped);
+      camera.fov = scoped ? 24 : 65;
+      camera.updateProjectionMatrix();
+      if (scoped) desired.copy(target);
+      else desired.lerpVectors(target, desired, fraction);
+      if (scoped) camera.position.copy(desired);
+      else camera.position.lerp(desired, 1 - Math.exp(-dt * 16));
       const aim = target
         .clone()
         .add(new THREE.Vector3(-Math.sin(yaw) * 50, Math.tan(pitch) * 50, -Math.cos(yaw) * 50));
@@ -574,7 +610,10 @@ export function createOnlineWorld(canvas, map) {
         div.style.top = (-v.y * 0.5 + 0.5) * innerHeight + 'px';
       }
       if (!paused) animateSurvivalArenaWorld(scene, s.time);
+      const shown = a?.root.visible;
+      if (scoped && a) a.root.visible = false;
       if (renderEnabled) renderer.render(scene, camera);
+      if (a) a.root.visible = shown;
     },
     setRenderEnabled(value) {
       renderEnabled = value;
@@ -582,6 +621,7 @@ export function createOnlineWorld(canvas, map) {
     dispose() {
       disposed = true;
       removeEventListener('resize', resize);
+      sniperScope.dispose();
       cleanup();
       renderer.dispose();
     },

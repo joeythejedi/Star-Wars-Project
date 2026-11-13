@@ -1,3 +1,4 @@
+import { portraitFor } from './portraits.js';
 import { heroDescription } from './hero-copy.js';
 import { cloneWarsProfiles } from './clone-wars-roster.js';
 import { tarffulProfile } from './tarfful-content.js';
@@ -206,5 +207,7 @@ Object.assign(heroes, {
   },
 });
 
-for (const [id, profile] of Object.entries(heroes))
+for (const [id, profile] of Object.entries(heroes)) {
   profile.abilityDescription = heroDescription(id, profile.abilityDescription);
+  profile.portrait = portraitFor(id);
+}

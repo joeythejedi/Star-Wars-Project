@@ -1,0 +1,297 @@
+[
+  {
+    "hero": "mace",
+    "file": "assets/portraits/repainted/mace.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-5be7d9c7-acc7-4da2-852d-dffde30b7d3c.png",
+    "sha256": "31d1b9fe7bcf8506aed3ead8f7a811403105ed8edcbc68dd68062487427103f3",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "kiadi",
+    "file": "assets/portraits/repainted/kiadi.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-82d9796f-e7dd-4570-a20e-729014b9de41.png",
+    "sha256": "688db0cf2aa682fba33c5ec923d56c25e5179c63eccc3d2971d4f11bfd57b135",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "luminara",
+    "file": "assets/portraits/repainted/luminara.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-3599d69f-f10f-4861-a96d-af041e168f1f.png",
+    "sha256": "28e003e6537c1d997d5172ceb4a7b5af8afad53a1beeb74a3a7aa9c62bc78247",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "kit",
+    "file": "assets/portraits/repainted/kit.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-80d3df48-e22b-4154-87f3-998d3690737f.png",
+    "sha256": "77dfa6452fd660d4b17ecc73bd1e4e4748c538a701585b570ccb7539f888a5de",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "shaakti",
+    "file": "assets/portraits/repainted/shaakti.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-f230d95f-5b03-429d-9e0b-764e5b797897.png",
+    "sha256": "ab800803012a50afd743f32f49525c7f90ad68db651ee577a1cf6cbac64a62c0",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "aurra",
+    "file": "assets/portraits/repainted/aurra.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-9b303a11-107f-40c8-973e-6e3bd6b3feb9.png",
+    "sha256": "3f463c0d218ea091162d03434b7a535bde90914b7d0efb975f63009b5a2cf10c",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "cody",
+    "file": "assets/portraits/repainted/cody.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-4ec136ad-37a3-47e3-9c59-679da63ca12a.png",
+    "sha256": "f66ef0534b321767b89bd8e88b61d0a6f464b9363e0eb5ae536474b41f36a36c",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "vizsla",
+    "file": "assets/portraits/repainted/vizsla.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-70aca79f-bb5d-4833-a1ff-e501d4b749f7.png",
+    "sha256": "740371a064c53335e7be905707e254b1ba54ae0d67b6af85abb46d0be6897683",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "trench",
+    "file": "assets/portraits/repainted/trench.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-c5915376-8cc4-4b61-8aa3-7d7dade48208.png",
+    "sha256": "f415c79388017ffb9f137f6dcdf9496cd743434e24d80241f5a4a9e3af64ad58",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "quinlan",
+    "file": "assets/portraits/repainted/quinlan.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-8ef3d0d6-c5f6-4f7e-9a13-5b508487bbdf.png",
+    "sha256": "c376610f2e38fb9d73191c77e76b08314506187c5f7ad61d0cbf0e5af28470e9",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "wolffe",
+    "file": "assets/portraits/repainted/wolffe.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-0f358466-d74b-4589-8a26-af5a2c5f469b.png",
+    "sha256": "cca2dfbb05d283fe76343780a2ca7af2d07ea08512fd03caf6426c2b59109e73",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "echo",
+    "file": "assets/portraits/repainted/echo.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-1bc6369f-fd63-4393-b28c-4ad129630f4d.png",
+    "sha256": "9120c033c65f1120f8baa2b8b31d3a1023bd45f17d822634f66c0b5b1d208963",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "gallia",
+    "file": "assets/portraits/repainted/gallia.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-27f7bfbe-0fa4-40f0-bfcf-0a85000b2ddb.png",
+    "sha256": "b66e8fd8655d2d7fe500a4e46801dee1d43140ad9a955dc6079dd17f93a30958",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "durge",
+    "file": "assets/portraits/repainted/durge.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-c0d3f0ea-dad2-4295-a2d2-0b4ebe9b4ae8.png",
+    "sha256": "5b5009dc7eaf9d4a1abd5324ced72eccb3a9e24fa121f6a9dac351cc971d3676",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "talzin",
+    "file": "assets/portraits/repainted/talzin.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-0047dd06-4efc-4925-9957-e500a0d9f65f.png",
+    "sha256": "580d339ee2f06ec3d0145963e5b4b15a87f0980ce056d1a245353b3669ac6ca7",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "plo",
+    "file": "assets/portraits/repainted/plo.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-129eceff-b6e7-4d7e-a24d-a3d6e35ba336.png",
+    "sha256": "0657ad8f59ce6e03fabe061a47d344d607aa6081737a7726e2db2bfc2c9c935f",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "embo",
+    "file": "assets/portraits/repainted/embo.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-24dc0fa3-2a09-4be0-88f8-a4c0e0297d9d.png",
+    "sha256": "82d2944ebacaa4abb4b0e14565a6b60261a0668aecbfbbf27a0e67ef51cc5d30",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "barriss",
+    "file": "assets/portraits/repainted/barriss.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-26f1471c-830c-4c20-8986-35d11f78dded.png",
+    "sha256": "7491ad898c2aebed79c710954e872c4219c5b999f7ef80b09df61b7ccbcc7543",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "krell",
+    "file": "assets/portraits/repainted/krell.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-3ab96752-c3ba-4bbd-a4c6-5f1d3771fe86.png",
+    "sha256": "307c8b3e7b3a9b96f3e834515d58d2845bf6b42d7123ba208a0654ae9381e842",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "plagueis",
+    "file": "assets/portraits/repainted/plagueis.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-41f1d67d-e53a-4c03-b2ca-0c3e050ebce8.png",
+    "sha256": "bf0377d66aa1481faf1549c6a1a5f3314267836682a29be1377abea31dd0dbbe",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "dooku",
+    "file": "assets/portraits/repainted/dooku.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-4d12d1ca-3cf4-4f46-8f06-55c328a0fabd.png",
+    "sha256": "0e0bb351902ef5a6f9943b4f256a52c50182dd6725954e0322183bee767b90bb",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "poggle",
+    "file": "assets/portraits/repainted/poggle.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-66f131f8-976a-4bbc-973a-08ec05008b15.png",
+    "sha256": "c534137476053f685cb645e430f054196106ef4fb7024e05ad05b828b12662fb",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "padme",
+    "file": "assets/portraits/repainted/padme.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-79cd8f9c-42d6-4f51-9de0-b8d354a8f00c.png",
+    "sha256": "287689a8221fdfe2f9a29f65e658c7e46ae2953c602e7ade953b19f97364e0fe",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "saesee",
+    "file": "assets/portraits/repainted/saesee.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-831e9a3b-54fc-4da9-b91d-22e6b5fc86e3.png",
+    "sha256": "867ab814b971a0665302b7c393002d9ce8af008453e6d70a432b608a442b181b",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "ventress",
+    "file": "assets/portraits/repainted/ventress.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-9dc9496e-5395-4efd-997d-07d5e3bfdd5e.png",
+    "sha256": "2fc6aff00af2bd4b4d141d82aab60a9e491645db1813da6082851932c1bf1087",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "tambor",
+    "file": "assets/portraits/repainted/tambor.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-a24efc00-ac43-4610-8558-8a043347e0d2.png",
+    "sha256": "b56ada5792cd166d396304b30e4de60580a416a8601f66a6b7742d44ddc0e6fb",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "commandos",
+    "file": "assets/portraits/repainted/commandos.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-a3d0c5d0-f8b4-4347-b3e7-4fd592fca286.png",
+    "sha256": "8e090fe0555bf0db8230a3dca098255ae35fbbce3f6ad79c795567c2d23b174c",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "hondo",
+    "file": "assets/portraits/repainted/hondo.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-b612d97d-f9b4-4ce4-a966-dec02df2da05.png",
+    "sha256": "4e334d67e8f4bd61a11052cc1f85b34dba7522b4548865ebaece3c7e89e36f84",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "hunter",
+    "file": "assets/portraits/repainted/hunter.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-f90ca21c-efa0-405a-8468-ca62f5eba7de.png",
+    "sha256": "5612f4fab75f283ff8dc58e3b2e8b3d5362633aabed2bb11f425d72dd94678ca",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "cadbane",
+    "file": "assets/portraits/repainted/cadbane.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-fa0d6e11-8ba2-4765-a2bf-bb641ad204ac.png",
+    "sha256": "1c4d2784c7b5f6a1a81b180febf97429657db3bad59e617e59794a42b800fb13",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "bossk",
+    "file": "assets/portraits/repainted/bossk.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-ffea2275-2338-4804-a4a7-11bf5e087635.png",
+    "sha256": "1e79f0776cb7678fcb4ad2c26abb2a5321d7376329c4a546569f866196ee1ad6",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "crosshair",
+    "file": "assets/portraits/repainted/crosshair.webp",
+    "source": "Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json",
+    "original": "exec-9aeffbc4-12f7-40bd-b9e6-caf0dff4ddbd.png",
+    "sha256": "893654c66404327163dfe2c516de3a75e1899cd8e41e5cbe0878c8d2f3649eec",
+    "width": 1122,
+    "height": 1402
+  },
+  {
+    "hero": "bokatan",
+    "file": "assets/portraits/repainted/bokatan.webp",
+    "source": "Original project rig rendered by scripts/build-roster-portraits.mjs",
+    "width": 640,
+    "height": 800
+  }
+]

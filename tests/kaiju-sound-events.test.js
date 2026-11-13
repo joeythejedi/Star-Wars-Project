@@ -71,3 +71,44 @@ test('a creature defeat adds one low final vocal and cannot restart it on subseq
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0][2], { gain: 0.4, rate: 0.68 });
 });
+
+test('pain gestures follow real phase health loss, are rate limited, and never treat a phase reset as injury', () => {
+  const calls = [],
+    observer = createKaijuSoundObserver({ attack() {}, creature: (...args) => calls.push(args) });
+  const s = {
+    status: 'playing',
+    transition: 0,
+    phase: 0,
+    phaseHp: 100,
+    time: 0,
+    boss: { x: 0, z: 0 },
+    beast: { id: 'gorog', height: 29 },
+    attack: null,
+    hazards: [],
+  };
+  observer.update(s);
+  assert.equal(calls.length, 0);
+  s.phaseHp = 90;
+  s.time = 1;
+  observer.update(s);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][2].event, 'pain');
+  s.phaseHp = 80;
+  s.time = 2;
+  observer.update(s);
+  assert.equal(calls.length, 1);
+  s.phase = 1;
+  s.phaseHp = 50;
+  s.time = 5;
+  observer.update(s);
+  assert.equal(calls.length, 1);
+  s.phaseHp = 40;
+  s.time = 6;
+  observer.update(s);
+  assert.equal(calls.length, 2);
+  s.status = 'paused';
+  s.phaseHp = 30;
+  s.time = 9;
+  observer.update(s);
+  assert.equal(calls.length, 2);
+});

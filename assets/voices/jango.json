@@ -1,7 +1,7 @@
 {
-  "signature": "5cab55d4e5e5fba8a913d1986dafde54b526c324524d87c03d8dd8eee1bf00bc",
+  "signature": "a1704cbd82db8515a1f69368a7fadfdbea3deec393b0657b294305955ee2f37a",
   "speaker": "jango",
-  "duration": 106.26992,
+  "duration": 106.29192,
   "cues": {
     "arrival": [
       {
@@ -236,59 +236,59 @@
     "hurt": [
       {
         "start": 99.93367,
-        "duration": 0.31112,
+        "duration": 0.30792,
         "text": "[sharp gasp]"
       },
       {
-        "start": 100.46479,
-        "duration": 0.41154,
+        "start": 100.46158,
+        "duration": 0.42146,
         "text": "[pain grunt]"
       },
       {
-        "start": 101.09633,
-        "duration": 0.33337,
+        "start": 101.10304,
+        "duration": 0.34604,
         "text": "[strained exhale]"
       },
       {
-        "start": 101.64971,
+        "start": 101.66908,
         "duration": 0.26667,
         "text": "[short gasp]"
       },
       {
-        "start": 102.13638,
-        "duration": 0.5115,
+        "start": 102.15575,
+        "duration": 0.50592,
         "text": "[low grunt]"
       },
       {
-        "start": 102.86787,
-        "duration": 0.57862,
+        "start": 102.88167,
+        "duration": 0.58379,
         "text": "[pained cry]"
       },
       {
-        "start": 103.6665,
+        "start": 103.68546,
         "duration": 0.33333,
         "text": "[sharp exhale]"
       },
       {
-        "start": 104.21983,
-        "duration": 0.46133,
+        "start": 104.23879,
+        "duration": 0.46629,
         "text": "[strained grunt]"
       },
       {
-        "start": 104.90117,
-        "duration": 0.37167,
+        "start": 104.92508,
+        "duration": 0.366,
         "text": "[breathy gasp]"
       },
       {
-        "start": 105.49283,
-        "duration": 0.55708,
+        "start": 105.51108,
+        "duration": 0.56083,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "dry",

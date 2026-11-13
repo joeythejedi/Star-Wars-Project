@@ -1,0 +1,238 @@
+const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const point = ([x, z]) => ({ x, y: 0, z });
+export function validStoryField(value) {
+  return (
+    value === undefined ||
+    value === null ||
+    (Number.isInteger(value.wave) &&
+      value.wave >= 0 &&
+      value.wave <= 4 &&
+      Number.isInteger(value.carrying) &&
+      value.carrying >= -1 &&
+      value.carrying < 3 &&
+      ['clock', 'progress', 'escortHp'].every((k) => Number.isFinite(value[k]) && value[k] >= 0) &&
+      value.progress <= 6 &&
+      value.clock <= 30 &&
+      value.escortHp <= 600 &&
+      typeof value.started === 'boolean' &&
+      typeof value.complete === 'boolean' &&
+      Array.isArray(value.captured) &&
+      value.captured.length === 3 &&
+      value.captured.every((x) => typeof x === 'boolean') &&
+      Array.isArray(value.escort) &&
+      value.escort.length === 3 &&
+      value.escort.every(Number.isFinite) &&
+      Math.abs(value.escort[0]) <= 49 &&
+      value.escort[1] >= 0 &&
+      value.escort[1] <= 25 &&
+      value.escort[2] >= -54 &&
+      value.escort[2] <= 43)
+  );
+}
+// The coordinator owns combat, actors, saves and outcomes; this director owns finite objective rules.
+export function createStoryField(definition, layout, api) {
+  if (!definition || !['waves', 'escort', 'flag', 'capture'].includes(definition.kind)) return null;
+  const kind = definition.kind,
+    sites = (
+      kind === 'flag' && definition.flags === 1
+        ? [layout.nodes[2], layout.nodes[0], layout.nodes[1]]
+        : layout.nodes
+    ).map(point),
+    base = point(layout.spawn),
+    exit = point(layout.exit);
+  let state = {
+    wave: 0,
+    clock: 2,
+    progress: 0,
+    carrying: -1,
+    captured: [false, false, false],
+    started: false,
+    complete: false,
+    escort: [sites[2].x, 0, sites[2].z],
+    escortHp: 300,
+  };
+  const alive = () => api.enemies().filter((e) => !e.dead);
+  const contested = (p, radius = 7) => alive().some((e) => distance(p, e.root.position) < radius);
+  const spawn = (count, center = sites[state.wave % sites.length]) =>
+    api.spawn(count, center, state.wave);
+  function reset(saved) {
+    state = {
+      wave: 0,
+      clock: 2,
+      progress: 0,
+      carrying: -1,
+      captured: [false, false, false],
+      started: false,
+      complete: false,
+      escort: [sites[2].x, 0, sites[2].z],
+      escortHp: api.escort?.maxHp || 240,
+    };
+    if (saved && validStoryField(saved)) state = structuredClone(saved);
+    if (api.escort) {
+      api.escort.root.position.set(...state.escort);
+      api.escort.hp = state.escortHp;
+      api.escort.down = false;
+    }
+    if (!saved && kind !== 'waves')
+      spawn(kind === 'escort' ? 4 : 6, kind === 'escort' ? sites[2] : sites[0]);
+    api.present?.(state);
+  }
+  function signal() {
+    if (state.complete) return { position: exit, name: 'RETURN TO THE GUNSHIP', height: 4 };
+    if (kind === 'escort')
+      return {
+        position: api.escort.root.position,
+        name: state.started ? 'ESCORT THE CARETAKER' : 'HOLD F · BEGIN ESCORT',
+        height: 3.5,
+      };
+    if (kind === 'flag' && state.carrying >= 0)
+      return { position: base, name: 'RETURN THE CARGO · HOLD F', height: 4 };
+    if (kind === 'flag' || kind === 'capture') {
+      const index = state.captured.findIndex((v, i) => !v && i < (definition.flags || 3));
+      return {
+        position: sites[Math.max(0, index)],
+        name: kind === 'flag' ? 'RECOVER THE MARKED CARGO' : 'CAPTURE A SIGNAL COURT',
+        height: 4,
+      };
+    }
+    const enemy = alive()[0];
+    return {
+      position: enemy?.root.position || base,
+      name: `SURVIVE WAVE ${Math.min(definition.waves, state.wave + 1)} / ${definition.waves}`,
+      height: 4,
+    };
+  }
+  function update(dt, player, working) {
+    let prompt = '';
+    if (state.complete) {
+      if (distance(player, exit) < 5) api.finish(true, 'The field assignment is complete.');
+    } else if (kind === 'waves') {
+      if (!alive().length) {
+        state.clock = Math.max(0, state.clock - dt);
+        if (state.clock === 0) {
+          if (state.wave >= definition.waves) state.complete = true;
+          else {
+            spawn(3 + state.wave * 2);
+            state.wave++;
+            state.clock = 4;
+            api.objective?.();
+          }
+        }
+      }
+    } else if (kind === 'escort') {
+      const escort = api.escort,
+        p = escort.root.position;
+      state.escortHp = Math.max(0, escort.hp);
+      if (escort.hp <= 0) {
+        api.finish(false, 'The caretaker was lost. Regroup and retry the assignment.');
+        return;
+      }
+      if (!state.started) {
+        if (distance(player, p) < 3.5) {
+          prompt = `Hold F · Help the caretaker · ${Math.max(0, 3 - state.progress).toFixed(1)}s · ${Math.round((state.progress / 3) * 100)}%`;
+          state.progress = working ? Math.min(3, state.progress + dt) : state.progress;
+          if (state.progress >= 3) {
+            state.started = true;
+            state.progress = 0;
+            spawn(3, sites[1]);
+            api.objective?.();
+          }
+        }
+      } else if (distance(player, p) < 14 && !contested(p)) {
+        const direction = api.direction(p, exit);
+        api.move(escort.root, direction.x * dt * 2.7, direction.z * dt * 2.7);
+        escort.root.rotation.y = Math.atan2(-direction.x, -direction.z);
+        if (distance(p, exit) < 4) {
+          state.complete = true;
+          api.objective?.();
+        }
+      }
+      state.escort = [p.x, p.y, p.z];
+    } else if (kind === 'flag') {
+      if (state.carrying < 0) {
+        const index = sites.findIndex(
+          (p, i) => i < (definition.flags || 1) && !state.captured[i] && distance(player, p) < 3.5
+        );
+        if (index >= 0) {
+          prompt = contested(sites[index])
+            ? 'Clear the cargo guards'
+            : `Hold F · Recover cargo · ${Math.max(0, 2 - state.progress).toFixed(1)}s · ${Math.round((state.progress / 2) * 100)}%`;
+          if (working && !contested(sites[index]))
+            state.progress = Math.min(2, state.progress + dt);
+          if (state.progress >= 2) {
+            state.carrying = index;
+            state.progress = 0;
+            spawn(3, sites[1]);
+            api.objective?.();
+          }
+        } else state.progress = 0;
+      } else if (distance(player, base) < 4) {
+        prompt = `Hold F · Secure cargo · ${Math.max(0, 3 - state.progress).toFixed(1)}s · ${Math.round((state.progress / 3) * 100)}%`;
+        if (working) state.progress = Math.min(3, state.progress + dt);
+        if (state.progress >= 3) {
+          state.captured[state.carrying] = true;
+          state.carrying = -1;
+          state.progress = 0;
+          api.objective?.();
+          state.complete = state.captured.slice(0, definition.flags || 1).every(Boolean);
+        }
+      } else state.progress = 0;
+    } else if (kind === 'capture') {
+      const index = sites.findIndex((p, i) => !state.captured[i] && distance(player, p) < 5);
+      if (index >= 0 && !contested(sites[index])) {
+        state.progress = Math.min(6, state.progress + dt);
+        prompt = `Raising banner · ${Math.ceil(state.progress)} / 6s`;
+        if (state.progress >= 6) {
+          state.captured[index] = true;
+          state.progress = 0;
+          spawn(2, sites[(index + 1) % 3]);
+          api.objective?.();
+        }
+      } else {
+        state.progress = 0;
+        if (index >= 0) prompt = 'Clear the signal court';
+      }
+      state.complete = state.captured.every(Boolean);
+    }
+    api.present?.(state);
+    const title = state.complete
+      ? 'Assignment complete · reach the gunship'
+      : kind === 'waves'
+        ? `Hold the line · wave ${state.wave} / ${definition.waves}`
+        : kind === 'escort'
+          ? state.started
+            ? 'Escort the caretaker'
+            : 'Find the caretaker'
+          : kind === 'flag'
+            ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
+            : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
+    return {
+      title,
+      prompt,
+      status: state.complete
+        ? 'Return to your transport'
+        : kind === 'waves' && !alive().length
+          ? `Next attack in ${Math.ceil(state.clock)}s`
+          : kind === 'escort'
+            ? 'Stay nearby and clear the route'
+            : kind === 'capture'
+              ? 'Capture the cleared courts in any order'
+              : 'Follow the cargo marker; bring each item back to the departure transmitter',
+    };
+  }
+  return {
+    reset,
+    update,
+    signal,
+    snapshot: () => structuredClone(state),
+    get complete() {
+      return state?.complete || false;
+    },
+    get carrying() {
+      return state?.carrying >= 0;
+    },
+    get escort() {
+      return kind === 'escort' && !state?.complete ? api.escort : null;
+    },
+  };
+}

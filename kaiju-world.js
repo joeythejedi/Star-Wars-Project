@@ -1,3 +1,5 @@
+import { createSniperScope } from './sniper-scope.js';
+import { createKaijuSky } from './kaiju-sky.js';
 import { poseJumpFlip } from './jump-flip.js';
 import { releaseCharacterArtIn } from './character-assets.js';
 import { applyEnvironmentLighting } from './environment-lighting.js';
@@ -533,6 +535,8 @@ function buildProp(state, target, parent) {
   return { group, diamond, halo, locked };
 }
 export function createKaijuWorld(canvas, state) {
+  const sniperScope = createSniperScope();
+
   let cameraPreferences = readBattlePreferences();
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -548,6 +552,7 @@ export function createKaijuWorld(canvas, state) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(state.beast.sky);
+  const sky = createKaijuSky(scene, state.beast);
   scene.fog = new THREE.Fog(state.beast.sky, 75, 210);
   scene.add(new THREE.HemisphereLight('#e6efff', '#4f4238', 2.4));
   const sun = new THREE.DirectionalLight('#ffe3b9', 3.4);
@@ -1196,6 +1201,8 @@ export function createKaijuWorld(canvas, state) {
       zoom,
       mode: viewMode,
       short: currentHero(state) === 'yoda',
+      scoped:
+        currentHero(state) === 'crosshair' && state.player.scoped && state.status === 'playing',
     });
     const cameraFocus = new THREE.Vector3(
       state.player.x,
@@ -1209,7 +1216,13 @@ export function createKaijuWorld(canvas, state) {
       raycaster,
       cameraCollisionRadius(camera)
     );
-    camera.position.lerp(pose.position, 1 - Math.exp(-12 * dt));
+    const scoped =
+      currentHero(state) === 'crosshair' && state.player.scoped && state.status === 'playing';
+    sniperScope.update(scoped);
+    camera.fov = scoped ? 24 : 62;
+    camera.updateProjectionMatrix();
+    if (scoped) camera.position.copy(pose.position);
+    else camera.position.lerp(pose.position, 1 - Math.exp(-12 * dt));
     shake = cameraPreferences.reduceMotion ? 0 : state.shake * 0.15;
     camera.position.x += Math.sin(state.time * 70) * shake;
     constrainCamera(
@@ -1234,7 +1247,12 @@ export function createKaijuWorld(canvas, state) {
       });
       deltaSquad.update(dt, state.time, aim);
     }
+    sky.position.copy(camera.position);
+    const scopedActor = actors[role];
+    const wasVisible = scopedActor?.root.visible;
+    if (scoped && scopedActor) scopedActor.root.visible = false;
     renderer.render(scene, camera);
+    if (scopedActor) scopedActor.root.visible = wasVisible;
   }
   const initial = kaijuCameraPose(state.player, {
     yaw: viewYaw,
@@ -1245,6 +1263,9 @@ export function createKaijuWorld(canvas, state) {
   camera.position.copy(initial.position);
   camera.lookAt(camera.position.clone().addScaledVector(initial.forward, 30));
   return {
+    clearScope() {
+      sniperScope.update(false);
+    },
     get heading() {
       return viewYaw;
     },
@@ -1306,6 +1327,7 @@ export function createKaijuWorld(canvas, state) {
       zoom = THREE.MathUtils.clamp(zoom + delta, 0.7, 1.4);
     },
     dispose() {
+      sniperScope.dispose();
       Object.values(cameraFades).forEach((f) => f.dispose());
       attackPool.dispose();
       deltaSquad.dispose();

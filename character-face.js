@@ -1,6 +1,8 @@
 import { THREE, material, mesh } from './frontlines-primitives.js';
 import { cloneWarsById } from './clone-wars-roster.js';
 const tones = {
+  kit: '#83a781',
+  saesee: '#ab8a68',
   ahsoka: '#bd7951',
   maul: '#b44c3c',
   wrecker: '#b7967f',
@@ -39,8 +41,19 @@ export function installCharacterFace(kind, head) {
   opening.userData.dynamic = true;
   lip.userData.dynamic = true;
   opening.userData.noCombatCollision = lip.userData.noCombatCollision = true;
-  const lids = [];
+  const lids = [],
+    brows = [];
+  const browSurface = material(
+    ['maul', 'ventress', 'sidious'].includes(kind) ? '#514444' : '#55483b'
+  );
   for (const side of [-1, 1]) {
+    const brow = new THREE.Group();
+    brow.position.set(side * 0.105, 0.105, -0.253);
+    root.add(brow);
+    const hair = mesh(new THREE.SphereGeometry(1, 12, 6), browSurface, brow);
+    hair.scale.set(0.06, 0.012, 0.012);
+    brow.rotation.z = side * 0.1;
+    brows.push(brow);
     const lid = new THREE.Group();
     lid.position.set(side * 0.105, 0.045, -0.251);
     root.add(lid);
@@ -55,6 +68,8 @@ export function installCharacterFace(kind, head) {
     opening,
     lip,
     lids,
+    brows,
+    tension: 0,
     time: 0,
     level: 0,
     seed: ([...kind].reduce((a, c) => a + c.charCodeAt(0), 0) % 17) / 7,
@@ -69,6 +84,15 @@ export function animateCharacterFace(actor, dt, speech) {
   f.level = THREE.MathUtils.damp(f.level, goal, goal > f.level ? 28 : 14, dt);
   f.opening.scale.y = 0.006 + f.level * 0.032;
   f.lip.position.y = -0.014 - f.level * 0.032;
+  const motion = actor.presentationMotion;
+  const strain =
+    actor.reaction?.remaining > 0 ? 1 : motion?.attack > 0.05 ? 0.8 : motion?.guard ? 0.5 : 0;
+  f.tension = THREE.MathUtils.damp(f.tension, strain, 10, dt);
+  f.brows?.forEach((b, i) => {
+    b.rotation.z = (i ? 1 : -1) * (0.1 + f.tension * 0.28);
+    b.position.y = 0.105 - f.tension * 0.018;
+  });
+  f.mouth.rotation.z = actor.reaction?.remaining > 0 ? 0.12 * Math.sin(f.time * 13) : 0;
   const clock = (f.time + f.seed) % 4.7,
     blink = clock < 0.14 ? Math.sin((Math.PI * clock) / 0.14) : 0;
   for (const lid of f.lids) lid.scale.y = actor.dead ? 0.001 : 0.001 + blink;

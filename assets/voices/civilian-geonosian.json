@@ -1,55 +1,55 @@
 {
-  "signature": "eb91fee394f938b2c1124754384daa0a2d67c6104d75d6c1b65d60578bae4566",
+  "signature": "e77faae28749c1d06e6be4f505855d5b9a601f6623aaa0e13607c05b3d418a71",
   "speaker": "civilian-geonosian",
-  "duration": 8.49458,
+  "duration": 8.25725,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.75783,
+        "duration": 0.73575,
         "text": "[Geonosian: startled cry.]"
       },
       {
-        "start": 0.97783,
-        "duration": 0.68021,
+        "start": 0.95575,
+        "duration": 0.64496,
         "text": "[Geonosian: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.87804,
-        "duration": 0.84283,
+        "start": 1.82071,
+        "duration": 0.87654,
         "text": "[Geonosian: quiet contact call.]"
       },
       {
-        "start": 2.94088,
-        "duration": 0.87967,
+        "start": 2.91725,
+        "duration": 0.75883,
         "text": "[Geonosian: answering call.]"
       },
       {
-        "start": 4.04054,
-        "duration": 0.81571,
+        "start": 3.89608,
+        "duration": 0.81704,
         "text": "[Geonosian: low murmur.]"
       },
       {
-        "start": 5.07625,
-        "duration": 0.83058,
+        "start": 4.93313,
+        "duration": 0.94167,
         "text": "[Geonosian: distant call.]"
       },
       {
-        "start": 6.12683,
-        "duration": 0.96692,
+        "start": 6.09479,
+        "duration": 0.84933,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 7.31375,
-        "duration": 0.96083,
+        "start": 7.16413,
+        "duration": 0.87313,
         "text": "[Distant answering call]"
       }
     ]
   },
   "performance": {
     "style": "world-v1",
-    "version": 1
+    "version": 2
   }
 }

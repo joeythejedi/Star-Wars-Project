@@ -1,3 +1,4 @@
+import { validStoryField } from './story-field.js';
 import { commandoVitals } from './commando-vitals.js';
 import { assertPlayerSession } from './player-saves.js';
 const storageKey = 'outer-rim-3d-checkpoint-v2';
@@ -58,6 +59,7 @@ function validOperationFinale(value) {
 }
 function validCheckpoint(value) {
   return (
+    validStoryField(value.fieldStory) &&
     (value.medicalPacks === undefined ||
       (Array.isArray(value.medicalPacks) &&
         value.medicalPacks.length <= 2 &&

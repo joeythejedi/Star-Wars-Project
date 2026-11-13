@@ -33,7 +33,7 @@ test('every shipped voice line has matching text, a finite in-bounds audio cue a
       });
     }
   }
-  assert.equal(total, 3076);
+  assert.equal(total, 3172);
 });
 
 test('development server serves real seekable MP3 byte ranges and rejects invalid ranges', async (t) => {
@@ -147,7 +147,7 @@ test('voice manifest cache identity changes with dialogue, voice assignment and 
   const profile = voiceContent.rex;
   const first = voiceManifestURL('rex', profile);
   assert.equal(first, voiceManifestURL('rex', structuredClone(profile)));
-  assert.match(first, /^assets\/voices\/rex\.json\?v=delivery4-/);
+  assert.match(first, /^assets\/voices\/rex\.json\?v=delivery5-/);
   assert.notEqual(first, voiceManifestURL('rex', { ...profile, direction: 'measured' }));
   assert.notEqual(first, voiceManifestURL('rex', { ...profile, pitch: 0.8 }));
   const edited = structuredClone(profile);

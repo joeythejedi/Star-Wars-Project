@@ -1,3 +1,9 @@
+import {
+  createScoreLibrary,
+  scoreTheme,
+  nearMusicalBoundary,
+  scoreTempos,
+} from './score-library.js';
 import { habitatMusic } from './habitat-music.js';
 import { stationSoundFamily, stationSoundCue } from './station-audio.js';
 import { addCombatSoundControls } from './combat-sound-settings.js';
@@ -12,6 +18,7 @@ export const soundtrackFiles = {
   skyline: 'skyline',
   combat: 'battle',
   cinematic: 'flight',
+  flight: 'flight',
   clashRise: 'clash-rise',
   clashFinale: 'clash-finale',
   victory: 'victory',
@@ -61,9 +68,14 @@ export function createSoundscape(controls) {
   for (const key of ['music', 'effects'])
     settings[key] = Number.isFinite(settings[key]) ? clamp(settings[key]) : 0.35;
   const selectMusic = createMusicSelector();
+  let scoreStorage;
+  try {
+    scoreStorage = sessionStorage;
+  } catch {}
+  const library = createScoreLibrary(scoreStorage);
   const music = [new Audio(), new Audio()],
     engine = new Audio(),
-    effects = [new Audio(), new Audio()];
+    effects = Array.from({ length: 8 }, () => new Audio());
   for (const a of [...music, engine, ...effects]) a.preload = 'none';
   music.forEach((a) => (a.loop = true));
   engine.loop = true;
@@ -81,7 +93,38 @@ export function createSoundscape(controls) {
     custom = null,
     customURL = '',
     customVersion = 0;
-  let engineLevel = 0;
+  let engineLevel = 0,
+    track = '',
+    cursorClock = 0,
+    pendingMoodAge = 0;
+  function rememberScore() {
+    library.remember(mode, track, music[slot].currentTime);
+  }
+  globalThis.addEventListener?.('pagehide', rememberScore);
+  function changeScore(target, theme, advance = false) {
+    rememberScore();
+    const choice =
+      target === 'custom' || outcomeTracks.has(target)
+        ? { track: target, time: 0 }
+        : library.choose(target, theme, advance);
+    mode = target;
+    track = choice.track;
+    slot = gains[0] < gains[1] ? 0 : 1;
+    fadeFrom = [...gains];
+    fadeFrom[slot] = 0;
+    const a = music[slot];
+    a.pause();
+    a.src = customURL || `assets/audio/${track}.mp3`;
+    a.loop = target === 'custom';
+    a.volume = 0;
+    a.onloadedmetadata = () => {
+      if (choice.time > 0 && Number.isFinite(a.duration))
+        a.currentTime = Math.min(choice.time, Math.max(0, a.duration - 5));
+    };
+    blocked.delete(a);
+    fade = 0;
+    pendingMoodAge = 0;
+  }
   let oldFlight = 0,
     oldInteraction = false,
     interactionFamily = 'terminal',
@@ -179,7 +222,8 @@ export function createSoundscape(controls) {
     )
       return;
     last.set(name, clock);
-    const a = effects[effectSlot++ % effects.length];
+    const a = effects.find((a) => a.paused || a.ended);
+    if (!a) return;
     a.pause();
     a.src = `assets/audio/${name}.mp3`;
     a.effectGain = gain;
@@ -226,6 +270,7 @@ export function createSoundscape(controls) {
         musicUrgent = false,
         musicIntensity = 1,
         biome = '',
+        musicHero = '',
         flight = 0,
         interacting = false,
         interactionKind = '',
@@ -245,20 +290,38 @@ export function createSoundscape(controls) {
         custom ? 'custom' : soundtrackFiles[habitatMusic(mood, biome)] || 'tension',
         musicUrgent
       );
-      if (target !== mode) {
-        mode = target;
-        slot = gains[0] < gains[1] ? 0 : 1;
-        fadeFrom = [...gains];
-        fadeFrom[slot] = 0;
-        const a = music[slot];
-        a.pause();
-        a.src = customURL || `assets/audio/${target}.mp3`;
-        a.loop = !outcomeTracks.has(target);
-        a.volume = 0;
-        blocked.delete(a);
-        fade = 0;
+      const current = music[slot];
+      pendingMoodAge = target === mode ? 0 : pendingMoodAge + dt;
+      const urgent =
+        musicUrgent ||
+        outcomeTracks.has(target) ||
+        !mode ||
+        target === 'custom' ||
+        mode === 'custom';
+      if (
+        target !== mode &&
+        (urgent || nearMusicalBoundary(track, current.currentTime) || pendingMoodAge > 3.7)
+      )
+        changeScore(target, scoreTheme(musicHero));
+      else if (
+        target === mode &&
+        !custom &&
+        !outcomeTracks.has(target) &&
+        fade === 1 &&
+        Number.isFinite(current.duration) &&
+        current.duration > 0 &&
+        current.duration - current.currentTime <
+          Math.max(4, 480 / (scoreTempos[track] || 100) + 0.15) &&
+        (nearMusicalBoundary(track, current.currentTime, 0.15) ||
+          current.ended ||
+          current.duration - current.currentTime < 0.4)
+      )
+        changeScore(target, scoreTheme(musicHero), true);
+      if ((cursorClock += dt) > 5) {
+        cursorClock = 0;
+        rememberScore();
       }
-      fade = Math.min(1, fade + dt / 1.5);
+      fade = Math.min(1, fade + dt / 2.8);
       duck += ((speaking ? 0.3 : 1) - duck) * (1 - Math.exp(-dt / (speaking ? 0.12 : 0.8)));
       const contrast =
         target === 'custom' ||
@@ -304,6 +367,8 @@ export function createSoundscape(controls) {
     },
     dispose() {
       disposed = true;
+      rememberScore();
+      globalThis.removeEventListener?.('pagehide', rememberScore);
       stopCombatControls();
       pauseAll();
       for (const a of [...music, engine, ...effects]) {

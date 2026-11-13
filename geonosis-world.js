@@ -1,3 +1,4 @@
+import { buildLandmarkWorld } from './landmark-world.js';
 import { partitionStaticRaycast } from './static-raycast.js';
 import { buildFrontlineWorld } from './frontline-world.js';
 import { buildHuntWorld } from './hunt-world.js';
@@ -208,7 +209,8 @@ export function createWorld(canvas) {
   const customIdentity =
     new URLSearchParams(location.search).get('arena') === '1'
       ? buildSurvivalArenaWorld(scene, currentPlanet)
-      : buildFrontlineWorld(scene, currentPlanet, obstacles, layout) ||
+      : buildLandmarkWorld(scene, currentPlanet, obstacles, layout) ||
+        buildFrontlineWorld(scene, currentPlanet, obstacles, layout) ||
         buildHuntWorld(scene, currentPlanet, obstacles, layout) ||
         buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
         buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
@@ -260,6 +262,38 @@ export function createWorld(canvas) {
   const addCover = (x, z, w = 4, d = 2, h = 1.7) => {
     const cover = new THREE.Group();
     scene.add(cover);
+    if (currentPlanet.id === 'coruscant-chancellor-office') {
+      const upholstery = material('#7f3f46'),
+        trim = material('#b89c65');
+      box(cover, upholstery, [w, h * 0.72, d], [x, h * 0.36, z]);
+      box(cover, upholstery, [w, h * 0.4, d * 0.22], [x, h * 0.8, z + d * 0.39]);
+      box(cover, trim, [w + 0.02, 0.09, d + 0.02], [x, 0.15, z]);
+      consolidateRig(cover);
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
+    if (
+      [
+        'ilum-jedi-sanctuary',
+        'ilum-sanctuary-front',
+        'naboo-theed-palace',
+        'theed-liberation-front',
+        'naboo-otoh-gunga',
+        'gunga-bubble-front',
+      ].includes(currentPlanet.id)
+    ) {
+      const tone =
+        currentPlanet.biome === 'ice'
+          ? '#a8c8d6'
+          : currentPlanet.biome === 'marsh'
+            ? '#7f9d8f'
+            : '#c5bda3';
+      box(cover, wornMaterial(tone), [w, h, d], [x, h / 2, z]);
+      box(cover, material('#c1b895'), [w + 0.1, 0.12, d + 0.1], [x, h, z]);
+      consolidateRig(cover);
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
     if (arenaWorld) {
       const panel = material('#69777d', { metalness: 0.45 });
       box(cover, panel, [w, h, d], [x, h / 2, z]);
@@ -516,7 +550,21 @@ export function createWorld(canvas) {
     consolidateRig(group);
     obstacles.push({ x: wall.x, z: wall.z, w: wall.w / 2, d: wall.d / 2, h: wall.h });
   }
-  for (let i = 0; i < (terrain.elevated || arenaWorld ? 0 : 65); i++) {
+  for (
+    let i = 0;
+    i <
+    (terrain.elevated ||
+    arenaWorld ||
+    [
+      'coruscant-chancellor-office',
+      'naboo-palace-hangar',
+      'naboo-theed-palace',
+      'naboo-otoh-gunga',
+    ].includes(currentPlanet.id)
+      ? 0
+      : 65);
+    i++
+  ) {
     const x = (random() - 0.5) * 125,
       z = (random() - 0.5) * 125;
     const stone = mesh(
@@ -696,7 +744,14 @@ export function createWorld(canvas) {
       opacity: 0.5,
     })
   );
-  dust.visible = currentPlanet.biome !== 'ocean';
+  dust.visible =
+    currentPlanet.biome !== 'ocean' &&
+    ![
+      'naboo-otoh-gunga',
+      'gunga-bubble-front',
+      'coruscant-chancellor-office',
+      'naboo-palace-hangar',
+    ].includes(currentPlanet.id);
   scene.add(dust);
   if (!identity && !expandedIdentity) dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
   if (new URLSearchParams(location.search).get('arena') === '1') {

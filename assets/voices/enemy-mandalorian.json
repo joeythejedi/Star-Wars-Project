@@ -1,7 +1,7 @@
 {
-  "signature": "3bed34d3031fb9d0c623832251c9b3c87ed238bf90113f3178c3cb740eb1500d",
+  "signature": "42b7cc0bb8037f13922e5a56d5e79a899943f83dc22f926154609cf76fe6ee72",
   "speaker": "enemy-mandalorian",
-  "duration": 27.54346,
+  "duration": 27.86471,
   "cues": {
     "death": [
       {
@@ -108,18 +108,18 @@
       },
       {
         "start": 25.28908,
-        "duration": 1.22442,
+        "duration": 1.16075,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 26.7335,
-        "duration": 0.58996,
+        "start": 26.66983,
+        "duration": 0.97488,
         "text": "[Distant answering call]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   }
 }

@@ -163,7 +163,7 @@ try {
     );
   await navigate('/hub.html?panel=frontline');
   await waitFor(() => evaluate(`!!document.getElementById('frontline-launch')`), 90000);
-  assert.equal(await evaluate(`document.getElementById('frontline-operation').options.length`), 3);
+  assert.equal(await evaluate(`document.getElementById('frontline-operation').options.length`), 6);
   assert.equal(
     await evaluate(`document.getElementById('frontline-hero').options.length`),
     await evaluate(`import('./frontlines-heroes.js').then(m=>Object.keys(m.heroes).length)`)

@@ -1,8 +1,38 @@
+import { landmarkById } from './landmark-content.js';
+import { frontlineByWorld } from './frontline-content.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, wornMaterial } from './frontlines-models.js';
 
 // Facades stay inside their collision footprint; ornament projects above head height.
 export function buildBarrier(group, planet, wall) {
+  const landmark = landmarkById(planet.id) || landmarkById(frontlineByWorld(planet.id)?.landmark);
+  if (landmark) {
+    const id = landmark.id,
+      ice = id.startsWith('ilum-'),
+      office = id.includes('office'),
+      gunga = id.includes('gunga'),
+      farm = id.includes('homestead');
+    const face = wornMaterial(
+      ice ? '#b2c8d0' : office ? '#713e44' : gunga ? '#758f86' : farm ? '#c7b286' : '#c8bfa6',
+      0.08
+    );
+    const trim = material(ice ? '#d4e6ed' : office ? '#b89d62' : gunga ? '#a59a69' : '#e0d4b6');
+    box(group, face, [wall.w, wall.h, wall.d], [wall.x, wall.h / 2, wall.z]);
+    const alongX = wall.w > wall.d,
+      length = alongX ? wall.w : wall.d;
+    for (let t = -length / 2 + 1; t < length / 2; t += ice ? 7 : 9)
+      for (const side of [-1, 1]) {
+        const x = wall.x + (alongX ? t : (side * wall.w) / 2),
+          z = wall.z + (alongX ? (side * wall.d) / 2 : t);
+        box(group, trim, [alongX ? 0.55 : 0.16, wall.h, alongX ? 0.16 : 0.55], [x, wall.h / 2, z]);
+        if (!farm)
+          box(group, trim, [alongX ? 2 : 0.17, 0.5, alongX ? 0.17 : 2], [x, wall.h - 1, z]);
+      }
+    for (const y of [0.35, wall.h - 0.25])
+      box(group, trim, [wall.w + 0.08, 0.3, wall.d + 0.08], [wall.x, y, wall.z]);
+    return true;
+  }
+
   if (planet.id === 'venator') {
     const casing = wornMaterial('#657584', 0.55),
       trim = material('#9ba9b0', { metalness: 0.7 }),

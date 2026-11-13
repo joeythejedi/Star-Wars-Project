@@ -1,7 +1,7 @@
 {
-  "signature": "996af76c46c928e8793de195500ccdb3db95c133c00eb2fa4c30c29ab6e095f5",
+  "signature": "86b0bfeafdefb12a2693bca451fa6f38baf1f565554d2a8aca243d7d6ec3f598",
   "speaker": "padme",
-  "duration": 92.48467,
+  "duration": 92.50737,
   "cues": {
     "arrival": [
       {
@@ -256,31 +256,31 @@
       },
       {
         "start": 88.4855,
-        "duration": 0.4845,
+        "duration": 0.48821,
         "text": "[low grunt]"
       },
       {
-        "start": 89.19,
-        "duration": 0.56575,
+        "start": 89.19371,
+        "duration": 0.58217,
         "text": "[pained cry]"
       },
       {
-        "start": 89.97575,
+        "start": 89.99587,
         "duration": 0.30612,
         "text": "[sharp exhale]"
       },
       {
-        "start": 90.50187,
+        "start": 90.522,
         "duration": 0.43879,
         "text": "[strained grunt]"
       },
       {
-        "start": 91.16067,
-        "duration": 0.35337,
+        "start": 91.18079,
+        "duration": 0.35596,
         "text": "[breathy gasp]"
       },
       {
-        "start": 91.73404,
+        "start": 91.75675,
         "duration": 0.53063,
         "text": "[short pain cry]"
       }
@@ -288,7 +288,7 @@
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "warm",

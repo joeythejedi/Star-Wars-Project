@@ -1,7 +1,7 @@
 {
-  "signature": "1ee11d7d29ac1770a8f019f3ac321a78e07b18b52004fc40f1d406217b88a606",
+  "signature": "550b46afff51ea70892a26b1f7c936d9e9752ecf5c8e7f23c4ece369a39f4de4",
   "speaker": "anakin",
-  "duration": 93.2625,
+  "duration": 95.15221,
   "cues": {
     "arrival": [
       {
@@ -209,86 +209,86 @@
       },
       {
         "start": 76.92896,
-        "duration": 2.20662,
-        "text": "A careful step can save a life."
+        "duration": 2.59837,
+        "text": "I am better at fixing engines than waiting."
       },
       {
-        "start": 79.35558,
-        "duration": 1.667,
-        "text": "We have time to think."
+        "start": 79.74733,
+        "duration": 2.25929,
+        "text": "Obi-Wan would have a plan by now."
       },
       {
-        "start": 81.24258,
-        "duration": 2.00492,
-        "text": "Do not let fear set the pace."
+        "start": 82.22662,
+        "duration": 2.078,
+        "text": "I promised I would get them home."
       },
       {
-        "start": 83.4675,
-        "duration": 1.96971,
-        "text": "We should check the next passage."
+        "start": 84.52463,
+        "duration": 1.86783,
+        "text": "There must be a way to help."
       },
       {
-        "start": 85.65721,
-        "duration": 1.56717,
-        "text": "Let us keep moving."
+        "start": 86.61246,
+        "duration": 2.3095,
+        "text": "I do not like leaving people behind."
       }
     ],
     "hurt": [
       {
-        "start": 87.44437,
-        "duration": 0.26775,
+        "start": 89.14196,
+        "duration": 0.28246,
         "text": "[sharp gasp]"
       },
       {
-        "start": 87.93212,
-        "duration": 0.36092,
+        "start": 89.64442,
+        "duration": 0.38779,
         "text": "[pain grunt]"
       },
       {
-        "start": 88.51304,
-        "duration": 0.30692,
+        "start": 90.25221,
+        "duration": 0.32654,
         "text": "[strained exhale]"
       },
       {
-        "start": 89.03996,
-        "duration": 0.23683,
+        "start": 90.79875,
+        "duration": 0.24196,
         "text": "[short gasp]"
       },
       {
-        "start": 89.49679,
-        "duration": 0.43379,
+        "start": 91.26071,
+        "duration": 0.44217,
         "text": "[low grunt]"
       },
       {
-        "start": 90.15058,
-        "duration": 0.50971,
+        "start": 91.92288,
+        "duration": 0.55904,
         "text": "[pained cry]"
       },
       {
-        "start": 90.88029,
-        "duration": 0.28421,
+        "start": 92.70192,
+        "duration": 0.30612,
         "text": "[sharp exhale]"
       },
       {
-        "start": 91.3845,
-        "duration": 0.39725,
+        "start": 93.22804,
+        "duration": 0.40854,
         "text": "[strained grunt]"
       },
       {
-        "start": 92.00175,
-        "duration": 0.32196,
+        "start": 93.85658,
+        "duration": 0.32758,
         "text": "[breathy gasp]"
       },
       {
-        "start": 92.54371,
-        "duration": 0.49879,
+        "start": 94.40417,
+        "duration": 0.52804,
         "text": "[short pain cry]"
       }
     ]
   },
   "exertion": {
     "style": "vocal-v1",
-    "version": 1
+    "version": 3
   },
   "direction": {
     "style": "brisk",

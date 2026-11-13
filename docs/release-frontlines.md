@@ -32,3 +32,9 @@ Plo Koon has nine Wolfpack chapters, including five 3D missions, two flights, a 
 - Syntax and formatting checks pass. The existing automated test suite was not run.
 
 These remain original procedural game environments. The review does not replace full playthroughs of every route or hardware and difficulty balancing with players. Existing chronicles retain save format version 2 and are not reset by the expansion.
+
+## 6.43 field locations
+
+Frontline Assault now has six operations. Theed liberation uses royal arcades and palace courts; Ilum sanctuary relief crosses the crystal-temple approach; Gungan bubble defence follows Otoh Gunga's shield-cell causeway. Each has its own supply path, cover positions and command post. Their original three counterparts remain unchanged.
+
+Touching the carrier no longer triggers a three-metre escort stop. If the moving carrier overlaps a player, outward/sideways movement can escape its footprint while other walls still block travel. Holding F still stops travel for repairs.

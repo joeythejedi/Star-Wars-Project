@@ -8,6 +8,9 @@ export function createKaijuSoundObserver(audio) {
     sequence = 0,
     defeated = false,
     lastImpact = -Infinity,
+    lastPain = -Infinity,
+    lastHealth,
+    lastPhase,
     impacts = new WeakSet();
   return {
     update(s) {
@@ -18,6 +21,9 @@ export function createKaijuSoundObserver(audio) {
         defeated = false;
         lastImpact = -Infinity;
         impacts = new WeakSet();
+        lastHealth = s.phaseHp;
+        lastPhase = s.phase;
+        lastPain = -Infinity;
       }
       if (s.status === 'won' && !defeated) {
         defeated = true;
@@ -27,7 +33,19 @@ export function createKaijuSoundObserver(audio) {
           { gain: 0.4, rate: 0.68 }
         );
       }
+      const injured =
+        s.phase === lastPhase && Number.isFinite(lastHealth) && s.phaseHp < lastHealth;
+      lastHealth = s.phaseHp;
+      lastPhase = s.phase;
       if (s.status !== 'playing' || s.transition) return;
+      if (injured && s.time - lastPain >= 3) {
+        lastPain = s.time;
+        audio.creature(
+          s.beast.id,
+          { x: s.boss.x, y: s.beast.height * 0.4, z: s.boss.z },
+          { gain: 0.4, event: 'pain' }
+        );
+      }
       if (s.attack && s.attack !== lastAttack) {
         lastAttack = s.attack;
         sequence++;
