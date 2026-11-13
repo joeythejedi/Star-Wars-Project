@@ -1,5 +1,5 @@
 import { saberRhythm } from './saber-rhythms.js';
-import { canSaberGuard, hasGuardSaber } from './hero-guard.js';
+import { canSaberGuard } from './hero-guard.js';
 import { setEnemyReaction } from './enemy-reactions.js';
 import { THREE, mesh } from './frontlines-primitives.js';
 
@@ -244,16 +244,15 @@ export function createSaberCombat(api) {
 export function poseSaber(actor, remaining, strike, guarding, direction = 'high') {
   if (!actor.blade) return;
   if (guarding) {
-    actor.arms[1].rotation.z = direction === 'left' ? 0.55 : direction === 'right' ? -0.7 : -0.1;
-    actor.weapon.rotation.y =
-      direction === 'left'
-        ? -1.1
-        : direction === 'right'
-          ? 1.1
-          : hasGuardSaber(actor.kind)
-            ? -0.8
-            : 0;
-    actor.weapon.rotation.x = direction === 'high' ? -0.7 : 0.2;
+    // Bring the grip into the same forward chest space as a readied blaster.
+    // Keep the weapon attached to the hand; angle the blade across incoming fire.
+    actor.arms[1].rotation.set(1.15, 0, -0.4);
+    if (actor.elbows?.[1]) actor.elbows[1].rotation.set(-1.1, 0, 0);
+    actor.weapon.rotation.set(
+      direction === 'high' ? 1.2 : 0.9,
+      direction === 'left' ? -0.9 : direction === 'right' ? 0.9 : -0.25,
+      0
+    );
   }
   if (strike && remaining > 0 && !guarding) {
     const t = Math.max(0, Math.min(1, 1 - remaining / strike.duration));

@@ -1,3 +1,4 @@
+import { renderArenaSetup } from './arena-form.js';
 import { nextAdviserMission, missionAdvisers } from './mission-advisers.js';
 import { renderSpaceMenu } from './space-menu.js';
 import { installGamepad } from './gamepad-controls.js';
@@ -722,17 +723,9 @@ function kaijuClash() {
   renderKaijuMenu(open('Kaiju Clash', 'SIMULATOR / COLOSSAL ENCOUNTERS'), state.side);
 }
 function arena() {
-  const content = open('Arena', 'SIMULATOR / ENDLESS SURVIVAL');
-  content.append(
-    node(
-      'p',
-      'Choose any hero and one of eight arenas. Survive infantry, rival heroes and colossal creatures. Pick one of up to six modest upgrades after each wave. Difficulty controls combat, and each run has its own upgrades.'
-    )
-  );
-  const link = node('a', 'Configure Arena →', 'primary');
-  link.href = 'arena.html';
-  content.append(link);
+  renderArenaSetup(open('Arena', 'SIMULATOR / ENDLESS SURVIVAL'), state.side);
 }
+
 const services = {
   online: () => {
     location.href = 'online.html?side=' + state.side;

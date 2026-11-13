@@ -1,3 +1,4 @@
+import { partitionStaticRaycast } from './static-raycast.js';
 import { buildFrontlineWorld } from './frontline-world.js';
 import { buildHuntWorld } from './hunt-world.js';
 import { applyEnvironmentLighting } from './environment-lighting.js';
@@ -184,8 +185,11 @@ export function createWorld(canvas) {
   ground.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   ground.computeVertexNormals();
   sand.vertexColors = true;
-  if (!terrain.elevated) mesh(ground, sand, scene).castShadow = false;
-  else {
+  if (!terrain.elevated) {
+    const floor = mesh(ground, sand, scene);
+    floor.castShadow = false;
+    partitionStaticRaycast(floor);
+  } else {
     ground.dispose();
     sand.dispose();
     texture.dispose();

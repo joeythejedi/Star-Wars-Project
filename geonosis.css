@@ -424,17 +424,6 @@ header > span {
   text-align: center;
   max-width: 320px;
 }
-#combat-notice {
-  position: fixed;
-  top: 55%;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  color: #f5d2a1;
-  text-shadow: 0 2px 4px #000;
-  pointer-events: none;
-}
 #incoming-direction {
   position: fixed;
   top: 50%;

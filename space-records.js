@@ -77,8 +77,8 @@ export function beginSpaceOperation(storage, config, id = crypto.randomUUID()) {
   d.run = { id, config: c, stage: 0, losses: 0, seconds: 0, kills: 0, attempt: '' };
   return write(storage, d);
 }
-export function spaceURL(r) {
-  return 'space.html?' + new URLSearchParams({ run: r.id });
+export function spaceURL(r, auto = false) {
+  return 'space.html?' + new URLSearchParams({ run: r.id, ...(auto ? { autodeploy: '1' } : {}) });
 }
 export function spaceLaunch(storage, params) {
   const r = readSpaceOperations(storage).run;

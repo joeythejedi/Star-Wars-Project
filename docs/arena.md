@@ -1,6 +1,6 @@
 # Arena survival
 
-Walk to the Arena station on the ship's forward-left side, press F, then configure the run. It is also available through Esc → Arena setup. Pick any of the forty-four heroes, one of eight arenas (or random), and Easy, Medium, Hard or Nightmare. Arena uses the regular third-person controls, personal abilities, guard rules and traversal. Esc pauses and opens audio/display settings; P finds nearby safe ground.
+Walk to the Arena station on the ship's forward-left side, press F, then configure the run once. Confirming the form deploys directly. It is also available through Esc → Arena setup. Pick any of the forty-four heroes, one of eight arenas (or random), and Easy, Medium, Hard or Nightmare. Arena uses the regular third-person controls, personal abilities, guard rules and traversal. Esc pauses and opens audio/display settings; P finds nearby safe ground.
 
 The arenas have dedicated combat layouts and stadium scenery: Geonosis execution grounds, Christophsis crystal streets, Ryloth canyon proving ground, Anaxes foundry yard, Mandalore combat dome, Dantooine windbreak outpost, Geonosian spire court and Felucian fungal clearing. The centre remains open for giants, while low cover and side lanes support infantry combat. Story map IDs/layouts are unchanged.
 
@@ -41,3 +41,8 @@ The **six-wave expedition** uses standard encounter rules: outer patrol, repair 
 ## Safe combat practice
 
 Open Combat practice from ship help or a character's Hero field guide card. Choose any hero and a passive or reactive droid, droideka or Maul target. Targets respawn, incoming damage leaves at least one HP, and diagnostics count health damage, shots, parries and damage received. Esc offers a drill reset and return to ship. Practice writes neither Arena records nor campaign outcomes.
+
+
+Easy standard waves use a shared threat budget: fewer ordinary troops at the start, later specialist and shielded troops, first rival on wave eight and first giant on wave fourteen. Strong enemies replace part of the troop budget. Medium, Hard and Nightmare retain their previous pace; Rival Patrols, Beast Country and expedition retain their named encounters.
+
+Arena beasts take direct damage across their visible bodies, without armour switches or weak-point requirements. Species have different health pools; a rancor is less durable than a Zillo Beast. Health thirds change their attack patterns without pausing or playing a cutscene. These rules apply only to Arena.

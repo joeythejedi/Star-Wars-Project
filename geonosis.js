@@ -1,3 +1,5 @@
+import { arenaKaijuHealth } from './arena-kaiju-rules.js';
+import { jumpFlipAxis, poseJumpFlip } from './jump-flip.js';
 import { storyTrailContract } from './story-trails.js';
 import { createStoryTrailMission } from './story-trail-mission.js';
 import { wreckingCorridorClear } from './wrecking-charge.js';
@@ -22,7 +24,6 @@ import { createOffscreenThreats } from './offscreen-threats.js';
 import { capBossPowerDamage, whirlingDefenceMitigation } from './hero-balance.js';
 import { createSoundCaptions } from './sound-captions.js';
 import { arenaSetupURL } from './arena-setup.js';
-import { createDamageFeedback } from './damage-feedback.js';
 import { renderMissionBriefing } from './mission-briefing.js';
 import { renderHeroLoadout } from './hero-loadout.js';
 import { installGamepad, controllerMovement } from './gamepad-controls.js';
@@ -392,8 +393,6 @@ function boot({
   );
   const controls = createBattleControls($('control-settings'), () => {
     keys.clear();
-    if (!requestedHunt && shipParams.get('autodeploy') === '1' && fleetDeployment)
-      start(shipParams.has('resume') && !!checkpoint);
     document.documentElement.classList.remove('ship-deployment');
     controls.refreshHints(document.body);
   });
@@ -588,7 +587,7 @@ function boot({
                 : operation(currentPlanet, hero),
     jumps = 0;
   actor.flipElapsed = null;
-  actor.flipPivot.rotation.x = 0;
+  poseJumpFlip(actor.flipPivot, null);
   let hp = 100,
     energy = 100,
     ammo = hero === 'crosshair' ? 5 : 24,
@@ -623,8 +622,7 @@ function boot({
     lurePoint = null;
   let coyote = 0.12,
     jumpBuffer = 0,
-    recoil = 0,
-    noticeTime = 0;
+    recoil = 0;
   let previous = performance.now(),
     time = 0;
   const markers = Array.from({ length: 4 }, () => {
@@ -2007,7 +2005,6 @@ function boot({
     coyote = 0.12;
     jumpBuffer = 0;
     recoil = 0;
-    noticeTime = 0;
     yaw = layout.heading;
     actor.root.rotation.y = yaw;
     pitch = 0.12;
@@ -2224,6 +2221,10 @@ function boot({
     if (state === 'playing') update(0);
   }
   function requestPointer() {
+    if (globalThis.navigator.userActivation && !globalThis.navigator.userActivation.isActive) {
+      canvas.focus();
+      return;
+    }
     const result = canvas.requestPointerLock?.();
     result?.catch?.(() => {
       $('prompt').textContent = 'Click the battlefield to capture the mouse.';
@@ -2887,7 +2888,7 @@ function boot({
     );
     velocityY = jumps = jumpBuffer = evadeTime = jetTime = 0;
     actor.flipElapsed = null;
-    actor.flipPivot.rotation.x = 0;
+    poseJumpFlip(actor.flipPivot, null);
     stillness.reset(actor.root.position);
     $('unstuck-hint').hidden = true;
     updateCamera(1);
@@ -2903,13 +2904,17 @@ function boot({
     jumpBuffer = 0;
     if (jumps === 2) {
       actor.flipElapsed = hasFloatJump(hero) ? null : 0;
+      const direction = controllerMovement(
+        Number(keys.has('KeyD')) - Number(keys.has('KeyA')),
+        Number(keys.has('KeyS')) - Number(keys.has('KeyW'))
+      );
+      actor.flipAxis = jumpFlipAxis(direction.x, direction.z);
       pulse(actor.root.position.clone(), '#91d7ff', 1.5);
     }
     return true;
   }
   function combatNotice(text) {
-    noticeTime = 0.65;
-    $('combat-notice').textContent = text;
+    // Combat controllers retain this callback; centre-screen text warnings are retired.
   }
 
   addEventListener('blur', pause);
@@ -3117,7 +3122,6 @@ function boot({
   const soundCaptions = createSoundCaptions();
   const offscreenThreats = createOffscreenThreats();
   const arenaAttackSchedule = createArenaAttackSchedule();
-  const damageFeedback = createDamageFeedback();
   const meleeContact = createMeleeContact(scene);
   addEventListener('pagehide', () => meleeContact.dispose(), { once: true });
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
@@ -3376,6 +3380,7 @@ function boot({
           if (perk.id === 'efficiency') return base.cost > 0;
           return true;
         },
+        difficulty: () => difficulty.id,
         rosters: {
           troops: [
             'droid',
@@ -3519,7 +3524,9 @@ function boot({
               variant: 'arena-kaiju-' + beast.id,
               name: beast.name,
               objectiveBoss: true,
-              hp: 650,
+              hp: arenaKaijuHealth(beast),
+              shield: 0,
+              duelGuard: false,
               dead: false,
             });
           }
@@ -3654,15 +3661,13 @@ function boot({
         amount *= 0.2;
         options = { ...options, blocked: true };
         enemy.riposte = true;
-        damageFeedback.show('guard');
       }
     }
     if (enemy.shield > 0) {
       enemy.shield = Math.max(0, enemy.shield - amount);
       hitTime = 0.12;
       combatSound.play('guard');
-      if (enemy.shield > 0) damageFeedback.show('shield');
-      else combatNotice('SHIELD DISRUPTED');
+      if (enemy.shield <= 0) combatNotice('SHIELD DISRUPTED');
       enemy.shieldDelay = 5;
       combatPresentation.hit(enemy, true);
       pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#72a9ff', 1.5);
@@ -3671,7 +3676,6 @@ function boot({
     if (enemy.variant === 'fallen-anakin' && enemy.counterguard) {
       amount *= 0.25;
       options = { ...options, blocked: true };
-      damageFeedback.show('guard');
     }
     if (enemy.castTime > 0 && !enemy.objectiveBoss && enemy.variant !== 'fallen-anakin') {
       enemy.castTime = 0;
@@ -3686,11 +3690,9 @@ function boot({
       ['aayla', 'quinlan', 'saesee', 'cadbane'].includes(enemy.duelHero)
     ) {
       amount *= 0.6;
-      damageFeedback.show('protected');
     }
     if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000) {
       amount *= whirlingDefenceMitigation;
-      damageFeedback.show('protected');
     }
     combatSound.play(options.blocked ? 'guard' : 'enemy-hit');
     arenaRun?.recordHit(enemy, amount);
@@ -5432,7 +5434,7 @@ function boot({
               : []),
           ];
       for (const target of targets) {
-        const point = actorIntersection(raycaster.ray, target);
+        const point = actorIntersection(raycaster.ray, target, nearest);
         if (point) {
           const distance = old.distanceTo(point);
           if (distance <= nearest) {
@@ -5453,7 +5455,6 @@ function boot({
       bolt.mesh.position.addScaledVector(bolt.direction, nearest);
       bolt.life -= dt;
       if (impact) {
-        if (impact === 'wall' && bolt.playerShot) damageFeedback.show('cover');
         if (wall && nearest === wall.distance && impact === 'wall' && wall.face) {
           const normal = wall.face.normal.clone().transformDirection(wall.object.matrixWorld);
           aftermath.impact(wall.point, normal);
@@ -5464,7 +5465,10 @@ function boot({
             tutorial.event('deflect');
             const target = aimPoint();
             fireBolt(
-              actor.root.position.clone().add(new THREE.Vector3(0, hero === 'yoda' ? 0.8 : 1.5, 0)),
+              actor.blade?.getWorldPosition(new THREE.Vector3()) ||
+                actor.root.position
+                  .clone()
+                  .add(new THREE.Vector3(0, hero === 'yoda' ? 0.8 : 1.5, 0)),
               target,
               true
             );
@@ -5824,7 +5828,7 @@ function boot({
           `${mission.title} complete. Your forces secured the objective on ${currentPlanet.name}.`
         );
       $('status').textContent =
-        `${huntRun ? `${huntRun.clues.filter(Boolean).length}/3 fresh signs recorded` : `${enemies.filter((e) => !e.dead).length} hostile units`} ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${hasFloatJump(hero) ? `E ${profile.ability} / Space twice: high jump, slow descent` : profile.force ? `E ${profile.ability} / Space twice: front-flip double jump` : profile.melee ? `E ${profile.ability} / Space jump` : `E ${profile.ability} / R reload`}`;
+        `${huntRun ? `${huntRun.clues.filter(Boolean).length}/3 fresh signs recorded` : `${enemies.filter((e) => !e.dead).length} hostile units`} ${mission.deadline ? `· lockdown in ${Math.max(0, Math.ceil(mission.deadline * difficulty.deadline - (elapsed - operationStartedAt)))}s` : ''} · ${hasFloatJump(hero) ? `E ${profile.ability} / Space twice: high jump, slow descent` : profile.force ? `E ${profile.ability} / Space twice: directional double jump` : profile.melee ? `E ${profile.ability} / Space jump` : `E ${profile.ability} / R reload`}`;
     } else {
       const living = enemies.filter((e) => !e.dead).length;
       if (living === 0 && reinforcements.pending === 0 && wave < mission.waves) {
@@ -5958,11 +5962,6 @@ function boot({
     $('prompt').textContent = prompt;
   }
   function update(dt) {
-    if (arenaRun && arenaRun.phase === 'countdown') {
-      arenaRun.update(dt);
-      updateCamera(dt);
-      return;
-    }
     if (bossBattle && duelCountdown > 0) {
       duelCountdown = Math.max(0, duelCountdown - dt);
       const text = duelCountdown > 0 ? String(Math.ceil(duelCountdown)) : 'FIGHT';
@@ -6117,8 +6116,6 @@ function boot({
     coyote = Math.max(0, coyote - dt);
     jumpBuffer = Math.max(0, jumpBuffer - dt);
     recoil *= Math.exp(-12 * dt);
-    noticeTime = Math.max(0, noticeTime - dt);
-    $('combat-notice').style.opacity = String(Math.min(1, noticeTime * 4));
     $('incoming-direction').style.opacity = String(hurt * 1.8);
     cooldown = Math.max(0, cooldown - dt);
     ability = Math.max(0, ability - dt);
@@ -6273,7 +6270,7 @@ function boot({
       velocityY = 0;
       jumps = 0;
       actor.flipElapsed = null;
-      actor.flipPivot.rotation.x = 0;
+      poseJumpFlip(actor.flipPivot, null);
       coyote = 0.12;
       if (jumpBuffer > 0) tryJump();
     }
@@ -6306,8 +6303,7 @@ function boot({
     if (actor.flipElapsed !== null && actor.flipElapsed !== undefined) {
       actor.flipElapsed += dt;
       const t = Math.min(1, actor.flipElapsed / 0.48);
-      // Smooth one full forward rotation; the body returns upright before landing.
-      actor.flipPivot.rotation.x = -Math.PI * 2 * (t * t * (3 - 2 * t));
+      poseJumpFlip(actor.flipPivot, actor.flipElapsed, actor.flipAxis);
       actor.legs.forEach((leg) => {
         leg.rotation.x = -0.8 * Math.sin(Math.PI * t);
       });
@@ -6316,7 +6312,7 @@ function boot({
       });
       if (t === 1) {
         actor.flipElapsed = null;
-        actor.flipPivot.rotation.x = 0;
+        poseJumpFlip(actor.flipPivot, null);
       }
     }
     applyCombatPose(actor, attack / (currentStrike?.duration || 0.38), aiming && attack <= 0.05);
@@ -6586,7 +6582,10 @@ function boot({
     swap.textContent = 'Swap fighters';
     swap.id = 'duel-swap';
     swap.onclick = () =>
-      (location.href = bossBattleURL({ ...duelConfig(), hero: bossBattle.enemy, enemy: hero }));
+      (location.href = bossBattleURL(
+        { ...duelConfig(), hero: bossBattle.enemy, enemy: hero },
+        true
+      ));
     $('result').append(swap);
     const settings = document.createElement('a');
     settings.href = duelMenuURL();
@@ -7035,7 +7034,6 @@ function boot({
       state === 'playing' ? dt : 0,
       state === 'playing' && keys.has('KeyF')
     );
-    damageFeedback.update(dt, state === 'playing');
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
     if (state === 'paused') controls.refreshHints($('pause-panel'));
     for (const unit of [
@@ -7127,8 +7125,6 @@ function boot({
     home.className = 'secondary';
     $('mission-copy').after(home);
   }
-  if (!requestedHunt && shipParams.get('autodeploy') === '1' && fleetDeployment)
-    start(shipParams.has('resume') && !!checkpoint);
   document.documentElement.classList.remove('ship-deployment');
   controls.refreshHints(document.body);
   document.body.classList.toggle('rescue-training', !!tutorialLesson?.rescue);
@@ -7181,6 +7177,13 @@ function boot({
     board.className = 'secondary';
     $('mission-copy').after(board);
   }
+  if (
+    shipParams.get('autodeploy') === '1' &&
+    !requestedHunt &&
+    !$('deploy').disabled &&
+    (fleetDeployment || bossBattle || arenaMode || frontlineRun)
+  )
+    start(shipParams.has('resume') && !!checkpoint);
   requestAnimationFrame(frame);
 }
 

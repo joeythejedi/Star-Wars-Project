@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [existing, continuation, frontline, controller, space, trails, online]
+        batch: [existing, continuation, frontline, controller, space, trails, online, terminals]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -57,6 +57,10 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run test:online-browser
         if: matrix.batch == 'online'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:terminal-browser
+        if: matrix.batch == 'terminals'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4

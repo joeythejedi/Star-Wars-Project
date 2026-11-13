@@ -50,9 +50,10 @@ export function resolveBossBattle(selection, maps, random = Math.random) {
     hub: selection.hub === 'dark' ? 'dark' : 'light',
   };
 }
-export function bossBattleURL(config) {
+export function bossBattleURL(config, auto = false) {
   const query = new URLSearchParams({
     bossBattle: config.enemy,
+    ...(auto ? { autodeploy: '1' } : {}),
     hero: config.hero,
     planet: config.planet,
     combatDifficulty: config.difficulty,

@@ -84,11 +84,12 @@ export function takeArenaSuspension(storage, id) {
   storage.removeItem(arenaSuspendKey);
   return saved;
 }
-export function arenaResumeURL(saved) {
+export function arenaResumeURL(saved, auto = false) {
   return (
     'geonosis.html?' +
     new URLSearchParams({
       arena: '1',
+      ...(auto ? { autodeploy: '1' } : {}),
       resumeArena: saved.id,
       hero: saved.config.hero,
       planet: saved.config.map,

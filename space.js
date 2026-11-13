@@ -647,3 +647,7 @@ addEventListener(
 );
 keepGameHostAwake();
 initialize();
+if (new URLSearchParams(location.search).get('autodeploy') === '1' && !fatal && sim)
+  $('deploy-space').onclick();
+
+document.documentElement.classList.remove('direct-space-launch');

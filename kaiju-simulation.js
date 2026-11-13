@@ -1,3 +1,4 @@
+import { jumpFlipAxis } from './jump-flip.js';
 import { beginKaijuFinale, stepKaijuFinale } from './kaiju-finales.js';
 import { saberRhythm } from './saber-rhythms.js';
 import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
@@ -1043,7 +1044,10 @@ export function stepKaiju(s, input, dt) {
     p.z += dz * speed * dt;
     if (input.jump && !p.jumpHeld && p.jumps < jumpLimit(currentHero(s), profile.force)) {
       p.jumps++;
-      if (p.jumps === 2 && !hasFloatJump(currentHero(s))) p.flipElapsed = 0;
+      if (p.jumps === 2 && !hasFloatJump(currentHero(s))) {
+        p.flipElapsed = 0;
+        p.flipAxis = jumpFlipAxis(dx, dz, p.yaw + Math.PI);
+      }
       p.vy = jumpSpeed(currentHero(s), profile.force, p.jumps);
     }
     const technique = kaijuAbility(currentHero(s), phase.role);

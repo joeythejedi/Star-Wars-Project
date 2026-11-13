@@ -134,6 +134,26 @@ export function cameraCollisionRadius(camera) {
   const halfHeight = Math.tan(((camera.fov || 65) * Math.PI) / 360) * (camera.near || 0.1);
   return Math.max(0.24, Math.hypot(halfHeight, halfHeight * (camera.aspect || 1)) * 1.1);
 }
+// Reject distant scenery once for the whole swept camera footprint, before nine rays.
+export function cameraCollisionCandidates(target, desired, meshes, radius = 0.24) {
+  const corridor = new THREE.Box3().setFromPoints([target, desired]).expandByScalar(radius);
+  const worldBounds = new THREE.Box3();
+  return meshes.filter((mesh) => {
+    if (!mesh.geometry || mesh.isSkinnedMesh) return true;
+    if (mesh.isInstancedMesh) {
+      if (!mesh.boundingBox) mesh.computeBoundingBox();
+      return worldBounds
+        .copy(mesh.boundingBox)
+        .applyMatrix4(mesh.matrixWorld)
+        .intersectsBox(corridor);
+    }
+    if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+    return worldBounds
+      .copy(mesh.geometry.boundingBox)
+      .applyMatrix4(mesh.matrixWorld)
+      .intersectsBox(corridor);
+  });
+}
 export function constrainCamera(target, desired, meshes, ray, radius = 0.24) {
   const delta = desired.clone().sub(target),
     length = delta.length();
@@ -147,6 +167,7 @@ export function constrainCamera(target, desired, meshes, ray, radius = 0.24) {
       offsets.push(
         side.clone().multiplyScalar(x).addScaledVector(up, y).multiplyScalar(Math.SQRT1_2)
       );
+  const candidates = cameraCollisionCandidates(target, desired, meshes, radius);
   let allowed = length;
   const far = ray.far,
     near = ray.near;
@@ -155,7 +176,7 @@ export function constrainCamera(target, desired, meshes, ray, radius = 0.24) {
     ray.far = length;
     for (const offset of offsets) {
       ray.set(target.clone().add(offset), direction);
-      const hit = ray.intersectObjects(meshes, false).find((h) => h.distance > 0.03);
+      const hit = ray.intersectObjects(candidates, false).find((h) => h.distance > 0.03);
       if (hit) allowed = Math.min(allowed, Math.max(0.18, hit.distance - radius));
     }
   } finally {

@@ -20,7 +20,7 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
     const card = node('article', null, 'service-card'),
       resume = node('a', 'Resume operation →', 'primary');
     resume.id = 'space-resume';
-    resume.href = spaceURL(pending);
+    resume.href = spaceURL(pending, true);
     card.append(
       node(
         'h3',
@@ -70,7 +70,7 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
         hub,
         hero,
       });
-      location.href = spaceURL(run);
+      location.href = spaceURL(run, true);
     } catch (e) {
       error.textContent = e.message;
     }

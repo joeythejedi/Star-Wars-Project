@@ -172,11 +172,11 @@ try {
     `(()=>{for(const[k,v]of Object.entries({operation:'ryloth-relief',hero:'maul',difficulty:'nightmare'})){const e=document.getElementById('frontline-'+k);e.value=v;e.dispatchEvent(new Event('change'));}return true})()`
   );
   await click('#frontline-launch');
-  await waitFor(() => evaluate(`window.frontlineReview?.state==='menu'`), 90000);
+  await waitFor(() => evaluate(`!!window.frontlineReview`), 90000);
   const operationURL = await evaluate('location.href');
   await navigate('/geonosis.html?hero=maul&planet=ryloth-canal-front&combatDifficulty=nightmare');
-  await waitFor(() => evaluate(`window.frontlineReview?.state==='menu'`), 90000);
-  await click('#deploy');
+  await waitFor(() => evaluate(`!!window.frontlineReview`), 90000);
+  if (await evaluate(`frontlineReview.state==='menu'`)) await click('#deploy');
   assert(
     await evaluate(
       `(()=>{frontlineReview.prepare();frontlineReview.tick();return frontlineReview.sameMapCheckpoint()})()`
@@ -184,9 +184,9 @@ try {
   );
   const before = await coreRecords();
   await send('Page.navigate', { url: operationURL });
-  await waitFor(() => evaluate(`window.frontlineReview?.state==='menu'`), 90000);
+  await waitFor(() => evaluate(`!!window.frontlineReview`), 90000);
   assert(await evaluate(`document.getElementById('resume-checkpoint').hidden`));
-  await click('#deploy');
+  if (await evaluate(`frontlineReview.state==='menu'`)) await click('#deploy');
   await evaluate(`frontlineReview.prepare();frontlineReview.tick();true`);
   assert.equal(await evaluate(`frontlineReview.battle.stage`), 0);
   assert.equal(await evaluate(`frontlineReview.squad.members.length`), 3);
@@ -196,8 +196,8 @@ try {
   );
   assert.equal(await evaluate(`frontlineReview.run.stage`), 1);
   await send('Page.reload');
-  await waitFor(() => evaluate(`window.frontlineReview?.state==='menu'`), 90000);
-  await click('#deploy');
+  await waitFor(() => evaluate(`!!window.frontlineReview`), 90000);
+  if (await evaluate(`frontlineReview.state==='menu'`)) await click('#deploy');
   await evaluate(`frontlineReview.prepare();frontlineReview.tick();true`);
   assert.equal(await evaluate(`frontlineReview.battle.stage`), 1);
   await evaluate(

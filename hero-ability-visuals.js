@@ -307,6 +307,8 @@ export function createHeroAbilityVisuals(scene) {
         energy.color.set('#d7936f');
         energy.opacity = 0.8 * (1 - time / 0.35);
       }
+      coreMat.color.set(visual.hero === 'plo' ? '#fff29a' : '#fff1cd');
+      bolts.material.color.set(visual.hero === 'plo' ? '#ffe26b' : '#d5b9ff');
       coreMat.opacity = 0.6 * fade;
       dustMat.opacity = 0.45 * fade;
       dustMat.color.set(kind === 'jet' ? '#ffc467' : '#b9a68c');

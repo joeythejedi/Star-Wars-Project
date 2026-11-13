@@ -1,3 +1,4 @@
+import { poseJumpFlip } from './jump-flip.js';
 import { releaseCharacterArtIn } from './character-assets.js';
 import { applyEnvironmentLighting } from './environment-lighting.js';
 import { createCameraFade } from './camera-fade.js';
@@ -849,7 +850,7 @@ export function createKaijuWorld(canvas, state) {
         actor.defending = false;
         actor.spinning = false;
         actor.flipElapsed = null;
-        if (actor.flipPivot) actor.flipPivot.rotation.x = 0;
+        if (actor.flipPivot) poseJumpFlip(actor.flipPivot, null);
       }
       actor.jetting = actor.kind === 'bokatan' && actor === player && state.player.y > 0;
       if (actor.kind === 'vizsla') setVizslaWeapon(actor, state.player.blasterMode);
@@ -888,8 +889,7 @@ export function createKaijuWorld(canvas, state) {
     };
     player.flipElapsed = state.player.flipElapsed ?? null;
     if (player.flipPivot) {
-      const f = player.flipElapsed == null ? 0 : Math.min(1, player.flipElapsed / 0.48);
-      player.flipPivot.rotation.x = -Math.PI * 2 * (f * f * (3 - 2 * f));
+      poseJumpFlip(player.flipPivot, player.flipElapsed, state.player.flipAxis);
     }
     animateLocomotion(player, dt, {
       moving: Math.min(1, moved / 7),

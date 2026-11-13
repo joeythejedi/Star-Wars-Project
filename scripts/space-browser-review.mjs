@@ -209,7 +209,12 @@ try {
   );
   await click('#space-launch');
   await waitFor(() => evaluate('!!window.flightReview?.world'), 90000);
-  await click('#deploy-space');
+  if (
+    await evaluate(
+      `!document.getElementById('deploy-space').hidden&&!document.getElementById('space-panel').hidden`
+    )
+  )
+    await click('#deploy-space');
   await evaluate('flightReview.tick();true');
   assert.equal(await evaluate('flightReview.sim.status'), 'playing');
   await waitFor(() =>
@@ -274,7 +279,12 @@ try {
   await navigate('/space.html?run=' + (await evaluate('flightReview.run.id')));
   await waitFor(() => evaluate('!!window.flightReview?.world'), 90000);
   assert.equal(await evaluate('flightReview.sim.stage'), 1);
-  await click('#deploy-space');
+  if (
+    await evaluate(
+      `!document.getElementById('deploy-space').hidden&&!document.getElementById('space-panel').hidden`
+    )
+  )
+    await click('#deploy-space');
   await evaluate('flightReview.tick();true');
   const laserVisibility = await evaluate(
     `(async()=>{const {THREE}=await import('./frontlines-primitives.js');const mouse=new MouseEvent('mousedown',{button:0,bubbles:true});Object.defineProperty(mouse,'gamepad',{value:true});document.getElementById('space-view').dispatchEvent(mouse);for(let i=0;i<8;i++)flightReview.tick();dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));const pool=flightReview.world.scene.getObjectByName('SpaceBoltPool');let calls=0;pool.onBeforeRender=()=>calls++;pool.boundingSphere=new THREE.Sphere(new THREE.Vector3(9000,9000,9000),.1);pool.frustumCulled=true;flightReview.world.draw();const hidden=calls;pool.frustumCulled=false;flightReview.world.draw();return {hidden,visible:calls,count:pool.count};})()`
@@ -319,7 +329,12 @@ try {
   // A blocked save pauses safely and the retry completes the pending transaction.
   await click('#space-launch');
   await waitFor(() => evaluate('!!window.flightReview?.world'), 90000);
-  await click('#deploy-space');
+  if (
+    await evaluate(
+      `!document.getElementById('deploy-space').hidden&&!document.getElementById('space-panel').hidden`
+    )
+  )
+    await click('#deploy-space');
   await evaluate(
     `window.originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==='outer-rim-space-operations-v1')throw Error('Review storage full');return originalSetItem.call(this,k,v)};true`
   );

@@ -157,7 +157,7 @@ export function renderBossBattleMenu(parent, side) {
     try {
       assertPlayerSession();
       const values = Object.fromEntries(Object.entries(choices).map(([k, v]) => [k, v.value]));
-      location.href = bossBattleURL(resolveBossBattle({ ...values, hub: side }, planets));
+      location.href = bossBattleURL(resolveBossBattle({ ...values, hub: side }, planets), true);
     } catch (error) {
       summary.textContent = error.message;
     }

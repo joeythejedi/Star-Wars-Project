@@ -17,6 +17,7 @@ export function createArenaGiant(scene, beast, hero, point, api) {
   state.arena = true;
   state.config.saber = state.config.blaster = hero;
   beginKaiju(state);
+  state.transition = 0;
   state.boss.x = point.x;
   state.boss.z = point.z;
   const rig = buildKaiju(beast, scene),

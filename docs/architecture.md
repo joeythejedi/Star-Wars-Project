@@ -527,7 +527,7 @@ Arena upgrades are run-local, capped and filtered for the selected hero. Best re
 
 ## Ranked improvement pass
 
-`docs/60-point-improvement-plan.md` tracks the authorized 60-item pass and its verification. `hero-loadout.js` and `mission-briefing.js` own concise setup copy; `friendly-identification.js`, `damage-feedback.js`, `visual-cues.js` and `sound-captions.js` own presentation without applying damage. Non-training field challenges may hand back to a real 3D defence through the normal completion callback. Default final-authorization holds are retired; authored location finales remain.
+`docs/60-point-improvement-plan.md` tracks the authorized 60-item pass and its verification. `hero-loadout.js` and `mission-briefing.js` own concise setup copy; `friendly-identification.js`, `visual-cues.js` and `sound-captions.js` own presentation without applying damage. Non-training field challenges may hand back to a real 3D defence through the normal completion callback. Default final-authorization holds are retired; authored location finales remain.
 
 Arena wave rules cap durability and rotate tactical compositions; hero-filtered build families share the existing per-run stacks and never modify fleet saves. `arena-setup.js` validates per-player setup preferences. The dependency-free `scripts/arena-browser-review.mjs` injects a controlled coordinator only in intercepted browser test responses to exercise lifecycle and persistence; production code exposes no test interface.
 
@@ -537,7 +537,7 @@ The active checklist and item-specific evidence live in [60-point improvement pl
 
 - `hero-loadout.js` owns shared concise controls and ability explanations. `hero-guide.html` / `hero-guide.js` provide the searchable roster, portraits and training links.
 - `mission-briefing.js` supplies short context, objective and extraction text. `friendly-identification.js` attaches depth-tested ally/revive badges.
-- `damage-feedback.js`, `visual-cues.js`, `sound-captions.js` and `offscreen-threats.js` consume real combat state for rejection reasons, colour-independent symbols, optional sound captions and bounded offscreen wind-up warnings. Presentation does not apply damage.
+- `visual-cues.js`, `sound-captions.js` and `offscreen-threats.js` consume combat state for colour-independent symbols, optional sound captions and bounded offscreen wind-up warnings. Centre-screen damage rejection and combat notice popups are retired. Presentation does not apply damage.
 - `hero-balance.js` centralises boss power caps and proportional active recovery. Sidious cannot bypass a boss encounter with infantry-clearing damage. Grievous resists damage during his spin rather than ignoring it.
 - `arena-setup.js` validates per-player preferences without altering the campaign. `arena-report.js` counts actual enemy health damage and troop/rival/giant defeats; the director resets these with each new run.
 - Arena rewards are hero-filtered and family-labelled. Parry follow-ups, aimed first rounds, helper improvements, third-defeat reloads and once-per-wave lethal safeguards alter the current run only. Their identifiers remain compatible with older records.
@@ -661,3 +661,14 @@ The Render free-service blueprint still runs `npm ci --omit=dev` / `npm start`; 
 `mission-advisers.js` derives a mission-lead contact from the next fleet chapter (or a same-side pending Story deployment). Freeplay does not replace the Story contact. `hub.js` passes that derived roster to `hub-world.js` when building the ship; normal mission returns/reloads rebuild the projection for the new saved chapter. Satine/Yularen remain as supporting archives, and the four retired background NPCs remain absent. Completed routes have no invented mission lead.
 
 `ship-crew-models.js` uses the selected hero's recognisable procedural rig for that archived projection and the shared hologram material treatment. No live historical encounter or new spoken recording is implied. `crew-briefings.js` uses the actual chapter/hero/location/objective for all mission advisers, handles pending/completed routes, and keeps archive topic text distinct from legacy recorded crew dialogue. Each adviser can open the current fleet orders; Satine's optional relief replays remain separately labelled. Adviser selection/conversation never writes game progress.
+
+
+## Direct terminal launches and Arena refinement
+
+`arena-form.js` renders the same hero/map/difficulty/rule form in the ship terminal and standalone setup route. Confirmed terminal launches carry `autodeploy=1`; ground, Kaiju and flight coordinators deploy after validating and initializing their mode. Plain deep links retain their briefing. Invalid/replaced saves retain a visible explanation. Automatic deployment waits for real input before requesting pointer lock; changing controls never re-deploys the mission.
+
+`static-raycast.js` partitions immutable ground geometry into unrendered triangle patches for collision queries, preserving original face IDs, UVs and hit ownership. `battle-targeting.js` rejects scenery outside the swept camera footprint before detailed corner raycasts. Arena scenery collision exclusions apply after mesh merging. Neither change removes scenery or changes movement/shot cover. `jump-flip.js` captures a horizontal somersault axis from travel on the second jump and resets the complete pivot quaternion on landing; float jumps are unchanged. Kaiju movement is transformed back into the hero's facing frame before selecting the axis.
+
+Arena countdowns delay arrivals without suspending player physics, combat or cooldowns. Standard Easy Arena spends a threat budget across ordinary troops, specialists, rivals and giants. Heavy/shielded units consume more budget and unlock later, while higher difficulties retain their existing wave plans. Explicit encounter modifiers and authored expeditions retain their advertised early encounters. Saved reward breaks keep their existing format.
+
+Arena giants use `arena-kaiju-rules.js` species health and whole articulated body projectile intersections, instead of the ordinary human capsule. HP thirds select attack phases without a transition cutscene or apparatus gate. Kaiju Clash retains its authored armour, weak points, counters, phases and team swaps.

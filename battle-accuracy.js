@@ -1,7 +1,20 @@
 import { THREE } from './frontlines-primitives.js';
 
 // A vertical capsule follows the body instead of a large invisible torso sphere.
-export function actorIntersection(ray, target) {
+export function actorIntersection(ray, target, maxDistance = Infinity) {
+  if (target.arenaGiant) {
+    // Every visible piece of the articulated creature can take a direct Arena hit.
+    const cast = new THREE.Raycaster();
+    cast.ray.copy(ray);
+    cast.far = maxDistance;
+    target.root.updateWorldMatrix(true, true);
+    const hit = cast.intersectObject(target.root, true).find((hit) => {
+      for (let object = hit.object; object; object = object.parent)
+        if (!object.visible) return false;
+      return true;
+    });
+    return hit?.point || null;
+  }
   const base = target.root.position;
   if (target.frontlineCarrier) {
     const c = Math.abs(Math.cos(target.root.rotation.y)),

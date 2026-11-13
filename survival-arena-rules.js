@@ -216,8 +216,62 @@ export const arenaDoctrines = [
     advice: 'Read the arrivals and deal with the most dangerous combination first.',
   },
 ];
-export function arenaWave(wave, rosters, random = Math.random) {
+// Easy spends a threat budget: shielded/elite units cost more than ordinary troops.
+export function arenaTroopThreat(id) {
+  if (['droid', 'security', 'clone-trooper', 'clone-scout'].includes(id)) return 1;
+  if (/droideka|spider|magna|crab/.test(id)) return 4;
+  if (/commando|assassin|arc|rocketeer|flame|heavy|stap|mining/.test(id)) return 3;
+  if (/repair|medic|commander|marksman|sniper|geonosian/.test(id)) return 2;
+  return 4;
+}
+function easyArenaWave(wave, rosters, random) {
+  const pick = (pool) => pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
+  const basics = rosters.troops.filter((id) => ['droid', 'security', 'clone-trooper'].includes(id));
+  const available = rosters.troops.filter(
+    (id) => arenaTroopThreat(id) <= (wave < 3 ? 1 : wave < 5 ? 2 : wave < 8 ? 3 : 4)
+  );
+  const pool = [...new Set([...basics, ...available])];
+  const specials = [];
+  if (wave >= 8 && wave % 4 === 0 && rosters.heroes.length)
+    specials.push({ type: 'hero', id: pick(rosters.heroes) });
+  if (wave >= 12 && wave % 4 === 2 && rosters.kaijus.length)
+    specials.push({ type: 'kaiju', id: pick(rosters.kaijus) });
+  const members = [];
+  const specialCost = specials.reduce((sum, m) => sum + (m.type === 'kaiju' ? 10 : 6), 0);
+  let budget = Math.max(2, Math.min(34, 2 + wave) - specialCost),
+    elites = 0;
+  const cap = Math.min(14, 2 + Math.floor(wave * 0.7));
+  const eliteCap = wave < 8 ? 1 : Math.min(3, 1 + Math.floor((wave - 8) / 5));
+  while (members.length < cap && budget > 0) {
+    const choices = pool.filter(
+      (id) => arenaTroopThreat(id) <= budget && (arenaTroopThreat(id) < 3 || elites < eliteCap)
+    );
+    if (!choices.length) break;
+    const id = pick(choices),
+      cost = arenaTroopThreat(id);
+    members.push({ type: 'troop', id });
+    budget -= cost;
+    if (cost >= 3) elites++;
+  }
+  members.push(...specials);
+  return {
+    wave,
+    members,
+    health: 1 + Math.min(0.6, (wave - 1) * 0.035),
+    damage: 1 + Math.min(0.7, (wave - 1) * 0.02),
+    delay: Math.max(1.1, 1.8 - wave * 0.015),
+    doctrine: 'MEASURED ESCALATION',
+    advice: 'Small patrols first. Specialists, rivals and giants join as the run progresses.',
+    label: members.some((m) => m.type === 'kaiju')
+      ? 'COLOSSUS INCURSION'
+      : members.some((m) => m.type === 'hero')
+        ? 'RIVAL CHALLENGE'
+        : 'SURVIVAL WAVE',
+  };
+}
+export function arenaWave(wave, rosters, random = Math.random, difficulty = 'hard') {
   wave = Math.max(1, Math.floor(wave));
+  if (difficulty === 'easy' || difficulty === 'story') return easyArenaWave(wave, rosters, random);
   const pick = (pool) => pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
   const giantCount = wave < 6 ? 0 : Math.min(3, 1 + Math.floor((wave - 6) / 9));
   const heroCount = wave < 4 ? 0 : Math.min(3, 1 + Math.floor((wave - 4) / 10));

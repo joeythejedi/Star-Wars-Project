@@ -80,11 +80,12 @@ export function beginFrontline(storage, config, id = crypto.randomUUID()) {
   value.run = { id, config: c, stage: 0, defeats: 0, trace: { seconds: 0, kills: 0, damage: 0 } };
   return write(storage, value);
 }
-export function frontlineURL(run) {
+export function frontlineURL(run, auto = false) {
   return (
     'geonosis.html?' +
     new URLSearchParams({
       frontline: run.config.operation,
+      ...(auto ? { autodeploy: '1' } : {}),
       frontlineRun: run.id,
       hero: run.config.hero,
       planet: frontlineById(run.config.operation).world,

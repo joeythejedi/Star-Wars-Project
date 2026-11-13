@@ -171,7 +171,7 @@ try {
   );
   await click('#arena-config button');
   await waitFor(() => evaluate(`!!window.arenaReview`), 90000);
-  await click('#deploy');
+  if (await evaluate(`arenaReview.state==='menu'`)) await click('#deploy');
   await evaluate(`for(let i=0;i<100;i++)arenaReview.tick();true`);
   assert.equal(await evaluate(`arenaReview.state`), 'playing');
   const memory = await evaluate(`(async()=>{
@@ -236,7 +236,7 @@ try {
   await send('Page.reload');
   await waitFor(() => evaluate(`!!window.arenaReview`), 90000);
   assert.equal(await evaluate(`localStorage.getItem('outer-rim-arena-records-v1')`), record);
-  await click('#deploy');
+  if (await evaluate(`arenaReview.state==='menu'`)) await click('#deploy');
   await evaluate(`for(let i=0;i<100;i++)arenaReview.tick();true`);
   await key('Escape', 'Escape', 27);
   await evaluate(`arenaReview.tick();true`);

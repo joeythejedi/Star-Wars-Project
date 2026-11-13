@@ -3,7 +3,6 @@ import { huntById } from './hunt-content.js';
 import { createOffscreenThreats } from './offscreen-threats.js';
 import { createSoundCaptions } from './sound-captions.js';
 import { readinessCue, attackCue } from './visual-cues.js';
-import { createDamageFeedback } from './damage-feedback.js';
 import { installGamepad, controllerMovement } from './gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { kaijuScoreMood } from './kaiju-music.js';
@@ -99,6 +98,10 @@ const controls = () => {
   };
 };
 function capturePointer() {
+  if (navigator.userActivation && !navigator.userActivation.isActive) {
+    $('kaiju-view').focus();
+    return;
+  }
   const result = $('kaiju-view').requestPointerLock?.();
   result?.catch?.(() => {});
 }
@@ -145,7 +148,7 @@ function restart() {
     location.href = current ? huntLairURL(current) : backURL();
     return;
   }
-  location.href = `kaiju.html?${new URLSearchParams({ ...encounter.config, ...(performanceMode ? { quality: 'performance' } : {}) })}`;
+  location.href = `kaiju.html?${new URLSearchParams({ ...encounter.config, autodeploy: '1', ...(performanceMode ? { quality: 'performance' } : {}) })}`;
 }
 function init() {
   try {
@@ -417,6 +420,7 @@ function init() {
     },
     { once: true }
   );
+  if (huntParams.get('autodeploy') === '1' && !huntParams.has('hunt')) $('deploy').onclick();
   requestAnimationFrame(frame);
 }
 let labels = [],
@@ -556,7 +560,7 @@ function hud(dt = 0) {
   const occupiedLabels = [];
   const reservedLabels = [
     ...document.querySelectorAll(
-      '.phase-order, .boss-bar, header > div, #kaiju-attack-readout, #interaction, #notice, .voice-subtitle, .sound-captions, .damage-reason, .commando-health'
+      '.phase-order, .boss-bar, header > div, #kaiju-attack-readout, #interaction, #notice, .voice-subtitle, .sound-captions, .commando-health'
     ),
   ]
     .filter((el) => !el.hidden && el.getBoundingClientRect().height > 0)
@@ -655,8 +659,6 @@ function result() {
 }
 const soundCaptions = createSoundCaptions();
 const offscreenThreats = createOffscreenThreats();
-const damageFeedback = createDamageFeedback();
-let lastShotRejection = 0;
 function frame(now) {
   audio.setActive(
     (encounter.status === 'playing' || (encounter.status === 'won' && victoryTime < 6)) &&
@@ -691,10 +693,6 @@ function frame(now) {
     const secondaryShots = encounter.secondaryShots || 0;
     const secondaryOrigin = { ...encounter.player };
     stepKaiju(encounter, input, dt);
-    if (encounter.shotRejection?.id !== lastShotRejection && encounter.shotRejection) {
-      lastShotRejection = encounter.shotRejection.id;
-      damageFeedback.show(encounter.shotRejection.reason);
-    }
     soundCaptions.update(dt, encounter.status === 'playing', encounter.player, soundForward);
     offscreenThreats.update(
       encounter.status === 'playing',
@@ -704,7 +702,6 @@ function frame(now) {
         ? [{ position: encounter.boss, name: encounter.beast.name }]
         : []
     );
-    damageFeedback.update(dt, encounter.status === 'playing');
     if ((encounter.secondaryShots || 0) > secondaryShots) audio.lightning(secondaryOrigin);
     worldFoley.update(dt, {
       position: encounter.player,

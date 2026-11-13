@@ -205,7 +205,8 @@ try {
     );
     await click('#space-launch');
     await waitFor(() => evaluate('!!window.flightReview?.world'), 90000);
-    await click('#deploy-space');
+    if (await evaluate(`!document.getElementById('space-panel').hidden`))
+      await click('#deploy-space');
     for (let stage = 0; stage < 3; stage++) {
       await evaluate('flightReview.tick();true');
       if (stage === 0 || stage === 2) await shot(operation + '-' + stage);
@@ -231,7 +232,8 @@ try {
     );
     await click('#space-launch');
     await waitFor(() => evaluate('!!window.flightReview?.world'), 90000);
-    await click('#deploy-space');
+    if (await evaluate(`!document.getElementById('space-panel').hidden`))
+      await click('#deploy-space');
     await evaluate(
       `const s=flightReview.sim,p=s.player,e=s.enemies[0];s.enemies.forEach(e=>e.cooldown=999);Object.assign(e,{x:0,y:8,z:95,hp:300,maxHp:300,stun:1});s.selected=e.id;if(s.config.craft==='ywing'){s.lock=e.id;s.lockTime=1.1;}if(s.config.craft==='belbullab')p.hp-=40;true`
     );

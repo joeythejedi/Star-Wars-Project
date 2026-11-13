@@ -29,7 +29,7 @@ export function renderFrontlineMenu(parent, hub = 'light') {
     );
     const resume = node('a', 'Resume operation →', 'primary');
     resume.id = 'frontline-resume';
-    resume.href = frontlineURL(pending);
+    resume.href = frontlineURL(pending, true);
     card.append(resume);
     parent.append(card);
   }
@@ -87,7 +87,7 @@ export function renderFrontlineMenu(parent, hub = 'light') {
         difficulty: fields.difficulty.value,
         hub,
       });
-      location.href = frontlineURL(run);
+      location.href = frontlineURL(run, true);
     } catch (err) {
       error.textContent = err.message;
     }

@@ -135,11 +135,12 @@ export function buildSurvivalArenaWorld(scene, planet) {
   // Simulator floor has a readable boundary; every fight lane remains clear in the centre.
   const ring = mesh(new THREE.RingGeometry(44, 44.12, 80), light, root, 0, 0.015, -5);
   ring.rotation.x = -Math.PI / 2;
+  consolidateRig(root);
+  // Merging creates new meshes: apply collision exclusions to the final scenery too.
   root.traverse((o) => {
     o.userData.noMoveCollision = true;
     o.userData.noCombatCollision = true;
   });
-  consolidateRig(root);
   root.userData.fans = fans;
   scene.userData.arenaScenery = root;
   return true;

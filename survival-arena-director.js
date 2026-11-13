@@ -60,7 +60,11 @@ export function createSurvivalArena(api) {
     phase = 'countdown';
     plan = api.expedition
       ? expeditionWave(wave, api.rosters)
-      : modifyArenaWave(arenaWave(wave, api.rosters), api.modifier?.(), api.rosters);
+      : modifyArenaWave(
+          arenaWave(wave, api.rosters, Math.random, api.difficulty?.()),
+          api.modifier?.(),
+          api.rosters
+        );
     queue = [...plan.members];
     arrivals = [];
     shield = arenaBonuses(stacks).shield;
@@ -167,7 +171,7 @@ export function createSurvivalArena(api) {
         stacks = { ...saved.stacks };
         wave = cleared = saved.cleared;
         report = createArenaReport(saved.report);
-        plan = arenaWave(wave, api.rosters);
+        plan = arenaWave(wave, api.rosters, Math.random, api.difficulty?.());
         queue = [];
         arrivals = [];
         api.clearRound();

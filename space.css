@@ -349,3 +349,7 @@ meter::-webkit-meter-optimum-value {
   background: #081b2bca;
   padding: 3px 6px;
 }
+
+.direct-space-launch #space-panel {
+  visibility: hidden;
+}

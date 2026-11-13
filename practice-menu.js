@@ -13,6 +13,7 @@ $('practice-config').onsubmit = (e) => {
     'geonosis.html?' +
     new URLSearchParams({
       practice: '1',
+      autodeploy: '1',
       hero: $('hero').value,
       planet: 'geonosis',
       combatDifficulty: 'easy',

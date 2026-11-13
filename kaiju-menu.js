@@ -130,6 +130,6 @@ export function renderKaijuMenu(parent, side) {
       ...Object.fromEntries(Object.entries(selects).map(([key, select]) => [key, select.value])),
       hub: side,
     });
-    location.href = `kaiju.html?${new URLSearchParams(config)}`;
+    location.href = `kaiju.html?${new URLSearchParams({ ...config, autodeploy: '1' })}`;
   };
 }
