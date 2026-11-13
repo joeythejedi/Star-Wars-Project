@@ -1,54 +1,54 @@
 {
-  "signature": "4bed60592cf726c8a8a66764e3f89e0c93d47ec1e2de2f523a73e596045933b8",
+  "signature": "8f2c07140b6e155c3a579b59b7dcee60e94756790d7f2430834c5c541b595e48",
   "speaker": "wildlife-small",
-  "duration": 9.30012,
+  "duration": 9.45712,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.98025,
+        "duration": 0.81771,
         "text": "[Startled squeak.]"
       },
       {
-        "start": 1.20025,
-        "duration": 0.53763,
+        "start": 1.03771,
+        "duration": 1.091,
         "text": "[Alarm chirp.]"
       }
     ],
     "combat": [
       {
-        "start": 1.95788,
-        "duration": 0.47617,
+        "start": 2.34871,
+        "duration": 1.07783,
         "text": "[Quiet chirping.]"
       },
       {
-        "start": 2.65404,
-        "duration": 1.12333,
+        "start": 3.64654,
+        "duration": 1.17583,
         "text": "[Soft squeak.]"
       },
       {
-        "start": 3.99737,
-        "duration": 0.99483,
+        "start": 5.04237,
+        "duration": 0.64092,
         "text": "[Curious trill.]"
       },
       {
-        "start": 5.21221,
-        "duration": 0.583,
+        "start": 5.90329,
+        "duration": 0.64592,
         "text": "[Short contact call.]"
       },
       {
-        "start": 6.01521,
-        "duration": 0.683,
+        "start": 6.76921,
+        "duration": 0.52038,
         "text": "[Distant chitter.]"
       },
       {
-        "start": 6.91821,
-        "duration": 1.14837,
+        "start": 7.50958,
+        "duration": 0.83158,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 8.28658,
-        "duration": 0.79354,
+        "start": 8.56117,
+        "duration": 0.67596,
         "text": "[Distant answering call]"
       }
     ]

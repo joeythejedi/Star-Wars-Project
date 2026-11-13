@@ -1,49 +1,49 @@
 {
-  "signature": "f10bf07375916f0e6ced64b310623f83a7f3d20f8aab2142ab622f86329427e2",
+  "signature": "69df08063749a934746467c1535b4b0e0335ab59e15ffdc5f13ffc5c737de22b",
   "speaker": "wildlife-sporewing",
-  "duration": 5.95204,
+  "duration": 5.91625,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.50133,
+        "duration": 0.47996,
         "text": "[Sporewing: startled cry.]"
       },
       {
-        "start": 0.72133,
-        "duration": 0.41817,
+        "start": 0.69996,
+        "duration": 0.40771,
         "text": "[Sporewing: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.3595,
-        "duration": 0.54879,
+        "start": 1.32767,
+        "duration": 0.54625,
         "text": "[Sporewing: quiet contact call.]"
       },
       {
-        "start": 2.12829,
-        "duration": 0.63875,
+        "start": 2.09392,
+        "duration": 0.59171,
         "text": "[Sporewing: answering call.]"
       },
       {
-        "start": 2.98704,
-        "duration": 0.52671,
+        "start": 2.90563,
+        "duration": 0.5065,
         "text": "[Sporewing: low murmur.]"
       },
       {
-        "start": 3.73375,
-        "duration": 0.44333,
+        "start": 3.63212,
+        "duration": 0.58229,
         "text": "[Sporewing: distant call.]"
       },
       {
-        "start": 4.39708,
-        "duration": 0.63117,
+        "start": 4.43442,
+        "duration": 0.57317,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 5.24825,
-        "duration": 0.48379,
+        "start": 5.22758,
+        "duration": 0.46867,
         "text": "[Distant answering call]"
       }
     ]

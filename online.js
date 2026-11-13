@@ -1,3 +1,4 @@
+import { shipReturnURL } from './ship-return.js';
 import {
   onlineHeroes,
   onlineMaps,
@@ -44,12 +45,10 @@ const option = (value, text) => {
   e.textContent = text;
   return e;
 };
-for (const id of onlineHeroes)
-  for (const select of [$('entry-hero'), $('lobby-hero')])
-    select.append(option(id, onlineProfile(id).name));
+for (const id of onlineHeroes) $('lobby-hero').append(option(id, onlineProfile(id).name));
 for (const [id, name] of onlineMaps) $('online-map').append(option(id, name));
 $('join-code').value = params.get('room') || '';
-$('server-url').value =
+let gameServer =
   params.get('server') ||
   (!location.hostname.endsWith('github.io')
     ? location.origin
@@ -94,7 +93,7 @@ const client = createOnlineClient({
     localId = session.id;
     seq = Math.max(seq, session.inputSeq || 0);
     Object.assign(actions, session.actions || { jump: 0, ability: 0, dodge: 0, reload: 0 });
-    $('server-url').value = session.endpoint;
+    gameServer = session.endpoint;
     $('reconnect').hidden = true;
   },
   onLeft: () => {
@@ -173,22 +172,17 @@ const client = createOnlineClient({
   },
 });
 $('reconnect').hidden = !client.session;
-if (client.session && !params.has('server')) $('server-url').value = client.session.endpoint;
+if (client.session && !params.has('server')) gameServer = client.session.endpoint;
 function connect(type) {
   try {
     clearInput();
     for (const id of ['create-room', 'join-room', 'reconnect']) $(id).disabled = true;
-    client.connect($('server-url').value, {
+    client.connect(gameServer, {
       type,
       protocol: onlineProtocol,
       code: $('join-code').value,
       name: $('player-name').value,
-      hero: $('entry-hero').value,
-      config: {
-        mode: $('online-mode').value,
-        map: $('online-map').value,
-        difficulty: $('online-difficulty').value,
-      },
+      hero: 'anakin',
     });
   } catch (e) {
     status(e.message, true);
@@ -231,7 +225,8 @@ $('copy-invite').onclick = async () => {
   const u = new URL(location.href);
   u.search = '';
   u.searchParams.set('room', room.code);
-  u.searchParams.set('server', client.session.endpoint);
+  if (client.session.endpoint !== location.origin)
+    u.searchParams.set('server', client.session.endpoint);
   try {
     await navigator.clipboard.writeText(u.href);
     status('Invite copied. Send this link to your friend.');
@@ -262,14 +257,20 @@ function renderRoom() {
   $('match-menu').hidden = !s;
   $('room-code').textContent = 'ROOM ' + room.code;
   if (!s) {
+    const together = room.players.filter((p) => p.connected).length === 2;
+    $('lobby-setup').hidden = !together;
+    $('ready').disabled = !together;
     showMenu(true);
     $('panel-title').textContent = 'Your private room';
-    $('panel-copy').textContent =
-      'Share the invite link with your friend. Both laptops need the same game server.';
+    $('panel-copy').textContent = together
+      ? 'Choose your heroes. The host chooses the mode and map, then both players ready up.'
+      : 'Share the room code or invite link. Hero and mode choices open when your friend joins.';
     $('players').replaceChildren(
       ...room.players.map((p) => {
         const li = document.createElement('li');
-        li.textContent = `${p.name} · ${onlineProfile(p.hero).name} · ${p.ready ? 'READY' : 'choosing'}${p.connected ? '' : ' · disconnected'}`;
+        li.textContent = together
+          ? `${p.name} · ${onlineProfile(p.hero).name} · ${p.ready ? 'READY' : 'choosing'}${p.connected ? '' : ' · disconnected'}`
+          : `${p.name} · ${p.connected ? 'in room' : 'disconnected'}`;
         return li;
       })
     );
@@ -280,13 +281,15 @@ function renderRoom() {
     $('online-map').value = room.config.map;
     $('online-difficulty').value = room.config.difficulty;
     for (const id of ['online-mode', 'online-map', 'online-difficulty'])
-      $(id).disabled = !host || (id === 'online-difficulty' && room.config.mode === 'duel');
+      $(id).disabled =
+        !together || !host || (id === 'online-difficulty' && room.config.mode === 'duel');
     $('ready').textContent = own?.ready ? 'Not ready' : 'Ready';
     $('start-match').hidden = !host;
     $('start-match').disabled =
       room.players.length !== 2 || !room.players.every((p) => p.ready && p.connected);
-    $('lobby-note').textContent =
-      room.config.mode === 'duel'
+    $('lobby-note').textContent = !together
+      ? 'Waiting for your friend to join.'
+      : room.config.mode === 'duel'
         ? 'First to two round wins. Equal starting health; online power balance.'
         : 'Survive together. Hold F near a downed teammate. Pick an upgrade after each wave.';
     return;
@@ -296,6 +299,7 @@ function renderRoom() {
     paused = room.paused || menuRequested || !client.connected;
   if (!me) return;
   $('hero-name').textContent = onlineProfile(me.hero).name;
+  back.href = shipReturnURL('hub.html?return=1', me.hero);
   $('health-label').textContent = me.down
     ? 'DOWNED · ' + Math.ceil(me.bleedout) + 's to revive'
     : me.dead
@@ -429,6 +433,7 @@ function renderRoom() {
 }
 function powerHelp(type) {
   return {
+    soresu: 'Perfect defence from every direction for a short time.',
     pull: 'Draw visible enemies into saber range.',
     push: 'Push back nearby enemies.',
     dash: 'Evade forwards and strike nearby enemies.',

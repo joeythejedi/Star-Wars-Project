@@ -1,6 +1,6 @@
 import { heroes } from './frontlines-heroes.js';
 import { arenaMaps } from './survival-arena-rules.js';
-import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
+import { createOnlineArenaLayout as createSurvivalArenaLayout } from './online-arena-layouts.js';
 import { jumpLimit, jumpSpeed, fallingSpeed } from './hero-traversal.js';
 export const onlineProtocol = 1;
 export const onlineHeroes = [
@@ -17,10 +17,10 @@ export const onlineHeroes = [
   'cody',
   'echo',
 ];
-export const onlineMaps = arenaMaps;
+export const onlineMaps = arenaMaps.filter(([id]) => !id.startsWith('arena-'));
 export const onlinePowers = {
   anakin: { type: 'pull', name: 'Force pull', cost: 35, cooldown: 8, range: 18 },
-  obiwan: { type: 'push', name: 'Force push', cost: 35, cooldown: 9, range: 12 },
+  obiwan: { type: 'soresu', name: 'Soresu', cost: 45, cooldown: 18, range: 0 },
   ahsoka: { type: 'dash', name: 'Acrobatic dash', cost: 25, cooldown: 7, range: 10 },
   maul: { type: 'throw', name: 'Saber throw', cost: 35, cooldown: 10, range: 23 },
   vader: { type: 'choke', name: 'Force choke', cost: 45, cooldown: 13, range: 18 },

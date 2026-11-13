@@ -1,5 +1,5 @@
 // Soft separation keeps several enormous bodies readable without making them solid player walls.
-export function spaceArenaGiants(enemies, dt) {
+export function spaceArenaGiants(enemies, dt, constrain = null) {
   const giants = enemies.filter((e) => e.arenaGiant && !e.dead);
   for (let i = 0; i < giants.length; i++)
     for (let j = i + 1; j < giants.length; j++) {
@@ -26,5 +26,12 @@ export function spaceArenaGiants(enemies, dt) {
       a.root.position.z = p.z;
       b.root.position.x = q.x;
       b.root.position.z = q.z;
+    }
+  if (constrain)
+    for (const giant of giants) {
+      const point = giant.arenaGiant.state.boss;
+      constrain(point, giant.arenaGiant.radius);
+      giant.root.position.x = point.x;
+      giant.root.position.z = point.z;
     }
 }

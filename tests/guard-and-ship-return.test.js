@@ -115,3 +115,26 @@ test('ship returns select the actual hero across modes, persist across reloads a
     assert.equal(applyShipReturn(state, new URLSearchParams('shipHero=toString')), false);
   }
 });
+
+test('Kaiju Soresu preserves the personal six-second defence and F action lock', async () => {
+  const { kaijuHeroMitigation } = await import('../kaiju-hero-abilities.js');
+  const s = createKaiju({
+    beast: 'gorog',
+    saber: 'obiwan',
+    blaster: 'rex',
+    difficulty: 'training',
+  });
+  beginKaiju(s);
+  s.phase = s.beast.phases.findIndex((p) => p.role === 'saber');
+  s.targets = [];
+  s.transition = 0;
+  s.nextAttack = 999;
+  stepKaiju(s, { ability: true }, 0.05);
+  assert.equal(s.heroAbility.kind, 'soresu');
+  assert.equal(kaijuHeroMitigation(s, 40), 0);
+  s.holdingF = true;
+  assert.equal(kaijuHeroMitigation(s, 40), 40);
+  s.holdingF = false;
+  for (let i = 0; i < 130; i++) stepKaiju(s, {}, 0.05);
+  assert.equal(kaijuHeroMitigation(s, 40), 40);
+});

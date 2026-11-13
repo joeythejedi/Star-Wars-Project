@@ -10,7 +10,7 @@ export function voiceManifestURL(speaker, profile = voiceContent[speaker]) {
   let hash = 2166136261;
   for (const character of JSON.stringify(profile || null))
     hash = Math.imul(hash ^ character.charCodeAt(0), 16777619);
-  return `assets/voices/${encodeURIComponent(speaker)}.json?v=delivery3-${(hash >>> 0).toString(16)}`;
+  return `assets/voices/${encodeURIComponent(speaker)}.json?v=delivery4-${(hash >>> 0).toString(16)}`;
 }
 export function createVoiceAudio({
   hero,

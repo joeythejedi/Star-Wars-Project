@@ -1,7 +1,7 @@
 {
-  "signature": "d253e0a4a68a107231a2b473de9a1d1594701e36353b680113f1e2e1c72de8c3",
+  "signature": "77bfa86805bdb5317df21be5d1373c37436ea5ab932a9865ab1046f7905a15ee",
   "speaker": "civilian-droid",
-  "duration": 22.63646,
+  "duration": 23.42133,
   "cues": {
     "death": [
       {
@@ -68,12 +68,12 @@
       },
       {
         "start": 21.05112,
-        "duration": 0.67642,
+        "duration": 1.21496,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 21.94754,
-        "duration": 0.46892,
+        "start": 22.48608,
+        "duration": 0.71525,
         "text": "[Distant answering call]"
       }
     ]

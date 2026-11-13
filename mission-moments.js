@@ -40,8 +40,6 @@ export function createMissionMoments(camera, api) {
       title = 'Final objective · new orders';
     else if (next.final === 'complete' && old.final !== 'complete') title = 'Extraction route open';
     else if (next.wave > old.wave) title = 'Reinforcements · the next wave';
-    else if (next.boss === 'critical' && old.boss !== 'critical')
-      title = 'The enemy changes tactics';
     if (!title) return;
     active = true;
     clock = 0;

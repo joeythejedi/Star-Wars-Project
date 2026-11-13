@@ -14,11 +14,11 @@ export default {
   damage: 49,
   force: true,
   weapon: 'saber',
-  ability: 'Pressure wave',
+  ability: 'Force push',
   cost: 40,
   cooldown: 11,
   abilityDescription:
-    'E: release a 7 m pressure wave for 65 base damage. Interrupt ordinary enemies for 1.5 seconds; bosses only take damage. Solid cover blocks the wave. Costs 40 energy; 11-second cooldown.',
+    'E: throw enemies in front backwards with the Force. Cover stops the push; giant creatures resist the knockback.',
   world: 'moncala-galleries',
   planet: 'Mon Cala · pressure galleries',
   biome: 'city',

@@ -1,7 +1,7 @@
 {
-  "signature": "20a9237bb2b64e5df9ad53c3f39f482ca3f8e5c1ff031843611457058b14109d",
+  "signature": "b94b23f1229382f7ce84d0e50637cbbb54fac335285d1a554b1699ce5e881c0c",
   "speaker": "trench",
-  "duration": 121.61,
+  "duration": 119.72296,
   "cues": {
     "arrival": [
       {
@@ -236,55 +236,59 @@
     "hurt": [
       {
         "start": 113.22983,
-        "duration": 0.47679,
-        "text": "Ah!"
+        "duration": 0.33067,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 113.92663,
-        "duration": 0.53879,
-        "text": "Ugh!"
+        "start": 113.7805,
+        "duration": 0.41554,
+        "text": "[pain grunt]"
       },
       {
-        "start": 114.68542,
-        "duration": 0.52038,
-        "text": "Hah!"
+        "start": 114.41604,
+        "duration": 0.35463,
+        "text": "[strained exhale]"
       },
       {
-        "start": 115.42579,
-        "duration": 0.69842,
-        "text": "Oof!"
+        "start": 114.99067,
+        "duration": 0.29271,
+        "text": "[short gasp]"
       },
       {
-        "start": 116.34421,
-        "duration": 0.87133,
-        "text": "Ngh!"
+        "start": 115.50338,
+        "duration": 0.51583,
+        "text": "[low grunt]"
       },
       {
-        "start": 117.43554,
-        "duration": 0.58646,
-        "text": "Argh!"
+        "start": 116.23921,
+        "duration": 0.59417,
+        "text": "[pained cry]"
       },
       {
-        "start": 118.242,
-        "duration": 0.47621,
-        "text": "Uh!"
+        "start": 117.05338,
+        "duration": 0.36588,
+        "text": "[sharp exhale]"
       },
       {
-        "start": 118.93821,
-        "duration": 0.95,
-        "text": "Hmph!"
+        "start": 117.63925,
+        "duration": 0.46579,
+        "text": "[strained grunt]"
       },
       {
-        "start": 120.10821,
-        "duration": 0.51208,
-        "text": "Gah!"
+        "start": 118.32504,
+        "duration": 0.38517,
+        "text": "[breathy gasp]"
       },
       {
-        "start": 120.84029,
-        "duration": 0.54971,
-        "text": "Huh!"
+        "start": 118.93021,
+        "duration": 0.57275,
+        "text": "[short pain cry]"
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   },
   "direction": {
     "style": "dry",

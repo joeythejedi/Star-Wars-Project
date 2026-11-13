@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { expeditionWave, expeditionStages } from '../arena-expedition.js';
 import { arenaRecordKey } from '../arena-modifiers.js';
-test('six authored expedition encounters lead through a build to the Gorog finale',()=>{
+test('archived expedition definitions retain their historical build to the Gorog finale',()=>{
  const rosters={troops:[...new Set(expeditionStages.flatMap(s=>s.troops))],heroes:['dooku','bossk'],kaijus:['rancor','gorog']};
  const plans=expeditionStages.map((s,i)=>expeditionWave(i+1,rosters));
  assert.equal(plans.length,6);assert.equal(new Set(plans.map(p=>p.doctrine)).size,6);

@@ -1,5 +1,4 @@
-import { expeditionWave, expeditionStages } from './arena-expedition.js';
-import { modifyArenaWave } from './arena-modifiers.js';
+import { modifyArenaWave, soloArenaIntroduction } from './arena-modifiers.js';
 import { createArenaReport } from './arena-report.js';
 import {
   arenaPerks,
@@ -32,12 +31,17 @@ export function createSurvivalArena(api) {
   status.hidden = true;
   status.setAttribute('aria-label', 'Arena survival status');
   document.body.append(status);
+  const opponents = document.createElement('section');
+  opponents.className = 'arena-opponents';
+  opponents.hidden = true;
+  opponents.setAttribute('aria-label', 'Rival and Kaiju health');
+  document.body.append(opponents);
   const dialog = document.createElement('dialog');
   dialog.className = 'arena-rewards';
   dialog.setAttribute('aria-labelledby', 'arena-upgrade-title');
   document.body.append(dialog);
   const style = document.createElement('style');
-  style.textContent = `.arena-run{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 36px));background:#10202eea;border:1px solid #c8a66e;padding:12px;z-index:8;pointer-events:none}.game-paused .arena-run{display:none}.arena-run h2{margin:0;font-size:18px;color:#ebc68b}.arena-run p{margin:6px 0;font-size:13px}.arena-run meter{width:100%;height:8px}.arena-rewards{width:min(1000px,94vw);max-height:90vh;overflow:auto;background:#112332;color:#edf3f8;border:1px solid #c8a66e;padding:24px;border-radius:12px}.arena-rewards::backdrop{background:#000a}.arena-rewards .perk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.arena-rewards button{font:inherit;text-align:left;background:#183344;color:#f0f5fa;border:1px solid #6e96a6;border-radius:7px;padding:18px;cursor:pointer}.arena-rewards strong,.arena-rewards span{display:block;margin-bottom:8px}.arena-rewards button:focus-visible{outline:3px solid #e9c478;outline-offset:3px}.arena-mode #hud .mission,.arena-mode .operation-progress{display:none!important}.arena-mode #boss-status,.arena-mode #encounter-health{display:none!important}.arena-mode #unstuck-hint{top:auto;bottom:120px}.arena-mode #briefing h1{font-size:64px}@media(max-width:700px){.arena-rewards .perk-grid{grid-template-columns:1fr 1fr}.arena-run{width:calc(100vw - 28px)}}`;
+  style.textContent = `.arena-opponents{position:fixed;top:115px;right:18px;width:min(270px,30vw);background:#10202eea;border:1px solid #637c8c;padding:10px;z-index:7;pointer-events:none}.arena-opponents p{margin:5px 0;font-size:12px}.arena-opponents progress{accent-color:#aacebf;width:100%;height:8px}.game-paused .arena-opponents{display:none}.arena-run{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 36px));background:#10202eea;border:1px solid #c8a66e;padding:12px;z-index:8;pointer-events:none}.game-paused .arena-run{display:none}.arena-run h2{margin:0;font-size:18px;color:#ebc68b}.arena-run p{margin:6px 0;font-size:13px}.arena-run meter{width:100%;height:8px}.arena-rewards{width:min(1000px,94vw);max-height:90vh;overflow:auto;background:#112332;color:#edf3f8;border:1px solid #c8a66e;padding:24px;border-radius:12px}.arena-rewards::backdrop{background:#000a}.arena-rewards .perk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.arena-rewards button{font:inherit;text-align:left;background:#183344;color:#f0f5fa;border:1px solid #6e96a6;border-radius:7px;padding:18px;cursor:pointer}.arena-rewards strong,.arena-rewards span{display:block;margin-bottom:8px}.arena-rewards button:focus-visible{outline:3px solid #e9c478;outline-offset:3px}.arena-mode #hud .mission,.arena-mode .operation-progress{display:none!important}.arena-mode #boss-status,.arena-mode #encounter-health{display:none!important}.arena-mode #unstuck-hint{top:auto;bottom:120px}.arena-mode #briefing h1{font-size:64px}@media(max-width:700px){.arena-rewards .perk-grid{grid-template-columns:1fr 1fr}.arena-run{width:calc(100vw - 28px)}}`;
   document.head.append(style);
   dialog.addEventListener('cancel', (e) => e.preventDefault());
   function save() {
@@ -58,13 +62,12 @@ export function createSurvivalArena(api) {
     clock = 0;
     spawnClock = 0;
     phase = 'countdown';
-    plan = api.expedition
-      ? expeditionWave(wave, api.rosters)
-      : modifyArenaWave(
-          arenaWave(wave, api.rosters, Math.random, api.difficulty?.()),
-          api.modifier?.(),
-          api.rosters
-        );
+    plan = modifyArenaWave(
+      arenaWave(wave, api.rosters, Math.random, api.difficulty?.()),
+      api.modifier?.(),
+      api.rosters
+    );
+    plan = soloArenaIntroduction(plan, api.difficulty?.(), api.modifier?.());
     queue = [...plan.members];
     arrivals = [];
     shield = arenaBonuses(stacks).shield;
@@ -86,10 +89,6 @@ export function createSurvivalArena(api) {
     cleared = wave;
     phase = 'upgrade';
     save();
-    if (api.expedition && wave === expeditionStages.length) {
-      api.complete();
-      return;
-    }
     if (!restored) api.recover(18 + arenaBonuses(stacks).between, 25);
     api.suspend();
     offered = restored
@@ -159,6 +158,7 @@ export function createSurvivalArena(api) {
   const controller = {
     reset(saved = null) {
       status.hidden = false;
+      opponents.hidden = true;
       dialog.close();
       wave = cleared = 0;
       stacks = {};
@@ -211,18 +211,19 @@ export function createSurvivalArena(api) {
       hudClock = 0;
       status.replaceChildren();
       const heading = document.createElement('h2');
-      heading.textContent = `${api.expedition ? 'EXPEDITION' : 'ARENA'} · WAVE ${wave}${api.expedition ? ' / ' + expeditionStages.length : ''} · ${phase === 'countdown' ? `STARTS IN ${Math.ceil(3 - clock)}` : plan.label}`;
+      heading.textContent = `ARENA · WAVE ${wave} · ${phase === 'countdown' ? `STARTS IN ${Math.ceil(3 - clock)}` : plan.label}`;
       const detail = document.createElement('p');
       detail.textContent = `${api.living().length} active · ${queue.length + arrivals.length} incoming · ${cleared} cleared · Esc to pause`;
       const tactics = document.createElement('p');
       tactics.textContent = `${plan.doctrine} · ${plan.advice}`;
       status.append(heading, detail, tactics);
+      opponents.replaceChildren();
       for (const e of api
         .living()
         .filter((e) => e.arenaGiant || e.duelHero)
         .slice(0, 6)) {
         const line = document.createElement('p'),
-          bar = document.createElement('meter');
+          bar = document.createElement('progress');
         line.textContent = e.name || 'Colossus';
         if (e.arenaGiant) {
           const s = e.arenaGiant.state;
@@ -232,8 +233,9 @@ export function createSurvivalArena(api) {
         bar.max = e.maxHp;
         bar.value = e.hp;
         bar.setAttribute('aria-label', line.textContent + ' health');
-        status.append(line, bar);
+        opponents.append(line, bar);
       }
+      opponents.hidden = !opponents.childElementCount;
     },
     safeguard(amount, hp) {
       if (arenaBonuses(stacks).laststand && !safeguardUsed && amount >= hp && hp > 1) {
@@ -300,6 +302,7 @@ export function createSurvivalArena(api) {
       save();
       dialog.remove();
       status.remove();
+      opponents.remove();
       style.remove();
     },
   };

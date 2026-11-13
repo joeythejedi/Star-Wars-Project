@@ -1,8 +1,32 @@
 import { THREE } from './frontlines-primitives.js';
 
+// Render materials keep their original culling; physical body hits also work from inside a beast.
+function enableWholeBodyHits(root) {
+  if (root.userData.wholeBodyHits) return;
+  root.userData.wholeBodyHits = true;
+  root.traverse((object) => {
+    if (!object.isMesh) return;
+    const original = object.raycast;
+    object.raycast = function (raycaster, hits) {
+      const materials = Array.isArray(this.material) ? this.material : [this.material];
+      const sides = materials.map((material) => material.side);
+      materials.forEach((material) => {
+        material.side = THREE.DoubleSide;
+      });
+      try {
+        original.call(this, raycaster, hits);
+      } finally {
+        materials.forEach((material, index) => {
+          material.side = sides[index];
+        });
+      }
+    };
+  });
+}
 // A vertical capsule follows the body instead of a large invisible torso sphere.
 export function actorIntersection(ray, target, maxDistance = Infinity) {
   if (target.arenaGiant) {
+    enableWholeBodyHits(target.root);
     // Every visible piece of the articulated creature can take a direct Arena hit.
     const cast = new THREE.Raycaster();
     cast.ray.copy(ray);

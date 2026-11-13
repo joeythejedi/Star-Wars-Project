@@ -1,49 +1,49 @@
 {
-  "signature": "e32e3860a6a0d7cfd500fc918e82a6f75e52b1b9d1b6df2206e2952c2b104711",
+  "signature": "3c3c8622f5351cd7de418c73f8703fa4e3d9228847275f80b1419a46d503ec1b",
   "speaker": "wildlife-kath-hound",
-  "duration": 6.82704,
+  "duration": 7.19588,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.46125,
+        "duration": 0.36071,
         "text": "[Kath hound: startled cry.]"
       },
       {
-        "start": 0.68125,
-        "duration": 0.40367,
+        "start": 0.58071,
+        "duration": 0.39358,
         "text": "[Kath hound: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.30492,
-        "duration": 0.78758,
+        "start": 1.19429,
+        "duration": 0.7885,
         "text": "[Kath hound: quiet contact call.]"
       },
       {
-        "start": 2.3125,
-        "duration": 0.63342,
+        "start": 2.20279,
+        "duration": 0.724,
         "text": "[Kath hound: answering call.]"
       },
       {
-        "start": 3.16592,
-        "duration": 0.70504,
+        "start": 3.14679,
+        "duration": 0.88562,
         "text": "[Kath hound: low murmur.]"
       },
       {
-        "start": 4.09096,
-        "duration": 0.61783,
+        "start": 4.25242,
+        "duration": 0.79583,
         "text": "[Kath hound: distant call.]"
       },
       {
-        "start": 4.92879,
-        "duration": 0.74279,
+        "start": 5.26825,
+        "duration": 0.76554,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 5.89158,
-        "duration": 0.71546,
+        "start": 6.25379,
+        "duration": 0.72208,
         "text": "[Distant answering call]"
       }
     ]

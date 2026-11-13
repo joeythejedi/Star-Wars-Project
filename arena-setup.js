@@ -30,8 +30,9 @@ export function readArenaSetup(storage, query = new URLSearchParams()) {
 }
 export function arenaSetupURL(hero, map, difficulty, focus = false, modifier = 'standard') {
   return (
-    'arena.html?' +
+    'hub.html?' +
     new URLSearchParams({
+      panel: 'arena',
       ...arenaSetup({ hero, map, difficulty, modifier }),
       ...(focus ? { focus: 'hero' } : {}),
     })

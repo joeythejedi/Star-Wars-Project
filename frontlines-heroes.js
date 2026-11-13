@@ -116,12 +116,12 @@ export const heroes = {
     swing: 0.48,
     damage: 50,
     color: '#6bc7ff',
-    ability: 'Force push',
+    ability: 'Soresu',
     abilityDescription:
-      'E: launch enemies in front back 13 m. Solid cover stops them; open platform edges are dangerous. Costs 40 energy; 12-second cooldown.',
-    cooldown: 12,
-    cost: 40,
-    style: 'DEFENCE / FORCE PUSH',
+      'E: enter Soresu and perfectly defend incoming attacks from every direction, even without holding block.',
+    cooldown: 18,
+    cost: 45,
+    style: 'DEFENCE / SORESU',
   },
 };
 Object.assign(heroes, {

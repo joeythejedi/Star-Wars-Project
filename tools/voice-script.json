@@ -66,22 +66,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "mace",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "aayla": {
     "voice": "af_bella",
@@ -150,22 +151,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "aayla",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "warm"
+    "direction": "warm",
+    "exertion": "vocal-v1"
   },
   "kit": {
     "voice": "am_puck",
@@ -196,8 +198,8 @@
         "That should help."
       ],
       "ability": [
-        "Feel the current!",
-        "Let the pressure go!"
+        "Back. Now!",
+        "Give us room!"
       ],
       "attack": [
         "Here goes!",
@@ -234,22 +236,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "kit",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "warm"
+    "direction": "warm",
+    "exertion": "vocal-v1"
   },
   "kiadi": {
     "voice": "bm_george",
@@ -318,22 +321,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "kiadi",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "luminara": {
     "voice": "bf_emma",
@@ -402,22 +406,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "luminara",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "shaakti": {
     "voice": "bf_isabella",
@@ -486,22 +491,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "shaakti",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "cody": {
     "voice": "am_michael",
@@ -570,22 +576,23 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "cody",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "command"
+    "direction": "command",
+    "exertion": "vocal-v1"
   },
   "aurra": {
     "voice": "af_sarah",
@@ -654,22 +661,23 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "aurra",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "vizsla": {
     "voice": "am_fenrir",
@@ -738,22 +746,23 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "vizsla",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "command"
+    "direction": "command",
+    "exertion": "vocal-v1"
   },
   "trench": {
     "voice": "am_eric",
@@ -822,22 +831,23 @@
         "We require a clear result."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "trench",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "quinlan": {
     "voice": "am_adam",
@@ -906,22 +916,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "quinlan",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "lively"
+    "direction": "lively",
+    "exertion": "vocal-v1"
   },
   "gallia": {
     "voice": "bf_alice",
@@ -990,22 +1001,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "gallia",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "warm"
+    "direction": "warm",
+    "exertion": "vocal-v1"
   },
   "saesee": {
     "voice": "am_echo",
@@ -1074,22 +1086,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "saesee",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "wolffe": {
     "voice": "am_michael",
@@ -1158,22 +1171,23 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "wolffe",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "command"
+    "direction": "command",
+    "exertion": "vocal-v1"
   },
   "echo": {
     "voice": "am_liam",
@@ -1242,22 +1256,23 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "echo",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "brisk"
+    "direction": "brisk",
+    "exertion": "vocal-v1"
   },
   "krell": {
     "voice": "am_onyx",
@@ -1326,22 +1341,23 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "krell",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "hondo": {
     "voice": "am_santa",
@@ -1410,22 +1426,23 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "hondo",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "lively"
+    "direction": "lively",
+    "exertion": "vocal-v1"
   },
   "bossk": {
     "voice": "am_fenrir",
@@ -1494,22 +1511,23 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "bossk",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "tambor": {
     "voice": "am_eric",
@@ -1578,22 +1596,23 @@
         "We require a clear result."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "tambor",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "poggle": {
     "voice": "am_puck",
@@ -1828,22 +1847,23 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "vader",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "yoda": {
     "voice": "bm_fable",
@@ -1912,22 +1932,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "yoda",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "talzin": {
     "voice": "bf_lily",
@@ -1996,22 +2017,23 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "talzin",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "embo": {
     "voice": "am_onyx",
@@ -2163,22 +2185,23 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "cadbane",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "jango": {
     "voice": "am_michael",
@@ -2247,22 +2270,23 @@
         "Keep your distance."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "jango",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "savage": {
     "voice": "am_onyx",
@@ -2331,22 +2355,23 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "savage",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "sidious": {
     "voice": "bm_daniel",
@@ -2415,22 +2440,23 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "sidious",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "grievous": {
     "voice": "am_fenrir",
@@ -2499,22 +2525,23 @@
         "There is more work ahead."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "grievous",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "plo": {
     "voice": "bm_george",
@@ -2583,22 +2610,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "plo",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "anakin": {
     "voice": "am_liam",
@@ -2667,22 +2695,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "anakin",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "brisk"
+    "direction": "brisk",
+    "exertion": "vocal-v1"
   },
   "rex": {
     "voice": "am_michael",
@@ -2751,22 +2780,23 @@
         "Stay ready for contact."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "rex",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "command"
+    "direction": "command",
+    "exertion": "vocal-v1"
   },
   "ahsoka": {
     "voice": "af_sky",
@@ -2835,22 +2865,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "ahsoka",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "brisk"
+    "direction": "brisk",
+    "exertion": "vocal-v1"
   },
   "obiwan": {
     "voice": "bm_george",
@@ -2881,8 +2912,8 @@
         "Nicely handled. Onward."
       ],
       "ability": [
-        "Give us a little space.",
-        "Do step back."
+        "Stay close. I will cover you.",
+        "You will not get through."
       ],
       "attack": [
         "Yield!",
@@ -2919,22 +2950,23 @@
         "Let us keep moving."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "obiwan",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "maul": {
     "voice": "am_fenrir",
@@ -3003,22 +3035,23 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "maul",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "dooku": {
     "voice": "bm_lewis",
@@ -3087,22 +3120,23 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "dooku",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "ventress": {
     "voice": "af_nicole",
@@ -3171,22 +3205,23 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "ventress",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "plagueis": {
     "voice": "bm_lewis",
@@ -3255,22 +3290,23 @@
         "Let them wonder what comes next."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "plagueis",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "padme": {
     "voice": "af_heart",
@@ -3339,22 +3375,23 @@
         "Watch the far side."
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ]
     },
     "name": "padme",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "warm"
+    "direction": "warm",
+    "exertion": "vocal-v1"
   },
   "enemy-clone": {
     "name": "Clone trooper",
@@ -3417,8 +3454,8 @@
         "[Distant answering call]"
       ],
       "death": [
-        "Argh!",
-        "Ugh!",
+        "[sharp gasp]",
+        "[pain grunt]",
         "I am hit!",
         "Man down!",
         "Need a medic!",
@@ -3428,7 +3465,8 @@
         "Tell the squad!",
         "Ah!"
       ]
-    }
+    },
+    "exertion": "vocal-v1"
   },
   "enemy-droid": {
     "name": "Battle droid",
@@ -3647,8 +3685,8 @@
     "mode": "radio",
     "lines": {
       "death": [
-        "Argh!",
-        "Ugh!",
+        "[sharp gasp]",
+        "[pain grunt]",
         "Armour breached!",
         "I am hit!",
         "Going down!",
@@ -3672,7 +3710,8 @@
         "[Alert call from cover]",
         "[Distant answering call]"
       ]
-    }
+    },
+    "exertion": "vocal-v1"
   },
   "enemy-raider": {
     "name": "Raider",
@@ -3681,8 +3720,8 @@
     "mode": "speech",
     "lines": {
       "death": [
-        "Argh!",
-        "Ugh!",
+        "[sharp gasp]",
+        "[pain grunt]",
         "I am hit!",
         "Too much!",
         "Help me!",
@@ -3706,7 +3745,8 @@
         "Watch the far approach.",
         "Movement behind that cover."
       ]
-    }
+    },
+    "exertion": "vocal-v1"
   },
   "enemy-creature": {
     "name": "Hostile creature",
@@ -4402,16 +4442,16 @@
         "Take this!"
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "Target down.",
@@ -4443,7 +4483,8 @@
         "A moving target still leaves an opening."
       ]
     },
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "commandos": {
     "voice": "am_onyx",
@@ -4486,16 +4527,16 @@
         "Take this!"
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "Target down.",
@@ -4527,7 +4568,8 @@
         "We were trained for worse than this."
       ]
     },
-    "direction": "command"
+    "direction": "command",
+    "exertion": "vocal-v1"
   },
   "durge": {
     "voice": "am_fenrir",
@@ -4570,16 +4612,16 @@
         "Take this!"
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "Target down.",
@@ -4611,7 +4653,8 @@
         "There is always another contract."
       ]
     },
-    "direction": "menacing"
+    "direction": "menacing",
+    "exertion": "vocal-v1"
   },
   "bokatan": {
     "voice": "af_nicole",
@@ -4654,16 +4697,16 @@
         "Take this!"
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "Target down.",
@@ -4695,7 +4738,8 @@
         "Make every landing count."
       ]
     },
-    "direction": "command"
+    "direction": "command",
+    "exertion": "vocal-v1"
   },
   "fives": {
     "voice": "am_eric",
@@ -4735,16 +4779,16 @@
         "Stay back!"
       ],
       "hurt": [
-        "Ah!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Ngh!",
-        "Argh!",
-        "Uh!",
-        "Hmph!",
-        "Gah!",
-        "Huh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "Clear.",
@@ -4779,7 +4823,8 @@
     "name": "fives",
     "mode": "speech",
     "shortHurt": 1,
-    "direction": "brisk"
+    "direction": "brisk",
+    "exertion": "vocal-v1"
   },
   "hunter": {
     "voice": "am_onyx",
@@ -4820,16 +4865,16 @@
         "Move!"
       ],
       "hurt": [
-        "Uh!",
-        "Ah!",
-        "Gah!",
-        "Hng!",
-        "Ugh!",
-        "Argh!",
-        "Oof!",
-        "Ngh!",
-        "Hah!",
-        "Ow!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "Trail clear.",
@@ -4862,7 +4907,8 @@
       ]
     },
     "shortHurt": true,
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "barriss": {
     "voice": "bf_isabella",
@@ -4904,16 +4950,16 @@
         "Enough!"
       ],
       "hurt": [
-        "Ah!",
-        "Uh!",
-        "Ngh!",
-        "Gah!",
-        "Hng!",
-        "Ow!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Argh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "The path is safer.",
@@ -4945,7 +4991,8 @@
         "We must make room for the next stretcher."
       ]
     },
-    "direction": "measured"
+    "direction": "measured",
+    "exertion": "vocal-v1"
   },
   "tech": {
     "voice": "bm_george",
@@ -4987,16 +5034,16 @@
         "Hostile ahead!"
       ],
       "hurt": [
-        "Ah!",
-        "Uh!",
-        "Ngh!",
-        "Gah!",
-        "Hng!",
-        "Ow!",
-        "Ugh!",
-        "Hah!",
-        "Oof!",
-        "Argh!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "One less interruption.",
@@ -5028,7 +5075,8 @@
         "We should preserve the diagnostic records for the next crew."
       ]
     },
-    "direction": "dry"
+    "direction": "dry",
+    "exertion": "vocal-v1"
   },
   "wrecker": {
     "voice": "am_onyx",
@@ -5072,16 +5120,16 @@
         "Stay back!"
       ],
       "hurt": [
-        "Oof!",
-        "Ugh!",
-        "Ah!",
-        "Huh!",
-        "Ow!",
-        "Ngh!",
-        "Agh!",
-        "Urgh!",
-        "Hah!",
-        "Hrr!"
+        "[sharp gasp]",
+        "[pain grunt]",
+        "[strained exhale]",
+        "[short gasp]",
+        "[low grunt]",
+        "[pained cry]",
+        "[sharp exhale]",
+        "[strained grunt]",
+        "[breathy gasp]",
+        "[short pain cry]"
       ],
       "kill": [
         "That did it.",
@@ -5112,6 +5160,7 @@
         "There ought to be a manual release around here.",
         "We get them home. That is the important part."
       ]
-    }
+    },
+    "exertion": "vocal-v1"
   }
 }

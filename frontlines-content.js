@@ -1,3 +1,4 @@
+import { arenaWorlds } from './arena-content.js';
 import { frontlineWorlds, frontlineById } from './frontline-content.js';
 import { huntWorlds, huntById } from './hunt-content.js';
 import { cloneWarsWorlds } from './clone-wars-roster.js';
@@ -330,7 +331,7 @@ planets.push(
   }
 );
 const reinforcements = {
-  geonosis: ['geonosian', 'commander'],
+  geonosis: ['geonosian', 'commander', 'scatter-droid'],
   felucia: ['crab', 'repair'],
   christophsis: ['sniper-droideka', 'repair'],
   umbara: ['assassin'],
@@ -349,6 +350,8 @@ const reinforcements = {
 for (const planet of planets)
   planet.foes = [...new Set([...(reinforcements[planet.id] || []), ...planet.foes])];
 export const currentPlanet =
+  (new URLSearchParams(location.search).get('arena') === '1' &&
+    arenaWorlds.find((p) => p.id === new URLSearchParams(location.search).get('planet'))) ||
   planets.find(
     (p) =>
       p.id ===
@@ -358,7 +361,8 @@ export const currentPlanet =
         (new URLSearchParams(location.search).get('planet') === 'rishi'
           ? 'rodia'
           : new URLSearchParams(location.search).get('planet')))
-  ) || planets.find((p) => p.id === 'geonosis');
+  ) ||
+  planets.find((p) => p.id === 'geonosis');
 export function operation(planet, hero) {
   const mode =
     planet.id === 'kamino' && hero === 'rex'

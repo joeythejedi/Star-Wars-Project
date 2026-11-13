@@ -574,10 +574,13 @@ function hurt(s, amount, parryable = false, contact = false) {
   if (s.player.invulnerable > 0 || s.player.dodge > 0 || s.transition || s.status !== 'playing')
     return;
   const p = s.player;
+  const soresu =
+    currentHero(s) === 'obiwan' &&
+    s.heroAbility?.kind === 'soresu' &&
+    s.heroAbility.remaining > 0 &&
+    !s.holdingF;
   if (
-    parryable &&
-    p.guarding &&
-    p.guardAge <= s.difficulty.parry &&
+    (soresu || (parryable && p.guarding && p.guardAge <= s.difficulty.parry)) &&
     canSaberGuard(currentHero(s), s.player.blasterMode)
   ) {
     s.player.invulnerable = 0.7;

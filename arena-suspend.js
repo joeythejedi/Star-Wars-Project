@@ -22,7 +22,7 @@ export function validateArenaSuspension(value) {
   )
     return null;
   const cleared = Math.floor(number(value.cleared, 100000));
-  if (cleared < 1 || (value.expedition && cleared >= 6)) return null;
+  if (cleared < 1) return null;
   const stacks = {};
   for (const perk of arenaPerks) {
     const count = Math.floor(
@@ -43,7 +43,7 @@ export function validateArenaSuspension(value) {
     version: 1,
     id: value.id,
     config,
-    expedition: !!value.expedition,
+    expedition: false,
     cleared,
     stacks,
     offered: [...new Set(Array.isArray(value.offered) ? value.offered : [])]
@@ -95,7 +95,6 @@ export function arenaResumeURL(saved, auto = false) {
       planet: saved.config.map,
       combatDifficulty: saved.config.difficulty,
       modifier: saved.config.modifier,
-      ...(saved.expedition ? { expedition: '1' } : {}),
     })
   );
 }

@@ -1,3 +1,4 @@
+import { poseSaber } from './saber-combat.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { buildSurvivalArenaWorld, animateSurvivalArenaWorld } from './survival-arena-world.js';
 import { createActor, animateActor } from './geonosis-actors.js';
@@ -7,7 +8,7 @@ import { characterAbilityGesture } from './character-presentation.js';
 import { poseCharacterDefeat } from './character-defeat-motion.js';
 import { poseCharacterDance, clearCharacterDance } from './character-dances.js';
 import { releaseCharacterArtIn } from './character-assets.js';
-import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
+import { createOnlineArenaLayout as createSurvivalArenaLayout } from './online-arena-layouts.js';
 import {
   onlineSolids,
   onlineProfile,
@@ -48,7 +49,7 @@ export function createOnlineWorld(canvas, map) {
   Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 140 });
   scene.add(sun);
   mesh(new THREE.PlaneGeometry(300, 300), material(ground), scene).rotation.x = -Math.PI / 2;
-  buildSurvivalArenaWorld(scene, { id: map, ground, sky });
+  buildSurvivalArenaWorld(scene, { id: map, ground, sky }, { legacy: true });
   const solids = onlineSolids(map),
     layout = createSurvivalArenaLayout(map);
   for (const s of solids) {
@@ -381,7 +382,7 @@ export function createOnlineWorld(canvas, map) {
             renderTime,
             Math.min(1, moved * 8),
             attack,
-            u.guard,
+            u.guard || u.soresu > 0,
             u.reload > 0 ? 1 - u.reload / 2 : -1
           );
           if (u.dead || u.down) poseCharacterDefeat(a, paused ? 0 : dt, u.down);
@@ -403,6 +404,7 @@ export function createOnlineWorld(canvas, map) {
               poseCharacterDance(a, u.hero, 'victory', Math.min(3.5, endTime));
             else clearCharacterDance(a);
           }
+          poseSaber(a, 0, null, !!u.guard || u.soresu > 0);
           updateCharacterSkin(a);
         }
         const div = labelFor(u.id);

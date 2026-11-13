@@ -169,7 +169,7 @@ export function createHeroAbilityVisuals(scene) {
       if (
         visual.targetVisible === false ||
         visual.projectileOwned ||
-        (visual.hero === 'tambor' && visual.protection === false)
+        (['tambor', 'obiwan'].includes(visual.hero) && visual.protection === false)
       ) {
         root.visible = false;
         return;
@@ -320,7 +320,7 @@ export function createHeroAbilityVisuals(scene) {
         ty = (target.y || 1) - (visual.origin.y || 0),
         tz = target.z - visual.origin.z;
       const storm = ['storm', 'ion', 'snare'].includes(kind) && !directed,
-        shield = ['shield', 'heal'].includes(kind),
+        shield = ['shield', 'heal', 'soresu'].includes(kind),
         projectile = ['rocket', 'grenade', 'hat', 'saber', 'shot'].includes(kind);
       const healingPaused = ['heal', 'regrow'].includes(kind) && visual.healing === false;
       recoveryMaterial.opacity = 0.9 * fade;

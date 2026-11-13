@@ -206,7 +206,11 @@ try {
       [b, 'Teammate', 'barriss'],
     ]) {
       await page.set('#player-name', name);
-      await page.set('#entry-hero', hero);
+      assert(
+        await page.evaluate(
+          `!document.getElementById('entry-hero')&&!document.getElementById('server-url')`
+        )
+      );
       await page.evaluate(
         `localStorage.setItem('online-review-sentinel','campaign unchanged');for(const k of ['outer-rim-fleet-v1','outer-rim-campaign-v2','outer-rim-3d-checkpoint-v2','outer-rim-kaiju-clash-v1'])localStorage.setItem(k,JSON.stringify({sentinel:'unchanged'}));true`
       );
@@ -219,9 +223,18 @@ try {
     await until(() => a.evaluate(`onlineReview.room?.code`));
     const code = await a.evaluate('onlineReview.room.code');
     const room = server.online.rooms.get(code);
+    assert(await a.evaluate(`document.getElementById('lobby-setup').hidden`));
     await b.set('#join-code', code);
     await b.click('#join-room');
     await until(() => b.evaluate('onlineReview.room?.players.length===2'));
+    await until(() => a.evaluate(`!document.getElementById('lobby-setup').hidden`));
+    await a.set('#lobby-hero', 'cody');
+    await b.set('#lobby-hero', 'barriss');
+    await until(() =>
+      a.evaluate(
+        `onlineReview.room.players.some(p=>p.hero==='cody')&&onlineReview.room.players.some(p=>p.hero==='barriss')`
+      )
+    );
     await a.click('#ready');
     await b.click('#ready');
     await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));

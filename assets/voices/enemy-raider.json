@@ -1,121 +1,125 @@
 {
-  "signature": "97ddc88ea9f7d9cd3397164d18772331976e64e212080ac507f9855b37a66fba",
+  "signature": "c78cc526f1ba14bf10cebb6b79bcbb366a6e21460a08ad36fc941d832506fcb5",
   "speaker": "enemy-raider",
-  "duration": 33.21008,
+  "duration": 32.39158,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.85713,
-        "text": "Argh!"
+        "duration": 0.35746,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 1.07713,
-        "duration": 0.80392,
-        "text": "Ugh!"
+        "start": 0.57746,
+        "duration": 0.48508,
+        "text": "[pain grunt]"
       },
       {
-        "start": 2.10104,
+        "start": 1.28254,
         "duration": 1.22904,
         "text": "I am hit!"
       },
       {
-        "start": 3.55008,
+        "start": 2.73158,
         "duration": 1.06883,
         "text": "Too much!"
       },
       {
-        "start": 4.83892,
+        "start": 4.02042,
         "duration": 1.09008,
         "text": "Help me!"
       },
       {
-        "start": 6.149,
+        "start": 5.3305,
         "duration": 1.256,
         "text": "Going down!"
       },
       {
-        "start": 7.625,
+        "start": 6.8065,
         "duration": 1.34542,
         "text": "Cannot move!"
       },
       {
-        "start": 9.19042,
+        "start": 8.37192,
         "duration": 0.97804,
         "text": "Get back!"
       },
       {
-        "start": 10.38846,
+        "start": 9.56996,
         "duration": 1.28654,
         "text": "Not like this!"
       },
       {
-        "start": 11.895,
+        "start": 11.0765,
         "duration": 0.75075,
         "text": "Ah!"
       }
     ],
     "combat": [
       {
-        "start": 12.86575,
+        "start": 12.04725,
         "duration": 1.10217,
         "text": "Get them!"
       },
       {
-        "start": 14.18792,
+        "start": 13.36942,
         "duration": 1.13975,
         "text": "Over there!"
       },
       {
-        "start": 15.54767,
+        "start": 14.72917,
         "duration": 1.84754,
         "text": "Do not let them escape!"
       },
       {
-        "start": 17.61521,
+        "start": 16.79671,
         "duration": 1.27446,
         "text": "Take the shot!"
       },
       {
-        "start": 19.10967,
+        "start": 18.29117,
         "duration": 1.49504,
         "text": "Watch the doorway!"
       },
       {
-        "start": 20.82471,
+        "start": 20.00621,
         "duration": 1.16096,
         "text": "Cut them off!"
       },
       {
-        "start": 22.20567,
+        "start": 21.38717,
         "duration": 1.67946,
         "text": "Move around the side!"
       },
       {
-        "start": 24.10513,
+        "start": 23.28663,
         "duration": 1.25175,
         "text": "Keep firing!"
       },
       {
-        "start": 25.57688,
+        "start": 24.75838,
         "duration": 1.27733,
         "text": "Hold them here!"
       },
       {
-        "start": 27.07421,
+        "start": 26.25571,
         "duration": 1.64329,
         "text": "They are getting close!"
       },
       {
-        "start": 28.9375,
+        "start": 28.119,
         "duration": 1.85954,
         "text": "Watch the far approach."
       },
       {
-        "start": 31.01704,
+        "start": 30.19854,
         "duration": 1.97304,
         "text": "Movement behind that cover."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   }
 }

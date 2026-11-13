@@ -45,7 +45,7 @@ test('confirmed simulator launch URLs opt into direct play without changing sele
   assert.equal(a.get('autodeploy'), '1');
   assert.equal(a.get('resumeArena'), 'saved-arena');
   assert.equal(a.get('planet'), 'mandalore');
-  assert.equal(a.get('expedition'), '1');
+  assert.equal(a.has('expedition'), false);
 });
 test('ordinary direct links retain their inspectable briefing unless launch was confirmed', () => {
   assert.equal(

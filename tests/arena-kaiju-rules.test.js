@@ -67,3 +67,17 @@ test('Arena species have distinct health, while Clash armour gates and instant A
   assert.equal(hitKaijuTarget(clash, 'weak', 100), false);
   assert.equal(clash.phaseHp, hp);
 });
+
+test('Arena body hits work from inside the model without changing visual material culling', () => {
+  const root = new THREE.Group(),
+    material = new THREE.MeshBasicMaterial({ side: THREE.FrontSide }),
+    body = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10), material);
+  root.add(body);
+  root.updateMatrixWorld(true);
+  const ray = new THREE.Ray(new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0));
+  const hit = actorIntersection(ray, { root, arenaGiant: {} });
+  assert(hit && Math.abs(hit.x - 5) < 1e-8);
+  assert.equal(material.side, THREE.FrontSide);
+  assert.equal(actorIntersection(ray, { root, arenaGiant: {} }, 1), null);
+  assert.equal(material.side, THREE.FrontSide);
+});

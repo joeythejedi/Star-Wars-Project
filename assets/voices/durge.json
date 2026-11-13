@@ -1,7 +1,7 @@
 {
-  "signature": "97169abf001520810d6d8ddcf4ef5c096e66bc2481e0daa8c7abfdb74de9e155",
+  "signature": "8ec008b40ec39b31dad07301ff1975f5553579e9274f2fa54be0da5eb36f757e",
   "speaker": "durge",
-  "duration": 92.60454,
+  "duration": 91.31029,
   "cues": {
     "arrival": [
       {
@@ -107,184 +107,188 @@
     "hurt": [
       {
         "start": 30.571,
-        "duration": 0.52063,
-        "text": "Ah!"
+        "duration": 0.3415,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 31.31162,
-        "duration": 0.48712,
-        "text": "Ugh!"
+        "start": 31.1325,
+        "duration": 0.46342,
+        "text": "[pain grunt]"
       },
       {
-        "start": 32.01875,
-        "duration": 0.51375,
-        "text": "Hah!"
+        "start": 31.81592,
+        "duration": 0.37817,
+        "text": "[strained exhale]"
       },
       {
-        "start": 32.7525,
-        "duration": 0.53087,
-        "text": "Oof!"
+        "start": 32.41408,
+        "duration": 0.29271,
+        "text": "[short gasp]"
       },
       {
-        "start": 33.50337,
-        "duration": 0.84192,
-        "text": "Ngh!"
+        "start": 32.92679,
+        "duration": 0.58096,
+        "text": "[low grunt]"
       },
       {
-        "start": 34.56529,
-        "duration": 0.63154,
-        "text": "Argh!"
+        "start": 33.72775,
+        "duration": 0.658,
+        "text": "[pained cry]"
       },
       {
-        "start": 35.41683,
-        "duration": 0.45863,
-        "text": "Uh!"
+        "start": 34.60575,
+        "duration": 0.36588,
+        "text": "[sharp exhale]"
       },
       {
-        "start": 36.09546,
-        "duration": 0.95,
-        "text": "Hmph!"
+        "start": 35.19163,
+        "duration": 0.52442,
+        "text": "[strained grunt]"
       },
       {
-        "start": 37.26546,
-        "duration": 0.52075,
-        "text": "Gah!"
+        "start": 35.93604,
+        "duration": 0.40946,
+        "text": "[breathy gasp]"
       },
       {
-        "start": 38.00621,
-        "duration": 0.48746,
-        "text": "Huh!"
+        "start": 36.5655,
+        "duration": 0.63392,
+        "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 38.71367,
+        "start": 37.41942,
         "duration": 1.27412,
         "text": "Target down."
       },
       {
-        "start": 40.20779,
+        "start": 38.91354,
         "duration": 1.10867,
         "text": "One less."
       },
       {
-        "start": 41.53646,
+        "start": 40.24221,
         "duration": 0.92012,
         "text": "Clear."
       },
       {
-        "start": 42.67658,
+        "start": 41.38233,
         "duration": 1.13088,
         "text": "Got you."
       },
       {
-        "start": 44.02746,
+        "start": 42.73321,
         "duration": 1.31842,
         "text": "That is settled."
       },
       {
-        "start": 45.56587,
+        "start": 44.27163,
         "duration": 1.29592,
         "text": "Keep moving."
       },
       {
-        "start": 47.08179,
+        "start": 45.78754,
         "duration": 1.21083,
         "text": "Stay down."
       },
       {
-        "start": 48.51262,
+        "start": 47.21838,
         "duration": 1.37621,
         "text": "Next target."
       },
       {
-        "start": 50.10883,
+        "start": 48.81458,
         "duration": 1.3725,
         "text": "Threat removed."
       },
       {
-        "start": 51.70133,
+        "start": 50.40708,
         "duration": 1.193,
         "text": "Area clear."
       }
     ],
     "mission": [
       {
-        "start": 53.11433,
+        "start": 51.82008,
         "duration": 2.27925,
         "text": "Your weapons will not be enough."
       },
       {
-        "start": 55.61358,
+        "start": 54.31933,
         "duration": 1.92129,
         "text": "I have survived worse."
       },
       {
-        "start": 57.75487,
+        "start": 56.46063,
         "duration": 2.17183,
         "text": "A little damage means nothing."
       },
       {
-        "start": 60.14671,
+        "start": 58.85246,
         "duration": 2.17404,
         "text": "I will collect what I am owed."
       },
       {
-        "start": 62.54075,
+        "start": 61.2465,
         "duration": 1.92904,
         "text": "You cannot outlast me."
       },
       {
-        "start": 64.68979,
+        "start": 63.39554,
         "duration": 2.47417,
         "text": "They never learn to check the remains."
       },
       {
-        "start": 67.38396,
+        "start": 66.08971,
         "duration": 3.14113,
         "text": "This armour has outlived entire armies."
       },
       {
-        "start": 70.74508,
+        "start": 69.45083,
         "duration": 2.81817,
         "text": "The wound will close before they reload."
       },
       {
-        "start": 73.78325,
+        "start": 72.489,
         "duration": 3.54779,
         "text": "A bounty is a bounty, whatever side pays."
       },
       {
-        "start": 77.55104,
+        "start": 76.25679,
         "duration": 2.19925,
         "text": "Let them waste their ammunition."
       },
       {
-        "start": 79.97029,
+        "start": 78.67604,
         "duration": 2.56079,
         "text": "My body has more ways to fight."
       },
       {
-        "start": 82.75108,
+        "start": 81.45683,
         "duration": 2.25008,
         "text": "Their barricades will not last."
       },
       {
-        "start": 85.22117,
+        "start": 83.92692,
         "duration": 2.07392,
         "text": "Pain does not mean defeat."
       },
       {
-        "start": 87.51508,
+        "start": 86.22083,
         "duration": 2.17742,
         "text": "I have centuries of patience."
       },
       {
-        "start": 89.9125,
+        "start": 88.61825,
         "duration": 2.47204,
         "text": "There is always another contract."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   },
   "direction": {
     "style": "menacing",

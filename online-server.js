@@ -299,6 +299,10 @@ export function attachOnlineServer(
           return;
         }
         if (room.sim) return;
+        if (['config', 'hero', 'ready'].includes(m.type) && !room.seats.every((p) => p?.ws)) {
+          failure(ws, 'Wait for both players to join before choosing heroes, mode or Ready.');
+          return;
+        }
         if (m.type === 'config' && room.host === seat.id) {
           room.config = onlineConfig(m.config);
           for (const p of room.seats.filter(Boolean)) p.ready = false;

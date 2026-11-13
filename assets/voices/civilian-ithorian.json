@@ -1,49 +1,49 @@
 {
-  "signature": "fa5c35edb539ddf07094f200def8d7d7c8b6e5c8c1997bc6f5fcc0e4b37ab0d6",
+  "signature": "8d59898e35c9044e758e3603f5445a016782bcd4cc04f5d63de1456947784ae1",
   "speaker": "civilian-ithorian",
-  "duration": 13.26838,
+  "duration": 12.61079,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.26175,
+        "duration": 1.11158,
         "text": "[Ithorian: startled cry.]"
       },
       {
-        "start": 1.48175,
-        "duration": 1.13721,
+        "start": 1.33158,
+        "duration": 1.18,
         "text": "[Ithorian: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 2.83896,
-        "duration": 1.55729,
+        "start": 2.73158,
+        "duration": 1.40858,
         "text": "[Ithorian: quiet contact call.]"
       },
       {
-        "start": 4.61625,
-        "duration": 1.45287,
+        "start": 4.36017,
+        "duration": 1.41946,
         "text": "[Ithorian: answering call.]"
       },
       {
-        "start": 6.28913,
-        "duration": 1.62929,
+        "start": 5.99962,
+        "duration": 1.59071,
         "text": "[Ithorian: low murmur.]"
       },
       {
-        "start": 8.13842,
-        "duration": 1.44067,
+        "start": 7.81033,
+        "duration": 1.27988,
         "text": "[Ithorian: distant call.]"
       },
       {
-        "start": 9.79908,
-        "duration": 1.53388,
+        "start": 9.31021,
+        "duration": 1.588,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 11.55296,
-        "duration": 1.49542,
+        "start": 11.11821,
+        "duration": 1.27258,
         "text": "[Distant answering call]"
       }
     ]

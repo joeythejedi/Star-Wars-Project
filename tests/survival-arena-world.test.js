@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../frontlines-primitives.js';
 import { arenaMaps } from '../survival-arena-rules.js';
+import { arenaWorlds, arenaContains } from '../arena-content.js';
 import { createSurvivalArenaLayout } from '../survival-arena-layouts.js';
 import { buildSurvivalArenaWorld, animateSurvivalArenaWorld } from '../survival-arena-world.js';
 
 globalThis.location = { search: '' };
 const { planets } = await import('../frontlines-content.js');
-test('eight Arena layouts have connected supported spawn, arrival lanes and flanking cover, without blocking the giant core', () => {
+test('all Arena layouts have connected supported spawn, arrival lanes and flanking cover, without blocking the giant core', () => {
   const signatures = new Set();
   for (const [id] of arenaMaps) {
     const map = createSurvivalArenaLayout(id);
@@ -44,12 +45,12 @@ test('eight Arena layouts have connected supported spawn, arrival lanes and flan
       );
     for (const b of blocks) assert(Math.hypot(b.x, b.z + 5) > 14, id + ' centre obstructed');
   }
-  assert.equal(signatures.size, 8);
+  assert.equal(signatures.size, arenaMaps.length);
 });
-test('all eight stadium backdrops build finite independent architecture and preserve distant moving fans through batching', () => {
+test('all stadium backdrops build finite independent architecture and preserve distant moving fans through batching', () => {
   for (const [id] of arenaMaps) {
     const scene = new THREE.Scene(),
-      planet = planets.find((p) => p.id === id);
+      planet = [...planets, ...arenaWorlds].find((p) => p.id === id);
     assert(planet, id);
     assert(buildSurvivalArenaWorld(scene, planet));
     animateSurvivalArenaWorld(scene, 1);

@@ -1,3 +1,4 @@
+import { withinSaberGuard } from './hero-guard.js';
 import {
   onlineProfile,
   onlineSupportPoints,
@@ -15,7 +16,7 @@ import {
   cleanOnlineInput,
 } from './online-rules.js';
 import { arenaWave } from './survival-arena-rules.js';
-import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
+import { createOnlineArenaLayout as createSurvivalArenaLayout } from './online-arena-layouts.js';
 import { createOnlineNavigation } from './online-navigation.js';
 const emptyInput = () => ({
   seq: -1,
@@ -95,6 +96,7 @@ function newVitals(hero, i) {
     attack: 0,
     cooldown: 0,
     abilityFx: 0,
+    soresu: 0,
     dodge: 0,
     dodgeCooldown: 0,
     guard: false,
@@ -163,8 +165,16 @@ function validTargets(s, p, range, cone = 0.35) {
     })
     .sort((a, b) => distance(p, a) - distance(p, b));
 }
-export function hurtOnline(s, t, damage, source, unguardable = false) {
+export function hurtOnline(s, t, damage, source, unguardable = false, projectile = false) {
   if (!alive(t) || s.stage !== 'combat' || t.dodge > 0) return false;
+  if (
+    (t.soresu > 0 && !t.input?.revive) ||
+    (projectile && t.guard && !unguardable && withinSaberGuard(t.yaw, t, source))
+  ) {
+    t.energy = Math.max(0, t.energy - (t.soresu > 0 ? 0 : 10));
+    emit(s, 'block', t);
+    return false;
+  }
   if (t.guard && !unguardable) {
     const d = distance(t, source),
       f = forward(t);
@@ -282,7 +292,9 @@ function power(s, p) {
     target = selected[0],
     f = forward(p);
   if (['pull', 'choke', 'ricochet', 'lightning'].includes(a.type) && !target) return;
-  if (a.type === 'heal') {
+  if (a.type === 'soresu') {
+    p.soresu = 6;
+  } else if (a.type === 'heal') {
     const candidates = s.players
       .filter(
         (t) => alive(t) && distance(p, t) < 10 && clearOnline(p, t, s.solids) && t.hp < t.maxHp
@@ -373,7 +385,7 @@ function power(s, p) {
   }
   p.energy -= a.cost;
   p.cooldown = a.cooldown;
-  p.abilityFx = 1;
+  p.abilityFx = a.type === 'soresu' ? 6 : 1;
   emit(s, 'ability', p, {
     hero: p.hero,
     color: profile.color,
@@ -388,6 +400,7 @@ function updatePlayer(s, p, dt) {
   p.support = Math.max(0, p.support - dt);
   p.cooldown = Math.max(0, p.cooldown - dt);
   p.abilityFx = Math.max(0, p.abilityFx - dt);
+  p.soresu = Math.max(0, (p.soresu || 0) - dt);
   p.stun = Math.max(0, p.stun - dt);
   p.choked = Math.max(0, p.choked - dt);
   p.dodge = Math.max(0, p.dodge - dt);
@@ -414,7 +427,7 @@ function updatePlayer(s, p, dt) {
     return;
   }
   p.aiming = !profile.saber && input.guard;
-  p.guard = profile.saber && input.guard && !input.revive && p.energy > 0 && p.stun <= 0;
+  p.guard = profile.saber && input.guard && !input.revive && p.stun <= 0;
   p.energy = Math.min(100, p.energy + dt * (p.guard ? 2 : 8 + (p.perks.energy || 0) * 1.5));
   if (p.hero === 'bossk' && s.time - p.lastHurt >= 10) p.hp = Math.min(p.maxHp, p.hp + 0.75 * dt);
   if (p.reload > 0) {
@@ -640,7 +653,18 @@ function updateBolts(s, dt) {
     b.life -= dt;
     if (hit) {
       b.life = 0;
-      if (typeof hit === 'object') hurtOnline(s, hit, b.damage, owner || a);
+      if (typeof hit === 'object') {
+        const automatic = hit.soresu > 0 && !hit.input?.revive;
+        const blocked = automatic || (hit.guard && withinSaberGuard(hit.yaw, hit, owner || a));
+        hurtOnline(s, hit, b.damage, owner || a, false, true);
+        if (blocked && owner && onlineProfile(hit.hero).saber)
+          shoot(s, hit, {
+            damage: b.damage,
+            speed: 72,
+            color: onlineProfile(hit.hero).color,
+            target: automatic ? owner : null,
+          });
+      }
       if (b.kind === 'rocket' && owner) blast(s, owner, b.x, b.z, 4, b.damage * 0.45);
       else emit(s, 'impact', b, { color: b.color });
     }

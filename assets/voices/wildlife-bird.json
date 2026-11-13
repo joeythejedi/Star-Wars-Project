@@ -1,54 +1,54 @@
 {
-  "signature": "cb27e3c453d928d3b0817a54c84e755c73fd15b8f85f8c03cb9fe44c89c3be77",
+  "signature": "722b8870fd7e9b7695f9a7944c38b932798355a3bc95a711278df21ffaf4d064",
   "speaker": "wildlife-bird",
-  "duration": 9.92892,
+  "duration": 9.63588,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.01725,
+        "duration": 0.82275,
         "text": "[Alarm call.]"
       },
       {
-        "start": 1.23725,
-        "duration": 1.10892,
+        "start": 1.04275,
+        "duration": 1.01567,
         "text": "[Sharp warning chirp.]"
       }
     ],
     "combat": [
       {
-        "start": 2.56617,
-        "duration": 0.97404,
+        "start": 2.27842,
+        "duration": 1.16517,
         "text": "[Bird call.]"
       },
       {
-        "start": 3.76021,
-        "duration": 1.14037,
+        "start": 3.66358,
+        "duration": 0.61962,
         "text": "[Warbling call.]"
       },
       {
-        "start": 5.12058,
-        "duration": 0.56458,
+        "start": 4.50321,
+        "duration": 0.55092,
         "text": "[Short chirp.]"
       },
       {
-        "start": 5.90517,
-        "duration": 0.79154,
+        "start": 5.27412,
+        "duration": 0.81679,
         "text": "[Distant trill.]"
       },
       {
-        "start": 6.91671,
-        "duration": 0.66946,
+        "start": 6.31092,
+        "duration": 0.91204,
         "text": "[Two-note call.]"
       },
       {
-        "start": 7.80617,
-        "duration": 0.6145,
+        "start": 7.44296,
+        "duration": 0.55412,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 8.64067,
-        "duration": 1.06825,
+        "start": 8.21708,
+        "duration": 1.19879,
         "text": "[Distant answering call]"
       }
     ]

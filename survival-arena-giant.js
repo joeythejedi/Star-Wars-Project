@@ -22,6 +22,7 @@ export function createArenaGiant(scene, beast, hero, point, api) {
   state.boss.z = point.z;
   const rig = buildKaiju(beast, scene),
     hazards = new THREE.Group();
+  rig.root.position.set(point.x, 0, point.z);
   scene.add(hazards);
   const pool = createKaijuEffectPool(hazards),
     audio = createKaijuAudio(),
@@ -74,9 +75,10 @@ export function createArenaGiant(scene, beast, hero, point, api) {
         const damage = 180 - health.hp;
         if (damage > 0) api.harm(damage, rig.root.position);
         if (state.status === 'lost') state.status = 'playing';
-        if (state.boss.x > 45 || state.boss.x < -45)
+        if (api.constrain) api.constrain(state.boss);
+        else if (state.boss.x > 45 || state.boss.x < -45)
           state.boss.x = THREE.MathUtils.clamp(state.boss.x, -45, 45);
-        state.boss.z = THREE.MathUtils.clamp(state.boss.z, -48, 38);
+        if (!api.constrain) state.boss.z = THREE.MathUtils.clamp(state.boss.z, -48, 38);
       }
       animateKaiju(rig, state, dt);
       sounds.update(state);

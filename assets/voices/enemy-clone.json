@@ -1,7 +1,7 @@
 {
-  "signature": "141ecddab8ff21bcb45470a21827f4ee66e9ff832f348785b91d5f8c3e01e2ce",
+  "signature": "793484ffd2629ead1ef95d57a9dfdec0241799fb380769393328f95b90072f74",
   "speaker": "enemy-clone",
-  "duration": 99.39054,
+  "duration": 98.523,
   "cues": {
     "combat": [
       {
@@ -256,66 +256,70 @@
       },
       {
         "start": 83.62587,
-        "duration": 0.461,
+        "duration": 0.96558,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 84.30688,
-        "duration": 1.20179,
+        "start": 84.81146,
+        "duration": 0.81633,
         "text": "[Distant answering call]"
       }
     ],
     "death": [
       {
-        "start": 85.72867,
-        "duration": 0.92063,
-        "text": "Argh!"
+        "start": 85.84779,
+        "duration": 0.336,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 86.86929,
-        "duration": 0.858,
-        "text": "Ugh!"
+        "start": 86.40379,
+        "duration": 0.45596,
+        "text": "[pain grunt]"
       },
       {
-        "start": 87.94729,
+        "start": 87.07975,
         "duration": 1.19329,
         "text": "I am hit!"
       },
       {
-        "start": 89.36058,
+        "start": 88.49304,
         "duration": 1.17333,
         "text": "Man down!"
       },
       {
-        "start": 90.75392,
+        "start": 89.88638,
         "duration": 1.25729,
         "text": "Need a medic!"
       },
       {
-        "start": 92.23121,
+        "start": 91.36367,
         "duration": 1.408,
         "text": "Armour breached!"
       },
       {
-        "start": 93.85921,
+        "start": 92.99167,
         "duration": 1.23467,
         "text": "Going down!"
       },
       {
-        "start": 95.31387,
+        "start": 94.44633,
         "duration": 1.26867,
         "text": "Cannot hold!"
       },
       {
-        "start": 96.80254,
+        "start": 95.935,
         "duration": 1.30133,
         "text": "Tell the squad!"
       },
       {
-        "start": 98.32388,
+        "start": 97.45633,
         "duration": 0.84667,
         "text": "Ah!"
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   }
 }

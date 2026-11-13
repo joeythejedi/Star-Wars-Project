@@ -21,6 +21,13 @@ export const enemyVariants = {
       },
     ])
   ),
+  'scatter-droid': {
+    base: 'heavy',
+    name: 'B2 scatter sentry',
+    hp: 125,
+    colour: '#8b806c',
+    tip: 'Its three-bolt spread can be blocked or deflected. Close between volleys.',
+  },
   commander: {
     base: 'droid',
     name: 'OOM command droid',
@@ -69,7 +76,7 @@ export const enemyVariants = {
     colour: '#c8b36f',
     speed: 4.4,
     stopRange: 15,
-    tip: 'Winged attackers cross gaps. Yellow sonic fans bypass saber guard: move between the bolts.',
+    tip: 'Winged attackers cross gaps. Green sonic rings can be blocked with a saber, but cannot be reflected.',
   },
   mining: {
     base: 'heavy',
@@ -313,22 +320,50 @@ export function variantAttack(enemy, origin, aim, api) {
   if (storyBosses[enemy.variant]) return bossAttack(enemy, origin, aim, api);
   if (cloneVariants[enemy.variant]) return cloneAttack(enemy, origin, aim, api);
   const id = enemy.variant;
-  if (!['sniper-droideka', 'crab', 'geonosian', 'mining', 'fallen-anakin', 'assassin'].includes(id))
+  if (
+    ![
+      'sniper-droideka',
+      'crab',
+      'geonosian',
+      'scatter-droid',
+      'mining',
+      'fallen-anakin',
+      'assassin',
+    ].includes(id)
+  )
     return false;
   if (id === 'geonosian') {
-    for (const dx of [-0.8, 0, 0.8]) {
-      const point = aim.clone();
-      point.x += dx;
-      const bolt = api.fire(origin, point, false, 10);
+    const bolt = api.fire(origin, aim, false, 10);
+    if (bolt) {
+      bolt.mesh.geometry.dispose();
+      bolt.mesh.geometry = new THREE.TorusGeometry(0.32, 0.06, 6, 20);
+      bolt.mesh.material.color.set('#68ed78');
+      bolt.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), bolt.direction);
+      bolt.speed = 25;
+      bolt.unblockable = false;
+      bolt.deflectable = false;
+    }
+    api.pulse(origin, '#68ed78', 0.7);
+    enemy.cooldown = 2;
+    return true;
+  }
+  if (id === 'scatter-droid') {
+    const direction = aim.clone().sub(origin).normalize();
+    for (const angle of [-0.08, 0, 0.08]) {
+      const target = origin.clone().add(
+        direction
+          .clone()
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), angle)
+          .multiplyScalar(25)
+      );
+      const bolt = api.fire(origin, target, false, 8);
       if (bolt) {
-        bolt.mesh.material.color.set('#d7d58d');
-        bolt.mesh.material.emissive?.set('#b6b862');
-        bolt.speed = 25;
-        bolt.unblockable = true;
+        bolt.speed = 27;
+        bolt.unblockable = false;
+        bolt.deflectable = true;
       }
     }
-    api.pulse(origin, '#d6d58e', 1.3);
-    enemy.cooldown = 2;
+    enemy.cooldown = 2.4;
     return true;
   }
   enemy.castTime =

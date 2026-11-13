@@ -1,3 +1,4 @@
+import { arenaProfile } from './arena-content.js';
 import { readArenaSuspension, arenaResumeURL } from './arena-suspend.js';
 import { arenaModifiers, arenaModifier, arenaRecordKey } from './arena-modifiers.js';
 import { readArenaSetup, arenaSetupKey } from './arena-setup.js';
@@ -11,16 +12,15 @@ import { assertPlayerSession, playerSaves } from './player-saves.js';
 export function renderArenaSetup(parent, side = 'light') {
   parent.innerHTML = `
     <form id="arena-config">
-      <label>Hero<select id="hero"></select></label>
+      <label class="arena-wide">Hero<select id="hero"></select></label>
       <article id="hero-preview"></article>
       <label>Arena<select id="map"></select></label>
       <label>Difficulty<select id="difficulty"></select></label>
+      <p id="arena-map-copy"></p>
       <p id="difficulty-copy"></p>
-      <label>Encounter rules<select id="modifier"></select></label>
+      <label class="arena-wide">Encounter rules<select id="modifier"></select></label>
       <p id="modifier-copy"></p>
       <button class="primary" value="endless">Enter endless Arena →</button>
-      <button id="expedition" value="expedition">Six-wave expedition →</button>
-      <p>Expedition: six planned battles, five rewards and a Gorog finale.</p>
     </form>
     <p id="record"></p>
     <aside>
@@ -77,7 +77,11 @@ export function renderArenaSetup(parent, side = 'light') {
     try {
       records = JSON.parse(localStorage.getItem('outer-rim-arena-records-v1') || '{}');
     } catch {}
-    $('expedition').disabled = $('modifier').value !== 'standard';
+    const map = arenaProfile($('map').value);
+    $('arena-map-copy').textContent =
+      $('map').value === 'random'
+        ? 'A random arena, from compact pits to large coliseums.'
+        : `${map.rx >= 44 ? 'Large' : map.rx <= 38 ? 'Compact' : 'Medium'} · ${map.shape === 'circle' ? 'Circular' : 'Oval'} arena${map.theme === 'hutt' ? ' · Inspired by The Mandalorian & Grogu' : ''}`;
     $('modifier-copy').textContent = arenaModifier($('modifier').value).text;
     const best =
       records[
@@ -107,7 +111,7 @@ export function renderArenaSetup(parent, side = 'light') {
     const pick = (a) => a[Math.floor(Math.random() * a.length)];
     const hero = $('hero').value === 'random' ? pick(Object.keys(heroes)) : $('hero').value,
       map = $('map').value === 'random' ? pick(arenaMaps)[0] : $('map').value;
-    location.href = `geonosis.html?${new URLSearchParams({ arena: '1', autodeploy: '1', hub: side, hero, planet: map, combatDifficulty: $('difficulty').value, modifier: $('modifier').value, ...(e.submitter?.value === 'expedition' ? { expedition: '1' } : {}) })}`;
+    location.href = `geonosis.html?${new URLSearchParams({ arena: '1', autodeploy: '1', hub: side, hero, planet: map, combatDifficulty: $('difficulty').value, modifier: $('modifier').value })}`;
   };
   refresh();
   if (new URLSearchParams(location.search).get('focus') === 'hero') $('hero').focus();
@@ -120,7 +124,7 @@ export function renderArenaSetup(parent, side = 'light') {
         copy = document.createElement('p'),
         resume = document.createElement('button');
       heading.textContent = 'Resume saved run';
-      copy.textContent = `${heroes[saved.config.hero].name} · ${arenaMaps.find(([id]) => id === saved.config.map)[1]} · ${battleDifficulties.find((d) => d.id === saved.config.difficulty)?.name} · ${arenaModifier(saved.config.modifier).name} · ${saved.cleared} waves cleared${saved.expedition ? ' · Expedition' : ''}`;
+      copy.textContent = `${heroes[saved.config.hero].name} · ${arenaMaps.find(([id]) => id === saved.config.map)[1]} · ${battleDifficulties.find((d) => d.id === saved.config.difficulty)?.name} · ${arenaModifier(saved.config.modifier).name} · ${saved.cleared} waves cleared`;
       resume.textContent = 'Resume reward choice →';
       resume.onclick = () => {
         assertPlayerSession();

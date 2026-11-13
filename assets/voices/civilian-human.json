@@ -1,78 +1,78 @@
 {
-  "signature": "68c821aa15f6c3d65db4416b34d29f7feed9881aa31185021a33294f9eb5b649",
+  "signature": "04d9cf2d2ef409db996e22e1b9d0ae516aa99060afbdccff521a7ab331850ed8",
   "speaker": "civilian-human",
-  "duration": 21.37446,
+  "duration": 22.14075,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.70513,
+        "duration": 1.09892,
         "text": "[Gasp.]"
       },
       {
-        "start": 0.92512,
-        "duration": 0.46613,
+        "start": 1.31892,
+        "duration": 0.83862,
         "text": "[Frightened cry.]"
       }
     ],
     "combat": [
       {
-        "start": 1.61125,
+        "start": 2.37754,
         "duration": 1.33733,
         "text": "Keep your head down!"
       },
       {
-        "start": 3.16858,
+        "start": 3.93487,
         "duration": 1.27462,
         "text": "This way, quickly!"
       },
       {
-        "start": 4.66321,
+        "start": 5.4295,
         "duration": 1.37733,
         "text": "We need to get away!"
       },
       {
-        "start": 6.26054,
+        "start": 7.02683,
         "duration": 1.32867,
         "text": "Please be careful!"
       },
       {
-        "start": 7.80921,
+        "start": 8.5755,
         "duration": 1.68863,
         "text": "Stay away from the fighting!"
       },
       {
-        "start": 9.71783,
+        "start": 10.48413,
         "duration": 1.22067,
         "text": "Are you all right?"
       },
       {
-        "start": 11.1585,
+        "start": 11.92479,
         "duration": 1.60329,
         "text": "I hope this ends soon."
       },
       {
-        "start": 12.98179,
+        "start": 13.74808,
         "duration": 1.43133,
         "text": "Do not go out there!"
       },
       {
-        "start": 14.63312,
+        "start": 15.39942,
         "duration": 1.21333,
         "text": "Someone is coming!"
       },
       {
-        "start": 16.06646,
+        "start": 16.83275,
         "duration": 1.48533,
         "text": "We should find shelter."
       },
       {
-        "start": 17.77179,
+        "start": 18.53808,
         "duration": 1.63467,
         "text": "Keep away from the fighting."
       },
       {
-        "start": 19.62646,
+        "start": 20.39275,
         "duration": 1.528,
         "text": "The far path is clear."
       }

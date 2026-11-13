@@ -11,8 +11,9 @@ from scipy.signal import butter, sosfilt
 import alien_performances
 import world_performances
 import voice_direction
+import vocal_performances
 ROOT = Path(__file__).resolve().parents[1]
-BAKE_VERSION = 2
+BAKE_VERSION = 3
 
 _KOKORO = None
 def get_kokoro(model_dir):
@@ -31,6 +32,7 @@ def build(item, model_dir, cache_dir):
     ident, profile = item
     out = ROOT / 'assets/voices'
     spec = {'bakeVersion':BAKE_VERSION,'profile':profile}
+    if profile.get('exertion'): spec['exertionVersion'] = vocal_performances.VERSION
     if profile.get('performance'): spec['alienVersion'] = 2 if profile.get('performance') == 'alien-v2' else alien_performances.VERSION
     if profile.get('direction'): spec['directionVersion'] = voice_direction.VERSION
     if profile.get('performance') == 'world-v1': spec['worldVersion'] = world_performances.VERSION
@@ -59,7 +61,13 @@ def build(item, model_dir, cache_dir):
         for index, text in enumerate(lines):
             mode = profile['mode']
             nonverbal = mode in ('growl','insect','alien','grazer','small','bird') or text.startswith('[')
-            if profile.get('performance') == 'world-v1':
+            vocal=profile.get('exertion')=='vocal-v1' and text.startswith('[') and event in ('hurt','death','attack')
+            if vocal:
+                sample=vocal_performances.render(speech('Ah!',profile['voice']),index,sr,rng,event=='death')
+                pitch=profile['pitch'];sample=np.interp(np.arange(0,len(sample),pitch),np.arange(len(sample)),sample)
+                if mode=='radio' or ident in ('vader','grievous','tambor','trench','plo'):
+                    sample=sosfilt(butter(2,[220,4800],btype='bandpass',fs=sr,output='sos'),sample)
+            elif profile.get('performance') == 'world-v1':
                 sample = world_performances.render(ident,event,index,rng,sr)
             elif profile.get('performance') in ('alien-v1', 'alien-v2'):
                 sample = alien_performances.render(ident,event,index,rng,sr,speech)
@@ -98,9 +106,14 @@ def build(item, model_dir, cache_dir):
                 if len(sample) > sr*.95:
                     sample = np.interp(np.linspace(0,len(sample)-1,int(sr*.95)),np.arange(len(sample)),sample)
             assert np.isfinite(sample).all() and np.max(np.abs(sample))>.001,(ident,event,index)
+            # All banks, including undirected NPC speech, need a centred waveform.
+            sample=sosfilt(butter(1,35,'highpass',fs=sr,output='sos'),sample)
+            sample-=np.mean(sample)
             # Short fades avoid clicks; amplitude normalisation avoids clipping, not huge level jumps.
             fade=min(240,len(sample)//8);sample[:fade]*=np.linspace(0,1,fade);sample[-fade:]*=np.linspace(1,0,fade)
             peak=np.max(np.abs(sample));sample=sample*min(2.5,(voice_direction.phrase_gain(event) if profile.get('direction') else .80)/peak)
+            if vocal:
+                rms=np.sqrt(np.mean(sample**2));sample*=min(1,.12/max(rms,1e-6))
             duration=len(sample)/sr
             cues[event].append({'start':round(cursor/sr,5),'duration':round(duration,5),'text':text})
             parts.extend([sample,np.zeros(int(sr*.22))]);cursor+=len(sample)+int(sr*.22)
@@ -111,6 +124,7 @@ def build(item, model_dir, cache_dir):
         mp3.replace(out/(ident+'.mp3'))
     meta = {'signature':signature,'speaker':ident,'duration':round(cursor/sr,5),'cues':cues}
     if profile.get('performance'): meta['performance'] = {'style':profile['performance'],'version':2 if profile['performance']=='alien-v2' else alien_performances.VERSION}
+    if profile.get('exertion'):meta['exertion']={'style':profile['exertion'],'version':vocal_performances.VERSION}
     if profile.get('direction'): meta['direction'] = {'style':profile['direction'],'version':voice_direction.VERSION}
     meta_path.write_text(json.dumps(meta,ensure_ascii=False,indent=2)+'\n')
     return ident, round(cursor/sr,1)

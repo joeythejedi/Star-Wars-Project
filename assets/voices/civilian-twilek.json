@@ -1,78 +1,78 @@
 {
-  "signature": "85e622f91718247b2f30cda383f62c752bde95d7a1fe2e60d2e50d42dbe38c98",
+  "signature": "9b9a41ade22625878908d6d277ad37e644020081b780c55f106271362b6cbca7",
   "speaker": "civilian-twilek",
-  "duration": 23.45758,
+  "duration": 23.46487,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 1.019,
+        "duration": 0.58646,
         "text": "[Gasp.]"
       },
       {
-        "start": 1.239,
-        "duration": 0.71767,
+        "start": 0.80646,
+        "duration": 1.1575,
         "text": "[Frightened cry.]"
       }
     ],
     "combat": [
       {
-        "start": 2.17667,
+        "start": 2.18396,
         "duration": 1.512,
         "text": "Keep the children inside."
       },
       {
-        "start": 3.90867,
+        "start": 3.91596,
         "duration": 1.39354,
         "text": "We have seen enough fighting."
       },
       {
-        "start": 5.52221,
+        "start": 5.5295,
         "duration": 1.47508,
         "text": "Take the sheltered path."
       },
       {
-        "start": 7.21729,
+        "start": 7.22458,
         "duration": 1.72754,
         "text": "Please leave our homes standing."
       },
       {
-        "start": 9.16483,
+        "start": 9.17212,
         "duration": 1.48871,
         "text": "Stay close to your family."
       },
       {
-        "start": 10.87354,
+        "start": 10.88083,
         "duration": 1.67246,
         "text": "We must look after one another."
       },
       {
-        "start": 12.766,
+        "start": 12.77329,
         "duration": 1.74825,
         "text": "There is shelter around the corner."
       },
       {
-        "start": 14.73425,
+        "start": 14.74154,
         "duration": 1.58121,
         "text": "Keep away from the soldiers."
       },
       {
-        "start": 16.53546,
+        "start": 16.54275,
         "duration": 1.48742,
         "text": "I hope the others are safe."
       },
       {
-        "start": 18.24288,
+        "start": 18.25017,
         "duration": 1.74304,
         "text": "Wait until the shooting stops."
       },
       {
-        "start": 20.20592,
+        "start": 20.21321,
         "duration": 1.45829,
         "text": "Keep away from the fighting."
       },
       {
-        "start": 21.88421,
+        "start": 21.8915,
         "duration": 1.35337,
         "text": "The far path is clear."
       }

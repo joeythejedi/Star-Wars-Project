@@ -132,3 +132,16 @@ test('renewal and focus cannot award resources beyond their remaining duration',
   k.controller.update(10, false, false);
   assert.equal(k.energy, 56);
 });
+
+test('Kit Force Push is forward, cover-aware and moves ordinary troops without throwing giants', () => {
+  const f = fixture();
+  f.enemies[1].arenaGiant = {};
+  assert(f.controller.activate('kit'));
+  assert(f.enemies[0].forceMotion.velocity.z < 0);
+  assert(!f.enemies[1].forceMotion);
+  assert.equal(f.enemies[2].hp, 1000);
+  const covered = fixture();
+  covered.block();
+  covered.controller.activate('kit');
+  assert(covered.enemies.every((e) => e.hp === 1000 && !e.forceMotion));
+});

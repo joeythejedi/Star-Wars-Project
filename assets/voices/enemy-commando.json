@@ -1,7 +1,7 @@
 {
-  "signature": "4b28760bc828096a7ef5cf0b3c4c20eb022847b0f78185a12d0e56bbeffb282a",
+  "signature": "7ca5dcf475d184320149980135abfb4994a5f6b5f484f35d19439d89a9879ea1",
   "speaker": "enemy-commando",
-  "duration": 42.7105,
+  "duration": 42.01275,
   "cues": {
     "death": [
       {
@@ -108,12 +108,12 @@
       },
       {
         "start": 40.13217,
-        "duration": 0.8885,
+        "duration": 0.828,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 41.24067,
-        "duration": 1.24983,
+        "start": 41.18017,
+        "duration": 0.61258,
         "text": "[Distant answering call]"
       }
     ]

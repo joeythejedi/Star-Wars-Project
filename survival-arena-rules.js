@@ -1,13 +1,4 @@
-export const arenaMaps = [
-  ['geonosis', 'Geonosis · Execution grounds'],
-  ['christophsis', 'Christophsis · Crystal streets'],
-  ['ryloth', 'Ryloth · Canyon proving ground'],
-  ['anaxes', 'Anaxes · Foundry yard'],
-  ['mandalore', 'Mandalore · Plaza combat dome'],
-  ['dantooine-outpost', 'Dantooine · Windbreak outpost'],
-  ['geonosis-spire-court', 'Geonosis · Spire court'],
-  ['felucia', 'Felucia · Fungal clearing'],
-];
+export { arenaMaps } from './arena-content.js';
 export const arenaPerks = [
   { id: 'damage', name: 'Focused fire', text: 'Hit a little harder', cap: 12 },
   { id: 'health', name: 'Reinforced vitality', text: 'More health, plus a quick patch-up', cap: 6 },
@@ -220,7 +211,7 @@ export const arenaDoctrines = [
 export function arenaTroopThreat(id) {
   if (['droid', 'security', 'clone-trooper', 'clone-scout'].includes(id)) return 1;
   if (/droideka|spider|magna|crab/.test(id)) return 4;
-  if (/commando|assassin|arc|rocketeer|flame|heavy|stap|mining/.test(id)) return 3;
+  if (/commando|assassin|arc|rocketeer|flame|heavy|stap|mining|scatter/.test(id)) return 3;
   if (/repair|medic|commander|marksman|sniper|geonosian/.test(id)) return 2;
   return 4;
 }

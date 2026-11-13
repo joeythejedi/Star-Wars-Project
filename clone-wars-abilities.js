@@ -58,10 +58,21 @@ export function createCloneWarsAbilities(api) {
       buff = { id, time: 6 };
       api.notice('ATARU FEINT · SIX SECONDS OF AGILE FOOTWORK');
     } else if (id === 'kit') {
-      for (const e of api.enemies())
-        if (e.root.position.distanceTo(origin) <= 7 && visible(e, origin)) hit(e, 65, 1.5);
-      api.pulse(origin, c.color, 7);
-      api.notice('PRESSURE WAVE · COVER BLOCKS THE WAVE');
+      for (const e of forward(13)) {
+        hit(e, 35, 1.25);
+        if (!boss(e) && !e.arenaGiant)
+          e.forceMotion = {
+            velocity: e.root.position
+              .clone()
+              .sub(origin)
+              .setY(0)
+              .normalize()
+              .multiplyScalar(13 / 0.55),
+            remaining: 0.55,
+            allowFall: true,
+          };
+      }
+      api.pulse(origin, c.color, 13);
     } else if (id === 'kiadi') {
       buff = { id, time: 8 };
       api.notice('TWO-FRONT FOCUS · EIGHT SECONDS');

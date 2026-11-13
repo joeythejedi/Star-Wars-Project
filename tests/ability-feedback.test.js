@@ -196,7 +196,7 @@ test('ability families have distinct pooled silhouettes and keep Force pressure 
     ['poggle', 'deployed-field-emitter'],
     ['wolffe', 'tactical-target-brackets'],
     ['saesee', 'premonition-eye'],
-    ['obiwan', 'force-pressure-ribbons'],
+    ['kit', 'force-pressure-ribbons'],
   ];
   for (const [hero, name] of cases) {
     const visual = {

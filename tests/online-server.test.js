@@ -50,6 +50,9 @@ test('real room sockets restrict seats and host commands, hide tokens, ready bot
   a.send(hello('create'));
   const joined = await a.wait('joined'),
     room = f.server.online.rooms.get(joined.code);
+  a.send({ type: 'hero', hero: 'maul' });
+  assert.match((await a.wait('error')).message, /both players/);
+  assert.equal(room.seats[0].hero, 'rex');
   const b = await f.client();
   b.send(hello('join', { code: joined.code }));
   const guest = await b.wait('joined');
@@ -60,7 +63,7 @@ test('real room sockets restrict seats and host commands, hide tokens, ready bot
   b.send({ type: 'start' });
   assert.match((await b.wait('error')).message, /creator/);
   a.send({ type: 'start' });
-  assert.match((await a.wait('error')).message, /ready/);
+  assert.match((await a.wait('error', (m) => /ready/.test(m.message))).message, /ready/);
   b.send({ type: 'config', config: { mode: 'duel' } });
   await delay(20);
   assert.equal(room.config.mode, 'coop');

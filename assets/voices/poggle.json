@@ -1,287 +1,287 @@
 {
-  "signature": "fda2c12f6dd02cc9516db7366b32ea8440b96f13c222ca365f979f0ec3fa8495",
+  "signature": "52b16509b3cf203457eaa0b2825e2cecd9397d121160f862ad2a489fff0c82c2",
   "speaker": "poggle",
-  "duration": 68.57608,
+  "duration": 66.05158,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 0.92454,
+        "duration": 1.01058,
         "text": "[Chitters: The hive advances.]"
       },
       {
-        "start": 1.14454,
-        "duration": 1.03171,
+        "start": 1.23058,
+        "duration": 1.69837,
         "text": "[Clicks: Secure the foundries.]"
       }
     ],
     "win": [
       {
-        "start": 2.39625,
-        "duration": 1.34187,
+        "start": 3.14896,
+        "duration": 0.96592,
         "text": "[Trills: The hive endures.]"
       },
       {
-        "start": 3.95812,
-        "duration": 1.36333,
+        "start": 4.33488,
+        "duration": 1.26208,
         "text": "[Chitters: Our work continues.]"
       }
     ],
     "fail": [
       {
-        "start": 5.54146,
-        "duration": 1.45221,
+        "start": 5.81696,
+        "duration": 1.3,
         "text": "[Hisses: Retreat to the tunnels.]"
       },
       {
-        "start": 7.21367,
-        "duration": 1.02104,
+        "start": 7.33696,
+        "duration": 1.36387,
         "text": "[Clicks: The hive will recover.]"
       }
     ],
     "energy": [
       {
-        "start": 8.45471,
-        "duration": 1.73471,
+        "start": 8.92083,
+        "duration": 1.33821,
         "text": "[Clicks: The beacon needs power.]"
       },
       {
-        "start": 10.40942,
-        "duration": 0.95983,
+        "start": 10.47904,
+        "duration": 1.24383,
         "text": "[Chitters: Not yet.]"
       }
     ],
     "ship": [
       {
-        "start": 11.58925,
-        "duration": 1.07596,
+        "start": 11.94288,
+        "duration": 1.30358,
         "text": "[Trills: Prepare the hive report.]"
       },
       {
-        "start": 12.88521,
-        "duration": 1.64529,
+        "start": 13.46646,
+        "duration": 1.75008,
         "text": "[Clicks: Return to our duties.]"
       }
     ],
     "objective": [
       {
-        "start": 14.7505,
-        "duration": 1.87967,
+        "start": 15.43654,
+        "duration": 1.10225,
         "text": "[Clicks: The passage is secured.]"
       },
       {
-        "start": 16.85017,
-        "duration": 1.21,
+        "start": 16.75879,
+        "duration": 1.16842,
         "text": "[Trills: Another task complete.]"
       }
     ],
     "ability": [
       {
-        "start": 18.28017,
-        "duration": 1.31592,
+        "start": 18.14721,
+        "duration": 1.5195,
         "text": "[Chitters: Answer the beacon!]"
       },
       {
-        "start": 19.81608,
-        "duration": 1.37462,
+        "start": 19.88671,
+        "duration": 1.79104,
         "text": "[Trills: Rise for the hive!]"
       }
     ],
     "attack": [
       {
-        "start": 21.41071,
-        "duration": 0.34358,
+        "start": 21.89775,
+        "duration": 0.37929,
         "text": "[Hisses.]"
       },
       {
-        "start": 21.97429,
-        "duration": 0.55033,
+        "start": 22.49704,
+        "duration": 0.67763,
         "text": "[Sharp clicks.]"
       },
       {
-        "start": 22.74462,
-        "duration": 0.32983,
+        "start": 23.39467,
+        "duration": 0.30258,
         "text": "[Battle chitter.]"
       }
     ],
     "kill": [
       {
-        "start": 23.29446,
-        "duration": 0.97392,
+        "start": 23.91725,
+        "duration": 1.42029,
         "text": "[Clicks: Intruder silenced.]"
       },
       {
-        "start": 24.48838,
-        "duration": 1.49892,
+        "start": 25.55754,
+        "duration": 0.89467,
         "text": "[Chitters: The hive is safer.]"
       },
       {
-        "start": 26.20729,
-        "duration": 0.91442,
+        "start": 26.67221,
+        "duration": 1.56558,
         "text": "[Trills: A useful victory.]"
       },
       {
-        "start": 27.34171,
-        "duration": 1.36646,
+        "start": 28.45779,
+        "duration": 1.34671,
         "text": "[Satisfied call.]"
       },
       {
-        "start": 28.92817,
-        "duration": 1.52633,
+        "start": 30.0245,
+        "duration": 1.78629,
         "text": "[Short confirmation.]"
       },
       {
-        "start": 30.6745,
-        "duration": 1.24042,
+        "start": 32.03079,
+        "duration": 1.34942,
         "text": "[Triumphant cry.]"
       },
       {
-        "start": 32.13492,
-        "duration": 0.93588,
+        "start": 33.60021,
+        "duration": 1.44608,
         "text": "[Low rumble.]"
       },
       {
-        "start": 33.29079,
-        "duration": 1.64117,
+        "start": 35.26629,
+        "duration": 0.92133,
         "text": "[Sharp exclamation.]"
       },
       {
-        "start": 35.15196,
-        "duration": 1.34321,
+        "start": 36.40763,
+        "duration": 1.01779,
         "text": "[Approving grunt.]"
       },
       {
-        "start": 36.71517,
-        "duration": 1.19933,
+        "start": 37.64542,
+        "duration": 0.76092,
         "text": "[Quiet chitter.]"
       }
     ],
     "mission": [
       {
-        "start": 38.1345,
-        "duration": 1.25592,
+        "start": 38.62633,
+        "duration": 1.38492,
         "text": "[Clicks: Guard the workers.]"
       },
       {
-        "start": 39.61042,
-        "duration": 1.00838,
+        "start": 40.23125,
+        "duration": 1.01875,
         "text": "[Trills: The foundries must endure.]"
       },
       {
-        "start": 40.83879,
-        "duration": 0.78746,
+        "start": 41.47,
+        "duration": 1.01071,
         "text": "[Chitters: Follow the tunnels.]"
       },
       {
-        "start": 41.84625,
-        "duration": 1.90712,
+        "start": 42.70071,
+        "duration": 0.94996,
         "text": "[Clicks: Our numbers are our strength.]"
       },
       {
-        "start": 43.97337,
-        "duration": 1.77783,
+        "start": 43.87067,
+        "duration": 1.78425,
         "text": "[Hums: The hive remembers.]"
       },
       {
-        "start": 45.97121,
-        "duration": 1.84092,
+        "start": 45.87492,
+        "duration": 1.46358,
         "text": "[Watchful call.]"
       },
       {
-        "start": 48.03213,
-        "duration": 0.98371,
+        "start": 47.5585,
+        "duration": 1.2855,
         "text": "[Low warning.]"
       },
       {
-        "start": 49.23583,
-        "duration": 1.59038,
+        "start": 49.064,
+        "duration": 1.23367,
         "text": "[Quiet communication.]"
       },
       {
-        "start": 51.04621,
-        "duration": 1.27779,
+        "start": 50.51767,
+        "duration": 1.34175,
         "text": "[Determined murmur.]"
       },
       {
-        "start": 52.544,
-        "duration": 0.92754,
+        "start": 52.07942,
+        "duration": 0.87687,
         "text": "[Searching call.]"
       },
       {
-        "start": 53.69154,
-        "duration": 1.34467,
+        "start": 53.17629,
+        "duration": 0.83142,
         "text": "[Soft acknowledgement.]"
       },
       {
-        "start": 55.25621,
-        "duration": 1.22417,
+        "start": 54.22771,
+        "duration": 1.03583,
         "text": "[Alert trill.]"
       },
       {
-        "start": 56.70038,
-        "duration": 1.85583,
+        "start": 55.48354,
+        "duration": 1.02804,
         "text": "[Steady rumble.]"
       },
       {
-        "start": 58.77621,
-        "duration": 1.22883,
+        "start": 56.73158,
+        "duration": 1.16946,
         "text": "[Impatient call.]"
       },
       {
-        "start": 60.22504,
-        "duration": 1.29017,
+        "start": 58.12104,
+        "duration": 1.06467,
         "text": "[Quiet rallying sound.]"
       }
     ],
     "hurt": [
       {
-        "start": 61.73521,
-        "duration": 0.42492,
+        "start": 59.40571,
+        "duration": 0.70371,
         "text": "[Pained grunt.]"
       },
       {
-        "start": 62.38012,
-        "duration": 0.76233,
+        "start": 60.32942,
+        "duration": 0.34179,
         "text": "[Sharp gasp.]"
       },
       {
-        "start": 63.36246,
-        "duration": 0.36121,
+        "start": 60.89121,
+        "duration": 0.28754,
         "text": "[Angry growl.]"
       },
       {
-        "start": 63.94367,
-        "duration": 0.31775,
+        "start": 61.39875,
+        "duration": 0.36825,
         "text": "[Strained breath.]"
       },
       {
-        "start": 64.48142,
-        "duration": 0.68858,
+        "start": 61.987,
+        "duration": 0.58204,
         "text": "[Short cry.]"
       },
       {
-        "start": 65.39,
-        "duration": 0.27467,
+        "start": 62.78904,
+        "duration": 0.39704,
         "text": "[Defiant call.]"
       },
       {
-        "start": 65.88467,
-        "duration": 0.40175,
+        "start": 63.40608,
+        "duration": 0.73546,
         "text": "[Low hiss.]"
       },
       {
-        "start": 66.50642,
-        "duration": 0.34383,
+        "start": 64.36154,
+        "duration": 0.37996,
         "text": "[Startled grunt.]"
       },
       {
-        "start": 67.07025,
-        "duration": 0.42462,
+        "start": 64.9615,
+        "duration": 0.35213,
         "text": "[Ragged exhale.]"
       },
       {
-        "start": 67.71488,
-        "duration": 0.64121,
+        "start": 65.53363,
+        "duration": 0.29796,
         "text": "[Determined rumble.]"
       }
     ]

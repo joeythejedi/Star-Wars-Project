@@ -1,290 +1,294 @@
 {
-  "signature": "eb2548f14897c9dde873195abf3c242aa6ce7ba9f2a4fe4ee24e73fef7b83440",
+  "signature": "761bcb4958a9697ba3d44dc368ad8f1a4c1620e983e0b4faa220db29e2bb9269",
   "speaker": "wrecker",
-  "duration": 134.94967,
+  "duration": 133.84258,
   "cues": {
     "arrival": [
       {
         "start": 0.0,
-        "duration": 2.98417,
+        "duration": 2.98454,
         "text": "Right. Show me what needs breaking."
       },
       {
-        "start": 3.20417,
-        "duration": 3.28412,
+        "start": 3.20454,
+        "duration": 3.28404,
         "text": "We get the crew out. Then we make some noise."
       }
     ],
     "win": [
       {
-        "start": 6.70829,
-        "duration": 3.47304,
+        "start": 6.70858,
+        "duration": 3.47213,
         "text": "Everyone out? Good. Now that was a job!"
       },
       {
-        "start": 10.40133,
-        "duration": 2.69862,
+        "start": 10.40071,
+        "duration": 2.69837,
         "text": "Big problem. Smaller pieces."
       }
     ],
     "fail": [
       {
-        "start": 13.31996,
-        "duration": 3.88479,
+        "start": 13.31908,
+        "duration": 3.88467,
         "text": "We are not leaving anyone behind. We try again."
       },
       {
-        "start": 17.42475,
+        "start": 17.42375,
         "duration": 2.65788,
         "text": "That did not go how I planned."
       }
     ],
     "energy": [
       {
-        "start": 20.30262,
-        "duration": 2.57983,
+        "start": 20.30163,
+        "duration": 2.57958,
         "text": "Hang on. That one was heavy."
       },
       {
-        "start": 23.10246,
-        "duration": 2.81979,
+        "start": 23.10121,
+        "duration": 2.82012,
         "text": "Give me a second to catch my breath."
       }
     ],
     "ship": [
       {
-        "start": 26.14225,
-        "duration": 2.59987,
+        "start": 26.14133,
+        "duration": 2.59954,
         "text": "Tell me there is something to eat."
       },
       {
-        "start": 28.96213,
-        "duration": 3.51837,
+        "start": 28.96088,
+        "duration": 3.51621,
         "text": "Made it back. All the important bits, too."
       }
     ],
     "objective": [
       {
-        "start": 32.7005,
+        "start": 32.69708,
         "duration": 2.37717,
         "text": "There. Plenty of room now."
       },
       {
-        "start": 35.29767,
-        "duration": 2.62958,
+        "start": 35.29425,
+        "duration": 2.62967,
         "text": "You are clear. Keep moving!"
       }
     ],
     "ability": [
       {
-        "start": 38.14725,
-        "duration": 2.53758,
+        "start": 38.14392,
+        "duration": 2.53704,
         "text": "Heavy charge. Stand clear!"
       },
       {
-        "start": 40.90483,
-        "duration": 2.25425,
+        "start": 40.90096,
+        "duration": 2.25417,
         "text": "Got a delivery for you!"
       }
     ],
     "attack": [
       {
-        "start": 43.37908,
+        "start": 43.37512,
         "duration": 0.8795,
         "text": "Move!"
       },
       {
-        "start": 44.47858,
-        "duration": 1.18654,
+        "start": 44.47463,
+        "duration": 1.18675,
         "text": "Coming through!"
       },
       {
-        "start": 45.88513,
+        "start": 45.88137,
         "duration": 1.08171,
         "text": "Stay back!"
       }
     ],
     "hurt": [
       {
-        "start": 47.18683,
-        "duration": 0.49025,
-        "text": "Oof!"
+        "start": 47.18308,
+        "duration": 0.30438,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 47.89708,
-        "duration": 0.45517,
-        "text": "Ugh!"
+        "start": 47.70746,
+        "duration": 0.41137,
+        "text": "[pain grunt]"
       },
       {
-        "start": 48.57225,
-        "duration": 0.4025,
-        "text": "Ah!"
+        "start": 48.33883,
+        "duration": 0.33354,
+        "text": "[strained exhale]"
       },
       {
-        "start": 49.19475,
-        "duration": 0.3635,
-        "text": "Huh!"
+        "start": 48.89238,
+        "duration": 0.26088,
+        "text": "[short gasp]"
       },
       {
-        "start": 49.77825,
-        "duration": 0.47992,
-        "text": "Ow!"
+        "start": 49.37325,
+        "duration": 0.4995,
+        "text": "[low grunt]"
       },
       {
-        "start": 50.47817,
-        "duration": 0.74096,
-        "text": "Ngh!"
+        "start": 50.09275,
+        "duration": 0.56642,
+        "text": "[pained cry]"
       },
       {
-        "start": 51.43912,
-        "duration": 0.48904,
-        "text": "Agh!"
+        "start": 50.87917,
+        "duration": 0.32612,
+        "text": "[sharp exhale]"
       },
       {
-        "start": 52.14817,
-        "duration": 0.51046,
-        "text": "Urgh!"
+        "start": 51.42529,
+        "duration": 0.43771,
+        "text": "[strained grunt]"
       },
       {
-        "start": 52.87862,
-        "duration": 0.36829,
-        "text": "Hah!"
+        "start": 52.083,
+        "duration": 0.36233,
+        "text": "[breathy gasp]"
       },
       {
-        "start": 53.46692,
-        "duration": 0.85729,
-        "text": "Hrr!"
+        "start": 52.66533,
+        "duration": 0.55425,
+        "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 54.54421,
-        "duration": 1.17529,
+        "start": 53.43958,
+        "duration": 1.17512,
         "text": "That did it."
       },
       {
-        "start": 55.9395,
-        "duration": 1.52992,
+        "start": 54.83471,
+        "duration": 1.53008,
         "text": "Clear over here!"
       },
       {
-        "start": 57.68942,
-        "duration": 1.68971,
+        "start": 56.58479,
+        "duration": 1.68933,
         "text": "One less problem."
       },
       {
-        "start": 59.59913,
-        "duration": 1.77,
+        "start": 58.49412,
+        "duration": 1.76992,
         "text": "That was in the way."
       },
       {
-        "start": 61.58913,
-        "duration": 2.28871,
+        "start": 60.48404,
+        "duration": 2.2885,
         "text": "You picked the wrong corner."
       },
       {
-        "start": 64.09783,
+        "start": 62.99254,
         "duration": 1.23325,
         "text": "Stay down."
       },
       {
-        "start": 65.55108,
-        "duration": 1.19279,
+        "start": 64.44579,
+        "duration": 1.19808,
         "text": "Handled it."
       },
       {
-        "start": 66.96388,
-        "duration": 2.35483,
+        "start": 65.86387,
+        "duration": 2.35475,
         "text": "Keep going, I have this."
       },
       {
-        "start": 69.53871,
+        "start": 68.43863,
         "duration": 2.19504,
         "text": "Not getting past me."
       },
       {
-        "start": 71.95375,
+        "start": 70.85367,
         "duration": 1.17887,
         "text": "All clear."
       }
     ],
     "mission": [
       {
-        "start": 73.35263,
-        "duration": 4.04158,
+        "start": 72.25254,
+        "duration": 4.04142,
         "text": "A big charge is no good if you put it in the wrong place."
       },
       {
-        "start": 77.61421,
-        "duration": 4.19529,
+        "start": 76.51396,
+        "duration": 4.19475,
         "text": "Those beams are still holding. Let us keep them that way."
       },
       {
-        "start": 82.0295,
-        "duration": 4.169,
+        "start": 80.92871,
+        "duration": 4.16883,
         "text": "I can lift it. I am just checking where it needs to go."
       },
       {
-        "start": 86.4185,
-        "duration": 4.082,
+        "start": 85.31754,
+        "duration": 4.07625,
         "text": "The crew need a way out before we start breaking machinery."
       },
       {
-        "start": 90.7205,
+        "start": 89.61379,
         "duration": 4.25079,
         "text": "That pile looks heavy. Probably better to go around it."
       },
       {
-        "start": 95.19129,
-        "duration": 5.18208,
+        "start": 94.08458,
+        "duration": 5.18213,
         "text": "I like a good explosion. I like having everyone safely behind me more."
       },
       {
-        "start": 100.59337,
+        "start": 99.48671,
         "duration": 3.80171,
         "text": "Tech would have a very long name for that broken thing."
       },
       {
-        "start": 104.61508,
-        "duration": 3.57708,
+        "start": 103.50842,
+        "duration": 3.57704,
         "text": "We should leave them enough yard to work in tomorrow."
       },
       {
-        "start": 108.41217,
-        "duration": 4.05825,
+        "start": 107.30546,
+        "duration": 4.05829,
         "text": "The small switch is usually more trouble than the big door."
       },
       {
-        "start": 112.69042,
-        "duration": 3.80912,
+        "start": 111.58375,
+        "duration": 3.80921,
         "text": "Do not stand under anything that is making that noise."
       },
       {
-        "start": 116.71954,
+        "start": 115.61296,
         "duration": 3.73121,
         "text": "I am watching the other approach. You keep moving."
       },
       {
-        "start": 120.67075,
-        "duration": 3.12475,
+        "start": 119.56417,
+        "duration": 3.12462,
         "text": "A clear path makes everybody faster."
       },
       {
-        "start": 124.0155,
-        "duration": 3.69663,
+        "start": 122.90879,
+        "duration": 3.69654,
         "text": "If it starts to fall, move first and argue later."
       },
       {
-        "start": 127.93212,
-        "duration": 3.31288,
+        "start": 126.82533,
+        "duration": 3.31308,
         "text": "There ought to be a manual release around here."
       },
       {
-        "start": 131.465,
-        "duration": 3.26467,
+        "start": 130.35842,
+        "duration": 3.26417,
         "text": "We get them home. That is the important part."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   },
   "direction": {
     "style": "lively",

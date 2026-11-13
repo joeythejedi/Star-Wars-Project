@@ -44,3 +44,21 @@ export function modifyArenaWave(plan, modifier, rosters, random = Math.random) {
     label: type === 'hero' ? 'RIVAL PATROL' : 'BEAST COUNTRY',
   };
 }
+
+// Introduce each threat on its own once; subsequent waves retain their mixed compositions.
+export function soloArenaIntroduction(plan, difficulty = 'hard', modifier = 'standard') {
+  const easy = difficulty === 'easy' || difficulty === 'story';
+  const firstRival = modifier === 'rivals' ? 2 : easy ? 8 : 4;
+  const firstGiant = modifier === 'beasts' ? 3 : easy ? 14 : 6;
+  const type = plan.wave === firstRival ? 'hero' : plan.wave === firstGiant ? 'kaiju' : null;
+  if (!type || !plan.members.some((m) => m.type === type)) return plan;
+  return {
+    ...plan,
+    members: plan.members.filter((m) => m.type === type).slice(0, 1),
+    advice:
+      type === 'hero'
+        ? 'A solo rival. Learn their attacks before later mixed waves.'
+        : 'A solo Kaiju. Watch its attacks and three fighting phases.',
+    doctrine: type === 'hero' ? 'RIVAL INTRODUCTION' : 'KAIJU INTRODUCTION',
+  };
+}

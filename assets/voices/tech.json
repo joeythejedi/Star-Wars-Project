@@ -1,7 +1,7 @@
 {
-  "signature": "3135443b3a11906f168b7b5cfd44e623df337f35300f939cb821520c11f044b9",
+  "signature": "ec44a8693702f6167422ad8058cd31992f92793eb5f8cc67dd3832cb9be38b33",
   "speaker": "tech",
-  "duration": 138.68304,
+  "duration": 135.91712,
   "cues": {
     "arrival": [
       {
@@ -107,184 +107,188 @@
     "hurt": [
       {
         "start": 45.17946,
-        "duration": 0.56817,
-        "text": "Ah!"
+        "duration": 0.27187,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 45.96762,
-        "duration": 0.54529,
-        "text": "Uh!"
+        "start": 45.67133,
+        "duration": 0.36021,
+        "text": "[pain grunt]"
       },
       {
-        "start": 46.73292,
-        "duration": 0.91329,
-        "text": "Ngh!"
+        "start": 46.25154,
+        "duration": 0.30075,
+        "text": "[strained exhale]"
       },
       {
-        "start": 47.86621,
-        "duration": 0.60354,
-        "text": "Gah!"
+        "start": 46.77229,
+        "duration": 0.23304,
+        "text": "[short gasp]"
       },
       {
-        "start": 48.68975,
-        "duration": 0.95,
-        "text": "Hng!"
+        "start": 47.22533,
+        "duration": 0.44704,
+        "text": "[low grunt]"
       },
       {
-        "start": 49.85975,
-        "duration": 0.55112,
-        "text": "Ow!"
+        "start": 47.89238,
+        "duration": 0.5195,
+        "text": "[pained cry]"
       },
       {
-        "start": 50.63088,
-        "duration": 0.52879,
-        "text": "Ugh!"
+        "start": 48.63188,
+        "duration": 0.29129,
+        "text": "[sharp exhale]"
       },
       {
-        "start": 51.37967,
-        "duration": 0.5815,
-        "text": "Hah!"
+        "start": 49.14317,
+        "duration": 0.40483,
+        "text": "[strained grunt]"
       },
       {
-        "start": 52.18117,
-        "duration": 0.5375,
-        "text": "Oof!"
+        "start": 49.768,
+        "duration": 0.32612,
+        "text": "[breathy gasp]"
       },
       {
-        "start": 52.93867,
-        "duration": 0.62833,
-        "text": "Argh!"
+        "start": 50.31412,
+        "duration": 0.48696,
+        "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 53.787,
+        "start": 51.02108,
         "duration": 1.78079,
         "text": "One less interruption."
       },
       {
-        "start": 55.78779,
+        "start": 53.02188,
         "duration": 1.89179,
         "text": "The approach is clear."
       },
       {
-        "start": 57.89958,
+        "start": 55.13367,
         "duration": 1.9525,
         "text": "That unit is offline."
       },
       {
-        "start": 60.07208,
+        "start": 57.30617,
         "duration": 1.41604,
         "text": "Threat removed."
       },
       {
-        "start": 61.70813,
+        "start": 58.94221,
         "duration": 1.54071,
         "text": "Continue moving."
       },
       {
-        "start": 63.46883,
+        "start": 60.70292,
         "duration": 1.77333,
         "text": "The line is holding."
       },
       {
-        "start": 65.46217,
+        "start": 62.69625,
         "duration": 2.14425,
         "text": "That should improve our chances."
       },
       {
-        "start": 67.82642,
+        "start": 65.0605,
         "duration": 1.71033,
         "text": "A precise solution."
       },
       {
-        "start": 69.75675,
+        "start": 66.99083,
         "duration": 1.695,
         "text": "Watch the other approach."
       },
       {
-        "start": 71.67175,
+        "start": 68.90583,
         "duration": 1.34192,
         "text": "You may advance."
       }
     ],
     "mission": [
       {
-        "start": 73.23367,
+        "start": 70.46775,
         "duration": 4.17488,
         "text": "A broken system can still contain useful information."
       },
       {
-        "start": 77.62854,
+        "start": 74.86262,
         "duration": 4.32754,
         "text": "The emergency circuit should be independent of the main grid."
       },
       {
-        "start": 82.17608,
+        "start": 79.41017,
         "duration": 3.56913,
         "text": "I would prefer to inspect the wiring before we touch it."
       },
       {
-        "start": 85.96521,
+        "start": 83.19929,
         "duration": 4.37775,
         "text": "Do not confuse an illuminated panel with a working machine."
       },
       {
-        "start": 90.56296,
+        "start": 87.79704,
         "duration": 4.56787,
         "text": "A short circuit is generally easier to prevent than to repair."
       },
       {
-        "start": 95.35083,
+        "start": 92.58492,
         "duration": 4.33971,
         "text": "The direction of the conduit tells us where the power should go."
       },
       {
-        "start": 99.91054,
+        "start": 97.14463,
         "duration": 4.94879,
         "text": "There is usually a manual release. Finding it is the difficulty."
       },
       {
-        "start": 105.07933,
+        "start": 102.31342,
         "duration": 4.02954,
         "text": "These components were not designed to operate in this weather."
       },
       {
-        "start": 109.32887,
+        "start": 106.56296,
         "duration": 3.86521,
         "text": "I have accounted for the obvious faults. There may be others."
       },
       {
-        "start": 113.41408,
+        "start": 110.64817,
         "duration": 3.92579,
         "text": "Please avoid shooting the equipment we are trying to restore."
       },
       {
-        "start": 117.55988,
+        "start": 114.79396,
         "duration": 3.993,
         "text": "The probe can handle a connection if we give it a clear path."
       },
       {
-        "start": 121.77287,
+        "start": 119.00696,
         "duration": 4.32212,
         "text": "An improvised repair still requires the correct polarity."
       },
       {
-        "start": 126.315,
+        "start": 123.54908,
         "duration": 3.15796,
         "text": "I believe the next junction is just ahead."
       },
       {
-        "start": 129.69296,
+        "start": 126.92704,
         "duration": 4.38146,
         "text": "A stable power supply would make this considerably simpler."
       },
       {
-        "start": 134.29442,
+        "start": 131.5285,
         "duration": 4.16862,
         "text": "We should preserve the diagnostic records for the next crew."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   },
   "direction": {
     "style": "dry",

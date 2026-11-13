@@ -1,3 +1,4 @@
+// Archived authored route retained for historical records; no playable mode imports this module.
 import { arenaWave } from './survival-arena-rules.js';
 export const expeditionStages = [
   {

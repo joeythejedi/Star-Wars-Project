@@ -1,7 +1,7 @@
 {
-  "signature": "b3eb8b3e09b83d9b1a4ba83235ec2883e9355da87513f12d01b1218265a61f8d",
+  "signature": "6863c72bb636e600feacafb1546ebd087580385bd016fa87b10133cdbaea6f84",
   "speaker": "hunter",
-  "duration": 98.53092,
+  "duration": 97.06071,
   "cues": {
     "arrival": [
       {
@@ -107,184 +107,188 @@
     "hurt": [
       {
         "start": 34.85458,
-        "duration": 0.40317,
-        "text": "Uh!"
+        "duration": 0.28575,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 35.47775,
-        "duration": 0.40167,
-        "text": "Ah!"
+        "start": 35.36033,
+        "duration": 0.38683,
+        "text": "[pain grunt]"
       },
       {
-        "start": 36.09942,
-        "duration": 0.45813,
-        "text": "Gah!"
+        "start": 35.96717,
+        "duration": 0.31158,
+        "text": "[strained exhale]"
       },
       {
-        "start": 36.77754,
-        "duration": 0.89567,
-        "text": "Hng!"
+        "start": 36.49875,
+        "duration": 0.24492,
+        "text": "[short gasp]"
       },
       {
-        "start": 37.89321,
-        "duration": 0.45621,
-        "text": "Ugh!"
+        "start": 36.96367,
+        "duration": 0.47037,
+        "text": "[low grunt]"
       },
       {
-        "start": 38.56942,
-        "duration": 0.53067,
-        "text": "Argh!"
+        "start": 37.65404,
+        "duration": 0.53338,
+        "text": "[pained cry]"
       },
       {
-        "start": 39.32008,
-        "duration": 0.4985,
-        "text": "Oof!"
+        "start": 38.40742,
+        "duration": 0.30612,
+        "text": "[sharp exhale]"
       },
       {
-        "start": 40.03858,
-        "duration": 0.77,
-        "text": "Ngh!"
+        "start": 38.93354,
+        "duration": 0.413,
+        "text": "[strained grunt]"
       },
       {
-        "start": 41.02858,
-        "duration": 0.385,
-        "text": "Hah!"
+        "start": 39.56654,
+        "duration": 0.34175,
+        "text": "[breathy gasp]"
       },
       {
-        "start": 41.63358,
-        "duration": 0.48879,
-        "text": "Ow!"
+        "start": 40.12829,
+        "duration": 0.52387,
+        "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 42.34237,
+        "start": 40.87217,
         "duration": 1.29425,
         "text": "Trail clear."
       },
       {
-        "start": 43.85663,
+        "start": 42.38642,
         "duration": 1.66225,
         "text": "One less sentry."
       },
       {
-        "start": 45.73888,
+        "start": 44.26867,
         "duration": 1.38729,
         "text": "Keep it quiet."
       },
       {
-        "start": 47.34617,
+        "start": 45.87596,
         "duration": 1.25133,
         "text": "Good opening."
       },
       {
-        "start": 48.8175,
+        "start": 47.34729,
         "duration": 1.19204,
         "text": "Threat down."
       },
       {
-        "start": 50.22954,
+        "start": 48.75933,
         "duration": 1.17371,
         "text": "Moving on."
       },
       {
-        "start": 51.62325,
+        "start": 50.15304,
         "duration": 1.136,
         "text": "That worked."
       },
       {
-        "start": 52.97925,
+        "start": 51.50904,
         "duration": 1.38571,
         "text": "Not our brothers."
       },
       {
-        "start": 54.58496,
+        "start": 53.11475,
         "duration": 1.42029,
         "text": "Clear to cross."
       },
       {
-        "start": 56.22525,
+        "start": 54.75504,
         "duration": 1.38092,
         "text": "Watch the flank."
       }
     ],
     "mission": [
       {
-        "start": 57.82617,
+        "start": 56.35596,
         "duration": 2.45308,
         "text": "Fresh tracks in the dirt."
       },
       {
-        "start": 60.49925,
+        "start": 59.02904,
         "duration": 1.87083,
         "text": "They passed this way."
       },
       {
-        "start": 62.59008,
+        "start": 61.11988,
         "duration": 2.32929,
         "text": "The wind is changing."
       },
       {
-        "start": 65.13938,
+        "start": 63.66917,
         "duration": 1.93921,
         "text": "Stay out of their sight."
       },
       {
-        "start": 67.29858,
+        "start": 65.82837,
         "duration": 2.90529,
         "text": "I will take the long way around."
       },
       {
-        "start": 70.42387,
+        "start": 68.95367,
         "duration": 2.87887,
         "text": "No brother gets left behind."
       },
       {
-        "start": 73.52275,
+        "start": 72.05254,
         "duration": 3.04258,
         "text": "A noisy approach has its price."
       },
       {
-        "start": 76.78533,
+        "start": 75.31512,
         "duration": 2.61692,
         "text": "Look past the obvious path."
       },
       {
-        "start": 79.62225,
+        "start": 78.15204,
         "duration": 2.83479,
         "text": "Someone tried to hide this trail."
       },
       {
-        "start": 82.67704,
+        "start": 81.20683,
         "duration": 2.60137,
         "text": "Check the ground before you move."
       },
       {
-        "start": 85.49842,
+        "start": 84.02821,
         "duration": 2.48813,
         "text": "Patience. We have an opening."
       },
       {
-        "start": 88.20654,
+        "start": 86.73633,
         "duration": 2.58821,
         "text": "The canopy carries sound."
       },
       {
-        "start": 91.01475,
+        "start": 89.54454,
         "duration": 2.04962,
         "text": "I know that signal."
       },
       {
-        "start": 93.28437,
+        "start": 91.81417,
         "duration": 2.77217,
         "text": "Keep your eyes on the treeline."
       },
       {
-        "start": 96.27654,
+        "start": 94.80633,
         "duration": 2.03437,
         "text": "We find them together."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   },
   "direction": {
     "style": "dry",

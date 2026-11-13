@@ -1,7 +1,7 @@
 {
-  "signature": "0a64a8d435a9564941e3968e1d514954c5093c98e1f767ee4f0d27f931513491",
+  "signature": "a964ea54ea8f9835e65c6b7778b84ed3834ebd2bb0da29a0eb8997be039205fc",
   "speaker": "fives",
-  "duration": 85.8725,
+  "duration": 84.54754,
   "cues": {
     "arrival": [
       {
@@ -107,184 +107,188 @@
     "hurt": [
       {
         "start": 31.13483,
-        "duration": 0.38925,
-        "text": "Ah!"
+        "duration": 0.28283,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 31.74408,
-        "duration": 0.42146,
-        "text": "Ugh!"
+        "start": 31.63767,
+        "duration": 0.37333,
+        "text": "[pain grunt]"
       },
       {
-        "start": 32.38554,
-        "duration": 0.41533,
-        "text": "Hah!"
+        "start": 32.231,
+        "duration": 0.29788,
+        "text": "[strained exhale]"
       },
       {
-        "start": 33.02087,
-        "duration": 0.55792,
-        "text": "Oof!"
+        "start": 32.74887,
+        "duration": 0.24246,
+        "text": "[short gasp]"
       },
       {
-        "start": 33.79879,
-        "duration": 0.68388,
-        "text": "Ngh!"
+        "start": 33.21133,
+        "duration": 0.45392,
+        "text": "[low grunt]"
       },
       {
-        "start": 34.70267,
-        "duration": 0.4595,
-        "text": "Argh!"
+        "start": 33.88525,
+        "duration": 0.51592,
+        "text": "[pained cry]"
       },
       {
-        "start": 35.38217,
-        "duration": 0.38925,
-        "text": "Uh!"
+        "start": 34.62117,
+        "duration": 0.30304,
+        "text": "[sharp exhale]"
       },
       {
-        "start": 35.99142,
-        "duration": 0.85875,
-        "text": "Hmph!"
+        "start": 35.14421,
+        "duration": 0.40833,
+        "text": "[strained grunt]"
       },
       {
-        "start": 37.07017,
-        "duration": 0.42196,
-        "text": "Gah!"
+        "start": 35.77254,
+        "duration": 0.32408,
+        "text": "[breathy gasp]"
       },
       {
-        "start": 37.71213,
-        "duration": 0.42979,
-        "text": "Huh!"
+        "start": 36.31663,
+        "duration": 0.50033,
+        "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 38.36192,
+        "start": 37.03696,
         "duration": 0.82683,
         "text": "Clear."
       },
       {
-        "start": 39.40875,
+        "start": 38.08379,
         "duration": 1.18925,
         "text": "One less threat."
       },
       {
-        "start": 40.818,
+        "start": 39.49304,
         "duration": 1.05254,
         "text": "Keep moving."
       },
       {
-        "start": 42.09054,
+        "start": 40.76558,
         "duration": 1.37283,
         "text": "That lane is safe."
       },
       {
-        "start": 43.68337,
+        "start": 42.35842,
         "duration": 1.46775,
         "text": "Watch the next corner."
       },
       {
-        "start": 45.37112,
+        "start": 44.04617,
         "duration": 1.05371,
         "text": "I see you."
       },
       {
-        "start": 46.64483,
+        "start": 45.31988,
         "duration": 1.01017,
         "text": "Stay down."
       },
       {
-        "start": 47.875,
+        "start": 46.55004,
         "duration": 1.48313,
         "text": "Not getting past me."
       },
       {
-        "start": 49.57812,
+        "start": 48.25317,
         "duration": 1.23504,
         "text": "Contact down."
       },
       {
-        "start": 51.03317,
+        "start": 49.70821,
         "duration": 1.20283,
         "text": "We can advance."
       }
     ],
     "mission": [
       {
-        "start": 52.456,
+        "start": 51.13104,
         "duration": 1.96017,
         "text": "Someone changed these orders."
       },
       {
-        "start": 54.63617,
+        "start": 53.31121,
         "duration": 1.75471,
         "text": "The times do not match."
       },
       {
-        "start": 56.61088,
+        "start": 55.28592,
         "duration": 1.87717,
         "text": "Show me the original scan."
       },
       {
-        "start": 58.70804,
+        "start": 57.38308,
         "duration": 2.11292,
         "text": "A signature does not make it true."
       },
       {
-        "start": 61.04096,
+        "start": 59.716,
         "duration": 2.20879,
         "text": "My brothers are people, not numbers."
       },
       {
-        "start": 63.46975,
+        "start": 62.14479,
         "duration": 2.08808,
         "text": "We check each record ourselves."
       },
       {
-        "start": 65.77783,
+        "start": 64.45288,
         "duration": 2.2305,
         "text": "There has to be a source for that claim."
       },
       {
-        "start": 68.22833,
+        "start": 66.90337,
         "duration": 1.54763,
         "text": "Make a second copy."
       },
       {
-        "start": 69.99596,
+        "start": 68.671,
         "duration": 2.06729,
         "text": "I am not leaving anyone behind."
       },
       {
-        "start": 72.28325,
+        "start": 70.95829,
         "duration": 1.94508,
         "text": "An alarm before an arrival?"
       },
       {
-        "start": 74.44833,
+        "start": 73.12337,
         "duration": 2.05367,
         "text": "The medics kept their own records."
       },
       {
-        "start": 76.722,
+        "start": 75.39704,
         "duration": 2.25537,
         "text": "That credential was already revoked."
       },
       {
-        "start": 79.19737,
+        "start": 77.87242,
         "duration": 1.96054,
         "text": "Facts first. Orders second."
       },
       {
-        "start": 81.37792,
+        "start": 80.05296,
         "duration": 1.87846,
         "text": "We owe them an honest answer."
       },
       {
-        "start": 83.47638,
+        "start": 82.15142,
         "duration": 2.17612,
         "text": "Do not let them erase the evidence."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   },
   "direction": {
     "style": "brisk",

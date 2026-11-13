@@ -25,6 +25,7 @@ import { dressPlanet } from './frontlines-environment.js';
 import { createTerrain } from './frontlines-terrain.js';
 
 export function createWorld(canvas) {
+  const arenaWorld = new URLSearchParams(location.search).get('arena') === '1';
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -259,6 +260,14 @@ export function createWorld(canvas) {
   const addCover = (x, z, w = 4, d = 2, h = 1.7) => {
     const cover = new THREE.Group();
     scene.add(cover);
+    if (arenaWorld) {
+      const panel = material('#69777d', { metalness: 0.45 });
+      box(cover, panel, [w, h, d], [x, h / 2, z]);
+      box(cover, material('#b7a582'), [w + 0.15, 0.12, d + 0.15], [x, h, z]);
+      consolidateRig(cover);
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
     if (
       currentPlanet.id === 'felucia' ||
       currentPlanet.id === 'felucia-farmstead' ||
@@ -354,9 +363,10 @@ export function createWorld(canvas) {
     'saleucami',
   ].includes(currentPlanet.id);
   const gates = [];
-  const gateWall = mapFeatures[currentPlanet.id]?.features.some(([type]) => type === 'gate')
-    ? layout.walls[0]
-    : null;
+  const gateWall =
+    !arenaWorld && mapFeatures[currentPlanet.id]?.features.some(([type]) => type === 'gate')
+      ? layout.walls[0]
+      : null;
   const walls = layout.walls.flatMap((wall) => {
     if (wall !== gateWall) return [wall];
     const alongX = wall.w > wall.d,
@@ -407,6 +417,25 @@ export function createWorld(canvas) {
     const group = new THREE.Group();
     scene.add(group);
     const surface = natural ? rock : metal;
+    if (arenaWorld) {
+      if (wall.arenaPillar) {
+        const proxy = mesh(
+          new THREE.CylinderGeometry(wall.w * 0.5, wall.w * 0.625, wall.h, 12),
+          new THREE.MeshBasicMaterial({ visible: false }),
+          group,
+          wall.x,
+          wall.h / 2,
+          wall.z
+        );
+        proxy.castShadow = proxy.receiveShadow = false;
+      } else {
+        box(group, metal, [wall.w, wall.h, wall.d], [wall.x, wall.h / 2, wall.z]);
+        box(group, rock, [wall.w + 0.15, 0.2, wall.d + 0.15], [wall.x, wall.h, wall.z]);
+      }
+      consolidateRig(group);
+      obstacles.push({ x: wall.x, z: wall.z, w: wall.w / 2, d: wall.d / 2, h: wall.h });
+      continue;
+    }
     if (['felucia', 'felucia-farmstead', 'kashyyyk'].includes(currentPlanet.id)) {
       const alongX = wall.w > wall.d;
       const length = alongX ? wall.w : wall.d;
@@ -487,7 +516,7 @@ export function createWorld(canvas) {
     consolidateRig(group);
     obstacles.push({ x: wall.x, z: wall.z, w: wall.w / 2, d: wall.d / 2, h: wall.h });
   }
-  for (let i = 0; i < (terrain.elevated ? 0 : 65); i++) {
+  for (let i = 0; i < (terrain.elevated || arenaWorld ? 0 : 65); i++) {
     const x = (random() - 0.5) * 125,
       z = (random() - 0.5) * 125;
     const stone = mesh(

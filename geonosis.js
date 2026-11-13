@@ -1,3 +1,4 @@
+import { arenaContains, clampArenaPosition, arenaMaps, arenaWorlds } from './arena-content.js';
 import { arenaKaijuHealth } from './arena-kaiju-rules.js';
 import { jumpFlipAxis, poseJumpFlip } from './jump-flip.js';
 import { storyTrailContract } from './story-trails.js';
@@ -48,7 +49,12 @@ import {
   followMarkedAbility,
 } from './hero-ability-feedback.js';
 import { heroControlHints } from './hero-control-hints.js';
-import { hasGuardSaber, canSaberGuard } from './hero-guard.js';
+import {
+  hasGuardSaber,
+  canSaberGuard,
+  canReflectProjectile,
+  withinSaberGuard,
+} from './hero-guard.js';
 import { shipReturnURL } from './ship-return.js';
 import { createHeroAbilityVisuals } from './hero-ability-visuals.js';
 import { heroAbilitySpecs } from './kaiju-abilities.js';
@@ -256,7 +262,8 @@ const practiceTarget = Object.hasOwn(practiceTargets, shipParams.get('practiceTa
   ? shipParams.get('practiceTarget')
   : 'droid';
 const arenaMode = shipParams.get('arena') === '1' || practiceMode;
-const arenaExpedition = shipParams.get('expedition') === '1' && !practiceMode;
+// Historical expedition links now start ordinary endless Arena.
+const arenaExpedition = false;
 const arenaEncounter = arenaModifier(arenaExpedition ? 'standard' : shipParams.get('modifier'));
 if (arenaMode) document.body.classList.add('arena-mode');
 const arenaMission = () => ({
@@ -286,14 +293,24 @@ $('hero-roster').innerHTML = Object.entries(heroes)
   .join('');
 $('roster-intro').textContent =
   `${Object.keys(heroes).length} heroes. ${planets.length} worlds. Choose your next Clone Wars operation.`;
-$('planet-select').innerHTML = planets
+const menuPlanets = arenaMode
+  ? arenaMaps.map(([id]) => [...planets, ...arenaWorlds].find((p) => p.id === id))
+  : planets;
+$('planet-select').innerHTML = menuPlanets
   .map(
     (p) =>
       `<option value="${p.id}" ${p.id === currentPlanet.id ? 'selected' : ''}>${p.name}</option>`
   )
   .join('');
 $('planet-select').onchange = () => {
-  location.href = `geonosis.html?planet=${$('planet-select').value}&hero=${document.querySelector('[data-hero].selected')?.dataset.hero || 'anakin'}`;
+  const query = new URLSearchParams({
+    planet: $('planet-select').value,
+    hero: document.querySelector('[data-hero].selected')?.dataset.hero || 'anakin',
+    ...(arenaMode
+      ? { arena: '1', combatDifficulty: shipParams.get('combatDifficulty') || 'medium' }
+      : {}),
+  });
+  location.href = 'geonosis.html?' + query;
 };
 $('theatre-name').textContent = `${currentPlanet.name.toUpperCase()} / ${layout.name}`;
 $('theatre-eyebrow').textContent =
@@ -822,7 +839,11 @@ function boot({
     ...(breachingYard?.meshes || []).filter(visible),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
-  if (arenaMode) ambient.civilians.forEach((c) => (c.root.visible = false));
+  if (arenaMode)
+    ambient.civilians.forEach((c) => {
+      c.root.visible = false;
+      c.collider.disabled = true;
+    });
   const aftermath = createBattlefieldAftermath(scene, terrain);
   const arrivalScene = createMissionArrival(scene, camera, currentPlanet, layout, {
     camera: (target, desired) => constrainCamera(target, desired, staticMeshes(), raycaster),
@@ -1324,6 +1345,7 @@ function boot({
     unit.friendlyTag?.dispose();
     unit.engineeringProbeVisuals?.dispose();
     unit.regrowthVisuals?.dispose();
+    unit.soresuVisuals?.dispose();
     unit.arenaGiant?.dispose();
     unit.artDisposed = true;
     unit.authoredArt?.release();
@@ -1957,6 +1979,11 @@ function boot({
     aftermath.reset();
     frontier.reset();
     ambient.reset();
+    if (arenaMode)
+      ambient.civilians.forEach((c) => {
+        c.root.visible = false;
+        c.collider.disabled = true;
+      });
     aerialRescue.reset();
     fieldHospital.reset();
     storyTrail.reset();
@@ -2612,7 +2639,10 @@ function boot({
       return;
     }
     if (arenaMode) {
-      location.href = arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id);
+      location.href = shipReturnURL(
+        arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id),
+        hero
+      );
       return;
     }
     if (bossBattle) {
@@ -3414,7 +3444,10 @@ function boot({
           relays.forEach((r) => (r.group.visible = false));
           uplink.visible = false;
           extraction.visible = false;
-          ambient.civilians.forEach((c) => (c.root.visible = false));
+          ambient.civilians.forEach((c) => {
+            c.root.visible = false;
+            c.collider.disabled = true;
+          });
         },
         recover: (health, power) => {
           hp = Math.min(maxHp, hp + health);
@@ -3505,6 +3538,7 @@ function boot({
             const beast = kaijus.find((b) => b.id === member.id);
             const giant = createArenaGiant(scene, beast, hero, p, {
               camera,
+              constrain: (point) => clampArenaPosition(currentPlanet.id, point, beast.bodyRadius),
               player: () => ({
                 position: actor.root.position,
                 velocity: velocityY,
@@ -3615,7 +3649,10 @@ function boot({
     const setupLink = document.createElement('a');
     setupLink.href = practiceMode
       ? `practice.html?hero=${hero}`
-      : arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id);
+      : shipReturnURL(
+          arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id),
+          hero
+        );
     setupLink.textContent = practiceMode ? 'Change practice drill' : 'Change hero / Arena setup';
     setupLink.className = 'secondary';
     $('pause-panel').append(setupLink);
@@ -3641,6 +3678,7 @@ function boot({
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
       saber.chipGuard(enemy, amount * 0.6);
     amount *= difficulty.damage * shipBonuses.damage * (powerBoost > 0 ? 1.35 : 1);
+    if (enemy.duelHero === 'obiwan' && enemy.duelBuff > 0) return;
     amount = capBossPowerDamage(enemy, amount, options.power);
     combatStats.hits++;
     enemyTactics.hit(enemy);
@@ -3729,6 +3767,7 @@ function boot({
     hitTime = 0.12;
     if (enemy.hp <= 0) {
       enemy.dead = true;
+      enemy.soresuVisuals?.update(null);
       voices.emit('kill');
       sceneVoices.casualty(enemy, actor.root.position);
       aftermath.wreck(enemy);
@@ -3750,12 +3789,19 @@ function boot({
     }
     combatPresentation.hit(enemy);
   }
-  function harm(amount, source, bypassGuard = false) {
+  function harm(amount, source, bypassGuard = false, projectile = false) {
     if (state !== 'playing') return;
     if (resumeProtection > 0) return 'absorbed';
     if (state === 'playing' && amount > 0) musicAlert = 5;
     if (arenaRun) amount = arenaRun.incoming(amount);
     regenDelay = regenerationDelay;
+    if (hero === 'obiwan' && ward > 0 && !keys.has('KeyF')) {
+      combatSound.play('parry', source);
+      pulse(actor.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), '#9de8ff', 0.8);
+      combatStats.parries++;
+      arenaRun?.parry();
+      return 'parried';
+    }
     if (hero === 'cadbane' && evadeTime > 0 && !bypassGuard) {
       combatNotice('ROCKET-BOOT EVASION');
       return 'absorbed';
@@ -3799,16 +3845,16 @@ function boot({
     }
     const guarding =
       canSaberGuard(hero, actor.blasterMode) &&
-      attack <= 0.05 &&
-      saber.canGuard &&
+      (projectile || (attack <= 0.05 && saber.canGuard && energy > 1)) &&
       (aiming || ward > 0) &&
-      !keys.has('KeyF') &&
-      energy > 1;
+      !keys.has('KeyF');
     const facing = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
     const toward = source.clone().sub(actor.root.position).normalize();
     const guardResult =
-      !bypassGuard && guarding && facing.dot(toward) > 0.25
-        ? saber.defend(amount, source, parryWindow)
+      !bypassGuard && guarding && withinSaberGuard(yaw, actor.root.position, source)
+        ? projectile
+          ? { broken: false, perfect: parryWindow > 0 }
+          : saber.defend(amount, source, parryWindow)
         : null;
     if (guardResult && !guardResult.broken) {
       energy = Math.max(
@@ -3922,6 +3968,7 @@ function boot({
     const bolt = {
       mesh: object,
       direction,
+      origin: origin.clone(),
       friendly,
       life: 2.5,
       damage,
@@ -4522,7 +4569,13 @@ function boot({
       );
       return;
     }
-    if (hero === 'obiwan' || hero === 'anakin') {
+    if (hero === 'obiwan') {
+      ward = 6;
+      pulse(origin.clone().add(new THREE.Vector3(0, 1, 0)), '#9de8ff', 2);
+      tutorial.event('ability');
+      return;
+    }
+    if (hero === 'anakin') {
       const forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
       let affected = 0;
       for (const enemy of enemies) {
@@ -4624,9 +4677,9 @@ function boot({
   }
   function blocked(x, z, r = 0.5, height = 0, bodyHeight = 2.4) {
     return (
-      Math.abs(x) > 49 ||
-      z < -54 ||
-      z > 43 ||
+      (arenaMode
+        ? !arenaContains(currentPlanet.id, x, z, r)
+        : Math.abs(x) > 49 || z < -54 || z > 43) ||
       obstacles.some((o) => obstacleActive(o) && overlapsBody(o, x, z, r, height, bodyHeight))
     );
   }
@@ -4660,6 +4713,7 @@ function boot({
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
       .add(cameraTarget)
       .add(shoulder);
+    if (arenaMode) clampArenaPosition(currentPlanet.id, desiredCamera, 0.5);
     const cameraMeshes = [
       ...staticMeshes(),
       ...(frontlineField?.cameraMeshes || []).filter(visible),
@@ -4782,6 +4836,7 @@ function boot({
         enemy.supportLife -= dt;
         if (enemy.supportLife <= 0) {
           enemy.dead = true;
+          enemy.soresuVisuals?.update(null);
           enemy.retired = true;
           enemy.root.visible = false;
           continue;
@@ -4972,6 +5027,7 @@ function boot({
       }
       if (enemy.deltaOwner?.dead && !enemy.dead) {
         enemy.dead = true;
+        enemy.soresuVisuals?.update(null);
         enemy.retired = true;
         enemy.root.visible = false;
         continue;
@@ -5108,6 +5164,18 @@ function boot({
             if (cue) effects.push(cue);
           },
         });
+        if (enemy.duelHero === 'obiwan') {
+          if (enemy.duelBuff > 0) {
+            enemy.soresuVisuals ||= createHeroAbilityVisuals(scene);
+            enemy.soresuVisuals.update({
+              hero: 'obiwan',
+              origin: enemy.root.position,
+              yaw: enemy.root.rotation.y,
+              elapsed: 6 - enemy.duelBuff,
+              duration: 6,
+            });
+          } else enemy.soresuVisuals?.update(null);
+        }
         const progress =
           enemy.castTime > 0 ? Math.max(0.01, 1 - enemy.castTime / enemy.castDuration) : 0;
         enemy.wreckingPhase =
@@ -5460,10 +5528,16 @@ function boot({
           aftermath.impact(wall.point, normal);
         }
         if (impact.player) {
-          const outcome = harm(bolt.damage, old, !!bolt.unblockable);
-          if (outcome === 'guarded' || outcome === 'parried') {
+          const incoming = actor.root.position.clone().addScaledVector(bolt.direction, -8);
+          const outcome = harm(bolt.damage, incoming, !!bolt.unblockable, true);
+          if (
+            canReflectProjectile(bolt, outcome, hero === 'obiwan' && ward > 0 && !keys.has('KeyF'))
+          ) {
             tutorial.event('deflect');
-            const target = aimPoint();
+            const target =
+              hero === 'obiwan' && ward > 0
+                ? bolt.origin || actor.root.position.clone().addScaledVector(bolt.direction, -60)
+                : aimPoint();
             fireBolt(
               actor.blade?.getWorldPosition(new THREE.Vector3()) ||
                 actor.root.position
@@ -5515,9 +5589,17 @@ function boot({
             combatStats.blasterHits = (combatStats.blasterHits || 0) + 1;
             if (precision) combatStats.precisionHits = (combatStats.precisionHits || 0) + 1;
           }
-          damageEnemy(impact, bolt.damage * (precision ? 1.35 : 1), {
-            hitPoint: bolt.mesh.position.clone(),
-          });
+          if (impact.duelHero === 'obiwan' && impact.duelBuff > 0) {
+            fireBolt(
+              bolt.mesh.position.clone(),
+              actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)),
+              false,
+              bolt.damage
+            );
+          } else
+            damageEnemy(impact, bolt.damage * (precision ? 1.35 : 1), {
+              hitPoint: bolt.mesh.position.clone(),
+            });
           if (precision) combatNotice('PRECISION HIT');
         }
         pulse(bolt.mesh.position.clone(), bolt.friendly ? '#83d8ff' : '#ffab70', 0.4);
@@ -6316,7 +6398,12 @@ function boot({
       }
     }
     applyCombatPose(actor, attack / (currentStrike?.duration || 0.38), aiming && attack <= 0.05);
-    saber.pose(actor, attack, currentStrike, aiming && !working && attack <= 0.05);
+    saber.pose(
+      actor,
+      attack,
+      currentStrike,
+      (aiming || (hero === 'obiwan' && ward > 0)) && !working && attack <= 0.05
+    );
     actor.presentationControls ||= {};
     actor.presentationControls.working = working;
     actor.presentationControls.interacting =
@@ -6331,7 +6418,7 @@ function boot({
     });
     finishCombatMotion(actor, time, {
       attack: attack / (currentStrike?.duration || 0.38),
-      guard: aiming && attack <= 0.05,
+      guard: (aiming || (hero === 'obiwan' && ward > 0)) && attack <= 0.05,
       working,
     });
     const squadPrompt = squad.update(dt, enemies, working, time);
@@ -6343,7 +6430,10 @@ function boot({
       reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
     updateEnemies(dt);
     if (hero === 'commandos') commandos.update(dt, time, aimPoint());
-    if (arenaRun) spaceArenaGiants(enemies, dt);
+    if (arenaRun)
+      spaceArenaGiants(enemies, dt, (point, radius) =>
+        clampArenaPosition(currentPlanet.id, point, radius)
+      );
     updateBolts(dt);
     if (bossArena && state === 'playing')
       $('hazard-status').textContent = bossArena.update(dt, actor.root.position, enemies);
@@ -6367,7 +6457,7 @@ function boot({
         damageEnemy
       );
     updateCamera(dt);
-    if (state === 'playing' && !tutorialLesson && !bossBattle) {
+    if (state === 'playing' && !tutorialLesson && !bossBattle && !arenaMode) {
       const final = battleObjectives.snapshot(),
         boss = enemies.find((e) => (e.objectiveBoss || e.kind === 'boss') && !e.dead),
         focus =
@@ -6730,11 +6820,24 @@ function boot({
       signatureEvent.elapsed += dt;
       if (signatureEvent.shotElapsed !== undefined) signatureEvent.shotElapsed += dt;
       if (
-        ['spin', 'jet', 'hunt', 'focus', 'dash', 'heal', 'support', 'regrow', 'revive'].includes(
-          heroAbilitySpecs[signatureEvent.hero].kind
-        )
+        [
+          'spin',
+          'jet',
+          'hunt',
+          'focus',
+          'dash',
+          'heal',
+          'support',
+          'regrow',
+          'revive',
+          'soresu',
+        ].includes(heroAbilitySpecs[signatureEvent.hero].kind)
       )
         Object.assign(signatureEvent.origin, actor.root.position);
+    }
+    if (signatureEvent?.hero === 'obiwan' && heroAbilitySpecs.obiwan.kind === 'soresu') {
+      signatureEvent.elapsed = Math.max(0, signatureEvent.duration - ward);
+      signatureEvent.protection = ward > 0 && !keys.has('KeyF');
     }
     worldFoley.update(realDt, {
       position: actor.root.position,

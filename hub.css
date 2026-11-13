@@ -752,3 +752,8 @@ img[src$='portraits/ventress.png'] {
     grid-template-columns: 1fr;
   }
 }
+
+#dialog-content #arena-config .arena-wide,
+#dialog-content #arena-config .primary {
+  grid-column: 1 / -1;
+}

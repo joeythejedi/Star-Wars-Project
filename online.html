@@ -19,27 +19,17 @@
         Private rooms for two laptops. Survive Arena together and revive your teammate, or fight a
         best-of-three duel.
       </p>
-      <p id="connection" role="status" aria-live="polite">Connect to a game server to begin.</p>
+      <p id="connection" role="status" aria-live="polite">
+        Create or join a private room to begin.
+      </p>
       <section id="connect-form">
         <label
           >Your name <input id="player-name" maxlength="20" value="Player" autocomplete="nickname"
         /></label>
-        <label
-          >Game server
-          <input
-            id="server-url"
-            type="url"
-            placeholder="https://your-game.onrender.com"
-            spellcheck="false"
-        /></label>
         <p class="muted">
-          Use the same server address on both laptops. Free servers may take a minute to wake up.
-          <a href="docs/online.md" target="_blank" rel="noopener">Free setup guide</a>
+          Create a room or enter your friend's code. Choose heroes and a mode together once both
+          players join.
         </p>
-        <label
-          >Your hero
-          <select id="entry-hero"></select
-        ></label>
         <div class="actions">
           <button id="create-room">Create private room</button
           ><label
@@ -54,30 +44,32 @@
           <strong id="room-code"></strong><button id="copy-invite">Copy invite link</button>
         </div>
         <ul id="players"></ul>
-        <label
-          >Your hero
-          <select id="lobby-hero"></select
-        ></label>
-        <p id="power-copy"></p>
-        <div class="settings">
+        <div id="lobby-setup" hidden>
           <label
-            >Mode
-            <select id="online-mode">
-              <option value="coop">Co-op Arena</option>
-              <option value="duel">1v1 duel · best of three</option>
-            </select></label
-          ><label
-            >Map
-            <select id="online-map"></select></label
-          ><label
-            >Arena difficulty
-            <select id="online-difficulty">
-              <option value="easy">Easy</option>
-              <option value="normal">Normal</option>
-              <option value="hard">Hard</option>
-              <option value="nightmare">Nightmare</option>
-            </select></label
-          >
+            >Your hero
+            <select id="lobby-hero"></select
+          ></label>
+          <p id="power-copy"></p>
+          <div class="settings">
+            <label
+              >Mode
+              <select id="online-mode">
+                <option value="coop">Co-op Arena</option>
+                <option value="duel">1v1 duel · best of three</option>
+              </select></label
+            ><label
+              >Map
+              <select id="online-map"></select></label
+            ><label
+              >Arena difficulty
+              <select id="online-difficulty">
+                <option value="easy">Easy</option>
+                <option value="normal">Normal</option>
+                <option value="hard">Hard</option>
+                <option value="nightmare">Nightmare</option>
+              </select></label
+            >
+          </div>
         </div>
         <p id="lobby-note">Both players choose Ready. The room creator starts the match.</p>
         <div class="actions">

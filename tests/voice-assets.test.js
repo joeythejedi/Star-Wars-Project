@@ -110,7 +110,11 @@ test('spoken hero hurt pools contain ten brief exertions rather than dialogue se
     assert.equal(profile.lines.hurt.length, 10);
     const data = JSON.parse(fs.readFileSync(path.join(root, 'assets/voices', id + '.json')));
     for (const cue of data.cues.hurt) {
-      assert(cue.text.length < 12, id + ' concise caption');
+      assert(cue.text.length < 24, id + ' concise caption');
+      if (profile.exertion) {
+        assert(cue.text.startsWith('['), id + ' nonverbal caption');
+        assert.equal(data.exertion.style, 'vocal-v1');
+      }
       assert(cue.duration <= 0.951, id + ' brief reaction');
     }
   }
@@ -143,7 +147,7 @@ test('voice manifest cache identity changes with dialogue, voice assignment and 
   const profile = voiceContent.rex;
   const first = voiceManifestURL('rex', profile);
   assert.equal(first, voiceManifestURL('rex', structuredClone(profile)));
-  assert.match(first, /^assets\/voices\/rex\.json\?v=delivery3-/);
+  assert.match(first, /^assets\/voices\/rex\.json\?v=delivery4-/);
   assert.notEqual(first, voiceManifestURL('rex', { ...profile, direction: 'measured' }));
   assert.notEqual(first, voiceManifestURL('rex', { ...profile, pitch: 0.8 }));
   const edited = structuredClone(profile);

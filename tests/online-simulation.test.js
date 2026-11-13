@@ -409,3 +409,36 @@ test('downed airborne teammates fall, and a grounded rescuer can revive on eleva
   assert(t.y < 5);
   assert(t.y >= 1.4);
 });
+
+test('Soresu protects Obi-Wan from every direction without manual guard and expires normally', () => {
+  const s = match('duel', 'obiwan', 'rex'),
+    [p, t] = s.players;
+  keep(s, p.id, { ability: 1 }, 1);
+  assert(p.soresu > 5);
+  assert(!p.guard);
+  assert(p.cooldown > 17);
+  const hp = p.hp;
+  for (const z of [p.z - 8, p.z + 8]) {
+    t.z = z;
+    hurtOnline(s, p, 50, t, true);
+    assert.equal(p.hp, hp);
+  }
+  keep(s, p.id, {}, 125);
+  assert.equal(p.soresu, 0);
+  hurtOnline(s, p, 20, t, true);
+  assert.equal(p.hp, hp - 20);
+});
+test('front-facing projectile guard fully stops damage even with depleted energy', () => {
+  const s = match('duel', 'anakin', 'rex'),
+    [p, t] = s.players;
+  p.guard = true;
+  p.energy = 0;
+  t.x = p.x + 8;
+  t.z = p.z - 3;
+  const hp = p.hp;
+  hurtOnline(s, p, 20, t, false, true);
+  assert.equal(p.hp, hp);
+  t.z = p.z + 8;
+  hurtOnline(s, p, 20, t, false, true);
+  assert.equal(p.hp, hp - 20);
+});

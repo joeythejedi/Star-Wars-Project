@@ -1,49 +1,49 @@
 {
-  "signature": "e3d5da46900ba81bac8b9ed7e2f449ac3c7f8eb74f3ab578f7e6859895a02e0a",
+  "signature": "344181f207b0c6ef414567b1bd68d81b9fb6bf89dcf461fb605fee6c1f40b472",
   "speaker": "wildlife-mesa-glider",
-  "duration": 7.27987,
+  "duration": 7.47671,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.47163,
+        "duration": 0.51738,
         "text": "[Mesa glider: startled cry.]"
       },
       {
-        "start": 0.69163,
-        "duration": 0.42567,
+        "start": 0.73738,
+        "duration": 0.46367,
         "text": "[Mesa glider: alarm call.]"
       }
     ],
     "combat": [
       {
-        "start": 1.33729,
-        "duration": 0.80154,
+        "start": 1.42104,
+        "duration": 0.73808,
         "text": "[Mesa glider: quiet contact call.]"
       },
       {
-        "start": 2.35883,
-        "duration": 0.83067,
+        "start": 2.37913,
+        "duration": 0.85133,
         "text": "[Mesa glider: answering call.]"
       },
       {
-        "start": 3.4095,
-        "duration": 0.70167,
+        "start": 3.45046,
+        "duration": 0.938,
         "text": "[Mesa glider: low murmur.]"
       },
       {
-        "start": 4.33117,
-        "duration": 0.77729,
+        "start": 4.60846,
+        "duration": 0.65912,
         "text": "[Mesa glider: distant call.]"
       },
       {
-        "start": 5.32846,
-        "duration": 0.7275,
+        "start": 5.48758,
+        "duration": 0.79408,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 6.27596,
-        "duration": 0.78392,
+        "start": 6.50167,
+        "duration": 0.75504,
         "text": "[Distant answering call]"
       }
     ]

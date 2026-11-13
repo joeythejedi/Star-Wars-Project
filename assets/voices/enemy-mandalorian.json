@@ -1,121 +1,125 @@
 {
-  "signature": "46c8dd4e9d67c370926676258acb757fa71859a60768d19aef7d09d08c458f72",
+  "signature": "3bed34d3031fb9d0c623832251c9b3c87ed238bf90113f3178c3cb740eb1500d",
   "speaker": "enemy-mandalorian",
-  "duration": 28.47846,
+  "duration": 27.54346,
   "cues": {
     "death": [
       {
         "start": 0.0,
-        "duration": 0.82,
-        "text": "Argh!"
+        "duration": 0.336,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 1.04,
-        "duration": 0.702,
-        "text": "Ugh!"
+        "start": 0.556,
+        "duration": 0.45596,
+        "text": "[pain grunt]"
       },
       {
-        "start": 1.962,
+        "start": 1.23196,
         "duration": 1.086,
         "text": "Armour breached!"
       },
       {
-        "start": 3.268,
+        "start": 2.53796,
         "duration": 0.96933,
         "text": "I am hit!"
       },
       {
-        "start": 4.45733,
+        "start": 3.72729,
         "duration": 0.992,
         "text": "Going down!"
       },
       {
-        "start": 5.66933,
+        "start": 4.93929,
         "duration": 1.076,
         "text": "Not like this!"
       },
       {
-        "start": 6.96533,
+        "start": 6.23529,
         "duration": 1.12,
         "text": "Cover the others!"
       },
       {
-        "start": 8.30533,
+        "start": 7.57529,
         "duration": 1.086,
         "text": "Cannot hold!"
       },
       {
-        "start": 9.61133,
+        "start": 8.88129,
         "duration": 0.968,
         "text": "My armour!"
       },
       {
-        "start": 10.79933,
+        "start": 10.06929,
         "duration": 0.75467,
         "text": "Ah!"
       }
     ],
     "combat": [
       {
-        "start": 11.774,
+        "start": 11.04396,
         "duration": 1.10862,
         "text": "For Mandalore!"
       },
       {
-        "start": 13.10262,
+        "start": 12.37258,
         "duration": 1.24667,
         "text": "Take the high route!"
       },
       {
-        "start": 14.56929,
+        "start": 13.83925,
         "duration": 1.11,
         "text": "Cover the landing!"
       },
       {
-        "start": 15.89929,
+        "start": 15.16925,
         "duration": 1.29933,
         "text": "Move on the target!"
       },
       {
-        "start": 17.41862,
+        "start": 16.68858,
         "duration": 1.19396,
         "text": "Hold that ground!"
       },
       {
-        "start": 18.83258,
+        "start": 18.10254,
         "duration": 1.08729,
         "text": "Enemy below!"
       },
       {
-        "start": 20.13987,
+        "start": 19.40983,
         "duration": 1.25796,
         "text": "Keep pressure on them!"
       },
       {
-        "start": 21.61783,
+        "start": 20.88779,
         "duration": 1.21529,
         "text": "Watch their weapon!"
       },
       {
-        "start": 23.05313,
+        "start": 22.32308,
         "duration": 1.29933,
         "text": "Attack from the flank!"
       },
       {
-        "start": 24.57246,
+        "start": 23.84242,
         "duration": 1.22667,
         "text": "Do not give ground!"
       },
       {
-        "start": 26.01912,
-        "duration": 0.96567,
+        "start": 25.28908,
+        "duration": 1.22442,
         "text": "[Alert call from cover]"
       },
       {
-        "start": 27.20479,
-        "duration": 1.05367,
+        "start": 26.7335,
+        "duration": 0.58996,
         "text": "[Distant answering call]"
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   }
 }

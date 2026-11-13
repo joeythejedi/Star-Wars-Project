@@ -1,7 +1,7 @@
 {
-  "signature": "e47678b53d941cefadfc61ace6e4219d1495c55833a64bdd00d08b4907d2a802",
+  "signature": "d0b031141d41dc5c5c78351d1d12f825b2208977f97c245b109cb23d9c5bd670",
   "speaker": "barriss",
-  "duration": 107.35417,
+  "duration": 103.7295,
   "cues": {
     "arrival": [
       {
@@ -107,184 +107,188 @@
     "hurt": [
       {
         "start": 34.17679,
-        "duration": 0.62517,
-        "text": "Ah!"
+        "duration": 0.28,
+        "text": "[sharp gasp]"
       },
       {
-        "start": 35.02196,
-        "duration": 0.72667,
-        "text": "Uh!"
+        "start": 34.67679,
+        "duration": 0.38,
+        "text": "[pain grunt]"
       },
       {
-        "start": 35.96863,
-        "duration": 0.95,
-        "text": "Ngh!"
+        "start": 35.27679,
+        "duration": 0.31671,
+        "text": "[strained exhale]"
       },
       {
-        "start": 37.13862,
-        "duration": 0.6245,
-        "text": "Gah!"
+        "start": 35.8135,
+        "duration": 0.24,
+        "text": "[short gasp]"
       },
       {
-        "start": 37.98313,
-        "duration": 0.95,
-        "text": "Hng!"
+        "start": 36.2735,
+        "duration": 0.46896,
+        "text": "[low grunt]"
       },
       {
-        "start": 39.15313,
-        "duration": 0.61367,
-        "text": "Ow!"
+        "start": 36.96246,
+        "duration": 0.56217,
+        "text": "[pained cry]"
       },
       {
-        "start": 39.98679,
-        "duration": 0.885,
-        "text": "Ugh!"
+        "start": 37.74462,
+        "duration": 0.3,
+        "text": "[sharp exhale]"
       },
       {
-        "start": 41.09179,
-        "duration": 0.59679,
-        "text": "Hah!"
+        "start": 38.26463,
+        "duration": 0.42325,
+        "text": "[strained grunt]"
       },
       {
-        "start": 41.90858,
-        "duration": 0.64792,
-        "text": "Oof!"
+        "start": 38.90787,
+        "duration": 0.34833,
+        "text": "[breathy gasp]"
       },
       {
-        "start": 42.7765,
-        "duration": 0.84437,
-        "text": "Argh!"
+        "start": 39.47621,
+        "duration": 0.52,
+        "text": "[short pain cry]"
       }
     ],
     "kill": [
       {
-        "start": 43.84087,
+        "start": 40.21621,
         "duration": 1.60983,
         "text": "The path is safer."
       },
       {
-        "start": 45.67071,
+        "start": 42.04604,
         "duration": 1.67925,
         "text": "That threat is over."
       },
       {
-        "start": 47.56996,
+        "start": 43.94529,
         "duration": 1.82354,
         "text": "Keep the stretchers moving."
       },
       {
-        "start": 49.6135,
+        "start": 45.98883,
         "duration": 1.40708,
         "text": "Clear this way."
       },
       {
-        "start": 51.24058,
+        "start": 47.61592,
         "duration": 1.62333,
         "text": "You will not reach them."
       },
       {
-        "start": 53.08392,
+        "start": 49.45925,
         "duration": 1.697,
         "text": "A necessary opening."
       },
       {
-        "start": 55.00092,
+        "start": 51.37625,
         "duration": 1.53896,
         "text": "We can move forward."
       },
       {
-        "start": 56.75988,
+        "start": 53.13521,
         "duration": 1.61246,
         "text": "Stay behind cover."
       },
       {
-        "start": 58.59233,
+        "start": 54.96767,
         "duration": 1.48971,
         "text": "The line holds."
       },
       {
-        "start": 60.30204,
+        "start": 56.67737,
         "duration": 1.78454,
         "text": "Watch the next approach."
       }
     ],
     "mission": [
       {
-        "start": 62.30658,
+        "start": 58.68192,
         "duration": 3.08771,
         "text": "The medical camp cannot take another bombardment."
       },
       {
-        "start": 65.61429,
+        "start": 61.98962,
         "duration": 2.52467,
         "text": "Listen before you decide where to go."
       },
       {
-        "start": 68.35896,
+        "start": 64.73429,
         "duration": 2.50679,
         "text": "Fear makes every wound feel deeper."
       },
       {
-        "start": 71.08575,
+        "start": 67.46108,
         "duration": 2.43592,
         "text": "We should check the evacuation route."
       },
       {
-        "start": 73.74167,
+        "start": 70.117,
         "duration": 2.54958,
         "text": "Do not rush past someone who needs us."
       },
       {
-        "start": 76.51125,
+        "start": 72.88658,
         "duration": 3.06071,
         "text": "A quiet word can steady a frightened patient."
       },
       {
-        "start": 79.79196,
+        "start": 76.16729,
         "duration": 3.12038,
         "text": "These clones deserve more than a number on a report."
       },
       {
-        "start": 83.13233,
+        "start": 79.50767,
         "duration": 3.63446,
         "text": "I learned to keep my hands steady before I learned to fight."
       },
       {
-        "start": 86.98679,
+        "start": 83.36213,
         "duration": 3.09813,
         "text": "Leave the clean supplies sealed until we need them."
       },
       {
-        "start": 90.30492,
+        "start": 86.68025,
         "duration": 2.66171,
         "text": "A field shelter is still a place of care."
       },
       {
-        "start": 93.18663,
+        "start": 89.56196,
         "duration": 2.76829,
         "text": "The Force does not make us immune to doubt."
       },
       {
-        "start": 96.17492,
+        "start": 92.55025,
         "duration": 2.66008,
         "text": "I will not leave a patient out in the open."
       },
       {
-        "start": 99.055,
+        "start": 95.43033,
         "duration": 2.58175,
         "text": "The next transport needs a clear signal."
       },
       {
-        "start": 101.85675,
+        "start": 98.23208,
         "duration": 2.57217,
         "text": "Let us finish this without more wounded."
       },
       {
-        "start": 104.64892,
+        "start": 101.02425,
         "duration": 2.48525,
         "text": "We must make room for the next stretcher."
       }
     ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 1
   },
   "direction": {
     "style": "measured",

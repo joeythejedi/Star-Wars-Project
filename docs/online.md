@@ -2,7 +2,7 @@
 
 Play at **https://star-wars-project-g1qf.onrender.com/**. After deploying this update, use the Online station on the right side of either ship. You can also go directly to `/online.html`.
 
-1. Enter your name and hero, then choose **Create private room**.
+1. Enter your name, then choose **Create private room**.
 2. Use **Copy invite link** and send it to your friend. The link includes the server address and room code, never your reconnect token.
 3. Choose Co-op Arena or 1v1, a map and (for Arena) difficulty. Both players choose **Ready**; the creator chooses **Start match**.
 4. After a duel/run, both players can vote for a rematch. The host can return the room to the lobby to change heroes, map or mode.
@@ -17,7 +17,7 @@ WASD moves; click the arena to capture your mouse, then move the mouse to aim. L
 
 ## First online roster
 
-Anakin (pull), Obi-Wan (push), Ahsoka (evade/strike), Maul (saber throw), Vader (choke), Plo Koon (yellow Force Judgment), Rex (grenade), Crosshair (three-target ricochet), Barriss (living-ally triage), Bossk (dioxis trap and slow delayed regeneration), Cody (rocket) and Echo (five-second Bad Batch supporting fire). These are explicit online adaptations. Other single-player heroes and full offline modes are retained.
+Anakin (pull), Obi-Wan (Soresu), Ahsoka (evade/strike), Maul (saber throw), Vader (choke), Plo Koon (yellow Force Judgment), Rex (grenade), Crosshair (three-target ricochet), Barriss (living-ally triage), Bossk (dioxis trap and slow delayed regeneration), Cody (rocket) and Echo (five-second Bad Batch supporting fire). These are explicit online adaptations. Other single-player heroes and full offline modes are retained.
 
 Eight existing Arena stadiums are selectable. Online matches never modify either laptop's story, fleet, upgrades or simulator records. There is no shared campaign or persistent online ranking.
 
@@ -35,6 +35,11 @@ For the existing Render service, deploy the latest `main` commit (automatically 
 
 Free Render allowances/availability are set by Render and may change. Free instances can sleep when unused, take a minute to wake and stop when an allowance is exhausted. This code does not buy upgrades or guarantee unlimited free uptime. One running instance is supported; do not enable multiple replicas. Default limits are 16 temporary rooms / 64 sockets, two players per room, 20 Hz simulation and 10 Hz snapshots. For you and one friend this should be a small workload, but the provider's account limits still apply.
 
-GitHub Pages can serve the game files but cannot run WebSockets. Its online page defaults to the existing Render address; both players must use the same Game server field. Other static origins need their exact HTTPS origin added to the server's comma-separated `ONLINE_ORIGINS` environment variable. Do not put secret keys in that field. Use invite links only with people you want in your two-player room; there are no public match listings or accounts.
+GitHub Pages can serve the game files but cannot run WebSockets. Its online page defaults to the existing Render address; both players connect to that server automatically. Other static origins need their exact HTTPS origin added to the server's comma-separated `ONLINE_ORIGINS` environment variable. Use invite links only with people you want in your two-player room; there are no public match listings or accounts.
 
 For local development use `npm ci`, `PORT=3100 npm start`, then two browser tabs at `http://localhost:3100/online.html`. These local tabs are a test; distant laptops need the public Render URL.
+
+
+## Room setup update
+
+The game selects its server automatically; no editable server field is shown. Create or join a room first. Hero selection and host mode/map/difficulty controls appear only when both players are connected, then both players choose Ready. Invite links carry routing information automatically when needed. Obi-Wan uses timed Soresu rather than Force Push. The original eight authoritative online map layouts remain compatible; the five new single-player coliseums are separate Arena content.

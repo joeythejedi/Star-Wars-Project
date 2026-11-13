@@ -683,9 +683,8 @@ img[src$='portraits/plo.jpg'] {
 
 #target-readout {
   position: fixed;
-  top: calc(50% + 42px);
-  left: 50%;
-  transform: translateX(-50%);
+  top: 18px;
+  right: 18px;
   width: 220px;
   text-align: center;
   font-size: 11px;

@@ -91,18 +91,19 @@ export function createAbilityShapes(parent) {
       energy.color.set(color || '#b1e8ff');
       energy.opacity = fade * 0.85;
       gold.opacity = fade * 0.75;
-      if (['spin', 'sweep', 'strike'].includes(kind)) {
+      if (['spin', 'sweep', 'strike', 'soresu'].includes(kind)) {
         group = blades;
-        const spin = kind === 'spin';
+        const spin = kind === 'spin' || kind === 'soresu';
         arcs.forEach((m, i) => {
           m.visible = spin || i < 2;
+          m.material.color.set(kind === 'soresu' ? '#9ce3ff' : i % 2 ? '#75ffa2' : '#8bdaff');
           m.position.y = 0.7 + i * 0.3;
           m.scale.setScalar((spec.radius || spec.range || 3) * (spin ? 0.55 : 0.8));
           m.rotation.set(
             Math.PI / 2,
             spin ? 0.1 * Math.sin(time * 8 + i) : 0.12 * i,
             spin
-              ? (visual.yaw || 0) + time * 13 + (i * Math.PI) / 2
+              ? (visual.yaw || 0) + time * (kind === 'soresu' ? 3 : 13) + (i * Math.PI) / 2
               : -Math.PI / 2 - (visual.yaw || 0) - Math.PI * 0.575 + Math.sin(time * 8) * 0.25
           );
           m.material.opacity = fade * (0.45 + i * 0.1);

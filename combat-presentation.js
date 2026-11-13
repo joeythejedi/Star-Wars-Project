@@ -1,3 +1,4 @@
+import { heroes } from './frontlines-heroes.js';
 import { abilityReadout } from './ability-readout.js';
 import { THREE } from './frontlines-primitives.js';
 import { enemyNames } from './frontlines-content.js';
@@ -131,7 +132,7 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
     }
   }
 
-  function target(enemies, trackedHealth) {
+  function target(enemies) {
     camera.updateMatrixWorld(true);
     ray.setFromCamera(new THREE.Vector2(0, 0), camera);
     let selected = null,
@@ -153,11 +154,12 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
     }
     $('target-readout').hidden = !selected;
     if (!selected) return;
-    const tracked = trackedHealth(selected);
-    $('target-health').hidden = tracked;
-    $('target-name').textContent = tracked
-      ? 'Guard / attack opening'
-      : enemyNames[selected.variant || selected.kind] || 'Hostile';
+    $('target-health').hidden = false;
+    $('target-name').textContent =
+      heroes[selected.duelHero]?.name ||
+      selected.name ||
+      enemyNames[selected.variant || selected.kind] ||
+      'Hostile';
     $('target-guard').hidden = !selected.maxGuard;
     $('target-guard').value = selected.guard ?? 100;
     $('target-health').value = Math.max(0, selected.hp / selected.maxHp);
@@ -177,7 +179,7 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
                   : selected.underFire > 0
                     ? 'SUPPRESSED'
                     : '';
-    if (tracked && !intent && !selected.maxGuard) $('target-readout').hidden = true;
+
     $('target-shield').hidden = !intent;
     $('target-shield').textContent = intent;
     $('target-health').setAttribute('aria-label', `${Math.ceil(selected.hp)} health remaining`);
@@ -197,7 +199,6 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
       activeAbility = 0,
       energy,
       sprinting,
-      trackedHealth = () => false,
     }
   ) {
     trails(actor, profile, attacking, dt);
@@ -213,7 +214,7 @@ export function createCombatPresentation(scene, camera, staticMeshes) {
     $('hit-confirm').style.opacity = String(Math.min(1, markerTime * 12));
     targetDelay -= dt;
     if (targetDelay <= 0) {
-      target(enemies, trackedHealth);
+      target(enemies);
       targetDelay = 0.08;
     }
     const blaster = !(profile.force || profile.melee),

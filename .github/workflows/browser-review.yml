@@ -63,6 +63,10 @@ jobs:
         if: matrix.batch == 'terminals'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:arena-maps-browser
+        if: matrix.batch == 'terminals'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

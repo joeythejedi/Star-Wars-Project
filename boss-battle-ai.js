@@ -21,7 +21,7 @@ export const duelSignatures = {
   durge: ['regrow', 8, 5],
   bokatan: ['salvo', 26, 4.5],
   anakin: ['pull', 18, 3.5],
-  obiwan: ['push', 7, 7],
+  obiwan: ['soresu', 8, 2],
   ahsoka: ['dash', 14, 3],
   maul: ['saberthrow', 20, 3.8],
   dooku: ['lightning', 22, 3],
@@ -42,7 +42,7 @@ export const duelSignatures = {
   embo: ['hat', 22, 3],
   mace: ['shatter', 14, 3],
   aayla: ['feint', 12, 3],
-  kit: ['push', 7, 7],
+  kit: ['push', 13, 7],
   kiadi: ['focus', 20, 4],
   luminara: ['ward', 8, 5],
   shaakti: ['heal', 8, 4],
@@ -547,6 +547,7 @@ export function stepDuel(enemy, dt, api) {
         'ward',
         'reserve',
         'focus',
+        'soresu',
         'feint',
         'premonition',
         'designation',
@@ -588,7 +589,7 @@ export function stepDuel(enemy, dt, api) {
         api.move(enemy.root, (direction.x * length) / 12, (direction.z * length) / 12);
       if (nearby(3.5)) api.harm(26 * power, position);
     } else if (kind === 'push' || kind === 'crosswind') {
-      if (nearby(kind === 'push' ? 7 : 11)) {
+      if (nearby(kind === 'push' ? 13 : 11)) {
         api.harm(20 * power, position);
         api.displacePlayer(position, -4);
       }
