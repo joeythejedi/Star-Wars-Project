@@ -29,7 +29,7 @@ export const heroes = {
     cost: 60,
     cooldown: 20,
     abilityDescription:
-      'Left click casts lightning. Right click guards with a lightsaber. E clears nearby troops with a deadly whirlwind; bosses resist it and cover blocks it.',
+      'Hold left click to channel continuous lightning. Right click guards with a lightsaber. E clears nearby troops with a deadly whirlwind; bosses resist it and cover blocks it.',
     style: 'LONG-RANGE LIGHTNING / SITH WHIRLWIND',
   },
   grievous: {

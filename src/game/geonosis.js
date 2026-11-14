@@ -1,3 +1,5 @@
+import { jetpackFlight } from '../characters/jetpack-flight.js';
+import { createLightningStream, poseLightningChannel } from '../combat/lightning-stream.js';
 import { interruptEraEnemy, poseEraEnemy, eraShieldBlocks } from '../characters/era-enemies.js';
 import { leavingEscortOverlap } from '../combat/escort-movement.js';
 import { storyModeContext, completeStoryMode } from '../story/story-mode-bridge.js';
@@ -4339,10 +4341,13 @@ function boot({
     raycaster.far = Infinity;
     return !covered;
   }
+  const lightningStream = createLightningStream(scene);
+  addEventListener('pagehide', () => lightningStream.dispose(), { once: true });
   function lightningStrike(damage, range, breakShields, tint = '#a9bfff', interrupt = 0.8) {
     const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.6, 0)),
       forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    const vertices = [];
+    const vertices = [],
+      contacts = [];
     const clearDistance = (point) => {
       const delta = point.clone().sub(origin),
         distance = delta.length();
@@ -4386,10 +4391,15 @@ function boot({
         enemy.shield = 0;
         enemy.shieldDelay = 5;
       }
+      contacts.push(enemy);
       damageEnemy(enemy, damage);
       enemy.stun = Math.max(enemy.stun || 0, interrupt);
       arc(point);
       pulse(point, tint, 0.4);
+    }
+    if (['sidious', 'plagueis'].includes(hero) && !breakShields) {
+      actor.lightningTargets = contacts.slice(0, 4);
+      return;
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
@@ -6567,9 +6577,23 @@ function boot({
     const lastY = actor.root.position.y;
     if (evadeTime > 0 && !working) {
       velocityY = 11;
-    } else if (jetTime > 0) {
-      velocityY = THREE.MathUtils.damp(velocityY, keys.has('Space') ? 5.5 : -2.5, 8, dt);
-      energy = Math.max(0, energy - dt * 3);
+    } else if (hero === 'jango' && !working) {
+      const jet = jetpackFlight(
+        {
+          hero,
+          held: keys.has('Space'),
+          boosted: jetTime > 0,
+          velocity: velocityY,
+          height: actor.root.position.y - (floor ?? 0),
+          energy,
+          exhausted: actor.jetExhausted,
+        },
+        dt
+      );
+      actor.jetExhausted = jet.exhausted;
+      actor.jetting = jet.jetting;
+      energy = jet.energy;
+      velocityY = jet.jetting ? jet.velocity : fallingSpeed(hero, velocityY, dt, false);
     } else velocityY = fallingSpeed(hero, velocityY, dt, jumps === 2);
     actor.root.position.y += velocityY * dt;
     if (velocityY > 0) {
@@ -6901,7 +6925,7 @@ function boot({
     $('resource-label').textContent = `${Math.ceil(energy)}%`;
     $('map-benefits').textContent = [
       resumeProtection > 0 ? `RESUME PROTECTION ${resumeProtection.toFixed(1)}s` : '',
-      jetTime > 0 ? `JETPACK ${jetTime.toFixed(1)}s · HOLD SPACE TO CLIMB` : '',
+      jetTime > 0 ? `JET BOOST ${jetTime.toFixed(1)}s · HOLD SPACE TO FLY` : '',
       evadeTime > 0 ? `ROCKET BOOST ${evadeTime.toFixed(1)}s` : '',
       fieldWard > 0
         ? `${fieldPosition && actor.root.position.distanceTo(fieldPosition) < 4.5 ? 'SHELTER' : 'RETURN TO SHELTER'} ${Math.ceil(fieldWard)}s`
@@ -7363,6 +7387,44 @@ function boot({
       squadRescueEntries(squad.members, actor.root.position),
       state === 'playing' || state === 'paused'
     );
+    const channel =
+      ['sidious', 'plagueis'].includes(hero) &&
+      state === 'playing' &&
+      mouseDown &&
+      !aiming &&
+      !keys.has('KeyF') &&
+      energy >= 2 &&
+      !moments.active &&
+      !arrivalScene.active &&
+      !foundry.cinematic &&
+      duelCountdown <= 0;
+    poseLightningChannel(actor, channel);
+    if (channel) {
+      const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.55, 0));
+      const target = aimPoint(),
+        delta = target.clone().sub(origin);
+      if (delta.length() > profile.lightningRange)
+        target.copy(origin).addScaledVector(delta.normalize(), profile.lightningRange);
+      raycaster.set(origin, target.clone().sub(origin).normalize());
+      raycaster.far = origin.distanceTo(target);
+      const cover = raycaster.intersectObjects(staticMeshes(), false).find((h) => h.distance > 0.2);
+      raycaster.far = Infinity;
+      if (cover) target.copy(cover.point);
+      const contacts = (actor.lightningTargets || [])
+        .filter(
+          (e) =>
+            !e.dead && e.root.position.distanceTo(actor.root.position) <= profile.lightningRange
+        )
+        .map((e) => e.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)))
+        .filter((point) => clearDamageLine(origin, point));
+      lightningStream.update(
+        true,
+        origin,
+        contacts.length ? contacts : target,
+        time,
+        profile.color
+      );
+    } else lightningStream.update(false);
     controls.refreshHints($('hud'));
     if (state === 'playing')
       for (const enemy of enemies) {

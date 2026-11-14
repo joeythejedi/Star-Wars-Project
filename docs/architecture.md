@@ -707,3 +707,17 @@ The temple assault extends the optional field director with twelve finite defend
 ## Online Starfighter
 
 A third private-room mode runs in `src/modes/online/online-flight-simulation.js`. Two current selectable craft defend separate capital ships. Inputs expire, projectiles use swept 3D collision, shield damage precedes hull damage, and only the authoritative server awards a capital victory. Simultaneous destruction draws. Fighters respawn after ten simulation seconds; pausing/disconnection also freezes that countdown. The existing lobby, Ready, reconnect and mutual-rematch protocol is reused. Shared craft data and `space-abilities.js` own all eight craft signatures. `online-flight-world.js` reuses current ship art and interpolates presentation only. No campaign or flight records are settled by multiplayer.
+
+## Held hero controls
+
+`src/characters/jetpack-flight.js` is the shared pure thrust/fuel/height controller for Jango. Each mode owns its collision and energy state. Holding Space is a level input, separate from jump edges/counters; online validates a `jumpHeld` boolean, expires stale input and clears it on pause. E makes the existing six-second jet boost fuel-efficient. Normal thrust consumes energy; exhaustion requires release before restarting. Kaiju keeps Space until actual key-up and still uses edges for ordinary double jumps.
+
+`src/combat/lightning-stream.js` owns a fixed vertex buffer with continuously connected branches. It never applies damage. Sidious's ground, Kaiju and online adapters provide actual input/phase/energy eligibility and collision-clipped endpoints. Damage ticks keep their existing cadence and simulation ownership. Streams are hidden on release, F, pause and defeat, and disposed with their owning scene.
+
+## Current online Arena boundaries and budget
+
+Online arrivals use `onlineSpawnPoint` against the same footprint/cover tests as movement. The retired Mandalore arrival ring has no valid points inside its newer stadium, so the server must resolve a clear fallback rather than spawning at a fixed outside coordinate. All thirteen maps have rules tests for player and natural first-giant arrivals. The first giant is presented alone (wave 6 on Medium+, wave 14 on Easy); later mixed waves retain infantry. The HUD announces the first giant milestone.
+
+Online navigation keeps static occupancy per body radius and at most 24 LRU typed-array reverse fields, rather than repeating scenery collision queries for each moving target. Balanced graphics caps pixel ratio at one and uses a single instanced contact-shadow pool; High retains dynamic detailed shadows, while Performance lowers resolution. These are client presentation settings, not changes to server hit checks.
+
+Both lightning heroes now use canonical damage/range and forward-cone multi-target contacts in co-op, while duels retain their bounded damage values. Server snapshots carry actual struck target IDs; the common fixed-buffer lightning renderer connects to those moving bodies and clips against scenery. The same renderer and two-hand pose are used on ground and in Kaiju. The online camera moves over the shoulder for these casters, and their reticle projects the real casting axis. This keeps a level stream visible rather than hiding it behind the character's back.

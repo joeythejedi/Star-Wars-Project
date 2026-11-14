@@ -33,7 +33,7 @@ const descriptions = {
     'Trap enemies with spirit magic. Right click channels green lightning; double jump floats.',
   embo: 'Throw your hat and catch it again. Aim to shield yourself while wearing it.',
   cadbane: 'Burst forward with your rocket boots.',
-  jango: 'Fly briefly with your jetpack. Hold jump to climb.',
+  jango: 'Hold jump to fly; release to descend. Your jetpack uses energy. E boosts flight.',
   savage: 'Slam the ground and send nearby enemies flying.',
   sidious:
     'Unleash a deadly saber whirlwind. Bosses resist it; cover blocks it. Right click guards.',

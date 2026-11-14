@@ -41,7 +41,8 @@ export function createOnlineFlightWorld(canvas) {
     scene,
     camera,
     renderer,
-    setQuality(low) {
+    setQuality(level) {
+      const low = level === true || level === 'low';
       renderer.setPixelRatio(low ? 0.75 : Math.min(devicePixelRatio, 1.25));
       resize();
     },
@@ -142,7 +143,7 @@ export function createOnlineFlightWorld(canvas) {
         const delta = new THREE.Vector3(target.x, target.y, target.z).sub(camera.position),
           behind = delta.dot(camera.getWorldDirection(new THREE.Vector3())) < 0;
         const screen = new THREE.Vector3(target.x, target.y, target.z).project(camera);
-        const x = behind ? (delta.x > 0 ? 0.94 : -0.94) : Math.max(-0.94, Math.min(0.94, screen.x)),
+        const x = behind ? (delta.x > 0 ? 0.78 : -0.78) : Math.max(-0.78, Math.min(0.78, screen.x)),
           y = behind ? 0 : Math.max(-0.7, Math.min(0.7, screen.y));
         label.style.left = (x + 1) * 50 + '%';
         label.style.top = (1 - y) * 50 + '%';

@@ -1,3 +1,4 @@
+import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
 import { createSniperScope } from '../../ui/sniper-scope.js';
 import { createKaijuSky } from './kaiju-sky.js';
 import { poseJumpFlip } from '../../input/jump-flip.js';
@@ -722,7 +723,20 @@ export function createKaijuWorld(canvas, state) {
     },
   });
   deltaSquad.reset(Object.values(state.config).includes('commandos'));
+  const lightningStream = createLightningStream(scene);
   function update(dt, speech) {
+    const p = state.player;
+    lightningStream.update(
+      ['sidious', 'plagueis'].includes(currentHero(state)) &&
+        p.channel &&
+        state.status === 'playing' &&
+        !state.holdingF &&
+        state.transition <= 0,
+      { x: p.x, y: p.y + 1.3, z: p.z },
+      p.lightningTo || { x: p.x, y: p.y + 1.3, z: p.z + 20 },
+      state.time,
+      heroes[currentHero(state)].color
+    );
     animateKaijuLandmark(arena.userData.landmark, state.time);
     const visibleMinions = ['playing', 'paused'].includes(state.status) ? state.minions : [];
     for (const [id, mini] of broodRigs)
@@ -857,7 +871,10 @@ export function createKaijuWorld(canvas, state) {
         actor.flipElapsed = null;
         if (actor.flipPivot) poseJumpFlip(actor.flipPivot, null);
       }
-      actor.jetting = actor.kind === 'bokatan' && actor === player && state.player.y > 0;
+      actor.jetting =
+        actor === player &&
+        ((actor.kind === 'bokatan' && state.player.y > 0) ||
+          (actor.kind === 'jango' && state.player.jetting));
       if (actor.kind === 'vizsla') setVizslaWeapon(actor, state.player.blasterMode);
       if (hasGuardSaber(actor.kind) && actor.weapon)
         actor.weapon.visible = actor === player && (player.spinning || state.player.guarding);
@@ -886,6 +903,10 @@ export function createKaijuWorld(canvas, state) {
       state.heroAbility?.hero === 'hunter' ? Math.min(1, state.heroAbility.elapsed / 0.55) : null;
     animateActor(player, state.time, Math.min(1, moved / 7), primaryPose, state.player.guarding);
     if (hasGuardSaber(player.kind)) poseSaber(player, 0, null, state.player.guarding);
+    poseLightningChannel(
+      player,
+      state.player.channel && state.status === 'playing' && !state.holdingF
+    );
     player.presentationControls = {
       ...player.presentationControls,
       working: state.holdingF,
@@ -1061,6 +1082,7 @@ export function createKaijuWorld(canvas, state) {
         ring.rotation.x = -Math.PI / 2;
       }
     for (const e of state.effects) {
+      if (e.type === 'channel-contact') continue;
       if (e.life <= endingEffectAge) continue;
       if (e.type === 'salvo') continue;
       if (e.type === 'deflect') {
@@ -1327,6 +1349,7 @@ export function createKaijuWorld(canvas, state) {
       zoom = THREE.MathUtils.clamp(zoom + delta, 0.7, 1.4);
     },
     dispose() {
+      lightningStream.dispose();
       sniperScope.dispose();
       Object.values(cameraFades).forEach((f) => f.dispose());
       attackPool.dispose();

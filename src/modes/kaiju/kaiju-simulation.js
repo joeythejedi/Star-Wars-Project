@@ -1,3 +1,4 @@
+import { jetpackFlight } from '../../characters/jetpack-flight.js';
 import { jumpFlipAxis } from '../../input/jump-flip.js';
 import { beginKaijuFinale, stepKaijuFinale } from './kaiju-finales.js';
 import { saberRhythm } from '../../combat/saber-rhythms.js';
@@ -1128,8 +1129,27 @@ export function stepKaiju(s, input, dt) {
   if (s.status !== 'playing' || phase !== currentPhase(s)) return;
   p.abilityHeld = !!input.ability;
   p.jumpHeld = !!input.jump;
+  p.jetting = false;
+  const jet = jetpackFlight(
+    {
+      hero: currentHero(s),
+      held: !!input.jump && !input.interact,
+      boosted: s.heroAbility?.hero === 'jango' && s.heroAbility.remaining > 0,
+      velocity: p.vy,
+      height: p.y,
+      energy: health.energy,
+      exhausted: p.jetExhausted,
+    },
+    dt
+  );
+  if (jet) {
+    p.jetExhausted = jet.exhausted;
+    p.jetting = !input.interact && jet.jetting;
+    health.energy = jet.energy;
+    if (p.jetting) p.vy = jet.velocity;
+  }
   if (!s.arena) {
-    p.vy = fallingSpeed(currentHero(s), p.vy, dt, p.jumps === 2);
+    if (!p.jetting) p.vy = fallingSpeed(currentHero(s), p.vy, dt, p.jumps === 2);
     p.y = Math.max(0, p.y + p.vy * dt);
     if (p.y === 0) {
       p.vy = 0;
@@ -1388,13 +1408,15 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   s.effects.push({
     ...s.player,
     y: s.player.y + 1.3,
-    type: melee
-      ? 'slash'
-      : hero.weapon === 'lightning'
-        ? 'lightning'
-        : hero.weapon === 'ichor'
-          ? 'ichor'
-          : 'bolt',
+    type: ['sidious', 'plagueis'].includes(currentHero(s))
+      ? 'channel-contact'
+      : melee
+        ? 'slash'
+        : hero.weapon === 'lightning'
+          ? 'lightning'
+          : hero.weapon === 'ichor'
+            ? 'ichor'
+            : 'bolt',
     to: target
       ? { x: target.x, y: target.y, z: target.z }
       : aimPoint && [aimPoint.x, aimPoint.y, aimPoint.z].every(Number.isFinite)

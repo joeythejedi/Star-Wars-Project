@@ -1,6 +1,6 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.45.0",
+  "version": "6.45.1",
   "private": true,
   "description": "A Star Wars action game with fifty-five heroes, story missions, Arena, Frontline Assault, Boss Battle, Kaiju Clash and Starfighter Operations",
   "type": "module",

@@ -4,7 +4,11 @@ import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createGameServer } from '../server.js';
-import { hurtOnline } from '../src/modes/online/online-simulation.js';
+import {
+  chooseOnlinePerk,
+  stepOnlineMatch,
+  hurtOnline,
+} from '../src/modes/online/online-simulation.js';
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(task, timeout = 30000) {
   const end = Date.now() + timeout;
@@ -230,13 +234,19 @@ try {
     await b.click('#join-room');
     await until(() => b.evaluate('onlineReview.room?.players.length===2'));
     await until(() => a.evaluate(`!document.getElementById('lobby-setup').hidden`));
-    await a.set('#lobby-hero', 'cody');
-    await b.set('#lobby-hero', 'barriss');
+    const current = process.env.ONLINE_REVIEW_PART === 'current';
+    await a.set('#lobby-hero', current ? 'plagueis' : 'cody');
+    await b.set('#lobby-hero', current ? 'rex' : 'barriss');
     await until(() =>
       a.evaluate(
-        `onlineReview.room.players.some(p=>p.hero==='cody')&&onlineReview.room.players.some(p=>p.hero==='barriss')`
+        `onlineReview.room.players.some(p=>p.hero==='${current ? 'plagueis' : 'cody'}')&&onlineReview.room.players.some(p=>p.hero==='${current ? 'rex' : 'barriss'}')`
       )
     );
+    if (current) {
+      await a.set('#online-map', 'mandalore');
+      await a.set('#online-difficulty', 'easy');
+      await until(() => room.config.map === 'mandalore' && room.config.difficulty === 'easy');
+    }
     await a.click('#ready');
     await b.click('#ready');
     await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));
@@ -244,226 +254,133 @@ try {
     await until(() => a.evaluate(`onlineReview.room?.match?.stage==='combat'`));
     console.log('Two independent browser clients joined and started co-op');
     const sim = room.sim;
-    sim.queue = [{ type: 'troop', id: 'droid' }];
-    sim.spawnClock = 999;
-    sim.enemies = [];
-    const p = sim.players[0],
-      t = sim.players[1];
-    p.x = 0;
-    p.z = 12;
-    t.x = 6;
-    t.z = 12;
-    await a.key('keyDown', 'KeyW', 'w', 87);
-    await delay(500);
-    await a.key('keyUp', 'KeyW', 'w', 87);
-    assert(
-      p.z < 11,
-      JSON.stringify({
-        position: p.z,
-        time: sim.time,
-        input: p.input,
-        paused: room.seats.map((p) => p.paused),
-        page: await a.evaluate(
-          '({panel:document.getElementById("online-panel").hidden,focus:document.activeElement.tagName,connected:onlineReview.client.connected})'
-        ),
-      })
-    );
-    await until(() => b.evaluate(`onlineReview.room.match.players[0].z<11`));
-    p.x = 0;
-    p.z = 12;
-    sim.enemies = [
-      {
-        id: 'fixture-droid',
-        kind: 'droid',
-        type: 'troop',
-        name: 'Training droid',
-        x: 0,
-        y: 0,
-        z: 3,
-        yaw: Math.PI,
-        pitch: 0,
-        hp: 21,
-        maxHp: 65,
-        dead: false,
-        radius: 0.65,
-        stun: 999,
-        choked: 0,
-        attack: 0,
-        windup: 0,
-        fireClock: 999,
-        damage: 0,
-      },
-    ];
-    await a.click('#online-view');
-    await until(() =>
-      a.evaluate(`document.pointerLockElement===document.getElementById('online-view')`)
-    );
-    await a.send('Input.dispatchMouseEvent', {
-      type: 'mousePressed',
-      x: 683,
-      y: 384,
-      button: 'left',
-      clickCount: 1,
-    });
-    await until(() => sim.enemies[0].dead, 10000);
-    await a.send('Input.dispatchMouseEvent', {
-      type: 'mouseReleased',
-      x: 683,
-      y: 384,
-      button: 'left',
-      clickCount: 1,
-    });
-    console.log('Native mouse fire produced server-authoritative damage visible to both clients');
-    p.x = 5;
-    p.z = t.z = 12;
-    t.x = 6;
-    p.lastHurt = -100;
-    hurtOnline(sim, t, 500, p, true);
-    await until(() => a.evaluate(`onlineReview.room.match.players[1].down`));
-    await a.key('keyDown', 'KeyF', 'f', 70);
-    await until(() => t.reviveProgress > 0.12, 10000);
-    const start = { x: p.x, z: p.z };
-    await a.key('keyDown', 'KeyW', 'w', 87);
-    await a.key('keyDown', 'KeyE', 'e', 69);
-    await a.key('keyUp', 'KeyE', 'e', 69);
-    await delay(200);
-    assert.equal(p.x, start.x);
-    assert.equal(p.z, start.z);
-    await a.key('keyUp', 'KeyW', 'w', 87);
-    await a.screenshot('online-revive');
-    await a.key('keyDown', 'Escape', 'Escape', 27);
-    await a.key('keyUp', 'Escape', 'Escape', 27);
-    await until(() => room.seats[0].paused);
-    const frozen = sim.time;
-    await delay(300);
-    assert.equal(sim.time, frozen);
-    await a.key('keyUp', 'KeyF', 'f', 70);
-    await a.click('#resume-online');
-    await until(() => !room.seats[0].paused);
-    await until(() => a.evaluate(`document.getElementById('online-panel').hidden`));
-    await a.key('keyDown', 'KeyF', 'f', 70);
-    await until(() => !t.down, 10000);
-    await a.key('keyUp', 'KeyF', 'f', 70);
-    assert(t.hp >= 80);
-    console.log('Native F revive, interaction lock, shared pause and resume passed');
-    room.seats[1].ws.close(1012, 'Review reconnect');
-    await until(() => room.seats[1].ws && room.seats[1].paused, 10000);
-    await until(() =>
-      b.evaluate(
-        `!document.getElementById('resume-online').hidden&&!document.getElementById('resume-online').disabled`
-      )
-    );
-    await b.click('#resume-online');
-    await until(() => !room.seats[1].paused);
-    assert.equal(room.sim, sim);
-    assert.equal(t.hero, 'barriss');
-    await until(() => a.evaluate(`document.getElementById('online-panel').hidden`));
-    await a.key('keyDown', 'KeyE', 'e', 69);
-    await a.key('keyUp', 'KeyE', 'e', 69);
-    await until(() => sim.bolts.some((b) => b.kind === 'rocket'));
-    const rocket = sim.bolts.find((b) => b.kind === 'rocket');
-    rocket.vx = rocket.vy = rocket.vz = 0;
-    rocket.life = 15;
-    await until(() =>
-      a.evaluate(`!!onlineReview.world.scene.getObjectByName('212th-guided-rocket')`)
-    );
-    p.x = 0;
-    p.z = 24;
-    t.x = 5;
-    t.z = 24;
-    sim.enemies = ['rancor', 'wampa', 'gundark'].map((kind, i) => ({
-      id: 'giant-fixture-' + i,
-      kind,
-      type: 'kaiju',
-      name: kind,
-      x: (i - 1) * 15,
-      y: 0,
-      z: -4,
-      yaw: 0,
-      pitch: 0,
-      hp: 400,
-      maxHp: 600,
-      radius: 3.1,
-      dead: false,
-      stun: 0,
-      choked: 0,
-      attack: 0,
-      attackAge: 0,
-      windup: 1.2,
-      target: null,
-      phase: 1,
-      damage: 0,
-      fireClock: 20,
-    }));
-    await until(() => a.evaluate(`onlineReview.room.match.enemies.length===3`));
-    await delay(700);
-    await a.screenshot('online-coop-giants');
-    assert.deepEqual(
-      [...a.errors, ...b.errors],
-      [],
-      'All three online giant rigs and Cody rocket render'
-    );
-    p.hero = 'echo';
-    p.support = 3;
-    p.supportClock = 0;
-    await until(() =>
-      a.evaluate(
-        `['hunter','wrecker','tech','crosshair'].every(id=>onlineReview.world.scene.getObjectByName('online-bad-batch-'+id))`
-      )
-    );
-    assert.deepEqual(await a.evaluate('recordWrites'), []);
-    await a.screenshot('online-bad-batch');
-    p.hero = 'cody';
-    p.support = 0;
-    sim.bolts = [];
-    sim.queue = [];
-    sim.enemies = [];
-    await until(() => a.evaluate(`onlineReview.room.match.stage==='upgrade'`));
-    await until(() => b.evaluate(`document.querySelectorAll('[data-perk]').length===3`));
-    await a.screenshot('online-upgrades');
-    await a.click('[data-perk]');
-    await b.click('[data-perk]');
-    await until(() => sim.wave === 2);
-    assert(sim.players.every((p) => Object.values(p.perks).some((v) => v > 0)));
-    await until(() => sim.stage === 'combat');
-    hurtOnline(sim, p, 1000, t, true);
-    hurtOnline(sim, t, 1000, p, true);
-    await until(() => a.evaluate(`onlineReview.room.match.stage==='ended'`));
-    await a.click('#back-lobby');
-    await until(() => room.sim === null);
-    await until(() =>
-      a.evaluate(`onlineReview.room.match===null&&!document.getElementById('lobby').hidden`)
-    );
-    await until(() =>
-      b.evaluate(`onlineReview.room.match===null&&!document.getElementById('lobby').hidden`)
-    );
-    await a.set('#online-mode', 'duel');
-    await until(() => b.evaluate(`onlineReview.room.config.mode==='duel'`));
-    await a.click('#ready');
-    await b.click('#ready');
-    await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));
-    await a.click('#start-match');
-    await until(() => room.sim?.stage === 'combat').catch(async (e) => {
-      throw Error(
-        e.message +
-          JSON.stringify({
-            stage: room.sim?.stage,
-            paused: room.seats.map((p) => p?.paused),
-            connected: room.seats.map((p) => !!p?.ws),
-            errors: [...a.errors, ...b.errors],
-            page: await a.evaluate(
-              '({hidden:document.hidden,focused:document.hasFocus(),status:document.getElementById("panel-title").textContent})'
-            ),
-          })
-      );
-    });
-    const duel = room.sim;
-    for (let round = 1; round <= 2; round++) {
-      await until(() => duel.stage === 'combat', 15000);
-      duel.players[1].hp = 20;
-      await until(() => a.evaluate(`document.getElementById('online-panel').hidden`));
+    if (current) {
+      for (const p of sim.players) p.hp = p.maxHp = 10000;
+      await until(() => sim.enemies.length > 0);
+      const target = sim.enemies[0],
+        p = sim.players[0];
+      target.x = p.x;
+      target.z = p.z - 6;
+      target.hp = target.maxHp = 10000;
+      target.fireClock = 999;
       await a.click('#online-view');
-      await until(() => a.evaluate(`!!document.pointerLockElement`));
+      await a.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: 683,
+        y: 384,
+        button: 'left',
+        buttons: 1,
+        clickCount: 1,
+      });
+      await until(() => p.channel && target.hp < 10000);
+      for (const page of [a, b])
+        assert(
+          await until(() =>
+            page.evaluate(
+              `onlineReview.world.scene.getObjectByName('ContinuousForceLightning')?.visible`
+            )
+          )
+        );
+      await a.screenshot('online-plagueis-shared-lightning');
+      await a.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: 683,
+        y: 384,
+        button: 'left',
+        buttons: 0,
+        clickCount: 1,
+      });
+      await until(() => !p.channel);
+      // Advance real wave creation using controlled defeats and ordinary perk settlement.
+      for (let guard = 0; sim.wave < 14 && guard < 10000; guard++) {
+        if (sim.stage === 'combat') {
+          sim.queue = [];
+          sim.enemies.forEach((e) => (e.dead = true));
+        }
+        if (sim.stage === 'upgrade')
+          for (const p of sim.players) if (!p.choice) chooseOnlinePerk(sim, p.id, p.offers[0]);
+        stepOnlineMatch(sim, 0.05);
+      }
+      await until(
+        () =>
+          sim.wave === 14 && sim.stage === 'combat' && sim.enemies.some((e) => e.type === 'kaiju'),
+        15000
+      );
+      assert.equal(sim.enemies.length, 1);
+      assert.equal(sim.enemies[0].type, 'kaiju');
+      await until(() =>
+        a.evaluate(
+          `onlineReview.room.match.wave===14&&onlineReview.room.match.enemies.some(e=>e.type==='kaiju')`
+        )
+      );
+      sim.enemies[0].x = 0;
+      sim.enemies[0].z = 0; // Camera presentation only, after the natural arrival.
+      await delay(300);
+      await a.screenshot('online-mandalore-natural-kaiju');
+      const metrics = await a.evaluate(
+        `(()=>{const w=onlineReview.world,r=w.renderer;let meshes=0;w.scene.traverse(o=>{if(o.isMesh)meshes++});return {meshes,geometries:r.info.memory.geometries,draw:r.info.render,shadows:r.shadowMap.enabled,pixelRatio:r.getPixelRatio()}})()`
+      );
+      assert.equal(metrics.shadows, false);
+      assert.ok(metrics.pixelRatio <= 1);
+      console.log('Current co-op native review:', JSON.stringify(metrics));
+      console.log(
+        'Natural Easy wave fourteen giant arrived inside Mandalore; native Plagueis channel and release were visible to both clients. Wave defeats and target placement are controlled fixtures.'
+      );
+    } else {
+      sim.queue = [{ type: 'troop', id: 'droid' }];
+      sim.spawnClock = 999;
+      sim.enemies = [];
+      const p = sim.players[0],
+        t = sim.players[1];
+      p.x = 0;
+      p.z = 12;
+      t.x = 6;
+      t.z = 12;
+      await a.key('keyDown', 'KeyW', 'w', 87);
+      await delay(500);
+      await a.key('keyUp', 'KeyW', 'w', 87);
+      assert(
+        p.z < 11,
+        JSON.stringify({
+          position: p.z,
+          time: sim.time,
+          input: p.input,
+          paused: room.seats.map((p) => p.paused),
+          page: await a.evaluate(
+            '({panel:document.getElementById("online-panel").hidden,focus:document.activeElement.tagName,connected:onlineReview.client.connected})'
+          ),
+        })
+      );
+      await until(() => b.evaluate(`onlineReview.room.match.players[0].z<11`));
+      p.x = 0;
+      p.z = 12;
+      sim.enemies = [
+        {
+          id: 'fixture-droid',
+          kind: 'droid',
+          type: 'troop',
+          name: 'Training droid',
+          x: 0,
+          y: 0,
+          z: 3,
+          yaw: Math.PI,
+          pitch: 0,
+          hp: 21,
+          maxHp: 65,
+          dead: false,
+          radius: 0.65,
+          stun: 999,
+          choked: 0,
+          attack: 0,
+          windup: 0,
+          fireClock: 999,
+          damage: 0,
+        },
+      ];
+      await a.click('#online-view');
+      await until(() =>
+        a.evaluate(`document.pointerLockElement===document.getElementById('online-view')`)
+      );
       await a.send('Input.dispatchMouseEvent', {
         type: 'mousePressed',
         x: 683,
@@ -471,7 +388,7 @@ try {
         button: 'left',
         clickCount: 1,
       });
-      await until(() => duel.players[0].score === round, 12000);
+      await until(() => sim.enemies[0].dead, 10000);
       await a.send('Input.dispatchMouseEvent', {
         type: 'mouseReleased',
         x: 683,
@@ -479,138 +396,360 @@ try {
         button: 'left',
         clickCount: 1,
       });
+      console.log('Native mouse fire produced server-authoritative damage visible to both clients');
+      p.x = 5;
+      p.z = t.z = 12;
+      t.x = 6;
+      p.lastHurt = -100;
+      hurtOnline(sim, t, 500, p, true);
+      await until(() => a.evaluate(`onlineReview.room.match.players[1].down`));
+      await a.key('keyDown', 'KeyF', 'f', 70);
+      await until(() => t.reviveProgress > 0.12, 10000);
+      const start = { x: p.x, z: p.z };
+      await a.key('keyDown', 'KeyW', 'w', 87);
+      await a.key('keyDown', 'KeyE', 'e', 69);
+      await a.key('keyUp', 'KeyE', 'e', 69);
+      await delay(200);
+      assert.equal(p.x, start.x);
+      assert.equal(p.z, start.z);
+      await a.key('keyUp', 'KeyW', 'w', 87);
+      await a.screenshot('online-revive');
+      await a.key('keyDown', 'Escape', 'Escape', 27);
+      await a.key('keyUp', 'Escape', 'Escape', 27);
+      await until(() => room.seats[0].paused);
+      const frozen = sim.time;
+      await delay(300);
+      assert.equal(sim.time, frozen);
+      await a.key('keyUp', 'KeyF', 'f', 70);
+      await a.click('#resume-online');
+      await until(() => !room.seats[0].paused);
+      await until(() => a.evaluate(`document.getElementById('online-panel').hidden`));
+      await a.key('keyDown', 'KeyF', 'f', 70);
+      await until(() => !t.down, 10000);
+      await a.key('keyUp', 'KeyF', 'f', 70);
+      assert(t.hp >= 80);
+      console.log('Native F revive, interaction lock, shared pause and resume passed');
+      room.seats[1].ws.close(1012, 'Review reconnect');
+      await until(() => room.seats[1].ws && room.seats[1].paused, 10000);
+      await until(() =>
+        b.evaluate(
+          `!document.getElementById('resume-online').hidden&&!document.getElementById('resume-online').disabled`
+        )
+      );
+      await b.click('#resume-online');
+      await until(() => !room.seats[1].paused);
+      assert.equal(room.sim, sim);
+      assert.equal(t.hero, 'barriss');
+      await until(() => a.evaluate(`document.getElementById('online-panel').hidden`));
+      await a.key('keyDown', 'KeyE', 'e', 69);
+      await a.key('keyUp', 'KeyE', 'e', 69);
+      await until(() => sim.bolts.some((b) => b.kind === 'rocket'));
+      const rocket = sim.bolts.find((b) => b.kind === 'rocket');
+      rocket.vx = rocket.vy = rocket.vz = 0;
+      rocket.life = 15;
+      await until(() =>
+        a.evaluate(`!!onlineReview.world.scene.getObjectByName('212th-guided-rocket')`)
+      );
+      p.x = 0;
+      p.z = 24;
+      t.x = 5;
+      t.z = 24;
+      sim.enemies = ['rancor', 'wampa', 'gundark'].map((kind, i) => ({
+        id: 'giant-fixture-' + i,
+        kind,
+        type: 'kaiju',
+        name: kind,
+        x: (i - 1) * 15,
+        y: 0,
+        z: -4,
+        yaw: 0,
+        pitch: 0,
+        hp: 400,
+        maxHp: 600,
+        radius: 3.1,
+        dead: false,
+        stun: 0,
+        choked: 0,
+        attack: 0,
+        attackAge: 0,
+        windup: 1.2,
+        target: null,
+        phase: 1,
+        damage: 0,
+        fireClock: 20,
+      }));
+      await until(() => a.evaluate(`onlineReview.room.match.enemies.length===3`));
+      await delay(700);
+      await a.screenshot('online-coop-giants');
+      assert.deepEqual(
+        [...a.errors, ...b.errors],
+        [],
+        'All three online giant rigs and Cody rocket render'
+      );
+      p.hero = 'echo';
+      p.support = 3;
+      p.supportClock = 0;
+      await until(() =>
+        a.evaluate(
+          `['hunter','wrecker','tech','crosshair'].every(id=>onlineReview.world.scene.getObjectByName('online-bad-batch-'+id))`
+        )
+      );
+      assert.deepEqual(await a.evaluate('recordWrites'), []);
+      await a.screenshot('online-bad-batch');
+      p.hero = 'cody';
+      p.support = 0;
+      sim.bolts = [];
+      sim.queue = [];
+      sim.enemies = [];
+      await until(() => a.evaluate(`onlineReview.room.match.stage==='upgrade'`));
+      await until(() => b.evaluate(`document.querySelectorAll('[data-perk]').length===3`));
+      await a.screenshot('online-upgrades');
+      await a.click('[data-perk]');
+      await b.click('[data-perk]');
+      await until(() => sim.wave === 2);
+      assert(sim.players.every((p) => Object.values(p.perks).some((v) => v > 0)));
+      await until(() => sim.stage === 'combat');
+      hurtOnline(sim, p, 1000, t, true);
+      hurtOnline(sim, t, 1000, p, true);
+      await until(() => a.evaluate(`onlineReview.room.match.stage==='ended'`));
+      await a.click('#back-lobby');
+      await until(() => room.sim === null);
+      await until(() =>
+        a.evaluate(`onlineReview.room.match===null&&!document.getElementById('lobby').hidden`)
+      );
+      await until(() =>
+        b.evaluate(`onlineReview.room.match===null&&!document.getElementById('lobby').hidden`)
+      );
+      await a.set('#online-mode', 'duel');
+      await until(() => b.evaluate(`onlineReview.room.config.mode==='duel'`));
+      await a.set('#lobby-hero', 'jango');
+      await b.set('#lobby-hero', 'sidious');
+      await until(() => room.seats[0].hero === 'jango' && room.seats[1].hero === 'sidious');
+      await a.click('#ready');
+      await b.click('#ready');
+      await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));
+      await a.click('#start-match');
+      await until(() => room.sim?.stage === 'combat').catch(async (e) => {
+        throw Error(
+          e.message +
+            JSON.stringify({
+              stage: room.sim?.stage,
+              paused: room.seats.map((p) => p?.paused),
+              connected: room.seats.map((p) => !!p?.ws),
+              errors: [...a.errors, ...b.errors],
+              page: await a.evaluate(
+                '({hidden:document.hidden,focused:document.hasFocus(),status:document.getElementById("panel-title").textContent})'
+              ),
+            })
+        );
+      });
+      const duel = room.sim;
+      assert.equal(
+        duel.players[0].cooldown,
+        0,
+        'changing modes must not replay the previous E action'
+      );
+      await a.click('#online-view');
+      await a.key('keyDown', 'Space', ' ', 32);
+      await delay(2000);
+      await a.key('keyUp', 'Space', ' ', 32);
+      assert.ok(duel.players[0].y > 6, 'online native held Space sustains Jango flight');
+      await a.screenshot('online-jango-held-flight');
+      await until(() => duel.players[0].y < 0.1, 8000);
+      duel.players[0].x = 0;
+      duel.players[0].z = 5;
+      duel.players[0].hp = duel.players[0].maxHp = 10000;
+      duel.players[1].x = 0;
+      duel.players[1].z = 0;
+      await b.click('#online-view');
+      await b.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: 683,
+        y: 384,
+        button: 'left',
+        buttons: 1,
+        clickCount: 1,
+      });
+      await until(() => duel.players[1].channel);
+      for (const page of [a, b])
+        assert(
+          await until(() =>
+            page.evaluate(
+              `onlineReview.world.scene.getObjectByName('ContinuousForceLightning')?.visible`
+            )
+          )
+        );
+      await delay(400);
+      assert.equal(duel.stage, 'combat');
+      assert(duel.players[1].channel);
+      await b.screenshot('online-sidious-lightning');
+      await b.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: 683,
+        y: 384,
+        button: 'left',
+        buttons: 0,
+        clickCount: 1,
+      });
+      await until(() => !duel.players[1].channel);
+      duel.players[0].hp = duel.players[0].maxHp = 200;
+      console.log(
+        'Two-client hero controls: held Space Jango flight, Sidious continuous stream and release.'
+      );
+      for (let round = 1; round <= 2; round++) {
+        await until(() => duel.stage === 'combat', 15000);
+        duel.players[1].hp = 20;
+        await until(() => a.evaluate(`document.getElementById('online-panel').hidden`));
+        await a.click('#online-view');
+        await until(() => a.evaluate(`!!document.pointerLockElement`));
+        await a.send('Input.dispatchMouseEvent', {
+          type: 'mousePressed',
+          x: 683,
+          y: 384,
+          button: 'left',
+          clickCount: 1,
+        });
+        await until(() => duel.players[0].score === round, 12000);
+        await a.send('Input.dispatchMouseEvent', {
+          type: 'mouseReleased',
+          x: 683,
+          y: 384,
+          button: 'left',
+          clickCount: 1,
+        });
+      }
+      await until(() => b.evaluate(`onlineReview.room.match.stage==='ended'`));
+      assert.equal(duel.winner, 'p1');
+      await a.screenshot('online-duel-result');
+      await a.click('#rematch');
+      await delay(200);
+      assert.equal(room.sim, duel);
+      await b.click('#rematch');
+      await until(() => room.sim !== duel);
+      assert.equal(room.matchId, 3);
+      // Controlled completion returns the actual two-client room to its lobby.
+      room.sim.stage = 'ended';
+      room.sim.reason = 'Flight review setup';
+      await until(() => a.evaluate(`onlineReview.room.match.stage==='ended'`));
+      await a.click('#back-lobby');
+      await until(() => room.sim === null);
+      await a.set('#online-mode', 'starfighter');
+      await until(() => b.evaluate(`onlineReview.room.config.mode==='starfighter'`));
+      await a.set('#lobby-craft', 'delta7');
+      await b.set('#lobby-craft', 'ywing');
+      await until(() => room.seats[0].craft === 'delta7' && room.seats[1].craft === 'ywing');
+      await a.click('#ready');
+      await b.click('#ready');
+      await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));
+      await a.click('#start-match');
+      await until(() => room.sim?.stage === 'combat');
+      const flight = room.sim;
+      await until(() =>
+        a.evaluate(`onlineReview.room.match.config.mode==='starfighter'&&!!onlineReview.world`)
+      );
+      await a.click('#online-view');
+      await a.key('keyDown', 'KeyW', 'w', 87);
+      await delay(500);
+      await a.key('keyUp', 'KeyW', 'w', 87);
+      assert.ok(flight.players[0].z < 255, 'native W advances fighter');
+      // Keep the opponent out of the firing lane; native cannons hit the capital.
+      flight.players[1].x = 180;
+      const capital = flight.capitals[1],
+        before = capital.hp + capital.shield;
+      await a.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: 683,
+        y: 384,
+        button: 'left',
+        clickCount: 1,
+      });
+      await until(() => capital.hp + capital.shield < before, 15000);
+      await a.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: 683,
+        y: 384,
+        button: 'left',
+        clickCount: 1,
+      });
+      await a.key('keyDown', 'KeyE', 'e', 69);
+      await a.key('keyUp', 'KeyE', 'e', 69);
+      await until(() => flight.players[0].abilityCooldown > 0);
+      await a.screenshot('online-starfighter');
+      assert.equal(
+        await b.evaluate(
+          `onlineReview.room.match.capitals[1].hp+onlineReview.room.match.capitals[1].shield<3600`
+        ),
+        true
+      );
+      // Native projectiles kill the low-HP fighter; authoritative countdown is not accelerated.
+      const victim = flight.players[0];
+      victim.invulnerable = 0;
+      victim.shield = 0;
+      victim.hp = 1;
+      flight.bolts.push({
+        id: ++flight.entityId,
+        owner: flight.players[1].id,
+        x: victim.x,
+        y: victim.y,
+        z: victim.z,
+        dx: 0,
+        dy: 0,
+        dz: 0,
+        speed: 0,
+        damage: 10,
+        life: 2,
+        kind: 'laser',
+      });
+      await until(() => victim.dead);
+      const deathTime = flight.time - (10 - victim.respawn);
+      await until(() =>
+        a.evaluate(`document.getElementById('health-label').textContent.includes('RESPAWNING')`)
+      );
+      assert.equal(victim.dead, true);
+      await a.key('keyDown', 'Escape', 'Escape', 27);
+      await a.key('keyUp', 'Escape', 'Escape', 27);
+      await until(() => room.seats[0].paused);
+      const frozenRespawn = victim.respawn;
+      assert.ok(frozenRespawn > 0);
+      // Capture while paused: software-rendered screenshots can take several seconds.
+      await a.screenshot('online-starfighter-respawn');
+      await delay(500);
+      assert.equal(victim.respawn, frozenRespawn);
+      await a.click('#resume-online');
+      await until(() => !room.seats[0].paused);
+      await until(() => !victim.dead, 15000);
+      assert.ok(flight.time - deathTime >= 9.99);
+      assert.equal(victim.hp, victim.maxHp);
+      capital.shield = 0;
+      capital.hp = 1;
+      flight.bolts.push({
+        id: ++flight.entityId,
+        owner: victim.id,
+        x: capital.x,
+        y: capital.y,
+        z: capital.z,
+        dx: 0,
+        dy: 0,
+        dz: 0,
+        speed: 0,
+        damage: 10,
+        life: 2,
+        kind: 'laser',
+      });
+      await until(() => flight.stage === 'ended');
+      assert.equal(flight.winner, victim.id);
+      await until(() =>
+        a.evaluate(`document.getElementById('panel-title').textContent==='Capital ship victory'`)
+      );
+      await a.screenshot('online-starfighter-victory');
+      await a.click('#rematch');
+      await b.click('#rematch');
+      await until(() => room.sim !== flight);
+      assert.equal(room.sim.capitals[0].hp, 3200);
+      console.log(
+        'Starfighter: two real clients select craft, fly/fire, damage shared capital, use craft E, die, pause countdown, respawn after ten seconds, win and rematch. Low-HP/contact setup is controlled.'
+      );
     }
-    await until(() => b.evaluate(`onlineReview.room.match.stage==='ended'`));
-    assert.equal(duel.winner, 'p1');
-    await a.screenshot('online-duel-result');
-    await a.click('#rematch');
-    await delay(200);
-    assert.equal(room.sim, duel);
-    await b.click('#rematch');
-    await until(() => room.sim !== duel);
-    assert.equal(room.matchId, 3);
-    // Controlled completion returns the actual two-client room to its lobby.
-    room.sim.stage = 'ended';
-    room.sim.reason = 'Flight review setup';
-    await until(() => a.evaluate(`onlineReview.room.match.stage==='ended'`));
-    await a.click('#back-lobby');
-    await until(() => room.sim === null);
-    await a.set('#online-mode', 'starfighter');
-    await until(() => b.evaluate(`onlineReview.room.config.mode==='starfighter'`));
-    await a.set('#lobby-craft', 'delta7');
-    await b.set('#lobby-craft', 'ywing');
-    await until(() => room.seats[0].craft === 'delta7' && room.seats[1].craft === 'ywing');
-    await a.click('#ready');
-    await b.click('#ready');
-    await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));
-    await a.click('#start-match');
-    await until(() => room.sim?.stage === 'combat');
-    const flight = room.sim;
-    await until(() =>
-      a.evaluate(`onlineReview.room.match.config.mode==='starfighter'&&!!onlineReview.world`)
-    );
-    await a.click('#online-view');
-    await a.key('keyDown', 'KeyW', 'w', 87);
-    await delay(500);
-    await a.key('keyUp', 'KeyW', 'w', 87);
-    assert.ok(flight.players[0].z < 255, 'native W advances fighter');
-    // Keep the opponent out of the firing lane; native cannons hit the capital.
-    flight.players[1].x = 180;
-    const capital = flight.capitals[1],
-      before = capital.hp + capital.shield;
-    await a.send('Input.dispatchMouseEvent', {
-      type: 'mousePressed',
-      x: 683,
-      y: 384,
-      button: 'left',
-      clickCount: 1,
-    });
-    await until(() => capital.hp + capital.shield < before, 15000);
-    await a.send('Input.dispatchMouseEvent', {
-      type: 'mouseReleased',
-      x: 683,
-      y: 384,
-      button: 'left',
-      clickCount: 1,
-    });
-    await a.key('keyDown', 'KeyE', 'e', 69);
-    await a.key('keyUp', 'KeyE', 'e', 69);
-    await until(() => flight.players[0].abilityCooldown > 0);
-    await a.screenshot('online-starfighter');
-    assert.equal(
-      await b.evaluate(
-        `onlineReview.room.match.capitals[1].hp+onlineReview.room.match.capitals[1].shield<3600`
-      ),
-      true
-    );
-    // Native projectiles kill the low-HP fighter; authoritative countdown is not accelerated.
-    const victim = flight.players[0];
-    victim.invulnerable = 0;
-    victim.shield = 0;
-    victim.hp = 1;
-    flight.bolts.push({
-      id: ++flight.entityId,
-      owner: flight.players[1].id,
-      x: victim.x,
-      y: victim.y,
-      z: victim.z,
-      dx: 0,
-      dy: 0,
-      dz: 0,
-      speed: 0,
-      damage: 10,
-      life: 2,
-      kind: 'laser',
-    });
-    await until(() => victim.dead);
-    const deathTime = flight.time - (10 - victim.respawn);
-    await until(() =>
-      a.evaluate(`document.getElementById('health-label').textContent.includes('RESPAWNING')`)
-    );
-    await a.screenshot('online-starfighter-respawn');
-    await delay(1000);
-    assert.equal(victim.dead, true);
-    assert.ok(victim.respawn > 8);
-    await a.key('keyDown', 'Escape', 'Escape', 27);
-    await a.key('keyUp', 'Escape', 'Escape', 27);
-    await until(() => room.seats[0].paused);
-    const frozenRespawn = victim.respawn;
-    await delay(500);
-    assert.equal(victim.respawn, frozenRespawn);
-    await a.click('#resume-online');
-    await until(() => !room.seats[0].paused);
-    await until(() => !victim.dead, 15000);
-    assert.ok(flight.time - deathTime >= 9.99);
-    assert.equal(victim.hp, victim.maxHp);
-    capital.shield = 0;
-    capital.hp = 1;
-    flight.bolts.push({
-      id: ++flight.entityId,
-      owner: victim.id,
-      x: capital.x,
-      y: capital.y,
-      z: capital.z,
-      dx: 0,
-      dy: 0,
-      dz: 0,
-      speed: 0,
-      damage: 10,
-      life: 2,
-      kind: 'laser',
-    });
-    await until(() => flight.stage === 'ended');
-    assert.equal(flight.winner, victim.id);
-    await until(() =>
-      a.evaluate(`document.getElementById('panel-title').textContent==='Capital ship victory'`)
-    );
-    await a.screenshot('online-starfighter-victory');
-    await a.click('#rematch');
-    await b.click('#rematch');
-    await until(() => room.sim !== flight);
-    assert.equal(room.sim.capitals[0].hp, 3200);
-    console.log(
-      'Starfighter: two real clients select craft, fly/fire, damage shared capital, use craft E, die, pause countdown, respawn after ten seconds, win and rematch. Low-HP/contact setup is controlled.'
-    );
     for (const page of [a, b])
       assert.equal(
         await page.evaluate(`localStorage.getItem('online-review-sentinel')`),
@@ -625,112 +764,117 @@ try {
     await a.evaluate('onlineReview.client.leave();true');
     await b.evaluate('onlineReview.client.leave();true');
   }
-  for (const side of ['light', 'dark']) {
-    await a.send('Page.navigate', { url: base + '/hub.html?player=1&side=' + side });
-    await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
-    const ids = await a.evaluate('onlineShipReview.world.crew.map(p=>p.id)');
-    assert.deepEqual(
-      ids,
-      side === 'light' ? ['yularen', 'satine', 'mission-lead'] : ['mission-lead']
-    );
-    assert(
-      await a.evaluate(`onlineShipReview.world.stations.filter(s=>s.id==='online').length===1`)
-    );
-    assert(
-      await a.evaluate(
-        `onlineShipReview.world.stations.find(s=>s.id==='online').hologram.userData.stationId==='online'`
-      )
-    );
-    if (side === 'light') {
-      const firstLead = await a.evaluate(
-        `onlineShipReview.world.crew.find(p=>p.id==='mission-lead').kind`
-      );
-      assert.equal(firstLead, 'yoda');
-      await a.evaluate(
-        `(async()=>{const f=await import('./src/story/fleet-state.js');const s=f.loadFleet();s.story.step=1;s.story.completedHeroes=['yoda'];f.saveFleet(s);delete globalThis.onlineShipReview;return true})()`
-      );
-      await a.send('Page.reload');
+  if (process.env.ONLINE_REVIEW_PART !== 'current')
+    for (const side of ['light', 'dark']) {
+      await a.send('Page.navigate', { url: base + '/hub.html?player=1&side=' + side });
       await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
-      assert.equal(
-        await a.evaluate(`onlineShipReview.world.crew.find(p=>p.id==='mission-lead').kind`),
-        'anakin'
+      const ids = await a.evaluate('onlineShipReview.world.crew.map(p=>p.id)');
+      assert.deepEqual(
+        ids,
+        side === 'light' ? ['yularen', 'satine', 'mission-lead'] : ['mission-lead']
+      );
+      assert(
+        await a.evaluate(`onlineShipReview.world.stations.filter(s=>s.id==='online').length===1`)
       );
       assert(
         await a.evaluate(
-          `onlineShipReview.world.crew.find(p=>p.id==='mission-lead').unit.root.userData.archiveProjection`
+          `onlineShipReview.world.stations.find(s=>s.id==='online').hologram.userData.stationId==='online'`
         )
       );
-      await a.key('keyDown', 'Escape', 'Escape', 27);
-      await a.key('keyUp', 'Escape', 'Escape', 27);
-      await until(() => a.evaluate(`document.getElementById('ship-dialog').open`));
-      await a.evaluate(
-        `Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent==='Mission advisers').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent.includes('Satine')).click();true`
-      );
-      assert(
-        await a.evaluate(`document.getElementById('dialog-heading').textContent.includes('Satine')`)
-      );
-      const nextTitle = await a.evaluate(
-        `(async()=>{const f=await import('./src/story/fleet-state.js');const {getMission}=await import('./src/story/campaign.js');const s=f.loadFleet();return getMission(f.storyFor(s)[s.story.step].chapter).title})()`
-      );
-      assert(
+      if (side === 'light') {
+        const firstLead = await a.evaluate(
+          `onlineShipReview.world.crew.find(p=>p.id==='mission-lead').kind`
+        );
+        assert.equal(firstLead, 'yoda');
         await a.evaluate(
-          `document.querySelector('.crew-response').textContent.includes(${JSON.stringify(nextTitle)})`
-        )
-      );
-      const adviserSave = await a.evaluate(`localStorage.getItem('outer-rim-fleet-v1')`);
-      await a.evaluate(
-        `onlineShipReview.world.focus('mission-lead');document.getElementById('ship-dialog').close();document.getElementById('ship-help').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent==='Mission advisers').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent.includes('Anakin Skywalker')).click();true`
-      );
-      assert(
+          `(async()=>{const f=await import('./src/story/fleet-state.js');const s=f.loadFleet();s.story.step=1;s.story.completedHeroes=['yoda'];f.saveFleet(s);delete globalThis.onlineShipReview;return true})()`
+        );
+        await a.send('Page.reload');
+        await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
+        assert.equal(
+          await a.evaluate(`onlineShipReview.world.crew.find(p=>p.id==='mission-lead').kind`),
+          'anakin'
+        );
+        assert(
+          await a.evaluate(
+            `onlineShipReview.world.crew.find(p=>p.id==='mission-lead').unit.root.userData.archiveProjection`
+          )
+        );
+        await a.key('keyDown', 'Escape', 'Escape', 27);
+        await a.key('keyUp', 'Escape', 'Escape', 27);
+        await until(() => a.evaluate(`document.getElementById('ship-dialog').open`));
         await a.evaluate(
-          `document.querySelector('.crew-response').textContent.includes(${JSON.stringify(nextTitle)})`
-        )
-      );
-      assert.equal(await a.evaluate(`localStorage.getItem('outer-rim-fleet-v1')`), adviserSave);
+          `Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent==='Mission advisers').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent.includes('Satine')).click();true`
+        );
+        assert(
+          await a.evaluate(
+            `document.getElementById('dialog-heading').textContent.includes('Satine')`
+          )
+        );
+        const nextTitle = await a.evaluate(
+          `(async()=>{const f=await import('./src/story/fleet-state.js');const {getMission}=await import('./src/story/campaign.js');const s=f.loadFleet();return getMission(f.storyFor(s)[s.story.step].chapter).title})()`
+        );
+        assert(
+          await a.evaluate(
+            `document.querySelector('.crew-response').textContent.includes(${JSON.stringify(nextTitle)})`
+          )
+        );
+        const adviserSave = await a.evaluate(`localStorage.getItem('outer-rim-fleet-v1')`);
+        await a.evaluate(
+          `onlineShipReview.world.focus('mission-lead');document.getElementById('ship-dialog').close();document.getElementById('ship-help').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent==='Mission advisers').click();Array.from(document.querySelectorAll('#dialog-content button')).find(b=>b.textContent.includes('Anakin Skywalker')).click();true`
+        );
+        assert(
+          await a.evaluate(
+            `document.querySelector('.crew-response').textContent.includes(${JSON.stringify(nextTitle)})`
+          )
+        );
+        assert.equal(await a.evaluate(`localStorage.getItem('outer-rim-fleet-v1')`), adviserSave);
+        await a.evaluate(
+          `for(let i=0;i<30;i++)onlineShipReview.world.update(.016,new Set(),true);window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),true);window.shipReviewRender=false;true`
+        );
+        const adviserShot = await a.send('Page.captureScreenshot', { format: 'png' });
+        writeFileSync(
+          'browser-review/mission-adviser-anakin.png',
+          Buffer.from(adviserShot.data, 'base64')
+        );
+        await a.key('keyDown', 'Escape', 'Escape', 27);
+        await a.key('keyUp', 'Escape', 'Escape', 27);
+        await a.evaluate(
+          `window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),false);window.shipReviewRender=false;true`
+        );
+        const leadShot = await a.send('Page.captureScreenshot', { format: 'png' });
+        writeFileSync(
+          'browser-review/mission-lead-hologram.png',
+          Buffer.from(leadShot.data, 'base64')
+        );
+      }
       await a.evaluate(
-        `for(let i=0;i<30;i++)onlineShipReview.world.update(.016,new Set(),true);window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),true);window.shipReviewRender=false;true`
+        `onlineShipReview.world.focus('online');onlineShipReview.world.update(.05,new Set(['KeyW']),false);true`
       );
-      const adviserShot = await a.send('Page.captureScreenshot', { format: 'png' });
+      await until(() => a.evaluate(`onlineShipReview.world.near?.id==='online'`));
+      await a.evaluate(
+        `for(let i=0;i<30;i++)onlineShipReview.world.update(.016,new Set(),false);window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),false);window.shipReviewRender=false;true`
+      );
+      const shipShot = await a.send('Page.captureScreenshot', { format: 'png' });
       writeFileSync(
-        'browser-review/mission-adviser-anakin.png',
-        Buffer.from(adviserShot.data, 'base64')
+        'browser-review/online-ship-' + side + '.png',
+        Buffer.from(shipShot.data, 'base64')
       );
-      await a.key('keyDown', 'Escape', 'Escape', 27);
-      await a.key('keyUp', 'Escape', 'Escape', 27);
-      await a.evaluate(
-        `window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),false);window.shipReviewRender=false;true`
-      );
-      const leadShot = await a.send('Page.captureScreenshot', { format: 'png' });
-      writeFileSync(
-        'browser-review/mission-lead-hologram.png',
-        Buffer.from(leadShot.data, 'base64')
+      await a.key('keyDown', 'KeyF', 'f', 70);
+      await a.key('keyUp', 'KeyF', 'f', 70);
+      await until(
+        () => a.evaluate(`location.pathname.endsWith('/online.html')&&!!globalThis.onlineReview`),
+        90000
       );
     }
-    await a.evaluate(
-      `onlineShipReview.world.focus('online');onlineShipReview.world.update(.05,new Set(['KeyW']),false);true`
-    );
-    await until(() => a.evaluate(`onlineShipReview.world.near?.id==='online'`));
-    await a.evaluate(
-      `for(let i=0;i<30;i++)onlineShipReview.world.update(.016,new Set(),false);window.shipReviewRender=true;onlineShipReview.world.update(.016,new Set(),false);window.shipReviewRender=false;true`
-    );
-    const shipShot = await a.send('Page.captureScreenshot', { format: 'png' });
-    writeFileSync(
-      'browser-review/online-ship-' + side + '.png',
-      Buffer.from(shipShot.data, 'base64')
-    );
-    await a.key('keyDown', 'KeyF', 'f', 70);
-    await a.key('keyUp', 'KeyF', 'f', 70);
-    await until(
-      () => a.evaluate(`location.pathname.endsWith('/online.html')&&!!globalThis.onlineReview`),
-      90000
-    );
-  }
   assert.deepEqual([...a.errors, ...b.errors], []);
   assert.deepEqual([...a.missing, ...b.missing], []);
   console.log(
-    process.env.ONLINE_REVIEW_PART === 'ship'
-      ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
-      : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
+    process.env.ONLINE_REVIEW_PART === 'current'
+      ? 'Current co-op subset passed: Mandalore safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
+      : process.env.ONLINE_REVIEW_PART === 'ship'
+        ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
+        : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
   );
 } finally {
   a?.close();

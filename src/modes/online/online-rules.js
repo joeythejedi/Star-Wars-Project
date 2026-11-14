@@ -50,7 +50,7 @@ export function onlineConfig(raw = {}) {
       : 'normal',
   };
 }
-export function onlineProfile(id) {
+export function onlineProfile(id, mode = 'duel') {
   id = onlineHeroes.includes(id) ? id : 'anakin';
   const h = heroes[id],
     saber = isSaberHero(id);
@@ -65,12 +65,19 @@ export function onlineProfile(id) {
     color: h.color || '#86d9ff',
     speed: h.speed || 6,
     health: 200,
-    damage: saber ? 38 : id === 'crosshair' ? 72 : 21,
+    damage:
+      mode === 'coop' && h.weapon === 'lightning'
+        ? h.damage
+        : saber
+          ? 38
+          : id === 'crosshair'
+            ? 72
+            : 21,
     cadence: saber
       ? saberRhythm(id).duration
       : id === 'crosshair'
         ? 0.95
-        : Math.max(0.18, h.fire || 0.25),
+        : Math.max(0.18, h.fire || h.swing || 0.25),
     ammo: saber || ['lightning', 'ichor'].includes(h.weapon) ? 0 : id === 'crosshair' ? 5 : 24,
     power: onlinePowers[id],
   };
@@ -175,6 +182,7 @@ export function cleanOnlineInput(raw) {
     yaw: Math.atan2(Math.sin(raw.yaw), Math.cos(raw.yaw)),
     pitch: clamp(raw.pitch, -1.2, 1.2),
     fire: raw.fire === true,
+    jumpHeld: raw.jumpHeld === true,
     guard: raw.guard === true,
     revive: raw.revive === true,
     ...Object.fromEntries(
@@ -204,3 +212,23 @@ export function onlineSupportPoints(p, solids) {
     return point;
   });
 }
+
+// Resolve preferred arrivals against the actual stadium footprint and cover.
+// Legacy spawn rings can lie entirely outside newer, narrower arena geometry.
+export function onlineSpawnPoint(solids, preferred, radius = 0.65) {
+  if (!solidAt(solids, preferred.x, preferred.z, radius)) return { x: preferred.x, z: preferred.z };
+  let best = null,
+    distance = Infinity;
+  for (let z = -44; z <= 44; z += 2)
+    for (let x = -44; x <= 44; x += 2) {
+      const d = (x - preferred.x) ** 2 + (z - preferred.z) ** 2;
+      if (d < distance && !solidAt(solids, x, z, radius)) {
+        best = { x, z };
+        distance = d;
+      }
+    }
+  if (!best) throw new Error('Arena has no clear arrival for radius ' + radius);
+  return best;
+}
+export const onlineFirstKaijuWave = (difficulty) =>
+  ['easy', 'story'].includes(difficulty) ? 14 : 6;

@@ -676,6 +676,7 @@ function frame(now) {
       (currentPhase(encounter).role === 'saber' && !encounter.player.blasterMode) ||
       (['sidious', 'plagueis'].includes(currentHero(encounter)) && guard),
     jet:
+      encounter.player.jetting ||
       (encounter.heroAbility?.kind === 'jet' && encounter.heroAbility.remaining > 0) ||
       (currentHero(encounter) === 'bokatan' && encounter.player.y > 0),
     active: encounter.status === 'playing',
@@ -744,6 +745,15 @@ function frame(now) {
     $('kaiju-reticle').hidden = encounter.status !== 'playing' || encounter.transition > 0;
     $('kaiju-reticle').style.left = `${at.x}px`;
     $('kaiju-reticle').style.top = `${at.y}px`;
+    encounter.player.channel =
+      ['sidious', 'plagueis'].includes(currentHero(encounter)) &&
+      mouseDown &&
+      !guard &&
+      encounter.status === 'playing' &&
+      !input.interact &&
+      encounter.transition <= 0 &&
+      activeHealth(encounter).energy >= 2;
+    encounter.player.lightningTo = { x: aim.point.x, y: aim.point.y, z: aim.point.z };
     if (encounter.status === 'playing' && !input.interact && encounter.transition <= 0) {
       encounter.player.yaw = aim.angle;
       encounter.player.aimPoint = { x: aim.point.x, y: aim.point.y, z: aim.point.z };
@@ -757,7 +767,7 @@ function frame(now) {
         voices.emit('death', { speaker: 'enemy-creature', position: m });
       }
     voiceBrood = [...encounter.minions];
-    for (const key of ['Space', 'KeyE', 'ShiftLeft', 'ShiftRight']) keys.delete(key);
+    for (const key of ['KeyE', 'ShiftLeft', 'ShiftRight']) keys.delete(key);
     if (encounter.status !== 'paused') {
       world.update(dt, voices.speech);
     }

@@ -6,6 +6,7 @@ import { shipReturnURL } from '../../ui/ship-return.js';
 import {
   onlineHeroes,
   onlineMaps,
+  onlineFirstKaijuWave,
   onlineProfile,
   onlinePerks,
   onlineProtocol,
@@ -125,7 +126,7 @@ const client = createOnlineClient({
     if (room.match) {
       const id = room.code + ':' + room.matchId + ':' + room.config.mode + ':' + room.config.map;
       if (worldId !== id) {
-        if (old?.match && old.matchId !== room.matchId)
+        if (old && (old.code !== room.code || old.matchId !== room.matchId))
           Object.keys(actions).forEach((k) => (actions[k] = 0));
         world?.dispose();
         world =
@@ -140,7 +141,7 @@ const client = createOnlineClient({
         eventSeen = 0;
         voices.reset(room.players.find((p) => p.id === localId).hero);
         voices.emit('arrival');
-        world.setQuality($('online-quality').value === 'low');
+        world.setQuality($('online-quality').value);
       }
       const p = room.match.players.find((p) => p.id === localId);
       pending = pending.filter((i) => i.seq > (p?.ack ?? -1)).slice(-90);
@@ -154,6 +155,7 @@ const client = createOnlineClient({
             sound.play('blaster', position);
           }
           if (e.type === 'swing') sound.play('saber', position);
+          if (e.type === 'lightning') sound.play('lightning', position);
           if (e.type === 'block') sound.play('parry', position);
           if (['blast', 'slam'].includes(e.type)) sound.play('explosion', position);
           if (e.type === 'warning') {
@@ -257,7 +259,7 @@ $('resume-online').onclick = () => {
 };
 $('rematch').onclick = () => client.send({ type: 'rematch' });
 $('back-lobby').onclick = () => client.send({ type: 'lobby' });
-$('online-quality').onchange = () => world?.setQuality($('online-quality').value === 'low');
+$('online-quality').onchange = () => world?.setQuality($('online-quality').value);
 $('online-sound').onchange = () => {
   sound.setActive($('online-sound').checked);
 };
@@ -425,6 +427,9 @@ function renderRoom() {
       })
     );
   }
+  if (s.config.mode === 'coop' && s.wave < onlineFirstKaijuWave(s.config.difficulty))
+    $('objective-copy').textContent +=
+      ' · first Kaiju: wave ' + onlineFirstKaijuWave(s.config.difficulty);
   const target = me.down ? me : other.down && s.config.mode === 'coop' ? other : null;
   $('revive-info').hidden = !target || paused;
   if (target) {
@@ -523,6 +528,7 @@ function input() {
     len = Math.max(1, Math.hypot(x, z));
   return {
     seq: ++seq,
+    jumpHeld: keys.has('Space'),
     x: (x * Math.cos(lookYaw) - z * Math.sin(lookYaw)) / len,
     z: (-x * Math.sin(lookYaw) - z * Math.cos(lookYaw)) / len,
     yaw: lookYaw,

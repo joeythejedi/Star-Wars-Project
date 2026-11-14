@@ -1,3 +1,4 @@
+import { jetpackFlight } from '../../characters/jetpack-flight.js';
 import { createOnlineFlight, stepOnlineFlight } from './online-flight-simulation.js';
 import { castOnlineSignature, stepOnlineSignature } from './online-abilities.js';
 import { hasFloatJump } from '../../characters/hero-traversal.js';
@@ -10,6 +11,8 @@ import {
   onlinePerks,
   onlineConfig,
   onlineSolids,
+  onlineSpawnPoint,
+  onlineFirstKaijuWave,
   solidAt,
   clamp,
   distance,
@@ -83,6 +86,7 @@ export function createOnlineMatch(config, players, random = Math.random) {
       p.yaw = i ? Math.PI : 0;
     });
   s.nav = createOnlineNavigation(s.solids);
+  for (const p of s.players) Object.assign(p, onlineSpawnPoint(s.solids, p));
   for (const p of s.players) ensureCompanions(s, p);
   return s;
 }
@@ -179,7 +183,7 @@ export function clearOnlineInputs(s) {
     for (const k of ['jump', 'ability', 'dodge', 'reload'])
       p.actions[k] = Math.max(p.actions[k], p.input[k]);
     p.input = { ...emptyInput(), seq: p.input.seq };
-    p.guard = false;
+    p.guard = p.channel = p.jetting = false;
     p.reviveProgress = 0;
   }
 }
@@ -470,7 +474,7 @@ function power(s, p) {
   });
 }
 function updatePlayer(s, p, dt) {
-  const profile = onlineProfile(p.hero);
+  const profile = onlineProfile(p.hero, s.config.mode);
   p.attack = Math.max(0, p.attack - dt);
   if (!p.input.revive) p.support = Math.max(0, p.support - dt);
   p.cooldown = Math.max(0, p.cooldown - dt);
@@ -502,6 +506,13 @@ function updatePlayer(s, p, dt) {
     return;
   }
   const melee = profile.saber && !p.blasterMode;
+  p.channel =
+    ['sidious', 'plagueis'].includes(p.hero) &&
+    input.fire &&
+    !input.guard &&
+    !input.revive &&
+    p.energy >= 2 &&
+    p.stun <= 0;
   p.aiming = !profile.canGuard && !melee && input.guard;
   p.guard = profile.canGuard && !p.blasterMode && input.guard && !input.revive && p.stun <= 0;
   p.energy = Math.min(100, p.energy + dt * (p.guard ? 2 : 8 + (p.perks.energy || 0) * 1.5));
@@ -548,11 +559,21 @@ function updatePlayer(s, p, dt) {
       if (melee) {
         p.swing = { contact: profile.cadence * 0.6, damage };
         emit(s, 'swing', p, { color: profile.color });
-      } else if (['lightning', 'ichor'].includes(profile.weapon)) {
-        const t = validTargets(s, p, profile.primaryRange)[0];
-        if (t) {
+      } else if (['lightning', 'ichor'].includes(profile.weapon) && p.energy >= 2) {
+        p.energy -= 2;
+        if (profile.weapon === 'lightning') emit(s, 'lightning', p, { color: profile.color });
+        const hits = validTargets(
+          s,
+          p,
+          profile.primaryRange,
+          profile.weapon === 'lightning' ? 0.55 : 0.35
+        ).slice(0, s.config.mode === 'coop' && profile.weapon === 'lightning' ? 4 : 1);
+        p.lightningTargets = hits.map((t) => t.id);
+        for (const t of hits) {
           hurtOnline(s, t, damage, p);
-          emit(s, 'beam', p, { tx: t.x, ty: t.y + 1.3, tz: t.z, color: profile.color });
+          p.lightningTo = { x: t.x, y: t.y + 1.3, z: t.z };
+          if (!['sidious', 'plagueis'].includes(p.hero))
+            emit(s, 'beam', p, { tx: t.x, ty: t.y + 1.3, tz: t.z, color: profile.color });
         }
       } else if (p.ammo > 0) {
         p.ammo--;
@@ -611,6 +632,24 @@ function updatePlayer(s, p, dt) {
     }
   }
   if (p.flipElapsed !== null) p.flipElapsed += dt;
+  const jet = jetpackFlight(
+    {
+      hero: p.hero,
+      held: input.jumpHeld && !working,
+      boosted: !working && p.signature?.kind === 'jet',
+      velocity: p.vy,
+      height: p.y,
+      energy: p.energy,
+      exhausted: p.jetExhausted,
+    },
+    dt
+  );
+  if (jet) {
+    p.jetExhausted = jet.exhausted;
+    p.jetting = jet.jetting;
+    p.energy = jet.energy;
+    if (jet.jetting) p.vy = jet.velocity + 19 * dt;
+  }
   fallOnline(p, dt, s.solids);
   if (!p.jumps) p.flipElapsed = null;
 }
@@ -618,10 +657,15 @@ function spawnEnemy(s, member, index) {
   const giant = member.type === 'kaiju',
     hero = member.type === 'hero';
   const points = createSurvivalArenaLayout(s.config.map).encounters;
-  const p = Array.from(
+  const preferred = Array.from(
     { length: points.length },
     (_, i) => points[(index + i) % points.length]
-  ).find(([x, z]) => !solidAt(s.solids, x, z, giant ? 3.1 : 0.65)) || [0, -40];
+  ).find(([x, z]) => !solidAt(s.solids, x, z, giant ? 3.1 : 0.65)) || [
+    Math.sin(index * 2.4) * 28,
+    Math.cos(index * 2.4) * 28,
+  ];
+  const spot = onlineSpawnPoint(s.solids, { x: preferred[0], z: preferred[1] }, giant ? 3.1 : 0.65),
+    p = [spot.x, spot.z];
   const difficulty = { easy: 0.7, normal: 1, hard: 1.3, nightmare: 1.6 }[s.config.difficulty];
   const health = (giant ? 600 : hero ? 260 : 65) * (1 + Math.min(1.5, s.wave * 0.06)) * difficulty;
   s.enemies.push({
@@ -629,7 +673,11 @@ function spawnEnemy(s, member, index) {
     hero: hero ? member.id : null,
     kind: member.id,
     type: member.type,
-    name: giant ? member.id : hero ? onlineProfile(member.id).name : member.id,
+    name: giant
+      ? member.id[0].toUpperCase() + member.id.slice(1)
+      : hero
+        ? onlineProfile(member.id).name
+        : member.id,
     x: p[0],
     z: p[1],
     y: 0,
@@ -678,6 +726,8 @@ function nextWave(s) {
     s.random,
     s.config.difficulty === 'normal' ? 'medium' : s.config.difficulty
   ).members;
+  const firstGiant = onlineFirstKaijuWave(s.config.difficulty);
+  if (s.wave === firstGiant) s.queue = s.queue.filter((m) => m.type === 'kaiju');
   s.spawnClock = 0;
 }
 function updateEnemy(s, e, dt) {
@@ -931,6 +981,7 @@ export function stepOnlineMatch(s, dt) {
         p.x = 0;
         p.z = i ? -16 : 18;
         p.yaw = i ? Math.PI : 0;
+        Object.assign(p, onlineSpawnPoint(s.solids, p));
       }
       s.companions = [];
       for (const p of s.players) ensureCompanions(s, p);

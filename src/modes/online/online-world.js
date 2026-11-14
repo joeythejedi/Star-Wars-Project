@@ -1,3 +1,5 @@
+import { createContactShadows } from '../../world/contact-shadows.js';
+import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
 import { arenaProfiles } from '../arena/arena-content.js';
 import { createHeroAbilityVisuals } from '../../characters/hero-ability-visuals.js';
 import { poseJumpFlip } from '../../input/jump-flip.js';
@@ -42,9 +44,9 @@ const palettes = {
 export function createOnlineWorld(canvas, map) {
   const sniperScope = createSniperScope();
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(),
     camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 260),
@@ -81,6 +83,8 @@ export function createOnlineWorld(canvas, map) {
     );
     ring.rotation.x = -Math.PI / 2;
   }
+  const contactShadows = createContactShadows(scene);
+  const streams = new Map();
   const signatures = new Map(),
     abilityEvents = new Map();
   const actors = new Map(),
@@ -280,9 +284,11 @@ export function createOnlineWorld(canvas, map) {
     camera,
     renderer,
     solids,
-    setQuality(low) {
-      renderer.setPixelRatio(low ? 0.75 : Math.min(devicePixelRatio, 1.25));
-      renderer.shadowMap.enabled = !low;
+    setQuality(level) {
+      const low = level === true || level === 'low',
+        high = level === 'high';
+      renderer.setPixelRatio(low ? 0.75 : Math.min(devicePixelRatio, high ? 1.25 : 1));
+      renderer.shadowMap.enabled = high;
       resize();
     },
     snapshot(s, id) {
@@ -327,6 +333,65 @@ export function createOnlineWorld(canvas, map) {
           giants.delete(id);
           labels.get(id)?.remove();
           labels.delete(id);
+        }
+      contactShadows.update(
+        [...s.players, ...s.enemies, ...(s.companions || [])],
+        !renderer.shadowMap.enabled
+      );
+      for (const u of s.players)
+        if (['sidious', 'plagueis'].includes(u.hero)) {
+          let stream = streams.get(u.id);
+          if (!stream) {
+            stream = createLightningStream(scene);
+            streams.set(u.id, stream);
+          }
+          const f = {
+            x: -Math.sin(u.yaw) * Math.cos(u.pitch),
+            y: Math.sin(u.pitch),
+            z: -Math.cos(u.yaw) * Math.cos(u.pitch),
+          };
+          const origin = { x: u.x, y: u.y + 1.5, z: u.z },
+            reach = onlineProfile(u.hero).primaryRange,
+            end = {
+              x: origin.x + f.x * reach,
+              y: origin.y + f.y * reach,
+              z: origin.z + f.z * reach,
+            };
+          const obstruction = solids
+            .map((c) => segmentBox(origin, end, { ...c, y: c.h / 2 }, 0.05))
+            .filter((t) => t !== null)
+            .sort((a, b) => a - b)[0];
+          if (obstruction !== undefined) {
+            end.x = origin.x + (end.x - origin.x) * obstruction;
+            end.y = origin.y + (end.y - origin.y) * obstruction;
+            end.z = origin.z + (end.z - origin.z) * obstruction;
+          }
+          const contacts = (u.lightningTargets || [])
+            .map((id) =>
+              [...s.enemies, ...s.players, ...(s.companions || [])].find(
+                (t) => t.id === id && !t.dead && t.hp > 0
+              )
+            )
+            .filter(Boolean)
+            .map((t) => ({ x: t.x, y: t.y + 1.3, z: t.z }));
+          for (const point of contacts) {
+            const wall = solids
+              .map((c) => segmentBox(origin, point, c, 0.05))
+              .filter((t) => t !== null)
+              .sort((a, b) => a - b)[0];
+            if (wall !== undefined) {
+              point.x = origin.x + (point.x - origin.x) * wall;
+              point.y = origin.y + (point.y - origin.y) * wall;
+              point.z = origin.z + (point.z - origin.z) * wall;
+            }
+          }
+          stream.update(
+            u.channel && !u.dead && !u.down && s.stage === 'combat' && !paused,
+            origin,
+            contacts.length ? contacts : end,
+            renderTime,
+            onlineProfile(u.hero).color
+          );
         }
       for (const u of [...s.players, ...s.enemies, ...(s.companions || [])]) {
         if (u.type === 'kaiju') {
@@ -398,6 +463,7 @@ export function createOnlineWorld(canvas, map) {
           if (a.kind === 'vizsla') setVizslaWeapon(a, !!u.blasterMode);
           if (hasGuardSaber(a.kind)) a.weapon.visible = !!u.guard;
           a.blasterMode = !!u.blasterMode;
+          a.jetting = !!u.jetting;
           a.defending = !!u.guard || u.signature?.kind === 'spin';
           a.dead = u.dead;
           a.down = u.down;
@@ -452,6 +518,7 @@ export function createOnlineWorld(canvas, map) {
             !!u.guard || u.soresu > 0
           );
           updateCharacterSkin(a);
+          poseLightningChannel(a, u.channel && s.stage === 'combat' && !paused);
         }
         const div = labelFor(u.id);
         div.hidden = u.id === localId || u.dead;
@@ -649,6 +716,8 @@ export function createOnlineWorld(canvas, map) {
               Math.cos(yaw) * Math.cos(pitch) * d
             )
           );
+      const lightning = onlineProfile(p.hero).weapon === 'lightning';
+      if (lightning) desired.add(new THREE.Vector3(Math.cos(yaw) * 0.95, 0, -Math.sin(yaw) * 0.95));
       let fraction = 1;
       for (const wall of solids) {
         const hit = segmentBox(target, desired, wall, 0.25);
@@ -673,6 +742,25 @@ export function createOnlineWorld(canvas, map) {
         .add(new THREE.Vector3(-Math.sin(yaw) * 50, Math.tan(pitch) * 50, -Math.cos(yaw) * 50));
       camera.lookAt(aim);
       camera.updateMatrixWorld(true);
+      const reticle = document.getElementById('crosshair');
+      if (lightning) {
+        const reach = onlineProfile(p.hero).primaryRange;
+        const point = center
+          .clone()
+          .add(
+            new THREE.Vector3(
+              -Math.sin(yaw) * Math.cos(pitch) * reach,
+              1.5 + Math.sin(pitch) * reach,
+              -Math.cos(yaw) * Math.cos(pitch) * reach
+            )
+          )
+          .project(camera);
+        reticle.style.left = (point.x + 1) * 50 + '%';
+        reticle.style.top = (1 - point.y) * 50 + '%';
+      } else {
+        reticle.style.left = '50%';
+        reticle.style.top = '50%';
+      }
       for (const [id, div] of labels) {
         if (div.hidden) continue;
         const u = [...s.players, ...s.enemies, ...(s.companions || [])].find((u) => u.id === id);
@@ -697,6 +785,8 @@ export function createOnlineWorld(canvas, map) {
       signatures.clear();
       abilityEvents.clear();
       removeEventListener('resize', resize);
+      contactShadows.dispose();
+      for (const stream of streams.values()) stream.dispose();
       sniperScope.dispose();
       cleanup();
       renderer.dispose();

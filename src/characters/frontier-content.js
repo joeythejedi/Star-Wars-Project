@@ -141,7 +141,7 @@ export const frontierHeroProfiles = {
     cost: 45,
     cooldown: 16,
     abilityDescription:
-      'E: activate the jetpack for six seconds. Hold Space to climb; release to descend. WASD steers. Blasters remain available. Pre-war story; later deployments are simulations.',
+      'Hold Space to fly using energy; release to descend. E boosts the jetpack for six seconds. WASD steers. Blasters remain available. Pre-war story; later deployments are simulations.',
     style: 'DUAL WESTARS / CONTROLLED JETPACK',
   },
   savage: {
