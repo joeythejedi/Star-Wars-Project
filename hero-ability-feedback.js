@@ -5,6 +5,12 @@ export function syncAbilityFeedback(visual, { position, active, hp, maxHp, movin
   if (!visual) return '';
   if (visual.outcome === 'miss') return visual.reason || 'NO CLEAR TARGET';
   const spec = heroAbilitySpecs[visual.hero];
+  if (['malgus', 'bastila', 'quigon', 'hk47'].includes(visual.hero)) {
+    visual.shots = active?.shots;
+    return active?.remaining > 0
+      ? `${visual.hero === 'hk47' ? 'PROTOCOL' : visual.hero === 'malgus' ? 'ARMOURED ADVANCE' : visual.hero === 'bastila' ? 'MEDITATION' : 'LIVING FORCE'} · ${active.remaining.toFixed(1)}s`
+      : '';
+  }
   if (spec.kind === 'probe') {
     visual.origin = { x: position.x, y: position.y, z: position.z };
     return '';

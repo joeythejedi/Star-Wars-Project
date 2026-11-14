@@ -22,7 +22,7 @@ const advance = (d, seconds, options) => {
   for (let i = 0; i < seconds * 20; i++) d.step(0.05, options);
 };
 test('all forty-four heroes have the full requested event pools, with personal dialogue and alien calls', () => {
-  assert.equal(Object.keys(heroes).length, 49);
+  assert.equal(Object.keys(heroes).length, 55);
   for (const id of Object.keys(heroes)) {
     assert(voiceContent[id], id);
     for (const [event, count] of Object.entries(counts)) {
@@ -31,7 +31,7 @@ test('all forty-four heroes have the full requested event pools, with personal d
       assert.equal(new Set(lines).size, count, `${id} ${event} repeats`);
       assert(lines.every((s) => s.length > 0 && s.length < 150));
     }
-    assert(['speech', 'growl', 'alien', 'insect'].includes(voiceContent[id].mode));
+    assert(['speech', 'growl', 'alien', 'insect', 'droid'].includes(voiceContent[id].mode));
   }
   for (const id of ['enemy-clone', 'enemy-droid']) {
     assert(voiceContent[id].lines.combat.length >= 50);
@@ -245,7 +245,7 @@ test('the new spoken hero mission reflections are original to each character and
       count++;
     }
   }
-  assert.equal(count, 230);
+  assert.equal(count, 260);
 });
 
 test('injury or objective feedback interrupts a long reflection without letting its stale completion stop the new cue', () => {
@@ -284,7 +284,21 @@ test('authored wildlife and resident species select their own nonverbal recordin
     assert.equal(speaker, 'wildlife-' + species);
     assert.equal(voiceContent[speaker].performance, 'world-v1');
   }
-  for (const species of ['wookiee', 'trandoshan', 'ithorian', 'rodian', 'geonosian','pauan','quarren','lurmen','gungan','duros','moncal','neimoidian','sullustan'])
+  for (const species of [
+    'wookiee',
+    'trandoshan',
+    'ithorian',
+    'rodian',
+    'geonosian',
+    'pauan',
+    'quarren',
+    'lurmen',
+    'gungan',
+    'duros',
+    'moncal',
+    'neimoidian',
+    'sullustan',
+  ])
     assert.equal(residentVoice({ localSpecies: species }), 'civilian-' + species);
   for (const species of ['utai', 'felucian'])
     assert.equal(residentVoice({ localSpecies: species }), 'civilian-alien');

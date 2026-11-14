@@ -1,0 +1,34 @@
+{
+  "revision": 1,
+  "portraits": {
+    "malgus": {
+      "source": "Original image generated for this game with OpenAI image generation",
+      "original": "/workspace/generated_images/exec-a5134aaf-6e43-4e87-ac10-904cc49c35d6.png",
+      "file": "repainted/malgus.webp"
+    },
+    "revan": {
+      "source": "Original image generated for this game with OpenAI image generation",
+      "original": "/workspace/generated_images/exec-ea5552fa-d2f5-4185-95c1-0856e7b81f95.png",
+      "file": "repainted/revan.webp"
+    },
+    "bastila": {
+      "source": "Original image generated for this game with OpenAI image generation",
+      "original": "/workspace/generated_images/exec-4b962099-bc64-4a8f-b79b-b4c1167082bb.png",
+      "file": "repainted/bastila.webp"
+    },
+    "satele": {
+      "source": "Original image generated for this game with OpenAI image generation",
+      "original": "/workspace/generated_images/exec-d6807df5-b09d-41d4-b7dd-dbcdd0a218da.png",
+      "file": "repainted/satele.webp"
+    },
+    "hk47": {
+      "source": "Original image generated for this game with OpenAI image generation",
+      "original": "/workspace/generated_images/exec-13cb75a5-1995-439a-9f4b-e3ae48dd5190.png",
+      "file": "repainted/hk47.webp"
+    }
+  },
+  "quigon": {
+    "source": "Original game rig rendered with scripts/build-era-portraits.mjs",
+    "file": "repainted/quigon.webp"
+  }
+}

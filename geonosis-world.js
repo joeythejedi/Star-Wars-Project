@@ -692,7 +692,7 @@ export function createWorld(canvas) {
   scene.add(ship);
   ship.position.set(layout.exit[0], 0, layout.exit[1]);
   if (
-    currentPlanet.id === 'geonosis-foundry' ||
+    ['geonosis-foundry', 'coruscant-sacked-temple'].includes(currentPlanet.id) ||
     new URLSearchParams(location.search).get('arena') === '1'
   )
     ship.visible = false;

@@ -11,6 +11,12 @@ import { heroes } from './frontlines-heroes.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  malgus: ['push', 10, 6],
+  revan: ['push', 17, 3],
+  bastila: ['focus', 14, 8],
+  satele: ['push', 9, 4],
+  hk47: ['precision', 50, 2],
+  quigon: ['focus', 8, 7],
   wrecker: ['demolition', 22, 4],
   tech: ['ion-probe', 18, 2],
   barriss: ['triage', 2.5, 2.4],
@@ -162,7 +168,7 @@ export function stepDuel(enemy, dt, api) {
         player.clone().add(api.vector(0, 1.3, 0))
       );
   const damageScale =
-    enemy.duelBuff > 0 && ['kiadi', 'wolffe', 'tarfful', 'bossk'].includes(enemy.duelHero)
+    enemy.duelBuff > 0 && ['kiadi', 'wolffe', 'tarfful', 'bossk', 'malgus'].includes(enemy.duelHero)
       ? 1.35
       : 1;
   const baseHarm = api.harm,
@@ -589,7 +595,16 @@ export function stepDuel(enemy, dt, api) {
         api.move(enemy.root, (direction.x * length) / 12, (direction.z * length) / 12);
       if (nearby(3.5)) api.harm(26 * power, position);
     } else if (kind === 'push' || kind === 'crosswind') {
-      if (nearby(kind === 'push' ? 13 : 11)) {
+      if (enemy.duelHero === 'malgus') enemy.duelBuff = 6;
+      if (
+        nearby(
+          ['malgus', 'revan', 'satele'].includes(enemy.duelHero)
+            ? enemy.castRadius
+            : kind === 'push'
+              ? 13
+              : 11
+        )
+      ) {
         api.harm(20 * power, position);
         api.displacePlayer(position, -4);
       }

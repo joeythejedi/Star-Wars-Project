@@ -1,0 +1,297 @@
+{
+  "signature": "169a576687d9facb38e774818d2f760e105a1ac83a5373cb97e68df44ca9ac0e",
+  "speaker": "quigon",
+  "duration": 108.78417,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.24483,
+        "text": "Be mindful of this moment."
+      },
+      {
+        "start": 2.46483,
+        "duration": 1.53258,
+        "text": "We will find a way."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.21742,
+        "duration": 1.81596,
+        "text": "The path is clear."
+      },
+      {
+        "start": 6.25338,
+        "duration": 1.94667,
+        "text": "There is still much to learn."
+      }
+    ],
+    "fail": [
+      {
+        "start": 8.42004,
+        "duration": 2.77404,
+        "text": "We must be patient and try again."
+      },
+      {
+        "start": 11.41408,
+        "duration": 3.08954,
+        "text": "A setback need not decide the future."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.72363,
+        "duration": 2.32683,
+        "text": "I need a moment of stillness."
+      },
+      {
+        "start": 17.27046,
+        "duration": 2.16779,
+        "text": "Let my strength return."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.65825,
+        "duration": 2.42567,
+        "text": "Let us hear what is needed."
+      },
+      {
+        "start": 22.30392,
+        "duration": 2.34392,
+        "text": "We should prepare for the journey."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.86783,
+        "duration": 1.956,
+        "text": "One step at a time."
+      },
+      {
+        "start": 27.04383,
+        "duration": 1.29796,
+        "text": "We can go on."
+      }
+    ],
+    "ability": [
+      {
+        "start": 28.56179,
+        "duration": 1.83617,
+        "text": "Trust the living Force."
+      },
+      {
+        "start": 30.61796,
+        "duration": 1.99792,
+        "text": "Be still. Then act."
+      }
+    ],
+    "attack": [
+      {
+        "start": 32.83588,
+        "duration": 1.29946,
+        "text": "Stand aside!"
+      },
+      {
+        "start": 34.35533,
+        "duration": 0.91029,
+        "text": "Enough!"
+      },
+      {
+        "start": 35.48562,
+        "duration": 0.89096,
+        "text": "Yield!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 36.59658,
+        "duration": 1.83483,
+        "text": "The danger has passed."
+      },
+      {
+        "start": 38.65142,
+        "duration": 1.27233,
+        "text": "We can move on."
+      },
+      {
+        "start": 40.14375,
+        "duration": 1.77304,
+        "text": "Your guard was open."
+      },
+      {
+        "start": 42.13679,
+        "duration": 1.81883,
+        "text": "A necessary opening."
+      },
+      {
+        "start": 44.17562,
+        "duration": 1.25667,
+        "text": "Remain aware."
+      },
+      {
+        "start": 45.65229,
+        "duration": 1.765,
+        "text": "The path is clearer."
+      },
+      {
+        "start": 47.63729,
+        "duration": 1.79496,
+        "text": "That threat is ended."
+      },
+      {
+        "start": 49.65225,
+        "duration": 1.42583,
+        "text": "Stay in the moment."
+      },
+      {
+        "start": 51.29808,
+        "duration": 1.27487,
+        "text": "We go forward."
+      },
+      {
+        "start": 52.79296,
+        "duration": 1.77304,
+        "text": "The balance returns."
+      }
+    ],
+    "mission": [
+      {
+        "start": 54.786,
+        "duration": 3.40979,
+        "text": "These generators feed the palace above us."
+      },
+      {
+        "start": 58.41579,
+        "duration": 2.74229,
+        "text": "Keep clear of the open power wells."
+      },
+      {
+        "start": 61.37808,
+        "duration": 2.74279,
+        "text": "Listen to what the present asks of you."
+      },
+      {
+        "start": 64.34087,
+        "duration": 3.16742,
+        "text": "A hurried mind can miss a simple path."
+      },
+      {
+        "start": 67.72829,
+        "duration": 3.2195,
+        "text": "We should preserve the machinery where we can."
+      },
+      {
+        "start": 71.16779,
+        "duration": 2.69158,
+        "text": "The next gallery has little cover."
+      },
+      {
+        "start": 74.07937,
+        "duration": 3.63954,
+        "text": "Their duellist will try to force a narrow approach."
+      },
+      {
+        "start": 77.93892,
+        "duration": 2.49483,
+        "text": "Let the Force guide your footing."
+      },
+      {
+        "start": 80.65375,
+        "duration": 2.87608,
+        "text": "There are people depending on this power."
+      },
+      {
+        "start": 83.74983,
+        "duration": 2.62067,
+        "text": "Look beyond the first obstacle."
+      },
+      {
+        "start": 86.5905,
+        "duration": 3.37546,
+        "text": "The service terminal should open a safer route."
+      },
+      {
+        "start": 90.18596,
+        "duration": 2.23413,
+        "text": "Patience is an action too."
+      },
+      {
+        "start": 92.64008,
+        "duration": 3.34958,
+        "text": "We need not meet every charge with a charge."
+      },
+      {
+        "start": 96.20967,
+        "duration": 2.95679,
+        "text": "This place is quieter than it appears."
+      },
+      {
+        "start": 99.38646,
+        "duration": 2.93838,
+        "text": "Our task is to leave a way forward."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 102.54483,
+        "duration": 0.30771,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 103.07254,
+        "duration": 0.40158,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 103.69412,
+        "duration": 0.31871,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 104.23283,
+        "duration": 0.26375,
+        "text": "[low groan]"
+      },
+      {
+        "start": 104.71658,
+        "duration": 0.49954,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 105.43613,
+        "duration": 0.56842,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 106.22454,
+        "duration": 0.32971,
+        "text": "[short cry]"
+      },
+      {
+        "start": 106.77425,
+        "duration": 0.44529,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 107.43954,
+        "duration": 0.347,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 108.00654,
+        "duration": 0.55763,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "warm",
+    "version": 3
+  }
+}

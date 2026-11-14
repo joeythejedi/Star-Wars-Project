@@ -1,3 +1,4 @@
+import { dressEraBoss } from './era-boss-models.js';
 import { storyBosses, prepareBoss } from './frontlines-bosses.js';
 import { buildGrievous } from './frontlines-grievous.js';
 import { cloneVariants, buildCloneEnemy } from './frontlines-clones.js';
@@ -428,6 +429,7 @@ export function createEnemy(kind, scene) {
           ? buildHero(config.hero, scene)
           : createBaseEnemy(config.base, scene);
     if (config.hero !== 'grievous') enemy.kind = 'boss';
+    dressEraBoss(enemy, kind);
     return prepareBoss(enemy, kind);
   }
   if (cloneVariants[kind]) return buildCloneEnemy(kind, scene);
@@ -444,7 +446,8 @@ export function createEnemy(kind, scene) {
       rolling: false,
       cooldown: 0,
     });
-  } else enemy = createBaseEnemy(variant?.base || kind, scene);
+  } else if (variant?.eraUnit) enemy = buildHero(variant.hero, scene);
+  else enemy = createBaseEnemy(variant?.base || kind, scene);
   decorateVariant(enemy, kind);
   if (enemy.kind === 'droideka')
     enemy.root.userData.deployedParts = enemy.body.children.filter(

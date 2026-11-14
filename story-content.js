@@ -117,11 +117,13 @@ const missions = [
 ];
 const operationFor = (arc, i) => arc.operations?.[i] || missions[i];
 const approachFor = (hero, i) =>
-  cloneWarsArcs[hero] && i > 0
-    ? i === 1
-      ? 'Insert at the rear landing zone. Complete the field objectives across the northern site, evacuated landing zone and western site, then extract from the eastern position.'
-      : 'Insert at the rear landing zone and advance to the northern uplink. Hold there, then return to the original landing zone for extraction.'
-    : '';
+  cloneWarsArcs[hero]?.era
+    ? ''
+    : cloneWarsArcs[hero] && i > 0
+      ? i === 1
+        ? 'Insert at the rear landing zone. Complete the field objectives across the northern site, evacuated landing zone and western site, then extract from the eastern position.'
+        : 'Insert at the rear landing zone and advance to the northern uplink. Hold there, then return to the original landing zone for extraction.'
+      : '';
 export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
   ...arc.maps.map((planet, i) => ({
     id: `story-${hero}-${i + 1}`,
@@ -131,7 +133,8 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     title: arc.titles[i],
     location: planet.replaceAll('-', ' ').toUpperCase(),
     era:
-      hero === 'durge'
+      arc.era ||
+      (hero === 'durge'
         ? 'Clone Wars · Legends archive'
         : hero === 'vader'
           ? 'Imperial era · Original post–Clone Wars archive'
@@ -139,7 +142,7 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
             ? 'Pre-war · Original bounty contract'
             : hero === 'plagueis'
               ? 'What If · Invented alternate continuity'
-              : 'Clone Wars · Original local encounter around established events',
+              : 'Clone Wars · Original local encounter around established events'),
     mode: operationFor(arc, i)[0],
     reward: 3,
     health: 100,
@@ -151,8 +154,9 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     enemy: ['dooku', 'grievous'].includes(hero)
       ? 'Republic clone detachment'
       : 'Hostile security detail',
-    briefing:
-      hero === 'hunter' && i === 0
+    briefing: arc.era
+      ? `${arc.briefings?.[i] || arc.titles[i]} ${hero === 'malgus' && i === 0 ? 'Break the defenders in three halls, then enter the inner sanctum. Your power is greatly increased for this assault.' : operationFor(arc, i)[1] + '. Follow the objective marker, then extract.'} ${arc.era}. Original playable archive; established outcomes remain unchanged.`
+      : hero === 'hunter' && i === 0
         ? `${arc.briefings[0]} Return to the extraction point after finding all three clues. This original earlier assignment preserves established events.`
         : hero === 'wrecker' && i === 0
           ? arc.briefings[0]
@@ -160,16 +164,27 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     victory:
       'The local objective is complete. Continue to the next operation in this character’s four-part story.',
     deployment: {
+      ...(hero === 'bastila' && i === 0
+        ? { field: { kind: 'capture', title: 'The transit evacuation courts' } }
+        : {}),
+      ...(hero === 'malgus' && i === 0
+        ? { field: { kind: 'assault', waves: 12, title: 'The temple falls' }, powerFantasy: true }
+        : {}),
       planet,
-      mode: hero === 'anakin' && i === 0 ? 'foundry' : operationFor(arc, i)[0],
+      mode:
+        hero === 'malgus' && i === 0
+          ? 'elimination'
+          : hero === 'anakin' && i === 0
+            ? 'foundry'
+            : operationFor(arc, i)[0],
       label: operationFor(arc, i)[1],
       briefing:
         hero === 'hunter' && i === 0
           ? arc.briefings[0]
           : [arc.briefings?.[i], approachFor(hero, i)].filter(Boolean).join(' ') || undefined,
       duration: operationFor(arc, i)[0] === 'defence' ? (hero === 'embo' ? 65 : 50) : undefined,
-      deadline: i === 0 ? (hero === 'hunter' ? 420 : 240) : 0,
-      challenge: operationFor(arc, i)[2],
+      deadline: arc.era ? 0 : i === 0 ? (hero === 'hunter' ? 420 : 240) : 0,
+      challenge: arc.era ? undefined : operationFor(arc, i)[2],
       foes: arc.foes || (hero === 'vader' ? ['security', 'commando', 'rocket'] : undefined),
       enemyFaction:
         arc.enemyFaction ||
@@ -189,7 +204,8 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     title: arc.boss[2],
     location: arc.boss[0].replaceAll('-', ' ').toUpperCase(),
     era:
-      hero === 'durge'
+      arc.era ||
+      (hero === 'durge'
         ? 'Clone Wars · Legends archive'
         : hero === 'vader'
           ? 'Imperial era · Original post–Clone Wars archive'
@@ -197,7 +213,7 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
             ? 'Pre-war · Kamino'
             : hero === 'plagueis'
               ? 'What If · Invented alternate continuity'
-              : 'Clone Wars · Boss finale',
+              : 'Clone Wars · Boss finale'),
     mode: 'duel',
     reward: 6,
     health: 100,

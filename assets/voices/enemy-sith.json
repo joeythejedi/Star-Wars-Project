@@ -1,0 +1,115 @@
+{
+  "signature": "a0d96714b9bceac699c64e0872e5a853258c5863e7d3cfadfbeb0505bfb007b1",
+  "speaker": "enemy-sith",
+  "duration": 24.98463,
+  "cues": {
+    "combat": [
+      {
+        "start": 0.0,
+        "duration": 1.47154,
+        "text": "Break their line!"
+      },
+      {
+        "start": 1.69154,
+        "duration": 1.49863,
+        "text": "For the Empire!"
+      },
+      {
+        "start": 3.41017,
+        "duration": 1.51038,
+        "text": "Press the attack!"
+      },
+      {
+        "start": 5.14054,
+        "duration": 1.8215,
+        "text": "Flank that position!"
+      },
+      {
+        "start": 7.18204,
+        "duration": 1.46458,
+        "text": "Keep your guard!"
+      },
+      {
+        "start": 8.86663,
+        "duration": 1.97988,
+        "text": "Do not let them through!"
+      },
+      {
+        "start": 11.0665,
+        "duration": 1.49725,
+        "text": "Clear the court!"
+      },
+      {
+        "start": 12.78375,
+        "duration": 1.64654,
+        "text": "Advance together!"
+      },
+      {
+        "start": 14.65029,
+        "duration": 1.36667,
+        "text": "Hold the gate!"
+      },
+      {
+        "start": 16.23696,
+        "duration": 1.47779,
+        "text": "Watch the breach!"
+      }
+    ],
+    "death": [
+      {
+        "start": 17.93475,
+        "duration": 0.35,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 18.50475,
+        "duration": 0.47496,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 19.19971,
+        "duration": 0.4,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 19.81971,
+        "duration": 0.29996,
+        "text": "[low groan]"
+      },
+      {
+        "start": 20.33967,
+        "duration": 0.59996,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 21.15962,
+        "duration": 0.725,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 22.10462,
+        "duration": 0.375,
+        "text": "[short cry]"
+      },
+      {
+        "start": 22.69963,
+        "duration": 0.5375,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 23.45713,
+        "duration": 0.4375,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 24.11463,
+        "duration": 0.65,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  }
+}

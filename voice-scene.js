@@ -1,6 +1,17 @@
 import { tacticalLineAllowed } from './voice-tactical-context.js';
 import { voiceContent } from './voice-content.js';
 export function enemyVoice(enemy) {
+  if (enemy.root?.userData?.eraVoice) return enemy.root.userData.eraVoice;
+  if (enemy.root?.userData?.eraEnemy)
+    return enemy.variant.startsWith('jedi') || enemy.variant.startsWith('temple')
+      ? 'enemy-jedi'
+      : enemy.variant.startsWith('sith')
+        ? 'enemy-sith'
+        : enemy.variant.includes('probe')
+          ? 'enemy-commando'
+          : enemy.variant.startsWith('exchange') || enemy.variant === 'mandalorian-raider'
+            ? 'enemy-exchange'
+            : 'enemy-republic-old';
   if (voiceContent[enemy.duelHero]) return enemy.duelHero;
   if (voiceContent[enemy.kind]) return enemy.kind;
   const id = enemy.variant || enemy.kind || '';

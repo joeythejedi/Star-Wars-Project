@@ -1,4 +1,4 @@
-import { validStoryField } from './story-field.js';
+import { validStoryField, validTempleAssault } from './story-field.js';
 import { commandoVitals } from './commando-vitals.js';
 import { assertPlayerSession } from './player-saves.js';
 const storageKey = 'outer-rim-3d-checkpoint-v2';
@@ -165,7 +165,8 @@ export function readBattleCheckpoint(context, propCount) {
   const record = latestBattleCheckpoint();
   return record?.key === JSON.stringify(context) &&
     record.checkpoint.frontier.props.length === propCount &&
-    (context.planet !== 'geonosis-foundry' || record.checkpoint.foundry)
+    (context.planet !== 'geonosis-foundry' || record.checkpoint.foundry) &&
+    (context.chapter !== 'story-malgus-1' || validTempleAssault(record.checkpoint.fieldStory))
     ? record.checkpoint
     : null;
 }

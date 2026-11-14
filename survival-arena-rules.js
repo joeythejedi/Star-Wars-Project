@@ -209,6 +209,29 @@ export const arenaDoctrines = [
 ];
 // Easy spends a threat budget: shielded/elite units cost more than ordinary troops.
 export function arenaTroopThreat(id) {
+  if (['republic-rifleman', 'sith-rifleman'].includes(id)) return 1;
+  if (['jedi-knight', 'sith-acolyte', 'exchange-enforcer', 'assassin-probe'].includes(id)) return 2;
+  if (
+    [
+      'jedi-sentinel',
+      'jedi-consular',
+      'sith-inquisitor',
+      'sith-grenadier',
+      'mandalorian-raider',
+      'exchange-sniper',
+    ].includes(id)
+  )
+    return 3;
+  if (
+    [
+      'jedi-guardian',
+      'temple-warden',
+      'temple-duelist',
+      'sith-juggernaut',
+      'republic-vanguard',
+    ].includes(id)
+  )
+    return 4;
   if (['droid', 'security', 'clone-trooper', 'clone-scout'].includes(id)) return 1;
   if (/droideka|spider|magna|crab/.test(id)) return 4;
   if (/commando|assassin|arc|rocketeer|flame|heavy|stap|mining|scatter/.test(id)) return 3;

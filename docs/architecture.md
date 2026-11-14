@@ -695,3 +695,9 @@ Online connection chooses its endpoint internally. The entry panel asks only for
 `landmark-content.js` owns six new named locations; `landmark-world.js` builds architecture before scenery collision registration and consolidation. New Frontline routes can reuse this architecture while retaining their own paths and covers. Their geometry and objective routes are checked together.
 
 `score-library.js` owns rotating score pools, tempo metadata and a session-local playback cursor, separate from game saves. `score-state.js` resolves actual victory/defeat moods. `station-layout.js` owns one form/footer layout while retaining native validation. `mode-previews.js` displays actual map layouts and generated renders of original rigs. `sniper-scope.js` owns only the overlay; each mode retains its camera and authoritative aim/fire rules.
+
+## Earlier-era archives (6.44)
+
+`old-republic-content.js` appends six separately labelled archive heroes after the previously saved fleet entries. `old-republic-abilities.js` owns their callback-driven ground powers; Kaiju and rival controllers carry explicit adaptations. `old-republic-models.js`, `old-republic-worlds.js` and `era-ability-visuals.js` own original articulated designs, location architecture and bounded cosmetic pools. `era-enemies.js` owns seventeen enemy definitions, committed warnings, delayed fire and interruptible attacks. Enemy casts recheck line of sight and recovery prevents movement.
+
+The temple assault extends the optional field director with twelve finite defender groups across three gated halls. `powerFantasy` belongs to this authored story deployment only, leaving ordinary simulations balanced. Gate colliders invalidate navigation when cleared; old corpses retire between groups. Semantic hall/wave validation supplements the existing checkpoint format. No existing chapter, hero, map or fleet route index changes. The original online twelve-hero roster is unchanged.

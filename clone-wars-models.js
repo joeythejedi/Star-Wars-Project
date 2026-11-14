@@ -1,3 +1,4 @@
+import { dressEraHero } from './old-republic-models.js';
 import { clothMaterial } from './character-surfaces.js';
 import { dressReinforcementHero } from './clone-wars-reinforcement-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -22,6 +23,7 @@ const tube = (parent, mat, points, radius) =>
   );
 
 export function dressCloneWarsHero(kind, head, body, arms, weapon, blade, offhand) {
+  if (dressEraHero(kind, head, body, arms, weapon)) return;
   if (kind === 'wrecker') {
     body.scale.set(1.18, 1.06, 1.12);
     const armor = material('#353e3f'),

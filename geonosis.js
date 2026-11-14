@@ -1,3 +1,4 @@
+import { interruptEraEnemy, poseEraEnemy, eraShieldBlocks } from './era-enemies.js';
 import { leavingEscortOverlap } from './escort-movement.js';
 import { storyModeContext, completeStoryMode } from './story-mode-bridge.js';
 import { createStoryField } from './story-field.js';
@@ -302,11 +303,11 @@ $('hero-roster').innerHTML = Object.entries(heroes)
   .filter(([id]) => !bossBattle || id === bossBattle.hero)
   .map(
     ([id, hero]) =>
-      `<button data-hero="${id}" class="hero" aria-pressed="false"><img src="${hero.portrait}" alt="${hero.name}"><span><strong>${hero.name}</strong><small>${hero.style}</small></span></button>`
+      `<button data-hero="${id}" class="hero" aria-pressed="false"><img src="${hero.portrait}" alt="${hero.name}"><span><strong>${hero.name}</strong><small>${hero.era || hero.style}</small></span></button>`
   )
   .join('');
 $('roster-intro').textContent =
-  `${Object.keys(heroes).length} heroes. ${planets.length} worlds. Choose your next Clone Wars operation.`;
+  `${Object.keys(heroes).length} heroes. ${planets.length} worlds. Choose a story era or simulator operation.`;
 const menuPlanets = arenaMode
   ? arenaMaps.map(([id]) => [...planets, ...arenaWorlds].find((p) => p.id === id))
   : planets;
@@ -328,7 +329,7 @@ $('planet-select').onchange = () => {
 };
 $('theatre-name').textContent = `${currentPlanet.name.toUpperCase()} / ${layout.name}`;
 $('theatre-eyebrow').textContent =
-  `CLONE WARS / ${currentPlanet.name.toUpperCase()} / 3D OPERATIONS`;
+  `${storyChapter?.era || 'OPERATIONS'} / ${currentPlanet.name.toUpperCase()}`;
 const landmarkGuide = document.getElementById('landmark-guide');
 if (landmarkGuide)
   landmarkGuide.innerHTML =
@@ -580,7 +581,10 @@ function boot({
     const ratio = maxHp > 0 ? hp / maxHp : 0;
     difficulty = next;
     maxHp = Math.round(
-      ((profile.health || 100) + heroLevel * 8) * difficulty.health * shipBonuses.health
+      ((profile.health || 100) + heroLevel * 8) *
+        difficulty.health *
+        shipBonuses.health *
+        (storyDeployment?.powerFantasy && !arenaMode && !bossBattle ? 4 : 1)
     );
     hp = Math.max(0, Math.min(maxHp, maxHp * ratio));
     $('health').max = maxHp;
@@ -825,7 +829,8 @@ function boot({
       element.title = 'Follow the marker; use service lifts for objectives on upper floors.';
     });
   }
-  let sideRoutes = null,
+  let fieldWorld = null,
+    sideRoutes = null,
     precisionEncounter = null,
     fieldHospital = null,
     engineeringYard = null,
@@ -860,6 +865,7 @@ function boot({
     ...(fieldHospital?.meshes || []).filter(visible),
     ...(engineeringYard?.meshes || []).filter(visible),
     ...(breachingYard?.meshes || []).filter(visible),
+    ...(fieldWorld?.meshes || []).filter(visible),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
   if (arenaMode)
@@ -1457,7 +1463,7 @@ function boot({
     if (foundry.enabled && !['anakin', 'rex'].includes(hero)) hero = 'anakin';
     profile = heroes[hero];
     $('theatre-eyebrow').textContent =
-      `${hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : hero === 'vader' ? 'IMPERIAL ARCHIVE' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
+      `${profile.era ? profile.era.toUpperCase() : hero === 'jango' ? (isStoryRequest ? 'PRE-WAR · JANGO FETT' : 'SIMULATION · JANGO FETT') : hero === 'plagueis' ? 'WHAT IF' : hero === 'vader' ? 'IMPERIAL ARCHIVE' : 'CLONE WARS'} / ${currentPlanet.name.toUpperCase()}`;
     mission = frontlineRun
       ? frontlineMission()
       : huntRun
@@ -1768,6 +1774,7 @@ function boot({
     frontier.restore(saved.frontier);
     sortie.reset(
       !!storyChapter?.storyMain &&
+        !mission.field &&
         !mission.boss &&
         !foundry.enabled &&
         !hunterTracking.enabled &&
@@ -1778,6 +1785,7 @@ function boot({
     squad.reset(
       frontlineRun ? (sideFor(hero) === 'light' ? 'rex' : 'dooku') : hero,
       hero !== 'commandos' &&
+        !profile.era &&
         !hunterTracking.enabled &&
         !mission.boss &&
         (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
@@ -2049,7 +2057,10 @@ function boot({
     stillness.reset(actor.root.position);
     $('unstuck-hint').hidden = true;
     maxHp = Math.round(
-      ((profile.health || 100) + heroLevel * 8) * difficulty.health * shipBonuses.health
+      ((profile.health || 100) + heroLevel * 8) *
+        difficulty.health *
+        shipBonuses.health *
+        (storyDeployment?.powerFantasy && !arenaMode && !bossBattle ? 4 : 1)
     );
     hp = maxHp;
     regenDelay = grievousDefense = sidiousSpin = defenceElapsed = 0;
@@ -2153,6 +2164,7 @@ function boot({
     }
     sortie.reset(
       !!storyChapter?.storyMain &&
+        !mission.field &&
         !mission.boss &&
         !foundry.enabled &&
         !hunterTracking.enabled &&
@@ -2163,6 +2175,7 @@ function boot({
     squad.reset(
       frontlineRun ? (sideFor(hero) === 'light' ? 'rex' : 'dooku') : hero,
       hero !== 'commandos' &&
+        !profile.era &&
         !hunterTracking.enabled &&
         !mission.boss &&
         (!tutorialLesson || tutorialIndex === 3 || tutorialLesson.rescue),
@@ -3337,6 +3350,13 @@ function boot({
           : 'DARKSABER EQUIPPED · E BLASTER'
       );
     },
+    meditate: (dt) => {
+      for (const u of squad.members)
+        if (!u.down && !u.dead && u.root.position.distanceTo(actor.root.position) < 14) {
+          u.cooldown = Math.max(0, u.cooldown - dt * 0.4);
+          u.stun = Math.max(0, (u.stun || 0) - dt);
+        }
+    },
     actor: () => actor,
     enemies: () => enemies,
     yaw: () => yaw,
@@ -3468,7 +3488,10 @@ function boot({
             'spider',
             'stap',
             ...Object.entries(enemyVariants)
-              .filter(([id, v]) => !id.startsWith('boss-') && !v.hero && id !== 'fallen-anakin')
+              .filter(
+                ([id, v]) =>
+                  !id.startsWith('boss-') && (!v.hero || v.eraUnit) && id !== 'fallen-anakin'
+              )
               .map(([id]) => id),
           ],
           heroes: Object.keys(heroes),
@@ -3620,9 +3643,9 @@ function boot({
     : null;
   let crossModeSettled = false;
   const crossModeStory = frontlineStoryContext;
-  const fieldWorld =
-    mission.field && ['waves', 'escort', 'flag', 'capture'].includes(mission.field.kind)
-      ? createStoryFieldWorld(scene, mission.field, layout)
+  fieldWorld =
+    mission.field && ['waves', 'escort', 'flag', 'capture', 'assault'].includes(mission.field.kind)
+      ? createStoryFieldWorld(scene, mission.field, layout, obstacles, () => navigator.clear())
       : null;
   if (fieldWorld?.escort)
     fieldWorld.escort.hp = fieldWorld.escort.maxHp = Math.round(300 * Math.sqrt(difficulty.health));
@@ -3638,18 +3661,38 @@ function boot({
       combatSound.play('order');
     },
     spawn(count, center, stage) {
+      if (mission.field?.kind === 'assault') {
+        const dead = enemies.filter((e) => e.dead);
+        for (const e of dead.slice(0, Math.max(0, dead.length - 6))) {
+          releaseActor(e);
+          enemies.splice(enemies.indexOf(e), 1);
+        }
+      }
       const wanted = Math.round(
         count * ({ easy: 0.8, medium: 1, hard: 1.2, nightmare: 1.4 }[difficulty.id] || 1)
       );
       for (let i = 0; i < wanted && enemies.filter((e) => !e.dead).length < 18; i++) {
-        const p = freeArrival(
+        let p = freeArrival(
           new THREE.Vector3(
             center.x + Math.sin(i * 2.4) * (5 + (i % 3)),
             0,
             center.z + Math.cos(i * 2.4) * (5 + (i % 3))
           )
         );
-        const foe = (mission.foes || currentPlanet.foes)[(i + stage) % mission.foes.length];
+        if (mission.field?.kind === 'assault') {
+          const bounds = [
+            [2, 28],
+            [-23, -2],
+            [-49, -27],
+          ][Math.min(2, Math.floor(stage / 4))];
+          p.z = THREE.MathUtils.clamp(p.z, ...bounds);
+          if (p.distanceTo(actor.root.position) < 4) {
+            p.x = actor.root.position.x >= 0 ? -12 : 12;
+          }
+          p = freeArrival(p);
+        }
+        const roster = mission.foes || currentPlanet.foes;
+        const foe = roster[(i + stage) % roster.length];
         const e = spawn(p.x, p.z, foe);
         e.cooldown = Math.max(e.cooldown, 2);
       }
@@ -3765,13 +3808,20 @@ function boot({
   }
   function damageEnemy(enemy, amount, options = {}) {
     if (enemy.dead) return;
+    if (enemy.variant === 'republic-vanguard') enemy.shieldDelay = 5;
     if (state === 'playing') musicAlert = 5;
     amount *= arenaRun ? arenaRun.outgoing(enemy) : 1;
     amount *= keys.has('KeyF') ? 1 : cloneWarsAbilities.outgoingScale(enemy);
     if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
       saber.chipGuard(enemy, amount * 0.6);
-    amount *= difficulty.damage * shipBonuses.damage * (powerBoost > 0 ? 1.35 : 1);
+    amount *=
+      (mission.powerFantasy ? 2.6 : 1) *
+      difficulty.damage *
+      shipBonuses.damage *
+      (powerBoost > 0 ? 1.35 : 1);
     if (enemy.duelHero === 'obiwan' && enemy.duelBuff > 0) return;
+    if (enemy.duelBuff > 0 && ['malgus', 'bastila', 'quigon'].includes(enemy.duelHero))
+      amount *= enemy.duelHero === 'malgus' ? 0.3 : enemy.duelHero === 'quigon' ? 0.55 : 0.7;
     amount = capBossPowerDamage(enemy, amount, options.power);
     combatStats.hits++;
     enemyTactics.hit(enemy);
@@ -3794,7 +3844,7 @@ function boot({
         enemy.riposte = true;
       }
     }
-    if (enemy.shield > 0) {
+    if (enemy.shield > 0 && eraShieldBlocks(enemy, options.origin || actor.root.position)) {
       enemy.shield = Math.max(0, enemy.shield - amount);
       hitTime = 0.12;
       combatSound.play('guard');
@@ -5137,6 +5187,7 @@ function boot({
         enemy.root.rotation.y += THREE.MathUtils.clamp(turn, -rate * dt, rate * dt);
       } else enemy.root.rotation.y = facingYaw;
       if (enemy.stun > 0) {
+        interruptEraEnemy(enemy);
         animateActor(enemy, time, 0);
         continue;
       }
@@ -5570,6 +5621,7 @@ function boot({
         enemy.duelGuard || enemy.defending,
         enemy.reloadClock > 0 ? 1 - enemy.reloadClock / 2.6 : -1
       );
+      poseEraEnemy(enemy, time);
       if (enemy.saberManaged && enemy.meleeWindup > 0) {
         enemy.arms[1].rotation.z =
           enemy.strikeSide === 'left' ? 1.1 : enemy.strikeSide === 'right' ? -1.1 : 0;
@@ -6702,24 +6754,28 @@ function boot({
       if (fieldStory) {
         const f = fieldStory.snapshot();
         labels =
-          mission.field.kind === 'escort'
-            ? ['Find caretaker', 'Escort to transport', 'Extraction']
-            : mission.field.kind === 'waves'
-              ? ['Hold the line', 'Extraction']
-              : mission.field.kind === 'flag'
-                ? ['Recover cargo', 'Return cargo', 'Extraction']
-                : ['Capture signal courts', 'Extraction'];
+          mission.field.kind === 'assault'
+            ? ['Entrance hall', 'Archive hall', 'Inner sanctum', 'Secure the temple']
+            : mission.field.kind === 'escort'
+              ? ['Find caretaker', 'Escort to transport', 'Extraction']
+              : mission.field.kind === 'waves'
+                ? ['Hold the line', 'Extraction']
+                : mission.field.kind === 'flag'
+                  ? ['Recover cargo', 'Return cargo', 'Extraction']
+                  : ['Capture signal courts', 'Extraction'];
         current = f.complete
           ? labels.length - 1
-          : mission.field.kind === 'escort'
-            ? f.started
-              ? 1
-              : 0
-            : mission.field.kind === 'flag'
-              ? f.carrying >= 0
+          : mission.field.kind === 'assault'
+            ? Math.min(2, f.captured.filter(Boolean).length)
+            : mission.field.kind === 'escort'
+              ? f.started
                 ? 1
                 : 0
-              : 0;
+              : mission.field.kind === 'flag'
+                ? f.carrying >= 0
+                  ? 1
+                  : 0
+                : 0;
       } else if (frontlineBattle) {
         labels = ['Forward post', 'Supply carrier', 'Command position'];
         current = frontlineBattle.stage;

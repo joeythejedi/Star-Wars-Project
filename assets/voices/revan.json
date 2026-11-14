@@ -1,0 +1,297 @@
+{
+  "signature": "6a8eaf87bcf5c59b671b065a945274bd160a5ba6d83ff1d527116cba7e985270",
+  "speaker": "revan",
+  "duration": 98.40967,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.71217,
+        "text": "We take a different path."
+      },
+      {
+        "start": 1.93217,
+        "duration": 2.01333,
+        "text": "The past does not command us."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.1655,
+        "duration": 1.48104,
+        "text": "A better outcome."
+      },
+      {
+        "start": 5.86654,
+        "duration": 1.84858,
+        "text": "We chose our own ending."
+      }
+    ],
+    "fail": [
+      {
+        "start": 7.93513,
+        "duration": 1.82721,
+        "text": "We must change the plan."
+      },
+      {
+        "start": 9.98233,
+        "duration": 2.53371,
+        "text": "This defeat is not our identity."
+      }
+    ],
+    "energy": [
+      {
+        "start": 12.73604,
+        "duration": 1.89671,
+        "text": "I need to find my centre."
+      },
+      {
+        "start": 14.85275,
+        "duration": 2.05108,
+        "text": "My focus must return."
+      }
+    ],
+    "ship": [
+      {
+        "start": 17.12383,
+        "duration": 1.85733,
+        "text": "Show me what lies ahead."
+      },
+      {
+        "start": 19.20117,
+        "duration": 2.00046,
+        "text": "There is still a choice to make."
+      }
+    ],
+    "objective": [
+      {
+        "start": 21.42162,
+        "duration": 1.69058,
+        "text": "One more path opened."
+      },
+      {
+        "start": 23.33221,
+        "duration": 1.86517,
+        "text": "That changes our position."
+      }
+    ],
+    "ability": [
+      {
+        "start": 25.41737,
+        "duration": 1.75342,
+        "text": "Let your defences go."
+      },
+      {
+        "start": 27.39079,
+        "duration": 1.66167,
+        "text": "The Force breaks through."
+      }
+    ],
+    "attack": [
+      {
+        "start": 29.27246,
+        "duration": 0.85258,
+        "text": "Enough!"
+      },
+      {
+        "start": 30.34504,
+        "duration": 1.18562,
+        "text": "Move aside!"
+      },
+      {
+        "start": 31.75067,
+        "duration": 0.90796,
+        "text": "Yield!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 32.87862,
+        "duration": 1.53462,
+        "text": "An opening taken."
+      },
+      {
+        "start": 34.63325,
+        "duration": 1.33679,
+        "text": "The path clears."
+      },
+      {
+        "start": 36.19004,
+        "duration": 1.41987,
+        "text": "No further threat."
+      },
+      {
+        "start": 37.82992,
+        "duration": 1.74737,
+        "text": "Your stance betrayed you."
+      },
+      {
+        "start": 39.79729,
+        "duration": 1.52,
+        "text": "Another choice made."
+      },
+      {
+        "start": 41.53729,
+        "duration": 1.15692,
+        "text": "We move on."
+      },
+      {
+        "start": 42.91421,
+        "duration": 1.38312,
+        "text": "The balance shifts."
+      },
+      {
+        "start": 44.51733,
+        "duration": 1.54121,
+        "text": "Your guard is gone."
+      },
+      {
+        "start": 46.27854,
+        "duration": 1.51929,
+        "text": "That was your opening."
+      },
+      {
+        "start": 48.01783,
+        "duration": 1.64233,
+        "text": "A decisive answer."
+      }
+    ],
+    "mission": [
+      {
+        "start": 49.88017,
+        "duration": 2.534,
+        "text": "The enclave still holds its silence."
+      },
+      {
+        "start": 52.63417,
+        "duration": 3.20354,
+        "text": "Do not confuse a familiar path with a safe one."
+      },
+      {
+        "start": 56.05771,
+        "duration": 2.23471,
+        "text": "Our enemy expects certainty."
+      },
+      {
+        "start": 58.51242,
+        "duration": 2.99383,
+        "text": "A broken defence can reveal another route."
+      },
+      {
+        "start": 61.72625,
+        "duration": 2.18546,
+        "text": "We should keep the courtyards clear."
+      },
+      {
+        "start": 64.13171,
+        "duration": 2.76767,
+        "text": "The Force reaches further than these walls."
+      },
+      {
+        "start": 67.11938,
+        "duration": 2.238,
+        "text": "I know what a command can cost."
+      },
+      {
+        "start": 69.57738,
+        "duration": 3.02167,
+        "text": "There is more here than the enemy wants us to see."
+      },
+      {
+        "start": 72.81904,
+        "duration": 2.13687,
+        "text": "We need the archive intact."
+      },
+      {
+        "start": 75.17592,
+        "duration": 2.992,
+        "text": "A mask cannot decide who stands behind it."
+      },
+      {
+        "start": 78.38792,
+        "duration": 2.62904,
+        "text": "The next gate needs a careful approach."
+      },
+      {
+        "start": 81.23696,
+        "duration": 2.44667,
+        "text": "Watch the flanks beyond the columns."
+      },
+      {
+        "start": 83.90363,
+        "duration": 2.73283,
+        "text": "Let the defenders commit before we strike."
+      },
+      {
+        "start": 86.85646,
+        "duration": 2.224,
+        "text": "There are lives beyond this battle."
+      },
+      {
+        "start": 89.30046,
+        "duration": 2.541,
+        "text": "We will carry the consequences with us."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 92.06146,
+        "duration": 0.30108,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 92.58254,
+        "duration": 0.40863,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 93.21117,
+        "duration": 0.34408,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 93.77525,
+        "duration": 0.25808,
+        "text": "[low groan]"
+      },
+      {
+        "start": 94.25333,
+        "duration": 0.514,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 94.98733,
+        "duration": 0.60879,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 95.81612,
+        "duration": 0.32258,
+        "text": "[short cry]"
+      },
+      {
+        "start": 96.35871,
+        "duration": 0.46237,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 97.04108,
+        "duration": 0.36942,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 97.6305,
+        "duration": 0.55917,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
+  }
+}

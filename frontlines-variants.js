@@ -1,9 +1,11 @@
+import { eraEnemyVariants, dressEraEnemy, eraEnemyAttack, stepEraEnemy } from './era-enemies.js';
 import { treatmentCompatible, treatmentVisible } from './support-care.js';
 import { storyBosses, stepBoss, bossAttack, bossTactics } from './frontlines-bosses.js';
 import { cloneVariants, stepClone, cloneAttack } from './frontlines-clones.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from './frontlines-models.js';
 export const enemyVariants = {
+  ...eraEnemyVariants,
   'trail-commando': {
     base: 'commando',
     name: 'BX trail sentry',
@@ -112,6 +114,10 @@ export function decorateVariant(enemy, id) {
   const gold = material(config.colour),
     dark = material('#333d42'),
     glow = material(config.colour, { emissive: config.colour, emissiveIntensity: 1.3 });
+  if (config.eraUnit) {
+    dressEraEnemy(enemy, id);
+    return;
+  }
   const body = enemy.body;
   if (id === 'commander') {
     box(body, gold, [0.4, 0.25, 0.06], [0, 1.65, -0.22]);
@@ -197,6 +203,7 @@ function beam(api, origin, target, colour, duration = 0.6) {
 }
 export function stepEnemyVariant(enemy, dt, api) {
   const id = enemy.variant;
+  if (stepEraEnemy(enemy, dt, api)) return;
   if (storyBosses[id]) {
     stepBoss(enemy, dt, api);
     return;
@@ -317,6 +324,7 @@ export function stepEnemyVariant(enemy, dt, api) {
   }
 }
 export function variantAttack(enemy, origin, aim, api) {
+  if (eraEnemyAttack(enemy, origin, aim, api)) return true;
   if (storyBosses[enemy.variant]) return bossAttack(enemy, origin, aim, api);
   if (cloneVariants[enemy.variant]) return cloneAttack(enemy, origin, aim, api);
   const id = enemy.variant;

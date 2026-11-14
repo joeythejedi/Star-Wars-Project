@@ -46,3 +46,14 @@ Preparations play after touchdown, before special introductions and during Boss 
 | Asajj Ventress | Predator’s crossed wrists | Twin-fang serpentine turn |
 | Darth Plagueis | Essence circle awakening | Muun alchemist’s ascendance |
 | Padmé Amidala | Naboo marksman’s check | Senator’s cross-step wave |
+
+Earlier-era archive performances:
+
+| Character | Preparation | Victory |
+| --- | --- | --- |
+| Darth Malgus | Armoured challenge | The broken gate |
+| Revan | The balanced blade | A chosen path |
+| Bastila Shan | Meditation into guard | Shared resolve |
+| Satele Shan | Forge guardian sweep | Valley restored |
+| HK-47 | Targeting servo check | Contract verification |
+| Qui-Gon Jinn | Living Force salute | A moment of stillness |

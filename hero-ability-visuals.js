@@ -1,3 +1,4 @@
+import { createEraAbilityVisuals } from './era-ability-visuals.js';
 import { createWreckingChargeVisuals } from './wrecking-charge-visuals.js';
 import { createEngineeringProbeVisuals } from './engineering-probe-visuals.js';
 import { createBadBatchVisuals } from './bad-batch-visuals.js';
@@ -130,6 +131,7 @@ export function createHeroAbilityVisuals(scene) {
     m.userData.noMoveCollision = true;
   });
   const families = createAbilityShapes(root);
+  const eraVisuals = createEraAbilityVisuals(scene);
   const batch = createBadBatchVisuals(scene);
   const engineeringProbe = createEngineeringProbeVisuals(scene);
   const wreckingCharge = createWreckingChargeVisuals(scene);
@@ -140,11 +142,12 @@ export function createHeroAbilityVisuals(scene) {
   return {
     update(visual) {
       if (disposed) return;
+      const eraActive = eraVisuals.update(visual);
       batch.update(visual);
       engineeringProbe.update(visual);
       wreckingCharge.update(visual);
       root.visible = !!visual && visual.elapsed < visual.duration;
-      if (['echo', 'tech', 'wrecker'].includes(visual?.hero)) {
+      if (eraActive || ['echo', 'tech', 'wrecker'].includes(visual?.hero)) {
         root.visible = false;
         return;
       }
@@ -514,6 +517,7 @@ export function createHeroAbilityVisuals(scene) {
     },
     dispose() {
       disposed = true;
+      eraVisuals.dispose();
       batch.dispose();
       engineeringProbe.dispose();
       wreckingCharge.dispose();

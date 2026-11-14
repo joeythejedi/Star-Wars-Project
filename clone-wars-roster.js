@@ -1,3 +1,4 @@
+import { eraCharacters } from './old-republic-content.js';
 import wrecker from './cw-wrecker.js';
 import tech from './cw-tech.js';
 import barriss from './cw-barriss.js';
@@ -54,6 +55,7 @@ export const cloneWarsCharacters = [
   barriss,
   tech,
   wrecker,
+  ...eraCharacters,
 ];
 export const cloneWarsById = Object.fromEntries(cloneWarsCharacters.map((c) => [c.id, c]));
 export const cloneWarsLightIds = cloneWarsCharacters
@@ -93,7 +95,7 @@ export const cloneWarsWorlds = cloneWarsCharacters.map((c) => ({
   ground: c.ground,
   title: c.titles[0],
   rex: c.titles[0],
-  mode: c.operations[0][0],
+  mode: c.operations[0][0] === 'capture' ? 'sabotage' : c.operations[0][0],
   foes:
     c.foes ||
     (c.side === 'light' ? ['droid', 'heavy', 'commando'] : ['security', 'commando', 'rocket']),
@@ -127,12 +129,13 @@ export const cloneWarsArcs = Object.fromEntries(
         (c.side === 'light' ? ['droid', 'heavy', 'commando'] : ['security', 'commando', 'rocket']),
       boss: [c.world, c.boss, c.bossTitle],
       ending: c.ending,
+      era: c.era,
     },
   ])
 );
 export const cloneWarsFleet = (side) =>
   cloneWarsCharacters
-    .filter((c) => c.side === side)
+    .filter((c) => c.side === side && !c.eraArchive)
     .map((c, i, all) => ({
       chapter: `story-${c.id}-1`,
       year:

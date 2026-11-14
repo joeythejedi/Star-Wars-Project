@@ -58,7 +58,13 @@ test('all forty heroes retain their own named E, cost and cooldown and cast a ma
     if (id === 'commandos') s.commandos[0] = 0;
     stepKaiju(s, { ability: true }, 0.05);
     assert.equal(s.team[role].cooldown, p.cooldown, id);
-    assert.equal(s.team[role].energy, 100 - p.cost + (id === 'kiadi' ? 0.35 : 0), id);
+    assert.equal(
+      s.team[role].energy,
+      100 -
+        p.cost +
+        (heroAbilitySpecs[id].kind === 'focus' ? heroAbilitySpecs[id].energy * 0.05 : 0),
+      id
+    );
     assert.equal(s.abilityVisual.hero, id);
     assert(s.heroAbility, id);
   }

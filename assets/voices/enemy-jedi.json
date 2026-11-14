@@ -1,0 +1,115 @@
+{
+  "signature": "71ee0a665055d81dcae09c40da66fc6641347debd9b4dd07eb10447f0d3ef9cf",
+  "speaker": "enemy-jedi",
+  "duration": 24.71313,
+  "cues": {
+    "combat": [
+      {
+        "start": 0.0,
+        "duration": 1.36529,
+        "text": "Hold the temple!"
+      },
+      {
+        "start": 1.58529,
+        "duration": 1.63196,
+        "text": "Guard the next hall!"
+      },
+      {
+        "start": 3.43725,
+        "duration": 1.54308,
+        "text": "Circle the intruder!"
+      },
+      {
+        "start": 5.20033,
+        "duration": 1.75483,
+        "text": "Protect the archives!"
+      },
+      {
+        "start": 7.17517,
+        "duration": 1.44237,
+        "text": "Watch his blade!"
+      },
+      {
+        "start": 8.83754,
+        "duration": 1.45417,
+        "text": "Keep your footing!"
+      },
+      {
+        "start": 10.51171,
+        "duration": 1.86458,
+        "text": "Defend the inner doors!"
+      },
+      {
+        "start": 12.59629,
+        "duration": 1.23196,
+        "text": "Stay together!"
+      },
+      {
+        "start": 14.04825,
+        "duration": 1.3875,
+        "text": "Guard the flank!"
+      },
+      {
+        "start": 15.65575,
+        "duration": 1.7875,
+        "text": "Fall back to the columns!"
+      }
+    ],
+    "death": [
+      {
+        "start": 17.66325,
+        "duration": 0.35,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 18.23325,
+        "duration": 0.47496,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 18.92821,
+        "duration": 0.4,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 19.54821,
+        "duration": 0.29996,
+        "text": "[low groan]"
+      },
+      {
+        "start": 20.06817,
+        "duration": 0.59996,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 20.88812,
+        "duration": 0.725,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 21.83312,
+        "duration": 0.375,
+        "text": "[short cry]"
+      },
+      {
+        "start": 22.42813,
+        "duration": 0.5375,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 23.18563,
+        "duration": 0.4375,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 23.84313,
+        "duration": 0.65,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  }
+}

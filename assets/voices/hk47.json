@@ -1,0 +1,293 @@
+{
+  "signature": "0a1b1e2a63c67aec69bb65af8e46285a249a050d729959d2769fba39cff3b072",
+  "speaker": "hk47",
+  "duration": 155.67437,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 3.23225,
+        "text": "Statement. The contract is active."
+      },
+      {
+        "start": 3.45225,
+        "duration": 3.00617,
+        "text": "Assessment. Plenty of targets."
+      }
+    ],
+    "win": [
+      {
+        "start": 6.67842,
+        "duration": 3.08842,
+        "text": "Statement. Contract fulfilled."
+      },
+      {
+        "start": 9.98683,
+        "duration": 3.35621,
+        "text": "Observation. Opposition has ceased."
+      }
+    ],
+    "fail": [
+      {
+        "start": 13.56304,
+        "duration": 3.34417,
+        "text": "Complaint. This result is inefficient."
+      },
+      {
+        "start": 17.12721,
+        "duration": 3.87479,
+        "text": "Statement. I require a revised approach."
+      }
+    ],
+    "energy": [
+      {
+        "start": 21.222,
+        "duration": 3.20329,
+        "text": "Warning. Power reserves depleted."
+      },
+      {
+        "start": 24.64529,
+        "duration": 3.81792,
+        "text": "Statement. Recharging is unavoidable."
+      }
+    ],
+    "ship": [
+      {
+        "start": 28.68321,
+        "duration": 2.914,
+        "text": "Query. Where is the next contract?"
+      },
+      {
+        "start": 31.81721,
+        "duration": 3.14075,
+        "text": "Statement. Awaiting target data."
+      }
+    ],
+    "objective": [
+      {
+        "start": 35.17796,
+        "duration": 2.61679,
+        "text": "Statement. Task concluded."
+      },
+      {
+        "start": 38.01475,
+        "duration": 3.39908,
+        "text": "Assessment. Progress is satisfactory."
+      }
+    ],
+    "ability": [
+      {
+        "start": 41.63383,
+        "duration": 4.20792,
+        "text": "Declaration. Assassination protocol engaged."
+      },
+      {
+        "start": 46.06175,
+        "duration": 3.053,
+        "text": "Statement. Three precise solutions."
+      }
+    ],
+    "attack": [
+      {
+        "start": 49.33475,
+        "duration": 1.71175,
+        "text": "Target acquired."
+      },
+      {
+        "start": 51.2665,
+        "duration": 1.26388,
+        "text": "Eliminating."
+      },
+      {
+        "start": 52.75037,
+        "duration": 1.45079,
+        "text": "Hold still."
+      }
+    ],
+    "kill": [
+      {
+        "start": 54.42117,
+        "duration": 1.78083,
+        "text": "Target removed."
+      },
+      {
+        "start": 56.422,
+        "duration": 1.34717,
+        "text": "Efficient."
+      },
+      {
+        "start": 57.98917,
+        "duration": 1.99383,
+        "text": "Contract progress."
+      },
+      {
+        "start": 60.203,
+        "duration": 2.34854,
+        "text": "Unfortunate reflexes."
+      },
+      {
+        "start": 62.77154,
+        "duration": 2.43679,
+        "text": "Resistance subtracted."
+      },
+      {
+        "start": 65.42833,
+        "duration": 1.47342,
+        "text": "Confirmed."
+      },
+      {
+        "start": 67.12175,
+        "duration": 2.02004,
+        "text": "A simple solution."
+      },
+      {
+        "start": 69.36179,
+        "duration": 1.82862,
+        "text": "Excellent grouping."
+      },
+      {
+        "start": 71.41042,
+        "duration": 2.6295,
+        "text": "Another completed calculation."
+      },
+      {
+        "start": 74.25992,
+        "duration": 1.96954,
+        "text": "No further movement."
+      }
+    ],
+    "mission": [
+      {
+        "start": 76.44946,
+        "duration": 4.34563,
+        "text": "Observation. These docks have inadequate security."
+      },
+      {
+        "start": 81.01508,
+        "duration": 3.48083,
+        "text": "Query. Was that intended to be cover?"
+      },
+      {
+        "start": 84.71592,
+        "duration": 4.04096,
+        "text": "Assessment. The long lane favours precise fire."
+      },
+      {
+        "start": 88.97688,
+        "duration": 4.13942,
+        "text": "Statement. Collateral scenery is not a target."
+      },
+      {
+        "start": 93.33629,
+        "duration": 4.33258,
+        "text": "Observation. Their marksman is announcing his position."
+      },
+      {
+        "start": 97.88887,
+        "duration": 4.75413,
+        "text": "Advice. Avoid standing in the illuminated firing lane."
+      },
+      {
+        "start": 102.863,
+        "duration": 4.35446,
+        "text": "Statement. I can resolve three problems in sequence."
+      },
+      {
+        "start": 107.43746,
+        "duration": 4.36088,
+        "text": "Assessment. Shielded targets demand a different angle."
+      },
+      {
+        "start": 112.01833,
+        "duration": 4.96508,
+        "text": "Observation. Dockside negotiations have deteriorated."
+      },
+      {
+        "start": 117.20342,
+        "duration": 4.45121,
+        "text": "Query. Does this contract include travel expenses?"
+      },
+      {
+        "start": 121.87462,
+        "duration": 3.83479,
+        "text": "Statement. My sensors remain operational."
+      },
+      {
+        "start": 125.92942,
+        "duration": 5.08429,
+        "text": "Assessment. The next platform contains armed inconveniences."
+      },
+      {
+        "start": 131.23371,
+        "duration": 4.17837,
+        "text": "Observation. Patience improves target selection."
+      },
+      {
+        "start": 135.63208,
+        "duration": 5.07546,
+        "text": "Statement. The archive describes this as a routine contract."
+      },
+      {
+        "start": 140.92754,
+        "duration": 4.3025,
+        "text": "Complaint. Routine contracts are rarely routine."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 145.45004,
+        "duration": 0.95,
+        "text": "[servo crackle]"
+      },
+      {
+        "start": 146.62004,
+        "duration": 0.60075,
+        "text": "[impact buzz]"
+      },
+      {
+        "start": 147.44079,
+        "duration": 0.94358,
+        "text": "[chassis rattle]"
+      },
+      {
+        "start": 148.60438,
+        "duration": 0.833,
+        "text": "[sensor chirp]"
+      },
+      {
+        "start": 149.65738,
+        "duration": 0.83521,
+        "text": "[power sputter]"
+      },
+      {
+        "start": 150.71258,
+        "duration": 0.79279,
+        "text": "[metallic snap]"
+      },
+      {
+        "start": 151.72538,
+        "duration": 0.95,
+        "text": "[circuit pop]"
+      },
+      {
+        "start": 152.89538,
+        "duration": 0.95,
+        "text": "[fault tone]"
+      },
+      {
+        "start": 154.06537,
+        "duration": 0.63771,
+        "text": "[servo whine]"
+      },
+      {
+        "start": 154.92308,
+        "duration": 0.53129,
+        "text": "[armour impact]"
+      }
+    ]
+  },
+  "direction": {
+    "style": "dry",
+    "version": 3
+  }
+}

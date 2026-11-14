@@ -75,6 +75,12 @@ export const storyBosses = {
 };
 
 const archiveCommanders = {
+  'boss-ven-zallow': ['boss-obiwan', 'Temple battlemaster Ven Zallow', 1050, 4.5, 2.8, '#b4deb3'],
+  'boss-sith-inquisitor': ['boss-sidious', 'Enclave infiltrator', 900, 4, 14, '#b38be5'],
+  'boss-sith-interdictor': ['boss-tactical', 'Transit interdictor', 1000, 3, 15, '#b88286'],
+  'boss-forge-warrior': ['boss-maul', 'Forge warlord', 1100, 4.8, 2.8, '#ce8d68'],
+  'boss-contract-assassin': ['boss-security', 'Rival contract droid', 980, 3.5, 13, '#c29863'],
+  'boss-generator-duelist': ['boss-dooku', 'Generator saboteur', 950, 4.8, 2.8, '#c58b8b'],
   'boss-canal': ['boss-security', 'Canal escrow enforcer', 960, 2.9, 13, '#9dba94'],
   'boss-basalt': ['boss-tactical', 'Basalt repeater commandant', 920, 2.5, 18, '#a9b4c5'],
   'boss-observatory': ['boss-tactical', 'Storm-array coordinator', 970, 2.2, 20, '#a5c6ca'],
@@ -110,6 +116,11 @@ const archiveCommanders = {
 for (const [id, [pattern, name, hp, speed, stopRange, colour]] of Object.entries(archiveCommanders))
   storyBosses[id] = { ...storyBosses[pattern], pattern, name, hp, speed, stopRange, colour };
 
+Object.assign(storyBosses['boss-ven-zallow'], { hero: 'quigon' });
+Object.assign(storyBosses['boss-sith-inquisitor'], { hero: 'revan' });
+Object.assign(storyBosses['boss-contract-assassin'], { hero: 'hk47' });
+Object.assign(storyBosses['boss-forge-warrior'], { hero: 'malgus' });
+Object.assign(storyBosses['boss-generator-duelist'], { hero: 'revan' });
 export const bossTactics = {
   'boss-grievous': 'CLIMB / POUNCE · Leave the amber landing ring; punish the recovery.',
   'boss-maul': 'DOUBLE SWEEP · Keep moving through the follow-up; counter after the final sweep.',

@@ -60,6 +60,12 @@ const profiles = {
   },
 };
 const families = {
+  malgus: 'patient',
+  revan: 'counter',
+  bastila: 'counter',
+  satele: 'pressure',
+  hk47: 'hunter',
+  quigon: 'patient',
   anakin: 'pressure',
   maul: 'pressure',
   savage: 'pressure',

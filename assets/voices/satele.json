@@ -1,0 +1,297 @@
+{
+  "signature": "7def99b09e78f0247fcaf438c08ef05a5da6837b0cbf15e088d1fe756b82e106",
+  "speaker": "satele",
+  "duration": 92.50038,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.94579,
+        "text": "We stand with the living Force."
+      },
+      {
+        "start": 2.16579,
+        "duration": 1.64621,
+        "text": "The forge will not fall."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.032,
+        "duration": 1.47458,
+        "text": "The valley is safe."
+      },
+      {
+        "start": 5.72658,
+        "duration": 1.80504,
+        "text": "We have restored our footing."
+      }
+    ],
+    "fail": [
+      {
+        "start": 7.75162,
+        "duration": 1.82612,
+        "text": "We must find another way."
+      },
+      {
+        "start": 9.79775,
+        "duration": 1.64571,
+        "text": "Preserve the survivors."
+      }
+    ],
+    "energy": [
+      {
+        "start": 11.66346,
+        "duration": 1.49137,
+        "text": "I must draw breath."
+      },
+      {
+        "start": 13.37483,
+        "duration": 1.77175,
+        "text": "My focus will return."
+      }
+    ],
+    "ship": [
+      {
+        "start": 15.36658,
+        "duration": 2.05825,
+        "text": "What does the next mission require?"
+      },
+      {
+        "start": 17.64483,
+        "duration": 1.92717,
+        "text": "We should hear the full report."
+      }
+    ],
+    "objective": [
+      {
+        "start": 19.792,
+        "duration": 1.53567,
+        "text": "The way is safer now."
+      },
+      {
+        "start": 21.54767,
+        "duration": 1.57225,
+        "text": "A steady step forward."
+      }
+    ],
+    "ability": [
+      {
+        "start": 23.33992,
+        "duration": 1.1075,
+        "text": "Stand back!"
+      },
+      {
+        "start": 24.66742,
+        "duration": 1.30971,
+        "text": "The Force answers."
+      }
+    ],
+    "attack": [
+      {
+        "start": 26.19712,
+        "duration": 0.87575,
+        "text": "Yield!"
+      },
+      {
+        "start": 27.29287,
+        "duration": 0.80754,
+        "text": "Enough!"
+      },
+      {
+        "start": 28.32042,
+        "duration": 0.87738,
+        "text": "Away!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 29.41779,
+        "duration": 1.27321,
+        "text": "The line holds."
+      },
+      {
+        "start": 30.911,
+        "duration": 1.55862,
+        "text": "Your charge is ended."
+      },
+      {
+        "start": 32.68962,
+        "duration": 1.39358,
+        "text": "An opening found."
+      },
+      {
+        "start": 34.30321,
+        "duration": 1.31804,
+        "text": "The path is safe."
+      },
+      {
+        "start": 35.84125,
+        "duration": 1.26963,
+        "text": "We press forward."
+      },
+      {
+        "start": 37.33087,
+        "duration": 1.35854,
+        "text": "Your balance failed."
+      },
+      {
+        "start": 38.90942,
+        "duration": 1.31196,
+        "text": "The forge stands."
+      },
+      {
+        "start": 40.44138,
+        "duration": 1.38783,
+        "text": "That threat is over."
+      },
+      {
+        "start": 42.04921,
+        "duration": 1.27038,
+        "text": "Hold your ground."
+      },
+      {
+        "start": 43.53958,
+        "duration": 1.16629,
+        "text": "We can move."
+      }
+    ],
+    "mission": [
+      {
+        "start": 44.92587,
+        "duration": 2.55437,
+        "text": "The forge is more than a stone chamber."
+      },
+      {
+        "start": 47.70025,
+        "duration": 2.63521,
+        "text": "Listen to the valley before you rush ahead."
+      },
+      {
+        "start": 50.55546,
+        "duration": 2.64312,
+        "text": "The enemy gathers near the old approach."
+      },
+      {
+        "start": 53.41858,
+        "duration": 2.62729,
+        "text": "A strong stance begins with clear intent."
+      },
+      {
+        "start": 56.26588,
+        "duration": 1.98079,
+        "text": "Keep the escape route open."
+      },
+      {
+        "start": 58.46667,
+        "duration": 2.54571,
+        "text": "Their heavy warrior cannot turn quickly."
+      },
+      {
+        "start": 61.23237,
+        "duration": 2.43079,
+        "text": "We can use the space between these stones."
+      },
+      {
+        "start": 63.88317,
+        "duration": 2.71963,
+        "text": "The Force is alive beyond this conflict."
+      },
+      {
+        "start": 66.82279,
+        "duration": 2.72604,
+        "text": "There is no wisdom in a needless charge."
+      },
+      {
+        "start": 69.76883,
+        "duration": 2.76487,
+        "text": "Let their momentum become their weakness."
+      },
+      {
+        "start": 72.75371,
+        "duration": 2.594,
+        "text": "The crystal light still reaches this path."
+      },
+      {
+        "start": 75.56771,
+        "duration": 2.27296,
+        "text": "Watch the ridge above the next court."
+      },
+      {
+        "start": 78.06067,
+        "duration": 1.74767,
+        "text": "We defend the future here."
+      },
+      {
+        "start": 80.02833,
+        "duration": 3.17317,
+        "text": "Even a victory must leave room for compassion."
+      },
+      {
+        "start": 83.4215,
+        "duration": 2.50846,
+        "text": "The forge has endured worse than fear."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 86.14996,
+        "duration": 0.30108,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 86.67104,
+        "duration": 0.40863,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 87.29967,
+        "duration": 0.34413,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 87.86379,
+        "duration": 0.25808,
+        "text": "[low groan]"
+      },
+      {
+        "start": 88.34188,
+        "duration": 0.50913,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 89.071,
+        "duration": 0.6115,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 89.9025,
+        "duration": 0.32258,
+        "text": "[short cry]"
+      },
+      {
+        "start": 90.44508,
+        "duration": 0.46237,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 91.12746,
+        "duration": 0.37379,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 91.72125,
+        "duration": 0.55912,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "command",
+    "version": 3
+  }
+}

@@ -12,7 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        batch: [existing, continuation, frontline, controller, space, trails, online, terminals]
+        batch:
+          [existing, continuation, frontline, controller, space, trails, online, terminals, eras]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -71,6 +72,16 @@ jobs:
         if: matrix.batch == 'terminals'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:era-browser
+        if: matrix.batch == 'eras'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          ERA_REVIEW_DIFFICULTY: master
+      - run: npm run test:era-browser
+        if: matrix.batch == 'eras'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          ERA_REVIEW_FINALES: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

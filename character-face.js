@@ -1,6 +1,9 @@
 import { THREE, material, mesh } from './frontlines-primitives.js';
 import { cloneWarsById } from './clone-wars-roster.js';
 const tones = {
+  quigon: '#bb987e',
+  bastila: '#c4a081',
+  satele: '#bc997d',
   kit: '#83a781',
   saesee: '#ab8a68',
   ahsoka: '#bd7951',

@@ -202,7 +202,8 @@ function damage(s, a, api) {
       s.abilityVisual.shotTargets.push({ x: t.x, y: t.y, z: t.z });
     }
   };
-  const knifeTarget = ['knife', 'probe'].includes(a.kind)
+  const singleTarget = ['knife', 'probe'].includes(a.kind) || a.hero === 'hk47';
+  const knifeTarget = singleTarget
     ? [...s.minions.filter((m) => m.warning <= 0), ...(api.exposed(s) ? [api.weak(s)] : [])]
         .filter(
           (t) =>
@@ -213,13 +214,18 @@ function damage(s, a, api) {
               s.scenery
             )
         )
-        .sort((x, y) => dist(s.player, x) - dist(s.player, y))[0]?.id
+        .sort(
+          (x, y) =>
+            Number((a.hitTargets || []).includes(x.id)) -
+              Number((a.hitTargets || []).includes(y.id)) || dist(s.player, x) - dist(s.player, y)
+        )[0]?.id
     : null;
+  if (a.hero === 'hk47' && knifeTarget) (a.hitTargets ??= []).push(knifeTarget);
   const eligible = (t) =>
     (a.kind !== 'demolition' || !kaijuSceneryBlocksSegment(a.target, t, s.scenery)) &&
-    (!['knife', 'probe'].includes(a.kind) || t.id === knifeTarget) &&
+    (!singleTarget || t.id === knifeTarget) &&
     abilityTargetInReach(s, a, t) &&
-    (!['support', 'lightning', 'recon', 'knife', 'probe'].includes(a.kind) ||
+    (!(a.hero === 'hk47' || ['support', 'lightning', 'recon', 'knife', 'probe'].includes(a.kind)) ||
       !kaijuSceneryBlocksSegment(
         { x: s.player.x, y: s.player.y + 1.4, z: s.player.z },
         t,

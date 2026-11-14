@@ -1,0 +1,297 @@
+{
+  "signature": "3bb4bea8e676a6f8f1240779c819b54d112e19e61046af8ef59e4f7b93ace5c3",
+  "speaker": "bastila",
+  "duration": 101.21746,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.6455,
+        "text": "Steady your thoughts."
+      },
+      {
+        "start": 1.8655,
+        "duration": 1.45771,
+        "text": "We act together."
+      }
+    ],
+    "win": [
+      {
+        "start": 3.54321,
+        "duration": 1.61529,
+        "text": "Our resolve held."
+      },
+      {
+        "start": 5.3785,
+        "duration": 1.96125,
+        "text": "We have earned a moment of peace."
+      }
+    ],
+    "fail": [
+      {
+        "start": 7.55975,
+        "duration": 3.16458,
+        "text": "Our formation failed. We can rebuild it."
+      },
+      {
+        "start": 10.94433,
+        "duration": 1.98829,
+        "text": "We must withdraw together."
+      }
+    ],
+    "energy": [
+      {
+        "start": 13.15263,
+        "duration": 2.28288,
+        "text": "I need to recover my focus."
+      },
+      {
+        "start": 15.6555,
+        "duration": 2.23925,
+        "text": "My concentration must settle."
+      }
+    ],
+    "ship": [
+      {
+        "start": 18.11475,
+        "duration": 2.00633,
+        "text": "The next briefing, please."
+      },
+      {
+        "start": 20.34108,
+        "duration": 1.87858,
+        "text": "We should prepare carefully."
+      }
+    ],
+    "objective": [
+      {
+        "start": 22.43967,
+        "duration": 1.85617,
+        "text": "We are one step closer."
+      },
+      {
+        "start": 24.51583,
+        "duration": 1.82404,
+        "text": "That position is secure."
+      }
+    ],
+    "ability": [
+      {
+        "start": 26.55988,
+        "duration": 1.79192,
+        "text": "Let our minds be steady."
+      },
+      {
+        "start": 28.57179,
+        "duration": 1.69696,
+        "text": "Hold to one purpose."
+      }
+    ],
+    "attack": [
+      {
+        "start": 30.48875,
+        "duration": 1.22063,
+        "text": "Stand down!"
+      },
+      {
+        "start": 31.92938,
+        "duration": 1.18692,
+        "text": "Yield!"
+      },
+      {
+        "start": 33.33629,
+        "duration": 1.13321,
+        "text": "Stay back!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 34.6895,
+        "duration": 1.69037,
+        "text": "An opening secured."
+      },
+      {
+        "start": 36.59987,
+        "duration": 1.65025,
+        "text": "The formation holds."
+      },
+      {
+        "start": 38.47013,
+        "duration": 1.68138,
+        "text": "That threat is finished."
+      },
+      {
+        "start": 40.3715,
+        "duration": 1.51779,
+        "text": "Their line weakens."
+      },
+      {
+        "start": 42.10929,
+        "duration": 1.33421,
+        "text": "We can advance."
+      },
+      {
+        "start": 43.6635,
+        "duration": 1.55337,
+        "text": "I saw that strike."
+      },
+      {
+        "start": 45.43688,
+        "duration": 1.58488,
+        "text": "You overextended."
+      },
+      {
+        "start": 47.24175,
+        "duration": 1.57317,
+        "text": "The court is clearer."
+      },
+      {
+        "start": 49.03492,
+        "duration": 1.24279,
+        "text": "Stay together."
+      },
+      {
+        "start": 50.49771,
+        "duration": 1.68996,
+        "text": "We hold the advantage."
+      }
+    ],
+    "mission": [
+      {
+        "start": 52.40767,
+        "duration": 2.48438,
+        "text": "Keep a clear route through the transit hall."
+      },
+      {
+        "start": 55.11204,
+        "duration": 2.34646,
+        "text": "Fear moves faster than any order."
+      },
+      {
+        "start": 57.6785,
+        "duration": 3.50475,
+        "text": "I can steady a formation, not replace its judgment."
+      },
+      {
+        "start": 61.40325,
+        "duration": 2.52137,
+        "text": "We should protect those still evacuating."
+      },
+      {
+        "start": 64.14463,
+        "duration": 3.46071,
+        "text": "The upper walkways offer dangerous firing angles."
+      },
+      {
+        "start": 67.82533,
+        "duration": 2.55158,
+        "text": "Their shield unit anchors the defence."
+      },
+      {
+        "start": 70.59692,
+        "duration": 2.71425,
+        "text": "Let them spend their strength on an empty lane."
+      },
+      {
+        "start": 73.53117,
+        "duration": 2.645,
+        "text": "We must preserve what we came to recover."
+      },
+      {
+        "start": 76.39617,
+        "duration": 2.61133,
+        "text": "The enemy wants to divide our attention."
+      },
+      {
+        "start": 79.2275,
+        "duration": 2.76863,
+        "text": "Do not mistake discipline for certainty."
+      },
+      {
+        "start": 82.21613,
+        "duration": 2.48654,
+        "text": "A quiet mind is not an empty one."
+      },
+      {
+        "start": 84.92267,
+        "duration": 2.17492,
+        "text": "There is room to turn this fight."
+      },
+      {
+        "start": 87.31758,
+        "duration": 2.54179,
+        "text": "The next court should be approached from cover."
+      },
+      {
+        "start": 90.07937,
+        "duration": 2.15212,
+        "text": "I will hold our purpose together."
+      },
+      {
+        "start": 92.4515,
+        "duration": 2.70333,
+        "text": "Our choices matter after the battle too."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 95.37483,
+        "duration": 0.25846,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 95.85329,
+        "duration": 0.35929,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 96.43258,
+        "duration": 0.32208,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 96.97467,
+        "duration": 0.23888,
+        "text": "[low groan]"
+      },
+      {
+        "start": 97.43354,
+        "duration": 0.43379,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 98.08733,
+        "duration": 0.52263,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 98.82996,
+        "duration": 0.30221,
+        "text": "[short cry]"
+      },
+      {
+        "start": 99.35217,
+        "duration": 0.39937,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 99.97154,
+        "duration": 0.31742,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 100.50896,
+        "duration": 0.4885,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
+  }
+}

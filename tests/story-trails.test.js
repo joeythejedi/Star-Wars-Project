@@ -56,7 +56,7 @@ function fixture(index) {
   };
 }
 test('three distinct field archives preserve all mandatory chronicles and award only once', () => {
-  assert.equal(chapters.filter((c) => c.storyMain).length, 196);
+  assert.equal(chapters.filter((c) => c.storyMain).length, 220);
   assert.equal(new Set(storyTrailChapters.map((c) => c.deployment.planet)).size, 3);
   for (const c of storyTrailChapters) {
     assert.equal(storyTrailContract(c.id).clues.length, 3);
@@ -75,7 +75,7 @@ test('old completed fleets reach appended assignments; defeats, reload and dupli
     const s = loadFleet(storage);
     s.side = side;
     s.story = s.stories[side];
-    const old = fleetStories[side].filter((e) => !getMission(e.chapter).storyField);
+    const old = fleetStories[side].slice(0, side === 'light' ? 28 : 21);
     s.story.step = old.length;
     s.story.started = true;
     s.story.completedHeroes = old.map((e) => getMission(e.chapter).hero);

@@ -1,5 +1,10 @@
 // Reviewed cohesive portrait collection; archived source artwork remains available.
 export const paintedPortraits = new Set([
+  'malgus',
+  'revan',
+  'bastila',
+  'satele',
+  'hk47',
   'aurra',
   'barriss',
   'bossk',

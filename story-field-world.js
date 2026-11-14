@@ -1,7 +1,13 @@
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { createActor, animateActor } from './geonosis-actors.js';
 import { identifyFriendly } from './friendly-identification.js';
-export function createStoryFieldWorld(scene, definition, layout) {
+export function createStoryFieldWorld(
+  scene,
+  definition,
+  layout,
+  obstacles = [],
+  routesChanged = () => {}
+) {
   const root = new THREE.Group();
   root.name = 'story-field-objectives';
   scene.add(root);
@@ -54,10 +60,63 @@ export function createStoryFieldWorld(scene, definition, layout) {
     o.userData.noMovementCollision = true;
     o.userData.noCombatCollision = true;
   });
+  const gates =
+    definition.kind === 'assault'
+      ? [0, -25].map((z) => {
+          const gate = new THREE.Group();
+          root.add(gate);
+          gate.position.set(0, 6.5, z);
+          gate.name = 'temple-seal-' + z;
+          const stone = material('#8e887b'),
+            inset = material('#645f57');
+          for (const side of [-1, 1]) {
+            box(gate, inset, [10.9, 13, 0.8], [side * 5.5, 0, 0]);
+            for (const x of [side * 1.2, side * 9.7])
+              box(gate, gold, [0.18, 10, 0.12], [x, 0, 0.48]);
+            box(gate, gold, [8, 0.18, 0.12], [side * 5.5, 4.7, 0.48]);
+            box(gate, gold, [8, 0.18, 0.12], [side * 5.5, -4.7, 0.48]);
+            box(root, stone, [38, 26, 1.2], [side * 30, 13, z]);
+            box(root, gold, [0.6, 15, 1.4], [side * 11.4, 7.5, z]);
+          }
+          const emblem = mesh(new THREE.TorusGeometry(1.3, 0.1, 7, 32), gold, gate, 0, 1.5, 0.55);
+          box(gate, gold, [0.14, 4, 0.12], [0, 1.5, 0.55]);
+          box(root, stone, [24, 2, 2], [0, 14, z]);
+          const collider = { x: 0, z, w: 11, d: 0.5, h: 13, disabled: false };
+          const wings = [-1, 1].map((side) => ({
+            x: side * 30,
+            z,
+            w: 19,
+            d: 0.6,
+            h: 26,
+            disabled: false,
+          }));
+          obstacles.push(collider, ...wings);
+          return { gate, collider, wings, open: 0 };
+        })
+      : [];
+  let lastTime = null;
   const lastEscortPosition = escort?.root.position.clone();
+  const meshes = [];
+  if (definition.kind === 'assault')
+    root.traverse((o) => {
+      if (o.isMesh && !o.userData.noCombatCollision) meshes.push(o);
+    });
   return {
+    meshes,
     escort,
     present(state, player, time) {
+      const delta = lastTime === null ? 0 : Math.max(0, Math.min(0.1, time - lastTime));
+      lastTime = time;
+      gates.forEach((g, i) => {
+        const unlocked = !!state.captured[i];
+        if (g.collider.disabled !== unlocked) {
+          g.collider.disabled = unlocked;
+          routesChanged();
+        }
+        g.open = unlocked ? Math.min(1, g.open + delta * 1.4) : 0;
+        g.gate.position.y = 6.5 + g.open * 14;
+        g.gate.visible = g.open < 1;
+      });
       props.forEach((g, i) => {
         if (definition.kind === 'flag')
           g.visible = i < (definition.flags || 1) && !state.captured[i] && state.carrying !== i;
@@ -76,6 +135,11 @@ export function createStoryFieldWorld(scene, definition, layout) {
       }
     },
     dispose() {
+      for (const g of gates)
+        for (const collider of [g.collider, ...g.wings]) {
+          const index = obstacles.indexOf(collider);
+          if (index >= 0) obstacles.splice(index, 1);
+        }
       escort?.friendlyTag?.dispose();
       escort?.root.removeFromParent();
       root.removeFromParent();

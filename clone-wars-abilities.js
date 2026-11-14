@@ -1,3 +1,4 @@
+import { createEraAbilities } from './old-republic-abilities.js';
 import { recoveryRate } from './hero-balance.js';
 import { createReinforcementAbilities } from './clone-wars-reinforcement-abilities.js';
 import { cloneWarsById } from './clone-wars-roster.js';
@@ -5,6 +6,7 @@ import { cloneWarsById } from './clone-wars-roster.js';
 // Simulation only. Effects and health changes stay behind the encounter coordinator's callbacks.
 export function createCloneWarsAbilities(api) {
   const reinforcement = createReinforcementAbilities(api);
+  const era = createEraAbilities(api);
   let buff = null,
     field = null,
     strikes = [];
@@ -29,6 +31,7 @@ export function createCloneWarsAbilities(api) {
     if (!boss(e) && !e.dead && interrupt) e.stun = Math.max(e.stun || 0, interrupt);
   }
   function activate(id) {
+    if (era.activate(id)) return true;
     if (reinforcement.activate(id)) return true;
     const c = cloneWarsById[id];
     if (!c) return false;
@@ -129,22 +132,25 @@ export function createCloneWarsAbilities(api) {
     activate,
     reset() {
       reinforcement.reset();
+      era.reset();
       buff = field = null;
       strikes = [];
     },
-    outgoingScale: reinforcement.outgoingScale,
+    outgoingScale: (enemy) => reinforcement.outgoingScale(enemy) * era.outgoingScale(),
     mitigate: reinforcement.mitigate,
     hurt: reinforcement.hurt,
     incomingScale() {
+      if (era.incomingScale() !== 1) return era.incomingScale();
       if (buff?.id === 'aayla') return 0.65;
       if (buff?.id === 'kiadi') return 0.8;
       if (field?.id === 'luminara' && position().distanceTo(field.origin) <= 5) return 0.45;
       return 1;
     },
-    speedScale: () => (buff?.id === 'aayla' ? 1.3 : 1),
+    speedScale: () => (buff?.id === 'aayla' ? 1.3 : 1) * era.speedScale(),
     update(dt, working, moving) {
       // The interaction lock suspends signature effects as well as activation.
       reinforcement.update(dt, working, moving);
+      era.update(dt, working);
       if (working) return;
       if (buff) {
         const active = Math.min(dt, buff.time);
@@ -187,7 +193,7 @@ export function createCloneWarsAbilities(api) {
         ? { hero: buff.id, remaining: buff.time }
         : field
           ? { hero: field.id, remaining: field.time, origin: field.origin }
-          : reinforcement.presentation(),
+          : era.presentation() || reinforcement.presentation(),
     snapshot: () => ({
       buff: buff ? { ...buff } : null,
       field: field ? { id: field.id, time: field.time } : null,

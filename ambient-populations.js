@@ -1,5 +1,17 @@
 // Ambient residents only: story heroes, clone detachments, enemies and escorts keep their roles.
 const residents = {
+  'coruscant-sacked-temple': [['Temple archive service droid', 'droid']],
+  'dantooine-enclave-courts': [['Enclave gardener', 'human']],
+  'taris-upper-transit': [
+    ['Taris transit worker', 'human'],
+    ['Taris commuter', 'twilek'],
+  ],
+  'tython-forge-approach': [['Forge survey droid', 'droid']],
+  'narshaddaa-contract-docks': [
+    ['Dockside Rodian porter', 'rodian'],
+    ['Dockside Twi’lek mechanic', 'twilek'],
+  ],
+  'naboo-generator-galleries': [['Royal power service droid', 'droid']],
   'naboo-otoh-gunga': [
     ['Gungan transit keeper', 'gungan'],
     ['Gungan shield engineer', 'gungan'],

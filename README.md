@@ -1,6 +1,6 @@
 # Outer Rim
 
-A laptop-first Star Wars action game centred on the Clone Wars, with forty-nine heroes, 196 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with fifty-five heroes, 220 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
 [Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md) · [Presentation/story upgrade status](docs/presentation-story-tracker.md)
 
@@ -42,7 +42,7 @@ Audio, graphics and combat-effects controls are now inside the pause menu. Talzi
 
 ## Character preparations and victory dances
 
-All forty-nine characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all ninety-eight routines](docs/character-performances.md).
+All fifty-five characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all 110 routines](docs/character-performances.md).
 
 ## Boss Battle aboard both ships
 
@@ -310,3 +310,5 @@ Durge’s Gen’Dai resurgence rewards finding cover: damage briefly stops heali
 Spoken heroes now use event-specific delivery pacing, with faster combat exertions and calmer ship dialogue, while keeping their original stock voice assignments. Embo’s mission speech uses fifteen distinct articulated phrases. Bossk has a restrained rasp and Trench has original mandible clicks around intelligible speech. Subtitles retain the authored words; these are synthetic performances, not the television actors.
 
 Wrecker joins the earlier Clone Force 99 archives with a dedicated Bracca breaker yard. His demolition throw lifts a heavy charge, follows an aimed arc and scatters foes on impact. In his opening mission, hold F to plant charges or throw one at a marked barrier; three trapped engineers escape through the cleared gates. Completed breaches reconstruct from checkpoints. His later chapters disable automated gate locks, defend evacuation and face the breaker foreman.
+
+Earlier-era archives add Malgus, Revan, Bastila Shan, Satele Shan, HK-47 and Qui-Gon Jinn, each with a dedicated location and four-part story. Malgus’s first mission is a deliberately overpowered three-hall Jedi Temple assault. Old Republic Legends and pre–Phantom Menace records are labelled independently from the Clone Wars. Existing saved route indices are retained.

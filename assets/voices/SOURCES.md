@@ -40,3 +40,16 @@ Embo's `alien-v2` performance uses a coprime phrase traversal: all fifteen missi
 Offline checks: `python -m unittest discover -s tools -p 'test_voice_direction.py'` and `python -m unittest discover -s tools -p 'test_alien_performances.py'` in the voice-generation environment. Runtime playback still uses only the shipped MP3 atlases and JSON cues, with no AI service or model dependency.
 
 6.42 replaces spelled human/radio exertions with short nonverbal performances derived from Kokoro stock voiced-vowel seeds. Forty-nine banks use the original local `vocal-v1` contour, breath and timing processor; they are synthetic performances, not recordings or clones of franchise actors. The bake now removes DC offset from every bank, retains short fades and caps exertion loudness. Obi-Wan and Kit's ability calls match their revised powers. All 3,076 cues and 86 soundtrack/effect files were decoded by the full audio audit; existing alien/wildlife identities and original music are retained.
+
+## Earlier-era archives (6.44)
+
+| Character | Stock Kokoro voice | Direction | Pitch |
+| --- | --- | --- | --- |
+| Malgus | bm_george | menacing | 0.78 |
+| Revan | am_adam | measured | 0.93 |
+| Bastila | bf_emma | measured | 0.99 |
+| Satele | af_heart | command | 0.93 |
+| HK-47 | am_echo | dry + original droid processing | 0.88 |
+| Qui-Gon | bm_lewis | warm | 0.91 |
+
+Each has 52 authored cues. Four enemy banks add 80 faction-specific cues. Human damage reactions use `vocal-v1`; HK reactions use original electronic processing. Exact dialogue, assignments and parameters remain in `tools/voice-script.json`. No actor samples or cloning are used.

@@ -1,0 +1,297 @@
+{
+  "signature": "71864ecffc937882ab7bfdfb97c355919e1480c4aaf4827ebc9314a85cd3725c",
+  "speaker": "malgus",
+  "duration": 142.99704,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.65642,
+        "text": "The temple will fall."
+      },
+      {
+        "start": 2.87642,
+        "duration": 2.71558,
+        "text": "I will break their defence."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.812,
+        "duration": 3.16721,
+        "text": "Their sanctuary is ours."
+      },
+      {
+        "start": 9.19921,
+        "duration": 3.66325,
+        "text": "Nothing stands before the Empire."
+      }
+    ],
+    "fail": [
+      {
+        "start": 13.08246,
+        "duration": 3.35271,
+        "text": "This assault is not over."
+      },
+      {
+        "start": 16.65517,
+        "duration": 3.30825,
+        "text": "We regroup. Then we return."
+      }
+    ],
+    "energy": [
+      {
+        "start": 20.18342,
+        "duration": 2.93567,
+        "text": "My strength will return."
+      },
+      {
+        "start": 23.33908,
+        "duration": 3.35067,
+        "text": "A moment. Then destruction."
+      }
+    ],
+    "ship": [
+      {
+        "start": 26.90975,
+        "duration": 3.45279,
+        "text": "Set a course for the next assault."
+      },
+      {
+        "start": 30.58254,
+        "duration": 3.49392,
+        "text": "Report the remaining resistance."
+      }
+    ],
+    "objective": [
+      {
+        "start": 34.29646,
+        "duration": 2.71267,
+        "text": "Another defence broken."
+      },
+      {
+        "start": 37.22913,
+        "duration": 1.82967,
+        "text": "Open the way."
+      }
+    ],
+    "ability": [
+      {
+        "start": 39.27879,
+        "duration": 2.70717,
+        "text": "Your guard means nothing."
+      },
+      {
+        "start": 42.20596,
+        "duration": 2.03758,
+        "text": "I am the breach."
+      }
+    ],
+    "attack": [
+      {
+        "start": 44.46354,
+        "duration": 1.18762,
+        "text": "Break!"
+      },
+      {
+        "start": 45.87117,
+        "duration": 1.20025,
+        "text": "Fall!"
+      },
+      {
+        "start": 47.29142,
+        "duration": 1.25025,
+        "text": "Kneel!"
+      }
+    ],
+    "kill": [
+      {
+        "start": 48.76167,
+        "duration": 2.23838,
+        "text": "Your order weakens."
+      },
+      {
+        "start": 51.22004,
+        "duration": 2.39288,
+        "text": "Another barrier falls."
+      },
+      {
+        "start": 53.83292,
+        "duration": 1.98625,
+        "text": "No sanctuary."
+      },
+      {
+        "start": 56.03917,
+        "duration": 2.18683,
+        "text": "The way is open."
+      },
+      {
+        "start": 58.446,
+        "duration": 2.391,
+        "text": "Your defence failed."
+      },
+      {
+        "start": 61.057,
+        "duration": 2.16925,
+        "text": "You cannot hold me."
+      },
+      {
+        "start": 63.44625,
+        "duration": 2.882,
+        "text": "The Empire advances."
+      },
+      {
+        "start": 66.54825,
+        "duration": 2.1725,
+        "text": "A wasted stand."
+      },
+      {
+        "start": 68.94075,
+        "duration": 2.49133,
+        "text": "That hall is ours."
+      },
+      {
+        "start": 71.65208,
+        "duration": 2.80279,
+        "text": "Resistance ends here."
+      }
+    ],
+    "mission": [
+      {
+        "start": 74.67488,
+        "duration": 3.49096,
+        "text": "These pillars will not protect them."
+      },
+      {
+        "start": 78.38583,
+        "duration": 3.62283,
+        "text": "The defenders are gathering ahead."
+      },
+      {
+        "start": 82.22867,
+        "duration": 3.97904,
+        "text": "Their courage will not save this temple."
+      },
+      {
+        "start": 86.42771,
+        "duration": 3.58946,
+        "text": "Keep the breach behind us secure."
+      },
+      {
+        "start": 90.23717,
+        "duration": 4.01908,
+        "text": "The inner hall lies beyond this gate."
+      },
+      {
+        "start": 94.47625,
+        "duration": 3.68875,
+        "text": "I will tear their formation apart."
+      },
+      {
+        "start": 98.385,
+        "duration": 4.25367,
+        "text": "The Jedi built their certainty on stone."
+      },
+      {
+        "start": 102.85867,
+        "duration": 4.17629,
+        "text": "A shield is only another thing to break."
+      },
+      {
+        "start": 107.25496,
+        "duration": 3.27283,
+        "text": "Let them come to their sanctuary."
+      },
+      {
+        "start": 110.74779,
+        "duration": 4.80867,
+        "text": "Their strongest defence belongs in front of me."
+      },
+      {
+        "start": 115.77646,
+        "duration": 4.58758,
+        "text": "There is no reason to hurry a certain victory."
+      },
+      {
+        "start": 120.58404,
+        "duration": 3.14821,
+        "text": "The rubble marks our advance."
+      },
+      {
+        "start": 123.95225,
+        "duration": 3.93746,
+        "text": "The next hall will be harder defended."
+      },
+      {
+        "start": 128.10971,
+        "duration": 4.08779,
+        "text": "We leave no armed resistance behind us."
+      },
+      {
+        "start": 132.4175,
+        "duration": 3.30275,
+        "text": "This battle will be remembered."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 135.94025,
+        "duration": 0.355,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 136.51525,
+        "duration": 0.48021,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 137.21546,
+        "duration": 0.39796,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 137.83342,
+        "duration": 0.30771,
+        "text": "[low groan]"
+      },
+      {
+        "start": 138.36112,
+        "duration": 0.59004,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 139.17117,
+        "duration": 0.70404,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 140.09521,
+        "duration": 0.38462,
+        "text": "[short cry]"
+      },
+      {
+        "start": 140.69983,
+        "duration": 0.54033,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 141.46017,
+        "duration": 0.43925,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 142.11942,
+        "duration": 0.65763,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
+  }
+}

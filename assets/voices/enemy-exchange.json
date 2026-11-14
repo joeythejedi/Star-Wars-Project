@@ -1,0 +1,115 @@
+{
+  "signature": "2dc7dabfb500527067895920f853d5ec1fa9227acae9e322c3a45286e44d3f48",
+  "speaker": "enemy-exchange",
+  "duration": 22.92629,
+  "cues": {
+    "combat": [
+      {
+        "start": 0.0,
+        "duration": 1.71037,
+        "text": "Contract target spotted!"
+      },
+      {
+        "start": 1.93037,
+        "duration": 1.16392,
+        "text": "Watch the dock!"
+      },
+      {
+        "start": 3.31429,
+        "duration": 1.26596,
+        "text": "Cover the marksman!"
+      },
+      {
+        "start": 4.80025,
+        "duration": 1.36529,
+        "text": "Stay out of that lane!"
+      },
+      {
+        "start": 6.38554,
+        "duration": 1.23196,
+        "text": "Guard the cargo!"
+      },
+      {
+        "start": 7.8375,
+        "duration": 1.16529,
+        "text": "Circle around!"
+      },
+      {
+        "start": 9.22279,
+        "duration": 1.59929,
+        "text": "Keep them off the platform!"
+      },
+      {
+        "start": 11.04208,
+        "duration": 1.34308,
+        "text": "Move between shots!"
+      },
+      {
+        "start": 12.60517,
+        "duration": 1.46596,
+        "text": "Do not lose the target!"
+      },
+      {
+        "start": 14.29112,
+        "duration": 1.36529,
+        "text": "Hold the lower court!"
+      }
+    ],
+    "death": [
+      {
+        "start": 15.87642,
+        "duration": 0.35,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 16.44642,
+        "duration": 0.47496,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 17.14138,
+        "duration": 0.4,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 17.76138,
+        "duration": 0.29996,
+        "text": "[low groan]"
+      },
+      {
+        "start": 18.28133,
+        "duration": 0.59996,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 19.10129,
+        "duration": 0.725,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 20.04629,
+        "duration": 0.375,
+        "text": "[short cry]"
+      },
+      {
+        "start": 20.64129,
+        "duration": 0.5375,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 21.39879,
+        "duration": 0.4375,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 22.05629,
+        "duration": 0.65,
+        "text": "[stifled groan]"
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  }
+}

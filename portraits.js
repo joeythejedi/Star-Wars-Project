@@ -49,7 +49,8 @@ const sourcedPortraits = {
   plagueis: 'png',
 };
 export function portraitFor(id) {
-  if (paintedPortraits.has(id) || id === 'bokatan') return `assets/portraits/repainted/${id}.webp`;
+  if (paintedPortraits.has(id) || ['bokatan', 'quigon'].includes(id))
+    return `assets/portraits/repainted/${id}.webp`;
   if (['savage', 'rex', 'ahsoka'].includes(id))
     return `assets/portraits/repainted/${id}-framed.svg`;
   return Object.hasOwn(sourcedPortraits, id)
@@ -57,6 +58,7 @@ export function portraitFor(id) {
     : `assets/${id}.svg`;
 }
 export function portraitAlt(id, name) {
+  if (id === 'quigon') return `Original rendered portrait of ${name}`;
   if (id === 'bokatan') return `Original rendered helmet portrait of ${name}`;
   if (paintedPortraits.has(id)) return `Original generated game portrait of ${name}`;
   if (['fives', 'hunter', 'barriss', 'tech', 'wrecker'].includes(id))

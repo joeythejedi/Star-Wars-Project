@@ -6,7 +6,7 @@ export function validStoryField(value) {
     value === null ||
     (Number.isInteger(value.wave) &&
       value.wave >= 0 &&
-      value.wave <= 4 &&
+      value.wave <= 12 &&
       Number.isInteger(value.carrying) &&
       value.carrying >= -1 &&
       value.carrying < 3 &&
@@ -30,8 +30,18 @@ export function validStoryField(value) {
   );
 }
 // The coordinator owns combat, actors, saves and outcomes; this director owns finite objective rules.
+export function validTempleAssault(s) {
+  return (
+    validStoryField(s) &&
+    s.carrying === -1 &&
+    !s.started &&
+    s.captured.every((v, i) => v === (s.wave >= (i + 1) * 4 && (s.wave > (i + 1) * 4 || v))) &&
+    (!s.complete || (s.wave === 12 && s.captured.every(Boolean)))
+  );
+}
 export function createStoryField(definition, layout, api) {
-  if (!definition || !['waves', 'escort', 'flag', 'capture'].includes(definition.kind)) return null;
+  if (!definition || !['waves', 'escort', 'flag', 'capture', 'assault'].includes(definition.kind))
+    return null;
   const kind = definition.kind,
     sites = (
       kind === 'flag' && definition.flags === 1
@@ -67,18 +77,32 @@ export function createStoryField(definition, layout, api) {
       escort: [sites[2].x, 0, sites[2].z],
       escortHp: api.escort?.maxHp || 240,
     };
-    if (saved && validStoryField(saved)) state = structuredClone(saved);
+    if (saved && validStoryField(saved) && (kind !== 'assault' || validTempleAssault(saved)))
+      state = structuredClone(saved);
     if (api.escort) {
       api.escort.root.position.set(...state.escort);
       api.escort.hp = state.escortHp;
       api.escort.down = false;
     }
-    if (!saved && kind !== 'waves')
+    if (!saved && !['waves', 'assault'].includes(kind))
       spawn(kind === 'escort' ? 4 : 6, kind === 'escort' ? sites[2] : sites[0]);
     api.present?.(state);
   }
   function signal() {
-    if (state.complete) return { position: exit, name: 'RETURN TO THE GUNSHIP', height: 4 };
+    if (state.complete)
+      return {
+        position: exit,
+        name: kind === 'assault' ? 'SECURE THE INNER SANCTUM' : 'RETURN TO THE GUNSHIP',
+        height: 4,
+      };
+    if (kind === 'assault') {
+      const enemy = alive()[0];
+      return {
+        position: enemy?.root.position || sites[Math.min(2, Math.floor(state.wave / 4))],
+        name: enemy ? 'BREAK THE JEDI DEFENCE' : 'ADVANCE THROUGH THE TEMPLE',
+        height: 4,
+      };
+    }
     if (kind === 'escort')
       return {
         position: api.escort.root.position,
@@ -105,7 +129,32 @@ export function createStoryField(definition, layout, api) {
   function update(dt, player, working) {
     let prompt = '';
     if (state.complete) {
-      if (distance(player, exit) < 5) api.finish(true, 'The field assignment is complete.');
+      if (distance(player, exit) < 5)
+        api.finish(
+          true,
+          kind === 'assault'
+            ? 'The Jedi Temple defence is broken. The inner sanctum is secured.'
+            : 'The field assignment is complete.'
+        );
+    } else if (kind === 'assault') {
+      if (!alive().length) {
+        if (state.wave > 0 && state.wave % 4 === 0 && !state.captured[state.wave / 4 - 1]) {
+          state.captured[state.wave / 4 - 1] = true;
+          api.objective?.();
+        }
+        if (state.wave >= 12) state.complete = true;
+        else {
+          const hall = Math.floor(state.wave / 4);
+          if (distance(player, sites[hall]) < 18) {
+            state.clock = Math.max(0, state.clock - dt);
+            if (state.clock === 0) {
+              spawn(5 + (state.wave % 4), sites[hall]);
+              state.wave++;
+              state.clock = 1.5;
+            }
+          }
+        }
+      }
     } else if (kind === 'waves') {
       if (!alive().length) {
         state.clock = Math.max(0, state.clock - dt);
@@ -196,28 +245,37 @@ export function createStoryField(definition, layout, api) {
     }
     api.present?.(state);
     const title = state.complete
-      ? 'Assignment complete · reach the gunship'
-      : kind === 'waves'
-        ? `Hold the line · wave ${state.wave} / ${definition.waves}`
-        : kind === 'escort'
-          ? state.started
-            ? 'Escort the caretaker'
-            : 'Find the caretaker'
-          : kind === 'flag'
-            ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
-            : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
+      ? kind === 'assault'
+        ? 'Temple secured · enter the inner sanctum'
+        : 'Assignment complete · reach the gunship'
+      : kind === 'assault'
+        ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
+        : kind === 'waves'
+          ? `Hold the line · wave ${state.wave} / ${definition.waves}`
+          : kind === 'escort'
+            ? state.started
+              ? 'Escort the caretaker'
+              : 'Find the caretaker'
+            : kind === 'flag'
+              ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
+              : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
     return {
       title,
       prompt,
-      status: state.complete
-        ? 'Return to your transport'
-        : kind === 'waves' && !alive().length
-          ? `Next attack in ${Math.ceil(state.clock)}s`
-          : kind === 'escort'
-            ? 'Stay nearby and clear the route'
-            : kind === 'capture'
-              ? 'Capture the cleared courts in any order'
-              : 'Follow the cargo marker; bring each item back to the departure transmitter',
+      status:
+        kind === 'assault'
+          ? state.complete
+            ? 'Temple defence broken · secure the inner sanctum'
+            : 'Overwhelming power · defeat each hall’s defenders to open the next gate'
+          : state.complete
+            ? 'Return to your transport'
+            : kind === 'waves' && !alive().length
+              ? `Next attack in ${Math.ceil(state.clock)}s`
+              : kind === 'escort'
+                ? 'Stay nearby and clear the route'
+                : kind === 'capture'
+                  ? 'Capture the cleared courts in any order'
+                  : 'Follow the cargo marker; bring each item back to the departure transmitter',
     };
   }
   return {

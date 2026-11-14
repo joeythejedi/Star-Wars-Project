@@ -478,6 +478,7 @@ export function buildHero(kind, scene) {
         'hondo',
         'bokatan',
         'durge',
+        'hk47',
       ].includes(kind)
     )
       for (const side of [-1, 1]) {
@@ -507,6 +508,7 @@ export function buildHero(kind, scene) {
         'hondo',
         'bokatan',
         'durge',
+        'hk47',
       ].includes(kind)
     ) {
       const skirt = mesh(

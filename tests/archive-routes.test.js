@@ -23,7 +23,11 @@ test('archive revisits change approaches and defend forward sites without mutati
     for (const act of [2, 3]) {
       const chapter = mainStoryChapters.find((m) => m.id === `story-${c.id}-${act}`);
       assert.equal(chapter.deployment.planet, c.world);
-      assert(chapter.deployment.briefing.includes('Insert at the rear landing zone'));
+      assert(
+        chapter.deployment.briefing.includes(
+          c.eraArchive ? c.briefings[act - 1] : 'Insert at the rear landing zone'
+        )
+      );
     }
   }
 });

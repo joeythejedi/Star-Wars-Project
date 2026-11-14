@@ -1,3 +1,4 @@
+import { eraFleetEntries } from './old-republic-content.js';
 import { storyFieldEntries } from './story-field-content.js';
 import { storyTrailEntries } from './story-trails.js';
 import { lightHeroes, sideFor } from './hero-factions.js';
@@ -217,6 +218,8 @@ fleetStory.push(...storyTrailEntries('light'));
 darkFleetStory.push(...storyTrailEntries('dark'));
 fleetStory.push(...storyFieldEntries('light'));
 darkFleetStory.push(...storyFieldEntries('dark'));
+fleetStory.push(...eraFleetEntries('light'));
+darkFleetStory.push(...eraFleetEntries('dark'));
 export const fleetStories = { light: fleetStory, dark: darkFleetStory };
 function advancePastCompleted(story, side) {
   while (

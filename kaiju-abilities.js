@@ -15,6 +15,20 @@ export function kaijuAbility(hero) {
   };
 }
 export const heroAbilitySpecs = {
+  malgus: {
+    kind: 'dash',
+    radius: 10,
+    damage: 110,
+    duration: 6,
+    mitigation: 0.3,
+    speed: 1.2,
+    boost: 1.45,
+  },
+  revan: { kind: 'push', range: 17, damage: 70, stun: 1.5 },
+  bastila: { kind: 'focus', duration: 8, energy: 9, mitigation: 0.7 },
+  satele: { kind: 'push', radius: 9, damage: 80, stun: 1.1 },
+  hk47: { kind: 'shot', range: 50, damage: 95, volleys: 3, interval: 0.32 },
+  quigon: { kind: 'focus', duration: 7, energy: 7, mitigation: 0.55 },
   wrecker: { kind: 'demolition', range: 22, radius: 4, damage: 80, delay: 1.75, duration: 2.2 },
   tech: {
     kind: 'probe',

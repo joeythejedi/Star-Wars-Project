@@ -13,6 +13,13 @@ export function missionBriefing({
   elevated = false,
   hazard = false,
 } = {}) {
+  if (mission.field?.kind === 'assault')
+    return [
+      'Break through three Jedi-defended temple halls.',
+      'Defeat each hall’s defenders to open the next seal.',
+      'Your power is greatly increased for this assault.',
+      'Finish by securing the inner sanctum.',
+    ];
   if (arena)
     return [
       'Survive every wave.',

@@ -7,6 +7,11 @@ const styles = {
   heavy: { label: 'Heavy lightsaber blows', beats: [0.52, 0.48, 0.62], guard: 1.4 },
 };
 const families = {
+  malgus: 'heavy',
+  revan: 'duellist',
+  bastila: 'defensive',
+  satele: 'acrobat',
+  quigon: 'defensive',
   vader: 'heavy',
   savage: 'heavy',
   krell: 'heavy',
