@@ -94,7 +94,7 @@ async function browser() {
       let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
-          .replace(
+          .replaceAll(
             'renderer.render(scene, camera);',
             'if(window.reviewRender)renderer.render(scene,camera);'
           )
@@ -114,7 +114,7 @@ async function browser() {
           source.replace('world.render(sim, dt);', 'if(window.reviewRender)world.render(sim,dt);') +
           '\nglobalThis.terminalReview={get started(){return started},get sim(){return sim},get config(){return run.config}};';
       if (name === 'hub-world.js')
-        source = source.replace(
+        source = source.replaceAll(
           'renderer.render(scene, camera);',
           'if(window.reviewRender)renderer.render(scene,camera);'
         );

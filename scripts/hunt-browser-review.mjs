@@ -80,7 +80,7 @@ try {
       let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
-          .replace(
+          .replaceAll(
             'renderer.render(scene, camera);',
             'if(window.reviewRender)renderer.render(scene,camera);'
           )

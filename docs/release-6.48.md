@@ -1,0 +1,21 @@
+# 6.48 · Cinematic blade duels
+
+Eligible close-range primary hits between saber-capable fighters now have a five-percent chance to start an in-world contest. This includes Durge, Pre Vizsla, Sidious and Plagueis. The triggering hit becomes the clash; ordinary combat resumes after its conclusion. A fifteen-second recovery prevents immediate repeat contests. Existing character powers, maps, campaigns and save formats remain in place.
+
+Five contests share the same rules in solo ground play and authoritative online rooms:
+
+- **Saber lock:** most deliberate clicks or Space presses in five seconds wins. One tied overtime is allowed.
+- **Strike & defend:** place three separated marks in five seconds; the other fighter clicks them before the defence timer expires. Successful defence swaps the roles, adds a mark and shrinks the targets. A failed defence or incomplete attack loses the exchange.
+- **Precision parry:** alternate attacking and defending, timing a click as the moving blade enters the gold window.
+- **Guard exchange:** match incoming blade directions using W/A/S/D, arrows or the on-screen guards.
+- **Dodge & counter:** move into the safe lane with A/S/D or buttons, waiting out feints before committing.
+
+AI click rate, reactions, accuracy and timing windows follow difficulty. Inputs are sequenced and rate bounded; the server owns contest selection, results and health changes. Public snapshots omit private random/input state. Reconnecting players receive their own action sequence baseline so reloading does not invalidate subsequent clicks. A departed opponent clears the contest before the room result appears.
+
+The surrounding simulation freezes: movement, enemies, creatures, projectiles, abilities, mission clocks and cooldowns. Pause and room reconnect pause the contest too. The winner performs a reversible flip, spin, two feints, two defensive beats and a final strike, with crossed-blade posing, sparks and combat sounds. The camera selects a clear side or diagonal view without moving gameplay collision roots. Initiating swing ribbons and lightning are cleared so frozen attack effects do not obscure the contest. Vizsla's selected weapon and every participant's normal pose are restored afterward.
+
+The real final strike applies damage once: **the greater of 25% of the loser's remaining health and 30**, capped by remaining health. It bypasses ordinary mitigation and retains normal kills, rewards, co-op downing and revival. Unresolved draws award no damage; prolonged contests have a two-minute safety limit. Monster weak spots and Kaiju Clash rules are unchanged. Online protocol three asks older tabs to reload rather than silently entering a contest their old client cannot display.
+
+Verification: the full 491-test Node suite passed; subsequent focused online/duel tests also passed after tightening reconnect handling. All five contests passed native browser input, frozen battle/pause clocks and completion checks at laptop viewports, including 1440×900 for directional guards. The actual primary-attack trigger was reviewed with only its random roll controlled. Two independent online browser clients passed native saber-lock and alternating-circle play, shared pause, synchronized results and once-only damage. Real WebSocket tests cover authenticated actions, replay rejection, reconnect sequence recovery and leaving during a contest. Every eligible character rig completed and restored its finisher in geometry/joint tests. The full existing two-client online browser gate passed co-op movement/fire, revive/reconnect, wave upgrades, giant and character presentation, 1v1 results/rematches, Starfighter capital assault and both ship stations. Syntax checks covered 462 modules; formatting and diff checks passed. The existing hero browser subset passed directional flips, guard, Force Judgment, countdown clocks, Jango flight and continuous Sidious lightning.
+
+An initial legacy screenshot check timed out because its render interceptor suppressed only the first render call. Review helpers now suppress all render paths during controlled ticks; the unchanged gameplay assertions passed on rerun with the normal timeout. Browser fixtures control setup, clocks or enemy placement and are not unaided balance runs. Publication does not establish a verified live Render deployment.

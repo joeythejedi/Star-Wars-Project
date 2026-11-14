@@ -1,3 +1,4 @@
+import { createBladeDuelUI } from '../../ui/blade-duel-ui.js';
 import { createOnlineFlightWorld } from './online-flight-world.js';
 import { spaceCraft, spaceAbilities } from '../starfighter/space-content.js';
 import { heroes } from '../../characters/hero-catalog.js';
@@ -89,6 +90,7 @@ function showMenu(show) {
 function pause(value) {
   if (!room?.match || room.match.stage === 'ended') return;
   menuRequested = value;
+  bladeDuelUI.update(room.match.bladeDuel, localId, true);
   clearInput();
   client.send({ type: 'pause', paused: value });
   renderRoom();
@@ -102,6 +104,7 @@ const client = createOnlineClient({
   onJoined: (session) => {
     localId = session.id;
     seq = Math.max(seq, session.inputSeq || 0);
+    bladeDuelUI.setSequence(session.duelSeq || 0);
     Object.assign(actions, session.actions || { jump: 0, ability: 0, dodge: 0, reload: 0 });
     gameServer = session.endpoint;
     $('reconnect').hidden = true;
@@ -121,9 +124,12 @@ const client = createOnlineClient({
   },
   onRoom: (next) => {
     const old = room;
+    const oldDuel = room?.match?.bladeDuel?.id;
     room = next;
+    if (room.match?.bladeDuel && room.match.bladeDuel.id !== oldDuel) clearInput();
     menuRequested =
       room.match?.stage !== 'ended' && !!room.players.find((p) => p.id === localId)?.paused;
+    bladeDuelUI.update(room.match?.bladeDuel, localId, room.paused || menuRequested);
     if (room.match) {
       const id = room.code + ':' + room.matchId + ':' + room.config.mode + ':' + room.config.map;
       if (worldId !== id) {
@@ -133,7 +139,10 @@ const client = createOnlineClient({
         world =
           room.config.mode === 'starfighter'
             ? createOnlineFlightWorld(canvas)
-            : createOnlineWorld(canvas, room.config.map, room.config);
+            : createOnlineWorld(canvas, room.config.map, {
+                ...room.config,
+                onDuelBeat: (kind, point) => sound.play(kind, point),
+              });
         worldId = id;
         lookYaw = room.match.players.find((p) => p.id === localId)?.yaw || 0;
         lookPitch = 0;
@@ -637,7 +646,7 @@ addEventListener('mousemove', (e) => {
 });
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
-  if (wasLocked && !locked && panel.hidden) pause(true);
+  if (wasLocked && !locked && panel.hidden && !room?.match?.bladeDuel) pause(true);
   wasLocked = locked;
 });
 addEventListener('blur', () => {
@@ -654,6 +663,7 @@ document.addEventListener('visibilitychange', () => {
 const inputTimer = setInterval(() => {
   if (
     !room?.match ||
+    room.match.bladeDuel ||
     ['ended', 'upgrade'].includes(room.match.stage) ||
     room.paused ||
     menuRequested ||
@@ -669,6 +679,10 @@ const inputTimer = setInterval(() => {
   pending.push(next);
   if (pending.length > 90) pending.shift();
 }, 1000 / 30);
+const bladeDuelUI = createBladeDuelUI({
+  action: (duelId, input) => client.send({ type: 'duel-action', duelId, input }),
+  pause: () => pause(true),
+});
 function frame(now) {
   if (disposed) return;
   const dt = Math.min(0.05, Math.max(0, (now - previous) / 1000));
@@ -676,9 +690,11 @@ function frame(now) {
   if (room?.match) {
     const paused = room.paused || menuRequested || !client.connected;
     const view = { yaw: lookYaw, pitch: lookPitch, guard, revive: keys.has('KeyF') };
+    bladeDuelUI.update(room.match.bladeDuel, localId, paused);
+    sound.setActive(!paused && panel.hidden && $('online-sound').checked);
     world?.frame(dt, view, pending, paused);
-    const active = !paused && panel.hidden && $('online-sound').checked;
-    sound.setActive(active);
+    const active = !paused && !room.match.bladeDuel && panel.hidden && $('online-sound').checked;
+
     voices.update(dt, {
       active,
       soundActive: active,
@@ -695,6 +711,7 @@ function frame(now) {
       );
     }
   } else {
+    bladeDuelUI.update(null, localId);
     sound.setActive(false);
     voices.update(dt, { active: false });
   }

@@ -1,0 +1,242 @@
+import { bladeDuelNames } from '../combat/blade-duel-rules.js';
+const hints = {
+  clash: 'Break the saber lock · click repeatedly for five seconds',
+  targets: 'Place three strikes, then defend · targets grow smaller each exchange',
+  parry: 'Click when the moving blade reaches the gold centre',
+  guard: 'Match the incoming strike · W ↑ · D → · S ↓ · A ←',
+  footwork: 'Dodge into the blue opening · wait out amber feints before moving',
+};
+export function createBladeDuelUI({ action, pause = () => {} }) {
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = new URL('../../styles/blade-duel.css', import.meta.url).href;
+  document.head.append(style);
+  const root = document.createElement('section');
+  root.className = 'blade-duel';
+  root.hidden = true;
+  root.setAttribute('aria-label', 'Cinematic blade duel');
+  root.innerHTML =
+    '<header><h2 aria-live="polite"></h2><p class="duel-hint"></p><p class="duel-status" aria-live="off"></p></header><button class="duel-pause">Pause / Esc</button><div class="duel-area"><svg viewBox="0 0 1600 900" aria-hidden="true"></svg></div><div class="duel-options"></div><div class="duel-score"></div>';
+  document.body.append(root);
+  const area = root.querySelector('.duel-area'),
+    svg = root.querySelector('svg'),
+    options = root.querySelector('.duel-options');
+  let state = null,
+    localId,
+    seq = 0,
+    key = '',
+    focusBefore,
+    cursor = { x: 0.5, y: 0.5 };
+  root.querySelector('.duel-pause').onclick = pause;
+  const send = (a) => {
+    if (state && !root.hidden) action(state.id, { seq: ++seq, ...a });
+  };
+  function click(e) {
+    if (root.hidden || e.button !== 0 || e.target.closest('button')) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    const r = area.getBoundingClientRect();
+    send({ type: 'click', x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height });
+  }
+  root.addEventListener('pointerdown', click);
+  function keys(e) {
+    if (root.hidden || e.code === 'Escape' || e.code === 'Tab') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat) return;
+    if (e.target?.tagName === 'BUTTON' && ['Enter', 'Space'].includes(e.code)) {
+      e.target.click();
+      return;
+    }
+    const dirs = {
+      KeyW: 'up',
+      ArrowUp: 'up',
+      KeyD: 'right',
+      ArrowRight: 'right',
+      KeyS: 'down',
+      ArrowDown: 'down',
+      KeyA: 'left',
+      ArrowLeft: 'left',
+    };
+    if (state?.kind === 'targets' && dirs[e.code]) {
+      cursor.x = Math.max(
+        0.07,
+        Math.min(
+          0.93,
+          cursor.x + (dirs[e.code] === 'right' ? 0.05 : dirs[e.code] === 'left' ? -0.05 : 0)
+        )
+      );
+      cursor.y = Math.max(
+        0.08,
+        Math.min(
+          0.92,
+          cursor.y + (dirs[e.code] === 'down' ? 0.05 : dirs[e.code] === 'up' ? -0.05 : 0)
+        )
+      );
+    } else if (state?.kind === 'guard' && dirs[e.code])
+      send({ type: 'guard', direction: dirs[e.code] });
+    else if (state?.kind === 'footwork' && ['KeyA', 'KeyS', 'KeyD'].includes(e.code))
+      send({ type: 'lane', lane: ['KeyA', 'KeyS', 'KeyD'].indexOf(e.code) });
+    else if (e.code === 'Space' || e.code === 'Enter') send({ type: 'click', ...cursor });
+  }
+  window.addEventListener('keydown', keys, true);
+  function mouse(e) {
+    if (root.hidden) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.gamepad && e.button === 0) send({ type: 'click', ...cursor });
+  }
+  window.addEventListener('mousedown', mouse, true);
+  function node(tag, attrs) {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    svg.append(n);
+    return n;
+  }
+  return {
+    root,
+    setSequence(value) {
+      if (Number.isSafeInteger(value)) seq = Math.max(seq, value);
+    },
+    update(d, id, paused = false) {
+      const active = d && !d.done && !paused;
+      if (active && root.hidden) {
+        focusBefore = document.activeElement;
+        document.exitPointerLock?.();
+      }
+      root.hidden = !active;
+      document.body.classList.toggle('blade-dueling', !!d && !d.done);
+      state = d;
+      localId = id;
+      if (!active) {
+        key = '';
+        return;
+      }
+      const me = d.fighters.findIndex((f) => f.id === id),
+        observer = me < 0;
+      if (root.querySelector('h2').textContent !== bladeDuelNames[d.kind])
+        root.querySelector('h2').textContent = bladeDuelNames[d.kind];
+      root.querySelector('.duel-hint').textContent = hints[d.kind];
+      let status = 'Battle frozen · get ready';
+      if (d.phase === 'clash')
+        status = `${d.overtime ? 'OVERTIME · ' : ''}${Math.max(0, 5 - d.phaseTime).toFixed(1)}s · CLICK / SPACE`;
+      if (d.phase === 'place')
+        status = `${d.fighters[d.attacker].name || d.fighters[d.attacker].hero} attacks · ${d.circles.length}/${d.count} marks · ${Math.max(0, 5 - d.phaseTime).toFixed(1)}s`;
+      if (d.phase === 'defend')
+        status = `${d.fighters[1 - d.attacker].name || d.fighters[1 - d.attacker].hero} defends · ${d.circles.filter((c) => !c.hit).length} left · ${Math.max(0, Math.max(2.4, 5 - d.turn * 0.18) - d.phaseTime).toFixed(1)}s`;
+      if (d.phase === 'exchange')
+        status =
+          (observer ? 'Watch the exchange' : d.defender === me ? 'YOUR DEFENCE' : 'YOUR ATTACK') +
+          ' · ' +
+          (d.kind === 'parry'
+            ? 'Time your parry'
+            : d.kind === 'guard'
+              ? { up: '↑', right: '→', down: '↓', left: '←' }[d.direction]
+              : d.feint && d.phaseTime < 0.75
+                ? 'FEINT · HOLD'
+                : 'MOVE TO THE BLUE GAP');
+      if (d.phase === 'finish')
+        status =
+          d.winner === null
+            ? 'LOCK BROKEN · NO ADVANTAGE'
+            : `${d.fighters[d.winner].name || d.fighters[d.winner].hero} wins · finishing strike`;
+      root.querySelector('.duel-status').textContent = status;
+      root.querySelector('.duel-score').textContent =
+        d.fighters
+          .map(
+            (f, i) => (f.name || f.hero) + ': ' + (d.kind === 'clash' ? d.clicks[i] : d.scores[i])
+          )
+          .join('  ·  ') + (observer ? ' · SPECTATING' : '');
+      svg.replaceChildren();
+      if (d.kind === 'targets')
+        for (const [i, c] of d.circles.entries()) {
+          node('circle', {
+            cx: c.x * 1600,
+            cy: c.y * 900,
+            r: d.radius * 900,
+            fill: c.hit ? '#36c99466' : '#127caf66',
+            stroke: c.hit ? '#9affc8' : '#c3f2ff',
+            'stroke-width': 5,
+          });
+          const label = node('text', {
+            x: c.x * 1600,
+            y: c.y * 900 + 8,
+            'text-anchor': 'middle',
+            fill: '#fff',
+            'font-size': 28,
+          });
+          label.textContent = c.hit ? '✓' : i + 1;
+        }
+      if (d.kind === 'parry' && d.phase === 'exchange') {
+        node('rect', {
+          x: 180,
+          y: 420,
+          width: 1240,
+          height: 50,
+          fill: '#102637',
+          stroke: '#85cce9',
+          'stroke-width': 3,
+        });
+        node('rect', {
+          x: 180 + (1240 * (0.95 - d.skill.window)) / 1.7,
+          y: 415,
+          width: (1240 * d.skill.window * 2) / 1.7,
+          height: 60,
+          fill: '#d3a340',
+        });
+        node('rect', {
+          x: 180 + 1240 * Math.min(1, d.phaseTime / 1.7) - 5,
+          y: 395,
+          width: 10,
+          height: 100,
+          fill: '#e7f8ff',
+        });
+      }
+      if (d.kind === 'targets') {
+        node('circle', {
+          cx: cursor.x * 1600,
+          cy: cursor.y * 900,
+          r: 9,
+          fill: 'none',
+          stroke: '#ffd66c',
+          'stroke-width': 3,
+        });
+      }
+      const nextKey = d.id + ':' + d.serial + ':' + (d.responded ? 'answered' : 'waiting');
+      if (key !== nextKey) {
+        key = nextKey;
+        options.replaceChildren();
+        if (d.phase === 'exchange' && me === d.defender && !d.responded) {
+          const labels =
+            d.kind === 'guard'
+              ? ['↑ W', '→ D', '↓ S', '← A']
+              : d.kind === 'footwork'
+                ? ['LEFT · A', 'CENTRE · S', 'RIGHT · D']
+                : [];
+          labels.forEach((label, i) => {
+            const b = document.createElement('button');
+            b.textContent = label;
+            if (d.kind === 'footwork') b.className = i === d.safeLane ? 'safe' : 'danger';
+            b.onclick = (e) => {
+              e.preventDefault();
+              send(
+                d.kind === 'guard'
+                  ? { type: 'guard', direction: ['up', 'right', 'down', 'left'][i] }
+                  : { type: 'lane', lane: i }
+              );
+            };
+            options.append(b);
+          });
+        }
+      }
+    },
+    dispose() {
+      window.removeEventListener('keydown', keys, true);
+      window.removeEventListener('mousedown', mouse, true);
+      document.body.classList.remove('blade-dueling');
+      root.remove();
+      style.remove();
+      focusBefore?.focus?.();
+    },
+  };
+}

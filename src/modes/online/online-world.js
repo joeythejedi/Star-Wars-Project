@@ -1,3 +1,4 @@
+import { createBladeDuelPresentation } from '../../combat/blade-duel-presentation.js';
 import { createKaijuAudio } from '../kaiju/kaiju-audio.js';
 import { createKaijuSoundObserver } from '../kaiju/kaiju-sound-events.js';
 import { bossArenaProfile } from '../boss-battle/boss-arena-rules.js';
@@ -105,6 +106,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
     localId = null,
     roundKey = '',
     renderEnabled = true;
+  const bladeDuelView = createBladeDuelPresentation(scene, camera, { beat: config.onDuelBeat });
   function actorFor(p) {
     let a = actors.get(p.id);
     const kind = p.hero || p.kind;
@@ -317,6 +319,21 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       const s = latest,
         p = s.players.find((p) => p.id === localId);
       if (!p) return;
+      if (s.bladeDuel) {
+        const units = [...s.players, ...s.enemies];
+        for (const f of s.bladeDuel.fighters) {
+          const u = units.find((u) => u.id === f.id);
+          if (u) {
+            const a = actorFor({ ...u, hero: f.hero });
+            a.root.position.set(u.x, u.y, u.z);
+          }
+        }
+        for (const stream of streams.values()) stream.update(false);
+        bladeDuelView.update(s.bladeDuel, (id) => actors.get(id), dt, paused);
+        if (renderEnabled) renderer.render(scene, camera);
+        return;
+      }
+      bladeDuelView.reset();
       if (!paused && s.stage === 'ended') endTime += dt;
       else if (s.stage !== 'ended') endTime = 0;
       const zoneIds = new Set((s.duelZones || []).map((z) => z.id));
@@ -862,6 +879,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       renderEnabled = value;
     },
     dispose() {
+      bladeDuelView.dispose();
       disposed = true;
       for (const g of giants.values()) {
         g.pool.dispose();

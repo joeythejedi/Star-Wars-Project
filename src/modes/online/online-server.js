@@ -5,6 +5,7 @@ import { onlineProtocol, onlineHeroes, onlineConfig } from './online-rules.js';
 import {
   createOnlineMatch,
   onlineInput,
+  onlineBladeDuelAction,
   stepOnlineMatch,
   onlineSnapshot,
   clearOnlineInputs,
@@ -78,6 +79,7 @@ export function attachOnlineServer(
     seat.ws = null;
     room.seats[room.seats.indexOf(seat)] = null;
     if (room.sim) {
+      room.sim.bladeDuel = null;
       room.sim.stage = 'ended';
       room.sim.reason = 'Your teammate or opponent left the room';
       clearOnlineInputs(room.sim);
@@ -91,6 +93,8 @@ export function attachOnlineServer(
   }
   function credentials(ws, room, seat) {
     const player = room.sim?.players.find((p) => p.id === seat.id);
+    const duel = room.sim?.bladeDuel;
+    const duelSeat = duel?.fighters.findIndex((f) => f.id === seat.id) ?? -1;
     send(ws, {
       type: 'joined',
       code: room.code,
@@ -98,6 +102,7 @@ export function attachOnlineServer(
       token: seat.token,
       protocol: onlineProtocol,
       inputSeq: player?.input.seq ?? 0,
+      duelSeq: duelSeat >= 0 ? duel._inputs[duelSeat].seq : 0,
       actions: player?.actions || { jump: 0, ability: 0, dodge: 0, reload: 0 },
     });
     broadcast(room);
@@ -276,6 +281,10 @@ export function attachOnlineServer(
           seat.paused = m.paused === true;
           clearOnlineInputs(room.sim);
           broadcast(room);
+          return;
+        }
+        if (m.type === 'duel-action' && room.sim && !paused(room)) {
+          onlineBladeDuelAction(room.sim, seat.id, m.duelId, m.input);
           return;
         }
         if (m.type === 'input' && room.sim && !paused(room)) {

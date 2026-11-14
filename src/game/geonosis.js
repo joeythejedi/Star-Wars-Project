@@ -1,3 +1,12 @@
+import {
+  createBladeDuel,
+  bladeDuelEligible,
+  bladeDuelAction,
+  stepBladeDuel,
+  bladeDuelDamage,
+} from '../combat/blade-duel-rules.js';
+import { createBladeDuelPresentation } from '../combat/blade-duel-presentation.js';
+import { createBladeDuelUI } from '../ui/blade-duel-ui.js';
 import { baseEnemyCombat } from '../combat/base-enemy-rules.js';
 import { chooseArenaArrival } from '../modes/arena/arena-arrivals.js';
 import {
@@ -543,6 +552,96 @@ function boot({
   const combatSound = new CombatAudio();
   const characterAudio = createCharacterAudio();
   const worldFoley = createWorldFoley();
+  let bladeDuel = null,
+    bladeDuelOpponent = null,
+    bladeDuelSerial = 0,
+    bladeDuelPresented = 0,
+    bladeDuelCooldown = 0;
+  const bladeDuelView = createBladeDuelPresentation(scene, camera, {
+    beat: (kind, point) => combatSound.play(kind, point),
+  });
+  const bladeDuelUI = createBladeDuelUI({
+    action: (id, input) => {
+      if (bladeDuel?.id === id && state === 'playing') bladeDuelAction(bladeDuel, 'player', input);
+    },
+    pause: () => pause(),
+  });
+  function cancelBladeDuel() {
+    bladeDuelView.reset();
+    bladeDuel = bladeDuelOpponent = null;
+    bladeDuelUI.update(null, 'player');
+    keys.clear();
+    mouseDown = aiming = false;
+  }
+  function tryBladeDuel(enemy) {
+    const opponentHero = enemy.duelHero || enemyVariants[enemy.variant || enemy.kind]?.hero;
+    if (
+      bladeDuel ||
+      bladeDuelCooldown > 0 ||
+      state !== 'playing' ||
+      (bossBattle && duelCountdown > 0) ||
+      keys.has('KeyF') ||
+      !bladeDuelEligible(hero) ||
+      !bladeDuelEligible(opponentHero) ||
+      enemy.dead ||
+      enemy.hp <= 0 ||
+      hp <= 0 ||
+      jumps > 0 ||
+      actor.root.position.distanceTo(enemy.root.position) > 4.2 ||
+      Math.abs(actor.root.position.y - enemy.root.position.y) > 0.7 ||
+      Math.random() >= 0.05 ||
+      !clearDamageLine(
+        actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)),
+        enemy.root.position.clone().add(new THREE.Vector3(0, 1.4, 0))
+      )
+    )
+      return false;
+    bladeDuelOpponent = enemy;
+    bladeDuel = createBladeDuel({
+      id: ++bladeDuelSerial,
+      difficulty: difficulty.id,
+      fighters: [
+        { id: 'player', hero, name: profile.short },
+        { id: 'opponent', hero: opponentHero, name: heroes[opponentHero].short, ai: true },
+      ],
+    });
+    keys.clear();
+    mouseDown = aiming = false;
+    document.exitPointerLock?.();
+    return true;
+  }
+  function updateBladeDuel(dt) {
+    const duel = bladeDuel;
+    if (bladeDuelPresented !== duel.id) {
+      bladeDuelPresented = duel.id;
+      combatPresentation.reset();
+      lightningStream.update(false);
+    }
+    const active = state !== 'paused' && !document.hidden;
+    combatSound.setActive(active);
+    voices.update(0, { active: false, soundActive: false });
+    characterAudio.update(0, { hero, active: false });
+    for (const enemy of enemies) enemy.arenaGiant?.setActive(false);
+    if (active) stepBladeDuel(duel, dt);
+    bladeDuelView.update(duel, (id) => (id === 'player' ? actor : bladeDuelOpponent), dt, !active);
+    bladeDuelUI.update(duel, 'player', !active);
+    combatSound.setListener(camera.position, camera.getWorldDirection(new THREE.Vector3()));
+    if (duel.impact && !duel.rewarded && duel.winner !== null) {
+      duel.rewarded = true;
+      if (duel.winner === 0)
+        damageEnemy(bladeDuelOpponent, bladeDuelDamage(bladeDuelOpponent.hp), {
+          duelFinisher: true,
+        });
+      else harm(bladeDuelDamage(hp), bladeDuelOpponent.root.position, true, false, true);
+    }
+    if (duel.done) {
+      cancelBladeDuel();
+      bladeDuelCooldown = 15;
+    }
+    updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
+    renderer.render(scene, camera);
+  }
+
   addEventListener('pagehide', () => worldFoley.dispose(), { once: true });
   addEventListener('pagehide', () => characterAudio.dispose(), { once: true });
   const enemySoundWindups = new WeakMap();
@@ -1435,6 +1534,8 @@ function boot({
     for (const texture of textures) texture.dispose();
   }
   function clearTransient() {
+    cancelBladeDuel();
+    bladeDuelCooldown = 0;
     tacticalScan.reset();
     clearCharacterDance(actor);
     for (const e of enemies) if (!e.arenaGiant) clearCharacterDance(e);
@@ -2372,6 +2473,7 @@ function boot({
     $('current-controls').textContent = heroControlHints(hero, { blasterMode: actor.blasterMode });
     if (state !== 'playing') return;
     state = 'paused';
+    bladeDuelUI.update(bladeDuel, 'player', true);
     jumpBuffer = 0;
     attackBuffer = null;
     keys.clear();
@@ -3027,6 +3129,7 @@ function boot({
     combatNotice('POSITION RESET · progress and health preserved');
   }
   function tryJump() {
+    if (bladeDuel) return;
     if (bossBattle && duelCountdown > 0) return false;
     if (keys.has('KeyF') || jumps >= jumpLimit(hero, profile.force)) return false;
     velocityY = jumpSpeed(hero, profile.force, jumps + 1);
@@ -3051,7 +3154,7 @@ function boot({
 
   addEventListener('blur', pause);
   document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement && state === 'playing') pause();
+    if (!document.pointerLockElement && state === 'playing' && !bladeDuel) pause();
   });
   canvas.addEventListener(
     'wheel',
@@ -3797,74 +3900,78 @@ function boot({
     $('deploy').textContent = `${practiceMode ? 'Practise' : 'Enter Arena'} as ${profile.name} →`;
   }
   function damageEnemy(enemy, amount, options = {}) {
-    if (enemy.dead) return;
-    if (enemy.variant === 'republic-vanguard') enemy.shieldDelay = 5;
-    if (state === 'playing') musicAlert = 5;
-    amount *= arenaRun ? arenaRun.outgoing(enemy) : 1;
-    amount *= keys.has('KeyF') ? 1 : cloneWarsAbilities.outgoingScale(enemy);
-    if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
-      saber.chipGuard(enemy, amount * 0.6);
-    amount *=
-      (mission.powerFantasy ? 2.6 : 1) *
-      difficulty.damage *
-      shipBonuses.damage *
-      (powerBoost > 0 ? 1.35 : 1);
-    if (enemy.duelHero === 'obiwan' && enemy.duelBuff > 0) return;
-    if (enemy.duelBuff > 0 && ['malgus', 'bastila', 'quigon'].includes(enemy.duelHero))
-      amount *= enemy.duelHero === 'malgus' ? 0.3 : enemy.duelHero === 'quigon' ? 0.55 : 0.7;
-    amount = capBossPowerDamage(enemy, amount, options.power);
-    combatStats.hits++;
-    enemyTactics.hit(enemy);
-    if (
-      !options.guardResolved &&
-      enemy.objectiveBoss &&
-      enemy.duelGuard &&
-      enemy.castTime <= 0 &&
-      enemy.recovery <= 0
-    ) {
-      const toward = actor.root.position.clone().sub(enemy.root.position).normalize(),
-        facing = new THREE.Vector3(
-          -Math.sin(enemy.root.rotation.y),
-          0,
-          -Math.cos(enemy.root.rotation.y)
-        );
-      if (facing.dot(toward) > 0.15) {
-        amount *= 0.2;
-        options = { ...options, blocked: true };
-        enemy.riposte = true;
+    if (enemy.dead || (bladeDuel && !options.duelFinisher)) return;
+    if (options.primary && tryBladeDuel(enemy)) return;
+    const duelAmount = amount;
+    if (!options.duelFinisher) {
+      if (enemy.variant === 'republic-vanguard') enemy.shieldDelay = 5;
+      if (state === 'playing') musicAlert = 5;
+      amount *= arenaRun ? arenaRun.outgoing(enemy) : 1;
+      amount *= keys.has('KeyF') ? 1 : cloneWarsAbilities.outgoingScale(enemy);
+      if (enemy.saberManaged && !options.guardResolved && enemy.duelGuard)
+        saber.chipGuard(enemy, amount * 0.6);
+      amount *=
+        (mission.powerFantasy ? 2.6 : 1) *
+        difficulty.damage *
+        shipBonuses.damage *
+        (powerBoost > 0 ? 1.35 : 1);
+      if (enemy.duelHero === 'obiwan' && enemy.duelBuff > 0) return;
+      if (enemy.duelBuff > 0 && ['malgus', 'bastila', 'quigon'].includes(enemy.duelHero))
+        amount *= enemy.duelHero === 'malgus' ? 0.3 : enemy.duelHero === 'quigon' ? 0.55 : 0.7;
+      amount = capBossPowerDamage(enemy, amount, options.power);
+      combatStats.hits++;
+      enemyTactics.hit(enemy);
+      if (
+        !options.guardResolved &&
+        enemy.objectiveBoss &&
+        enemy.duelGuard &&
+        enemy.castTime <= 0 &&
+        enemy.recovery <= 0
+      ) {
+        const toward = actor.root.position.clone().sub(enemy.root.position).normalize(),
+          facing = new THREE.Vector3(
+            -Math.sin(enemy.root.rotation.y),
+            0,
+            -Math.cos(enemy.root.rotation.y)
+          );
+        if (facing.dot(toward) > 0.15) {
+          amount *= 0.2;
+          options = { ...options, blocked: true };
+          enemy.riposte = true;
+        }
       }
-    }
-    if (enemy.shield > 0 && eraShieldBlocks(enemy, options.origin || actor.root.position)) {
-      enemy.shield = Math.max(0, enemy.shield - amount);
-      hitTime = 0.12;
-      combatSound.play('guard');
-      if (enemy.shield <= 0) combatNotice('SHIELD DISRUPTED');
-      enemy.shieldDelay = 5;
-      combatPresentation.hit(enemy, true);
-      pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#72a9ff', 1.5);
-      return;
-    }
-    if (enemy.variant === 'fallen-anakin' && enemy.counterguard) {
-      amount *= 0.25;
-      options = { ...options, blocked: true };
-    }
-    if (enemy.castTime > 0 && !enemy.objectiveBoss && enemy.variant !== 'fallen-anakin') {
-      enemy.castTime = 0;
-      enemy.cooldown = Math.max(enemy.cooldown, 1.1);
-    }
-    enemy.impactPose = 0.22;
-    enemy.impactSide = -(enemy.impactSide || 1);
-    reactToDamage(enemy, amount, options, actor.root.position);
-    if (
-      bossBattle &&
-      enemy.duelBuff > 0 &&
-      ['aayla', 'quinlan', 'saesee', 'cadbane'].includes(enemy.duelHero)
-    ) {
-      amount *= 0.6;
-    }
-    if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000) {
-      amount *= whirlingDefenceMitigation;
-    }
+      if (enemy.shield > 0 && eraShieldBlocks(enemy, options.origin || actor.root.position)) {
+        enemy.shield = Math.max(0, enemy.shield - amount);
+        hitTime = 0.12;
+        combatSound.play('guard');
+        if (enemy.shield <= 0) combatNotice('SHIELD DISRUPTED');
+        enemy.shieldDelay = 5;
+        combatPresentation.hit(enemy, true);
+        pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#72a9ff', 1.5);
+        return;
+      }
+      if (enemy.variant === 'fallen-anakin' && enemy.counterguard) {
+        amount *= 0.25;
+        options = { ...options, blocked: true };
+      }
+      if (enemy.castTime > 0 && !enemy.objectiveBoss && enemy.variant !== 'fallen-anakin') {
+        enemy.castTime = 0;
+        enemy.cooldown = Math.max(enemy.cooldown, 1.1);
+      }
+      enemy.impactPose = 0.22;
+      enemy.impactSide = -(enemy.impactSide || 1);
+      reactToDamage(enemy, amount, options, actor.root.position);
+      if (
+        bossBattle &&
+        enemy.duelBuff > 0 &&
+        ['aayla', 'quinlan', 'saesee', 'cadbane'].includes(enemy.duelHero)
+      ) {
+        amount *= 0.6;
+      }
+      if (bossBattle && enemy.duelHero === 'grievous' && enemy.duelBuff > 0 && amount < 10000) {
+        amount *= whirlingDefenceMitigation;
+      }
+    } else amount = duelAmount;
     combatSound.play(options.blocked ? 'guard' : 'enemy-hit');
     arenaRun?.recordHit(enemy, amount);
     if (
@@ -3922,7 +4029,21 @@ function boot({
     }
     combatPresentation.hit(enemy);
   }
-  function harm(amount, source, bypassGuard = false, projectile = false) {
+  function harm(amount, source, bypassGuard = false, projectile = false, duelFinisher = false) {
+    if (bladeDuel && !duelFinisher) return 'absorbed';
+    if (!duelFinisher && !projectile && !bypassGuard && source) {
+      const enemy = enemies.find((e) => e.root.position === source);
+      if (enemy && tryBladeDuel(enemy)) return 'absorbed';
+    }
+    if (duelFinisher) {
+      combatStats.damageTaken += Math.min(hp, amount);
+      voices.damage(Math.min(hp, amount), maxHp);
+      hp = Math.max(0, hp - amount);
+      hurt = 0.5;
+      regenDelay = regenerationDelay;
+      if (hp <= 0) finish(false, `${profile.short} lost the blade duel.`);
+      return;
+    }
     if (state !== 'playing') return;
     if (resumeProtection > 0) return 'absorbed';
     if (state === 'playing' && amount > 0) musicAlert = 5;
@@ -4119,6 +4240,7 @@ function boot({
     attackNow();
   }
   function attackNow() {
+    if (bladeDuel) return;
     combatSound.weapon = hero;
     if (
       hero === 'wrecker' &&
@@ -4352,7 +4474,8 @@ function boot({
         enemy.shieldDelay = 5;
       }
       contacts.push(enemy);
-      damageEnemy(enemy, damage);
+      damageEnemy(enemy, damage, { primary: !breakShields });
+      if (bladeDuel) return;
       enemy.stun = Math.max(enemy.stun || 0, interrupt);
       arc(point);
       pulse(point, tint, 0.4);
@@ -4408,6 +4531,7 @@ function boot({
     });
   }
   function useAbility() {
+    if (bladeDuel) return;
     if (bossBattle && duelCountdown > 0) return;
     if (keys.has('KeyF') || ability > 0) return;
     if (hero === 'barriss' && !medicalTarget()) {
@@ -4999,11 +5123,13 @@ function boot({
     };
   }
   function updateEnemies(dt) {
+    if (bladeDuel) return;
     if (arenaRun) arenaAttackSchedule.update(enemies, dt);
     coordination.update(enemies, actor.root.position, elapsed);
     hunterTracking.update(dt);
     storyTrail.update(dt, actor.root.position, keys.has('KeyF'));
     for (const enemy of [...enemies]) {
+      if (bladeDuel) break;
       if (hunterTracking.watching(enemy)) {
         animateActor(enemy, time, 0);
         continue;
@@ -5623,7 +5749,9 @@ function boot({
     }
   }
   function updateBolts(dt) {
+    if (bladeDuel) return;
     for (let i = bolts.length - 1; i >= 0; i--) {
+      if (bladeDuel) break;
       const bolt = bolts[i];
       const old = bolt.mesh.position.clone();
       const step = bolt.speed * dt;
@@ -5758,6 +5886,7 @@ function boot({
             );
           } else
             damageEnemy(impact, bolt.damage * (precision ? 1.35 : 1), {
+              primary: !!bolt.playerShot,
               hitPoint: bolt.mesh.position.clone(),
             });
           if (precision) combatNotice('PRECISION HIT');
@@ -6213,6 +6342,8 @@ function boot({
     $('prompt').textContent = prompt;
   }
   function update(dt) {
+    if (bladeDuel) return;
+    bladeDuelCooldown = Math.max(0, bladeDuelCooldown - dt);
     if (bossBattle && duelCountdown > 0) {
       duelCountdown = Math.max(0, duelCountdown - dt);
       const text = duelCountdown > 0 ? String(Math.ceil(duelCountdown)) : 'FIGHT';
@@ -6419,12 +6550,14 @@ function boot({
                   : profile.damage * (1 + heroLevel * 0.1)) * currentStrike.multiplier
               ),
               {
+                primary: true,
                 guardResolved: true,
                 heavy: currentStrike.heavy,
                 blocked: enemy.lastGuardedStrike,
                 hitPoint: contact,
               }
             );
+            if (bladeDuel) return;
             battleDirection.strike(currentStrike.heavy, enemy.guardBroken > 0);
             meleeContact.hit(
               contact,
@@ -6630,12 +6763,14 @@ function boot({
     if (!arenaMode)
       reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());
     updateEnemies(dt);
+    if (bladeDuel) return;
     if (hero === 'commandos') commandos.update(dt, time, aimPoint());
     if (arenaRun)
       spaceArenaGiants(enemies, dt, (point, radius) =>
         clampArenaPosition(currentPlanet.id, point, radius)
       );
     updateBolts(dt);
+    if (bladeDuel) return;
     if (bossArena && state === 'playing')
       $('hazard-status').textContent = bossArena.update(dt, actor.root.position, enemies);
     const revivingSquadmate = !!squadPrompt && working;
@@ -7013,6 +7148,11 @@ function boot({
     const realDt = Math.max(0, Math.min((now - previous) / 1000, 0.04));
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
     previous = now;
+    if (bladeDuel) {
+      updateBladeDuel(realDt);
+      requestAnimationFrame(frame);
+      return;
+    }
     if (state === 'playing') musicAlert = Math.max(0, musicAlert - realDt);
     time += dt;
     if (arenaMode) animateSurvivalArenaWorld(scene, time);
@@ -7029,6 +7169,11 @@ function boot({
     for (const e of enemies) e.arenaGiant?.setActive(state === 'playing');
     if (state === 'playing') {
       update(dt);
+      if (bladeDuel) {
+        updateBladeDuel(0);
+        requestAnimationFrame(frame);
+        return;
+      }
       for (const enemy of enemies) {
         const windup = enemy.meleeWindup || 0;
         if (

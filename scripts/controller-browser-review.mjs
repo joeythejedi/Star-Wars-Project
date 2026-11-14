@@ -82,7 +82,7 @@ try {
           .replaceAll('requestAnimationFrame(frame);', 'window.controllerStep=frame;');
       if (filename === 'geonosis.js')
         source = source
-          .replace(
+          .replaceAll(
             'renderer.render(scene, camera);',
             'if(window.reviewRender)renderer.render(scene,camera);'
           )

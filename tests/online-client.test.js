@@ -65,9 +65,11 @@ test('client stores only its private session, restores action/sequence baselines
     id: 'p2',
     token: 'private-token',
     inputSeq: 55,
+    duelSeq: 12,
     actions: { ability: 7, jump: 3, dodge: 2, reload: 1 },
   });
   assert.equal(joined.inputSeq, 55);
+  assert.equal(joined.duelSeq, 12);
   assert.equal(joined.actions.ability, 7);
   assert(store.getItem('outer-rim-online-session-v1').includes('private-token'));
   c.leave();

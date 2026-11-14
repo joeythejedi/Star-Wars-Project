@@ -75,7 +75,7 @@ try {
       const request = packet.params;
       let source = readFileSync(new URL('../src/game/geonosis.js', import.meta.url), 'utf8');
       source = source
-        .replace(
+        .replaceAll(
           'renderer.render(scene, camera);',
           'if(window.reviewRender)renderer.render(scene,camera);'
         )

@@ -11,7 +11,7 @@ import { heroes } from '../../characters/hero-catalog.js';
 import { arenaMaps } from '../arena/survival-arena-rules.js';
 import { createOnlineArenaLayout as createSurvivalArenaLayout } from './online-arena-layouts.js';
 import { jumpLimit, jumpSpeed, fallingSpeed } from '../../characters/hero-traversal.js';
-export const onlineProtocol = 2;
+export const onlineProtocol = 3;
 export const onlineHeroes = Object.keys(heroes);
 export const onlineMaps = arenaMaps;
 export const onlineDuelMaps = planets.map((p) => [p.id, p.name + ' · ' + createLayout(p.id).name]);

@@ -1,3 +1,11 @@
+import {
+  createBladeDuel,
+  bladeDuelEligible,
+  bladeDuelAction,
+  stepBladeDuel,
+  bladeDuelDamage,
+  publicBladeDuel,
+} from '../../combat/blade-duel-rules.js';
 import { baseEnemyHealth } from '../../combat/base-enemy-rules.js';
 import { chooseArenaArrival } from '../arena/arena-arrivals.js';
 import { createBossArenaSimulation } from '../boss-battle/boss-arena-rules.js';
@@ -96,6 +104,9 @@ export function createOnlineMatch(config, players, random = Math.random) {
     winner: null,
     reason: '',
     random,
+    bladeDuel: null,
+    bladeDuelSerial: 0,
+    nextBladeDuel: 0,
     queue: [],
     arrivals: [],
     arrivalHistory: [],
@@ -225,6 +236,7 @@ function emit(s, type, owner, extra = {}) {
   if (s.events.length > 48) s.events.shift();
 }
 export function onlineInput(s, id, raw) {
+  if (s.bladeDuel) return false;
   const p = s.players.find((p) => p.id === id),
     input = cleanOnlineInput(raw);
   if (!p || !input || input.seq <= p.input.seq) return false;
@@ -266,9 +278,13 @@ export function hurtOnline(
   source,
   unguardable = false,
   projectile = false,
-  incoming = source
+  incoming = source,
+  primary = false,
+  finisher = false
 ) {
-  if (source && s.players.includes(source) && !s.players.includes(t)) {
+  if (s.bladeDuel && !finisher) return false;
+  if (primary && startOnlineBladeDuel(s, source, t)) return false;
+  if (!finisher && source && s.players.includes(source) && !s.players.includes(t)) {
     const b = arenaBonuses(source.perks);
     damage *=
       b.damage *
@@ -276,17 +292,18 @@ export function hurtOnline(
       (s.time - (s.waveStarted || 0) < 6 ? 1 + b.opening : 1) *
       (t.hp / t.maxHp < 0.25 ? 1 + b.execution : 1);
   }
-  if (!alive(t) || s.stage !== 'combat' || t.dodge > 0) return false;
+  if (!alive(t) || s.stage !== 'combat' || (!finisher && t.dodge > 0)) return false;
   if (
-    (t.soresu > 0 && !t.input?.revive) ||
-    (projectile && t.guard && !unguardable && withinSaberGuard(t.yaw, t, incoming))
+    !finisher &&
+    ((t.soresu > 0 && !t.input?.revive) ||
+      (projectile && t.guard && !unguardable && withinSaberGuard(t.yaw, t, incoming)))
   ) {
     t.energy = Math.max(0, t.energy - (t.soresu > 0 ? 0 : 10 * arenaBonuses(t.perks || {}).guard));
     if ((t.guardAge || 0) < 0.25) t.riposteUntil = s.time + 3;
     emit(s, 'block', t);
     return false;
   }
-  if (t.guard && !unguardable) {
+  if (!finisher && t.guard && !unguardable) {
     const d = distance(t, source),
       f = forward(t);
     if (d < 0.1 || ((source.x - t.x) * f.x + (source.z - t.z) * f.z) / d > 0.2) {
@@ -300,20 +317,21 @@ export function hurtOnline(
       }
     }
   }
-  if (t.signature && !t.input?.revive) {
+  if (!finisher && t.signature && !t.input?.revive) {
     damage *= t.signature.mitigation ?? 1;
   }
   if (t.signature?.kind === 'regrow') t.signature = null;
   const bonuses = arenaBonuses(t.perks || {});
-  if (t.shield > 0) {
+  if (!finisher && t.shield > 0) {
     const shield = Math.min(t.shield, damage);
     t.shield -= shield;
     damage -= shield;
   }
-  damage *=
-    bonuses.incoming *
-    (s.config.mode === 'coop' && s.players.includes(t) ? s.plan?.damage || 1 : 1);
-  if (bonuses.laststand && !t.safeguardUsed && t.hp > 1 && damage >= t.hp) {
+  if (!finisher)
+    damage *=
+      bonuses.incoming *
+      (s.config.mode === 'coop' && s.players.includes(t) ? s.plan?.damage || 1 : 1);
+  if (!finisher && bonuses.laststand && !t.safeguardUsed && t.hp > 1 && damage >= t.hp) {
     t.safeguardUsed = true;
     damage = t.hp - 1;
   }
@@ -362,6 +380,7 @@ function shoot(
     target = null,
     origin = p,
     kind = 'bolt',
+    primary = false,
   } = {}
 ) {
   if (s.bolts.length >= 128) return;
@@ -383,6 +402,7 @@ function shoot(
     vx: f.x * speed,
     vy: f.y * speed,
     vz: f.z * speed,
+    primary,
     damage: damage ?? 21,
     radius,
     color,
@@ -710,7 +730,7 @@ function updatePlayer(s, p, dt) {
         ).slice(0, s.config.mode === 'coop' && profile.weapon === 'lightning' ? 4 : 1);
         p.lightningTargets = hits.map((t) => t.id);
         for (const t of hits) {
-          hurtOnline(s, t, damage, p);
+          hurtOnline(s, t, damage, p, false, false, p, true);
           p.lightningTo = { x: t.x, y: t.y + 1.3, z: t.z };
           if (!['sidious', 'plagueis'].includes(p.hero))
             emit(s, 'beam', p, { tx: t.x, ty: t.y + 1.3, tz: t.z, color: profile.color });
@@ -731,7 +751,7 @@ function updatePlayer(s, p, dt) {
             color: profile.color,
           });
         }
-        shoot(s, p, { damage, speed: 95, color: profile.color });
+        shoot(s, p, { damage, speed: 95, color: profile.color, primary: true });
         if (!p.ammo) p.reload = 1.65 * build.reload;
       }
     }
@@ -756,7 +776,8 @@ function updatePlayer(s, p, dt) {
     p.swing.contact -= dt;
     if (p.swing.contact <= 0) {
       for (const t of validTargets(s, p, 3.3, 0.35).slice(0, 2))
-        if (Math.abs(p.y - t.y) < 3 + (t.radius || 0)) hurtOnline(s, t, p.swing.damage, p);
+        if (Math.abs(p.y - t.y) < 3 + (t.radius || 0))
+          hurtOnline(s, t, p.swing.damage, p, false, false, p, true);
       p.swing = null;
     }
   }
@@ -919,7 +940,8 @@ function updateEnemy(s, e, dt) {
       if (onlineFloorAt(s.solids, p.x, p.z, p.radius || 0.65) === null) Object.assign(p, before);
     },
     navigate: (e, p, speed, dt) => s.nav.step(e, p, speed, dt),
-    hurt: (target, n, owner, unguardable) => hurtOnline(s, target, n, owner, unguardable),
+    hurt: (target, n, owner, unguardable) =>
+      hurtOnline(s, target, n, owner, unguardable, false, owner, !unguardable),
     emit: (type, owner, data) => emit(s, type, owner, data),
     spawn: (kind, point) => {
       const count = s.enemies.length;
@@ -935,6 +957,7 @@ function updateEnemy(s, e, dt) {
 
 function updateBolts(s, dt) {
   for (const b of s.bolts) {
+    if (s.bladeDuel) break;
     const a = { x: b.x, y: b.y, z: b.z },
       end = { x: b.x + b.vx * dt, y: b.y + b.vy * dt, z: b.z + b.vz * dt };
     let first = 1,
@@ -971,7 +994,7 @@ function updateBolts(s, dt) {
       if (typeof hit === 'object') {
         const automatic = hit.soresu > 0 && !hit.input?.revive;
         const blocked = automatic || (hit.guard && withinSaberGuard(hit.yaw, hit, a));
-        hurtOnline(s, hit, b.damage, owner || a, !!b.unblockable, true, a);
+        hurtOnline(s, hit, b.damage, owner || a, !!b.unblockable, true, a, !!b.primary);
         if (blocked && owner && b.deflectable !== false && onlineProfile(hit.hero).canGuard)
           shoot(s, hit, {
             damage: b.damage,
@@ -1093,10 +1116,68 @@ function end(s, winner, reason) {
   clearOnlineInputs(s);
   emit(s, 'result', null, { winner, reason });
 }
+function startOnlineBladeDuel(s, a, b) {
+  const hero = (p) => p?.hero || enemyVariants[p?.kind]?.hero;
+  if (
+    !a ||
+    !b ||
+    a === b ||
+    (s.config.mode === 'coop' && [a, b].every((p) => s.players.includes(p))) ||
+    s.bladeDuel ||
+    s.time < (s.nextBladeDuel || 0) ||
+    s.stage !== 'combat' ||
+    !alive(a) ||
+    !alive(b) ||
+    ![a, b].some((p) => s.players.includes(p)) ||
+    ![a, b].every(
+      (p) => bladeDuelEligible(hero(p)) && !p.input?.revive && Math.abs(p.vy || 0) < 0.1
+    ) ||
+    distance(a, b) > 4.2 ||
+    Math.abs(a.y - b.y) > 0.7 ||
+    s.random() >= 0.05 ||
+    !clearOnline(a, b, s.solids)
+  )
+    return false;
+  s.bladeDuel = createBladeDuel({
+    id: ++s.bladeDuelSerial,
+    difficulty: s.config.difficulty,
+    random: s.random,
+    fighters: [a, b].map((p) => ({
+      id: p.id,
+      hero: hero(p),
+      name: p.name || onlineProfile(hero(p)).name || hero(p),
+      ai: !s.players.includes(p),
+    })),
+  });
+  clearOnlineInputs(s);
+  return true;
+}
+export function onlineBladeDuelAction(s, id, duelId, input) {
+  if (!s.bladeDuel || s.bladeDuel.id !== duelId) return false;
+  return bladeDuelAction(s.bladeDuel, id, input);
+}
 export function stepOnlineMatch(s, dt) {
   if (s.config.mode === 'starfighter') return stepOnlineFlight(s, dt);
   if (s.stage === 'ended') return;
   dt = clamp(dt, 0, 0.05);
+  if (s.bladeDuel) {
+    const d = s.bladeDuel;
+    stepBladeDuel(d, dt);
+    if (d.impact && !d.rewarded && d.winner !== null) {
+      d.rewarded = true;
+      const units = [...s.players, ...s.enemies];
+      const winner = units.find((p) => p.id === d.fighters[d.winner].id);
+      const loser = units.find((p) => p.id === d.fighters[1 - d.winner].id);
+      if (winner && loser)
+        hurtOnline(s, loser, bladeDuelDamage(loser.hp), winner, true, false, winner, false, true);
+    }
+    if (d.done) {
+      s.bladeDuel = null;
+      s.nextBladeDuel = s.time + 15;
+      clearOnlineInputs(s);
+    }
+    return;
+  }
   s.time += dt;
   if (s.stage === 'countdown') {
     if (s.config.mode === 'coop') for (const p of s.players) updatePlayer(s, p, dt);
@@ -1158,7 +1239,10 @@ export function stepOnlineMatch(s, dt) {
       }
     );
   }
-  for (const p of s.players) updatePlayer(s, p, dt);
+  for (const p of s.players) {
+    updatePlayer(s, p, dt);
+    if (s.bladeDuel) return;
+  }
   for (const p of s.players) {
     ensureCompanions(s, p);
     const points = onlineSupportPoints(p, s.solids);
@@ -1209,9 +1293,13 @@ export function stepOnlineMatch(s, dt) {
       spawnEnemy(s, a.member, s.entityId % 24, a.point);
     s.arrivals = s.arrivals.filter((a) => a.left > 0);
     s.giantSchedule.update(s.enemies, dt);
-    for (const e of s.enemies) updateEnemy(s, e, dt);
+    for (const e of s.enemies) {
+      updateEnemy(s, e, dt);
+      if (s.bladeDuel) return;
+    }
   }
   updateBolts(s, dt);
+  if (s.bladeDuel) return;
   updateHazards(s, dt);
   if (s.config.mode === 'duel') {
     const standing = s.players.filter(alive);
@@ -1270,6 +1358,7 @@ export function onlineSnapshot(s) {
     );
   return {
     config: s.config,
+    bladeDuel: publicBladeDuel(s.bladeDuel),
     duelZones: s.duelEnvironment?.zones || [],
     capitals: s.capitals || [],
     time: s.time,

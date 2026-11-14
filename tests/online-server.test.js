@@ -1,3 +1,4 @@
+import { createBladeDuel } from '../src/combat/blade-duel-rules.js';
 import { onlineProtocol } from '../src/modes/online/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -269,4 +270,61 @@ test('real WebSocket traffic remains bounded through an emulated 200 ms round-tr
   const stopped = p.x;
   await delay(350);
   assert.equal(p.x, stopped);
+});
+
+test('duel actions use authenticated seats, reconnect freezes the same contest, and leaving clears its overlay state', async (t) => {
+  const f = await fixture(t),
+    a = await f.client();
+  a.send(hello('create'));
+  const host = await a.wait('joined');
+  const b = await f.client();
+  b.send(hello('join', { code: host.code }));
+  const guest = await b.wait('joined');
+  a.send({ type: 'config', config: { mode: 'duel' } });
+  a.send({ type: 'hero', hero: 'anakin' });
+  b.send({ type: 'hero', hero: 'obiwan' });
+  await delay(40);
+  a.send({ type: 'ready', ready: true });
+  b.send({ type: 'ready', ready: true });
+  await delay(40);
+  a.send({ type: 'start' });
+  await a.wait('state', (m) => !!m.room.match);
+  const room = f.server.online.rooms.get(host.code),
+    s = room.sim;
+  s.stage = 'combat';
+  const d = (s.bladeDuel = createBladeDuel({
+    id: ++s.bladeDuelSerial,
+    kind: 'clash',
+    fighters: s.players.map((p) => ({ id: p.id, hero: p.hero })),
+  }));
+  d.phase = 'clash';
+  a.send({ type: 'duel-action', duelId: d.id, input: { seq: 1, type: 'click' } });
+  await delay(60);
+  assert.equal(d.clicks[0], 1);
+  a.send({ type: 'duel-action', duelId: d.id, input: { seq: 1, type: 'click' } });
+  b.send({ type: 'duel-action', duelId: d.id, id: host.id, input: { seq: 1, type: 'click' } });
+  await delay(60);
+  assert.deepEqual(d.clicks, [1, 1]);
+  b.ws.close();
+  await delay(80);
+  const time = d.time,
+    battle = s.time;
+  await delay(100);
+  assert.equal(d.time, time);
+  assert.equal(s.time, battle);
+  const c = await f.client();
+  c.send(hello('resume', { code: host.code, token: guest.token }));
+  const resumed = await c.wait('joined');
+  assert.equal(resumed.duelSeq, 1);
+  assert.equal(s.bladeDuel, d);
+  assert(room.seats[1].paused);
+  c.send({ type: 'pause', paused: false });
+  await delay(100);
+  assert(d.time > time);
+  c.send({ type: 'duel-action', duelId: d.id, input: { seq: resumed.duelSeq + 1, type: 'click' } });
+  await delay(60);
+  assert.deepEqual(d.clicks, [1, 2]);
+  c.send({ type: 'leave' });
+  await a.wait('state', (m) => m.room.match?.stage === 'ended');
+  assert.equal(s.bladeDuel, null);
 });

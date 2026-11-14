@@ -1,0 +1,127 @@
+body.blade-dueling #duel-countdown,
+body.blade-dueling #reticle,
+body.blade-dueling #crosshair,
+body.blade-dueling #unit-labels {
+  visibility: hidden;
+}
+.blade-duel {
+  position: fixed;
+  inset: 0;
+  z-index: 180;
+  color: #edfaff;
+  font: 16px system-ui;
+  pointer-events: auto;
+  background: linear-gradient(#06132199, transparent 25%, transparent 75%, #061321bb);
+}
+.blade-duel[hidden] {
+  display: none;
+}
+.blade-duel header {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #0b2030ed;
+  border: 1px solid #86dfff;
+  padding: 12px 24px;
+  text-align: center;
+  max-width: 72vw;
+  border-radius: 8px;
+}
+.blade-duel h2 {
+  font-size: 20px;
+  margin: 0 0 6px;
+}
+.blade-duel p {
+  margin: 4px;
+}
+.blade-duel .duel-area {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(94vw, 128vh);
+  aspect-ratio: 16/9;
+  max-height: 72vh;
+  border: 1px dashed #a6dfff33;
+  box-sizing: border-box;
+}
+.blade-duel svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.blade-duel .duel-score {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #102535ed;
+  padding: 12px 22px;
+  border-radius: 7px;
+  text-align: center;
+  min-width: 300px;
+}
+.blade-duel button {
+  background: #163e53;
+  border: 2px solid #a1dfff;
+  border-radius: 6px;
+  color: #fff;
+  padding: 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.blade-duel button:focus-visible {
+  outline: 3px solid #ffce62;
+}
+.blade-duel .duel-pause {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+}
+.blade-duel .duel-options {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 16px;
+}
+.blade-duel .duel-options button {
+  min-width: 90px;
+  min-height: 72px;
+}
+.blade-duel .safe {
+  background: #126e8c;
+}
+.blade-duel .danger {
+  background: #612e28;
+}
+.blade-duel .duel-status {
+  color: #ffdd83;
+  font-weight: bold;
+}
+.blade-duel meter {
+  width: 280px;
+  height: 20px;
+}
+.blade-duel .observer {
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .blade-duel header {
+    font-size: 13px;
+    max-width: 65vw;
+    padding: 8px;
+  }
+  .blade-duel .duel-options {
+    gap: 6px;
+  }
+  .blade-duel .duel-options button {
+    min-width: 65px;
+  }
+  .blade-duel .duel-score {
+    bottom: 8px;
+    font-size: 13px;
+  }
+}

@@ -99,7 +99,7 @@ async function browser() {
       let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'hub.js') source += '\nglobalThis.onlineShipReview={get world(){return world}};';
       if (name === 'hub-world.js')
-        source = source.replace(
+        source = source.replaceAll(
           'renderer.render(scene, camera);',
           'if(window.shipReviewRender)renderer.render(scene,camera);'
         );

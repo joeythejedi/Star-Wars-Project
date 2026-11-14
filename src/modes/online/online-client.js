@@ -87,6 +87,7 @@ export function createOnlineClient({
           token: m.token,
           id: m.id,
           inputSeq: m.inputSeq,
+          duelSeq: m.duelSeq,
           actions: m.actions,
           at: Date.now(),
         };
