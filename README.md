@@ -1,5 +1,7 @@
 # Outer Rim
 
+[Project structure and shared hero code](docs/project-structure.md) · [Contribution and testing guide](CONTRIBUTING.md)
+
 A laptop-first Star Wars action game centred on the Clone Wars, with fifty-five heroes, 220 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
 [Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [Current improvement checklist](docs/60-point-improvement-plan.md) · [Presentation/story upgrade status](docs/presentation-story-tracker.md)
@@ -8,7 +10,7 @@ A laptop-first Star Wars action game centred on the Clone Wars, with fifty-five 
 
 Walk to the **Online · Two players** station on the right side of either ship, or open [online play](online.html). Create a private room and send the invite link to your friend. Both players choose Ready; the room creator starts.
 
-**Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. The first online roster has twelve heroes with distinct, server-controlled powers and eight Arena maps. Other heroes remain available in the existing single-player modes.
+**Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. **Starfighter 1v1** pits two current selectable craft against each other’s capital ships, with ten-second fighter respawns. Online uses all 55 current heroes and 13 Arena maps, sharing character art, traversal, guard rules and signature definitions.
 
 Both laptops use the same Render server: <https://star-wars-project-g1qf.onrender.com/>. The existing free Node service handles room codes and authoritative combat over secure WebSockets; no router setup, database or paid API is needed. GitHub Pages alone cannot run the server. Free Render services can sleep, restart and exhaust free allowances; temporary matches end on a server restart. Read [online controls, hosting and limits](docs/online.md).
 

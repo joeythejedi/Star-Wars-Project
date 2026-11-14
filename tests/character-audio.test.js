@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCharacterAudio } from '../character-audio.js';
+import { createCharacterAudio } from '../src/audio/character-audio.js';
 test('sustained character audio waits for gestures, follows equipment/hero and pauses/mutes/disposes', async () => {
   const previous = {
     Audio: globalThis.Audio,

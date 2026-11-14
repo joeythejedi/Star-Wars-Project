@@ -1,26 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { storyFieldAssignments, storyFieldChapters } from '../story-field-content.js';
-import { landmarkWorlds } from '../landmark-content.js';
-import { buildLandmarkWorld } from '../landmark-world.js';
-import { createStoryField, validStoryField } from '../story-field.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { storyFieldAssignments, storyFieldChapters } from '../src/story/story-field-content.js';
+import { landmarkWorlds } from '../src/world/landmark-content.js';
+import { buildLandmarkWorld } from '../src/world/landmark-world.js';
+import { createStoryField, validStoryField } from '../src/story/story-field.js';
 
-import { overlapsBody } from '../frontlines-collision.js';
-import { heroes } from '../frontlines-heroes.js';
-import { isSaberHero } from '../boss-battle-rules.js';
-import { buildHero } from '../frontlines-models.js';
+import { overlapsBody } from '../src/world/frontlines-collision.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { isSaberHero } from '../src/modes/boss-battle/boss-battle-rules.js';
+import { buildHero } from '../src/characters/frontlines-models.js';
 globalThis.location = { search: '', href: 'http://localhost:3200/hub.html' };
-const { createLayout } = await import('../frontlines-layout.js');
+const { createLayout } = await import('../src/ui/frontlines-layout.js');
 const { loadFleet, saveFleet, launchFleetMission, settleFleetMission, storyFor } = await import(
-  '../fleet-state.js'
+  '../src/story/fleet-state.js'
 );
 const { launchStoryMode, completeStoryMode, storyModeContext } = await import(
-  '../story-mode-bridge.js'
+  '../src/story/story-mode-bridge.js'
 );
-const { readFrontlines, saveFrontline } = await import('../frontline-records.js');
+const { readFrontlines, saveFrontline } = await import('../src/modes/frontline/frontline-records.js');
 const { readSpaceOperations, claimSpaceOperation, saveSpaceStage } = await import(
-  '../space-records.js'
+  '../src/modes/starfighter/space-records.js'
 );
 const memory = () => {
   const data = new Map();
@@ -74,7 +74,7 @@ function fixture(kind) {
   };
 }
 test('eight additive assignments keep the existing 196 core chapters and introduce five distinct mission rules', async () => {
-  const { chapters } = await import('../campaign.js');
+  const { chapters } = await import('../src/story/campaign.js');
   assert.equal(chapters.filter((c) => c.storyMain).length, 220);
   assert.equal(storyFieldChapters.length, 8);
   assert.deepEqual(
@@ -259,7 +259,7 @@ for (const kind of ['flight', 'frontline'])
   });
 
 test('moving-carrier overlap allows outward and sideways escape but never movement deeper or through another wall', async () => {
-  const { leavingEscortOverlap } = await import('../escort-movement.js');
+  const { leavingEscortOverlap } = await import('../src/combat/escort-movement.js');
   const obstacles = [{ frontlineCarrier: true, x: 0, z: 0, w: 1.4, d: 2.2 }];
   assert(leavingEscortOverlap({ x: 1, z: 0 }, { x: 1.2, z: 0 }, obstacles, () => true));
   assert(leavingEscortOverlap({ x: 1, z: 0 }, { x: 1, z: 0.2 }, obstacles, () => true));

@@ -7,9 +7,9 @@ import {
   arenaBonuses,
   recordArena,
   arenaMaps,
-} from '../survival-arena-rules.js';
-import { heroes } from '../frontlines-heroes.js';
-import { kaijus } from '../kaiju-content.js';
+} from '../src/modes/arena/survival-arena-rules.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 const roster = {
   troops: ['droid', 'clone-trooper', 'heavy', 'assassin'],
   heroes: Object.keys(heroes),
@@ -59,7 +59,7 @@ test('Arena records keep the best cleared wave, isolate configurations and never
 });
 
 test('multiple giants separate smoothly without moving the player or creating invalid coordinates', async () => {
-  const { spaceArenaGiants } = await import('../survival-arena-spacing.js');
+  const { spaceArenaGiants } = await import('../src/modes/arena/survival-arena-spacing.js');
   const make = () => ({
     dead: false,
     arenaGiant: { radius: 8, state: { boss: { x: 0, z: 0 } } },

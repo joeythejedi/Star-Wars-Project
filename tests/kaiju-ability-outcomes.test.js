@@ -6,7 +6,7 @@ import {
   stepKaiju,
   weakPoint,
   currentPhase,
-} from '../kaiju-simulation.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
 function ready(hero = 'plagueis') {
   const s = createKaiju({ beast: 'gorog', blaster: hero, saber: 'anakin', difficulty: 'training' });
   beginKaiju(s);

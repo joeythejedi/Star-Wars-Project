@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kaijus } from '../kaiju-content.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 import {
   createKaiju,
   beginKaiju,
@@ -8,10 +8,10 @@ import {
   hitKaijuTarget,
   setKaijuPaused,
   targetReady,
-} from '../kaiju-simulation.js';
-import { buildKaiju, animateKaiju } from '../kaiju-models.js';
-import { THREE } from '../frontlines-primitives.js';
-import { buildQueenGuard, animateQueenGuard, buildQueenArena } from '../kaiju-queen-world.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
+import { buildKaiju, animateKaiju } from '../src/modes/kaiju/kaiju-models.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { buildQueenGuard, animateQueenGuard, buildQueenArena } from '../src/modes/kaiju/kaiju-queen-world.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < Math.ceil(n / 0.05); i++) stepKaiju(s, input, 0.05);
 };

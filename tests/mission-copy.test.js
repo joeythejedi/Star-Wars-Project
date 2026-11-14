@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { missionBriefing, firstSentence } from '../mission-briefing.js';
-import { heroLoadout } from '../hero-loadout.js';
-import { heroes } from '../frontlines-heroes.js';
+import { missionBriefing, firstSentence } from '../src/ui/mission-briefing.js';
+import { heroLoadout } from '../src/characters/hero-loadout.js';
+import { heroes } from '../src/characters/hero-catalog.js';
 test('every hero has a concise loadout with primary, secondary, ability and movement', () => {
   for (const id of Object.keys(heroes)) {
     const lines = heroLoadout(id);

@@ -73,7 +73,7 @@ try {
       });
     if (packet.method === 'Fetch.requestPaused') {
       const request = packet.params;
-      const source = readFileSync(new URL('../geonosis.js', import.meta.url), 'utf8')
+      const source = readFileSync(new URL('../src/game/geonosis.js', import.meta.url), 'utf8')
         .replace(
           'renderer.render(scene, camera);',
           'if(window.reviewRender)renderer.render(scene,camera);'
@@ -166,7 +166,9 @@ try {
   assert.equal(await evaluate(`document.getElementById('frontline-operation').options.length`), 6);
   assert.equal(
     await evaluate(`document.getElementById('frontline-hero').options.length`),
-    await evaluate(`import('./frontlines-heroes.js').then(m=>Object.keys(m.heroes).length)`)
+    await evaluate(
+      `import('./src/characters/hero-catalog.js').then(m=>Object.keys(m.heroes).length)`
+    )
   );
   await evaluate(
     `(()=>{for(const[k,v]of Object.entries({operation:'ryloth-relief',hero:'maul',difficulty:'nightmare'})){const e=document.getElementById('frontline-'+k);e.value=v;e.dispatchEvent(new Event('change'));}return true})()`

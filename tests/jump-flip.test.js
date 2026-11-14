@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jumpFlipAxis, poseJumpFlip } from '../jump-flip.js';
-import { THREE } from '../frontlines-primitives.js';
-import { createKaiju, beginKaiju, stepKaiju } from '../kaiju-simulation.js';
+import { jumpFlipAxis, poseJumpFlip } from '../src/input/jump-flip.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createKaiju, beginKaiju, stepKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
 
 test('forward, back and side flips turn toward travel and finish upright', () => {
   for (const [x, z] of [

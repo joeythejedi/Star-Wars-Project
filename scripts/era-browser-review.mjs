@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function browser() {
     if (p.method === 'Fetch.requestPaused') {
       const req = p.params,
         name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
           .replace(
@@ -294,7 +295,9 @@ try {
         await page.evaluate('terminalReview.fieldStory&&terminalReview.mission.field.kind'),
         'capture'
       );
-      const layout = await page.evaluate('import("./frontlines-layout.js").then(m=>m.layout)');
+      const layout = await page.evaluate(
+        'import("./src/ui/frontlines-layout.js").then(m=>m.layout)'
+      );
       for (const index of [2, 0, 1]) {
         await page.evaluate('terminalReview.clear();true');
         await page.evaluate(
@@ -346,7 +349,9 @@ try {
         await page.evaluate('terminalReview.clear();true');
         await ticks(3);
       }
-      const exit = await page.evaluate('import("./frontlines-layout.js").then(m=>m.layout.exit)');
+      const exit = await page.evaluate(
+        'import("./src/ui/frontlines-layout.js").then(m=>m.layout.exit)'
+      );
       await page.evaluate(`terminalReview.moveTo({x:${exit[0]},z:${exit[1]}});true`);
       await ticks(100);
       assert.equal(

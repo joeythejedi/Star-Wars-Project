@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { nextRequiredTarget, createObjectiveBeacon } from '../objective-beacon.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { nextRequiredTarget, createObjectiveBeacon } from '../src/ui/objective-beacon.js';
 const target = (x, extra = {}) => ({
   name: 'Required objective',
   position: new THREE.Vector3(x, 0, 0),

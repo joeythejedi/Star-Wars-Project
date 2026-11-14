@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crewBriefing, crewTopics } from '../crew-briefings.js';
+import { crewBriefing, crewTopics } from '../src/ui/crew-briefings.js';
 
 const people = ['rook', 'tala', 'officer', 'nima'].map((id) => ({
   id,
@@ -41,7 +41,7 @@ test('crew updates for pending, defeat, victory and completed story without save
 });
 
 test('every selectable deck topic has matching recorded static dialogue for both factions', async () => {
-  const { voiceContent } = await import('../voice-content.js');
+  const { voiceContent } = await import('../src/audio/voice-content.js');
   for (const id of ['rook', 'tala', 'officer', 'nima'])
     for (const side of ['light', 'dark'])
       for (const topic of ['assignment', 'deck']) {
@@ -52,7 +52,7 @@ test('every selectable deck topic has matching recorded static dialogue for both
 });
 
 test('named archive contacts keep their identities, civilian priorities and existing timeline separate', async () => {
-  const { crewRoster, archiveContacts } = await import('../crew-roster.js');
+  const { crewRoster, archiveContacts } = await import('../src/ui/crew-roster.js');
   assert.equal(archiveContacts.length, 2);
   assert.equal(crewRoster.light.length, 2);
   assert.equal(crewRoster.dark.length, 0);

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { poseSaber } from '../saber-combat.js';
-import { createHeroAbilityVisuals } from '../hero-ability-visuals.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { poseSaber } from '../src/combat/saber-combat.js';
+import { createHeroAbilityVisuals } from '../src/characters/hero-ability-visuals.js';
 
 test('guard holds the saber in front of the torso and covers three attack directions without detaching it', () => {
   const arms = [new THREE.Group(), new THREE.Group()],
@@ -52,7 +52,7 @@ test('Plo Force Judgment branches and energy stay yellow, and the shared pool re
 });
 
 test('camera collision rejects distant scenery before detailed footprint raycasts', async () => {
-  const { constrainCamera, cameraCollisionCandidates } = await import('../battle-targeting.js');
+  const { constrainCamera, cameraCollisionCandidates } = await import('../src/combat/battle-targeting.js');
   const target = new THREE.Vector3(0, 1.7, 0),
     desired = new THREE.Vector3(0, 2, 6);
   const near = new THREE.Mesh(new THREE.BoxGeometry(3, 4, 0.3), new THREE.MeshBasicMaterial());

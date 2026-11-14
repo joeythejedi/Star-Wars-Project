@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../frontlines-heroes.js';
-import { THREE } from '../frontlines-primitives.js';
-import { createActor, animateActor } from '../geonosis-actors.js';
-import { animateLocomotion, applyCombatPose } from '../frontlines-motion.js';
-import { characterDances, poseCharacterDance, clearCharacterDance } from '../character-dances.js';
-import { createCodyRocket, stepCodyRocket, createCodyExplosion } from '../cody-rocket.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createActor, animateActor } from '../src/characters/geonosis-actors.js';
+import { animateLocomotion, applyCombatPose } from '../src/combat/frontlines-motion.js';
+import { characterDances, poseCharacterDance, clearCharacterDance } from '../src/characters/character-dances.js';
+import { createCodyRocket, stepCodyRocket, createCodyExplosion } from '../src/combat/cody-rocket.js';
 
 // Geometry and joints are real; raster texture painting is irrelevant to these pose checks.
 const paint = new Proxy(

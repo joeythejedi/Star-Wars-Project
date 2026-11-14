@@ -1,16 +1,16 @@
-import { animateCharacterFace } from '../character-face.js';
+import { animateCharacterFace } from '../src/characters/character-face.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { createActor, animateActor } from '../geonosis-actors.js';
-import { updateCharacterSkin } from '../character-skin.js';
-import { finishCombatMotion } from '../combat-motion.js';
-import { animateLocomotion } from '../frontlines-motion.js';
-import { characterAbilityGesture } from '../character-presentation.js';
-import { solveTwoBoneLimb } from '../character-footwork.js';
-import { poseCharacterDance, clearCharacterDance } from '../character-dances.js';
-import { poseCharacterDefeat } from '../character-defeat-motion.js';
-import { heroes } from '../frontlines-heroes.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createActor, animateActor } from '../src/characters/geonosis-actors.js';
+import { updateCharacterSkin } from '../src/characters/character-skin.js';
+import { finishCombatMotion } from '../src/combat/combat-motion.js';
+import { animateLocomotion } from '../src/combat/frontlines-motion.js';
+import { characterAbilityGesture } from '../src/characters/character-presentation.js';
+import { solveTwoBoneLimb } from '../src/characters/character-footwork.js';
+import { poseCharacterDance, clearCharacterDance } from '../src/characters/character-dances.js';
+import { poseCharacterDefeat } from '../src/characters/character-defeat-motion.js';
+import { heroes } from '../src/characters/hero-catalog.js';
 const paint = new Proxy(
   {
     createRadialGradient: () => ({ addColorStop() {} }),
@@ -282,7 +282,7 @@ test('presentation time never jumps through a long paused interval, and robot wh
 });
 
 test('ambient joints blend towards new poses instead of freezing or snapping, without moving collision roots', async () => {
-  const { finishAmbientMotion } = await import('../ambient-motion.js');
+  const { finishAmbientMotion } = await import('../src/world/ambient-motion.js');
   const root = new THREE.Group(),
     body = new THREE.Group(),
     leg = new THREE.Group();

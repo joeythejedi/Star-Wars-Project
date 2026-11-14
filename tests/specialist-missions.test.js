@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 import {
   specialistMission,
   squadLinkWorkers,
   squadLinkRate,
   scopedRelayContact,
-} from '../specialist-mission-rules.js';
+} from '../src/story/specialist-mission-rules.js';
 test('specialist options belong only to the authored specialist chapters and squad support requires living nearby helpers', () => {
   assert.equal(specialistMission('crosshair', 'story-crosshair-2', 'sabotage'), 'scoped-fuses');
   assert.equal(specialistMission('crosshair', 'story-crosshair-1', 'recovery'), 'scoped-rescue');

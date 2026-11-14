@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { rivalTactic, rivalManoeuvre } from '../rival-tactics.js';
-import { prepareDuel, stepDuel } from '../boss-battle-ai.js';
-import { createSaberCombat } from '../saber-combat.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { rivalTactic, rivalManoeuvre } from '../src/combat/rival-tactics.js';
+import { prepareDuel, stepDuel } from '../src/modes/boss-battle/boss-battle-ai.js';
+import { createSaberCombat } from '../src/combat/saber-combat.js';
 test('character tactics distinguish pressure, patient duelling, range and wounded retreat',()=>{
  const pick=(hero,context)=>rivalManoeuvre(hero,context,()=>0);
  assert.equal(pick('maul',{distance:4,melee:true}),'rush');assert.equal(pick('vader',{distance:4,melee:true}),'advance');assert.equal(pick('dooku',{distance:4,melee:true}),'feint');

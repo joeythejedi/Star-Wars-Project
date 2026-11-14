@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { discoveries, discoveryKey, readDiscoveries, recordDiscovery } from '../discovery-content.js';
+import { discoveries, discoveryKey, readDiscoveries, recordDiscovery } from '../src/story/discovery-content.js';
 test('optional field stories persist once and reject malformed or obsolete identities without touching campaigns',()=>{
  const data=new Map([['outer-rim-campaign-v2','keep']]);const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
  for(const d of discoveries) {recordDiscovery(storage,d.id);recordDiscovery(storage,d.id);assert(d.text.length>120);}

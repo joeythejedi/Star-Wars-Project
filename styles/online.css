@@ -1,0 +1,381 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #eaf6ff;
+  background: #08121c;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+button,
+input,
+select {
+  font: inherit;
+  padding: 10px 13px;
+  border-radius: 6px;
+  border: 1px solid #6592aa;
+  color: #edf7ff;
+  background: #152f40;
+}
+button,
+a {
+  cursor: pointer;
+}
+button {
+  background: #24526b;
+  font-weight: 600;
+}
+button:hover {
+  background: #326984;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #ffd787;
+  outline-offset: 3px;
+}
+a {
+  color: #9bdeff;
+}
+.secondary {
+  background: #122331;
+  color: #d2e4ed;
+}
+#online-panel {
+  position: relative;
+  margin: 32px auto;
+  padding: 28px;
+  width: min(880px, 94vw);
+  max-height: calc(100vh - 64px);
+  overflow: auto;
+  background: #0d202ff5;
+  border: 1px solid #597c92;
+  border-radius: 14px;
+  box-shadow: 0 20px 80px #000a;
+  z-index: 5;
+}
+h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  margin: 8px 0;
+}
+p {
+  line-height: 1.5;
+}
+.eyebrow {
+  color: #98daf4;
+  letter-spacing: 0.14em;
+  font-size: 12px;
+}
+.muted {
+  color: #b5cbd8;
+  font-size: 13px;
+}
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 12px 0;
+  flex: 1;
+  min-width: 130px;
+}
+.actions,
+.settings,
+.room-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.actions label {
+  margin: 0;
+}
+.room-line strong {
+  font-size: 24px;
+  letter-spacing: 0.15em;
+}
+#connection {
+  border-left: 3px solid #7ac8e8;
+  padding: 8px 12px;
+  background: #173246;
+}
+#connection.error {
+  border-color: #ff9b8e;
+  color: #ffb9ad;
+}
+#players {
+  padding: 0;
+  list-style: none;
+}
+#players li {
+  padding: 12px;
+  background: #172f40;
+  margin: 8px 0;
+  border-radius: 6px;
+}
+#back-ship {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+#online-help {
+  margin-top: 22px;
+  color: #c5dce8;
+}
+summary {
+  cursor: pointer;
+}
+#perk-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+#perk-list button {
+  text-align: left;
+  min-height: 110px;
+}
+#perk-list small {
+  display: block;
+  margin-top: 8px;
+  font-weight: 400;
+}
+#online-hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#match-heading {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  width: min(480px, 65vw);
+  padding: 13px 18px;
+  background: #0b2035dc;
+  border-left: 3px solid #86ddff;
+}
+#match-heading strong {
+  display: block;
+  font-size: 20px;
+}
+#network-status {
+  font-size: 12px;
+  color: #a8cddd;
+}
+#match-heading p {
+  font-size: 14px;
+  margin: 5px 0 0;
+}
+#local-vitals,
+#partner-vitals {
+  position: absolute;
+  bottom: 24px;
+  left: 24px;
+  width: 290px;
+  background: #0b2035e8;
+  padding: 15px;
+  border: 1px solid #486f88;
+  border-radius: 8px;
+}
+#partner-vitals {
+  left: 328px;
+  width: 225px;
+  font-size: 13px;
+}
+meter {
+  display: block;
+  width: 100%;
+  height: 14px;
+  accent-color: #89d9b4;
+}
+#local-vitals span {
+  display: block;
+  font-size: 13px;
+  margin-top: 5px;
+}
+#local-vitals p {
+  font-size: 13px;
+  margin: 8px 0 0;
+}
+#partner-status {
+  display: block;
+  margin-top: 8px;
+}
+#crosshair {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 25px;
+  text-shadow: 0 0 3px black;
+}
+#pause-online {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+  pointer-events: auto;
+}
+#revive-info {
+  position: absolute;
+  left: 50%;
+  top: 134px;
+  transform: translateX(-50%);
+  padding: 14px;
+  background: #102d40ee;
+  border: 1px solid #81d8ee;
+  width: 360px;
+  text-align: center;
+}
+progress {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+  accent-color: #81dfcf;
+}
+#combat-toast {
+  position: absolute;
+  left: 50%;
+  top: 140px;
+  bottom: auto;
+  transform: translateX(-50%);
+  background: #0c2235dc;
+  padding: 10px 18px;
+  border-radius: 6px;
+  text-align: center;
+}
+#combat-toast:empty {
+  display: none;
+}
+.unit-tag {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  font-size: 12px;
+  text-align: center;
+  background: #092033dc;
+  padding: 4px 8px;
+  border-radius: 4px;
+  max-width: 220px;
+  white-space: nowrap;
+}
+.unit-tag.enemy {
+  color: #ffc1b7;
+}
+.unit-tag.ally {
+  color: #9dedf1;
+}
+.unit-tag meter {
+  height: 7px;
+}
+.unit-tag.down {
+  border: 2px solid #ffc86d;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 750px) {
+  #online-panel {
+    padding: 18px;
+    margin: 12px auto;
+    max-height: calc(100vh - 24px);
+  }
+  #partner-vitals {
+    left: auto;
+    right: 12px;
+    width: 180px;
+    bottom: 16px;
+  }
+  #local-vitals {
+    left: 12px;
+    bottom: 16px;
+    width: 235px;
+  }
+  #perk-list {
+    grid-template-columns: 1fr;
+  }
+  #match-heading {
+    max-width: 65vw;
+  }
+  #combat-toast {
+    bottom: auto;
+  }
+}
+.voice-settings {
+  position: static !important;
+  width: 100% !important;
+  margin: 12px 0 !important;
+}
+.voice-subtitle {
+  z-index: 4 !important;
+  bottom: 185px !important;
+}
+#online-panel:not([hidden]) ~ #online-hud {
+  pointer-events: none;
+}
+
+#revive-info:not([hidden]) + #combat-toast {
+  top: 220px;
+}
+#combat-toast {
+  left: auto;
+  right: 18px;
+  top: 110px;
+  transform: none;
+  text-align: left;
+  max-width: 270px;
+  border-left: 2px solid #e9c37d;
+  font-size: 14px;
+}
+#online-panel {
+  border-radius: 7px;
+  border-color: #6b8ca260;
+  background: #101f2df5;
+}
+
+#capital-vitals {
+  position: absolute;
+  top: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 40vw);
+  background: #071324dc;
+  padding: 10px;
+  border: 1px solid #56829c;
+  border-radius: 8px;
+  font-size: 12px;
+}
+#capital-vitals label {
+  display: block;
+  margin: 5px;
+}
+#capital-vitals meter {
+  display: block;
+  width: 100%;
+  height: 14px;
+}
+
+.flight-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 11px;
+  font-weight: bold;
+  white-space: nowrap;
+  text-shadow:
+    0 1px 4px #000,
+    0 0 6px #000;
+  pointer-events: none;
+}

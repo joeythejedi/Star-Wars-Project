@@ -4,7 +4,7 @@ Play at **https://star-wars-project-g1qf.onrender.com/**. After deploying this u
 
 1. Enter your name, then choose **Create private room**.
 2. Use **Copy invite link** and send it to your friend. The link includes the server address and room code, never your reconnect token.
-3. Choose Co-op Arena or 1v1, a map and (for Arena) difficulty. Both players choose **Ready**; the creator chooses **Start match**.
+3. Choose Co-op Arena, a ground 1v1 or Starfighter capital duel, a map and (for Arena) difficulty. Both players choose **Ready**; the creator chooses **Start match**.
 4. After a duel/run, both players can vote for a rematch. The host can return the room to the lobby to change heroes, map or mode.
 
 ## Controls
@@ -15,11 +15,13 @@ WASD moves; click the arena to capture your mouse, then move the mouse to aim. L
 
 **Duels:** first to two round wins. Equal starting health and full supplies each round. Power damage/control has dedicated online limits. There are no wave upgrades or revives in 1v1. A simultaneous defeat gives neither player a round win.
 
-## First online roster
+## Current online roster
 
-Anakin (pull), Obi-Wan (Soresu), Ahsoka (evade/strike), Maul (saber throw), Vader (choke), Plo Koon (yellow Force Judgment), Rex (grenade), Crosshair (three-target ricochet), Barriss (living-ally triage), Bossk (dioxis trap and slow delayed regeneration), Cody (rocket) and Echo (five-second Bad Batch supporting fire). These are explicit online adaptations. Other single-player heroes and full offline modes are retained.
+All 55 current playable heroes and all 13 Arena stadiums are selectable. Hero art, guard eligibility, directional flips, float jumps, signatures, costs and cooldowns read the shared character modules. Damage/starting health have online balance values. Powers are server-controlled adaptations to multiplayer targets.
 
-Eight existing Arena stadiums are selectable. Online matches never modify either laptop's story, fleet, upgrades or simulator records. There is no shared campaign or persistent online ranking.
+**Starfighter:** choose one of eight current craft after both players join. Mouse steers; W boosts, S slows, click fires cannons, R launches a torpedo after keeping a target in sights for a lock, E uses the craft's personal ability. Destroy your opponent's capital ship first. A destroyed fighter respawns after ten simulation seconds; the capital keeps its damage. Shared pause/reconnect freezes respawn clocks. Simultaneous capital destruction draws. Both players vote for a rematch.
+
+Online matches never modify either laptop's story, fleet, upgrades or simulator records. There is no shared campaign or persistent online ranking.
 
 ## Pauses, disconnects and latency
 
@@ -31,7 +33,7 @@ The HUD shows round-trip ping. Wired/Wi-Fi quality and server region matter: hig
 
 The repository's existing `render.yaml` selects a **free** Node web service. No new paid service, database, TURN relay or AI API is needed. `npm ci --omit=dev` installs the single WebSocket dependency; `npm start` serves both the game and `/online-socket`. Render supplies HTTPS/WSS on the usual public game address. Each laptop connects out over HTTPS, so you do not need router port forwarding.
 
-For the existing Render service, deploy the latest `main` commit (automatically if auto-deploy is enabled, otherwise **Manual Deploy → Deploy latest commit** in Render). Keep its instance type **Free**, start command `npm start`, build command `npm ci --omit=dev`, and health path `/api/health`. Don't add disks, databases or paid instances. Visit `/api/health`: a deployed online server reports `"online":{"protocol":1,"enabled":true,...}`. An older server that reports only `{"ok":true}` still needs this update deployed.
+For the existing Render service, deploy the latest `main` commit (automatically if auto-deploy is enabled, otherwise **Manual Deploy → Deploy latest commit** in Render). Keep its instance type **Free**, start command `npm start`, build command `npm ci --omit=dev`, and health path `/api/health`. Don't add disks, databases or paid instances. Visit `/api/health`: a deployed online server reports `"online":{"protocol":2,"enabled":true,...}`. An older server that reports only `{"ok":true}` still needs this update deployed.
 
 Free Render allowances/availability are set by Render and may change. Free instances can sleep when unused, take a minute to wake and stop when an allowance is exhausted. This code does not buy upgrades or guarantee unlimited free uptime. One running instance is supported; do not enable multiple replicas. Default limits are 16 temporary rooms / 64 sockets, two players per room, 20 Hz simulation and 10 Hz snapshots. For you and one friend this should be a small workload, but the provider's account limits still apply.
 
@@ -42,4 +44,4 @@ For local development use `npm ci`, `PORT=3100 npm start`, then two browser tabs
 
 ## Room setup update
 
-The game selects its server automatically; no editable server field is shown. Create or join a room first. Hero selection and host mode/map/difficulty controls appear only when both players are connected, then both players choose Ready. Invite links carry routing information automatically when needed. Obi-Wan uses timed Soresu rather than Force Push. The original eight authoritative online map layouts remain compatible; the five new single-player coliseums are separate Arena content.
+The game selects its server automatically; no editable server field is shown. Create or join a room first. Hero selection and host mode/map/difficulty controls appear only when both players are connected, then both players choose Ready. Invite links carry routing information automatically when needed. Obi-Wan uses timed Soresu rather than Force Push. The original eight authoritative online map layouts remain compatible; the five newer coliseums are now also selectable online. See [the source guide](project-structure.md) for shared hero and flight ownership.

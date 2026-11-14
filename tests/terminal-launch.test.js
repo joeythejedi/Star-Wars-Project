@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bossBattleURL } from '../boss-battle-rules.js';
-import { spaceURL } from '../space-records.js';
-import { frontlineURL } from '../frontline-records.js';
-import { arenaResumeURL } from '../arena-suspend.js';
+import { bossBattleURL } from '../src/modes/boss-battle/boss-battle-rules.js';
+import { spaceURL } from '../src/modes/starfighter/space-records.js';
+import { frontlineURL } from '../src/modes/frontline/frontline-records.js';
+import { arenaResumeURL } from '../src/modes/arena/arena-suspend.js';
 const params = (url) => new URL(url, 'http://localhost').searchParams;
 test('confirmed simulator launch URLs opt into direct play without changing selected settings', () => {
   const config = {

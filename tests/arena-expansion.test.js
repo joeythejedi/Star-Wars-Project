@@ -6,11 +6,11 @@ import {
   arenaContains,
   clampArenaPosition,
   arenaWorlds,
-} from '../arena-content.js';
-import { createSurvivalArenaLayout } from '../survival-arena-layouts.js';
-import { variantAttack } from '../frontlines-variants.js';
-import { canReflectProjectile, withinSaberGuard } from '../hero-guard.js';
-import { THREE } from '../frontlines-primitives.js';
+} from '../src/modes/arena/arena-content.js';
+import { createSurvivalArenaLayout } from '../src/modes/arena/survival-arena-layouts.js';
+import { variantAttack } from '../src/combat/frontlines-variants.js';
+import { canReflectProjectile, withinSaberGuard } from '../src/characters/hero-guard.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 
 test('thirteen bounded arenas vary in size, retain legacy IDs and have supported safe arrivals', () => {
   assert.equal(arenaMaps.length, 13);
@@ -75,8 +75,8 @@ test('saber guard uses a wide horizontal cone regardless of muzzle elevation', (
 });
 
 test('first rival and first giant waves are solo introductions, including optional encounter rules', async () => {
-  const { arenaWave } = await import('../survival-arena-rules.js');
-  const { modifyArenaWave, soloArenaIntroduction } = await import('../arena-modifiers.js');
+  const { arenaWave } = await import('../src/modes/arena/survival-arena-rules.js');
+  const { modifyArenaWave, soloArenaIntroduction } = await import('../src/modes/arena/arena-modifiers.js');
   const roster = {
     troops: ['droid', 'heavy'],
     heroes: ['maul', 'rex'],

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { createBattleObjectives } from '../battle-objectives.js';
-import { arenaOffers } from '../survival-arena-rules.js';
-import { createVoiceDirector } from '../voice-director.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createBattleObjectives } from '../src/ui/battle-objectives.js';
+import { arenaOffers } from '../src/modes/arena/survival-arena-rules.js';
+import { createVoiceDirector } from '../src/audio/voice-director.js';
 test('generic post-objective authorizations disappear while authored uploads remain playable', () => {
   const relays = Array.from({ length: 3 }, () => ({
     active: false,

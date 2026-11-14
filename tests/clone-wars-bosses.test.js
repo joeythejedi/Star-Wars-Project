@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { cloneWarsCharacters } from '../clone-wars-roster.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { cloneWarsCharacters } from '../src/characters/clone-wars-roster.js';
 import {
   storyBosses,
   bossTactics,
   prepareBoss,
   bossAttack,
   stepBoss,
-} from '../frontlines-bosses.js';
+} from '../src/combat/frontlines-bosses.js';
 
 test('all archive finales retain warned attacks, recovery and a second phase, including local commander aliases', () => {
   for (const c of cloneWarsCharacters) {

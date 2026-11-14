@@ -7,7 +7,7 @@ import {
   readArenaSuspension,
   takeArenaSuspension,
   arenaResumeURL,
-} from '../arena-suspend.js';
+} from '../src/modes/arena/arena-suspend.js';
 const run = () => ({
   version: 1,
   id: 'run-one',

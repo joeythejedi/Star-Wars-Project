@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { commandoVitals } from '../commando-vitals.js';
-import { createKaiju, beginKaiju, stepKaiju } from '../kaiju-simulation.js';
+import { commandoVitals } from '../src/combat/commando-vitals.js';
+import { createKaiju, beginKaiju, stepKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
 
 test('Delta checkpoints preserve wounded/downed troops, clamp build health and reject malformed helpers', () => {
   const snapshot = [

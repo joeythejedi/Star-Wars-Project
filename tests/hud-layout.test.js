@@ -5,7 +5,7 @@ import {
   placeWorldLabel,
   objectiveBearing,
   subtitleLane,
-} from '../hud-layout.js';
+} from '../src/ui/hud-layout.js';
 test('world labels avoid instructions, warnings and one another at laptop sizes', () => {
   for (const [width, height] of [
     [1280, 720],

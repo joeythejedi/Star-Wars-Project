@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const previousLocation = globalThis.location;
 globalThis.location = { search: '' };
-const { createTacticalMap } = await import('../frontlines-map.js');
+const { createTacticalMap } = await import('../src/ui/frontlines-map.js');
 if (previousLocation === undefined) delete globalThis.location;
 else globalThis.location = previousLocation;
 

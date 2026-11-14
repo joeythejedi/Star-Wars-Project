@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {THREE} from '../frontlines-primitives.js';
-import {createEngineeringProbe} from '../engineering-probe.js';
-import {createEngineeringYard} from '../engineering-yard.js';
-import {createEngineeringProbeVisuals} from '../engineering-probe-visuals.js';
-import {abilityTargetInReach,castKaijuHero,updateKaijuHero} from '../kaiju-hero-abilities.js';
+import {THREE} from '../src/world/frontlines-primitives.js';
+import {createEngineeringProbe} from '../src/combat/engineering-probe.js';
+import {createEngineeringYard} from '../src/story/engineering-yard.js';
+import {createEngineeringProbeVisuals} from '../src/characters/engineering-probe-visuals.js';
+import {abilityTargetInReach,castKaijuHero,updateKaijuHero} from '../src/modes/kaiju/kaiju-hero-abilities.js';
 test('probe fires four bounded, cover-aware single-target pulses, suspends with F and never heals',()=>{
  const actor={root:new THREE.Group()},enemy={root:new THREE.Group(),hp:100,kind:'droid'};enemy.root.position.z=-4;
  let clear=true,shots=0;const controller=createEngineeringProbe({actor:()=>actor,enemies:()=>[enemy],yaw:()=>0,clear:()=>clear,damage:(e,n)=>e.hp-=n,probeShot:()=>shots++,notice(){}});
@@ -37,7 +37,7 @@ test('Kaiju probe rechecks current direction and cover, chooses only one target 
 });
 
 test('Tech rival warns before deploying the same bounded probe and later pulses respect fresh cover',async()=>{
- const {prepareDuel,stepDuel}=await import('../boss-battle-ai.js');
+ const {prepareDuel,stepDuel}=await import('../src/modes/boss-battle/boss-battle-ai.js');
  const enemy=prepareDuel({root:new THREE.Group(),dead:false},'tech'),player=new THREE.Vector3(0,0,-4);let cover=false,harm=0,warnings=0;
  Object.assign(enemy,{signatureClock:0,cooldown:100,medkits:0,supportClock:100});
  const api={player,direction:new THREE.Vector3(0,0,-1),vector:(...p)=>new THREE.Vector3(...p),lineOfSight:()=>!cover,notice(){},pulse(){},warning:()=>warnings++,harm:n=>harm+=n,fire(){},displacePlayer(){},move(){}};

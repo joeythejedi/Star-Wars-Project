@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { squadRescueEntries } from '../squad-rescue-hud.js';
+import { squadRescueEntries } from '../src/ui/squad-rescue-hud.js';
 
 const casualty = (name, bleedout, x, extra = {}) => ({
   name,

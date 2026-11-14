@@ -10,5 +10,5 @@ for ident,source in sources.items():
  path=Path(source);dest=OUT/(ident+'.webp');image=Image.open(path).convert('RGB');image.save(dest,'WEBP',quality=88,method=6)
  manifest.append({'hero':ident,'file':str(dest.relative_to(ROOT)),'source':'Original AI-assisted fan-art portrait for this project; tools/portrait-briefs.json','original':path.name,'sha256':hashlib.sha256(dest.read_bytes()).hexdigest(),'width':image.width,'height':image.height})
 (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
-(ROOT/'portrait-collection.js').write_text('// Reviewed cohesive portrait collection; archived source artwork remains available.\nexport const paintedPortraits = new Set('+json.dumps(sorted(sources))+');\n')
+(ROOT/'src/ui/portrait-collection.js').write_text('// Reviewed cohesive portrait collection; archived source artwork remains available.\nexport const paintedPortraits = new Set('+json.dumps(sorted(sources))+');\n')
 print('Exported',len(manifest),'portraits')

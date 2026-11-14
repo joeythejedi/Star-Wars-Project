@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expandedKaijus, expansionInteractionReady } from '../kaiju-expansion.js';
+import { expandedKaijus, expansionInteractionReady } from '../src/modes/kaiju/kaiju-expansion.js';
 import {
   createKaiju,
   beginKaiju,
@@ -8,8 +8,8 @@ import {
   hitKaijuTarget,
   targetReady,
   currentPhase,
-} from '../kaiju-simulation.js';
-import { kaijuRecordKey, recordKaijuClear, readKaijuRecords } from '../kaiju-records.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
+import { kaijuRecordKey, recordKaijuClear, readKaijuRecords } from '../src/modes/kaiju/kaiju-records.js';
 const advance = (s, seconds, input = {}) => {
   for (let i = 0; i < Math.ceil(seconds / 0.05); i++) stepKaiju(s, input, 0.05);
 };
@@ -145,8 +145,8 @@ test('expanded creature records append without changing legacy wins or story sav
 });
 
 test('the Rathtar rolls around its centre of mass without vanishing below the cargo deck', async () => {
-  const { THREE } = await import('../frontlines-primitives.js');
-  const { buildKaiju, animateKaiju } = await import('../kaiju-models.js');
+  const { THREE } = await import('../src/world/frontlines-primitives.js');
+  const { buildKaiju, animateKaiju } = await import('../src/modes/kaiju/kaiju-models.js');
   const s = live('rathtar'),
     rig = buildKaiju(s.beast, new THREE.Scene());
   for (let i = 0; i <= 20; i++) {

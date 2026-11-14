@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function browser() {
     if (p.method === 'Fetch.requestPaused') {
       const req = p.params,
         name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
           .replace(
@@ -213,7 +214,7 @@ try {
   });
   await page.load(base + '/hub.html');
   const assignments = await page.evaluate(
-    `import('./story-field-content.js').then(m=>m.storyFieldAssignments)`
+    `import('./src/story/story-field-content.js').then(m=>m.storyFieldAssignments)`
   );
   const ticks = async (n) =>
     page.evaluate(
@@ -234,7 +235,7 @@ try {
   )) {
     await page.load(base + '/hub.html');
     const url = await page.evaluate(
-      `(async()=>{const f=await import('./fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},'story','story');f.saveFleet(s);return url})()`
+      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},'story','story');f.saveFleet(s);return url})()`
     );
     await page.load(base + '/' + url);
     await until(
@@ -257,13 +258,15 @@ try {
       for (const i of [2, 0, 1]) {
         await clear();
         const nodes = await page.evaluate(
-          `import('./frontlines-layout.js').then(m=>m.layout.nodes)`
+          `import('./src/ui/frontlines-layout.js').then(m=>m.layout.nodes)`
         );
         await move({ x: nodes[i][0], z: nodes[i][1] });
         await ticks(160);
       }
     } else if (a.kind === 'flag') {
-      const layout = await page.evaluate(`import('./frontlines-layout.js').then(m=>m.layout)`);
+      const layout = await page.evaluate(
+        `import('./src/ui/frontlines-layout.js').then(m=>m.layout)`
+      );
       for (let i = 0; i < a.flags; i++) {
         await clear();
         const node = layout.nodes[a.flags === 1 ? 2 : i];
@@ -322,12 +325,14 @@ try {
       }
     }
     assert(await page.evaluate(`terminalReview.fieldStory.complete`), a.id + ' incomplete');
-    const exit = await page.evaluate(`import('./frontlines-layout.js').then(m=>m.layout.exit)`);
+    const exit = await page.evaluate(
+      `import('./src/ui/frontlines-layout.js').then(m=>m.layout.exit)`
+    );
     await move({ x: exit[0], z: exit[1] });
     await ticks(2);
     assert.equal(await page.evaluate(`terminalReview.state`), 'ended');
     assert.equal(
-      await page.evaluate(`import('./fleet-state.js').then(m=>m.loadFleet().last.won)`),
+      await page.evaluate(`import('./src/story/fleet-state.js').then(m=>m.loadFleet().last.won)`),
       true
     );
     console.log(a.id + ' native objectives and fleet settlement passed');
@@ -335,7 +340,7 @@ try {
   if (!process.env.STORY_FIELD_REVIEW_PART || process.env.STORY_FIELD_REVIEW_PART === 'frontline') {
     await page.load(base + '/hub.html');
     const url = await page.evaluate(
-      `(async()=>{const f=await import('./fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,'light');s.story.step=f.storyFor(s).findIndex(e=>e.chapter==='field-theed-relief-front');const url=f.launchFleetMission(s,'field-theed-relief-front','master','story');f.saveFleet(s);return url})()`
+      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,'light');s.story.step=f.storyFor(s).findIndex(e=>e.chapter==='field-theed-relief-front');const url=f.launchFleetMission(s,'field-theed-relief-front','master','story');f.saveFleet(s);return url})()`
     );
     await page.load(base + '/' + url);
     await until(
@@ -384,7 +389,7 @@ try {
     assert.equal(await page.evaluate(`terminalReview.state`), 'ended');
     assert(
       await page.evaluate(
-        `import('./fleet-state.js').then(f=>{const s=f.loadFleet();return s.last.chapter==='field-theed-relief-front'&&s.last.won&&s.last.mode==='story'&&!s.pending;})`
+        `import('./src/story/fleet-state.js').then(f=>{const s=f.loadFleet();return s.last.chapter==='field-theed-relief-front'&&s.last.won&&s.last.mode==='story'&&!s.pending;})`
       )
     );
     console.log('Native carrier contact/escape and complete Frontline story settlement passed');

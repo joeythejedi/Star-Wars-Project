@@ -1,8 +1,9 @@
+import {onlineProtocol} from '../src/modes/online/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
 import { createGameServer } from '../server.js';
-import { hurtOnline } from '../online-simulation.js';
+import { hurtOnline } from '../src/modes/online/online-simulation.js';
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 async function fixture(t, options = {}) {
   const server = createGameServer(options);
@@ -43,7 +44,7 @@ async function fixture(t, options = {}) {
     },
   };
 }
-const hello = (type, extra = {}) => ({ type, protocol: 1, name: 'Tester', hero: 'rex', ...extra });
+const hello = (type, extra = {}) => ({ type, protocol: onlineProtocol, name: 'Tester', hero: 'rex', ...extra });
 test('real room sockets restrict seats and host commands, hide tokens, ready both players and preserve simulation on reconnect', async (t) => {
   const f = await fixture(t),
     a = await f.client();
@@ -190,7 +191,7 @@ test('both players must vote before a rematch; pause clears action buffers and l
   assert.equal(room.matchId, 2);
   assert(room.sim.players.every((p) => p.score === 0));
   const response = await fetch(f.origin + '/api/health');
-  assert.equal((await response.json()).online.protocol, 1);
+  assert.equal((await response.json()).online.protocol, onlineProtocol);
   assert.equal((await fetch(f.origin + '/node_modules/ws/package.json')).status, 404);
   assert.equal((await fetch(f.origin + '/online.html')).status, 200);
 });

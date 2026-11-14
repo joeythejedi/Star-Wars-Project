@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasGuardSaber, canSaberGuard } from '../hero-guard.js';
-import { buildHero } from '../frontlines-models.js';
-import { THREE } from '../frontlines-primitives.js';
-import { heroes } from '../frontlines-heroes.js';
+import { hasGuardSaber, canSaberGuard } from '../src/characters/hero-guard.js';
+import { buildHero } from '../src/characters/frontlines-models.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { heroes } from '../src/characters/hero-catalog.js';
 globalThis.location = { search: '', href: 'http://localhost:3000/hub.html' };
-const { shipReturnURL, applyShipReturn } = await import('../ship-return.js');
-const { loadFleet, saveFleet, sideFor } = await import('../fleet-state.js');
-import { createKaiju, beginKaiju, stepKaiju } from '../kaiju-simulation.js';
+const { shipReturnURL, applyShipReturn } = await import('../src/ui/ship-return.js');
+const { loadFleet, saveFleet, sideFor } = await import('../src/story/fleet-state.js');
+import { createKaiju, beginKaiju, stepKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
 const paint = new Proxy(
   {
     createRadialGradient: () => ({ addColorStop() {} }),
@@ -117,7 +117,7 @@ test('ship returns select the actual hero across modes, persist across reloads a
 });
 
 test('Kaiju Soresu preserves the personal six-second defence and F action lock', async () => {
-  const { kaijuHeroMitigation } = await import('../kaiju-hero-abilities.js');
+  const { kaijuHeroMitigation } = await import('../src/modes/kaiju/kaiju-hero-abilities.js');
   const s = createKaiju({
     beast: 'gorog',
     saber: 'obiwan',

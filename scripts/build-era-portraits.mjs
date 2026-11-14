@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function browser() {
     if (p.method === 'Fetch.requestPaused') {
       const req = p.params,
         name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
           .replace(
@@ -205,7 +206,7 @@ try {
   });
   await page.load(base + '/online.html');
   const data = await page.evaluate(
-    `(async()=>{const {THREE}=await import('./frontlines-primitives.js');const {createActor}=await import('./geonosis-actors.js');const scene=new THREE.Scene();const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,800);renderer.setClearColor('#102735');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene.add(new THREE.HemisphereLight('#d7edff','#675345',2.2));const key=new THREE.DirectionalLight('#ffe0b1',3.5);key.position.set(-3,5,-5);scene.add(key);const rim=new THREE.DirectionalLight('#73b7df',2);rim.position.set(3,3,2);scene.add(rim);const a=createActor('quigon',scene,{authored:false});scene.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(30,640/800,.1,30);camera.position.set(-.7,2.35,-3.25);camera.lookAt(0,2.12,0);renderer.render(scene,camera);const result=renderer.domElement.toDataURL('image/webp',.91);renderer.dispose();return result;})()`
+    `(async()=>{const {THREE}=await import('./src/world/frontlines-primitives.js');const {createActor}=await import('./src/characters/geonosis-actors.js');const scene=new THREE.Scene();const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,800);renderer.setClearColor('#102735');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene.add(new THREE.HemisphereLight('#d7edff','#675345',2.2));const key=new THREE.DirectionalLight('#ffe0b1',3.5);key.position.set(-3,5,-5);scene.add(key);const rim=new THREE.DirectionalLight('#73b7df',2);rim.position.set(3,3,2);scene.add(rim);const a=createActor('quigon',scene,{authored:false});scene.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(30,640/800,.1,30);camera.position.set(-.7,2.35,-3.25);camera.lookAt(0,2.12,0);renderer.render(scene,camera);const result=renderer.domElement.toDataURL('image/webp',.91);renderer.dispose();return result;})()`
   );
   writeFileSync(
     'assets/portraits/repainted/quigon.webp',

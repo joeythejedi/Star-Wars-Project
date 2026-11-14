@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readinessCue, attackCue } from '../visual-cues.js';
+import { readinessCue, attackCue } from '../src/ui/visual-cues.js';
 test('objective and attack cues differ by shape, words and line style rather than colour alone', () => {
   assert.notEqual(readinessCue(true).shape, readinessCue(false).shape);
   assert.equal(readinessCue(false).label, 'LOCKED');

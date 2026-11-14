@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarizeSquad } from '../battle-debrief-summary.js';
+import { summarizeSquad } from '../src/ui/battle-debrief-summary.js';
 
 test('squad report distinguishes ready, down and lost without mutating the roster', () => {
   const squad = [

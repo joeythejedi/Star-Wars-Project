@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { createServer } from 'node:net';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -73,10 +74,10 @@ try {
       });
     if (packet.method === 'Fetch.requestPaused') {
       const request = packet.params;
-      const name = new URL(request.request.url).pathname.endsWith('/kaiju.js')
+      const name = new URL(request.request.url).pathname.endsWith('/src/modes/kaiju/kaiju.js')
         ? 'kaiju.js'
         : 'geonosis.js';
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
           .replace(

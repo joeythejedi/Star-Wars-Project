@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { partitionStaticRaycast } from '../static-raycast.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { partitionStaticRaycast } from '../src/world/static-raycast.js';
 
 test('partitioned floor rays preserve hit points, faces, UVs, object identity and near/far clipping', () => {
   const geometry = new THREE.PlaneGeometry(260, 260, 45, 45);

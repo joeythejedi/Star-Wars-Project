@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cloneWarsCharacters, cloneWarsProfiles, cloneWarsArcs } from '../clone-wars-roster.js';
-import { heroes, chapters } from '../campaign.js';
+import { cloneWarsCharacters, cloneWarsProfiles, cloneWarsArcs } from '../src/characters/clone-wars-roster.js';
+import { heroes, chapters } from '../src/story/campaign.js';
 globalThis.location = { search: '' };
-const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../fleet-state.js');
+const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../src/story/fleet-state.js');
 
 test('forty-four story characters preserve both routes and append specialist perspectives and distinct fleet theatres', () => {
   assert.equal(heroes.length, 55);
@@ -76,7 +76,7 @@ test('completed old version-three fleet routes continue into appended archives w
 
 test('every new four-part chronicle settles in order, round-trips saves, rejects duplicate rewards and keeps progress after defeat', async () => {
   const { cleanProgress, canEnter, recordVictory, recordDefeat, storyConsequences } = await import(
-    '../campaign.js'
+    '../src/story/campaign.js'
   );
   for (const difficulty of ['story', 'master'])
     for (const c of cloneWarsCharacters) {

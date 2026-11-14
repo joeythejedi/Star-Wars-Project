@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { ambientResident, backgroundPoint } from '../ambient-populations.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { ambientResident, backgroundPoint } from '../src/world/ambient-populations.js';
 globalThis.location = { search: '' };
-const { createAmbientLife, buildBystander } = await import('../frontlines-life.js');
-const { planets } = await import('../frontlines-content.js');
-const { createLayout } = await import('../frontlines-layout.js');
+const { createAmbientLife, buildBystander } = await import('../src/world/frontlines-life.js');
+const { planets } = await import('../src/world/frontlines-content.js');
+const { createLayout } = await import('../src/ui/frontlines-layout.js');
 test('local populations use appropriate species, preserve mixed cities and have distinct finite silhouettes', () => {
   for (let i = 0; i < 6; i++) {
     assert.equal(ambientResident('kamino', i)[1], 'kaminoan');

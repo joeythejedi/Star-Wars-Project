@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanProgress, heroChapters, recordVictory } from '../campaign.js';
-import { stepDeployment } from '../strategy.js';
+import { cleanProgress, heroChapters, recordVictory } from '../src/story/campaign.js';
+import { stepDeployment } from '../src/story/strategy.js';
 
 test('missing or invalid outcome telemetry cannot write NaN/null into saved combat timelines', () => {
   const first = heroChapters('anakin')[0];

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resultScore, spaceScoreMood, onlineScoreMood } from '../score-state.js';
-import { soundtrackFiles } from '../game-soundscape.js';
-import { heroLoadout } from '../hero-loadout.js';
-import { createStillnessTracker } from '../player-unstuck.js';
+import { resultScore, spaceScoreMood, onlineScoreMood } from '../src/audio/score-state.js';
+import { soundtrackFiles } from '../src/audio/game-soundscape.js';
+import { heroLoadout } from '../src/characters/hero-loadout.js';
+import { createStillnessTracker } from '../src/input/player-unstuck.js';
 test('flight requests its own flying and capital scores and results outrank stages', () => {
   for (const stage of [0, 1, 2]) {
     assert(soundtrackFiles[spaceScoreMood('playing', stage)]);
@@ -40,7 +40,7 @@ test('idle waiting and jumping do not suggest a reset; repeated blocked travel d
 
 test('score rotations avoid repeats and preserve a safe cursor across page changes without game saves', async () => {
   const { createScoreLibrary, nearMusicalBoundary, scorePools } = await import(
-    '../score-library.js'
+    '../src/audio/score-library.js'
   );
   const data = new Map(),
     storage = { getItem: (k) => data.get(k), setItem: (k, v) => data.set(k, v) };

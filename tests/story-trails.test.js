@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { storyTrails, storyTrailChapters, storyTrailContract } from '../story-trails.js';
-import { chapters, cleanProgress, canEnter, recordVictory, getMission } from '../campaign.js';
-import { createStoryTrailMission } from '../story-trail-mission.js';
-import { triageTarget, applyAllyTriage } from '../field-triage.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { storyTrails, storyTrailChapters, storyTrailContract } from '../src/story/story-trails.js';
+import { chapters, cleanProgress, canEnter, recordVictory, getMission } from '../src/story/campaign.js';
+import { createStoryTrailMission } from '../src/story/story-trail-mission.js';
+import { triageTarget, applyAllyTriage } from '../src/combat/field-triage.js';
 globalThis.location = { search: '', href: 'http://localhost:3000/hub.html' };
 const { loadFleet, saveFleet, fleetStories, launchFleetMission, settleFleetMission } = await import(
-  '../fleet-state.js'
+  '../src/story/fleet-state.js'
 );
 const paint = new Proxy(
   {

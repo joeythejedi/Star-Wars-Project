@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readArenaSetup, arenaSetupURL, arenaSetupKey } from '../arena-setup.js';
+import { readArenaSetup, arenaSetupURL, arenaSetupKey } from '../src/modes/arena/arena-setup.js';
 test('Arena setup restores validated slot-local choices and resolved results links retain the matchup', () => {
   const storage = {
     getItem: (k) =>

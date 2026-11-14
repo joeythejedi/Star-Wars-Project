@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { cloneWarsCharacters, cloneWarsLayouts } from '../clone-wars-roster.js';
-import { buildCloneWarsWorld } from '../clone-wars-worlds.js';
-import { overlapsBody } from '../frontlines-collision.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { cloneWarsCharacters, cloneWarsLayouts } from '../src/characters/clone-wars-roster.js';
+import { buildCloneWarsWorld } from '../src/world/clone-wars-worlds.js';
+import { overlapsBody } from '../src/world/frontlines-collision.js';
 globalThis.location = { search: '' };
-const { createLayout } = await import('../frontlines-layout.js');
+const { createLayout } = await import('../src/ui/frontlines-layout.js');
 
 test('all twenty authored maps keep spawn, uplink, three objectives and extraction connected with actual scenery collision', () => {
   for (const c of cloneWarsCharacters)

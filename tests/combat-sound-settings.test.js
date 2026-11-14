@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readCombatSoundSettings, saveCombatSoundSettings } from '../combat-sound-settings.js';
+import { readCombatSoundSettings, saveCombatSoundSettings } from '../src/audio/combat-sound-settings.js';
 test('combat volume and enable persist without overwriting music or legacy settings', () => {
   let value = JSON.stringify({ music: 0.25, effects: 0.3 });
   const storage = { getItem: () => value, setItem: (k, v) => (value = v) };
@@ -69,7 +69,7 @@ test('Kaiju effects require a gesture, obey shared mute/volume and suspend on pa
     }
   };
   try {
-    const { createKaijuAudio } = await import('../kaiju-audio.js');
+    const { createKaijuAudio } = await import('../src/modes/kaiju/kaiju-audio.js');
     const a = createKaijuAudio();
     a.shot(false);
     assert.equal(oscillators, 0);

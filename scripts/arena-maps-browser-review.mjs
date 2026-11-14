@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function browser() {
     if (p.method === 'Fetch.requestPaused') {
       const req = p.params,
         name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
           .replace(
@@ -210,7 +211,7 @@ async function browser() {
 const server = createGameServer();
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = 'http://127.0.0.1:' + server.address().port;
-const { arenaMaps } = await import('../arena-content.js');
+const { arenaMaps } = await import('../src/modes/arena/arena-content.js');
 let page;
 try {
   mkdirSync('browser-review', { recursive: true });
@@ -256,7 +257,7 @@ try {
       await page.key('keyUp', 'KeyD', 'd', 68);
       assert(
         await page.evaluate(
-          `(async()=>{const {arenaContains}=await import('./arena-content.js');return arenaContains(${JSON.stringify(id)},terminalReview.actor.root.position.x,terminalReview.actor.root.position.z,.44)})()`
+          `(async()=>{const {arenaContains}=await import('./src/modes/arena/arena-content.js');return arenaContains(${JSON.stringify(id)},terminalReview.actor.root.position.x,terminalReview.actor.root.position.z,.44)})()`
         ),
         id + ' perimeter holds'
       );
@@ -318,7 +319,7 @@ try {
     'First Kaiju wave is a solo introduction'
   );
   const hit = await page.evaluate(
-    `(async()=>{const r=terminalReview,{THREE}=await import('./frontlines-primitives.js'),e=r.enemies.find(e=>e.arenaGiant&&!e.dead);let selected,volume=0;e.root.updateWorldMatrix(true,true);e.arenaGiant.rig.body.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),size=b.getSize(new THREE.Vector3()),v=size.x*size.y*size.z;if(v>volume){volume=v;selected=b.getCenter(new THREE.Vector3())}});const before=e.hp;r.fireBolt(selected.clone().add(new THREE.Vector3(18,0,0)),selected,true,26);for(let n=0;n<24;n++)r.tick();return e.hp<before})()`
+    `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),e=r.enemies.find(e=>e.arenaGiant&&!e.dead);let selected,volume=0;e.root.updateWorldMatrix(true,true);e.arenaGiant.rig.body.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),size=b.getSize(new THREE.Vector3()),v=size.x*size.y*size.z;if(v>volume){volume=v;selected=b.getCenter(new THREE.Vector3())}});const before=e.hp;r.fireBolt(selected.clone().add(new THREE.Vector3(18,0,0)),selected,true,26);for(let n=0;n<24;n++)r.tick();return e.hp<before})()`
   );
   assert(hit, 'An actual projectile damages the visible giant body');
   await page.evaluate(
@@ -364,7 +365,7 @@ try {
   });
   for (const angle of [-75, 0, 75]) {
     const result = await page.evaluate(
-      `(async()=>{const r=terminalReview,{THREE}=await import('./frontlines-primitives.js');const hp=r.hp,a=${angle}*Math.PI/180,p=r.actor.root.position;const origin=p.clone().add(new THREE.Vector3(Math.sin(a)*4,1.3,-Math.cos(a)*4));r.fireBolt(origin,p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick();return {before:hp,after:r.hp}})()`
+      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js');const hp=r.hp,a=${angle}*Math.PI/180,p=r.actor.root.position;const origin=p.clone().add(new THREE.Vector3(Math.sin(a)*4,1.3,-Math.cos(a)*4));r.fireBolt(origin,p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick();return {before:hp,after:r.hp}})()`
     );
     assert.equal(result.after, result.before, 'Aayla guards B1 shot at ' + angle + ' degrees');
   }
@@ -393,7 +394,7 @@ try {
   await page.key('keyUp', 'KeyE', 'e', 69);
   assert(await page.evaluate('terminalReview.ward>0'));
   const guarded = await page.evaluate(
-    `(async()=>{const r=terminalReview,{THREE}=await import('./frontlines-primitives.js'),hp=r.hp;for(const sign of [-1,1]){const p=r.actor.root.position;r.fireBolt(p.clone().add(new THREE.Vector3(0,1.3,sign*4)),p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick()}return r.hp===hp})()`
+    `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),hp=r.hp;for(const sign of [-1,1]){const p=r.actor.root.position;r.fireBolt(p.clone().add(new THREE.Vector3(0,1.3,sign*4)),p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick()}return r.hp===hp})()`
   );
   assert(guarded, 'Soresu protects front and rear without block input');
   await page.screenshot('arena-obiwan-soresu');
@@ -406,7 +407,7 @@ try {
   assert(await page.evaluate(`new URLSearchParams(location.search).get('shipHero')==='obiwan'`));
   assert.equal(
     await page.evaluate(
-      `(async()=>{const {loadFleet}=await import('./fleet-state.js');return loadFleet().hero})()`
+      `(async()=>{const {loadFleet}=await import('./src/story/fleet-state.js');return loadFleet().hero})()`
     ),
     'obiwan'
   );

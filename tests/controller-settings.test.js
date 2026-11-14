@@ -5,8 +5,8 @@ import {
   controllerAxis,
   controllerLook,
   readControllerSettings,
-} from '../controller-settings.js';
-import { readGamepad, controllerText } from '../gamepad-controls.js';
+} from '../src/input/controller-settings.js';
+import { readGamepad, controllerText } from '../src/input/gamepad-controls.js';
 test('controller drift and precise response stay finite, clamp malformed sticks and preserve full turn', () => {
   const settings = controllerSettings();
   for (const value of [undefined, NaN, Infinity, -Infinity, '1'])

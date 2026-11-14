@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { clothMaterial, tailoredHeroDetails } from '../character-surfaces.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { clothMaterial, tailoredHeroDetails } from '../src/characters/character-surfaces.js';
 test('woven surfaces retain colour and own deterministic disposable maps; tailored details keep joints separate', () => {
   const a = clothMaterial('#654321'),
     b = clothMaterial('#654321');

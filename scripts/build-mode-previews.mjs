@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function browser() {
     if (p.method === 'Fetch.requestPaused') {
       const req = p.params,
         name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
           .replace(
@@ -206,11 +207,11 @@ try {
   });
   await page.load(base + '/online.html');
   const items = await page.evaluate(
-    `(async()=>{const {kaijus}=await import('./kaiju-content.js');const {spaceCraft}=await import('./space-content.js');return [...kaijus.map(k=>({type:'kaiju',id:k.id})),...Object.keys(spaceCraft).map(id=>({type:'craft',id}))];})()`
+    `(async()=>{const {kaijus}=await import('./src/modes/kaiju/kaiju-content.js');const {spaceCraft}=await import('./src/modes/starfighter/space-content.js');return [...kaijus.map(k=>({type:'kaiju',id:k.id})),...Object.keys(spaceCraft).map(id=>({type:'craft',id}))];})()`
   );
   for (const item of items) {
     const data =
-      await page.evaluate(`(async()=>{const {THREE}=await import('./frontlines-primitives.js');const {buildKaiju}=await import('./kaiju-models.js');const {kaijuById}=await import('./kaiju-content.js');const {buildSpaceFighter}=await import('./space-world.js');
+      await page.evaluate(`(async()=>{const {THREE}=await import('./src/world/frontlines-primitives.js');const {buildKaiju}=await import('./src/modes/kaiju/kaiju-models.js');const {kaijuById}=await import('./src/modes/kaiju/kaiju-content.js');const {buildSpaceFighter}=await import('./src/modes/starfighter/space-world.js');
  const scene=new THREE.Scene();const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,360);renderer.setClearColor('#102735');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  scene.add(new THREE.HemisphereLight('#dcefff','#545044',2.4));const light=new THREE.DirectionalLight('#ffe0ad',3);light.position.set(-30,50,40);scene.add(light);
  const item=${JSON.stringify(item)};const root=item.type==='kaiju'?buildKaiju(kaijuById(item.id),scene).root:buildSpaceFighter('light',item.id);if(!root.parent)scene.add(root);scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(root),center=bounds.getCenter(new THREE.Vector3()),size=bounds.getSize(new THREE.Vector3());const distance=Math.max(size.y,size.x/1.6,size.z/1.7)*1.7;const camera=new THREE.PerspectiveCamera(36,640/360,.05,3000);camera.position.copy(center).add(new THREE.Vector3(distance*.42,distance*.25,distance));camera.lookAt(center);renderer.render(scene,camera);const data=renderer.domElement.toDataURL('image/webp',.86);const geometries=new Set(),materials=new Set(),textures=new Set();scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){materials.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const v of geometries)v.dispose();for(const v of materials)v.dispose();for(const v of textures)v.dispose();renderer.dispose();return data;})()`);

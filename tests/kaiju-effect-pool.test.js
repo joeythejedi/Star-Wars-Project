@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE, material, mesh } from '../frontlines-primitives.js';
-import { kaijus } from '../kaiju-content.js';
-import { drawKaijuAttack } from '../kaiju-attack-effects.js';
-import { createKaijuEffectPool } from '../kaiju-effect-pool.js';
+import { THREE, material, mesh } from '../src/world/frontlines-primitives.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { drawKaijuAttack } from '../src/modes/kaiju/kaiju-attack-effects.js';
+import { createKaijuEffectPool } from '../src/modes/kaiju/kaiju-effect-pool.js';
 const state = {
   beast: kaijus.find((b) => b.id === 'geonosian-queen'),
   boss: { x: 0, z: -7 },

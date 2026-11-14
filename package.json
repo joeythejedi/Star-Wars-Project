@@ -1,6 +1,6 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.44.0",
+  "version": "6.45.0",
   "private": true,
   "description": "A Star Wars action game with fifty-five heroes, story missions, Arena, Frontline Assault, Boss Battle, Kaiju Clash and Starfighter Operations",
   "type": "module",
@@ -8,8 +8,8 @@
     "start": "node server.js",
     "test": "node --test",
     "check": "node scripts/check.mjs",
-    "format": "prettier --write \"*.js\" \"*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
-    "format:check": "prettier --check \"*.js\" \"*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
+    "format": "prettier --write \"server.js\" \"src/**/*.js\" \"styles/**/*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
+    "format:check": "prettier --check \"server.js\" \"src/**/*.js\" \"styles/**/*.css\" \"*.html\" package.json .prettierrc.json \"scripts/*.mjs\"",
     "test:presentation": "node scripts/presentation-review.mjs",
     "test:arena-browser": "node scripts/arena-browser-review.mjs",
     "test:hunt-browser": "node scripts/hunt-browser-review.mjs",

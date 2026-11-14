@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { resolveBossBattle, isSaberHero, isBlasterHero } from '../boss-battle-rules.js';
-import { getBossDifficulty, bossDifficulties } from '../boss-battle-difficulty.js';
-import { prepareDuel, stepDuel } from '../boss-battle-ai.js';
-import { createBossArena } from '../boss-battle-arena.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { resolveBossBattle, isSaberHero, isBlasterHero } from '../src/modes/boss-battle/boss-battle-rules.js';
+import { getBossDifficulty, bossDifficulties } from '../src/modes/boss-battle/boss-battle-difficulty.js';
+import { prepareDuel, stepDuel } from '../src/modes/boss-battle/boss-battle-ai.js';
+import { createBossArena } from '../src/modes/boss-battle/boss-battle-arena.js';
 
 test('filtered randomisation stays in the requested weapon pool, excludes mirrors and resolves all ten difficulty tiers', () => {
   for (let n = 0; n < 100; n++) {

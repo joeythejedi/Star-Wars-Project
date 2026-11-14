@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { wildlifeProfile } from '../frontlines-wildlife.js';
-import { wildlifeAdditions } from '../wildlife-content.js';
-import { buildHabitatWildlife } from '../habitat-wildlife.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { wildlifeProfile } from '../src/world/frontlines-wildlife.js';
+import { wildlifeAdditions } from '../src/world/wildlife-content.js';
+import { buildHabitatWildlife } from '../src/world/habitat-wildlife.js';
 
 // Terrain imports the browser's selected-theatre module; the fixtures below supply their own terrain.
 const previousLocation = globalThis.location;
 globalThis.location = { search: '' };
-const { createAmbientLife } = await import('../frontlines-life.js');
+const { createAmbientLife } = await import('../src/world/frontlines-life.js');
 if (previousLocation === undefined) delete globalThis.location;
 else globalThis.location = previousLocation;
 
@@ -129,7 +129,7 @@ test('new populations preserve original actor indices, collision and old checkpo
 });
 
 test('additive fauna stay on supported ground across authored and seeded map layouts', async () => {
-  const { createLayout } = await import('../frontlines-layout.js');
+  const { createLayout } = await import('../src/ui/frontlines-layout.js');
   for (const planet of Object.keys(wildlifeAdditions))
     for (const seed of [0, 17, 250]) {
       const arrangement = createLayout(planet, seed);

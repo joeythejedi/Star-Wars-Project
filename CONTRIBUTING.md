@@ -8,6 +8,8 @@ Read [docs/architecture.md](docs/architecture.md) before changing gameplay. Cont
 
 ## Working conventions
 
+Follow [the source folder guide](docs/project-structure.md). Shared character definitions belong in `src/characters/`, combat in `src/combat/`, maps in `src/world/`, and mode-specific adapters in `src/modes/`. Browser and server simulations share pure definitions; do not duplicate hero catalogues.
+
 - Use two-space indentation and single quotes; `npm run format` applies the checked-in Prettier configuration.
 - Name functions for the behavior they perform. Keep rules out of drawing functions and DOM code out of simulation modules.
 - Put new character actions in `hero-abilities.js`, specialist AI in `battlefield.js`, and map geometry in `world.js`.

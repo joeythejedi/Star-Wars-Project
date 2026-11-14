@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { tacticalLineAllowed as allowed } from '../voice-tactical-context.js';
-import { missionLineAllowed } from '../voice-mission-context.js';
+import { tacticalLineAllowed as allowed } from '../src/audio/voice-tactical-context.js';
+import { missionLineAllowed } from '../src/audio/voice-mission-context.js';
 test('directional, shield, reload and flank barks require the corresponding real situation', () => {
   const enemy = { x: 0, z: 0, yaw: 0 };
   assert(allowed('Contact front!', enemy, { x: 0, z: -10 }));

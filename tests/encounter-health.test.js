@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { encounterHealthEntries } from '../encounter-health.js';
+import { encounterHealthEntries } from '../src/combat/encounter-health.js';
 
 test('tracks every living encounter boss and mission escort, excluding ordinary troops', () => {
   const boss = { objectiveBoss: true, variant: 'duelist', hp: 400, maxHp: 800 };

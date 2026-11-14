@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { createReinforcementAbilities } from '../clone-wars-reinforcement-abilities.js';
-import { createHunterTracking, inSearchCone } from '../hunter-tracking.js';
-import { abilityTargetInReach } from '../kaiju-hero-abilities.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createReinforcementAbilities } from '../src/characters/clone-wars-reinforcement-abilities.js';
+import { createHunterTracking, inSearchCone } from '../src/modes/trails/hunter-tracking.js';
+import { abilityTargetInReach } from '../src/modes/kaiju/kaiju-hero-abilities.js';
 
 test('ambush knife contacts after wind-up, pauses with F, rechecks cover/reach and caps boss rear hits', () => {
   for (const [rear, boss, damage] of [
@@ -113,7 +113,7 @@ test('sentry vision respects facing, cover and height; tracking pauses, alerts o
 });
 
 test('Kaiju knife keeps its short reach and single-target contact against adjacent minions', async () => {
-  const { createKaiju, beginKaiju, stepKaiju } = await import('../kaiju-simulation.js');
+  const { createKaiju, beginKaiju, stepKaiju } = await import('../src/modes/kaiju/kaiju-simulation.js');
   const s = createKaiju({
     beast: 'gorog',
     blaster: 'hunter',

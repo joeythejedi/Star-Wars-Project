@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { abilityReadout } from '../ability-readout.js';
+import { abilityReadout } from '../src/combat/ability-readout.js';
 test('active duration and cooldown remain separate, and zero-cost abilities have finite readiness', () => {
   const r = abilityReadout({
     name: 'Renewal',

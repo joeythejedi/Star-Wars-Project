@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expeditionWave, expeditionStages } from '../arena-expedition.js';
-import { arenaRecordKey } from '../arena-modifiers.js';
+import { expeditionWave, expeditionStages } from '../src/modes/arena/arena-expedition.js';
+import { arenaRecordKey } from '../src/modes/arena/arena-modifiers.js';
 test('archived expedition definitions retain their historical build to the Gorog finale',()=>{
  const rosters={troops:[...new Set(expeditionStages.flatMap(s=>s.troops))],heroes:['dooku','bossk'],kaijus:['rancor','gorog']};
  const plans=expeditionStages.map((s,i)=>expeditionWave(i+1,rosters));

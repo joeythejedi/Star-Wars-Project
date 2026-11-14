@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { constrainCamera, cameraCollisionRadius } from '../battle-targeting.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { constrainCamera, cameraCollisionRadius } from '../src/combat/battle-targeting.js';
 const obstacle=(x,y,z,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial());m.position.set(x,y,z);m.updateMatrixWorld();return m;};
 test('camera footprint catches thin walls and lower corner cover while preserving the borrowed ray limits',()=>{
  const ray=new THREE.Raycaster();ray.near=.1;ray.far=42;const target=new THREE.Vector3(),desired=new THREE.Vector3(0,0,6);

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { triageTarget, applyAllyTriage } from '../field-triage.js';
-import { createReinforcementAbilities } from '../clone-wars-reinforcement-abilities.js';
-import { heroAbilitySpecs } from '../kaiju-abilities.js';
-import { castKaijuHero } from '../kaiju-hero-abilities.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { triageTarget, applyAllyTriage } from '../src/combat/field-triage.js';
+import { createReinforcementAbilities } from '../src/characters/clone-wars-reinforcement-abilities.js';
+import { heroAbilitySpecs } from '../src/modes/kaiju/kaiju-abilities.js';
+import { castKaijuHero } from '../src/modes/kaiju/kaiju-hero-abilities.js';
 const unit=(hp=20,x=2)=>{const root=new THREE.Group();root.position.x=x;return {root,hp,maxHp:100,kind:'clone-trooper',down:false,dead:false};};
 test('triage prioritizes living casualties, excludes machines, cover, range and ended bleed-outs, and caps aid',()=>{
  const caster=unit(80,0), wounded=unit(10), casualty=unit(0,3);Object.assign(casualty,{down:true,bleedout:2});
@@ -31,7 +31,7 @@ test('Kaiju triage heals once, stays bounded and rejects full health without cre
 test('medical shelters own real cover, restore completed care from relay flags, freeze on pause and release resources',async()=>{
  const paint=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(o,k)=>o[k]||(()=>{})});
  globalThis.document={createElement:()=>({getContext:()=>paint})};
- const {createFieldHospital}=await import('../field-hospital.js');
+ const {createFieldHospital}=await import('../src/story/field-hospital.js');
  const scene=new THREE.Scene(), relays=[[-26,6],[26,-14],[-8,-40]].map(([x,z])=>{const group=new THREE.Group();group.position.set(x,0,z);group.add(new THREE.Group());scene.add(group);return {group,active:true};}),obstacles=relays.map(r=>({x:r.group.position.x,z:r.group.position.z,relay:true,w:1,d:1,h:4})),released=[];
  const h=createFieldHospital(scene,relays,obstacles,'story-barriss-1',u=>{u.friendlyTag.dispose();u.root.removeFromParent();released.push(u);});
  assert.equal(h.patients.length,3);assert(obstacles.slice(0,3).every(o=>o.disabled));assert.equal(obstacles.length,18);

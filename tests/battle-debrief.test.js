@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { renderBattleDebrief } from '../battle-debrief.js';
+import { renderBattleDebrief } from '../src/ui/battle-debrief.js';
 
 function element(tag) {
   return {

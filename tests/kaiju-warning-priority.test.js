@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kaijuAttackReadout } from '../kaiju-threats.js';
+import { kaijuAttackReadout } from '../src/modes/kaiju/kaiju-threats.js';
 const hazard = (extra = {}) => ({
   shape: 'circle',
   x: 0,

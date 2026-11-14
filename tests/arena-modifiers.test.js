@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { modifyArenaWave, arenaRecordKey, arenaModifier } from '../arena-modifiers.js';
-import { arenaWave } from '../survival-arena-rules.js';
-import { readArenaSetup, arenaSetupURL } from '../arena-setup.js';
+import { modifyArenaWave, arenaRecordKey, arenaModifier } from '../src/modes/arena/arena-modifiers.js';
+import { arenaWave } from '../src/modes/arena/survival-arena-rules.js';
+import { readArenaSetup, arenaSetupURL } from '../src/modes/arena/arena-setup.js';
 test('optional encounters preserve standard records and bounded distinct populations',()=>{
  const roster={troops:['droid'],heroes:['maul','vader'],kaijus:['gorog','wampa']};
  for(let wave=1;wave<=80;wave++) {

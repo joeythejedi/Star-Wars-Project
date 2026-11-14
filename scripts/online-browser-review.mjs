@@ -1,9 +1,10 @@
+import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createGameServer } from '../server.js';
-import { hurtOnline } from '../online-simulation.js';
+import { hurtOnline } from '../src/modes/online/online-simulation.js';
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(task, timeout = 30000) {
   const end = Date.now() + timeout;
@@ -91,7 +92,7 @@ async function browser() {
     if (p.method === 'Fetch.requestPaused') {
       const req = p.params,
         name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'hub.js') source += '\nglobalThis.onlineShipReview={get world(){return world}};';
       if (name === 'hub-world.js')
         source = source.replace(
@@ -101,7 +102,7 @@ async function browser() {
       if (name === 'online.js')
         source +=
           '\nglobalThis.onlineReview={get room(){return room},get localId(){return localId},get world(){return world},client};';
-      if (name === 'online-world.js')
+      if (name === 'online-world.js' || name === 'online-flight-world.js')
         source = source.replace('renderEnabled = true', 'renderEnabled = false');
       send('Fetch.fulfillRequest', {
         requestId: req.requestId,
@@ -137,6 +138,7 @@ async function browser() {
     patterns: [
       { urlPattern: '*/online.js', requestStage: 'Request' },
       { urlPattern: '*/online-world.js', requestStage: 'Request' },
+      { urlPattern: '*/online-flight-world.js', requestStage: 'Request' },
       { urlPattern: '*/hub.js', requestStage: 'Request' },
       { urlPattern: '*/hub-world.js', requestStage: 'Request' },
     ],
@@ -487,6 +489,128 @@ try {
     await b.click('#rematch');
     await until(() => room.sim !== duel);
     assert.equal(room.matchId, 3);
+    // Controlled completion returns the actual two-client room to its lobby.
+    room.sim.stage = 'ended';
+    room.sim.reason = 'Flight review setup';
+    await until(() => a.evaluate(`onlineReview.room.match.stage==='ended'`));
+    await a.click('#back-lobby');
+    await until(() => room.sim === null);
+    await a.set('#online-mode', 'starfighter');
+    await until(() => b.evaluate(`onlineReview.room.config.mode==='starfighter'`));
+    await a.set('#lobby-craft', 'delta7');
+    await b.set('#lobby-craft', 'ywing');
+    await until(() => room.seats[0].craft === 'delta7' && room.seats[1].craft === 'ywing');
+    await a.click('#ready');
+    await b.click('#ready');
+    await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));
+    await a.click('#start-match');
+    await until(() => room.sim?.stage === 'combat');
+    const flight = room.sim;
+    await until(() =>
+      a.evaluate(`onlineReview.room.match.config.mode==='starfighter'&&!!onlineReview.world`)
+    );
+    await a.click('#online-view');
+    await a.key('keyDown', 'KeyW', 'w', 87);
+    await delay(500);
+    await a.key('keyUp', 'KeyW', 'w', 87);
+    assert.ok(flight.players[0].z < 255, 'native W advances fighter');
+    // Keep the opponent out of the firing lane; native cannons hit the capital.
+    flight.players[1].x = 180;
+    const capital = flight.capitals[1],
+      before = capital.hp + capital.shield;
+    await a.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x: 683,
+      y: 384,
+      button: 'left',
+      clickCount: 1,
+    });
+    await until(() => capital.hp + capital.shield < before, 15000);
+    await a.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 683,
+      y: 384,
+      button: 'left',
+      clickCount: 1,
+    });
+    await a.key('keyDown', 'KeyE', 'e', 69);
+    await a.key('keyUp', 'KeyE', 'e', 69);
+    await until(() => flight.players[0].abilityCooldown > 0);
+    await a.screenshot('online-starfighter');
+    assert.equal(
+      await b.evaluate(
+        `onlineReview.room.match.capitals[1].hp+onlineReview.room.match.capitals[1].shield<3600`
+      ),
+      true
+    );
+    // Native projectiles kill the low-HP fighter; authoritative countdown is not accelerated.
+    const victim = flight.players[0];
+    victim.invulnerable = 0;
+    victim.shield = 0;
+    victim.hp = 1;
+    flight.bolts.push({
+      id: ++flight.entityId,
+      owner: flight.players[1].id,
+      x: victim.x,
+      y: victim.y,
+      z: victim.z,
+      dx: 0,
+      dy: 0,
+      dz: 0,
+      speed: 0,
+      damage: 10,
+      life: 2,
+      kind: 'laser',
+    });
+    await until(() => victim.dead);
+    const deathTime = flight.time - (10 - victim.respawn);
+    await until(() =>
+      a.evaluate(`document.getElementById('health-label').textContent.includes('RESPAWNING')`)
+    );
+    await a.screenshot('online-starfighter-respawn');
+    await delay(1000);
+    assert.equal(victim.dead, true);
+    assert.ok(victim.respawn > 8);
+    await a.key('keyDown', 'Escape', 'Escape', 27);
+    await a.key('keyUp', 'Escape', 'Escape', 27);
+    await until(() => room.seats[0].paused);
+    const frozenRespawn = victim.respawn;
+    await delay(500);
+    assert.equal(victim.respawn, frozenRespawn);
+    await a.click('#resume-online');
+    await until(() => !room.seats[0].paused);
+    await until(() => !victim.dead, 15000);
+    assert.ok(flight.time - deathTime >= 9.99);
+    assert.equal(victim.hp, victim.maxHp);
+    capital.shield = 0;
+    capital.hp = 1;
+    flight.bolts.push({
+      id: ++flight.entityId,
+      owner: victim.id,
+      x: capital.x,
+      y: capital.y,
+      z: capital.z,
+      dx: 0,
+      dy: 0,
+      dz: 0,
+      speed: 0,
+      damage: 10,
+      life: 2,
+      kind: 'laser',
+    });
+    await until(() => flight.stage === 'ended');
+    assert.equal(flight.winner, victim.id);
+    await until(() =>
+      a.evaluate(`document.getElementById('panel-title').textContent==='Capital ship victory'`)
+    );
+    await a.screenshot('online-starfighter-victory');
+    await a.click('#rematch');
+    await b.click('#rematch');
+    await until(() => room.sim !== flight);
+    assert.equal(room.sim.capitals[0].hp, 3200);
+    console.log(
+      'Starfighter: two real clients select craft, fly/fire, damage shared capital, use craft E, die, pause countdown, respawn after ten seconds, win and rematch. Low-HP/contact setup is controlled.'
+    );
     for (const page of [a, b])
       assert.equal(
         await page.evaluate(`localStorage.getItem('online-review-sentinel')`),
@@ -523,7 +647,7 @@ try {
       );
       assert.equal(firstLead, 'yoda');
       await a.evaluate(
-        `(async()=>{const f=await import('./fleet-state.js');const s=f.loadFleet();s.story.step=1;s.story.completedHeroes=['yoda'];f.saveFleet(s);delete globalThis.onlineShipReview;return true})()`
+        `(async()=>{const f=await import('./src/story/fleet-state.js');const s=f.loadFleet();s.story.step=1;s.story.completedHeroes=['yoda'];f.saveFleet(s);delete globalThis.onlineShipReview;return true})()`
       );
       await a.send('Page.reload');
       await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
@@ -546,7 +670,7 @@ try {
         await a.evaluate(`document.getElementById('dialog-heading').textContent.includes('Satine')`)
       );
       const nextTitle = await a.evaluate(
-        `(async()=>{const f=await import('./fleet-state.js');const {getMission}=await import('./campaign.js');const s=f.loadFleet();return getMission(f.storyFor(s)[s.story.step].chapter).title})()`
+        `(async()=>{const f=await import('./src/story/fleet-state.js');const {getMission}=await import('./src/story/campaign.js');const s=f.loadFleet();return getMission(f.storyFor(s)[s.story.step].chapter).title})()`
       );
       assert(
         await a.evaluate(

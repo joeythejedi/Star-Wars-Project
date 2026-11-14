@@ -1,0 +1,106 @@
+import { THREE } from '../../world/frontlines-primitives.js';
+// Shared original planet texture and seeded starfield for offline and network flight.
+export function addSpaceBackdrop(scene, operation) {
+  const stars = new THREE.BufferGeometry(),
+    positions = [];
+  let seed = operation.seed;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  for (let i = 0; i < 1800; i++) {
+    const a = random() * Math.PI * 2,
+      y = random() * 2 - 1,
+      r = 1000 + random() * 500;
+    positions.push(
+      Math.cos(a) * Math.sqrt(1 - y * y) * r,
+      y * r,
+      Math.sin(a) * Math.sqrt(1 - y * y) * r
+    );
+  }
+  stars.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  scene.add(
+    new THREE.Points(
+      stars,
+      new THREE.PointsMaterial({ color: '#c9d5e3', size: 1.7, sizeAttenuation: true, fog: false })
+    )
+  );
+  const planetCanvas = document.createElement('canvas');
+  planetCanvas.width = 512;
+  planetCanvas.height = 256;
+  const planetContext = planetCanvas.getContext('2d'),
+    image = planetContext.createImageData(512, 256);
+  for (let y = 0; y < 256; y++)
+    for (let x = 0; x < 512; x++) {
+      const latitude = (y / 255 - 0.5) * Math.PI,
+        longitude = (x / 512) * Math.PI * 2,
+        px = Math.cos(latitude) * Math.cos(longitude),
+        py = Math.sin(latitude),
+        pz = Math.cos(latitude) * Math.sin(longitude),
+        terrain =
+          Math.sin(px * 9 + Math.sin(pz * 5)) * Math.cos(py * 7 + pz * 3) +
+          Math.sin(px * 18 + py * 12 + pz * 10) * 0.23,
+        land = terrain > 0.3,
+        coast = terrain > 0.15,
+        cloud =
+          Math.max(
+            0,
+            Math.sin(px * 25 + Math.sin(py * 15) * 2 + pz * 10) *
+              Math.cos(py * 19 + px * 8 + pz * 6) -
+              0.35
+          ) * 0.8,
+        ice = Math.max(0, (Math.abs(py) - 0.87) * 6),
+        mix = Math.min(0.8, cloud + ice),
+        base =
+          operation.id === 'kamino'
+            ? [32, 75, 111]
+            : operation.id === 'geonosis'
+              ? [145 + terrain * 20, 87 + terrain * 15, 53]
+              : operation.id === 'ryloth'
+                ? [125 + terrain * 18, 113 + terrain * 8, 89]
+                : operation.id === 'coruscant'
+                  ? [100 + terrain * 12, 94 + terrain * 9, 83]
+                  : land
+                    ? [91 + terrain * 15, 113 + terrain * 10, 84]
+                    : coast
+                      ? [52, 104, 126]
+                      : [25, 65, 99],
+        i = (y * 512 + x) * 4;
+      for (let c = 0; c < 3; c++) image.data[i + c] = base[c] * (1 - mix) + 220 * mix;
+      if (operation.id === 'coruscant') {
+        const road =
+          Math.abs(Math.sin(longitude * 190)) < 0.13 || Math.abs(Math.sin(latitude * 190)) < 0.12;
+        const c = road ? [185, 144, 72] : [43 + terrain * 8, 47 + terrain * 8, 57 + terrain * 8];
+        for (let channel = 0; channel < 3; channel++) image.data[i + channel] = c[channel];
+      }
+      image.data[i + 3] = 255;
+    }
+  planetContext.putImageData(image, 0, 0);
+  const planetTexture = new THREE.CanvasTexture(planetCanvas);
+  planetTexture.colorSpace = THREE.SRGBColorSpace;
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(290, 48, 32),
+    new THREE.MeshStandardMaterial({
+      map: planetTexture,
+      roughness: 1,
+      emissiveMap: operation.id === 'coruscant' ? planetTexture : null,
+      emissive: operation.id === 'coruscant' ? '#b99d7b' : '#000000',
+      emissiveIntensity: 0.22,
+    })
+  );
+  planet.position.set(610, -330, -770);
+  scene.add(planet);
+  const atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(297, 48, 32),
+    new THREE.MeshBasicMaterial({
+      color: '#75bfe5',
+      transparent: true,
+      opacity: 0.12,
+      side: THREE.BackSide,
+      depthWrite: false,
+    })
+  );
+  atmosphere.position.copy(planet.position);
+  scene.add(atmosphere);
+  return planetTexture;
+}

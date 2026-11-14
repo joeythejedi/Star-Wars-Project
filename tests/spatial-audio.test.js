@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { setAudioListener, createSpatialSource, positionAudioSource } from '../spatial-audio.js';
-import { createVoiceSpatialAudio } from '../voice-spatial-audio.js';
+import { setAudioListener, createSpatialSource, positionAudioSource } from '../src/audio/spatial-audio.js';
+import { createVoiceSpatialAudio } from '../src/audio/voice-spatial-audio.js';
 const parameter = () => ({
   value: 0,
   setValueAtTime(v) {

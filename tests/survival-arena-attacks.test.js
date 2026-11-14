@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createArenaAttackSchedule } from '../survival-arena-attacks.js';
+import { createArenaAttackSchedule } from '../src/modes/arena/survival-arena-attacks.js';
 test('giants alternate full windups with a clear gap and never overlap lingering hazards',()=>{
  const make=()=>({arenaGiant:{state:{attack:null,hazards:[],nextAttack:0,recovery:0}}});
  const a=make(),b=make(),c=make(),enemies=[a,b,c],schedule=createArenaAttackSchedule();

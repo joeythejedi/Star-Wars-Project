@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { voiceContent } from '../voice-content.js';
-import { heroes } from '../frontlines-heroes.js';
-import { createVoiceDirector } from '../voice-director.js';
-import { createVoiceObserver } from '../voice-observer.js';
-import { enemyVoice, residentVoice, createSceneVoices } from '../voice-scene.js';
+import { voiceContent } from '../src/audio/voice-content.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { createVoiceDirector } from '../src/audio/voice-director.js';
+import { createVoiceObserver } from '../src/audio/voice-observer.js';
+import { enemyVoice, residentVoice, createSceneVoices } from '../src/audio/voice-scene.js';
 const counts = {
   arrival: 2,
   hurt: 10,
@@ -202,7 +202,7 @@ test('gunfire alarms only nearby visible residents and shares a bounded cooldown
 });
 
 test('mission chatter defers through danger, filters calm-only filler and discards queued lines when context changes', async () => {
-  const { missionLineAllowed, missionVoiceContext } = await import('../voice-mission-context.js');
+  const { missionLineAllowed, missionVoiceContext } = await import('../src/audio/voice-mission-context.js');
   assert.equal(missionVoiceContext({ danger: true, combat: true }), 'danger');
   assert.equal(missionVoiceContext({ escort: true }), 'escort');
   const profile = { lines: { mission: ['We have time to think.', 'The squad comes first.'] } };
@@ -278,7 +278,7 @@ test('injury or objective feedback interrupts a long reflection without letting 
 });
 
 test('authored wildlife and resident species select their own nonverbal recordings', async () => {
-  const { wildlifeAdditions } = await import('../wildlife-content.js');
+  const { wildlifeAdditions } = await import('../src/world/wildlife-content.js');
   for (const { species } of Object.values(wildlifeAdditions)) {
     const speaker = residentVoice({ animal: true, species });
     assert.equal(speaker, 'wildlife-' + species);

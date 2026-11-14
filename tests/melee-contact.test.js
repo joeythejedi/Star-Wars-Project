@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { meleeContactPoint, createMeleeContact } from '../melee-contact.js';
-import { reactToDamage } from '../enemy-reactions.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { meleeContactPoint, createMeleeContact } from '../src/combat/melee-contact.js';
+import { reactToDamage } from '../src/combat/enemy-reactions.js';
 test('melee contact lies on the facing body surface and works for very large targets',()=>{
  const player={x:0,y:0,z:0};const p=meleeContactPoint(player,{x:0,y:0,z:-3});assert.equal(p.z,-2.45);assert.equal(p.y,1.45);
  const giant=meleeContactPoint(player,{x:0,y:0,z:-10},8);assert.equal(giant.z,-3);assert.equal(giant.y,1.45);

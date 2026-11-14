@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kaijus } from '../kaiju-content.js';
-import { createKaiju } from '../kaiju-simulation.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { createKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
 import {
   defaultKaijuView,
   defaultKaijuPitch,
   kaijuCameraPose,
   kaijuMovement,
   kaijuHealthSegments,
-} from '../kaiju-camera.js';
+} from '../src/modes/kaiju/kaiju-camera.js';
 
 test('mobile kaiju use a grounded shoulder camera; the Sarlacc pit keeps a raised rim view', () => {
   for (const beast of kaijus) {
@@ -54,7 +54,7 @@ test('yellow dividers coincide with real phase transitions for differently weigh
 });
 
 test('shared sensitivity scales both axes and invert-Y reverses only pitch', async () => {
-  const { kaijuLookDelta } = await import('../kaiju-camera.js');
+  const { kaijuLookDelta } = await import('../src/modes/kaiju/kaiju-camera.js');
   const a = kaijuLookDelta(100, 50, { sensitivity: 1, invertY: false });
   const b = kaijuLookDelta(100, 50, { sensitivity: 2, invertY: true });
   assert.equal(b.yaw, a.yaw * 2);
@@ -62,7 +62,7 @@ test('shared sensitivity scales both axes and invert-Y reverses only pitch', asy
 });
 
 test('phase view blending follows the short turn with gentle endpoints', async () => {
-  const { blendKaijuView } = await import('../kaiju-camera.js');
+  const { blendKaijuView } = await import('../src/modes/kaiju/kaiju-camera.js');
   const from = { yaw: Math.PI - 0.1, pitch: -0.4 },
     to = { yaw: -Math.PI + 0.1, pitch: -0.08 };
   assert.deepEqual(blendKaijuView(from, to, 0), from);

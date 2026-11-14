@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { finishCombatMotion } from '../combat-motion.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { finishCombatMotion } from '../src/combat/combat-motion.js';
 function actor(kind = 'obiwan') {
   const root = new THREE.Group(),
     body = new THREE.Group(),
@@ -99,7 +99,7 @@ test('F work flushes animation momentum, and Grievous spin joints retain their a
 });
 
 test('duel grenade flight follows the actual cast clock, cancels with its owner and never draws a floor marker', async () => {
-  const { duelWindup, stepDuelWindup } = await import('../boss-battle-presentation.js');
+  const { duelWindup, stepDuelWindup } = await import('../src/modes/boss-battle/boss-battle-presentation.js');
   const a = actor('rex');
   a.duelCycle = 1;
   a.castTime = 2;

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { kaijus } from '../kaiju-content.js';
-import { createKaijuSoundObserver, kaijuSoundAction } from '../kaiju-sound-events.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { createKaijuSoundObserver, kaijuSoundAction } from '../src/modes/kaiju/kaiju-sound-events.js';
 test('every creature has an original distinct local vocal and every physical action has both cues', () => {
   const manifest = JSON.parse(
       fs.readFileSync(new URL('../assets/audio/manifest.json', import.meta.url))

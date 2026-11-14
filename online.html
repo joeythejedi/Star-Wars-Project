@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Online · Outer Rim</title>
-    <link rel="stylesheet" href="online.css" />
+    <link rel="stylesheet" href="styles/online.css" />
   </head>
   <body>
     <canvas
@@ -49,12 +49,14 @@
             >Your hero
             <select id="lobby-hero"></select
           ></label>
+          <label id="craft-choice" hidden>Your fighter<select id="lobby-craft"></select></label>
           <p id="power-copy"></p>
           <div class="settings">
             <label
               >Mode
               <select id="online-mode">
                 <option value="coop">Co-op Arena</option>
+                <option value="starfighter">Starfighter · capital ship duel</option>
                 <option value="duel">1v1 duel · best of three</option>
               </select></label
             ><label
@@ -97,8 +99,10 @@
         <p>
           Pausing or hiding a tab pauses the shared match. Both players must resume. A lost
           connection reserves your place for 30 seconds. Matches are temporary and never change
-          story saves. Co-op has no friendly fire. Twelve heroes are supported in this first online
-          roster; their powers have online balance values.
+          story saves. Co-op has no friendly fire. All playable heroes share their current designs
+          and powers, with online damage balance. Starfighter: mouse steer, W boost, S slow, click
+          cannons, R locked torpedo, E craft power. Destroy the enemy capital first; destroyed
+          fighters respawn after 10 seconds.
         </p>
         <label>Sound <input id="online-sound" type="checkbox" checked /></label
         ><label
@@ -129,6 +133,7 @@
         ><meter id="partner-health" min="0" max="200" value="200"></meter
         ><span id="partner-status"></span>
       </div>
+      <div id="capital-vitals" hidden></div>
       <div id="crosshair" aria-hidden="true">+</div>
       <div id="revive-info" role="status" hidden>
         <span></span><progress max="1" value="0"></progress>
@@ -137,6 +142,6 @@
       <div id="unit-labels"></div>
       <button id="pause-online">Pause / help</button>
     </section>
-    <script type="module" src="online.js"></script>
+    <script type="module" src="src/modes/online/online.js"></script>
   </body>
 </html>

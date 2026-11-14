@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { voiceContent as v } from '../voice-content.js';
+import { voiceContent as v } from '../src/audio/voice-content.js';
 test('unrelated cast pairs use distinct stock performances while clone lineage stays coherent', () => {
   for (const [a, b] of [
     ['quinlan', 'cadbane'],

@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { kaijus } from '../kaiju-content.js';
-import { buildKaiju } from '../kaiju-models.js';
-import { actorIntersection } from '../battle-accuracy.js';
-import { arenaKaijuHealth } from '../arena-kaiju-rules.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { buildKaiju } from '../src/modes/kaiju/kaiju-models.js';
+import { actorIntersection } from '../src/combat/battle-accuracy.js';
+import { arenaKaijuHealth } from '../src/modes/arena/arena-kaiju-rules.js';
 import {
   createKaiju,
   beginKaiju,
   setArenaKaijuPhase,
   hitKaijuTarget,
-} from '../kaiju-simulation.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
 
 test('Arena shots hit actual upper bodies and limbs rather than a human-sized capsule', () => {
   for (const id of ['rancor', 'zillo', 'gorog']) {

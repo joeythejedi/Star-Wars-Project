@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { kaijus } from '../kaiju-content.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 import {
   createKaiju,
   beginKaiju,
   fireKaiju,
   currentPhase,
   weakPoint,
-} from '../kaiju-simulation.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
 function ready(beast, blaster = 'rex') {
   const s = createKaiju({ beast, blaster, difficulty: 'training' });
   beginKaiju(s);

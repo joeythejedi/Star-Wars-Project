@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { expansionInteractionMechanics } from '../kaiju-expansion.js';
-import { kaijus } from '../kaiju-content.js';
+import { expansionInteractionMechanics } from '../src/modes/kaiju/kaiju-expansion.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 import {
   createKaiju,
   beginKaiju,
@@ -15,10 +15,10 @@ import {
   weakPoint,
   setKaijuPaused,
   kaijuConfig,
-} from '../kaiju-simulation.js';
-import { readKaijuRecords, recordKaijuClear, kaijuRecordKey } from '../kaiju-records.js';
-import { isSaberHero } from '../boss-battle-rules.js';
-import { isKaijuRangedHero as isBlasterHero } from '../kaiju-abilities.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
+import { readKaijuRecords, recordKaijuClear, kaijuRecordKey } from '../src/modes/kaiju/kaiju-records.js';
+import { isSaberHero } from '../src/modes/boss-battle/boss-battle-rules.js';
+import { isKaijuRangedHero as isBlasterHero } from '../src/modes/kaiju/kaiju-abilities.js';
 const advance = (s, seconds, input = {}) => {
   for (let i = 0; i < Math.ceil(seconds / 0.05); i++) stepKaiju(s, input, 0.05);
 };
@@ -429,8 +429,8 @@ test('the portcullis and prison winches require their specific recovery opening'
 });
 
 test('creature rigs are distinct, articulated, finite and do not accumulate attack roll', async () => {
-  const { THREE } = await import('../frontlines-primitives.js');
-  const { buildKaiju, animateKaiju } = await import('../kaiju-models.js');
+  const { THREE } = await import('../src/world/frontlines-primitives.js');
+  const { buildKaiju, animateKaiju } = await import('../src/modes/kaiju/kaiju-models.js');
   const signatures = new Set();
   for (const beast of kaijus) {
     const scene = new THREE.Scene(),
@@ -504,8 +504,8 @@ test('all attached objectives stay reachable after the beast moves to each arena
 });
 
 test('rendered charge lanes and bite cones point at the same threatened ground as the simulation', async () => {
-  const { THREE } = await import('../frontlines-primitives.js');
-  const { orientKaijuWarning } = await import('../kaiju-telegraphs.js');
+  const { THREE } = await import('../src/world/frontlines-primitives.js');
+  const { orientKaijuWarning } = await import('../src/modes/kaiju/kaiju-telegraphs.js');
   for (let i = 0; i < 16; i++) {
     const a = (i * Math.PI) / 8,
       end = { x: Math.sin(a) * 30, z: Math.cos(a) * 30 };

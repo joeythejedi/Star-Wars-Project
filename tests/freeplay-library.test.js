@@ -4,7 +4,7 @@ import {
   matchesMissionSearch,
   readMissionFavourites,
   writeMissionFavourites,
-} from '../freeplay-library.js';
+} from '../src/ui/freeplay-library.js';
 
 test('mission search matches words across hero, route and objective, ignoring accents and order', () => {
   assert.equal(matchesMissionSearch('koon relays', 'Plo Koon', 'Disable the relays'), true);

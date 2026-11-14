@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../frontlines-heroes.js';
-import { isSaberHero } from '../boss-battle-rules.js';
-import { kaijuAbility, heroAbilitySpecs } from '../kaiju-abilities.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { isSaberHero } from '../src/modes/boss-battle/boss-battle-rules.js';
+import { kaijuAbility, heroAbilitySpecs } from '../src/modes/kaiju/kaiju-abilities.js';
 import {
   createKaiju,
   beginKaiju,
@@ -14,11 +14,11 @@ import {
   kaijuTargetColor,
   nextKaijuObjective,
   hitKaijuTarget,
-} from '../kaiju-simulation.js';
-import { createHeroAbilityVisuals } from '../hero-ability-visuals.js';
-import { drawKaijuAttack } from '../kaiju-attack-effects.js';
-import { kaijuAttackReadout } from '../kaiju-threats.js';
-import { THREE } from '../frontlines-primitives.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
+import { createHeroAbilityVisuals } from '../src/characters/hero-ability-visuals.js';
+import { drawKaijuAttack } from '../src/modes/kaiju/kaiju-attack-effects.js';
+import { kaijuAttackReadout } from '../src/modes/kaiju/kaiju-threats.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < n; i++) stepKaiju(s, input, 0.05);
 };

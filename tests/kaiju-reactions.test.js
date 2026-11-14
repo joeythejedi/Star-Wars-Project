@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { kaijus } from '../kaiju-content.js';
-import { buildKaiju, animateKaiju } from '../kaiju-models.js';
-import { createKaiju, beginKaiju } from '../kaiju-simulation.js';
-import { kaijuDefeatProfiles } from '../kaiju-reactions.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { buildKaiju, animateKaiju } from '../src/modes/kaiju/kaiju-models.js';
+import { createKaiju, beginKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
+import { kaijuDefeatProfiles } from '../src/modes/kaiju/kaiju-reactions.js';
 function dispose(root) {
   const geos = new Set(),
     mats = new Set(),

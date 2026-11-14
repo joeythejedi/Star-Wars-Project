@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createWorldFoley, environmentAudioProfile } from '../world-foley.js';
+import { createWorldFoley, environmentAudioProfile } from '../src/audio/world-foley.js';
 test('terrain foley follows real grounded travel, not held inputs, jumps, teleports or paused time', () => {
   const old = {
     Audio: globalThis.Audio,

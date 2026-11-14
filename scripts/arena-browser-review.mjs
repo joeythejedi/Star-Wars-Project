@@ -73,7 +73,7 @@ try {
       });
     if (packet.method === 'Fetch.requestPaused') {
       const request = packet.params;
-      let source = readFileSync(new URL('../geonosis.js', import.meta.url), 'utf8');
+      let source = readFileSync(new URL('../src/game/geonosis.js', import.meta.url), 'utf8');
       source = source
         .replace(
           'renderer.render(scene, camera);',
@@ -167,7 +167,7 @@ try {
   assert.equal(await evaluate(`document.getElementById('map').value`), 'geonosis');
   assert.equal(await evaluate(`document.getElementById('difficulty').value`), 'easy');
   const storyBefore = await evaluate(
-    `(async()=>{const{loadFleet}=await import('./fleet-state.js');return loadFleet().stories})()`
+    `(async()=>{const{loadFleet}=await import('./src/story/fleet-state.js');return loadFleet().stories})()`
   );
   await click('#arena-launch');
   await waitFor(() => evaluate(`!!window.arenaReview`), 90000);
@@ -175,7 +175,7 @@ try {
   await evaluate(`for(let i=0;i<100;i++)arenaReview.tick();true`);
   assert.equal(await evaluate(`arenaReview.state`), 'playing');
   const memory = await evaluate(`(async()=>{
-    const r=arenaReview,{createArenaGiant}=await import('./survival-arena-giant.js'),{kaijus}=await import('./kaiju-content.js');
+    const r=arenaReview,{createArenaGiant}=await import('./src/modes/arena/survival-arena-giant.js'),{kaijus}=await import('./src/modes/kaiju/kaiju-content.js');
     r.clearTransient();r.renderer.render(r.scene,r.camera);const baseline={...r.renderer.info.memory},samples=[];
     for(let i=0;i<4;i++){
       const e=r.spawn(0,-12,'heavy'),beast=kaijus.find(k=>k.id===(i%2?'rancor':'gorog'));r.releaseActor(e);
@@ -243,7 +243,7 @@ try {
   await click('#return-ship');
   await waitFor(() => evaluate(`!!document.querySelector('#ship-name')?.textContent`), 90000);
   const storyAfter = await evaluate(
-    `(async()=>{const{loadFleet}=await import('./fleet-state.js');return loadFleet().stories})()`
+    `(async()=>{const{loadFleet}=await import('./src/story/fleet-state.js');return loadFleet().stories})()`
   );
   assert.deepEqual(storyAfter, storyBefore, 'Arena leaves both story routes unchanged');
   assert.deepEqual(errors, [], 'No browser exceptions or console errors');

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { buildSurvivalArenaWorld, animateSurvivalArenaWorld } from '../survival-arena-world.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { buildSurvivalArenaWorld, animateSurvivalArenaWorld } from '../src/modes/arena/survival-arena-world.js';
 
 test('merged Arena scenery stays out of camera and combat collision on every arena', () => {
   for (const id of [

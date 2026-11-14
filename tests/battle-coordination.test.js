@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { createBattleCoordination } from '../battle-coordination.js';
-import { treatmentCompatible, treatmentVisible } from '../support-care.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createBattleCoordination } from '../src/combat/battle-coordination.js';
+import { treatmentCompatible, treatmentVisible } from '../src/combat/support-care.js';
 const unit=(kind,variant,x,z,hp=100,faction)=>{const root=new THREE.Group();root.position.set(x,0,z);return {kind,variant,hp,maxHp:100,faction,root};};
 const api={safe:()=>true,clear:()=>true,direction:(a,b)=>b.clone().sub(a).normalize()};
 test('wounded troops seek compatible support, healthy guards cover leaders, and withdrawal expires instead of hiding forever',()=>{

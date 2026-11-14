@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { createOffscreenThreats } from '../offscreen-threats.js';
-import { createSoundCaptions, publishSoundCaption } from '../sound-captions.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createOffscreenThreats } from '../src/combat/offscreen-threats.js';
+import { createSoundCaptions, publishSoundCaption } from '../src/audio/sound-captions.js';
 function node(){return {children:[],style:{},setAttribute(){},append(...items){this.children.push(...items)},replaceChildren(){this.children=[]},remove(){}};}
 test('long-running threat and caption HUDs reuse stable DOM rather than allocate each frame',()=>{
  const previous=globalThis.document;

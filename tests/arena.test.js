@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createArena, stepArena, objectiveText } from '../arena.js';
-import { chapters } from '../campaign.js';
+import { createArena, stepArena, objectiveText } from '../src/legacy/arena.js';
+import { chapters } from '../src/story/campaign.js';
 const advance = (s, input, seconds) => {
   for (let i = 0; i < Math.ceil(seconds / 0.02); i++) stepArena(s, input, 0.02);
   return s;

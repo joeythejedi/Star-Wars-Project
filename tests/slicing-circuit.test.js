@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSlicingBoard, traceSlicingCircuit, slicingRules } from '../slicing-circuit.js';
+import { createSlicingBoard, traceSlicingCircuit, slicingRules } from '../src/legacy/slicing-circuit.js';
 
 test('every slicing layer starts disconnected and has a valid multi-turn solution across seeds and sizes', () => {
   for (const difficulty of ['easy', 'medium', 'hard', 'nightmare'])

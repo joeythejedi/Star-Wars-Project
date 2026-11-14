@@ -1,5 +1,5 @@
-import { kaijus } from '../kaiju-content.js';
-import { cloneWarsCharacters } from '../clone-wars-roster.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { cloneWarsCharacters } from '../src/characters/clone-wars-roster.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -209,7 +209,7 @@ try {
     );
     const debrief = await evaluate(`
       (async () => {
-        const { renderBattleDebrief } = await import('/battle-debrief.js');
+        const { renderBattleDebrief } = await import('/src/ui/battle-debrief.js');
         const root = document.createElement('div');
         renderBattleDebrief(root, {
           stats: { shots: 3, blasterHits: 2, parries: 0, damageTaken: 10 },
@@ -272,7 +272,7 @@ try {
   );
   assert.equal(
     await evaluate(
-      `(async()=>{const {nextAdviserMission}=await import('./mission-advisers.js');const f=await import('./fleet-state.js');const s=f.loadFleet(),chapter=nextAdviserMission(s,f.storyFor(s));const text=document.querySelector('.crew-response').textContent;return !!chapter&&text.includes(chapter.title)&&text.includes(chapter.location)})()`
+      `(async()=>{const {nextAdviserMission}=await import('./src/ui/mission-advisers.js');const f=await import('./src/story/fleet-state.js');const s=f.loadFleet(),chapter=nextAdviserMission(s,f.storyFor(s));const text=document.querySelector('.crew-response').textContent;return !!chapter&&text.includes(chapter.title)&&text.includes(chapter.location)})()`
     ),
     true
   );
@@ -300,7 +300,7 @@ try {
   await waitFor(() => evaluate('!!document.getElementById("boss-hero")'));
   const bossCatalog = await evaluate(`(async()=>{
     const [{heroes},{planets},{randomFighterChoices},{bossDifficulties}]=await Promise.all([
-      import('./frontlines-heroes.js'),import('./frontlines-content.js'),import('./boss-battle-rules.js'),import('./boss-battle-difficulty.js')
+      import('./src/characters/hero-catalog.js'),import('./src/world/frontlines-content.js'),import('./src/modes/boss-battle/boss-battle-rules.js'),import('./src/modes/boss-battle/boss-battle-difficulty.js')
     ]);
     return {fighters:[...Object.keys(heroes),...randomFighterChoices.map(c=>c[0])].sort(),maps:['random',...planets.map(p=>p.id)].sort(),difficulties:['random',...bossDifficulties.map(d=>d.id)].sort()};
   })()`);
@@ -355,8 +355,8 @@ try {
   assert.equal(await evaluate('document.getElementById("kaiju-difficulty").options.length'), 4);
   assert.equal(
     await evaluate(`(async () => {
-    const { isSaberHero } = await import('./boss-battle-rules.js');
-    const { isKaijuRangedHero: isBlasterHero } = await import('./kaiju-abilities.js');
+    const { isSaberHero } = await import('./src/modes/boss-battle/boss-battle-rules.js');
+    const { isKaijuRangedHero: isBlasterHero } = await import('./src/modes/kaiju/kaiju-abilities.js');
     return [...document.getElementById('kaiju-saber').options].every(o => o.value === 'random' || isSaberHero(o.value)) &&
       [...document.getElementById('kaiju-blaster').options].every(o => o.value === 'random' || isBlasterHero(o.value));
   })()`),
@@ -378,7 +378,7 @@ try {
     await evaluate('document.getElementById("deploy").click(); true');
     await waitFor(() =>
       evaluate(`(async () => {
-    const { encounter } = await import('./kaiju.js');
+    const { encounter } = await import('./src/modes/kaiju/kaiju.js');
     return encounter.status === 'playing' && encounter.transition <= 0;
   })()`)
     );
@@ -399,7 +399,9 @@ try {
       clickCount: 1,
     });
     assert.equal(
-      await evaluate('(async () => (await import("./kaiju.js")).encounter.primaryActions > 0)()'),
+      await evaluate(
+        '(async () => (await import("./src/modes/kaiju/kaiju.js")).encounter.primaryActions > 0)()'
+      ),
       true,
       'Short pointer clicks must fire between render frames'
     );
@@ -408,7 +410,7 @@ try {
     assert.equal(await evaluate('document.querySelectorAll("#phase-dividers i").length'), 2);
     assert.equal(
       await evaluate(`(async () => {
-    const { encounter, world } = await import('./kaiju.js');
+    const { encounter, world } = await import('./src/modes/kaiju/kaiju.js');
     const active = document.querySelector('.hero-card.active'), partner = document.querySelector('.hero-card:not(.active)');
     return world.viewMode === 'grounded' && world.camera.position.y - encounter.player.y < 4 &&
       active.getBoundingClientRect().width > partner.getBoundingClientRect().width &&
@@ -425,11 +427,11 @@ try {
     await evaluate('document.getElementById("pause").click(); true');
     assert.equal(await evaluate('document.getElementById("pause-menu").open'), true);
     const pausedKaijuTime = await evaluate(
-      '(async () => (await import("./kaiju.js")).encounter.time)()'
+      '(async () => (await import("./src/modes/kaiju/kaiju.js")).encounter.time)()'
     );
     await delay(200);
     assert.equal(
-      await evaluate('(async () => (await import("./kaiju.js")).encounter.time)()'),
+      await evaluate('(async () => (await import("./src/modes/kaiju/kaiju.js")).encounter.time)()'),
       pausedKaijuTime
     );
     await evaluate('document.getElementById("resume").click(); true');
@@ -439,7 +441,7 @@ try {
     );
     await waitFor(() =>
       evaluate(`(async () => {
-    const { encounter } = await import('./kaiju.js');
+    const { encounter } = await import('./src/modes/kaiju/kaiju.js');
     return document.getElementById('briefing').open && encounter.status === 'briefing' && encounter.phase === 0;
   })()`)
     );

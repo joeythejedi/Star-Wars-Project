@@ -12,7 +12,7 @@ import {
   trainingCost,
   isStoryComplete,
   getDifficulty,
-} from '../campaign.js';
+} from '../src/story/campaign.js';
 const won = (chapter) => ({ heroId: chapter.hero, chapterId: chapter.id, status: 'won' });
 test('each character follows a unique chronological path with no replay or cross-path unlocks', () => {
   let progress = cleanProgress(null);

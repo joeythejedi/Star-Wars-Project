@@ -1,24 +1,24 @@
-import { mainStoryChapters } from '../story-content.js';
+import { mainStoryChapters } from '../src/story/story-content.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { THREE } from '../frontlines-primitives.js';
-import { eraCharacters } from '../old-republic-content.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { eraCharacters } from '../src/characters/old-republic-content.js';
 import {
   eraEnemyVariants,
   eraEnemyAttack,
   eraShieldBlocks,
   stepEraEnemy,
   interruptEraEnemy,
-} from '../era-enemies.js';
-import { createEraAbilities } from '../old-republic-abilities.js';
-import { createEraAbilityVisuals } from '../era-ability-visuals.js';
-import { createStoryField, validTempleAssault } from '../story-field.js';
-import { createStoryFieldWorld } from '../story-field-world.js';
-import { cloneWarsLayouts } from '../clone-wars-roster.js';
-import { arenaTroopThreat } from '../survival-arena-rules.js';
+} from '../src/characters/era-enemies.js';
+import { createEraAbilities } from '../src/characters/old-republic-abilities.js';
+import { createEraAbilityVisuals } from '../src/characters/era-ability-visuals.js';
+import { createStoryField, validTempleAssault } from '../src/story/story-field.js';
+import { createStoryFieldWorld } from '../src/world/story-field-world.js';
+import { cloneWarsLayouts } from '../src/characters/clone-wars-roster.js';
+import { arenaTroopThreat } from '../src/modes/arena/survival-arena-rules.js';
 globalThis.location = { search: '' };
-const { fleetStories } = await import('../fleet-state.js');
+const { fleetStories } = await import('../src/story/fleet-state.js');
 test('all old fleet chapters retain their exact indices before six appended era archives', () => {
   const old = JSON.parse(
     readFileSync(new URL('./fixtures/fleet-before-era.json', import.meta.url))
@@ -242,7 +242,7 @@ test('all six cosmetic era signatures remain finite, freeze on unchanged time an
 });
 
 test('HK Kaiju protocol picks three fresh targets and refuses to shoot through solid scenery', async () => {
-  const { castKaijuHero, updateKaijuHero } = await import('../kaiju-hero-abilities.js');
+  const { castKaijuHero, updateKaijuHero } = await import('../src/modes/kaiju/kaiju-hero-abilities.js');
   const fixture = (blocked = false) => {
     const s = {
       player: { x: 0, y: 0, z: 0, yaw: 0 },

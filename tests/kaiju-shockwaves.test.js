@@ -6,10 +6,10 @@ import {
   stepKaiju,
   activeHealth,
   setKaijuPaused,
-} from '../kaiju-simulation.js';
-import { shockwaveRadius, shockwaveCrosses } from '../kaiju-shockwaves.js';
-import { drawKaijuAttack } from '../kaiju-attack-effects.js';
-import { THREE } from '../frontlines-primitives.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
+import { shockwaveRadius, shockwaveCrosses } from '../src/modes/kaiju/kaiju-shockwaves.js';
+import { drawKaijuAttack } from '../src/modes/kaiju/kaiju-attack-effects.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 function wave() {
   const s = createKaiju({ beast: 'wampa', difficulty: 'training' });
   s.beast = structuredClone(s.beast);

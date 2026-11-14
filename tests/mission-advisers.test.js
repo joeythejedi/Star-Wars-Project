@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chapters } from '../campaign.js';
-import { heroes } from '../frontlines-heroes.js';
-import { nextAdviserMission, missionAdvisers } from '../mission-advisers.js';
-import { crewBriefing } from '../crew-briefings.js';
-import { THREE } from '../frontlines-primitives.js';
-import { createCrewActor } from '../ship-crew-models.js';
-import { animateActor } from '../geonosis-actors.js';
-import { updateCharacterSkin } from '../character-skin.js';
+import { chapters } from '../src/story/campaign.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { nextAdviserMission, missionAdvisers } from '../src/ui/mission-advisers.js';
+import { crewBriefing } from '../src/ui/crew-briefings.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createCrewActor } from '../src/ui/ship-crew-models.js';
+import { animateActor } from '../src/characters/geonosis-actors.js';
+import { updateCharacterSkin } from '../src/characters/character-skin.js';
 globalThis.location = { search: '' };
-const { fleetStories } = await import('../fleet-state.js');
+const { fleetStories } = await import('../src/story/fleet-state.js');
 const paint = new Proxy(
   {
     createRadialGradient: () => ({ addColorStop() {} }),

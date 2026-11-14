@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { voiceContent } from '../voice-content.js';
-import { voiceManifestURL } from '../voice-audio.js';
+import { voiceContent } from '../src/audio/voice-content.js';
+import { voiceManifestURL } from '../src/audio/voice-audio.js';
 const root = path.resolve(import.meta.dirname, '..');
 test('every shipped voice line has matching text, a finite in-bounds audio cue and a real MP3 asset', () => {
   const script = JSON.parse(fs.readFileSync(path.join(root, 'tools/voice-script.json')));

@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE, box, material } from '../frontlines-primitives.js';
-import { collectKaijuScenery } from '../kaiju-scenery.js';
-import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from '../kaiju-obstacles.js';
-import { kaijus } from '../kaiju-content.js';
-import { buildInteractionProp, stationMechanics } from '../kaiju-interaction-props.js';
-import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../kaiju-simulation.js';
+import { THREE, box, material } from '../src/world/frontlines-primitives.js';
+import { collectKaijuScenery } from '../src/modes/kaiju/kaiju-scenery.js';
+import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from '../src/modes/kaiju/kaiju-obstacles.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { buildInteractionProp, stationMechanics } from '../src/modes/kaiju/kaiju-interaction-props.js';
+import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
 test('scenery movement slides, rejects tunnelling, permits clearance above objects and unembeds safely', () => {
   const wall = { minX: 0, maxX: 1, minZ: -3, maxZ: 3, minY: 0, maxY: 3 };
   const moved = resolveKaijuScenery({ x: -1, z: 0 }, { x: 5, y: 0, z: 2 }, [wall]);
@@ -72,8 +72,8 @@ test('cover rejects only segments that cross solid volume, including companion s
   assert.equal(kaijuSceneryBlocksSegment({ x: -2, y: 1, z: 4 }, { x: 3, y: 1, z: 4 }, [b]), false);
 });
 
-import { weakPoint as currentWeak } from '../kaiju-simulation.js';
-import { stepBrood } from '../kaiju-minions.js';
+import { weakPoint as currentWeak } from '../src/modes/kaiju/kaiju-simulation.js';
+import { stepBrood } from '../src/modes/kaiju/kaiju-minions.js';
 
 test('reserve fire waits for a clear opening and minions steer around apparatus instead of phasing through it', () => {
   const s = createKaiju({ beast: 'gorog', difficulty: 'training' });

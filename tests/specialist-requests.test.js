@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { createReinforcementAbilities } from '../clone-wars-reinforcement-abilities.js';
-import { readGamepad, controllerText } from '../gamepad-controls.js';
-import { heroes } from '../frontlines-heroes.js';
-import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../kaiju-simulation.js';
-import { hasFloatJump } from '../hero-traversal.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createReinforcementAbilities } from '../src/characters/clone-wars-reinforcement-abilities.js';
+import { readGamepad, controllerText } from '../src/input/gamepad-controls.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
+import { hasFloatJump } from '../src/characters/hero-traversal.js';
 const actor = { root: { position: new THREE.Vector3() } };
 test('Crosshair ricochet selects three distinct living targets even behind cover or behind the player', () => {
   const enemies = Array.from({ length: 4 }, (_, i) => ({

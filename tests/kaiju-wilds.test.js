@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { wildsKaijus, prepareWildsProps } from '../kaiju-wilds.js';
-import { kaijus } from '../kaiju-content.js';
+import { wildsKaijus, prepareWildsProps } from '../src/modes/kaiju/kaiju-wilds.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 import {
   targetReady,
   createKaiju,
@@ -13,8 +13,8 @@ import {
   vulnerable,
   activeHealth,
   setKaijuPaused,
-} from '../kaiju-simulation.js';
-import { kaijuRecordKey, recordKaijuClear, readKaijuRecords } from '../kaiju-records.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
+import { kaijuRecordKey, recordKaijuClear, readKaijuRecords } from '../src/modes/kaiju/kaiju-records.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < Math.ceil(n / 0.05); i++) stepKaiju(s, input, 0.05);
 };

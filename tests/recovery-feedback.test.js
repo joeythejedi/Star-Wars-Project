@@ -1,7 +1,7 @@
-import { passiveRecoveryState } from '../hero-recovery.js';
+import { passiveRecoveryState } from '../src/characters/hero-recovery.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRecoveryObserver } from '../recovery-feedback.js';
+import { createRecoveryObserver } from '../src/ui/recovery-feedback.js';
 test('recovery feedback reports actual gains, aggregates fractional regeneration and never invents healing on handoffs/restarts', () => {
   const o = createRecoveryObserver();
   const s = { hero: 'shaakti', hp: 50, maxHp: 100, time: 0, running: true };

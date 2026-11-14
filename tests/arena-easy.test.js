@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { arenaWave, arenaTroopThreat } from '../survival-arena-rules.js';
+import { arenaWave, arenaTroopThreat } from '../src/modes/arena/survival-arena-rules.js';
 const roster = {
   troops: [
     'droid',

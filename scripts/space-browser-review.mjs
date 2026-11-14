@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { createServer } from 'node:net';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -74,7 +75,7 @@ try {
     if (packet.method === 'Fetch.requestPaused') {
       const request = packet.params;
       const filename = new URL(request.request.url).pathname.split('/').pop();
-      let source = readFileSync(new URL('../' + filename, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(filename), 'utf8');
       if (filename === 'gamepad-controls.js')
         source = source
           .replace('previous = performance.now(),', 'previous = 0,')
@@ -222,7 +223,7 @@ try {
   );
   await waitFor(() =>
     evaluate(
-      `import('./score-library.js').then(({scorePools})=>reviewAudio.some(a=>scorePools.flight.some(name=>a.src.endsWith('/'+name+'.mp3'))&&!a.paused&&a.readyState>=2))`
+      `import('./src/audio/score-library.js').then(({scorePools})=>reviewAudio.some(a=>scorePools.flight.some(name=>a.src.endsWith('/'+name+'.mp3'))&&!a.paused&&a.readyState>=2))`
     )
   );
 
@@ -260,7 +261,7 @@ try {
   assert.equal(await evaluate('flightReview.run.losses'), 1);
   // This pilot supplies actual mouse/key events, never damages a target or advances a stage.
   const pilot = `(async()=>{
-    const {spaceTargets}=await import('./space-combat.js'),held=new Set();
+    const {spaceTargets}=await import('./src/modes/starfighter/space-combat.js'),held=new Set();
     const set=(code,on)=>{if(on&&!held.has(code)){dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));held.add(code);}else if(!on&&held.has(code)){dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}));held.delete(code);}};
     const mouse=new MouseEvent('mousedown',{button:0,bubbles:true});Object.defineProperty(mouse,'gamepad',{value:true});document.getElementById('space-view').dispatchEvent(mouse);
     let frames=0;for(;frames<9000&&flightReview.sim.status==='playing';frames++){
@@ -287,7 +288,7 @@ try {
     await click('#deploy-space');
   await evaluate('flightReview.tick();true');
   const laserVisibility = await evaluate(
-    `(async()=>{const {THREE}=await import('./frontlines-primitives.js');const mouse=new MouseEvent('mousedown',{button:0,bubbles:true});Object.defineProperty(mouse,'gamepad',{value:true});document.getElementById('space-view').dispatchEvent(mouse);for(let i=0;i<8;i++)flightReview.tick();dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));const pool=flightReview.world.scene.getObjectByName('SpaceBoltPool');let calls=0;pool.onBeforeRender=()=>calls++;pool.boundingSphere=new THREE.Sphere(new THREE.Vector3(9000,9000,9000),.1);pool.frustumCulled=true;flightReview.world.draw();const hidden=calls;pool.frustumCulled=false;flightReview.world.draw();return {hidden,visible:calls,count:pool.count};})()`
+    `(async()=>{const {THREE}=await import('./src/world/frontlines-primitives.js');const mouse=new MouseEvent('mousedown',{button:0,bubbles:true});Object.defineProperty(mouse,'gamepad',{value:true});document.getElementById('space-view').dispatchEvent(mouse);for(let i=0;i<8;i++)flightReview.tick();dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));const pool=flightReview.world.scene.getObjectByName('SpaceBoltPool');let calls=0;pool.onBeforeRender=()=>calls++;pool.boundingSphere=new THREE.Sphere(new THREE.Vector3(9000,9000,9000),.1);pool.frustumCulled=true;flightReview.world.draw();const hidden=calls;pool.frustumCulled=false;flightReview.world.draw();return {hidden,visible:calls,count:pool.count};})()`
   );
   assert.equal(laserVisibility.hidden, 0);
   assert(
@@ -347,7 +348,7 @@ try {
   await click('#resume');
   // Claiming the run elsewhere must not overwrite that new lease.
   await evaluate(
-    `(async()=>{const {claimSpaceOperation}=await import('./space-records.js');claimSpaceOperation(localStorage,flightReview.run.id,'other-tab');})()`
+    `(async()=>{const {claimSpaceOperation}=await import('./src/modes/starfighter/space-records.js');claimSpaceOperation(localStorage,flightReview.run.id,'other-tab');})()`
   );
   await key('Escape', 'Escape', 27);
   assert(await evaluate(`!document.getElementById('save-error').hidden`));

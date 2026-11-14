@@ -1,6 +1,7 @@
+import {onlineProtocol} from '../src/modes/online/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { onlineEndpoint, createOnlineClient } from '../online-client.js';
+import { onlineEndpoint, createOnlineClient } from '../src/modes/online/online-client.js';
 const storage = () => {
   const data = new Map();
   return {
@@ -57,7 +58,7 @@ test('client stores only its private session, restores action/sequence baselines
   const ws = Socket.sockets.at(-1);
   assert.equal(ws.url, 'ws://localhost:3100/online-socket');
   ws.open();
-  assert.equal(ws.sent[0].protocol, 1);
+  assert.equal(ws.sent[0].protocol, onlineProtocol);
   ws.message({
     type: 'joined',
     code: '0123ABCD',

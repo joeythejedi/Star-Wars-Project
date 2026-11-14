@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CombatAudio } from '../combat-audio.js';
+import { CombatAudio } from '../src/audio/combat-audio.js';
 test('combat effects obey mute, pause, rate limits and disposal without consuming gameplay randomness', () => {
   const oldWindow = globalThis.window,
     oldStorage = globalThis.localStorage,

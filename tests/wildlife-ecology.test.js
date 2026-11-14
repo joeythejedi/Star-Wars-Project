@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 import {
   wildlifeRole,
   wildlifeIntent,
   wildlifePredatorThreat,
   createWildlifeNest,
-} from '../wildlife-ecology.js';
+} from '../src/world/wildlife-ecology.js';
 const creature = (species, x = 0) => ({
   species,
   animal: true,

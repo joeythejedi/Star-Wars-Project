@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { captionBearing } from '../sound-captions.js';
-import { createKaijuSoundObserver } from '../kaiju-sound-events.js';
+import { captionBearing } from '../src/audio/sound-captions.js';
+import { createKaijuSoundObserver } from '../src/modes/kaiju/kaiju-sound-events.js';
 test('important sound captions use real wind-up events and useful listener-relative direction', () => {
   const p = { x: 0, z: 0 },
     f = { x: 0, z: -1 };

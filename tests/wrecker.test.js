@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 import {
   createWreckingCharge,
   wreckingPoint,
   wreckingImpact,
   wreckingCorridorClear,
-} from '../wrecking-charge.js';
-import { createBreachingYard } from '../breaching-yard.js';
-import { createWreckingChargeVisuals } from '../wrecking-charge-visuals.js';
-import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../kaiju-simulation.js';
-import { heroes } from '../frontlines-heroes.js';
-import { buildHero } from '../frontlines-models.js';
+} from '../src/combat/wrecking-charge.js';
+import { createBreachingYard } from '../src/combat/breaching-yard.js';
+import { createWreckingChargeVisuals } from '../src/combat/wrecking-charge-visuals.js';
+import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { buildHero } from '../src/characters/frontlines-models.js';
 
 const paint = new Proxy(
   {

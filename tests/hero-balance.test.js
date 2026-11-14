@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { capBossPowerDamage, recoveryRate, whirlingDefenceMitigation } from '../hero-balance.js';
+import { capBossPowerDamage, recoveryRate, whirlingDefenceMitigation } from '../src/characters/hero-balance.js';
 test('Sidious cannot erase a named boss, rival or giant with one cast, regardless of amplified input damage', () => {
   for (const boss of [
     { objectiveBoss: true },

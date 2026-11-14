@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createArenaReport, arenaReportRows } from '../arena-report.js';
+import { createArenaReport, arenaReportRows } from '../src/modes/arena/arena-report.js';
 
 test('Arena report counts actual HP damage and separates enemy classes', () => {
   const report = createArenaReport();

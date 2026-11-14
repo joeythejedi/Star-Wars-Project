@@ -9,11 +9,11 @@ const paint = new Proxy(
   { get: (o, k) => o[k] || (() => {}) }
 );
 globalThis.document = { createElement: () => ({ getContext: () => paint }) };
-const { THREE } = await import('../frontlines-primitives.js');
-const { createLayout } = await import('../frontlines-layout.js');
-const { createTerrain } = await import('../frontlines-terrain.js');
-const { createMapSideRoutes } = await import('../map-side-routes.js');
-const { createFrontierBattlefield } = await import('../frontier-battlefield.js');
+const { THREE } = await import('../src/world/frontlines-primitives.js');
+const { createLayout } = await import('../src/ui/frontlines-layout.js');
+const { createTerrain } = await import('../src/world/frontlines-terrain.js');
+const { createMapSideRoutes } = await import('../src/world/map-side-routes.js');
+const { createFrontierBattlefield } = await import('../src/characters/frontier-battlefield.js');
 test('maintenance crossings connect supported paths across variants without changing saved layouts', () => {
   for (const id of ['kamino', 'mustafar'])
     for (const seed of [0, 1, 7, 27, 99]) {

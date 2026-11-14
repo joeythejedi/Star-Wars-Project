@@ -7,7 +7,7 @@ import {
   hitKaijuTarget,
   vulnerable,
   setKaijuPaused,
-} from '../kaiju-simulation.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < n; i++) stepKaiju(s, input, 0.05);
 };

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { frontierKaijus, frontierAnatomy, frontierReady } from '../kaiju-frontier.js';
+import { frontierKaijus, frontierAnatomy, frontierReady } from '../src/modes/kaiju/kaiju-frontier.js';
 import {
   createKaiju,
   beginKaiju,
@@ -10,9 +10,9 @@ import {
   hitKaijuTarget,
   weakPoint,
   setKaijuPaused,
-} from '../kaiju-simulation.js';
-import { kaijus } from '../kaiju-content.js';
-import { kaijuRecordKey, readKaijuRecords, recordKaijuClear } from '../kaiju-records.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { kaijuRecordKey, readKaijuRecords, recordKaijuClear } from '../src/modes/kaiju/kaiju-records.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < Math.ceil(n / 0.05); i++) stepKaiju(s, input, 0.05);
 };

@@ -1,16 +1,16 @@
-import { kaijuAttackActions } from '../kaiju-choreography.js';
+import { kaijuAttackActions } from '../src/modes/kaiju/kaiju-choreography.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { kaijus, kaijuDifficulties } from '../kaiju-content.js';
-import { buildKaiju, animateKaiju } from '../kaiju-models.js';
-import { createKaiju, beginKaiju, stepKaiju, setKaijuPaused } from '../kaiju-simulation.js';
-import { drawKaijuAttack } from '../kaiju-attack-effects.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { kaijus, kaijuDifficulties } from '../src/modes/kaiju/kaiju-content.js';
+import { buildKaiju, animateKaiju } from '../src/modes/kaiju/kaiju-models.js';
+import { createKaiju, beginKaiju, stepKaiju, setKaijuPaused } from '../src/modes/kaiju/kaiju-simulation.js';
+import { drawKaijuAttack } from '../src/modes/kaiju/kaiju-attack-effects.js';
 import {
   buildInteractionProp,
   updateInteractionProp,
   stationMechanics,
-} from '../kaiju-interaction-props.js';
+} from '../src/modes/kaiju/kaiju-interaction-props.js';
 const live = (id, name, difficulty = 'training') => {
   const s = createKaiju({ beast: id, difficulty });
   s.beast = structuredClone(s.beast);

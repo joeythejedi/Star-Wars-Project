@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hunts, huntCombatDifficulty, huntById } from '../hunt-content.js';
+import { hunts, huntCombatDifficulty, huntById } from '../src/modes/trails/hunt-content.js';
 import {
   huntKey,
   huntConfig,
@@ -13,15 +13,15 @@ import {
   huntTrailURL,
   huntLairURL,
   huntTeam,
-} from '../hunt-records.js';
-import { kaijus, kaijuDifficulties } from '../kaiju-content.js';
-import { THREE } from '../frontlines-primitives.js';
-import { buildHuntWorld } from '../hunt-world.js';
-import { createHuntSigns } from '../hunt-signs.js';
-import { createHunterTracking } from '../hunter-tracking.js';
-import { overlapsBody } from '../frontlines-collision.js';
+} from '../src/modes/trails/hunt-records.js';
+import { kaijus, kaijuDifficulties } from '../src/modes/kaiju/kaiju-content.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { buildHuntWorld } from '../src/modes/trails/hunt-world.js';
+import { createHuntSigns } from '../src/modes/trails/hunt-signs.js';
+import { createHunterTracking } from '../src/modes/trails/hunter-tracking.js';
+import { overlapsBody } from '../src/world/frontlines-collision.js';
 globalThis.location = { search: '' };
-const { createLayout } = await import('../frontlines-layout.js');
+const { createLayout } = await import('../src/ui/frontlines-layout.js');
 const store = () => {
   const values = new Map([
     ['outer-rim-fleet-v1', 'old-story'],

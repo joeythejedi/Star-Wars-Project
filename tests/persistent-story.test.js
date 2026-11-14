@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanProgress, recordDefeat, canEnter, getDifficulty, getMission } from '../campaign.js';
+import { cleanProgress, recordDefeat, canEnter, getDifficulty, getMission } from '../src/story/campaign.js';
 globalThis.location = { search: '', href: 'http://localhost:3000/hub.html' };
 const {
   loadFleet,
@@ -12,7 +12,7 @@ const {
   retryFleetMission,
   canRetryFleetMission,
   changeFleetDifficulty,
-} = await import('../fleet-state.js');
+} = await import('../src/story/fleet-state.js');
 const memory = () => {
   const data = new Map();
   return { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, v) };

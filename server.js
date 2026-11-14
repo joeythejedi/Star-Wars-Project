@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { attachOnlineServer } from './online-server.js';
+import { attachOnlineServer } from './src/modes/online/online-server.js';
 import path from 'node:path';
 const root = path.resolve(fileURLToPath(new URL('.', import.meta.url)));
 const types = {

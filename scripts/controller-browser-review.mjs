@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { createServer } from 'node:net';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -74,7 +75,7 @@ try {
     if (packet.method === 'Fetch.requestPaused') {
       const request = packet.params;
       const filename = new URL(request.request.url).pathname.split('/').pop();
-      let source = readFileSync(new URL('../' + filename, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(filename), 'utf8');
       if (filename === 'gamepad-controls.js')
         source = source
           .replace('previous = performance.now(),', 'previous = 0,')

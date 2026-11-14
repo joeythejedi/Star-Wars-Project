@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { chapters, getMission } from '../campaign.js';
-import { operationStages, operationMission } from '../operations-content.js';
-import { createArena, stepArena } from '../arena.js';
-import { createFlight, stepFlight } from '../flight.js';
-import { createMinigame, stepMinigame } from '../minigames.js';
-import { createSpecial, stepSpecial } from '../special-operations.js';
-import { heroes as profiles } from '../frontlines-heroes.js';
+import { chapters, getMission } from '../src/story/campaign.js';
+import { operationStages, operationMission } from '../src/story/operations-content.js';
+import { createArena, stepArena } from '../src/legacy/arena.js';
+import { createFlight, stepFlight } from '../src/legacy/flight.js';
+import { createMinigame, stepMinigame } from '../src/legacy/minigames.js';
+import { createSpecial, stepSpecial } from '../src/story/special-operations.js';
+import { heroes as profiles } from '../src/characters/hero-catalog.js';
 const previousLocation = globalThis.location;
 globalThis.location = { search: '' };
-const { campaignDeployment } = await import('../frontlines-campaign.js');
-const { planets } = await import('../frontlines-content.js');
+const { campaignDeployment } = await import('../src/story/frontlines-campaign.js');
+const { planets } = await import('../src/world/frontlines-content.js');
 if (previousLocation === undefined) delete globalThis.location;
 else globalThis.location = previousLocation;
 

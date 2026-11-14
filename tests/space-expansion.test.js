@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { spaceCraft, spaceOperations, capitalBlueprint, capitalSolids } from '../space-content.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { spaceCraft, spaceOperations, capitalBlueprint, capitalSolids } from '../src/modes/starfighter/space-content.js';
 import {
   createSpaceCombat,
   stepSpaceCombat,
@@ -10,15 +10,15 @@ import {
   spaceStage,
   spaceRocksFor,
   setSpacePaused,
-} from '../space-combat.js';
+} from '../src/modes/starfighter/space-combat.js';
 import {
   readSpaceOperations,
   beginSpaceOperation,
   claimSpaceOperation,
   saveSpaceStage,
   spaceKey,
-} from '../space-records.js';
-import { buildExpandedFighter, buildExpandedCapital } from '../space-expanded-art.js';
+} from '../src/modes/starfighter/space-records.js';
+import { buildExpandedFighter, buildExpandedCapital } from '../src/modes/starfighter/space-expanded-art.js';
 const config = { hero: 'anakin', hub: 'light', difficulty: 'easy', craft: 'interceptor' },
   step = (s, n, input = {}) => {
     for (let i = 0; i < n; i++) stepSpaceCombat(s, input, 0.05);

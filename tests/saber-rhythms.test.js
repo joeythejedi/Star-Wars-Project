@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { saberRhythm } from '../saber-rhythms.js';
-import { createSaberCombat } from '../saber-combat.js';
-import { createKaiju, beginKaiju, fireKaiju, currentHero } from '../kaiju-simulation.js';
+import { saberRhythm } from '../src/combat/saber-rhythms.js';
+import { createSaberCombat } from '../src/combat/saber-combat.js';
+import { createKaiju, beginKaiju, fireKaiju, currentHero } from '../src/modes/kaiju/kaiju-simulation.js';
 test('six saber styles have distinct, bounded three-hit rhythms and slower committed finishers',()=>{
  const patterns=['anakin','ahsoka','maul','dooku','obiwan','vader'].map(hero=>[1,2,3].map(chain=>saberRhythm(hero,chain)));
  assert.equal(new Set(patterns.map(p=>p.map(b=>b.duration).join(','))).size,6);

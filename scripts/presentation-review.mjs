@@ -152,11 +152,11 @@ try {
   console.log('Deployed presentation fixture');
   await waitFor(() =>
     evaluate(
-      `(async()=>{const {encounter:s}=await import('./kaiju.js');return s.status==='playing'})()`
+      `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');return s.status==='playing'})()`
     )
   );
   await evaluate(
-    `(async()=>{const {encounter:s}=await import('./kaiju.js');s.transition=0;s.nextAttack=999;s.player.invulnerable=999;s.recovery=20;s.recoveryFrom='royal-screech';s.hazards=[];s.minions=[];Object.assign(s.player,{x:s.targets[0].x,z:s.targets[0].z});return true})()`
+    `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');s.transition=0;s.nextAttack=999;s.player.invulnerable=999;s.recovery=20;s.recoveryFrom='royal-screech';s.hazards=[];s.minions=[];Object.assign(s.player,{x:s.targets[0].x,z:s.targets[0].z});return true})()`
   );
   const hold = async (code, keyName, keyCode) =>
     send('Input.dispatchKeyEvent', {
@@ -186,7 +186,9 @@ try {
     'Held interaction stays near top centre'
   );
   await waitFor(() =>
-    evaluate(`(async()=>{const {encounter:s}=await import('./kaiju.js');return s.completed===1})()`)
+    evaluate(
+      `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');return s.completed===1})()`
+    )
   );
   await release('KeyF', 'f', 70);
   await waitFor(() => evaluate(`reviewAudio.some(s=>s.includes('gong-complete.mp3'))`));
@@ -198,25 +200,25 @@ try {
   console.log('Native F hold, top-centre progress and distinct gong completion passed');
   // Exercise an actual personal ability, then check pause/reset ownership.
   await evaluate(
-    `(async()=>{const {encounter:s}=await import('./kaiju.js');const {stepKaiju,hitKaijuTarget}=await import('./kaiju-simulation.js');for(const target of s.targets.filter(t=>!t.done)){s.recovery=20;s.recoveryFrom='royal-screech';Object.assign(s.player,{x:target.x,z:target.z});for(let i=0;i<33;i++)stepKaiju(s,{interact:true},.05);}s.recovery=20;while(s.phase===0)hitKaijuTarget(s,'weak',120);s.transition=0;s.holdingF=false;s.team.saber.hp=100;s.team.saber.cooldown=0;s.team.saber.energy=100;s.recovery=0;return true})()`
+    `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');const {stepKaiju,hitKaijuTarget}=await import('./src/modes/kaiju/kaiju-simulation.js');for(const target of s.targets.filter(t=>!t.done)){s.recovery=20;s.recoveryFrom='royal-screech';Object.assign(s.player,{x:target.x,z:target.z});for(let i=0;i<33;i++)stepKaiju(s,{interact:true},.05);}s.recovery=20;while(s.phase===0)hitKaijuTarget(s,'weak',120);s.transition=0;s.holdingF=false;s.team.saber.hp=100;s.team.saber.cooldown=0;s.team.saber.energy=100;s.recovery=0;return true})()`
   );
   await delay(150);
   console.log(
     'Healing fixture',
     await evaluate(
-      `(async()=>{const {encounter:s}=await import('./kaiju.js');return {status:s.status,phase:s.phase,transition:s.transition,health:s.team.saber.hp,role:s.config.saber}})()`
+      `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');return {status:s.status,phase:s.phase,transition:s.transition,health:s.team.saber.hp,role:s.config.saber}})()`
     )
   );
   await hold('KeyE', 'e', 69);
   await waitFor(() =>
     evaluate(
-      `(async()=>{const {encounter:s}=await import('./kaiju.js');return s.team.saber.cooldown>0})()`
+      `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');return s.team.saber.cooldown>0})()`
     )
   );
   await release('KeyE', 'e', 69);
   await waitFor(() =>
     evaluate(
-      `(async()=>{const {encounter:s}=await import('./kaiju.js');return s.team.saber.hp>100 && s.abilityVisual?.healing===true})()`
+      `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');return s.team.saber.hp>100 && s.abilityVisual?.healing===true})()`
     )
   );
   assert.match(
@@ -226,12 +228,12 @@ try {
   await key('Escape', 'Escape', 27);
   await waitFor(() => evaluate(`document.getElementById('pause-menu').open`));
   const paused = await evaluate(
-    `(async()=>{const {encounter:s}=await import('./kaiju.js');return [s.time,s.abilityVisual.elapsed,s.team.saber.hp]})()`
+    `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');return [s.time,s.abilityVisual.elapsed,s.team.saber.hp]})()`
   );
   await delay(250);
   assert.deepEqual(
     await evaluate(
-      `(async()=>{const {encounter:s}=await import('./kaiju.js');return [s.time,s.abilityVisual.elapsed,s.team.saber.hp]})()`
+      `(async()=>{const {encounter:s}=await import('./src/modes/kaiju/kaiju.js');return [s.time,s.abilityVisual.elapsed,s.team.saber.hp]})()`
     ),
     paused,
     'Pause freezes health and effect clocks'
@@ -259,7 +261,7 @@ try {
   console.log('Personal healing, paused effect clocks and three laptop HUD layouts passed');
   // A real media element is routed through the same positional voice controller as gameplay.
   await evaluate(
-    `(async()=>{const {createVoiceAudio}=await import('./voice-audio.js');window.reviewVoice=createVoiceAudio({hero:'rex'});reviewVoice.setListener({x:0,y:0,z:0},{x:0,y:0,z:-1});window.reviewTimer=setInterval(()=>reviewVoice.update(.05,{active:true}),50);return true})()`
+    `(async()=>{const {createVoiceAudio}=await import('./src/audio/voice-audio.js');window.reviewVoice=createVoiceAudio({hero:'rex'});reviewVoice.setListener({x:0,y:0,z:0},{x:0,y:0,z:-1});window.reviewTimer=setInterval(()=>reviewVoice.update(.05,{active:true}),50);return true})()`
   );
   await key('ShiftLeft', 'Shift', 16);
   await evaluate(`reviewVoice.emit('death',{speaker:'enemy-droid',position:{x:-6,y:1,z:-4}});true`);

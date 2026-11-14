@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 const previousLocation = globalThis.location;
 globalThis.location = { search: '' };
-const { createAmbientLife } = await import('../frontlines-life.js');
+const { createAmbientLife } = await import('../src/world/frontlines-life.js');
 if (previousLocation === undefined) delete globalThis.location;
 else globalThis.location = previousLocation;
 const layout = {

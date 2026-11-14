@@ -149,7 +149,7 @@ if __name__=='__main__':
     parser.add_argument('--speakers',nargs='+',help='Rebuild only these speaker IDs')
     args=parser.parse_args();Path(args.cache).mkdir(parents=True,exist_ok=True)
     data=json.loads((ROOT/'tools/voice-script.json').read_text())
-    (ROOT/'voice-content.js').write_text('// Original game dialogue; generated stock voices, not television actor recordings.\nexport const voiceContent = '+json.dumps(data,ensure_ascii=False,indent=2)+';\n')
+    (ROOT/'src/audio/voice-content.js').write_text('// Original game dialogue; generated stock voices, not television actor recordings.\nexport const voiceContent = '+json.dumps(data,ensure_ascii=False,indent=2)+';\n')
     with concurrent.futures.ProcessPoolExecutor(max_workers=args.workers) as executor:
         selected = {key:value for key,value in data.items() if not args.speakers or key in args.speakers}
         if args.speakers and set(args.speakers)-set(selected): raise ValueError('Unknown speaker ID')

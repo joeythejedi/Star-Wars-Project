@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../frontlines-heroes.js';
-import { THREE } from '../frontlines-primitives.js';
+import { heroes } from '../src/characters/hero-catalog.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 import {
   resolveBossBattle,
   bossBattleURL,
   readBossBattle,
   createBossMatch,
   updateBossRecord,
-} from '../boss-battle-rules.js';
-import { duelSignatures, prepareDuel, stepDuel, findDuelSpawn } from '../boss-battle-ai.js';
+} from '../src/modes/boss-battle/boss-battle-rules.js';
+import { duelSignatures, prepareDuel, stepDuel, findDuelSpawn } from '../src/modes/boss-battle/boss-battle-ai.js';
 const maps = [{ id: 'mustafar' }, { id: 'vader-fortress' }];
 test('duel choices resolve independently, allow explicit mirrors and retain distinct maps on the same planet', () => {
   const c = resolveBossBattle(

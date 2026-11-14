@@ -7,7 +7,7 @@ import {
   cleanOnlineInput,
   solidAt,
   clearOnline,
-} from '../online-rules.js';
+} from '../src/modes/online/online-rules.js';
 import {
   createOnlineMatch,
   stepOnlineMatch,
@@ -16,9 +16,9 @@ import {
   chooseOnlinePerk,
   onlineSnapshot,
   clearOnlineInputs,
-} from '../online-simulation.js';
-import { createOnlineNavigation } from '../online-navigation.js';
-import { crewRoster, archiveContacts } from '../crew-roster.js';
+} from '../src/modes/online/online-simulation.js';
+import { createOnlineNavigation } from '../src/modes/online/online-navigation.js';
+import { crewRoster, archiveContacts } from '../src/ui/crew-roster.js';
 const input = (seq, extra = {}) => ({
   seq,
   x: 0,
@@ -61,11 +61,11 @@ const keep = (s, id, extra, n) => {
     tick(s);
   }
 };
-test('online roster has twelve explicit loadouts, and base archive roster retains the two mission archives', () => {
-  assert.equal(onlineHeroes.length, 12);
+test('online roster has all current explicit loadouts, and base archive roster retains the two mission archives', () => {
+  assert.equal(onlineHeroes.length, 55);
   for (const id of onlineHeroes) {
     const p = onlineProfile(id);
-    assert(p.power.cost > 0 && p.power.cooldown > 0);
+    assert(p.power.cost >= 0 && p.power.cooldown > 0);
     assert(Number.isFinite(p.damage));
   }
   assert.deepEqual(
@@ -213,15 +213,16 @@ test('every online power has actual bounded effects, respects cover, and never c
       p = s.players[0],
       t = s.players[1];
     p.x = t.x = 0;
-    p.z = 4;
+    p.z = 2;
     t.z = 0;
+    if(hero==='commandos'){s.companions[0].dead=true;s.companions[0].hp=0;}
     p.yaw = 0;
     t.hp = 200;
     p.hp = 150;
     onlineInput(s, p.id, input(1, { ability: 1 }));
     tick(s);
     assert(p.cooldown > 0, hero);
-    assert(p.energy < 100, hero);
+    assert(onlineProfile(hero).power.cost===0||p.energy < 100, hero);
     assert(
       s.events.some((e) => e.type === 'ability'),
       hero

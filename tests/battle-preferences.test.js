@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readBattlePreferences, saveBattlePreferences } from '../battle-preferences.js';
+import { readBattlePreferences, saveBattlePreferences } from '../src/ui/battle-preferences.js';
 
 test('camera comfort inherits system motion settings while preserving explicit saved choices', () => {
   let raw = '{}';

@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { kaijus } from '../kaiju-content.js';
-import { consolidateRig } from '../frontlines-models.js';
-import { buildKaijuLandmark, animateKaijuLandmark, kaijuLandmarks } from '../kaiju-landmarks.js';
-import { collectKaijuScenery } from '../kaiju-scenery.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
+import { consolidateRig } from '../src/characters/frontlines-models.js';
+import { buildKaijuLandmark, animateKaijuLandmark, kaijuLandmarks } from '../src/modes/kaiju/kaiju-landmarks.js';
+import { collectKaijuScenery } from '../src/modes/kaiju/kaiju-scenery.js';
 test('all 26 settings have distinct landmarks outside playable routes and retained animated joints after batching', () => {
   assert.deepEqual(Object.keys(kaijuLandmarks).sort(), kaijus.map((b) => b.id).sort());
   const shapes = new Set();

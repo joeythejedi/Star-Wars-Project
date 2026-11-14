@@ -1,0 +1,9 @@
+# 6.45 · Shared heroes and online flight
+
+- Online now offers the current 55-character roster and all 13 Arena maps. Powers read canonical signature specifications, costs and cooldowns; traversal, guard eligibility, directional flips, float jumps, saber rhythms and actor art reuse the offline modules. Multiplayer starting health and damage remain balanced for online encounters.
+- Added Starfighter capital-ship duels to private rooms. Both pilots choose from the eight current craft and use their personal ship powers. Destroy the enemy capital to win; destroyed fighters respawn after ten simulation seconds. Both capitals destroyed in the same tick is a draw. Existing shared pause, reconnect and mutual rematches apply. No story or Operations record changes.
+- Grouped browser modules into `src/` feature folders and styles into `styles/`, preserving public HTML URLs, assets and save identifiers. See [the source guide](project-structure.md) and historical [module index](module-locations.json).
+
+Verification before the initial push: 453 Node tests passed, including all online rules/network tests and five new flight tests. The two-client native Chrome flight review exercised actual room/craft selection, movement, firing, shared capital damage, E, fighter death, paused respawn, ten-second return, victory and rematch; damage/contact setup is controlled. The existing online gate also reviewed ground combat, revives, pause/reconnect, giants and duel rounds. These are local checks, not an unaided balance playthrough or a hosted Render deployment verification.
+
+Protocol is now revision 2. The Render server must deploy this revision too; an old server cannot run the new room modes or roster. GitHub Pages still requires a reachable Render server for online matches. Rooms remain temporary and are lost on server restart.

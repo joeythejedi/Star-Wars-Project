@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vaderProfile } from '../vader-content.js';
-import { kaijuAbility } from '../kaiju-abilities.js';
+import { vaderProfile } from '../src/characters/vader-content.js';
+import { kaijuAbility } from '../src/modes/kaiju/kaiju-abilities.js';
 import {
   createKaiju,
   beginKaiju,
   stepKaiju,
   weakPoint,
   setKaijuPaused,
-} from '../kaiju-simulation.js';
+} from '../src/modes/kaiju/kaiju-simulation.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < Math.ceil(n / 0.05); i++) stepKaiju(s, input, 0.05);
 };

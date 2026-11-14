@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
-import { createCameraFade, cameraVisibility } from '../camera-fade.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { createCameraFade, cameraVisibility } from '../src/ui/camera-fade.js';
 test('close-camera fade preserves opaque rendering, earlier shader hooks and actor transforms, then restores ownership',()=>{
  const root=new THREE.Group(),material=new THREE.MeshStandardMaterial(),mesh=new THREE.Mesh(new THREE.BoxGeometry(1,2,1),material);root.add(mesh);
  const earlier=shader=>{shader.uniforms.earlier={value:1}};material.onBeforeCompile=earlier;const cache=material.customProgramCacheKey;

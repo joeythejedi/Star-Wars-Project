@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSpaceCombat,stepSpaceCombat,advanceSpaceStage,setSpacePaused,spaceTargets,spaceLeadPoint,spaceSegmentSphere,spaceSegmentBox,spaceRules,spaceAsteroids,spaceCapitalSolids } from '../space-combat.js';
-import { beginSpaceOperation,readSpaceOperations,claimSpaceOperation,saveSpaceStage,spaceLaunch,spaceURL,spaceConfig,spaceKey } from '../space-records.js';
-import { buildSpaceFighter } from '../space-world.js';
+import { createSpaceCombat,stepSpaceCombat,advanceSpaceStage,setSpacePaused,spaceTargets,spaceLeadPoint,spaceSegmentSphere,spaceSegmentBox,spaceRules,spaceAsteroids,spaceCapitalSolids } from '../src/modes/starfighter/space-combat.js';
+import { beginSpaceOperation,readSpaceOperations,claimSpaceOperation,saveSpaceStage,spaceLaunch,spaceURL,spaceConfig,spaceKey } from '../src/modes/starfighter/space-records.js';
+import { buildSpaceFighter } from '../src/modes/starfighter/space-world.js';
 const config={difficulty:'medium',craft:'interceptor',hub:'light',hero:'anakin'};
 const memory=()=>{const m=new Map([['outer-rim-fleet-v1','story'],['outer-rim-battle-checkpoint-v1','checkpoint'],['outer-rim-arena-v1','arena']]);return {m,getItem:k=>m.get(k),setItem:(k,v)=>m.set(k,v)};};
 const step=(s,n,input={})=>{for(let i=0;i<n;i++)stepSpaceCombat(s,input,.05)};

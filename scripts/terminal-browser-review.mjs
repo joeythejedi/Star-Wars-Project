@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -90,7 +91,7 @@ async function browser() {
     if (p.method === 'Fetch.requestPaused') {
       const req = p.params,
         name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(new URL('../' + name, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(name), 'utf8');
       if (name === 'geonosis.js')
         source = source
           .replace(
@@ -244,7 +245,7 @@ try {
       console.log(
         'Camera broad-phase benchmark',
         await page.evaluate(
-          `(async()=>{const r=terminalReview,{constrainCamera,cameraCollisionCandidates}=await import('./battle-targeting.js'),{THREE}=await import('./frontlines-primitives.js');const meshes=r.staticMeshes(),target=r.cameraTarget.clone(),desired=r.desiredCamera.clone(),ray=new THREE.Raycaster();const legacy=Function('THREE','return ('+constrainCamera.toString().replace('const candidates = cameraCollisionCandidates(target, desired, meshes, radius);','const candidates = meshes;')+')')(THREE);function sample(fn){const t=performance.now();for(let i=0;i<100;i++)fn(target,desired.clone(),meshes,ray);return(performance.now()-t)/100}const floors=meshes.filter(m=>m.geometry.parameters?.widthSegments>20),casts=floors.map(m=>m.raycast);for(const floor of floors)floor.raycast=THREE.Mesh.prototype.raycast;sample(legacy);const beforeMs=sample(legacy);floors.forEach((m,i)=>m.raycast=casts[i]);sample(constrainCamera);return {beforeMs,afterMs:sample(constrainCamera),meshes:meshes.length,candidates:cameraCollisionCandidates(target,desired,meshes).length}})()`
+          `(async()=>{const r=terminalReview,{constrainCamera,cameraCollisionCandidates}=await import('./src/combat/battle-targeting.js'),{THREE}=await import('./src/world/frontlines-primitives.js');const meshes=r.staticMeshes(),target=r.cameraTarget.clone(),desired=r.desiredCamera.clone(),ray=new THREE.Raycaster();const legacy=Function('THREE','return ('+constrainCamera.toString().replace('const candidates = cameraCollisionCandidates(target, desired, meshes, radius);','const candidates = meshes;')+')')(THREE);function sample(fn){const t=performance.now();for(let i=0;i<100;i++)fn(target,desired.clone(),meshes,ray);return(performance.now()-t)/100}const floors=meshes.filter(m=>m.geometry.parameters?.widthSegments>20),casts=floors.map(m=>m.raycast);for(const floor of floors)floor.raycast=THREE.Mesh.prototype.raycast;sample(legacy);const beforeMs=sample(legacy);floors.forEach((m,i)=>m.raycast=casts[i]);sample(constrainCamera);return {beforeMs,afterMs:sample(constrainCamera),meshes:meshes.length,candidates:cameraCollisionCandidates(target,desired,meshes).length}})()`
         )
       );
       await page.send('Profiler.enable');

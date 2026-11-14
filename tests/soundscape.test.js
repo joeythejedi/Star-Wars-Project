@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createMusicSelector } from '../game-soundscape.js';
+import { createMusicSelector } from '../src/audio/game-soundscape.js';
 test('battle transitions require a stable mood and minimum musical hold, with immediate flight and custom overrides', () => {
   const choose = createMusicSelector();
   assert.equal(choose(0.1, 'tension'), 'tension');
@@ -64,7 +64,7 @@ test('all original score and interface/flight cues have real nontruncated MP3 as
 });
 
 test('station cues match physical apparatus with electronic fallback', async () => {
-  const { stationSoundFamily: family, stationSoundCue: cue } = await import('../station-audio.js');
+  const { stationSoundFamily: family, stationSoundCue: cue } = await import('../src/audio/station-audio.js');
   for (const [mechanic, expected] of [
     ['hive-bell', 'gong'],
     ['winch', 'winch'],
@@ -79,7 +79,7 @@ test('station cues match physical apparatus with electronic fallback', async () 
 });
 
 test('Kaiju score escalates at real phase changes and resolves once, with immediate retry changes', async () => {
-  const { kaijuScoreMood } = await import('../kaiju-music.js');
+  const { kaijuScoreMood } = await import('../src/modes/kaiju/kaiju-music.js');
   for (const [status, phase, expected] of [
     ['playing', 0, 'combat'],
     ['playing', 1, 'clashRise'],

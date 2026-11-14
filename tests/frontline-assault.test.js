@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../frontlines-primitives.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
 import {
   frontlineOperations,
   frontlineLayout,
   frontlineById,
   frontlineRules,
-} from '../frontline-content.js';
+} from '../src/modes/frontline/frontline-content.js';
 import {
   frontlineConfig,
   frontlineKey,
@@ -15,12 +15,12 @@ import {
   saveFrontline,
   frontlineURL,
   frontlineLaunch,
-} from '../frontline-records.js';
-import { createFrontlineBattle } from '../frontline-battle.js';
-import { buildFrontlineWorld, createFrontlineField } from '../frontline-world.js';
-import { overlapsBody } from '../frontlines-collision.js';
-import { createFrontierBattlefield } from '../frontier-battlefield.js';
-import { actorIntersection } from '../battle-accuracy.js';
+} from '../src/modes/frontline/frontline-records.js';
+import { createFrontlineBattle } from '../src/modes/frontline/frontline-battle.js';
+import { buildFrontlineWorld, createFrontlineField } from '../src/modes/frontline/frontline-world.js';
+import { overlapsBody } from '../src/world/frontlines-collision.js';
+import { createFrontierBattlefield } from '../src/characters/frontier-battlefield.js';
+import { actorIntersection } from '../src/combat/battle-accuracy.js';
 const storage = () => {
   const values = new Map([
     ['outer-rim-fleet-v1', 'story'],

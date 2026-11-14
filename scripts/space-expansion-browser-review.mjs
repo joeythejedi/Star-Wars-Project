@@ -1,3 +1,4 @@
+import { sourceFile } from './source-files.mjs';
 import { createServer } from 'node:net';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
@@ -74,7 +75,7 @@ try {
     if (packet.method === 'Fetch.requestPaused') {
       const request = packet.params;
       const filename = new URL(request.request.url).pathname.split('/').pop();
-      let source = readFileSync(new URL('../' + filename, import.meta.url), 'utf8');
+      let source = readFileSync(sourceFile(filename), 'utf8');
       if (filename === 'gamepad-controls.js')
         source = source
           .replace('previous = performance.now(),', 'previous = 0,')
@@ -178,7 +179,7 @@ try {
     writeFileSync(`browser-review/space-${name}.png`, Buffer.from(r.data, 'base64'));
   };
   const pilot = `(async()=>{
-    const{spaceTargets,spaceStage,spaceSegmentBox,spaceSegmentSphere}=await import('./space-combat.js'),held=new Set();let firing=false;
+    const{spaceTargets,spaceStage,spaceSegmentBox,spaceSegmentSphere}=await import('./src/modes/starfighter/space-combat.js'),held=new Set();let firing=false;
     const set=(code,on)=>{if(on&&!held.has(code)){dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));held.add(code);}else if(!on&&held.has(code)){dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}));held.delete(code);}};
     let frames=0;for(;frames<18000&&flightReview.sim.status==='playing';frames++){
       const s=flightReview.sim,p=s.player,kind=spaceStage(s),targets=spaceTargets(s);let real=['capital','strike','raid'].includes(kind)?targets.find(t=>t.tier!==undefined||t.kind):targets.find(t=>t.id===s.selected)||targets[0],t=real;

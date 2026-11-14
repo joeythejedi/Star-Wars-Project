@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from '../hero-traversal.js';
-import { passiveHealing } from '../hero-recovery.js';
-import { createStillnessTracker, findUnstuckPosition } from '../player-unstuck.js';
-import { medicalPackLocations } from '../story-medical-packs.js';
-import { THREE } from '../frontlines-primitives.js';
-import { setVizslaWeapon } from '../vizsla-weapons.js';
-import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../kaiju-simulation.js';
+import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from '../src/characters/hero-traversal.js';
+import { passiveHealing } from '../src/characters/hero-recovery.js';
+import { createStillnessTracker, findUnstuckPosition } from '../src/input/player-unstuck.js';
+import { medicalPackLocations } from '../src/story/story-medical-packs.js';
+import { THREE } from '../src/world/frontlines-primitives.js';
+import { setVizslaWeapon } from '../src/characters/vizsla-weapons.js';
+import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < Math.ceil(n / 0.05); i++) stepKaiju(s, input, 0.05);
 };
@@ -152,7 +152,7 @@ test('Acklay brood is warned, bounded, targetable and frozen by pause; other mon
 });
 
 test('medical cache highlights stay local and disappear after collection without adding supplies', async () => {
-  const { createStoryMedicalPacks } = await import('../story-medical-packs.js');
+  const { createStoryMedicalPacks } = await import('../src/story/story-medical-packs.js');
   const scene = new THREE.Scene();
   let heals = 0;
   const packs = createStoryMedicalPacks(scene, {
