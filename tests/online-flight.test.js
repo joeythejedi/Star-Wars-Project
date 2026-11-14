@@ -1,3 +1,4 @@
+import { capitalAssault, capitalCore } from '../src/modes/starfighter/capital-assault-rules.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -34,6 +35,7 @@ function hit(s, target, owner, damage) {
     damage,
     life: 1,
     kind: 'laser',
+    interior: target.capital || null,
   });
 }
 test('flight shares current craft, excludes private seat data and starts with two capitals', () => {
@@ -60,15 +62,27 @@ test('destroyed fighter waits exactly ten simulation seconds, capital progress s
   assert.equal(s.capitals[0].hp, 1234);
   assert.equal(s.stage, 'combat');
 });
-test('capital destruction wins, simultaneous destruction draws', () => {
+function expose(s, cap, owner) {
+  cap.phase = 'exposed';
+  cap.phaseTime = 20;
+  cap.shield = 0;
+  cap.hp = 100;
+  const core = capitalCore(cap),
+    p = s.players.find((p) => p.id === owner);
+  p.x = core.x;
+  p.y = core.y;
+  p.z = core.z + cap.inward * 10;
+  hit(s, core, owner, 200);
+}
+test('only reactor destruction wins; simultaneous reactor destruction draws', () => {
   const s = match();
-  hit(s, s.capitals[1], 'a', 9999);
+  expose(s, s.capitals[1], 'a');
   tick(s, 0.05);
   assert.equal(s.stage, 'ended');
   assert.equal(s.winner, 'a');
   const d = match();
-  hit(d, d.capitals[0], 'b', 9999);
-  hit(d, d.capitals[1], 'a', 9999);
+  expose(d, d.capitals[0], 'b');
+  expose(d, d.capitals[1], 'a');
   tick(d, 0.05);
   assert.equal(d.stage, 'ended');
   assert.equal(d.winner, null);
@@ -76,7 +90,7 @@ test('capital destruction wins, simultaneous destruction draws', () => {
 test('shared craft signature uses original energy, cooldown and duration', () => {
   const s = match(),
     p = s.players[0];
-  onlineInput(s, 'a', { seq: 1, ability: 1, x:0,z:0,yaw: 0, pitch: 0 });
+  onlineInput(s, 'a', { seq: 1, ability: 1, x: 0, z: 0, yaw: 0, pitch: 0 });
   tick(s, 0.05);
   assert.equal(p.power.kind, 'overdrive');
   assert.equal(p.abilityCooldown, spaceAbilities.overdrive.cooldown);
@@ -104,10 +118,10 @@ test('incoming shots are swept, friendly capital is safe and projectile pool bou
     kind: 'laser',
   });
   tick(s, 0.05);
-  assert.equal(c.shield, 300);
+  assert.equal(c.shield, capitalAssault.shields - 100);
   hit(s, s.capitals[0], 'a', 9999);
   tick(s, 0.05);
-  assert.equal(s.capitals[0].hp, 3200);
+  assert.equal(s.capitals[0].hp, capitalAssault.hull);
   tick(s, 1);
   assert.equal(s.bolts.length, 0);
 });

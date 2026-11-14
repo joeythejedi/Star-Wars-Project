@@ -1,3 +1,10 @@
+import { baseEnemyCombat } from '../combat/base-enemy-rules.js';
+import { chooseArenaArrival } from '../modes/arena/arena-arrivals.js';
+import {
+  arenaRosters,
+  arenaHeroFamily,
+  arenaPerkAllowed,
+} from '../modes/arena/arena-shared-content.js';
 import { jetpackFlight } from '../characters/jetpack-flight.js';
 import { createLightningStream, poseLightningChannel } from '../combat/lightning-stream.js';
 import { interruptEraEnemy, poseEraEnemy, eraShieldBlocks } from '../characters/era-enemies.js';
@@ -3430,6 +3437,7 @@ function boot({
       hunterTracking.noise(origin);
     },
   });
+  const arenaArrivalHistory = [];
   const arenaRun = arenaMode
     ? (practiceMode ? createCombatPractice : createSurvivalArena)({
         suspendRun: (data) => {
@@ -3482,53 +3490,10 @@ function boot({
         resetStats: () => {
           combatStats = { shots: 0, hits: 0, parries: 0, damageTaken: 0 };
         },
-        family: () =>
-          ['echo', 'commandos'].includes(hero)
-            ? 'support'
-            : isSaberHero(hero)
-              ? 'blade'
-              : ['lightning', 'ichor'].includes(heroes[hero].weapon)
-                ? 'power'
-                : 'ranged',
-        allowed: (perk) => {
-          const base = heroes[hero];
-          if (['riposte', 'guardfocus'].includes(perk.id)) return canSaberGuard(hero, false);
-          if (['supportPlating', 'supportFire', 'supportTime'].includes(perk.id))
-            return (
-              ['echo', 'commandos'].includes(hero) &&
-              !(perk.id === 'supportPlating' && hero === 'echo') &&
-              !(perk.id === 'supportTime' && hero === 'commandos')
-            );
-          if (['reload', 'steady', 'killreload'].includes(perk.id))
-            return (
-              hero === 'vizsla' ||
-              (!base.force && !base.melee && !['ichor', 'lightning'].includes(base.weapon))
-            );
-          if (perk.id === 'efficiency') return base.cost > 0;
-          return true;
-        },
+        family: () => arenaHeroFamily(hero),
+        allowed: (perk) => arenaPerkAllowed(hero, perk),
         difficulty: () => difficulty.id,
-        rosters: {
-          troops: [
-            'droid',
-            'heavy',
-            'security',
-            'commando',
-            'droideka',
-            'spider',
-            'stap',
-            ...Object.entries(enemyVariants)
-              .filter(
-                ([id, v]) =>
-                  !id.startsWith('boss-') && (!v.hero || v.eraUnit) && id !== 'fallen-anakin'
-              )
-              .map(([id]) => id),
-          ],
-          heroes: Object.keys(heroes),
-          kaijus: kaijus
-            .filter((b) => !['sarlacc', 'exogorth', 'colo', 'summa'].includes(b.id))
-            .map((b) => b.id),
-        },
+        rosters: arenaRosters,
         player: () => actor.root.position,
         time: () => elapsed,
         kills: () => kills,
@@ -3601,23 +3566,18 @@ function boot({
           requestPointer();
         },
         arrival: (member) => {
-          const candidates = layout.encounters
-            .map(([x, z]) => new THREE.Vector3(x, 0, z))
-            .filter(
-              (p) =>
-                !blocked(p.x, p.z, 1) &&
-                terrain.floorAt(p.x, p.z, 1) !== null &&
-                p.distanceTo(actor.root.position) > 15
-            );
-          candidates.sort((a, b) => {
-            const separation = (p) =>
-              Math.min(
-                p.distanceTo(actor.root.position),
-                ...enemies.filter((e) => !e.dead).map((e) => p.distanceTo(e.root.position))
-              );
-            return separation(b) - separation(a);
-          });
-          return candidates[0] || freeArrival(new THREE.Vector3(0, 0, -30));
+          const radius =
+            member.type === 'kaiju' ? kaijus.find((b) => b.id === member.id)?.bodyRadius || 1 : 1;
+          const point = chooseArenaArrival(
+            layout,
+            [actor.root.position],
+            enemies.filter((e) => !e.dead).map((e) => e.root.position),
+            (p) => !blocked(p.x, p.z, radius) && terrain.floorAt(p.x, p.z, radius) !== null,
+            arenaArrivalHistory
+          );
+          return point
+            ? new THREE.Vector3(point.x, 0, point.z)
+            : freeArrival(new THREE.Vector3(0, 0, -30));
         },
         warn: (p) => {
           pulse(p.clone().add(new THREE.Vector3(0, 0.1, 0)), '#e9bc79', 2);
@@ -5458,30 +5418,18 @@ function boot({
         separation.normalize();
         move(enemy.root, separation.x * overlap, separation.z * overlap);
       }
-      const melee = enemy.kind === 'boss' || enemy.kind === 'grievous' || enemy.kind === 'commando';
+      const common = baseEnemyCombat(enemy.kind, enemy.rolling),
+        melee = common.melee;
       const tactic =
         coordination.directive(enemy) || enemyTactics.update(enemy, dt, target, elapsed);
       if (tactic) delta.copy(tactic.direction);
       let moving = 0;
       if (
         !enemy.castLock &&
-        (tactic
-          ? tactic.moving
-          : range > (enemy.stopRange ?? (melee ? 2.5 : enemy.kind === 'sniper' ? 25 : 11)))
+        (tactic ? tactic.moving : range > (enemy.stopRange ?? common.stopRange))
       ) {
         const speed =
-          (enemy.variantSpeed ??
-            (enemy.kind === 'stap'
-              ? 5
-              : enemy.kind === 'commando'
-                ? 5.2
-                : melee
-                  ? 4.3
-                  : enemy.kind === 'droideka'
-                    ? enemy.rolling
-                      ? 6
-                      : 1.2
-                    : 2.1)) *
+          (enemy.variantSpeed ?? common.speed) *
           difficulty.enemySpeed *
           (enemy.legImpaired ? 0.65 : 1) *
           (enemy.rallied > 0 ? 1.3 : 1);
@@ -5539,7 +5487,7 @@ function boot({
             !['spider', 'rocket', 'droideka', 'stap'].includes(enemy.kind);
           if (standardAttack && !enemy.attackPrimed) {
             enemy.attackPrimed = true;
-            enemy.cooldown = melee ? 0.5 : enemy.kind === 'sniper' ? 0.85 : 0.38;
+            enemy.cooldown = common.windup;
             enemy.lockedAim = aim.clone();
             pulse(origin, melee ? '#e7a2ff' : '#ffc273', 0.45);
             if (enemy.kind === 'sniper') {
@@ -5622,25 +5570,13 @@ function boot({
                   6
                 );
             } else {
-              fireBolt(
-                origin,
-                aim,
-                false,
-                enemy.kind === 'sniper' ? 18 : enemy.kind === 'heavy' ? 10 : 8
-              );
+              fireBolt(origin, aim, false, common.damage);
             }
             if (standardAttack) {
               enemy.magazine = (enemy.magazine ?? 6) - 1;
               if (!enemy.magazine) enemy.reloadClock = 2.6;
             }
-            enemy.cooldown =
-              enemy.kind === 'droideka'
-                ? 0.3
-                : enemy.kind === 'heavy'
-                  ? 0.65
-                  : enemy.kind === 'sniper'
-                    ? 2.5
-                    : 1.7;
+            enemy.cooldown = common.interval;
             if (enemy.armImpaired) enemy.cooldown *= 1.35;
           }
         } else {

@@ -1,3 +1,6 @@
+import { createLayout } from '../../world/level-layouts.js';
+import { planets } from '../../world/planet-catalog.js';
+import { getBattleDifficulty } from '../../combat/frontlines-difficulty.js';
 import { arenaContains } from '../arena/arena-content.js';
 import { isSaberHero } from '../boss-battle/boss-battle-rules.js';
 import { canSaberGuard } from '../../characters/hero-guard.js';
@@ -10,6 +13,7 @@ import { jumpLimit, jumpSpeed, fallingSpeed } from '../../characters/hero-traver
 export const onlineProtocol = 2;
 export const onlineHeroes = Object.keys(heroes);
 export const onlineMaps = arenaMaps;
+export const onlineDuelMaps = planets.map((p) => [p.id, p.name + ' · ' + createLayout(p.id).name]);
 export const onlinePowers = Object.fromEntries(
   onlineHeroes.map((id) => {
     const h = heroes[id],
@@ -27,30 +31,22 @@ export const onlinePowers = Object.fromEntries(
     ];
   })
 );
-export const onlinePerks = [
-  { id: 'damage', name: 'Focused fire', text: 'Hit a little harder', cap: 8 },
-  { id: 'health', name: 'Reinforced vitality', text: 'More health and a patch-up', cap: 6 },
-  { id: 'armour', name: 'Impact lining', text: 'Take a little less damage', cap: 6 },
-  { id: 'haste', name: 'Practised strikes', text: 'Attack a little faster', cap: 6 },
-  { id: 'energy', name: 'Auxiliary cell', text: 'Recover energy faster', cap: 6 },
-  { id: 'medic', name: 'Rescue training', text: 'Revive your teammate faster', cap: 4 },
-  {
-    id: 'supplies',
-    name: 'Field supplies',
-    text: 'Patch up and refill your supplies',
-    cap: Infinity,
-  },
-];
+export { arenaPerks as onlinePerks } from '../arena/survival-arena-rules.js';
 export function onlineConfig(raw = {}) {
   return {
     mode: ['duel', 'starfighter'].includes(raw.mode) ? raw.mode : 'coop',
-    map: onlineMaps.some((m) => m[0] === raw.map) ? raw.map : 'geonosis',
+    map: (raw.mode === 'duel' ? onlineDuelMaps : onlineMaps).some((m) => m[0] === raw.map)
+      ? raw.map
+      : 'geonosis',
+    rounds: [1, 3, 5].includes(Number(raw.rounds)) ? Number(raw.rounds) : 3,
+    modifier: ['rivals', 'beasts'].includes(raw.modifier) ? raw.modifier : 'standard',
+    arena: ['volatile', 'chaos'].includes(raw.arena) ? raw.arena : 'calm',
     difficulty: ['easy', 'normal', 'hard', 'nightmare'].includes(raw.difficulty)
       ? raw.difficulty
       : 'normal',
   };
 }
-export function onlineProfile(id, mode = 'duel') {
+export function onlineProfile(id, mode = 'duel', difficulty = 'normal') {
   id = onlineHeroes.includes(id) ? id : 'anakin';
   const h = heroes[id],
     saber = isSaberHero(id);
@@ -64,30 +60,30 @@ export function onlineProfile(id, mode = 'duel') {
     primaryRange: h.lightningRange || 28,
     color: h.color || '#86d9ff',
     speed: h.speed || 6,
-    health: 200,
+    health: Math.round(
+      (h.health || 100) *
+        getBattleDifficulty(difficulty === 'normal' ? 'medium' : difficulty).health
+    ),
     damage:
-      mode === 'coop' && h.weapon === 'lightning'
-        ? h.damage
-        : saber
-          ? 38
-          : id === 'crosshair'
-            ? 72
-            : 21,
+      (h.damage || 40) *
+      getBattleDifficulty(difficulty === 'normal' ? 'medium' : difficulty).damage,
     cadence: saber
       ? saberRhythm(id).duration
-      : id === 'crosshair'
-        ? 0.95
-        : Math.max(0.18, h.fire || h.swing || 0.25),
-    ammo: saber || ['lightning', 'ichor'].includes(h.weapon) ? 0 : id === 'crosshair' ? 5 : 24,
+      : ['lightning', 'ichor'].includes(h.weapon)
+        ? Math.max(h.weapon === 'ichor' ? 0.25 : 0.2, h.swing || 0.25)
+        : (h.fireInterval ?? 0.23),
+    ammo: saber || ['lightning', 'ichor'].includes(h.weapon) ? 0 : h.magazine || 24,
     power: onlinePowers[id],
   };
 }
 export const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-export function onlineSolids(map) {
-  const l = createSurvivalArenaLayout(map);
+export function onlineSolids(map, mode = 'coop') {
+  const l = mode === 'duel' ? createLayout(map) : createSurvivalArenaLayout(map);
   const solids = [...l.walls, ...l.covers.map(([x, z, w, d, h]) => ({ x, z, w, d, h }))];
-  Object.defineProperty(solids, 'arenaId', { value: map });
+  if (mode !== 'duel') Object.defineProperty(solids, 'arenaId', { value: map });
+  Object.defineProperty(solids, 'decks', { value: l.decks });
+  Object.defineProperty(solids, 'levelId', { value: map });
   return solids;
 }
 export function solidAt(solids, x, z, r = 0.65, y = 0) {
@@ -157,7 +153,7 @@ export function fallOnline(p, dt, solids) {
   const before = p.y;
   p.vy = fallingSpeed(p.hero, p.vy, dt, p.jumps === 2);
   p.y += p.vy * dt;
-  let floor = 0;
+  let floor = onlineFloorAt(solids, p.x, p.z) === null ? -Infinity : 0;
   for (const s of solids)
     if (
       Math.abs(p.x - s.x) < s.w / 2 + 0.4 &&
@@ -216,13 +212,21 @@ export function onlineSupportPoints(p, solids) {
 // Resolve preferred arrivals against the actual stadium footprint and cover.
 // Legacy spawn rings can lie entirely outside newer, narrower arena geometry.
 export function onlineSpawnPoint(solids, preferred, radius = 0.65) {
-  if (!solidAt(solids, preferred.x, preferred.z, radius)) return { x: preferred.x, z: preferred.z };
+  if (
+    !solidAt(solids, preferred.x, preferred.z, radius) &&
+    onlineFloorAt(solids, preferred.x, preferred.z, radius) !== null
+  )
+    return { x: preferred.x, z: preferred.z };
   let best = null,
     distance = Infinity;
   for (let z = -44; z <= 44; z += 2)
     for (let x = -44; x <= 44; x += 2) {
       const d = (x - preferred.x) ** 2 + (z - preferred.z) ** 2;
-      if (d < distance && !solidAt(solids, x, z, radius)) {
+      if (
+        d < distance &&
+        !solidAt(solids, x, z, radius) &&
+        onlineFloorAt(solids, x, z, radius) !== null
+      ) {
         best = { x, z };
         distance = d;
       }
@@ -232,3 +236,24 @@ export function onlineSpawnPoint(solids, preferred, radius = 0.65) {
 }
 export const onlineFirstKaijuWave = (difficulty) =>
   ['easy', 'story'].includes(difficulty) ? 14 : 6;
+
+export function onlineFloorAt(solids, x, z, margin = 0) {
+  const decks = solids.decks || [];
+  if (!decks.length) return 0;
+  const inside = (a, b) =>
+    decks.some((d) =>
+      solids.levelId === 'kamino' && d.w >= 16 && d.d >= 16
+        ? ((a - d.x) / (d.w / 2)) ** 2 + ((b - d.z) / (d.d / 2)) ** 2 <= 1
+        : Math.abs(a - d.x) <= d.w / 2 && Math.abs(b - d.z) <= d.d / 2
+    );
+  return inside(x, z) &&
+    (!margin ||
+      [
+        [margin, 0],
+        [-margin, 0],
+        [0, margin],
+        [0, -margin],
+      ].every(([a, b]) => inside(x + a, z + b)))
+    ? 0
+    : null;
+}

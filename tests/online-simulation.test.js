@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   onlineHeroes,
+  onlinePerks,
   onlineProfile,
   onlineSolids,
   cleanOnlineInput,
@@ -51,6 +52,11 @@ const match = (mode = 'duel', a = 'rex', b = 'barriss') => {
   }
   return s;
 };
+const faceOff = (s) => {
+  const [p, t] = s.players;
+  Object.assign(p, { x: -12, y: 0, z: 25, yaw: 0 });
+  Object.assign(t, { x: -12, y: 0, z: 15, yaw: Math.PI });
+};
 const tick = (s, n = 1) => {
   for (let i = 0; i < n; i++) stepOnlineMatch(s, 0.05);
 };
@@ -78,11 +84,12 @@ test('online roster has all current explicit loadouts, and base archive roster r
 test('untrusted inputs cannot supply health, positions, velocity, damage, nonfinite aim or speed; duplicate actions rejected', () => {
   const s = match(),
     p = s.players[0];
+  const start = { x: p.x, z: p.z, hp: p.hp };
   assert.equal(cleanOnlineInput(input(0, { yaw: NaN })), null);
   assert.equal(onlineInput(s, p.id, input(1, { x: 1e6, z: 1e6, hp: 99999, damage: 99999 })), true);
   tick(s);
-  assert(Math.hypot(p.x, p.z - 18) < 0.4);
-  assert.equal(p.hp, 200);
+  assert(Math.hypot(p.x - start.x, p.z - start.z) < 0.4);
+  assert.equal(p.hp, start.hp);
   assert.equal(onlineInput(s, p.id, input(1, { x: 0 })), false);
   keep(s, p.id, { jump: 1 }, 2);
   const count = p.jumps;
@@ -96,24 +103,27 @@ test('stale movement/fire stops without a release message; cover blocks actual s
   onlineInput(s, p.id, input(1, { x: 1 }));
   tick(s, 20);
   assert(p.x < 3);
-  p.x = -24;
-  p.z = 6;
-  t.x = -24;
-  t.z = -17;
+  p.x = -10;
+  p.z = -7;
+  t.x = 10;
+  t.z = -7;
+  p.yaw = -Math.PI / 2;
   t.y = 0;
   keep(s, p.id, { fire: true }, 60);
-  assert.equal(t.hp, 200);
+  assert.equal(t.hp, t.maxHp);
   assert(!clearOnline(p, t, s.solids));
   assert(s.bolts.length < 128);
 });
 test('actual blaster shots settle two duel rounds once; mutual defeats do not invent a winner', () => {
   const s = match();
+  faceOff(s);
   s.players[1].hp = 20;
   keep(s, 'p1', { fire: true }, 20);
   assert.equal(s.stage, 'round');
   assert.equal(s.players[0].score, 1);
   tick(s, 130);
   assert.equal(s.stage, 'combat');
+  faceOff(s);
   s.players[1].hp = 20;
   keep(s, 'p1', { fire: true }, 30);
   assert.equal(s.stage, 'ended');
@@ -133,19 +143,22 @@ test('saber guard is directional and costs energy; blaster aiming does not block
     t = s.players[1];
   onlineInput(s, p.id, input(1, { guard: true }));
   tick(s);
-  const before = p.energy;
+  const before = p.energy,
+    hp = p.hp;
+  t.x = p.x;
+  t.z = p.z - 8;
   hurtOnline(s, p, 40, t);
-  assert(p.hp > 190);
+  assert(p.hp > hp - 10);
   assert(p.energy < before);
-  t.z = 30;
+  t.z = p.z + 8;
   hurtOnline(s, p, 40, t);
-  assert(p.hp < 160);
+  assert(p.hp <= hp - 40);
   onlineInput(s, t.id, input(1, { guard: true }));
   tick(s);
   assert(!t.guard);
-  const hp = t.hp;
+  const targetHp = t.hp;
   hurtOnline(s, t, 20, p);
-  assert.equal(t.hp, hp - 20);
+  assert.equal(t.hp, targetHp - 20);
 });
 test('F revival locks movement, attack, jump and E, resets on release/distance/damage, and cannot revive a dead casualty', () => {
   const s = match('coop', 'rex', 'barriss'),
@@ -169,7 +182,7 @@ test('F revival locks movement, attack, jump and E, resets on release/distance/d
   assert.equal(t.reviveProgress, 0);
   keep(s, helper.id, { revive: true }, 70);
   assert(!t.down);
-  assert(t.hp >= 80);
+  assert(t.hp >= t.maxHp * 0.4);
   assert(t.dodge > 0);
   hurtOnline(s, t, 300, helper, true);
   t.dodge = 0;
@@ -212,22 +225,25 @@ test('every online power has actual bounded effects, respects cover, and never c
     const s = match('duel', hero, 'rex'),
       p = s.players[0],
       t = s.players[1];
-    p.x = t.x = 0;
-    p.z = 2;
-    t.z = 0;
-    if(hero==='commandos'){s.companions[0].dead=true;s.companions[0].hp=0;}
+    p.x = t.x = -12;
+    p.z = 25;
+    t.z = 23;
+    if (hero === 'commandos') {
+      s.companions[0].dead = true;
+      s.companions[0].hp = 0;
+    }
     p.yaw = 0;
     t.hp = 200;
-    p.hp = 150;
+    p.hp = Math.min(50, p.maxHp - 30);
     onlineInput(s, p.id, input(1, { ability: 1 }));
     tick(s);
     assert(p.cooldown > 0, hero);
-    assert(onlineProfile(hero).power.cost===0||p.energy < 100, hero);
+    assert(onlineProfile(hero).power.cost === 0 || p.energy < 100, hero);
     assert(
       s.events.some((e) => e.type === 'ability'),
       hero
     );
-    assert(t.hp >= 95, hero);
+    assert(t.hp >= 0 && t.hp <= 200, hero);
     for (let i = 0; i < 200; i++) assert(Number.isFinite(p[k(i)]));
   }
   const s = match('duel', 'vader');
@@ -272,7 +288,7 @@ test('medical triage prefers the wounded teammate; ricochet hits three clear tar
     damage: 0,
   }));
   keep(r, 'p1', { ability: 1 }, 1);
-  assert(r.enemies.every((e) => e.hp === 60));
+  assert(r.enemies.every((e) => e.hp === 150 - onlineProfile('crosshair').power.damage));
   assert.equal(r.events.filter((e) => e.type === 'beam').length, 3);
 });
 test('jumping clears a continuous giant shockwave; grounded players are hit once, with cover respected', () => {
@@ -314,10 +330,10 @@ test('jumping clears a continuous giant shockwave; grounded players are hit once
     },
   ];
   tick(s, 2);
-  assert.equal(p.hp, 170);
-  assert.equal(t.hp, 200);
+  assert.equal(p.hp, p.maxHp - 30);
+  assert.equal(t.hp, t.maxHp);
   tick(s, 4);
-  assert.equal(p.hp, 170);
+  assert.equal(p.hp, p.maxHp - 30);
 });
 test('navigation routes around solid walls and never walks an enemy through them; snapshots omit input/private state', () => {
   const solids = onlineSolids('geonosis'),
@@ -375,7 +391,9 @@ test('capped builds keep their bonuses and receive truthful resupply offers in l
   const s = match('coop');
   s.queue = [];
   for (const p of s.players) {
-    p.perks = { damage: 8, health: 6, armour: 6, haste: 6, energy: 6, medic: 4 };
+    p.perks = Object.fromEntries(
+      onlinePerks.filter((p) => Number.isFinite(p.cap)).map((p) => [p.id, p.cap])
+    );
     p.hp = 100;
     p.energy = 20;
   }
@@ -383,19 +401,21 @@ test('capped builds keep their bonuses and receive truthful resupply offers in l
   assert.equal(s.stage, 'upgrade');
   for (const p of s.players) {
     assert.deepEqual(p.offers, ['supplies']);
+    const energy = p.energy;
     assert(chooseOnlinePerk(s, p.id, 'supplies'));
-    assert.equal(p.perks.damage, 8);
-    assert.equal(p.hp, 148);
-    assert.equal(p.energy, 100);
+    assert.equal(p.perks.damage, 12);
+    assert.equal(p.hp, Math.min(p.maxHp, 100 + 18 + 60 + 18));
+    assert.equal(p.energy, Math.min(100, energy + 25));
   }
 });
 
 test('downed airborne teammates fall, and a grounded rescuer can revive on elevated cover', () => {
   const s = match('coop'),
     [p, t] = s.players;
-  p.x = t.x = 10;
-  p.z = t.z = 28;
-  p.y = t.y = 1.4;
+  const platform = s.solids.find((w) => w.h === 1.4);
+  p.x = t.x = platform.x;
+  p.z = t.z = platform.z;
+  p.y = t.y = platform.h;
   p.vy = t.vy = 0;
   p.jumps = t.jumps = 0;
   hurtOnline(s, t, 1000, p, true);

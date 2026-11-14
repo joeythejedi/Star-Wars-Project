@@ -57,7 +57,7 @@
               <select id="online-mode">
                 <option value="coop">Co-op Arena</option>
                 <option value="starfighter">Starfighter · capital ship duel</option>
-                <option value="duel">1v1 duel · best of three</option>
+                <option value="duel">Boss Battle · player vs player</option>
               </select></label
             ><label
               >Map
@@ -66,13 +66,34 @@
               >Arena difficulty
               <select id="online-difficulty">
                 <option value="easy">Easy</option>
-                <option value="normal">Balanced</option>
+                <option value="normal">Medium</option>
                 <option value="high">High · detailed shadows</option>
                 <option value="hard">Hard</option>
                 <option value="nightmare">Nightmare</option>
               </select></label
             >
           </div>
+        </div>
+        <div class="settings">
+          <label id="rounds-choice" hidden
+            >Match length<select id="online-rounds">
+              <option value="1">One round</option>
+              <option value="3" selected>Best of three</option>
+              <option value="5">Best of five</option>
+            </select></label
+          ><label id="intensity-choice" hidden
+            >Arena events<select id="online-intensity">
+              <option value="calm">Calm</option>
+              <option value="volatile">Volatile</option>
+              <option value="chaos">Chaos</option>
+            </select></label
+          ><label id="modifier-choice"
+            >Encounters<select id="online-modifier">
+              <option value="standard">Standard encounters</option>
+              <option value="rivals">Rival patrols</option>
+              <option value="beasts">Beast country</option>
+            </select></label
+          >
         </div>
         <p id="lobby-note">Both players choose Ready. The room creator starts the match.</p>
         <div class="actions">
@@ -101,15 +122,16 @@
           Pausing or hiding a tab pauses the shared match. Both players must resume. A lost
           connection reserves your place for 30 seconds. Matches are temporary and never change
           story saves. Co-op has no friendly fire. All playable heroes share their current designs
-          and powers, with online damage balance. Starfighter: mouse steer, W boost, S slow, click
-          cannons, R locked torpedo, E craft power. Destroy the enemy capital first; destroyed
-          fighters respawn after 10 seconds.
+          and powers. Starfighter: mouse steer, W boost, S brake, A/D strafe, click cannons, R
+          locked torpedo, E craft power. Break shields, enter the blue hangar, damage the reactor
+          and escape before it seals. Hold S while turning inside. Fighters respawn after 10
+          seconds.
         </p>
         <label>Sound <input id="online-sound" type="checkbox" checked /></label
         ><label
           >Graphics
           <select id="online-quality">
-            <option value="normal">Balanced</option>
+            <option value="normal">Medium</option>
             <option value="high">High · detailed shadows</option>
             <option value="low">Performance</option>
           </select></label

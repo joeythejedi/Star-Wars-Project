@@ -1,7 +1,17 @@
+import {
+  capitalAssault,
+  capitalLocal,
+  capitalPoint,
+  capitalDoorOpen,
+  capitalCore,
+  insideCapital,
+  capitalWallBoxes,
+  advanceCapital,
+} from '../starfighter/capital-assault-rules.js';
 // Authoritative two-player flight. Craft stats and signature powers are shared with Operations.
 import { spaceCraft, spaceAbilities } from '../starfighter/space-content.js';
 import { useSpacePower, stepSpacePower } from '../starfighter/space-abilities.js';
-import { spaceSegmentSphere } from '../starfighter/space-combat.js';
+import { spaceSegmentSphere, spaceSegmentBox } from '../starfighter/space-combat.js';
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const forward = (p) => ({
   x: -Math.sin(p.yaw) * Math.cos(p.pitch),
@@ -82,10 +92,14 @@ export function createOnlineFlight(config, players) {
       x: 0,
       y: 0,
       z: i ? -420 : 420,
-      hp: 3200,
-      maxHp: 3200,
-      shield: 400,
-      maxShield: 400,
+      hp: capitalAssault.hull,
+      maxHp: capitalAssault.hull,
+      shield: capitalAssault.shields,
+      maxShield: capitalAssault.shields,
+      phase: 'shield',
+      phaseTime: 0,
+      windowDamage: 0,
+      inward: i ? 1 : -1,
       radius: 55,
       dead: false,
     });
@@ -105,22 +119,65 @@ function emit(s, type, p, extra = {}) {
   });
   if (s.events.length > 48) s.events.shift();
 }
-function damage(s, t, n, p) {
-  if (t.dead || t.invulnerable > 0) return;
-  const absorbed = Math.min(t.shield, n);
+function damage(s, t, n, p, core = false) {
+  if (!t || t.dead || t.invulnerable > 0 || !Number.isFinite(n) || n <= 0) return;
+  if (t.kind === 'core') {
+    const cap = s.capitals.find((c) => c.id === t.capital);
+    return damage(s, cap, n, p, true);
+  }
+  if (s.capitals.includes(t)) {
+    if (t.owner === p?.id) return;
+    if (t.phase === 'shield') {
+      t.shield = Math.max(0, t.shield - n);
+      if (!t.shield) {
+        t.phase = 'opening';
+        t.phaseTime = capitalAssault.opening;
+        emit(s, 'breach', t);
+      }
+      return;
+    }
+    if (!core || t.phase !== 'exposed' || !p || !insideCapital(t, p)) return;
+    n = Math.min(n, t.maxHp * capitalAssault.windowFraction - t.windowDamage);
+    t.windowDamage += n;
+  }
+  const before = t.hp,
+    absorbed = Math.min(t.shield, n);
   t.shield -= absorbed;
   t.hp = Math.max(0, t.hp - (n - absorbed));
-  emit(s, 'hit', t, { damage: n });
+  emit(s, 'hit', t, { amount: before - t.hp });
   if (t.hp <= 0) {
     t.dead = true;
     if (s.players.includes(t)) {
       t.respawn = 10;
       t.power = t.buzz = null;
-      p.kills++;
+      if (p && p !== t) p.kills++;
     }
     emit(s, 'explosion', t);
+  } else if (
+    s.capitals.includes(t) &&
+    t.windowDamage >= t.maxHp * capitalAssault.windowFraction - 1e-6
+  ) {
+    t.phase = 'evacuate';
+    t.phaseTime = capitalAssault.evacuation;
+    emit(s, 'evacuate', t);
   }
 }
+function flightTargets(s, p) {
+  if (!p) return [];
+  return [
+    ...s.players.filter((t) => t.id !== p.id && !t.dead),
+    ...s.capitals
+      .filter((c) => c.owner !== p.id && !c.dead)
+      .flatMap((c) =>
+        c.phase === 'shield'
+          ? [c]
+          : c.phase === 'exposed' && insideCapital(c, p)
+            ? [capitalCore(c)]
+            : []
+      ),
+  ];
+}
+
 function shot(s, p, origin, dir, n, options = {}) {
   if (s.bolts.length >= 160) return;
   s.bolts.push({
@@ -138,15 +195,18 @@ function shot(s, p, origin, dir, n, options = {}) {
     kind: options.kind || 'laser',
     guided: !!options.guided,
     target: options.target,
+    interior: s.capitals.find((c) => insideCapital(c, origin))?.id || null,
   });
 }
 function apiFor(s, p) {
-  const targets = () =>
-    [...s.players, ...s.capitals].filter((t) => t.id !== p.id && t.owner !== p.id && !t.dead);
+  const targets = () => flightTargets(s, p);
   return {
     targets,
     forward: () => forward(p),
-    blocked: () => false,
+    blocked: (a, b) =>
+      s.capitals
+        .filter((c) => !c.dead)
+        .some((c) => capitalWallBoxes(c).some((box) => spaceSegmentBox(a, b, box) !== null)),
     fire: (o, d, n, opts) => shot(s, p, o, d, n, opts),
     hit: (t, n) => damage(s, t, n, p),
     emit: (type, extra) => emit(s, type, p, extra),
@@ -172,6 +232,15 @@ export function stepOnlineFlight(s, dt) {
     if (s.clock <= 0) s.stage = 'combat';
     return;
   }
+  for (const cap of s.capitals)
+    advanceCapital(cap, dt, (c) => {
+      for (const p of s.players)
+        if (!p.dead && insideCapital(c, p)) {
+          p.invulnerable = 0;
+          damage(s, p, p.hp + p.shield + 1, p);
+          emit(s, 'sealed', p, { capital: c.id });
+        }
+    });
   for (const [i, p] of s.players.entries()) {
     p.ack = p.input.seq;
     if (p.dead) {
@@ -186,32 +255,54 @@ export function stepOnlineFlight(s, dt) {
     }
     const c = spaceCraft[p.craft],
       input = s.time - p.lastInput < 0.75 ? p.input : { yaw: p.yaw, pitch: p.pitch },
-      f = forward(p),
       api = apiFor(s, p);
     p.invulnerable = Math.max(0, p.invulnerable - dt);
     p.stun = Math.max(0, p.stun - dt);
     p.yaw = turn(p.yaw, input.yaw ?? p.yaw, c.turn * dt);
     p.pitch += clamp((input.pitch ?? p.pitch) - p.pitch, -c.turn * dt, c.turn * dt);
     p.pitch = clamp(p.pitch, -1.25, 1.25);
-    const throttle = (input.x || 0) * f.x + (input.z || 0) * f.z,
+    const f = forward(p),
+      steeringYaw = input.yaw ?? p.yaw;
+    const throttle =
+        (input.x || 0) * -Math.sin(steeringYaw) + (input.z || 0) * -Math.cos(steeringYaw),
       boost = throttle > 0.3 && p.energy > 1;
-    const speed = c.speed * (boost ? 1.8 : throttle < -0.3 ? 0.65 : 1) * (p.stun > 0 ? 0.4 : 1);
+    const interior = s.capitals.find(
+      (cap) => !cap.dead && capitalDoorOpen(cap) && insideCapital(cap, p)
+    );
+    const speed =
+      c.speed *
+      (boost ? 1.8 : throttle < -0.3 ? 0.08 : 1) *
+      (p.stun > 0 ? 0.4 : 1) *
+      (interior ? 0.75 : 1);
+    const before = { x: p.x, y: p.y, z: p.z };
     p.energy = clamp(p.energy + (boost ? -16 : 13) * dt, 0, 100);
     p.x = clamp(p.x + f.x * speed * dt, -600, 600);
     p.y = clamp(p.y + f.y * speed * dt, -260, 260);
     p.z = clamp(p.z + f.z * speed * dt, -650, 650);
-    // Capitals are solid hulls, never a safe place to hide a fighter inside.
-    for (const cap of s.capitals) {
-      const d = range(p, cap),
-        r = cap.radius + 7;
-      if (d < r) {
-        const k = r / Math.max(d, 0.001);
-        p.x = cap.x + (p.x - cap.x) * k;
-        p.y = cap.y + (p.y - cap.y) * k;
-        p.z = cap.z + (p.z - cap.z) * k;
+    const strafe = (input.x || 0) * Math.cos(steeringYaw) - (input.z || 0) * Math.sin(steeringYaw);
+    p.x += Math.cos(p.yaw) * strafe * c.speed * 0.45 * dt;
+    p.z -= Math.sin(p.yaw) * strafe * c.speed * 0.45 * dt;
+    const destination = { x: p.x, y: p.y, z: p.z };
+    for (const cap of s.capitals.filter((c) => !c.dead)) {
+      const walls = capitalWallBoxes(cap);
+      const contact = walls
+        .map((box) => spaceSegmentBox(before, p, box, 2))
+        .filter((t) => t !== null)
+        .sort((a, b) => a - b)[0];
+      if (contact !== undefined) {
+        const fraction = Math.max(0, contact - 0.02);
+        p.x = before.x + (p.x - before.x) * fraction;
+        p.y = before.y + (p.y - before.y) * fraction;
+        p.z = before.z + (p.z - before.z) * fraction;
+        // Retain free motion along a wall; a tiny inward component must not pin the pilot.
+        for (const axis of ['x', 'y', 'z']) {
+          const end = { x: p.x, y: p.y, z: p.z, [axis]: destination[axis] };
+          if (!walls.some((box) => spaceSegmentBox(p, end, box, 2) !== null)) p[axis] = end[axis];
+        }
         damage(s, p, 18 * dt, s.players[1 - i]);
       }
     }
+    p.interior = s.capitals.find((c) => !c.dead && insideCapital(c, p))?.id || null;
     const candidates = api
       .targets()
       .filter((t) => {
@@ -263,7 +354,7 @@ export function stepOnlineFlight(s, dt) {
   }
   for (const b of s.bolts) {
     const owner = s.players.find((p) => p.id === b.owner),
-      t = [...s.players, ...s.capitals].find((t) => t.id === b.target && !t.dead);
+      t = flightTargets(s, owner).find((t) => t.id === b.target && !t.dead);
     if (b.guided && t) {
       const d = range(b, t);
       if (d > 0) {
@@ -277,13 +368,25 @@ export function stepOnlineFlight(s, dt) {
     b.y += b.dy * b.speed * dt;
     b.z += b.dz * b.speed * dt;
     b.life -= dt;
-    const contacts = [...s.players, ...s.capitals]
-      .filter((t) => t.id !== b.owner && t.owner !== b.owner && !t.dead)
-      .map((t) => ({ t, d: spaceSegmentSphere(a, b, t, t.radius || (b.kind === 'mine' ? 12 : 5)) }))
-      .filter((x) => x.d !== null && x.d !== false && x.d !== undefined)
-      .sort((a, b) => a.d - b.d);
-    if (contacts.length) {
-      damage(s, contacts[0].t, b.damage, owner);
+    const contacts = s.players
+      .filter((t) => t.id !== b.owner && !t.dead)
+      .map((t) => ({ t, d: spaceSegmentSphere(a, b, t, b.kind === 'mine' ? 12 : 5) }));
+    for (const cap of s.capitals.filter((c) => !c.dead)) {
+      if (cap.phase === 'shield')
+        contacts.push({ t: cap, d: spaceSegmentBox(a, b, { ...cap, w: 100, h: 60, d: 100 }) });
+      else {
+        for (const box of capitalWallBoxes(cap))
+          contacts.push({ t: null, d: spaceSegmentBox(a, b, box) });
+        const core = capitalCore(cap);
+        contacts.push({ t: core, d: spaceSegmentSphere(a, b, core, core.radius) });
+      }
+    }
+    const contact = contacts
+      .filter((x) => x.d !== null && x.d !== undefined)
+      .sort((a, b) => a.d - b.d)[0];
+    if (contact) {
+      if (contact.t && (contact.t.kind !== 'core' || b.interior === contact.t.capital))
+        damage(s, contact.t, b.damage, owner, contact.t.kind === 'core');
       b.life = 0;
     }
   }

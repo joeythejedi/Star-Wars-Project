@@ -1,3 +1,24 @@
+import { baseEnemyHealth } from '../../combat/base-enemy-rules.js';
+import { chooseArenaArrival } from '../arena/arena-arrivals.js';
+import { createBossArenaSimulation } from '../boss-battle/boss-arena-rules.js';
+import { planets } from '../../world/planet-catalog.js';
+import { stepSharedEnemy } from './online-enemy-controller.js';
+import { findDuelSpawn } from '../../combat/duel-spawn.js';
+import { createLayout } from '../../world/level-layouts.js';
+import { createBossMatch } from '../boss-battle/boss-battle-rules.js';
+import { heroes } from '../../characters/hero-catalog.js';
+import { stepOnlineCreature } from './online-creatures.js';
+import { createArenaAttackSchedule } from '../arena/survival-arena-attacks.js';
+import {
+  arenaRosters,
+  arenaWavePlan,
+  arenaHeroFamily,
+  arenaPerkAllowed,
+} from '../arena/arena-shared-content.js';
+import { arenaBonuses, arenaOffers } from '../arena/survival-arena-rules.js';
+import { enemyVariants } from '../../combat/enemy-catalog.js';
+import { kaijus } from '../kaiju/kaiju-content.js';
+import { arenaKaijuHealth } from '../arena/arena-kaiju-rules.js';
 import { jetpackFlight } from '../../characters/jetpack-flight.js';
 import { createOnlineFlight, stepOnlineFlight } from './online-flight-simulation.js';
 import { castOnlineSignature, stepOnlineSignature } from './online-abilities.js';
@@ -12,6 +33,7 @@ import {
   onlineConfig,
   onlineSolids,
   onlineSpawnPoint,
+  onlineFloorAt,
   onlineFirstKaijuWave,
   solidAt,
   clamp,
@@ -56,7 +78,7 @@ export function createOnlineMatch(config, players, random = Math.random) {
       name: p.name,
       score: 0,
       perks: {},
-      ...newVitals(p.hero, i),
+      ...newVitals(p.hero, i, config),
     })),
     enemies: [],
     companions: [],
@@ -75,20 +97,49 @@ export function createOnlineMatch(config, players, random = Math.random) {
     reason: '',
     random,
     queue: [],
+    arrivals: [],
+    arrivalHistory: [],
     spawnClock: 0,
     nav: null,
-    solids: onlineSolids(config.map),
+    giantSchedule: createArenaAttackSchedule(),
+    solids: onlineSolids(config.map, config.mode),
   };
-  if (s.config.mode === 'duel')
-    s.players.forEach((p, i) => {
-      p.x = 0;
-      p.z = i ? -16 : 18;
-      p.yaw = i ? Math.PI : 0;
-    });
+  placeGroundPlayers(s);
+  if (s.config.mode === 'duel') {
+    s.duelEnvironment = createBossArenaSimulation(
+      planets.find((p) => p.id === s.config.map) || planets[0],
+      s.config.arena
+    );
+    s.duelMatch = createBossMatch(s.config.rounds);
+    s.duelMatch.start();
+  }
   s.nav = createOnlineNavigation(s.solids);
   for (const p of s.players) Object.assign(p, onlineSpawnPoint(s.solids, p));
   for (const p of s.players) ensureCompanions(s, p);
   return s;
+}
+function placeGroundPlayers(s) {
+  const level =
+    s.config.mode === 'duel' ? createLayout(s.config.map) : createSurvivalArenaLayout(s.config.map);
+  for (const [i, p] of s.players.entries()) {
+    p.x = level.spawn[0] + (i ? 1.5 : -1.5);
+    p.z = level.spawn[1];
+    Object.assign(p, onlineSpawnPoint(s.solids, p));
+  }
+  if (s.config.mode === 'duel') {
+    const [x, z] = findDuelSpawn(
+      s.players[0],
+      level.heading || 0,
+      (x, z, m) => onlineFloorAt(s.solids, x, z, m),
+      (x, z, r) => solidAt(s.solids, x, z, r),
+      (point) => clearOnline(s.players[0], point, s.solids)
+    );
+    Object.assign(s.players[1], { x, z });
+    for (const p of s.players) {
+      const other = s.players.find((t) => t !== p);
+      p.yaw = Math.atan2(-(other.x - p.x), -(other.z - p.z));
+    }
+  }
 }
 function ensureCompanions(s, p) {
   if (p.hero === 'commandos' && !s.companions.some((c) => c.owner === p.id))
@@ -110,8 +161,8 @@ function ensureCompanions(s, p) {
         perks: {},
       });
 }
-function newVitals(hero, i) {
-  const p = onlineProfile(hero);
+function newVitals(hero, i, config = {}) {
+  const p = onlineProfile(hero, config.mode, config.difficulty);
   return {
     x: i ? -7 : 7,
     z: 17,
@@ -214,12 +265,21 @@ export function hurtOnline(
   projectile = false,
   incoming = source
 ) {
+  if (source && s.players.includes(source) && !s.players.includes(t)) {
+    const b = arenaBonuses(source.perks);
+    damage *=
+      b.damage *
+      ((source.riposteUntil || 0) > s.time ? 1 + b.riposte : 1) *
+      (s.time - (s.waveStarted || 0) < 6 ? 1 + b.opening : 1) *
+      (t.hp / t.maxHp < 0.25 ? 1 + b.execution : 1);
+  }
   if (!alive(t) || s.stage !== 'combat' || t.dodge > 0) return false;
   if (
     (t.soresu > 0 && !t.input?.revive) ||
     (projectile && t.guard && !unguardable && withinSaberGuard(t.yaw, t, incoming))
   ) {
-    t.energy = Math.max(0, t.energy - (t.soresu > 0 ? 0 : 10));
+    t.energy = Math.max(0, t.energy - (t.soresu > 0 ? 0 : 10 * arenaBonuses(t.perks || {}).guard));
+    if ((t.guardAge || 0) < 0.25) t.riposteUntil = s.time + 3;
     emit(s, 'block', t);
     return false;
   }
@@ -241,12 +301,18 @@ export function hurtOnline(
     damage *= t.signature.mitigation ?? 1;
   }
   if (t.signature?.kind === 'regrow') t.signature = null;
-  const armour = 1 - Math.min(0.18, (t.perks?.armour || 0) * 0.03);
-  damage *= armour;
+  const bonuses = arenaBonuses(t.perks || {});
   if (t.shield > 0) {
     const shield = Math.min(t.shield, damage);
     t.shield -= shield;
     damage -= shield;
+  }
+  damage *=
+    bonuses.incoming *
+    (s.config.mode === 'coop' && s.players.includes(t) ? s.plan?.damage || 1 : 1);
+  if (bonuses.laststand && !t.safeguardUsed && t.hp > 1 && damage >= t.hp) {
+    t.safeguardUsed = true;
+    damage = t.hp - 1;
   }
   const before = t.hp;
   t.hp = Math.max(0, t.hp - damage);
@@ -264,7 +330,19 @@ export function hurtOnline(
     } else {
       t.dead = true;
       emit(s, 'defeat', t);
-      if (source?.kills !== undefined) source.kills++;
+      if (source?.kills !== undefined) {
+        source.kills++;
+        if (s.players.includes(source)) {
+          const b = arenaBonuses(source.perks);
+          source.energy = Math.min(100, source.energy + b.siphon);
+          source.hp = Math.min(source.maxHp, source.hp + b.vitality);
+          source.waveKills = (source.waveKills || 0) + 1;
+          if (b.killreload && source.waveKills % 3 === 0) {
+            source.ammo = onlineProfile(source.hero).ammo;
+            source.reload = 0;
+          }
+        }
+      }
     }
   }
   return true;
@@ -309,6 +387,7 @@ function shoot(
   };
   s.bolts.push(b);
   emit(s, kind === 'rocket' ? 'rocket' : 'shot', p, { color });
+  return b;
 }
 function sweepUnit(a, b, t, radius) {
   const dx = b.x - a.x,
@@ -317,7 +396,9 @@ function sweepUnit(a, b, t, radius) {
     len = dx * dx + dy * dy + dz * dz;
   if (!len) return null;
   let best = null;
-  for (const h of t.radius > 2 ? [1.5, 3.5, 5.5] : [0.5, 1.2, 1.9]) {
+  for (const h of t.radius > 2
+    ? [1.5, (t.height || 8) * 0.4, (t.height || 8) * 0.75]
+    : [0.5, 1.2, 1.9]) {
     const center = { x: t.x, y: (t.y || 0) + h, z: t.z },
       u = clamp(
         ((center.x - a.x) * dx + (center.y - a.y) * dy + (center.z - a.z) * dz) / len,
@@ -339,20 +420,31 @@ function blast(s, p, x, z, radius, damage, color = '#ffab55') {
       hurtOnline(s, t, damage, p, true);
 }
 function signatureAPI(s, p) {
+  const scale =
+    onlineProfile(p.hero, s.config.mode, s.config.difficulty).damage /
+    (heroes[p.hero].damage || 40);
   return {
     targets: (range, cone) => validTargets(s, p, range, cone),
-    hit: (t, n, u) => hurtOnline(s, t, n, p, u),
+    hit: (t, n, u) => hurtOnline(s, t, n * scale, p, u),
     emit: (type, owner, data) => emit(s, type, owner, data),
     distance,
     forward: () => forward(p),
     clear: (a, b) => clearOnline(a, b, s.solids),
     move: (t, x, z) => moveOnline(t, x, z, s.solids, t.radius || 0.65),
-    blast: (point, r, n) => blast(s, p, point.x, point.z, r, n),
+    blast: (point, r, n) => blast(s, p, point.x, point.z, r, n * scale),
   };
 }
 function power(s, p) {
   const profile = onlineProfile(p.hero),
-    a = profile.power;
+    a = {
+      ...profile.power,
+      damage:
+        ((profile.power.damage || 0) *
+          onlineProfile(p.hero, s.config.mode, s.config.difficulty).damage) /
+        (heroes[p.hero].damage || 40),
+      cost: profile.power.cost * arenaBonuses(p.perks).cost,
+      cooldown: profile.power.cooldown * arenaBonuses(p.perks).cooldown,
+    };
   if (p.cooldown > 0 || p.energy < a.cost || p.stun > 0 || p.guard) return;
   const selected = validTargets(s, p, a.range),
     duel = s.config.mode === 'duel',
@@ -377,7 +469,7 @@ function power(s, p) {
   } else if (a.type === 'dash') {
     p.dodge = 0.35;
     moveOnline(p, f.x * 6, f.z * 6, s.solids);
-    for (const t of validTargets(s, p, 4, -1)) hurtOnline(s, t, duel ? 32 : 70, p);
+    for (const t of validTargets(s, p, 4, -1)) hurtOnline(s, t, a.damage || 70, p);
     emit(s, 'dash', p, { color: profile.color });
   } else if (a.type === 'pull' || a.type === 'push') {
     for (const t of selected.slice(0, 3)) {
@@ -386,13 +478,13 @@ function power(s, p) {
         d = Math.max(0.1, Math.hypot(dx, dz)),
         amount = a.type === 'pull' ? Math.min(6, Math.max(0, d - 2.5)) : -5;
       moveOnline(t, (dx / d) * amount, (dz / d) * amount, s.solids, t.radius || 0.65);
-      t.stun = duel ? 0.35 : 0.9;
-      hurtOnline(s, t, duel ? 15 : 35, p);
+      t.stun = a.stun || 0.9;
+      hurtOnline(s, t, a.damage || 35, p);
     }
   } else if (a.type === 'choke') {
-    target.choked = duel ? 0.6 : 1.5;
+    target.choked = a.duration || 1.5;
     target.stun = target.choked;
-    hurtOnline(s, target, duel ? 38 : 95, p, true);
+    hurtOnline(s, target, a.damage || 95, p, true);
   } else if (a.type === 'ricochet') {
     const chain = [target];
     for (const t of targets(s, p).sort((a, b) => distance(target, a) - distance(target, b)))
@@ -415,18 +507,18 @@ function power(s, p) {
         delay,
       });
       delay += Math.hypot(t.x - from.x, t.y - from.y, t.z - from.z) / 150;
-      hurtOnline(s, t, duel ? 48 : 90, p);
+      hurtOnline(s, t, a.damage || 90, p);
       from = t;
     }
   } else if (a.type === 'lightning') {
     for (const t of selected.slice(0, 3)) {
       emit(s, 'beam', p, { tx: t.x, ty: t.y + 1.5, tz: t.z, color: '#ffee65' });
-      hurtOnline(s, t, duel ? 40 : 95, p);
-      t.stun = duel ? 0.25 : 0.7;
+      hurtOnline(s, t, a.damage || 95, p);
+      t.stun = a.stun || 0.7;
     }
   } else if (a.type === 'throw') {
     shoot(s, p, {
-      damage: duel ? 45 : 100,
+      damage: a.damage || 100,
       speed: 35,
       radius: 0.5,
       color: profile.color,
@@ -443,14 +535,17 @@ function power(s, p) {
       x: point.x,
       z: point.z,
       age: 0,
-      duration: a.type === 'gas' ? 6 : 1.1,
-      radius: 5,
+      duration: a.type === 'gas' ? a.duration || 6 : a.delay || 0.85,
+      delay: a.delay || 0.85,
+      damage: a.damage || 100,
+      stun: a.stun || 0,
+      radius: a.radius || 5,
       clock: 0,
       color: a.type === 'gas' ? '#8be27c' : '#ffb252',
     });
   } else if (a.type === 'rocket') {
     shoot(s, p, {
-      damage: duel ? 48 : 105,
+      damage: a.damage || 105,
       speed: 35,
       radius: 0.35,
       color: '#ffb453',
@@ -458,7 +553,7 @@ function power(s, p) {
       target,
     });
   } else if (a.type === 'support') {
-    p.support = 5;
+    p.support = 5 + arenaBonuses(p.perks).supportTime;
     p.supportClock = 0;
     p.supportShots = 0;
   }
@@ -474,7 +569,8 @@ function power(s, p) {
   });
 }
 function updatePlayer(s, p, dt) {
-  const profile = onlineProfile(p.hero, s.config.mode);
+  const profile = onlineProfile(p.hero, s.config.mode, s.config.difficulty),
+    build = arenaBonuses(p.perks);
   p.attack = Math.max(0, p.attack - dt);
   if (!p.input.revive) p.support = Math.max(0, p.support - dt);
   p.cooldown = Math.max(0, p.cooldown - dt);
@@ -514,13 +610,18 @@ function updatePlayer(s, p, dt) {
     p.energy >= 2 &&
     p.stun <= 0;
   p.aiming = !profile.canGuard && !melee && input.guard;
+  const wasGuarding = p.guard;
   p.guard = profile.canGuard && !p.blasterMode && input.guard && !input.revive && p.stun <= 0;
-  p.energy = Math.min(100, p.energy + dt * (p.guard ? 2 : 8 + (p.perks.energy || 0) * 1.5));
+  p.guardAge = p.guard ? (wasGuarding ? (p.guardAge || 0) + dt : 0) : 99;
+  p.energy = Math.min(100, p.energy + dt * (p.guard ? 1 : 5 + build.recharge));
   if (['bossk', 'plagueis'].includes(p.hero) && s.time - p.lastHurt >= 10)
     p.hp = Math.min(p.maxHp, p.hp + 0.75 * dt);
   if (p.reload > 0) {
     p.reload -= dt;
-    if (p.reload <= 0) p.ammo = profile.ammo;
+    if (p.reload <= 0) {
+      p.ammo = profile.ammo;
+      p.steadyReady = true;
+    }
   }
   const working = input.revive;
   if (working) p.swing = null;
@@ -529,7 +630,7 @@ function updatePlayer(s, p, dt) {
       if (input[key] > p.actions[key]) {
         p.actions[key] = input[key];
         if (key === 'reload' && profile.ammo && p.ammo < profile.ammo && p.reload <= 0)
-          p.reload = 2;
+          p.reload = 1.65 * build.reload;
         if (key === 'jump' && jumpOnline(p)) {
           p.jumpSerial++;
           if (p.jumps === 2 && !hasFloatJump(p.hero)) {
@@ -545,21 +646,43 @@ function updatePlayer(s, p, dt) {
         if (key === 'ability') power(s, p);
       }
     stepOnlineSignature(s, p, dt, signatureAPI(s, p));
+    if (p.hero === 'talzin' && input.guard && p.attack <= 0 && p.energy >= 1.5) {
+      p.energy -= 1.5;
+      p.attack = 0.25;
+      for (const t of validTargets(s, p, 14, 0.55)) {
+        hurtOnline(s, t, 5, p);
+        emit(s, 'beam', p, { tx: t.x, ty: t.y + 1.3, tz: t.z, color: '#67ef8a' });
+      }
+      emit(s, 'lightning', p, { color: '#67ef8a' });
+    }
     const speed =
       profile.speed *
+      build.speed *
       (p.signature?.speed || 1) *
       (p.guard ? 0.55 : p.aiming ? 0.7 : 1) *
       (p.dodge > 0 ? 2 : 1);
     moveOnline(p, input.x * speed * dt, input.z * speed * dt, s.solids);
     if (input.fire && !p.guard && p.attack <= 0 && p.reload <= 0) {
-      p.attack = profile.cadence / (1 + 0.04 * (p.perks.haste || 0));
+      p.attack =
+        (p.aiming &&
+        !heroes[p.hero].fireInterval &&
+        !['ichor', 'lightning'].includes(profile.weapon)
+          ? 0.16
+          : profile.cadence) * build.haste;
+      p.attackDuration = p.attack;
       const damage =
-        profile.damage * (p.signature?.boost || 1) * (1 + 0.05 * (p.perks.damage || 0));
+        profile.damage *
+        (p.signature?.boost || 1) *
+        (p.aiming && p.steadyReady ? 1 + build.steady : 1);
+      p.steadyReady = false;
       p.attackChain = ((p.attackChain || 0) % 3) + 1;
       if (melee) {
         p.swing = { contact: profile.cadence * 0.6, damage };
         emit(s, 'swing', p, { color: profile.color });
-      } else if (['lightning', 'ichor'].includes(profile.weapon) && p.energy >= 2) {
+      } else if (profile.weapon === 'ichor' && p.energy >= 4) {
+        p.energy -= 4;
+        shoot(s, p, { damage, speed: 37, radius: 0.2, color: profile.color, kind: 'ichor' });
+      } else if (profile.weapon === 'lightning' && p.energy >= 2) {
         p.energy -= 2;
         if (profile.weapon === 'lightning') emit(s, 'lightning', p, { color: profile.color });
         const hits = validTargets(
@@ -584,10 +707,15 @@ function updatePlayer(s, p, dt) {
             y: p.y + forward(p).y * 100,
             z: p.z + forward(p).z * 100,
           };
-          shoot(s, p, { origin: c, target: aim, damage: 8, color: profile.color });
+          shoot(s, p, {
+            origin: c,
+            target: aim,
+            damage: 8 * build.supportDamage,
+            color: profile.color,
+          });
         }
-        shoot(s, p, { damage, speed: p.hero === 'crosshair' ? 160 : 80, color: profile.color });
-        if (!p.ammo) p.reload = 2;
+        shoot(s, p, { damage, speed: 95, color: profile.color });
+        if (!p.ammo) p.reload = 1.65 * build.reload;
       }
     }
   }
@@ -625,7 +753,7 @@ function updatePlayer(s, p, dt) {
       if (t && clearOnline(origin, t, s.solids))
         shoot(s, p, {
           origin,
-          damage: s.config.mode === 'duel' ? 9 : 18,
+          damage: 18 * build.supportDamage,
           target: t,
           color: '#86d9ff',
         });
@@ -651,33 +779,38 @@ function updatePlayer(s, p, dt) {
     if (jet.jetting) p.vy = jet.velocity + 19 * dt;
   }
   fallOnline(p, dt, s.solids);
+  if (p.y < -13) hurtOnline(s, p, p.hp + 1, { x: p.x, y: 0, z: p.z }, true);
   if (!p.jumps) p.flipElapsed = null;
 }
-function spawnEnemy(s, member, index) {
+function spawnEnemy(s, member, index, planned = null) {
   const giant = member.type === 'kaiju',
     hero = member.type === 'hero';
+  const radius = giant ? kaijus.find((b) => b.id === member.id)?.bodyRadius || 3.1 : 0.65;
   const points = createSurvivalArenaLayout(s.config.map).encounters;
   const preferred = Array.from(
     { length: points.length },
     (_, i) => points[(index + i) % points.length]
-  ).find(([x, z]) => !solidAt(s.solids, x, z, giant ? 3.1 : 0.65)) || [
+  ).find(([x, z]) => !solidAt(s.solids, x, z, radius)) || [
     Math.sin(index * 2.4) * 28,
     Math.cos(index * 2.4) * 28,
   ];
-  const spot = onlineSpawnPoint(s.solids, { x: preferred[0], z: preferred[1] }, giant ? 3.1 : 0.65),
+  const spot = planned || onlineSpawnPoint(s.solids, { x: preferred[0], z: preferred[1] }, radius),
     p = [spot.x, spot.z];
   const difficulty = { easy: 0.7, normal: 1, hard: 1.3, nightmare: 1.6 }[s.config.difficulty];
-  const health = (giant ? 600 : hero ? 260 : 65) * (1 + Math.min(1.5, s.wave * 0.06)) * difficulty;
+  const beast = giant ? kaijus.find((b) => b.id === member.id) : null,
+    variant = enemyVariants[member.id];
+  const health =
+    (giant
+      ? arenaKaijuHealth(beast)
+      : hero
+        ? ((heroes[member.id].health || 100) * 3.5 + 120) * 0.75
+        : variant?.hp || baseEnemyHealth(member.id)) * (s.plan?.health || 1);
   s.enemies.push({
     id: 'e' + ++s.entityId,
     hero: hero ? member.id : null,
     kind: member.id,
     type: member.type,
-    name: giant
-      ? member.id[0].toUpperCase() + member.id.slice(1)
-      : hero
-        ? onlineProfile(member.id).name
-        : member.id,
+    name: giant ? beast.name : hero ? onlineProfile(member.id).name : variant?.name || member.id,
     x: p[0],
     z: p[1],
     y: 0,
@@ -685,7 +818,9 @@ function spawnEnemy(s, member, index) {
     pitch: 0,
     hp: health,
     maxHp: health,
-    radius: giant ? 3.1 : 0.65,
+    arrival: { x: p[0], z: p[1] },
+    height: beast?.height || 2,
+    radius: giant ? beast.bodyRadius : 0.65,
     dead: false,
     stun: 0,
     choked: 0,
@@ -700,108 +835,69 @@ function spawnEnemy(s, member, index) {
 }
 function nextWave(s) {
   s.wave++;
-  s.clock = 2;
+  s.clock = 3;
   s.stage = 'countdown';
   s.enemies = [];
   s.bolts = [];
   s.hazards = [];
   s.nav.reset();
-  const rosters = {
-    troops: [
-      'droid',
-      'security',
-      'heavy',
-      'commando',
-      'clone-trooper',
-      'clone-heavy',
-      'magna',
-      'clone-marksman',
-    ],
-    heroes: Object.keys(onlinePowers),
-    kaijus: ['rancor', 'wampa', 'gundark'],
-  };
-  s.queue = arenaWave(
+  s.giantSchedule.reset();
+  s.waveStarted = s.time + 3;
+  for (const p of s.players) {
+    p.shield = arenaBonuses(p.perks).shield;
+    p.safeguardUsed = false;
+    p.waveKills = 0;
+  }
+  s.plan = arenaWavePlan(
     s.wave,
-    rosters,
-    s.random,
-    s.config.difficulty === 'normal' ? 'medium' : s.config.difficulty
-  ).members;
-  const firstGiant = onlineFirstKaijuWave(s.config.difficulty);
-  if (s.wave === firstGiant) s.queue = s.queue.filter((m) => m.type === 'kaiju');
+    s.config.difficulty === 'normal' ? 'medium' : s.config.difficulty,
+    s.config.modifier,
+    s.random
+  );
+  s.queue = [...s.plan.members];
+  s.arrivals = [];
   s.spawnClock = 0;
 }
 function updateEnemy(s, e, dt) {
   if (!alive(e)) return;
-  e.stun = Math.max(0, e.stun - dt);
-  e.choked = Math.max(0, e.choked - dt);
-  e.attack = Math.max(0, e.attack - dt);
-  if (e.stun > 0) return;
-  const candidates = [
-      ...s.players,
-      ...s.companions,
-      ...s.players.filter((p) => p.decoy).map((p) => ({ id: 'decoy-' + p.id, ...p.decoy, hp: 1 })),
-    ]
-      .filter(alive)
-      .sort((a, b) => distance(e, a) - distance(e, b)),
-    t = candidates[0];
-  if (!t) return;
-  const d = distance(e, t);
-  e.yaw = Math.atan2(-(t.x - e.x), -(t.z - e.z));
-  if (e.windup > 0) {
-    e.windup -= dt;
-    e.attackAge += dt;
-    if (e.windup <= 0) {
-      if (e.type === 'kaiju') {
-        s.hazards.push({
-          id: ++s.entityId,
-          type: 'wave',
-          owner: e.id,
-          x: e.x,
-          z: e.z,
-          radius: 0,
-          age: 0,
-          duration: 1.5,
-          clock: 0,
-          damage: e.damage,
-          hit: [],
-          color: '#ffbb6d',
-        });
-        emit(s, 'slam', e, { radius: 14 });
-      } else if (e.type === 'hero' && onlineProfile(e.hero).saber) {
-        if (distance(e, t) < 4 && clearOnline(e, t, s.solids)) hurtOnline(s, t, e.damage * 1.7, e);
-      } else shoot(s, e, { damage: e.damage, target: t, color: '#ff796d', speed: 38 });
-      e.attack = 0.7;
-      e.fireClock = e.type === 'kaiju' ? 4 : 1.25;
-    }
+  if (e.supportLife !== undefined) e.supportLife -= dt;
+  if (
+    e.supportLife <= 0 ||
+    (e.deltaOwner && !s.enemies.some((x) => x.id === e.deltaOwner && alive(x)))
+  ) {
+    e.dead = true;
+    if (e.npc) e.npc.dead = true;
     return;
   }
-  e.fireClock -= dt;
-  if (e.type === 'kaiju') {
-    e.phase = Math.min(2, Math.floor((1 - e.hp / e.maxHp) * 3));
-    if (d > 7) s.nav.step(e, t, 2.5 + e.phase * 0.6, dt);
-    if (e.fireClock <= 0 && d < 18) {
-      e.windup = 1.3 - e.phase * 0.12;
-      e.attackAge = 0;
-      emit(s, 'warning', e, { radius: 14 });
-    }
-    for (const p of candidates)
-      if (distance(e, p) < 2.4 && p.y < 4) hurtOnline(s, p, 4 * dt, e, true);
-  } else {
-    const melee = (e.type === 'hero' && onlineProfile(e.hero).saber) || e.kind === 'magna',
-      desired = melee ? 2.6 : 17;
-    if (d > desired || !clearOnline(e, t, s.solids)) s.nav.step(e, t, melee ? 6 : 3.7, dt);
-    else if (d < 9 && !melee) {
-      const dx = e.x - t.x,
-        dz = e.z - t.z;
-      moveOnline(e, (dx / Math.max(d, 1)) * 2 * dt, (dz / Math.max(d, 1)) * 2 * dt, s.solids);
-    }
-    if (e.fireClock <= 0 && d < (melee ? 3.8 : 42) && clearOnline(e, t, s.solids)) {
-      e.windup = melee ? 0.4 : 0.65;
-      e.attackAge = 0;
-      emit(s, 'warning', e, { radius: melee ? 4 : 1 });
-    }
-  }
+  if (e.type === 'kaiju')
+    return stepOnlineCreature(
+      s,
+      e,
+      dt,
+      [...s.players, ...s.companions],
+      (t, n, source, unguardable) => hurtOnline(s, t, n, source, unguardable)
+    );
+  e.stun = Math.max(0, e.stun - dt);
+  e.choked = Math.max(0, e.choked - dt);
+  return stepSharedEnemy(s, e, dt, {
+    shoot: (owner, options) => shoot(s, owner, options),
+    clear: (a, b) => clearOnline(a, b, s.solids),
+    move: (p, x, z) => moveOnline(p, x, z, s.solids, p.radius || 0.65),
+    navigate: (e, p, speed, dt) => s.nav.step(e, p, speed, dt),
+    hurt: (target, n, owner, unguardable) => hurtOnline(s, target, n, owner, unguardable),
+    emit: (type, owner, data) => emit(s, type, owner, data),
+    spawn: (kind, point) => {
+      const count = s.enemies.length;
+      if (count >= 32) return null;
+      spawnEnemy(s, { type: 'troop', id: kind }, count);
+      const e = s.enemies.at(-1);
+      Object.assign(e, onlineSpawnPoint(s.solids, point));
+      e.bossSupport = true;
+      return e;
+    },
+  });
 }
+
 function updateBolts(s, dt) {
   for (const b of s.bolts) {
     const a = { x: b.x, y: b.y, z: b.z },
@@ -840,8 +936,8 @@ function updateBolts(s, dt) {
       if (typeof hit === 'object') {
         const automatic = hit.soresu > 0 && !hit.input?.revive;
         const blocked = automatic || (hit.guard && withinSaberGuard(hit.yaw, hit, a));
-        hurtOnline(s, hit, b.damage, owner || a, false, true, a);
-        if (blocked && owner && onlineProfile(hit.hero).canGuard)
+        hurtOnline(s, hit, b.damage, owner || a, !!b.unblockable, true, a);
+        if (blocked && owner && b.deflectable !== false && onlineProfile(hit.hero).canGuard)
           shoot(s, hit, {
             damage: b.damage,
             speed: 72,
@@ -861,13 +957,18 @@ function updateHazards(s, dt) {
     h.age += dt;
     const owner = [...s.players, ...s.enemies].find((p) => p.id === h.owner);
     if (!owner) continue;
-    if (h.type === 'grenade' && old < 1.1 && h.age >= 1.1)
-      blast(s, owner, h.x, h.z, h.radius, s.config.mode === 'duel' ? 42 : 100);
+    if (h.type === 'grenade' && old < (h.delay || 1.1) && h.age >= (h.delay || 1.1)) {
+      blast(s, owner, h.x, h.z, h.radius, h.damage || 100);
+      if (h.stun)
+        for (const t of targets(s, owner))
+          if (distance(h, t) < h.radius + (t.radius || 0) && clearOnline(h, t, s.solids))
+            t.stun = Math.max(t.stun || 0, h.stun);
+    }
     if (h.type === 'gas') {
       h.clock -= dt;
       if (h.clock <= 0) {
         h.clock = 0.5;
-        blast(s, owner, h.x, h.z, h.radius, s.config.mode === 'duel' ? 6 : 12, h.color);
+        blast(s, owner, h.x, h.z, h.radius, 12, h.color);
       }
     }
     if (h.type === 'wave') {
@@ -933,14 +1034,20 @@ export function chooseOnlinePerk(s, id, perk) {
   p.choice = perk;
   p.perks[perk] = (p.perks[perk] || 0) + 1;
   if (perk === 'supplies') {
-    p.hp = Math.min(p.maxHp, p.hp + 30);
-    p.energy = 100;
+    p.hp = Math.min(p.maxHp, p.hp + 18);
+    p.energy = Math.min(100, p.energy + 25);
     p.ammo = onlineProfile(p.hero).ammo;
     p.reload = 0;
   }
   if (perk === 'health') {
-    p.maxHp += 20;
-    p.hp = Math.min(p.maxHp, p.hp + 35);
+    p.maxHp += 30;
+    p.hp = Math.min(p.maxHp, p.hp + 30);
+  }
+  const b = arenaBonuses(p.perks);
+  for (const c of s.companions.filter((c) => c.owner === p.id)) {
+    const prior = c.maxHp;
+    c.maxHp = 18 + b.supportHealth;
+    c.hp = Math.min(c.maxHp, c.hp + c.maxHp - prior);
   }
   return true;
 }
@@ -957,6 +1064,7 @@ export function stepOnlineMatch(s, dt) {
   dt = clamp(dt, 0, 0.05);
   s.time += dt;
   if (s.stage === 'countdown') {
+    if (s.config.mode === 'coop') for (const p of s.players) updatePlayer(s, p, dt);
     s.clock -= dt;
     if (s.clock <= 0) {
       if (s.config.mode === 'coop' && s.wave === 0) {
@@ -972,33 +1080,48 @@ export function stepOnlineMatch(s, dt) {
     if (s.clock <= 0) {
       for (let i = 0; i < s.players.length; i++) {
         const p = s.players[i],
-          stats = newVitals(p.hero, i);
+          stats = newVitals(p.hero, i, s.config);
         const oldSeq = p.input.seq,
           oldActions = { ...p.actions };
         Object.assign(p, stats);
         p.input.seq = oldSeq;
         p.actions = oldActions;
-        p.x = 0;
-        p.z = i ? -16 : 18;
-        p.yaw = i ? Math.PI : 0;
-        Object.assign(p, onlineSpawnPoint(s.solids, p));
       }
+      placeGroundPlayers(s);
       s.companions = [];
       for (const p of s.players) ensureCompanions(s, p);
       s.bolts = [];
       s.hazards = [];
       s.round++;
+      s.duelEnvironment?.reset();
+      s.duelMatch?.start();
       s.stage = 'countdown';
       s.clock = 3;
     }
     return;
   }
   if (s.stage === 'upgrade') {
-    s.clock -= dt;
-    if (s.clock <= 0)
-      for (const p of s.players) if (!p.choice) chooseOnlinePerk(s, p.id, p.offers[0]);
     if (s.players.every((p) => p.choice)) nextWave(s);
     return;
+  }
+  if (s.duelEnvironment) {
+    const focus = s.players[s.duelEnvironment.sequence % 2];
+    s.duelEnvironment.update(
+      dt,
+      focus,
+      (x, z, m) => onlineFloorAt(s.solids, x, z, m),
+      (zone, profile) => {
+        for (const p of s.players)
+          if (alive(p) && Math.hypot(p.x - zone.point.x, p.y, p.z - zone.point.z) < zone.radius)
+            hurtOnline(
+              s,
+              p,
+              profile.playerDamage,
+              { x: zone.point.x, y: 0, z: zone.point.z },
+              true
+            );
+      }
+    );
   }
   for (const p of s.players) updatePlayer(s, p, dt);
   for (const p of s.players) {
@@ -1024,9 +1147,31 @@ export function stepOnlineMatch(s, dt) {
   if (s.config.mode === 'coop') {
     s.spawnClock -= dt;
     if (s.queue.length && s.spawnClock <= 0) {
-      spawnEnemy(s, s.queue.shift(), s.entityId % 16);
-      s.spawnClock = 0.8;
+      const member = s.queue.shift(),
+        radius =
+          member.type === 'kaiju' ? kaijus.find((b) => b.id === member.id)?.bodyRadius || 3 : 0.65;
+      const point =
+        chooseArenaArrival(
+          createSurvivalArenaLayout(s.config.map),
+          s.players.filter(alive),
+          [...s.enemies.filter(alive), ...s.arrivals.map((a) => a.point)],
+          (p) => !solidAt(s.solids, p.x, p.z, radius),
+          s.arrivalHistory
+        ) || onlineSpawnPoint(s.solids, { x: 0, z: -30 }, radius);
+      s.arrivals.push({ member, point, left: 2 });
+      emit(
+        s,
+        'arrival',
+        { ...point, id: 'arrival-' + s.entityId },
+        { color: '#e9bc79', radius: 2 }
+      );
+      s.spawnClock = s.plan?.delay || 0.8;
     }
+    for (const a of s.arrivals) a.left -= dt;
+    for (const a of s.arrivals.filter((a) => a.left <= 0))
+      spawnEnemy(s, a.member, s.entityId % 24, a.point);
+    s.arrivals = s.arrivals.filter((a) => a.left > 0);
+    s.giantSchedule.update(s.enemies, dt);
     for (const e of s.enemies) updateEnemy(s, e, dt);
   }
   updateBolts(s, dt);
@@ -1034,9 +1179,12 @@ export function stepOnlineMatch(s, dt) {
   if (s.config.mode === 'duel') {
     const standing = s.players.filter(alive);
     if (standing.length < 2) {
-      if (standing.length === 1) standing[0].score++;
+      if (standing.length === 1) {
+        const result = s.duelMatch.finish(standing[0] === s.players[0], s.time);
+        s.players.forEach((p, i) => (p.score = result.scores[i]));
+      }
       const winner = standing[0];
-      if (winner?.score >= 2) end(s, winner.id, 'Duel won');
+      if (winner?.score >= Math.floor(s.config.rounds / 2) + 1) end(s, winner.id, 'Duel won');
       else {
         s.stage = 'round';
         s.clock = 3;
@@ -1049,7 +1197,7 @@ export function stepOnlineMatch(s, dt) {
       end(s, null, 'Both teammates are down');
       return;
     }
-    if (!s.queue.length && s.enemies.every((e) => !alive(e))) {
+    if (!s.queue.length && !s.arrivals.length && s.enemies.every((e) => !alive(e))) {
       s.stage = 'upgrade';
       s.cleared = s.wave;
       s.clock = 45;
@@ -1058,21 +1206,19 @@ export function stepOnlineMatch(s, dt) {
       for (const p of s.players) {
         p.dead = p.down = false;
         p.bleedout = 0;
-        p.hp = Math.min(p.maxHp, Math.max(p.hp, p.maxHp * 0.4) + 18);
-        p.energy = 100;
-        p.ammo = onlineProfile(p.hero).ammo;
-        p.reload = 0;
+        p.hp = Math.min(
+          p.maxHp,
+          Math.max(p.hp, p.hp <= 0 ? p.maxHp * 0.4 : 0) + 18 + arenaBonuses(p.perks).between
+        );
+        p.energy = Math.min(100, p.energy + 25);
         p.choice = null;
-        const available = onlinePerks.filter((x) => (p.perks[x.id] || 0) < x.cap);
-        const bag = [...available];
-        p.offers = [];
-        while (p.offers.length < 3 && bag.length) {
-          const i = Math.floor(s.random() * bag.length);
-          p.offers.push(bag.splice(i, 1)[0].id);
-        }
-        if (!p.offers.length) {
-          p.offers = ['supplies'];
-        }
+        p.offers = arenaOffers(
+          p.perks,
+          s.random,
+          (perk) => arenaPerkAllowed(p.hero, perk),
+          arenaHeroFamily(p.hero)
+        ).map((perk) => perk.id);
+        if (!p.offers.length) p.offers = ['supplies'];
       }
       emit(s, 'wave-clear');
     }
@@ -1081,15 +1227,19 @@ export function stepOnlineMatch(s, dt) {
 export function onlineSnapshot(s) {
   const publicUnit = (p) =>
     Object.fromEntries(
-      Object.entries(p).filter(([k]) => !['input', 'actions', 'lastInput', 'swing'].includes(k))
+      Object.entries(p).filter(
+        ([k]) => !['input', 'actions', 'lastInput', 'swing', 'arenaGiant', 'npc'].includes(k)
+      )
     );
   return {
     config: s.config,
+    duelZones: s.duelEnvironment?.zones || [],
     capitals: s.capitals || [],
     time: s.time,
     stage: s.stage,
     clock: s.clock,
     wave: s.wave,
+    plan: s.plan,
     cleared: s.cleared,
     round: s.round,
     winner: s.winner,
@@ -1100,6 +1250,7 @@ export function onlineSnapshot(s) {
     bolts: s.bolts,
     hazards: s.hazards,
     events: s.events.filter((e) => s.time - e.t < 1.2),
-    queued: s.queue.length,
+    queued: s.queue.length + (s.arrivals?.length || 0),
+    arrivals: s.arrivals || [],
   };
 }

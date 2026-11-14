@@ -11,15 +11,24 @@ Play at **https://star-wars-project-g1qf.onrender.com/**. After deploying this u
 
 WASD moves; click the arena to capture your mouse, then move the mouse to aim. Left click attacks. Right click guards with a saber or aims a blaster. E uses the hero's online power. Space jumps; saber/Force heroes can jump twice, and Vader retains his floaty second jump. Shift evades; R reloads. Esc opens pause/help. This first online edition uses keyboard/mouse controls.
 
-**Co-op:** no friendly fire. Hold F within reach of a downed teammate for three uninterrupted seconds. F locks movement, jumping and attacks. Leaving reach, releasing F or taking damage interrupts the rescue. Downed players have 25 seconds before becoming spectators until the next cleared wave. Both heroes going down ends the run. A cleared wave restores some health, brings your teammate back and offers each player one capped upgrade. Both choose before the next wave; after 45 seconds the server chooses an offered upgrade for anyone who hasn't picked. The first giant arrives alone on wave 6 (Medium and above) or wave 14 (Easy); the HUD shows the milestone. Later waves mix troops, elite hero enemies and Rancor/Wampa/Gundark Arena giants; their online attacks are simpler than the full Kaiju Clash encounters. Jump over the continuous expanding shockwave and stay outside giant bodies.
+**Co-op Arena:** the same thirteen layouts and stadium art, wave plans, encounter modifiers, troop/rival/creature catalogue, difficulty health/damage and upgrade catalogue as solo Arena. Arrivals use multiple clear gates, keep away from both players and warn for two seconds. Giants use the same three-phase Arena controllers, articulated attacks and whole-body damage; there are no armour puzzles or phase cutscenes. Each player chooses one of six relevant upgrades before the next wave. The game waits for both choices. The first rival and first giant arrive alone, just as in solo Arena.
 
-**Duels:** first to two round wins. Equal starting health and full supplies each round. Power damage/control has dedicated online limits. There are no wave upgrades or revives in 1v1. A simultaneous defeat gives neither player a round win.
+There is no friendly fire. Hold F within reach of a downed teammate for three uninterrupted seconds. F locks movement, jumping and attacks. Leaving reach, releasing F or taking damage interrupts rescue. Downed players have 25 seconds before becoming spectators until the next cleared wave; both heroes going down ends the run. Clearing a wave restores some health/energy and brings a fallen teammate back. Online runs remain temporary and do not write solo records.
+
+**Boss Battle · player vs player:** both fighters are human-controlled. Choose from the complete Boss Battle planet/location catalogue, best of one/three/five and calm/volatile/chaos arena hazards. Character health, weapons, guards, personal powers, models and jump styles use the current shared definitions. There are no Arena upgrades or revives. A simultaneous defeat awards neither fighter a round win. Both fighters reset at valid, connected Boss Battle arrivals each round.
 
 ## Current online roster
 
-All 55 current playable heroes and all 13 Arena stadiums are selectable. Hero art, guard eligibility, directional flips, float jumps, signatures, costs and cooldowns read the shared character modules. Damage/starting health have online balance values. Powers are server-controlled adaptations to multiplayer targets.
+All 55 heroes, 13 Arena stadiums, 82 Boss Battle locations and eight starfighters are selectable. Shared specialist/rival AI controllers run without a renderer on the server; the browser uses the same character and monster art. The network simulation owns hit checks and multiplayer targeting at 20 Hz; its mode adapters are still distinct from the single-player encounter coordinator.
 
-**Starfighter:** choose one of eight current craft after both players join. Mouse steers; W boosts, S slows, click fires cannons, R launches a torpedo after keeping a target in sights for a lock, E uses the craft's personal ability. Destroy your opponent's capital ship first. A destroyed fighter respawns after ten simulation seconds; the capital keeps its damage. Shared pause/reconnect freezes respawn clocks. Simultaneous capital destruction draws. Both players vote for a rematch.
+**Starfighter · capital assault:** mouse steers; W boosts, S brakes for precise entry, A/D strafe, click fires cannons, R launches a locked torpedo and E uses the craft's personal ability.
+
+1. Break the enemy capital's blue shields. Hull damage cannot bypass shields.
+2. Follow **ENTER BLUE HANGAR** to the luminous doorway as its blast doors slide open.
+3. Fly inside and attack the exposed reactor. Firing from outside cannot damage it. Each opening permits limited hull damage, so surviving repeated sorties matters.
+4. **EVACUATE** shows a countdown; floor arrows reverse towards the exit. Leave before the doors seal. Trapped pilots die, shields recharge and hull damage persists.
+
+Destroy the enemy reactor to win. Fighters respawn after ten simulation seconds. Shared pause/reconnect freezes phase and respawn clocks. Simultaneous capital destruction draws; both players vote for rematch.
 
 Online matches never modify either laptop's story, fleet, upgrades or simulator records. There is no shared campaign or persistent online ranking.
 
@@ -44,6 +53,6 @@ For local development use `npm ci`, `PORT=3100 npm start`, then two browser tabs
 
 ## Room setup update
 
-The game selects its server automatically; no editable server field is shown. Create or join a room first. Hero selection and host mode/map/difficulty controls appear only when both players are connected, then both players choose Ready. Invite links carry routing information automatically when needed. Obi-Wan uses timed Soresu rather than Force Push. The original eight authoritative online map layouts remain compatible; the five newer coliseums are now also selectable online. See [the source guide](project-structure.md) for shared hero and flight ownership.
+The game selects its server automatically; no editable server field is shown. Create or join a room first. Hero selection and host mode/map/difficulty controls appear only when both players are connected, then both players choose Ready. Invite links carry routing information automatically when needed. Obi-Wan uses timed Soresu rather than Force Push. All thirteen coliseums reuse the solo layout factory; online maps no longer have a separate cover layout. See [the source guide](project-structure.md) for shared hero and flight ownership.
 
-Balanced graphics uses soft pooled contact shadows and a capped pixel ratio for online laptop play. High restores detailed dynamic shadows; Performance lowers resolution further. Network/server lag and rendering cost are separate. Sidious and Plagueis share the current branching lightning art and casting pose across ground, Kaiju and online; co-op retains their canonical lightning damage/range and forward-cone contacts, while duels have multiplayer damage limits.
+Balanced graphics uses soft pooled contact shadows and a capped pixel ratio for online laptop play. High restores detailed dynamic shadows; Performance lowers resolution further. Network/server lag and rendering cost are separate. Sidious and Plagueis share the current branching lightning art and casting pose across ground, Kaiju and online; primary lightning reads canonical damage/range and forward-cone contacts.

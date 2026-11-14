@@ -1,4 +1,4 @@
-import {onlineProtocol} from '../src/modes/online/online-rules.js';
+import { onlineProtocol } from '../src/modes/online/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onlineEndpoint, createOnlineClient } from '../src/modes/online/online-client.js';

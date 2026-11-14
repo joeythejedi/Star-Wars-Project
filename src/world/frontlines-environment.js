@@ -1,10 +1,10 @@
 import { registerScenery } from './frontlines-collision.js';
-import { layout } from '../ui/frontlines-layout.js';
+import { layout as defaultLayout } from '../ui/frontlines-layout.js';
 import { addBattlefieldDetail } from './frontlines-detail.js';
 import { consolidateRig } from '../characters/frontlines-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 
-export function dressPlanet(scene, planet, obstacles, floorAt = () => 0) {
+export function dressPlanet(scene, planet, obstacles, floorAt = () => 0, layout = defaultLayout) {
   addBattlefieldDetail(scene, planet, obstacles);
   const group = new THREE.Group();
   if (

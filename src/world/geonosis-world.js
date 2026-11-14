@@ -15,18 +15,20 @@ import { createDistinctLandmarks } from './frontlines-scenery.js';
 import { createVolcano } from './frontlines-volcano.js';
 import { mapFeatures } from './map-features.js';
 import { paintGround } from './frontlines-ground.js';
-import { layout } from '../ui/frontlines-layout.js';
+import { layout as defaultLayout } from '../ui/frontlines-layout.js';
 import { createPlanetIdentity } from './frontlines-planets.js';
 import { createAtmosphere } from './frontlines-atmosphere.js';
 import { wornMaterial, consolidateRig, rod } from '../characters/frontlines-models.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 export { THREE, material, mesh, box } from './frontlines-primitives.js';
-import { currentPlanet } from './frontlines-content.js';
+import { currentPlanet as defaultPlanet } from './frontlines-content.js';
 import { dressPlanet } from './frontlines-environment.js';
 import { createTerrain } from './frontlines-terrain.js';
 
-export function createWorld(canvas) {
-  const arenaWorld = new URLSearchParams(location.search).get('arena') === '1';
+export function createWorld(canvas, options = {}) {
+  const currentPlanet = options.planet || defaultPlanet,
+    layout = options.layout || defaultLayout;
+  const arenaWorld = options.arena ?? new URLSearchParams(location.search).get('arena') === '1';
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -44,10 +46,10 @@ export function createWorld(canvas) {
     currentPlanet.sky,
     ['ocean', 'marsh'].includes(currentPlanet.biome) ? 0.012 : 0.008
   );
-  const terrain = createTerrain(scene, currentPlanet);
+  const terrain = createTerrain(scene, currentPlanet, layout);
   const obstacles = [...terrain.obstacles];
-  const volcano = createVolcano(scene, currentPlanet, obstacles);
-  const atmosphere = createAtmosphere(scene, currentPlanet, obstacles);
+  const volcano = createVolcano(scene, currentPlanet, obstacles, layout);
+  const atmosphere = createAtmosphere(scene, currentPlanet, obstacles, layout);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(atmosphere.reflectionScene, 0.03).texture;
   scene.environmentIntensity = 0.4;
@@ -206,20 +208,19 @@ export function createWorld(canvas) {
       0.45
     ),
     dark = material('#393b38');
-  const customIdentity =
-    new URLSearchParams(location.search).get('arena') === '1'
-      ? buildSurvivalArenaWorld(scene, currentPlanet)
-      : buildLandmarkWorld(scene, currentPlanet, obstacles, layout) ||
-        buildFrontlineWorld(scene, currentPlanet, obstacles, layout) ||
-        buildHuntWorld(scene, currentPlanet, obstacles, layout) ||
-        buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
-        buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
-        buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
+  const customIdentity = arenaWorld
+    ? buildSurvivalArenaWorld(scene, currentPlanet)
+    : buildLandmarkWorld(scene, currentPlanet, obstacles, layout) ||
+      buildFrontlineWorld(scene, currentPlanet, obstacles, layout) ||
+      buildHuntWorld(scene, currentPlanet, obstacles, layout) ||
+      buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
+      buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
+      buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
   const identity =
     customIdentity ||
     (currentPlanet.id === 'jedi-temple'
       ? buildJediTemple(scene, obstacles, layout)
-      : createPlanetIdentity(scene, currentPlanet, obstacles));
+      : createPlanetIdentity(scene, currentPlanet, obstacles, layout));
   const expandedIdentity =
     customIdentity || createDistinctLandmarks(scene, currentPlanet, obstacles, layout);
   let seed = 713;
@@ -691,10 +692,7 @@ export function createWorld(canvas) {
   const ship = new THREE.Group();
   scene.add(ship);
   ship.position.set(layout.exit[0], 0, layout.exit[1]);
-  if (
-    ['geonosis-foundry', 'coruscant-sacked-temple'].includes(currentPlanet.id) ||
-    new URLSearchParams(location.search).get('arena') === '1'
-  )
+  if (['geonosis-foundry', 'coruscant-sacked-temple'].includes(currentPlanet.id) || arenaWorld)
     ship.visible = false;
   const white = material('#d2d1bc'),
     red = material('#8a3d32');
@@ -753,8 +751,9 @@ export function createWorld(canvas) {
       'naboo-palace-hangar',
     ].includes(currentPlanet.id);
   scene.add(dust);
-  if (!identity && !expandedIdentity) dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt);
-  if (new URLSearchParams(location.search).get('arena') === '1') {
+  if (!identity && !expandedIdentity)
+    dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt, layout);
+  if (arenaWorld) {
     for (let i = obstacles.length - 1; i >= 0; i--)
       if (obstacles[i].relay || obstacles[i].uplink) obstacles.splice(i, 1);
     relays.forEach((r) => (r.group.visible = false));
@@ -770,6 +769,7 @@ export function createWorld(canvas) {
   addEventListener('resize', resize);
   return {
     renderer,
+    stopResize: () => removeEventListener('resize', resize),
     scene,
     camera,
     obstacles,

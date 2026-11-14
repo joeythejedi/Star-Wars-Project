@@ -1,7 +1,13 @@
 import { addSpaceBackdrop } from '../starfighter/space-backdrop.js';
 import { THREE } from '../../world/frontlines-primitives.js';
 import { buildSpaceFighter } from '../starfighter/space-world.js';
-import { buildExpandedCapital } from '../starfighter/space-expanded-art.js';
+import { buildAssaultCapital, animateAssaultCapital } from '../starfighter/capital-assault-art.js';
+import {
+  capitalPoint,
+  capitalWallBoxes,
+  capitalAssault,
+} from '../starfighter/capital-assault-rules.js';
+import { spaceSegmentBox } from '../starfighter/space-combat.js';
 // Presentation only: all hits, movement, powers and respawns come from the room server.
 export function createOnlineFlightWorld(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -67,19 +73,20 @@ export function createOnlineFlightWorld(canvas) {
         rig.position.lerp(target, Math.min(1, dt * 18));
         rig.rotation.set(p.pitch, -p.yaw, Math.sin(input.yaw - p.yaw) * -0.35, 'YXZ');
       }
+      const elapsed = paused ? 0 : Math.min(0.1, (performance.now() - received) / 1000);
       for (const [i, c] of latest.capitals.entries()) {
         let rig = rigs.get(c.id);
         if (!rig) {
-          rig = buildExpandedCapital(i ? 'dark' : 'light', i ? 'lucrehulk' : 'venator');
+          rig = buildAssaultCapital(i ? 'dark' : 'light');
           scene.add(rig);
           rigs.set(c.id, rig);
         }
         rig.visible = !c.dead;
         rig.position.set(c.x, c.y, c.z);
-        rig.rotation.y = i ? 0 : Math.PI;
+        rig.rotation.y = c.inward === 1 ? 0 : Math.PI;
+        animateAssaultCapital(rig, c, latest.time + (paused ? 0 : elapsed));
       }
-      const seen = new Set(),
-        elapsed = paused ? 0 : Math.min(0.1, (performance.now() - received) / 1000);
+      const seen = new Set();
       for (const b of latest.bolts) {
         seen.add(b.id);
         let mesh = bolts.get(b.id);
@@ -122,8 +129,15 @@ export function createOnlineFlightWorld(canvas) {
         position = new THREE.Vector3(me.x, me.y, me.z);
       const cam = position
         .clone()
-        .addScaledVector(f, -24)
-        .add(new THREE.Vector3(0, 7, 0));
+        .addScaledVector(f, me.interior ? -10 : -24)
+        .add(new THREE.Vector3(0, me.interior ? 3 : 7, 0));
+      for (const cap of latest.capitals.filter((c) => !c.dead)) {
+        const hit = capitalWallBoxes(cap)
+          .map((box) => spaceSegmentBox(position, cam, box, 0.6))
+          .filter((t) => t !== null)
+          .sort((a, b) => a - b)[0];
+        if (hit !== undefined) cam.lerpVectors(position, cam, Math.max(0.05, hit - 0.04));
+      }
       camera.position.lerp(cam, 1 - Math.exp(-10 * dt));
       camera.lookAt(position.clone().addScaledVector(f, 100));
       camera.updateMatrixWorld();
@@ -140,9 +154,20 @@ export function createOnlineFlightWorld(canvas) {
         }
         label.hidden = target.dead;
         if (target.dead) continue;
-        const delta = new THREE.Vector3(target.x, target.y, target.z).sub(camera.position),
+        const inside = me.interior === target.id,
+          enemy = target.owner !== localId;
+        const objective =
+          target.radius && target.phase !== 'shield'
+            ? capitalPoint(
+                target,
+                0,
+                0,
+                inside && target.phase === 'exposed' ? capitalAssault.core : capitalAssault.mouth
+              )
+            : target;
+        const delta = new THREE.Vector3(objective.x, objective.y, objective.z).sub(camera.position),
           behind = delta.dot(camera.getWorldDirection(new THREE.Vector3())) < 0;
-        const screen = new THREE.Vector3(target.x, target.y, target.z).project(camera);
+        const screen = new THREE.Vector3(objective.x, objective.y, objective.z).project(camera);
         const x = behind ? (delta.x > 0 ? 0.78 : -0.78) : Math.max(-0.78, Math.min(0.78, screen.x)),
           y = behind ? 0 : Math.max(-0.7, Math.min(0.7, screen.y));
         label.style.left = (x + 1) * 50 + '%';
@@ -152,8 +177,16 @@ export function createOnlineFlightWorld(canvas) {
           (behind ? '◀ ' : '◇ ') +
           (target.radius
             ? target.owner === localId
-              ? 'YOUR CAPITAL'
-              : 'ENEMY CAPITAL'
+              ? 'DEFEND YOUR CAPITAL'
+              : target.phase === 'shield'
+                ? 'BREAK SHIELDS'
+                : target.phase === 'opening'
+                  ? 'BLUE HANGAR OPENING'
+                  : target.phase === 'evacuate'
+                    ? 'EVACUATE ' + Math.ceil(target.phaseTime) + 's'
+                    : inside
+                      ? 'DESTROY REACTOR'
+                      : 'ENTER BLUE HANGAR'
             : 'OPPONENT') +
           ' · ' +
           Math.round(delta.length()) +

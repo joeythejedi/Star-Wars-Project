@@ -1,3 +1,4 @@
+import { kaijuHazardContains } from './kaiju-hazard-contact.js';
 import { jetpackFlight } from '../../characters/jetpack-flight.js';
 import { jumpFlipAxis } from '../../input/jump-flip.js';
 import { beginKaijuFinale, stepKaijuFinale } from './kaiju-finales.js';
@@ -909,22 +910,7 @@ function stepHazards(s, dt) {
         completeTarget(s, t);
     }
     const p = s.player,
-      d = distance(p, h);
-    const within =
-      h.shape === 'line'
-        ? lineDistance(p, h, h.end) <= h.radius + 0.5 &&
-          (!h.crush || distance(p, s.boss) < s.beast.bodyRadius + 2)
-        : h.shape === 'cone'
-          ? d <= h.radius &&
-            Math.abs(
-              Math.atan2(
-                Math.sin(Math.atan2(p.x - h.x, p.z - h.z) - h.angle),
-                Math.cos(Math.atan2(p.x - h.x, p.z - h.z) - h.angle)
-              )
-            ) < h.spread
-          : h.travellingWave
-            ? shockwaveCrosses(h, d, dt)
-            : d <= h.radius && d >= (h.inner || 0);
+      within = kaijuHazardContains(s, h, p, dt);
     if (within && !h.decoy && !(h.jumpable && p.y > 0.9)) {
       const before = activeHealth(s).hp;
       hurt(s, h.damage, h.parryable);

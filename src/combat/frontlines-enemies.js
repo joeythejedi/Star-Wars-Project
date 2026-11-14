@@ -1,3 +1,4 @@
+import { baseEnemyHealth } from './base-enemy-rules.js';
 import { dressEraBoss } from '../characters/era-boss-models.js';
 import { storyBosses, prepareBoss } from './frontlines-bosses.js';
 import { buildGrievous } from '../characters/frontlines-grievous.js';
@@ -393,21 +394,7 @@ function createBaseEnemy(kind, scene) {
     weapon,
     kind,
     phase: Math.random() * 6,
-    hp:
-      {
-        probe: 55,
-        security: 50,
-        mandalorian: 85,
-        rocket: 70,
-        stap: 90,
-        boss: 260,
-        heavy: 115,
-        droideka: 160,
-        commando: 75,
-        sniper: 45,
-        spider: 150,
-        umbaran: 65,
-      }[kind] || 45,
+    hp: baseEnemyHealth(kind),
     cooldown: 0,
     stun: 0,
     dead: false,

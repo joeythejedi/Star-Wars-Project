@@ -26,7 +26,7 @@ The game runs as native browser modules. There is no build step. Run `npm ci`, t
 
 Start with `src/characters/hero-catalog.js` for a hero's name, weapon, stats, energy cost, cooldown and ability description. `hero-powers.js` supplies signature specifications. `hero-traversal.js`, `hero-guard.js` and `src/combat/saber-rhythms.js` supply shared jumping, guard eligibility and swing cadence. Renderers use `geonosis-actors.js` and the shared art/animation modules. These are data and small reusable controllers rather than a separate hero class per mode.
 
-A ground encounter, a giant-monster encounter and a network server have different responsibilities. Each mode adapts the shared specifications to its targets and rules. Online damage/starting health have deliberate multiplayer balance values; the server owns damage, movement, guards, powers and timers. The browser owns presentation and sends inputs only. Do not import DOM or Three.js into server simulation.
+A ground encounter, a giant-monster encounter and a network server have different responsibilities. Each mode adapts the shared specifications to its targets and rules. Online health and primary damage read the canonical difficulty values; the server owns damage, movement, guards, powers and timers. The browser owns presentation and sends inputs only. Do not construct a renderer, canvas or DOM in server simulation. The shared enemy controller bridge uses vendored Three.js vectors and headless Groups for the existing specialist/rival AI; art callbacks publish bounded events.
 
 Starfighter similarly shares `src/modes/starfighter/space-content.js`, `space-abilities.js` and the current fighter/capital art with online flight. `src/modes/online/online-flight-simulation.js` owns capital victories and ten-second fighter respawns; `online-flight-world.js` draws snapshots. Offline Operations and its saved records remain independent.
 
@@ -39,3 +39,13 @@ Starfighter similarly shares `src/modes/starfighter/space-content.js`, `space-ab
 - Existing file mentioned in an old release note: look up its original filename in [module-locations.json](module-locations.json).
 
 Keep save keys, hero/map IDs, HTML routes and asset URLs stable. See [CONTRIBUTING](../CONTRIBUTING.md) for the actual gameplay checks required for each area.
+
+## Shared Arena and capital assault
+
+`src/modes/arena/arena-shared-content.js` owns wave/roster composition and upgrade eligibility. `arena-arrivals.js` selects clear gates against all players. `arena-creature.js` adapts the Kaiju controller to direct Arena HP; offline and online call it. `src/combat/enemy-catalog.js`, `src/world/planet-catalog.js` and `level-layouts.js` are importable data factories without URL selection. The existing browser modules re-export them for compatibility.
+
+`src/modes/online/online-enemy-controller.js` supplies headless actor/callback adapters to the existing specialist and rival controllers. Private actor graphs stay out of snapshots. `online-creatures.js` selects a living teammate target and samples the same hazard geometry for the second player. Clients replay shared monster art/effects/audio without applying damage.
+
+`src/modes/starfighter/capital-assault-rules.js` owns phase durations and chamber/core/wall geometry; simulation and original carrier art use it together. Only interior-launched shots can hurt an exposed core. Sealing kills trapped fighters, preserves hull progress and restores shields.
+
+Ordinary troop HP, movement speeds, ranges, damage, attack intervals and wind-ups live in `src/combat/base-enemy-rules.js`. Both the ground coordinator and online headless adapter consume these profiles. Catalogue IDs and model base kinds are distinct; `online-world.js` retains the requested catalogue identity so a variant is not rebuilt every frame.

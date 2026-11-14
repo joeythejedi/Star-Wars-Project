@@ -1,3 +1,18 @@
+import { createKaijuAudio } from '../kaiju/kaiju-audio.js';
+import { createKaijuSoundObserver } from '../kaiju/kaiju-sound-events.js';
+import { bossArenaProfile } from '../boss-battle/boss-arena-rules.js';
+import { createBossArenaVisual } from '../boss-battle/boss-arena-art.js';
+import { drawKaijuAttack } from '../kaiju/kaiju-attack-effects.js';
+import { createKaijuEffectPool } from '../kaiju/kaiju-effect-pool.js';
+import { createWorld } from '../../world/geonosis-world.js';
+import { createLayout } from '../../world/level-layouts.js';
+import { planets } from '../../world/planet-catalog.js';
+import { arenaWorlds } from '../arena/arena-content.js';
+import {
+  duelWindup,
+  stepDuelWindup,
+  dressDuelArena,
+} from '../boss-battle/boss-battle-presentation.js';
 import { createContactShadows } from '../../world/contact-shadows.js';
 import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
 import { arenaProfiles } from '../arena/arena-content.js';
@@ -14,6 +29,7 @@ import {
 } from '../arena/survival-arena-world.js';
 import { createActor, animateActor } from '../../characters/geonosis-actors.js';
 import { animateLocomotion } from '../../combat/frontlines-motion.js';
+import { finishCombatMotion } from '../../combat/combat-motion.js';
 import { updateCharacterSkin } from '../../characters/character-skin.js';
 import { characterAbilityGesture } from '../../characters/character-presentation.js';
 import { poseCharacterDefeat } from '../../characters/character-defeat-motion.js';
@@ -41,49 +57,25 @@ const palettes = {
   'geonosis-spire-court': ['#997760', '#9b794e'],
   felucia: ['#8fa8a1', '#637862'],
 };
-export function createOnlineWorld(canvas, map) {
+export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
   const sniperScope = createSniperScope();
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const arena = config.mode !== 'duel',
+    planet =
+      planets.find((p) => p.id === map) ||
+      arenaWorlds.find((p) => p.id === map) ||
+      planets.find((p) => p.id === 'geonosis'),
+    layout = arena ? createSurvivalArenaLayout(map) : createLayout(map);
+  const world = createWorld(canvas, { planet, layout, arena }),
+    { renderer, scene, camera } = world;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
-  renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = false;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  const scene = new THREE.Scene(),
-    camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 260),
-    [sky, ground] =
-      palettes[map] ||
-      (arenaProfiles[map]?.sky
-        ? [arenaProfiles[map].sky, arenaProfiles[map].ground]
-        : palettes.geonosis);
-  scene.background = new THREE.Color(sky);
-  scene.fog = new THREE.Fog(sky, 70, 190);
-  scene.add(new THREE.HemisphereLight('#e1f2ff', '#544635', 2.1));
-  const sun = new THREE.DirectionalLight('#ffe6c2', 2.6);
-  sun.position.set(-35, 65, 30);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60, far: 140 });
-  scene.add(sun);
-  mesh(new THREE.PlaneGeometry(300, 300), material(ground), scene).rotation.x = -Math.PI / 2;
-  buildSurvivalArenaWorld(scene, { id: map, ground, sky }, { legacy: false });
-  const solids = onlineSolids(map),
-    layout = createSurvivalArenaLayout(map);
-  for (const s of solids) {
-    box(scene, material('#535b59'), [s.w, s.h, s.d], [s.x, s.h / 2, s.z]);
-    box(scene, material('#8d9d9e'), [s.w + 0.12, 0.1, s.d + 0.12], [s.x, s.h + 0.05, s.z]);
-  }
-  for (const [x, z] of layout.encounters.filter((_, i) => i % 4 === 0)) {
-    const ring = mesh(
-      new THREE.TorusGeometry(2, 0.12, 6, 24),
-      material('#79bed0', { emissive: '#326e83' }),
-      scene,
-      x,
-      0.1,
-      z
-    );
-    ring.rotation.x = -Math.PI / 2;
-  }
+  world.relays.forEach((r) => (r.group.visible = false));
+  world.uplink.visible = world.extraction.visible = false;
+  if (!arena) dressDuelArena(scene, planet, world.obstacles, layout, world.terrain);
+  const solids = onlineSolids(map, config.mode);
   const contactShadows = createContactShadows(scene);
+  const zones = new Map(),
+    zoneProfile = bossArenaProfile(planet);
   const streams = new Map();
   const signatures = new Map(),
     abilityEvents = new Map();
@@ -116,7 +108,7 @@ export function createOnlineWorld(canvas, map) {
   function actorFor(p) {
     let a = actors.get(p.id);
     const kind = p.hero || p.kind;
-    if (a && a.kind !== kind) {
+    if (a && a.onlineKind !== kind) {
       releaseCharacterArtIn(a.root);
       disposeObject(a.root);
       actors.delete(p.id);
@@ -124,6 +116,8 @@ export function createOnlineWorld(canvas, map) {
     }
     if (!a) {
       a = createActor(kind, scene);
+      a.onlineKind = kind;
+      a.root.name = 'online-unit-' + p.id;
       a.onlinePosition = new THREE.Vector3(p.x, p.y, p.z);
       actors.set(p.id, a);
     }
@@ -155,7 +149,6 @@ export function createOnlineWorld(canvas, map) {
     if (
       [
         'shot',
-        'warning',
         'hit',
         'down',
         'defeat',
@@ -168,7 +161,7 @@ export function createOnlineWorld(canvas, map) {
     )
       return;
     let obj,
-      life = 0.6;
+      life = e.type === 'arrival' ? 2 : e.type === 'warning' ? e.life || 1 : 0.6;
     if (
       e.type === 'beam' ||
       (e.type === 'ability' && ['pull', 'push', 'choke', 'lightning'].includes(e.typeName))
@@ -232,8 +225,19 @@ export function createOnlineWorld(canvas, map) {
         state = createKaiju({ beast: e.kind, saber: 'anakin', blaster: 'rex' });
       state.arena = true;
       state.targets = [];
-      rig.root.scale.setScalar(0.65);
-      g = { rig, state };
+
+      const hazardRoot = new THREE.Group();
+      scene.add(hazardRoot);
+      const audio = createKaijuAudio();
+      audio.unlock();
+      g = {
+        rig,
+        state,
+        hazardRoot,
+        pool: createKaijuEffectPool(hazardRoot),
+        audio,
+        sounds: createKaijuSoundObserver(audio),
+      };
       giants.set(e.id, g);
     }
     return g;
@@ -299,6 +303,7 @@ export function createOnlineWorld(canvas, map) {
       const key = s.round + ':' + s.config.mode;
       if (roundKey && roundKey !== key) {
         for (const a of actors.values()) {
+          if (a.onlineWindup) disposeObject(a.onlineWindup.mesh);
           releaseCharacterArtIn(a.root);
           disposeObject(a.root);
         }
@@ -314,6 +319,16 @@ export function createOnlineWorld(canvas, map) {
       if (!p) return;
       if (!paused && s.stage === 'ended') endTime += dt;
       else if (s.stage !== 'ended') endTime = 0;
+      const zoneIds = new Set((s.duelZones || []).map((z) => z.id));
+      for (const [id, v] of zones)
+        if (!zoneIds.has(id)) {
+          v.dispose();
+          zones.delete(id);
+        }
+      for (const z of s.duelZones || []) {
+        if (!zones.has(z.id)) zones.set(z.id, createBossArenaVisual(scene, zoneProfile, z));
+        zones.get(z.id).update(z);
+      }
       const elapsed = Math.min(0.1, (performance.now() - received) / 1000),
         ids = new Set([...s.players, ...s.enemies, ...(s.companions || [])].map((p) => p.id)),
         renderTime = s.time + (paused ? 0 : elapsed),
@@ -321,6 +336,7 @@ export function createOnlineWorld(canvas, map) {
         alpha = Math.min(1, elapsed / Math.max(0.05, s.time - prevTime));
       for (const [id, a] of actors)
         if (!ids.has(id)) {
+          if (a.onlineWindup) disposeObject(a.onlineWindup.mesh);
           releaseCharacterArtIn(a.root);
           disposeObject(a.root);
           actors.delete(id);
@@ -329,6 +345,9 @@ export function createOnlineWorld(canvas, map) {
         }
       for (const [id, g] of giants)
         if (!ids.has(id)) {
+          g.pool.dispose();
+          g.audio.dispose();
+          g.hazardRoot.removeFromParent();
           disposeObject(g.rig.root);
           giants.delete(id);
           labels.get(id)?.remove();
@@ -398,40 +417,63 @@ export function createOnlineWorld(canvas, map) {
           const g = giantFor(u);
           if (!g) continue;
           const st = g.state;
+          if (u.kaiju) {
+            // Stable identities prevent the shared sound observer replaying a wind-up on every network packet.
+            const attack = st.attack,
+              hazards = new Map(st.hazards.map((h) => [h.id, h]));
+            Object.assign(st, u.kaiju);
+            st.attack = u.kaiju.attack
+              ? Object.assign(attack?.id === u.kaiju.attack.id ? attack : {}, u.kaiju.attack)
+              : null;
+            if (st.attack) st.attack.age = u.kaiju.attack.age + (paused ? 0 : elapsed);
+            st.hazards = u.kaiju.hazards.map((h) =>
+              Object.assign(hazards.get(h.id) || {}, h, { age: h.age + (paused ? 0 : elapsed) })
+            );
+          }
+          st.phaseHp = u.hp;
+          st.maxPhaseHp = u.maxHp;
           st.status = u.dead ? 'won' : 'playing';
-          st.time = renderTime;
+          st.time = (u.kaiju?.time ?? s.time) + (paused ? 0 : elapsed);
           st.phase = u.phase;
           st.boss = { x: u.x, z: u.z };
-          st.bossYaw = u.yaw + Math.PI;
-          st.recovery = u.attack;
-          st.attackIndex = 0;
-          st.attack =
-            u.windup > 0 || u.attack > 0
-              ? {
-                  id: 1,
-                  name: 'fist',
-                  age: u.attackAge + (paused ? 0 : elapsed),
-                  duration: 1.7,
-                  from: st.boss,
-                  to: { x: u.x, z: u.z + 5 },
-                }
-              : null;
-          st.hazards = st.attack
-            ? [
-                {
-                  attackId: 1,
-                  shape: 'circle',
-                  x: u.x,
-                  z: u.z + 5,
-                  radius: 4,
-                  age: u.attackAge + (paused ? 0 : elapsed),
-                  warning: 1.3,
-                  duration: 0.4,
-                  damage: 30,
-                },
-              ]
-            : [];
+          if (!u.kaiju) {
+            st.bossYaw = u.yaw + Math.PI;
+            st.recovery = u.attack;
+            st.attackIndex = 0;
+            st.attack =
+              u.windup > 0 || u.attack > 0
+                ? {
+                    id: 1,
+                    name: 'fist',
+                    age: u.attackAge + (paused ? 0 : elapsed),
+                    duration: 1.7,
+                    from: st.boss,
+                    to: { x: u.x, z: u.z + 5 },
+                  }
+                : null;
+            st.hazards = st.attack
+              ? [
+                  {
+                    attackId: 1,
+                    shape: 'circle',
+                    x: u.x,
+                    z: u.z + 5,
+                    radius: 4,
+                    age: u.attackAge + (paused ? 0 : elapsed),
+                    warning: 1.3,
+                    duration: 0.4,
+                    damage: 30,
+                  },
+                ]
+              : [];
+          }
+          g.audio.setListener(camera.position, camera.getWorldDirection(new THREE.Vector3()));
+          g.audio.setActive(!paused && s.stage === 'combat');
+          if (!paused) g.sounds.update(st);
           animateKaiju(g.rig, st, paused ? 0 : dt);
+          g.pool.begin(g.hazardRoot);
+          st.hazards.forEach((h) => drawKaijuAttack(st, h, g.hazardRoot, g.pool.tools));
+          g.pool.end();
         } else {
           const a = actorFor(u),
             old =
@@ -464,6 +506,9 @@ export function createOnlineWorld(canvas, map) {
           if (hasGuardSaber(a.kind)) a.weapon.visible = !!u.guard;
           a.blasterMode = !!u.blasterMode;
           a.jetting = !!u.jetting;
+          a.rolling = !!u.rolling;
+          if (a.kind === 'droideka' && a.root.userData.shield)
+            a.root.userData.shield.visible = u.shield > 0 && !u.rolling;
           a.defending = !!u.guard || u.signature?.kind === 'spin';
           a.dead = u.dead;
           a.down = u.down;
@@ -517,6 +562,39 @@ export function createOnlineWorld(canvas, map) {
             { duration: onlineProfile(u.hero).cadence, chain: u.attackChain || 1 },
             !!u.guard || u.soresu > 0
           );
+          if (u.type === 'hero') {
+            Object.assign(a, {
+              duelHero: u.hero,
+              duelCycle: u.duelCycle,
+              castTime: u.windup,
+              castKind: u.castKind,
+            });
+            const progress = u.windup > 0 ? Math.max(0, 1 - u.windup / (u.castDuration || 1)) : 0;
+            finishCombatMotion(a, renderTime, {
+              attack,
+              guard: u.guard,
+              castKind: u.windup > 0 ? u.castKind : null,
+              castProgress: progress,
+            });
+            if (
+              a.onlineWindup &&
+              (a.onlineWindup.cycle !== u.duelCycle || u.windup <= 0 || u.dead)
+            ) {
+              disposeObject(a.onlineWindup.mesh);
+              a.onlineWindup = null;
+            }
+            if (u.windup > 0 && !u.dead && !a.onlineWindup && u.castTarget)
+              a.onlineWindup = duelWindup(
+                scene,
+                a,
+                new THREE.Vector3(u.castTarget.x, u.castTarget.y, u.castTarget.z),
+                u.castRadius || 3,
+                u.castDuration || u.windup,
+                onlineProfile(u.hero).color,
+                u.castKind
+              );
+            if (a.onlineWindup) stepDuelWindup(a.onlineWindup);
+          }
           updateCharacterSkin(a);
           poseLightningChannel(a, u.channel && s.stage === 'combat' && !paused);
         }
@@ -634,7 +712,11 @@ export function createOnlineWorld(canvas, map) {
           new THREE.Vector3(0, 1, 0),
           new THREE.Vector3(b.vx, b.vy, b.vz).normalize()
         );
-        dummy.scale.setScalar(b.kind === 'rocket' ? 2 : 1);
+        dummy.scale.set(
+          b.kind === 'ichor' ? 3 : 1,
+          b.kind === 'ichor' ? 0.5 : 1,
+          b.kind === 'ichor' ? 3 : 1
+        );
         dummy.updateMatrix();
         bolts.setMatrixAt(i, dummy.matrix);
         bolts.setColorAt(i, new THREE.Color(b.color));
@@ -781,6 +863,11 @@ export function createOnlineWorld(canvas, map) {
     },
     dispose() {
       disposed = true;
+      for (const g of giants.values()) {
+        g.pool.dispose();
+        g.audio.dispose();
+      }
+      for (const v of zones.values()) v.dispose();
       for (const fx of signatures.values()) fx.dispose();
       signatures.clear();
       abilityEvents.clear();
@@ -789,6 +876,8 @@ export function createOnlineWorld(canvas, map) {
       for (const stream of streams.values()) stream.dispose();
       sniperScope.dispose();
       cleanup();
+      world.stopResize();
+      scene.environment?.dispose();
       renderer.dispose();
     },
   };

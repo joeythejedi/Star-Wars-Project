@@ -1,9 +1,9 @@
 import { createLavaMaterial } from './lava-material.js';
 import { registerScenery } from './frontlines-collision.js';
-import { layout } from '../ui/frontlines-layout.js';
+import { layout as defaultLayout } from '../ui/frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod } from '../characters/frontlines-models.js';
-export function createVolcano(scene, planet, obstacles = []) {
+export function createVolcano(scene, planet, obstacles = [], layout = defaultLayout) {
   if (planet.id !== 'mustafar') return { animate() {} };
   const group = new THREE.Group();
   scene.add(group);

@@ -1,9 +1,9 @@
 import { registerScenery } from './frontlines-collision.js';
-import { layout } from '../ui/frontlines-layout.js';
+import { layout as defaultLayout } from '../ui/frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { ellipsoid, consolidateRig, rod } from '../characters/frontlines-models.js';
 
-export function createAtmosphere(scene, planet, obstacles = []) {
+export function createAtmosphere(scene, planet, obstacles = [], layout = defaultLayout) {
   const night = planet.biome === 'alien',
     storm = planet.biome === 'ocean';
   const base = new THREE.Color(planet.sky),

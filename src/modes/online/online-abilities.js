@@ -5,13 +5,13 @@ export const onlineSignature = (id) => heroAbilitySpecs[id];
 export function castOnlineSignature(s, p, api) {
   const a = onlineSignature(p.hero),
     duel = s.config.mode === 'duel',
-    scale = duel ? 0.38 : 1;
+    scale = 1;
   const list = (range = a.range || a.radius || 12, cone = a.radius ? -1 : 0.35) =>
     api.targets(range, cone);
   const hit = (t, n = a.damage || 0) => {
-    api.hit(t, Math.min(duel ? 55 : 180, n * scale), true);
+    api.hit(t, n * scale, true);
     if (!t.dead) {
-      t.stun = Math.max(t.stun || 0, Math.min(duel ? 0.5 : 1.5, a.stun || 0));
+      t.stun = Math.max(t.stun || 0, a.stun || 0);
       t.guard = false;
       t.shield = 0;
     }
@@ -172,7 +172,7 @@ export function stepOnlineSignature(s, p, dt, api) {
       a.clock -= dt;
       if (a.clock <= 0) {
         a.clock = 0.45;
-        for (const t of api.targets(4, -1)) api.hit(t, s.config.mode === 'duel' ? 5 : 16);
+        for (const t of api.targets(4, -1)) api.hit(t, 16);
       }
     }
     if (a.remaining <= 0) p.signature = null;
@@ -185,7 +185,7 @@ export function stepOnlineSignature(s, p, dt, api) {
       f.clock = 0.5;
       for (const t of api.targets(45, -1))
         if (api.distance(f, t) < f.radius && api.clear(f, t)) {
-          api.hit(t, f.damage * (s.config.mode === 'duel' ? 0.35 : 1), true);
+          api.hit(t, f.damage, true);
           t.stun = Math.max(t.stun || 0, 0.2);
         }
     }
@@ -196,7 +196,7 @@ export function stepOnlineSignature(s, p, dt, api) {
     shot.remaining -= dt;
     if (shot.remaining <= 0) {
       if (shot.kind === 'demolition') {
-        api.blast(shot.point, 4, s.config.mode === 'duel' ? 35 : 80);
+        api.blast(shot.point, 4, 80);
       } else {
         const ts = api
           .targets(shot.range, shot.kind === 'sweep' ? -1 : 0.35)
@@ -209,14 +209,7 @@ export function stepOnlineSignature(s, p, dt, api) {
             tz: t.z,
             color: heroes[p.hero].color,
           });
-          api.hit(
-            t,
-            Math.min(
-              s.config.mode === 'duel' ? 50 : 180,
-              shot.damage * (s.config.mode === 'duel' ? 0.38 : 1)
-            ),
-            true
-          );
+          api.hit(t, shot.damage, true);
         }
       }
       shot.left--;

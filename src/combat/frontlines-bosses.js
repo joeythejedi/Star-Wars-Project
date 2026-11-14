@@ -1,78 +1,6 @@
 import { THREE, mesh } from '../world/frontlines-primitives.js';
-export const storyBosses = {
-  'boss-dooku': {
-    hero: 'dooku',
-    name: 'Count Dooku',
-    hp: 850,
-    speed: 4.2,
-    stopRange: 2.6,
-    fireRange: 20,
-    colour: '#d58d96',
-  },
-  'boss-obiwan': {
-    hero: 'obiwan',
-    name: 'Obi-Wan Kenobi',
-    hp: 900,
-    speed: 4.6,
-    stopRange: 2.6,
-    fireRange: 17,
-    colour: '#83caff',
-  },
-  'boss-anakin': {
-    hero: 'anakin',
-    name: 'Anakin Skywalker',
-    hp: 1000,
-    speed: 5.1,
-    stopRange: 2.6,
-    fireRange: 18,
-    colour: '#83caff',
-  },
-  'boss-maul': {
-    hero: 'maul',
-    name: 'Darth Maul',
-    hp: 950,
-    speed: 5.8,
-    stopRange: 2.8,
-    fireRange: 18,
-    colour: '#f46962',
-  },
-  'boss-sidious': {
-    hero: 'sidious',
-    name: 'Darth Sidious',
-    hp: 1100,
-    speed: 4.5,
-    stopRange: 14,
-    fireRange: 32,
-    colour: '#b19aea',
-  },
-  'boss-grievous': {
-    hero: 'grievous',
-    name: 'General Grievous',
-    hp: 1200,
-    speed: 5,
-    stopRange: 3,
-    fireRange: 16,
-    colour: '#8ed8ac',
-  },
-  'boss-tactical': {
-    base: 'heavy',
-    name: 'Super tactical command droid',
-    hp: 950,
-    speed: 2.3,
-    stopRange: 18,
-    fireRange: 36,
-    colour: '#b4a66d',
-  },
-  'boss-security': {
-    base: 'heavy',
-    name: 'Armored security enforcer',
-    hp: 1000,
-    speed: 3.2,
-    stopRange: 12,
-    fireRange: 30,
-    colour: '#8caec8',
-  },
-};
+export { storyBosses } from './enemy-catalog.js';
+import { storyBosses } from './enemy-catalog.js';
 
 const archiveCommanders = {
   'boss-ven-zallow': ['boss-obiwan', 'Temple battlemaster Ven Zallow', 1050, 4.5, 2.8, '#b4deb3'],
@@ -121,19 +49,8 @@ Object.assign(storyBosses['boss-sith-inquisitor'], { hero: 'revan' });
 Object.assign(storyBosses['boss-contract-assassin'], { hero: 'hk47' });
 Object.assign(storyBosses['boss-forge-warrior'], { hero: 'malgus' });
 Object.assign(storyBosses['boss-generator-duelist'], { hero: 'revan' });
-export const bossTactics = {
-  'boss-grievous': 'CLIMB / POUNCE · Leave the amber landing ring; punish the recovery.',
-  'boss-maul': 'DOUBLE SWEEP · Keep moving through the follow-up; counter after the final sweep.',
-  'boss-dooku': 'COUNTER DUELIST · Bait his guard, parry the riposte, then strike during recovery.',
-  'boss-obiwan':
-    'SORESU / PUSH · Circle his frontal guard; leave the push radius before it resolves.',
-  'boss-anakin':
-    'PULL / HEAVY STRIKE · Break line of sight against the pull; leave the overhead warning.',
-  'boss-sidious': 'LIGHTNING STORM · Three separate strikes; move away from each marked impact.',
-  'boss-tactical':
-    'COMMAND BURST · Repair escorts arrive at half health; break their support first.',
-  'boss-security': 'AREA DENIAL · Leave the marked blast zones, then close during the reload.',
-};
+export { bossTactics } from './enemy-catalog.js';
+import { bossTactics } from './enemy-catalog.js';
 for (const [id, c] of Object.entries(storyBosses))
   if (c.pattern) bossTactics[id] = bossTactics[c.pattern];
 export function prepareBoss(enemy, id) {

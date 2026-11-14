@@ -6,6 +6,7 @@ import { shipReturnURL } from '../../ui/ship-return.js';
 import {
   onlineHeroes,
   onlineMaps,
+  onlineDuelMaps,
   onlineFirstKaijuWave,
   onlineProfile,
   onlinePerks,
@@ -132,7 +133,7 @@ const client = createOnlineClient({
         world =
           room.config.mode === 'starfighter'
             ? createOnlineFlightWorld(canvas)
-            : createOnlineWorld(canvas, room.config.map);
+            : createOnlineWorld(canvas, room.config.map, room.config);
         worldId = id;
         lookYaw = room.match.players.find((p) => p.id === localId)?.yaw || 0;
         lookPitch = 0;
@@ -144,6 +145,11 @@ const client = createOnlineClient({
         world.setQuality($('online-quality').value);
       }
       const p = room.match.players.find((p) => p.id === localId);
+      if (old?.match?.stage === 'round' && room.match.stage === 'countdown') {
+        lookYaw = p.yaw;
+        lookPitch = 0;
+      }
+
       pending = pending.filter((i) => i.seq > (p?.ack ?? -1)).slice(-90);
       world.snapshot(room.match, localId);
       for (const e of room.match.events)
@@ -157,6 +163,8 @@ const client = createOnlineClient({
           if (e.type === 'swing') sound.play('saber', position);
           if (e.type === 'lightning') sound.play('lightning', position);
           if (e.type === 'block') sound.play('parry', position);
+          if (['breach', 'evacuate', 'sealed'].includes(e.type))
+            sound.play(e.type === 'sealed' ? 'explosion' : 'enemy-windup', position);
           if (['blast', 'slam'].includes(e.type)) sound.play('explosion', position);
           if (e.type === 'warning') {
             sound.play('enemy-windup', position);
@@ -216,7 +224,14 @@ $('reconnect').onclick = () => {
 };
 $('lobby-hero').onchange = $('lobby-craft').onchange = () =>
   client.send({ type: 'hero', hero: $('lobby-hero').value, craft: $('lobby-craft').value });
-for (const id of ['online-mode', 'online-map', 'online-difficulty'])
+for (const id of [
+  'online-mode',
+  'online-map',
+  'online-difficulty',
+  'online-rounds',
+  'online-modifier',
+  'online-intensity',
+])
   $(id).onchange = () =>
     client.send({
       type: 'config',
@@ -224,6 +239,9 @@ for (const id of ['online-mode', 'online-map', 'online-difficulty'])
         mode: $('online-mode').value,
         map: $('online-map').value,
         difficulty: $('online-difficulty').value,
+        rounds: Number($('online-rounds').value),
+        modifier: $('online-modifier').value,
+        arena: $('online-intensity').value,
       },
     });
 $('ready').onclick = () =>
@@ -298,6 +316,18 @@ function renderRoom() {
     $('power-copy').textContent = p.power.name + ' · ' + (p.description || powerHelp(p.power.type));
     if (room.config.mode === 'starfighter')
       $('power-copy').textContent = spaceCraft[$('lobby-craft').value].description;
+    const maps = room.config.mode === 'duel' ? onlineDuelMaps : onlineMaps;
+    if ($('online-map').dataset.mode !== room.config.mode) {
+      $('online-map').replaceChildren(...maps.map(([id, name]) => option(id, name)));
+      $('online-map').dataset.mode = room.config.mode;
+    }
+    $('rounds-choice').hidden = $('intensity-choice').hidden = room.config.mode !== 'duel';
+    $('modifier-choice').hidden = room.config.mode !== 'coop';
+    $('online-rounds').value = room.config.rounds;
+    $('online-modifier').value = room.config.modifier;
+    $('online-intensity').value = room.config.arena;
+    for (const id of ['online-rounds', 'online-modifier', 'online-intensity'])
+      $(id).disabled = !host || !together;
     $('online-mode').value = room.config.mode;
     $('online-map').value = room.config.map;
     $('online-difficulty').value = room.config.difficulty;
@@ -316,7 +346,7 @@ function renderRoom() {
       : room.config.mode === 'starfighter'
         ? 'Destroy the enemy capital ship first. Fighters respawn after 10 seconds.'
         : room.config.mode === 'duel'
-          ? 'First to two round wins. Equal starting health; online power balance.'
+          ? 'Boss Battle · both fighters controlled by players · best of ' + room.config.rounds
           : 'Survive together. Hold F near a downed teammate. Pick an upgrade after each wave.';
     return;
   }
@@ -373,7 +403,7 @@ function renderRoom() {
       : Math.ceil(other.hp) + ' health';
   $('wave-title').textContent =
     s.config.mode === 'duel'
-      ? `ROUND ${s.round} · ${me.score} – ${other.score}`
+      ? `BOSS BATTLE · ROUND ${s.round} · ${me.score} – ${other.score}`
       : `CO-OP ARENA · WAVE ${s.wave || 1}`;
   $('network-status').textContent = client.connected
     ? `${client.latency} ms round trip · room ${room.code}`
@@ -384,7 +414,7 @@ function renderRoom() {
       : s.stage === 'round'
         ? 'Round complete · next round shortly'
         : s.config.mode === 'duel'
-          ? 'First to two round wins'
+          ? 'First to ' + (Math.floor(s.config.rounds / 2) + 1) + ' round wins'
           : `${s.enemies.filter((e) => !e.dead).length + s.queued} hostiles remain · protect each other`;
   $('capital-vitals').hidden = s.config.mode !== 'starfighter';
   if (s.config.mode === 'starfighter') {
@@ -407,13 +437,28 @@ function renderRoom() {
     $('objective-copy').textContent =
       s.stage === 'countdown'
         ? 'Launch in ' + Math.ceil(s.clock)
-        : 'Destroy the enemy capital · W boost · S slow · click cannons';
+        : 'Break shields → enter blue hangar → blast reactor → escape before doors seal';
+    const aboard = s.capitals.find((c) => c.id === me.interior);
+    if (aboard?.phase === 'exposed')
+      $('objective-copy').textContent =
+        'BLAST THE REACTOR · Hold S to brake while turning · W to leave';
+    if (aboard?.phase === 'evacuate')
+      $('objective-copy').textContent =
+        'LEAVE THE HANGAR NOW · DOORS SEAL IN ' + Math.ceil(aboard.phaseTime) + 's';
     $('capital-vitals').replaceChildren(
       ...s.capitals.map((c) => {
         const row = document.createElement('label'),
           bar = document.createElement('meter');
         row.textContent =
           (c.owner === localId ? 'YOUR CAPITAL' : 'ENEMY CAPITAL') +
+          ' · ' +
+          (c.phase === 'shield'
+            ? 'SHIELDS ACTIVE'
+            : c.phase === 'opening'
+              ? 'HANGAR OPENING'
+              : c.phase === 'exposed'
+                ? 'CORE EXPOSED ' + Math.ceil(c.phaseTime) + 's'
+                : 'EVACUATE ' + Math.ceil(c.phaseTime) + 's') +
           ' · ' +
           Math.ceil(c.hp) +
           ' hull / ' +
@@ -476,7 +521,7 @@ function renderRoom() {
       s.stage === 'upgrade'
         ? me.choice
           ? 'Upgrade chosen · waiting for teammate'
-          : Math.ceil(s.clock) + 's to choose'
+          : 'Choose one upgrade · next wave waits for both players'
         : s.stage === 'ended'
           ? `Waves cleared: ${s.config.mode === 'coop' ? (s.cleared ?? Math.max(0, s.wave - 1)) : '—'} · Enemies defeated: ${me.kills}`
           : '';

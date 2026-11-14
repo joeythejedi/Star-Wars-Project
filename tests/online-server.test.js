@@ -1,4 +1,4 @@
-import {onlineProtocol} from '../src/modes/online/online-rules.js';
+import { onlineProtocol } from '../src/modes/online/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WebSocket } from 'ws';
@@ -44,7 +44,13 @@ async function fixture(t, options = {}) {
     },
   };
 }
-const hello = (type, extra = {}) => ({ type, protocol: onlineProtocol, name: 'Tester', hero: 'rex', ...extra });
+const hello = (type, extra = {}) => ({
+  type,
+  protocol: onlineProtocol,
+  name: 'Tester',
+  hero: 'rex',
+  ...extra,
+});
 test('real room sockets restrict seats and host commands, hide tokens, ready both players and preserve simulation on reconnect', async (t) => {
   const f = await fixture(t),
     a = await f.client();
@@ -179,6 +185,8 @@ test('both players must vote before a rematch; pause clears action buffers and l
   const room = f.server.online.rooms.get(j.code),
     s = room.sim;
   s.stage = 'combat';
+  s.duelMatch.finish(true, 0);
+  s.duelMatch.start();
   s.players[0].score = 1;
   hurtOnline(s, s.players[1], 1000, s.players[0], true);
   await a.wait('state', (m) => m.room.match?.stage === 'ended');

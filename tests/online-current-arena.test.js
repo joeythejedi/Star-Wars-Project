@@ -38,7 +38,7 @@ function advanceTo(s, wave) {
   }
   assert.equal(s.wave, wave);
   for (let i = 0; i < 100 && s.stage === 'countdown'; i++) stepOnlineMatch(s, 0.05);
-  for (let i = 0; i < 100 && s.queue.length; i++) stepOnlineMatch(s, 0.05);
+  for (let i = 0; i < 100 && (s.queue.length || s.arrivals.length); i++) stepOnlineMatch(s, 0.05);
 }
 test('all thirteen online stadiums place players and naturally scheduled giants inside clear geometry', () => {
   for (const [map] of onlineMaps) {
@@ -49,7 +49,7 @@ test('all thirteen online stadiums place players and naturally scheduled giants 
     assert.equal(giants.length, 1, map);
     assert.equal(s.enemies.length, 1, map + ' first giant arrives alone');
     for (const g of giants)
-      assert.ok(!solidAt(s.solids, g.x, g.z, g.radius), map + ' giant arrival');
+      assert.ok(!solidAt(s.solids, g.arrival.x, g.arrival.z, g.radius), map + ' giant arrival');
   }
 });
 test('Easy naturally schedules its first giant on wave fourteen, with no infantry obscuring it', () => {
@@ -58,7 +58,9 @@ test('Easy naturally schedules its first giant on wave fourteen, with no infantr
   advanceTo(s, 14);
   assert.equal(s.enemies.length, 1);
   assert.equal(s.enemies[0].type, 'kaiju');
-  assert.ok(!solidAt(s.solids, s.enemies[0].x, s.enemies[0].z, 3.1));
+  assert.ok(
+    !solidAt(s.solids, s.enemies[0].arrival.x, s.enemies[0].arrival.z, s.enemies[0].radius)
+  );
 });
 test('Plagueis channels his shared lightning within personal range, damages hostiles, stops with F and never draws a basic beam', () => {
   const s = match('geonosis');
