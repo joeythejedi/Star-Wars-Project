@@ -23,5 +23,7 @@ export function arrangeStationPanel(content) {
     button.setAttribute('form', form.id);
     if (button.type === 'submit' && !button.id) button.id = 'station-launch';
   }
+  const status = form.querySelector('.qol-status');
+  if (status) dock.prepend(status);
   dialog.append(dock);
 }

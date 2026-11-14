@@ -1,3 +1,4 @@
+import { enhanceSetup } from '../../ui/setup-polish.js';
 import { modelPreview } from '../../ui/mode-previews.js';
 import { portraitFor } from '../../ui/portraits.js';
 import { firstSentence } from '../../ui/mission-briefing.js';
@@ -143,4 +144,5 @@ export function renderKaijuMenu(parent, side) {
     });
     location.href = `kaiju.html?${new URLSearchParams({ ...config, autodeploy: '1' })}`;
   };
+  enhanceSetup(parent.querySelector('form'), 'kaiju', side);
 }

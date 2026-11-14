@@ -1,3 +1,6 @@
+import { applyQolDisplay, installQolDisplay } from './qol-display.js';
+import { readQol, writeQol } from './qol-preferences.js';
+import { shipDirectory } from './ship-navigation.js';
 import { arrangeStationPanel } from './station-layout.js';
 import { renderArenaSetup } from '../modes/arena/arena-form.js';
 import { nextAdviserMission, missionAdvisers } from './mission-advisers.js';
@@ -46,10 +49,12 @@ const requestedSide = params.get('side');
 if (['light', 'dark'].includes(requestedSide) && requestedSide !== state.side)
   switchFleetSide(state, requestedSide);
 applyShipReturn(state, params);
+applyQolDisplay();
 const roster = heroes.filter((h) => sideFor(h.id) === state.side);
 if (!roster.some((h) => h.id === state.hero)) state.hero = state.side === 'light' ? 'yoda' : 'maul';
 let world = null,
   drag = false,
+  dragPointer = null,
   lastX = 0,
   traveling = false;
 const keys = new Set();
@@ -115,8 +120,15 @@ function beginTravel() {
   for (const element of document.querySelectorAll('.ship-header, #ship-status'))
     element.inert = true;
 }
-function close() {
+function cancelDrag() {
+  drag = false;
   keys.clear();
+  if (dragPointer !== null && $('ship-view').hasPointerCapture(dragPointer))
+    $('ship-view').releasePointerCapture(dragPointer);
+  dragPointer = null;
+}
+function close() {
+  cancelDrag();
   $('ship-dialog').close();
   $('ship-view').focus({ preventScroll: true });
 }
@@ -131,6 +143,7 @@ $('ship-dialog').addEventListener('cancel', (event) => {
   close();
 });
 function open(title, label = 'FLEET SERVICES') {
+  cancelDrag();
   if ($('dialog-label').textContent === 'CREW / DECK BRIEFING') voices.reset(state.hero);
   keys.clear();
   $('dialog-heading').textContent = title;
@@ -326,7 +339,10 @@ function freeplay() {
   [...heroes]
     .sort((a, b) => a.name.localeCompare(b.name))
     .forEach((h) => character.add(new Option(h.name, h.id)));
-  character.value = 'all';
+  const savedFilters = readQol().freeplayFilters?.[state.side] || {};
+  character.value = [...character.options].some((o) => o.value === savedFilters.hero)
+    ? savedFilters.hero
+    : 'all';
   const type = node('select');
   type.setAttribute('aria-label', 'Mission type');
   for (const [id, label] of [
@@ -337,7 +353,22 @@ function freeplay() {
     type.add(new Option(label, id));
   search.placeholder = 'Search missions or planets';
   search.setAttribute('aria-label', 'Search missions');
-  controls.append(character, type, difficulty, search);
+  if ([...type.options].some((o) => o.value === savedFilters.type)) type.value = savedFilters.type;
+  if ([...difficulty.options].some((o) => o.value === savedFilters.difficulty))
+    difficulty.value = savedFilters.difficulty;
+  search.value = typeof savedFilters.search === 'string' ? savedFilters.search.slice(0, 100) : '';
+  controls.append(
+    character,
+    type,
+    difficulty,
+    search,
+    button('Reset filters', () => {
+      character.value = type.value = 'all';
+      difficulty.value = 'story';
+      search.value = '';
+      render();
+    })
+  );
   content.append(controls, count, list);
   function render() {
     list.replaceChildren();
@@ -348,6 +379,17 @@ function freeplay() {
         (type.value === 'all' || (type.value === 'boss') === !!c.deployment?.boss) &&
         `${c.title} ${c.location}`.toLowerCase().includes(query)
     );
+    writeQol({
+      freeplayFilters: {
+        ...(readQol().freeplayFilters || {}),
+        [state.side]: {
+          hero: character.value,
+          type: type.value,
+          difficulty: difficulty.value,
+          search: search.value.slice(0, 100),
+        },
+      },
+    });
     count.textContent = `${visible.length} missions · story progress is preserved`;
     for (const chapter of visible) {
       const mission = getMission(chapter.id),
@@ -369,7 +411,7 @@ function freeplay() {
     if (!visible.length) list.append(node('p', 'No missions match. Try another search.', 'subtle'));
   }
   character.onchange = render;
-  type.onchange = render;
+  type.onchange = difficulty.onchange = render;
   search.oninput = render;
   render();
 }
@@ -653,21 +695,50 @@ function stationDirectory() {
     online: 'Join a friend online · team survival or 1v1',
     transfer: 'Visit the other ship',
   };
-  for (const station of world?.stations || []) {
-    const row = node('article', null, 'service-card');
-    row.append(
-      node('h3', station.name),
-      node('p', purposes[station.id]),
-      button('Guide me', () => {
-        world.trackStation(station.id);
-        close();
-      })
+  const wrap = node('div');
+  wrap.className = 'qol-directory';
+  const search = node('input');
+  search.type = 'search';
+  search.placeholder = 'Find a station';
+  search.setAttribute('aria-label', 'Search stations');
+  const list = node('div'),
+    empty = node('p', 'No stations match. Try another name.');
+  const render = () => {
+    list.replaceChildren();
+    const rows = shipDirectory(
+      (world?.stations || []).map((s) => ({ ...s, purpose: purposes[s.id] })),
+      world?.actor.root.position || { x: 0, z: 10 },
+      search.value
     );
-    content.append(row);
-  }
+    empty.hidden = rows.length > 0;
+    for (const station of rows) {
+      const row = node('article', null, 'service-card');
+      const tracked = world.trackedStation === station.id;
+      row.classList.toggle('tracked', tracked);
+      row.append(
+        node('h3', station.name),
+        node(
+          'small',
+          `${Math.ceil(station.distance)}m away${tracked ? ' · Currently guided' : ''}`
+        ),
+        node('p', station.purpose),
+        button(tracked ? 'Continue guide' : 'Guide me', () => {
+          world.trackStation(station.id);
+          close();
+        })
+      );
+      list.append(row);
+    }
+  };
+  search.oninput = render;
+  wrap.append(search, list, empty);
+  content.append(wrap);
+  render();
+  search.focus();
 }
 function help() {
   const content = open('Your home between deployments', 'DECK / CONTROLS');
+  installQolDisplay(content);
   content.append(
     node('h3', 'WASD or arrow keys · move'),
     node(
@@ -760,6 +831,10 @@ try {
     },
     missionAdvisers(state.side, nextAdviserMission(state, storyFor(state)))
   );
+  if (params.has('return') || params.has('shipHero')) {
+    const last = readQol().lastStation?.[state.side];
+    if (typeof last === 'string') world.trackStation(last);
+  }
 } catch (error) {
   $('hub-error').textContent =
     `The ship renderer could not start: ${error.message}. Try reloading with hardware acceleration enabled.`;
@@ -798,18 +873,24 @@ addEventListener('keydown', (event) => {
   if (event.code === 'KeyF' && !event.repeat && world?.near) {
     const near = world.near;
     voices.sound.interact();
-    if (services[near.id]) services[near.id]();
-    else {
+    if (services[near.id]) {
+      if (world.stations.some((s) => s.id === near.id)) {
+        writeQol({ lastStation: { ...(readQol().lastStation || {}), [state.side]: near.id } });
+        if (world.trackedStation === near.id) world.trackStation(null);
+      }
+      services[near.id]();
+    } else {
       const person = world.crew.find((member) => member.id === near.id);
       if (person) crewConversation(person);
     }
   }
 });
 addEventListener('keyup', (event) => keys.delete(event.code));
-addEventListener('blur', () => keys.clear());
+addEventListener('blur', cancelDrag);
 document.addEventListener('visibilitychange', () => keys.clear());
 $('ship-view').addEventListener('pointerdown', (event) => {
   drag = true;
+  dragPointer = event.pointerId;
   lastX = event.clientX;
   $('ship-view').setPointerCapture(event.pointerId);
 });

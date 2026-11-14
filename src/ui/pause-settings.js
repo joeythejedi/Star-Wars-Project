@@ -1,3 +1,4 @@
+import { installQolDisplay } from './qol-display.js';
 const installed = new WeakSet();
 export function updatePauseSettings(panel, paused, playing) {
   if (!panel) return;
@@ -11,6 +12,7 @@ export function updatePauseSettings(panel, paused, playing) {
       const control = document.querySelector(selector);
       if (control) group.append(control);
     }
+    installQolDisplay(group);
     panel.append(group);
     const style = document.createElement('style');
     style.textContent = `.pause-settings{display:flex;flex-wrap:wrap;gap:12px;align-items:start;margin-top:20px}.pause-settings h3{width:100%}.pause-settings .voice-settings{position:static;z-index:auto;text-align:left}.pause-settings .quality-label{position:static}.gameplay-active>header,.gameplay-active #kaiju-hud>header,.gameplay-active footer .controls{display:none!important}`;

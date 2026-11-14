@@ -1,3 +1,4 @@
+import { installQolDisplay } from '../../ui/qol-display.js';
 import { createBladeDuelUI } from '../../ui/blade-duel-ui.js';
 import { createOnlineFlightWorld } from './online-flight-world.js';
 import { spaceCraft, spaceAbilities } from '../starfighter/space-content.js';
@@ -46,6 +47,7 @@ const actions = { jump: 0, ability: 0, dodge: 0, reload: 0 },
   sound = new CombatAudio(),
   voices = createVoiceAudio({ hero: 'anakin', onSettings: () => pause(true) });
 $('online-help').append(document.querySelector('.voice-settings'));
+installQolDisplay($('online-help'));
 const option = (value, text) => {
   const e = document.createElement('option');
   e.value = value;

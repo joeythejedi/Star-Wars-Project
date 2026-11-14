@@ -1,3 +1,4 @@
+import { enhanceSetup } from '../../ui/setup-polish.js';
 import { drawLayoutPreview } from '../../ui/mode-previews.js';
 import { renderHeroLoadout } from '../../characters/hero-loadout.js';
 import { createLayout } from '../../ui/frontlines-layout.js';
@@ -173,4 +174,5 @@ export function renderBossBattleMenu(parent, side) {
   };
   parent.append(form);
   refresh();
+  enhanceSetup(parent.querySelector('form'), 'boss', side);
 }

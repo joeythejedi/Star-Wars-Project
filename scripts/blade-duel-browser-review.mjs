@@ -351,6 +351,10 @@ try {
       await page.evaluate('for(let i=0;i<2;i++)terminalReview.tick();true');
     }
     assert.equal(await page.evaluate('terminalReview.duel'), null);
+    assert(
+      await page.evaluate('document.activeElement===document.getElementById("battlefield")'),
+      'Duel returns keyboard focus to the game'
+    );
     console.log(kind + ' complete; battle and pause clocks frozen, native inputs accepted');
   }
   assert.deepEqual(page.errors, []);

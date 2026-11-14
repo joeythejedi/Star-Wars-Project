@@ -1,3 +1,4 @@
+import { enhanceSetup } from '../../ui/setup-polish.js';
 import { sideFor } from '../../characters/hero-factions.js';
 import { heroes } from '../../characters/hero-catalog.js';
 import { battleDifficulties } from '../../combat/frontlines-difficulty.js';
@@ -111,4 +112,5 @@ export function renderFrontlineMenu(parent, hub = 'light') {
   if (!list.children.length) list.append(node('li', 'No completed operations yet.'));
   records.append(list);
   parent.append(records);
+  enhanceSetup(parent.querySelector('form'), 'frontline', hub);
 }

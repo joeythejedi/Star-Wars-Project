@@ -1,3 +1,4 @@
+import { enhanceSetup } from '../../ui/setup-polish.js';
 import { modelPreview } from '../../ui/mode-previews.js';
 import { spaceCraft, spaceOperations, spaceOperation, spaceAbilities } from './space-content.js';
 import { beginSpaceOperation, readSpaceOperations, spaceURL } from './space-records.js';
@@ -106,4 +107,5 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
   if (!list.children.length) list.append(node('li', 'No blockade cleared yet.'));
   details.append(list);
   parent.append(details);
+  enhanceSetup(parent.querySelector('form'), 'space', hub);
 }

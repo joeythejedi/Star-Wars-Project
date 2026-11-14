@@ -1,3 +1,4 @@
+import { applyQolDisplay } from './qol-display.js';
 import { cloneWarsLightIds } from '../characters/clone-wars-roster.js';
 import { squadOperations } from '../story/squad-operation-content.js';
 import { chapters, heroes, getMission, difficulties } from '../story/campaign.js';
@@ -10,6 +11,7 @@ import {
   readMissionFavourites,
   writeMissionFavourites,
 } from './freeplay-library.js';
+applyQolDisplay();
 const roster = document.getElementById('hero');
 const search = document.getElementById('search');
 const library = document.getElementById('missions');

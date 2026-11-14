@@ -1,3 +1,4 @@
+import { enhanceSetup } from '../../ui/setup-polish.js';
 import { drawLayoutPreview } from '../../ui/mode-previews.js';
 import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
 import { arenaProfile } from './arena-content.js';
@@ -146,4 +147,5 @@ export function renderArenaSetup(parent, side = 'light') {
       $('arena-config').before(panel);
     }
   } catch {}
+  enhanceSetup(parent.querySelector('form'), 'arena', side);
 }

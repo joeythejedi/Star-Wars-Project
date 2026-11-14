@@ -1,0 +1,273 @@
+.qol-tools,
+.qol-actions,
+.qol-shortlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.qol-selector {
+  grid-column: 1/-1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #51758a;
+  border-radius: 6px;
+}
+.qol-selector summary {
+  cursor: pointer;
+  color: #bce8ff;
+  min-height: 28px;
+}
+.qol-selector input {
+  min-width: 120px;
+  flex: 1;
+}
+.qol-selector small {
+  display: block;
+  flex-basis: 100%;
+  color: #c9dae6;
+}
+.qol-shortlist button {
+  font-size: 12px;
+}
+.qol-summary,
+.qol-status {
+  grid-column: 1/-1;
+  margin: 8px 0;
+  color: #d7edfa;
+  overflow-wrap: anywhere;
+}
+.qol-warning {
+  color: #ffdc84;
+}
+.qol-error {
+  color: #ffb3a8;
+}
+.qol-status:empty {
+  display: none;
+}
+.qol-display {
+  margin-top: 12px;
+  max-width: 100%;
+  color: inherit;
+}
+.qol-display label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 10px 0;
+}
+.qol-display select {
+  min-width: 130px;
+}
+.qol-directory {
+  display: grid;
+  gap: 12px;
+}
+.qol-directory input {
+  width: 100%;
+  box-sizing: border-box;
+}
+.qol-directory .service-card {
+  margin: 0;
+}
+.qol-directory .tracked {
+  border: 2px solid #87dfff;
+}
+.qol-directory small {
+  display: block;
+  color: #c2d8e6;
+}
+.qol-standalone-actions {
+  position: sticky;
+  bottom: 0;
+  background: #0b1b29f5;
+  padding: 10px;
+  z-index: 3;
+  border-top: 1px solid #7290a8;
+  grid-column: 1/-1;
+}
+.qol-launching {
+  cursor: progress;
+}
+.qol-route-cancel {
+  position: fixed;
+  right: 18px;
+  bottom: 90px;
+  z-index: 20;
+  background: #142d40;
+  color: #fff;
+  border: 1px solid #8fc9e8;
+  padding: 8px;
+  border-radius: 5px;
+}
+.qol-route-cancel[hidden] {
+  display: none;
+}
+.qol-tools button,
+.qol-actions button,
+.qol-display select,
+.qol-directory button {
+  min-height: 44px;
+}
+:where(button, a, input, select, summary):focus-visible {
+  outline: 3px solid #ffd66b !important;
+  outline-offset: 3px !important;
+}
+#interact-prompt,
+#prompt,
+#return-copy,
+.qol-summary,
+.qol-status,
+.qol-display,
+.qol-directory,
+.duel-hint,
+.duel-status,
+.duel-score,
+#objective-direction,
+#ability-label,
+#ability-state,
+#weapon-label {
+  font-size: calc(var(--qol-font-base, 14px) * var(--qol-text-scale, 1)) !important;
+}
+.voice-subtitle {
+  font-size: calc(16px * var(--qol-caption-scale, 1)) !important;
+}
+.voice-subtitle b {
+  font-size: calc(13px * var(--qol-caption-scale, 1)) !important;
+}
+.qol-high-contrast
+  :is(
+    dialog,
+    .qol-selector,
+    .qol-summary,
+    .duel-score,
+    .voice-subtitle,
+    #ship-status,
+    #online-panel,
+    #pause-panel
+  ) {
+  background: #07111e !important;
+  color: #fff !important;
+  border-color: #c2edff !important;
+}
+.qol-high-contrast :is(button, input, select) {
+  border-color: #d6f3ff !important;
+  color: #fff !important;
+  background: #10283c !important;
+}
+.qol-high-contrast :is(.subtle, small, .qol-status) {
+  color: #e0eef7 !important;
+}
+.qol-reduced-motion
+  :is(dialog, .qol-selector, .qol-display, #ship-transition, .ship-header, #ship-status),
+.qol-reduced-motion dialog::backdrop,
+.qol-reduced-motion :is(dialog, .qol-selector, .qol-display) * {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (max-height: 800px) {
+  dialog.station-dialog {
+    max-height: calc(100dvh - 24px);
+    margin: 12px auto;
+  }
+  .station-dialog .station-action-dock {
+    padding: 10px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom));
+  }
+  .qol-selector {
+    padding: 6px;
+  }
+}
+@media (max-width: 700px) {
+  dialog.station-dialog {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+  }
+  .qol-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .qol-shortlist button {
+    flex: 1;
+  }
+  .qol-route-cancel {
+    bottom: 110px;
+  }
+}
+
+.qol-standalone-actions:empty {
+  display: none;
+}
+.station-dialog .qol-standalone-actions {
+  position: static;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.qol-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qol-field label {
+  width: 100%;
+}
+.qol-field .qol-selector {
+  margin: 0;
+}
+.qol-field.arena-wide {
+  grid-column: 1/-1;
+}
+
+.qol-shortlist button,
+.qol-selector summary,
+.qol-directory input,
+.qol-route-cancel {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.qol-tools input,
+.qol-directory input {
+  background: #0a1b28;
+  color: #edf8ff;
+  border: 1px solid #7897ab;
+  border-radius: 4px;
+  padding: 10px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.qol-tools input::placeholder,
+.qol-directory input::placeholder {
+  color: #b5c9d7;
+}
+.qol-tools select {
+  width: auto;
+  flex: 0 1 170px;
+}
+.station-form > label,
+.boss-setup > label,
+.qol-field {
+  align-self: start;
+  align-content: start;
+}
+.qol-directory > div {
+  display: grid;
+  gap: 12px;
+}
+
+.station-action-dock,
+.qol-standalone-actions {
+  flex-wrap: wrap;
+}
+.station-action-dock .qol-status,
+.qol-standalone-actions .qol-status {
+  flex-basis: 100%;
+  text-align: left;
+  margin: 0 0 8px;
+}

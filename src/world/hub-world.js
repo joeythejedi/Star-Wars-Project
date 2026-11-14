@@ -1,3 +1,4 @@
+import { chooseShipService } from '../ui/ship-navigation.js';
 import { releaseCharacterArtIn } from '../characters/character-assets.js';
 import { controllerMovement } from '../input/gamepad-controls.js';
 import { createCommandoSquad } from '../combat/commando-squad.js';
@@ -257,7 +258,7 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
     ...(dark && s.id === 'briefing'
       ? { z: -8 }
       : dark && s.id === 'freeplay'
-        ? { x: -s.x, z: 5 }
+        ? { x: s.x, z: 5 }
         : {}),
   }));
   if (dark) {
@@ -401,6 +402,15 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
   route.style.cssText =
     'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);z-index:8;padding:10px 18px;background:#102c3beb;border:1px solid #9edada;color:#edffff;font:14px system-ui;pointer-events:none';
   document.body.append(route);
+  const cancelGuide = document.createElement('button');
+  cancelGuide.className = 'qol-route-cancel';
+  cancelGuide.textContent = 'Cancel guide';
+  cancelGuide.hidden = true;
+  cancelGuide.onclick = () => {
+    trackedStation = null;
+    route.hidden = cancelGuide.hidden = true;
+  };
+  document.body.append(cancelGuide);
   const safe = (x, z) =>
     Math.abs(x) < 22.3 &&
     z > -25.5 &&
@@ -512,23 +522,24 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
       updateCharacterSkin(c.unit);
     }
     for (const s of stations) {
-      if (s.ring) s.ring.rotation.z = time * 0.3;
-      animateStationHologram(s.hologram, time);
+      const reduced = document.documentElement.dataset.qolMotion === 'reduced';
+      if (s.ring) {
+        s.ring.rotation.z = reduced ? 0 : time * 0.3;
+        s.ring.scale.setScalar(currentNear?.id === s.id ? 1.12 : 1);
+      }
+      animateStationHologram(s.hologram, reduced ? 0 : time);
     }
-    const next =
-      [
-        ...stations
-          .map((s) => ({ ...s, distance: Math.hypot(s.x - p.x, s.z - p.z) }))
-          .filter((s) => s.distance < 4),
-        ...crew
-          .map((c) => ({ ...c, distance: Math.hypot(c.x - p.x, c.z - p.z) }))
-          .filter((c) => c.distance < 2.8),
-      ].sort((a, b) => a.distance - b.distance)[0] || null;
+    const next = chooseShipService(
+      [...stations, ...crew.map((c) => ({ ...c, interactionRange: 2.8 }))],
+      currentNear,
+      p
+    );
     if (next?.id !== currentNear?.id) {
       currentNear = next;
       onNear(next);
     }
     route.hidden = !trackedStation || blocked || !!flight;
+    cancelGuide.hidden = route.hidden;
     if (trackedStation) {
       const dx = trackedStation.x - p.x,
         dz = trackedStation.z - p.z,
@@ -542,7 +553,7 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
             : a < -0.35
               ? '→ Right'
               : '↑ Ahead';
-      route.textContent = `${trackedStation.name} · ${Math.ceil(distance)}m · ${currentNear?.id === trackedStation.id ? 'F · Open' : direction}`;
+      route.textContent = `${trackedStation.name} · ${Math.ceil(distance)}m · ${currentNear?.id === trackedStation.id ? 'Arrived · F to open' : direction}`;
     }
     const target = p.clone().add(new THREE.Vector3(0, 1.2, 0));
     const desired = p.clone().add(new THREE.Vector3(Math.sin(yaw) * 9, 5.6, Math.cos(yaw) * 9));
@@ -592,6 +603,9 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
     get flight() {
       return flight ? { time: flight.time, arriving: flight.arriving } : null;
     },
+    get trackedStation() {
+      return trackedStation?.id || null;
+    },
     get near() {
       return currentNear;
     },
@@ -621,6 +635,7 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
       releaseCharacterArtIn(scene);
       deltaSquad.dispose();
       route.remove();
+      cancelGuide.remove();
       foley.dispose();
       removeEventListener('resize', resize);
       scene.traverse((o) => {

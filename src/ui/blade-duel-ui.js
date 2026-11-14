@@ -1,3 +1,9 @@
+import {
+  duelTargetHint,
+  duelProgress,
+  duelDefenceFeedback,
+  duelResultLabel,
+} from './blade-duel-readout.js';
 import { bladeDuelNames } from '../combat/blade-duel-rules.js';
 const hints = {
   clash: 'Break the saber lock · click repeatedly for five seconds',
@@ -101,10 +107,28 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
     update(d, id, paused = false) {
       const active = d && !d.done && !paused;
       if (active && root.hidden) {
-        focusBefore = document.activeElement;
+        if (state?.id !== d.id) focusBefore = document.activeElement;
         document.exitPointerLock?.();
       }
+      const ended = !active && !paused && (!d || d.done) && !root.hidden;
       root.hidden = !active;
+      if (ended) {
+        const panel = document.querySelector(
+          '#result:not([hidden]),#online-panel:not([hidden]),dialog[open]'
+        );
+        const choices = [...(panel?.querySelectorAll('button,a,input') || [])].filter(
+          (el) => !el.disabled && el.getClientRects().length && !el.closest('[hidden]')
+        );
+        const target =
+          choices.find((el) => ['retry', 'rematch'].includes(el.id)) ||
+          choices[0] ||
+          document.querySelector('canvas') ||
+          focusBefore;
+        if (target) {
+          if (target.tagName === 'CANVAS' && !target.hasAttribute('tabindex')) target.tabIndex = 0;
+          target.focus?.({ preventScroll: true });
+        }
+      }
       document.body.classList.toggle('blade-dueling', !!d && !d.done);
       state = d;
       localId = id;
@@ -116,7 +140,8 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
         observer = me < 0;
       if (root.querySelector('h2').textContent !== bladeDuelNames[d.kind])
         root.querySelector('h2').textContent = bladeDuelNames[d.kind];
-      root.querySelector('.duel-hint').textContent = hints[d.kind];
+      root.querySelector('.duel-hint').textContent =
+        d.kind === 'targets' ? duelTargetHint(d) : hints[d.kind];
       let status = 'Battle frozen · get ready';
       if (d.phase === 'clash')
         status = `${d.overtime ? 'OVERTIME · ' : ''}${Math.max(0, 5 - d.phaseTime).toFixed(1)}s · CLICK / SPACE`;
@@ -135,11 +160,9 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
               : d.feint && d.phaseTime < 0.75
                 ? 'FEINT · HOLD'
                 : 'MOVE TO THE BLUE GAP');
-      if (d.phase === 'finish')
-        status =
-          d.winner === null
-            ? 'LOCK BROKEN · NO ADVANTAGE'
-            : `${d.fighters[d.winner].name || d.fighters[d.winner].hero} wins · finishing strike`;
+      if (d.phase === 'exchange')
+        status = (duelDefenceFeedback(d, me) || status) + ' · ' + duelProgress(d);
+      if (d.phase === 'finish') status = duelResultLabel(d, me);
       root.querySelector('.duel-status').textContent = status;
       root.querySelector('.duel-score').textContent =
         d.fighters

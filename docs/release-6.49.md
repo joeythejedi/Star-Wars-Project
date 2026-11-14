@@ -1,0 +1,13 @@
+# 6.49 · Fifty small quality-of-life improvements
+
+The [ranked checklist](qol-6.49.md) records all fifty changes, impact/ease scores and completion status. This update refines navigation, setup and presentation while preserving the game's content and combat rules.
+
+Ship Freeplay and Online no longer overlap on the dark deck. Proximity hysteresis stabilizes the F target. The existing directory gains search, approximate distances, nearest-first ordering and a guided-station badge. Guidance has arrival/cancel controls and can point toward the last used station after returning. Dialogs release camera dragging reliably.
+
+The five offline mode setups share remembered choices, compact summaries, hero/location search, role filters, favourites, recents and reset/shuffle tools. Existing native selects and previews remain available. Enter selects a search result; Escape clears a query before closing the whole setup. Shuffle respects filters and preserves difficulty/rules. Existing Boss Battle swap/randomise actions update saved choices and previews without duplicate controls. Freeplay retains filters. Hazard maps explain lethal gaps before deployment. Launch guards, inline status/validation, navigation recovery, browser Back handling, visible action rows, larger targets and focus outlines reduce accidental or confusing actions.
+
+Readability settings add saved interface text size, separate caption size, high contrast and reduced menu/ship motion. They stay within Help/pause surfaces. Duel overlays explain the actual growing target count, defence outcomes, personal victory/defeat and exchange/overtime progress, and restore keyboard focus to gameplay or an appropriate visible result action.
+
+All new state is optional device-local UI data in `outer-rim-qol-v1`; campaign/checkpoint formats remain unchanged. Existing saves, character definitions, missions, maps and multiplayer simulation are preserved. Browser fixtures use controlled setup/clocks and virtual input; they are not unaided balance playthroughs or physical controller tests. Publishing code is separate from verifying a live Render deployment.
+
+Verification: all 495 Node tests passed; syntax checks covered 467 modules; formatting and diff checks passed. Native Chrome review passed the dedicated QoL gate, full terminal launch gate, all five duel games, full two-client online gate and virtual-controller gate. Screenshots were inspected at 1366×768, 1440×900 and 1024×600. Storage rejection, browser Back, visible validation/result focus and preserved fleet data have explicit checks. Initial test setup/fixture issues were resolved; no automated test failures remain.
