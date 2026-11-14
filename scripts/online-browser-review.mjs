@@ -254,7 +254,84 @@ try {
     await until(() => a.evaluate(`onlineReview.room?.match?.stage==='combat'`));
     console.log('Two independent browser clients joined and started co-op');
     const sim = room.sim;
-    if (current) {
+    if (process.env.ONLINE_REVIEW_PART === 'hazard-duel') {
+      for (const map of ['arena-ilum-caves', 'arena-mustafar-river', 'arena-jabba-flotilla']) {
+        room.sim.stage = 'ended';
+        room.sim.reason = 'Map review setup';
+        await until(() => a.evaluate(`onlineReview.room.match.stage==='ended'`));
+        await a.click('#back-lobby');
+        await until(() => room.sim === null);
+        for (const page of [a, b])
+          await until(() =>
+            page.evaluate(
+              `onlineReview.room.match===null&&!document.getElementById('lobby').hidden`
+            )
+          );
+        await a.set('#online-mode', 'duel');
+        await until(() => room.config.mode === 'duel');
+        await a.set('#online-map', map);
+        await until(
+          async () =>
+            room.config.map === map &&
+            (await a.evaluate(
+              `onlineReview.room.config.map==='${map}'&&document.getElementById('online-map').value==='${map}'`
+            ))
+        );
+        await a.set('#online-rounds', '1');
+        await until(() => room.config.map === map && room.config.rounds === 1);
+        await a.click('#ready');
+        await b.click('#ready');
+        await until(() => a.evaluate(`!document.getElementById('start-match').disabled`));
+        await a.click('#start-match');
+        await until(() => room.sim?.stage === 'combat');
+        const duel = room.sim;
+        for (const page of [a, b])
+          await until(() =>
+            page.evaluate(
+              `onlineReview.room.match.config.map==='${map}'&&!!onlineReview.world.scene.getObjectByName('arena-stadium-${map}')`
+            )
+          );
+        await a.click('#online-view');
+        await until(async () => {
+          if (await a.evaluate(`!!document.pointerLockElement`)) return true;
+          await a.click('#online-view');
+          return false;
+        });
+        const start = { x: duel.players[0].x, z: duel.players[0].z };
+        await a.key('keyDown', 'KeyW', 'w', 87);
+        await delay(400);
+        await a.key('keyUp', 'KeyW', 'w', 87);
+        assert(Math.hypot(duel.players[0].x - start.x, duel.players[0].z - start.z) > 1);
+        duel.players[1].hp = duel.players[1].maxHp = 10000; // Keep queued native shots from ending this floor-settlement fixture.
+        const hp = duel.players[1].hp;
+        await a.send('Input.dispatchMouseEvent', {
+          type: 'mousePressed',
+          x: 683,
+          y: 384,
+          button: 'left',
+          clickCount: 1,
+        });
+        await until(() => duel.players[1].hp < hp, 10000);
+        await a.send('Input.dispatchMouseEvent', {
+          type: 'mouseReleased',
+          x: 683,
+          y: 384,
+          button: 'left',
+          clickCount: 1,
+        });
+        await a.screenshot('online-hazard-' + map);
+        const fall =
+          map === 'arena-ilum-caves'
+            ? [0, -5]
+            : map === 'arena-mustafar-river'
+              ? [12, 10]
+              : [23.5, 15];
+        Object.assign(duel.players[0], { x: fall[0], z: fall[1], y: -14 });
+        await until(() => duel.stage === 'ended');
+        assert.equal(duel.winner, 'p2');
+        console.log('Two-client map, native travel/fire and fall round settlement passed:', map);
+      }
+    } else if (current) {
       for (const p of sim.players) p.hp = p.maxHp = 10000;
       await until(() => sim.enemies.length > 0);
       const target = sim.enemies[0],
@@ -916,7 +993,7 @@ try {
     await a.evaluate('onlineReview.client.leave();true');
     await b.evaluate('onlineReview.client.leave();true');
   }
-  if (!['current', 'flight'].includes(process.env.ONLINE_REVIEW_PART))
+  if (!['current', 'flight', 'hazard-duel'].includes(process.env.ONLINE_REVIEW_PART))
     for (const side of ['light', 'dark']) {
       await a.send('Page.navigate', { url: base + '/hub.html?player=1&side=' + side });
       await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
@@ -1024,11 +1101,13 @@ try {
   console.log(
     process.env.ONLINE_REVIEW_PART === 'current'
       ? 'Current co-op subset passed: Mandalore safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
-      : process.env.ONLINE_REVIEW_PART === 'flight'
-        ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
-        : process.env.ONLINE_REVIEW_PART === 'ship'
-          ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
-          : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
+      : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
+        ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
+        : process.env.ONLINE_REVIEW_PART === 'flight'
+          ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
+          : process.env.ONLINE_REVIEW_PART === 'ship'
+            ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
+            : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
   );
 } catch (error) {
   console.error(

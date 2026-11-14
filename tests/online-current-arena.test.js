@@ -6,6 +6,7 @@ import {
   onlineSolids,
   solidAt,
   onlineFirstKaijuWave,
+  onlineFloorAt,
 } from '../src/modes/online/online-rules.js';
 import {
   createOnlineMatch,
@@ -40,7 +41,7 @@ function advanceTo(s, wave) {
   for (let i = 0; i < 100 && s.stage === 'countdown'; i++) stepOnlineMatch(s, 0.05);
   for (let i = 0; i < 100 && (s.queue.length || s.arrivals.length); i++) stepOnlineMatch(s, 0.05);
 }
-test('all thirteen online stadiums place players and naturally scheduled giants inside clear geometry', () => {
+test('all sixteen online arenas place players and naturally scheduled giants inside clear geometry', () => {
   for (const [map] of onlineMaps) {
     const s = match(map);
     for (const p of s.players) assert.ok(!solidAt(s.solids, p.x, p.z, 0.65), map + ' player');
@@ -48,8 +49,14 @@ test('all thirteen online stadiums place players and naturally scheduled giants 
     const giants = s.enemies.filter((e) => e.type === 'kaiju');
     assert.equal(giants.length, 1, map);
     assert.equal(s.enemies.length, 1, map + ' first giant arrives alone');
-    for (const g of giants)
+    for (const g of giants) {
       assert.ok(!solidAt(s.solids, g.arrival.x, g.arrival.z, g.radius), map + ' giant arrival');
+      assert.equal(
+        onlineFloorAt(s.solids, g.arrival.x, g.arrival.z, g.radius),
+        0,
+        map + ' supported giant arrival'
+      );
+    }
   }
 });
 test('Easy naturally schedules its first giant on wave fourteen, with no infantry obscuring it', () => {

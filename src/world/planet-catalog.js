@@ -1,3 +1,4 @@
+import { hazardArenaWorlds } from '../modes/arena/hazard-arena-content.js';
 import { landmarkWorlds } from './landmark-content.js';
 import { frontlineWorlds, frontlineById } from '../modes/frontline/frontline-content.js';
 import { huntWorlds, huntById } from '../modes/trails/hunt-content.js';
@@ -274,6 +275,7 @@ export const planets = [
     story: 'Sever the foundry control network before it redirects its production to the enemy.',
   },
 ];
+planets.push(...hazardArenaWorlds);
 planets.push(
   {
     id: 'invisible-hand',

@@ -122,18 +122,21 @@ function placeGroundPlayers(s) {
   const level =
     s.config.mode === 'duel' ? createLayout(s.config.map) : createSurvivalArenaLayout(s.config.map);
   for (const [i, p] of s.players.entries()) {
-    p.x = level.spawn[0] + (i ? 1.5 : -1.5);
-    p.z = level.spawn[1];
+    const start = s.config.mode === 'duel' ? level.duelSpawns?.[i] : null;
+    p.x = start?.[0] ?? level.spawn[0] + (i ? 1.5 : -1.5);
+    p.z = start?.[1] ?? level.spawn[1];
     Object.assign(p, onlineSpawnPoint(s.solids, p));
   }
   if (s.config.mode === 'duel') {
-    const [x, z] = findDuelSpawn(
-      s.players[0],
-      level.heading || 0,
-      (x, z, m) => onlineFloorAt(s.solids, x, z, m),
-      (x, z, r) => solidAt(s.solids, x, z, r),
-      (point) => clearOnline(s.players[0], point, s.solids)
-    );
+    const [x, z] =
+      level.duelSpawns?.[1] ||
+      findDuelSpawn(
+        s.players[0],
+        level.heading || 0,
+        (x, z, m) => onlineFloorAt(s.solids, x, z, m),
+        (x, z, r) => solidAt(s.solids, x, z, r),
+        (point) => clearOnline(s.players[0], point, s.solids)
+      );
     Object.assign(s.players[1], { x, z });
     for (const p of s.players) {
       const other = s.players.find((t) => t !== p);
@@ -317,6 +320,7 @@ export function hurtOnline(
   const before = t.hp;
   t.hp = Math.max(0, t.hp - damage);
   t.lastHurt = s.time;
+  if (source && s.players.includes(source)) t.lastAttacker = source.id;
   t.reviveProgress = 0;
   emit(s, 'hit', t, { amount: before - t.hp });
   if (t.hp === 0) {
@@ -568,6 +572,18 @@ function power(s, p) {
     tz: target?.z ?? p.z + f.z * 8,
   });
 }
+function finishFall(s, p) {
+  if (p.dead) return;
+  if (p.y < (s.solids.killHeight ?? -13)) {
+    p.hp = 0;
+    p.dead = true;
+    p.down = false;
+    p.soresu = p.dodge = p.bleedout = 0;
+    p.channel = p.jetting = p.guard = false;
+    p.signature = null;
+    emit(s, 'defeat', p);
+  }
+}
 function updatePlayer(s, p, dt) {
   const profile = onlineProfile(p.hero, s.config.mode, s.config.difficulty),
     build = arenaBonuses(p.perks);
@@ -595,6 +611,7 @@ function updatePlayer(s, p, dt) {
       emit(s, 'bleedout', p);
     }
     fallOnline(p, dt, s.solids);
+    finishFall(s, p);
     return;
   }
   if (p.dead) {
@@ -779,7 +796,7 @@ function updatePlayer(s, p, dt) {
     if (jet.jetting) p.vy = jet.velocity + 19 * dt;
   }
   fallOnline(p, dt, s.solids);
-  if (p.y < -13) hurtOnline(s, p, p.hp + 1, { x: p.x, y: 0, z: p.z }, true);
+  finishFall(s, p);
   if (!p.jumps) p.flipElapsed = null;
 }
 function spawnEnemy(s, member, index, planned = null) {
@@ -869,6 +886,20 @@ function updateEnemy(s, e, dt) {
     if (e.npc) e.npc.dead = true;
     return;
   }
+  if (
+    e.type !== 'kaiju' &&
+    onlineFloorAt(s.solids, e.x, e.z) === null &&
+    !(e.npc?.jetting && e.npc.duelBuff > 0)
+  ) {
+    e.vy = (e.vy || 0) - 19 * dt;
+    e.y += e.vy * dt;
+    if (e.y < (s.solids.killHeight ?? -13)) {
+      e.soresu = e.dodge = e.shield = 0;
+      e.signature = null;
+      hurtOnline(s, e, e.hp + 1, s.players.find((p) => p.id === e.lastAttacker) || e, true);
+    }
+    return;
+  }
   if (e.type === 'kaiju')
     return stepOnlineCreature(
       s,
@@ -882,7 +913,11 @@ function updateEnemy(s, e, dt) {
   return stepSharedEnemy(s, e, dt, {
     shoot: (owner, options) => shoot(s, owner, options),
     clear: (a, b) => clearOnline(a, b, s.solids),
-    move: (p, x, z) => moveOnline(p, x, z, s.solids, p.radius || 0.65),
+    move: (p, x, z) => {
+      const before = { x: p.x, z: p.z };
+      moveOnline(p, x, z, s.solids, p.radius || 0.65);
+      if (onlineFloorAt(s.solids, p.x, p.z, p.radius || 0.65) === null) Object.assign(p, before);
+    },
     navigate: (e, p, speed, dt) => s.nav.step(e, p, speed, dt),
     hurt: (target, n, owner, unguardable) => hurtOnline(s, target, n, owner, unguardable),
     emit: (type, owner, data) => emit(s, type, owner, data),
@@ -1155,7 +1190,9 @@ export function stepOnlineMatch(s, dt) {
           createSurvivalArenaLayout(s.config.map),
           s.players.filter(alive),
           [...s.enemies.filter(alive), ...s.arrivals.map((a) => a.point)],
-          (p) => !solidAt(s.solids, p.x, p.z, radius),
+          (p) =>
+            !solidAt(s.solids, p.x, p.z, radius) &&
+            onlineFloorAt(s.solids, p.x, p.z, radius) !== null,
           s.arrivalHistory
         ) || onlineSpawnPoint(s.solids, { x: 0, z: -30 }, radius);
       s.arrivals.push({ member, point, left: 2 });

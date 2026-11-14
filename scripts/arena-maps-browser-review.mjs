@@ -100,7 +100,7 @@ async function browser() {
           )
           .replace(
             '  const missionHUD = createMissionHUD();',
-            `globalThis.terminalReview={get state(){return state},get hero(){return hero},get planet(){return currentPlanet.id},get mission(){return mission},get enemies(){return enemies},get actor(){return actor},get ability(){return ability},get hp(){return hp},get energy(){return energy},get elapsed(){return elapsed},get ward(){return ward},moments,arenaRun,spawn,damageEnemy,harm,clearTransient,fireBolt,get bolts(){return bolts},unprotect(){resumeProtection=0;hp=maxHp;energy=100;ward=0;},get playerSnapshot(){return {hp,energy,ammo,ability,reload,elapsed,kills,stats:{...combatStats},squad:commandos.snapshot()}},collisionMeshes,signatureVisuals,cameraTarget,desiredCamera,staticMeshes,renderer,scene,camera,tick(){frame(previous+40);scene.updateMatrixWorld(true)},prepare(){arrivalScene.skip();moments.skip();resumeProtection=999;},fire(value){mouseDown=value}};const missionHUD = createMissionHUD();`
+            `globalThis.terminalReview={get state(){return state},get hero(){return hero},get planet(){return currentPlanet.id},get mission(){return mission},get enemies(){return enemies},get actor(){return actor},get ability(){return ability},get hp(){return hp},get energy(){return energy},get elapsed(){return elapsed},get ward(){return ward},moments,arenaRun,spawn,damageEnemy,harm,clearTransient,fireBolt,get bolts(){return bolts},unprotect(){resumeProtection=0;hp=maxHp;energy=100;ward=0;},get playerSnapshot(){return {hp,energy,ammo,ability,reload,elapsed,kills,stats:{...combatStats},squad:commandos.snapshot()}},terrain,collisionMeshes,signatureVisuals,cameraTarget,desiredCamera,staticMeshes,renderer,scene,camera,tick(){frame(previous+40);scene.updateMatrixWorld(true)},prepare(){arrivalScene.skip();moments.skip();resumeProtection=999;},fire(value){mouseDown=value}};const missionHUD = createMissionHUD();`
           );
       if (name === 'kaiju.js')
         source =
@@ -216,12 +216,20 @@ let page;
 try {
   mkdirSync('browser-review', { recursive: true });
   page = await browser();
+  const hazards = process.env.ARENA_MAP_REVIEW_PART === 'hazards';
   if (process.env.ARENA_MAP_REVIEW_PART !== 'combat') {
     await page.send('Page.navigate', { url: base + '/hub.html?panel=arena' });
     await until(() => page.evaluate(`!!document.getElementById('arena-config')`), 90000);
     assert(await page.evaluate(`!document.getElementById('expedition')`));
-    assert.equal(await page.evaluate(`document.querySelectorAll('#map option').length`), 14);
-    for (const [id] of arenaMaps) {
+    assert.equal(
+      await page.evaluate(`document.querySelectorAll('#map option').length`),
+      arenaMaps.length + 1
+    );
+    for (const [id] of arenaMaps.filter(
+      ([id]) =>
+        !hazards ||
+        ['arena-ilum-caves', 'arena-jabba-flotilla', 'arena-mustafar-river'].includes(id)
+    )) {
       await page.send('Page.navigate', {
         url:
           base +
@@ -252,6 +260,38 @@ try {
       );
       if (id === 'geonosis' || id === 'mandalore' || id === 'felucia' || id.startsWith('arena-'))
         await page.screenshot('arena-map-' + id);
+      if (hazards) {
+        assert(
+          await page.evaluate(
+            `(()=>{const r=terminalReview;return r.terrain.elevated&&r.terrain.floorAt(r.actor.root.position.x,r.actor.root.position.z)!==null})()`
+          )
+        );
+        if (id === 'arena-jabba-flotilla') {
+          await page.evaluate(`terminalReview.actor.root.position.set(21.7,0,15);true`);
+          await page.key('keyDown', 'KeyD', 'd', 68);
+          await page.key('keyDown', 'Space', ' ', 32);
+          await page.evaluate('for(let i=0;i<20;i++)terminalReview.tick();true');
+          await page.key('keyUp', 'Space', ' ', 32);
+          await page.key('keyUp', 'KeyD', 'd', 68);
+          assert(
+            await page.evaluate(
+              `terminalReview.actor.root.position.x>25&&terminalReview.actor.root.position.y>=0&&terminalReview.state==='playing'`
+            ),
+            'native jump reaches the separate starboard skiff'
+          );
+          await page.screenshot('hazard-barge-skiff-jump');
+        }
+        const fall =
+          id === 'arena-ilum-caves' ? [0, -5] : id === 'arena-mustafar-river' ? [12, 10] : [24, 15];
+        await page.evaluate(`terminalReview.actor.root.position.set(${fall[0]},0,${fall[1]});true`);
+        await page.evaluate('for(let i=0;i<80;i++)terminalReview.tick();true');
+        assert(
+          await page.evaluate(`terminalReview.hp===0&&terminalReview.state!=='playing'`),
+          id + ' fall is lethal despite fixture protection'
+        );
+        console.log('Hazard floor, real fall and scene verified:', id);
+        continue;
+      }
       await page.key('keyDown', 'KeyD', 'd', 68);
       await page.evaluate('for(let i=0;i<260;i++)terminalReview.tick();true');
       await page.key('keyUp', 'KeyD', 'd', 68);
@@ -265,156 +305,164 @@ try {
       console.log('Arena map playable and bounded:', id);
     }
   }
-  // Actual Easy wave twelve, including an injured rival: no cinematic or stopped clock.
-  await page.send('Page.navigate', {
-    url:
-      base + '/geonosis.html?arena=1&autodeploy=1&hero=aayla&planet=geonosis&combatDifficulty=easy',
-  });
-  await until(
-    () =>
-      page.evaluate(
-        `globalThis.terminalReview?.planet==='geonosis'&&terminalReview.state==='playing'`
-      ),
-    90000
-  );
-  await page.evaluate(
-    `(()=>{const r=terminalReview;r.prepare();r.arenaRun.reset({cleared:11,stacks:{},report:{damage:0,defeated:{}},offered:['damage'],player:r.playerSnapshot});return true})()`
-  );
-  await page.click('[data-perk=damage]');
-  const name = await page.evaluate(
-    `(()=>{const r=terminalReview;r.prepare();for(let i=0;i<1000;i++){r.tick();const rival=r.enemies.find(e=>e.duelHero&&!e.dead);if(rival){rival.hp=rival.maxHp*.4;return rival.name}}return null})()`
-  );
-  assert(name, 'Easy wave twelve has a named rival');
-  const clock = await page.evaluate('terminalReview.elapsed');
-  await page.evaluate('for(let i=0;i<150;i++)terminalReview.tick();true');
-  assert.equal(await page.evaluate('terminalReview.state'), 'playing');
-  assert(await page.evaluate('!terminalReview.moments.active'));
-  assert(await page.evaluate(`terminalReview.elapsed>${clock + 4}`));
-  assert(
-    await page.evaluate(
-      `document.querySelector('.arena-opponents').textContent.includes(${JSON.stringify(name)})`
-    )
-  );
-  assert(
-    await page.evaluate(
-      `(()=>{const r=document.querySelector('.arena-opponents').getBoundingClientRect();return r.x>innerWidth*.65&&r.y<150})()`
-    )
-  );
-  await page.screenshot('arena-easy-wave12');
-  console.log('Easy wave twelve remains live after rival critical health:', name);
-  for (const clearedWave of [12, 13]) {
-    const cleared = await page.evaluate(
-      `(()=>{const r=terminalReview;for(let n=0;n<2500;n++){for(const e of r.enemies)if(!e.dead)r.damageEnemy(e,1000000,{guardResolved:true});r.tick();if(r.arenaRun.phase==='upgrade')return r.arenaRun.cleared}return null})()`
+  if (!hazards) {
+    // Actual Easy wave twelve, including an injured rival: no cinematic or stopped clock.
+    await page.send('Page.navigate', {
+      url:
+        base +
+        '/geonosis.html?arena=1&autodeploy=1&hero=aayla&planet=geonosis&combatDifficulty=easy',
+    });
+    await until(
+      () =>
+        page.evaluate(
+          `globalThis.terminalReview?.planet==='geonosis'&&terminalReview.state==='playing'`
+        ),
+      90000
     );
-    assert.equal(cleared, clearedWave);
-    await page.click('.arena-rewards [data-perk]');
-  }
-  const giant = await page.evaluate(
-    `(()=>{const r=terminalReview;r.prepare();for(let n=0;n<600;n++){r.tick();const e=r.enemies.find(e=>e.arenaGiant&&!e.dead);if(e)return {name:e.name,hp:e.hp}}return null})()`
-  );
-  assert(giant);
-  await page.evaluate('terminalReview.tick();true');
-  assert(
-    await page.evaluate(`terminalReview.enemies.filter(e=>!e.dead).length===1`),
-    'First Kaiju wave is a solo introduction'
-  );
-  const hit = await page.evaluate(
-    `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),e=r.enemies.find(e=>e.arenaGiant&&!e.dead);let selected,volume=0;e.root.updateWorldMatrix(true,true);e.arenaGiant.rig.body.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),size=b.getSize(new THREE.Vector3()),v=size.x*size.y*size.z;if(v>volume){volume=v;selected=b.getCenter(new THREE.Vector3())}});const before=e.hp;r.fireBolt(selected.clone().add(new THREE.Vector3(18,0,0)),selected,true,26);for(let n=0;n<24;n++)r.tick();return e.hp<before})()`
-  );
-  assert(hit, 'An actual projectile damages the visible giant body');
-  await page.evaluate(
-    `(()=>{const r=terminalReview,e=r.enemies.find(e=>e.arenaGiant&&!e.dead);e.hp=e.maxHp*.3;for(let n=0;n<20;n++)r.tick();return true})()`
-  );
-  assert(
     await page.evaluate(
-      `terminalReview.enemies.find(e=>e.arenaGiant&&!e.dead).arenaGiant.state.phase===2`
-    )
-  );
-  assert(await page.evaluate("!terminalReview.moments.active&&terminalReview.state==='playing'"));
-  assert(
-    await page.evaluate(
-      `document.querySelector('.arena-opponents').textContent.includes(${JSON.stringify(giant.name)})`
-    )
-  );
-  await page.screenshot('arena-solo-kaiju-phase3');
-  console.log(
-    'Solo Kaiju wave fourteen passed: whole-body projectile hit, top-right name/health and uninterrupted third attack phase'
-  );
-  // Controlled real projectiles through native guard input; no invulnerability fixture.
-  await page.send('Page.navigate', {
-    url:
-      base + '/geonosis.html?arena=1&autodeploy=1&hero=aayla&planet=geonosis&combatDifficulty=easy',
-  });
-  await until(
-    () =>
-      page.evaluate(
-        `globalThis.terminalReview?.planet==='geonosis'&&terminalReview.arenaRun.wave===1&&terminalReview.state==='playing'`
-      ),
-    90000
-  );
-  await page.evaluate('terminalReview.prepare();terminalReview.unprotect();true');
-  await page.click('#battlefield');
-  await until(() => page.evaluate('!!document.pointerLockElement'));
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mousePressed',
-    x: 683,
-    y: 384,
-    button: 'right',
-    buttons: 2,
-    clickCount: 1,
-  });
-  for (const angle of [-75, 0, 75]) {
-    const result = await page.evaluate(
-      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js');const hp=r.hp,a=${angle}*Math.PI/180,p=r.actor.root.position;const origin=p.clone().add(new THREE.Vector3(Math.sin(a)*4,1.3,-Math.cos(a)*4));r.fireBolt(origin,p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick();return {before:hp,after:r.hp}})()`
+      `(()=>{const r=terminalReview;r.prepare();r.arenaRun.reset({cleared:11,stacks:{},report:{damage:0,defeated:{}},offered:['damage'],player:r.playerSnapshot});return true})()`
     );
-    assert.equal(result.after, result.before, 'Aayla guards B1 shot at ' + angle + ' degrees');
-  }
-  await page.screenshot('arena-aayla-guard');
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mouseReleased',
-    x: 683,
-    y: 384,
-    button: 'right',
-    buttons: 0,
-    clickCount: 1,
-  });
-  // Obi-Wan's native E protects without holding right mouse, including rear attacks.
-  await page.send('Page.navigate', {
-    url:
-      base +
-      '/geonosis.html?arena=1&autodeploy=1&hero=obiwan&planet=geonosis&combatDifficulty=easy',
-  });
-  await until(
-    () =>
-      page.evaluate(`globalThis.terminalReview?.hero==='obiwan'&&terminalReview.state==='playing'`),
-    90000
-  );
-  await page.evaluate('terminalReview.prepare();terminalReview.unprotect();true');
-  await page.key('keyDown', 'KeyE', 'e', 69);
-  await page.key('keyUp', 'KeyE', 'e', 69);
-  assert(await page.evaluate('terminalReview.ward>0'));
-  const guarded = await page.evaluate(
-    `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),hp=r.hp;for(const sign of [-1,1]){const p=r.actor.root.position;r.fireBolt(p.clone().add(new THREE.Vector3(0,1.3,sign*4)),p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick()}return r.hp===hp})()`
-  );
-  assert(guarded, 'Soresu protects front and rear without block input');
-  await page.screenshot('arena-obiwan-soresu');
-  await page.evaluate(
-    'for(let i=0;i<200;i++)terminalReview.tick();terminalReview.harm(10000,terminalReview.actor.root.position.clone(),true);true'
-  );
-  assert.equal(await page.evaluate('terminalReview.state'), 'ended');
-  await page.click('#choose');
-  await until(() => page.evaluate(`!!document.getElementById('arena-config')`), 90000);
-  assert(await page.evaluate(`new URLSearchParams(location.search).get('shipHero')==='obiwan'`));
-  assert.equal(
+    await page.click('[data-perk=damage]');
+    const name = await page.evaluate(
+      `(()=>{const r=terminalReview;r.prepare();for(let i=0;i<1000;i++){r.tick();const rival=r.enemies.find(e=>e.duelHero&&!e.dead);if(rival){rival.hp=rival.maxHp*.4;return rival.name}}return null})()`
+    );
+    assert(name, 'Easy wave twelve has a named rival');
+    const clock = await page.evaluate('terminalReview.elapsed');
+    await page.evaluate('for(let i=0;i<150;i++)terminalReview.tick();true');
+    assert.equal(await page.evaluate('terminalReview.state'), 'playing');
+    assert(await page.evaluate('!terminalReview.moments.active'));
+    assert(await page.evaluate(`terminalReview.elapsed>${clock + 4}`));
+    assert(
+      await page.evaluate(
+        `document.querySelector('.arena-opponents').textContent.includes(${JSON.stringify(name)})`
+      )
+    );
+    assert(
+      await page.evaluate(
+        `(()=>{const r=document.querySelector('.arena-opponents').getBoundingClientRect();return r.x>innerWidth*.65&&r.y<150})()`
+      )
+    );
+    await page.screenshot('arena-easy-wave12');
+    console.log('Easy wave twelve remains live after rival critical health:', name);
+    for (const clearedWave of [12, 13]) {
+      const cleared = await page.evaluate(
+        `(()=>{const r=terminalReview;for(let n=0;n<2500;n++){for(const e of r.enemies)if(!e.dead)r.damageEnemy(e,1000000,{guardResolved:true});r.tick();if(r.arenaRun.phase==='upgrade')return r.arenaRun.cleared}return null})()`
+      );
+      assert.equal(cleared, clearedWave);
+      await page.click('.arena-rewards [data-perk]');
+    }
+    const giant = await page.evaluate(
+      `(()=>{const r=terminalReview;r.prepare();for(let n=0;n<600;n++){r.tick();const e=r.enemies.find(e=>e.arenaGiant&&!e.dead);if(e)return {name:e.name,hp:e.hp}}return null})()`
+    );
+    assert(giant);
+    await page.evaluate('terminalReview.tick();true');
+    assert(
+      await page.evaluate(`terminalReview.enemies.filter(e=>!e.dead).length===1`),
+      'First Kaiju wave is a solo introduction'
+    );
+    const hit = await page.evaluate(
+      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),e=r.enemies.find(e=>e.arenaGiant&&!e.dead);let selected,volume=0;e.root.updateWorldMatrix(true,true);e.arenaGiant.rig.body.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),size=b.getSize(new THREE.Vector3()),v=size.x*size.y*size.z;if(v>volume){volume=v;selected=b.getCenter(new THREE.Vector3())}});const before=e.hp;r.fireBolt(selected.clone().add(new THREE.Vector3(18,0,0)),selected,true,26);for(let n=0;n<24;n++)r.tick();return e.hp<before})()`
+    );
+    assert(hit, 'An actual projectile damages the visible giant body');
     await page.evaluate(
-      `(async()=>{const {loadFleet}=await import('./src/story/fleet-state.js');return loadFleet().hero})()`
-    ),
-    'obiwan'
-  );
+      `(()=>{const r=terminalReview,e=r.enemies.find(e=>e.arenaGiant&&!e.dead);e.hp=e.maxHp*.3;for(let n=0;n<20;n++)r.tick();return true})()`
+    );
+    assert(
+      await page.evaluate(
+        `terminalReview.enemies.find(e=>e.arenaGiant&&!e.dead).arenaGiant.state.phase===2`
+      )
+    );
+    assert(await page.evaluate("!terminalReview.moments.active&&terminalReview.state==='playing'"));
+    assert(
+      await page.evaluate(
+        `document.querySelector('.arena-opponents').textContent.includes(${JSON.stringify(giant.name)})`
+      )
+    );
+    await page.screenshot('arena-solo-kaiju-phase3');
+    console.log(
+      'Solo Kaiju wave fourteen passed: whole-body projectile hit, top-right name/health and uninterrupted third attack phase'
+    );
+    // Controlled real projectiles through native guard input; no invulnerability fixture.
+    await page.send('Page.navigate', {
+      url:
+        base +
+        '/geonosis.html?arena=1&autodeploy=1&hero=aayla&planet=geonosis&combatDifficulty=easy',
+    });
+    await until(
+      () =>
+        page.evaluate(
+          `globalThis.terminalReview?.planet==='geonosis'&&terminalReview.arenaRun.wave===1&&terminalReview.state==='playing'`
+        ),
+      90000
+    );
+    await page.evaluate('terminalReview.prepare();terminalReview.unprotect();true');
+    await page.click('#battlefield');
+    await until(() => page.evaluate('!!document.pointerLockElement'));
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x: 683,
+      y: 384,
+      button: 'right',
+      buttons: 2,
+      clickCount: 1,
+    });
+    for (const angle of [-75, 0, 75]) {
+      const result = await page.evaluate(
+        `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js');const hp=r.hp,a=${angle}*Math.PI/180,p=r.actor.root.position;const origin=p.clone().add(new THREE.Vector3(Math.sin(a)*4,1.3,-Math.cos(a)*4));r.fireBolt(origin,p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick();return {before:hp,after:r.hp}})()`
+      );
+      assert.equal(result.after, result.before, 'Aayla guards B1 shot at ' + angle + ' degrees');
+    }
+    await page.screenshot('arena-aayla-guard');
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 683,
+      y: 384,
+      button: 'right',
+      buttons: 0,
+      clickCount: 1,
+    });
+    // Obi-Wan's native E protects without holding right mouse, including rear attacks.
+    await page.send('Page.navigate', {
+      url:
+        base +
+        '/geonosis.html?arena=1&autodeploy=1&hero=obiwan&planet=geonosis&combatDifficulty=easy',
+    });
+    await until(
+      () =>
+        page.evaluate(
+          `globalThis.terminalReview?.hero==='obiwan'&&terminalReview.state==='playing'`
+        ),
+      90000
+    );
+    await page.evaluate('terminalReview.prepare();terminalReview.unprotect();true');
+    await page.key('keyDown', 'KeyE', 'e', 69);
+    await page.key('keyUp', 'KeyE', 'e', 69);
+    assert(await page.evaluate('terminalReview.ward>0'));
+    const guarded = await page.evaluate(
+      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),hp=r.hp;for(const sign of [-1,1]){const p=r.actor.root.position;r.fireBolt(p.clone().add(new THREE.Vector3(0,1.3,sign*4)),p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick()}return r.hp===hp})()`
+    );
+    assert(guarded, 'Soresu protects front and rear without block input');
+    await page.screenshot('arena-obiwan-soresu');
+    await page.evaluate(
+      'for(let i=0;i<200;i++)terminalReview.tick();terminalReview.harm(10000,terminalReview.actor.root.position.clone(),true);true'
+    );
+    assert.equal(await page.evaluate('terminalReview.state'), 'ended');
+    await page.click('#choose');
+    await until(() => page.evaluate(`!!document.getElementById('arena-config')`), 90000);
+    assert(await page.evaluate(`new URLSearchParams(location.search).get('shipHero')==='obiwan'`));
+    assert.equal(
+      await page.evaluate(
+        `(async()=>{const {loadFleet}=await import('./src/story/fleet-state.js');return loadFleet().hero})()`
+      ),
+      'obiwan'
+    );
+  }
   assert.deepEqual(page.errors, []);
   assert.deepEqual(page.missing, []);
   console.log(
-    'Arena expansion passed: thirteen maps, expedition retirement, round twelve, top-right rival HUD, native Aayla guard and Obi-Wan Soresu. Ticks, shots and wave setup are controlled fixtures.'
+    hazards
+      ? 'Hazard map subset passed: three original locations, physical deck gaps, native skiff jump and fatal falls. Travel placement and clocks are controlled fixtures.'
+      : 'Arena expansion passed: all maps, expedition retirement, round twelve, top-right rival HUD, native Aayla guard and Obi-Wan Soresu. Ticks, shots and wave setup are controlled fixtures.'
   );
 } finally {
   page?.close();

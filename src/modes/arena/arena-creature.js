@@ -25,8 +25,9 @@ export function stepArenaCreature(
   enemy,
   player,
   dt,
-  { allowAttack = true, constrain } = {}
+  { allowAttack = true, constrain, supported } = {}
 ) {
+  const previous = { ...state.boss };
   const phase = Math.min(2, Math.floor((1 - enemy.hp / enemy.maxHp) * 3));
   if (phase !== state.phase) setArenaKaijuPhase(state, phase);
   state.phaseHp = enemy.hp;
@@ -51,5 +52,6 @@ export function stepArenaCreature(
   const damage = 180 - health.hp;
   if (state.status === 'lost') state.status = 'playing';
   constrain?.(state.boss);
+  if (supported && !supported(state.boss)) Object.assign(state.boss, previous);
   return damage;
 }

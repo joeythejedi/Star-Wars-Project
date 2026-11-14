@@ -1,3 +1,4 @@
+import { hazardArenaProfiles, hazardFloorAt } from '../modes/arena/hazard-arena-content.js';
 import { registerScenery } from './frontlines-collision.js';
 import { layout } from '../ui/frontlines-layout.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
@@ -27,18 +28,20 @@ export function createTerrain(scene, planet, arrangement = layout) {
         : Math.abs(x - s.x) <= s.w / 2 && Math.abs(z - s.z) <= s.d / 2
     );
   const floorAt = (x, z, margin = 0) =>
-    !elevated
-      ? 0
-      : inside(x, z) &&
-          (!margin ||
-            [
-              [margin, 0],
-              [-margin, 0],
-              [0, margin],
-              [0, -margin],
-            ].every(([dx, dz]) => inside(x + dx, z + dz)))
+    hazardArenaProfiles[planet.id]
+      ? hazardFloorAt({ decks: surfaces }, x, z, margin)
+      : !elevated
         ? 0
-        : null;
+        : inside(x, z) &&
+            (!margin ||
+              [
+                [margin, 0],
+                [-margin, 0],
+                [0, margin],
+                [0, -margin],
+              ].every(([dx, dz]) => inside(x + dx, z + dz)))
+          ? 0
+          : null;
   const group = new THREE.Group();
   scene.add(group);
   const obstacles = [],
@@ -61,6 +64,18 @@ export function createTerrain(scene, planet, arrangement = layout) {
       obstacles,
       addSurface,
       removeSurface,
+      animate() {},
+    };
+  if (hazardArenaProfiles[planet.id])
+    return {
+      floorAt,
+      surfaceAt,
+      elevated,
+      surfaces,
+      obstacles,
+      addSurface,
+      removeSurface,
+      killHeight: planet.id === 'arena-mustafar-river' ? -6 : -13,
       animate() {},
     };
   const deck = wornMaterial(

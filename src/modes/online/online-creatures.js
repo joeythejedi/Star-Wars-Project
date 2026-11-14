@@ -1,3 +1,4 @@
+import { onlineFloorAt } from './online-rules.js';
 import { kaijus } from '../kaiju/kaiju-content.js';
 import { createArenaCreature, stepArenaCreature } from '../arena/arena-creature.js';
 import { kaijuHazardContains } from '../kaiju/kaiju-hazard-contact.js';
@@ -30,6 +31,7 @@ export function stepOnlineCreature(s, e, dt, players, hurt) {
     dt,
     {
       allowAttack: g.allowAttack,
+      supported: (p) => onlineFloorAt(s.solids, p.x, p.z, Math.min(4, beast.bodyRadius)) !== null,
       constrain: (p) => clampArenaPosition(s.config.map, p, beast.bodyRadius),
     }
   );

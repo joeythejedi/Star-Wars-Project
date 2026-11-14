@@ -1,3 +1,4 @@
+import { createHazardArenaLayout } from '../modes/arena/hazard-arena-content.js';
 import { landmarkLayouts } from '../world/landmark-content.js';
 import { frontlineLayout } from '../modes/frontline/frontline-content.js';
 import { huntLayouts } from '../modes/trails/hunt-content.js';
@@ -453,6 +454,8 @@ const theatres = {
   },
 };
 export function createLayout(id, variant = 0, chapter = '') {
+  const custom = createHazardArenaLayout(id);
+  if (custom) return custom;
   const frontline = frontlineLayout(id);
   if (frontline) return frontline;
   if (

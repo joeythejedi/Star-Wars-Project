@@ -3159,13 +3159,11 @@ function boot({
         ) || layout.spawn;
     }
     if ((bossBattle || arenaMode || frontlineRun) && enemy.duelHero) {
-      [arrivalX, arrivalZ] = findDuelSpawn(
-        actor.root.position,
-        layout.heading,
-        terrain.floorAt,
-        blocked,
-        (point) => clearShot(actor.root.position, new THREE.Vector3(point.x, 0, point.z))
-      );
+      [arrivalX, arrivalZ] =
+        layout.duelSpawns?.[1] ||
+        findDuelSpawn(actor.root.position, layout.heading, terrain.floorAt, blocked, (point) =>
+          clearShot(actor.root.position, new THREE.Vector3(point.x, 0, point.z))
+        );
     }
     enemy.root.position.set(arrivalX, 0, arrivalZ);
     if (enemy.duelHero)
@@ -3599,6 +3597,8 @@ function boot({
             const giant = createArenaGiant(scene, beast, hero, p, {
               camera,
               constrain: (point) => clampArenaPosition(currentPlanet.id, point, beast.bodyRadius),
+              supported: (point) =>
+                terrain.floorAt(point.x, point.z, Math.min(4, beast.bodyRadius)) !== null,
               player: () => ({
                 position: actor.root.position,
                 velocity: velocityY,

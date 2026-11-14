@@ -1,4 +1,4 @@
-import { solidAt, moveOnline } from './online-rules.js';
+import { solidAt, moveOnline, onlineFloorAt } from './online-rules.js';
 // Static occupancy is shared across moving targets. Bounded LRU fields avoid rebuilding
 // expensive scenery tests for every soldier and every moving squadmate.
 export function createOnlineNavigation(solids) {
@@ -15,7 +15,9 @@ export function createOnlineNavigation(solids) {
     for (let z = 0; z < size; z++)
       for (let x = 0; x < size; x++) {
         const p = point(x, z);
-        open[z * size + x] = !solidAt(solids, p.x, p.z, radius + 0.15);
+        open[z * size + x] =
+          !solidAt(solids, p.x, p.z, radius + 0.15) &&
+          onlineFloorAt(solids, p.x, p.z, radius + 0.15) !== null;
       }
     occupancy.set(radius, open);
     return open;
@@ -94,8 +96,11 @@ export function createOnlineNavigation(solids) {
       const dx = destination.x - unit.x,
         dz = destination.z - unit.z,
         len = Math.hypot(dx, dz);
-      if (len > 0.15)
+      if (len > 0.15) {
+        const before = { x: unit.x, z: unit.z };
         moveOnline(unit, (dx / len) * speed * dt, (dz / len) * speed * dt, solids, radius);
+        if (onlineFloorAt(solids, unit.x, unit.z, radius) === null) Object.assign(unit, before);
+      }
     },
   };
 }

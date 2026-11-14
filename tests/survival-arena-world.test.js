@@ -1,10 +1,14 @@
+import { hazardFloorAt } from '../src/modes/arena/hazard-arena-content.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../src/world/frontlines-primitives.js';
 import { arenaMaps } from '../src/modes/arena/survival-arena-rules.js';
 import { arenaWorlds, arenaContains } from '../src/modes/arena/arena-content.js';
 import { createSurvivalArenaLayout } from '../src/modes/arena/survival-arena-layouts.js';
-import { buildSurvivalArenaWorld, animateSurvivalArenaWorld } from '../src/modes/arena/survival-arena-world.js';
+import {
+  buildSurvivalArenaWorld,
+  animateSurvivalArenaWorld,
+} from '../src/modes/arena/survival-arena-world.js';
 
 globalThis.location = { search: '' };
 const { planets } = await import('../src/world/frontlines-content.js');
@@ -12,12 +16,13 @@ test('all Arena layouts have connected supported spawn, arrival lanes and flanki
   const signatures = new Set();
   for (const [id] of arenaMaps) {
     const map = createSurvivalArenaLayout(id);
-    assert.equal(map.decks.length, 0);
-    signatures.add(JSON.stringify(map.walls));
+    assert.ok(map.decks.length === 0 || id.startsWith('arena-'));
+    signatures.add(JSON.stringify([map.walls, map.decks]));
     const blocks = map.walls
       .map((w) => ({ ...w }))
       .concat(map.covers.map(([x, z, w, d, h]) => ({ x, z, w, d, h })));
     const blocked = (x, z) =>
+      (map.decks.length && hazardFloorAt(map, x, z, 0.65) === null) ||
       blocks.some((b) => Math.abs(x - b.x) < b.w / 2 + 0.7 && Math.abs(z - b.z) < b.d / 2 + 0.7);
     const open = new Set(),
       q = [[...map.spawn]];
@@ -43,7 +48,8 @@ test('all Arena layouts have connected supported spawn, arrival lanes and flanki
         q.some(([a, b]) => Math.hypot(a - x, b - z) < 1.5),
         id + ' arrival disconnected'
       );
-    for (const b of blocks) assert(Math.hypot(b.x, b.z + 5) > 14, id + ' centre obstructed');
+    if (!map.decks.length)
+      for (const b of blocks) assert(Math.hypot(b.x, b.z + 5) > 14, id + ' centre obstructed');
   }
   assert.equal(signatures.size, arenaMaps.length);
 });

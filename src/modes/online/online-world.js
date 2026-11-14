@@ -65,7 +65,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       arenaWorlds.find((p) => p.id === map) ||
       planets.find((p) => p.id === 'geonosis'),
     layout = arena ? createSurvivalArenaLayout(map) : createLayout(map);
-  const world = createWorld(canvas, { planet, layout, arena }),
+  const world = createWorld(canvas, { planet, layout, arena, duel: config.mode === 'duel' }),
     { renderer, scene, camera } = world;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   renderer.shadowMap.enabled = false;

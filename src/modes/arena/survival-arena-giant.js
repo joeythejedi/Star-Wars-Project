@@ -44,6 +44,7 @@ export function createArenaGiant(scene, beast, hero, point, api) {
       } else {
         const damage = stepArenaCreature(state, enemy, player, dt, {
           allowAttack: this.allowAttack,
+          supported: api.supported,
         });
         if (damage > 0) api.harm(damage, rig.root.position);
         if (api.constrain) api.constrain(state.boss);

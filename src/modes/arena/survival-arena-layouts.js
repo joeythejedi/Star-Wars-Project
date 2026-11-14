@@ -1,3 +1,4 @@
+import { createHazardArenaLayout } from './hazard-arena-content.js';
 import { arenaProfile, arenaContains } from './arena-content.js';
 const layouts = {
   geonosis: [
@@ -82,6 +83,8 @@ Object.assign(layouts, {
   ],
 });
 export function createSurvivalArenaLayout(id) {
+  const custom = createHazardArenaLayout(id);
+  if (custom) return custom;
   const profile = arenaProfile(id),
     sx = profile.rx / 44,
     sz = profile.rz / 44;

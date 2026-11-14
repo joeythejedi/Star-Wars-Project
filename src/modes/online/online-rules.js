@@ -1,3 +1,4 @@
+import { hazardArenaProfiles, hazardFloorAt } from '../arena/hazard-arena-content.js';
 import { createLayout } from '../../world/level-layouts.js';
 import { planets } from '../../world/planet-catalog.js';
 import { getBattleDifficulty } from '../../combat/frontlines-difficulty.js';
@@ -84,6 +85,7 @@ export function onlineSolids(map, mode = 'coop') {
   if (mode !== 'duel') Object.defineProperty(solids, 'arenaId', { value: map });
   Object.defineProperty(solids, 'decks', { value: l.decks });
   Object.defineProperty(solids, 'levelId', { value: map });
+  Object.defineProperty(solids, 'killHeight', { value: map === 'arena-mustafar-river' ? -6 : -13 });
   return solids;
 }
 export function solidAt(solids, x, z, r = 0.65, y = 0) {
@@ -161,7 +163,8 @@ export function fallOnline(p, dt, solids) {
       before >= s.h - 0.05
     )
       floor = Math.max(floor, s.h);
-  if (p.y <= floor) {
+  if (floor === -Infinity && p.y < -0.12 && p.jumps === 0) p.jumps = 1;
+  if (p.y <= floor && before >= floor) {
     p.y = floor;
     p.vy = 0;
     p.jumps = 0;
@@ -239,6 +242,7 @@ export const onlineFirstKaijuWave = (difficulty) =>
 
 export function onlineFloorAt(solids, x, z, margin = 0) {
   const decks = solids.decks || [];
+  if (hazardArenaProfiles[solids.levelId]) return hazardFloorAt({ decks }, x, z, margin);
   if (!decks.length) return 0;
   const inside = (a, b) =>
     decks.some((d) =>

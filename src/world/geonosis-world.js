@@ -1,3 +1,5 @@
+import { hazardArenaProfiles } from '../modes/arena/hazard-arena-content.js';
+import { buildHazardArenaWorld } from '../modes/arena/hazard-arena-world.js';
 import { buildLandmarkWorld } from './landmark-world.js';
 import { partitionStaticRaycast } from './static-raycast.js';
 import { buildFrontlineWorld } from '../modes/frontline/frontline-world.js';
@@ -208,14 +210,16 @@ export function createWorld(canvas, options = {}) {
       0.45
     ),
     dark = material('#393b38');
-  const customIdentity = arenaWorld
-    ? buildSurvivalArenaWorld(scene, currentPlanet)
-    : buildLandmarkWorld(scene, currentPlanet, obstacles, layout) ||
-      buildFrontlineWorld(scene, currentPlanet, obstacles, layout) ||
-      buildHuntWorld(scene, currentPlanet, obstacles, layout) ||
-      buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
-      buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
-      buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout);
+  const customIdentity =
+    buildHazardArenaWorld(scene, currentPlanet) ||
+    (arenaWorld
+      ? buildSurvivalArenaWorld(scene, currentPlanet)
+      : buildLandmarkWorld(scene, currentPlanet, obstacles, layout) ||
+        buildFrontlineWorld(scene, currentPlanet, obstacles, layout) ||
+        buildHuntWorld(scene, currentPlanet, obstacles, layout) ||
+        buildCloneWarsWorld(scene, currentPlanet, obstacles, layout) ||
+        buildVaderFortress(scene, currentPlanet, obstacles, layout) ||
+        buildHuntersWitchesWorld(scene, currentPlanet, obstacles, layout));
   const identity =
     customIdentity ||
     (currentPlanet.id === 'jedi-temple'
@@ -263,6 +267,19 @@ export function createWorld(canvas, options = {}) {
   const addCover = (x, z, w = 4, d = 2, h = 1.7) => {
     const cover = new THREE.Group();
     scene.add(cover);
+    cover.userData.hazardCover = true;
+    if (hazardArenaProfiles[currentPlanet.id]) {
+      const ice = currentPlanet.id === 'arena-ilum-caves';
+      box(
+        cover,
+        material(ice ? '#90bfd2' : '#555c61', { roughness: ice ? 0.35 : 0.7 }),
+        [w, h, d],
+        [x, h / 2, z]
+      );
+      box(cover, material(ice ? '#cbecf2' : '#b1a46c'), [w, 0.1, d], [x, h, z]);
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
     if (currentPlanet.id === 'coruscant-chancellor-office') {
       const upholstery = material('#7f3f46'),
         trim = material('#b89c65');
@@ -759,6 +776,44 @@ export function createWorld(canvas, options = {}) {
     relays.forEach((r) => (r.group.visible = false));
     uplink.visible = false;
     extraction.visible = false;
+  }
+  if (hazardArenaProfiles[currentPlanet.id]) {
+    const keep = new Set([
+      scene.userData.arenaScenery,
+      dust,
+      uplink,
+      extraction,
+      ship,
+      ...relays.map((r) => r.group),
+    ]);
+    const retainedMaterials = new Set(),
+      retainedGeometry = new Set();
+    for (const o of scene.children)
+      if (keep.has(o) || o.isLight || o.userData.hazardCover)
+        o.traverse((p) => {
+          if (p.geometry) retainedGeometry.add(p.geometry);
+          if (p.material)
+            for (const m of Array.isArray(p.material) ? p.material : [p.material])
+              retainedMaterials.add(m);
+        });
+    for (const o of [...scene.children])
+      if (!keep.has(o) && !o.isLight && !o.userData.hazardCover) {
+        scene.remove(o);
+        o.traverse((p) => {
+          if (p.geometry && !retainedGeometry.has(p.geometry)) p.geometry.dispose();
+          if (p.material)
+            for (const m of Array.isArray(p.material) ? p.material : [p.material])
+              if (!retainedMaterials.has(m)) m.dispose();
+        });
+      }
+    obstacles.splice(
+      0,
+      obstacles.length,
+      ...layout.covers.map(([x, z, w, d, h]) => ({ x, z, w: w / 2, d: d / 2, h })),
+      ...layout.walls.map(({ x, z, w, d, h }) => ({ x, z, w: w / 2, d: d / 2, h }))
+    );
+    if (arenaWorld || options.duel || new URLSearchParams(location.search).has('bossBattle'))
+      ship.visible = false;
   }
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);

@@ -1,3 +1,4 @@
+import { hazardArenaProfiles } from './hazard-arena-content.js';
 // Simulator arenas are separate from story planets, even when they share a setting.
 export const arenaProfiles = {
   geonosis: {
@@ -120,6 +121,7 @@ export const arenaProfiles = {
     biome: 'city',
   },
 };
+Object.assign(arenaProfiles, hazardArenaProfiles);
 export const arenaMaps = Object.entries(arenaProfiles).map(([id, p]) => [id, p.name]);
 export const arenaWorlds = Object.entries(arenaProfiles)
   .filter(([, p]) => p.sky)
@@ -142,7 +144,11 @@ export function arenaContains(id, x, z, margin = 0) {
   if (rx <= 0 || rz <= 0) return false;
   const a = Math.abs(x) / rx,
     b = Math.abs(z + 5) / rz;
-  return p.shape === 'octagon' ? a <= 1 && b <= 1 && a + b <= 1.42 : a * a + b * b <= 1;
+  return p.shape === 'rectangle'
+    ? a <= 1 && b <= 1
+    : p.shape === 'octagon'
+      ? a <= 1 && b <= 1 && a + b <= 1.42
+      : a * a + b * b <= 1;
 }
 export function clampArenaPosition(id, point, margin = 0) {
   if (arenaContains(id, point.x, point.z, margin)) return point;
