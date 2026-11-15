@@ -1,3 +1,4 @@
+import { hasContinuousPrimary } from '../../characters/hero-runtime.js';
 import { createBladeDuelPresentation } from '../../combat/blade-duel-presentation.js';
 import { createKaijuAudio } from '../kaiju/kaiju-audio.js';
 import { createKaijuSoundObserver } from '../kaiju/kaiju-sound-events.js';
@@ -375,7 +376,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
         !renderer.shadowMap.enabled
       );
       for (const u of s.players)
-        if (['sidious', 'plagueis'].includes(u.hero)) {
+        if (hasContinuousPrimary(u.hero)) {
           let stream = streams.get(u.id);
           if (!stream) {
             stream = createLightningStream(scene);

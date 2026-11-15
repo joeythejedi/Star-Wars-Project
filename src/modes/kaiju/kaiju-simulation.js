@@ -1,6 +1,6 @@
+import { hasContinuousPrimary, secondJumpPresentation } from '../../characters/hero-runtime.js';
 import { kaijuHazardContains } from './kaiju-hazard-contact.js';
 import { jetpackFlight } from '../../characters/jetpack-flight.js';
-import { jumpFlipAxis } from '../../input/jump-flip.js';
 import { beginKaijuFinale, stepKaijuFinale } from './kaiju-finales.js';
 import { saberRhythm } from '../../combat/saber-rhythms.js';
 import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
@@ -32,12 +32,7 @@ import {
 } from './kaiju-frontier.js';
 import { passiveHealing } from '../../characters/hero-recovery.js';
 import { stepBrood } from './kaiju-minions.js';
-import {
-  hasFloatJump,
-  jumpLimit,
-  jumpSpeed,
-  fallingSpeed,
-} from '../../characters/hero-traversal.js';
+import { jumpLimit, jumpSpeed, fallingSpeed } from '../../characters/hero-traversal.js';
 import { kaijuAbility, isKaijuRangedHero as isBlasterHero } from './kaiju-abilities.js';
 import {
   expansionAnatomy,
@@ -1040,9 +1035,10 @@ export function stepKaiju(s, input, dt) {
     p.z += dz * speed * dt;
     if (input.jump && !p.jumpHeld && p.jumps < jumpLimit(currentHero(s), profile.force)) {
       p.jumps++;
-      if (p.jumps === 2 && !hasFloatJump(currentHero(s))) {
-        p.flipElapsed = 0;
-        p.flipAxis = jumpFlipAxis(dx, dz, p.yaw + Math.PI);
+      if (p.jumps === 2) {
+        const pose = secondJumpPresentation(currentHero(s), { x: dx, z: dz, yaw: p.yaw + Math.PI });
+        p.flipElapsed = pose.elapsed;
+        p.flipAxis = pose.axis;
       }
       p.vy = jumpSpeed(currentHero(s), profile.force, p.jumps);
     }
@@ -1394,7 +1390,7 @@ export function fireKaiju(s, targetId, direction, aimPoint) {
   s.effects.push({
     ...s.player,
     y: s.player.y + 1.3,
-    type: ['sidious', 'plagueis'].includes(currentHero(s))
+    type: hasContinuousPrimary(currentHero(s))
       ? 'channel-contact'
       : melee
         ? 'slash'

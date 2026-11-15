@@ -326,3 +326,8 @@ All 32 Arena locations are selectable in solo and co-op Arena. The five older Ar
 ## Personal duel finishers · 6.52
 
 Every character now has three named personal finisher definitions, with movement tailored to their style. The 39 duel-capable heroes randomly use one of their three on each cinematic duel win. The authority selects the variant once and shares it with both online clients. Heavy fighters brace/pivot, agile fighters vault, and staff/paired fighters use broader exchanges. Existing eligibility, impact damage and battle freezes are preserved. See [all personal routines](docs/character-finishers.md) and [shared hero ownership](docs/project-structure.md).
+
+
+## Shared hero controls · 6.53
+
+Story, Kaiju and online use shared hero-runtime policies for continuous primaries and directional second jumps. Online release matching now rejects old client/server combinations with a reload message. Deploy the same release to Render and reload both laptops. See [runtime ownership](docs/project-structure.md) and [verification/limits](docs/release-6.53.md).

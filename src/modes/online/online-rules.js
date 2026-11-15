@@ -1,3 +1,4 @@
+import { gameVersion } from '../../game/game-version.js';
 import { hazardArenaProfiles, hazardFloorAt } from '../arena/hazard-arena-content.js';
 import { createLayout } from '../../world/level-layouts.js';
 import { battleMaps as planets, isArenaOnlyMap } from '../../world/battle-map-catalog.js';
@@ -11,7 +12,7 @@ import { heroes } from '../../characters/hero-catalog.js';
 import { arenaMaps } from '../arena/survival-arena-rules.js';
 import { createOnlineArenaLayout as createSurvivalArenaLayout } from './online-arena-layouts.js';
 import { jumpLimit, jumpSpeed, fallingSpeed } from '../../characters/hero-traversal.js';
-export const onlineProtocol = 3;
+export const onlineProtocol = `3:${gameVersion}`;
 export const onlineHeroes = Object.keys(heroes);
 export const onlineMaps = arenaMaps;
 export const onlineDuelMaps = planets.map((p) => [p.id, p.name + ' · ' + createLayout(p.id).name]);

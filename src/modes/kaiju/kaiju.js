@@ -1,3 +1,4 @@
+import { primaryChannelActive } from '../../characters/hero-runtime.js';
 import { huntLaunch, huntLairURL, huntTeam, completeHunt } from '../trails/hunt-records.js';
 import { huntById } from '../trails/hunt-content.js';
 import { createOffscreenThreats } from '../../combat/offscreen-threats.js';
@@ -745,14 +746,13 @@ function frame(now) {
     $('kaiju-reticle').hidden = encounter.status !== 'playing' || encounter.transition > 0;
     $('kaiju-reticle').style.left = `${at.x}px`;
     $('kaiju-reticle').style.top = `${at.y}px`;
-    encounter.player.channel =
-      ['sidious', 'plagueis'].includes(currentHero(encounter)) &&
-      mouseDown &&
-      !guard &&
-      encounter.status === 'playing' &&
-      !input.interact &&
-      encounter.transition <= 0 &&
-      activeHealth(encounter).energy >= 2;
+    encounter.player.channel = primaryChannelActive(currentHero(encounter), {
+      fire: mouseDown,
+      guard,
+      working: input.interact,
+      active: encounter.status === 'playing' && encounter.transition <= 0,
+      energy: activeHealth(encounter).energy,
+    });
     encounter.player.lightningTo = { x: aim.point.x, y: aim.point.y, z: aim.point.z };
     if (encounter.status === 'playing' && !input.interact && encounter.transition <= 0) {
       encounter.player.yaw = aim.angle;

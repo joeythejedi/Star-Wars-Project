@@ -63,3 +63,10 @@ Balanced graphics uses soft pooled contact shadows and a capped pixel ratio for 
 Both ground modes offer all 63 heroes through the same catalogue. Co-op Arena uses all 32 solo Arena locations, shared waves, infantry and land-compatible creatures. Duels expose all 106 ground simulator locations, including the five previously omitted Arena-only stadiums; Story’s ordered 101-world bank is unchanged apart from the six appended optional locations. Online flight offers all 18 craft and the shared capital-assault rules. The 21 authored three-stage flight operations remain a solo mode; a flight operation is not a co-op Arena map. Kaiju Clash keeps its bespoke encounter rules.
 
 Publishing this version does not itself verify the running Render deployment; both clients and the room server need the same deployed checkout.
+
+
+## Matching game releases (6.53)
+
+The handshake checks the game release as well as the wire protocol. An old tab or older server is rejected with a version/reload message instead of quietly running mismatched character behavior. After a Render deployment, reload both laptops. A GitHub Pages client and a Render server must be on the same release. Node-served game modules revalidate on navigation; hosting outside Node controls its own HTTP headers.
+
+The shared hero runtime now supplies primary-channel and directional second-jump policies to Story, Kaiju and online. A focused two-client 1v1 review covers Plagueis's modern held lightning and Anakin's backwards double jump. This complements shared stats/abilities tests; future adapter changes still require verification.

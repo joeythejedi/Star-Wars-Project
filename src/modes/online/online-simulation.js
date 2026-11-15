@@ -1,4 +1,9 @@
 import {
+  hasContinuousPrimary,
+  primaryChannelActive,
+  secondJumpPresentation,
+} from '../../characters/hero-runtime.js';
+import {
   createBladeDuel,
   bladeDuelEligible,
   bladeDuelAction,
@@ -30,8 +35,6 @@ import { arenaKaijuHealth } from '../arena/arena-kaiju-rules.js';
 import { jetpackFlight } from '../../characters/jetpack-flight.js';
 import { createOnlineFlight, stepOnlineFlight } from './online-flight-simulation.js';
 import { castOnlineSignature, stepOnlineSignature } from './online-abilities.js';
-import { hasFloatJump } from '../../characters/hero-traversal.js';
-import { jumpFlipAxis } from '../../input/jump-flip.js';
 import { withinSaberGuard } from '../../characters/hero-guard.js';
 import {
   onlineProfile,
@@ -639,13 +642,13 @@ function updatePlayer(s, p, dt) {
     return;
   }
   const melee = profile.saber && !p.blasterMode;
-  p.channel =
-    ['sidious', 'plagueis'].includes(p.hero) &&
-    input.fire &&
-    !input.guard &&
-    !input.revive &&
-    p.energy >= 2 &&
-    p.stun <= 0;
+  p.channel = primaryChannelActive(p.hero, {
+    fire: input.fire,
+    guard: input.guard,
+    working: input.revive,
+    energy: p.energy,
+    stunned: p.stun > 0,
+  });
   p.aiming = !profile.canGuard && !melee && input.guard;
   const wasGuarding = p.guard;
   p.guard = profile.canGuard && !p.blasterMode && input.guard && !input.revive && p.stun <= 0;
@@ -670,9 +673,10 @@ function updatePlayer(s, p, dt) {
           p.reload = 1.65 * build.reload;
         if (key === 'jump' && jumpOnline(p)) {
           p.jumpSerial++;
-          if (p.jumps === 2 && !hasFloatJump(p.hero)) {
-            p.flipElapsed = 0;
-            p.flipAxis = jumpFlipAxis(input.x, input.z, p.yaw);
+          if (p.jumps === 2) {
+            const pose = secondJumpPresentation(p.hero, { x: input.x, z: input.z, yaw: p.yaw });
+            p.flipElapsed = pose.elapsed;
+            p.flipAxis = pose.axis;
           }
         }
         if (key === 'dodge' && p.dodgeCooldown <= 0 && p.energy >= 15) {
@@ -732,7 +736,7 @@ function updatePlayer(s, p, dt) {
         for (const t of hits) {
           hurtOnline(s, t, damage, p, false, false, p, true);
           p.lightningTo = { x: t.x, y: t.y + 1.3, z: t.z };
-          if (!['sidious', 'plagueis'].includes(p.hero))
+          if (!hasContinuousPrimary(p.hero))
             emit(s, 'beam', p, { tx: t.x, ty: t.y + 1.3, tz: t.z, color: profile.color });
         }
       } else if (p.ammo > 0) {

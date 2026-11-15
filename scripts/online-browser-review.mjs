@@ -235,14 +235,19 @@ try {
     await b.click('#join-room');
     await until(() => b.evaluate('onlineReview.room?.players.length===2'));
     await until(() => a.evaluate(`!document.getElementById('lobby-setup').hidden`));
+    const parity = process.env.ONLINE_REVIEW_PART === 'hero-parity';
     const current = process.env.ONLINE_REVIEW_PART === 'current';
-    await a.set('#lobby-hero', current ? 'plagueis' : 'cody');
-    await b.set('#lobby-hero', current ? 'rex' : 'barriss');
+    await a.set('#lobby-hero', current || parity ? 'plagueis' : 'cody');
+    await b.set('#lobby-hero', parity ? 'anakin' : current ? 'rex' : 'barriss');
     await until(() =>
       a.evaluate(
-        `onlineReview.room.players.some(p=>p.hero==='${current ? 'plagueis' : 'cody'}')&&onlineReview.room.players.some(p=>p.hero==='${current ? 'rex' : 'barriss'}')`
+        `onlineReview.room.players.some(p=>p.hero==='${current || parity ? 'plagueis' : 'cody'}')&&onlineReview.room.players.some(p=>p.hero==='${parity ? 'anakin' : current ? 'rex' : 'barriss'}')`
       )
     );
+    if (parity) {
+      await a.set('#online-mode', 'duel');
+      await until(() => room.config.mode === 'duel');
+    }
     if (current) {
       await a.set('#online-map', reviewMap);
       await a.set('#online-difficulty', 'easy');
@@ -255,7 +260,69 @@ try {
     await until(() => a.evaluate(`onlineReview.room?.match?.stage==='combat'`));
     console.log('Two independent browser clients joined and started co-op');
     const sim = room.sim;
-    if (['hazard-duel', 'catalog-duel'].includes(process.env.ONLINE_REVIEW_PART)) {
+    if (parity) {
+      const caster = sim.players[0],
+        jumper = sim.players[1];
+      Object.assign(caster, { x: -12, y: 0, z: 25 });
+      Object.assign(jumper, { x: -12, y: 0, z: 15, hp: 10000, maxHp: 10000 });
+      await a.click('#online-view');
+      await a.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: 683,
+        y: 384,
+        button: 'left',
+        clickCount: 1,
+      });
+      await until(() => caster.channel && jumper.hp < 10000);
+      for (const page of [a, b])
+        await until(() =>
+          page.evaluate(
+            `onlineReview.world.scene.getObjectByName('ContinuousForceLightning')?.visible`
+          )
+        );
+      await delay(500);
+      assert(caster.channel);
+      assert(sim.events.every((e) => e.type !== 'beam'));
+      await a.screenshot('online-duel-plagueis-shared-stream');
+      await a.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: 683,
+        y: 384,
+        button: 'left',
+        clickCount: 1,
+      });
+      await until(() => !caster.channel);
+      for (const page of [a, b])
+        await until(() =>
+          page.evaluate(
+            `!onlineReview.world.scene.getObjectByName('ContinuousForceLightning')?.visible`
+          )
+        );
+      await b.click('#online-view');
+      await b.key('keyDown', 'KeyS', 's', 83);
+      await b.key('keyDown', 'Space', ' ', 32);
+      await delay(150);
+      await b.key('keyUp', 'Space', ' ', 32);
+      await b.key('keyDown', 'Space', ' ', 32);
+      await until(
+        () => jumper.jumps === 2 && jumper.flipElapsed > 0.03 && jumper.flipElapsed < 0.3
+      );
+      room.seats[0].paused = true; // Freeze the observed native jump through the room pause authority.
+      await b.key('keyUp', 'Space', ' ', 32);
+      await b.key('keyUp', 'KeyS', 's', 83);
+      assert(jumper.flipAxis.x > 0.9, 'native backwards travel chooses a backflip');
+      for (const page of [a, b])
+        await until(() =>
+          page.evaluate(
+            `(()=>{const s=onlineReview.room.match,p=s.players.find(p=>p.hero==='anakin'),r=onlineReview.world.scene.getObjectByName('online-unit-'+p.id);return onlineReview.room.paused&&p.flipAxis.x>.9&&r?.children[0].quaternion.x>0})()`
+          )
+        );
+      await b.screenshot('online-duel-anakin-shared-backflip');
+      room.seats[0].paused = false;
+      console.log(
+        '1v1 native Plagueis continuous stream/release and Anakin backflip are visible to both clients; jump inspection clock is controlled.'
+      );
+    } else if (['hazard-duel', 'catalog-duel'].includes(process.env.ONLINE_REVIEW_PART)) {
       const catalog = process.env.ONLINE_REVIEW_PART === 'catalog-duel';
       for (const map of catalog
         ? [
@@ -1033,7 +1100,9 @@ try {
     await b.evaluate('onlineReview.client.leave();true');
   }
   if (
-    !['current', 'flight', 'hazard-duel', 'catalog-duel'].includes(process.env.ONLINE_REVIEW_PART)
+    !['current', 'flight', 'hazard-duel', 'catalog-duel', 'hero-parity'].includes(
+      process.env.ONLINE_REVIEW_PART
+    )
   )
     for (const side of ['light', 'dark']) {
       await a.send('Page.navigate', { url: base + '/hub.html?player=1&side=' + side });
@@ -1140,17 +1209,19 @@ try {
   assert.deepEqual([...a.errors, ...b.errors], []);
   assert.deepEqual([...a.missing, ...b.missing], []);
   console.log(
-    process.env.ONLINE_REVIEW_PART === 'catalog-duel'
-      ? 'Five previously Arena-only stadiums passed in two native duel clients: selection, shared geometry, travel/fire and save isolation. Match setup and target HP are controlled.'
-      : process.env.ONLINE_REVIEW_PART === 'current'
-        ? 'Current co-op subset passed: selected map safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
-        : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
-          ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
-          : process.env.ONLINE_REVIEW_PART === 'flight'
-            ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
-            : process.env.ONLINE_REVIEW_PART === 'ship'
-              ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
-              : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
+    process.env.ONLINE_REVIEW_PART === 'hero-parity'
+      ? 'Hero parity 1v1 subset passed: native held lightning/release, backwards double jump, both-client presentation and save isolation.'
+      : process.env.ONLINE_REVIEW_PART === 'catalog-duel'
+        ? 'Five previously Arena-only stadiums passed in two native duel clients: selection, shared geometry, travel/fire and save isolation. Match setup and target HP are controlled.'
+        : process.env.ONLINE_REVIEW_PART === 'current'
+          ? 'Current co-op subset passed: selected map safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
+          : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
+            ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
+            : process.env.ONLINE_REVIEW_PART === 'flight'
+              ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
+              : process.env.ONLINE_REVIEW_PART === 'ship'
+                ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
+                : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
   );
 } catch (error) {
   console.error(

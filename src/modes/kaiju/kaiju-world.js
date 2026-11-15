@@ -1,3 +1,4 @@
+import { hasContinuousPrimary } from '../../characters/hero-runtime.js';
 import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
 import { createSniperScope } from '../../ui/sniper-scope.js';
 import { createKaijuSky } from './kaiju-sky.js';
@@ -727,7 +728,7 @@ export function createKaijuWorld(canvas, state) {
   function update(dt, speech) {
     const p = state.player;
     lightningStream.update(
-      ['sidious', 'plagueis'].includes(currentHero(state)) &&
+      hasContinuousPrimary(currentHero(state)) &&
         p.channel &&
         state.status === 'playing' &&
         !state.holdingF &&

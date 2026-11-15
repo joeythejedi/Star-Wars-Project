@@ -63,3 +63,12 @@ The remaining additions follow the same boundaries: enemy data in `combat/second
 
 
 Personal finisher content follows the same pattern: `combat/personal-finisher-styles.js` authors three choices per hero, `personal-finisher-sets.js` builds the personal pose data, and the shared duel presenter animates it. The authority sends one `finisherVariant` in duel snapshots, keeping solo and network animation selection consistent. See [all routines](character-finishers.md).
+
+
+## Shared hero runtime and release matching (6.53)
+
+`characters/hero-runtime.js` is a pure blueprint/policy entry point. Each entry references the canonical hero and power definitions and exposes traversal and primary traits. Story/Boss Battle/Arena ground play, Kaiju and online now call its `primaryChannelActive()` and `secondJumpPresentation()` policies. A change to who channels a primary or flips on a second jump belongs there or in the canonical traversal rules, rather than separate hero-name lists in each mode. Existing stream rendering and flip animation primitives remain shared.
+
+This is a foundation for reusable character kits. Ability execution and targeting still have mode adapters; not every combat routine is one universal controller. Modes supply their input, activity/interaction state, targets, collision and network authority. New behavior should extend shared rules with adapters and cross-mode tests, instead of adding another standalone hero implementation.
+
+`game/game-version.js` identifies a release. Online handshake compatibility includes that version, and CI tests compare it with `package.json`. Older client/server releases reject the connection with a reload/update message. Node-served HTML, CSS, JavaScript and JSON revalidate on navigation. A matching release is still required on Render and both laptops; a source push alone does not verify deployment.

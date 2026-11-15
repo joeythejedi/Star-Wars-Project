@@ -58,6 +58,9 @@ export function createGameServer(options = {}) {
         'Content-Length': data.length,
         'X-Content-Type-Options': 'nosniff',
       };
+      // Revalidate application modules on navigation; mixed cached releases can show old controls.
+      if (['.html', '.css', '.js', '.json'].includes(path.extname(file)))
+        headers['Cache-Control'] = 'no-cache';
       // Audio sprites seek to individual lines. Browsers need byte ranges and a known length.
       if (path.extname(file) === '.mp3') {
         headers['Accept-Ranges'] = 'bytes';

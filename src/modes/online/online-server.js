@@ -189,7 +189,10 @@ export function attachOnlineServer(
         }
         if (!ws.room) {
           if (m.protocol !== onlineProtocol) {
-            failure(ws, 'Game version mismatch. Reload both laptops.');
+            failure(
+              ws,
+              'Game version mismatch. Reload both laptops after the game server updates.'
+            );
             return;
           }
           if (!['create', 'join', 'resume'].includes(m.type)) {

@@ -1,3 +1,8 @@
+import {
+  hasContinuousPrimary,
+  primaryChannelActive,
+  secondJumpPresentation,
+} from '../characters/hero-runtime.js';
 import { battleMaps, isArenaOnlyMap } from '../world/battle-map-catalog.js';
 import { animateExpansionWorld } from '../world/expansion-world.js';
 import {
@@ -32,7 +37,7 @@ import {
   arenaWorlds,
 } from '../modes/arena/arena-content.js';
 import { arenaKaijuHealth } from '../modes/arena/arena-kaiju-rules.js';
-import { jumpFlipAxis, poseJumpFlip } from '../input/jump-flip.js';
+import { poseJumpFlip } from '../input/jump-flip.js';
 import { storyTrailContract } from '../story/story-trails.js';
 import { createStoryTrailMission } from '../story/story-trail-mission.js';
 import { wreckingCorridorClear } from '../combat/wrecking-charge.js';
@@ -3142,12 +3147,13 @@ function boot({
     coyote = 0;
     jumpBuffer = 0;
     if (jumps === 2) {
-      actor.flipElapsed = hasFloatJump(hero) ? null : 0;
       const direction = controllerMovement(
         Number(keys.has('KeyD')) - Number(keys.has('KeyA')),
         Number(keys.has('KeyS')) - Number(keys.has('KeyW'))
       );
-      actor.flipAxis = jumpFlipAxis(direction.x, direction.z);
+      const pose = secondJumpPresentation(hero, { x: direction.x, z: direction.z });
+      actor.flipElapsed = pose.elapsed;
+      actor.flipAxis = pose.axis;
       pulse(actor.root.position.clone(), '#91d7ff', 1.5);
     }
     return true;
@@ -4487,7 +4493,7 @@ function boot({
       arc(point);
       pulse(point, tint, 0.4);
     }
-    if (['sidious', 'plagueis'].includes(hero) && !breakShields) {
+    if (hasContinuousPrimary(hero) && !breakShields) {
       actor.lightningTargets = contacts.slice(0, 4);
       return;
     }
@@ -7479,17 +7485,18 @@ function boot({
       squadRescueEntries(squad.members, actor.root.position),
       state === 'playing' || state === 'paused'
     );
-    const channel =
-      ['sidious', 'plagueis'].includes(hero) &&
-      state === 'playing' &&
-      mouseDown &&
-      !aiming &&
-      !keys.has('KeyF') &&
-      energy >= 2 &&
-      !moments.active &&
-      !arrivalScene.active &&
-      !foundry.cinematic &&
-      duelCountdown <= 0;
+    const channel = primaryChannelActive(hero, {
+      fire: mouseDown,
+      guard: aiming,
+      working: keys.has('KeyF'),
+      energy,
+      active:
+        state === 'playing' &&
+        !moments.active &&
+        !arrivalScene.active &&
+        !foundry.cinematic &&
+        duelCountdown <= 0,
+    });
     poseLightningChannel(actor, channel);
     if (channel) {
       const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.55, 0));
