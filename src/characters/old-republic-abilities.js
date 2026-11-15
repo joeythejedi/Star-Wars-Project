@@ -1,3 +1,4 @@
+import { heroAbilitySpecs } from './hero-powers.js';
 import { eraById } from './old-republic-content.js';
 // Earlier-era powers use the coordinator's damage, line-of-sight and resource gates.
 export function createEraAbilities(api) {
@@ -22,7 +23,17 @@ export function createEraAbilities(api) {
     activate(id) {
       if (!eraById[id]) return false;
       const c = eraById[id];
-      if (id === 'malgus') {
+      const spec = heroAbilitySpecs[id];
+      if (['sifodyas', 'marr'].includes(id)) active = { id, time: spec.duration };
+      else if (['jocasta', 'zannah'].includes(id)) {
+        for (const e of targets(spec.range, 0.2)) {
+          e.shield = 0;
+          e.shieldDelay = 5;
+          e.guardBroken = Math.max(e.guardBroken || 0, 3);
+          e.duelGuard = false;
+          hit(e, spec.damage, spec.stun);
+        }
+      } else if (id === 'malgus') {
         active = { id, time: 6 };
         for (const e of targets(10, 0.1)) {
           e.shield = 0;
@@ -75,8 +86,16 @@ export function createEraAbilities(api) {
           api.meditate?.(used);
           for (const e of targets(14)) e.cooldown += used * 0.25;
         }
-        if (active.id === 'bastila' || active.id === 'quigon' || active.id === 'yaddle')
-          api.energy(used * (active.id === 'bastila' ? 9 : active.id === 'yaddle' ? 8 : 7));
+        if (
+          active.id === 'bastila' ||
+          active.id === 'quigon' ||
+          active.id === 'yaddle' ||
+          active.id === 'sifodyas'
+        )
+          api.energy(
+            used *
+              (active.id === 'bastila' ? 9 : ['yaddle', 'sifodyas'].includes(active.id) ? 8 : 7)
+          );
         active.time -= dt;
         if (active.time <= 0) active = null;
       }
@@ -103,19 +122,8 @@ export function createEraAbilities(api) {
     reset() {
       active = salvo = null;
     },
-    outgoingScale: () => (active?.id === 'malgus' ? 1.45 : active?.id === 'bane' ? 1.5 : 1),
-    incomingScale: () =>
-      active?.id === 'bane'
-        ? 0.45
-        : active?.id === 'yaddle'
-          ? 0.4
-          : active?.id === 'malgus'
-            ? 0.3
-            : active?.id === 'bastila'
-              ? 0.7
-              : active?.id === 'quigon'
-                ? 0.55
-                : 1,
+    outgoingScale: () => (active ? heroAbilitySpecs[active.id]?.boost || 1 : 1),
+    incomingScale: () => (active ? (heroAbilitySpecs[active.id]?.mitigation ?? 1) : 1),
     speedScale: () => (active?.id === 'malgus' ? 1.2 : 1),
     presentation: () =>
       active

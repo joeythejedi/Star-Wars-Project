@@ -1,3 +1,4 @@
+import { battleMaps, isArenaOnlyMap } from '../world/battle-map-catalog.js';
 import { animateExpansionWorld } from '../world/expansion-world.js';
 import {
   createBladeDuel,
@@ -357,7 +358,9 @@ $('roster-intro').textContent =
   `${Object.keys(heroes).length} heroes. ${planets.length} worlds. Choose a story era or simulator operation.`;
 const menuPlanets = arenaMode
   ? arenaMaps.map(([id]) => [...planets, ...arenaWorlds].find((p) => p.id === id))
-  : planets;
+  : bossBattle
+    ? battleMaps
+    : planets;
 $('planet-select').innerHTML = menuPlanets
   .map(
     (p) =>
@@ -3917,8 +3920,11 @@ function boot({
         shipBonuses.damage *
         (powerBoost > 0 ? 1.35 : 1);
       if (enemy.duelHero === 'obiwan' && enemy.duelBuff > 0) return;
-      if (enemy.duelBuff > 0 && ['malgus', 'bastila', 'quigon'].includes(enemy.duelHero))
-        amount *= enemy.duelHero === 'malgus' ? 0.3 : enemy.duelHero === 'quigon' ? 0.55 : 0.7;
+      if (
+        enemy.duelBuff > 0 &&
+        ['malgus', 'bastila', 'quigon', 'sifodyas', 'marr'].includes(enemy.duelHero)
+      )
+        amount *= heroAbilitySpecs[enemy.duelHero].mitigation;
       amount = capBossPowerDamage(enemy, amount, options.power);
       combatStats.hits++;
       enemyTactics.hit(enemy);
@@ -4952,7 +4958,7 @@ function boot({
   }
   function blocked(x, z, r = 0.5, height = 0, bodyHeight = 2.4) {
     return (
-      (arenaMode
+      (arenaMode || isArenaOnlyMap(currentPlanet.id)
         ? !arenaContains(currentPlanet.id, x, z, r)
         : Math.abs(x) > 49 || z < -54 || z > 43) ||
       obstacles.some((o) => obstacleActive(o) && overlapsBody(o, x, z, r, height, bodyHeight))
@@ -4962,7 +4968,7 @@ function boot({
     // A moving escort can overlap a stationary player. Permit escape from its footprint.
     const carrierEscape = (x, z) =>
       root === actor.root &&
-      (arenaMode
+      (arenaMode || isArenaOnlyMap(currentPlanet.id)
         ? arenaContains(currentPlanet.id, x, z, 0.45)
         : Math.abs(x) <= 49 && z >= -54 && z <= 43) &&
       leavingEscortOverlap(
@@ -5013,7 +5019,8 @@ function boot({
       desiredCamera
         .copy(cameraTarget)
         .add(new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(0.18));
-    if (arenaMode) clampArenaPosition(currentPlanet.id, desiredCamera, 0.5);
+    if (arenaMode || isArenaOnlyMap(currentPlanet.id))
+      clampArenaPosition(currentPlanet.id, desiredCamera, 0.5);
     const cameraMeshes = [
       ...staticMeshes(),
       ...(frontlineField?.cameraMeshes || []).filter(visible),

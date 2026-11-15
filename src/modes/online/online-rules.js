@@ -1,6 +1,6 @@
 import { hazardArenaProfiles, hazardFloorAt } from '../arena/hazard-arena-content.js';
 import { createLayout } from '../../world/level-layouts.js';
-import { planets } from '../../world/planet-catalog.js';
+import { battleMaps as planets, isArenaOnlyMap } from '../../world/battle-map-catalog.js';
 import { getBattleDifficulty } from '../../combat/frontlines-difficulty.js';
 import { arenaContains } from '../arena/arena-content.js';
 import { isSaberHero } from '../boss-battle/boss-battle-rules.js';
@@ -82,7 +82,8 @@ export const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function onlineSolids(map, mode = 'coop') {
   const l = mode === 'duel' ? createLayout(map) : createSurvivalArenaLayout(map);
   const solids = [...l.walls, ...l.covers.map(([x, z, w, d, h]) => ({ x, z, w, d, h }))];
-  if (mode !== 'duel') Object.defineProperty(solids, 'arenaId', { value: map });
+  if (mode !== 'duel' || isArenaOnlyMap(map))
+    Object.defineProperty(solids, 'arenaId', { value: map });
   Object.defineProperty(solids, 'decks', { value: l.decks });
   Object.defineProperty(solids, 'levelId', { value: map });
   Object.defineProperty(solids, 'killHeight', { value: map === 'arena-mustafar-river' ? -6 : -13 });

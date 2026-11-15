@@ -1,3 +1,8 @@
+import {
+  dressSecondCover,
+  buildSecondWorld,
+  animateSecondWorld,
+} from './second-expansion-world.js';
 import { THREE, material, mesh, box } from './frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from '../characters/frontlines-models.js';
 import { expansionLocationById } from './expansion-locations.js';
@@ -6,6 +11,7 @@ const cylinder = (root, surface, r, h, x, y, z, top = r) =>
 export function dressExpansionCover(root, planet, x, z, w, d, h) {
   const p = expansionLocationById[planet.id];
   if (!p) return false;
+  if (dressSecondCover(root, p, x, z, w, d, h)) return true;
   const main = material(p.ground, { roughness: 0.85 }),
     trim = material(['refinery', 'tram', 'causeway'].includes(p.theme) ? '#526574' : '#c4b99d'),
     dark = material('#283a39');
@@ -101,8 +107,9 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
       }
     }
   }
+  buildSecondWorld(root, p, animations);
   // Architecture is beyond the movement rectangle; only authored cover enters navigation.
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < (p.secondPack ? 0 : 16); i++) {
     const a = (i * Math.PI) / 8,
       x = Math.sin(a) * (p.rx + 20),
       z = -5 + Math.cos(a) * (p.rz + 21);
@@ -317,6 +324,7 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
   return true;
 }
 export function animateExpansionWorld(scene, time) {
+  animateSecondWorld(scene, time);
   for (const a of scene.userData.expansionScenery?.userData.animations || []) {
     if (a.kind === 'banner') a.root.rotation.x = Math.sin(time * 1.8 + a.phase) * 0.09;
     else if (a.kind === 'loader') a.root.rotation.y = Math.sin(time * 0.22) * 0.6;

@@ -213,7 +213,9 @@ try {
       `(()=>{for(let i=0;i<${n};i++){terminalReview.prepare();terminalReview.tick();}return true})()`
     );
   for (const hero of (process.env.ERA_REVIEW_EXPANSION
-    ? ['depa', 'yaddle', 'bane', 'traya']
+    ? process.env.ERA_REVIEW_EXPANSION === '2'
+      ? ['sifodyas', 'jocasta', 'zannah', 'marr']
+      : ['depa', 'yaddle', 'bane', 'traya']
     : ['malgus', 'revan', 'bastila', 'satele', 'hk47', 'quigon']
   ).filter(
     (id) =>
@@ -317,7 +319,9 @@ try {
   }
   if (process.env.ERA_REVIEW_FINALES) {
     for (const hero of process.env.ERA_REVIEW_EXPANSION
-      ? ['depa', 'yaddle', 'bane', 'traya']
+      ? process.env.ERA_REVIEW_EXPANSION === '2'
+        ? ['sifodyas', 'jocasta', 'zannah', 'marr']
+        : ['depa', 'yaddle', 'bane', 'traya']
       : ['malgus', 'revan', 'bastila', 'satele', 'hk47', 'quigon']) {
       await page.load(
         base + '/geonosis.html?practiceChapter=story-' + hero + '-finale&difficulty=master'

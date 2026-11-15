@@ -1,12 +1,12 @@
 # Arena survival
 
-Walk to the Arena station on the ship's forward-left side, press F, then configure the run once. Confirming the form deploys directly. It is also available through Esc → Arena setup. Pick any of the fifty-five heroes, one of thirteen arenas (or random), and Easy, Medium, Hard or Nightmare. Arena uses the regular third-person controls, personal abilities, guard rules and traversal. Esc pauses and opens audio/display settings; P finds nearby safe ground.
+Walk to the Arena station on the ship's forward-left side, press F, then configure the run once. Confirming the form deploys directly. It is also available through Esc → Arena setup. Pick any of the sixty-three heroes, one of thirty-two arenas (or random), and Easy, Medium, Hard or Nightmare. Arena uses the regular third-person controls, personal abilities, guard rules and traversal. Esc pauses and opens audio/display settings; P finds nearby safe ground.
 
 The arenas have dedicated combat layouts and stadium scenery: Geonosis execution grounds, Christophsis crystal streets, Ryloth canyon proving ground, Anaxes foundry yard, Mandalore combat dome, Dantooine windbreak outpost, Geonosian spire court and Felucian fungal clearing. The centre remains open for giants, while low cover and side lanes support infantry combat. Story map IDs/layouts are unchanged.
 
 ## Waves and upgrades
 
-The opening waves introduce ordinary infantry. Rivals enter the wave pool from wave four and land-based Kaiju from wave six. Later rounds combine troops, rival heroes and up to three giants. All fifty-five rival heroes and the infantry variant roster are available; twenty-two land-compatible Kaiju use their existing three-stage attack choreography. Giant stages change at two-thirds and one-third health. Arena giants take direct damage: the apparatus/counter objectives remain in Kaiju Clash. Aquatic/void encounters stay in Kaiju Clash rather than appearing on dry stadium floors.
+The opening waves introduce ordinary infantry. Rivals enter the wave pool from wave four and land-based Kaiju from wave six. Later rounds combine troops, rival heroes and up to three giants. All sixty-three rival heroes and the infantry variant roster are available; twenty-two land-compatible Kaiju use their existing three-stage attack choreography. Giant stages change at two-thirds and one-third health. Arena giants take direct damage: the apparatus/counter objectives remain in Kaiju Clash. Aquatic/void encounters stay in Kaiju Clash rather than appearing on dry stadium floors.
 
 Incoming units have a two-second warning. Wave populations are bounded; enemy health and damage have firm ceilings. Rotating repair screens, hunter packs, crossfire teams and medical escorts add tactical variety. Rival and giant arrivals mix into the infantry wave; each wave avoids duplicate rival or giant picks. New waves begin with a short countdown.
 
@@ -57,3 +57,6 @@ Five additional arenas are available: the Hutt gladiator coliseum inspired by *T
 Enemy target information, rival names and Kaiju health appear at the top right. Combat tactic cutaways do not run in Arena, including when a rival drops below half health. Boss attack phases continue without pausing. Arena setup and post-run configuration use the same ship terminal panel, and ship returns keep the last played hero.
 
 Guarding stops blockable incoming projectiles across a wide forward cone, independently of muzzle height. Green Geonosian sonic rings can be blocked but never reflected. B2 scatter sentries carry the blockable spread shot. Obi-Wan's Soresu grants a brief all-direction perfect defence without holding guard; Kit Fisto now uses a directional, cover-aware Force Push.
+
+
+The second content pack adds six shared locations: Felucian Nysillin terraces, Kamino archive rotunda, Coruscant diplomatic transit hangar, Ossus library cloister, Ambria survey outpost and the Dromund Kaas citadel service court. Solo Arena and online co-op read the same 32-map list. All are available for duels too; the five older Arena-only stadiums now resolve their own geometry there. Giant-compatible clear centres, perimeter cover and background-only residents remain in place.

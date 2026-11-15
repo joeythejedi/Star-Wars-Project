@@ -1,4 +1,8 @@
 const descriptions = {
+  sifodyas: 'Anticipate danger, resist attacks and regain energy for a short time.',
+  jocasta: 'Break the concentration and guard of enemies ahead.',
+  zannah: 'Disorient enemies ahead and expose their defences.',
+  marr: 'Brace behind your armour and strengthen your strikes.',
   depa: 'Read enemy defences ahead and leave them open to a counterattack.',
   yaddle: 'Create a brief sanctuary of calm, resist damage and recover energy.',
   bane: 'Brace behind your armour and deliver heavier strikes for a short time.',

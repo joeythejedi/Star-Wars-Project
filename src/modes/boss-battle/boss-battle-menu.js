@@ -3,7 +3,7 @@ import { drawLayoutPreview } from '../../ui/mode-previews.js';
 import { renderHeroLoadout } from '../../characters/hero-loadout.js';
 import { createLayout } from '../../ui/frontlines-layout.js';
 import { heroes } from '../../characters/hero-catalog.js';
-import { planets } from '../../world/frontlines-content.js';
+import { battleMaps as planets } from '../../world/battle-map-catalog.js';
 import { bossDifficulties, getBossDifficulty } from './boss-battle-difficulty.js';
 import { randomFighterChoices } from './boss-battle-rules.js';
 import {

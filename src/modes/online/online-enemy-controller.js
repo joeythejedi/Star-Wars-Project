@@ -1,3 +1,4 @@
+import { heroAbilitySpecs } from '../../characters/hero-powers.js';
 import { baseEnemyCombat } from '../../combat/base-enemy-rules.js';
 // The same specialist and rival controllers run in both modes. Here their rendering
 // callbacks become bounded snapshot events; no renderer, canvas or DOM is constructed.
@@ -334,8 +335,8 @@ export function stepSharedEnemy(s, e, dt, api) {
   e.guard = !!n.duelGuard;
   e.soresu = e.hero === 'obiwan' ? n.duelBuff || 0 : 0;
   e.signature =
-    n.duelBuff > 0 && ['malgus', 'bastila', 'quigon'].includes(e.hero)
-      ? { mitigation: e.hero === 'malgus' ? 0.3 : e.hero === 'quigon' ? 0.55 : 0.7 }
+    n.duelBuff > 0 && ['malgus', 'bastila', 'quigon', 'sifodyas', 'marr'].includes(e.hero)
+      ? { mitigation: heroAbilitySpecs[e.hero].mitigation }
       : null;
   e.windup = n.castTime || 0;
   e.attack = n.presentationShot || n.firing || 0;

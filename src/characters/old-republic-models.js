@@ -1,3 +1,4 @@
+import { dressSecondHero } from './second-expansion-hero-models.js';
 import { dressExpansionHero } from './expansion-hero-models.js';
 import { eraById } from './old-republic-content.js';
 import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
@@ -26,6 +27,7 @@ export function dressEraHero(kind, head, body, arms, weapon) {
       child.removeFromParent();
       child.traverse((o) => o.geometry?.dispose());
     }
+  if (dressSecondHero(kind, head, body, arms, weapon)) return true;
   if (dressExpansionHero(kind, head, body, arms, weapon)) return true;
   if (kind === 'malgus') {
     oval(head, skin, [0.27, 0.33, 0.26], [0, 0, 0]);

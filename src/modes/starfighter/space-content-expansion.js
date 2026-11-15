@@ -1,3 +1,10 @@
+import {
+  secondCraft,
+  secondOperations,
+  secondCapitalNames,
+  secondBlueprints,
+  secondSolids,
+} from './second-expansion-content.js';
 // Additive catalogues. Original Rishi and all existing saved operation/craft IDs are unchanged.
 export const addedSpaceCraft = {
   n1: {
@@ -325,6 +332,12 @@ export const addedCapitalSolids = {
   ],
 };
 
+Object.assign(addedSpaceCraft, secondCraft);
+addedSpaceOperations.push(...secondOperations);
+Object.assign(addedCapitalNames, secondCapitalNames);
+Object.assign(addedCapitalBlueprints, secondBlueprints);
+Object.assign(addedCapitalSolids, secondSolids);
+
 // Original procedural surfaces; a new sortie must not silently paint every world like Rishi.
 export function addedPlanetSurface(id, terrain, land, coast) {
   if (id === 'scarif-courier')
@@ -362,6 +375,14 @@ export function addedPlanetSurface(id, terrain, land, coast) {
         ? [106, 109, 97]
         : [58, 77, 87];
   if (id === 'ryloth-night') return [91 + terrain * 14, 79 + terrain * 10, 76 + terrain * 8];
+  if (id === 'ossus-relief') return land ? [107 + terrain * 12, 121, 94] : [32, 78, 113];
+  if (id === 'kaas-interdiction') return [51 + terrain * 9, 65 + terrain * 9, 62];
+  if (id === 'felucia-convoy') return land ? [104, 125 + terrain * 10, 78] : [54, 95, 111];
+  if (id === 'ambria-survey') return [144 + terrain * 12, 123 + terrain * 10, 88];
+  if (id === 'kamino-archive') return [29, 73 + terrain * 5, 116];
+  if (id === 'naboo-relief')
+    return land ? [76, 126 + terrain * 10, 79] : coast ? [151, 160, 115] : [30, 87, 125];
+  if (id === 'bracca-salvage') return [101 + terrain * 12, 105 + terrain * 8, 87];
   return null;
 }
 

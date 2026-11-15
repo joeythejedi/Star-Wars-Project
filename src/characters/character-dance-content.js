@@ -1,3 +1,4 @@
+import { secondDances } from './second-expansion-dances.js';
 // Each beat: torso pitch/turn/roll, left arm pitch/spread, right arm pitch/spread,
 // alternating footstep, visual lift, head nod. Radians and metres; collision roots never move.
 const authored = {
@@ -1071,6 +1072,7 @@ Object.assign(authored, {
     ],
   ],
 });
+Object.assign(authored, secondDances);
 export const performanceDurations = { arrival: 3, victory: 3.6 };
 export const characterDances = Object.fromEntries(
   Object.entries(authored).map(([id, pair]) => [

@@ -1,7 +1,7 @@
 {
-  "signature": "b62aa12cb29c0cb5338c4a2d629e656803cb57c12e1e1e533d5d1604b42a6204",
+  "signature": "30fc00c13770509b114f3fb6895567f5cc819e31a7298d787e8357b39b667e99",
   "speaker": "aayla",
-  "duration": 86.18404,
+  "duration": 99.63933,
   "cues": {
     "arrival": [
       {
@@ -231,56 +231,86 @@
         "start": 77.45762,
         "duration": 2.34525,
         "text": "Listen beyond the sound of battle."
+      },
+      {
+        "start": 80.02287,
+        "duration": 2.05504,
+        "text": "I can cover that side passage."
+      },
+      {
+        "start": 82.29792,
+        "duration": 2.48188,
+        "text": "These terraces offer another approach."
+      },
+      {
+        "start": 84.99979,
+        "duration": 1.86933,
+        "text": "The next crossing is clear enough."
+      },
+      {
+        "start": 87.08912,
+        "duration": 1.78346,
+        "text": "I have eyes on the inner court."
+      },
+      {
+        "start": 89.09258,
+        "duration": 1.75079,
+        "text": "The keepers can move through now."
+      },
+      {
+        "start": 91.06337,
+        "duration": 2.20908,
+        "text": "Let us keep the convoy route open."
       }
     ],
     "hurt": [
       {
-        "start": 80.02287,
+        "start": 93.49246,
         "duration": 0.29167,
         "text": "[sharp gasp]"
       },
       {
-        "start": 80.53454,
-        "duration": 0.39396,
+        "start": 94.00413,
+        "duration": 0.39387,
         "text": "[pain grunt]"
       },
       {
-        "start": 81.1485,
-        "duration": 0.3315,
+        "start": 94.618,
+        "duration": 0.31079,
         "text": "[strained exhale]"
       },
       {
-        "start": 81.7,
-        "duration": 0.24988,
+        "start": 95.14879,
+        "duration": 0.24538,
         "text": "[short gasp]"
       },
       {
-        "start": 82.16988,
-        "duration": 0.48758,
+        "start": 95.61417,
+        "duration": 0.48783,
         "text": "[low grunt]"
       },
       {
-        "start": 82.87746,
-        "duration": 0.57779,
+        "start": 96.322,
+        "duration": 0.57783,
         "text": "[pained cry]"
       },
       {
-        "start": 83.67525,
+        "start": 97.11983,
         "duration": 0.3125,
         "text": "[sharp exhale]"
       },
       {
-        "start": 84.20775,
-        "duration": 0.42796,
+        "start": 97.65233,
+        "duration": 0.43217,
         "text": "[strained grunt]"
       },
       {
-        "start": 84.85571,
-        "duration": 0.34667,
+        "start": 98.3045,
+        "duration": 0.35317,
         "text": "[breathy gasp]"
       },
       {
-        "start": 85.42238,
+        "start": 98.87767,
         "duration": 0.54167,
         "text": "[short pain cry]"
       }

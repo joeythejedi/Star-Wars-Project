@@ -15,7 +15,8 @@ import { storyDeployment } from '../story/frontlines-campaign.js';
 export { planets } from './planet-catalog.js';
 import { planets } from './planet-catalog.js';
 export const currentPlanet =
-  (new URLSearchParams(location.search).get('arena') === '1' &&
+  ((new URLSearchParams(location.search).get('arena') === '1' ||
+    new URLSearchParams(location.search).has('bossBattle')) &&
     arenaWorlds.find((p) => p.id === new URLSearchParams(location.search).get('planet'))) ||
   planets.find(
     (p) =>

@@ -1,3 +1,4 @@
+import { secondLocations } from './second-expansion-locations.js';
 // Authored optional theatres. Existing IDs/layouts remain untouched.
 export const expansionLocations = [
   {
@@ -221,6 +222,7 @@ export const expansionLocations = [
       'An original Legends archive within a fractured academy court. Tilted walls and green-lit stone seams frame a solid, traversable floor.',
   },
 ];
+expansionLocations.push(...secondLocations);
 export const expansionLocationById = Object.fromEntries(expansionLocations.map((p) => [p.id, p]));
 export const expansionWorlds = expansionLocations.map((p) => ({
   ...p,

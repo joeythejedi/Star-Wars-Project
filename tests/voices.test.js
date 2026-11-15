@@ -22,14 +22,49 @@ const advance = (d, seconds, options) => {
   for (let i = 0; i < seconds * 20; i++) d.step(0.05, options);
 };
 test('all playable heroes have the full requested event pools, with personal dialogue and alien calls', () => {
-  assert.equal(Object.keys(heroes).length, 59);
+  assert.equal(Object.keys(heroes).length, 63);
   for (const id of Object.keys(heroes)) {
     assert(voiceContent[id], id);
     for (const [event, count] of Object.entries(counts)) {
       const lines = voiceContent[id].lines[event];
-      const extra=['anakin','obiwan','ahsoka','rex','plo','dooku','ventress','maul','vader','padme'].includes(id)?(event==='mission'?4:event==='objective'?2:0):0;
-      assert.equal(lines.length, count+extra, `${id} ${event}`);
-      assert.equal(new Set(lines).size, count+extra, `${id} ${event} repeats`);
+      const extra = [
+        'anakin',
+        'obiwan',
+        'ahsoka',
+        'rex',
+        'plo',
+        'dooku',
+        'ventress',
+        'maul',
+        'vader',
+        'padme',
+      ].includes(id)
+        ? event === 'mission'
+          ? 4
+          : event === 'objective'
+            ? 2
+            : 0
+        : 0;
+      const pack2 =
+        event === 'mission' &&
+        [
+          'mace',
+          'kit',
+          'shaakti',
+          'luminara',
+          'aayla',
+          'kiadi',
+          'cody',
+          'echo',
+          'bokatan',
+          'hondo',
+          'bossk',
+          'bastila',
+        ].includes(id)
+          ? 6
+          : 0;
+      assert.equal(lines.length, count + extra + pack2, `${id} ${event}`);
+      assert.equal(new Set(lines).size, count + extra + pack2, `${id} ${event} repeats`);
       assert(lines.every((s) => s.length > 0 && s.length < 150));
     }
     assert(['speech', 'growl', 'alien', 'insect', 'droid'].includes(voiceContent[id].mode));
@@ -203,7 +238,9 @@ test('gunfire alarms only nearby visible residents and shares a bounded cooldown
 });
 
 test('mission chatter defers through danger, filters calm-only filler and discards queued lines when context changes', async () => {
-  const { missionLineAllowed, missionVoiceContext } = await import('../src/audio/voice-mission-context.js');
+  const { missionLineAllowed, missionVoiceContext } = await import(
+    '../src/audio/voice-mission-context.js'
+  );
   assert.equal(missionVoiceContext({ danger: true, combat: true }), 'danger');
   assert.equal(missionVoiceContext({ escort: true }), 'escort');
   const profile = { lines: { mission: ['We have time to think.', 'The squad comes first.'] } };
@@ -246,7 +283,7 @@ test('the new spoken hero mission reflections are original to each character and
       count++;
     }
   }
-  assert.equal(count, 280);
+  assert.equal(count, 300);
 });
 
 test('injury or objective feedback interrupts a long reflection without letting its stale completion stop the new cue', () => {

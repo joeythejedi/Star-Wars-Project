@@ -1,6 +1,10 @@
 // Canonical personal power mechanics shared by ground, Kaiju presentation and the online host.
 import { recoveryRate, whirlingDefenceMitigation } from './hero-balance.js';
 export const heroAbilitySpecs = {
+  sifodyas: { kind: 'focus', duration: 7, energy: 8, mitigation: 0.5 },
+  jocasta: { kind: 'push', range: 15, damage: 60, stun: 1.8 },
+  zannah: { kind: 'push', range: 16, damage: 50, stun: 2.5 },
+  marr: { kind: 'focus', duration: 5, energy: 0, mitigation: 0.45, boost: 1.4 },
   depa: { kind: 'push', range: 14, damage: 55, stun: 2 },
   yaddle: { kind: 'focus', duration: 6, energy: 8, mitigation: 0.4 },
   bane: { kind: 'dash', duration: 5, mitigation: 0.45, speed: 1, boost: 1.5 },

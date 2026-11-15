@@ -1,0 +1,297 @@
+{
+  "signature": "32025c194d77e83e364dc93b994fc98df2e2437c390a9fbeb53ca03d149eb3eb",
+  "speaker": "zannah",
+  "duration": 121.96513,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.8455,
+        "text": "A stolen lesson will be reclaimed."
+      },
+      {
+        "start": 3.0655,
+        "duration": 2.87233,
+        "text": "Let them mistake silence for weakness."
+      }
+    ],
+    "win": [
+      {
+        "start": 6.15783,
+        "duration": 2.34433,
+        "text": "The lesson is mine again."
+      },
+      {
+        "start": 8.72217,
+        "duration": 2.503,
+        "text": "Their certainty has failed them."
+      }
+    ],
+    "fail": [
+      {
+        "start": 11.44517,
+        "duration": 2.68096,
+        "text": "There is still more to learn from this."
+      },
+      {
+        "start": 14.34613,
+        "duration": 3.058,
+        "text": "I will return when they least expect it."
+      }
+    ],
+    "energy": [
+      {
+        "start": 17.62412,
+        "duration": 2.36367,
+        "text": "My focus must gather."
+      },
+      {
+        "start": 20.20779,
+        "duration": 1.49392,
+        "text": "Not yet."
+      }
+    ],
+    "ship": [
+      {
+        "start": 21.92171,
+        "duration": 2.75625,
+        "text": "The next record may be useful."
+      },
+      {
+        "start": 24.89796,
+        "duration": 2.65642,
+        "text": "Let the noise of battle fade."
+      }
+    ],
+    "objective": [
+      {
+        "start": 27.77437,
+        "duration": 2.10517,
+        "text": "Another barrier removed."
+      },
+      {
+        "start": 30.09954,
+        "duration": 2.17954,
+        "text": "The fragment is secure."
+      }
+    ],
+    "ability": [
+      {
+        "start": 32.49908,
+        "duration": 2.33621,
+        "text": "Look closely at what you fear."
+      },
+      {
+        "start": 35.05529,
+        "duration": 2.13842,
+        "text": "Your thoughts betray you."
+      }
+    ],
+    "mission": [
+      {
+        "start": 37.41371,
+        "duration": 3.22908,
+        "text": "The outpost has forgotten its own purpose."
+      },
+      {
+        "start": 40.86279,
+        "duration": 3.13821,
+        "text": "A lesson stolen is rarely understood."
+      },
+      {
+        "start": 44.221,
+        "duration": 3.75529,
+        "text": "Their confidence is a useful disguise for fear."
+      },
+      {
+        "start": 48.19629,
+        "duration": 3.03242,
+        "text": "I will not rush a promising opening."
+      },
+      {
+        "start": 51.44871,
+        "duration": 3.186,
+        "text": "There are quieter ways to break a defence."
+      },
+      {
+        "start": 54.85471,
+        "duration": 3.05337,
+        "text": "This place has kept its secrets poorly."
+      },
+      {
+        "start": 58.12808,
+        "duration": 2.84408,
+        "text": "The next threshold will tell us more."
+      },
+      {
+        "start": 61.19217,
+        "duration": 3.52287,
+        "text": "A patient mind need not announce its strength."
+      },
+      {
+        "start": 64.93504,
+        "duration": 2.72833,
+        "text": "The transmitter still has a use."
+      },
+      {
+        "start": 67.88338,
+        "duration": 3.50137,
+        "text": "I can feel their attention beginning to drift."
+      },
+      {
+        "start": 71.60475,
+        "duration": 2.76971,
+        "text": "The silence here is instructive."
+      },
+      {
+        "start": 74.59446,
+        "duration": 3.70975,
+        "text": "They have mistaken a warning for an invitation."
+      },
+      {
+        "start": 78.52421,
+        "duration": 3.29271,
+        "text": "Knowledge can wound more deeply than a blade."
+      },
+      {
+        "start": 82.03692,
+        "duration": 3.05092,
+        "text": "Their master has left them unprepared."
+      },
+      {
+        "start": 85.30783,
+        "duration": 3.13508,
+        "text": "The lesson will not remain in their hands."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 88.66292,
+        "duration": 0.30338,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 89.18629,
+        "duration": 0.40471,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 89.811,
+        "duration": 0.324,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 90.355,
+        "duration": 0.24467,
+        "text": "[low groan]"
+      },
+      {
+        "start": 90.81967,
+        "duration": 0.48538,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 91.52504,
+        "duration": 0.56946,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 92.3145,
+        "duration": 0.31596,
+        "text": "[short cry]"
+      },
+      {
+        "start": 92.85046,
+        "duration": 0.42008,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 93.49054,
+        "duration": 0.34304,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 94.05358,
+        "duration": 0.52721,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 94.80079,
+        "duration": 1.59933,
+        "text": "Stand aside."
+      },
+      {
+        "start": 96.62013,
+        "duration": 1.06563,
+        "text": "Enough."
+      },
+      {
+        "start": 97.90575,
+        "duration": 1.13392,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 99.25967,
+        "duration": 1.93783,
+        "text": "An empty challenge."
+      },
+      {
+        "start": 101.4175,
+        "duration": 1.9515,
+        "text": "Their guard has failed."
+      },
+      {
+        "start": 103.589,
+        "duration": 2.14375,
+        "text": "Another false certainty."
+      },
+      {
+        "start": 105.95275,
+        "duration": 2.13254,
+        "text": "The path belongs to me."
+      },
+      {
+        "start": 108.30529,
+        "duration": 2.05546,
+        "text": "Your defiance ends."
+      },
+      {
+        "start": 110.58075,
+        "duration": 1.99079,
+        "text": "An opening taken."
+      },
+      {
+        "start": 112.79154,
+        "duration": 2.00771,
+        "text": "That threat is finished."
+      },
+      {
+        "start": 115.01925,
+        "duration": 2.05433,
+        "text": "They should have withdrawn."
+      },
+      {
+        "start": 117.29358,
+        "duration": 2.38092,
+        "text": "No obstacle remains here."
+      },
+      {
+        "start": 119.8945,
+        "duration": 1.85062,
+        "text": "We advance again."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
+  }
+}

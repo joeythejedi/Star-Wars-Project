@@ -1,7 +1,7 @@
 {
-  "signature": "851e231043c4d769426923bdb2406610b8129beec4f96cdfdaa38dc7309d3184",
+  "signature": "27ed6a1f76bc34786f5b4217074e76bc0004a47f80b41d4e13b090594920a0d7",
   "speaker": "luminara",
-  "duration": 102.02729,
+  "duration": 118.99858,
   "cues": {
     "arrival": [
       {
@@ -231,57 +231,87 @@
         "start": 93.40042,
         "duration": 2.51308,
         "text": "Acceptance need not mean surrender."
+      },
+      {
+        "start": 96.1335,
+        "duration": 2.60758,
+        "text": "A measured advance will serve us best."
+      },
+      {
+        "start": 98.96108,
+        "duration": 2.79679,
+        "text": "The archive has endured this danger well."
+      },
+      {
+        "start": 101.97787,
+        "duration": 2.68087,
+        "text": "Keep your attention on the next approach."
+      },
+      {
+        "start": 104.87875,
+        "duration": 2.50158,
+        "text": "The path is open for those who follow."
+      },
+      {
+        "start": 107.60033,
+        "duration": 2.81338,
+        "text": "Patience reveals the shape of a defence."
+      },
+      {
+        "start": 110.63371,
+        "duration": 2.18579,
+        "text": "We should secure the outer court."
       }
     ],
     "hurt": [
       {
-        "start": 96.1335,
-        "duration": 0.27313,
+        "start": 113.0395,
+        "duration": 0.28483,
         "text": "[sharp gasp]"
       },
       {
-        "start": 96.62663,
-        "duration": 0.35558,
+        "start": 113.54433,
+        "duration": 0.37312,
         "text": "[pain grunt]"
       },
       {
-        "start": 97.20221,
-        "duration": 0.32858,
+        "start": 114.13746,
+        "duration": 0.32929,
         "text": "[strained exhale]"
       },
       {
-        "start": 97.75079,
-        "duration": 0.24746,
+        "start": 114.68675,
+        "duration": 0.24117,
         "text": "[short gasp]"
       },
       {
-        "start": 98.21825,
-        "duration": 0.45212,
+        "start": 115.14792,
+        "duration": 0.44888,
         "text": "[low grunt]"
       },
       {
-        "start": 98.89038,
-        "duration": 0.51979,
+        "start": 115.81679,
+        "duration": 0.54412,
         "text": "[pained cry]"
       },
       {
-        "start": 99.63017,
+        "start": 116.58092,
         "duration": 0.30904,
         "text": "[sharp exhale]"
       },
       {
-        "start": 100.15921,
-        "duration": 0.39825,
+        "start": 117.10996,
+        "duration": 0.39796,
         "text": "[strained grunt]"
       },
       {
-        "start": 100.77746,
-        "duration": 0.32467,
+        "start": 117.72792,
+        "duration": 0.32296,
         "text": "[breathy gasp]"
       },
       {
-        "start": 101.32212,
-        "duration": 0.48517,
+        "start": 118.27088,
+        "duration": 0.50771,
         "text": "[short pain cry]"
       }
     ]

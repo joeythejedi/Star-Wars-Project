@@ -1,3 +1,4 @@
+import { arenaProfiles } from '../modes/arena/arena-content.js';
 import { expansionLayout } from './expansion-locations.js';
 import { createHazardArenaLayout } from '../modes/arena/hazard-arena-content.js';
 import { landmarkLayouts } from '../world/landmark-content.js';
@@ -459,6 +460,7 @@ export function createLayout(id, variant = 0, chapter = '') {
   if (expanded) return archiveRoute(expanded, id, chapter);
   const custom = createHazardArenaLayout(id);
   if (custom) return custom;
+  if (id.startsWith('arena-') && arenaProfiles[id]) return createSurvivalArenaLayout(id);
   const frontline = frontlineLayout(id);
   if (frontline) return frontline;
   if (

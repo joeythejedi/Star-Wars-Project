@@ -57,7 +57,7 @@ async function browser() {
       const timeout = setTimeout(() => {
         pending.delete(id);
         reject(Error('CDP timeout: ' + method));
-      }, 45000);
+      }, 120000);
       pending.set(id, {
         resolve: (v) => {
           clearTimeout(timeout);
@@ -208,6 +208,7 @@ try {
   await page.load(base + '/online.html');
   await page.click('body');
   const reports = await page.evaluate(`(async()=>{
+ const second=${JSON.stringify(process.env.CONTENT_REVIEW_PACK === '2')};
  const {THREE}=await import('./src/world/frontlines-primitives.js');
  const {createActor}=await import('./src/characters/geonosis-actors.js');
  const {buildExpansionFauna}=await import('./src/world/expansion-fauna.js');
@@ -224,29 +225,31 @@ try {
  const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(420,420);renderer.setClearColor('#172d3b');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;
  const makeScene=()=>{const s=new THREE.Scene();s.add(new THREE.HemisphereLight('#d7edff','#675345',2.4));const l=new THREE.DirectionalLight('#ffe0b1',3.4);l.position.set(-3,5,-5);s.add(l);return s;};
  const atlas=(items,cols,build)=>{const canvas=document.createElement('canvas');canvas.width=420*cols;canvas.height=Math.ceil(items.length/cols)*460;const c=canvas.getContext('2d');c.fillStyle='#10202b';c.fillRect(0,0,canvas.width,canvas.height);for(let i=0;i<items.length;i++){const scene=makeScene(),root=build(items[i],scene);scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),size=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());const camera=new THREE.PerspectiveCamera(32,1,.01,5000);const dist=Math.max(size.x,size.y,size.z)*2.15;camera.position.copy(center).add(new THREE.Vector3(-dist*.22,dist*.17,-dist));camera.lookAt(center);renderer.render(scene,camera);c.drawImage(renderer.domElement,(i%cols)*420,Math.floor(i/cols)*460);c.fillStyle='#e8dfca';c.font='18px sans-serif';c.fillText(items[i].name||(items[i].id||items[i]),(i%cols)*420+12,Math.floor(i/cols)*460+445);scene.traverse(o=>{o.geometry?.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose();});}return canvas.toDataURL('image/png');};
- const seen=new Set(),fauna=Object.values(expansionWildlife).flat().filter(p=>{if(seen.has(p.species))return false;seen.add(p.species);return true;});
+ const seen=new Set(),fauna=Object.entries(expansionWildlife).filter(([id])=>!second||id.startsWith('p2-')||['naboo-palace-hangar','bracca-breaker-yard'].includes(id)).map(([,v])=>v).flat().filter(p=>{if(seen.has(p.species))return false;seen.add(p.species);return true;});
  const result={wildlife:atlas(fauna,3,(p,s)=>{const r=buildExpansionFauna(s,p);r.animate({time:1.25,phase:2,moving:true,mood:'fleeing',dt:.1});return r.root;}),
- enemies:atlas(Object.entries(expansionEnemies).map(([id,c])=>({id,name:c.name})),4,(p,s)=>createActor(p.id,s,{authored:false}).root)};
+ enemies:atlas(Object.entries(expansionEnemies).filter(([,c])=>!second||c.secondUnit).map(([id,c])=>({id,name:c.name})),4,(p,s)=>createActor(p.id,s,{authored:false}).root)};
  const pause=document.createElement('div');document.body.append(pause);
  localStorage.setItem('content-review-save-sentinel','keep');
- result.discoveries=atlas(discoveries.filter(d=>d.id.startsWith('exp-discovery-')),4,(d,s)=>{const api={pause,floor:()=>0,blocked:()=>false,assertSession(){},notice(){},sound(){}};const j=createWorldDiscoveries(s,api);j.reset(d.planet,expansionLayout(d.planet)||{spawn:[0,30],nodes:[[-24,-5],[24,-20],[0,-40]]},true);const root=s.getObjectByName('discovery-'+d.id);if(!root)throw Error('Missing discovery '+d.id);j.update(.1,root.position.clone(),true);if(!JSON.parse(localStorage.getItem('outer-rim-field-discoveries-v1')).includes(d.id))throw Error('Uncollected '+d.id);return root;});
+ result.discoveries=atlas(discoveries.filter(d=>d.id.startsWith(second?'pack2-discovery-':'exp-discovery-')),4,(d,s)=>{const api={pause,floor:()=>0,blocked:()=>false,assertSession(){},notice(){},sound(){}};const j=createWorldDiscoveries(s,api);j.reset(d.planet,expansionLayout(d.planet)||{spawn:[0,30],nodes:[[-24,-5],[24,-20],[0,-40]]},true);const root=s.getObjectByName('discovery-'+d.id);if(!root)throw Error('Missing discovery '+d.id);j.update(.1,root.position.clone(),true);if(!JSON.parse(localStorage.getItem('outer-rim-field-discoveries-v1')).includes(d.id))throw Error('Uncollected '+d.id);return root;});
  if(localStorage.getItem('content-review-save-sentinel')!=='keep')throw Error('Storage crossed domains');
- result.finishers=atlas(Object.entries(bladeFinishers).map(([id,c])=>({id,name:c.name})),3,(p,s)=>{const a=createActor(p.id,s,{authored:false}),b=createActor('obiwan',s,{authored:false});b.root.position.z=-2.1;const camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(4,3,2);const v=createBladeDuelPresentation(s,camera);const d={id:1,phase:'finish',phaseTime:3.85,time:5,winner:0,fighters:[{id:'a'},{id:'b'}]};v.update(d,id=>id==='a'?a:b,.04,false);return a.root;});
- result.planets=atlas(addedSpaceOperations,4,(operation,s)=>{const texture=addSpaceBackdrop(s,operation);const p=s.children.find(o=>o.isMesh&&o.material.map===texture);p.position.set(0,0,0);return p;});
+ result.finishers=atlas(Object.entries(bladeFinishers).filter(([id])=>!second||['depa','yaddle','bane','traya','mace','aayla','kit','luminara','shaakti','kiadi','savage','krell'].includes(id)).map(([id,c])=>({id,name:c.name})),3,(p,s)=>{const a=createActor(p.id,s,{authored:false}),b=createActor('obiwan',s,{authored:false});b.root.position.z=-2.1;const camera=new THREE.PerspectiveCamera(50,1,.1,100);camera.position.set(4,3,2);const v=createBladeDuelPresentation(s,camera);const d={id:1,phase:'finish',phaseTime:3.85,time:5,winner:0,fighters:[{id:'a'},{id:'b'}]};v.update(d,id=>id==='a'?a:b,.04,false);b.root.visible=false;return a.root;});
+ result.planets=atlas(addedSpaceOperations.filter(o=>!second||['ossus-relief','kaas-interdiction','felucia-convoy','ambria-survey','kamino-archive','coruscant-diplomatic','naboo-relief','bracca-salvage'].includes(o.id)),4,(operation,s)=>{const texture=addSpaceBackdrop(s,operation);const p=s.children.find(o=>o.isMesh&&o.material.map===texture);p.position.set(0,0,0);return p;});
  const audio=new Audio();audio.volume=.1;const voiced=[];
- for(const id of ['depa','yaddle','bane','traya','anakin','obiwan','ahsoka','rex','plo','dooku','ventress','maul','vader','padme']){const bank=await (await fetch('./assets/voices/'+id+'.json')).json();audio.src='./assets/voices/'+id+'.mp3';await new Promise((resolve,reject)=>{audio.onloadedmetadata=resolve;audio.onerror=reject;audio.load();});audio.currentTime=bank.cues.objective.at(-1).start;await audio.play();await new Promise(r=>setTimeout(r,80));if(audio.paused||audio.error)throw Error('Playback '+id);audio.pause();voiced.push(id);}
- result.voiced=voiced;renderer.dispose();return result;
+ for(const id of (second?['sifodyas','jocasta','zannah','marr','mace','kit','shaakti','luminara','aayla','kiadi','cody','echo','bokatan','hondo','bossk','bastila']:['depa','yaddle','bane','traya','anakin','obiwan','ahsoka','rex','plo','dooku','ventress','maul','vader','padme'])){const bank=await (await fetch('./assets/voices/'+id+'.json')).json();audio.src='./assets/voices/'+id+'.mp3';await new Promise((resolve,reject)=>{audio.onloadedmetadata=resolve;audio.onerror=reject;audio.load();});audio.currentTime=bank.cues.objective.at(-1).start;await audio.play();await new Promise(r=>setTimeout(r,80));if(audio.paused||audio.error)throw Error('Playback '+id);audio.pause();voiced.push(id);}
+ result.voiced=voiced;result.counts={fauna:fauna.length,enemies:Object.values(expansionEnemies).filter(c=>!second||c.secondUnit).length,discoveries:discoveries.filter(d=>d.id.startsWith(second?'pack2-discovery-':'exp-discovery-')).length};renderer.dispose();return result;
  })()`);
   for (const key of ['wildlife', 'enemies', 'discoveries', 'finishers', 'planets'])
     writeFileSync(
       'browser-review/content-' + key + '.png',
       Buffer.from(reports[key].split(',')[1], 'base64')
     );
-  assert.equal(reports.voiced.length, 14);
+  assert.equal(reports.voiced.length, process.env.CONTENT_REVIEW_PACK === '2' ? 16 : 14);
+  if (process.env.CONTENT_REVIEW_PACK === '2')
+    assert.deepEqual(reports.counts, { fauna: 8, enemies: 12, discoveries: 20 });
   assert.deepEqual(page.errors, []);
   assert.deepEqual(page.missing, []);
   console.log(
-    'Native content review passed: ten fauna, sixteen enemy rigs, sixteen collected discoveries, ten finisher poses, fourteen MP3 cue playback banks. Model atlases are controlled presentation fixtures, not a balance playthrough.'
+    `Native content review passed: ${reports.counts.fauna} fauna, ${reports.counts.enemies} enemy rigs, ${reports.counts.discoveries} collected discoveries, finisher/planet atlases and ${reports.voiced.length} MP3 playback banks. Controlled presentation fixture, not a balance playthrough.`
   );
 } finally {
   page.close();

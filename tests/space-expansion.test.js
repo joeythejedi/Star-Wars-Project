@@ -1,7 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../src/world/frontlines-primitives.js';
-import { spaceCraft, spaceOperations, capitalBlueprint, capitalSolids } from '../src/modes/starfighter/space-content.js';
+import {
+  spaceCraft,
+  spaceOperations,
+  capitalBlueprint,
+  capitalSolids,
+} from '../src/modes/starfighter/space-content.js';
 import {
   createSpaceCombat,
   stepSpaceCombat,
@@ -18,7 +23,10 @@ import {
   saveSpaceStage,
   spaceKey,
 } from '../src/modes/starfighter/space-records.js';
-import { buildExpandedFighter, buildExpandedCapital } from '../src/modes/starfighter/space-expanded-art.js';
+import {
+  buildExpandedFighter,
+  buildExpandedCapital,
+} from '../src/modes/starfighter/space-expanded-art.js';
 const config = { hero: 'anakin', hub: 'light', difficulty: 'easy', craft: 'interceptor' },
   step = (s, n, input = {}) => {
     for (let i = 0; i < n; i++) stepSpaceCombat(s, input, 0.05);
@@ -74,9 +82,20 @@ test('all expanded craft have distinct, finite original geometry and bounded cap
     });
     assert(count > 100 && count < 60000);
     assert(bounds.min.y > -3 && bounds.max.y < 3);
-    fingerprints.add(count);
+    // Vertex count alone aliases different silhouettes. Include their actual world-space shape.
+    const shape = [];
+    root.updateMatrixWorld(true);
+    root.traverse((o) => {
+      if (!o.geometry) return;
+      const v = o.geometry.attributes.position;
+      for (let i = 0; i < v.count; i++) {
+        const p = new THREE.Vector3().fromBufferAttribute(v, i).applyMatrix4(o.matrixWorld);
+        shape.push(...p.toArray().map((n) => n.toFixed(3)));
+      }
+    });
+    fingerprints.add(shape.join(','));
   }
-  assert.equal(fingerprints.size, 12);
+  assert.equal(fingerprints.size, 16);
   for (const kind of ['lucrehulk', 'venator', 'providence']) {
     const root = buildExpandedCapital('dark', kind),
       bp = capitalBlueprint(kind);

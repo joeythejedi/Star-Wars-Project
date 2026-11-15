@@ -38,9 +38,12 @@ export function residentVoice(resident) {
     const species = (resident.species || resident.name || '').toLowerCase();
     const specific = 'wildlife-' + species;
     if (voiceContent[specific]) return specific;
-    if (species === 'lava-flea') return 'wildlife-wyyyschokk';
-    if (/bird|glider|mynock|manta|bogwing/.test(species)) return 'wildlife-bird';
-    if (/scurrier|small|porg|loth.cat|gizka|tooka|voorpak/.test(species)) return 'wildlife-small';
+    if (['lava-flea', 'mouse-droid-beetle', 'scrap-crab'].includes(species))
+      return 'wildlife-wyyyschokk';
+    if (/bird|glider|mynock|manta|bogwing|convoree|kamino-skate/.test(species))
+      return 'wildlife-bird';
+    if (/scurrier|small|porg|loth.cat|gizka|tooka|voorpak|neek/.test(species))
+      return 'wildlife-small';
     return 'wildlife-grazer';
   }
   const species = (resident.localSpecies || '').toLowerCase();

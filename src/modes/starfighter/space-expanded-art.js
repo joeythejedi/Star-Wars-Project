@@ -1,3 +1,4 @@
+import { buildSecondFighter, buildSecondCapital } from './second-expansion-art.js';
 import { THREE } from '../../world/frontlines-primitives.js';
 import { consolidateRig } from '../../characters/frontlines-models.js';
 import { spaceCraft, capitalBlueprint } from './space-content.js';
@@ -53,7 +54,8 @@ function kit(side) {
 export function buildExpandedFighter(side, kind) {
   const k = kit(side),
     { root, hull, trim, dark, light, part, box, pod, ball, wing, engine } = k;
-  if (kind === 'n1') {
+  if (buildSecondFighter(k, kind)) {
+  } else if (kind === 'n1') {
     hull.color.set('#c6aa41');
     trim.color.set('#c2c8cc');
     wing(
@@ -286,9 +288,11 @@ export function buildExpandedFighter(side, kind) {
   return root;
 }
 export function buildExpandedCapital(side, kind) {
-  const { root, hull, trim, dark, light, part, box, pod, ball, wing } = kit(side),
+  const k = kit(side),
+    { root, hull, trim, dark, light, part, box, pod, ball, wing } = k,
     bp = capitalBlueprint(kind);
-  if (kind === 'acclamator') {
+  if (buildSecondCapital(k, kind)) {
+  } else if (kind === 'acclamator') {
     wing(
       [
         [-28, 48],

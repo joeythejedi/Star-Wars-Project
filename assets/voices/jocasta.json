@@ -1,0 +1,297 @@
+{
+  "signature": "0120d0200bb4d57e7669680dbea3bef230078f2f19df7f12a0a4ff616139a769",
+  "speaker": "jocasta",
+  "duration": 121.22729,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.69163,
+        "text": "The archive must remain open."
+      },
+      {
+        "start": 2.91162,
+        "duration": 2.53788,
+        "text": "Let us recover what was taken."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.6695,
+        "duration": 2.47133,
+        "text": "The volumes are returned."
+      },
+      {
+        "start": 8.36083,
+        "duration": 2.57963,
+        "text": "Knowledge has found its way home."
+      }
+    ],
+    "fail": [
+      {
+        "start": 11.16046,
+        "duration": 2.66387,
+        "text": "We must preserve what remains."
+      },
+      {
+        "start": 14.04433,
+        "duration": 2.7075,
+        "text": "We will return better prepared."
+      }
+    ],
+    "energy": [
+      {
+        "start": 16.97183,
+        "duration": 2.61262,
+        "text": "A moment to gather my thoughts."
+      },
+      {
+        "start": 19.80446,
+        "duration": 2.42787,
+        "text": "My strength needs time."
+      }
+    ],
+    "ship": [
+      {
+        "start": 22.45233,
+        "duration": 2.52642,
+        "text": "I should update the catalogue."
+      },
+      {
+        "start": 25.19875,
+        "duration": 2.728,
+        "text": "There are records to put in order."
+      }
+    ],
+    "objective": [
+      {
+        "start": 28.14675,
+        "duration": 2.31592,
+        "text": "That record is secure."
+      },
+      {
+        "start": 30.68267,
+        "duration": 2.18625,
+        "text": "The passage is clear."
+      }
+    ],
+    "ability": [
+      {
+        "start": 33.08892,
+        "duration": 2.58892,
+        "text": "Your concentration is broken."
+      },
+      {
+        "start": 35.89783,
+        "duration": 2.93262,
+        "text": "You have left a rather obvious opening."
+      }
+    ],
+    "mission": [
+      {
+        "start": 39.05046,
+        "duration": 3.12792,
+        "text": "A missing page is a reason to search."
+      },
+      {
+        "start": 42.39838,
+        "duration": 2.97158,
+        "text": "This collection deserves better care."
+      },
+      {
+        "start": 45.58996,
+        "duration": 3.49058,
+        "text": "The keepers have worked hard to preserve this court."
+      },
+      {
+        "start": 49.30054,
+        "duration": 3.30863,
+        "text": "There is more here than a thief would understand."
+      },
+      {
+        "start": 52.82917,
+        "duration": 3.09321,
+        "text": "A borrowed book should find its way home."
+      },
+      {
+        "start": 56.14238,
+        "duration": 2.85683,
+        "text": "We must keep the transit route clear."
+      },
+      {
+        "start": 59.21921,
+        "duration": 3.159,
+        "text": "I recognise the marks on those shelves."
+      },
+      {
+        "start": 62.59821,
+        "duration": 3.36933,
+        "text": "Even a damaged record can teach us something."
+      },
+      {
+        "start": 66.18754,
+        "duration": 2.89213,
+        "text": "The next volume may hold our answer."
+      },
+      {
+        "start": 69.29967,
+        "duration": 3.38587,
+        "text": "Careful. That seal is older than this dispute."
+      },
+      {
+        "start": 72.90554,
+        "duration": 2.77017,
+        "text": "We should make a copy when it is safe."
+      },
+      {
+        "start": 75.89571,
+        "duration": 3.16117,
+        "text": "An archive is a promise to the next reader."
+      },
+      {
+        "start": 79.27688,
+        "duration": 3.64133,
+        "text": "These records belong to more than one generation."
+      },
+      {
+        "start": 83.13821,
+        "duration": 2.56033,
+        "text": "The thieves have not gone far."
+      },
+      {
+        "start": 85.91854,
+        "duration": 3.09304,
+        "text": "Let us leave this place in better order."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 89.23158,
+        "duration": 0.29167,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 89.74325,
+        "duration": 0.38708,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 90.35033,
+        "duration": 0.32504,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 90.89538,
+        "duration": 0.25,
+        "text": "[low groan]"
+      },
+      {
+        "start": 91.36538,
+        "duration": 0.47587,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 92.06125,
+        "duration": 0.56354,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 92.84479,
+        "duration": 0.3125,
+        "text": "[short cry]"
+      },
+      {
+        "start": 93.37729,
+        "duration": 0.44325,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 94.04054,
+        "duration": 0.33921,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 94.59975,
+        "duration": 0.52125,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 95.341,
+        "duration": 1.63554,
+        "text": "Stand aside."
+      },
+      {
+        "start": 97.19654,
+        "duration": 1.09367,
+        "text": "Enough."
+      },
+      {
+        "start": 98.51021,
+        "duration": 1.04058,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 99.77079,
+        "duration": 1.93579,
+        "text": "A defence answered."
+      },
+      {
+        "start": 101.92658,
+        "duration": 1.91608,
+        "text": "The threat is over."
+      },
+      {
+        "start": 104.06267,
+        "duration": 1.87925,
+        "text": "A path made clear."
+      },
+      {
+        "start": 106.16192,
+        "duration": 2.16079,
+        "text": "Their opening was plain."
+      },
+      {
+        "start": 108.54271,
+        "duration": 1.77908,
+        "text": "That is settled."
+      },
+      {
+        "start": 110.54179,
+        "duration": 1.74896,
+        "text": "We can proceed."
+      },
+      {
+        "start": 112.51075,
+        "duration": 1.96408,
+        "text": "The next court awaits."
+      },
+      {
+        "start": 114.69483,
+        "duration": 1.94658,
+        "text": "A measured response."
+      },
+      {
+        "start": 116.86142,
+        "duration": 2.28887,
+        "text": "No further danger here."
+      },
+      {
+        "start": 119.37029,
+        "duration": 1.637,
+        "text": "We continue."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
+  }
+}

@@ -4,6 +4,10 @@ export function dressEraBoss(enemy, id) {
   if (
     [
       'boss-cloister-inquisitor',
+      'boss-rotunda-infiltrator',
+      'boss-relic-thief',
+      'boss-outpost-usurper',
+      'boss-citadel-mutineer',
       'boss-tide-usurper',
       'boss-brotherhood-champion',
       'boss-academy-exile',

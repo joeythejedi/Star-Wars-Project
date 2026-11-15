@@ -1,3 +1,4 @@
+import { secondDiscoveries } from './second-expansion-discoveries.js';
 export const discoveryKey = 'outer-rim-field-discoveries-v1';
 export const discoveries = [
   {
@@ -181,6 +182,7 @@ discoveries.push(
     },
   ]
 );
+discoveries.push(...secondDiscoveries);
 export function readDiscoveries(storage) {
   try {
     const data = JSON.parse(storage.getItem(discoveryKey) || '[]');

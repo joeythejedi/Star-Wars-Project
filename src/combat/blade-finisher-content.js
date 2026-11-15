@@ -1,3 +1,4 @@
+import { secondFinishers } from './second-expansion-finishers.js';
 // Cosmetic winner choreography. Contact remains at 3.85s; damage and simulation belong to the duel controller.
 // Pose: torso pitch/yaw/roll, left/right shoulder pitch, left/right spread, step, head pitch.
 export const bladeFinishers = {
@@ -112,6 +113,7 @@ export const bladeFinishers = {
     ],
   },
 };
+Object.assign(bladeFinishers, secondFinishers);
 const smooth = (t) => {
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);

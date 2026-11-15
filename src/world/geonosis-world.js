@@ -1,3 +1,4 @@
+import { isArenaOnlyMap } from './battle-map-catalog.js';
 import { buildExpansionWorld, dressExpansionCover } from './expansion-world.js';
 import { hazardArenaProfiles } from '../modes/arena/hazard-arena-content.js';
 import { buildHazardArenaWorld } from '../modes/arena/hazard-arena-world.js';
@@ -31,7 +32,9 @@ import { createTerrain } from './frontlines-terrain.js';
 export function createWorld(canvas, options = {}) {
   const currentPlanet = options.planet || defaultPlanet,
     layout = options.layout || defaultLayout;
-  const arenaWorld = options.arena ?? new URLSearchParams(location.search).get('arena') === '1';
+  const arenaWorld =
+    (options.arena ?? new URLSearchParams(location.search).get('arena') === '1') ||
+    isArenaOnlyMap(currentPlanet.id);
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: true,
@@ -214,7 +217,7 @@ export function createWorld(canvas, options = {}) {
   const customIdentity =
     buildExpansionWorld(scene, currentPlanet, { arena: arenaWorld }) ||
     buildHazardArenaWorld(scene, currentPlanet) ||
-    (arenaWorld
+    (arenaWorld || currentPlanet.id.startsWith('arena-')
       ? buildSurvivalArenaWorld(scene, currentPlanet)
       : buildLandmarkWorld(scene, currentPlanet, obstacles, layout) ||
         buildFrontlineWorld(scene, currentPlanet, obstacles, layout) ||

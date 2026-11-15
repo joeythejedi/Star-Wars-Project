@@ -255,8 +255,17 @@ try {
     await until(() => a.evaluate(`onlineReview.room?.match?.stage==='combat'`));
     console.log('Two independent browser clients joined and started co-op');
     const sim = room.sim;
-    if (process.env.ONLINE_REVIEW_PART === 'hazard-duel') {
-      for (const map of ['arena-ilum-caves', 'arena-mustafar-river', 'arena-jabba-flotilla']) {
+    if (['hazard-duel', 'catalog-duel'].includes(process.env.ONLINE_REVIEW_PART)) {
+      const catalog = process.env.ONLINE_REVIEW_PART === 'catalog-duel';
+      for (const map of catalog
+        ? [
+            'arena-hutt-coliseum',
+            'arena-bespin-ring',
+            'arena-mustafar-crucible',
+            'arena-kamino-dome',
+            'arena-naboo-court',
+          ]
+        : ['arena-ilum-caves', 'arena-mustafar-river', 'arena-jabba-flotilla']) {
         room.sim.stage = 'ended';
         room.sim.reason = 'Map review setup';
         await until(() => a.evaluate(`onlineReview.room.match.stage==='ended'`));
@@ -320,7 +329,23 @@ try {
           button: 'left',
           clickCount: 1,
         });
-        await a.screenshot('online-hazard-' + map);
+        await a.screenshot((catalog ? 'online-catalog-' : 'online-hazard-') + map);
+        if (catalog) {
+          const { arenaContains } = await import('../src/modes/arena/arena-content.js');
+          Object.assign(duel.players[0], { x: 0, z: 25, y: 0 });
+          await a.key('keyDown', 'KeyD', 'd', 68);
+          await delay(800);
+          await a.key('keyUp', 'KeyD', 'd', 68);
+          assert(arenaContains(map, duel.players[0].x, duel.players[0].z, 0.65));
+          // Set up the next lobby; this subset checks map integration, not fall settlement.
+          duel.stage = 'ended';
+          duel.reason = 'Catalogue review complete';
+          console.log(
+            'Two-client catalogue map, native travel/fire and correct stadium passed:',
+            map
+          );
+          continue;
+        }
         const fall =
           map === 'arena-ilum-caves'
             ? [0, -5]
@@ -1007,7 +1032,9 @@ try {
     await a.evaluate('onlineReview.client.leave();true');
     await b.evaluate('onlineReview.client.leave();true');
   }
-  if (!['current', 'flight', 'hazard-duel'].includes(process.env.ONLINE_REVIEW_PART))
+  if (
+    !['current', 'flight', 'hazard-duel', 'catalog-duel'].includes(process.env.ONLINE_REVIEW_PART)
+  )
     for (const side of ['light', 'dark']) {
       await a.send('Page.navigate', { url: base + '/hub.html?player=1&side=' + side });
       await until(() => a.evaluate('!!globalThis.onlineShipReview?.world'), 90000);
@@ -1113,15 +1140,17 @@ try {
   assert.deepEqual([...a.errors, ...b.errors], []);
   assert.deepEqual([...a.missing, ...b.missing], []);
   console.log(
-    process.env.ONLINE_REVIEW_PART === 'current'
-      ? 'Current co-op subset passed: selected map safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
-      : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
-        ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
-        : process.env.ONLINE_REVIEW_PART === 'flight'
-          ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
-          : process.env.ONLINE_REVIEW_PART === 'ship'
-            ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
-            : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
+    process.env.ONLINE_REVIEW_PART === 'catalog-duel'
+      ? 'Five previously Arena-only stadiums passed in two native duel clients: selection, shared geometry, travel/fire and save isolation. Match setup and target HP are controlled.'
+      : process.env.ONLINE_REVIEW_PART === 'current'
+        ? 'Current co-op subset passed: selected map safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
+        : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
+          ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
+          : process.env.ONLINE_REVIEW_PART === 'flight'
+            ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
+            : process.env.ONLINE_REVIEW_PART === 'ship'
+              ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
+              : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
   );
 } catch (error) {
   console.error(

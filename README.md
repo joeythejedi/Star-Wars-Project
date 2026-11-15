@@ -2,15 +2,15 @@
 
 [Project structure and shared hero code](docs/project-structure.md) · [Contribution and testing guide](CONTRIBUTING.md)
 
-A laptop-first Star Wars action game centred on the Clone Wars, with fifty-nine heroes, 236 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with sixty-three heroes, 252 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
-[Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [100 content additions](docs/content-expansion-100.md) · [Current improvement checklist](docs/60-point-improvement-plan.md) · [Presentation/story upgrade status](docs/presentation-story-tracker.md)
+[Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [First 100 additions](docs/content-expansion-100.md) · [Second 100 additions](docs/content-expansion-200.md) · [Current improvement checklist](docs/60-point-improvement-plan.md) · [Presentation/story upgrade status](docs/presentation-story-tracker.md)
 
 ## Online · Two players
 
 Walk to the **Online · Two players** station on the right side of either ship, or open [online play](online.html). Create a private room and send the invite link to your friend. Both players choose Ready; the room creator starts.
 
-**Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. **Starfighter 1v1** pits two current selectable craft against each other’s capital ships, with ten-second fighter respawns. Online uses all 59 current heroes and 26 Arena maps, sharing character art, traversal, guard rules and signature definitions.
+**Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. **Starfighter 1v1** pits two current selectable craft against each other’s capital ships, with ten-second fighter respawns. Online uses all 63 current heroes and 32 Arena maps, sharing character art, traversal, guard rules and signature definitions.
 
 Both laptops use the same Render server: <https://star-wars-project-g1qf.onrender.com/>. The existing free Node service handles room codes and authoritative combat over secure WebSockets; no router setup, database or paid API is needed. GitHub Pages alone cannot run the server. Free Render services can sleep, restart and exhaust free allowances; temporary matches end on a server restart. Read [online controls, hosting and limits](docs/online.md).
 
@@ -20,7 +20,7 @@ Walk to the three-flag station on either ship. Pick any hero, one of six dedicat
 
 ## Starfighter Operations
 
-Walk to the **Starfighter Operations** terminal on the aft-left of either ship, near the transfer shuttle, or follow the ship directory. Choose from eight craft, including Delta-7, Eta-2, Y-wing, Vulture, Hyena and Belbullab-22. Five three-stage operations cover Rishi, Geonosis, Kamino, Ryloth and Coruscant: dogfights, escape-pod recovery, relay strikes, convoy interception, station defence, shuttle escorts and capital-ship assaults. Fight mixed interceptors, bombers and aces, plus Munificent, Lucrehulk, Venator and Providence capital ships. Carriers launch reinforcements until their launch systems are disabled; heavy ion guns warn before firing.
+Walk to the **Starfighter Operations** terminal on the aft-left of either ship, near the transfer shuttle, or follow the ship directory. Choose from eighteen craft, including V-wing, HMP gunship, D-5 Mantis and Fury. Twenty-one three-stage operations cover existing and new theatres: dogfights, escape-pod recovery, relay strikes, convoy interception, station defence, shuttle escorts and capital-ship assaults. Fight mixed interceptors, bombers and aces, plus twelve capital classes, including Hammerhead, Thranta, Terminus and Valor. Carriers launch reinforcements until their launch systems are disabled; heavy ion guns warn before firing.
 
 Mouse or WASD steers; Space brakes and Shift boosts. Left click fires twin cannons, F cycles targets, R launches a locked torpedo, **E uses the chosen ship’s power**, and **T always releases countermeasures**. The original two craft keep their familiar E countermeasures. New powers include cannon overdrive, an ion pulse, a proton barrage, buzz droids, proximity charges and interrupted field repair. Standard controller prompts and pause settings are supported. Secured stages survive defeat, reload and ship visits; old Rishi saves and records remain valid. See [space operations](docs/space.md).
 
@@ -38,13 +38,13 @@ Find **Character field assignments** at the ship’s Story briefing, or select t
 
 ## Arena survival
 
-Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of eight dedicated stadiums, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of up to six capped run upgrades between rounds. Optional encounter rules and a six-wave expedition ending with Gorog are also available. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
+Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of thirty-two dedicated locations, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of up to six capped run upgrades between rounds. Optional encounter rules offer additional wave variety. Survival has no fixed wave ending. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
 
 Audio, graphics and combat-effects controls are now inside the pause menu. Talzin channels weak green lightning with right click and floats after her second jump; Plo Koon uses yellow Force Judgment, and Echo calls the Bad Batch for five seconds.
 
 ## Character preparations and victory dances
 
-All fifty-nine characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all 118 routines](docs/character-performances.md).
+All sixty-three characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all 126 routines](docs/character-performances.md).
 
 ## Boss Battle aboard both ships
 
@@ -196,7 +196,7 @@ Kamino, Cato Neimoidia, Teth and Mygeeto have raised walkways and fatal open edg
 
 ## Playable map layouts
 
-All fifty-two named theatres have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
+Named theatres have their own playable footprint, objective sites and encounter positions in `frontlines-layout.js`. Ground maps use canyon forks, root lanes, city blocks, switchbacks, garden courts, refinery alleys and loading corridors. Kamino uses round pads and deck spokes; Cato Neimoidia uses a suspended zigzag; Mygeeto has twin bridge crossings; Teth follows the monastery perimeter. Named objective sites and an M-key tactical map help navigation. Junctions stay open for characters without Force jumps.
 
 Story layouts use stable seeds. Freeplay launches supply a seed which varies cover placement, lane widths, ground objective placement and mirrored orientation. The same URL and Retry keep the same arrangement; launching again from the mission library makes a fresh variation. These are authored maps with seeded variations, rather than unrestricted procedural worlds.
 
@@ -314,3 +314,10 @@ Spoken heroes now use event-specific delivery pacing, with faster combat exertio
 Wrecker joins the earlier Clone Force 99 archives with a dedicated Bracca breaker yard. His demolition throw lifts a heavy charge, follows an aimed arc and scatters foes on impact. In his opening mission, hold F to plant charges or throw one at a marked barrier; three trapped engineers escape through the cleared gates. Completed breaches reconstruct from checkpoints. His later chapters disable automated gate locks, defend evacuation and face the breaker foreman.
 
 Earlier-era archives add Malgus, Revan, Bastila Shan, Satele Shan, HK-47 and Qui-Gon Jinn, each with a dedicated location and four-part story. Malgus’s first mission is a deliberately overpowered three-hall Jedi Temple assault. Old Republic Legends and pre–Phantom Menace records are labelled independently from the Clone Wars. Existing saved route indices are retained.
+
+
+## Second content expansion · 6.51
+
+[100 more additions](docs/content-expansion-200.md) expand the existing game: Sifo-Dyas, Jocasta Nu, Darth Zannah and Darth Marr each bring an original four-chapter archive, personal power, portrait, paired dances and complete synthetic voice bank. Six locations range from Felucia’s Nysillin terraces to an Ossus library and a Dromund Kaas service court. Eight articulated wildlife types, twelve enemy variants, twenty discoveries, twelve hero voice extensions, twelve duel finishers and ten animated background scenes enrich existing systems. Four flyable craft, eight operations and four capital classes expand flight.
+
+All 32 Arena locations are selectable in solo and co-op Arena. The five older Arena-only stadiums now also appear in Boss Battle and online duels, using their stadium geometry rather than the default map. Bespoke Kaiju Clash encounters and flight theatres keep their appropriate separate maps. See [verification and limitations](docs/release-6.51.md) and [how shared hero code works](docs/project-structure.md).

@@ -19,7 +19,7 @@ There is no friendly fire. Hold F within reach of a downed teammate for three un
 
 ## Current online roster
 
-All 55 heroes, 13 Arena stadiums, 82 Boss Battle locations and eight starfighters are selectable. Shared specialist/rival AI controllers run without a renderer on the server; the browser uses the same character and monster art. The network simulation owns hit checks and multiplayer targeting at 20 Hz; its mode adapters are still distinct from the single-player encounter coordinator.
+All 63 heroes, 32 Arena locations, 106 Boss Battle locations and eighteen starfighters are selectable. Shared specialist/rival AI controllers run without a renderer on the server; the browser uses the same character and monster art. The network simulation owns hit checks and multiplayer targeting at 20 Hz; its mode adapters are still distinct from the single-player encounter coordinator.
 
 **Starfighter · capital assault:** mouse steers; W boosts, S brakes for precise entry, A/D strafe, click fires cannons, R launches a locked torpedo and E uses the craft's personal ability.
 
@@ -56,3 +56,10 @@ For local development use `npm ci`, `PORT=3100 npm start`, then two browser tabs
 The game selects its server automatically; no editable server field is shown. Create or join a room first. Hero selection and host mode/map/difficulty controls appear only when both players are connected, then both players choose Ready. Invite links carry routing information automatically when needed. Obi-Wan uses timed Soresu rather than Force Push. All thirteen coliseums reuse the solo layout factory; online maps no longer have a separate cover layout. See [the source guide](project-structure.md) for shared hero and flight ownership.
 
 Balanced graphics uses soft pooled contact shadows and a capped pixel ratio for online laptop play. High restores detailed dynamic shadows; Performance lowers resolution further. Network/server lag and rendering cost are separate. Sidious and Plagueis share the current branching lightning art and casting pose across ground, Kaiju and online; primary lightning reads canonical damage/range and forward-cone contacts.
+
+
+## Current shared content (6.51)
+
+Both ground modes offer all 63 heroes through the same catalogue. Co-op Arena uses all 32 solo Arena locations, shared waves, infantry and land-compatible creatures. Duels expose all 106 ground simulator locations, including the five previously omitted Arena-only stadiums; Story’s ordered 101-world bank is unchanged apart from the six appended optional locations. Online flight offers all 18 craft and the shared capital-assault rules. The 21 authored three-stage flight operations remain a solo mode; a flight operation is not a co-op Arena map. Kaiju Clash keeps its bespoke encounter rules.
+
+Publishing this version does not itself verify the running Render deployment; both clients and the room server need the same deployed checkout.

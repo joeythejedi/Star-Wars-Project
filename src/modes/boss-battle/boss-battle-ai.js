@@ -1,3 +1,4 @@
+import { heroAbilitySpecs } from '../../characters/hero-powers.js';
 import { rivalTactic, rivalManoeuvre } from '../../combat/rival-tactics.js';
 import { canSaberGuard } from '../../characters/hero-guard.js';
 import { saberRhythm } from '../../combat/saber-rhythms.js';
@@ -11,6 +12,10 @@ import { heroes } from '../../characters/hero-catalog.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  sifodyas: ['focus', 8, 7],
+  jocasta: ['push', 15, 3],
+  zannah: ['push', 16, 3],
+  marr: ['focus', 8, 5],
   depa: ['push', 14, 3],
   yaddle: ['focus', 8, 6],
   bane: ['focus', 8, 5],
@@ -131,8 +136,10 @@ export function stepDuel(enemy, dt, api) {
       );
   const damageScale =
     enemy.duelBuff > 0 &&
-    ['kiadi', 'wolffe', 'tarfful', 'bossk', 'malgus', 'bane'].includes(enemy.duelHero)
-      ? 1.35
+    ['kiadi', 'wolffe', 'tarfful', 'bossk', 'malgus', 'bane', 'marr'].includes(enemy.duelHero)
+      ? enemy.duelHero === 'marr'
+        ? heroAbilitySpecs.marr.boost
+        : 1.35
       : 1;
   const baseHarm = api.harm,
     baseFire = api.fire;
@@ -524,7 +531,11 @@ export function stepDuel(enemy, dt, api) {
         'decoy',
       ].includes(kind)
     ) {
-      enemy.duelBuff = kind === 'reserve' ? 8 : 6;
+      enemy.duelBuff = ['sifodyas', 'marr'].includes(enemy.duelHero)
+        ? heroAbilitySpecs[enemy.duelHero].duration
+        : kind === 'reserve'
+          ? 8
+          : 6;
       if (kind === 'ward' || kind === 'reserve') enemy.shield = kind === 'reserve' ? 65 : 45;
       if (kind === 'focus') enemy.signatureClock = Math.min(enemy.signatureClock, 5);
       if (kind === 'decoy') {
@@ -561,7 +572,9 @@ export function stepDuel(enemy, dt, api) {
       if (enemy.duelHero === 'malgus') enemy.duelBuff = 6;
       if (
         nearby(
-          ['malgus', 'revan', 'satele', 'depa', 'traya'].includes(enemy.duelHero)
+          ['malgus', 'revan', 'satele', 'depa', 'traya', 'jocasta', 'zannah'].includes(
+            enemy.duelHero
+          )
             ? enemy.castRadius
             : kind === 'push'
               ? 13

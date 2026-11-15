@@ -1,7 +1,7 @@
 {
-  "signature": "3bb4bea8e676a6f8f1240779c819b54d112e19e61046af8ef59e4f7b93ace5c3",
+  "signature": "686ec4121b0218409dfd948d19a7335b251e5a10494d9641c61d621bfa7e787c",
   "speaker": "bastila",
-  "duration": 101.21746,
+  "duration": 118.03867,
   "cues": {
     "arrival": [
       {
@@ -231,57 +231,87 @@
         "start": 92.4515,
         "duration": 2.70333,
         "text": "Our choices matter after the battle too."
+      },
+      {
+        "start": 95.37483,
+        "duration": 2.39792,
+        "text": "The keepers need a steady defence."
+      },
+      {
+        "start": 97.99275,
+        "duration": 2.78737,
+        "text": "I can sense the next attack taking shape."
+      },
+      {
+        "start": 101.00012,
+        "duration": 3.10246,
+        "text": "We must not let their uncertainty become ours."
+      },
+      {
+        "start": 104.32258,
+        "duration": 2.39162,
+        "text": "The archive route is clear for now."
+      },
+      {
+        "start": 106.93421,
+        "duration": 2.39883,
+        "text": "Stay focused on the far approach."
+      },
+      {
+        "start": 109.55304,
+        "duration": 2.41833,
+        "text": "There is strength in a shared purpose."
       }
     ],
     "hurt": [
       {
-        "start": 95.37483,
-        "duration": 0.25846,
+        "start": 112.19137,
+        "duration": 0.26825,
         "text": "[sharp grunt]"
       },
       {
-        "start": 95.85329,
-        "duration": 0.35929,
+        "start": 112.67963,
+        "duration": 0.36304,
         "text": "[strained grunt]"
       },
       {
-        "start": 96.43258,
-        "duration": 0.32208,
+        "start": 113.26267,
+        "duration": 0.32217,
         "text": "[brief gasp]"
       },
       {
-        "start": 96.97467,
-        "duration": 0.23888,
+        "start": 113.80483,
+        "duration": 0.23421,
         "text": "[low groan]"
       },
       {
-        "start": 97.43354,
-        "duration": 0.43379,
+        "start": 114.25904,
+        "duration": 0.44617,
         "text": "[clenched grunt]"
       },
       {
-        "start": 98.08733,
-        "duration": 0.52263,
+        "start": 114.92521,
+        "duration": 0.49712,
         "text": "[pained exhale]"
       },
       {
-        "start": 98.82996,
-        "duration": 0.30221,
+        "start": 115.64233,
+        "duration": 0.303,
         "text": "[short cry]"
       },
       {
-        "start": 99.35217,
-        "duration": 0.39937,
+        "start": 116.16533,
+        "duration": 0.39287,
         "text": "[forceful breath]"
       },
       {
-        "start": 99.97154,
-        "duration": 0.31742,
+        "start": 116.77821,
+        "duration": 0.31962,
         "text": "[winded grunt]"
       },
       {
-        "start": 100.50896,
-        "duration": 0.4885,
+        "start": 117.31783,
+        "duration": 0.50083,
         "text": "[stifled groan]"
       }
     ]

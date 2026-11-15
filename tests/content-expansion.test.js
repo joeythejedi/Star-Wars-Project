@@ -27,16 +27,16 @@ import { createEraAbilities } from '../src/characters/old-republic-abilities.js'
 import { buildExpandedCapital } from '../src/modes/starfighter/space-expanded-art.js';
 import { enemyVoice, residentVoice } from '../src/audio/voice-scene.js';
 
-test('the 100 additions have stable unique identities and every new location has a reachable story chapter', () => {
-  assert.equal(expansionLocations.length, 10);
+test('both content packs have stable unique identities and every new location has a reachable story chapter', () => {
+  assert.equal(expansionLocations.length, 16);
   assert.equal(expansionFaunaSpecies.length, 10);
-  assert.equal(Object.keys(expansionEnemies).length, 16);
-  assert.equal(addedSpaceOperations.length, 8);
-  assert.equal(Object.keys(addedSpaceCraft).length, 6);
-  assert.equal(Object.keys(addedCapitalBlueprints).length, 4);
+  assert.equal(Object.keys(expansionEnemies).length, 28);
+  assert.equal(addedSpaceOperations.length, 16);
+  assert.equal(Object.keys(addedSpaceCraft).length, 10);
+  assert.equal(Object.keys(addedCapitalBlueprints).length, 8);
   assert.equal(discoveries.filter((d) => d.id.startsWith('exp-discovery-')).length, 16);
-  assert.equal(Object.keys(bladeFinishers).length, 10);
-  assert.equal(expansionCharacters.length, 4);
+  assert.equal(Object.keys(bladeFinishers).length, 22);
+  assert.equal(expansionCharacters.length, 8);
   for (const p of expansionLocations) {
     const l = expansionLayout(p.id),
       clear = (x, z) =>
@@ -50,7 +50,7 @@ test('the 100 additions have stable unique identities and every new location has
     assert(discoveries.some((d) => d.planet === p.id));
   }
 });
-test('all ten articulated fauna have finite distinct silhouettes, visible motion and reset without scene growth', () => {
+test('all eighteen articulated fauna have finite distinct silhouettes, visible motion and reset without scene growth', () => {
   const fingerprints = new Set();
   for (const profile of Object.values(expansionWildlife).flat()) {
     const scene = new THREE.Scene(),
@@ -82,7 +82,7 @@ test('all ten articulated fauna have finite distinct silhouettes, visible motion
         .join(',')
     );
   }
-  assert.equal(fingerprints.size, 10);
+  assert.equal(fingerprints.size, 18);
   assert.equal(residentVoice({ animal: true, species: 'bogwing' }), 'wildlife-bird');
   for (const species of ['tooka', 'gizka', 'voorpak'])
     assert.equal(residentVoice({ animal: true, species }), 'wildlife-small');
@@ -188,7 +188,7 @@ test('capital silhouettes have finite bounded geometry, matching turret mounts a
   }
 });
 
-test('all sixteen enemy attacks wait for their warning, respect cover and deliver their actual burst/spread without extra late shots', async () => {
+test('all twenty-eight enemy attacks wait for their warning, respect cover and deliver their actual burst/spread without extra late shots', async () => {
   const { eraEnemyAttack, stepEraEnemy, interruptEraEnemy } = await import(
     '../src/characters/era-enemies.js'
   );

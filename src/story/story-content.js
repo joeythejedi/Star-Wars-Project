@@ -1,3 +1,4 @@
+import { expansionLocationById } from '../world/expansion-locations.js';
 import { cloneWarsArcs } from '../characters/clone-wars-roster.js';
 import { tarffulArc } from '../characters/tarfful-content.js';
 import { vaderArc } from '../characters/vader-content.js';
@@ -131,7 +132,7 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     storyMain: true,
     act: ['I', 'II', 'III'][i],
     title: arc.titles[i],
-    location: planet.replaceAll('-', ' ').toUpperCase(),
+    location: expansionLocationById[planet]?.name || planet.replaceAll('-', ' ').toUpperCase(),
     era:
       arc.era ||
       (hero === 'durge'
@@ -202,7 +203,8 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
     finale: true,
     act: 'FINALE',
     title: arc.boss[2],
-    location: arc.boss[0].replaceAll('-', ' ').toUpperCase(),
+    location:
+      expansionLocationById[arc.boss[0]]?.name || arc.boss[0].replaceAll('-', ' ').toUpperCase(),
     era:
       arc.era ||
       (hero === 'durge'

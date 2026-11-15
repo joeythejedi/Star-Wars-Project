@@ -1,7 +1,7 @@
 {
-  "signature": "eb2b6b441248b0fe48aebab08c8fbc7c1ea04892a0ee703a07cb58540068f5ac",
+  "signature": "a59f6f34f3c60c8aff8db4d62576d61dbbdb7b00dfde22577322a642dedf8144",
   "speaker": "hondo",
-  "duration": 100.54671,
+  "duration": 119.68296,
   "cues": {
     "arrival": [
       {
@@ -231,57 +231,87 @@
         "start": 93.16092,
         "duration": 1.33671,
         "text": "Keep your distance."
+      },
+      {
+        "start": 94.71762,
+        "duration": 3.42775,
+        "text": "A remarkable number of guards for such modest cargo."
+      },
+      {
+        "start": 98.36538,
+        "duration": 2.78867,
+        "text": "I believe this route is becoming profitable."
+      },
+      {
+        "start": 101.37404,
+        "duration": 3.363,
+        "text": "Those records must be terribly important to someone."
+      },
+      {
+        "start": 104.95704,
+        "duration": 2.79421,
+        "text": "A clear landing pad is a beautiful thing."
+      },
+      {
+        "start": 107.97125,
+        "duration": 2.83663,
+        "text": "I suggest we leave before their friends arrive."
+      },
+      {
+        "start": 111.02787,
+        "duration": 2.608,
+        "text": "Another obstacle removed from our business."
       }
     ],
     "hurt": [
       {
-        "start": 94.71762,
-        "duration": 0.27092,
+        "start": 113.85587,
+        "duration": 0.26829,
         "text": "[sharp gasp]"
       },
       {
-        "start": 95.20854,
-        "duration": 0.35904,
+        "start": 114.34417,
+        "duration": 0.35992,
         "text": "[pain grunt]"
       },
       {
-        "start": 95.78758,
-        "duration": 0.29671,
+        "start": 114.92408,
+        "duration": 0.29246,
         "text": "[strained exhale]"
       },
       {
-        "start": 96.30429,
+        "start": 115.43654,
         "duration": 0.23304,
         "text": "[short gasp]"
       },
       {
-        "start": 96.75733,
-        "duration": 0.45025,
+        "start": 115.88958,
+        "duration": 0.44254,
         "text": "[low grunt]"
       },
       {
-        "start": 97.42758,
-        "duration": 0.51183,
+        "start": 116.55213,
+        "duration": 0.51867,
         "text": "[pained cry]"
       },
       {
-        "start": 98.15942,
+        "start": 117.29079,
         "duration": 0.29129,
         "text": "[sharp exhale]"
       },
       {
-        "start": 98.67071,
-        "duration": 0.40208,
+        "start": 117.80208,
+        "duration": 0.3975,
         "text": "[strained grunt]"
       },
       {
-        "start": 99.29279,
-        "duration": 0.32279,
+        "start": 118.41958,
+        "duration": 0.32842,
         "text": "[breathy gasp]"
       },
       {
-        "start": 99.83558,
-        "duration": 0.49112,
+        "start": 118.968,
+        "duration": 0.49496,
         "text": "[short pain cry]"
       }
     ]

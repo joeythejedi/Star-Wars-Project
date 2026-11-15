@@ -1,0 +1,297 @@
+{
+  "signature": "ca9d880026829cc78ae9dcdd4a352294f2c68aa8168adee6f451d9e8ca3d0b7e",
+  "speaker": "sifodyas",
+  "duration": 105.57425,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.29121,
+        "text": "I have seen danger on this path."
+      },
+      {
+        "start": 2.51121,
+        "duration": 2.65596,
+        "text": "Let us act before the warning is lost."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.38717,
+        "duration": 1.88067,
+        "text": "The warning reached them."
+      },
+      {
+        "start": 7.48783,
+        "duration": 2.49517,
+        "text": "There is still time to choose wisely."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.203,
+        "duration": 2.53075,
+        "text": "We must return by another path."
+      },
+      {
+        "start": 12.95375,
+        "duration": 2.11058,
+        "text": "The future is not settled."
+      }
+    ],
+    "energy": [
+      {
+        "start": 15.28433,
+        "duration": 2.24983,
+        "text": "My focus must return."
+      },
+      {
+        "start": 17.75417,
+        "duration": 1.62354,
+        "text": "Give me a moment."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.59771,
+        "duration": 2.33921,
+        "text": "I should preserve this record."
+      },
+      {
+        "start": 22.15692,
+        "duration": 2.353,
+        "text": "There is much we must consider."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.72992,
+        "duration": 1.80375,
+        "text": "The records are safe."
+      },
+      {
+        "start": 26.75367,
+        "duration": 1.84888,
+        "text": "The next path is open."
+      }
+    ],
+    "ability": [
+      {
+        "start": 28.82254,
+        "duration": 1.96375,
+        "text": "I have seen your next move."
+      },
+      {
+        "start": 31.00629,
+        "duration": 1.93046,
+        "text": "Steady. Let the moment pass."
+      }
+    ],
+    "mission": [
+      {
+        "start": 33.15675,
+        "duration": 2.77667,
+        "text": "A warning is an invitation to act."
+      },
+      {
+        "start": 36.15342,
+        "duration": 2.49342,
+        "text": "These gardens hide a troubled route."
+      },
+      {
+        "start": 38.86683,
+        "duration": 2.75813,
+        "text": "The records may reveal what others missed."
+      },
+      {
+        "start": 41.84496,
+        "duration": 2.54404,
+        "text": "I sense a choice drawing nearer."
+      },
+      {
+        "start": 44.609,
+        "duration": 2.70129,
+        "text": "We should not mistake fear for certainty."
+      },
+      {
+        "start": 47.53029,
+        "duration": 2.74321,
+        "text": "A careful step can change what follows."
+      },
+      {
+        "start": 50.4935,
+        "duration": 2.66438,
+        "text": "There is movement beyond the archive."
+      },
+      {
+        "start": 53.37788,
+        "duration": 2.5845,
+        "text": "The keepers deserve a safe passage."
+      },
+      {
+        "start": 56.18238,
+        "duration": 2.77883,
+        "text": "I have seen enough to know we must continue."
+      },
+      {
+        "start": 59.18121,
+        "duration": 2.56596,
+        "text": "This door need not become a trap."
+      },
+      {
+        "start": 61.96717,
+        "duration": 2.534,
+        "text": "The future has more than one voice."
+      },
+      {
+        "start": 64.72117,
+        "duration": 2.463,
+        "text": "We should listen before we decide."
+      },
+      {
+        "start": 67.40417,
+        "duration": 2.83562,
+        "text": "Our next step matters to those behind us."
+      },
+      {
+        "start": 70.45979,
+        "duration": 2.87792,
+        "text": "The message must reach its destination."
+      },
+      {
+        "start": 73.55771,
+        "duration": 2.14742,
+        "text": "There is still a way through this."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 75.92512,
+        "duration": 0.2915,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 76.43663,
+        "duration": 0.38783,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 77.04446,
+        "duration": 0.32633,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 77.59079,
+        "duration": 0.25,
+        "text": "[low groan]"
+      },
+      {
+        "start": 78.06079,
+        "duration": 0.48213,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 78.76292,
+        "duration": 0.56396,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 79.54688,
+        "duration": 0.3125,
+        "text": "[short cry]"
+      },
+      {
+        "start": 80.07937,
+        "duration": 0.43454,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 80.73392,
+        "duration": 0.35129,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 81.30521,
+        "duration": 0.53846,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 82.06367,
+        "duration": 1.43396,
+        "text": "Stand aside."
+      },
+      {
+        "start": 83.71762,
+        "duration": 1.01258,
+        "text": "Enough."
+      },
+      {
+        "start": 84.95021,
+        "duration": 0.96917,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 86.13938,
+        "duration": 1.77588,
+        "text": "A defence answered."
+      },
+      {
+        "start": 88.13525,
+        "duration": 1.76033,
+        "text": "The threat is over."
+      },
+      {
+        "start": 90.11558,
+        "duration": 1.70679,
+        "text": "A path made clear."
+      },
+      {
+        "start": 92.04238,
+        "duration": 1.96204,
+        "text": "Their opening was plain."
+      },
+      {
+        "start": 94.22442,
+        "duration": 1.54283,
+        "text": "That is settled."
+      },
+      {
+        "start": 95.98725,
+        "duration": 1.49675,
+        "text": "We can proceed."
+      },
+      {
+        "start": 97.704,
+        "duration": 1.67821,
+        "text": "The next court awaits."
+      },
+      {
+        "start": 99.60221,
+        "duration": 1.75308,
+        "text": "A measured response."
+      },
+      {
+        "start": 101.57529,
+        "duration": 2.11021,
+        "text": "No further danger here."
+      },
+      {
+        "start": 103.9055,
+        "duration": 1.44875,
+        "text": "We continue."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "warm",
+    "version": 3
+  }
+}

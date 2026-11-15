@@ -3,6 +3,10 @@ export { storyBosses } from './enemy-catalog.js';
 import { storyBosses } from './enemy-catalog.js';
 
 const archiveCommanders = {
+  'boss-rotunda-infiltrator': ['boss-dooku', 'Rotunda infiltrator', 880, 4.5, 2.8, '#91becb'],
+  'boss-relic-thief': ['boss-obiwan', 'The false curator', 850, 4.3, 2.8, '#b8ac82'],
+  'boss-outpost-usurper': ['boss-sidious', 'Outpost usurper', 880, 4, 13, '#bd829e'],
+  'boss-citadel-mutineer': ['boss-maul', 'Citadel mutineer commander', 1020, 4.2, 2.8, '#b28d92'],
   'boss-cloister-inquisitor': ['boss-dooku', 'The false healer', 850, 4.6, 2.8, '#ca9caa'],
   'boss-tide-usurper': ['boss-obiwan', 'Sanctuary usurper', 820, 4.2, 2.8, '#91bdc9'],
   'boss-brotherhood-champion': ['boss-maul', 'Brotherhood champion', 980, 4.3, 2.8, '#b46c63'],
@@ -53,6 +57,13 @@ for (const [id, hero] of [
   ['boss-tide-usurper', 'quigon'],
   ['boss-brotherhood-champion', 'bane'],
   ['boss-academy-exile', 'traya'],
+])
+  Object.assign(storyBosses[id], { hero });
+for (const [id, hero] of [
+  ['boss-rotunda-infiltrator', 'sifodyas'],
+  ['boss-relic-thief', 'jocasta'],
+  ['boss-outpost-usurper', 'zannah'],
+  ['boss-citadel-mutineer', 'marr'],
 ])
   Object.assign(storyBosses[id], { hero });
 Object.assign(storyBosses['boss-ven-zallow'], { hero: 'quigon' });

@@ -1,3 +1,4 @@
+import { secondCharacters } from './second-expansion-characters.js';
 import { expansionLocationById, expansionLayout } from '../world/expansion-locations.js';
 const authored = [
   {
@@ -149,7 +150,7 @@ const authored = [
     foes: ['sith-ritual-adept', 'archive-sentinel', 'brotherhood-warblade'],
   },
 ];
-export const expansionCharacters = authored.map((c) => {
+export const expansionCharacters = [...authored, ...secondCharacters].map((c) => {
   const p = expansionLocationById[c.world],
     l = expansionLayout(c.world);
   return {

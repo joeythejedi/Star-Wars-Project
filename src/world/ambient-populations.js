@@ -1,5 +1,14 @@
 // Ambient residents only: story heroes, clone detachments, enemies and escorts keep their roles.
 const residents = {
+  'p2-felucia-terraces': [['Cultivation keeper', 'felucian']],
+  'p2-kamino-rotunda': [['Archive keeper', 'kaminoan']],
+  'p2-coruscant-transit': [
+    ['Diplomatic porter', 'human'],
+    ['Transit mechanic', 'rodian'],
+  ],
+  'p2-ossus-library': [['Archive service droid', 'droid']],
+  'p2-ambria-outpost': [['Survey service droid', 'droid']],
+  'p2-kaas-citadel': [['Citadel service droid', 'droid']],
   'exp-dagobah-bog': [['Survey service droid', 'droid']],
   'exp-scarif-causeway': [
     ['Dockworker', 'human'],

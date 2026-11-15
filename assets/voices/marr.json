@@ -1,0 +1,297 @@
+{
+  "signature": "e5769a5bf9b29ba21aafd62c3ac0a55965b3ff399063d4f5512f994dd04a7a44",
+  "speaker": "marr",
+  "duration": 127.29742,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.93425,
+        "text": "The command court will be secured."
+      },
+      {
+        "start": 3.15425,
+        "duration": 2.58067,
+        "text": "I will restore order here."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.95492,
+        "duration": 2.07854,
+        "text": "The breach is sealed."
+      },
+      {
+        "start": 8.25346,
+        "duration": 2.68412,
+        "text": "Command has been restored."
+      }
+    ],
+    "fail": [
+      {
+        "start": 11.15758,
+        "duration": 2.68838,
+        "text": "We will regroup and return."
+      },
+      {
+        "start": 14.06596,
+        "duration": 2.64471,
+        "text": "This setback will be answered."
+      }
+    ],
+    "energy": [
+      {
+        "start": 16.93067,
+        "duration": 2.47438,
+        "text": "My strength must gather."
+      },
+      {
+        "start": 19.62504,
+        "duration": 2.95233,
+        "text": "A moment. Then we continue."
+      }
+    ],
+    "ship": [
+      {
+        "start": 22.79737,
+        "duration": 2.75658,
+        "text": "Prepare the command record."
+      },
+      {
+        "start": 25.77396,
+        "duration": 3.59112,
+        "text": "The next deployment requires discipline."
+      }
+    ],
+    "objective": [
+      {
+        "start": 29.58508,
+        "duration": 2.52679,
+        "text": "The position is secure."
+      },
+      {
+        "start": 32.33187,
+        "duration": 2.284,
+        "text": "The seal is recovered."
+      }
+    ],
+    "ability": [
+      {
+        "start": 34.83588,
+        "duration": 2.57179,
+        "text": "My resolve will not break."
+      },
+      {
+        "start": 37.62767,
+        "duration": 2.14758,
+        "text": "Stand against iron."
+      }
+    ],
+    "mission": [
+      {
+        "start": 39.99525,
+        "duration": 4.16892,
+        "text": "A command is worth only the resolve behind it."
+      },
+      {
+        "start": 44.38417,
+        "duration": 3.54021,
+        "text": "The mutineers have chosen poor ground."
+      },
+      {
+        "start": 48.14437,
+        "duration": 2.61187,
+        "text": "Keep the service route open."
+      },
+      {
+        "start": 50.97625,
+        "duration": 3.70467,
+        "text": "The citadel has endured greater threats."
+      },
+      {
+        "start": 54.90092,
+        "duration": 4.00346,
+        "text": "Their stolen seal grants them no authority."
+      },
+      {
+        "start": 59.12438,
+        "duration": 3.45246,
+        "text": "A disciplined defence will expose them."
+      },
+      {
+        "start": 62.79683,
+        "duration": 2.99392,
+        "text": "I will not permit this breach to spread."
+      },
+      {
+        "start": 66.01075,
+        "duration": 2.95154,
+        "text": "The next court must be secured."
+      },
+      {
+        "start": 69.18229,
+        "duration": 3.19104,
+        "text": "There is purpose beyond this skirmish."
+      },
+      {
+        "start": 72.59333,
+        "duration": 3.41767,
+        "text": "Their defiance has become predictable."
+      },
+      {
+        "start": 76.231,
+        "duration": 3.24654,
+        "text": "The service crews will have a safe route."
+      },
+      {
+        "start": 79.69754,
+        "duration": 3.62683,
+        "text": "An empire cannot stand on empty boasts."
+      },
+      {
+        "start": 83.54438,
+        "duration": 3.65354,
+        "text": "The records will reveal their next position."
+      },
+      {
+        "start": 87.41792,
+        "duration": 2.55567,
+        "text": "We advance with discipline."
+      },
+      {
+        "start": 90.19358,
+        "duration": 3.06954,
+        "text": "Their commander will answer for this."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 93.48313,
+        "duration": 0.30438,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 94.0075,
+        "duration": 0.41171,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 94.63921,
+        "duration": 0.34783,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 95.20704,
+        "duration": 0.26088,
+        "text": "[low groan]"
+      },
+      {
+        "start": 95.68792,
+        "duration": 0.5075,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 96.41542,
+        "duration": 0.59675,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 97.23217,
+        "duration": 0.32612,
+        "text": "[short cry]"
+      },
+      {
+        "start": 97.77829,
+        "duration": 0.46321,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 98.4615,
+        "duration": 0.37075,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 99.05225,
+        "duration": 0.56283,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 99.83508,
+        "duration": 1.64154,
+        "text": "Stand aside."
+      },
+      {
+        "start": 101.69662,
+        "duration": 1.06363,
+        "text": "Enough."
+      },
+      {
+        "start": 102.98025,
+        "duration": 1.01817,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 104.21842,
+        "duration": 1.80592,
+        "text": "An empty challenge."
+      },
+      {
+        "start": 106.24433,
+        "duration": 2.13792,
+        "text": "Their guard has failed."
+      },
+      {
+        "start": 108.60225,
+        "duration": 2.08667,
+        "text": "Another false certainty."
+      },
+      {
+        "start": 110.90892,
+        "duration": 2.27592,
+        "text": "The path belongs to me."
+      },
+      {
+        "start": 113.40483,
+        "duration": 2.12517,
+        "text": "Your defiance ends."
+      },
+      {
+        "start": 115.75,
+        "duration": 1.86667,
+        "text": "An opening taken."
+      },
+      {
+        "start": 117.83667,
+        "duration": 2.07737,
+        "text": "That threat is finished."
+      },
+      {
+        "start": 120.13404,
+        "duration": 2.08937,
+        "text": "They should have withdrawn."
+      },
+      {
+        "start": 122.44342,
+        "duration": 2.59025,
+        "text": "No obstacle remains here."
+      },
+      {
+        "start": 125.25367,
+        "duration": 1.82375,
+        "text": "We advance again."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
+  }
+}

@@ -777,3 +777,12 @@ Browser review interception suppresses every ordinary/cinematic render call duri
 The numbered content ledger is `docs/content-expansion-100.md`. `test:content-browser` renders actual models/props/finisher poses and checks native MP3 cue playback in isolated presentation fixtures. This supplements the real mode/input gates; it does not establish unaided balance or actor-quality voice performances.
 
 New capital target approaches are checked with the actual inclusive segment/box routine, not just point-inside comparisons: a target exactly on a hull face can still be unshootable. Engine targets sit clear of their physical housings. Expansion worlds have procedural planet surfaces appropriate to their setting, including dark Sullust lava seams, Mon Cala water and Coruscant city lights.
+
+
+## Second additive pack and simulator map coverage (6.51)
+
+The second pack extends the same catalogues through `second-expansion-*` modules in their owning folders. It adds six locations, eight species, twelve enemies, four complete hero archives, eight operations/four craft/four capitals, twenty discoveries, twelve six-line voice extensions, twelve finishers and ten background mechanisms. Components of a complete hero are not counted as extra ledger items. Existing fleet chapters, old maps, powers and saves retain their stable IDs.
+
+`world/battle-map-catalog.js` forms a pure union of ordered Story worlds and Arena-only worlds. Both Boss Battle’s form and `onlineDuelMaps` consume it. The five regular Arena-only stadiums resolve their actual Arena layout/rendering and containment in solo and server duels; they no longer silently fall back to Geonosis. Solo/co-op Arena retain their separate shared 32-map catalogue. The fix does not append simulator-only maps to the ordered campaign bank or inject ground maps into flight/Kaiju encounters.
+
+New authored scenery uses the existing simulation clock and stays paused during menus/cinematic duels. The new heads replace inherited hair rather than layering over it. The same actor factory, feet and pose/restoration helpers serve their live models and generated portraits. See the second numbered ledger and release notes for executed verification and limits.

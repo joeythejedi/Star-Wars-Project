@@ -198,18 +198,29 @@ try {
   })()`;
   for (const operation of process.env.SPACE_REVIEW_PART === 'abilities'
     ? []
-    : process.env.SPACE_REVIEW_EXPANSION
+    : process.env.SPACE_REVIEW_EXPANSION === '2'
       ? [
-          'scarif-courier',
-          'moncala-relief',
-          'corellia-breakout',
-          'sullust-gauntlet',
-          'kuat-staging',
-          'balmorra-salvage',
-          'ryloth-night',
-          'coruscant-evacuation',
+          'ossus-relief',
+          'kaas-interdiction',
+          'felucia-convoy',
+          'ambria-survey',
+          'kamino-archive',
+          'coruscant-diplomatic',
+          'naboo-relief',
+          'bracca-salvage',
         ]
-      : ['geonosis', 'kamino', 'ryloth', 'coruscant']) {
+      : process.env.SPACE_REVIEW_EXPANSION
+        ? [
+            'scarif-courier',
+            'moncala-relief',
+            'corellia-breakout',
+            'sullust-gauntlet',
+            'kuat-staging',
+            'balmorra-salvage',
+            'ryloth-night',
+            'coruscant-evacuation',
+          ]
+        : ['geonosis', 'kamino', 'ryloth', 'coruscant']) {
     await navigate('/hub.html?panel=space');
     await waitFor(() => evaluate('!!document.getElementById("space-launch")'), 90000);
     await evaluate(
@@ -236,9 +247,11 @@ try {
     );
   }
   // Exercise all new personal E paths through production input and presentation.
-  for (const craft of process.env.SPACE_REVIEW_EXPANSION
-    ? ['n1', 'arc170', 'trifighter', 'z95', 'v19', 'tieadvanced']
-    : ['delta7', 'eta2', 'ywing', 'vulture', 'hyena', 'belbullab']) {
+  for (const craft of process.env.SPACE_REVIEW_EXPANSION === '2'
+    ? ['vwing', 'hmp', 'mantis', 'fury']
+    : process.env.SPACE_REVIEW_EXPANSION
+      ? ['n1', 'arc170', 'trifighter', 'z95', 'v19', 'tieadvanced']
+      : ['delta7', 'eta2', 'ywing', 'vulture', 'hyena', 'belbullab']) {
     await navigate('/hub.html?panel=space');
     await waitFor(() => evaluate('!!document.getElementById("space-launch")'), 90000);
     await evaluate(
@@ -249,7 +262,7 @@ try {
     if (await evaluate(`!document.getElementById('space-panel').hidden`))
       await click('#deploy-space');
     await evaluate(
-      `const s=flightReview.sim,p=s.player,e=s.enemies[0];s.enemies.forEach(e=>e.cooldown=999);Object.assign(e,{x:0,y:8,z:95,hp:300,maxHp:300,stun:1});s.selected=e.id;if(['ywing','arc170'].includes(s.config.craft)){s.lock=e.id;s.lockTime=1.1;}if(['belbullab','tieadvanced'].includes(s.config.craft))p.hp-=40;true`
+      `const s=flightReview.sim,p=s.player,e=s.enemies[0];s.enemies.forEach(e=>e.cooldown=999);Object.assign(e,{x:0,y:8,z:95,hp:300,maxHp:300,stun:1});s.selected=e.id;if(['ywing','arc170'].includes(s.config.craft)){s.lock=e.id;s.lockTime=1.1;}if(['belbullab','tieadvanced','mantis'].includes(s.config.craft))p.hp-=40;true`
     );
     await evaluate(
       `dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}));for(let i=0;i<4;i++)flightReview.tick();dispatchEvent(new KeyboardEvent('keyup',{code:'KeyE',bubbles:true}));true`

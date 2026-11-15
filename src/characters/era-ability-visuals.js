@@ -111,6 +111,21 @@ export function createEraAbilityVisuals(scene) {
           m.rotation.set(0.2, a, 0.1);
           m.scale.set(1.3, 1.7, 1);
         });
+      if (['jocasta', 'zannah'].includes(id))
+        arcs.forEach((m, i) => {
+          m.visible = true;
+          m.position.set(0, 1, -1 - i * 2.1 - p * 2);
+          m.rotation.set(id === 'zannah' ? 0.4 : 0, 0, i * 1.047);
+          m.scale.setScalar(0.6 + i * 0.24);
+        });
+      if (['sifodyas', 'marr'].includes(id))
+        plates.forEach((m, i) => {
+          m.visible = true;
+          const a = (i * Math.PI) / 3 + t * 0.25;
+          m.position.set(Math.sin(a) * 0.65, 1.2 + Math.sin(t * 2 + i) * 0.08, Math.cos(a) * 0.45);
+          m.rotation.set(0.1, a, 0.1);
+          m.scale.setScalar(id === 'marr' ? 1.4 : 1);
+        });
       return id !== 'hk47';
     },
     dispose() {

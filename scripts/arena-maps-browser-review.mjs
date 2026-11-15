@@ -216,28 +216,51 @@ let page;
 try {
   mkdirSync('browser-review', { recursive: true });
   page = await browser();
+  const catalog = process.env.ARENA_MAP_REVIEW_PART === 'catalog';
   const hazards = process.env.ARENA_MAP_REVIEW_PART === 'hazards';
-  const expansion = process.env.ARENA_MAP_REVIEW_PART === 'expansion';
+  const expansion = ['expansion', 'second'].includes(process.env.ARENA_MAP_REVIEW_PART);
   if (process.env.ARENA_MAP_REVIEW_PART !== 'combat') {
-    await page.send('Page.navigate', { url: base + '/hub.html?panel=arena' });
-    await until(() => page.evaluate(`!!document.getElementById('arena-config')`), 90000);
-    assert(await page.evaluate(`!document.getElementById('expedition')`));
-    assert.equal(
-      await page.evaluate(`document.querySelectorAll('#map option').length`),
-      arenaMaps.length + 1
+    await page.send('Page.navigate', {
+      url: base + '/hub.html?panel=' + (catalog ? 'bossBattle' : 'arena'),
+    });
+    await until(
+      () =>
+        page.evaluate(`!!document.getElementById('${catalog ? 'boss-planet' : 'arena-config'}')`),
+      90000
     );
-    for (const [id] of arenaMaps.filter(
-      ([id]) =>
-        (expansion ? id.startsWith('exp-') : !hazards) ||
-        (!expansion &&
-          ['arena-ilum-caves', 'arena-jabba-flotilla', 'arena-mustafar-river'].includes(id))
+    assert(await page.evaluate(`!document.getElementById('expedition')`));
+    if (catalog) {
+      const { battleMaps } = await import('../src/world/battle-map-catalog.js');
+      assert.equal(
+        await page.evaluate(`document.querySelectorAll('#boss-planet option').length`),
+        battleMaps.length + 1
+      );
+    } else
+      assert.equal(
+        await page.evaluate(`document.querySelectorAll('#map option').length`),
+        arenaMaps.length + 1
+      );
+    for (const [id] of arenaMaps.filter(([id]) =>
+      catalog
+        ? [
+            'arena-hutt-coliseum',
+            'arena-bespin-ring',
+            'arena-mustafar-crucible',
+            'arena-kamino-dome',
+            'arena-naboo-court',
+          ].includes(id)
+        : (expansion
+            ? id.startsWith(process.env.ARENA_MAP_REVIEW_PART === 'second' ? 'p2-' : 'exp-')
+            : !hazards) ||
+          (!expansion &&
+            ['arena-ilum-caves', 'arena-jabba-flotilla', 'arena-mustafar-river'].includes(id))
     )) {
       await page.send('Page.navigate', {
         url:
           base +
           '/geonosis.html?' +
           new URLSearchParams({
-            arena: '1',
+            ...(catalog ? { bossBattle: 'marr', rounds: '1' } : { arena: '1' }),
             autodeploy: '1',
             hero: 'aayla',
             planet: id,
@@ -257,7 +280,7 @@ try {
       );
       assert(
         await page.evaluate(
-          `terminalReview.scene.userData.arenaScenery.name===${JSON.stringify((id.startsWith('exp-') ? 'expansion-location-' : 'arena-stadium-') + id)}`
+          `terminalReview.scene.userData.arenaScenery.name===${JSON.stringify((id.startsWith('exp-') || id.startsWith('p2-') ? 'expansion-location-' : 'arena-stadium-') + id)}`
         )
       );
       if (
@@ -265,7 +288,8 @@ try {
         id === 'mandalore' ||
         id === 'felucia' ||
         id.startsWith('arena-') ||
-        id.startsWith('exp-')
+        id.startsWith('exp-') ||
+        id.startsWith('p2-')
       )
         await page.screenshot('arena-map-' + id);
       if (hazards) {
@@ -330,7 +354,7 @@ try {
       console.log('Arena map playable and bounded:', id);
     }
   }
-  if (!hazards && !expansion) {
+  if (!hazards && !expansion && !catalog) {
     // Actual Easy wave twelve, including an injured rival: no cinematic or stopped clock.
     await page.send('Page.navigate', {
       url:
@@ -473,7 +497,11 @@ try {
     );
     assert.equal(await page.evaluate('terminalReview.state'), 'ended');
     await page.click('#choose');
-    await until(() => page.evaluate(`!!document.getElementById('arena-config')`), 90000);
+    await until(
+      () =>
+        page.evaluate(`!!document.getElementById('${catalog ? 'boss-planet' : 'arena-config'}')`),
+      90000
+    );
     assert(await page.evaluate(`new URLSearchParams(location.search).get('shipHero')==='obiwan'`));
     assert.equal(
       await page.evaluate(
@@ -485,11 +513,13 @@ try {
   assert.deepEqual(page.errors, []);
   assert.deepEqual(page.missing, []);
   console.log(
-    hazards
-      ? 'Hazard map subset passed: three original locations, physical deck gaps, native skiff jump and fatal falls. Travel placement and clocks are controlled fixtures.'
-      : expansion
-        ? 'Expansion map subset passed: ten selections, authored cover, walking boundaries, background pause and screenshots.'
-        : 'Arena expansion passed: all maps, expedition retirement, round twelve, top-right rival HUD, native Aayla guard and Obi-Wan Soresu. Ticks, shots and wave setup are controlled fixtures.'
+    catalog
+      ? 'Boss Battle catalogue subset passed: 106 menu options plus random, five previously Arena-only stadiums, actual rigs, native movement, containment and screenshots.'
+      : hazards
+        ? 'Hazard map subset passed: three original locations, physical deck gaps, native skiff jump and fatal falls. Travel placement and clocks are controlled fixtures.'
+        : expansion
+          ? `Expansion map subset passed: ${process.env.ARENA_MAP_REVIEW_PART === 'second' ? 'six' : 'ten'} selections, authored cover, walking boundaries, background pause and screenshots.`
+          : 'Arena expansion passed: all maps, expedition retirement, round twelve, top-right rival HUD, native Aayla guard and Obi-Wan Soresu. Ticks, shots and wave setup are controlled fixtures.'
   );
 } finally {
   page?.close();

@@ -42,3 +42,21 @@ Secured stages are saved before continuation. Defeat retries the current stage w
 All craft, capital ships, orbital structures, escape pods, planet textures and effects are original project art. Music, voices and engine/combat audio use existing local assets and settings. The earlier 2D flight minigames remain separate. No multiplayer was added.
 
 The moving laser and mine pools deliberately bypass cached frustum bounds. A first-stage bound is invalid once instances move across a new battle volume; retaining it could hide live projectiles while their simulation still hit enemies. The native rendering regression reproduces that condition and verifies an actual projectile draw in the escort stage.
+
+
+## Further archive operations (6.51)
+
+The flight catalogue now contains **18 craft, 21 operations and 12 capital classes**. V-wing supplies a nimble ion interceptor; the slower HMP escort gunship deploys proximity charges; D-5 Mantis offers interrupted field repair; Fury uses cannon overdrive. These expand the existing powers rather than creating another flight control scheme. All four are also selectable in online capital assault.
+
+| Operation | Opening | Second stage | Capital |
+| --- | --- | --- | --- |
+| Ossus archive relief | Recover survey pods | Escort archive cargo | Hammerhead |
+| Dromund Kaas interdiction | Break the screen | Intercept couriers | Terminus |
+| Felucia convoy screen | Protect the station | Escort the convoy | Valor |
+| Ambria survey recovery | Recover survey pods | Break relays | Thranta |
+| Kamino records blockade | Intercept transports | Protect the station | Hammerhead |
+| Coruscant diplomatic corridor | Break the screen | Escort the shuttle | Valor |
+| Naboo royal relief | Protect the station | Intercept transports | Thranta |
+| Bracca salvage passage | Break relays | Recover workers | Terminus |
+
+These are original repeatable simulator assignments. The earlier eight expansion operations and all five original operations remain available, with their saved IDs and records intact.

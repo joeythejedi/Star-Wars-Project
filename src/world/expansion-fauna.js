@@ -1,3 +1,4 @@
+import { buildSecondFauna, secondFaunaSpecies } from './second-expansion-fauna.js';
 import { THREE, material } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig } from '../characters/frontlines-models.js';
 export const expansionFaunaSpecies = [
@@ -15,6 +16,7 @@ export const expansionFaunaSpecies = [
 
 // Independent joints survive mesh consolidation. Ambient actors never acquire combat colliders.
 export function buildExpansionFauna(scene, profile, scale = 1) {
+  if (secondFaunaSpecies.includes(profile.species)) return buildSecondFauna(scene, profile, scale);
   const root = new THREE.Group(),
     body = new THREE.Group(),
     head = new THREE.Group();

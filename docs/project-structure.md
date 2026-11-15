@@ -49,3 +49,14 @@ Keep save keys, hero/map IDs, HTML routes and asset URLs stable. See [CONTRIBUTI
 `src/modes/starfighter/capital-assault-rules.js` owns phase durations and chamber/core/wall geometry; simulation and original carrier art use it together. Only interior-launched shots can hurt an exposed core. Sealing kills trapped fighters, preserves hull progress and restores shields.
 
 Ordinary troop HP, movement speeds, ranges, damage, attack intervals and wind-ups live in `src/combat/base-enemy-rules.js`. Both the ground coordinator and online headless adapter consume these profiles. Catalogue IDs and model base kinds are distinct; `online-world.js` retains the requested catalogue identity so a variant is not rebuilt every frame.
+
+
+## Where the latest content lives (6.51)
+
+There is **not one JavaScript class for each hero**. Some early content has a character-specific file; larger archives use named data entries in a themed file. `hero-catalog.js` assembles one canonical roster. `second-expansion-characters.js`, for example, defines Sifo-Dyas, Jocasta Nu, Zannah and Marr, then the existing archive generator supplies their four authored chapter structures. Their personal stats and power specifications are shared across modes.
+
+`createActor()` in `geonosis-actors.js` calls `buildHero()` in `frontlines-models.js`; shared joints, feet, traversal, guarding and animation controllers are reused. `second-expansion-hero-models.js` adds those four heroes’ costumes and heads. `hero-powers.js` defines personal E rules; `old-republic-abilities.js` applies archive powers to ground targets, while Kaiju and authoritative online adapters apply those specifications to their own target representations. Shared definitions reduce drift; the adapters still need cross-mode tests and do not mean every mode runs one identical controller. Arena monsters intentionally use direct HP damage while Kaiju Clash retains its staged counter mechanics.
+
+`world/second-expansion-locations.js` owns the six new map identities, cover and layouts. `second-expansion-world.js` renders their scenery; `second-expansion-fauna.js` renders the new animals. `planet-catalog.js` preserves ordered Story worlds. `battle-map-catalog.js` appends simulator-only stadiums for Boss Battle and online duels, while `modes/arena/arena-content.js` owns the shared solo/co-op Arena selection. Flight and bespoke Kaiju maps have separate catalogues because their geometry and rules differ.
+
+The remaining additions follow the same boundaries: enemy data in `combat/second-expansion-enemies.js`, discoveries in `story/second-expansion-discoveries.js`, reversible finisher poses in `combat/second-expansion-finishers.js`, flight data/art in `modes/starfighter/second-expansion-*.js`, and baked voices under `assets/voices/`. Python tooling runs offline; the browser downloads ordinary MP3 cue atlases.
