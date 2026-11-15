@@ -1,7 +1,7 @@
 {
-  "signature": "e0f3badbb2a4bacd5ce20ca3c381c9e1ac9d0fdef3c6926f92add3746bf9468f",
+  "signature": "26d171a1d038f6b388489dddee529405b7dbd30887660a1bb7d51c50ed1e6b3b",
   "speaker": "ahsoka",
-  "duration": 97.89508,
+  "duration": 112.44442,
   "cues": {
     "arrival": [
       {
@@ -73,215 +73,245 @@
         "start": 23.46767,
         "duration": 1.58838,
         "text": "One step closer."
+      },
+      {
+        "start": 25.27604,
+        "duration": 2.10996,
+        "text": "I have eyes on the next court."
+      },
+      {
+        "start": 27.606,
+        "duration": 2.08679,
+        "text": "Good. We can keep moving."
       }
     ],
     "ability": [
       {
-        "start": 25.27604,
+        "start": 29.91279,
         "duration": 1.36567,
         "text": "Try to keep up!"
       },
       {
-        "start": 26.86171,
+        "start": 31.49846,
         "duration": 1.763,
         "text": "Let us change the angle!"
       }
     ],
     "attack": [
       {
-        "start": 28.84471,
+        "start": 33.48146,
         "duration": 1.15917,
         "text": "Too slow!"
       },
       {
-        "start": 30.22387,
+        "start": 34.86062,
         "duration": 0.87162,
         "text": "Here!"
       },
       {
-        "start": 31.3155,
+        "start": 35.95225,
         "duration": 0.98896,
         "text": "Move!"
       }
     ],
     "kill": [
       {
-        "start": 32.52446,
+        "start": 37.16121,
         "duration": 1.04825,
         "text": "Got you."
       },
       {
-        "start": 33.79271,
+        "start": 38.42946,
         "duration": 1.20071,
         "text": "That worked."
       },
       {
-        "start": 35.21342,
+        "start": 39.85017,
         "duration": 1.91342,
         "text": "Should have watched both blades."
       },
       {
-        "start": 37.34683,
+        "start": 41.98358,
         "duration": 1.53287,
         "text": "The path is clear."
       },
       {
-        "start": 39.09971,
+        "start": 43.73646,
         "duration": 1.65512,
         "text": "That threat is over."
       },
       {
-        "start": 40.97483,
+        "start": 45.61158,
         "duration": 1.4455,
         "text": "We can advance."
       },
       {
-        "start": 42.64033,
+        "start": 47.27708,
         "duration": 1.25571,
         "text": "Keep moving."
       },
       {
-        "start": 44.11604,
+        "start": 48.75279,
         "duration": 1.2235,
         "text": "Stay alert."
       },
       {
-        "start": 45.55954,
+        "start": 50.19629,
         "duration": 1.50675,
         "text": "No further harm."
       },
       {
-        "start": 47.28629,
+        "start": 51.92304,
         "duration": 1.55333,
         "text": "The fight goes on."
       }
     ],
     "mission": [
       {
-        "start": 49.05962,
+        "start": 53.69638,
         "duration": 2.27975,
         "text": "There is more to this than fighting."
       },
       {
-        "start": 51.55938,
+        "start": 56.19613,
         "duration": 2.28288,
         "text": "I am keeping an eye on the flank."
       },
       {
-        "start": 54.06225,
+        "start": 58.699,
         "duration": 2.52617,
         "text": "We can help without making things worse."
       },
       {
-        "start": 56.80842,
+        "start": 61.44517,
         "duration": 2.65267,
         "text": "A little improvisation never hurt."
       },
       {
-        "start": 59.68108,
+        "start": 64.31783,
         "duration": 1.83017,
         "text": "Okay. Maybe a little."
       },
       {
-        "start": 61.73125,
+        "start": 66.368,
         "duration": 2.91833,
         "text": "Being right does not always mean being heard."
       },
       {
-        "start": 64.86958,
+        "start": 69.50633,
         "duration": 2.99917,
         "text": "I am learning when to push, and when to listen."
       },
       {
-        "start": 68.08875,
+        "start": 72.7255,
         "duration": 3.1475,
         "text": "Someone has to ask who the plan leaves behind."
       },
       {
-        "start": 71.45625,
+        "start": 76.093,
         "duration": 2.61875,
         "text": "I would rather earn trust than demand it."
       },
       {
-        "start": 74.295,
+        "start": 78.93175,
         "duration": 3.42233,
         "text": "There is more to being a Jedi than winning the next duel."
       },
       {
-        "start": 77.93733,
+        "start": 82.57408,
         "duration": 2.37471,
         "text": "Rex would tell me to check my flank."
       },
       {
-        "start": 80.53204,
+        "start": 85.16879,
         "duration": 2.84858,
         "text": "I can hear my master worrying already."
       },
       {
-        "start": 83.60062,
+        "start": 88.23738,
         "duration": 2.96054,
         "text": "Being right is not the same as being ready."
       },
       {
-        "start": 86.78117,
+        "start": 91.41792,
         "duration": 2.25383,
         "text": "I am still learning who to trust."
       },
       {
-        "start": 89.255,
+        "start": 93.89175,
         "duration": 2.28192,
         "text": "The people here deserve a choice."
+      },
+      {
+        "start": 96.39367,
+        "duration": 2.23404,
+        "text": "I can take the high approach."
+      },
+      {
+        "start": 98.84771,
+        "duration": 2.30687,
+        "text": "That opens up our next move."
+      },
+      {
+        "start": 101.37458,
+        "duration": 2.48504,
+        "text": "These lanes are tighter than they look."
+      },
+      {
+        "start": 104.07962,
+        "duration": 2.00104,
+        "text": "The cargo route is clear."
       }
     ],
     "hurt": [
       {
-        "start": 91.75692,
+        "start": 106.30067,
         "duration": 0.28867,
         "text": "[sharp gasp]"
       },
       {
-        "start": 92.26558,
+        "start": 106.80933,
         "duration": 0.39179,
         "text": "[pain grunt]"
       },
       {
-        "start": 92.87738,
-        "duration": 0.32633,
+        "start": 107.42113,
+        "duration": 0.32375,
         "text": "[strained exhale]"
       },
       {
-        "start": 93.42371,
-        "duration": 0.24633,
+        "start": 107.96488,
+        "duration": 0.24621,
         "text": "[short gasp]"
       },
       {
-        "start": 93.89004,
-        "duration": 0.48104,
+        "start": 108.43108,
+        "duration": 0.48237,
         "text": "[low grunt]"
       },
       {
-        "start": 94.59108,
-        "duration": 0.57225,
+        "start": 109.13346,
+        "duration": 0.57846,
         "text": "[pained cry]"
       },
       {
-        "start": 95.38333,
-        "duration": 0.30208,
+        "start": 109.93192,
+        "duration": 0.30562,
         "text": "[sharp exhale]"
       },
       {
-        "start": 95.90542,
-        "duration": 0.44142,
+        "start": 110.45754,
+        "duration": 0.43908,
         "text": "[strained grunt]"
       },
       {
-        "start": 96.56683,
-        "duration": 0.35458,
+        "start": 111.11662,
+        "duration": 0.35437,
         "text": "[breathy gasp]"
       },
       {
-        "start": 97.14142,
-        "duration": 0.53367,
+        "start": 111.691,
+        "duration": 0.53342,
         "text": "[short pain cry]"
       }
     ]

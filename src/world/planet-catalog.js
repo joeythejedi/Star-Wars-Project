@@ -1,3 +1,4 @@
+import { expansionWorlds } from './expansion-locations.js';
 import { hazardArenaWorlds } from '../modes/arena/hazard-arena-content.js';
 import { landmarkWorlds } from './landmark-content.js';
 import { frontlineWorlds, frontlineById } from '../modes/frontline/frontline-content.js';
@@ -349,3 +350,6 @@ const reinforcements = {
 };
 for (const planet of planets)
   planet.foes = [...new Set([...(reinforcements[planet.id] || []), ...planet.foes])];
+
+for (const p of expansionWorlds)
+  if (!planets.some((existing) => existing.id === p.id)) planets.push(p);

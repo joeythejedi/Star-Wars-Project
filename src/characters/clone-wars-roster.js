@@ -119,7 +119,7 @@ export const cloneWarsArcs = Object.fromEntries(
   cloneWarsCharacters.map((c) => [
     c.id,
     {
-      maps: [c.world, c.world, c.world],
+      maps: c.missionWorlds || [c.world, c.world, c.world],
       titles: c.titles,
       operations: c.operations,
       briefings: c.briefings,

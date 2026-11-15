@@ -1,6 +1,25 @@
 import { THREE, material, mesh } from '../world/frontlines-primitives.js';
 import { installCharacterFace } from './character-face.js';
 export function dressEraBoss(enemy, id) {
+  if (
+    [
+      'boss-cloister-inquisitor',
+      'boss-tide-usurper',
+      'boss-brotherhood-champion',
+      'boss-academy-exile',
+    ].includes(id)
+  ) {
+    enemy.root.userData.eraVoice = id === 'boss-tide-usurper' ? 'enemy-jedi' : 'enemy-sith';
+    const mask = mesh(
+      new THREE.SphereGeometry(0.3, 12, 10),
+      material(id === 'boss-tide-usurper' ? '#72766d' : '#493f51'),
+      enemy.head,
+      0,
+      0,
+      -0.04
+    );
+    mask.scale.set(1, 1.15, 1);
+  }
   if (id === 'boss-ven-zallow') {
     for (const child of [...enemy.head.children]) {
       child.removeFromParent();

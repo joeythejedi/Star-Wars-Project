@@ -1,3 +1,4 @@
+import { expansionCharacters } from './expansion-characters.js';
 // Earlier-era archives are additive; existing campaign IDs keep their meaning.
 export const eraCharacters = [
   {
@@ -350,6 +351,7 @@ export const eraCharacters = [
     sites: ['West access court', 'Eastern records court', 'Inner transmission court'],
   },
 ];
+eraCharacters.push(...expansionCharacters);
 export const eraById = Object.fromEntries(eraCharacters.map((c) => [c.id, c]));
 export const eraFleetEntries = (side) =>
   eraCharacters

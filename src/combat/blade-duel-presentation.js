@@ -1,3 +1,4 @@
+import { applyBladeFinisher, bladeFinishers } from './blade-finisher-content.js';
 import { THREE } from '../world/frontlines-primitives.js';
 import { updateCharacterSkin } from '../characters/character-skin.js';
 import { setVizslaWeapon } from '../characters/vizsla-weapons.js';
@@ -141,7 +142,9 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
           const win = i === d.winner,
             t = d.phaseTime,
             pivot = a.flipPivot || a.body;
-          if (win && t < 0.8) {
+          if (win && bladeFinishers[a.kind]) {
+            applyBladeFinisher(a, t);
+          } else if (win && t < 0.8) {
             pivot.rotation.x += Math.PI * 2 * smooth(t / 0.8);
             pivot.position.y += Math.sin((t / 0.8) * Math.PI) * 0.9;
           } else if (win && t < 1.5) a.body.rotation.y += Math.PI * 2 * smooth((t - 0.8) / 0.7);

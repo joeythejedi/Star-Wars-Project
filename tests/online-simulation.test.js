@@ -68,7 +68,7 @@ const keep = (s, id, extra, n) => {
   }
 };
 test('online roster has all current explicit loadouts, and base archive roster retains the two mission archives', () => {
-  assert.equal(onlineHeroes.length, 55);
+  assert.equal(onlineHeroes.length, 59);
   for (const id of onlineHeroes) {
     const p = onlineProfile(id);
     assert(p.power.cost >= 0 && p.power.cooldown > 0);

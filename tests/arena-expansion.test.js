@@ -12,9 +12,9 @@ import { variantAttack } from '../src/combat/frontlines-variants.js';
 import { canReflectProjectile, withinSaberGuard } from '../src/characters/hero-guard.js';
 import { THREE } from '../src/world/frontlines-primitives.js';
 
-test('sixteen bounded arenas vary in size, retain legacy IDs and have supported safe arrivals', () => {
-  assert.equal(arenaMaps.length, 16);
-  assert.equal(arenaWorlds.length, 8);
+test('twenty-six bounded arenas vary in size, retain legacy IDs and have supported safe arrivals', () => {
+  assert.equal(arenaMaps.length, 26);
+  assert.equal(arenaWorlds.length, 18);
   assert(arenaProfiles.geonosis.rx > arenaProfiles['arena-bespin-ring'].rx);
   assert.equal(arenaProfiles.geonosis.rx, arenaProfiles.geonosis.rz);
   for (const [id] of arenaMaps) {

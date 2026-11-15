@@ -6,14 +6,14 @@ import { heroes, chapters } from '../src/story/campaign.js';
 globalThis.location = { search: '' };
 const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../src/story/fleet-state.js');
 
-test('forty-four story characters preserve both routes and append specialist perspectives and distinct fleet theatres', () => {
-  assert.equal(heroes.length, 55);
+test('the shared story characters preserve both routes and append specialist perspectives and distinct fleet theatres', () => {
+  assert.equal(heroes.length, 59);
   for (const side of ['light', 'dark']) {
-    assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, side === 'light' ? 32 : 23);
+    assert.equal(heroes.filter((h) => sideFor(h.id) === side).length, side === 'light' ? 34 : 25);
     assert.equal(
       fleetStories[side].filter((e) => !chapters.find((c) => c.id === e.chapter)?.storyField)
         .length,
-      side === 'light' ? 32 : 23
+      side === 'light' ? 34 : 25
     );
   }
   const entries = Object.values(fleetStories)
@@ -21,16 +21,16 @@ test('forty-four story characters preserve both routes and append specialist per
     .map((e) => chapters.find((c) => c.id === e.chapter))
     .filter((c) => !c?.storyField);
   assert(entries.every(Boolean));
-  assert.equal(new Set(entries.map((e) => e.hero)).size, 55);
-  assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 55);
-  assert.equal(chapters.filter((c) => c.storyMain).length, 220);
+  assert.equal(new Set(entries.map((e) => e.hero)).size, 59);
+  assert.equal(new Set(entries.map((e) => e.deployment.planet)).size, 59);
+  assert.equal(chapters.filter((c) => c.storyMain).length, 236);
 });
 
 test('every addition has four authored missions, a recognisable portrait and a dedicated boss encounter', () => {
   for (const c of cloneWarsCharacters) {
     const arc = chapters.filter((m) => m.storyMain && m.hero === c.id);
     assert.equal(arc.length, 4, c.id);
-    assert(arc.every((m) => m.deployment.planet === c.world));
+    assert(arc.every((m,i) => m.deployment.planet === (i<3 ? c.missionWorlds?.[i] || c.world : c.world)));
     assert(arc.slice(0, 3).every((m, i) => m.briefing.includes(c.briefings[i])));
     assert.equal(arc.at(-1).deployment.foes[0], c.boss);
     assert.equal(arc.at(-1).victory, c.ending);

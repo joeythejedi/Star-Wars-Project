@@ -1,3 +1,4 @@
+import { expansionLayout } from '../../world/expansion-locations.js';
 import { createHazardArenaLayout } from './hazard-arena-content.js';
 import { arenaProfile, arenaContains } from './arena-content.js';
 const layouts = {
@@ -83,6 +84,8 @@ Object.assign(layouts, {
   ],
 });
 export function createSurvivalArenaLayout(id) {
+  const expanded = expansionLayout(id);
+  if (expanded) return expanded;
   const custom = createHazardArenaLayout(id);
   if (custom) return custom;
   const profile = arenaProfile(id),

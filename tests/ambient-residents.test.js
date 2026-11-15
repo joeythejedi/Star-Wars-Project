@@ -49,7 +49,7 @@ test('all map populations spawn and idle in peripheral supported spaces outside 
     const life = createAmbientLife(new THREE.Scene(), p, terrain, obstacles, layout);
     life.reset();
     assert(life.civilians.length >= 6, p.id);
-    assert(life.civilians.length <= 12, p.id);
+    assert(life.civilians.length <= 14, p.id);
     for (const c of life.civilians) {
       assert(backgroundPoint(c.home.x, c.home.z, layout), p.id);
       assert(c.collider.disabled, p.id);

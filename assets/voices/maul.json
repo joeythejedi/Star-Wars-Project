@@ -1,7 +1,7 @@
 {
-  "signature": "0b112d5076df4e8159ede2f8abfd62cb9a21c0bc2e0a4afdbb76d047bbfc3433",
+  "signature": "998af1ca225286250289f61351f201f6713202de762310bd1d7bfcd806c613d4",
   "speaker": "maul",
-  "duration": 91.74117,
+  "duration": 105.09842,
   "cues": {
     "arrival": [
       {
@@ -73,215 +73,245 @@
         "start": 20.57129,
         "duration": 1.07071,
         "text": "We advance."
+      },
+      {
+        "start": 21.862,
+        "duration": 1.91088,
+        "text": "The next threshold is mine."
+      },
+      {
+        "start": 23.99288,
+        "duration": 1.99879,
+        "text": "They have nowhere left to retreat."
       }
     ],
     "ability": [
       {
-        "start": 21.862,
+        "start": 26.21167,
         "duration": 1.79296,
         "text": "You cannot escape my reach!"
       },
       {
-        "start": 23.87496,
+        "start": 28.22462,
         "duration": 1.62696,
         "text": "My blade will find you."
       }
     ],
     "attack": [
       {
-        "start": 25.72192,
+        "start": 30.07158,
         "duration": 0.80154,
         "text": "Fall!"
       },
       {
-        "start": 26.74346,
+        "start": 31.09313,
         "duration": 0.99646,
         "text": "Face me!"
       },
       {
-        "start": 27.95992,
+        "start": 32.30958,
         "duration": 0.83404,
         "text": "Break!"
       }
     ],
     "kill": [
       {
-        "start": 29.01396,
+        "start": 33.36362,
         "duration": 1.72475,
         "text": "Your weakness betrayed you."
       },
       {
-        "start": 30.95871,
+        "start": 35.30837,
         "duration": 1.78096,
         "text": "Another obstacle falls."
       },
       {
-        "start": 32.95967,
+        "start": 37.30933,
         "duration": 1.28879,
         "text": "You could not endure."
       },
       {
-        "start": 34.46846,
+        "start": 38.81813,
         "duration": 1.1955,
         "text": "A poor choice."
       },
       {
-        "start": 35.88396,
+        "start": 40.23363,
         "duration": 1.22008,
         "text": "Another falls."
       },
       {
-        "start": 37.32404,
+        "start": 41.67371,
         "duration": 1.09117,
         "text": "You were warned."
       },
       {
-        "start": 38.63521,
+        "start": 42.98488,
         "duration": 1.17458,
         "text": "Kneel no more."
       },
       {
-        "start": 40.02979,
+        "start": 44.37946,
         "duration": 1.40088,
         "text": "Resistance ended."
       },
       {
-        "start": 41.65067,
+        "start": 46.00033,
         "duration": 0.98458,
         "text": "Too late."
       },
       {
-        "start": 42.85525,
+        "start": 47.20492,
         "duration": 1.50713,
         "text": "Your weakness is clear."
       }
     ],
     "mission": [
       {
-        "start": 44.58237,
+        "start": 48.93204,
         "duration": 2.14325,
         "text": "I have survived what would break you."
       },
       {
-        "start": 46.94562,
+        "start": 51.29529,
         "duration": 2.34088,
         "text": "Rage without purpose is wasted."
       },
       {
-        "start": 49.5065,
+        "start": 53.85617,
         "duration": 1.5465,
         "text": "The past leaves debts."
       },
       {
-        "start": 51.273,
+        "start": 55.62267,
         "duration": 1.96304,
         "text": "I choose my own master now."
       },
       {
-        "start": 53.45604,
+        "start": 57.80571,
         "duration": 2.07067,
         "text": "Patience can sharpen anger."
       },
       {
-        "start": 55.74671,
+        "start": 60.09638,
         "duration": 3.95525,
         "text": "I will not spend my life as another's discarded weapon."
       },
       {
-        "start": 59.92196,
+        "start": 64.27163,
         "duration": 3.64583,
         "text": "Revenge without patience is merely another defeat."
       },
       {
-        "start": 63.78779,
+        "start": 68.13746,
         "duration": 3.31954,
         "text": "Power must be held, not admired from a distance."
       },
       {
-        "start": 67.32733,
+        "start": 71.677,
         "duration": 2.85992,
         "text": "I remember what obedience purchased for me."
       },
       {
-        "start": 70.40725,
+        "start": 74.75692,
         "duration": 3.80717,
         "text": "An enemy can survive a wound and still lose everything."
       },
       {
-        "start": 74.43442,
+        "start": 78.78408,
         "duration": 1.75867,
         "text": "They cannot hide forever."
       },
       {
-        "start": 76.41308,
+        "start": 80.76275,
         "duration": 2.44413,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 79.07721,
+        "start": 83.42687,
         "duration": 2.18913,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 81.48633,
+        "start": 85.836,
         "duration": 1.33246,
         "text": "We will proceed."
       },
       {
-        "start": 83.03879,
+        "start": 87.38846,
         "duration": 2.07058,
         "text": "Let them wonder what comes next."
+      },
+      {
+        "start": 89.67904,
+        "duration": 2.53217,
+        "text": "Their sanctuary will not protect them."
+      },
+      {
+        "start": 92.43121,
+        "duration": 1.887,
+        "text": "Another defence broken."
+      },
+      {
+        "start": 94.53821,
+        "duration": 2.59571,
+        "text": "I can feel their fear beyond this court."
+      },
+      {
+        "start": 97.35392,
+        "duration": 1.13879,
+        "text": "We advance."
       }
     ],
     "hurt": [
       {
-        "start": 85.32937,
+        "start": 98.71271,
         "duration": 0.30771,
         "text": "[sharp gasp]"
       },
       {
-        "start": 85.85708,
-        "duration": 0.41092,
+        "start": 99.24042,
+        "duration": 0.41313,
         "text": "[pain grunt]"
       },
       {
-        "start": 86.488,
-        "duration": 0.34837,
+        "start": 99.87354,
+        "duration": 0.35054,
         "text": "[strained exhale]"
       },
       {
-        "start": 87.05638,
+        "start": 100.44408,
         "duration": 0.26375,
         "text": "[short gasp]"
       },
       {
-        "start": 87.54013,
-        "duration": 0.5275,
+        "start": 100.92783,
+        "duration": 0.50967,
         "text": "[low grunt]"
       },
       {
-        "start": 88.28763,
-        "duration": 0.60783,
+        "start": 101.6575,
+        "duration": 0.60846,
         "text": "[pained cry]"
       },
       {
-        "start": 89.11546,
+        "start": 102.48596,
         "duration": 0.32971,
         "text": "[sharp exhale]"
       },
       {
-        "start": 89.66517,
-        "duration": 0.47254,
+        "start": 103.03567,
+        "duration": 0.45904,
         "text": "[strained grunt]"
       },
       {
-        "start": 90.35771,
-        "duration": 0.37488,
+        "start": 103.71471,
+        "duration": 0.37454,
         "text": "[breathy gasp]"
       },
       {
-        "start": 90.95258,
-        "duration": 0.56858,
+        "start": 104.30925,
+        "duration": 0.56917,
         "text": "[short pain cry]"
       }
     ]

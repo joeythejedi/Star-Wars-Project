@@ -1,3 +1,4 @@
+import { expansionArenaProfiles } from '../../world/expansion-locations.js';
 import { hazardArenaProfiles } from './hazard-arena-content.js';
 // Simulator arenas are separate from story planets, even when they share a setting.
 export const arenaProfiles = {
@@ -121,7 +122,7 @@ export const arenaProfiles = {
     biome: 'city',
   },
 };
-Object.assign(arenaProfiles, hazardArenaProfiles);
+Object.assign(arenaProfiles, hazardArenaProfiles, expansionArenaProfiles);
 export const arenaMaps = Object.entries(arenaProfiles).map(([id, p]) => [id, p.name]);
 export const arenaWorlds = Object.entries(arenaProfiles)
   .filter(([, p]) => p.sky)

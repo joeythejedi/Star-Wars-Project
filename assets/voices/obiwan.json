@@ -1,7 +1,7 @@
 {
-  "signature": "01a5ce93b18ec15c449d842e40e67abb6fe9829103c02f3d3458ad443a95ecd9",
+  "signature": "9cc983b3d7dd5772c07171e20d31045efa4b7c46dc3e05b1b2d9cb5b4730427d",
   "speaker": "obiwan",
-  "duration": 122.98337,
+  "duration": 139.96821,
   "cues": {
     "arrival": [
       {
@@ -73,215 +73,245 @@
         "start": 30.97304,
         "duration": 2.27287,
         "text": "Nicely handled. Onward."
+      },
+      {
+        "start": 33.46592,
+        "duration": 2.32521,
+        "text": "Let us keep the passage open."
+      },
+      {
+        "start": 36.01112,
+        "duration": 2.77325,
+        "text": "I suggest we proceed carefully."
       }
     ],
     "ability": [
       {
-        "start": 33.46592,
+        "start": 39.00438,
         "duration": 2.37846,
         "text": "Stay close. I will cover you."
       },
       {
-        "start": 36.06437,
+        "start": 41.60283,
         "duration": 1.65162,
         "text": "You will not get through."
       }
     ],
     "attack": [
       {
-        "start": 37.936,
+        "start": 43.47446,
         "duration": 0.95542,
         "text": "Yield!"
       },
       {
-        "start": 39.11142,
+        "start": 44.64988,
         "duration": 0.95008,
         "text": "Steady!"
       },
       {
-        "start": 40.2815,
+        "start": 45.81996,
         "duration": 0.93429,
         "text": "Enough!"
       }
     ],
     "kill": [
       {
-        "start": 41.43579,
+        "start": 46.97425,
         "duration": 1.45588,
         "text": "That settles that."
       },
       {
-        "start": 43.11167,
+        "start": 48.65013,
         "duration": 2.05463,
         "text": "An unfortunate approach."
       },
       {
-        "start": 45.38629,
+        "start": 50.92475,
         "duration": 2.053,
         "text": "You rather overcommitted."
       },
       {
-        "start": 47.65929,
+        "start": 53.19775,
         "duration": 1.78337,
         "text": "The path is clear."
       },
       {
-        "start": 49.66267,
+        "start": 55.20112,
         "duration": 1.89442,
         "text": "That threat is over."
       },
       {
-        "start": 51.77708,
+        "start": 57.31554,
         "duration": 1.37837,
         "text": "We can advance."
       },
       {
-        "start": 53.37546,
+        "start": 58.91392,
         "duration": 1.28267,
         "text": "Keep moving."
       },
       {
-        "start": 54.87812,
+        "start": 60.41658,
         "duration": 1.29546,
         "text": "Stay alert."
       },
       {
-        "start": 56.39358,
+        "start": 61.93204,
         "duration": 1.61775,
         "text": "No further harm."
       },
       {
-        "start": 58.23133,
+        "start": 63.76979,
         "duration": 1.54179,
         "text": "The fight goes on."
       }
     ],
     "mission": [
       {
-        "start": 59.99312,
+        "start": 65.53158,
         "duration": 3.88025,
         "text": "I prefer plans that include a return journey."
       },
       {
-        "start": 64.09337,
+        "start": 69.63183,
         "duration": 2.46042,
         "text": "Do not let the noise distract you."
       },
       {
-        "start": 66.77379,
+        "start": 72.31225,
         "duration": 3.48546,
         "text": "There is usually a less dramatic solution."
       },
       {
-        "start": 70.47925,
+        "start": 76.01771,
         "duration": 2.689,
         "text": "We should avoid troubling the locals."
       },
       {
-        "start": 73.38825,
+        "start": 78.92671,
         "duration": 2.93875,
         "text": "Patience is cheaper than repairs."
       },
       {
-        "start": 76.547,
+        "start": 82.08546,
         "duration": 4.36787,
         "text": "I had hoped diplomacy might involve fewer blaster bolts."
       },
       {
-        "start": 81.13487,
+        "start": 86.67333,
         "duration": 4.82583,
         "text": "Patience remains useful, even when my companions disagree."
       },
       {
-        "start": 86.18071,
+        "start": 91.71917,
         "duration": 4.26529,
         "text": "A clever plan should still include a sensible way home."
       },
       {
-        "start": 90.666,
+        "start": 96.20446,
         "duration": 4.19279,
         "text": "Being prepared is rarely as exciting as being rescued."
       },
       {
-        "start": 95.07879,
+        "start": 100.61725,
         "duration": 3.51375,
         "text": "We can be decisive without being discourteous."
       },
       {
-        "start": 98.81254,
+        "start": 104.351,
         "duration": 2.83625,
         "text": "A little patience would be refreshing."
       },
       {
-        "start": 101.86879,
+        "start": 107.40725,
         "duration": 3.836,
         "text": "I suspect Anakin would call this the easy way."
       },
       {
-        "start": 105.92479,
+        "start": 111.46325,
         "duration": 3.41812,
         "text": "Negotiation is still worth attempting."
       },
       {
-        "start": 109.56292,
+        "start": 115.10138,
         "duration": 3.57708,
         "text": "There is usually a less dramatic entrance."
       },
       {
-        "start": 113.36,
+        "start": 118.89846,
         "duration": 3.43562,
         "text": "A clear conscience helps with difficult orders."
+      },
+      {
+        "start": 122.55408,
+        "duration": 2.73125,
+        "text": "A little patience at this crossing."
+      },
+      {
+        "start": 125.50533,
+        "duration": 2.63937,
+        "text": "That was almost a peaceful arrival."
+      },
+      {
+        "start": 128.36471,
+        "duration": 3.15708,
+        "text": "The route appears rather well defended."
+      },
+      {
+        "start": 131.74179,
+        "duration": 2.04696,
+        "text": "One less complication."
       }
     ],
     "hurt": [
       {
-        "start": 117.01562,
+        "start": 134.00875,
         "duration": 0.27454,
         "text": "[sharp gasp]"
       },
       {
-        "start": 117.51017,
-        "duration": 0.37221,
+        "start": 134.50329,
+        "duration": 0.37258,
         "text": "[pain grunt]"
       },
       {
-        "start": 118.10237,
-        "duration": 0.31375,
+        "start": 135.09588,
+        "duration": 0.31146,
         "text": "[strained exhale]"
       },
       {
-        "start": 118.63613,
+        "start": 135.62733,
         "duration": 0.23533,
         "text": "[short gasp]"
       },
       {
-        "start": 119.09146,
-        "duration": 0.45904,
+        "start": 136.08267,
+        "duration": 0.45892,
         "text": "[low grunt]"
       },
       {
-        "start": 119.7705,
-        "duration": 0.54487,
+        "start": 136.76158,
+        "duration": 0.54125,
         "text": "[pained cry]"
       },
       {
-        "start": 120.53538,
+        "start": 137.52283,
         "duration": 0.29413,
         "text": "[sharp exhale]"
       },
       {
-        "start": 121.0495,
-        "duration": 0.42087,
+        "start": 138.03696,
+        "duration": 0.421,
         "text": "[strained grunt]"
       },
       {
-        "start": 121.69038,
-        "duration": 0.34317,
+        "start": 138.67796,
+        "duration": 0.34283,
         "text": "[breathy gasp]"
       },
       {
-        "start": 122.25354,
-        "duration": 0.50983,
+        "start": 139.24079,
+        "duration": 0.50742,
         "text": "[short pain cry]"
       }
     ]

@@ -10,6 +10,8 @@ test('every shipped voice line has matching text, a finite in-bounds audio cue a
   assert.deepEqual(script, voiceContent);
   let total = 0;
   for (const [id, profile] of Object.entries(voiceContent)) {
+    if (['depa', 'yaddle', 'bane', 'traya'].includes(id))
+      assert.equal(profile.name, id, 'voice bank ownership');
     const file = path.join(root, 'assets/voices', id);
     const data = JSON.parse(fs.readFileSync(file + '.json'));
     assert.equal(data.speaker, id);
@@ -33,7 +35,7 @@ test('every shipped voice line has matching text, a finite in-bounds audio cue a
       });
     }
   }
-  assert.equal(total, 3564);
+  assert.equal(total, 3832);
 });
 
 test('development server serves real seekable MP3 byte ranges and rejects invalid ranges', async (t) => {
@@ -118,7 +120,7 @@ test('spoken hero hurt pools contain ten brief exertions rather than dialogue se
       assert(cue.duration <= 0.951, id + ' brief reaction');
     }
   }
-  assert.equal(revised, 52);
+  assert.equal(revised, 56);
 });
 
 test('every spoken hero ships its explicit direction revision and native aliens never fall back to English stock speech', () => {
@@ -143,7 +145,7 @@ test('every spoken hero ships its explicit direction revision and native aliens 
       );
     }
   }
-  assert.equal(directed, 51);
+  assert.equal(directed, 55);
 });
 
 test('voice manifest cache identity changes with dialogue, voice assignment and delivery profile', () => {

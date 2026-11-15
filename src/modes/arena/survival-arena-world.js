@@ -1,9 +1,11 @@
+import { buildExpansionWorld, animateExpansionWorld } from '../../world/expansion-world.js';
 import { buildHazardArenaWorld } from './hazard-arena-world.js';
 import { dressArena } from './arena-dressing.js';
 import { arenaProfile } from './arena-content.js';
 import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
 import { consolidateRig } from '../../characters/frontlines-models.js';
 export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) {
+  if (buildExpansionWorld(scene, planet, { arena: true })) return true;
   if (buildHazardArenaWorld(scene, planet)) return true;
   const root = new THREE.Group();
   const profile = legacy
@@ -295,7 +297,8 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
   scene.userData.arenaScenery = root;
   return true;
 }
-export function animateSurvivalArenaWorld(scene, time) {
+export function animateSurvivalArenaWorld(scene, time, expansionTime = time) {
+  animateExpansionWorld(scene, expansionTime);
   const molten = scene.userData.arenaScenery?.userData.lavaMaterial;
   if (molten) molten.emissiveIntensity = 1 + Math.sin(time * 1.4) * 0.15;
   const crowd = scene.userData.arenaScenery?.userData.audience;

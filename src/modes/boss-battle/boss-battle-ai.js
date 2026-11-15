@@ -11,6 +11,10 @@ import { heroes } from '../../characters/hero-catalog.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  depa: ['push', 14, 3],
+  yaddle: ['focus', 8, 6],
+  bane: ['focus', 8, 5],
+  traya: ['push', 20, 3],
   malgus: ['push', 10, 6],
   revan: ['push', 17, 3],
   bastila: ['focus', 14, 8],
@@ -126,7 +130,8 @@ export function stepDuel(enemy, dt, api) {
         player.clone().add(api.vector(0, 1.3, 0))
       );
   const damageScale =
-    enemy.duelBuff > 0 && ['kiadi', 'wolffe', 'tarfful', 'bossk', 'malgus'].includes(enemy.duelHero)
+    enemy.duelBuff > 0 &&
+    ['kiadi', 'wolffe', 'tarfful', 'bossk', 'malgus', 'bane'].includes(enemy.duelHero)
       ? 1.35
       : 1;
   const baseHarm = api.harm,
@@ -556,7 +561,7 @@ export function stepDuel(enemy, dt, api) {
       if (enemy.duelHero === 'malgus') enemy.duelBuff = 6;
       if (
         nearby(
-          ['malgus', 'revan', 'satele'].includes(enemy.duelHero)
+          ['malgus', 'revan', 'satele', 'depa', 'traya'].includes(enemy.duelHero)
             ? enemy.castRadius
             : kind === 'push'
               ? 13

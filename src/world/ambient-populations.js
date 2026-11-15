@@ -1,5 +1,33 @@
 // Ambient residents only: story heroes, clone detachments, enemies and escorts keep their roles.
 const residents = {
+  'exp-dagobah-bog': [['Survey service droid', 'droid']],
+  'exp-scarif-causeway': [
+    ['Dockworker', 'human'],
+    ['Port mechanic', 'rodian'],
+  ],
+  'exp-sullust-refinery': [
+    ['Refinery inspector', 'sullustan'],
+    ['Coolant service droid', 'droid'],
+  ],
+  'exp-corellia-tram': [
+    ['Freight handler', 'human'],
+    ['Tram mechanic', 'rodian'],
+  ],
+  'exp-jedha-court': [
+    ['Pilgrim', 'human'],
+    ['Courtyard attendant', 'twilek'],
+  ],
+  'exp-mon-cala-coral': [
+    ['Tide engineer', 'moncal'],
+    ['Coral keeper', 'quarren'],
+  ],
+  'exp-temple-cloister': [
+    ['Temple healer', 'human'],
+    ['Medical service droid', 'droid'],
+  ],
+  'exp-council-arboretum': [['Garden service droid', 'droid']],
+  'exp-ruusan-camp': [['Field service droid', 'droid']],
+  'exp-malachor-academy': [['Archive service droid', 'droid']],
   'coruscant-sacked-temple': [['Temple archive service droid', 'droid']],
   'dantooine-enclave-courts': [['Enclave gardener', 'human']],
   'taris-upper-transit': [

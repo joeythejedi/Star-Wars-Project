@@ -60,7 +60,7 @@ test('old Rishi saves and record IDs migrate without loss; each new operation se
     assert.equal(d.records[`${o.id}:light:interceptor:easy`].clears, 1);
   assert.throws(() => beginSpaceOperation(storage, { ...config, operation: 'constructor' }));
 });
-test('six new craft have distinct, finite original geometry and bounded capital rigs match their target/gun contracts', () => {
+test('all expanded craft have distinct, finite original geometry and bounded capital rigs match their target/gun contracts', () => {
   const fingerprints = new Set();
   for (const id of Object.keys(spaceCraft).slice(2)) {
     const root = buildExpandedFighter('light', id),
@@ -76,7 +76,7 @@ test('six new craft have distinct, finite original geometry and bounded capital 
     assert(bounds.min.y > -3 && bounds.max.y < 3);
     fingerprints.add(count);
   }
-  assert.equal(fingerprints.size, 6);
+  assert.equal(fingerprints.size, 12);
   for (const kind of ['lucrehulk', 'venator', 'providence']) {
     const root = buildExpandedCapital('dark', kind),
       bp = capitalBlueprint(kind);

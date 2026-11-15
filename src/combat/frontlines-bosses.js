@@ -3,6 +3,10 @@ export { storyBosses } from './enemy-catalog.js';
 import { storyBosses } from './enemy-catalog.js';
 
 const archiveCommanders = {
+  'boss-cloister-inquisitor': ['boss-dooku', 'The false healer', 850, 4.6, 2.8, '#ca9caa'],
+  'boss-tide-usurper': ['boss-obiwan', 'Sanctuary usurper', 820, 4.2, 2.8, '#91bdc9'],
+  'boss-brotherhood-champion': ['boss-maul', 'Brotherhood champion', 980, 4.3, 2.8, '#b46c63'],
+  'boss-academy-exile': ['boss-sidious', 'Renegade academy disciple', 860, 3.8, 13, '#ac84cb'],
   'boss-ven-zallow': ['boss-obiwan', 'Temple battlemaster Ven Zallow', 1050, 4.5, 2.8, '#b4deb3'],
   'boss-sith-inquisitor': ['boss-sidious', 'Enclave infiltrator', 900, 4, 14, '#b38be5'],
   'boss-sith-interdictor': ['boss-tactical', 'Transit interdictor', 1000, 3, 15, '#b88286'],
@@ -44,6 +48,13 @@ const archiveCommanders = {
 for (const [id, [pattern, name, hp, speed, stopRange, colour]] of Object.entries(archiveCommanders))
   storyBosses[id] = { ...storyBosses[pattern], pattern, name, hp, speed, stopRange, colour };
 
+for (const [id, hero] of [
+  ['boss-cloister-inquisitor', 'depa'],
+  ['boss-tide-usurper', 'quigon'],
+  ['boss-brotherhood-champion', 'bane'],
+  ['boss-academy-exile', 'traya'],
+])
+  Object.assign(storyBosses[id], { hero });
 Object.assign(storyBosses['boss-ven-zallow'], { hero: 'quigon' });
 Object.assign(storyBosses['boss-sith-inquisitor'], { hero: 'revan' });
 Object.assign(storyBosses['boss-contract-assassin'], { hero: 'hk47' });

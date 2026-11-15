@@ -1,3 +1,4 @@
+import { dressExpansionHero } from './expansion-hero-models.js';
 import { eraById } from './old-republic-content.js';
 import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
 // Distinct heads, equipment and articulated costumes; no changes to gameplay roots.
@@ -25,6 +26,7 @@ export function dressEraHero(kind, head, body, arms, weapon) {
       child.removeFromParent();
       child.traverse((o) => o.geometry?.dispose());
     }
+  if (dressExpansionHero(kind, head, body, arms, weapon)) return true;
   if (kind === 'malgus') {
     oval(head, skin, [0.27, 0.33, 0.26], [0, 0, 0]);
     for (const side of [-1, 1])

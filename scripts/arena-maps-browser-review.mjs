@@ -217,6 +217,7 @@ try {
   mkdirSync('browser-review', { recursive: true });
   page = await browser();
   const hazards = process.env.ARENA_MAP_REVIEW_PART === 'hazards';
+  const expansion = process.env.ARENA_MAP_REVIEW_PART === 'expansion';
   if (process.env.ARENA_MAP_REVIEW_PART !== 'combat') {
     await page.send('Page.navigate', { url: base + '/hub.html?panel=arena' });
     await until(() => page.evaluate(`!!document.getElementById('arena-config')`), 90000);
@@ -227,8 +228,9 @@ try {
     );
     for (const [id] of arenaMaps.filter(
       ([id]) =>
-        !hazards ||
-        ['arena-ilum-caves', 'arena-jabba-flotilla', 'arena-mustafar-river'].includes(id)
+        (expansion ? id.startsWith('exp-') : !hazards) ||
+        (!expansion &&
+          ['arena-ilum-caves', 'arena-jabba-flotilla', 'arena-mustafar-river'].includes(id))
     )) {
       await page.send('Page.navigate', {
         url:
@@ -255,10 +257,16 @@ try {
       );
       assert(
         await page.evaluate(
-          `terminalReview.scene.userData.arenaScenery.name===${JSON.stringify('arena-stadium-' + id)}`
+          `terminalReview.scene.userData.arenaScenery.name===${JSON.stringify((id.startsWith('exp-') ? 'expansion-location-' : 'arena-stadium-') + id)}`
         )
       );
-      if (id === 'geonosis' || id === 'mandalore' || id === 'felucia' || id.startsWith('arena-'))
+      if (
+        id === 'geonosis' ||
+        id === 'mandalore' ||
+        id === 'felucia' ||
+        id.startsWith('arena-') ||
+        id.startsWith('exp-')
+      )
         await page.screenshot('arena-map-' + id);
       if (hazards) {
         assert(
@@ -302,10 +310,27 @@ try {
         id + ' perimeter holds'
       );
       assert(await page.evaluate('!terminalReview.moments.active'));
+      if (expansion) {
+        assert(
+          await page.evaluate(
+            `terminalReview.scene.children.filter(o=>o.userData.expansionCover).length===6`
+          ),
+          id + ' authored cover dressing'
+        );
+        const snapshot =
+          'JSON.stringify(terminalReview.scene.userData.expansionScenery.userData.animations.map(a=>[a.root.position.toArray(),a.root.rotation.toArray(),a.root.scale.toArray(),a.positions?Array.from(a.positions):null,a.root.material?.opacity]))';
+        const before = await page.evaluate(snapshot);
+        await page.key('keyDown', 'Escape', 'Escape', 27);
+        await page.key('keyUp', 'Escape', 'Escape', 27);
+        await page.evaluate('for(let i=0;i<20;i++)terminalReview.tick();true');
+        assert.equal(await page.evaluate(snapshot), before, id + ' background pause');
+        await page.key('keyDown', 'Escape', 'Escape', 27);
+        await page.key('keyUp', 'Escape', 'Escape', 27);
+      }
       console.log('Arena map playable and bounded:', id);
     }
   }
-  if (!hazards) {
+  if (!hazards && !expansion) {
     // Actual Easy wave twelve, including an injured rival: no cinematic or stopped clock.
     await page.send('Page.navigate', {
       url:
@@ -462,7 +487,9 @@ try {
   console.log(
     hazards
       ? 'Hazard map subset passed: three original locations, physical deck gaps, native skiff jump and fatal falls. Travel placement and clocks are controlled fixtures.'
-      : 'Arena expansion passed: all maps, expedition retirement, round twelve, top-right rival HUD, native Aayla guard and Obi-Wan Soresu. Ticks, shots and wave setup are controlled fixtures.'
+      : expansion
+        ? 'Expansion map subset passed: ten selections, authored cover, walking boundaries, background pause and screenshots.'
+        : 'Arena expansion passed: all maps, expedition retirement, round twelve, top-right rival HUD, native Aayla guard and Obi-Wan Soresu. Ticks, shots and wave setup are controlled fixtures.'
   );
 } finally {
   page?.close();

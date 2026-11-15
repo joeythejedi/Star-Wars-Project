@@ -22,7 +22,7 @@ test('archive revisits change approaches and defend forward sites without mutati
     assert(-Math.sin(recovery.heading) * dx - Math.cos(recovery.heading) * dz > 0);
     for (const act of [2, 3]) {
       const chapter = mainStoryChapters.find((m) => m.id === `story-${c.id}-${act}`);
-      assert.equal(chapter.deployment.planet, c.world);
+      assert.equal(chapter.deployment.planet, c.missionWorlds?.[act-1] || c.world);
       assert(
         chapter.deployment.briefing.includes(
           c.eraArchive ? c.briefings[act - 1] : 'Insert at the rear landing zone'

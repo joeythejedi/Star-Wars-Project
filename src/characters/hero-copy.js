@@ -1,4 +1,8 @@
 const descriptions = {
+  depa: 'Read enemy defences ahead and leave them open to a counterattack.',
+  yaddle: 'Create a brief sanctuary of calm, resist damage and recover energy.',
+  bane: 'Brace behind your armour and deliver heavier strikes for a short time.',
+  traya: 'Sever the focus of enemies ahead and break their guard.',
   wrecker:
     'Heave and throw a heavy demolition charge. Its blast breaks marked barriers and scatters nearby troops.',
   tech: 'Deploy a probe that strikes foes and disrupts droids. It can reconnect nearby broken power couplers.',

@@ -91,7 +91,7 @@ export function buildHero(kind, scene) {
   flipPivot.add(modelOffset);
   modelOffset.add(body);
   scene.add(root);
-  const yoda = kind === 'yoda',
+  const yoda = kind === 'yoda' || kind === 'yaddle',
     rex = [
       'rex',
       'cody',

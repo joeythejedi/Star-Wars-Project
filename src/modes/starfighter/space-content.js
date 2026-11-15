@@ -1,3 +1,10 @@
+import {
+  addedSpaceCraft,
+  addedSpaceOperations,
+  addedCapitalNames,
+  addedCapitalBlueprints,
+  addedCapitalSolids,
+} from './space-content-expansion.js';
 // Stable IDs: Rishi and the original two craft retain their saved identities and balance.
 export const spaceCraft = {
   interceptor: {
@@ -105,6 +112,7 @@ export const spaceCraft = {
     description: 'Durable command fighter. E repairs hull over time; hits interrupt repair.',
   },
 };
+Object.assign(spaceCraft, addedSpaceCraft);
 export const spaceAbilities = {
   countermeasures: { name: 'Countermeasures', cooldown: 9 },
   overdrive: { name: 'Cannon overdrive', cooldown: 16, duration: 5 },
@@ -204,6 +212,7 @@ export const spaceOperations = [
     ],
   },
 ];
+spaceOperations.push(...addedSpaceOperations);
 export const spaceOperation = (id) => spaceOperations.find((o) => o.id === id);
 export const spaceEnemyRoles = {
   fighter: { hp: 68, speed: 27, turn: 1.1, damage: 12, interval: 1, craft: 'interceptor' },
@@ -233,7 +242,9 @@ export const capitalNames = {
   lucrehulk: 'Lucrehulk ring carrier',
   providence: 'Providence command dreadnought',
 };
+Object.assign(capitalNames, addedCapitalNames);
 export function capitalBlueprint(kind = 'munificent') {
+  if (addedCapitalBlueprints[kind]) return structuredClone(addedCapitalBlueprints[kind]);
   const original = {
     targets: [
       [-25, 10, -156, 'Port shield', 100, 0],
@@ -311,6 +322,7 @@ export function capitalBlueprint(kind = 'munificent') {
   return original;
 }
 export function capitalSolids(kind, original) {
+  if (addedCapitalSolids[kind]) return structuredClone(addedCapitalSolids[kind]);
   if (kind === 'lucrehulk')
     return [
       ...Array.from({ length: 18 }, (_, i) => {

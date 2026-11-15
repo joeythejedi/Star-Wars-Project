@@ -1,0 +1,297 @@
+{
+  "signature": "6125da310e0ec47c73f9167153f2e1ae77bfda443bc4346baa1fbec5a79fed5b",
+  "speaker": "traya",
+  "duration": 116.27704,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.77108,
+        "text": "Listen to what this place conceals."
+      },
+      {
+        "start": 2.99108,
+        "duration": 2.31675,
+        "text": "Every bond leaves an echo."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.52783,
+        "duration": 2.17013,
+        "text": "The lesson is complete."
+      },
+      {
+        "start": 7.91796,
+        "duration": 2.62071,
+        "text": "They have revealed what I needed."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.75867,
+        "duration": 2.9615,
+        "text": "There is knowledge even in failure."
+      },
+      {
+        "start": 13.94017,
+        "duration": 2.32083,
+        "text": "A different lesson awaits."
+      }
+    ],
+    "energy": [
+      {
+        "start": 16.481,
+        "duration": 1.43221,
+        "text": "Patience."
+      },
+      {
+        "start": 18.13321,
+        "duration": 2.45342,
+        "text": "My focus must return."
+      }
+    ],
+    "ship": [
+      {
+        "start": 20.80663,
+        "duration": 2.51887,
+        "text": "Silence can be instructive."
+      },
+      {
+        "start": 23.5455,
+        "duration": 2.91733,
+        "text": "The archive holds another question."
+      }
+    ],
+    "objective": [
+      {
+        "start": 26.68283,
+        "duration": 2.24567,
+        "text": "Another secret laid bare."
+      },
+      {
+        "start": 29.1485,
+        "duration": 1.96529,
+        "text": "That bond is severed."
+      }
+    ],
+    "ability": [
+      {
+        "start": 31.33379,
+        "duration": 2.35846,
+        "text": "Your certainty is a weakness."
+      },
+      {
+        "start": 33.91225,
+        "duration": 2.69175,
+        "text": "Let your borrowed strength fall away."
+      }
+    ],
+    "mission": [
+      {
+        "start": 36.824,
+        "duration": 3.48708,
+        "text": "An answer given freely can teach very little."
+      },
+      {
+        "start": 40.53108,
+        "duration": 2.85654,
+        "text": "These stones remember obedience."
+      },
+      {
+        "start": 43.60762,
+        "duration": 2.95517,
+        "text": "You hear the sound, but not its meaning."
+      },
+      {
+        "start": 46.78279,
+        "duration": 3.46379,
+        "text": "A student may mistake power for understanding."
+      },
+      {
+        "start": 50.46658,
+        "duration": 3.12954,
+        "text": "There is an absence here worth studying."
+      },
+      {
+        "start": 53.81612,
+        "duration": 2.94488,
+        "text": "Every choice leaves something behind."
+      },
+      {
+        "start": 56.981,
+        "duration": 3.31283,
+        "text": "The archive has not told its whole story."
+      },
+      {
+        "start": 60.51383,
+        "duration": 2.61362,
+        "text": "Trust can be a useful chain."
+      },
+      {
+        "start": 63.34746,
+        "duration": 2.85913,
+        "text": "Listen beneath the noise of battle."
+      },
+      {
+        "start": 66.42658,
+        "duration": 2.88329,
+        "text": "A severed bond still leaves a scar."
+      },
+      {
+        "start": 69.52988,
+        "duration": 2.84629,
+        "text": "Their certainty makes them predictable."
+      },
+      {
+        "start": 72.59617,
+        "duration": 2.99804,
+        "text": "This threshold has seen many failures."
+      },
+      {
+        "start": 75.81421,
+        "duration": 3.01958,
+        "text": "A quiet lesson may cut the deepest."
+      },
+      {
+        "start": 79.05379,
+        "duration": 2.90762,
+        "text": "The next question is already waiting."
+      },
+      {
+        "start": 82.18142,
+        "duration": 3.112,
+        "text": "Knowledge without doubt becomes a prison."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 85.51342,
+        "duration": 0.29554,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 86.02896,
+        "duration": 0.39187,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 86.64083,
+        "duration": 0.32525,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 87.18608,
+        "duration": 0.25788,
+        "text": "[low groan]"
+      },
+      {
+        "start": 87.66396,
+        "duration": 0.47104,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 88.355,
+        "duration": 0.56188,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 89.13688,
+        "duration": 0.31179,
+        "text": "[short cry]"
+      },
+      {
+        "start": 89.66867,
+        "duration": 0.42438,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 90.31304,
+        "duration": 0.34213,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 90.87517,
+        "duration": 0.51442,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 91.60958,
+        "duration": 1.58213,
+        "text": "Stand aside."
+      },
+      {
+        "start": 93.41171,
+        "duration": 1.05417,
+        "text": "Enough."
+      },
+      {
+        "start": 94.68587,
+        "duration": 1.12171,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 96.02758,
+        "duration": 1.81742,
+        "text": "Your lesson ends."
+      },
+      {
+        "start": 98.065,
+        "duration": 2.04004,
+        "text": "A weakness exposed."
+      },
+      {
+        "start": 100.32504,
+        "duration": 1.77033,
+        "text": "You lacked resolve."
+      },
+      {
+        "start": 102.31538,
+        "duration": 1.47946,
+        "text": "Predictable."
+      },
+      {
+        "start": 104.01483,
+        "duration": 1.85442,
+        "text": "The path is mine."
+      },
+      {
+        "start": 106.08925,
+        "duration": 2.04088,
+        "text": "Another failed challenge."
+      },
+      {
+        "start": 108.35013,
+        "duration": 1.85688,
+        "text": "Your guard broke."
+      },
+      {
+        "start": 110.427,
+        "duration": 1.72271,
+        "text": "That is settled."
+      },
+      {
+        "start": 112.36971,
+        "duration": 1.70804,
+        "text": "A hollow threat."
+      },
+      {
+        "start": 114.29775,
+        "duration": 1.75929,
+        "text": "Nothing remains."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
+  }
+}

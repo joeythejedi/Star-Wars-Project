@@ -1,3 +1,4 @@
+import { expansionEnemies } from './expansion-enemies.js';
 // Shared enemy definitions; rendering and AI import these immutable identities.
 const unit = (name, hp, hero, colour, role, tip) => ({
   name,
@@ -165,6 +166,7 @@ export const eraEnemyVariants = {
     stopRange: 12,
   },
 };
+Object.assign(eraEnemyVariants, expansionEnemies);
 export const cloneVariants = {
   'clone-trooper': {
     name: 'Clone rifleman',

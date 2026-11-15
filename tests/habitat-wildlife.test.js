@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../src/world/frontlines-primitives.js';
 import { wildlifeProfile } from '../src/world/frontlines-wildlife.js';
-import { wildlifeAdditions } from '../src/world/wildlife-content.js';
+import { wildlifeAdditions, expansionWildlife, wildlifeProfilesFor } from '../src/world/wildlife-content.js';
 import { buildHabitatWildlife } from '../src/world/habitat-wildlife.js';
 
 // Terrain imports the browser's selected-theatre module; the fixtures below supply their own terrain.
@@ -71,6 +71,8 @@ test('new populations preserve original actor indices, collision and old checkpo
   for (const [planet, profile] of Object.entries(wildlifeAdditions)) {
     const oldObstacles = [],
       newObstacles = [];
+    const extraProfiles = expansionWildlife[planet];
+    delete expansionWildlife[planet];
     let old;
     try {
       delete wildlifeAdditions[planet];
@@ -85,6 +87,7 @@ test('new populations preserve original actor indices, collision and old checkpo
       newObstacles,
       layout
     );
+    if(extraProfiles) expansionWildlife[planet]=extraProfiles;
     const originalCount = old.civilians.length;
     assert.equal(originalCount, wildlifeProfile(planet) ? 9 : 6);
     assert.equal(life.civilians.length, originalCount + profile.count);
@@ -162,7 +165,7 @@ test('additive fauna stay on supported ground across authored and seeded map lay
       );
       life.reset();
       const additions = life.civilians.filter((c) => c.species);
-      assert.equal(additions.length, 3, `${planet} seed ${seed} population`);
+      assert.equal(additions.length, wildlifeProfilesFor(planet).reduce((n,p)=>n+p.count,0), `${planet} seed ${seed} population`);
       const threat = additions[0].root.position.clone();
       life.noise(threat, 30);
       for (let i = 0; i < 30; i++) life.update(0.02, threat, []);

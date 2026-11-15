@@ -1959,7 +1959,9 @@
       ],
       "objective": [
         "Proceed.",
-        "That obstacle is removed."
+        "That obstacle is removed.",
+        "Proceed to the inner court.",
+        "Their delay has accomplished nothing."
       ],
       "ability": [
         "Your defiance ends here.",
@@ -1997,7 +1999,11 @@
         "Our objective remains unchanged.",
         "Every obstacle has a weakness.",
         "We will proceed.",
-        "Let them wonder what comes next."
+        "Let them wonder what comes next.",
+        "The route is secured.",
+        "Their resistance is failing.",
+        "The next position will fall.",
+        "There is no refuge beyond these doors."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -2740,7 +2746,9 @@
       ],
       "objective": [
         "That is safely handled.",
-        "We may proceed."
+        "We may proceed.",
+        "A steady hand will serve us well.",
+        "The next approach requires patience."
       ],
       "ability": [
         "Force Judgment!",
@@ -2778,7 +2786,11 @@
         "I will bring as many home as I can.",
         "A calm voice can steady a squad.",
         "The mask does not hide my concern.",
-        "No one is expendable to me."
+        "No one is expendable to me.",
+        "Every life here deserves our care.",
+        "The passage is clear for now.",
+        "Do not mistake silence for safety.",
+        "I sense movement beyond the court."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -2842,7 +2854,9 @@
       ],
       "objective": [
         "That is one problem solved.",
-        "Ready for the next part."
+        "Ready for the next part.",
+        "I have the next approach.",
+        "Nobody gets left at this dock."
       ],
       "ability": [
         "Come here!",
@@ -2880,7 +2894,11 @@
         "Obi-Wan would have a plan by now.",
         "I promised I would get them home.",
         "There must be a way to help.",
-        "I do not like leaving people behind."
+        "I do not like leaving people behind.",
+        "The landing zone is ours.",
+        "There is always another way through.",
+        "That ought to open the route.",
+        "Stay with me. We are nearly there."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -2944,7 +2962,9 @@
       ],
       "objective": [
         "Objective secured.",
-        "That is one for the report."
+        "That is one for the report.",
+        "I have the outer approach covered.",
+        "All right. On to the next marker."
       ],
       "ability": [
         "Grenade out!",
@@ -2982,7 +3002,11 @@
         "Check the next corner.",
         "We keep moving together.",
         "Save your shots for a target.",
-        "Stay ready for contact."
+        "Stay ready for contact.",
+        "Landing zone checked.",
+        "Watch those service lanes.",
+        "Keep the convoy route open.",
+        "Another position secured."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -3029,7 +3053,9 @@
       ],
       "objective": [
         "That is done. What is next?",
-        "One step closer."
+        "One step closer.",
+        "I have eyes on the next court.",
+        "Good. We can keep moving."
       ],
       "ability": [
         "Try to keep up!",
@@ -3067,7 +3093,11 @@
         "I can hear my master worrying already.",
         "Being right is not the same as being ready.",
         "I am still learning who to trust.",
-        "The people here deserve a choice."
+        "The people here deserve a choice.",
+        "I can take the high approach.",
+        "That opens up our next move.",
+        "These lanes are tighter than they look.",
+        "The cargo route is clear."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -3131,7 +3161,9 @@
       ],
       "objective": [
         "That should simplify matters.",
-        "Nicely handled. Onward."
+        "Nicely handled. Onward.",
+        "Let us keep the passage open.",
+        "I suggest we proceed carefully."
       ],
       "ability": [
         "Stay close. I will cover you.",
@@ -3169,7 +3201,11 @@
         "I suspect Anakin would call this the easy way.",
         "Negotiation is still worth attempting.",
         "There is usually a less dramatic entrance.",
-        "A clear conscience helps with difficult orders."
+        "A clear conscience helps with difficult orders.",
+        "A little patience at this crossing.",
+        "That was almost a peaceful arrival.",
+        "The route appears rather well defended.",
+        "One less complication."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -3233,7 +3269,9 @@
       ],
       "objective": [
         "One barrier falls.",
-        "We advance."
+        "We advance.",
+        "The next threshold is mine.",
+        "They have nowhere left to retreat."
       ],
       "ability": [
         "You cannot escape my reach!",
@@ -3271,7 +3309,11 @@
         "Our objective remains unchanged.",
         "Every obstacle has a weakness.",
         "We will proceed.",
-        "Let them wonder what comes next."
+        "Let them wonder what comes next.",
+        "Their sanctuary will not protect them.",
+        "Another defence broken.",
+        "I can feel their fear beyond this court.",
+        "We advance."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -3318,7 +3360,9 @@
       ],
       "objective": [
         "An adequate result.",
-        "We may proceed."
+        "We may proceed.",
+        "We may now proceed.",
+        "Their confidence was misplaced."
       ],
       "ability": [
         "Observe the difference in power.",
@@ -3356,7 +3400,11 @@
         "Our objective remains unchanged.",
         "Every obstacle has a weakness.",
         "We will proceed.",
-        "Let them wonder what comes next."
+        "Let them wonder what comes next.",
+        "This defence lacks refinement.",
+        "An inelegant obstacle, removed.",
+        "These corridors reveal their intentions.",
+        "Observe how quickly resolve collapses."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -3403,7 +3451,9 @@
       ],
       "objective": [
         "One less nuisance.",
-        "That is out of the way."
+        "That is out of the way.",
+        "No gate stays closed for long.",
+        "There is our next target."
       ],
       "ability": [
         "Do not blink.",
@@ -3441,7 +3491,11 @@
         "Our objective remains unchanged.",
         "Every obstacle has a weakness.",
         "We will proceed.",
-        "Let them wonder what comes next."
+        "Let them wonder what comes next.",
+        "Another little hiding place.",
+        "The way is open. Try to keep up.",
+        "They should have guarded that entrance.",
+        "I hear someone getting nervous."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -3573,7 +3627,9 @@
       ],
       "objective": [
         "That should help the people here.",
-        "Objective complete. Keep moving."
+        "Objective complete. Keep moving.",
+        "Keep an eye on the far landing.",
+        "That is one less obstacle for the convoy."
       ],
       "ability": [
         "Stun grenade out!",
@@ -3611,7 +3667,11 @@
         "We must not lose sight of why we came.",
         "Take a moment to look ahead.",
         "We should keep moving.",
-        "Watch the far side."
+        "Watch the far side.",
+        "The evacuation route is open.",
+        "Those supplies must reach the shelter.",
+        "There are people depending on this passage.",
+        "We have secured the next crossing."
       ],
       "hurt": [
         "[sharp gasp]",
@@ -6353,5 +6413,413 @@
         "[stifled groan]"
       ]
     }
+  },
+  "depa": {
+    "name": "depa",
+    "voice": "af_heart",
+    "pitch": 0.91,
+    "mode": "speech",
+    "shortHurt": 1,
+    "direction": "measured",
+    "exertion": "vocal-v1",
+    "lines": {
+      "arrival": [
+        "The ward needs us.",
+        "Steady now. We protect the living."
+      ],
+      "win": [
+        "The wounded are safe.",
+        "We have restored the passage."
+      ],
+      "fail": [
+        "Withdraw. There are lives to protect.",
+        "We must find another approach."
+      ],
+      "energy": [
+        "My focus needs a moment.",
+        "Let my strength return."
+      ],
+      "ship": [
+        "I will check the medical reports.",
+        "There is time to breathe here."
+      ],
+      "objective": [
+        "The passage is open.",
+        "The records are secure."
+      ],
+      "ability": [
+        "I see the fault in your defence.",
+        "Your balance betrays you."
+      ],
+      "mission": [
+        "The Force asks us to listen.",
+        "A patient blade finds the opening.",
+        "We should keep this route clear.",
+        "There may be wounded beyond these doors.",
+        "A quiet place can still hide danger.",
+        "Stay mindful of those behind us.",
+        "This ward has endured enough.",
+        "A defence built on fear will fracture.",
+        "Look beyond the first threat.",
+        "There is a way through this.",
+        "I sense uncertainty ahead.",
+        "The next step must be deliberate.",
+        "We do not abandon the vulnerable.",
+        "The records will tell us more.",
+        "Hold to your purpose."
+      ],
+      "hurt": [
+        "[sharp grunt]",
+        "[strained grunt]",
+        "[brief gasp]",
+        "[low groan]",
+        "[clenched grunt]",
+        "[pained exhale]",
+        "[short cry]",
+        "[forceful breath]",
+        "[winded grunt]",
+        "[stifled groan]"
+      ],
+      "attack": [
+        "Stand aside.",
+        "Enough.",
+        "Now."
+      ],
+      "kill": [
+        "A threat ended.",
+        "The path is clearer.",
+        "Your guard failed.",
+        "You left an opening.",
+        "That is settled.",
+        "No further.",
+        "A measured strike.",
+        "The way opens.",
+        "Another obstacle passed.",
+        "We move on."
+      ]
+    },
+    "missionContexts": [
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "calm",
+      "travel",
+      "travel",
+      "calm",
+      "any"
+    ]
+  },
+  "yaddle": {
+    "name": "yaddle",
+    "voice": "bf_emma",
+    "pitch": 0.91,
+    "mode": "speech",
+    "shortHurt": 1,
+    "direction": "measured",
+    "exertion": "vocal-v1",
+    "lines": {
+      "arrival": [
+        "A small step can begin a great journey.",
+        "Let us see what needs tending."
+      ],
+      "win": [
+        "The sanctuary is safe.",
+        "Wisdom has found a little room."
+      ],
+      "fail": [
+        "We must return more prepared.",
+        "This is a lesson, not the end."
+      ],
+      "energy": [
+        "A moment of patience.",
+        "My strength will return."
+      ],
+      "ship": [
+        "It is good to have a quiet moment.",
+        "I should speak with the Council."
+      ],
+      "objective": [
+        "The way is clear.",
+        "That is safely tended."
+      ],
+      "ability": [
+        "Be still, and listen.",
+        "Find calm within the storm."
+      ],
+      "mission": [
+        "A garden teaches patience.",
+        "There is more here than first appears.",
+        "The small lives matter too.",
+        "Wisdom is not measured in height.",
+        "Listen before choosing a path.",
+        "The tide will turn again.",
+        "We have time for a careful step.",
+        "These lamps have guided many travellers.",
+        "The Force is present even here.",
+        "Leave room for something to grow.",
+        "A hurried answer can hide a mistake.",
+        "There may be kindness beyond this conflict.",
+        "The next court awaits.",
+        "I have seen such impatience before.",
+        "Let the lesson take root."
+      ],
+      "hurt": [
+        "[sharp grunt]",
+        "[strained grunt]",
+        "[brief gasp]",
+        "[low groan]",
+        "[clenched grunt]",
+        "[pained exhale]",
+        "[short cry]",
+        "[forceful breath]",
+        "[winded grunt]",
+        "[stifled groan]"
+      ],
+      "attack": [
+        "Stand aside.",
+        "Enough.",
+        "Now."
+      ],
+      "kill": [
+        "A threat ended.",
+        "The path is clearer.",
+        "Your guard failed.",
+        "You left an opening.",
+        "That is settled.",
+        "No further.",
+        "A measured strike.",
+        "The way opens.",
+        "Another obstacle passed.",
+        "We move on."
+      ]
+    },
+    "missionContexts": [
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "calm",
+      "travel",
+      "travel",
+      "calm",
+      "any"
+    ]
+  },
+  "bane": {
+    "name": "bane",
+    "voice": "bm_george",
+    "pitch": 0.93,
+    "mode": "speech",
+    "shortHurt": 1,
+    "direction": "menacing",
+    "exertion": "vocal-v1",
+    "lines": {
+      "arrival": [
+        "Only strength will carry me through.",
+        "Their order has grown weak."
+      ],
+      "win": [
+        "Their weakness is exposed.",
+        "I have taken what I came for."
+      ],
+      "fail": [
+        "This defeat will be repaid.",
+        "I will return stronger."
+      ],
+      "energy": [
+        "My power must gather.",
+        "Not yet."
+      ],
+      "ship": [
+        "Prepare the next record.",
+        "There is more to learn from these failures."
+      ],
+      "objective": [
+        "The knowledge is mine.",
+        "Their hold is broken."
+      ],
+      "ability": [
+        "My armour will endure.",
+        "Break upon my resolve."
+      ],
+      "mission": [
+        "A title does not make a Sith strong.",
+        "Their numbers will not save them.",
+        "The furnace has hidden its secrets well.",
+        "I will not inherit their weakness.",
+        "Let the strongest stand before me.",
+        "This camp has forgotten discipline.",
+        "Knowledge belongs to those who can seize it.",
+        "There is no wisdom in complacency.",
+        "Another rival reveals himself.",
+        "The path narrows. Good.",
+        "I will master what they fear.",
+        "Their defences are already failing.",
+        "No brotherhood can carry the weak forever.",
+        "I need no permission to advance.",
+        "The next lesson will be mine."
+      ],
+      "hurt": [
+        "[sharp grunt]",
+        "[strained grunt]",
+        "[brief gasp]",
+        "[low groan]",
+        "[clenched grunt]",
+        "[pained exhale]",
+        "[short cry]",
+        "[forceful breath]",
+        "[winded grunt]",
+        "[stifled groan]"
+      ],
+      "attack": [
+        "Stand aside.",
+        "Enough.",
+        "Now."
+      ],
+      "kill": [
+        "Your lesson ends.",
+        "A weakness exposed.",
+        "You lacked resolve.",
+        "Predictable.",
+        "The path is mine.",
+        "Another failed challenge.",
+        "Your guard broke.",
+        "That is settled.",
+        "A hollow threat.",
+        "Nothing remains."
+      ]
+    },
+    "missionContexts": [
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "calm",
+      "travel",
+      "travel",
+      "calm",
+      "any"
+    ]
+  },
+  "traya": {
+    "name": "traya",
+    "voice": "bf_alice",
+    "pitch": 0.93,
+    "mode": "speech",
+    "shortHurt": 1,
+    "direction": "measured",
+    "exertion": "vocal-v1",
+    "lines": {
+      "arrival": [
+        "Listen to what this place conceals.",
+        "Every bond leaves an echo."
+      ],
+      "win": [
+        "The lesson is complete.",
+        "They have revealed what I needed."
+      ],
+      "fail": [
+        "There is knowledge even in failure.",
+        "A different lesson awaits."
+      ],
+      "energy": [
+        "Patience.",
+        "My focus must return."
+      ],
+      "ship": [
+        "Silence can be instructive.",
+        "The archive holds another question."
+      ],
+      "objective": [
+        "Another secret laid bare.",
+        "That bond is severed."
+      ],
+      "ability": [
+        "Your certainty is a weakness.",
+        "Let your borrowed strength fall away."
+      ],
+      "mission": [
+        "An answer given freely can teach very little.",
+        "These stones remember obedience.",
+        "You hear the sound, but not its meaning.",
+        "A student may mistake power for understanding.",
+        "There is an absence here worth studying.",
+        "Every choice leaves something behind.",
+        "The archive has not told its whole story.",
+        "Trust can be a useful chain.",
+        "Listen beneath the noise of battle.",
+        "A severed bond still leaves a scar.",
+        "Their certainty makes them predictable.",
+        "This threshold has seen many failures.",
+        "A quiet lesson may cut the deepest.",
+        "The next question is already waiting.",
+        "Knowledge without doubt becomes a prison."
+      ],
+      "hurt": [
+        "[sharp grunt]",
+        "[strained grunt]",
+        "[brief gasp]",
+        "[low groan]",
+        "[clenched grunt]",
+        "[pained exhale]",
+        "[short cry]",
+        "[forceful breath]",
+        "[winded grunt]",
+        "[stifled groan]"
+      ],
+      "attack": [
+        "Stand aside.",
+        "Enough.",
+        "Now."
+      ],
+      "kill": [
+        "Your lesson ends.",
+        "A weakness exposed.",
+        "You lacked resolve.",
+        "Predictable.",
+        "The path is mine.",
+        "Another failed challenge.",
+        "Your guard broke.",
+        "That is settled.",
+        "A hollow threat.",
+        "Nothing remains."
+      ]
+    },
+    "missionContexts": [
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "any",
+      "calm",
+      "travel",
+      "travel",
+      "calm",
+      "any"
+    ]
   }
 }

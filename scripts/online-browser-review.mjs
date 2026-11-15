@@ -9,6 +9,7 @@ import {
   stepOnlineMatch,
   hurtOnline,
 } from '../src/modes/online/online-simulation.js';
+const reviewMap = process.env.ONLINE_REVIEW_MAP || 'mandalore';
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 async function until(task, timeout = 30000) {
   const end = Date.now() + timeout;
@@ -243,9 +244,9 @@ try {
       )
     );
     if (current) {
-      await a.set('#online-map', 'mandalore');
+      await a.set('#online-map', reviewMap);
       await a.set('#online-difficulty', 'easy');
-      await until(() => room.config.map === 'mandalore' && room.config.difficulty === 'easy');
+      await until(() => room.config.map === reviewMap && room.config.difficulty === 'easy');
     }
     await a.click('#ready');
     await b.click('#ready');
@@ -412,7 +413,7 @@ try {
       sim.enemies[0].x = 0;
       sim.enemies[0].z = 0; // Camera presentation only, after the natural arrival.
       await delay(300);
-      await a.screenshot('online-mandalore-natural-kaiju');
+      await a.screenshot('online-' + reviewMap + '-natural-kaiju');
       const metrics = await a.evaluate(
         `(()=>{const w=onlineReview.world,r=w.renderer;let meshes=0;w.scene.traverse(o=>{if(o.isMesh)meshes++});return {meshes,geometries:r.info.memory.geometries,draw:r.info.render,shadows:r.shadowMap.enabled,pixelRatio:r.getPixelRatio()}})()`
       );
@@ -420,7 +421,9 @@ try {
       assert.ok(metrics.pixelRatio <= 1);
       console.log('Current co-op native review:', JSON.stringify(metrics));
       console.log(
-        'Natural Easy wave fourteen giant arrived inside Mandalore; native Plagueis channel and release were visible to both clients. Wave defeats and target placement are controlled fixtures.'
+        'Natural Easy wave fourteen giant arrived on ' +
+          reviewMap +
+          '; native Plagueis channel and release were visible to both clients. Wave defeats and target placement are controlled fixtures.'
       );
     } else {
       if (process.env.ONLINE_REVIEW_PART !== 'flight') {
@@ -522,7 +525,18 @@ try {
         assert.equal(sim.time, frozen);
         await a.key('keyUp', 'KeyF', 'f', 70);
         await a.click('#resume-online');
-        await until(() => !room.seats[0].paused);
+        await until(() => !room.seats[0].paused).catch(async (e) => {
+          console.log(
+            'Resume diagnostics',
+            JSON.stringify({
+              seats: room.seats.map((s) => ({ paused: s.paused, connected: !!s.ws })),
+              client: await a.evaluate(
+                `({paused:onlineReview.room.paused,hidden:document.getElementById('online-panel').hidden,button:document.getElementById('resume-online').disabled,lock:!!document.pointerLockElement})`
+              ),
+            })
+          );
+          throw e;
+        });
         await until(() => a.evaluate(`document.getElementById('online-panel').hidden`));
         await a.key('keyDown', 'KeyF', 'f', 70);
         await until(() => !t.down, 10000);
@@ -1100,7 +1114,7 @@ try {
   assert.deepEqual([...a.missing, ...b.missing], []);
   console.log(
     process.env.ONLINE_REVIEW_PART === 'current'
-      ? 'Current co-op subset passed: Mandalore safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
+      ? 'Current co-op subset passed: selected map safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
       : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
         ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
         : process.env.ONLINE_REVIEW_PART === 'flight'

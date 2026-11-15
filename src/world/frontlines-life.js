@@ -9,7 +9,7 @@ import { ellipsoid, rod, consolidateRig } from '../characters/frontlines-models.
 import { overlapsBody } from './frontlines-collision.js';
 import { createNavigator } from './frontlines-terrain.js';
 import { wildlifeProfile, buildWildlife } from './frontlines-wildlife.js';
-import { wildlifeAdditions } from './wildlife-content.js';
+import { wildlifeProfilesFor } from './wildlife-content.js';
 import { buildHabitatWildlife } from './habitat-wildlife.js';
 
 const populations = {
@@ -245,7 +245,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       awayFromObjectives(citizen.home.x, citizen.home.z - 1.2)
     )
       citizen.activity = createCivilianActivity(scene, citizen, planet.id, index);
-  const addition = wildlifeAdditions[planet.id === 'utapau-basin' ? 'utapau' : planet.id];
+  const additions = wildlifeProfilesFor(planet.id);
   const safeFor = (c, x, z) =>
     safe(x, z) &&
     awayFromObjectives(x, z) &&
@@ -253,12 +253,17 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       (!staticBlocked(x, z, c.clearance) &&
         terrain.floorAt(x, z, c.clearance) !== null &&
         awayFromObjectives(x, z)));
-  const faunaNavigation = addition
-    ? createNavigator(
-        (x, z) => (safeFor(addition, x, z) ? terrain.floorAt(x, z) : null),
-        (x, z) => staticBlocked(x, z, addition.clearance)
-      )
-    : null;
+  const faunaNavigators = new Map(
+    additions.map((profile) => [
+      profile.species,
+      createNavigator(
+        (x, z) => (safeFor(profile, x, z) ? terrain.floorAt(x, z) : null),
+        (x, z) => staticBlocked(x, z, profile.clearance)
+      ),
+    ])
+  );
+  const navigatorFor = (c) => faunaNavigators.get(c.species) || navigation;
+  const clearFaunaNavigation = () => faunaNavigators.forEach((n) => n.clear());
   const localEscapePoints = (c, x, z) =>
     Array.from({ length: 12 }, (_, i) => {
       const angle = (i * Math.PI) / 6;
@@ -266,7 +271,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     }).filter((p) =>
       [1 / 3, 2 / 3, 1].every((t) => safeFor(c, x + (p.x - x) * t, z + (p.z - z) * t))
     );
-  if (addition) {
+  for (const addition of additions) {
     let centre = null;
     for (let i = 0; i < addition.count; i++) {
       let point = null;
@@ -363,7 +368,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       }
     }
     if (c.species && best) {
-      const direction = faunaNavigation.direction(c.root.position, best);
+      const direction = navigatorFor(c).direction(c.root.position, best);
       if (
         direction.lengthSq() < 0.0001 ||
         !safeFor(c, c.root.position.x + direction.x * 0.2, c.root.position.z + direction.z * 0.2)
@@ -408,7 +413,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
             point.distanceTo(origin) + Math.min(25, point.distanceTo(c.home)) * 0.5 - travel * 0.15,
         });
       }
-    const navigator = c.species ? faunaNavigation : navigation;
+    const navigator = navigatorFor(c);
     for (const { point } of candidates.sort((a, b) => b.score - a.score).slice(0, 12)) {
       const direction = navigator.direction(c.root.position, point);
       if (
@@ -442,7 +447,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     evacuation = false;
     interaction = null;
     navigation.clear();
-    faunaNavigation?.clear();
+    clearFaunaNavigation();
     for (const c of civilians) {
       // Other battlefield controllers may have placed machinery since construction.
       if (!safeFor(c, c.home.x, c.home.z)) {
@@ -483,7 +488,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     routeClock -= dt;
     if (routeClock <= 0) {
       navigation.clear();
-      faunaNavigation?.clear();
+      clearFaunaNavigation();
       routeClock = 3;
     }
     if (combat) noise(player, 20);
@@ -543,7 +548,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       }
       let moving = false;
       if (distance > 0.45 && c.mood !== 'hiding') {
-        const direction = (c.species ? faunaNavigation : navigation).direction(p, c.target),
+        const direction = navigatorFor(c).direction(p, c.target),
           speed = c.mood === 'fleeing' ? (c.animal ? 4.8 : 3.6) : 0.85;
         const before = p.clone(),
           step = dt * speed;

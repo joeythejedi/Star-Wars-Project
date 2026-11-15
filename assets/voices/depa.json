@@ -1,0 +1,297 @@
+{
+  "signature": "08381bb086493b537beee5c2a0af55f3d199149f5f1ed66a23736892d7c237a5",
+  "speaker": "depa",
+  "duration": 94.82642,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.58108,
+        "text": "The ward needs us."
+      },
+      {
+        "start": 1.80108,
+        "duration": 2.5855,
+        "text": "Steady now. We protect the living."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.60658,
+        "duration": 1.71583,
+        "text": "The wounded are safe."
+      },
+      {
+        "start": 6.54242,
+        "duration": 1.97904,
+        "text": "We have restored the passage."
+      }
+    ],
+    "fail": [
+      {
+        "start": 8.74146,
+        "duration": 2.84304,
+        "text": "Withdraw. There are lives to protect."
+      },
+      {
+        "start": 11.8045,
+        "duration": 2.254,
+        "text": "We must find another approach."
+      }
+    ],
+    "energy": [
+      {
+        "start": 14.2785,
+        "duration": 2.13129,
+        "text": "My focus needs a moment."
+      },
+      {
+        "start": 16.62979,
+        "duration": 1.84254,
+        "text": "Let my strength return."
+      }
+    ],
+    "ship": [
+      {
+        "start": 18.69233,
+        "duration": 2.34754,
+        "text": "I will check the medical reports."
+      },
+      {
+        "start": 21.25988,
+        "duration": 1.93375,
+        "text": "There is time to breathe here."
+      }
+    ],
+    "objective": [
+      {
+        "start": 23.41362,
+        "duration": 1.69583,
+        "text": "The passage is open."
+      },
+      {
+        "start": 25.32946,
+        "duration": 1.69388,
+        "text": "The records are secure."
+      }
+    ],
+    "ability": [
+      {
+        "start": 27.24333,
+        "duration": 2.05425,
+        "text": "I see the fault in your defence."
+      },
+      {
+        "start": 29.51758,
+        "duration": 1.79638,
+        "text": "Your balance betrays you."
+      }
+    ],
+    "mission": [
+      {
+        "start": 31.53396,
+        "duration": 2.15596,
+        "text": "The Force asks us to listen."
+      },
+      {
+        "start": 33.90992,
+        "duration": 2.7075,
+        "text": "A patient blade finds the opening."
+      },
+      {
+        "start": 36.83742,
+        "duration": 2.07854,
+        "text": "We should keep this route clear."
+      },
+      {
+        "start": 39.13596,
+        "duration": 2.58825,
+        "text": "There may be wounded beyond these doors."
+      },
+      {
+        "start": 41.94421,
+        "duration": 2.72058,
+        "text": "A quiet place can still hide danger."
+      },
+      {
+        "start": 44.88479,
+        "duration": 2.48929,
+        "text": "Stay mindful of those behind us."
+      },
+      {
+        "start": 47.59408,
+        "duration": 2.04871,
+        "text": "This ward has endured enough."
+      },
+      {
+        "start": 49.86279,
+        "duration": 2.64763,
+        "text": "A defence built on fear will fracture."
+      },
+      {
+        "start": 52.73042,
+        "duration": 1.95213,
+        "text": "Look beyond the first threat."
+      },
+      {
+        "start": 54.90254,
+        "duration": 1.86604,
+        "text": "There is a way through this."
+      },
+      {
+        "start": 56.98858,
+        "duration": 2.20304,
+        "text": "I sense uncertainty ahead."
+      },
+      {
+        "start": 59.41163,
+        "duration": 2.27633,
+        "text": "The next step must be deliberate."
+      },
+      {
+        "start": 61.90796,
+        "duration": 2.32796,
+        "text": "We do not abandon the vulnerable."
+      },
+      {
+        "start": 64.45592,
+        "duration": 2.02629,
+        "text": "The records will tell us more."
+      },
+      {
+        "start": 66.70221,
+        "duration": 1.67954,
+        "text": "Hold to your purpose."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 68.60175,
+        "duration": 0.30771,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 69.12946,
+        "duration": 0.41758,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 69.76704,
+        "duration": 0.35167,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 70.33871,
+        "duration": 0.26375,
+        "text": "[low groan]"
+      },
+      {
+        "start": 70.82246,
+        "duration": 0.52325,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 71.56571,
+        "duration": 0.61404,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 72.39975,
+        "duration": 0.32971,
+        "text": "[short cry]"
+      },
+      {
+        "start": 72.94946,
+        "duration": 0.47254,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 73.642,
+        "duration": 0.38462,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 74.24662,
+        "duration": 0.57117,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 75.03779,
+        "duration": 1.25446,
+        "text": "Stand aside."
+      },
+      {
+        "start": 76.51225,
+        "duration": 0.8775,
+        "text": "Enough."
+      },
+      {
+        "start": 77.60975,
+        "duration": 0.81667,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 78.64642,
+        "duration": 1.30117,
+        "text": "A threat ended."
+      },
+      {
+        "start": 80.16758,
+        "duration": 1.43621,
+        "text": "The path is clearer."
+      },
+      {
+        "start": 81.82379,
+        "duration": 1.39696,
+        "text": "Your guard failed."
+      },
+      {
+        "start": 83.44075,
+        "duration": 1.53133,
+        "text": "You left an opening."
+      },
+      {
+        "start": 85.19208,
+        "duration": 1.26025,
+        "text": "That is settled."
+      },
+      {
+        "start": 86.67233,
+        "duration": 1.16938,
+        "text": "No further."
+      },
+      {
+        "start": 88.06171,
+        "duration": 1.43425,
+        "text": "A measured strike."
+      },
+      {
+        "start": 89.71596,
+        "duration": 1.33217,
+        "text": "The way opens."
+      },
+      {
+        "start": 91.26812,
+        "duration": 1.94158,
+        "text": "Another obstacle passed."
+      },
+      {
+        "start": 93.42971,
+        "duration": 1.17671,
+        "text": "We move on."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
+  }
+}

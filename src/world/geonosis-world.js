@@ -1,3 +1,4 @@
+import { buildExpansionWorld, dressExpansionCover } from './expansion-world.js';
 import { hazardArenaProfiles } from '../modes/arena/hazard-arena-content.js';
 import { buildHazardArenaWorld } from '../modes/arena/hazard-arena-world.js';
 import { buildLandmarkWorld } from './landmark-world.js';
@@ -211,6 +212,7 @@ export function createWorld(canvas, options = {}) {
     ),
     dark = material('#393b38');
   const customIdentity =
+    buildExpansionWorld(scene, currentPlanet, { arena: arenaWorld }) ||
     buildHazardArenaWorld(scene, currentPlanet) ||
     (arenaWorld
       ? buildSurvivalArenaWorld(scene, currentPlanet)
@@ -268,6 +270,10 @@ export function createWorld(canvas, options = {}) {
     const cover = new THREE.Group();
     scene.add(cover);
     cover.userData.hazardCover = true;
+    if (dressExpansionCover(cover, currentPlanet, x, z, w, d, h)) {
+      obstacles.push({ x, z, w: w / 2, d: d / 2, h });
+      return;
+    }
     if (hazardArenaProfiles[currentPlanet.id]) {
       const ice = currentPlanet.id === 'arena-ilum-caves';
       box(
@@ -469,6 +475,11 @@ export function createWorld(canvas, options = {}) {
     const group = new THREE.Group();
     scene.add(group);
     const surface = natural ? rock : metal;
+    if (dressExpansionCover(group, currentPlanet, wall.x, wall.z, wall.w, wall.d, wall.h)) {
+      group.userData.expansionCover = true;
+      obstacles.push({ x: wall.x, z: wall.z, w: wall.w / 2, d: wall.d / 2, h: wall.h });
+      continue;
+    }
     if (arenaWorld) {
       if (wall.arenaPillar) {
         const proxy = mesh(

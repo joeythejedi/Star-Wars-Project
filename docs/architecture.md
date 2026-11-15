@@ -758,3 +758,22 @@ Browser review interception suppresses every ordinary/cinematic render call duri
 `qol-display.js` applies optional text/caption sizing, interface contrast and reduced menu/ship motion. Settings live inside ship Help and existing pause/settings surfaces. Key text elements retain their original font baseline when scaled; captions have a separate scale. `styles/qol.css` owns these rules and responsive setup controls. Ship holograms/rings use a fixed pose when reduced motion is selected.
 
 `ship-navigation.js` owns pure proximity hysteresis and nearest-first searchable directory ordering. The ship world retains actual F targets, collision and guidance. Dark-ship Freeplay is separated from Online; signs, holograms and colliders share its station record. Guidance has explicit arrival/cancel states. Returning to the ship can guide the player toward the last physically used station without moving the avatar or changing story progress. Opening a dialog cancels/relinquishes camera dragging. `blade-duel-readout.js` owns growing-target instructions, defence feedback, local results and exchange progress; it never changes contest rules or damage. The overlay restores focus to gameplay or a visible result action after completion.
+
+
+## Additive content expansion (6.50)
+
+`world/expansion-locations.js` is the pure shared catalogue for ten optional theatres. Story, Arena, Boss Battle and network rooms resolve the same IDs and authored cover. `expansion-world.js` renders these locations and six simulation-clock background vignettes; Arena boundaries visibly match the authoritative containment shape. Only authored cover enters navigation. Scenery stays outside travel routes and combat collision.
+
+`wildlifeProfilesFor` appends original populations first, then new habitats. The first nine legacy actors and earlier additive animals retain checkpoint indices. Species have separate bounded navigators so larger bodies do not alter older animals’ clearance. `expansion-fauna.js` owns ten original articulated species and reversible poses; all share evacuation and nonblocking background placement.
+
+`combat/expansion-enemies.js` supplies sixteen variants to the existing shared enemy controller. Explicit warnings, burst counts, damage, recovery, range and reflectability supplement its original defaults. `expansion-enemy-models.js` supplies equipment/anatomy. Voice-family metadata resolves even without a renderer on network events. New story commanders use the existing two-phase boss patterns.
+
+`characters/expansion-characters.js` appends four archive heroes through the canonical roster, powers, models, voices, portraits and story generators. An optional `missionWorlds` selects different theatres per chapter; old arcs retain their original world. Fleet order and old chapter IDs are unchanged. The stories are original archive assignments, with Legends labelled and later established events preserved.
+
+`starfighter/space-content-expansion.js` adds six craft, eight operations and four tiered capital blueprints/physical hull sets. The existing combat, save, input and network systems consume them. `space-expanded-art.js` supplies unique silhouettes and matching weapon/drive mounts. Existing Rishi records migrate exactly as before.
+
+`combat/blade-finisher-content.js` supplies ten cosmetic winner choreographies to the shared solo/network duel presenter. Damage stays with the controller’s 3.85-second contact and all captured joints are restored. No extra minigame, reward or save field is added. Sixteen optional discoveries extend the existing journal bank. Ten existing voiced heroes receive six additional lines each, with four full new hero banks. Runtime still uses static local MP3 atlases.
+
+The numbered content ledger is `docs/content-expansion-100.md`. `test:content-browser` renders actual models/props/finisher poses and checks native MP3 cue playback in isolated presentation fixtures. This supplements the real mode/input gates; it does not establish unaided balance or actor-quality voice performances.
+
+New capital target approaches are checked with the actual inclusive segment/box routine, not just point-inside comparisons: a target exactly on a hull face can still be unshootable. Engine targets sit clear of their physical housings. Expansion worlds have procedural planet surfaces appropriate to their setting, including dark Sullust lava seams, Mon Cala water and Coruscant city lights.

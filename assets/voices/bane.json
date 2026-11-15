@@ -1,0 +1,297 @@
+{
+  "signature": "5c123d81ff3d91c3c0767633ff8b2f4888a6b7b72b472ed4d2cc419c451a1c9b",
+  "speaker": "bane",
+  "duration": 118.24529,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 3.06988,
+        "text": "Only strength will carry me through."
+      },
+      {
+        "start": 3.28987,
+        "duration": 2.63025,
+        "text": "Their order has grown weak."
+      }
+    ],
+    "win": [
+      {
+        "start": 6.14013,
+        "duration": 2.70887,
+        "text": "Their weakness is exposed."
+      },
+      {
+        "start": 9.069,
+        "duration": 2.72646,
+        "text": "I have taken what I came for."
+      }
+    ],
+    "fail": [
+      {
+        "start": 12.01546,
+        "duration": 2.81679,
+        "text": "This defeat will be repaid."
+      },
+      {
+        "start": 15.05225,
+        "duration": 2.27779,
+        "text": "I will return stronger."
+      }
+    ],
+    "energy": [
+      {
+        "start": 17.55004,
+        "duration": 2.26271,
+        "text": "My power must gather."
+      },
+      {
+        "start": 20.03275,
+        "duration": 1.32617,
+        "text": "Not yet."
+      }
+    ],
+    "ship": [
+      {
+        "start": 21.57892,
+        "duration": 2.43025,
+        "text": "Prepare the next record."
+      },
+      {
+        "start": 24.22917,
+        "duration": 3.18667,
+        "text": "There is more to learn from these failures."
+      }
+    ],
+    "objective": [
+      {
+        "start": 27.63583,
+        "duration": 2.18087,
+        "text": "The knowledge is mine."
+      },
+      {
+        "start": 30.03671,
+        "duration": 2.26933,
+        "text": "Their hold is broken."
+      }
+    ],
+    "ability": [
+      {
+        "start": 32.52604,
+        "duration": 2.36875,
+        "text": "My armour will endure."
+      },
+      {
+        "start": 35.11479,
+        "duration": 2.29492,
+        "text": "Break upon my resolve."
+      }
+    ],
+    "mission": [
+      {
+        "start": 37.62971,
+        "duration": 3.35763,
+        "text": "A title does not make a Sith strong."
+      },
+      {
+        "start": 41.20733,
+        "duration": 2.79496,
+        "text": "Their numbers will not save them."
+      },
+      {
+        "start": 44.22229,
+        "duration": 3.32529,
+        "text": "The furnace has hidden its secrets well."
+      },
+      {
+        "start": 47.76758,
+        "duration": 2.83675,
+        "text": "I will not inherit their weakness."
+      },
+      {
+        "start": 50.82433,
+        "duration": 2.80737,
+        "text": "Let the strongest stand before me."
+      },
+      {
+        "start": 53.85171,
+        "duration": 3.16708,
+        "text": "This camp has forgotten discipline."
+      },
+      {
+        "start": 57.23879,
+        "duration": 3.59904,
+        "text": "Knowledge belongs to those who can seize it."
+      },
+      {
+        "start": 61.05783,
+        "duration": 3.49875,
+        "text": "There is no wisdom in complacency."
+      },
+      {
+        "start": 64.77658,
+        "duration": 3.13408,
+        "text": "Another rival reveals himself."
+      },
+      {
+        "start": 68.13067,
+        "duration": 2.55508,
+        "text": "The path narrows. Good."
+      },
+      {
+        "start": 70.90575,
+        "duration": 2.74925,
+        "text": "I will master what they fear."
+      },
+      {
+        "start": 73.875,
+        "duration": 3.28029,
+        "text": "Their defences are already failing."
+      },
+      {
+        "start": 77.37529,
+        "duration": 3.66417,
+        "text": "No brotherhood can carry the weak forever."
+      },
+      {
+        "start": 81.25946,
+        "duration": 3.03446,
+        "text": "I need no permission to advance."
+      },
+      {
+        "start": 84.51392,
+        "duration": 2.76238,
+        "text": "The next lesson will be mine."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 87.49629,
+        "duration": 0.30108,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 88.01738,
+        "duration": 0.40863,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 88.646,
+        "duration": 0.341,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 89.207,
+        "duration": 0.25808,
+        "text": "[low groan]"
+      },
+      {
+        "start": 89.68508,
+        "duration": 0.50021,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 90.40529,
+        "duration": 0.5955,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 91.22079,
+        "duration": 0.32258,
+        "text": "[short cry]"
+      },
+      {
+        "start": 91.76337,
+        "duration": 0.45804,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 92.44142,
+        "duration": 0.37338,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 93.03479,
+        "duration": 0.55725,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 93.81204,
+        "duration": 1.62392,
+        "text": "Stand aside."
+      },
+      {
+        "start": 95.65596,
+        "duration": 1.05217,
+        "text": "Enough."
+      },
+      {
+        "start": 96.92812,
+        "duration": 1.00725,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 98.15538,
+        "duration": 1.84496,
+        "text": "Your lesson ends."
+      },
+      {
+        "start": 100.22033,
+        "duration": 2.08029,
+        "text": "A weakness exposed."
+      },
+      {
+        "start": 102.52062,
+        "duration": 1.7415,
+        "text": "You lacked resolve."
+      },
+      {
+        "start": 104.48212,
+        "duration": 1.36363,
+        "text": "Predictable."
+      },
+      {
+        "start": 106.06575,
+        "duration": 1.98067,
+        "text": "The path is mine."
+      },
+      {
+        "start": 108.26642,
+        "duration": 2.10075,
+        "text": "Another failed challenge."
+      },
+      {
+        "start": 110.58717,
+        "duration": 1.77696,
+        "text": "Your guard broke."
+      },
+      {
+        "start": 112.58413,
+        "duration": 1.64871,
+        "text": "That is settled."
+      },
+      {
+        "start": 114.45283,
+        "duration": 1.64246,
+        "text": "A hollow threat."
+      },
+      {
+        "start": 116.31529,
+        "duration": 1.71,
+        "text": "Nothing remains."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "menacing",
+    "version": 3
+  }
+}

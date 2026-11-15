@@ -1,7 +1,7 @@
 {
-  "signature": "17b38182b91a616bde0c6179781f07f2b7448ad7ec0f19eb9013578d0b285a97",
+  "signature": "715c6b3dcfb35b26d0ae313ab9b372b9f3da55e5a32ba4423a22383610eea8b0",
   "speaker": "dooku",
-  "duration": 109.47371,
+  "duration": 126.40675,
   "cues": {
     "arrival": [
       {
@@ -73,215 +73,245 @@
         "start": 27.743,
         "duration": 1.36138,
         "text": "We may proceed."
+      },
+      {
+        "start": 29.32437,
+        "duration": 1.61242,
+        "text": "We may now proceed."
+      },
+      {
+        "start": 31.15679,
+        "duration": 2.45858,
+        "text": "Their confidence was misplaced."
       }
     ],
     "ability": [
       {
-        "start": 29.32437,
+        "start": 33.83537,
         "duration": 2.30904,
         "text": "Observe the difference in power."
       },
       {
-        "start": 31.85342,
+        "start": 36.36442,
         "duration": 2.45417,
         "text": "Your defence is insufficient."
       }
     ],
     "attack": [
       {
-        "start": 34.52758,
+        "start": 39.03858,
         "duration": 0.88392,
         "text": "Yield!"
       },
       {
-        "start": 35.6315,
+        "start": 40.1425,
         "duration": 0.90617,
         "text": "Enough!"
       },
       {
-        "start": 36.75767,
+        "start": 41.26867,
         "duration": 1.01196,
         "text": "Poor form!"
       }
     ],
     "kill": [
       {
-        "start": 37.98962,
+        "start": 42.50062,
         "duration": 1.79188,
         "text": "A fundamental error."
       },
       {
-        "start": 40.0015,
+        "start": 44.5125,
         "duration": 1.30354,
         "text": "You overreached."
       },
       {
-        "start": 41.52504,
+        "start": 46.03604,
         "duration": 1.73133,
         "text": "Most unfortunate."
       },
       {
-        "start": 43.47637,
+        "start": 47.98738,
         "duration": 1.29408,
         "text": "A poor choice."
       },
       {
-        "start": 44.99046,
+        "start": 49.50146,
         "duration": 1.39233,
         "text": "Another falls."
       },
       {
-        "start": 46.60279,
+        "start": 51.11379,
         "duration": 1.16171,
         "text": "You were warned."
       },
       {
-        "start": 47.9845,
+        "start": 52.4955,
         "duration": 1.30329,
         "text": "Kneel no more."
       },
       {
-        "start": 49.50779,
+        "start": 54.01879,
         "duration": 1.78621,
         "text": "Resistance ended."
       },
       {
-        "start": 51.514,
+        "start": 56.025,
         "duration": 0.99387,
         "text": "Too late."
       },
       {
-        "start": 52.72787,
+        "start": 57.23888,
         "duration": 1.946,
         "text": "Your weakness is clear."
       }
     ],
     "mission": [
       {
-        "start": 54.89388,
+        "start": 59.40487,
         "duration": 3.37092,
         "text": "Elegance lies in economy of movement."
       },
       {
-        "start": 58.48479,
+        "start": 62.99579,
         "duration": 2.55458,
         "text": "A cause requires discipline."
       },
       {
-        "start": 61.25937,
+        "start": 65.77038,
         "duration": 3.31842,
         "text": "Their confidence exceeds their preparation."
       },
       {
-        "start": 64.79779,
+        "start": 69.30879,
         "duration": 2.36146,
         "text": "One need not shout to command."
       },
       {
-        "start": 67.37925,
+        "start": 71.89025,
         "duration": 3.25658,
         "text": "A measured response is often decisive."
       },
       {
-        "start": 70.85583,
+        "start": 75.36683,
         "duration": 3.60417,
         "text": "Competence is far more persuasive than volume."
       },
       {
-        "start": 74.68,
+        "start": 79.191,
         "duration": 4.5585,
         "text": "I prefer an opponent who understands the cost of refusal."
       },
       {
-        "start": 79.4585,
+        "start": 83.9695,
         "duration": 3.75508,
         "text": "The Republic has mistaken its habits for principles."
       },
       {
-        "start": 83.43358,
+        "start": 87.94458,
         "duration": 3.94942,
         "text": "Courtesy does not require that I lower my guard."
       },
       {
-        "start": 87.603,
+        "start": 92.114,
         "duration": 3.16321,
         "text": "A measured response can be rather final."
       },
       {
-        "start": 90.98621,
+        "start": 95.49721,
         "duration": 2.175,
         "text": "They cannot hide forever."
       },
       {
-        "start": 93.38121,
+        "start": 97.89221,
         "duration": 2.70067,
         "text": "Our objective remains unchanged."
       },
       {
-        "start": 96.30187,
+        "start": 100.81288,
         "duration": 2.55267,
         "text": "Every obstacle has a weakness."
       },
       {
-        "start": 99.07454,
+        "start": 103.58554,
         "duration": 1.44829,
         "text": "We will proceed."
       },
       {
-        "start": 100.74283,
+        "start": 105.25383,
         "duration": 2.46663,
         "text": "Let them wonder what comes next."
+      },
+      {
+        "start": 107.94046,
+        "duration": 2.71142,
+        "text": "This defence lacks refinement."
+      },
+      {
+        "start": 110.87188,
+        "duration": 2.67567,
+        "text": "An inelegant obstacle, removed."
+      },
+      {
+        "start": 113.76754,
+        "duration": 3.228,
+        "text": "These corridors reveal their intentions."
+      },
+      {
+        "start": 117.21554,
+        "duration": 2.92687,
+        "text": "Observe how quickly resolve collapses."
       }
     ],
     "hurt": [
       {
-        "start": 103.42946,
-        "duration": 0.29167,
+        "start": 120.36242,
+        "duration": 0.29021,
         "text": "[sharp gasp]"
       },
       {
-        "start": 103.94112,
-        "duration": 0.38296,
+        "start": 120.87262,
+        "duration": 0.38258,
         "text": "[pain grunt]"
       },
       {
-        "start": 104.54408,
-        "duration": 0.30833,
+        "start": 121.47521,
+        "duration": 0.30862,
         "text": "[strained exhale]"
       },
       {
-        "start": 105.07242,
+        "start": 122.00383,
         "duration": 0.25,
         "text": "[short gasp]"
       },
       {
-        "start": 105.54242,
-        "duration": 0.47908,
+        "start": 122.47383,
+        "duration": 0.47921,
         "text": "[low grunt]"
       },
       {
-        "start": 106.2415,
-        "duration": 0.53433,
+        "start": 123.17304,
+        "duration": 0.53842,
         "text": "[pained cry]"
       },
       {
-        "start": 106.99583,
+        "start": 123.93146,
         "duration": 0.3125,
         "text": "[sharp exhale]"
       },
       {
-        "start": 107.52833,
-        "duration": 0.41608,
+        "start": 124.46396,
+        "duration": 0.41363,
         "text": "[strained grunt]"
       },
       {
-        "start": 108.16442,
-        "duration": 0.33821,
+        "start": 125.09758,
+        "duration": 0.33813,
         "text": "[breathy gasp]"
       },
       {
-        "start": 108.72262,
-        "duration": 0.53108,
+        "start": 125.65571,
+        "duration": 0.53104,
         "text": "[short pain cry]"
       }
     ]

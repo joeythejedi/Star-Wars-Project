@@ -105,3 +105,31 @@ Object.assign(wildlifeAdditions, {
   },
   'felucia-farmstead': { ...wildlifeAdditions.felucia },
 });
+
+// Multiple habitats append after the original population, preserving checkpoint indices.
+const fauna = (species, name, color, accent, clearance = 0.8) => ({
+  species,
+  name,
+  color,
+  accent,
+  clearance,
+  count: 2,
+  scales: [1, 0.78],
+});
+export const expansionWildlife = {
+  'exp-dagobah-bog': [fauna('bogwing', 'Dagobah bogwing', '#968e69', '#c6bb8a')],
+  'exp-corellia-tram': [fauna('mynock', 'Corellian mynock', '#8b766a', '#c6ad91')],
+  'dantooine-outpost': [fauna('gizka', 'Gizka', '#91a76e', '#c8cc8b', 0.6)],
+  'exp-temple-cloister': [fauna('tooka', 'Temple tooka', '#a18aaf', '#e1bd99', 0.6)],
+  'exp-council-arboretum': [fauna('tooka', 'Arboretum tooka', '#9986a9', '#e1bd99', 0.6)],
+  'naboo-theed-palace': [fauna('voorpak', 'Naboo voorpak', '#bba17a', '#e7d5b4', 0.6)],
+  naboo: [fauna('kaadu', 'Kaadu', '#b99a72', '#d4c399', 1.15)],
+  'tatooine-basin-trail': [fauna('bantha-calf', 'Bantha calf', '#92735c', '#c9b59a', 1.2)],
+  'tatooine-lars-homestead': [fauna('eopie', 'Eopie', '#b5ac92', '#d6ceb3', 1.1)],
+  mustafar: [fauna('lava-flea', 'Lava flea', '#665849', '#db9b55', 1)],
+  kamino: [fauna('aiwha', 'Aiwha', '#7198ad', '#a6bdcd', 1.2)],
+};
+export function wildlifeProfilesFor(id) {
+  const key = id === 'utapau-basin' ? 'utapau' : id;
+  return [wildlifeAdditions[key], ...(expansionWildlife[key] || [])].filter(Boolean);
+}

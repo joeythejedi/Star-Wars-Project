@@ -77,7 +77,63 @@ export function createWorldDiscoveries(scene, api) {
         accent = material(entry.color),
         glow = material('#8fddd5', { emissive: '#5da995', emissiveIntensity: 0.6 });
       box(prop, dark, [1.15, 0.18, 0.8], [0, 0.12, 0]);
-      if (entry.prop === 'helmet') {
+      if (entry.prop === 'beacon') {
+        mesh(new THREE.CylinderGeometry(0.16, 0.24, 1.1, 10), accent, prop, 0, 0.75, 0);
+        const ring = mesh(new THREE.TorusGeometry(0.32, 0.04, 6, 16), glow, prop, 0, 1.35, 0);
+        ring.rotation.x = Math.PI / 2;
+        box(prop, dark, [0.12, 0.7, 0.12], [0.32, 0.85, 0]);
+      } else if (entry.prop === 'lamp') {
+        mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.45, 10), glow, prop, 0, 0.55, 0);
+        for (const y of [0.3, 0.8])
+          mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.07, 10), accent, prop, 0, y, 0);
+        mesh(new THREE.TorusGeometry(0.19, 0.025, 6, 12), dark, prop, 0, 1, 0);
+      } else if (entry.prop === 'seeds') {
+        box(prop, accent, [0.9, 0.2, 0.6], [0, 0.3, 0]);
+        for (const x of [-0.28, 0, 0.28])
+          for (const z of [-0.14, 0.14]) {
+            mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.23, 8), glow, prop, x, 0.51, z);
+            mesh(new THREE.SphereGeometry(0.035, 6, 4), dark, prop, x, 0.5, z);
+          }
+      } else if (entry.prop === 'token' || entry.prop === 'compass' || entry.prop === 'charm') {
+        const disc = mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 0.045, 16),
+          accent,
+          prop,
+          0,
+          0.26,
+          0
+        );
+        mesh(new THREE.TorusGeometry(0.32, 0.018, 5, 24), dark, prop, 0, 0.29, 0).rotation.x =
+          Math.PI / 2;
+        if (entry.prop === 'compass') {
+          const needle = box(prop, glow, [0.04, 0.03, 0.33], [0, 0.3, 0]);
+          needle.rotation.y = 0.6;
+        }
+        if (entry.prop === 'charm')
+          mesh(new THREE.SphereGeometry(0.13, 8, 6), glow, prop, 0.22, 0.33, 0.05);
+      } else if (entry.prop === 'satchel') {
+        box(prop, accent, [0.7, 0.45, 0.4], [0, 0.43, 0]);
+        box(prop, dark, [0.55, 0.04, 0.46], [0, 0.62, 0]);
+        mesh(new THREE.TorusGeometry(0.26, 0.035, 6, 16), accent, prop, 0, 0.81, 0);
+      } else if (entry.prop === 'fragment') {
+        const shard = mesh(new THREE.OctahedronGeometry(0.36, 0), accent, prop, 0, 0.52, 0);
+        shard.scale.set(1, 0.55, 0.7);
+        box(prop, glow, [0.3, 0.02, 0.03], [0, 0.72, 0]);
+      } else if (entry.prop === 'manifest' || entry.prop === 'chart') {
+        const pad = box(prop, dark, [0.8, 0.06, 0.55], [0, 0.27, 0]);
+        pad.rotation.z = 0.08;
+        for (let i = 0; i < 5; i++)
+          box(
+            prop,
+            i === 0 ? glow : accent,
+            [entry.prop === 'chart' ? 0.03 : 0.48, 0.025, entry.prop === 'chart' ? 0.35 : 0.025],
+            [
+              (i - 2) * (entry.prop === 'chart' ? 0.13 : 0),
+              0.33,
+              -0.16 + (entry.prop === 'chart' ? 0 : i * 0.08),
+            ]
+          );
+      } else if (entry.prop === 'helmet') {
         mesh(new THREE.SphereGeometry(0.25, 12, 8), accent, prop, -0.25, 0.43, 0);
         box(prop, dark, [0.42, 0.1, 0.08], [-0.25, 0.46, 0.22]);
         box(prop, accent, [0.35, 0.2, 0.45], [0.32, 0.29, 0]);

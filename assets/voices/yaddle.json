@@ -1,0 +1,297 @@
+{
+  "signature": "65c307b197077f37cf28ab2ed91b4972f57ec96d886578a370695694e23d476c",
+  "speaker": "yaddle",
+  "duration": 101.35558,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 2.81667,
+        "text": "A small step can begin a great journey."
+      },
+      {
+        "start": 3.03667,
+        "duration": 2.18304,
+        "text": "Let us see what needs tending."
+      }
+    ],
+    "win": [
+      {
+        "start": 5.43971,
+        "duration": 1.98271,
+        "text": "The sanctuary is safe."
+      },
+      {
+        "start": 7.64242,
+        "duration": 2.28067,
+        "text": "Wisdom has found a little room."
+      }
+    ],
+    "fail": [
+      {
+        "start": 10.14308,
+        "duration": 2.31338,
+        "text": "We must return more prepared."
+      },
+      {
+        "start": 12.67646,
+        "duration": 2.34033,
+        "text": "This is a lesson, not the end."
+      }
+    ],
+    "energy": [
+      {
+        "start": 15.23679,
+        "duration": 1.97108,
+        "text": "A moment of patience."
+      },
+      {
+        "start": 17.42788,
+        "duration": 1.983,
+        "text": "My strength will return."
+      }
+    ],
+    "ship": [
+      {
+        "start": 19.63087,
+        "duration": 2.47121,
+        "text": "It is good to have a quiet moment."
+      },
+      {
+        "start": 22.32208,
+        "duration": 2.24179,
+        "text": "I should speak with the Council."
+      }
+    ],
+    "objective": [
+      {
+        "start": 24.78387,
+        "duration": 1.58008,
+        "text": "The way is clear."
+      },
+      {
+        "start": 26.58396,
+        "duration": 2.02258,
+        "text": "That is safely tended."
+      }
+    ],
+    "ability": [
+      {
+        "start": 28.82654,
+        "duration": 1.84325,
+        "text": "Be still, and listen."
+      },
+      {
+        "start": 30.88979,
+        "duration": 2.03079,
+        "text": "Find calm within the storm."
+      }
+    ],
+    "mission": [
+      {
+        "start": 33.14058,
+        "duration": 2.30346,
+        "text": "A garden teaches patience."
+      },
+      {
+        "start": 35.66404,
+        "duration": 2.60033,
+        "text": "There is more here than first appears."
+      },
+      {
+        "start": 38.48438,
+        "duration": 2.30321,
+        "text": "The small lives matter too."
+      },
+      {
+        "start": 41.00758,
+        "duration": 2.55275,
+        "text": "Wisdom is not measured in height."
+      },
+      {
+        "start": 43.78033,
+        "duration": 2.28921,
+        "text": "Listen before choosing a path."
+      },
+      {
+        "start": 46.28954,
+        "duration": 1.99775,
+        "text": "The tide will turn again."
+      },
+      {
+        "start": 48.50729,
+        "duration": 2.41875,
+        "text": "We have time for a careful step."
+      },
+      {
+        "start": 51.14604,
+        "duration": 2.74063,
+        "text": "These lamps have guided many travellers."
+      },
+      {
+        "start": 54.10667,
+        "duration": 2.52637,
+        "text": "The Force is present even here."
+      },
+      {
+        "start": 56.85304,
+        "duration": 2.3525,
+        "text": "Leave room for something to grow."
+      },
+      {
+        "start": 59.42554,
+        "duration": 2.64117,
+        "text": "A hurried answer can hide a mistake."
+      },
+      {
+        "start": 62.28671,
+        "duration": 2.78817,
+        "text": "There may be kindness beyond this conflict."
+      },
+      {
+        "start": 65.29488,
+        "duration": 1.9155,
+        "text": "The next court awaits."
+      },
+      {
+        "start": 67.43037,
+        "duration": 2.8185,
+        "text": "I have seen such impatience before."
+      },
+      {
+        "start": 70.46887,
+        "duration": 2.12154,
+        "text": "Let the lesson take root."
+      }
+    ],
+    "hurt": [
+      {
+        "start": 72.81042,
+        "duration": 0.27579,
+        "text": "[sharp grunt]"
+      },
+      {
+        "start": 73.30621,
+        "duration": 0.40042,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 73.92663,
+        "duration": 0.34971,
+        "text": "[brief gasp]"
+      },
+      {
+        "start": 74.49633,
+        "duration": 0.24592,
+        "text": "[low groan]"
+      },
+      {
+        "start": 74.96225,
+        "duration": 0.4745,
+        "text": "[clenched grunt]"
+      },
+      {
+        "start": 75.65675,
+        "duration": 0.56958,
+        "text": "[pained exhale]"
+      },
+      {
+        "start": 76.44633,
+        "duration": 0.32796,
+        "text": "[short cry]"
+      },
+      {
+        "start": 76.99429,
+        "duration": 0.43425,
+        "text": "[forceful breath]"
+      },
+      {
+        "start": 77.64854,
+        "duration": 0.35292,
+        "text": "[winded grunt]"
+      },
+      {
+        "start": 78.22146,
+        "duration": 0.53783,
+        "text": "[stifled groan]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 78.97929,
+        "duration": 1.409,
+        "text": "Stand aside."
+      },
+      {
+        "start": 80.60829,
+        "duration": 1.19042,
+        "text": "Enough."
+      },
+      {
+        "start": 82.01871,
+        "duration": 1.06258,
+        "text": "Now."
+      }
+    ],
+    "kill": [
+      {
+        "start": 83.30129,
+        "duration": 1.49025,
+        "text": "A threat ended."
+      },
+      {
+        "start": 85.01154,
+        "duration": 1.71271,
+        "text": "The path is clearer."
+      },
+      {
+        "start": 86.94425,
+        "duration": 1.58571,
+        "text": "Your guard failed."
+      },
+      {
+        "start": 88.74996,
+        "duration": 1.66538,
+        "text": "You left an opening."
+      },
+      {
+        "start": 90.63533,
+        "duration": 1.60896,
+        "text": "That is settled."
+      },
+      {
+        "start": 92.46429,
+        "duration": 1.30496,
+        "text": "No further."
+      },
+      {
+        "start": 93.98925,
+        "duration": 1.61633,
+        "text": "A measured strike."
+      },
+      {
+        "start": 95.82558,
+        "duration": 1.52583,
+        "text": "The way opens."
+      },
+      {
+        "start": 97.57142,
+        "duration": 2.01121,
+        "text": "Another obstacle passed."
+      },
+      {
+        "start": 99.80263,
+        "duration": 1.33296,
+        "text": "We move on."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "measured",
+    "version": 3
+  }
+}

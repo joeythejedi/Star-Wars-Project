@@ -1,3 +1,4 @@
+import { expansionLayout } from './expansion-locations.js';
 import { createHazardArenaLayout } from '../modes/arena/hazard-arena-content.js';
 import { landmarkLayouts } from '../world/landmark-content.js';
 import { frontlineLayout } from '../modes/frontline/frontline-content.js';
@@ -454,6 +455,8 @@ const theatres = {
   },
 };
 export function createLayout(id, variant = 0, chapter = '') {
+  const expanded = expansionLayout(id);
+  if (expanded) return archiveRoute(expanded, id, chapter);
   const custom = createHazardArenaLayout(id);
   if (custom) return custom;
   const frontline = frontlineLayout(id);

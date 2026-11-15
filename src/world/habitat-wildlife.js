@@ -1,3 +1,4 @@
+import { buildExpansionFauna, expansionFaunaSpecies } from './expansion-fauna.js';
 import { buildBackgroundFauna } from './background-fauna.js';
 import { THREE, material } from './frontlines-primitives.js';
 import { ellipsoid, rod, consolidateRig } from '../characters/frontlines-models.js';
@@ -5,6 +6,8 @@ import { buildExpandedHabitatWildlife } from './habitat-fauna-expansion.js';
 
 // Original articulated fauna, built locally without image or model downloads.
 export function buildHabitatWildlife(scene, profile, scale = 1) {
+  if (expansionFaunaSpecies.includes(profile.species))
+    return buildExpansionFauna(scene, profile, scale);
   if (['kath-hound', 'scurrier', 'mesa-glider'].includes(profile.species))
     return buildBackgroundFauna(scene, profile, scale);
   if (['sporewing', 'bog-hopper', 'frost-burrower'].includes(profile.species))

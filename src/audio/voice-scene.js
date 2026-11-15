@@ -1,7 +1,10 @@
+import { expansionEnemies } from '../combat/expansion-enemies.js';
 import { tacticalLineAllowed } from './voice-tactical-context.js';
 import { voiceContent } from './voice-content.js';
 export function enemyVoice(enemy) {
   if (enemy.root?.userData?.eraVoice) return enemy.root.userData.eraVoice;
+  const voice = expansionEnemies[enemy.variant || enemy.kind]?.voice;
+  if (voice) return voice;
   if (enemy.root?.userData?.eraEnemy)
     return enemy.variant.startsWith('jedi') || enemy.variant.startsWith('temple')
       ? 'enemy-jedi'
@@ -35,8 +38,9 @@ export function residentVoice(resident) {
     const species = (resident.species || resident.name || '').toLowerCase();
     const specific = 'wildlife-' + species;
     if (voiceContent[specific]) return specific;
-    if (/bird|glider|mynock|manta/.test(species)) return 'wildlife-bird';
-    if (/scurrier|small|porg|loth.cat/.test(species)) return 'wildlife-small';
+    if (species === 'lava-flea') return 'wildlife-wyyyschokk';
+    if (/bird|glider|mynock|manta|bogwing/.test(species)) return 'wildlife-bird';
+    if (/scurrier|small|porg|loth.cat|gizka|tooka|voorpak/.test(species)) return 'wildlife-small';
     return 'wildlife-grazer';
   }
   const species = (resident.localSpecies || '').toLowerCase();

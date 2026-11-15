@@ -1,3 +1,4 @@
+import { dressExpansionEnemy } from './expansion-enemy-models.js';
 import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
 const shotColor = (id) =>
   id.startsWith('sith')
@@ -72,6 +73,7 @@ export function dressEraEnemy(enemy, id) {
       enemy.root.position.y = 0.4;
     }
   }
+  dressExpansionEnemy(enemy, c);
   Object.assign(enemy, {
     castLock: false,
     castTime: 0,
@@ -86,7 +88,7 @@ export function dressEraEnemy(enemy, id) {
   });
 }
 export function eraShieldBlocks(enemy, from) {
-  if (enemy.variant !== 'republic-vanguard') return true;
+  if (eraEnemyVariants[enemy.variant]?.role !== 'vanguard') return true;
   const dx = from.x - enemy.root.position.x,
     dz = from.z - enemy.root.position.z,
     length = Math.hypot(dx, dz);
@@ -109,6 +111,7 @@ export function eraEnemyAttack(enemy, origin, aim, api) {
           : melee
             ? 0.75
             : 0.45;
+  enemy.castTime = c.cast ?? enemy.castTime;
   enemy.castDuration = enemy.castTime;
   enemy.castYaw = Math.atan2(origin.x - aim.x, origin.z - aim.z);
   enemy.castTarget = aim.clone();
@@ -198,10 +201,15 @@ export function stepEraEnemy(enemy, dt, api) {
     enemy.eraBurst.time -= dt;
     if (enemy.eraBurst.time <= 0) {
       if (api.lineOfSight(enemy.castOrigin, enemy.castTarget)) {
-        const b = api.fire(enemy.castOrigin, enemy.castTarget, false, 11);
-        if (b) b.mesh.material.color.set(shotColor(enemy.variant));
+        const b = api.fire(enemy.castOrigin, enemy.castTarget, false, c.attackDamage ?? 11);
+        if (b) {
+          b.mesh.material.color.set(shotColor(enemy.variant));
+          if (c.shotSpeed) b.speed = c.shotSpeed;
+          b.deflectable = !c.unreflectable;
+        }
       }
-      enemy.eraBurst = null;
+      if (--enemy.eraBurst.remaining > 0) enemy.eraBurst.time = c.burstInterval ?? 0.18;
+      else enemy.eraBurst = null;
     }
   }
   if (enemy.castTime > 0) {
@@ -209,29 +217,31 @@ export function stepEraEnemy(enemy, dt, api) {
     enemy.castLock = true;
     if (!enemy.castTime) {
       enemy.castLock = false;
-      enemy.recovery = 1.1;
+      enemy.recovery = c.recoveryTime ?? 1.1;
       const p = enemy.root.position,
         target = enemy.castTarget;
       if (['duelist', 'sentinel', 'guardian'].includes(c.role)) {
         enemy.eraSwing = 0.28;
         if (
-          api.player.distanceTo(p) < 4.1 &&
+          api.player.distanceTo(p) < (c.meleeRange ?? 4.1) &&
           api.player.distanceTo(target) < 2.8 &&
           api.lineOfSight(p, api.player)
         )
-          api.harm(c.role === 'guardian' ? 28 : 17, p, false);
+          api.harm(c.meleeDamage ?? (c.role === 'guardian' ? 28 : 17), p, false);
         api.pulse(target, c.colour, 0.8);
       } else if (api.lineOfSight(enemy.castOrigin, target)) {
-        const count = c.role === 'scatter' ? 3 : 1;
-        if (c.role === 'rifle') enemy.eraBurst = { time: 0.18 };
+        const count = c.pellets ?? (c.role === 'scatter' ? 3 : 1);
+        if ((c.burst ?? (c.role === 'rifle' ? 2 : 1)) > 1)
+          enemy.eraBurst = { time: c.burstInterval ?? 0.18, remaining: (c.burst ?? 2) - 1 };
         for (let i = 0; i < count; i++) {
           const to = target.clone();
-          if (count > 1) to.x += (i - (count - 1) / 2) * (c.role === 'scatter' ? 1.6 : 0.25);
+          if (count > 1)
+            to.x += (i - (count - 1) / 2) * (c.spread ?? (c.role === 'scatter' ? 1.6 : 0.25));
           const bolt = api.fire(
             enemy.castOrigin,
             to,
             false,
-            c.role === 'sniper' ? 24 : c.role === 'grenadier' ? 22 : 11
+            c.attackDamage ?? (c.role === 'sniper' ? 24 : c.role === 'grenadier' ? 22 : 11)
           );
           if (bolt) {
             bolt.speed =
@@ -242,6 +252,8 @@ export function stepEraEnemy(enemy, dt, api) {
                   : c.role === 'caster'
                     ? 22
                     : 30;
+            bolt.speed = c.shotSpeed ?? bolt.speed;
+            bolt.deflectable = !c.unreflectable;
             bolt.unblockable = false;
             bolt.mesh.material.color.set(c.role === 'caster' ? c.colour : shotColor(enemy.variant));
             if (c.role === 'grenadier') bolt.mesh.scale.multiplyScalar(2.2);
@@ -249,7 +261,8 @@ export function stepEraEnemy(enemy, dt, api) {
         }
       }
       enemy.cooldown =
-        c.role === 'sentinel' && !enemy.eraFollowup ? 0.18 : c.role === 'guardian' ? 2 : 1.3;
+        c.interval ??
+        (c.role === 'sentinel' && !enemy.eraFollowup ? 0.18 : c.role === 'guardian' ? 2 : 1.3);
       enemy.eraFollowup = c.role === 'sentinel' ? !enemy.eraFollowup : false;
     }
   }

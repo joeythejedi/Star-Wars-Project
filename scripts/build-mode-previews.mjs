@@ -209,7 +209,8 @@ try {
   const items = await page.evaluate(
     `(async()=>{const {kaijus}=await import('./src/modes/kaiju/kaiju-content.js');const {spaceCraft}=await import('./src/modes/starfighter/space-content.js');return [...kaijus.map(k=>({type:'kaiju',id:k.id})),...Object.keys(spaceCraft).map(id=>({type:'craft',id}))];})()`
   );
-  for (const item of items) {
+  const selected = process.env.PREVIEW_IDS?.split(',');
+  for (const item of items.filter((item) => !selected || selected.includes(item.id))) {
     const data =
       await page.evaluate(`(async()=>{const {THREE}=await import('./src/world/frontlines-primitives.js');const {buildKaiju}=await import('./src/modes/kaiju/kaiju-models.js');const {kaijuById}=await import('./src/modes/kaiju/kaiju-content.js');const {buildSpaceFighter}=await import('./src/modes/starfighter/space-world.js');
  const scene=new THREE.Scene();const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,360);renderer.setClearColor('#102735');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;

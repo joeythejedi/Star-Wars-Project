@@ -31,8 +31,8 @@ export function createEraAbilities(api) {
           e.duelGuard = false;
           hit(e, 110, 1.2);
         }
-      } else if (id === 'revan') {
-        const selected = targets(17, 0.2);
+      } else if (['revan', 'depa', 'traya'].includes(id)) {
+        const selected = targets(id === 'depa' ? 14 : id === 'traya' ? 20 : 17, 0.2);
         api.feedback?.({
           success: !!selected.length,
           target: selected[0]?.root.position,
@@ -43,7 +43,7 @@ export function createEraAbilities(api) {
           e.shieldDelay = 5;
           e.guardBroken = Math.max(e.guardBroken || 0, 4);
           e.duelGuard = false;
-          hit(e, 70, 1.5);
+          hit(e, id === 'depa' ? 55 : id === 'traya' ? 65 : 70, id === 'depa' ? 2 : 1.5);
         }
       } else if (id === 'satele') {
         for (const e of targets(9)) {
@@ -61,7 +61,8 @@ export function createEraAbilities(api) {
             };
         }
       } else if (id === 'hk47') salvo = { shots: 3, time: 0, seen: new Set() };
-      else active = { id, time: id === 'bastila' ? 8 : 7 };
+      else
+        active = { id, time: id === 'bastila' ? 8 : id === 'bane' ? 5 : id === 'yaddle' ? 6 : 7 };
       api.pulse(position().clone(), c.color, id === 'satele' ? 9 : 4);
       api.notice(c.ability.toUpperCase());
       return true;
@@ -74,8 +75,8 @@ export function createEraAbilities(api) {
           api.meditate?.(used);
           for (const e of targets(14)) e.cooldown += used * 0.25;
         }
-        if (active.id === 'bastila' || active.id === 'quigon')
-          api.energy(used * (active.id === 'bastila' ? 9 : 7));
+        if (active.id === 'bastila' || active.id === 'quigon' || active.id === 'yaddle')
+          api.energy(used * (active.id === 'bastila' ? 9 : active.id === 'yaddle' ? 8 : 7));
         active.time -= dt;
         if (active.time <= 0) active = null;
       }
@@ -102,15 +103,19 @@ export function createEraAbilities(api) {
     reset() {
       active = salvo = null;
     },
-    outgoingScale: () => (active?.id === 'malgus' ? 1.45 : 1),
+    outgoingScale: () => (active?.id === 'malgus' ? 1.45 : active?.id === 'bane' ? 1.5 : 1),
     incomingScale: () =>
-      active?.id === 'malgus'
-        ? 0.3
-        : active?.id === 'bastila'
-          ? 0.7
-          : active?.id === 'quigon'
-            ? 0.55
-            : 1,
+      active?.id === 'bane'
+        ? 0.45
+        : active?.id === 'yaddle'
+          ? 0.4
+          : active?.id === 'malgus'
+            ? 0.3
+            : active?.id === 'bastila'
+              ? 0.7
+              : active?.id === 'quigon'
+                ? 0.55
+                : 1,
     speedScale: () => (active?.id === 'malgus' ? 1.2 : 1),
     presentation: () =>
       active

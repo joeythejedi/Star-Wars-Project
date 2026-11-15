@@ -19,7 +19,7 @@ import { cloneWarsLayouts } from '../src/characters/clone-wars-roster.js';
 import { arenaTroopThreat } from '../src/modes/arena/survival-arena-rules.js';
 globalThis.location = { search: '' };
 const { fleetStories } = await import('../src/story/fleet-state.js');
-test('all old fleet chapters retain their exact indices before six appended era archives', () => {
+test('all old fleet chapters retain their exact indices before the appended era archives', () => {
   const old = JSON.parse(
     readFileSync(new URL('./fixtures/fleet-before-era.json', import.meta.url))
   );
@@ -32,8 +32,8 @@ test('all old fleet chapters retain their exact indices before six appended era 
     mainStoryChapters.find((c) => c.id === 'story-bastila-1').deployment.field.kind,
     'capture'
   );
-  assert.equal(eraCharacters.length, 6);
-  assert.equal(Object.keys(eraEnemyVariants).length, 17);
+  assert.equal(eraCharacters.length, 10);
+  assert.equal(Object.keys(eraEnemyVariants).length, 33);
   for (const c of eraCharacters)
     assert(c.eraArchive && c.era && c.ending && c.foes.every((id) => eraEnemyVariants[id]));
 });

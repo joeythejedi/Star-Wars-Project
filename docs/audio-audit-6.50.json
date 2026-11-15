@@ -1,0 +1,2206 @@
+{
+  "voiceBanks": [
+    {
+      "seconds": 117.574,
+      "peak": 0.65021,
+      "rms": 0.07373,
+      "dc": 7e-05,
+      "speaker": "mace",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 86.186,
+      "peak": 0.63905,
+      "rms": 0.07795,
+      "dc": -0.00027,
+      "speaker": "aayla",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 87.263,
+      "peak": 0.59255,
+      "rms": 0.07586,
+      "dc": -0.00029,
+      "speaker": "kit",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 117.703,
+      "peak": 0.52046,
+      "rms": 0.08787,
+      "dc": 9e-05,
+      "speaker": "kiadi",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 102.027,
+      "peak": 0.54833,
+      "rms": 0.08353,
+      "dc": -0.0003,
+      "speaker": "luminara",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 105.824,
+      "peak": 0.53458,
+      "rms": 0.08397,
+      "dc": 5e-05,
+      "speaker": "shaakti",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 99.934,
+      "peak": 0.69565,
+      "rms": 0.07474,
+      "dc": -7e-05,
+      "speaker": "cody",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 90.455,
+      "peak": 0.62643,
+      "rms": 0.07993,
+      "dc": -0.00034,
+      "speaker": "aurra",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 80.546,
+      "peak": 0.60908,
+      "rms": 0.07702,
+      "dc": -0.0004,
+      "speaker": "vizsla",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 119.813,
+      "peak": 0.61797,
+      "rms": 0.08316,
+      "dc": 7e-05,
+      "speaker": "trench",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 81.729,
+      "peak": 0.58279,
+      "rms": 0.08007,
+      "dc": -0.00033,
+      "speaker": "quinlan",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 102.77,
+      "peak": 0.61162,
+      "rms": 0.08181,
+      "dc": -0.00016,
+      "speaker": "gallia",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 126.866,
+      "peak": 0.61671,
+      "rms": 0.07908,
+      "dc": -0.00023,
+      "speaker": "saesee",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 100.456,
+      "peak": 0.65513,
+      "rms": 0.07436,
+      "dc": -6e-05,
+      "speaker": "wolffe",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 90.853,
+      "peak": 0.65224,
+      "rms": 0.08338,
+      "dc": 0.0,
+      "speaker": "echo",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 125.147,
+      "peak": 0.57181,
+      "rms": 0.07604,
+      "dc": 0.00011,
+      "speaker": "krell",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 100.547,
+      "peak": 0.64034,
+      "rms": 0.07963,
+      "dc": -0.00015,
+      "speaker": "hondo",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 86.781,
+      "peak": 0.53065,
+      "rms": 0.07799,
+      "dc": -0.00035,
+      "speaker": "bossk",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 112.364,
+      "peak": 0.63605,
+      "rms": 0.08471,
+      "dc": 9e-05,
+      "speaker": "tambor",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 70.017,
+      "peak": 0.81087,
+      "rms": 0.13957,
+      "dc": -1e-05,
+      "speaker": "poggle",
+      "cues": 52,
+      "nonverbal": 52
+    },
+    {
+      "seconds": 84.862,
+      "peak": 0.78057,
+      "rms": 0.13348,
+      "dc": -1e-05,
+      "speaker": "tarfful",
+      "cues": 52,
+      "nonverbal": 52
+    },
+    {
+      "seconds": 153.329,
+      "peak": 0.64045,
+      "rms": 0.08125,
+      "dc": 5e-05,
+      "speaker": "vader",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 120.451,
+      "peak": 0.67867,
+      "rms": 0.07026,
+      "dc": -6e-05,
+      "speaker": "yoda",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 121.773,
+      "peak": 0.59262,
+      "rms": 0.08541,
+      "dc": -0.00012,
+      "speaker": "talzin",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 88.984,
+      "peak": 0.78764,
+      "rms": 0.12109,
+      "dc": -1e-05,
+      "speaker": "embo",
+      "cues": 52,
+      "nonverbal": 52
+    },
+    {
+      "seconds": 119.822,
+      "peak": 0.64438,
+      "rms": 0.07838,
+      "dc": -0.00023,
+      "speaker": "cadbane",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 106.292,
+      "peak": 0.63277,
+      "rms": 0.07721,
+      "dc": 6e-05,
+      "speaker": "jango",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 113.69,
+      "peak": 0.5499,
+      "rms": 0.07586,
+      "dc": 0.00011,
+      "speaker": "savage",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 118.769,
+      "peak": 0.59872,
+      "rms": 0.08538,
+      "dc": -5e-05,
+      "speaker": "sidious",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 93.142,
+      "peak": 0.57702,
+      "rms": 0.07638,
+      "dc": 3e-05,
+      "speaker": "grievous",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 142.906,
+      "peak": 0.64114,
+      "rms": 0.08217,
+      "dc": 9e-05,
+      "speaker": "plo",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 108.147,
+      "peak": 0.63606,
+      "rms": 0.08562,
+      "dc": -5e-05,
+      "speaker": "anakin",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 108.58,
+      "peak": 0.67249,
+      "rms": 0.07436,
+      "dc": -6e-05,
+      "speaker": "rex",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 112.444,
+      "peak": 0.59033,
+      "rms": 0.07844,
+      "dc": -0.00015,
+      "speaker": "ahsoka",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 139.97,
+      "peak": 0.50215,
+      "rms": 0.08805,
+      "dc": 8e-05,
+      "speaker": "obiwan",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 105.098,
+      "peak": 0.67108,
+      "rms": 0.07728,
+      "dc": -0.0004,
+      "speaker": "maul",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 126.407,
+      "peak": 0.64236,
+      "rms": 0.07479,
+      "dc": -0.00011,
+      "speaker": "dooku",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 142.636,
+      "peak": 0.64861,
+      "rms": 0.07435,
+      "dc": -4e-05,
+      "speaker": "ventress",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 121.106,
+      "peak": 0.62926,
+      "rms": 0.07524,
+      "dc": -0.0001,
+      "speaker": "plagueis",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 106.805,
+      "peak": 0.63117,
+      "rms": 0.08034,
+      "dc": -0.00031,
+      "speaker": "padme",
+      "cues": 58,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 98.237,
+      "peak": 0.79886,
+      "rms": 0.07775,
+      "dc": -7e-05,
+      "speaker": "enemy-clone",
+      "cues": 62,
+      "nonverbal": 4
+    },
+    {
+      "seconds": 83.182,
+      "peak": 0.77414,
+      "rms": 0.07447,
+      "dc": -0.00025,
+      "speaker": "enemy-droid",
+      "cues": 62,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 28.444,
+      "peak": 0.83441,
+      "rms": 0.07685,
+      "dc": 2e-05,
+      "speaker": "enemy-heavy",
+      "cues": 22,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 27.682,
+      "peak": 0.83474,
+      "rms": 0.07794,
+      "dc": -7e-05,
+      "speaker": "enemy-commando",
+      "cues": 22,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 29.253,
+      "peak": 0.75052,
+      "rms": 0.07511,
+      "dc": -0.0,
+      "speaker": "enemy-droideka",
+      "cues": 22,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 22.612,
+      "peak": 0.75042,
+      "rms": 0.07913,
+      "dc": -5e-05,
+      "speaker": "enemy-magna",
+      "cues": 22,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 27.866,
+      "peak": 0.77635,
+      "rms": 0.07646,
+      "dc": -0.00013,
+      "speaker": "enemy-mandalorian",
+      "cues": 22,
+      "nonverbal": 4
+    },
+    {
+      "seconds": 32.392,
+      "peak": 0.51908,
+      "rms": 0.09009,
+      "dc": -7e-05,
+      "speaker": "enemy-raider",
+      "cues": 22,
+      "nonverbal": 2
+    },
+    {
+      "seconds": 19.516,
+      "peak": 0.83085,
+      "rms": 0.10807,
+      "dc": -0.0,
+      "speaker": "enemy-creature",
+      "cues": 17,
+      "nonverbal": 17
+    },
+    {
+      "seconds": 20.995,
+      "peak": 0.66376,
+      "rms": 0.08699,
+      "dc": -0.00029,
+      "speaker": "civilian-human",
+      "cues": 14,
+      "nonverbal": 2
+    },
+    {
+      "seconds": 33.811,
+      "peak": 0.63426,
+      "rms": 0.09556,
+      "dc": -0.00019,
+      "speaker": "civilian-kaminoan",
+      "cues": 14,
+      "nonverbal": 2
+    },
+    {
+      "seconds": 22.49,
+      "peak": 0.66447,
+      "rms": 0.08753,
+      "dc": -0.00035,
+      "speaker": "civilian-twilek",
+      "cues": 14,
+      "nonverbal": 2
+    },
+    {
+      "seconds": 18.763,
+      "peak": 0.76858,
+      "rms": 0.17176,
+      "dc": -1e-05,
+      "speaker": "civilian-alien",
+      "cues": 14,
+      "nonverbal": 14
+    },
+    {
+      "seconds": 22.817,
+      "peak": 0.76485,
+      "rms": 0.07661,
+      "dc": -0.0002,
+      "speaker": "civilian-droid",
+      "cues": 14,
+      "nonverbal": 2
+    },
+    {
+      "seconds": 9.815,
+      "peak": 0.80927,
+      "rms": 0.11625,
+      "dc": 2e-05,
+      "speaker": "wildlife-grazer",
+      "cues": 9,
+      "nonverbal": 9
+    },
+    {
+      "seconds": 10.113,
+      "peak": 0.78885,
+      "rms": 0.16908,
+      "dc": -0.0,
+      "speaker": "wildlife-small",
+      "cues": 9,
+      "nonverbal": 9
+    },
+    {
+      "seconds": 8.958,
+      "peak": 0.7895,
+      "rms": 0.16593,
+      "dc": -1e-05,
+      "speaker": "wildlife-bird",
+      "cues": 9,
+      "nonverbal": 9
+    },
+    {
+      "seconds": 25.141,
+      "peak": 0.77506,
+      "rms": 0.16465,
+      "dc": -1e-05,
+      "speaker": "enemy-geonosian",
+      "cues": 22,
+      "nonverbal": 22
+    },
+    {
+      "seconds": 11.234,
+      "peak": 0.77092,
+      "rms": 0.16195,
+      "dc": 1e-05,
+      "speaker": "wildlife-blurrg",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 8.459,
+      "peak": 0.76972,
+      "rms": 0.18006,
+      "dc": -0.0,
+      "speaker": "wildlife-peko",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 8.835,
+      "peak": 0.77197,
+      "rms": 0.22725,
+      "dc": -0.0,
+      "speaker": "wildlife-varactyl",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 8.894,
+      "peak": 0.77683,
+      "rms": 0.08277,
+      "dc": -1e-05,
+      "speaker": "wildlife-wyyyschokk",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 5.924,
+      "peak": 0.84824,
+      "rms": 0.16468,
+      "dc": -0.0,
+      "speaker": "wildlife-sporewing",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 6.972,
+      "peak": 0.77114,
+      "rms": 0.1653,
+      "dc": -2e-05,
+      "speaker": "wildlife-bog-hopper",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 6.229,
+      "peak": 0.76784,
+      "rms": 0.18115,
+      "dc": -1e-05,
+      "speaker": "wildlife-frost-burrower",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 7.504,
+      "peak": 0.78417,
+      "rms": 0.13317,
+      "dc": -1e-05,
+      "speaker": "wildlife-kath-hound",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 7.317,
+      "peak": 0.77482,
+      "rms": 0.25437,
+      "dc": -0.0,
+      "speaker": "wildlife-mesa-glider",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 8.342,
+      "peak": 0.78484,
+      "rms": 0.15681,
+      "dc": -0.0,
+      "speaker": "wildlife-scurrier",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 11.949,
+      "peak": 0.78941,
+      "rms": 0.13532,
+      "dc": 1e-05,
+      "speaker": "civilian-wookiee",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 8.694,
+      "peak": 0.81261,
+      "rms": 0.12583,
+      "dc": -0.0,
+      "speaker": "civilian-trandoshan",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 12.902,
+      "peak": 0.76526,
+      "rms": 0.20556,
+      "dc": -1e-05,
+      "speaker": "civilian-ithorian",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 9.348,
+      "peak": 0.77429,
+      "rms": 0.19256,
+      "dc": -1e-05,
+      "speaker": "civilian-rodian",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 8.258,
+      "peak": 0.77995,
+      "rms": 0.11123,
+      "dc": -0.0,
+      "speaker": "civilian-geonosian",
+      "cues": 8,
+      "nonverbal": 8
+    },
+    {
+      "seconds": 37.071,
+      "peak": 0.67183,
+      "rms": 0.08632,
+      "dc": 0.00021,
+      "speaker": "crew-rook",
+      "cues": 4,
+      "nonverbal": 0
+    },
+    {
+      "seconds": 29.143,
+      "peak": 0.66209,
+      "rms": 0.08626,
+      "dc": -7e-05,
+      "speaker": "crew-tala",
+      "cues": 4,
+      "nonverbal": 0
+    },
+    {
+      "seconds": 37.164,
+      "peak": 0.48088,
+      "rms": 0.09201,
+      "dc": 6e-05,
+      "speaker": "crew-officer",
+      "cues": 4,
+      "nonverbal": 0
+    },
+    {
+      "seconds": 35.631,
+      "peak": 0.46306,
+      "rms": 0.0918,
+      "dc": -0.00015,
+      "speaker": "crew-nima",
+      "cues": 4,
+      "nonverbal": 0
+    },
+    {
+      "seconds": 81.307,
+      "peak": 0.6515,
+      "rms": 0.07831,
+      "dc": -0.00031,
+      "speaker": "crosshair",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 96.116,
+      "peak": 0.60854,
+      "rms": 0.07068,
+      "dc": 0.00011,
+      "speaker": "commandos",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 112.797,
+      "peak": 0.51965,
+      "rms": 0.08819,
+      "dc": 4e-05,
+      "speaker": "durge",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 85.18,
+      "peak": 0.59596,
+      "rms": 0.07321,
+      "dc": -7e-05,
+      "speaker": "bokatan",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 84.602,
+      "peak": 0.52612,
+      "rms": 0.08632,
+      "dc": 0.00011,
+      "speaker": "fives",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 97.04,
+      "peak": 0.61248,
+      "rms": 0.07158,
+      "dc": 0.00012,
+      "speaker": "hunter",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 103.744,
+      "peak": 0.58895,
+      "rms": 0.08443,
+      "dc": 4e-05,
+      "speaker": "barriss",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 135.977,
+      "peak": 0.63004,
+      "rms": 0.0867,
+      "dc": 0.00017,
+      "speaker": "tech",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 133.814,
+      "peak": 0.6751,
+      "rms": 0.07214,
+      "dc": 9e-05,
+      "speaker": "wrecker",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 16.883,
+      "peak": 0.77547,
+      "rms": 0.15572,
+      "dc": -1e-05,
+      "speaker": "civilian-gungan",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 14.222,
+      "peak": 0.76738,
+      "rms": 0.18372,
+      "dc": -1e-05,
+      "speaker": "civilian-duros",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 15.201,
+      "peak": 0.77239,
+      "rms": 0.18134,
+      "dc": -1e-05,
+      "speaker": "civilian-moncal",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 16.866,
+      "peak": 0.77965,
+      "rms": 0.15177,
+      "dc": 1e-05,
+      "speaker": "civilian-quarren",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 16.271,
+      "peak": 0.76785,
+      "rms": 0.20333,
+      "dc": -1e-05,
+      "speaker": "civilian-neimoidian",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 13.362,
+      "peak": 0.77771,
+      "rms": 0.17809,
+      "dc": -1e-05,
+      "speaker": "civilian-pauan",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 15.229,
+      "peak": 0.78991,
+      "rms": 0.18226,
+      "dc": -0.0,
+      "speaker": "civilian-lurmen",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 14.517,
+      "peak": 0.77631,
+      "rms": 0.16662,
+      "dc": -1e-05,
+      "speaker": "civilian-sullustan",
+      "cues": 12,
+      "nonverbal": 12
+    },
+    {
+      "seconds": 142.997,
+      "peak": 0.5244,
+      "rms": 0.08795,
+      "dc": 0.0001,
+      "speaker": "malgus",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 98.41,
+      "peak": 0.58331,
+      "rms": 0.08003,
+      "dc": -0.00033,
+      "speaker": "revan",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 101.217,
+      "peak": 0.62469,
+      "rms": 0.08349,
+      "dc": -0.00029,
+      "speaker": "bastila",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 92.5,
+      "peak": 0.55724,
+      "rms": 0.08002,
+      "dc": -0.00032,
+      "speaker": "satele",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 155.674,
+      "peak": 0.82967,
+      "rms": 0.07264,
+      "dc": 7e-05,
+      "speaker": "hk47",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 108.784,
+      "peak": 0.6616,
+      "rms": 0.07466,
+      "dc": -0.0001,
+      "speaker": "quigon",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 24.713,
+      "peak": 0.6594,
+      "rms": 0.07777,
+      "dc": -0.00015,
+      "speaker": "enemy-jedi",
+      "cues": 20,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 24.986,
+      "peak": 0.56625,
+      "rms": 0.08011,
+      "dc": -2e-05,
+      "speaker": "enemy-sith",
+      "cues": 20,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 26.672,
+      "peak": 0.69617,
+      "rms": 0.07559,
+      "dc": -4e-05,
+      "speaker": "enemy-republic-old",
+      "cues": 20,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 22.926,
+      "peak": 0.61651,
+      "rms": 0.07896,
+      "dc": -0.00043,
+      "speaker": "enemy-exchange",
+      "cues": 20,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 94.826,
+      "peak": 0.60459,
+      "rms": 0.07976,
+      "dc": -0.0003,
+      "speaker": "depa",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 101.356,
+      "peak": 0.59174,
+      "rms": 0.08305,
+      "dc": -0.00029,
+      "speaker": "yaddle",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 118.245,
+      "peak": 0.50809,
+      "rms": 0.08758,
+      "dc": 8e-05,
+      "speaker": "bane",
+      "cues": 52,
+      "nonverbal": 10
+    },
+    {
+      "seconds": 116.277,
+      "peak": 0.59978,
+      "rms": 0.08253,
+      "dc": -0.00016,
+      "speaker": "traya",
+      "cues": 52,
+      "nonverbal": 10
+    }
+  ],
+  "sounds": [
+    {
+      "seconds": 12.0,
+      "peak": 0.38933,
+      "rms": 0.07249,
+      "dc": -1e-05,
+      "file": "ambient-forest.mp3"
+    },
+    {
+      "seconds": 12.0,
+      "peak": 0.19388,
+      "rms": 0.06999,
+      "dc": -1e-05,
+      "file": "ambient-industrial.mp3"
+    },
+    {
+      "seconds": 12.0,
+      "peak": 0.33176,
+      "rms": 0.06152,
+      "dc": -1e-05,
+      "file": "ambient-water.mp3"
+    },
+    {
+      "seconds": 12.0,
+      "peak": 0.2986,
+      "rms": 0.05755,
+      "dc": -1e-05,
+      "file": "ambient-wind.mp3"
+    },
+    {
+      "seconds": 144.0,
+      "peak": 0.50416,
+      "rms": 0.07914,
+      "dc": 0.00483,
+      "file": "battle-frontline.mp3"
+    },
+    {
+      "seconds": 139.636,
+      "peak": 0.48094,
+      "rms": 0.07991,
+      "dc": 0.00296,
+      "file": "battle-republic.mp3"
+    },
+    {
+      "seconds": 147.692,
+      "peak": 0.40449,
+      "rms": 0.07456,
+      "dc": 0.0031,
+      "file": "battle-shadow.mp3"
+    },
+    {
+      "seconds": 150.0,
+      "peak": 0.48446,
+      "rms": 0.07979,
+      "dc": 0.00357,
+      "file": "battle-vanguard.mp3"
+    },
+    {
+      "seconds": 65.085,
+      "peak": 0.58677,
+      "rms": 0.10166,
+      "dc": 0.00353,
+      "file": "battle.mp3"
+    },
+    {
+      "seconds": 130.909,
+      "peak": 0.44673,
+      "rms": 0.08989,
+      "dc": 0.00277,
+      "file": "canopy.mp3"
+    },
+    {
+      "seconds": 130.909,
+      "peak": 0.6073,
+      "rms": 0.07753,
+      "dc": 0.00628,
+      "file": "clash-finale-alt.mp3"
+    },
+    {
+      "seconds": 139.13,
+      "peak": 0.41714,
+      "rms": 0.07902,
+      "dc": 0.00259,
+      "file": "clash-finale-long.mp3"
+    },
+    {
+      "seconds": 27.826,
+      "peak": 0.57644,
+      "rms": 0.10184,
+      "dc": 0.00291,
+      "file": "clash-finale.mp3"
+    },
+    {
+      "seconds": 128.0,
+      "peak": 0.38012,
+      "rms": 0.07477,
+      "dc": 0.00318,
+      "file": "clash-rise-alt.mp3"
+    },
+    {
+      "seconds": 30.968,
+      "peak": 0.52823,
+      "rms": 0.10286,
+      "dc": 0.00336,
+      "file": "clash-rise.mp3"
+    },
+    {
+      "seconds": 10.0,
+      "peak": 0.40441,
+      "rms": 0.09481,
+      "dc": 0.00385,
+      "file": "defeat.mp3"
+    },
+    {
+      "seconds": 113.684,
+      "peak": 0.51131,
+      "rms": 0.09408,
+      "dc": 0.00354,
+      "file": "dunes.mp3"
+    },
+    {
+      "seconds": 125.217,
+      "peak": 0.39195,
+      "rms": 0.07491,
+      "dc": 0.0032,
+      "file": "explore-alt.mp3"
+    },
+    {
+      "seconds": 137.143,
+      "peak": 0.45245,
+      "rms": 0.07837,
+      "dc": 0.00318,
+      "file": "flight-alt.mp3"
+    },
+    {
+      "seconds": 40.0,
+      "peak": 0.54388,
+      "rms": 0.09747,
+      "dc": 0.00435,
+      "file": "flight.mp3"
+    },
+    {
+      "seconds": 145.455,
+      "peak": 0.48039,
+      "rms": 0.09416,
+      "dc": 0.00378,
+      "file": "frost.mp3"
+    },
+    {
+      "seconds": 2.2,
+      "peak": 0.5554,
+      "rms": 0.10397,
+      "dc": 4e-05,
+      "file": "gong-complete.mp3"
+    },
+    {
+      "seconds": 1.8,
+      "peak": 0.5554,
+      "rms": 0.11472,
+      "dc": 5e-05,
+      "file": "gong-start.mp3"
+    },
+    {
+      "seconds": 1.8,
+      "peak": 0.33022,
+      "rms": 0.06047,
+      "dc": -1e-05,
+      "file": "gong-work.mp3"
+    },
+    {
+      "seconds": 110.769,
+      "peak": 0.6599,
+      "rms": 0.09771,
+      "dc": 0.00589,
+      "file": "industry.mp3"
+    },
+    {
+      "seconds": 4.0,
+      "peak": 0.50104,
+      "rms": 0.1277,
+      "dc": -1e-05,
+      "file": "jetpack-loop.mp3"
+    },
+    {
+      "seconds": 1.38,
+      "peak": 0.38611,
+      "rms": 0.05371,
+      "dc": -2e-05,
+      "file": "kaiju-acklay-challenge.mp3"
+    },
+    {
+      "seconds": 1.77,
+      "peak": 0.53771,
+      "rms": 0.08231,
+      "dc": 0.0,
+      "file": "kaiju-acklay-defeat.mp3"
+    },
+    {
+      "seconds": 0.69,
+      "peak": 0.63511,
+      "rms": 0.09756,
+      "dc": 0.0,
+      "file": "kaiju-acklay-pain.mp3"
+    },
+    {
+      "seconds": 1.5,
+      "peak": 0.55973,
+      "rms": 0.0664,
+      "dc": -6e-05,
+      "file": "kaiju-acklay.mp3"
+    },
+    {
+      "seconds": 0.85,
+      "peak": 0.43971,
+      "rms": 0.04495,
+      "dc": -2e-05,
+      "file": "kaiju-bite-impact.mp3"
+    },
+    {
+      "seconds": 0.6,
+      "peak": 0.56497,
+      "rms": 0.11614,
+      "dc": -3e-05,
+      "file": "kaiju-bite-windup.mp3"
+    },
+    {
+      "seconds": 0.85,
+      "peak": 0.35166,
+      "rms": 0.03644,
+      "dc": -2e-05,
+      "file": "kaiju-cast-impact.mp3"
+    },
+    {
+      "seconds": 0.6,
+      "peak": 0.48671,
+      "rms": 0.09217,
+      "dc": -2e-05,
+      "file": "kaiju-cast-windup.mp3"
+    },
+    {
+      "seconds": 2.484,
+      "peak": 0.4005,
+      "rms": 0.08571,
+      "dc": -2e-05,
+      "file": "kaiju-colo-challenge.mp3"
+    },
+    {
+      "seconds": 3.186,
+      "peak": 0.60607,
+      "rms": 0.13335,
+      "dc": -0.0,
+      "file": "kaiju-colo-defeat.mp3"
+    },
+    {
+      "seconds": 1.242,
+      "peak": 0.71607,
+      "rms": 0.15163,
+      "dc": -1e-05,
+      "file": "kaiju-colo-pain.mp3"
+    },
+    {
+      "seconds": 2.7,
+      "peak": 0.64588,
+      "rms": 0.11047,
+      "dc": -0.0003,
+      "file": "kaiju-colo.mp3"
+    },
+    {
+      "seconds": 1.564,
+      "peak": 0.42269,
+      "rms": 0.09931,
+      "dc": -1e-05,
+      "file": "kaiju-drexl-challenge.mp3"
+    },
+    {
+      "seconds": 2.006,
+      "peak": 0.64289,
+      "rms": 0.15353,
+      "dc": -2e-05,
+      "file": "kaiju-drexl-defeat.mp3"
+    },
+    {
+      "seconds": 0.782,
+      "peak": 0.71111,
+      "rms": 0.17425,
+      "dc": 1e-05,
+      "file": "kaiju-drexl-pain.mp3"
+    },
+    {
+      "seconds": 1.7,
+      "peak": 0.72717,
+      "rms": 0.15969,
+      "dc": -0.0003,
+      "file": "kaiju-drexl.mp3"
+    },
+    {
+      "seconds": 2.944,
+      "peak": 0.42489,
+      "rms": 0.09542,
+      "dc": -2e-05,
+      "file": "kaiju-exogorth-challenge.mp3"
+    },
+    {
+      "seconds": 3.776,
+      "peak": 0.5463,
+      "rms": 0.14993,
+      "dc": -5e-05,
+      "file": "kaiju-exogorth-defeat.mp3"
+    },
+    {
+      "seconds": 1.472,
+      "peak": 0.70422,
+      "rms": 0.17199,
+      "dc": -5e-05,
+      "file": "kaiju-exogorth-pain.mp3"
+    },
+    {
+      "seconds": 3.2,
+      "peak": 0.38614,
+      "rms": 0.07299,
+      "dc": -1e-05,
+      "file": "kaiju-exogorth.mp3"
+    },
+    {
+      "seconds": 2.392,
+      "peak": 0.44732,
+      "rms": 0.09726,
+      "dc": -1e-05,
+      "file": "kaiju-fambaa-challenge.mp3"
+    },
+    {
+      "seconds": 3.068,
+      "peak": 0.62492,
+      "rms": 0.15193,
+      "dc": -5e-05,
+      "file": "kaiju-fambaa-defeat.mp3"
+    },
+    {
+      "seconds": 1.196,
+      "peak": 0.65672,
+      "rms": 0.17436,
+      "dc": -3e-05,
+      "file": "kaiju-fambaa-pain.mp3"
+    },
+    {
+      "seconds": 2.6,
+      "peak": 0.45519,
+      "rms": 0.13265,
+      "dc": -0.00036,
+      "file": "kaiju-fambaa.mp3"
+    },
+    {
+      "seconds": 2.208,
+      "peak": 0.4835,
+      "rms": 0.10008,
+      "dc": -2e-05,
+      "file": "kaiju-geonosian-queen-challenge.mp3"
+    },
+    {
+      "seconds": 2.832,
+      "peak": 0.61405,
+      "rms": 0.15462,
+      "dc": 1e-05,
+      "file": "kaiju-geonosian-queen-defeat.mp3"
+    },
+    {
+      "seconds": 1.104,
+      "peak": 0.71364,
+      "rms": 0.16046,
+      "dc": -2e-05,
+      "file": "kaiju-geonosian-queen-pain.mp3"
+    },
+    {
+      "seconds": 2.4,
+      "peak": 0.72454,
+      "rms": 0.17744,
+      "dc": -0.00014,
+      "file": "kaiju-geonosian-queen.mp3"
+    },
+    {
+      "seconds": 2.3,
+      "peak": 0.46301,
+      "rms": 0.09908,
+      "dc": -3e-05,
+      "file": "kaiju-gorax-challenge.mp3"
+    },
+    {
+      "seconds": 2.95,
+      "peak": 0.61259,
+      "rms": 0.15404,
+      "dc": -1e-05,
+      "file": "kaiju-gorax-defeat.mp3"
+    },
+    {
+      "seconds": 1.15,
+      "peak": 0.6979,
+      "rms": 0.17701,
+      "dc": -0.0,
+      "file": "kaiju-gorax-pain.mp3"
+    },
+    {
+      "seconds": 2.5,
+      "peak": 0.65094,
+      "rms": 0.13926,
+      "dc": -0.00018,
+      "file": "kaiju-gorax.mp3"
+    },
+    {
+      "seconds": 2.576,
+      "peak": 0.44254,
+      "rms": 0.0979,
+      "dc": -2e-05,
+      "file": "kaiju-gorog-challenge.mp3"
+    },
+    {
+      "seconds": 3.304,
+      "peak": 0.58617,
+      "rms": 0.15296,
+      "dc": -2e-05,
+      "file": "kaiju-gorog-defeat.mp3"
+    },
+    {
+      "seconds": 1.288,
+      "peak": 0.71691,
+      "rms": 0.17187,
+      "dc": -4e-05,
+      "file": "kaiju-gorog-pain.mp3"
+    },
+    {
+      "seconds": 2.8,
+      "peak": 0.52984,
+      "rms": 0.11901,
+      "dc": -0.00036,
+      "file": "kaiju-gorog.mp3"
+    },
+    {
+      "seconds": 1.656,
+      "peak": 0.41075,
+      "rms": 0.05512,
+      "dc": -3e-05,
+      "file": "kaiju-gundark-challenge.mp3"
+    },
+    {
+      "seconds": 2.124,
+      "peak": 0.59883,
+      "rms": 0.08204,
+      "dc": -3e-05,
+      "file": "kaiju-gundark-defeat.mp3"
+    },
+    {
+      "seconds": 0.828,
+      "peak": 0.64869,
+      "rms": 0.09619,
+      "dc": -2e-05,
+      "file": "kaiju-gundark-pain.mp3"
+    },
+    {
+      "seconds": 1.8,
+      "peak": 0.59957,
+      "rms": 0.06753,
+      "dc": -8e-05,
+      "file": "kaiju-gundark.mp3"
+    },
+    {
+      "seconds": 1.84,
+      "peak": 0.42705,
+      "rms": 0.08717,
+      "dc": -3e-05,
+      "file": "kaiju-klorslug-challenge.mp3"
+    },
+    {
+      "seconds": 2.36,
+      "peak": 0.60417,
+      "rms": 0.13447,
+      "dc": -4e-05,
+      "file": "kaiju-klorslug-defeat.mp3"
+    },
+    {
+      "seconds": 0.92,
+      "peak": 0.69901,
+      "rms": 0.15565,
+      "dc": -4e-05,
+      "file": "kaiju-klorslug-pain.mp3"
+    },
+    {
+      "seconds": 2.0,
+      "peak": 0.56446,
+      "rms": 0.1344,
+      "dc": -0.00036,
+      "file": "kaiju-klorslug.mp3"
+    },
+    {
+      "seconds": 2.116,
+      "peak": 0.45519,
+      "rms": 0.05304,
+      "dc": -4e-05,
+      "file": "kaiju-krayt-challenge.mp3"
+    },
+    {
+      "seconds": 2.714,
+      "peak": 0.49996,
+      "rms": 0.08182,
+      "dc": -6e-05,
+      "file": "kaiju-krayt-defeat.mp3"
+    },
+    {
+      "seconds": 1.058,
+      "peak": 0.64859,
+      "rms": 0.09422,
+      "dc": -1e-05,
+      "file": "kaiju-krayt-pain.mp3"
+    },
+    {
+      "seconds": 2.3,
+      "peak": 0.45513,
+      "rms": 0.05655,
+      "dc": -7e-05,
+      "file": "kaiju-krayt.mp3"
+    },
+    {
+      "seconds": 1.38,
+      "peak": 0.43543,
+      "rms": 0.05265,
+      "dc": -2e-05,
+      "file": "kaiju-krykna-challenge.mp3"
+    },
+    {
+      "seconds": 1.77,
+      "peak": 0.5171,
+      "rms": 0.08166,
+      "dc": -2e-05,
+      "file": "kaiju-krykna-defeat.mp3"
+    },
+    {
+      "seconds": 0.69,
+      "peak": 0.6541,
+      "rms": 0.09487,
+      "dc": -2e-05,
+      "file": "kaiju-krykna-pain.mp3"
+    },
+    {
+      "seconds": 1.5,
+      "peak": 0.70998,
+      "rms": 0.0842,
+      "dc": -4e-05,
+      "file": "kaiju-krykna.mp3"
+    },
+    {
+      "seconds": 1.656,
+      "peak": 0.45117,
+      "rms": 0.08644,
+      "dc": -2e-05,
+      "file": "kaiju-mudhorn-challenge.mp3"
+    },
+    {
+      "seconds": 2.124,
+      "peak": 0.56593,
+      "rms": 0.13416,
+      "dc": -2e-05,
+      "file": "kaiju-mudhorn-defeat.mp3"
+    },
+    {
+      "seconds": 0.828,
+      "peak": 0.68002,
+      "rms": 0.15677,
+      "dc": 2e-05,
+      "file": "kaiju-mudhorn-pain.mp3"
+    },
+    {
+      "seconds": 1.8,
+      "peak": 0.71612,
+      "rms": 0.13706,
+      "dc": -0.00042,
+      "file": "kaiju-mudhorn.mp3"
+    },
+    {
+      "seconds": 1.104,
+      "peak": 0.45056,
+      "rms": 0.05647,
+      "dc": -2e-05,
+      "file": "kaiju-mynock-challenge.mp3"
+    },
+    {
+      "seconds": 1.416,
+      "peak": 0.51279,
+      "rms": 0.08237,
+      "dc": -1e-05,
+      "file": "kaiju-mynock-defeat.mp3"
+    },
+    {
+      "seconds": 0.552,
+      "peak": 0.66202,
+      "rms": 0.09334,
+      "dc": -3e-05,
+      "file": "kaiju-mynock-pain.mp3"
+    },
+    {
+      "seconds": 1.2,
+      "peak": 0.51635,
+      "rms": 0.0627,
+      "dc": -9e-05,
+      "file": "kaiju-mynock.mp3"
+    },
+    {
+      "seconds": 2.76,
+      "peak": 0.41125,
+      "rms": 0.0963,
+      "dc": -3e-05,
+      "file": "kaiju-mythosaur-challenge.mp3"
+    },
+    {
+      "seconds": 3.54,
+      "peak": 0.61401,
+      "rms": 0.15083,
+      "dc": 1e-05,
+      "file": "kaiju-mythosaur-defeat.mp3"
+    },
+    {
+      "seconds": 1.38,
+      "peak": 0.67871,
+      "rms": 0.17204,
+      "dc": 1e-05,
+      "file": "kaiju-mythosaur-pain.mp3"
+    },
+    {
+      "seconds": 3.0,
+      "peak": 0.48867,
+      "rms": 0.12132,
+      "dc": -0.00019,
+      "file": "kaiju-mythosaur.mp3"
+    },
+    {
+      "seconds": 1.288,
+      "peak": 0.44417,
+      "rms": 0.08721,
+      "dc": -1e-05,
+      "file": "kaiju-nexu-challenge.mp3"
+    },
+    {
+      "seconds": 1.652,
+      "peak": 0.55447,
+      "rms": 0.13501,
+      "dc": -1e-05,
+      "file": "kaiju-nexu-defeat.mp3"
+    },
+    {
+      "seconds": 0.644,
+      "peak": 0.67932,
+      "rms": 0.15496,
+      "dc": -1e-05,
+      "file": "kaiju-nexu-pain.mp3"
+    },
+    {
+      "seconds": 1.4,
+      "peak": 0.66196,
+      "rms": 0.13542,
+      "dc": -0.00033,
+      "file": "kaiju-nexu.mp3"
+    },
+    {
+      "seconds": 1.472,
+      "peak": 0.40555,
+      "rms": 0.05503,
+      "dc": -1e-05,
+      "file": "kaiju-oggdo-challenge.mp3"
+    },
+    {
+      "seconds": 1.888,
+      "peak": 0.56609,
+      "rms": 0.08169,
+      "dc": 2e-05,
+      "file": "kaiju-oggdo-defeat.mp3"
+    },
+    {
+      "seconds": 0.736,
+      "peak": 0.65694,
+      "rms": 0.09296,
+      "dc": 5e-05,
+      "file": "kaiju-oggdo-pain.mp3"
+    },
+    {
+      "seconds": 1.6,
+      "peak": 0.56706,
+      "rms": 0.07152,
+      "dc": -0.0002,
+      "file": "kaiju-oggdo.mp3"
+    },
+    {
+      "seconds": 1.932,
+      "peak": 0.42854,
+      "rms": 0.08723,
+      "dc": -2e-05,
+      "file": "kaiju-rancor-challenge.mp3"
+    },
+    {
+      "seconds": 2.478,
+      "peak": 0.56995,
+      "rms": 0.13452,
+      "dc": -2e-05,
+      "file": "kaiju-rancor-defeat.mp3"
+    },
+    {
+      "seconds": 0.966,
+      "peak": 0.6672,
+      "rms": 0.15615,
+      "dc": -2e-05,
+      "file": "kaiju-rancor-pain.mp3"
+    },
+    {
+      "seconds": 2.1,
+      "peak": 0.6365,
+      "rms": 0.12063,
+      "dc": -0.00017,
+      "file": "kaiju-rancor.mp3"
+    },
+    {
+      "seconds": 1.472,
+      "peak": 0.41094,
+      "rms": 0.08742,
+      "dc": -2e-05,
+      "file": "kaiju-rathtar-challenge.mp3"
+    },
+    {
+      "seconds": 1.888,
+      "peak": 0.55199,
+      "rms": 0.13492,
+      "dc": -2e-05,
+      "file": "kaiju-rathtar-defeat.mp3"
+    },
+    {
+      "seconds": 0.736,
+      "peak": 0.71569,
+      "rms": 0.15449,
+      "dc": -1e-05,
+      "file": "kaiju-rathtar-pain.mp3"
+    },
+    {
+      "seconds": 1.6,
+      "peak": 0.66857,
+      "rms": 0.13064,
+      "dc": -0.00039,
+      "file": "kaiju-rathtar.mp3"
+    },
+    {
+      "seconds": 1.564,
+      "peak": 0.42921,
+      "rms": 0.08669,
+      "dc": -1e-05,
+      "file": "kaiju-reek-challenge.mp3"
+    },
+    {
+      "seconds": 2.006,
+      "peak": 0.60904,
+      "rms": 0.13472,
+      "dc": 1e-05,
+      "file": "kaiju-reek-defeat.mp3"
+    },
+    {
+      "seconds": 0.782,
+      "peak": 0.6491,
+      "rms": 0.15492,
+      "dc": -4e-05,
+      "file": "kaiju-reek-pain.mp3"
+    },
+    {
+      "seconds": 1.7,
+      "peak": 0.59356,
+      "rms": 0.13047,
+      "dc": -0.00043,
+      "file": "kaiju-reek.mp3"
+    },
+    {
+      "seconds": 1.84,
+      "peak": 0.45726,
+      "rms": 0.10054,
+      "dc": -3e-05,
+      "file": "kaiju-roggwart-challenge.mp3"
+    },
+    {
+      "seconds": 2.36,
+      "peak": 0.62522,
+      "rms": 0.15434,
+      "dc": -4e-05,
+      "file": "kaiju-roggwart-defeat.mp3"
+    },
+    {
+      "seconds": 0.92,
+      "peak": 0.71767,
+      "rms": 0.16965,
+      "dc": 4e-05,
+      "file": "kaiju-roggwart-pain.mp3"
+    },
+    {
+      "seconds": 2.0,
+      "peak": 0.63458,
+      "rms": 0.16064,
+      "dc": -0.00026,
+      "file": "kaiju-roggwart.mp3"
+    },
+    {
+      "seconds": 2.76,
+      "peak": 0.45342,
+      "rms": 0.0839,
+      "dc": -1e-05,
+      "file": "kaiju-sarlacc-challenge.mp3"
+    },
+    {
+      "seconds": 3.54,
+      "peak": 0.55359,
+      "rms": 0.13159,
+      "dc": -3e-05,
+      "file": "kaiju-sarlacc-defeat.mp3"
+    },
+    {
+      "seconds": 1.38,
+      "peak": 0.71456,
+      "rms": 0.15113,
+      "dc": -2e-05,
+      "file": "kaiju-sarlacc-pain.mp3"
+    },
+    {
+      "seconds": 3.0,
+      "peak": 0.51046,
+      "rms": 0.11118,
+      "dc": -0.0002,
+      "file": "kaiju-sarlacc.mp3"
+    },
+    {
+      "seconds": 0.85,
+      "peak": 0.374,
+      "rms": 0.03109,
+      "dc": -2e-05,
+      "file": "kaiju-spit-impact.mp3"
+    },
+    {
+      "seconds": 0.6,
+      "peak": 0.48827,
+      "rms": 0.07258,
+      "dc": 0.0,
+      "file": "kaiju-spit-windup.mp3"
+    },
+    {
+      "seconds": 0.85,
+      "peak": 0.31649,
+      "rms": 0.04249,
+      "dc": -0.0002,
+      "file": "kaiju-strike-impact.mp3"
+    },
+    {
+      "seconds": 0.6,
+      "peak": 0.45786,
+      "rms": 0.11285,
+      "dc": -0.0,
+      "file": "kaiju-strike-windup.mp3"
+    },
+    {
+      "seconds": 3.22,
+      "peak": 0.40737,
+      "rms": 0.09469,
+      "dc": -2e-05,
+      "file": "kaiju-summa-challenge.mp3"
+    },
+    {
+      "seconds": 4.13,
+      "peak": 0.60466,
+      "rms": 0.14923,
+      "dc": -2e-05,
+      "file": "kaiju-summa-defeat.mp3"
+    },
+    {
+      "seconds": 1.61,
+      "peak": 0.72242,
+      "rms": 0.17018,
+      "dc": -3e-05,
+      "file": "kaiju-summa-pain.mp3"
+    },
+    {
+      "seconds": 3.5,
+      "peak": 0.54032,
+      "rms": 0.12214,
+      "dc": -0.00035,
+      "file": "kaiju-summa.mp3"
+    },
+    {
+      "seconds": 0.85,
+      "peak": 0.34204,
+      "rms": 0.0336,
+      "dc": -2e-05,
+      "file": "kaiju-sweep-impact.mp3"
+    },
+    {
+      "seconds": 0.6,
+      "peak": 0.45604,
+      "rms": 0.0913,
+      "dc": -1e-05,
+      "file": "kaiju-sweep-windup.mp3"
+    },
+    {
+      "seconds": 2.024,
+      "peak": 0.43551,
+      "rms": 0.08717,
+      "dc": -3e-05,
+      "file": "kaiju-terentatek-challenge.mp3"
+    },
+    {
+      "seconds": 2.596,
+      "peak": 0.5883,
+      "rms": 0.13464,
+      "dc": -2e-05,
+      "file": "kaiju-terentatek-defeat.mp3"
+    },
+    {
+      "seconds": 1.012,
+      "peak": 0.70181,
+      "rms": 0.15662,
+      "dc": -2e-05,
+      "file": "kaiju-terentatek-pain.mp3"
+    },
+    {
+      "seconds": 2.2,
+      "peak": 0.68332,
+      "rms": 0.14565,
+      "dc": -9e-05,
+      "file": "kaiju-terentatek.mp3"
+    },
+    {
+      "seconds": 0.85,
+      "peak": 0.33152,
+      "rms": 0.02513,
+      "dc": -2e-05,
+      "file": "kaiju-throw-impact.mp3"
+    },
+    {
+      "seconds": 0.6,
+      "peak": 0.39716,
+      "rms": 0.05726,
+      "dc": 0.0,
+      "file": "kaiju-throw-windup.mp3"
+    },
+    {
+      "seconds": 0.85,
+      "peak": 0.28712,
+      "rms": 0.03298,
+      "dc": -7e-05,
+      "file": "kaiju-travel-impact.mp3"
+    },
+    {
+      "seconds": 0.6,
+      "peak": 0.38484,
+      "rms": 0.08758,
+      "dc": -1e-05,
+      "file": "kaiju-travel-windup.mp3"
+    },
+    {
+      "seconds": 1.748,
+      "peak": 0.49578,
+      "rms": 0.09989,
+      "dc": -1e-05,
+      "file": "kaiju-wampa-challenge.mp3"
+    },
+    {
+      "seconds": 2.242,
+      "peak": 0.6453,
+      "rms": 0.15458,
+      "dc": 2e-05,
+      "file": "kaiju-wampa-defeat.mp3"
+    },
+    {
+      "seconds": 0.874,
+      "peak": 0.71797,
+      "rms": 0.17518,
+      "dc": -7e-05,
+      "file": "kaiju-wampa-pain.mp3"
+    },
+    {
+      "seconds": 1.9,
+      "peak": 0.64581,
+      "rms": 0.13994,
+      "dc": -0.0003,
+      "file": "kaiju-wampa.mp3"
+    },
+    {
+      "seconds": 2.392,
+      "peak": 0.42736,
+      "rms": 0.0967,
+      "dc": -1e-05,
+      "file": "kaiju-zillo-challenge.mp3"
+    },
+    {
+      "seconds": 3.068,
+      "peak": 0.61605,
+      "rms": 0.15215,
+      "dc": -5e-05,
+      "file": "kaiju-zillo-defeat.mp3"
+    },
+    {
+      "seconds": 1.196,
+      "peak": 0.71618,
+      "rms": 0.16152,
+      "dc": -7e-05,
+      "file": "kaiju-zillo-pain.mp3"
+    },
+    {
+      "seconds": 2.6,
+      "peak": 0.50957,
+      "rms": 0.12775,
+      "dc": -2e-05,
+      "file": "kaiju-zillo.mp3"
+    },
+    {
+      "seconds": 2.2,
+      "peak": 0.33301,
+      "rms": 0.03511,
+      "dc": -2e-05,
+      "file": "pump-complete.mp3"
+    },
+    {
+      "seconds": 0.65,
+      "peak": 0.35942,
+      "rms": 0.09873,
+      "dc": -0.00025,
+      "file": "pump-start.mp3"
+    },
+    {
+      "seconds": 0.65,
+      "peak": 0.36797,
+      "rms": 0.09838,
+      "dc": -0.00029,
+      "file": "pump-work.mp3"
+    },
+    {
+      "seconds": 4.0,
+      "peak": 0.15175,
+      "rms": 0.08638,
+      "dc": -1e-05,
+      "file": "saber-hum.mp3"
+    },
+    {
+      "seconds": 6.0,
+      "peak": 0.42036,
+      "rms": 0.17042,
+      "dc": -0.00031,
+      "file": "ship-engine.mp3"
+    },
+    {
+      "seconds": 2.0,
+      "peak": 0.47968,
+      "rms": 0.08549,
+      "dc": -0.00016,
+      "file": "ship-pass.mp3"
+    },
+    {
+      "seconds": 141.176,
+      "peak": 0.37927,
+      "rms": 0.06914,
+      "dc": 0.00419,
+      "file": "ship-quiet.mp3"
+    },
+    {
+      "seconds": 160.0,
+      "peak": 0.43172,
+      "rms": 0.0724,
+      "dc": 0.00358,
+      "file": "ship-watch.mp3"
+    },
+    {
+      "seconds": 56.471,
+      "peak": 0.64692,
+      "rms": 0.09934,
+      "dc": 0.00605,
+      "file": "ship.mp3"
+    },
+    {
+      "seconds": 97.959,
+      "peak": 0.51723,
+      "rms": 0.09212,
+      "dc": 0.00372,
+      "file": "skyline.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.37732,
+      "rms": 0.03752,
+      "dc": -4e-05,
+      "file": "step-metal-0.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.35073,
+      "rms": 0.03716,
+      "dc": -5e-05,
+      "file": "step-metal-1.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.34541,
+      "rms": 0.03732,
+      "dc": -2e-05,
+      "file": "step-metal-2.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.33647,
+      "rms": 0.04243,
+      "dc": -1e-05,
+      "file": "step-sand-0.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.34281,
+      "rms": 0.04263,
+      "dc": -1e-05,
+      "file": "step-sand-1.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.32199,
+      "rms": 0.04039,
+      "dc": -1e-05,
+      "file": "step-sand-2.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.24713,
+      "rms": 0.02789,
+      "dc": -7e-05,
+      "file": "step-soft-0.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.24684,
+      "rms": 0.02956,
+      "dc": -7e-05,
+      "file": "step-soft-1.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.29,
+      "rms": 0.0287,
+      "dc": -5e-05,
+      "file": "step-soft-2.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.27883,
+      "rms": 0.02752,
+      "dc": -5e-05,
+      "file": "step-stone-0.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.31582,
+      "rms": 0.02708,
+      "dc": -1e-05,
+      "file": "step-stone-1.mp3"
+    },
+    {
+      "seconds": 0.38,
+      "peak": 0.26938,
+      "rms": 0.02681,
+      "dc": 1e-05,
+      "file": "step-stone-2.mp3"
+    },
+    {
+      "seconds": 87.273,
+      "peak": 0.59045,
+      "rms": 0.09898,
+      "dc": 0.00603,
+      "file": "tension.mp3"
+    },
+    {
+      "seconds": 1.1,
+      "peak": 0.32747,
+      "rms": 0.12035,
+      "dc": -1e-05,
+      "file": "terminal-complete.mp3"
+    },
+    {
+      "seconds": 1.1,
+      "peak": 0.32749,
+      "rms": 0.08665,
+      "dc": -0.0,
+      "file": "terminal-start.mp3"
+    },
+    {
+      "seconds": 1.1,
+      "peak": 0.32751,
+      "rms": 0.06534,
+      "dc": -0.0,
+      "file": "terminal-work.mp3"
+    },
+    {
+      "seconds": 6.0,
+      "peak": 0.32023,
+      "rms": 0.05316,
+      "dc": -1e-05,
+      "file": "vader-breath.mp3"
+    },
+    {
+      "seconds": 10.0,
+      "peak": 0.40866,
+      "rms": 0.08813,
+      "dc": 0.00412,
+      "file": "victory.mp3"
+    },
+    {
+      "seconds": 2.2,
+      "peak": 0.26398,
+      "rms": 0.03511,
+      "dc": -4e-05,
+      "file": "winch-complete.mp3"
+    },
+    {
+      "seconds": 0.65,
+      "peak": 0.3856,
+      "rms": 0.09423,
+      "dc": -0.00017,
+      "file": "winch-start.mp3"
+    },
+    {
+      "seconds": 0.65,
+      "peak": 0.25557,
+      "rms": 0.09424,
+      "dc": -7e-05,
+      "file": "winch-work.mp3"
+    }
+  ],
+  "issues": [],
+  "voiceCues": 3832,
+  "spelledExertions": 0
+}

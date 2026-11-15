@@ -89,6 +89,28 @@ export function createEraAbilityVisuals(scene) {
           m.position.set(0, 0.17 + i * 0.06, 0);
           m.scale.setScalar(0.7 + (0.5 + 0.5 * Math.sin(t * 2.2)) * 0.45);
         });
+      if (['depa', 'traya'].includes(id))
+        arcs.forEach((m, i) => {
+          m.visible = true;
+          m.position.set(0, 1.1, -1 - i * (id === 'traya' ? 2.8 : 1.9) - p * 2);
+          m.rotation.set(id === 'traya' ? 0 : Math.PI / 4, 0, (i * Math.PI) / 3);
+          m.scale.setScalar(0.6 + i * 0.24);
+        });
+      if (id === 'yaddle')
+        motes.forEach((m, i) => {
+          m.visible = true;
+          const a = t * 1.2 + (i * Math.PI) / 6;
+          m.position.set(Math.sin(a) * 0.8, 0.4 + (i % 3) * 0.6, Math.cos(a) * 0.8);
+          m.rotation.set(t, i, t);
+        });
+      if (id === 'bane')
+        plates.forEach((m, i) => {
+          m.visible = true;
+          const a = (i * Math.PI) / 3;
+          m.position.set(Math.sin(a) * 0.58, 1.3 + Math.sin(t * 3 + i) * 0.05, Math.cos(a) * 0.4);
+          m.rotation.set(0.2, a, 0.1);
+          m.scale.set(1.3, 1.7, 1);
+        });
       return id !== 'hk47';
     },
     dispose() {

@@ -1,3 +1,4 @@
+import { animateExpansionWorld } from '../world/expansion-world.js';
 import {
   createBladeDuel,
   bladeDuelEligible,
@@ -7144,6 +7145,7 @@ function boot({
   const objectiveBeacon = createObjectiveBeacon(scene);
   const squadRescue = createSquadRescueHUD($('battle-messages'));
   const defenceHealth = { hp: 100, maxHp: 100 };
+  let expansionClock = 0;
   function frame(now) {
     const realDt = Math.max(0, Math.min((now - previous) / 1000, 0.04));
     const dt = state === 'playing' ? battleDirection.simulationDelta(realDt) : realDt;
@@ -7155,7 +7157,9 @@ function boot({
     }
     if (state === 'playing') musicAlert = Math.max(0, musicAlert - realDt);
     time += dt;
-    if (arenaMode) animateSurvivalArenaWorld(scene, time);
+    if (state === 'playing') expansionClock += dt;
+    if (arenaMode) animateSurvivalArenaWorld(scene, time, expansionClock);
+    else if (state === 'playing') animateExpansionWorld(scene, expansionClock);
     combatSound.setActive(state === 'playing' && !document.hidden);
     const soundForward = camera.getWorldDirection(new THREE.Vector3());
     combatSound.setListener(camera.position, soundForward);

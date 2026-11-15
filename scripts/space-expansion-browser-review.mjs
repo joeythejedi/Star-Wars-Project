@@ -182,23 +182,34 @@ try {
     const{spaceTargets,spaceStage,spaceSegmentBox,spaceSegmentSphere}=await import('./src/modes/starfighter/space-combat.js'),held=new Set();let firing=false;
     const set=(code,on)=>{if(on&&!held.has(code)){dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));held.add(code);}else if(!on&&held.has(code)){dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}));held.delete(code);}};
     let frames=0;for(;frames<18000&&flightReview.sim.status==='playing';frames++){
-      const s=flightReview.sim,p=s.player,kind=spaceStage(s),targets=spaceTargets(s);let real=['capital','strike','raid'].includes(kind)?targets.find(t=>t.tier!==undefined||t.kind):targets.find(t=>t.id===s.selected)||targets[0],t=real;
+      const s=flightReview.sim,p=s.player,kind=spaceStage(s),targets=spaceTargets(s);let avoiding=false;let real=['capital','strike','raid'].includes(kind)?targets.find(t=>t.tier!==undefined||t.kind):targets.find(t=>t.id===s.selected)||targets[0],t=real;
       if(kind==='rescue')t=targets[0]||s.pods.find(p=>!p.rescued);
       if(kind==='escort'&&(Math.hypot(p.x-s.escort.x,p.y-s.escort.y,p.z-s.escort.z)>120||!t))t={x:s.escort.x,y:s.escort.y+15,z:s.escort.z-25};
-      if(kind==='capital'&&t&&s.solids.some(o=>o.kind==='sphere'?spaceSegmentSphere(p,t,o,o.radius)!==null:spaceSegmentBox(p,t,o)!==null))t={x:t.x,y:65,z:t.z+30};
+      if(kind==='capital'&&t&&s.solids.some(o=>o.kind==='sphere'?spaceSegmentSphere(p,t,o,o.radius)!==null:spaceSegmentBox(p,t,o)!==null)){avoiding=true;t={x:t.x,y:65,z:t.z+30};}
       t||={x:0,y:30,z:0};
       const x=t.x-p.x,y=t.y-p.y,z=t.z-p.z,r=Math.hypot(x,y,z),a=Math.atan2(x,-z)-p.yaw,yaw=Math.atan2(Math.sin(a),Math.cos(a)),pitch=Math.asin(y/(r||1))-p.pitch;
       const e=new MouseEvent('mousemove',{bubbles:true});Object.defineProperties(e,{gamepad:{value:true},movementX:{value:yaw*.2/.002},movementY:{value:-pitch*.2/.002}});dispatchEvent(e);
       const shoot=(kind!=='rescue'||targets.length)&&Math.abs(yaw)<.15&&Math.abs(pitch)<.15;
       if(!!shoot!==firing){const mouse=new MouseEvent(shoot?'mousedown':'mouseup',{button:0,bubbles:true});Object.defineProperty(mouse,'gamepad',{value:true});(shoot?document.getElementById('space-view'):window).dispatchEvent(mouse);firing=!!shoot;}
       if(real&&s.selected!==real.id){dispatchEvent(new KeyboardEvent('keydown',{code:'KeyF',bubbles:true}));dispatchEvent(new KeyboardEvent('keyup',{code:'KeyF',bubbles:true}));}
-      set('Space',r<95);set('KeyR',s.lockTime>1);set('KeyE',p.hp<s.craft.hull-10);set('KeyT',s.bolts.some(b=>b.owner==='enemy'&&b.guided&&Math.hypot(b.x-p.x,b.y-p.y,b.z-p.z)<160));flightReview.tick();
+      set('Space',r<(avoiding?18:95));set('KeyR',s.lockTime>1);set('KeyE',p.hp<s.craft.hull-10);set('KeyT',s.bolts.some(b=>b.owner==='enemy'&&b.guided&&Math.hypot(b.x-p.x,b.y-p.y,b.z-p.z)<160));flightReview.tick();
     }
     for(const code of held)dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}));dispatchEvent(new MouseEvent('mouseup',{button:0,bubbles:true}));return {status:flightReview.sim.status,saved:flightReview.run.stage,frames,hp:flightReview.sim.player.hp,time:flightReview.sim.time};
   })()`;
   for (const operation of process.env.SPACE_REVIEW_PART === 'abilities'
     ? []
-    : ['geonosis', 'kamino', 'ryloth', 'coruscant']) {
+    : process.env.SPACE_REVIEW_EXPANSION
+      ? [
+          'scarif-courier',
+          'moncala-relief',
+          'corellia-breakout',
+          'sullust-gauntlet',
+          'kuat-staging',
+          'balmorra-salvage',
+          'ryloth-night',
+          'coruscant-evacuation',
+        ]
+      : ['geonosis', 'kamino', 'ryloth', 'coruscant']) {
     await navigate('/hub.html?panel=space');
     await waitFor(() => evaluate('!!document.getElementById("space-launch")'), 90000);
     await evaluate(
@@ -225,7 +236,9 @@ try {
     );
   }
   // Exercise all new personal E paths through production input and presentation.
-  for (const craft of ['delta7', 'eta2', 'ywing', 'vulture', 'hyena', 'belbullab']) {
+  for (const craft of process.env.SPACE_REVIEW_EXPANSION
+    ? ['n1', 'arc170', 'trifighter', 'z95', 'v19', 'tieadvanced']
+    : ['delta7', 'eta2', 'ywing', 'vulture', 'hyena', 'belbullab']) {
     await navigate('/hub.html?panel=space');
     await waitFor(() => evaluate('!!document.getElementById("space-launch")'), 90000);
     await evaluate(
@@ -236,12 +249,17 @@ try {
     if (await evaluate(`!document.getElementById('space-panel').hidden`))
       await click('#deploy-space');
     await evaluate(
-      `const s=flightReview.sim,p=s.player,e=s.enemies[0];s.enemies.forEach(e=>e.cooldown=999);Object.assign(e,{x:0,y:8,z:95,hp:300,maxHp:300,stun:1});s.selected=e.id;if(s.config.craft==='ywing'){s.lock=e.id;s.lockTime=1.1;}if(s.config.craft==='belbullab')p.hp-=40;true`
+      `const s=flightReview.sim,p=s.player,e=s.enemies[0];s.enemies.forEach(e=>e.cooldown=999);Object.assign(e,{x:0,y:8,z:95,hp:300,maxHp:300,stun:1});s.selected=e.id;if(['ywing','arc170'].includes(s.config.craft)){s.lock=e.id;s.lockTime=1.1;}if(['belbullab','tieadvanced'].includes(s.config.craft))p.hp-=40;true`
     );
     await evaluate(
       `dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}));for(let i=0;i<4;i++)flightReview.tick();dispatchEvent(new KeyboardEvent('keyup',{code:'KeyE',bubbles:true}));true`
     );
-    assert(await evaluate('flightReview.sim.player.abilityCooldown>0'), craft + ' E activated');
+    assert(
+      await evaluate(
+        "flightReview.sim.craft.ability==='countermeasures'?flightReview.sim.player.flare>0:flightReview.sim.player.abilityCooldown>0"
+      ),
+      craft + ' E activated'
+    );
     assert(await evaluate(`document.getElementById('ship-ability').textContent.includes('E ·')`));
     await shot('craft-' + craft);
     await key('Escape', 'Escape', 27);
@@ -267,7 +285,7 @@ try {
     (process.env.SPACE_REVIEW_PART === 'abilities'
       ? 'Space abilities passed'
       : 'Space expansion passed') +
-      ': new craft/personal powers, records, pause and laptop rendering; full run also covers four complete operations through flight inputs'
+      ': new craft/personal powers, records, pause and laptop rendering; full run also covers all selected complete operations through flight inputs'
   );
 } finally {
   socket?.close();

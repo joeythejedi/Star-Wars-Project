@@ -57,3 +57,7 @@ Earlier-era archive performances:
 | Satele Shan | Forge guardian sweep | Valley restored |
 | HK-47 | Targeting servo check | Contract verification |
 | Qui-Gon Jinn | Living Force salute | A moment of stillness |
+| Depa Billaba | Cloister guard salute | The ward is safe |
+| Yaddle | Council spring stance | A quiet celebration |
+| Darth Bane | Rule of strength | Strength remains |
+| Darth Traya | Silent invitation | The lesson closes |
