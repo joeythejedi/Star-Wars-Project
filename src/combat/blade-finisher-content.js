@@ -1,3 +1,4 @@
+import { buildPersonalFinisherSets } from './personal-finisher-sets.js';
 import { secondFinishers } from './second-expansion-finishers.js';
 // Cosmetic winner choreography. Contact remains at 3.85s; damage and simulation belong to the duel controller.
 // Pose: torso pitch/yaw/roll, left/right shoulder pitch, left/right spread, step, head pitch.
@@ -114,25 +115,33 @@ export const bladeFinishers = {
   },
 };
 Object.assign(bladeFinishers, secondFinishers);
+export const heroFinisherSets = buildPersonalFinisherSets(bladeFinishers);
 const smooth = (t) => {
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);
 };
-export function applyBladeFinisher(actor, time) {
-  const p = bladeFinishers[actor.kind];
+export function applyBladeFinisher(actor, time, variant = 0) {
+  const set = heroFinisherSets[actor.kind];
+  const p = set?.[Number.isInteger(variant) && variant >= 0 && variant < 3 ? variant : 0];
   if (!p) return false;
   const t = Math.max(0, Math.min(4.5, time)),
     pivot = actor.flipPivot || actor.body;
   if (t < 0.8) {
     const f = smooth(t / 0.8),
       hop = Math.sin((t / 0.8) * Math.PI) * p.lift;
-    if (p.vault === 'side') pivot.rotation.z += Math.PI * 2 * f * p.turn;
+    if (p.vault === 'side') pivot.rotation.z += Math.PI * 2 * f * Math.sign(p.turn);
     else if (p.vault !== 'brace')
       pivot.rotation.x += Math.PI * 2 * f * (p.vault === 'back' ? -1 : 1);
     else actor.body.rotation.x -= Math.sin(f * Math.PI) * 0.16;
     pivot.position.y += hop;
   }
-  if (t >= 0.8 && t < 1.5) actor.body.rotation.y += Math.PI * 2 * p.turn * smooth((t - 0.8) / 0.7);
+  if (t >= 0.8 && t < 1.5) {
+    const progress = smooth((t - 0.8) / 0.7);
+    actor.body.rotation.y +=
+      p.vault === 'brace' || p.spin === 'pivot'
+        ? Math.sin(progress * Math.PI) * 0.8 * (p.pivotTurn ?? p.turn)
+        : Math.PI * 2 * Math.sign(p.turn) * progress;
+  }
   // Wind-up, exchange, cover and committed final cut, each smoothly interpolated.
   const frames = [
     [1.5, p.poses[0]],
@@ -161,5 +170,10 @@ export function applyBladeFinisher(actor, time) {
   (actor.legs || []).forEach((l, i) => (l.rotation.x += (i % 2 ? -1 : 1) * v[7]));
   (actor.knees || []).forEach((k) => (k.rotation.x = -Math.abs(v[7]) * 0.5));
   if (actor.head) actor.head.rotation.x += v[8];
+  const tendrils =
+    actor.kind === 'durge' && actor.weapon?.getObjectByName('durge-primary-tendrils');
+  if (tendrils && t >= 3.2)
+    tendrils.scale.z = 0.17 + 0.9 * Math.sin(Math.min(1, (t - 3.2) / 1.3) * Math.PI);
+
   return true;
 }

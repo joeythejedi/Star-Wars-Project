@@ -1,4 +1,4 @@
-import { applyBladeFinisher, bladeFinishers } from './blade-finisher-content.js';
+import { applyBladeFinisher, heroFinisherSets } from './blade-finisher-content.js';
 import { THREE } from '../world/frontlines-primitives.js';
 import { updateCharacterSkin } from '../characters/character-skin.js';
 import { setVizslaWeapon } from '../characters/vizsla-weapons.js';
@@ -31,9 +31,10 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
   scene.add(sparks);
   function restore() {
     for (const s of saved) {
-      for (const [joint, p, q] of s.joints) {
+      for (const [joint, p, q, scale] of s.joints) {
         joint.position.copy(p);
         joint.quaternion.copy(q);
+        joint.scale.copy(scale);
       }
       s.actor.root.quaternion.copy(s.root);
       s.actor.performanceActive = false;
@@ -57,6 +58,7 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
           a.weapon,
           a.darksaber,
           a.offhand,
+          a.weapon?.getObjectByName('durge-primary-tendrils'),
           ...(a.arms || []),
           ...(a.elbows || []),
           ...(a.legs || []),
@@ -66,7 +68,7 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
     ];
     return {
       actor: a,
-      joints: joints.map((j) => [j, j.position.clone(), j.quaternion.clone()]),
+      joints: joints.map((j) => [j, j.position.clone(), j.quaternion.clone(), j.scale.clone()]),
       root: a.root.quaternion.clone(),
       blaster: a.blasterMode,
       weaponVisible: a.weapon?.visible,
@@ -110,9 +112,10 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
         lastBeat = -1;
       }
       for (const s of saved)
-        for (const [j, p, q] of s.joints) {
+        for (const [j, p, q, scale] of s.joints) {
           j.position.copy(p);
           j.quaternion.copy(q);
+          j.scale.copy(scale);
         }
       const time = d.phase === 'finish' ? d.phaseTime : d.time;
       for (let i = 0; i < 2; i++) {
@@ -142,8 +145,8 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
           const win = i === d.winner,
             t = d.phaseTime,
             pivot = a.flipPivot || a.body;
-          if (win && bladeFinishers[a.kind]) {
-            applyBladeFinisher(a, t);
+          if (win && heroFinisherSets[a.kind]) {
+            applyBladeFinisher(a, t, d.finisherVariant ?? 0);
           } else if (win && t < 0.8) {
             pivot.rotation.x += Math.PI * 2 * smooth(t / 0.8);
             pivot.position.y += Math.sin((t / 0.8) * Math.PI) * 0.9;
@@ -161,21 +164,32 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
           }
         }
         // Blades extend along local -Z; aim them at the actual contact, independent of hand rig.
-        if (d.phase !== 'finish' || (d.phaseTime >= 1.5 && d.phaseTime < 3.85)) {
+        if (d.phase !== 'finish' || d.phaseTime >= 1.5) {
           a.root.updateMatrixWorld(true);
           const target = a.root.position.clone().add(other.root.position).multiplyScalar(0.5);
           target.y += d.phase === 'clash' || d.phase === 'intro' ? 2.1 : 1.8;
+          if (d.phase === 'finish' && i === d.winner && d.phaseTime >= 3.2) {
+            other.root.updateMatrixWorld(true);
+            const victim = other.head
+              ? other.head.getWorldPosition(new THREE.Vector3())
+              : other.root.position.clone().add(new THREE.Vector3(0, 1.8, 0));
+            victim.y -= 0.35;
+            target.lerp(victim, smooth((d.phaseTime - 3.2) / 0.65));
+          }
           for (const weapon of [a.weapon, a.offhand].filter(Boolean)) {
             const direction = target
               .clone()
               .sub(weapon.getWorldPosition(new THREE.Vector3()))
               .normalize();
             const parent = weapon.parent.getWorldQuaternion(new THREE.Quaternion()).invert();
+            const resting = weapon.quaternion.clone();
             weapon.quaternion.copy(
               parent.multiply(
                 new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), direction)
               )
             );
+            if (d.phase === 'finish' && d.phaseTime >= 3.85)
+              weapon.quaternion.slerp(resting, smooth((d.phaseTime - 3.85) / 0.65));
           }
         }
         updateCharacterSkin(a);

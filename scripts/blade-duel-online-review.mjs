@@ -314,6 +314,11 @@ try {
     assert.equal(sim.time, before);
     await until(() => d.phase === 'finish', 15000);
     assert.equal(d.winner, kind === 'clash' ? 0 : 1);
+    assert([0, 1, 2].includes(d.finisherVariant));
+    for (const page of [a, b])
+      await until(() =>
+        page.evaluate(`onlineReview.room.match.bladeDuel?.finisherVariant===${d.finisherVariant}`)
+      );
     const loser = sim.players[1 - d.winner],
       hp = loser.hp;
     assert.equal(loser.hp, hp);

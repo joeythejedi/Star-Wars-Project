@@ -68,6 +68,7 @@ export function createBladeDuel({
     count: 3,
     radius: 0.065,
     winner: null,
+    finisherVariant: null,
     impact: false,
     done: false,
     skill: bladeDuelSkill(difficulty),
@@ -92,6 +93,8 @@ function phase(d, name) {
 }
 function finish(d, winner) {
   d.winner = winner;
+  // Authority chooses once; both network renderers receive the same variant.
+  d.finisherVariant = winner === null ? null : Math.floor(rand(d) * 3);
   phase(d, 'finish');
 }
 function compare(d) {

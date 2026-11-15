@@ -321,3 +321,8 @@ Earlier-era archives add Malgus, Revan, Bastila Shan, Satele Shan, HK-47 and Qui
 [100 more additions](docs/content-expansion-200.md) expand the existing game: Sifo-Dyas, Jocasta Nu, Darth Zannah and Darth Marr each bring an original four-chapter archive, personal power, portrait, paired dances and complete synthetic voice bank. Six locations range from Felucia’s Nysillin terraces to an Ossus library and a Dromund Kaas service court. Eight articulated wildlife types, twelve enemy variants, twenty discoveries, twelve hero voice extensions, twelve duel finishers and ten animated background scenes enrich existing systems. Four flyable craft, eight operations and four capital classes expand flight.
 
 All 32 Arena locations are selectable in solo and co-op Arena. The five older Arena-only stadiums now also appear in Boss Battle and online duels, using their stadium geometry rather than the default map. Bespoke Kaiju Clash encounters and flight theatres keep their appropriate separate maps. See [verification and limitations](docs/release-6.51.md) and [how shared hero code works](docs/project-structure.md).
+
+
+## Personal duel finishers · 6.52
+
+Every character now has three named personal finisher definitions, with movement tailored to their style. The 39 duel-capable heroes randomly use one of their three on each cinematic duel win. The authority selects the variant once and shares it with both online clients. Heavy fighters brace/pivot, agile fighters vault, and staff/paired fighters use broader exchanges. Existing eligibility, impact damage and battle freezes are preserved. See [all personal routines](docs/character-finishers.md) and [shared hero ownership](docs/project-structure.md).
