@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 // Keep distant and behind-camera targets on the screen edge instead of hiding them.
 export function projectWaypoint(position, camera, width, height) {

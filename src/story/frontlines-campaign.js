@@ -1,4 +1,4 @@
-import { cloneRosterFor } from '../characters/frontlines-clones.js';
+import { cloneRosterFor } from '../characters/models/frontlines-clones.js';
 import {
   chapters,
   getMission,

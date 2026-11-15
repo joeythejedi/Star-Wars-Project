@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 const troops = new Set(['droid', 'heavy', 'security', 'sniper', 'umbaran', 'clone']);
 export function createEnemyTactics(obstacles, api) {
   let serial = 0;

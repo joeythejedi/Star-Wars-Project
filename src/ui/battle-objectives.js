@@ -1,5 +1,5 @@
 import { holdPrompt } from './interaction-prompt.js';
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 const operations = {
   coruscant: {

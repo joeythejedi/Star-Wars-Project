@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { wildlifeProfile } from '../src/world/frontlines-wildlife.js';
-import { wildlifeAdditions, expansionWildlife, wildlifeProfilesFor } from '../src/world/wildlife-content.js';
-import { buildHabitatWildlife } from '../src/world/habitat-wildlife.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { wildlifeProfile } from '../src/world/life/frontlines-wildlife.js';
+import { wildlifeAdditions, expansionWildlife, wildlifeProfilesFor } from '../src/world/life/wildlife-content.js';
+import { buildHabitatWildlife } from '../src/world/life/habitat-wildlife.js';
 
 // Terrain imports the browser's selected-theatre module; the fixtures below supply their own terrain.
 const previousLocation = globalThis.location;
 globalThis.location = { search: '' };
-const { createAmbientLife } = await import('../src/world/frontlines-life.js');
+const { createAmbientLife } = await import('../src/world/life/frontlines-life.js');
 if (previousLocation === undefined) delete globalThis.location;
 else globalThis.location = previousLocation;
 

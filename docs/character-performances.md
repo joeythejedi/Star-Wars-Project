@@ -67,4 +67,4 @@ Earlier-era archive performances:
 | Darth Marr | Iron commander’s challenge | Command restored |
 
 
-Sifo-Dyas, Jocasta Nu, Darth Zannah and Darth Marr add eight routines in `src/characters/second-expansion-dances.js`. They share the existing arrival/victory performer and reversible joint poses.
+Sifo-Dyas, Jocasta Nu, Darth Zannah and Darth Marr add eight routines in `src/characters/animation/second-expansion-dances.js`. They share the existing arrival/victory performer and reversible joint poses.

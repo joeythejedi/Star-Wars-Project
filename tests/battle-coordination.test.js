@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { createBattleCoordination } from '../src/combat/battle-coordination.js';
 import { treatmentCompatible, treatmentVisible } from '../src/combat/support-care.js';
 const unit=(kind,variant,x,z,hp=100,faction)=>{const root=new THREE.Group();root.position.set(x,0,z);return {kind,variant,hp,maxHp:100,faction,root};};

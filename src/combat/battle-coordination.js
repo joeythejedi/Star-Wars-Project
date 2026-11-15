@@ -1,5 +1,5 @@
 import { isFieldHealer, treatmentCompatible } from './support-care.js';
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 export function createBattleCoordination(api) {
   let next = 0;

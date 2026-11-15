@@ -1,6 +1,6 @@
-import { consolidateRig } from '../characters/frontlines-models.js';
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
-import { buildBystander } from '../world/frontlines-life.js';
+import { consolidateRig } from '../characters/models/frontlines-models.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
+import { buildBystander } from '../world/life/frontlines-life.js';
 export function createAerialRescue(scene, relays, frontier, chapter) {
   const enabled = chapter === 'story-bokatan-1',
     scouts = [];

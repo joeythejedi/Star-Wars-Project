@@ -1,14 +1,14 @@
-import { THREE } from '../world/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/geonosis-actors.js';
-import { heroes } from '../characters/hero-catalog.js';
-import { updateCharacterSkin } from '../characters/character-skin.js';
-import { bakeCharacterClips } from '../characters/character-art-bake.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
+import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
+import { updateCharacterSkin } from '../characters/models/character-skin.js';
+import { bakeCharacterClips } from '../characters/models/character-art-bake.js';
 import {
   characterClips,
   inspectCharacterArt,
   inspectGLBContainer,
-} from '../characters/character-art-contract.js';
-import { disposeCharacterArt } from '../characters/character-assets.js';
+} from '../characters/models/character-art-contract.js';
+import { disposeCharacterArt } from '../characters/models/character-assets.js';
 import { GLTFExporter } from '../../vendor/three/addons/GLTFExporter.js';
 import { GLTFLoader } from '../../vendor/three/addons/GLTFLoader.js';
 const $ = (id) => document.getElementById(id),

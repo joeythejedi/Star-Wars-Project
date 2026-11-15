@@ -1,6 +1,6 @@
 import { assertPlayerSession } from '../../story/player-saves.js';
 import { hunts, huntById, huntCombatDifficulty } from './hunt-content.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { isSaberHero } from '../boss-battle/boss-battle-rules.js';
 export const huntKey = 'outer-rim-hunts-v1';
 const finite = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;

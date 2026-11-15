@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Foreground architecture must not hide the fighter or the warning at their feet.
 // Clip only the camera-facing half of tall static scenery; floors and creature rigs stay solid.
 export function installKaijuCutaway(arena, camera, player) {

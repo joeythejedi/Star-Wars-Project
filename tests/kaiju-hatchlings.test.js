@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 import { buildHatchling, animateHatchling } from '../src/modes/kaiju/kaiju-hatchlings.js';
 test('four brood species have juvenile anatomy and travel-driven motion instead of scaled adult rigs', () => {

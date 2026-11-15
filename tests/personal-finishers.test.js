@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { heroFinisherSets } from '../src/combat/blade-finisher-content.js';
 import { createBladeDuel, stepBladeDuel, publicBladeDuel } from '../src/combat/blade-duel-rules.js';
 

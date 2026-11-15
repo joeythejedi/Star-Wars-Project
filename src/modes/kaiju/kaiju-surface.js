@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Original generated pore/scale/fur surfaces, kept local and owned by the creature rig.
 export function kaijuSurface(kind) {
   const size = 256,

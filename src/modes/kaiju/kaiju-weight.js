@@ -1,5 +1,5 @@
 import { placeStrikeHand } from './kaiju-choreography.js';
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Mass and stride describe the existing anatomy, independently of combat speed and damage.
 export const kaijuMassProfiles = {
   gorog: { mass: 1.8, stride: 8, gait: 'biped', breath: 0.48 },

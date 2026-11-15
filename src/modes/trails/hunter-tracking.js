@@ -1,5 +1,5 @@
-import { createTrailPaths } from '../../world/trail-path.js';
-import { THREE, material, mesh } from '../../world/frontlines-primitives.js';
+import { createTrailPaths } from '../../world/layouts/trail-path.js';
+import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 
 export function inSearchCone(eye, yaw, target, clear) {
   const dx = target.x - eye.x,

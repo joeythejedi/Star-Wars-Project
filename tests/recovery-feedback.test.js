@@ -1,4 +1,4 @@
-import { passiveRecoveryState } from '../src/characters/hero-recovery.js';
+import { passiveRecoveryState } from '../src/characters/runtime/hero-recovery.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRecoveryObserver } from '../src/ui/recovery-feedback.js';

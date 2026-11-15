@@ -1,5 +1,5 @@
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
-import { ellipsoid, rod, consolidateRig } from '../characters/frontlines-models.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
+import { ellipsoid, rod, consolidateRig } from '../characters/models/frontlines-models.js';
 
 // Cosmetic remains never enter movement, aiming or camera collision lists.
 export function createBattlefieldAftermath(scene, terrain) {

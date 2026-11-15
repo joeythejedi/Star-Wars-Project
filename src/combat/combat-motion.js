@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const ease = (v) => {
   v = clamp(v);

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chapters } from '../src/story/campaign.js';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { nextAdviserMission, missionAdvisers } from '../src/ui/mission-advisers.js';
 import { crewBriefing } from '../src/ui/crew-briefings.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { createCrewActor } from '../src/ui/ship-crew-models.js';
-import { animateActor } from '../src/characters/geonosis-actors.js';
-import { updateCharacterSkin } from '../src/characters/character-skin.js';
+import { animateActor } from '../src/characters/models/geonosis-actors.js';
+import { updateCharacterSkin } from '../src/characters/models/character-skin.js';
 globalThis.location = { search: '' };
 const { fleetStories } = await import('../src/story/fleet-state.js');
 const paint = new Proxy(

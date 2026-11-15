@@ -1,4 +1,4 @@
-import { expansionArenaProfiles } from '../../world/expansion-locations.js';
+import { expansionArenaProfiles } from '../../world/catalog/expansion-locations.js';
 import { hazardArenaProfiles } from './hazard-arena-content.js';
 // Simulator arenas are separate from story planets, even when they share a setting.
 export const arenaProfiles = {

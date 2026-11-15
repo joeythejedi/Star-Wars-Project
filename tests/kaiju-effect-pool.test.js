@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE, material, mesh } from '../src/world/frontlines-primitives.js';
+import { THREE, material, mesh } from '../src/world/geometry/frontlines-primitives.js';
 import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 import { drawKaijuAttack } from '../src/modes/kaiju/kaiju-attack-effects.js';
 import { createKaijuEffectPool } from '../src/modes/kaiju/kaiju-effect-pool.js';

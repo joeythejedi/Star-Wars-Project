@@ -8,7 +8,7 @@ import {
   lineBlocked,
 } from '../modes/arena/arena-geometry.js';
 import { createTerrain, stepTerrain, specialistKind } from '../combat/battlefield.js';
-import { stepSignature, useSignature } from '../characters/hero-abilities.js';
+import { stepSignature, useSignature } from './characters/hero-abilities.js';
 import { configureShowcase, stepShowcase, showcaseStatus } from './showcase.js';
 import { createBossArena } from './boss-arenas.js';
 import {
@@ -17,10 +17,10 @@ import {
   outgoingMultiplier,
   castPadmeGadget,
   heroSpecialCost,
-} from '../characters/hero-combat.js';
+} from './characters/hero-combat.js';
 import { updateInteraction, isInteraction } from '../input/interactions.js';
 import { bufferGroundActions, segmentDistance } from '../combat/game-feel.js';
-import { createLivingWorld, stepLivingWorld } from '../world/living-world.js';
+import { createLivingWorld, stepLivingWorld } from './world/living-world.js';
 import { stepDeployment, deploymentDeadline } from '../story/strategy.js';
 import { techniqueFor } from '../combat/techniques.js';
 import {
@@ -30,7 +30,7 @@ import {
   damageCover,
   clearLine,
   segmentHit,
-} from '../world/world.js';
+} from './world/world.js';
 import { stepField } from '../combat/field-systems.js';
 import { callSquad, updateSquad } from '../combat/tactics.js';
 import { bossIdentity, stepBossHazards } from './bosses.js';

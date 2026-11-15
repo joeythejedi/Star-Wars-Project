@@ -1,7 +1,7 @@
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
-import { createActor } from '../characters/geonosis-actors.js';
-import { buildHero } from '../characters/frontlines-models.js';
-import { installCharacterSkin } from '../characters/character-skin.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
+import { createActor } from '../characters/models/geonosis-actors.js';
+import { buildHero } from '../characters/models/frontlines-models.js';
+import { installCharacterSkin } from '../characters/models/character-skin.js';
 
 // Original adult crew share the humanoid skeleton, never a named hero's downloaded skin.
 export function createCrewActor(person, scene) {

@@ -1,4 +1,4 @@
-import { hasContinuousPrimary } from '../../characters/hero-runtime.js';
+import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
 import { createBladeDuelPresentation } from '../../combat/blade-duel-presentation.js';
 import { createKaijuAudio } from '../kaiju/kaiju-audio.js';
 import { createKaijuSoundObserver } from '../kaiju/kaiju-sound-events.js';
@@ -6,37 +6,40 @@ import { bossArenaProfile } from '../boss-battle/boss-arena-rules.js';
 import { createBossArenaVisual } from '../boss-battle/boss-arena-art.js';
 import { drawKaijuAttack } from '../kaiju/kaiju-attack-effects.js';
 import { createKaijuEffectPool } from '../kaiju/kaiju-effect-pool.js';
-import { createWorld } from '../../world/geonosis-world.js';
-import { createLayout } from '../../world/level-layouts.js';
-import { planets } from '../../world/planet-catalog.js';
+import { createWorld } from '../../world/locations/geonosis-world.js';
+import { createLayout } from '../../world/layouts/level-layouts.js';
+import { planets } from '../../world/catalog/planet-catalog.js';
 import { arenaWorlds } from '../arena/arena-content.js';
 import {
   duelWindup,
   stepDuelWindup,
   dressDuelArena,
 } from '../boss-battle/boss-battle-presentation.js';
-import { createContactShadows } from '../../world/contact-shadows.js';
+import { createContactShadows } from '../../world/environment/contact-shadows.js';
 import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
 import { arenaProfiles } from '../arena/arena-content.js';
-import { createHeroAbilityVisuals } from '../../characters/hero-ability-visuals.js';
+import { createHeroAbilityVisuals } from '../../characters/effects/hero-ability-visuals.js';
 import { poseJumpFlip } from '../../input/jump-flip.js';
-import { hasGuardSaber } from '../../characters/hero-guard.js';
-import { setVizslaWeapon } from '../../characters/vizsla-weapons.js';
+import { hasGuardSaber } from '../../characters/runtime/hero-guard.js';
+import { setVizslaWeapon } from '../../characters/runtime/vizsla-weapons.js';
 import { createSniperScope } from '../../ui/sniper-scope.js';
 import { poseSaber } from '../../combat/saber-combat.js';
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import {
   buildSurvivalArenaWorld,
   animateSurvivalArenaWorld,
 } from '../arena/survival-arena-world.js';
-import { createActor, animateActor } from '../../characters/geonosis-actors.js';
+import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
 import { animateLocomotion } from '../../combat/frontlines-motion.js';
 import { finishCombatMotion } from '../../combat/combat-motion.js';
-import { updateCharacterSkin } from '../../characters/character-skin.js';
-import { characterAbilityGesture } from '../../characters/character-presentation.js';
-import { poseCharacterDefeat } from '../../characters/character-defeat-motion.js';
-import { poseCharacterDance, clearCharacterDance } from '../../characters/character-dances.js';
-import { releaseCharacterArtIn } from '../../characters/character-assets.js';
+import { updateCharacterSkin } from '../../characters/models/character-skin.js';
+import { characterAbilityGesture } from '../../characters/animation/character-presentation.js';
+import { poseCharacterDefeat } from '../../characters/animation/character-defeat-motion.js';
+import {
+  poseCharacterDance,
+  clearCharacterDance,
+} from '../../characters/animation/character-dances.js';
+import { releaseCharacterArtIn } from '../../characters/models/character-assets.js';
 import { createOnlineArenaLayout as createSurvivalArenaLayout } from './online-arena-layouts.js';
 import {
   onlineSolids,

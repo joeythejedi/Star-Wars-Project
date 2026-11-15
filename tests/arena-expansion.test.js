@@ -9,8 +9,8 @@ import {
 } from '../src/modes/arena/arena-content.js';
 import { createSurvivalArenaLayout } from '../src/modes/arena/survival-arena-layouts.js';
 import { variantAttack } from '../src/combat/frontlines-variants.js';
-import { canReflectProjectile, withinSaberGuard } from '../src/characters/hero-guard.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { canReflectProjectile, withinSaberGuard } from '../src/characters/runtime/hero-guard.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 
 test('thirty-two bounded arenas vary in size, retain legacy IDs and have supported safe arrivals', () => {
   assert.equal(arenaMaps.length, 32);

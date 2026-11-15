@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createTrailPaths } from '../src/world/trail-path.js';
+import { createTrailPaths } from '../src/world/layouts/trail-path.js';
 test('survey paths route around cover and every smoothed segment retains actual clearance', () => {
   const safe = (x, z) =>
     Math.abs(x) < 9 && Math.abs(z) < 9 && !(Math.abs(x) < 1.3 && Math.abs(z) < 5);

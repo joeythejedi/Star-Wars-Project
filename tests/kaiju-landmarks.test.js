@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
-import { consolidateRig } from '../src/characters/frontlines-models.js';
+import { consolidateRig } from '../src/characters/models/frontlines-models.js';
 import { buildKaijuLandmark, animateKaijuLandmark, kaijuLandmarks } from '../src/modes/kaiju/kaiju-landmarks.js';
 import { collectKaijuScenery } from '../src/modes/kaiju/kaiju-scenery.js';
 test('all 26 settings have distinct landmarks outside playable routes and retained animated joints after batching', () => {

@@ -1,9 +1,9 @@
-import { eraFleetEntries } from '../characters/old-republic-content.js';
+import { eraFleetEntries } from '../characters/definitions/old-republic-content.js';
 import { storyFieldEntries } from './story-field-content.js';
 import { storyTrailEntries } from './story-trails.js';
-import { lightHeroes, sideFor } from '../characters/hero-factions.js';
+import { lightHeroes, sideFor } from '../characters/definitions/hero-factions.js';
 export { lightHeroes, sideFor };
-import { cloneWarsFleet } from '../characters/clone-wars-roster.js';
+import { cloneWarsFleet } from '../characters/definitions/clone-wars-roster.js';
 import { assertPlayerSession } from './player-saves.js';
 import { chapters, getMission } from './campaign.js';
 import { freeplayURL } from './frontlines-campaign.js';

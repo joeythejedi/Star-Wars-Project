@@ -1,7 +1,7 @@
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { factoryMaterial } from '../../ui/foundry-presentation.js';
-import { registerScenery } from '../../world/frontlines-collision.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { registerScenery } from '../../world/geometry/frontlines-collision.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 
 // Furnace Nine's mission director is disabled in duels, so retain an inert industrial set.
 export function dressDuelArena(scene, planet, obstacles, layout, terrain) {

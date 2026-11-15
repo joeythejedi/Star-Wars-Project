@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../src/characters/hero-catalog.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import {
   resolveBossBattle,
   bossBattleURL,

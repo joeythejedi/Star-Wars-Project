@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from '../src/characters/hero-traversal.js';
-import { passiveHealing } from '../src/characters/hero-recovery.js';
+import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from '../src/characters/runtime/hero-traversal.js';
+import { passiveHealing } from '../src/characters/runtime/hero-recovery.js';
 import { createStillnessTracker, findUnstuckPosition } from '../src/input/player-unstuck.js';
 import { medicalPackLocations } from '../src/story/story-medical-packs.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { setVizslaWeapon } from '../src/characters/vizsla-weapons.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { setVizslaWeapon } from '../src/characters/runtime/vizsla-weapons.js';
 import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < Math.ceil(n / 0.05); i++) stepKaiju(s, input, 0.05);

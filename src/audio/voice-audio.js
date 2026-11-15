@@ -1,7 +1,7 @@
 import { createVoiceSpatialAudio } from './voice-spatial-audio.js';
 import { subtitleLane } from '../ui/hud-layout.js';
 import { createSoundscape } from './game-soundscape.js';
-import { heroes } from '../characters/hero-catalog.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
 import { voiceContent } from './voice-content.js';
 import { createVoiceDirector } from './voice-director.js';
 const storageKey = 'outer-rim-voice-settings-v1';

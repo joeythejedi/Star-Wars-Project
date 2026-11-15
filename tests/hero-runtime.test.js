@@ -3,13 +3,13 @@ import { gameVersion } from '../src/game/game-version.js';
 import { onlineProtocol } from '../src/modes/online/online-rules.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../src/characters/hero-catalog.js';
-import { heroAbilitySpecs } from '../src/characters/hero-powers.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
+import { heroAbilitySpecs } from '../src/characters/definitions/hero-powers.js';
 import {
   heroRuntimes,
   primaryChannelActive,
   secondJumpPresentation,
-} from '../src/characters/hero-runtime.js';
+} from '../src/characters/runtime/hero-runtime.js';
 import {
   createOnlineMatch,
   onlineInput,

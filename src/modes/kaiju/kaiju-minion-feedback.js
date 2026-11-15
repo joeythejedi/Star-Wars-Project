@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // One small reusable display per living minion, without altering its model materials.
 export function createMinionFeedback() {
   const root = new THREE.Group(),

@@ -1,4 +1,4 @@
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 // Backdrop identity and ground detail stay outside navigation and projectile collision.
 export function dressArena(root, planet, theme) {
   const stone = material(planet.ground || '#88765e'),

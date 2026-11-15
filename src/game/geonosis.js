@@ -1,10 +1,11 @@
+import { createGroundLightning } from '../combat/ground/ground-lightning.js';
 import {
   hasContinuousPrimary,
   primaryChannelActive,
   secondJumpPresentation,
-} from '../characters/hero-runtime.js';
-import { battleMaps, isArenaOnlyMap } from '../world/battle-map-catalog.js';
-import { animateExpansionWorld } from '../world/expansion-world.js';
+} from '../characters/runtime/hero-runtime.js';
+import { battleMaps, isArenaOnlyMap } from '../world/catalog/battle-map-catalog.js';
+import { animateExpansionWorld } from '../world/locations/expansion-world.js';
 import {
   createBladeDuel,
   bladeDuelEligible,
@@ -21,13 +22,13 @@ import {
   arenaHeroFamily,
   arenaPerkAllowed,
 } from '../modes/arena/arena-shared-content.js';
-import { jetpackFlight } from '../characters/jetpack-flight.js';
+import { jetpackFlight } from '../characters/runtime/jetpack-flight.js';
 import { createLightningStream, poseLightningChannel } from '../combat/lightning-stream.js';
-import { interruptEraEnemy, poseEraEnemy, eraShieldBlocks } from '../characters/era-enemies.js';
+import { interruptEraEnemy, poseEraEnemy, eraShieldBlocks } from '../combat/enemies/era-enemies.js';
 import { leavingEscortOverlap } from '../combat/escort-movement.js';
 import { storyModeContext, completeStoryMode } from '../story/story-mode-bridge.js';
 import { createStoryField } from '../story/story-field.js';
-import { createStoryFieldWorld } from '../world/story-field-world.js';
+import { createStoryFieldWorld } from '../world/interactions/story-field-world.js';
 import { createSniperScope } from '../ui/sniper-scope.js';
 import { resultScore } from '../audio/score-state.js';
 import {
@@ -54,7 +55,7 @@ import { createPrecisionEncounter } from '../combat/precision-encounter.js';
 import { createAerialRescue } from '../combat/aerial-rescue.js';
 import { createInvestigationPanel } from '../story/investigation-records.js';
 import { createTacticalScan } from '../combat/tactical-scan.js';
-import { createMapSideRoutes } from '../world/map-side-routes.js';
+import { createMapSideRoutes } from '../world/layouts/map-side-routes.js';
 import { createSpecialistMissions } from '../story/specialist-missions.js';
 import { createCameraFade } from '../ui/camera-fade.js';
 import { createMeleeContact, meleeContactPoint } from '../combat/melee-contact.js';
@@ -63,26 +64,29 @@ import {
   storeArenaSuspension,
   takeArenaSuspension,
 } from '../modes/arena/arena-suspend.js';
-import { createWorldDiscoveries } from '../world/world-discoveries.js';
+import { createWorldDiscoveries } from '../world/interactions/world-discoveries.js';
 import { createCombatPractice, practiceTargets } from '../combat/combat-practice.js';
 import { arenaModifier, arenaRecordKey } from '../modes/arena/arena-modifiers.js';
 import { createArenaAttackSchedule } from '../modes/arena/survival-arena-attacks.js';
 import { createOffscreenThreats } from '../combat/offscreen-threats.js';
-import { capBossPowerDamage, whirlingDefenceMitigation } from '../characters/hero-balance.js';
+import {
+  capBossPowerDamage,
+  whirlingDefenceMitigation,
+} from '../characters/runtime/hero-balance.js';
 import { createSoundCaptions } from '../audio/sound-captions.js';
 import { arenaSetupURL } from '../modes/arena/arena-setup.js';
 import { renderMissionBriefing } from '../ui/mission-briefing.js';
-import { renderHeroLoadout } from '../characters/hero-loadout.js';
+import { renderHeroLoadout } from '../ui/heroes/hero-loadout.js';
 import { installGamepad, controllerMovement } from '../input/gamepad-controls.js';
 import { createCommandoSquad } from '../combat/commando-squad.js';
 import { spaceArenaGiants } from '../modes/arena/survival-arena-spacing.js';
-import { dressBadBatchMember } from '../characters/bad-batch-members.js';
+import { dressBadBatchMember } from '../characters/definitions/bad-batch-members.js';
 import { animateSurvivalArenaWorld } from '../modes/arena/survival-arena-world.js';
 import { createSurvivalArena } from '../modes/arena/survival-arena-director.js';
 import { createArenaGiant } from '../modes/arena/survival-arena-giant.js';
 import { kaijus } from '../modes/kaiju/kaiju-content.js';
 import { updatePauseSettings } from '../ui/pause-settings.js';
-import { animateCharacterFace } from '../characters/character-face.js';
+import { animateCharacterFace } from '../characters/models/character-face.js';
 import { missionVoiceContext } from '../audio/voice-mission-context.js';
 import { createWorldFoley } from '../audio/world-foley.js';
 import { createCharacterAudio } from '../audio/character-audio.js';
@@ -93,33 +97,38 @@ import {
   placeAbilityVisual,
   recordAbilityOutcome,
   followMarkedAbility,
-} from '../characters/hero-ability-feedback.js';
-import { heroControlHints } from '../characters/hero-control-hints.js';
+} from '../characters/abilities/hero-ability-feedback.js';
+import { heroControlHints } from '../characters/runtime/hero-control-hints.js';
 import {
   hasGuardSaber,
   canSaberGuard,
   canReflectProjectile,
   withinSaberGuard,
-} from '../characters/hero-guard.js';
+} from '../characters/runtime/hero-guard.js';
 import { shipReturnURL } from '../ui/ship-return.js';
-import { createHeroAbilityVisuals } from '../characters/hero-ability-visuals.js';
-import { heroAbilitySpecs } from '../characters/hero-powers.js';
+import { createHeroAbilityVisuals } from '../characters/effects/hero-ability-visuals.js';
+import { heroAbilitySpecs } from '../characters/definitions/hero-powers.js';
 import { createVoiceAudio } from '../audio/voice-audio.js';
 import { createSceneVoices } from '../audio/voice-scene.js';
 import {
   poseCharacterDefeat,
   fadeDefeatedCharacter,
-} from '../characters/character-defeat-motion.js';
-import { characterAbilityGesture } from '../characters/character-presentation.js';
+} from '../characters/animation/character-defeat-motion.js';
+import { characterAbilityGesture } from '../characters/animation/character-presentation.js';
 import { finishCombatMotion } from '../combat/combat-motion.js';
 import { createStoryMedicalPacks } from '../story/story-medical-packs.js';
 import {
   passiveHealing,
   regenerationDelay,
   passiveRecoveryState,
-} from '../characters/hero-recovery.js';
-import { hasFloatJump, jumpLimit, jumpSpeed, fallingSpeed } from '../characters/hero-traversal.js';
-import { setVizslaWeapon } from '../characters/vizsla-weapons.js';
+} from '../characters/runtime/hero-recovery.js';
+import {
+  hasFloatJump,
+  jumpLimit,
+  jumpSpeed,
+  fallingSpeed,
+} from '../characters/runtime/hero-traversal.js';
+import { setVizslaWeapon } from '../characters/runtime/vizsla-weapons.js';
 import { createStillnessTracker, findUnstuckPosition } from '../input/player-unstuck.js';
 import { createBossArena } from '../modes/boss-battle/boss-battle-arena.js';
 import { createCodyRocket, stepCodyRocket, createCodyExplosion } from '../combat/cody-rocket.js';
@@ -132,7 +141,7 @@ import {
   poseCharacterDance,
   clearCharacterDance,
   performanceDurations,
-} from '../characters/character-dances.js';
+} from '../characters/animation/character-dances.js';
 import {
   dressDuelArena,
   duelThrow,
@@ -148,7 +157,7 @@ import {
   bossBattleURL,
 } from '../modes/boss-battle/boss-battle-rules.js';
 import { prepareDuel, stepDuel, findDuelSpawn } from '../modes/boss-battle/boss-battle-ai.js';
-import { createCloneWarsAbilities } from '../characters/clone-wars-abilities.js';
+import { createCloneWarsAbilities } from '../characters/abilities/clone-wars-abilities.js';
 import { holdPrompt } from '../ui/interaction-prompt.js';
 import { recordBattleSquadLoss } from '../story/battle-checkpoint-store.js';
 import { assertPlayerSession } from '../story/player-saves.js';
@@ -184,11 +193,11 @@ import {
   cameraCollisionRadius,
 } from '../combat/battle-targeting.js';
 import { createBattleCoordination } from '../combat/battle-coordination.js';
-import { createDeploymentTransports } from '../world/deployment-transports.js';
+import { createDeploymentTransports } from '../world/environment/deployment-transports.js';
 import { createBattleDirection } from '../ui/battle-direction.js';
 import { createSaberCombat } from '../combat/saber-combat.js';
-import { updateCharacterSkin } from '../characters/character-skin.js';
-import { stepAnimationFeedback } from '../characters/character-motion.js';
+import { updateCharacterSkin } from '../characters/models/character-skin.js';
+import { stepAnimationFeedback } from '../characters/animation/character-motion.js';
 import { createFoundryMission } from '../story/foundry-mission.js';
 import { projectWaypoint } from '../ui/battle-waypoints.js';
 import { createBattleControls } from '../input/battle-controls.js';
@@ -212,12 +221,12 @@ import { frontlineLaunch, saveFrontline } from '../modes/frontline/frontline-rec
 import { createFrontlineField } from '../modes/frontline/frontline-world.js';
 import { createFrontlineBattle } from '../modes/frontline/frontline-battle.js';
 import { pressureRegrowth } from '../combat/gen-dai-regrowth.js';
-import { createEngineeringProbeVisuals } from '../characters/engineering-probe-visuals.js';
+import { createEngineeringProbeVisuals } from '../characters/effects/engineering-probe-visuals.js';
 import { createEngineeringYard } from '../story/engineering-yard.js';
 import { createFieldHospital } from '../story/field-hospital.js';
 import { createHunterTracking } from '../modes/trails/hunter-tracking.js';
 import { createReinforcements } from '../combat/frontlines-reinforcements.js';
-import { createFrontierBattlefield } from '../characters/frontier-battlefield.js';
+import { createFrontierBattlefield } from '../combat/enemies/frontier-battlefield.js';
 import { bossTactics } from '../combat/frontlines-bosses.js';
 import { createSquad } from '../combat/frontlines-squad.js';
 import { createEnemyTactics } from '../combat/frontlines-tactics.js';
@@ -232,14 +241,14 @@ import {
 } from '../modes/training/frontlines-tutorial.js';
 import { createCombatPresentation } from '../combat/combat-presentation.js';
 import { createFieldChallenges } from '../story/field-challenges.js';
-import { createAmbientLife } from '../world/frontlines-life.js';
+import { createAmbientLife } from '../world/life/frontlines-life.js';
 import { heroChapters, getMission } from '../story/campaign.js';
 import { loadChronicle } from '../story/save-store.js';
 import { campaignURL } from '../story/frontlines-campaign.js';
-import { overlapsBody } from '../world/frontlines-collision.js';
-import { mapFeatures, featureHelp } from '../world/map-features.js';
+import { overlapsBody } from '../world/geometry/frontlines-collision.js';
+import { mapFeatures, featureHelp } from '../world/layouts/map-features.js';
 import { stepEnemyVariant, variantAttack, enemyVariants } from '../combat/frontlines-variants.js';
-import { createWorldFeatures } from '../world/frontlines-features.js';
+import { createWorldFeatures } from '../world/environment/frontlines-features.js';
 import { createTacticalMap } from '../ui/frontlines-map.js';
 import { layout } from '../ui/frontlines-layout.js';
 import { battleDifficulties, getBattleDifficulty } from '../combat/frontlines-difficulty.js';
@@ -253,12 +262,17 @@ import {
   changeStoryDifficulty,
   finishStory,
 } from '../story/frontlines-campaign.js';
-import { createHazards } from '../world/frontlines-hazards.js';
-import { heroes } from '../characters/hero-catalog.js';
-import { createNavigator } from '../world/frontlines-terrain.js';
-import { planets, currentPlanet, operation, enemyNames } from '../world/frontlines-content.js';
-import { THREE, createWorld, material, mesh } from '../world/geonosis-world.js';
-import { createActor, animateActor } from '../characters/geonosis-actors.js';
+import { createHazards } from '../world/environment/frontlines-hazards.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
+import { createNavigator } from '../world/geometry/frontlines-terrain.js';
+import {
+  planets,
+  currentPlanet,
+  operation,
+  enemyNames,
+} from '../world/catalog/frontlines-content.js';
+import { THREE, createWorld, material, mesh } from '../world/locations/geonosis-world.js';
+import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');
@@ -4438,73 +4452,8 @@ function boot({
   }
   const lightningStream = createLightningStream(scene);
   addEventListener('pagehide', () => lightningStream.dispose(), { once: true });
-  function lightningStrike(damage, range, breakShields, tint = '#a9bfff', interrupt = 0.8) {
-    const origin = actor.root.position.clone().add(new THREE.Vector3(0, 1.6, 0)),
-      forward = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-    const vertices = [],
-      contacts = [];
-    const clearDistance = (point) => {
-      const delta = point.clone().sub(origin),
-        distance = delta.length();
-      raycaster.set(origin, delta.normalize());
-      raycaster.far = distance;
-      const hit = raycaster.intersectObjects(staticMeshes(), false).find((h) => h.distance > 0.2);
-      raycaster.far = Infinity;
-      return hit ? hit.distance : distance;
-    };
-    const end = origin.clone().addScaledVector(forward, range);
-    const target = origin.clone().addScaledVector(forward, Math.min(range, clearDistance(end)));
-    function arc(endpoint) {
-      let last = origin;
-      for (let i = 1; i <= 14; i++) {
-        const next = origin.clone().lerp(endpoint, i / 14);
-        if (i < 14)
-          next.add(
-            new THREE.Vector3(
-              (Math.random() - 0.5) * 0.65,
-              (Math.random() - 0.5) * 0.5,
-              (Math.random() - 0.5) * 0.4
-            )
-          );
-        vertices.push(...last.toArray(), ...next.toArray());
-        last = next;
-      }
-    }
-    for (let i = 0; i < 3; i++) arc(target);
-    for (const enemy of enemies) {
-      const point = enemy.root.position.clone().add(new THREE.Vector3(0, 1.4, 0));
-      const delta = point.clone().sub(origin),
-        distance = delta.length();
-      if (
-        enemy.dead ||
-        distance > range ||
-        forward.dot(delta.normalize()) <= 0.55 ||
-        clearDistance(point) < distance - 0.5
-      )
-        continue;
-      if (breakShields) {
-        enemy.shield = 0;
-        enemy.shieldDelay = 5;
-      }
-      contacts.push(enemy);
-      damageEnemy(enemy, damage, { primary: !breakShields });
-      if (bladeDuel) return;
-      enemy.stun = Math.max(enemy.stun || 0, interrupt);
-      arc(point);
-      pulse(point, tint, 0.4);
-    }
-    if (hasContinuousPrimary(hero) && !breakShields) {
-      actor.lightningTargets = contacts.slice(0, 4);
-      return;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
-    const beam = new THREE.LineSegments(
-      geometry,
-      new THREE.LineBasicMaterial({ color: tint, transparent: true, opacity: 1 })
-    );
-    scene.add(beam);
-    effects.push({ mesh: beam, life: 0.2, max: 0.2, size: 1, fixed: true });
+  function lightningStrike(...args) {
+    return groundLightning(...args);
   }
 
   function throwSaber() {
@@ -7644,6 +7593,29 @@ function boot({
     }
     requestAnimationFrame(frame);
   }
+  const groundLightning = createGroundLightning({
+    state: {
+      get actor() {
+        return actor;
+      },
+      get yaw() {
+        return yaw;
+      },
+      get hero() {
+        return hero;
+      },
+      get bladeDuel() {
+        return bladeDuel;
+      },
+    },
+    enemies,
+    raycaster,
+    staticMeshes,
+    damageEnemy,
+    pulse,
+    scene,
+    effects,
+  });
   const signalKey = document.createElement('p');
   signalKey.className = 'objective-key';
   signalKey.innerHTML =

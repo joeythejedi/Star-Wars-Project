@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 const convex = new Set([
   'BoxGeometry',
   'CylinderGeometry',

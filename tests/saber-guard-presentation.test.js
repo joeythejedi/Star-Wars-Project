@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { poseSaber } from '../src/combat/saber-combat.js';
-import { createHeroAbilityVisuals } from '../src/characters/hero-ability-visuals.js';
+import { createHeroAbilityVisuals } from '../src/characters/effects/hero-ability-visuals.js';
 
 test('guard holds the saber in front of the torso and covers three attack directions without detaching it', () => {
   const arms = [new THREE.Group(), new THREE.Group()],

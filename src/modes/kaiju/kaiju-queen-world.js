@@ -1,4 +1,4 @@
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 export function buildQueenArena(beast, parent) {
   if (beast.id !== 'geonosian-queen') return false;
   const stone = material('#80553d'),

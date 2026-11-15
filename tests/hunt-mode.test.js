@@ -15,11 +15,11 @@ import {
   huntTeam,
 } from '../src/modes/trails/hunt-records.js';
 import { kaijus, kaijuDifficulties } from '../src/modes/kaiju/kaiju-content.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { buildHuntWorld } from '../src/modes/trails/hunt-world.js';
 import { createHuntSigns } from '../src/modes/trails/hunt-signs.js';
 import { createHunterTracking } from '../src/modes/trails/hunter-tracking.js';
-import { overlapsBody } from '../src/world/frontlines-collision.js';
+import { overlapsBody } from '../src/world/geometry/frontlines-collision.js';
 globalThis.location = { search: '' };
 const { createLayout } = await import('../src/ui/frontlines-layout.js');
 const store = () => {

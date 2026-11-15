@@ -1,4 +1,4 @@
-import { clearLine, navigate } from '../world/world.js';
+import { clearLine, navigate } from '../legacy/world/world.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export function stealthStep(s, e, m, dt, move) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import {
   createWreckingCharge,
   wreckingPoint,
@@ -10,8 +10,8 @@ import {
 import { createBreachingYard } from '../src/combat/breaching-yard.js';
 import { createWreckingChargeVisuals } from '../src/combat/wrecking-charge-visuals.js';
 import { createKaiju, beginKaiju, stepKaiju, fireKaiju } from '../src/modes/kaiju/kaiju-simulation.js';
-import { heroes } from '../src/characters/hero-catalog.js';
-import { buildHero } from '../src/characters/frontlines-models.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
+import { buildHero } from '../src/characters/models/frontlines-models.js';
 
 const paint = new Proxy(
   {

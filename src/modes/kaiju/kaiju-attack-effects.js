@@ -1,7 +1,7 @@
 import { drawKaijuThreat } from './kaiju-threats.js';
 import { shockwaveRadius, shockwaveHalfWidth } from './kaiju-shockwaves.js';
 import { orientKaijuWarning } from './kaiju-telegraphs.js';
-import { THREE, material, mesh } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import { attackBeat } from './kaiju-choreography.js';
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const translucent = (color, opacity) =>

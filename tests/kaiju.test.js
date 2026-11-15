@@ -429,7 +429,7 @@ test('the portcullis and prison winches require their specific recovery opening'
 });
 
 test('creature rigs are distinct, articulated, finite and do not accumulate attack roll', async () => {
-  const { THREE } = await import('../src/world/frontlines-primitives.js');
+  const { THREE } = await import('../src/world/geometry/frontlines-primitives.js');
   const { buildKaiju, animateKaiju } = await import('../src/modes/kaiju/kaiju-models.js');
   const signatures = new Set();
   for (const beast of kaijus) {
@@ -504,7 +504,7 @@ test('all attached objectives stay reachable after the beast moves to each arena
 });
 
 test('rendered charge lanes and bite cones point at the same threatened ground as the simulation', async () => {
-  const { THREE } = await import('../src/world/frontlines-primitives.js');
+  const { THREE } = await import('../src/world/geometry/frontlines-primitives.js');
   const { orientKaijuWarning } = await import('../src/modes/kaiju/kaiju-telegraphs.js');
   for (let i = 0; i < 16; i++) {
     const a = (i * Math.PI) / 8,

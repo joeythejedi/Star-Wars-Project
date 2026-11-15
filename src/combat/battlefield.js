@@ -1,4 +1,4 @@
-import { obstructed, clearLine, navigate, segmentHit } from '../world/world.js';
+import { obstructed, clearLine, navigate, segmentHit } from '../legacy/world/world.js';
 
 export function createTerrain(m, obstacles, objectives = []) {
   if (

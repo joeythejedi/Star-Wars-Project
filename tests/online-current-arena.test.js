@@ -1,4 +1,4 @@
-import { heroes } from '../src/characters/hero-catalog.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {

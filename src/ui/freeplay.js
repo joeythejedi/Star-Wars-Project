@@ -1,5 +1,5 @@
 import { applyQolDisplay } from './qol-display.js';
-import { cloneWarsLightIds } from '../characters/clone-wars-roster.js';
+import { cloneWarsLightIds } from '../characters/definitions/clone-wars-roster.js';
 import { squadOperations } from '../story/squad-operation-content.js';
 import { chapters, heroes, getMission, difficulties } from '../story/campaign.js';
 import { freeplayURL, chapterPresentation } from '../story/frontlines-campaign.js';

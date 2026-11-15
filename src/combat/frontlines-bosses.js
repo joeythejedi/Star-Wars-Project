@@ -1,4 +1,4 @@
-import { THREE, mesh } from '../world/frontlines-primitives.js';
+import { THREE, mesh } from '../world/geometry/frontlines-primitives.js';
 export { storyBosses } from './enemy-catalog.js';
 import { storyBosses } from './enemy-catalog.js';
 

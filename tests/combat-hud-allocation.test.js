@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { createOffscreenThreats } from '../src/combat/offscreen-threats.js';
 import { createSoundCaptions, publishSoundCaption } from '../src/audio/sound-captions.js';
 function node(){return {children:[],style:{},setAttribute(){},append(...items){this.children.push(...items)},replaceChildren(){this.children=[]},remove(){}};}

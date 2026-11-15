@@ -1,4 +1,4 @@
-import { THREE, mesh } from '../world/frontlines-primitives.js';
+import { THREE, mesh } from '../world/geometry/frontlines-primitives.js';
 
 export const squadRules = {
   easy: { count: 3, health: 1, damage: 1 },

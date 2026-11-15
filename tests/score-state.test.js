@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { resultScore, spaceScoreMood, onlineScoreMood } from '../src/audio/score-state.js';
 import { soundtrackFiles } from '../src/audio/game-soundscape.js';
-import { heroLoadout } from '../src/characters/hero-loadout.js';
+import { heroLoadout } from '../src/ui/heroes/hero-loadout.js';
 import { createStillnessTracker } from '../src/input/player-unstuck.js';
 test('flight requests its own flying and capital scores and results outrank stages', () => {
   for (const stage of [0, 1, 2]) {

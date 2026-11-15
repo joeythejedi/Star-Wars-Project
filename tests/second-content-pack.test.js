@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { planets } from '../src/world/planet-catalog.js';
-import { battleMaps, isArenaOnlyMap } from '../src/world/battle-map-catalog.js';
-import { secondLocations } from '../src/world/second-expansion-locations.js';
+import { planets } from '../src/world/catalog/planet-catalog.js';
+import { battleMaps, isArenaOnlyMap } from '../src/world/catalog/battle-map-catalog.js';
+import { secondLocations } from '../src/world/catalog/second-expansion-locations.js';
 import { arenaMaps, arenaContains } from '../src/modes/arena/arena-content.js';
 import {
   onlineMaps,
@@ -13,12 +13,12 @@ import {
   moveOnline,
   onlineProfile,
 } from '../src/modes/online/online-rules.js';
-import { createLayout } from '../src/world/level-layouts.js';
+import { createLayout } from '../src/world/layouts/level-layouts.js';
 import { createOnlineMatch, stepOnlineMatch } from '../src/modes/online/online-simulation.js';
 import { discoveries } from '../src/story/discovery-content.js';
-import { secondCharacters } from '../src/characters/second-expansion-characters.js';
-import { heroes } from '../src/characters/hero-catalog.js';
-import { heroAbilitySpecs } from '../src/characters/hero-powers.js';
+import { secondCharacters } from '../src/characters/definitions/second-expansion-characters.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
+import { heroAbilitySpecs } from '../src/characters/definitions/hero-powers.js';
 import { mainStoryChapters } from '../src/story/story-content.js';
 import { enemyVariants as enemyTypes } from '../src/combat/enemy-catalog.js';
 import { secondEnemies } from '../src/combat/second-expansion-enemies.js';
@@ -112,9 +112,9 @@ test('Sifo-Dyas and Marr rivals expose the same timed armour protection in co-op
 });
 
 test('new architectural scenes stay batched, keep their animated roots and are deterministic on a frozen clock', async () => {
-  const { THREE } = await import('../src/world/frontlines-primitives.js');
+  const { THREE } = await import('../src/world/geometry/frontlines-primitives.js');
   const { buildExpansionWorld, animateExpansionWorld } = await import(
-    '../src/world/expansion-world.js'
+    '../src/world/locations/expansion-world.js'
   );
   for (const p of secondLocations) {
     const scene = new THREE.Scene();

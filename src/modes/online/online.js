@@ -2,7 +2,7 @@ import { installQolDisplay } from '../../ui/qol-display.js';
 import { createBladeDuelUI } from '../../ui/blade-duel-ui.js';
 import { createOnlineFlightWorld } from './online-flight-world.js';
 import { spaceCraft, spaceAbilities } from '../starfighter/space-content.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { onlineScoreMood } from '../../audio/score-state.js';
 import { shipReturnURL } from '../../ui/ship-return.js';
 import {
@@ -19,7 +19,7 @@ import { createOnlineClient } from './online-client.js';
 import { createOnlineWorld } from './online-world.js';
 import { CombatAudio } from '../../audio/combat-audio.js';
 import { createVoiceAudio } from '../../audio/voice-audio.js';
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 const $ = (id) => document.getElementById(id),
   canvas = $('online-view'),
   panel = $('online-panel'),

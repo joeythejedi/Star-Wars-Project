@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 
 // Every authored move has a deliberate body action, independent of floor UI.
 const groups = {

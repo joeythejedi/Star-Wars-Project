@@ -4,7 +4,7 @@ import { stepSpecialist } from './battlefield.js';
 import { stepBossArena } from '../legacy/boss-arenas.js';
 import { stepBoss } from '../legacy/bosses.js';
 import { stealthStep } from './stealth.js';
-import { navigate } from '../world/world.js';
+import { navigate } from '../legacy/world/world.js';
 import { distance, move, lineBlocked } from '../modes/arena/arena-geometry.js';
 
 export function stepEnemies(state, chapter, dt, { damagePlayer, hurtAlly, sparks, random }) {

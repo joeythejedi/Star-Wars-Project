@@ -12,7 +12,7 @@ Follow [the source folder guide](docs/project-structure.md). Shared character de
 
 - Use two-space indentation and single quotes; `npm run format` applies the checked-in Prettier configuration.
 - Name functions for the behavior they perform. Keep rules out of drawing functions and DOM code out of simulation modules.
-- Put new character actions in `hero-abilities.js`, specialist AI in `battlefield.js`, and map geometry in `world.js`.
+- Put current hero definitions in `src/characters/definitions/`, shared rules in `src/characters/runtime/`, and targeting adapters in `src/characters/abilities/` or the relevant mode. Put map geometry in `src/world/locations/` and specialist AI in `src/combat/`. The similarly named files under `src/legacy/` belong only to the 2D minigame.
 - Keep comments for constraints, algorithms and reasons a decision is necessary. Explain ordinary code through names and structure.
 - A planet may host multiple maps. Give each new map a distinct location name and layout (for example, Naboo · Gungan City or Mustafar · Lava River versus Fortress Vader); retain existing saved map IDs.
 - Keep runtime dependencies small. Development tools belong in `devDependencies` and the lockfile.

@@ -167,7 +167,7 @@ try {
   assert.equal(
     await evaluate(`document.getElementById('frontline-hero').options.length`),
     await evaluate(
-      `import('./src/characters/hero-catalog.js').then(m=>Object.keys(m.heroes).length)`
+      `import('./src/characters/definitions/hero-catalog.js').then(m=>Object.keys(m.heroes).length)`
     )
   );
   await evaluate(

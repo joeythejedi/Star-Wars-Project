@@ -1,4 +1,4 @@
-import { cloneWarsById } from '../characters/clone-wars-roster.js';
+import { cloneWarsById } from '../characters/definitions/clone-wars-roster.js';
 // Revisit the same theatre from a different approach; never mirror authored scenery.
 export function archiveRoute(source, planet, chapter = '') {
   const match = /^story-([a-z0-9]+)-([23])$/.exec(chapter);

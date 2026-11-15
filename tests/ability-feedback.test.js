@@ -1,4 +1,4 @@
-import { createCloneWarsAbilities } from '../src/characters/clone-wars-abilities.js';
+import { createCloneWarsAbilities } from '../src/characters/abilities/clone-wars-abilities.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -6,9 +6,9 @@ import {
   placeAbilityVisual,
   recordAbilityOutcome,
   followMarkedAbility,
-} from '../src/characters/hero-ability-feedback.js';
-import { createHeroAbilityVisuals } from '../src/characters/hero-ability-visuals.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+} from '../src/characters/abilities/hero-ability-feedback.js';
+import { createHeroAbilityVisuals } from '../src/characters/effects/hero-ability-visuals.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 test('renewal presentation follows actual healing conditions without changing gameplay values', () => {
   const visual = { hero: 'shaakti', origin: { x: 0, y: 0, z: 0 }, elapsed: 1, duration: 6 };
   const state = {

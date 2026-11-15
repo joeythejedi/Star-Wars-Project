@@ -2,11 +2,11 @@ import { enhanceSetup } from '../../ui/setup-polish.js';
 import { modelPreview } from '../../ui/mode-previews.js';
 import { portraitFor } from '../../ui/portraits.js';
 import { firstSentence } from '../../ui/mission-briefing.js';
-import { renderHeroLoadout } from '../../characters/hero-loadout.js';
+import { renderHeroLoadout } from '../../ui/heroes/hero-loadout.js';
 import { readKaijuRecords } from './kaiju-records.js';
 import { kaijus, kaijuDifficulties } from './kaiju-content.js';
 import { kaijuConfig } from './kaiju-simulation.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { isSaberHero } from '../boss-battle/boss-battle-rules.js';
 import { isKaijuRangedHero as isBlasterHero } from './kaiju-abilities.js';
 export function renderKaijuMenu(parent, side) {

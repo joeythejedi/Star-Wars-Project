@@ -1,6 +1,6 @@
 import { buildSecondFighter, buildSecondCapital } from './second-expansion-art.js';
-import { THREE } from '../../world/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 import { spaceCraft, capitalBlueprint } from './space-content.js';
 function kit(side) {
   const root = new THREE.Group(),

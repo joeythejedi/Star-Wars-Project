@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { cloneWarsCharacters, cloneWarsLayouts } from '../src/characters/clone-wars-roster.js';
-import { buildCloneWarsWorld } from '../src/world/clone-wars-worlds.js';
-import { overlapsBody } from '../src/world/frontlines-collision.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { cloneWarsCharacters, cloneWarsLayouts } from '../src/characters/definitions/clone-wars-roster.js';
+import { buildCloneWarsWorld } from '../src/world/locations/clone-wars-worlds.js';
+import { overlapsBody } from '../src/world/geometry/frontlines-collision.js';
 globalThis.location = { search: '' };
 const { createLayout } = await import('../src/ui/frontlines-layout.js');
 

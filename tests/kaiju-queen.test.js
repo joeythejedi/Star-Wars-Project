@@ -10,7 +10,7 @@ import {
   targetReady,
 } from '../src/modes/kaiju/kaiju-simulation.js';
 import { buildKaiju, animateKaiju } from '../src/modes/kaiju/kaiju-models.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { buildQueenGuard, animateQueenGuard, buildQueenArena } from '../src/modes/kaiju/kaiju-queen-world.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < Math.ceil(n / 0.05); i++) stepKaiju(s, input, 0.05);

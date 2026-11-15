@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 export function identifyFriendly(unit, name = unit.name || 'Friendly') {
   if (unit.friendlyTag) return unit.friendlyTag;
   const canvas = document.createElement('canvas');

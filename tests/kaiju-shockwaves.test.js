@@ -9,7 +9,7 @@ import {
 } from '../src/modes/kaiju/kaiju-simulation.js';
 import { shockwaveRadius, shockwaveCrosses } from '../src/modes/kaiju/kaiju-shockwaves.js';
 import { drawKaijuAttack } from '../src/modes/kaiju/kaiju-attack-effects.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 function wave() {
   const s = createKaiju({ beast: 'wampa', difficulty: 'training' });
   s.beast = structuredClone(s.beast);

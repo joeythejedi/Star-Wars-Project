@@ -1,8 +1,8 @@
 import { identifyFriendly } from '../ui/friendly-identification.js';
-import { cloneWarsLightIds } from '../characters/clone-wars-roster.js';
+import { cloneWarsLightIds } from '../characters/definitions/clone-wars-roster.js';
 import { casualtyMarker, squadRules } from '../story/squad-casualties.js';
-import { THREE } from '../world/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/geonosis-actors.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
+import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
 
 const detachments = {
   ...Object.fromEntries(

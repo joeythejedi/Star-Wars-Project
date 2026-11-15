@@ -1,4 +1,4 @@
-import { landmarkById } from '../world/landmark-content.js';
+import { landmarkById } from '../world/catalog/landmark-content.js';
 // Additive main-fleet chapters. They never rewrite a hero's established ending or old chapter ID.
 export const storyFieldAssignments = [
   {

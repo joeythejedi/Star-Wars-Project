@@ -1,4 +1,4 @@
-import { THREE, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 export const expandedCreatureIds = new Set([
   'roggwart',
   'rathtar',

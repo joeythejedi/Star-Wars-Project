@@ -1,6 +1,6 @@
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
-import { rod } from '../../characters/frontlines-models.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
+import { rod } from '../../characters/models/frontlines-models.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 import { createHazardArenaLayout } from './hazard-arena-content.js';
 export function buildHazardArenaWorld(scene, planet) {
   const layout = createHazardArenaLayout(planet.id);

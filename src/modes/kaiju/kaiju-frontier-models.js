@@ -1,4 +1,4 @@
-import { THREE, box, mesh } from '../../world/frontlines-primitives.js';
+import { THREE, box, mesh } from '../../world/geometry/frontlines-primitives.js';
 export const frontierCreatureIds = new Set(['oggdo', 'terentatek', 'drexl', 'colo', 'fambaa']);
 export function buildFrontierCreature(beast, r) {
   const {

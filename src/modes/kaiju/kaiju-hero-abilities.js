@@ -1,13 +1,13 @@
 import { wreckingPoint, wreckingLift, wreckingImpact } from '../../combat/wrecking-charge.js';
 import { beginRegrowth, pressureRegrowth, stepRegrowth } from '../../combat/gen-dai-regrowth.js';
-import { recoveryRate } from '../../characters/hero-balance.js';
+import { recoveryRate } from '../../characters/runtime/hero-balance.js';
 import { kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
 import {
   syncAbilityFeedback,
   recordAbilityOutcome,
-} from '../../characters/hero-ability-feedback.js';
-import { heroAbilitySpecs } from '../../characters/hero-powers.js';
-import { heroes } from '../../characters/hero-catalog.js';
+} from '../../characters/abilities/hero-ability-feedback.js';
+import { heroAbilitySpecs } from '../../characters/definitions/hero-powers.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function castKaijuHero(s, id, health, api) {
   const spec = heroAbilitySpecs[id],

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { consolidateRig } from '../src/characters/frontlines-models.js';
-import { installCharacterFace, animateCharacterFace } from '../src/characters/character-face.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../src/characters/models/frontlines-models.js';
+import { installCharacterFace, animateCharacterFace } from '../src/characters/models/character-face.js';
 test('facial joints survive batching, follow only their actual speaker and settle through silence without moving the head', () => {
   const head = new THREE.Group(),
     face = installCharacterFace('mace', head),

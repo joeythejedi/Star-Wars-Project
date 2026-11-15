@@ -1,14 +1,14 @@
-import { heroAbilitySpecs } from '../../characters/hero-powers.js';
+import { heroAbilitySpecs } from '../../characters/definitions/hero-powers.js';
 import { rivalTactic, rivalManoeuvre } from '../../combat/rival-tactics.js';
-import { canSaberGuard } from '../../characters/hero-guard.js';
+import { canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import { saberRhythm } from '../../combat/saber-rhythms.js';
 import { beginRegrowth, stepRegrowth } from '../../combat/gen-dai-regrowth.js';
-import { recoveryRate } from '../../characters/hero-balance.js';
-import { passiveHealing } from '../../characters/hero-recovery.js';
-import { setVizslaWeapon } from '../../characters/vizsla-weapons.js';
+import { recoveryRate } from '../../characters/runtime/hero-balance.js';
+import { passiveHealing } from '../../characters/runtime/hero-recovery.js';
+import { setVizslaWeapon } from '../../characters/runtime/vizsla-weapons.js';
 import { getBossDifficulty } from './boss-battle-difficulty.js';
 import { isSaberHero } from './boss-battle-rules.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {

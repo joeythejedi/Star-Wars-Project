@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { voiceContent } from '../src/audio/voice-content.js';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { createVoiceDirector } from '../src/audio/voice-director.js';
 import { createVoiceObserver } from '../src/audio/voice-observer.js';
 import { enemyVoice, residentVoice, createSceneVoices } from '../src/audio/voice-scene.js';
@@ -316,7 +316,7 @@ test('injury or objective feedback interrupts a long reflection without letting 
 });
 
 test('authored wildlife and resident species select their own nonverbal recordings', async () => {
-  const { wildlifeAdditions } = await import('../src/world/wildlife-content.js');
+  const { wildlifeAdditions } = await import('../src/world/life/wildlife-content.js');
   for (const { species } of Object.values(wildlifeAdditions)) {
     const speaker = residentVoice({ animal: true, species });
     assert.equal(speaker, 'wildlife-' + species);

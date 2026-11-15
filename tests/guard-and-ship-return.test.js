@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { hasGuardSaber, canSaberGuard } from '../src/characters/hero-guard.js';
-import { buildHero } from '../src/characters/frontlines-models.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { hasGuardSaber, canSaberGuard } from '../src/characters/runtime/hero-guard.js';
+import { buildHero } from '../src/characters/models/frontlines-models.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 globalThis.location = { search: '', href: 'http://localhost:3000/hub.html' };
 const { shipReturnURL, applyShipReturn } = await import('../src/ui/ship-return.js');
 const { loadFleet, saveFleet, sideFor } = await import('../src/story/fleet-state.js');

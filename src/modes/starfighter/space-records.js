@@ -1,6 +1,6 @@
 import { spaceOperations, spaceOperation } from './space-content.js';
 import { assertPlayerSession } from '../../story/player-saves.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { spaceRules, spaceCraft } from './space-combat.js';
 export const spaceKey = 'outer-rim-space-operations-v1';
 const validNumber = (n) => Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER;

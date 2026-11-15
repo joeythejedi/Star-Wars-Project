@@ -1,4 +1,4 @@
-import { THREE, material, mesh } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 const supported = new Set(['acklay', 'rathtar', 'klorslug', 'mynock']);
 export function buildHatchling(beast, scene) {
   if (!supported.has(beast.id)) return null;

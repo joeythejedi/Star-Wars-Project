@@ -1,5 +1,5 @@
 import { holdPrompt } from '../ui/interaction-prompt.js';
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
 
 export function createOperationSetpiece(scene, definition, layout, api) {
   const type = definition?.finale;

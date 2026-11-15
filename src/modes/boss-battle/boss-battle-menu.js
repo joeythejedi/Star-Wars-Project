@@ -1,9 +1,9 @@
 import { enhanceSetup } from '../../ui/setup-polish.js';
 import { drawLayoutPreview } from '../../ui/mode-previews.js';
-import { renderHeroLoadout } from '../../characters/hero-loadout.js';
+import { renderHeroLoadout } from '../../ui/heroes/hero-loadout.js';
 import { createLayout } from '../../ui/frontlines-layout.js';
-import { heroes } from '../../characters/hero-catalog.js';
-import { battleMaps as planets } from '../../world/battle-map-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
+import { battleMaps as planets } from '../../world/catalog/battle-map-catalog.js';
 import { bossDifficulties, getBossDifficulty } from './boss-battle-difficulty.js';
 import { randomFighterChoices } from './boss-battle-rules.js';
 import {

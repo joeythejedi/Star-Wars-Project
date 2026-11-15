@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroControlHints } from '../src/characters/hero-control-hints.js';
-import { canSaberGuard } from '../src/characters/hero-guard.js';
+import { heroControlHints } from '../src/characters/runtime/hero-control-hints.js';
+import { canSaberGuard } from '../src/characters/runtime/hero-guard.js';
 import { kaijuAttackReadout } from '../src/modes/kaiju/kaiju-threats.js';
 test('guard, double jump, float and weapon-swap hints follow actual hero rules', () => {
   assert.doesNotMatch(heroControlHints('rex', { kaiju: true }), /guard|double/);

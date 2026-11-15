@@ -3,12 +3,12 @@ import {
   dressEraEnemy,
   eraEnemyAttack,
   stepEraEnemy,
-} from '../characters/era-enemies.js';
+} from './enemies/era-enemies.js';
 import { treatmentCompatible, treatmentVisible } from './support-care.js';
 import { storyBosses, stepBoss, bossAttack, bossTactics } from './frontlines-bosses.js';
-import { cloneVariants, stepClone, cloneAttack } from '../characters/frontlines-clones.js';
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
-import { rod, ellipsoid, consolidateRig } from '../characters/frontlines-models.js';
+import { cloneVariants, stepClone, cloneAttack } from '../characters/models/frontlines-clones.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
+import { rod, ellipsoid, consolidateRig } from '../characters/models/frontlines-models.js';
 export { enemyVariants } from './enemy-catalog.js';
 import { enemyVariants } from './enemy-catalog.js';
 export function decorateVariant(enemy, id) {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { archiveRoute } from '../src/story/archive-routes.js';
-import { cloneWarsCharacters, cloneWarsLayouts } from '../src/characters/clone-wars-roster.js';
+import { cloneWarsCharacters, cloneWarsLayouts } from '../src/characters/definitions/clone-wars-roster.js';
 import { mainStoryChapters } from '../src/story/story-content.js';
 test('archive revisits change approaches and defend forward sites without mutating saved map identities or base layouts', () => {
   for (const c of cloneWarsCharacters) {

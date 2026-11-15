@@ -1,6 +1,6 @@
-import { canSaberGuard } from '../../characters/hero-guard.js';
+import { canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import { shockwaveRadius, shockwaveHalfWidth } from './kaiju-shockwaves.js';
-import { THREE, mesh } from '../../world/frontlines-primitives.js';
+import { THREE, mesh } from '../../world/geometry/frontlines-primitives.js';
 const lineMaterial = (color) =>
   new THREE.MeshBasicMaterial({
     color,

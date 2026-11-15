@@ -1,11 +1,11 @@
 import { baseEnemyHealth } from './base-enemy-rules.js';
-import { dressEraBoss } from '../characters/era-boss-models.js';
+import { dressEraBoss } from '../characters/models/era-boss-models.js';
 import { storyBosses, prepareBoss } from './frontlines-bosses.js';
-import { buildGrievous } from '../characters/frontlines-grievous.js';
-import { cloneVariants, buildCloneEnemy } from '../characters/frontlines-clones.js';
+import { buildGrievous } from '../characters/models/frontlines-grievous.js';
+import { cloneVariants, buildCloneEnemy } from '../characters/models/frontlines-clones.js';
 import { enemyVariants, decorateVariant } from './frontlines-variants.js';
-import { buildHero } from '../characters/frontlines-models.js';
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
+import { buildHero } from '../characters/models/frontlines-models.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
 import {
   ellipsoid,
   rod,
@@ -13,7 +13,7 @@ import {
   wornMaterial,
   consolidateRig,
   addContactShadow,
-} from '../characters/frontlines-models.js';
+} from '../characters/models/frontlines-models.js';
 
 function shieldMaterial() {
   return new THREE.ShaderMaterial({

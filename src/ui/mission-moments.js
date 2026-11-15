@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 // Short, skippable camera inserts freeze combat and never settle campaign results.
 export function createMissionMoments(camera, api) {

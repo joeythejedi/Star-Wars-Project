@@ -1,6 +1,6 @@
-import { THREE, material, box } from '../world/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/geonosis-actors.js';
-import { updateCharacterSkin } from '../characters/character-skin.js';
+import { THREE, material, box } from '../world/geometry/frontlines-primitives.js';
+import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
+import { updateCharacterSkin } from '../characters/models/character-skin.js';
 import { identifyFriendly } from '../ui/friendly-identification.js';
 // Patient state derives from checkpointed relay flags. Actors never enter save data.
 export function createFieldHospital(scene, relays, obstacles, chapter, release) {

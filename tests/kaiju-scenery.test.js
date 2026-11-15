@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE, box, material } from '../src/world/frontlines-primitives.js';
+import { THREE, box, material } from '../src/world/geometry/frontlines-primitives.js';
 import { collectKaijuScenery } from '../src/modes/kaiju/kaiju-scenery.js';
 import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from '../src/modes/kaiju/kaiju-obstacles.js';
 import { kaijus } from '../src/modes/kaiju/kaiju-content.js';

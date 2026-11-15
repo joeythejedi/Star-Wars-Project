@@ -1,5 +1,5 @@
 import { bossDifficulties } from './boss-battle-difficulty.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 
 export const isSaberHero = (id) =>
   !!heroes[id] &&

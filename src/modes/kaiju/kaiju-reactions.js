@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Existing pit/fall finales stay authored; other creatures settle according to their anatomy.
 const legacy = new Set([
   'gorog',

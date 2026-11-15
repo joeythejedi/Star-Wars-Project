@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { environmentLighting, applyEnvironmentLighting } from '../src/world/environment-lighting.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { environmentLighting, applyEnvironmentLighting } from '../src/world/environment/environment-lighting.js';
 test('environment fills preserve scene identity and add no shadow passes or moving geometry', () => {
   for (const biome of ['volcanic', 'ocean', 'ice', 'alien']) {
     const scene = new THREE.Scene(),

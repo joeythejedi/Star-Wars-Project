@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 export function meleeContactPoint(player, target, radius = 0.55) {
   const dx = target.x - player.x,
     dz = target.z - player.z,

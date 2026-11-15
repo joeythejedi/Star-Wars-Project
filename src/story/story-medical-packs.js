@@ -1,4 +1,4 @@
-import { THREE, box, material, mesh } from '../world/frontlines-primitives.js';
+import { THREE, box, material, mesh } from '../world/geometry/frontlines-primitives.js';
 export function medicalPackLocations(api) {
   const [sx, sz] = api.spawn();
   const queue = [{ x: sx, z: sz }],

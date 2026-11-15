@@ -1,16 +1,16 @@
 import test from 'node:test';
 import { spaceSegmentBox } from '../src/modes/starfighter/space-combat.js';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { expansionLocations, expansionLayout } from '../src/world/expansion-locations.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { expansionLocations, expansionLayout } from '../src/world/catalog/expansion-locations.js';
 import {
   expansionWildlife,
   wildlifeProfilesFor,
   wildlifeAdditions,
-} from '../src/world/wildlife-content.js';
-import { buildExpansionFauna, expansionFaunaSpecies } from '../src/world/expansion-fauna.js';
+} from '../src/world/life/wildlife-content.js';
+import { buildExpansionFauna, expansionFaunaSpecies } from '../src/world/life/expansion-fauna.js';
 import { expansionEnemies } from '../src/combat/expansion-enemies.js';
-import { expansionCharacters } from '../src/characters/expansion-characters.js';
+import { expansionCharacters } from '../src/characters/definitions/expansion-characters.js';
 import {
   addedSpaceCraft,
   addedSpaceOperations,
@@ -19,11 +19,11 @@ import {
 } from '../src/modes/starfighter/space-content-expansion.js';
 import { discoveries } from '../src/story/discovery-content.js';
 import { bladeFinishers } from '../src/combat/blade-finisher-content.js';
-import { heroAbilitySpecs } from '../src/characters/hero-powers.js';
+import { heroAbilitySpecs } from '../src/characters/definitions/hero-powers.js';
 import { mainStoryChapters } from '../src/story/story-content.js';
 globalThis.location = { search: '' };
-const { createAmbientLife } = await import('../src/world/frontlines-life.js');
-import { createEraAbilities } from '../src/characters/old-republic-abilities.js';
+const { createAmbientLife } = await import('../src/world/life/frontlines-life.js');
+import { createEraAbilities } from '../src/characters/abilities/old-republic-abilities.js';
 import { buildExpandedCapital } from '../src/modes/starfighter/space-expanded-art.js';
 import { enemyVoice, residentVoice } from '../src/audio/voice-scene.js';
 
@@ -190,7 +190,7 @@ test('capital silhouettes have finite bounded geometry, matching turret mounts a
 
 test('all twenty-eight enemy attacks wait for their warning, respect cover and deliver their actual burst/spread without extra late shots', async () => {
   const { eraEnemyAttack, stepEraEnemy, interruptEraEnemy } = await import(
-    '../src/characters/era-enemies.js'
+    '../src/combat/enemies/era-enemies.js'
   );
   for (const [id, c] of Object.entries(expansionEnemies)) {
     const melee = ['duelist', 'sentinel', 'guardian'].includes(c.role),
@@ -246,8 +246,8 @@ test('all twenty-eight enemy attacks wait for their warning, respect cover and d
 });
 
 test('new habitat populations actually spawn and evacuate on their authored mission floors, including Mustafar decks', async () => {
-  const { createLayout } = await import('../src/world/level-layouts.js');
-  const { planets } = await import('../src/world/planet-catalog.js');
+  const { createLayout } = await import('../src/world/layouts/level-layouts.js');
+  const { planets } = await import('../src/world/catalog/planet-catalog.js');
   for (const [id, profiles] of Object.entries(expansionWildlife)) {
     const layout = createLayout(id),
       planet = planets.find((p) => p.id === id);

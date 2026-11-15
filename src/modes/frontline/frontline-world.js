@@ -1,8 +1,8 @@
-import { buildLandmarkWorld } from '../../world/landmark-world.js';
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { buildLandmarkWorld } from '../../world/locations/landmark-world.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { frontlineByWorld } from './frontline-content.js';
-import { registerScenery } from '../../world/frontlines-collision.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { registerScenery } from '../../world/geometry/frontlines-collision.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 import { identifyFriendly } from '../../ui/friendly-identification.js';
 export function buildFrontlineWorld(scene, planet, obstacles, layout) {
   const operation = frontlineByWorld(planet.id);

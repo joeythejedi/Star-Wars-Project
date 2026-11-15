@@ -1,4 +1,4 @@
-import { THREE, material, box, mesh } from '../world/frontlines-primitives.js';
+import { THREE, material, box, mesh } from '../world/geometry/frontlines-primitives.js';
 import { wreckingPoint, wreckingImpact } from './wrecking-charge.js';
 export function createWreckingChargeVisuals(scene) {
   const root = new THREE.Group();

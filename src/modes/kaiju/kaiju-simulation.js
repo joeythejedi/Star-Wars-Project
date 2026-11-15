@@ -1,10 +1,13 @@
-import { hasContinuousPrimary, secondJumpPresentation } from '../../characters/hero-runtime.js';
+import {
+  hasContinuousPrimary,
+  secondJumpPresentation,
+} from '../../characters/runtime/hero-runtime.js';
 import { kaijuHazardContains } from './kaiju-hazard-contact.js';
-import { jetpackFlight } from '../../characters/jetpack-flight.js';
+import { jetpackFlight } from '../../characters/runtime/jetpack-flight.js';
 import { beginKaijuFinale, stepKaijuFinale } from './kaiju-finales.js';
 import { saberRhythm } from '../../combat/saber-rhythms.js';
 import { resolveKaijuScenery, kaijuSceneryBlocksSegment } from './kaiju-obstacles.js';
-import { canSaberGuard } from '../../characters/hero-guard.js';
+import { canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import {
   castKaijuHero,
   updateKaijuHero,
@@ -30,9 +33,9 @@ import {
   frontierReady,
   frontierAttack,
 } from './kaiju-frontier.js';
-import { passiveHealing } from '../../characters/hero-recovery.js';
+import { passiveHealing } from '../../characters/runtime/hero-recovery.js';
 import { stepBrood } from './kaiju-minions.js';
-import { jumpLimit, jumpSpeed, fallingSpeed } from '../../characters/hero-traversal.js';
+import { jumpLimit, jumpSpeed, fallingSpeed } from '../../characters/runtime/hero-traversal.js';
 import { kaijuAbility, isKaijuRangedHero as isBlasterHero } from './kaiju-abilities.js';
 import {
   expansionAnatomy,
@@ -41,7 +44,7 @@ import {
   expansionInteractionReady,
 } from './kaiju-expansion.js';
 import { kaijuById, kaijuDifficulties } from './kaiju-content.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { isSaberHero } from '../boss-battle/boss-battle-rules.js';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));

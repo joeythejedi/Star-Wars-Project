@@ -1,6 +1,6 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { capitalWallBoxes, capitalAssault } from './capital-assault-rules.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 export function buildAssaultCapital(side) {
   const root = new THREE.Group(),
     hull = new THREE.MeshStandardMaterial({

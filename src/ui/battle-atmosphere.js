@@ -1,4 +1,4 @@
-import { THREE, box, material } from '../world/frontlines-primitives.js';
+import { THREE, box, material } from '../world/geometry/frontlines-primitives.js';
 
 // Distant battle traffic never participates in gameplay collision or damage.
 export function createBattleAtmosphere(scene, planet) {

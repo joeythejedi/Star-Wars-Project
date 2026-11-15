@@ -1,4 +1,4 @@
-import { THREE, material, mesh } from '../world/frontlines-primitives.js';
+import { THREE, material, mesh } from '../world/geometry/frontlines-primitives.js';
 export function createCodyRocket(scene, origin, target, duration = 1.2, freezeOnInteract = true) {
   const root = new THREE.Group();
   root.name = '212th-guided-rocket';

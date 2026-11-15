@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { createBossArenaSimulation } from './boss-arena-rules.js';
 import { createBossArenaVisual } from './boss-arena-art.js';
 export function createBossArena(scene, planet, terrain, intensity, api) {

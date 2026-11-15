@@ -1,7 +1,7 @@
 import { kaijuAttackActions } from '../src/modes/kaiju/kaiju-choreography.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { kaijus, kaijuDifficulties } from '../src/modes/kaiju/kaiju-content.js';
 import { buildKaiju, animateKaiju } from '../src/modes/kaiju/kaiju-models.js';
 import { createKaiju, beginKaiju, stepKaiju, setKaijuPaused } from '../src/modes/kaiju/kaiju-simulation.js';

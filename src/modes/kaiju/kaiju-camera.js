@@ -1,4 +1,4 @@
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 
 export function defaultKaijuView(beast) {
   // The pit needs a view of the rim and tendrils below the player; mobile beasts use shoulder height.

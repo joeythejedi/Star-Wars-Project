@@ -1,9 +1,9 @@
 import { holdPrompt } from '../ui/interaction-prompt.js';
 import { createFoundrySupport } from './foundry-support.js';
 import { createFoundryLava, dressFoundry, factoryMaterial } from '../ui/foundry-presentation.js';
-import { THREE, box, material, mesh } from '../world/frontlines-primitives.js';
+import { THREE, box, material, mesh } from '../world/geometry/frontlines-primitives.js';
 import { buildRepublicGunship } from './fleet-models.js';
-import { rod } from '../characters/frontlines-models.js';
+import { rod } from '../characters/models/frontlines-models.js';
 
 const stages = {
   intro: ['FURNACE NINE', 'Anakin and Rex · Geonosis · an original Clone Wars operation'],

@@ -1,5 +1,5 @@
-import { heroes } from '../characters/hero-catalog.js';
-import { canSaberGuard } from '../characters/hero-guard.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
+import { canSaberGuard } from '../characters/runtime/hero-guard.js';
 import {
   readQol,
   writeQol,

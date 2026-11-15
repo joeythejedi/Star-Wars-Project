@@ -2,9 +2,9 @@ import { addSpaceBackdrop } from './space-backdrop.js';
 import { buildSpaceSite, createSpacePowerArt } from './space-mission-art.js';
 import { buildExpandedFighter, buildExpandedCapital } from './space-expanded-art.js';
 import { spaceCraft, spaceOperation, capitalNames } from './space-content.js';
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { spaceRocksFor, spaceTargets, flightForward, spaceStage } from './space-combat.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 const v = (p) => new THREE.Vector3(p.x, p.y, p.z);
 export function buildSpaceFighter(side = 'light', craft = 'interceptor') {
   if (!['interceptor', 'strike'].includes(craft)) return buildExpandedFighter(side, craft);

@@ -1,4 +1,4 @@
-import { THREE, material, box, mesh } from '../world/frontlines-primitives.js';
+import { THREE, material, box, mesh } from '../world/geometry/frontlines-primitives.js';
 
 const rules = [
   [/sniper|marksman/, 'marksman', '#ffbf6d'],

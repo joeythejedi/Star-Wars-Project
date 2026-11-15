@@ -1,4 +1,4 @@
-import { signatureFor } from '../characters/hero-abilities.js';
+import { signatureFor } from '../legacy/characters/hero-abilities.js';
 export function drawBattleOverlay(c, s, m, hero, clock, effects) {
   if (s.kind === 'minigame' || s.kind === 'special') return;
   c.save();

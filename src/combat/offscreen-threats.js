@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 export function threatBearing(position, listener, forward) {
   const x = position.x - listener.x,

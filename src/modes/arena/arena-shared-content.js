@@ -1,8 +1,8 @@
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { enemyVariants } from '../../combat/enemy-catalog.js';
 import { kaijus } from '../kaiju/kaiju-content.js';
 import { isSaberHero } from '../boss-battle/boss-battle-rules.js';
-import { canSaberGuard } from '../../characters/hero-guard.js';
+import { canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import { arenaWave } from './survival-arena-rules.js';
 import { modifyArenaWave, soloArenaIntroduction } from './arena-modifiers.js';
 export const arenaRosters = {

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fivesRecords, evidenceAnswer } from '../src/story/investigation-records.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { createTacticalScan } from '../src/combat/tactical-scan.js';
-import { createReinforcementAbilities } from '../src/characters/clone-wars-reinforcement-abilities.js';
+import { createReinforcementAbilities } from '../src/characters/abilities/clone-wars-reinforcement-abilities.js';
 test('each independent evidence pair supports exactly one conclusion and has no failure penalty', () => {
   assert.equal(fivesRecords.length, 3);
   for (let i = 0; i < 3; i++) {

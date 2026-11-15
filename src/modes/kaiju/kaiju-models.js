@@ -24,8 +24,8 @@ import {
   animateExpandedCreature,
 } from './kaiju-expansion-models.js';
 import { kaijuSurface } from './kaiju-surface.js';
-import { THREE, material, mesh } from '../../world/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 const sphere = new THREE.SphereGeometry(1, 16, 12);
 const clawGeometry = new THREE.ConeGeometry(1, 1, 8);
 function ellipsoid(parent, mat, at, scale) {

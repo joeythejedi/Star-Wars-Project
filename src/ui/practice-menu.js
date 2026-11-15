@@ -1,5 +1,5 @@
-import { heroes } from '../characters/hero-catalog.js';
-import { renderHeroLoadout } from '../characters/hero-loadout.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
+import { renderHeroLoadout } from './heroes/hero-loadout.js';
 import { installGamepad } from '../input/gamepad-controls.js';
 const $ = (id) => document.getElementById(id);
 for (const [id, hero] of Object.entries(heroes)) $('hero').add(new Option(hero.name, id));

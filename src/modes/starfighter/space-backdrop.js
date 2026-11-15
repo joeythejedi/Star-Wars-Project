@@ -1,5 +1,5 @@
 import { addedPlanetSurface, addedPlanetPhase } from './space-content-expansion.js';
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Shared original planet texture and seeded starfield for offline and network flight.
 export function addSpaceBackdrop(scene, operation) {
   const stars = new THREE.BufferGeometry(),

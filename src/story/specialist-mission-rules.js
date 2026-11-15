@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 export function specialistMission(hero, chapter, mode) {
   if (hero === 'crosshair' && chapter === 'story-crosshair-1' && mode === 'recovery')
     return 'scoped-rescue';

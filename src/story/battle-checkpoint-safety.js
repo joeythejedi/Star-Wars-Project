@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 export function findCheckpointLanding(preferred, fallback, api) {
   const candidates = [preferred.clone()];

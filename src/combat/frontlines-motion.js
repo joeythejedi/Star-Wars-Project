@@ -1,5 +1,5 @@
-import { hasFloatJump } from '../characters/hero-traversal.js';
-import { THREE } from '../world/frontlines-primitives.js';
+import { hasFloatJump } from '../characters/runtime/hero-traversal.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 export function animateLocomotion(
   actor,
   dt,

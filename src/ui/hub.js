@@ -23,7 +23,7 @@ import {
 } from '../story/player-saves.js';
 import { keepGameHostAwake } from '../game/game-host.js';
 import { getBattleDifficulty } from '../combat/frontlines-difficulty.js';
-import { createHubWorld } from '../world/hub-world.js';
+import { createHubWorld } from '../world/locations/hub-world.js';
 import { crewBriefing, crewTopics } from './crew-briefings.js';
 import {
   loadFleet,

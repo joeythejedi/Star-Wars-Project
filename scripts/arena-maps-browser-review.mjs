@@ -230,7 +230,7 @@ try {
     );
     assert(await page.evaluate(`!document.getElementById('expedition')`));
     if (catalog) {
-      const { battleMaps } = await import('../src/world/battle-map-catalog.js');
+      const { battleMaps } = await import('../src/world/catalog/battle-map-catalog.js');
       assert.equal(
         await page.evaluate(`document.querySelectorAll('#boss-planet option').length`),
         battleMaps.length + 1
@@ -410,7 +410,7 @@ try {
       'First Kaiju wave is a solo introduction'
     );
     const hit = await page.evaluate(
-      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),e=r.enemies.find(e=>e.arenaGiant&&!e.dead);let selected,volume=0;e.root.updateWorldMatrix(true,true);e.arenaGiant.rig.body.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),size=b.getSize(new THREE.Vector3()),v=size.x*size.y*size.z;if(v>volume){volume=v;selected=b.getCenter(new THREE.Vector3())}});const before=e.hp;r.fireBolt(selected.clone().add(new THREE.Vector3(18,0,0)),selected,true,26);for(let n=0;n<24;n++)r.tick();return e.hp<before})()`
+      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/geometry/frontlines-primitives.js'),e=r.enemies.find(e=>e.arenaGiant&&!e.dead);let selected,volume=0;e.root.updateWorldMatrix(true,true);e.arenaGiant.rig.body.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),size=b.getSize(new THREE.Vector3()),v=size.x*size.y*size.z;if(v>volume){volume=v;selected=b.getCenter(new THREE.Vector3())}});const before=e.hp;r.fireBolt(selected.clone().add(new THREE.Vector3(18,0,0)),selected,true,26);for(let n=0;n<24;n++)r.tick();return e.hp<before})()`
     );
     assert(hit, 'An actual projectile damages the visible giant body');
     await page.evaluate(
@@ -457,7 +457,7 @@ try {
     });
     for (const angle of [-75, 0, 75]) {
       const result = await page.evaluate(
-        `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js');const hp=r.hp,a=${angle}*Math.PI/180,p=r.actor.root.position;const origin=p.clone().add(new THREE.Vector3(Math.sin(a)*4,1.3,-Math.cos(a)*4));r.fireBolt(origin,p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick();return {before:hp,after:r.hp}})()`
+        `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/geometry/frontlines-primitives.js');const hp=r.hp,a=${angle}*Math.PI/180,p=r.actor.root.position;const origin=p.clone().add(new THREE.Vector3(Math.sin(a)*4,1.3,-Math.cos(a)*4));r.fireBolt(origin,p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick();return {before:hp,after:r.hp}})()`
       );
       assert.equal(result.after, result.before, 'Aayla guards B1 shot at ' + angle + ' degrees');
     }
@@ -488,7 +488,7 @@ try {
     await page.key('keyUp', 'KeyE', 'e', 69);
     assert(await page.evaluate('terminalReview.ward>0'));
     const guarded = await page.evaluate(
-      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/frontlines-primitives.js'),hp=r.hp;for(const sign of [-1,1]){const p=r.actor.root.position;r.fireBolt(p.clone().add(new THREE.Vector3(0,1.3,sign*4)),p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick()}return r.hp===hp})()`
+      `(async()=>{const r=terminalReview,{THREE}=await import('./src/world/geometry/frontlines-primitives.js'),hp=r.hp;for(const sign of [-1,1]){const p=r.actor.root.position;r.fireBolt(p.clone().add(new THREE.Vector3(0,1.3,sign*4)),p.clone().add(new THREE.Vector3(0,1.3,0)),false,10);for(let i=0;i<9;i++)r.tick()}return r.hp===hp})()`
     );
     assert(guarded, 'Soresu protects front and rear without block input');
     await page.screenshot('arena-obiwan-soresu');

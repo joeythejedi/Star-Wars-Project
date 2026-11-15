@@ -1,8 +1,9 @@
+import { passiveHealing } from '../../characters/runtime/hero-recovery.js';
 import {
   hasContinuousPrimary,
   primaryChannelActive,
   secondJumpPresentation,
-} from '../../characters/hero-runtime.js';
+} from '../../characters/runtime/hero-runtime.js';
 import {
   createBladeDuel,
   bladeDuelEligible,
@@ -14,12 +15,12 @@ import {
 import { baseEnemyHealth } from '../../combat/base-enemy-rules.js';
 import { chooseArenaArrival } from '../arena/arena-arrivals.js';
 import { createBossArenaSimulation } from '../boss-battle/boss-arena-rules.js';
-import { planets } from '../../world/planet-catalog.js';
+import { planets } from '../../world/catalog/planet-catalog.js';
 import { stepSharedEnemy } from './online-enemy-controller.js';
 import { findDuelSpawn } from '../../combat/duel-spawn.js';
-import { createLayout } from '../../world/level-layouts.js';
+import { createLayout } from '../../world/layouts/level-layouts.js';
 import { createBossMatch } from '../boss-battle/boss-battle-rules.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { stepOnlineCreature } from './online-creatures.js';
 import { createArenaAttackSchedule } from '../arena/survival-arena-attacks.js';
 import {
@@ -32,10 +33,10 @@ import { arenaBonuses, arenaOffers } from '../arena/survival-arena-rules.js';
 import { enemyVariants } from '../../combat/enemy-catalog.js';
 import { kaijus } from '../kaiju/kaiju-content.js';
 import { arenaKaijuHealth } from '../arena/arena-kaiju-rules.js';
-import { jetpackFlight } from '../../characters/jetpack-flight.js';
+import { jetpackFlight } from '../../characters/runtime/jetpack-flight.js';
 import { createOnlineFlight, stepOnlineFlight } from './online-flight-simulation.js';
 import { castOnlineSignature, stepOnlineSignature } from './online-abilities.js';
-import { withinSaberGuard } from '../../characters/hero-guard.js';
+import { withinSaberGuard } from '../../characters/runtime/hero-guard.js';
 import {
   onlineProfile,
   onlinePowers,
@@ -654,8 +655,7 @@ function updatePlayer(s, p, dt) {
   p.guard = profile.canGuard && !p.blasterMode && input.guard && !input.revive && p.stun <= 0;
   p.guardAge = p.guard ? (wasGuarding ? (p.guardAge || 0) + dt : 0) : 99;
   p.energy = Math.min(100, p.energy + dt * (p.guard ? 1 : 5 + build.recharge));
-  if (['bossk', 'plagueis'].includes(p.hero) && s.time - p.lastHurt >= 10)
-    p.hp = Math.min(p.maxHp, p.hp + 0.75 * dt);
+  p.hp = passiveHealing(p.hero, p.hp, p.maxHp, s.time - p.lastHurt, dt);
   if (p.reload > 0) {
     p.reload -= dt;
     if (p.reload <= 0) {

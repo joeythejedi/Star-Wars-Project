@@ -1,14 +1,17 @@
 import { storyFieldChapters } from './story-field-content.js';
 import { storyTrailChapters } from './story-trails.js';
-import { cloneWarsHeroes, cloneWarsCharacters } from '../characters/clone-wars-roster.js';
-import { tarffulHero } from '../characters/tarfful-content.js';
-import { vaderHero } from '../characters/vader-content.js';
-import { huntersWitchesHeroes } from '../characters/hunters-witches-content.js';
-import { yodaHero } from '../characters/temple-content.js';
-import { frontierCampaignHeroes } from '../characters/frontier-content.js';
+import {
+  cloneWarsHeroes,
+  cloneWarsCharacters,
+} from '../characters/definitions/clone-wars-roster.js';
+import { tarffulHero } from '../characters/definitions/tarfful-content.js';
+import { vaderHero } from '../characters/definitions/vader-content.js';
+import { huntersWitchesHeroes } from '../characters/definitions/hunters-witches-content.js';
+import { yodaHero } from '../characters/definitions/temple-content.js';
+import { frontierCampaignHeroes } from '../characters/definitions/frontier-content.js';
 import { sidiousHero, mainStoryChapters } from './story-content.js';
-import { grievousHero, grievousChapters } from '../characters/grievous-content.js';
-import { ploHero, ploChapters, mustafarChapter } from '../characters/plo-content.js';
+import { grievousHero, grievousChapters } from '../characters/definitions/grievous-content.js';
+import { ploHero, ploChapters, mustafarChapter } from '../characters/definitions/plo-content.js';
 import { showcaseRoutes } from '../legacy/showcase.js';
 import { specialChapters } from '../legacy/special-content.js';
 import { cleanStrategy, settleDeployment, deploymentDeadline } from './strategy.js';

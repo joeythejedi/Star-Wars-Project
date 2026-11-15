@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { storyTrails, storyTrailChapters, storyTrailContract } from '../src/story/story-trails.js';
 import { chapters, cleanProgress, canEnter, recordVictory, getMission } from '../src/story/campaign.js';
 import { createStoryTrailMission } from '../src/story/story-trail-mission.js';

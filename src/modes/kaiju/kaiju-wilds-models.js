@@ -1,5 +1,5 @@
 import { registerArm } from './kaiju-choreography.js';
-import { THREE, box, mesh, material } from '../../world/frontlines-primitives.js';
+import { THREE, box, mesh, material } from '../../world/geometry/frontlines-primitives.js';
 export const wildsCreatureIds = new Set(['krykna', 'mudhorn', 'gorax', 'klorslug', 'mynock']);
 export function buildWildsCreature(beast, r) {
   const {

@@ -1,4 +1,4 @@
-import { THREE, material } from '../../world/frontlines-primitives.js';
+import { THREE, material } from '../../world/geometry/frontlines-primitives.js';
 const constructors = [
   'BoxGeometry',
   'SphereGeometry',

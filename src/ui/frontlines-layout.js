@@ -1,7 +1,7 @@
 import { createSurvivalArenaLayout } from '../modes/arena/survival-arena-layouts.js';
-import { currentPlanet } from '../world/frontlines-content.js';
-import { createLayout } from '../world/level-layouts.js';
-export { createLayout } from '../world/level-layouts.js';
+import { currentPlanet } from '../world/catalog/frontlines-content.js';
+import { createLayout } from '../world/layouts/level-layouts.js';
+export { createLayout } from '../world/layouts/level-layouts.js';
 const params = new URLSearchParams(location.search);
 const free = params.has('practiceChapter') || !params.has('chapter');
 const seed = Number(params.get('seed'));

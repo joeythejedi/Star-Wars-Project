@@ -1,4 +1,4 @@
-import { THREE, box, material } from '../world/frontlines-primitives.js';
+import { THREE, box, material } from '../world/geometry/frontlines-primitives.js';
 
 export function dressHangar(scene) {
   const root = new THREE.Group();

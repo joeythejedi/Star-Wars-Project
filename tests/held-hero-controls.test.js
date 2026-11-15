@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jetpackFlight } from '../src/characters/jetpack-flight.js';
+import { jetpackFlight } from '../src/characters/runtime/jetpack-flight.js';
 import { createLightningStream } from '../src/combat/lightning-stream.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import {
   createOnlineMatch,
   onlineInput,

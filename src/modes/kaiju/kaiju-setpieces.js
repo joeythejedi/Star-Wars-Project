@@ -1,7 +1,7 @@
 import { createWildsSetpieces } from './kaiju-wilds-world.js';
 import { createFrontierSetpieces } from './kaiju-frontier-world.js';
 import { createExpansionSetpieces } from './kaiju-expansion-setpieces.js';
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { currentPhase, weakPoint } from './kaiju-simulation.js';
 // Persistent phase scenery: restraints, electrical grid, gate and coolant effects.
 export function createKaijuSetpieces(scene, state) {

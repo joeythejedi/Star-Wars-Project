@@ -1,5 +1,5 @@
-import { heroes } from '../../characters/hero-catalog.js';
-import { heroAbilitySpecs } from '../../characters/hero-powers.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
+import { heroAbilitySpecs } from '../../characters/definitions/hero-powers.js';
 // The host owns every target, clock and hit. Renderers consume only snapshots/events.
 export const onlineSignature = (id) => heroAbilitySpecs[id];
 export function castOnlineSignature(s, p, api) {

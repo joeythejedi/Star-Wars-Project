@@ -1,5 +1,5 @@
 import { addSpaceBackdrop } from '../starfighter/space-backdrop.js';
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { buildSpaceFighter } from '../starfighter/space-world.js';
 import { buildAssaultCapital, animateAssaultCapital } from '../starfighter/capital-assault-art.js';
 import {

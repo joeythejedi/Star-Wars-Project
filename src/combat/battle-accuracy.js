@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 // Render materials keep their original culling; physical body hits also work from inside a beast.
 function enableWholeBodyHits(root) {

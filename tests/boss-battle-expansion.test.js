@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { resolveBossBattle, isSaberHero, isBlasterHero } from '../src/modes/boss-battle/boss-battle-rules.js';
 import { getBossDifficulty, bossDifficulties } from '../src/modes/boss-battle/boss-battle-difficulty.js';
 import { prepareDuel, stepDuel } from '../src/modes/boss-battle/boss-battle-ai.js';

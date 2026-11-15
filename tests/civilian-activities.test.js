@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { civilianActivity, createCivilianActivity } from '../src/world/civilian-activities.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { civilianActivity, createCivilianActivity } from '../src/world/life/civilian-activities.js';
 test('civilian work reflects the local setting and stops gestures during threats or evacuation', () => {
   assert.equal(civilianActivity('kamino', 'kaminoan'), 'research');
   assert.equal(civilianActivity('ryloth', 'twilek'), 'market');

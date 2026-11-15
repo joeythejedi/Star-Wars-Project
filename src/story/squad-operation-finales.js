@@ -1,7 +1,7 @@
 import { holdPrompt } from '../ui/interaction-prompt.js';
 import { createOperationSetpiece } from './squad-operation-setpieces.js';
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/geonosis-actors.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
+import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
 
 // Each finale owns its props and state; the operation director owns stage transitions.
 export function createOperationFinale(scene, definition, layout, api) {

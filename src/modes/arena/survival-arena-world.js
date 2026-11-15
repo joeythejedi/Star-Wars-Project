@@ -1,9 +1,12 @@
-import { buildExpansionWorld, animateExpansionWorld } from '../../world/expansion-world.js';
+import {
+  buildExpansionWorld,
+  animateExpansionWorld,
+} from '../../world/locations/expansion-world.js';
 import { buildHazardArenaWorld } from './hazard-arena-world.js';
 import { dressArena } from './arena-dressing.js';
 import { arenaProfile } from './arena-content.js';
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) {
   if (buildExpansionWorld(scene, planet, { arena: true })) return true;
   if (buildHazardArenaWorld(scene, planet)) return true;

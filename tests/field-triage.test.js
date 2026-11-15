@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { triageTarget, applyAllyTriage } from '../src/combat/field-triage.js';
-import { createReinforcementAbilities } from '../src/characters/clone-wars-reinforcement-abilities.js';
+import { createReinforcementAbilities } from '../src/characters/abilities/clone-wars-reinforcement-abilities.js';
 import { heroAbilitySpecs } from '../src/modes/kaiju/kaiju-abilities.js';
 import { castKaijuHero } from '../src/modes/kaiju/kaiju-hero-abilities.js';
 const unit=(hp=20,x=2)=>{const root=new THREE.Group();root.position.x=x;return {root,hp,maxHp:100,kind:'clone-trooper',down:false,dead:false};};

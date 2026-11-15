@@ -1,6 +1,6 @@
-import { THREE } from '../world/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/geonosis-actors.js';
-import { updateCharacterSkin } from '../characters/character-skin.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
+import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
+import { updateCharacterSkin } from '../characters/models/character-skin.js';
 import { identifyFriendly } from '../ui/friendly-identification.js';
 import { holdPrompt } from '../ui/interaction-prompt.js';
 import { storyTrailFor } from './story-trails.js';

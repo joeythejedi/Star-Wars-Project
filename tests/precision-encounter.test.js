@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 globalThis.location = { search: '' };
-const { THREE } = await import('../src/world/frontlines-primitives.js');
+const { THREE } = await import('../src/world/geometry/frontlines-primitives.js');
 const { createPrecisionEncounter } = await import('../src/combat/precision-encounter.js');
-const { createFrontierBattlefield } = await import('../src/characters/frontier-battlefield.js');
+const { createFrontierBattlefield } = await import('../src/combat/enemies/frontier-battlefield.js');
 const { createLayout } = await import('../src/ui/frontlines-layout.js');
 const { specialistMission } = await import('../src/story/specialist-mission-rules.js');
 test('Crosshair rescue has real perches, physical cage doors, pause-safe evacuation and compatible restored completion', () => {

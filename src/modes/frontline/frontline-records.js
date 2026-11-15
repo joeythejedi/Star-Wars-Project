@@ -1,6 +1,6 @@
-import { sideFor } from '../../characters/hero-factions.js';
+import { sideFor } from '../../characters/definitions/hero-factions.js';
 import { assertPlayerSession } from '../../story/player-saves.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { frontlineById, frontlineOperations, frontlineRules } from './frontline-content.js';
 export const frontlineKey = 'outer-rim-frontlines-v1';
 const finite = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;

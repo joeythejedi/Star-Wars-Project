@@ -1,4 +1,4 @@
-import { THREE, mesh, material } from '../../world/frontlines-primitives.js';
+import { THREE, mesh, material } from '../../world/geometry/frontlines-primitives.js';
 export function createBossArenaVisual(scene, profile, zone) {
   const root = new THREE.Group();
   scene.add(root);

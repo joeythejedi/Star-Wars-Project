@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {THREE} from '../src/world/frontlines-primitives.js';
+import {THREE} from '../src/world/geometry/frontlines-primitives.js';
 import {createEngineeringProbe} from '../src/combat/engineering-probe.js';
 import {createEngineeringYard} from '../src/story/engineering-yard.js';
-import {createEngineeringProbeVisuals} from '../src/characters/engineering-probe-visuals.js';
+import {createEngineeringProbeVisuals} from '../src/characters/effects/engineering-probe-visuals.js';
 import {abilityTargetInReach,castKaijuHero,updateKaijuHero} from '../src/modes/kaiju/kaiju-hero-abilities.js';
 test('probe fires four bounded, cover-aware single-target pulses, suspends with F and never heals',()=>{
  const actor={root:new THREE.Group()},enemy={root:new THREE.Group(),hp:100,kind:'droid'};enemy.root.position.z=-4;

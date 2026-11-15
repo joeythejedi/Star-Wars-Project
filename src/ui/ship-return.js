@@ -1,4 +1,4 @@
-import { heroes } from '../characters/hero-catalog.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
 import { sideFor, switchFleetSide } from '../story/fleet-state.js';
 
 // Keep the walked ship avatar separate from menu fighter selections and story progress.

@@ -1,5 +1,5 @@
-import { THREE, box, mesh, material } from '../world/frontlines-primitives.js';
-import { ellipsoid, rod, consolidateRig } from '../characters/frontlines-models.js';
+import { THREE, box, mesh, material } from '../world/geometry/frontlines-primitives.js';
+import { ellipsoid, rod, consolidateRig } from '../characters/models/frontlines-models.js';
 
 export function buildRepublicGunship() {
   const root = new THREE.Group();

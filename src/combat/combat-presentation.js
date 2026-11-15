@@ -1,7 +1,7 @@
-import { heroes } from '../characters/hero-catalog.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
 import { abilityReadout } from './ability-readout.js';
-import { THREE } from '../world/frontlines-primitives.js';
-import { enemyNames } from '../world/frontlines-content.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
+import { enemyNames } from '../world/catalog/frontlines-content.js';
 
 // Presentation owns no combat rules. Hits and resource values come from the battle.
 export function createCombatPresentation(scene, camera, staticMeshes) {

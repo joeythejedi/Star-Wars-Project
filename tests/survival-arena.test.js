@@ -8,7 +8,7 @@ import {
   recordArena,
   arenaMaps,
 } from '../src/modes/arena/survival-arena-rules.js';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 const roster = {
   troops: ['droid', 'clone-trooper', 'heavy', 'assassin'],

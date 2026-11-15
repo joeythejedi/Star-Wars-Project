@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { createBattleObjectives } from '../src/ui/battle-objectives.js';
 import { arenaOffers } from '../src/modes/arena/survival-arena-rules.js';
 import { createVoiceDirector } from '../src/audio/voice-director.js';

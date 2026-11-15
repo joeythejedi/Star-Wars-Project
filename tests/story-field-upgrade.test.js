@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { storyFieldAssignments, storyFieldChapters } from '../src/story/story-field-content.js';
-import { landmarkWorlds } from '../src/world/landmark-content.js';
-import { buildLandmarkWorld } from '../src/world/landmark-world.js';
+import { landmarkWorlds } from '../src/world/catalog/landmark-content.js';
+import { buildLandmarkWorld } from '../src/world/locations/landmark-world.js';
 import { createStoryField, validStoryField } from '../src/story/story-field.js';
 
-import { overlapsBody } from '../src/world/frontlines-collision.js';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { overlapsBody } from '../src/world/geometry/frontlines-collision.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { isSaberHero } from '../src/modes/boss-battle/boss-battle-rules.js';
-import { buildHero } from '../src/characters/frontlines-models.js';
+import { buildHero } from '../src/characters/models/frontlines-models.js';
 globalThis.location = { search: '', href: 'http://localhost:3200/hub.html' };
 const { createLayout } = await import('../src/ui/frontlines-layout.js');
 const { loadFleet, saveFleet, launchFleetMission, settleFleetMission, storyFor } = await import(

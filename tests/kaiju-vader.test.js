@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { vaderProfile } from '../src/characters/vader-content.js';
+import { vaderProfile } from '../src/characters/definitions/vader-content.js';
 import { kaijuAbility } from '../src/modes/kaiju/kaiju-abilities.js';
 import {
   createKaiju,

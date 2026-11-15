@@ -1,10 +1,10 @@
 import { enhanceSetup } from '../../ui/setup-polish.js';
-import { sideFor } from '../../characters/hero-factions.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { sideFor } from '../../characters/definitions/hero-factions.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { battleDifficulties } from '../../combat/frontlines-difficulty.js';
 import { frontlineOperations, frontlineById } from './frontline-content.js';
 import { beginFrontline, readFrontlines, frontlineURL } from './frontline-records.js';
-import { renderHeroLoadout } from '../../characters/hero-loadout.js';
+import { renderHeroLoadout } from '../../ui/heroes/hero-loadout.js';
 const node = (tag, text, cls) => {
   const e = document.createElement(tag);
   if (text) e.textContent = text;

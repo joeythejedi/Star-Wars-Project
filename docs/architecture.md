@@ -710,7 +710,7 @@ A third private-room mode runs in `src/modes/online/online-flight-simulation.js`
 
 ## Held hero controls
 
-`src/characters/jetpack-flight.js` is the shared pure thrust/fuel/height controller for Jango. Each mode owns its collision and energy state. Holding Space is a level input, separate from jump edges/counters; online validates a `jumpHeld` boolean, expires stale input and clears it on pause. E makes the existing six-second jet boost fuel-efficient. Normal thrust consumes energy; exhaustion requires release before restarting. Kaiju keeps Space until actual key-up and still uses edges for ordinary double jumps.
+`src/characters/runtime/jetpack-flight.js` is the shared pure thrust/fuel/height controller for Jango. Each mode owns its collision and energy state. Holding Space is a level input, separate from jump edges/counters; online validates a `jumpHeld` boolean, expires stale input and clears it on pause. E makes the existing six-second jet boost fuel-efficient. Normal thrust consumes energy; exhaustion requires release before restarting. Kaiju keeps Space until actual key-up and still uses edges for ordinary double jumps.
 
 `src/combat/lightning-stream.js` owns a fixed vertex buffer with continuously connected branches. It never applies damage. Sidious's ground, Kaiju and online adapters provide actual input/phase/energy eligibility and collision-clipped endpoints. Damage ticks keep their existing cadence and simulation ownership. Streams are hidden on release, F, pause and defeat, and disposed with their owning scene.
 
@@ -806,3 +806,11 @@ A prefab-like character architecture consists of canonical definitions, shared b
 Online compatibility now uses `3:<gameVersion>` rather than accepting every content release with wire protocol 3. `game-version.js`, package metadata and the lockfile must advance together. Application modules on the Node server use `Cache-Control: no-cache`; MP3 range/caching behavior is retained. This prevents mixed *release* connections and reduces stale module reuse, while a developer still must bump releases and test actual behavior. There is no permanent guarantee against future adapter bugs.
 
 `tests/hero-runtime.test.js` covers the canonical references, held-primary blocking states, actual 1v1 damage/channel/release, directional second jumps and release identity. `ONLINE_REVIEW_PART=hero-parity` uses two real browsers for Plagueis's continuous primary and Anakin's backflip in 1v1, including both-client geometry. Placement/target health and freezing an already-observed jump for inspection are controlled fixtures. Full online and terminal gates remain required for changes to held controls.
+
+## Source ownership and reusable ground targeting (6.54)
+
+Character modules are now split into `definitions/`, `runtime/`, `abilities/`, `models/`, `animation/` and `effects/`. World modules are split into `catalog/`, `layouts/`, `geometry/`, `locations/`, `environment/`, `life/` and `interactions/`. Legacy Canvas character/world modules are isolated under `legacy/`. Public HTML routes, assets, content IDs and persistence schemas remain stable. See `project-structure.md` for ownership; `module-locations.json` preserves historical filename lookup.
+
+`combat/ground/ground-lightning.js` owns ground lightning targeting and transient arcs. Its explicit injected world dependencies and live state getters preserve synchronous hit/duel transitions and character replacement. It does not instantiate a second hero or snapshot mutable combat state. The coordinator delegates through its existing entry point. Online passive recovery now calls the same pure policy as ground and Kaiju modes.
+
+The syntax gate also verifies source imports, HTML script entry points, unique source basenames used by native browser fixtures, and historical module destinations. This is incremental decomposition: the ground coordinator and mode-specific ability adapters still contain substantial logic and require continued extraction with parity checks.

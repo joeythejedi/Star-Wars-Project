@@ -1,4 +1,4 @@
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 export const kaijuLandmarks = {
   gorog: 'suspended-prison-crane',
   rancor: 'keeper-palace-gallery',

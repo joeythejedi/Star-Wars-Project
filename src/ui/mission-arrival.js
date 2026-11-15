@@ -3,8 +3,8 @@ import {
   clearCharacterDance,
   performanceDurations,
   characterDances,
-} from '../characters/character-dances.js';
-import { THREE, material, mesh, box } from '../world/frontlines-primitives.js';
+} from '../characters/animation/character-dances.js';
+import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
 import { buildRepublicGunship } from '../story/fleet-models.js';
 
 const palettes = {

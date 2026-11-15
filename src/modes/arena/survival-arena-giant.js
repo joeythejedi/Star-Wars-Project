@@ -1,6 +1,6 @@
 import { createArenaCreature, stepArenaCreature } from './arena-creature.js';
 import { installKaijuCutaway } from '../kaiju/kaiju-cutaway.js';
-import { THREE } from '../../world/frontlines-primitives.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { buildKaiju, animateKaiju } from '../kaiju/kaiju-models.js';
 import { drawKaijuAttack } from '../kaiju/kaiju-attack-effects.js';
 import { createKaijuEffectPool } from '../kaiju/kaiju-effect-pool.js';

@@ -1,5 +1,5 @@
 import { chapters } from '../story/campaign.js';
-import { heroes } from '../characters/hero-catalog.js';
+import { heroes } from '../characters/definitions/hero-catalog.js';
 import { crewRoster } from './crew-roster.js';
 export function nextAdviserMission(state, route) {
   const pending = state.pending;

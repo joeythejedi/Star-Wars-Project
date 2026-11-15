@@ -1,4 +1,4 @@
-import { navigate } from '../world/world.js';
+import { navigate } from '../legacy/world/world.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 export function updateSquad(s, input, dt, { move, lineBlocked }) {
   if (s.heroId !== 'rex') return;

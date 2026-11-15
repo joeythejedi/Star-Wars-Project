@@ -211,8 +211,8 @@ try {
     (id) => !process.env.FINISHER_REVIEW_HERO || id === process.env.FINISHER_REVIEW_HERO
   )) {
     const result = await page.evaluate(`(async()=>{
-      const {THREE}=await import('./src/world/frontlines-primitives.js');
-      const {createActor}=await import('./src/characters/geonosis-actors.js');
+      const {THREE}=await import('./src/world/geometry/frontlines-primitives.js');
+      const {createActor}=await import('./src/characters/models/geonosis-actors.js');
       const {heroFinisherSets}=await import('./src/combat/blade-finisher-content.js');
       const {createBladeDuelPresentation}=await import('./src/combat/blade-duel-presentation.js');
       const scene=new THREE.Scene();scene.add(new THREE.HemisphereLight('#d9edff','#5a4a3c',2.3));

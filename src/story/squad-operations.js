@@ -1,10 +1,10 @@
-import { cloneWarsLightIds } from '../characters/clone-wars-roster.js';
+import { cloneWarsLightIds } from '../characters/definitions/clone-wars-roster.js';
 import { holdPrompt } from '../ui/interaction-prompt.js';
 import { createOperationFinale } from './squad-operation-finales.js';
 import { squadOperations } from './squad-operation-content.js';
 export { squadOperations } from './squad-operation-content.js';
-import { THREE, material, box, mesh } from '../world/frontlines-primitives.js';
-import { createActor } from '../characters/geonosis-actors.js';
+import { THREE, material, box, mesh } from '../world/geometry/frontlines-primitives.js';
+import { createActor } from '../characters/models/geonosis-actors.js';
 
 const republic = new Set([
   ...cloneWarsLightIds,

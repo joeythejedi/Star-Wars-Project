@@ -1,8 +1,8 @@
 import { commandoVitals } from './commando-vitals.js';
 import { identifyFriendly } from '../ui/friendly-identification.js';
-import { updateCharacterSkin } from '../characters/character-skin.js';
-import { THREE } from '../world/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/geonosis-actors.js';
+import { updateCharacterSkin } from '../characters/models/character-skin.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
+import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
 import { finishCombatMotion } from './combat-motion.js';
 export function createCommandoSquad(scene, api) {
   const members = [];

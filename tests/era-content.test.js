@@ -2,20 +2,20 @@ import { mainStoryChapters } from '../src/story/story-content.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { eraCharacters } from '../src/characters/old-republic-content.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { eraCharacters } from '../src/characters/definitions/old-republic-content.js';
 import {
   eraEnemyVariants,
   eraEnemyAttack,
   eraShieldBlocks,
   stepEraEnemy,
   interruptEraEnemy,
-} from '../src/characters/era-enemies.js';
-import { createEraAbilities } from '../src/characters/old-republic-abilities.js';
-import { createEraAbilityVisuals } from '../src/characters/era-ability-visuals.js';
+} from '../src/combat/enemies/era-enemies.js';
+import { createEraAbilities } from '../src/characters/abilities/old-republic-abilities.js';
+import { createEraAbilityVisuals } from '../src/characters/effects/era-ability-visuals.js';
 import { createStoryField, validTempleAssault } from '../src/story/story-field.js';
-import { createStoryFieldWorld } from '../src/world/story-field-world.js';
-import { cloneWarsLayouts } from '../src/characters/clone-wars-roster.js';
+import { createStoryFieldWorld } from '../src/world/interactions/story-field-world.js';
+import { cloneWarsLayouts } from '../src/characters/definitions/clone-wars-roster.js';
 import { arenaTroopThreat } from '../src/modes/arena/survival-arena-rules.js';
 globalThis.location = { search: '' };
 const { fleetStories } = await import('../src/story/fleet-state.js');

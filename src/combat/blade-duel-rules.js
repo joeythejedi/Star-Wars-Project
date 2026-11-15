@@ -1,4 +1,4 @@
-import { canSaberGuard } from '../characters/hero-guard.js';
+import { canSaberGuard } from '../characters/runtime/hero-guard.js';
 export const bladeDuelGames = ['clash', 'targets', 'parry', 'guard', 'footwork'];
 export const bladeDuelNames = {
   clash: 'SABER LOCK',

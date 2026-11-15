@@ -1,34 +1,34 @@
-import { hasContinuousPrimary } from '../../characters/hero-runtime.js';
+import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
 import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
 import { createSniperScope } from '../../ui/sniper-scope.js';
 import { createKaijuSky } from './kaiju-sky.js';
 import { poseJumpFlip } from '../../input/jump-flip.js';
-import { releaseCharacterArtIn } from '../../characters/character-assets.js';
-import { applyEnvironmentLighting } from '../../world/environment-lighting.js';
+import { releaseCharacterArtIn } from '../../characters/models/character-assets.js';
+import { applyEnvironmentLighting } from '../../world/environment/environment-lighting.js';
 import { createCameraFade } from '../../ui/camera-fade.js';
 import { constrainCamera, cameraCollisionRadius } from '../../combat/battle-targeting.js';
 import { createCommandoSquad } from '../../combat/commando-squad.js';
-import { animateCharacterFace } from '../../characters/character-face.js';
+import { animateCharacterFace } from '../../characters/models/character-face.js';
 import { buildHatchling, animateHatchling } from './kaiju-hatchlings.js';
 import { buildKaijuLandmark, animateKaijuLandmark } from './kaiju-landmarks.js';
 import { collectKaijuScenery, solidKaijuScenery } from './kaiju-scenery.js';
 import { createKaijuEffectPool } from './kaiju-effect-pool.js';
 import { createMinionFeedback } from './kaiju-minion-feedback.js';
-import { passiveRecoveryState } from '../../characters/hero-recovery.js';
+import { passiveRecoveryState } from '../../characters/runtime/hero-recovery.js';
 import { passiveRecoveryVisual } from '../../ui/recovery-feedback.js';
 import { readBattlePreferences } from '../../ui/battle-preferences.js';
-import { hasGuardSaber } from '../../characters/hero-guard.js';
+import { hasGuardSaber } from '../../characters/runtime/hero-guard.js';
 import { poseSaber } from '../../combat/saber-combat.js';
-import { createHeroAbilityVisuals } from '../../characters/hero-ability-visuals.js';
-import { heroes } from '../../characters/hero-catalog.js';
-import { poseCharacterDefeat } from '../../characters/character-defeat-motion.js';
-import { characterAbilityGesture } from '../../characters/character-presentation.js';
+import { createHeroAbilityVisuals } from '../../characters/effects/hero-ability-visuals.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
+import { poseCharacterDefeat } from '../../characters/animation/character-defeat-motion.js';
+import { characterAbilityGesture } from '../../characters/animation/character-presentation.js';
 import { animateLocomotion } from '../../combat/frontlines-motion.js';
 import { finishCombatMotion, resetCombatMotion } from '../../combat/combat-motion.js';
 import { buildQueenGuard, animateQueenGuard } from './kaiju-queen-world.js';
 import { buildInteractionProp, updateInteractionProp } from './kaiju-interaction-props.js';
 import { drawKaijuAttack } from './kaiju-attack-effects.js';
-import { setVizslaWeapon } from '../../characters/vizsla-weapons.js';
+import { setVizslaWeapon } from '../../characters/runtime/vizsla-weapons.js';
 import { buildExpansionArena, buildExpansionProp } from './kaiju-expansion-world.js';
 import {
   defaultKaijuView,
@@ -40,11 +40,11 @@ import {
 import { currentHero } from './kaiju-simulation.js';
 import { installKaijuCutaway } from './kaiju-cutaway.js';
 import { createKaijuSetpieces } from './kaiju-setpieces.js';
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 import { buildKaiju, animateKaiju } from './kaiju-models.js';
-import { createActor, animateActor } from '../../characters/geonosis-actors.js';
-import { updateCharacterSkin } from '../../characters/character-skin.js';
+import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
+import { updateCharacterSkin } from '../../characters/models/character-skin.js';
 import {
   currentPhase,
   weakPoint,
@@ -54,7 +54,10 @@ import {
   nextKaijuObjective,
   kaijuTargetColor,
 } from './kaiju-simulation.js';
-import { poseCharacterDance, clearCharacterDance } from '../../characters/character-dances.js';
+import {
+  poseCharacterDance,
+  clearCharacterDance,
+} from '../../characters/animation/character-dances.js';
 
 const surface = (color, opacity = 0.3) =>
   new THREE.MeshBasicMaterial({

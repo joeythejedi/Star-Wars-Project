@@ -1,5 +1,5 @@
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 // Survey signs replace terminals visually; blue objective signals retain their usual ownership.
 export function createHuntSigns(relays, contract, obstacles = []) {
   const originals = [],

@@ -1,6 +1,6 @@
 import { holdPrompt } from '../ui/interaction-prompt.js';
 import { breachMethod } from '../combat/breach-methods.js';
-import { THREE, box, material } from '../world/frontlines-primitives.js';
+import { THREE, box, material } from '../world/geometry/frontlines-primitives.js';
 
 // The objective engine still owns the operation. This director owns its approach and escape.
 export function createSortie(scene, layout, obstacles, api) {

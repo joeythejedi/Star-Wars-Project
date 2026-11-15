@@ -1,7 +1,7 @@
 import { hunts } from './hunt-content.js';
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
-import { registerScenery } from '../../world/frontlines-collision.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
+import { registerScenery } from '../../world/geometry/frontlines-collision.js';
 export function buildHuntWorld(scene, planet, obstacles, layout) {
   const h = hunts.find((h) => h.world === planet.id);
   if (!h) return false;

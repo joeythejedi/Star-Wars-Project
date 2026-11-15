@@ -1,4 +1,4 @@
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 const biomes = new Set(['silk', 'geothermal', 'canopycamp', 'broodchasm', 'reactorgrave']);
 export function buildWildsArena(beast, parent) {
   if (!biomes.has(beast.biome)) return false;

@@ -209,14 +209,14 @@ try {
   await page.click('body');
   const reports = await page.evaluate(`(async()=>{
  const second=${JSON.stringify(process.env.CONTENT_REVIEW_PACK === '2')};
- const {THREE}=await import('./src/world/frontlines-primitives.js');
- const {createActor}=await import('./src/characters/geonosis-actors.js');
- const {buildExpansionFauna}=await import('./src/world/expansion-fauna.js');
- const {expansionWildlife}=await import('./src/world/wildlife-content.js');
+ const {THREE}=await import('./src/world/geometry/frontlines-primitives.js');
+ const {createActor}=await import('./src/characters/models/geonosis-actors.js');
+ const {buildExpansionFauna}=await import('./src/world/life/expansion-fauna.js');
+ const {expansionWildlife}=await import('./src/world/life/wildlife-content.js');
  const {expansionEnemies}=await import('./src/combat/expansion-enemies.js');
- const {createWorldDiscoveries}=await import('./src/world/world-discoveries.js');
+ const {createWorldDiscoveries}=await import('./src/world/interactions/world-discoveries.js');
  const {discoveries}=await import('./src/story/discovery-content.js');
- const {expansionLayout}=await import('./src/world/expansion-locations.js');
+ const {expansionLayout}=await import('./src/world/catalog/expansion-locations.js');
  const {createBladeDuelPresentation}=await import('./src/combat/blade-duel-presentation.js');
  const {bladeFinishers}=await import('./src/combat/blade-finisher-content.js');
  const {voiceContent}=await import('./src/audio/voice-content.js');

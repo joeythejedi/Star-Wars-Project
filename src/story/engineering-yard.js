@@ -1,4 +1,4 @@
-import { THREE, material, box, mesh } from '../world/frontlines-primitives.js';
+import { THREE, material, box, mesh } from '../world/geometry/frontlines-primitives.js';
 // The receiver geometry teaches the solution. Existing relay flags own completion/checkpoints.
 export function createEngineeringYard(scene, relays, obstacles, chapter, api) {
   const enabled = chapter === 'story-tech-1',

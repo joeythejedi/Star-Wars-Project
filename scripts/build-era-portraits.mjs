@@ -1,4 +1,4 @@
-import { eraCharacters } from '../src/characters/old-republic-content.js';
+import { eraCharacters } from '../src/characters/definitions/old-republic-content.js';
 import { sourceFile } from './source-files.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
@@ -211,7 +211,7 @@ try {
     .map((c) => c.id)
     .filter((id) => !selected || selected.includes(id))) {
     const data = await page.evaluate(
-      `(async()=>{const {THREE}=await import('./src/world/frontlines-primitives.js');const {createActor}=await import('./src/characters/geonosis-actors.js');const scene=new THREE.Scene();const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,800);renderer.setClearColor('#102735');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene.add(new THREE.HemisphereLight('#d7edff','#675345',2.2));const key=new THREE.DirectionalLight('#ffe0b1',3.5);key.position.set(-3,5,-5);scene.add(key);const rim=new THREE.DirectionalLight('#73b7df',2);rim.position.set(3,3,2);scene.add(rim);const a=createActor('${hero}',scene,{authored:false});scene.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(30,640/800,.1,30);const small='${hero}'==='yaddle';const focus=a.head.getWorldPosition(new THREE.Vector3());camera.position.set(-.7,focus.y+.15,-3.25);camera.lookAt(0,focus.y-.12,0);renderer.render(scene,camera);const result=renderer.domElement.toDataURL('image/webp',.91);renderer.dispose();return result;})()`
+      `(async()=>{const {THREE}=await import('./src/world/geometry/frontlines-primitives.js');const {createActor}=await import('./src/characters/models/geonosis-actors.js');const scene=new THREE.Scene();const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,800);renderer.setClearColor('#102735');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene.add(new THREE.HemisphereLight('#d7edff','#675345',2.2));const key=new THREE.DirectionalLight('#ffe0b1',3.5);key.position.set(-3,5,-5);scene.add(key);const rim=new THREE.DirectionalLight('#73b7df',2);rim.position.set(3,3,2);scene.add(rim);const a=createActor('${hero}',scene,{authored:false});scene.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(30,640/800,.1,30);const small='${hero}'==='yaddle';const focus=a.head.getWorldPosition(new THREE.Vector3());camera.position.set(-.7,focus.y+.15,-3.25);camera.lookAt(0,focus.y-.12,0);renderer.render(scene,camera);const result=renderer.domElement.toDataURL('image/webp',.91);renderer.dispose();return result;})()`
     );
     writeFileSync(
       'assets/portraits/repainted/' + hero + '.webp',

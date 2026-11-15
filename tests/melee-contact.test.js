@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { meleeContactPoint, createMeleeContact } from '../src/combat/melee-contact.js';
 import { reactToDamage } from '../src/combat/enemy-reactions.js';
 test('melee contact lies on the facing body surface and works for very large targets',()=>{

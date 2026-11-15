@@ -1,5 +1,5 @@
 import { arenaModifier } from './arena-modifiers.js';
-import { heroes } from '../../characters/hero-catalog.js';
+import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { arenaMaps } from './survival-arena-rules.js';
 import { battleDifficulties } from '../../combat/frontlines-difficulty.js';
 export const arenaSetupKey = 'outer-rim-arena-setup-v1';

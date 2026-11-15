@@ -1,4 +1,4 @@
-import { clearLine } from '../world/world.js';
+import { clearLine } from './world/world.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const delta = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export function bossIdentity(m) {

@@ -1,7 +1,7 @@
 import { saberRhythm } from './saber-rhythms.js';
-import { canSaberGuard } from '../characters/hero-guard.js';
+import { canSaberGuard } from '../characters/runtime/hero-guard.js';
 import { setEnemyReaction } from './enemy-reactions.js';
-import { THREE, mesh } from '../world/frontlines-primitives.js';
+import { THREE, mesh } from '../world/geometry/frontlines-primitives.js';
 
 const meleeKinds = new Set(['boss', 'commando', 'grievous']);
 export function createSaberCombat(api) {

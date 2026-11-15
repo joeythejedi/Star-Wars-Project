@@ -145,7 +145,7 @@ test('expanded creature records append without changing legacy wins or story sav
 });
 
 test('the Rathtar rolls around its centre of mass without vanishing below the cargo deck', async () => {
-  const { THREE } = await import('../src/world/frontlines-primitives.js');
+  const { THREE } = await import('../src/world/geometry/frontlines-primitives.js');
   const { buildKaiju, animateKaiju } = await import('../src/modes/kaiju/kaiju-models.js');
   const s = live('rathtar'),
     rig = buildKaiju(s.beast, new THREE.Scene());

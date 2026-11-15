@@ -23,7 +23,7 @@ import { campaignURL, freeplayURL, chapterPresentation } from './frontlines-camp
 import { campaignShell } from './campaign-shell.js';
 import { renderEnemyReferences } from '../ui/enemy-reference.js';
 import { fieldReport, applyFieldReport, nextFieldReport } from './campaign-memory.js';
-import { signatureFor } from '../characters/hero-abilities.js';
+import { signatureFor } from '../legacy/characters/hero-abilities.js';
 import { hasUnlimitedLives, difficultyLifeLabel, campaignLifeLabel } from './campaign.js';
 import {
   missionThumb,
@@ -36,9 +36,9 @@ import {
 import { locationFor } from '../ui/location-art.js';
 import { portraitFor } from '../ui/portraits.js';
 import { checkpointStage, restoreFieldCheckpoint, showcaseStatus } from '../legacy/showcase.js';
-import { heroStatus, heroSpecialCost } from '../characters/hero-combat.js';
+import { heroStatus, heroSpecialCost } from '../legacy/characters/hero-combat.js';
 import { installChronicleTools } from './chronicle-tools.js';
-import { fieldStatus, resolveConversation } from '../world/living-world.js';
+import { fieldStatus, resolveConversation } from '../legacy/world/living-world.js';
 import {
   createSpecial,
   stepSpecial,
@@ -89,7 +89,7 @@ import {
 } from './campaign.js';
 import { createArena, objectiveText, stepArena } from '../legacy/arena.js';
 import { createFlight, stepFlight, flightObjective } from '../legacy/flight.js';
-import { ArenaView } from '../modes/arena/arena-view.js';
+import { ArenaView } from '../legacy/arena-view.js';
 const $ = (id) => document.getElementById(id),
   key = 'outer-rim-campaign-v2';
 let operationContext = null,
@@ -482,7 +482,7 @@ function renderLobby() {
     const chapter = getMission(selectedChapter.id, selectedRouteId);
     selectedRouteId = chapter.routeId;
     $('chapter-briefing').innerHTML =
-      `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${locationFor(chapter).file}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapterPresentation(chapter)}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}${fieldReport(progress, chapter) ? `<details class="field-report"><summary>Previous field report</summary><p>${fieldReport(progress, chapter).text}</p></details>` : ''}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><small>${chapterPresentation(getMission(chapter.id, route.id))}</small><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
+      `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${new URL(locationFor(chapter).file, document.baseURI).href}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapterPresentation(chapter)}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}${fieldReport(progress, chapter) ? `<details class="field-report"><summary>Previous field report</summary><p>${fieldReport(progress, chapter).text}</p></details>` : ''}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><small>${chapterPresentation(getMission(chapter.id, route.id))}</small><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
         chapter
       )
         .map(

@@ -1,4 +1,4 @@
-import { drawEnemyTorso } from '../characters/character-art.js';
+import { drawEnemyTorso } from '../legacy/characters/character-art.js';
 
 export function renderEnemyReferences(root, discovered) {
   for (const entry of root.querySelectorAll('[data-enemy-reference]')) {

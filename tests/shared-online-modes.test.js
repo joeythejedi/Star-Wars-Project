@@ -1,7 +1,7 @@
 import { chooseArenaArrival } from '../src/modes/arena/arena-arrivals.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { getBattleDifficulty } from '../src/combat/frontlines-difficulty.js';
 import {
   arenaRosters,

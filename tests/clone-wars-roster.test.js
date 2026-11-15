@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cloneWarsCharacters, cloneWarsProfiles, cloneWarsArcs } from '../src/characters/clone-wars-roster.js';
+import { cloneWarsCharacters, cloneWarsProfiles, cloneWarsArcs } from '../src/characters/definitions/clone-wars-roster.js';
 import { heroes, chapters } from '../src/story/campaign.js';
 globalThis.location = { search: '' };
 const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../src/story/fleet-state.js');

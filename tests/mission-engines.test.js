@@ -6,11 +6,11 @@ import { createArena, stepArena } from '../src/legacy/arena.js';
 import { createFlight, stepFlight } from '../src/legacy/flight.js';
 import { createMinigame, stepMinigame } from '../src/legacy/minigames.js';
 import { createSpecial, stepSpecial } from '../src/story/special-operations.js';
-import { heroes as profiles } from '../src/characters/hero-catalog.js';
+import { heroes as profiles } from '../src/characters/definitions/hero-catalog.js';
 const previousLocation = globalThis.location;
 globalThis.location = { search: '' };
 const { campaignDeployment } = await import('../src/story/frontlines-campaign.js');
-const { planets } = await import('../src/world/frontlines-content.js');
+const { planets } = await import('../src/world/catalog/frontlines-content.js');
 if (previousLocation === undefined) delete globalThis.location;
 else globalThis.location = previousLocation;
 

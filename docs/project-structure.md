@@ -22,27 +22,39 @@ The game runs as native browser modules. There is no build step. Run `npm ci`, t
 
 `server.js` stays at the root: it serves these files and attaches the online WebSocket room server. GitHub Pages serves the same client; online rooms connect to the configured Render host.
 
-## One hero definition across modes
+## One character kit, with mode adapters
 
-Start with `src/characters/hero-catalog.js` for a hero's name, weapon, stats, energy cost, cooldown and ability description. `hero-powers.js` supplies signature specifications. `hero-traversal.js`, `hero-guard.js` and `src/combat/saber-rhythms.js` supply shared jumping, guard eligibility and swing cadence. Renderers use `geonosis-actors.js` and the shared art/animation modules. These are data and small reusable controllers rather than a separate hero class per mode.
+`src/characters/definitions/hero-catalog.js` assembles the canonical roster: names, weapons, stats and ability descriptions. `hero-powers.js` supplies signature specifications. A hero is a data entry plus reusable controllers, not a separate class copied for each mode.
 
-A ground encounter, a giant-monster encounter and a network server have different responsibilities. Each mode adapts the shared specifications to its targets and rules. Online health and primary damage read the canonical difficulty values; the server owns damage, movement, guards, powers and timers. The browser owns presentation and sends inputs only. Do not construct a renderer, canvas or DOM in server simulation. The shared enemy controller bridge uses vendored Three.js vectors and headless Groups for the existing specialist/rival AI; art callbacks publish bounded events.
+`src/characters/runtime/hero-runtime.js` references those definitions and supplies shared primary-channel and second-jump policies. Traversal, guards and regeneration live beside it. Ground Story, Arena and Boss Battle, Kaiju Clash and online adapters consume those rules. `models/geonosis-actors.js` calls `buildHero()` in `models/frontlines-models.js`; animation and effects use the same rigs.
 
-Starfighter similarly shares `src/modes/starfighter/space-content.js`, `space-abilities.js` and the current fighter/capital art with online flight. `src/modes/online/online-flight-simulation.js` owns capital victories and ten-second fighter respawns; `online-flight-world.js` draws snapshots. Offline Operations and its saved records remain independent.
+Modes supply their input, targets, collision and authority. Online simulation owns damage, movement, guard, powers and timers; browsers draw snapshots and send inputs. Keep DOM, canvases and renderers out of authoritative simulation. Kaiju Clash retains its staged counters; Arena monsters intentionally take direct HP damage. Some power execution remains mode-specific and requires parity tests.
 
-## Common changes
+Starfighter shares `modes/starfighter/space-content.js`, `space-abilities.js` and fighter/capital art with online flight. `modes/online/online-flight-simulation.js` owns capital victories and ten-second respawns; `online-flight-world.js` draws snapshots. Offline Operations and saved records remain independent.
 
-- Hero or power: shared catalogue/specifications first, then the relevant mode adapter if its targeting differs.
-- Mission: `src/story/`; map geometry and non-combat life: `src/world/`.
-- Ship terminal/menu: `src/ui/`; mode setup and simulation: `src/modes/<mode>/`.
-- Online rules: `online-rules.js`; ground simulation: `online-simulation.js`/`online-abilities.js`; room security/transport: `online-server.js`/`online-client.js`.
-- Existing file mentioned in an old release note: look up its original filename in [module-locations.json](module-locations.json).
+## Where to make a change
 
-Keep save keys, hero/map IDs, HTML routes and asset URLs stable. See [CONTRIBUTING](../CONTRIBUTING.md) for the actual gameplay checks required for each area.
+| Change | Start here |
+| --- | --- |
+| Hero identity, stats, power | `characters/definitions/hero-catalog.js`, `hero-powers.js` |
+| Jump, guard, regeneration or channel rules | `characters/runtime/` |
+| Hero meshes and costumes | `characters/models/` |
+| Motion, dances, visual power feedback | `characters/animation/`, `characters/effects/` |
+| Story chapter and progression | `story/` and character story content in `characters/definitions/` |
+| Map metadata and placement | `world/catalog/`, `world/layouts/` |
+| Named location scenery | `world/locations/` |
+| Background residents and wildlife | `world/life/` |
+| Ship station, menu or HUD | `ui/` |
+| Mode setup, targeting or progression | `modes/<mode>/` |
+| Online rooms and transport | `modes/online/online-server.js`, `online-client.js` |
+| Enemy stats and specialist AI | `combat/base-enemy-rules.js`, `combat/enemies/` |
+| Finisher choices | `combat/personal-finisher-styles.js`, `personal-finisher-sets.js` |
+
+Paths in this table are relative to `src/`. Older release notes may mention a previous location; look up its filename in [module-locations.json](module-locations.json).
 
 ## Shared Arena and capital assault
 
-`src/modes/arena/arena-shared-content.js` owns wave/roster composition and upgrade eligibility. `arena-arrivals.js` selects clear gates against all players. `arena-creature.js` adapts the Kaiju controller to direct Arena HP; offline and online call it. `src/combat/enemy-catalog.js`, `src/world/planet-catalog.js` and `level-layouts.js` are importable data factories without URL selection. The existing browser modules re-export them for compatibility.
+`src/modes/arena/arena-shared-content.js` owns wave/roster composition and upgrade eligibility. `arena-arrivals.js` selects clear gates against all players. `arena-creature.js` adapts the Kaiju controller to direct Arena HP; offline and online call it. `src/combat/enemy-catalog.js`, `src/world/catalog/planet-catalog.js` and `level-layouts.js` are importable data factories without URL selection. The existing browser modules re-export them for compatibility.
 
 `src/modes/online/online-enemy-controller.js` supplies headless actor/callback adapters to the existing specialist and rival controllers. Private actor graphs stay out of snapshots. `online-creatures.js` selects a living teammate target and samples the same hazard geometry for the second player. Clients replay shared monster art/effects/audio without applying damage.
 
@@ -51,24 +63,31 @@ Keep save keys, hero/map IDs, HTML routes and asset URLs stable. See [CONTRIBUTI
 Ordinary troop HP, movement speeds, ranges, damage, attack intervals and wind-ups live in `src/combat/base-enemy-rules.js`. Both the ground coordinator and online headless adapter consume these profiles. Catalogue IDs and model base kinds are distinct; `online-world.js` retains the requested catalogue identity so a variant is not rebuilt every frame.
 
 
-## Where the latest content lives (6.51)
+## Character and world folders
 
-There is **not one JavaScript class for each hero**. Some early content has a character-specific file; larger archives use named data entries in a themed file. `hero-catalog.js` assembles one canonical roster. `second-expansion-characters.js`, for example, defines Sifo-Dyas, Jocasta Nu, Zannah and Marr, then the existing archive generator supplies their four authored chapter structures. Their personal stats and power specifications are shared across modes.
+Current 3D characters are organised by responsibility:
 
-`createActor()` in `geonosis-actors.js` calls `buildHero()` in `frontlines-models.js`; shared joints, feet, traversal, guarding and animation controllers are reused. `second-expansion-hero-models.js` adds those four heroes’ costumes and heads. `hero-powers.js` defines personal E rules; `old-republic-abilities.js` applies archive powers to ground targets, while Kaiju and authoritative online adapters apply those specifications to their own target representations. Shared definitions reduce drift; the adapters still need cross-mode tests and do not mean every mode runs one identical controller. Arena monsters intentionally use direct HP damage while Kaiju Clash retains its staged counter mechanics.
+- `characters/definitions/`: roster, stats, powers and character story content.
+- `characters/runtime/`: reusable headless policies for traversal, guards, recovery and primary channels. Both network simulation and local modes import these.
+- `characters/abilities/`: targeting and world interaction for signature powers.
+- `characters/models/`: rigs, meshes, skins and art contracts.
+- `characters/animation/`: dances, combat motion and character presentation.
+- `characters/effects/`: power effects and their visual shapes.
 
-`world/second-expansion-locations.js` owns the six new map identities, cover and layouts. `second-expansion-world.js` renders their scenery; `second-expansion-fauna.js` renders the new animals. `planet-catalog.js` preserves ordered Story worlds. `battle-map-catalog.js` appends simulator-only stadiums for Boss Battle and online duels, while `modes/arena/arena-content.js` owns the shared solo/co-op Arena selection. Flight and bespoke Kaiju maps have separate catalogues because their geometry and rules differ.
+World code follows the same separation: `catalog/` holds map metadata, `layouts/` holds routes and placement, `geometry/` holds reusable primitives and collision, `locations/` builds specific places, `environment/` handles atmosphere, `life/` handles residents and wildlife, and `interactions/` handles discoveries and field objects.
 
-The remaining additions follow the same boundaries: enemy data in `combat/second-expansion-enemies.js`, discoveries in `story/second-expansion-discoveries.js`, reversible finisher poses in `combat/second-expansion-finishers.js`, flight data/art in `modes/starfighter/second-expansion-*.js`, and baked voices under `assets/voices/`. Python tooling runs offline; the browser downloads ordinary MP3 cue atlases.
+`legacy/characters/`, `legacy/world/` and `legacy/arena-view.js` belong to the Canvas 2D minigame. They do not implement current 3D heroes. A historical filename can be resolved using `module-locations.json`.
 
+The ground coordinator remains in `game/geonosis.js`. Extracted ground targeting lives in `combat/ground/`: `ground-lightning.js` receives explicit world dependencies and live state getters, so a hero switch or a hit callback cannot leave it using a stale actor. This is a pattern for further incremental extraction, not a second hero definition. Online recovery now calls the same regeneration policy as local modes.
 
-Personal finisher content follows the same pattern: `combat/personal-finisher-styles.js` authors three choices per hero, `personal-finisher-sets.js` builds the personal pose data, and the shared duel presenter animates it. The authority sends one `finisherVariant` in duel snapshots, keeping solo and network animation selection consistent. See [all routines](character-finishers.md).
+When adding a character, define its identity once, implement reusable rules without browser dependencies, and keep target selection and rendering in adapters. A class per character would not by itself prevent drift: every mode must actually call those shared rules. Mode-specific giant-monster targeting and network authority remain separate responsibilities. The large coordinator and some ability adapters still need further incremental extraction; this organisation does not claim that every combat implementation is already unified.
 
+`npm run check` checks syntax, local module imports, unique source basenames and historical location destinations. Keep source basenames unique because browser review fixtures locate modules by basename. Moving a file also requires updating lazy browser imports and review fixtures; keep public HTML routes and assets stable.
 
-## Shared hero runtime and release matching (6.53)
+## Compatibility and verification
 
-`characters/hero-runtime.js` is a pure blueprint/policy entry point. Each entry references the canonical hero and power definitions and exposes traversal and primary traits. Story/Boss Battle/Arena ground play, Kaiju and online now call its `primaryChannelActive()` and `secondJumpPresentation()` policies. A change to who channels a primary or flips on a second jump belongs there or in the canonical traversal rules, rather than separate hero-name lists in each mode. Existing stream rendering and flip animation primitives remain shared.
+Keep save keys, hero/map IDs, ordered Story worlds, HTML routes and asset URLs stable. Simulator maps extend battle catalogs without changing saved Story order. Flight and bespoke Kaiju maps have their own catalogs because their geometry and rules differ.
 
-This is a foundation for reusable character kits. Ability execution and targeting still have mode adapters; not every combat routine is one universal controller. Modes supply their input, activity/interaction state, targets, collision and network authority. New behavior should extend shared rules with adapters and cross-mode tests, instead of adding another standalone hero implementation.
+`src/game/game-version.js`, `package.json` and the lockfile identify the same release. Online handshakes include this version; older clients receive an update message. Node-served application modules revalidate on navigation. Both clients and Render must deploy a matching release; a source push alone does not verify deployment.
 
-`game/game-version.js` identifies a release. Online handshake compatibility includes that version, and CI tests compare it with `package.json`. Older client/server releases reject the connection with a reload/update message. Node-served HTML, CSS, JavaScript and JSON revalidate on navigation. A matching release is still required on Render and both laptops; a source push alone does not verify deployment.
+Run `npm test`, `npm run check`, `npm run format:check` and relevant native browser reviews. See [CONTRIBUTING](../CONTRIBUTING.md) for the actual gameplay checks required for each area. Inspect the generated screenshots as well as assertions.

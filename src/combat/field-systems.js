@@ -1,5 +1,5 @@
 import { isInteraction } from '../input/interactions.js';
-import { clearLine, rebuildWorld } from '../world/world.js';
+import { clearLine, rebuildWorld } from '../legacy/world/world.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const turn = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 export function stepField(s, input, dt, { hurt }) {

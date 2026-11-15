@@ -2,17 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { GLTFLoader } from '../vendor/three/addons/GLTFLoader.js';
 import { clone } from '../vendor/three/addons/SkeletonUtils.js';
-import { inspectCharacterArt, characterClips } from '../src/characters/character-art-contract.js';
-import { createActor, animateActor } from '../src/characters/geonosis-actors.js';
-import { bindArtPresentation, syncArtPresentation } from '../src/characters/character-art-retarget.js';
-import { updateCharacterSkin } from '../src/characters/character-skin.js';
-import { poseCharacterDance, clearCharacterDance } from '../src/characters/character-dances.js';
-import { characterAbilityGesture } from '../src/characters/character-presentation.js';
-import { animateCharacterFace } from '../src/characters/character-face.js';
-import { animateCharacterArt } from '../src/characters/character-assets.js';
+import { inspectCharacterArt, characterClips } from '../src/characters/models/character-art-contract.js';
+import { createActor, animateActor } from '../src/characters/models/geonosis-actors.js';
+import { bindArtPresentation, syncArtPresentation } from '../src/characters/models/character-art-retarget.js';
+import { updateCharacterSkin } from '../src/characters/models/character-skin.js';
+import { poseCharacterDance, clearCharacterDance } from '../src/characters/animation/character-dances.js';
+import { characterAbilityGesture } from '../src/characters/animation/character-presentation.js';
+import { animateCharacterFace } from '../src/characters/models/character-face.js';
+import { animateCharacterArt } from '../src/characters/models/character-assets.js';
 const paint = new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)})},{get:(o,k)=>o[k]||(()=>{})});
 globalThis.document = {createElement:()=>({getContext:()=>paint})};
 globalThis.self = globalThis;
@@ -74,7 +74,7 @@ test('consecutive saber strikes resample actual swing progress, not leftover cli
  }
 });
 test('runtime instances have independent fade materials and skeletons; releasing one keeps shared geometry usable',async()=>{
- const {loadCharacterArt,releaseCharacterArtIn}=await import('../src/characters/character-assets.js');
+ const {loadCharacterArt,releaseCharacterArtIn}=await import('../src/characters/models/character-assets.js');
  const previous=globalThis.fetch;globalThis.fetch=async url=>new Response(readFileSync(new URL('../'+String(url).split('?')[0],import.meta.url)));
  try{
   const scene=new THREE.Scene(),a=createActor('anakin',scene,{authored:false}),b=createActor('anakin',scene,{authored:false});

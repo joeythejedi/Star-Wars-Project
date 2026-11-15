@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 // One fixed buffer per caster: flickering branches never disconnect between damage ticks.
 export function createLightningStream(scene) {
   const segments = 24,

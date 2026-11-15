@@ -1,4 +1,4 @@
-import { THREE, mesh } from '../world/frontlines-primitives.js';
+import { THREE, mesh } from '../world/geometry/frontlines-primitives.js';
 export function createTacticalScan(scene) {
   const markers = Array.from({ length: 12 }, () => {
     const o = mesh(

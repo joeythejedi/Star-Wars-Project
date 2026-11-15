@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../src/characters/hero-catalog.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { createActor } from '../src/characters/geonosis-actors.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { createActor } from '../src/characters/models/geonosis-actors.js';
 import { createBladeDuelPresentation } from '../src/combat/blade-duel-presentation.js';
 import { createBladeDuel, bladeDuelEligible } from '../src/combat/blade-duel-rules.js';
-import { setVizslaWeapon } from '../src/characters/vizsla-weapons.js';
+import { setVizslaWeapon } from '../src/characters/runtime/vizsla-weapons.js';
 const paint = new Proxy(
   {
     createRadialGradient: () => ({ addColorStop() {} }),

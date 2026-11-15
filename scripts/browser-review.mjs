@@ -1,5 +1,5 @@
 import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
-import { cloneWarsCharacters } from '../src/characters/clone-wars-roster.js';
+import { cloneWarsCharacters } from '../src/characters/definitions/clone-wars-roster.js';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -300,7 +300,7 @@ try {
   await waitFor(() => evaluate('!!document.getElementById("boss-hero")'));
   const bossCatalog = await evaluate(`(async()=>{
     const [{heroes},{planets},{randomFighterChoices},{bossDifficulties}]=await Promise.all([
-      import('./src/characters/hero-catalog.js'),import('./src/world/frontlines-content.js'),import('./src/modes/boss-battle/boss-battle-rules.js'),import('./src/modes/boss-battle/boss-battle-difficulty.js')
+      import('./src/characters/definitions/hero-catalog.js'),import('./src/world/catalog/frontlines-content.js'),import('./src/modes/boss-battle/boss-battle-rules.js'),import('./src/modes/boss-battle/boss-battle-difficulty.js')
     ]);
     return {fighters:[...Object.keys(heroes),...randomFighterChoices.map(c=>c[0])].sort(),maps:['random',...planets.map(p=>p.id)].sort(),difficulties:['random',...bossDifficulties.map(d=>d.id)].sort()};
   })()`);

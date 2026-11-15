@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 export const wreckingLift = 0.65,
   wreckingFlight = 1.1,
   wreckingImpact = wreckingLift + wreckingFlight;

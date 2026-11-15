@@ -1,4 +1,4 @@
-import { THREE } from '../world/frontlines-primitives.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
 
 export const reinforcementRules = {
   easy: { initial: 4, cap: 7, objective: 2, interval: 32, patrol: 1, delay: 2.8 },

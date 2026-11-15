@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { heroes } from '../src/characters/hero-catalog.js';
+import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { isSaberHero } from '../src/modes/boss-battle/boss-battle-rules.js';
 import { kaijuAbility, heroAbilitySpecs } from '../src/modes/kaiju/kaiju-abilities.js';
 import {
@@ -15,10 +15,10 @@ import {
   nextKaijuObjective,
   hitKaijuTarget,
 } from '../src/modes/kaiju/kaiju-simulation.js';
-import { createHeroAbilityVisuals } from '../src/characters/hero-ability-visuals.js';
+import { createHeroAbilityVisuals } from '../src/characters/effects/hero-ability-visuals.js';
 import { drawKaijuAttack } from '../src/modes/kaiju/kaiju-attack-effects.js';
 import { kaijuAttackReadout } from '../src/modes/kaiju/kaiju-threats.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 const advance = (s, n, input = {}) => {
   for (let i = 0; i < n; i++) stepKaiju(s, input, 0.05);
 };

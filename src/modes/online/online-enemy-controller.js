@@ -1,4 +1,4 @@
-import { heroAbilitySpecs } from '../../characters/hero-powers.js';
+import { heroAbilitySpecs } from '../../characters/definitions/hero-powers.js';
 import { baseEnemyCombat } from '../../combat/base-enemy-rules.js';
 // The same specialist and rival controllers run in both modes. Here their rendering
 // callbacks become bounded snapshot events; no renderer, canvas or DOM is constructed.

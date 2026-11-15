@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import {
   frontlineOperations,
   frontlineLayout,
@@ -18,8 +18,8 @@ import {
 } from '../src/modes/frontline/frontline-records.js';
 import { createFrontlineBattle } from '../src/modes/frontline/frontline-battle.js';
 import { buildFrontlineWorld, createFrontlineField } from '../src/modes/frontline/frontline-world.js';
-import { overlapsBody } from '../src/world/frontlines-collision.js';
-import { createFrontierBattlefield } from '../src/characters/frontier-battlefield.js';
+import { overlapsBody } from '../src/world/geometry/frontlines-collision.js';
+import { createFrontierBattlefield } from '../src/combat/enemies/frontier-battlefield.js';
 import { actorIntersection } from '../src/combat/battle-accuracy.js';
 const storage = () => {
   const values = new Map([

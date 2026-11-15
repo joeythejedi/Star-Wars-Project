@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { beginRegrowth, pressureRegrowth, stepRegrowth } from '../src/combat/gen-dai-regrowth.js';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { createCloneWarsAbilities } from '../src/characters/clone-wars-abilities.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { createCloneWarsAbilities } from '../src/characters/abilities/clone-wars-abilities.js';
 import { castKaijuHero, updateKaijuHero, kaijuHeroHurt } from '../src/modes/kaiju/kaiju-hero-abilities.js';
-import { syncAbilityFeedback } from '../src/characters/hero-ability-feedback.js';
-import { createHeroAbilityVisuals } from '../src/characters/hero-ability-visuals.js';
+import { syncAbilityFeedback } from '../src/characters/abilities/hero-ability-feedback.js';
+import { createHeroAbilityVisuals } from '../src/characters/effects/hero-ability-visuals.js';
 import { encounterHealthEntries } from '../src/combat/encounter-health.js';
 test('pressure scales with actual max health, decays across a gap and rejects invalid damage without fake suppression', () => {
   for (const max of [100, 180, 600]) {

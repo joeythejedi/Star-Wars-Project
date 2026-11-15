@@ -7,7 +7,7 @@ import {
   currentHero,
   activeHealth,
 } from '../src/modes/kaiju/kaiju-simulation.js';
-import { hasFloatJump, jumpLimit, fallingSpeed } from '../src/characters/hero-traversal.js';
+import { hasFloatJump, jumpLimit, fallingSpeed } from '../src/characters/runtime/hero-traversal.js';
 import { heroAbilitySpecs } from '../src/modes/kaiju/kaiju-abilities.js';
 function encounter(id = 'gorog') {
   const s = createKaiju({ beast: id, blaster: 'talzin', saber: 'plo' });

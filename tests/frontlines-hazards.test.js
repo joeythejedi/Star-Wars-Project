@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 
 const previousLocation = globalThis.location;
 globalThis.location = { search: '' };
-const { createHazards } = await import('../src/world/frontlines-hazards.js');
+const { createHazards } = await import('../src/world/environment/frontlines-hazards.js');
 const { layout } = await import('../src/ui/frontlines-layout.js');
 if (previousLocation === undefined) delete globalThis.location;
 else globalThis.location = previousLocation;

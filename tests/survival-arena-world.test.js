@@ -1,7 +1,7 @@
 import { hazardFloorAt } from '../src/modes/arena/hazard-arena-content.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { arenaMaps } from '../src/modes/arena/survival-arena-rules.js';
 import { arenaWorlds, arenaContains } from '../src/modes/arena/arena-content.js';
 import { createSurvivalArenaLayout } from '../src/modes/arena/survival-arena-layouts.js';
@@ -11,7 +11,7 @@ import {
 } from '../src/modes/arena/survival-arena-world.js';
 
 globalThis.location = { search: '' };
-const { planets } = await import('../src/world/frontlines-content.js');
+const { planets } = await import('../src/world/catalog/frontlines-content.js');
 test('all Arena layouts have connected supported spawn, arrival lanes and flanking cover, without blocking the giant core', () => {
   const signatures = new Set();
   for (const [id] of arenaMaps) {

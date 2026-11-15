@@ -1,5 +1,5 @@
-import { THREE, mesh, box } from '../world/frontlines-primitives.js';
-import { consolidateRig } from '../characters/frontlines-models.js';
+import { THREE, mesh, box } from '../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../characters/models/frontlines-models.js';
 
 export function createStationHologram(station, scene) {
   const root = new THREE.Group();

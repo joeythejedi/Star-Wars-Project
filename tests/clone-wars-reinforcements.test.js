@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { createReinforcementAbilities } from '../src/characters/clone-wars-reinforcement-abilities.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { createReinforcementAbilities } from '../src/characters/abilities/clone-wars-reinforcement-abilities.js';
 function fixture() {
   const actor = { root: { position: new THREE.Vector3() } },
     enemies = [0, 1, 2, 3].map((n) => ({

@@ -3,10 +3,10 @@ import {
   clearCharacterDance,
   performanceDurations,
   characterDances,
-} from '../characters/character-dances.js';
-import { THREE, material, box } from '../world/frontlines-primitives.js';
+} from '../characters/animation/character-dances.js';
+import { THREE, material, box } from '../world/geometry/frontlines-primitives.js';
 import { buildRepublicGunship } from '../story/fleet-models.js';
-import { animateActor } from '../characters/geonosis-actors.js';
+import { animateActor } from '../characters/models/geonosis-actors.js';
 import { createOrbitalView } from './mission-arrival.js';
 
 // Settlement happens once before the film; every exit reveals the same saved result.

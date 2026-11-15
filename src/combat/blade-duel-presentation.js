@@ -1,8 +1,8 @@
 import { applyBladeFinisher, heroFinisherSets } from './blade-finisher-content.js';
-import { THREE } from '../world/frontlines-primitives.js';
-import { updateCharacterSkin } from '../characters/character-skin.js';
-import { setVizslaWeapon } from '../characters/vizsla-weapons.js';
-import { hasGuardSaber } from '../characters/hero-guard.js';
+import { THREE } from '../world/geometry/frontlines-primitives.js';
+import { updateCharacterSkin } from '../characters/models/character-skin.js';
+import { setVizslaWeapon } from '../characters/runtime/vizsla-weapons.js';
+import { hasGuardSaber } from '../characters/runtime/hero-guard.js';
 const smooth = (t) => {
   t = Math.max(0, Math.min(1, t));
   return t * t * (3 - 2 * t);

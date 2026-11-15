@@ -1,5 +1,5 @@
-import { THREE } from '../../world/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/frontlines-models.js';
+import { THREE } from '../../world/geometry/frontlines-primitives.js';
+import { consolidateRig } from '../../characters/models/frontlines-models.js';
 export function buildSpaceSite(kind = 'relay') {
   const root = new THREE.Group(),
     hull = new THREE.MeshStandardMaterial({ color: '#97a8ae', metalness: 0.5, roughness: 0.65 }),

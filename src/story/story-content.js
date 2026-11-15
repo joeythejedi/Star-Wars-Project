@@ -1,10 +1,10 @@
-import { expansionLocationById } from '../world/expansion-locations.js';
-import { cloneWarsArcs } from '../characters/clone-wars-roster.js';
-import { tarffulArc } from '../characters/tarfful-content.js';
-import { vaderArc } from '../characters/vader-content.js';
-import { huntersWitchesArcs } from '../characters/hunters-witches-content.js';
-import { yodaArc } from '../characters/temple-content.js';
-import { frontierArcs } from '../characters/frontier-content.js';
+import { expansionLocationById } from '../world/catalog/expansion-locations.js';
+import { cloneWarsArcs } from '../characters/definitions/clone-wars-roster.js';
+import { tarffulArc } from '../characters/definitions/tarfful-content.js';
+import { vaderArc } from '../characters/definitions/vader-content.js';
+import { huntersWitchesArcs } from '../characters/definitions/hunters-witches-content.js';
+import { yodaArc } from '../characters/definitions/temple-content.js';
+import { frontierArcs } from '../characters/definitions/frontier-content.js';
 export const sidiousHero = {
   id: 'sidious',
   name: 'Darth Sidious',

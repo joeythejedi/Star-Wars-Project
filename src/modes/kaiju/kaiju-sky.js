@@ -1,4 +1,4 @@
-import { THREE, mesh } from '../../world/frontlines-primitives.js';
+import { THREE, mesh } from '../../world/geometry/frontlines-primitives.js';
 export function createKaijuSky(scene, beast) {
   const horizon = new THREE.Color(beast.sky),
     top = horizon.clone().multiplyScalar(0.48),

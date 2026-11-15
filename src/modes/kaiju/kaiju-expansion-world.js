@@ -1,7 +1,7 @@
 import { buildQueenArena } from './kaiju-queen-world.js';
 import { buildWildsArena, buildWildsProp } from './kaiju-wilds-world.js';
 import { buildFrontierArena, buildFrontierProp } from './kaiju-frontier-world.js';
-import { THREE, material, mesh, box } from '../../world/frontlines-primitives.js';
+import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 const biomes = new Set(['scrapyard', 'cargo', 'maelstrom', 'canyon', 'sanctuary']);
 export function buildExpansionArena(beast, parent) {
   if (buildQueenArena(beast, parent)) return true;

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
-import { createCloneWarsAbilities } from '../src/characters/clone-wars-abilities.js';
-import { cloneWarsCharacters } from '../src/characters/clone-wars-roster.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
+import { createCloneWarsAbilities } from '../src/characters/abilities/clone-wars-abilities.js';
+import { cloneWarsCharacters } from '../src/characters/definitions/clone-wars-roster.js';
 
 function fixture() {
   const actor = { root: { position: new THREE.Vector3() } };

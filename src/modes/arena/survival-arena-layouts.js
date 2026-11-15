@@ -1,4 +1,4 @@
-import { expansionLayout } from '../../world/expansion-locations.js';
+import { expansionLayout } from '../../world/catalog/expansion-locations.js';
 import { createHazardArenaLayout } from './hazard-arena-content.js';
 import { arenaProfile, arenaContains } from './arena-content.js';
 const layouts = {

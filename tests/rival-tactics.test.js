@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THREE } from '../src/world/frontlines-primitives.js';
+import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { rivalTactic, rivalManoeuvre } from '../src/combat/rival-tactics.js';
 import { prepareDuel, stepDuel } from '../src/modes/boss-battle/boss-battle-ai.js';
 import { createSaberCombat } from '../src/combat/saber-combat.js';
