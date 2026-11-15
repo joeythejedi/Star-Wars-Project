@@ -1,3 +1,4 @@
+import { frontierTheatres } from './frontier-theatres.js';
 import { secondLocations } from './second-expansion-locations.js';
 // Authored optional theatres. Existing IDs/layouts remain untouched.
 export const expansionLocations = [
@@ -223,7 +224,9 @@ export const expansionLocations = [
   },
 ];
 expansionLocations.push(...secondLocations);
-export const expansionLocationById = Object.fromEntries(expansionLocations.map((p) => [p.id, p]));
+export const expansionLocationById = Object.fromEntries(
+  [...expansionLocations, ...frontierTheatres].map((p) => [p.id, p])
+);
 export const expansionWorlds = expansionLocations.map((p) => ({
   ...p,
   title: p.name,
@@ -231,7 +234,7 @@ export const expansionWorlds = expansionLocations.map((p) => ({
   mode: 'elimination',
 }));
 export const expansionArenaProfiles = Object.fromEntries(
-  expansionLocations.map((p) => [p.id, { ...p, height: 16 }])
+  [...expansionLocations, ...frontierTheatres].map((p) => [p.id, { ...p, height: 16 }])
 );
 export function expansionLayout(id) {
   const p = expansionLocationById[id];

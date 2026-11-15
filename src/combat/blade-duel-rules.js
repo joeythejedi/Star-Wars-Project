@@ -1,11 +1,22 @@
 import { canSaberGuard } from '../characters/runtime/hero-guard.js';
-export const bladeDuelGames = ['clash', 'targets', 'parry', 'guard', 'footwork'];
+export const bladeDuelChance = 0.075;
+export const bladeDuelGames = [
+  'clash',
+  'targets',
+  'parry',
+  'guard',
+  'footwork',
+  'riposte',
+  'feint',
+];
 export const bladeDuelNames = {
   clash: 'SABER LOCK',
   targets: 'STRIKE & DEFEND',
   parry: 'PRECISION PARRY',
   guard: 'GUARD EXCHANGE',
   footwork: 'DODGE & COUNTER',
+  riposte: 'PARRY & RIPOSTE',
+  feint: 'READ THE FEINT',
 };
 export const bladeDuelEligible = (hero) => canSaberGuard(hero, false);
 export const bladeDuelDamage = (remaining) => Math.min(remaining, Math.max(30, remaining * 0.25));
@@ -54,7 +65,9 @@ export function createBladeDuel({
     id,
     kind: bladeDuelGames.includes(kind)
       ? kind
-      : bladeDuelGames[Math.min(4, Math.floor(random() * 5))],
+      : bladeDuelGames[
+          Math.min(bladeDuelGames.length - 1, Math.floor(random() * bladeDuelGames.length))
+        ],
     fighters: fighters.map((f) => ({ ...f })),
     phase: 'intro',
     phaseTime: 0,
@@ -108,6 +121,8 @@ function nextExchange(d) {
   d.direction = ['up', 'right', 'down', 'left'][Math.floor(rand(d) * 4)];
   d.safeLane = Math.floor(rand(d) * 3);
   d.feint = rand(d) < 0.35;
+  d.riposteReady = false;
+  d.falseDirection = { up: 'down', down: 'up', left: 'right', right: 'left' }[d.direction];
   d.responded = false;
   d.success = false;
   phase(d, 'exchange');
@@ -176,7 +191,14 @@ export function bladeDuelAction(d, id, input) {
     return !!c;
   }
   if (d.phase === 'exchange' && i === d.defender && !d.responded) {
-    if (d.kind === 'parry' && input.type === 'click')
+    if (d.kind === 'riposte' && input.type === 'click') {
+      const target = d.riposteReady ? 1.25 : 0.65;
+      if (Math.abs(d.phaseTime - target) >= d.skill.window) exchangeResult(d, false);
+      else if (d.riposteReady) exchangeResult(d, true);
+      else d.riposteReady = true;
+    } else if (d.kind === 'feint' && input.type === 'guard') {
+      exchangeResult(d, d.phaseTime >= 0.8 && input.direction === d.direction);
+    } else if (d.kind === 'parry' && input.type === 'click')
       exchangeResult(d, Math.abs(d.phaseTime - 0.95) < d.skill.window);
     else if (d.kind === 'guard' && input.type === 'guard')
       exchangeResult(d, input.direction === d.direction);
@@ -218,18 +240,28 @@ function ai(d, dt) {
       a.next += d.skill.reaction;
     } else if (d.phase === 'exchange' && i === d.defender && !d.responded) {
       const when =
-        d.kind === 'parry'
+        d.kind === 'riposte'
           ? a.fail
-            ? 0.45
-            : 0.95 + (a.jitter - 0.5) * d.skill.window
-          : d.kind === 'footwork'
+            ? 0.2
+            : d.riposteReady
+              ? 1.25
+              : 0.65
+          : d.kind === 'feint'
             ? a.fail
-              ? 0.1
+              ? 0.35
               : 0.9
-            : d.skill.reaction;
+            : d.kind === 'parry'
+              ? a.fail
+                ? 0.45
+                : 0.95 + (a.jitter - 0.5) * d.skill.window
+              : d.kind === 'footwork'
+                ? a.fail
+                  ? 0.1
+                  : 0.9
+                : d.skill.reaction;
       if (d.phaseTime >= when)
         act(
-          d.kind === 'guard'
+          ['guard', 'feint'].includes(d.kind)
             ? {
                 type: 'guard',
                 direction: a.fail

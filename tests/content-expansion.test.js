@@ -30,7 +30,7 @@ import { enemyVoice, residentVoice } from '../src/audio/voice-scene.js';
 test('both content packs have stable unique identities and every new location has a reachable story chapter', () => {
   assert.equal(expansionLocations.length, 16);
   assert.equal(expansionFaunaSpecies.length, 10);
-  assert.equal(Object.keys(expansionEnemies).length, 28);
+  assert.equal(Object.keys(expansionEnemies).length, 31);
   assert.equal(addedSpaceOperations.length, 16);
   assert.equal(Object.keys(addedSpaceCraft).length, 10);
   assert.equal(Object.keys(addedCapitalBlueprints).length, 8);
@@ -82,7 +82,7 @@ test('all eighteen articulated fauna have finite distinct silhouettes, visible m
         .join(',')
     );
   }
-  assert.equal(fingerprints.size, 18);
+  assert.equal(fingerprints.size, 21);
   assert.equal(residentVoice({ animal: true, species: 'bogwing' }), 'wildlife-bird');
   for (const species of ['tooka', 'gizka', 'voorpak'])
     assert.equal(residentVoice({ animal: true, species }), 'wildlife-small');
@@ -247,7 +247,7 @@ test('all twenty-eight enemy attacks wait for their warning, respect cover and d
 
 test('new habitat populations actually spawn and evacuate on their authored mission floors, including Mustafar decks', async () => {
   const { createLayout } = await import('../src/world/layouts/level-layouts.js');
-  const { planets } = await import('../src/world/catalog/planet-catalog.js');
+  const { battleMaps: planets } = await import('../src/world/catalog/battle-map-catalog.js');
   for (const [id, profiles] of Object.entries(expansionWildlife)) {
     const layout = createLayout(id),
       planet = planets.find((p) => p.id === id);

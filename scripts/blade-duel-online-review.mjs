@@ -217,6 +217,7 @@ try {
   await b.click('#join-room');
   await until(() => b.evaluate('onlineReview.room?.players.length===2'));
   await a.set('#online-mode', 'duel');
+  await a.set('#online-map', 'frontier-endor-bunker');
   await a.set('#lobby-hero', 'anakin');
   await b.set('#lobby-hero', 'obiwan');
   await until(() => room.seats[0].hero === 'anakin' && room.seats[1].hero === 'obiwan');
@@ -234,7 +235,7 @@ try {
     p.x = -12;
     p.z = p.id === 'p1' ? 25 : 22.9;
   }
-  for (const kind of ['clash', 'targets']) {
+  for (const kind of ['clash', 'targets', 'riposte', 'feint']) {
     sim.bladeDuel = createBladeDuel({
       id: ++sim.bladeDuelSerial,
       kind,
@@ -255,7 +256,26 @@ try {
     await until(() => a.evaluate('document.querySelector(".blade-duel").hidden'));
     await a.click('#resume-online');
     await until(() => !room.seats[0].paused);
-    if (kind === 'clash') {
+    if (['riposte', 'feint'].includes(kind)) {
+      const deadline = Date.now() + 45000;
+      while (d.phase !== 'finish' && Date.now() < deadline) {
+        if (
+          d.phase === 'exchange' &&
+          d.defender === 0 &&
+          !d.responded &&
+          d.phaseTime > (kind === 'riposte' ? (d.riposteReady ? 1.23 : 0.63) : 0.85)
+        ) {
+          const code =
+            kind === 'riposte'
+              ? 'Space'
+              : { up: 'KeyW', right: 'KeyD', down: 'KeyS', left: 'KeyA' }[d.direction];
+          await a.key('keyDown', code, code === 'Space' ? ' ' : 'a', code === 'Space' ? 32 : 65);
+          await a.key('keyUp', code, code === 'Space' ? ' ' : 'a', code === 'Space' ? 32 : 65);
+        }
+        await delay(30);
+      }
+      assert(d.scores[0] >= 8, 'native new-duel responses must score');
+    } else if (kind === 'clash') {
       await until(() => d.phase === 'clash');
       for (let i = 0; i < 25; i++) {
         await a.send('Input.dispatchMouseEvent', {
@@ -313,7 +333,7 @@ try {
     }
     assert.equal(sim.time, before);
     await until(() => d.phase === 'finish', 15000);
-    assert.equal(d.winner, kind === 'clash' ? 0 : 1);
+    assert.equal(d.winner, kind === 'targets' ? 1 : 0);
     assert([0, 1, 2].includes(d.finisherVariant));
     for (const page of [a, b])
       await until(() =>

@@ -1,4 +1,12 @@
 export const fieldChallengeKinds = {
+  cargo: [
+    'Cargo docking controls',
+    'WASD / arrows pushes crates onto the blue docking pads. Clear two bays. Crates cannot be pulled; R resets the current bay without resetting time.',
+  ],
+  valves: [
+    'Coolant pressure balancing',
+    'A / D selects a valve; W / S adjusts its level. Match all three blue bands together for two seconds. You can also click each gauge to set it.',
+  ],
   splice: [
     'Droid slicing',
     'Route the signal from IN to OUT. Click tiles to rotate them, or use arrows and Space. Enter submits each connected layer.',
@@ -40,9 +48,24 @@ export const fieldChallengeKinds = {
     'Press Space / Enter or click when the moving line enters the green band. Secure three pins. Release between presses; misses do not reset secured pins.',
   ],
 };
-export const sideChallengeTypes = Object.keys(fieldChallengeKinds);
+export const sideChallengeTypes = [
+  'splice',
+  'flight',
+  'precision',
+  'maze',
+  'puzzle',
+  'duel',
+  'holo-battle',
+  'memory',
+  'frequency',
+  'timing',
+  'cargo',
+  'valves',
+];
 // Authored deployments: other chapters retain their specified first challenge.
 export const storyTerminalChallenges = {
+  'story-hunter-2': 'cargo',
+  'story-fives-2': 'valves',
   'story-anakin-2': 'holo-battle',
   'story-tech-2': 'memory',
   'story-echo-2': 'frequency',

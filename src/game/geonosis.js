@@ -8,6 +8,7 @@ import {
 import { battleMaps, isArenaOnlyMap } from '../world/catalog/battle-map-catalog.js';
 import { animateExpansionWorld } from '../world/locations/expansion-world.js';
 import {
+  bladeDuelChance,
   createBladeDuel,
   bladeDuelEligible,
   bladeDuelAction,
@@ -613,7 +614,7 @@ function boot({
       jumps > 0 ||
       actor.root.position.distanceTo(enemy.root.position) > 4.2 ||
       Math.abs(actor.root.position.y - enemy.root.position.y) > 0.7 ||
-      Math.random() >= 0.05 ||
+      Math.random() >= bladeDuelChance ||
       !clearDamageLine(
         actor.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)),
         enemy.root.position.clone().add(new THREE.Vector3(0, 1.4, 0))
@@ -1027,7 +1028,9 @@ function boot({
     ...(breachingYard?.meshes || []).filter(visible),
     ...(fieldWorld?.meshes || []).filter(visible),
   ];
-  const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout);
+  const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout, {
+    wildlifeOnly: currentPlanet.frontierPack,
+  });
   if (arenaMode)
     ambient.civilians.forEach((c) => {
       c.root.visible = false;
@@ -6722,7 +6725,8 @@ function boot({
       working,
     });
     const squadPrompt = squad.update(dt, enemies, working, time);
-    if (!arenaMode) ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
+    if (!arenaMode || currentPlanet.frontierPack)
+      ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
     aftermath.update(dt);
     worldDiscoveries.update(dt, actor.root.position, state === 'playing' && !working);
     updateEnemyReadability(enemies, time);

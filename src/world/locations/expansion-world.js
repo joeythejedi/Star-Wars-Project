@@ -1,3 +1,4 @@
+import { buildFrontierTheatre, dressFrontierCover } from './frontier-theatre-world.js';
 import {
   dressSecondCover,
   buildSecondWorld,
@@ -12,6 +13,7 @@ export function dressExpansionCover(root, planet, x, z, w, d, h) {
   const p = expansionLocationById[planet.id];
   if (!p) return false;
   if (dressSecondCover(root, p, x, z, w, d, h)) return true;
+  if (dressFrontierCover(root, p, x, z, w, d, h)) return true;
   const main = material(p.ground, { roughness: 0.85 }),
     trim = material(['refinery', 'tram', 'causeway'].includes(p.theme) ? '#526574' : '#c4b99d'),
     dark = material('#283a39');
@@ -108,8 +110,9 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
     }
   }
   buildSecondWorld(root, p, animations);
+  buildFrontierTheatre(root, p, animations);
   // Architecture is beyond the movement rectangle; only authored cover enters navigation.
-  for (let i = 0; i < (p.secondPack ? 0 : 16); i++) {
+  for (let i = 0; i < (p.secondPack || p.frontierPack ? 0 : 16); i++) {
     const a = (i * Math.PI) / 8,
       x = Math.sin(a) * (p.rx + 20),
       z = -5 + Math.cos(a) * (p.rz + 21);
@@ -326,7 +329,9 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
 export function animateExpansionWorld(scene, time) {
   animateSecondWorld(scene, time);
   for (const a of scene.userData.expansionScenery?.userData.animations || []) {
-    if (a.kind === 'banner') a.root.rotation.x = Math.sin(time * 1.8 + a.phase) * 0.09;
+    if (a.frontierSignal)
+      a.frontierSignal.material.emissiveIntensity = 0.6 + Math.sin(time * 2) * 0.3;
+    else if (a.kind === 'banner') a.root.rotation.x = Math.sin(time * 1.8 + a.phase) * 0.09;
     else if (a.kind === 'loader') a.root.rotation.y = Math.sin(time * 0.22) * 0.6;
     else if (a.kind === 'fan') a.root.rotation.z = time * 0.8 * a.phase;
     else if (a.kind === 'steam') {

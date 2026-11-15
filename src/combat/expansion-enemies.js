@@ -1,3 +1,4 @@
+import { frontierEnemies } from './frontier-enemies.js';
 import { secondEnemies } from './second-expansion-enemies.js';
 const soldier = (name, hp, hero, colour, role, tip, extra = {}) => ({
   name,
@@ -275,4 +276,4 @@ export const expansionEnemies = {
   ),
 };
 
-Object.assign(expansionEnemies, secondEnemies);
+Object.assign(expansionEnemies, secondEnemies, frontierEnemies);

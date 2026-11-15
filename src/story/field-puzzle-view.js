@@ -1,3 +1,4 @@
+import { drawWorkshop } from './terminal-workshop-view.js';
 export function drawLightGrid(ctx, lights, hintIndex) {
   ctx.save();
   ctx.textAlign = 'center';
@@ -18,6 +19,7 @@ export function drawLightGrid(ctx, lights, hintIndex) {
   ctx.restore();
 }
 export function drawTerminalPuzzle(ctx, s) {
+  if (['cargo', 'valves'].includes(s.kind)) return drawWorkshop(ctx, s);
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = '20px system-ui';

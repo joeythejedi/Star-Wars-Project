@@ -261,6 +261,8 @@ try {
     assert.equal(
       await page.evaluate('fieldReview.kind'),
       {
+        'story-hunter-2': 'cargo',
+        'story-fives-2': 'valves',
         'story-anakin-2': 'holo-battle',
         'story-tech-2': 'memory',
         'story-echo-2': 'frequency',
@@ -273,7 +275,14 @@ try {
       '({hp:groundReview.hp,energy:groundReview.energy,elapsed:groundReview.elapsed})'
     );
   };
-  for (const chapter of ['story-anakin-2', 'story-tech-2', 'story-echo-2', 'story-padme-2']) {
+  for (const chapter of [
+    'story-hunter-2',
+    'story-fives-2',
+    'story-anakin-2',
+    'story-tech-2',
+    'story-echo-2',
+    'story-padme-2',
+  ]) {
     const frozen = await launch(chapter);
     const before = await page.evaluate(
       "JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>!k.includes('audio')&&!k.includes('music'))))"
@@ -295,6 +304,39 @@ try {
     await press('KeyP', 'p', 80);
     assert.equal(await page.evaluate('fieldReview.paused'), false);
     const kind = await page.evaluate('fieldReview.kind');
+    if (kind === 'cargo') {
+      await page.screenshot('field-cargo');
+      for (const dir of [
+        'right',
+        'up',
+        'down',
+        'right',
+        'right',
+        'up',
+        'right',
+        'down',
+        'up',
+        'right',
+        'right',
+        'down',
+      ]) {
+        const code = { right: 'ArrowRight', left: 'ArrowLeft', up: 'ArrowUp', down: 'ArrowDown' }[
+          dir
+        ];
+        await press(
+          code,
+          code,
+          { ArrowRight: 39, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40 }[code]
+        );
+        await ticks(1);
+      }
+    }
+    if (kind === 'valves') {
+      const targets = await page.evaluate('fieldReview.data.terminal.targets');
+      for (let i = 0; i < 3; i++) await clickCanvas(200 + i * 200, 65 + (1 - targets[i]) * 255);
+      await page.screenshot('field-valves');
+      await ticks(51);
+    }
     if (kind === 'holo-battle') {
       assert.equal(await page.evaluate('fieldReview.data.battle.state.chapterId'), 'geonosis');
       const start = await page.evaluate('fieldReview.data.battle.state.x');

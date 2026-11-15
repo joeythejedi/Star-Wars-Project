@@ -599,7 +599,34 @@ try {
         hurtOnline(sim, t, 500, p, true);
         await until(() => a.evaluate(`onlineReview.room.match.players[1].down`));
         await a.key('keyDown', 'KeyF', 'f', 70);
-        await until(() => t.reviveProgress > 0.12, 10000);
+        await until(() => t.reviveProgress > 0.12, 10000).catch(async (error) => {
+          console.log(
+            'Revive diagnostics',
+            JSON.stringify({
+              time: sim.time,
+              stage: sim.stage,
+              players: sim.players.map((u) => ({
+                id: u.id,
+                x: u.x,
+                y: u.y,
+                z: u.z,
+                vy: u.vy,
+                jumps: u.jumps,
+                down: u.down,
+                hp: u.hp,
+                revive: u.input.revive,
+                inputAge: sim.time - u.lastInput,
+                hurtAge: sim.time - u.lastHurt,
+                progress: u.reviveProgress,
+              })),
+              paused: room.seats.map((u) => u.paused),
+              client: await a.evaluate(
+                `({panel:document.getElementById('online-panel').hidden,focus:document.activeElement.tagName})`
+              ),
+            })
+          );
+          throw error;
+        });
         const start = { x: p.x, z: p.z };
         await a.key('keyDown', 'KeyW', 'w', 87);
         await a.key('keyDown', 'KeyE', 'e', 69);

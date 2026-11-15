@@ -1,3 +1,9 @@
+import {
+  workshopKinds,
+  createWorkshop,
+  workshopInput,
+  stepWorkshop,
+} from './terminal-workshop-rules.js';
 // Pure field-objective rules. Nothing here changes the surrounding mission or its save.
 export function toggleLightGrid(lights, index) {
   const next = [...lights];
@@ -54,6 +60,7 @@ export function createLightGrid(random) {
 }
 
 export function createTerminalPuzzle(kind, random, difficulty = 'medium') {
+  if (workshopKinds.includes(kind)) return createWorkshop(kind, difficulty);
   const tier = { easy: 0, medium: 1, hard: 2, nightmare: 3 }[difficulty] ?? 1;
   if (kind === 'memory')
     return {
@@ -91,6 +98,7 @@ export function createTerminalPuzzle(kind, random, difficulty = 'medium') {
   };
 }
 export function terminalPuzzleInput(s, action) {
+  if (workshopKinds.includes(s.kind)) return workshopInput(s, action);
   if (s.won || s.lost) return;
   if (
     s.kind === 'memory' &&
@@ -132,7 +140,8 @@ export function terminalPuzzleInput(s, action) {
     }
   }
 }
-export function stepTerminalPuzzle(s, dt, { direction = 0, submit = false } = {}) {
+export function stepTerminalPuzzle(s, dt, { direction = 0, submit = false, vertical = 0 } = {}) {
+  if (workshopKinds.includes(s.kind)) return stepWorkshop(s, dt, { vertical });
   if (s.won || s.lost) return;
   if (s.kind === 'memory') {
     const wasShowing = s.showing > 0;

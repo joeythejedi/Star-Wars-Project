@@ -1,3 +1,4 @@
+import { createAmbientLife } from '../../world/life/frontlines-life.js';
 import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
 import { createBladeDuelPresentation } from '../../combat/blade-duel-presentation.js';
 import { createKaijuAudio } from '../kaiju/kaiju-audio.js';
@@ -72,6 +73,12 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
     layout = arena ? createSurvivalArenaLayout(map) : createLayout(map);
   const world = createWorld(canvas, { planet, layout, arena, duel: config.mode === 'duel' }),
     { renderer, scene, camera } = world;
+  const ambient = planet.frontierPack
+    ? createAmbientLife(scene, planet, world.terrain, world.obstacles, layout, {
+        wildlifeOnly: true,
+      })
+    : null;
+  const ambientPosition = new THREE.Vector3();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   renderer.shadowMap.enabled = false;
   world.relays.forEach((r) => (r.group.visible = false));
@@ -308,6 +315,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       received = performance.now();
       const key = s.round + ':' + s.config.mode;
       if (roundKey && roundKey !== key) {
+        ambient?.reset();
         for (const a of actors.values()) {
           if (a.onlineWindup) disposeObject(a.onlineWindup.mesh);
           releaseCharacterArtIn(a.root);
@@ -323,6 +331,15 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       const s = latest,
         p = s.players.find((p) => p.id === localId);
       if (!p) return;
+      if (ambient && !paused && !s.bladeDuel && s.stage === 'combat') {
+        const anchor = s.players[0] || p;
+        ambientPosition.set(anchor.x, anchor.y || 0, anchor.z);
+        if (s.bolts.length) {
+          const b = s.bolts[0];
+          ambient.gunfire(ambientPosition.clone().set(b.x, b.y || 0, b.z));
+        }
+        ambient.update(dt, ambientPosition, [], s.bolts.length > 0);
+      }
       if (s.bladeDuel) {
         const units = [...s.players, ...s.enemies];
         for (const f of s.bladeDuel.fighters) {

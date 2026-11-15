@@ -5,6 +5,7 @@ import {
   secondJumpPresentation,
 } from '../../characters/runtime/hero-runtime.js';
 import {
+  bladeDuelChance,
   createBladeDuel,
   bladeDuelEligible,
   bladeDuelAction,
@@ -1138,7 +1139,7 @@ function startOnlineBladeDuel(s, a, b) {
     ) ||
     distance(a, b) > 4.2 ||
     Math.abs(a.y - b.y) > 0.7 ||
-    s.random() >= 0.05 ||
+    s.random() >= bladeDuelChance ||
     !clearOnline(a, b, s.solids)
   )
     return false;

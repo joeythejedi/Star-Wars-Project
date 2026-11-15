@@ -243,7 +243,7 @@ try {
   await page.evaluate('terminalReview.resetDuel();true');
   for (const kind of process.env.BLADE_REVIEW_PART
     ? [process.env.BLADE_REVIEW_PART]
-    : ['clash', 'targets', 'parry', 'guard', 'footwork']) {
+    : ['clash', 'targets', 'parry', 'guard', 'footwork', 'riposte', 'feint']) {
     await page.send('Emulation.setDeviceMetricsOverride', {
       width: kind === 'guard' ? 1440 : 1366,
       height: kind === 'guard' ? 900 : 768,
@@ -266,7 +266,7 @@ try {
     // Play through the actual capture listeners: mouse for clashes, keys for the other games.
     for (let i = 0; i < 3600; i++) {
       const d = await page.evaluate(
-        'terminalReview.duel && ({phase:terminalReview.duel.phase,t:terminalReview.duel.phaseTime,defender:terminalReview.duel.defender,direction:terminalReview.duel.direction,safe:terminalReview.duel.safeLane,responded:terminalReview.duel.responded,attacker:terminalReview.duel.attacker,turn:terminalReview.duel.turn,circles:terminalReview.duel.circles})'
+        'terminalReview.duel && ({phase:terminalReview.duel.phase,t:terminalReview.duel.phaseTime,defender:terminalReview.duel.defender,direction:terminalReview.duel.direction,safe:terminalReview.duel.safeLane,responded:terminalReview.duel.responded,ready:terminalReview.duel.riposteReady,attacker:terminalReview.duel.attacker,turn:terminalReview.duel.turn,circles:terminalReview.duel.circles})'
       );
       if (!d) break;
       if (
@@ -336,13 +336,17 @@ try {
             });
         }
       }
-      if (d.phase === 'exchange' && d.defender === 0 && !d.responded && d.t > 0.85) {
-        const code =
-          kind === 'guard'
-            ? { up: 'KeyW', right: 'KeyD', down: 'KeyS', left: 'KeyA' }[d.direction]
-            : kind === 'footwork'
-              ? ['KeyA', 'KeyS', 'KeyD'][d.safe]
-              : 'Space';
+      if (
+        d.phase === 'exchange' &&
+        d.defender === 0 &&
+        !d.responded &&
+        d.t > (kind === 'riposte' ? (d.ready ? 1.23 : 0.63) : 0.85)
+      ) {
+        const code = ['guard', 'feint'].includes(kind)
+          ? { up: 'KeyW', right: 'KeyD', down: 'KeyS', left: 'KeyA' }[d.direction]
+          : kind === 'footwork'
+            ? ['KeyA', 'KeyS', 'KeyD'][d.safe]
+            : 'Space';
         await page.key('keyDown', code, code === 'Space' ? ' ' : 'a', code === 'Space' ? 32 : 65);
         await page.key('keyUp', code, code === 'Space' ? ' ' : 'a', code === 'Space' ? 32 : 65);
       }

@@ -38,7 +38,7 @@ export function residentVoice(resident) {
     const species = (resident.species || resident.name || '').toLowerCase();
     const specific = 'wildlife-' + species;
     if (voiceContent[specific]) return specific;
-    if (['lava-flea', 'mouse-droid-beetle', 'scrap-crab'].includes(species))
+    if (['lava-flea', 'mouse-droid-beetle', 'scrap-crab', 'energy-spider'].includes(species))
       return 'wildlife-wyyyschokk';
     if (/bird|glider|mynock|manta|bogwing|convoree|kamino-skate/.test(species))
       return 'wildlife-bird';

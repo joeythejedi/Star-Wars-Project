@@ -1,3 +1,4 @@
+import { frontierWildlife } from './frontier-wildlife.js';
 import { secondWildlife } from './second-expansion-wildlife.js';
 // Additive populations: the original nine ambient actors keep their checkpoint indices.
 export const wildlifeAdditions = {
@@ -130,7 +131,7 @@ export const expansionWildlife = {
   mustafar: [fauna('lava-flea', 'Lava flea', '#665849', '#db9b55', 1)],
   kamino: [fauna('aiwha', 'Aiwha', '#7198ad', '#a6bdcd', 1.2)],
 };
-Object.assign(expansionWildlife, secondWildlife);
+Object.assign(expansionWildlife, secondWildlife, frontierWildlife);
 export function wildlifeProfilesFor(id) {
   const key = id === 'utapau-basin' ? 'utapau' : id;
   return [wildlifeAdditions[key], ...(expansionWildlife[key] || [])].filter(Boolean);

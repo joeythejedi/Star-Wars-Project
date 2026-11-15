@@ -38,7 +38,7 @@ test('every Arena location is selectable in both Arenas and both duels, without 
     assert(mainStoryChapters.some((m) => m.deployment?.planet === p.id));
   }
   const only = battleMaps.filter((p) => isArenaOnlyMap(p.id));
-  assert.equal(only.length, 5);
+  assert.equal(only.length, 8);
   for (const { id } of only) {
     assert(!planets.some((p) => p.id === id));
     const layout = createLayout(id),

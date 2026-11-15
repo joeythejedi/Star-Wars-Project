@@ -165,7 +165,14 @@ export function buildBystander(scene, kind, index) {
   });
   return { root, body, legs, arms };
 }
-export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
+export function createAmbientLife(
+  scene,
+  planet,
+  terrain,
+  obstacles,
+  layout,
+  { wildlifeOnly = false } = {}
+) {
   const [name, kind] = populations[planet.id] || ['Local worker', 'worker'];
   const fauna = wildlifeProfile(planet.id);
   let seed = [...planet.id].reduce((n, c) => n * 7 + c.charCodeAt(0), 17) >>> 0;
@@ -190,7 +197,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     interaction = null,
     evacuation = false;
   const noises = [];
-  for (let i = 0; i < (fauna ? 9 : 6); i++) {
+  for (let i = 0; i < (wildlifeOnly ? 0 : fauna ? 9 : 6); i++) {
     const animal = !!fauna && (i >= 4 || ['grazer', 'critter'].includes(kind));
     let point = null;
     for (let attempt = 0; attempt < 200; attempt++) {
@@ -247,6 +254,8 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
       citizen.activity = createCivilianActivity(scene, citizen, planet.id, index);
   const additions = wildlifeProfilesFor(planet.id);
   const safeFor = (c, x, z) =>
+    (!c.habitat ||
+      (x >= c.habitat.minX && x <= c.habitat.maxX && z >= c.habitat.minZ && z <= c.habitat.maxZ)) &&
     safe(x, z) &&
     awayFromObjectives(x, z) &&
     (!c.clearance ||
@@ -276,8 +285,16 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
     for (let i = 0; i < addition.count; i++) {
       let point = null;
       for (let attempt = 0; attempt < 300; attempt++) {
-        const x = centre ? centre.x + (random() - 0.5) * 9 : -38 + random() * 76,
-          z = centre ? centre.z + (random() - 0.5) * 9 : -44 + random() * 76;
+        const x = centre
+            ? centre.x + (random() - 0.5) * 9
+            : addition.habitat
+              ? addition.habitat.minX + random() * (addition.habitat.maxX - addition.habitat.minX)
+              : -38 + random() * 76,
+          z = centre
+            ? centre.z + (random() - 0.5) * 9
+            : addition.habitat
+              ? addition.habitat.minZ + random() * (addition.habitat.maxZ - addition.habitat.minZ)
+              : -44 + random() * 76;
         if (
           safeFor(addition, x, z) &&
           awayFromObjectives(x, z) &&
@@ -301,6 +318,7 @@ export function createAmbientLife(scene, planet, terrain, obstacles, layout) {
         collider,
         animal: true,
         species: addition.species,
+        habitat: addition.habitat,
         clearance: addition.clearance,
         nonBlocking: true,
         name: addition.name,

@@ -117,7 +117,7 @@ test('new challenges are assigned to real Story deployments without replacing th
     assert.equal(campaignDeployment(getMission(chapter)).challenge, kind);
     assert(fieldChallengeKinds[kind]);
   }
-  assert.equal(Object.keys(fieldChallengeKinds).length, 10);
+  assert.equal(Object.keys(fieldChallengeKinds).length, 12);
   assert(fieldChallengeKinds.puzzle);
   assert(fieldChallengeKinds.splice);
 });

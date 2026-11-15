@@ -112,6 +112,34 @@ export function dressExpansionEnemy(e, c) {
     rod(e.weapon, dark, [0, 0, -0.5], [0, 0, -1.6], 0.05);
     box(e.weapon, silver, [0.09, 0.1, 0.4], [0, 0.12, -0.55]);
   }
+  if (c.frontierUnit) {
+    if (c.role === 'rifle') {
+      ellipsoid(head, material('#b59b65'), [0.48, 0.045, 0.42], [0, 0.24, 0]);
+      rod(head, silver, [0.3, 0.15, 0], [0.3, 0.65, 0], 0.025);
+      box(e.weapon, material('#7a5c3c'), [0.2, 0.17, 0.4], [0, -0.04, 0.13]);
+    } else if (c.role === 'grenadier') {
+      rod(e.weapon, plate, [0, 0.08, 0.35], [0, 0.08, -1.1], 0.14, 0.11);
+      for (const side of [-1, 1])
+        for (let i = 0; i < 3; i++)
+          rod(
+            e.body,
+            silver,
+            [side * 0.4, 1.25 + i * 0.14, 0.2],
+            [side * 0.4, 1.25 + i * 0.14, 0.55],
+            0.07
+          );
+    } else {
+      box(e.body, material('#526e47'), [0.9, 1.1, 0.06], [0, 1.25, 0.4]);
+      for (let i = 0; i < 5; i++)
+        box(
+          head,
+          material(i % 2 ? '#7a8263' : '#42513e'),
+          [0.06, 0.09, 0.08],
+          [-0.2 + i * 0.1, 0.34, 0]
+        );
+      ellipsoid(e.weapon, glow, [0.075, 0.075, 0.04], [0, 0.16, -0.78]);
+    }
+  }
   dressSecondEnemy(e, c);
   e.root.userData.expansionGear = gear;
 }

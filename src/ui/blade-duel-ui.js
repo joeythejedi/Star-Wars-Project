@@ -11,6 +11,8 @@ const hints = {
   parry: 'Click when the moving blade reaches the gold centre',
   guard: 'Match the incoming strike · W ↑ · D → · S ↓ · A ←',
   footwork: 'Dodge into the blue opening · wait out amber feints before moving',
+  riposte: 'Click / Space twice: first parry in gold, then counter in blue',
+  feint: 'Ignore the amber false strike. Match the final blue arrow with WASD or arrows',
 };
 export function createBladeDuelUI({ action, pause = () => {} }) {
   const style = document.createElement('link');
@@ -79,7 +81,7 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           cursor.y + (dirs[e.code] === 'down' ? 0.05 : dirs[e.code] === 'up' ? -0.05 : 0)
         )
       );
-    } else if (state?.kind === 'guard' && dirs[e.code])
+    } else if (['guard', 'feint'].includes(state?.kind) && dirs[e.code])
       send({ type: 'guard', direction: dirs[e.code] });
     else if (state?.kind === 'footwork' && ['KeyA', 'KeyS', 'KeyD'].includes(e.code))
       send({ type: 'lane', lane: ['KeyA', 'KeyS', 'KeyD'].indexOf(e.code) });
@@ -106,12 +108,17 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
     },
     update(d, id, paused = false) {
       const active = d && !d.done && !paused;
+      const opening = active && root.hidden;
       if (active && root.hidden) {
         if (state?.id !== d.id) focusBefore = document.activeElement;
         document.exitPointerLock?.();
       }
       const ended = !active && !paused && (!d || d.done) && !root.hidden;
       root.hidden = !active;
+      if (opening) {
+        area.tabIndex = 0;
+        area.focus({ preventScroll: true });
+      }
       if (ended) {
         const panel = document.querySelector(
           '#result:not([hidden]),#online-panel:not([hidden]),dialog[open]'
@@ -153,13 +160,21 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
         status =
           (observer ? 'Watch the exchange' : d.defender === me ? 'YOUR DEFENCE' : 'YOUR ATTACK') +
           ' · ' +
-          (d.kind === 'parry'
-            ? 'Time your parry'
-            : d.kind === 'guard'
-              ? { up: '↑', right: '→', down: '↓', left: '←' }[d.direction]
-              : d.feint && d.phaseTime < 0.75
-                ? 'FEINT · HOLD'
-                : 'MOVE TO THE BLUE GAP');
+          (d.kind === 'riposte'
+            ? d.riposteReady
+              ? 'COUNTER · BLUE WINDOW'
+              : 'PARRY · GOLD WINDOW'
+            : d.kind === 'feint'
+              ? d.phaseTime < 0.8
+                ? 'FEINT · WAIT'
+                : 'GUARD ' + { up: '↑', right: '→', down: '↓', left: '←' }[d.direction]
+              : d.kind === 'parry'
+                ? 'Time your parry'
+                : d.kind === 'guard'
+                  ? { up: '↑', right: '→', down: '↓', left: '←' }[d.direction]
+                  : d.feint && d.phaseTime < 0.75
+                    ? 'FEINT · HOLD'
+                    : 'MOVE TO THE BLUE GAP');
       if (d.phase === 'exchange')
         status = (duelDefenceFeedback(d, me) || status) + ' · ' + duelProgress(d);
       if (d.phase === 'finish') status = duelResultLabel(d, me);
@@ -171,6 +186,18 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           )
           .join('  ·  ') + (observer ? ' · SPECTATING' : '');
       svg.replaceChildren();
+      if (d.kind === 'feint' && d.phase === 'exchange') {
+        const n = node('text', {
+          x: 800,
+          y: 460,
+          'text-anchor': 'middle',
+          fill: d.phaseTime < 0.8 ? '#e7b873' : '#75dbff',
+          'font-size': 100,
+        });
+        n.textContent = { up: '↑', right: '→', down: '↓', left: '←' }[
+          d.phaseTime < 0.8 ? d.falseDirection : d.direction
+        ];
+      }
       if (d.kind === 'targets')
         for (const [i, c] of d.circles.entries()) {
           node('circle', {
@@ -190,7 +217,7 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           });
           label.textContent = c.hit ? '✓' : i + 1;
         }
-      if (d.kind === 'parry' && d.phase === 'exchange') {
+      if (['parry', 'riposte'].includes(d.kind) && d.phase === 'exchange') {
         node('rect', {
           x: 180,
           y: 420,
@@ -201,11 +228,15 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           'stroke-width': 3,
         });
         node('rect', {
-          x: 180 + (1240 * (0.95 - d.skill.window)) / 1.7,
+          x:
+            180 +
+            (1240 *
+              ((d.kind === 'riposte' ? (d.riposteReady ? 1.25 : 0.65) : 0.95) - d.skill.window)) /
+              1.7,
           y: 415,
           width: (1240 * d.skill.window * 2) / 1.7,
           height: 60,
-          fill: '#d3a340',
+          fill: d.riposteReady ? '#62c7ed' : '#d3a340',
         });
         node('rect', {
           x: 180 + 1240 * Math.min(1, d.phaseTime / 1.7) - 5,
@@ -230,12 +261,11 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
         key = nextKey;
         options.replaceChildren();
         if (d.phase === 'exchange' && me === d.defender && !d.responded) {
-          const labels =
-            d.kind === 'guard'
-              ? ['↑ W', '→ D', '↓ S', '← A']
-              : d.kind === 'footwork'
-                ? ['LEFT · A', 'CENTRE · S', 'RIGHT · D']
-                : [];
+          const labels = ['guard', 'feint'].includes(d.kind)
+            ? ['↑ W', '→ D', '↓ S', '← A']
+            : d.kind === 'footwork'
+              ? ['LEFT · A', 'CENTRE · S', 'RIGHT · D']
+              : [];
           labels.forEach((label, i) => {
             const b = document.createElement('button');
             b.textContent = label;
@@ -243,7 +273,7 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
             b.onclick = (e) => {
               e.preventDefault();
               send(
-                d.kind === 'guard'
+                ['guard', 'feint'].includes(d.kind)
                   ? { type: 'guard', direction: ['up', 'right', 'down', 'left'][i] }
                   : { type: 'lane', lane: i }
               );

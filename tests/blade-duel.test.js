@@ -139,14 +139,14 @@ test('server freezes all battle clocks and applies exact once-only reward throug
   assert(s.nextBladeDuel > before);
 });
 
-test('five percent contact roll, cooldown and eligibility cannot be bypassed by ranged-only or distant units', () => {
+test('7.5 percent contact roll, cooldown and eligibility cannot be bypassed by ranged-only or distant units', () => {
   const s = createOnlineMatch(
     { mode: 'duel', map: 'geonosis', difficulty: 'normal' },
     [
       { id: 'a', hero: 'sidious' },
       { id: 'b', hero: 'plagueis' },
     ],
-    () => 0.051
+    () => 0.076
   );
   s.stage = 'combat';
   s.solids = [];
@@ -155,7 +155,7 @@ test('five percent contact roll, cooldown and eligibility cannot be bypassed by 
   Object.assign(b, { x: 0, z: -2, y: 0, vy: 0 });
   hurtOnline(s, b, 1, a, false, false, a, true);
   assert(!s.bladeDuel);
-  s.random = () => 0.049;
+  s.random = () => 0.0749;
   hurtOnline(s, b, 1, a, false, false, a, true);
   assert(s.bladeDuel);
   s.bladeDuel = null;

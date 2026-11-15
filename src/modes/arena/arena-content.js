@@ -132,10 +132,11 @@ export const arenaWorlds = Object.entries(arenaProfiles)
     sky: p.sky,
     ground: p.ground,
     biome: p.biome,
+    frontierPack: !!p.frontierPack,
     title: 'Arena survival',
     rex: 'Arena survival',
     mode: 'elimination',
-    foes: ['droid', 'security'],
+    foes: p.foes || ['droid', 'security'],
   }));
 export const arenaProfile = (id) => arenaProfiles[id] || arenaProfiles.geonosis;
 export function arenaContains(id, x, z, margin = 0) {

@@ -14,7 +14,7 @@ import {
   stepTerminalPuzzle,
 } from './field-puzzle-rules.js';
 import { drawLightGrid, drawTerminalPuzzle } from './field-puzzle-view.js';
-const terminalKinds = new Set(['memory', 'frequency', 'timing']);
+const terminalKinds = new Set(['memory', 'frequency', 'timing', 'cargo', 'valves']);
 let holoModules;
 function loadHoloBattle() {
   return (holoModules ||= Promise.all([
@@ -161,6 +161,21 @@ export function createFieldChallenges(onResult) {
         if ((x - 210) % 200 < 180 && (y - 55) % 155 < 135)
           terminalPuzzleInput(data.terminal, row * 2 + col);
       }
+      if (kind === 'valves' && x >= 160 && x < 640 && y >= 65 && y <= 320) {
+        const i = Math.floor((x - 160) / 200);
+        if ((x - 160) % 200 <= 80) {
+          data.terminal.selected = i;
+          data.terminal.values[i] = Math.max(0, Math.min(1, 1 - (y - 65) / 255));
+        }
+      }
+      if (kind === 'cargo') {
+        const c = Math.floor((x - 172) / 65),
+          r = Math.floor((y - 45) / 65),
+          d = data.terminal;
+        if (c === d.x && Math.abs(r - d.y) === 1) terminalPuzzleInput(d, r < d.y ? 'up' : 'down');
+        else if (r === d.y && Math.abs(c - d.x) === 1)
+          terminalPuzzleInput(d, c < d.x ? 'left' : 'right');
+      }
       if (kind === 'timing') terminalPuzzleInput(data.terminal, 'submit');
       if (kind === 'frequency') {
         data.terminal.needle = Math.max(0, Math.min(1, (x - 80) / 640));
@@ -239,6 +254,18 @@ export function createFieldChallenges(onResult) {
         if (event.code === 'Enter') submitSlicing();
       }
       if (terminalKinds.has(kind)) {
+        const dir = {
+          KeyA: 'left',
+          ArrowLeft: 'left',
+          KeyD: 'right',
+          ArrowRight: 'right',
+          KeyW: 'up',
+          ArrowUp: 'up',
+          KeyS: 'down',
+          ArrowDown: 'down',
+        }[event.code];
+        if (['cargo', 'valves'].includes(kind) && dir) terminalPuzzleInput(data.terminal, dir);
+        if (kind === 'cargo' && event.code === 'KeyR') terminalPuzzleInput(data.terminal, 'reset');
         if (kind === 'memory' && /^Digit[1-4]$/.test(event.code))
           terminalPuzzleInput(data.terminal, Number(event.code.slice(5)) - 1);
         if (['Space', 'Enter'].includes(event.code)) terminalPuzzleInput(data.terminal, 'submit');
@@ -390,7 +417,7 @@ export function createFieldChallenges(onResult) {
       limit =
         kind === 'holo-battle'
           ? 100
-          : kind === 'memory'
+          : ['memory', 'cargo', 'valves'].includes(kind)
             ? 75
             : kind === 'maze' || kind === 'puzzle'
               ? 65
@@ -477,13 +504,20 @@ export function createFieldChallenges(onResult) {
     if (terminalKinds.has(kind)) {
       stepTerminalPuzzle(data.terminal, dt, {
         direction: Number(right) - Number(left),
+        vertical:
+          Number(keys.has('KeyW') || keys.has('ArrowUp')) -
+          Number(keys.has('KeyS') || keys.has('ArrowDown')),
         submit: keys.has('Space') || keys.has('Mouse0'),
       });
       drawTerminalPuzzle(ctx, data.terminal);
       progress =
-        kind === 'memory'
-          ? `Channels restored ${data.terminal.round}/${data.terminal.rounds}`
-          : `${kind === 'frequency' ? 'Signals locked' : 'Pins secured'} ${data.terminal.round}/3`;
+        kind === 'cargo'
+          ? `Cargo bays ${Math.min(2, data.terminal.round)}/2`
+          : kind === 'valves'
+            ? `Balanced ${data.terminal.stable.toFixed(1)}/2s`
+            : kind === 'memory'
+              ? `Channels restored ${data.terminal.round}/${data.terminal.rounds}`
+              : `${kind === 'frequency' ? 'Signals locked' : 'Pins secured'} ${data.terminal.round}/3`;
       if (data.terminal.won) return finish(true);
     }
     if (kind === 'holo-battle') {

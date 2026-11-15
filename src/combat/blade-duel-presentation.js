@@ -136,7 +136,12 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
             if (d.kind === 'footwork' && d.responded && d.success) {
               a.body.position.x += (d.safeLane - 1) * 0.48;
               a.body.rotation.z -= (d.safeLane - 1) * 0.35;
-            } else guard(a, time);
+            } else if (d.kind === 'riposte' && d.riposteReady)
+              strike(a, Math.min(1, Math.max(0, (d.phaseTime - 0.65) / 0.65)));
+            else guard(a, time);
+          } else if (d.kind === 'feint' && d.phaseTime < 0.8) {
+            a.body.rotation.y += Math.sin((d.phaseTime / 0.8) * Math.PI) * 0.45;
+            strike(a, d.phaseTime / 2);
           } else strike(a, Math.min(1, d.phaseTime / 1.25));
         } else if (d.phase === 'place' || d.phase === 'defend') {
           if (i === d.attacker) strike(a, (time * 1.7) % 1);

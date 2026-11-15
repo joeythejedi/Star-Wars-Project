@@ -1,0 +1,60 @@
+const soldier = (name, hero, colour, gear, role, extra) => ({
+  name,
+  hero,
+  colour,
+  gear,
+  role,
+  eraUnit: true,
+  expansionUnit: true,
+  frontierUnit: true,
+  base: 'security',
+  speed: 4,
+  stopRange: 16,
+  fireRange: 55,
+  ...extra,
+});
+export const frontierEnemies = {
+  'lake-security-marksman': soldier(
+    'Lake security marksman',
+    'padme',
+    '#6b879c',
+    'scout',
+    'rifle',
+    {
+      hp: 95,
+      cast: 0.95,
+      burst: 2,
+      attackDamage: 10,
+      shotSpeed: 34,
+      interval: 2.3,
+      voice: 'enemy-exchange',
+      tip: 'Two measured shots. Guard the lane, then advance during recovery.',
+    }
+  ),
+  'spice-mortar-enforcer': soldier(
+    'Spice ordnance enforcer',
+    'embo',
+    '#ba9860',
+    'pyke',
+    'grenadier',
+    {
+      hp: 125,
+      cast: 1.4,
+      attackDamage: 25,
+      shotSpeed: 15,
+      interval: 3.1,
+      voice: 'enemy-exchange',
+      tip: 'Slow, heavy ordnance. Leave the warned firing lane before the shot arrives.',
+    }
+  ),
+  'forest-scout-sniper': soldier('Forest scout sniper', 'crosshair', '#87957c', 'scout', 'sniper', {
+    hp: 80,
+    stopRange: 24,
+    cast: 1.5,
+    attackDamage: 22,
+    shotSpeed: 43,
+    interval: 2.8,
+    voice: 'enemy-exchange',
+    tip: 'A long aiming warning precedes each precise shot. Cross between shots.',
+  }),
+};

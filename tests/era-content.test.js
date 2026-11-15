@@ -33,7 +33,7 @@ test('all old fleet chapters retain their exact indices before the appended era 
     'capture'
   );
   assert.equal(eraCharacters.length, 14);
-  assert.equal(Object.keys(eraEnemyVariants).length, 45);
+  assert.equal(Object.keys(eraEnemyVariants).length, 48);
   for (const c of eraCharacters)
     assert(c.eraArchive && c.era && c.ending && c.foes.every((id) => eraEnemyVariants[id]));
 });
