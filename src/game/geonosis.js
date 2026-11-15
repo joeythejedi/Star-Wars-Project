@@ -1,3 +1,4 @@
+import { sideChallengeTypes } from '../story/field-challenge-content.js';
 import { createGroundLightning } from '../combat/ground/ground-lightning.js';
 import {
   hasContinuousPrimary,
@@ -1516,6 +1517,8 @@ function boot({
     ].reduce((n, c) => (Math.imul(n, 31) + c.charCodeAt(0)) >>> 0, 7);
     fieldChallenges.open(type, token, {
       difficulty: difficulty.id,
+      hero,
+      enemyFaction: mission.enemyFaction,
       training: !!tutorialLesson,
       allowBypass: !tutorialLesson,
     });
@@ -6117,7 +6120,7 @@ function boot({
               return;
             }
             const index = relays.indexOf(relay),
-              sideTypes = ['splice', 'flight', 'precision', 'maze', 'puzzle', 'duel'];
+              sideTypes = sideChallengeTypes;
             const type =
               index === 0 && mission.challenge
                 ? mission.challenge

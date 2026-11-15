@@ -44,6 +44,10 @@ jobs:
         if: matrix.batch == 'frontline'
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+      - run: npm run test:field-minigames-browser
+        if: matrix.batch == 'frontline'
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
       - run: npm run test:story-field-browser
         if: matrix.batch == 'frontline'
         env:

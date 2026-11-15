@@ -4,38 +4,33 @@ import {
   circuitPorts,
   slicingRules,
 } from '../legacy/slicing-circuit.js';
-const kinds = {
-  splice: [
-    'Droid slicing',
-    'Route the signal from IN to OUT. Click a tile to rotate it, or use arrows to select and Space to rotate. Enter submits each connected layer. Broken submissions cost time.',
-  ],
-  flight: [
-    'Starfighter interception',
-    'A / D or arrow keys to steer. Hold Space to fire. Destroy 8 fighters; dodge incoming fire.',
-  ],
-  precision: [
-    'Stabilize the field regulator',
-    'A / D or arrow keys move the gold needle. Follow the erratic blue band until the stability meter fills.',
-  ],
-  maze: [
-    'Service-tunnel escape',
-    'WASD or arrow keys move through the passage. Reach the green exit.',
-  ],
-  puzzle: [
-    'Security light grid',
-    'Click a square (or press 1–9) to toggle it and its neighbors. Turn every light off.',
-  ],
-  duel: [
-    'Close-quarters encounter',
-    'A / D move. J or left click strikes. Hold K to block the warned attack. Defeat the guard.',
-  ],
-};
+import { fieldChallengeKinds as kinds } from './field-challenge-content.js';
+import {
+  createLightGrid,
+  toggleLightGrid,
+  lightGridHint,
+  createTerminalPuzzle,
+  terminalPuzzleInput,
+  stepTerminalPuzzle,
+} from './field-puzzle-rules.js';
+import { drawLightGrid, drawTerminalPuzzle } from './field-puzzle-view.js';
+const terminalKinds = new Set(['memory', 'frequency', 'timing']);
+let holoModules;
+function loadHoloBattle() {
+  return (holoModules ||= Promise.all([
+    import('../legacy/holo-battle.js'),
+    import('../legacy/holo-battle-view.js'),
+  ]).catch((error) => {
+    holoModules = null;
+    throw error;
+  }));
+}
 export function createFieldChallenges(onResult) {
   const panel = document.createElement('section');
   panel.className = 'field-challenge';
   panel.hidden = true;
   panel.innerHTML =
-    '<div class="field-challenge-card" role="dialog" aria-modal="true" aria-labelledby="field-title"><p class="eyebrow">FIELD OBJECTIVE / BATTLE PAUSED</p><h2 id="field-title"></h2><p id="field-instructions"></p><canvas width="800" height="440" tabindex="0" aria-label="Interactive field challenge"></canvas><p id="field-progress" role="status"></p><button class="primary" id="field-begin">Begin challenge</button><button id="field-bypass">Stay in 3D · defend this position</button><button id="field-abort">Return to battle · objective unfinished</button></div>';
+    '<div class="field-challenge-card" role="dialog" aria-modal="true" aria-labelledby="field-title"><p class="eyebrow">FIELD OBJECTIVE / BATTLE PAUSED</p><h2 id="field-title"></h2><p id="field-instructions"></p><canvas width="800" height="440" tabindex="0" aria-label="Interactive field challenge"></canvas><p id="field-progress" role="status"></p><button class="primary" id="field-begin">Begin challenge</button><button id="field-bypass">Stay in 3D · defend this position</button><div id="field-grid-tools" hidden><button id="field-hint">Hint · H</button><button id="field-undo">Undo · U</button><button id="field-reset">Reset grid · R</button><p id="field-hint-copy" role="status"></p></div><button id="field-pause" hidden>Pause · P</button><button id="field-abort">Return to battle · objective unfinished</button></div>';
   document.body.append(panel);
   const canvas = panel.querySelector('canvas'),
     ctx = canvas.getContext('2d'),
@@ -47,8 +42,61 @@ export function createFieldChallenges(onResult) {
     previous = 0,
     raf = 0,
     seed = 1,
-    data = {};
+    data = {},
+    generation = 0,
+    paused = false,
+    holoEngine,
+    holoView;
   const status = panel.querySelector('#field-progress');
+  const hintCopy = panel.querySelector('#field-hint-copy');
+  function gridAction(action) {
+    if (!active || kind !== 'puzzle') return;
+    if (action === 'hint') {
+      const hint = lightGridHint(data.lights, ++data.hints);
+      hintCopy.textContent = hint.text;
+      data.hintIndex = hint.index;
+    } else if (running && !paused) {
+      if (action === 'undo' && data.history.length) data.lights = data.history.pop();
+      if (action === 'reset') {
+        data.history = [];
+        data.lights = [...data.initial];
+      }
+      data.hintIndex = undefined;
+      if (data.hints >= 3)
+        hintCopy.textContent = 'Grid changed · press H for a hint for this board.';
+    }
+    ctx.fillStyle = '#0c1722';
+    ctx.fillRect(0, 0, 800, 440);
+    drawLightGrid(ctx, data.lights, data.hintIndex);
+    text(`${Math.max(0, Math.ceil(65 - elapsed))}s`, 740, 28, 18);
+    panel.querySelector('#field-undo').disabled = !data.history.length;
+  }
+  panel.querySelector('#field-hint').onclick = () => gridAction('hint');
+  panel.querySelector('#field-undo').onclick = () => gridAction('undo');
+  panel.querySelector('#field-reset').onclick = () => gridAction('reset');
+  function togglePause() {
+    if (!active || !running) return;
+    paused = !paused;
+    keys.clear();
+    panel.querySelector('#field-pause').textContent = paused ? 'Resume · P' : 'Pause · P';
+    status.textContent = paused
+      ? 'PAUSED · P or Resume continues; Escape leaves the objective unfinished.'
+      : 'Challenge resumed';
+    previous = performance.now();
+    if (paused) cancelAnimationFrame(raf);
+    else {
+      canvas.focus();
+      raf = requestAnimationFrame(frame);
+    }
+  }
+  panel.querySelector('#field-pause').onclick = togglePause;
+  window.addEventListener('blur', () => {
+    if (active && running && !paused) togglePause();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && active && running && !paused) togglePause();
+  });
+
   const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   let slicingOptions = {};
   function slicingLayout() {
@@ -84,7 +132,7 @@ export function createFieldChallenges(onResult) {
     onResult(won, reason);
   }
   function click(event) {
-    if (!active || !running) return;
+    if (!active || !running || paused) return;
     const bounds = canvas.getBoundingClientRect(),
       x = ((event.clientX - bounds.left) * 800) / bounds.width,
       y = ((event.clientY - bounds.top) * 440) / bounds.height;
@@ -105,25 +153,44 @@ export function createFieldChallenges(onResult) {
       if (col >= 0 && col < 3 && row >= 0 && row < 3) toggle(row * 3 + col);
     }
     if (kind === 'duel') keys.add('Mouse0');
+    if (kind === 'holo-battle') keys.add(event.button === 2 ? 'Mouse2' : 'Mouse0');
+    if (terminalKinds.has(kind)) {
+      if (kind === 'memory' && x >= 210 && x < 590 && y >= 55 && y < 345) {
+        const col = Math.floor((x - 210) / 200),
+          row = Math.floor((y - 55) / 155);
+        if ((x - 210) % 200 < 180 && (y - 55) % 155 < 135)
+          terminalPuzzleInput(data.terminal, row * 2 + col);
+      }
+      if (kind === 'timing') terminalPuzzleInput(data.terminal, 'submit');
+      if (kind === 'frequency') {
+        data.terminal.needle = Math.max(0, Math.min(1, (x - 80) / 640));
+        keys.add('Mouse0');
+      }
+    }
   }
   function toggle(index) {
-    const x = index % 3,
-      y = Math.floor(index / 3);
-    for (const [dx, dy] of [
-      [0, 0],
-      [-1, 0],
-      [1, 0],
-      [0, -1],
-      [0, 1],
-    ]) {
-      const a = x + dx,
-        b = y + dy;
-      if (a >= 0 && a < 3 && b >= 0 && b < 3) data.lights[b * 3 + a] = !data.lights[b * 3 + a];
-    }
+    data.history.push([...data.lights]);
+    if (data.history.length > 128) data.history.shift();
+    data.lights = toggleLightGrid(data.lights, index);
+    data.hintIndex = undefined;
+    if (data.hints >= 3) hintCopy.textContent = 'Grid changed · press H for a hint for this board.';
+    panel.querySelector('#field-undo').disabled = false;
   }
   function key(event, down) {
     if (!active) return;
-    if (event.ctrlKey || event.metaKey || ['Tab', 'F5'].includes(event.code)) return;
+    if (event.ctrlKey || event.metaKey || event.code === 'F5') return;
+    if (event.code === 'Tab') {
+      if (down) {
+        const stops = [...panel.querySelectorAll('button, canvas')].filter(
+          (el) => !el.hidden && !el.disabled && !el.closest('[hidden]')
+        );
+        const i = stops.indexOf(document.activeElement);
+        stops[(i + (event.shiftKey ? -1 : 1) + stops.length) % stops.length]?.focus();
+      }
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      return;
+    }
     // Focused buttons own their native activation; Enter must not force the Begin action.
     if (['Enter', 'Space'].includes(event.code) && event.target?.closest?.('button')) {
       if (!down) keys.delete(event.code);
@@ -135,6 +202,20 @@ export function createFieldChallenges(onResult) {
       finish(false, 'abort');
       return;
     }
+    if (down && !event.repeat && event.code === 'KeyP') {
+      togglePause();
+      return;
+    }
+    if (
+      down &&
+      !event.repeat &&
+      kind === 'puzzle' &&
+      ['KeyH', 'KeyU', 'KeyR'].includes(event.code)
+    ) {
+      gridAction({ KeyH: 'hint', KeyU: 'undo', KeyR: 'reset' }[event.code]);
+      return;
+    }
+    if (paused) return;
     down ? keys.add(event.code) : keys.delete(event.code);
     if (down && !running && (event.code === 'Enter' || event.code === 'Space')) {
       panel.querySelector('#field-begin').click();
@@ -157,6 +238,11 @@ export function createFieldChallenges(onResult) {
         }
         if (event.code === 'Enter') submitSlicing();
       }
+      if (terminalKinds.has(kind)) {
+        if (kind === 'memory' && /^Digit[1-4]$/.test(event.code))
+          terminalPuzzleInput(data.terminal, Number(event.code.slice(5)) - 1);
+        if (['Space', 'Enter'].includes(event.code)) terminalPuzzleInput(data.terminal, 'submit');
+      }
       if (kind === 'puzzle' && /^Digit[1-9]$/.test(event.code))
         toggle(Number(event.code.slice(5)) - 1);
     }
@@ -164,13 +250,32 @@ export function createFieldChallenges(onResult) {
   window.addEventListener('keydown', (e) => key(e, true), true);
   window.addEventListener('keyup', (e) => key(e, false), true);
   canvas.addEventListener('pointerdown', click);
-  window.addEventListener('pointerup', () => keys.delete('Mouse0'));
+  canvas.addEventListener('contextmenu', (e) => {
+    if (active) e.preventDefault();
+  });
+  canvas.addEventListener('pointermove', (event) => {
+    if (!active || kind !== 'holo-battle') return;
+    const bounds = canvas.getBoundingClientRect();
+    data.aim = {
+      x: ((event.clientX - bounds.left) * canvas.width) / bounds.width,
+      y: ((event.clientY - bounds.top) * canvas.height) / bounds.height,
+    };
+  });
+  window.addEventListener('pointerup', (event) =>
+    keys.delete(event.button === 2 ? 'Mouse2' : 'Mouse0')
+  );
+  window.addEventListener('pointercancel', () => {
+    keys.delete('Mouse0');
+    keys.delete('Mouse2');
+  });
   panel.querySelector('#field-bypass').onclick = () => {
     if (active && !running && slicingOptions.allowBypass) finish(false, 'field-bypass');
   };
   panel.querySelector('#field-abort').onclick = () => finish(false, 'abort');
   panel.querySelector('#field-begin').onclick = () => {
+    if (!active || running || panel.querySelector('#field-begin').disabled) return;
     running = true;
+    panel.querySelector('#field-pause').hidden = false;
     panel.querySelector('#field-bypass').hidden = true;
     panel.querySelector('#field-begin').hidden = true;
     canvas.focus();
@@ -192,10 +297,15 @@ export function createFieldChallenges(onResult) {
       data.stable = 0;
     }
     if (kind === 'puzzle') {
-      data.lights = Array(9).fill(false);
-      for (let i = 0; i < 6; i++) toggle(Math.floor(random() * 9));
-      if (data.lights.every((v) => !v)) toggle(4);
+      data.lights = createLightGrid(random);
+      data.initial = [...data.lights];
+      data.history = [];
+      data.hints = 0;
     }
+    if (terminalKinds.has(kind))
+      data.terminal = createTerminalPuzzle(kind, random, slicingOptions.difficulty);
+    if (kind === 'holo-battle' && holoEngine)
+      data.battle = holoEngine.createHoloBattle({ ...slicingOptions, token: seed });
     if (kind === 'maze') {
       data.x = 0;
       data.y = 0;
@@ -266,7 +376,7 @@ export function createFieldChallenges(onResult) {
     ctx.fillText(message, x, y);
   }
   function frame(now) {
-    if (!running) return;
+    if (!active || !running || paused) return;
     const dt = Math.min(0.04, (now - previous) / 1000);
     previous = now;
     elapsed += dt;
@@ -277,7 +387,16 @@ export function createFieldChallenges(onResult) {
     const left = keys.has('KeyA') || keys.has('ArrowLeft'),
       right = keys.has('KeyD') || keys.has('ArrowRight');
     let progress = '',
-      limit = kind === 'maze' ? 65 : kind === 'puzzle' ? 65 : kind === 'flight' ? 55 : 40;
+      limit =
+        kind === 'holo-battle'
+          ? 100
+          : kind === 'memory'
+            ? 75
+            : kind === 'maze' || kind === 'puzzle'
+              ? 65
+              : kind === 'flight'
+                ? 55
+                : 40;
     if (kind === 'splice') {
       limit = data.rules.seconds;
       const { size, left, top } = slicingLayout(),
@@ -351,15 +470,41 @@ export function createFieldChallenges(onResult) {
       if (data.stable >= 6) return finish(true);
     }
     if (kind === 'puzzle') {
-      for (let i = 0; i < 9; i++) {
-        const x = 250 + (i % 3) * 100,
-          y = 70 + Math.floor(i / 3) * 100;
-        ctx.fillStyle = data.lights[i] ? '#e3bc6b' : '#253b48';
-        ctx.fillRect(x + 5, y + 5, 90, 90);
-        text(String(i + 1), x + 50, y + 60, 22, data.lights[i] ? '#17242e' : '#91acba');
-      }
-      progress = `${data.lights.filter(Boolean).length} lights remaining`;
+      drawLightGrid(ctx, data.lights, data.hintIndex);
+      progress = `${data.lights.filter(Boolean).length} lights remaining · H hint · U undo · R reset`;
       if (data.lights.every((v) => !v)) return finish(true);
+    }
+    if (terminalKinds.has(kind)) {
+      stepTerminalPuzzle(data.terminal, dt, {
+        direction: Number(right) - Number(left),
+        submit: keys.has('Space') || keys.has('Mouse0'),
+      });
+      drawTerminalPuzzle(ctx, data.terminal);
+      progress =
+        kind === 'memory'
+          ? `Channels restored ${data.terminal.round}/${data.terminal.rounds}`
+          : `${kind === 'frequency' ? 'Signals locked' : 'Pins secured'} ${data.terminal.round}/3`;
+      if (data.terminal.won) return finish(true);
+    }
+    if (kind === 'holo-battle') {
+      holoEngine.stepHoloBattle(
+        data.battle,
+        {
+          x: Number(right) - Number(left),
+          y:
+            Number(keys.has('KeyS') || keys.has('ArrowDown')) -
+            Number(keys.has('KeyW') || keys.has('ArrowUp')),
+          aim: data.aim,
+          attack: keys.has('Mouse0') || keys.has('Space') || keys.has('KeyJ'),
+          block: keys.has('Mouse2') || keys.has('KeyK'),
+          special: keys.has('KeyE'),
+        },
+        dt
+      );
+      holoView.drawHoloBattle(ctx, data.battle);
+      const s = data.battle.state;
+      progress = `Archive simulation · ${data.battle.hero.name} · ${s.kills}/${data.battle.chapter.count} defenders`;
+      if (s.status !== 'active') return finish(s.status === 'won');
     }
     if (kind === 'maze') {
       data.tick -= dt;
@@ -530,20 +675,32 @@ export function createFieldChallenges(onResult) {
       if (data.enemyHP <= 0) return finish(true);
       if (data.hp <= 0) return finish(false);
     }
-    text(`${Math.max(0, Math.ceil(limit - elapsed))}s`, 740, 28, 18);
+    if (kind !== 'holo-battle') text(`${Math.max(0, Math.ceil(limit - elapsed))}s`, 740, 28, 18);
     status.textContent = progress;
     if (elapsed >= limit) return finish(false);
     raf = requestAnimationFrame(frame);
   }
   return {
-    open(type, token = 1, options = {}) {
+    async open(type, token = 1, options = {}) {
+      const request = ++generation;
+      cancelAnimationFrame(raf);
+      paused = false;
       slicingOptions = options;
       kind = kinds[type] ? type : 'splice';
       seed = token || 1;
       active = true;
       running = false;
       keys.clear();
-      initialize();
+      canvas.width = 800;
+      canvas.height = 440;
+      hintCopy.textContent = '';
+      panel.querySelector('#field-grid-tools').hidden = kind !== 'puzzle';
+      panel.querySelector('#field-pause').hidden = true;
+      panel.querySelector('#field-pause').textContent = 'Pause · P';
+      panel.querySelector('#field-begin').disabled = false;
+      panel.dataset.kind = kind;
+      if (kind === 'holo-battle') data = {};
+      else initialize();
       panel.querySelector('#field-title').textContent = kinds[kind][0];
       panel.querySelector('#field-instructions').textContent =
         kinds[kind][1] +
@@ -558,6 +715,31 @@ export function createFieldChallenges(onResult) {
       ctx.fillRect(0, 0, 800, 440);
       panel.hidden = false;
       panel.querySelector('#field-begin').focus();
+      if (kind === 'puzzle') {
+        panel.querySelector('#field-undo').disabled = true;
+        drawLightGrid(ctx, data.lights);
+      }
+      if (kind === 'holo-battle') {
+        panel.querySelector('#field-begin').disabled = true;
+        status.textContent = 'Loading the archived combat simulation…';
+        try {
+          const modules = await loadHoloBattle();
+          if (!active || request !== generation) return;
+          [holoEngine, holoView] = modules;
+          initialize();
+          canvas.width = data.battle.width;
+          canvas.height = data.battle.height;
+          holoView.drawHoloBattle(ctx, data.battle);
+          panel.querySelector('#field-begin').disabled = false;
+          status.textContent = `Archive pilot: ${data.battle.hero.name}. This simulation does not change classic saves. ${options.training ? 'Safe training: no failure penalty.' : 'Failure costs half your current health and calls an ambush. Escape leaves without a penalty.'}`;
+          panel.querySelector('#field-begin').focus();
+        } catch {
+          if (!active || request !== generation) return;
+          status.textContent =
+            'The archive could not load. Return to battle and try again, or choose the 3D defence option. No penalty has been applied.';
+          panel.querySelector('#field-abort').focus();
+        }
+      }
     },
     get active() {
       return active;

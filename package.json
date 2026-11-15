@@ -1,6 +1,6 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.54.0",
+  "version": "6.55.0",
   "private": true,
   "description": "A Star Wars action game with sixty-three heroes, story missions, Arena, Frontline Assault, Boss Battle, Kaiju Clash and Starfighter Operations",
   "type": "module",
@@ -27,7 +27,8 @@
     "test:blade-duel-online": "node scripts/blade-duel-online-review.mjs",
     "test:qol-browser": "node scripts/qol-browser-review.mjs",
     "test:content-browser": "node scripts/content-expansion-browser-review.mjs",
-    "test:finishers-browser": "node scripts/personal-finishers-browser-review.mjs"
+    "test:finishers-browser": "node scripts/personal-finishers-browser-review.mjs",
+    "test:field-minigames-browser": "node scripts/field-minigames-browser-review.mjs"
   },
   "engines": {
     "node": ">=20"

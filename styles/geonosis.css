@@ -1699,3 +1699,17 @@ img[src$='portraits/yoda.jpg'] {
   text-align: center;
   pointer-events: none;
 }
+
+.field-challenge[data-kind='puzzle'] canvas {
+  max-height: 36vh;
+  width: min(100%, 65vh);
+}
+#field-grid-tools {
+  border-top: 1px solid #456376;
+  margin-top: 12px;
+}
+#field-hint-copy {
+  color: #a9e6ff;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}

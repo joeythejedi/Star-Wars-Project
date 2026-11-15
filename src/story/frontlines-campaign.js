@@ -1,3 +1,4 @@
+import { storyTerminalChallenges } from './field-challenge-content.js';
 import { cloneRosterFor } from '../characters/models/frontlines-clones.js';
 import {
   chapters,
@@ -250,6 +251,7 @@ export function campaignDeployment(chapter) {
   if (!config || (config.routes && !config.routes.includes(chapter.routeId))) return null;
   return {
     ...config,
+    challenge: storyTerminalChallenges[chapter.id] ?? config.challenge,
     title: chapter.title,
     verb: config.label,
     seconds: config.seconds || 2.5,
