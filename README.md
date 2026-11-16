@@ -343,3 +343,5 @@ Freeplay → Rex → **Blue Seven is still transmitting** adds a courier rescue 
 Freeplay → Cody → **The relief stores must hold** adds an Anaxes supply defence. Protect ammunition, medical supplies and power cells against separate raids. Repair damaged stores with F using ability energy; each secured stage checkpoints, then extract.
 
 Freeplay → Wolffe → **Two relays, one opening** adds an Umbara shield assault. Isolate two relay installations in either order, clear the generator counterattack, overload its exposed core with F, then extract. Relay completion checkpoints.
+
+Naboo and the Theed palace grounds now have small Nuna flocks in background habitat. The articulated ground birds peck, look around and run from combat without blocking objectives or shots.

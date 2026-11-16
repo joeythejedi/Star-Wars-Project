@@ -225,6 +225,8 @@ try {
     ['chronicle-mandalore-forge', null, 'geonosian'],
     ['chronicle-mandalore-forge', null, 'purge-electrostaff'],
     ['ordered-geonosis-assembly', null, 'heavy'],
+    ['naboo', 'nuna', 'heavy'],
+    ['naboo-theed-palace', 'nuna', 'heavy'],
   ].filter(
     ([id]) =>
       (!process.env.THEATRE_REVIEW_IDS || process.env.THEATRE_REVIEW_IDS.split(',').includes(id)) &&

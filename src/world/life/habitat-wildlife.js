@@ -1,3 +1,4 @@
+import { buildNuna } from './nuna-model.js';
 import { buildChronicleFauna, chronicleFaunaSpecies } from './chronicle-fauna.js';
 import { buildFrontierFauna, frontierFaunaSpecies } from './frontier-fauna.js';
 import { buildSecondFauna, secondFaunaSpecies } from './second-expansion-fauna.js';
@@ -9,6 +10,7 @@ import { buildExpandedHabitatWildlife } from './habitat-fauna-expansion.js';
 
 // Original articulated fauna, built locally without image or model downloads.
 export function buildHabitatWildlife(scene, profile, scale = 1) {
+  if (profile.species === 'nuna') return buildNuna(scene, profile, scale);
   if (chronicleFaunaSpecies.includes(profile.species))
     return buildChronicleFauna(scene, profile, scale);
   if (frontierFaunaSpecies.includes(profile.species))

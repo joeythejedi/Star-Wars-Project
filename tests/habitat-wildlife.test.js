@@ -1,3 +1,4 @@
+import { orderedWildlife } from '../src/world/life/ordered-wildlife.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../src/world/geometry/frontlines-primitives.js';
@@ -71,6 +72,8 @@ test('new populations preserve original actor indices, collision and old checkpo
   for (const [planet, profile] of Object.entries(wildlifeAdditions)) {
     const oldObstacles = [],
       newObstacles = [];
+    const orderedProfiles = orderedWildlife[planet];
+    delete orderedWildlife[planet];
     const extraProfiles = expansionWildlife[planet];
     delete expansionWildlife[planet];
     let old;
@@ -88,6 +91,7 @@ test('new populations preserve original actor indices, collision and old checkpo
       layout
     );
     if(extraProfiles) expansionWildlife[planet]=extraProfiles;
+    if (orderedProfiles) orderedWildlife[planet] = orderedProfiles;
     const originalCount = old.civilians.length;
     assert.equal(originalCount, wildlifeProfile(planet) ? 9 : 6);
     assert.equal(life.civilians.length, originalCount + profile.count);

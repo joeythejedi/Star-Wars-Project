@@ -1,3 +1,4 @@
+import { orderedWildlife } from './ordered-wildlife.js';
 import { chronicleWildlife } from './chronicle-wildlife.js';
 import { frontierWildlife } from './frontier-wildlife.js';
 import { secondWildlife } from './second-expansion-wildlife.js';
@@ -135,5 +136,9 @@ export const expansionWildlife = {
 Object.assign(expansionWildlife, secondWildlife, frontierWildlife, chronicleWildlife);
 export function wildlifeProfilesFor(id) {
   const key = id === 'utapau-basin' ? 'utapau' : id;
-  return [wildlifeAdditions[key], ...(expansionWildlife[key] || [])].filter(Boolean);
+  return [
+    wildlifeAdditions[key],
+    ...(expansionWildlife[key] || []),
+    ...(orderedWildlife[key] || []),
+  ].filter(Boolean);
 }

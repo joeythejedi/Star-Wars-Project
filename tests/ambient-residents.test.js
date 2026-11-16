@@ -1,3 +1,4 @@
+import { orderedWildlife } from '../src/world/life/ordered-wildlife.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../src/world/geometry/frontlines-primitives.js';
@@ -49,7 +50,7 @@ test('all map populations spawn and idle in peripheral supported spaces outside 
     const life = createAmbientLife(new THREE.Scene(), p, terrain, obstacles, layout);
     life.reset();
     assert(life.civilians.length >= 6, p.id);
-    assert(life.civilians.length <= 14, p.id);
+    assert(life.civilians.length <= 14 + (orderedWildlife[p.id] || []).reduce((n, profile) => n + profile.count, 0), p.id);
     for (const c of life.civilians) {
       assert(backgroundPoint(c.home.x, c.home.z, layout), p.id);
       assert(c.collider.disabled, p.id);

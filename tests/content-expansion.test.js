@@ -1,3 +1,4 @@
+import { orderedWildlife } from '../src/world/life/ordered-wildlife.js';
 import { storyFieldChapters } from '../src/story/story-field-content.js';
 import test from 'node:test';
 import { spaceSegmentBox } from '../src/modes/starfighter/space-combat.js';
@@ -107,6 +108,9 @@ test('new populations append after original fauna and evacuate without changing 
     covers: [],
   };
   for (const [id, profiles] of Object.entries(expansionWildlife)) {
+    // This fixture compares the original expansion against its preceding catalogue.
+    const laterProfiles = orderedWildlife[id];
+    delete orderedWildlife[id];
     delete expansionWildlife[id];
     let old;
     try {
@@ -131,6 +135,7 @@ test('new populations append after original fauna and evacuate without changing 
       assert(c.collider.disabled);
     }
     assert.equal(wildlifeProfilesFor(id).length, (wildlifeAdditions[id] ? 1 : 0) + profiles.length);
+    if (laterProfiles) orderedWildlife[id] = laterProfiles;
   }
 });
 test('new personal powers produce their shared specified damage or duration instead of falling through to a generic buff', () => {

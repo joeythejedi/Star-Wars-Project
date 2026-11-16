@@ -48,7 +48,7 @@ export function residentVoice(resident) {
       ].includes(species)
     )
       return 'wildlife-wyyyschokk';
-    if (/bird|glider|mynock|manta|bogwing|convoree|kamino-skate|tibidee|shyrack/.test(species))
+    if (/bird|nuna|glider|mynock|manta|bogwing|convoree|kamino-skate|tibidee|shyrack/.test(species))
       return 'wildlife-bird';
     if (/scurrier|small|porg|loth.cat|gizka|tooka|voorpak|neek/.test(species))
       return 'wildlife-small';

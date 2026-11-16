@@ -875,3 +875,7 @@ The pilot definition reuses the escort director with `pilotRescue` metadata. `pi
 ## Linked shield assault (6.62)
 
 `shield-assault.js` specializes capture fields when `shieldAssault` is set: two contested F relay holds unlock a third generator hold, with checkpoints and a finite counterattack. Captured flags carry the dependencies; semantic validation rejects a completed generator with live shield links. `shield-assault-world.js` owns relay towers, visible links, the shield and opening housing. Its solids and movement boxes are removed by the field world's existing lifecycle. Rendering never completes objectives or deals damage. Other capture missions retain their rules.
+
+## Ordered background populations (6.63)
+
+`ordered-wildlife.js` appends populations after the existing wildlife catalogue, preserving every older ambient actor index. `nuna-model.js` supplies an articulated ground-bird rig through the shared habitat factory. The existing ambient controller owns safe peripheral placement, movement, first-shot evacuation and checkpoint restore; the model only poses joints. New birds have disabled movement and combat colliders and cannot award rescue supplies.
