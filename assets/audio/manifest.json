@@ -1344,5 +1344,69 @@
     "style": "mechanical",
     "creature": "atst",
     "fundamental": 145
+  },
+  "tidal": {
+    "file": "tidal.mp3",
+    "duration": 129.73,
+    "sampleRate": 24000,
+    "peak": 0.0365,
+    "bpm": 74,
+    "originalArrangement": true
+  },
+  "wetlands": {
+    "file": "wetlands.mp3",
+    "duration": 117.073,
+    "sampleRate": 24000,
+    "peak": 0.031,
+    "bpm": 82,
+    "originalArrangement": true
+  },
+  "sanctuary": {
+    "file": "sanctuary.mp3",
+    "duration": 123.871,
+    "sampleRate": 24000,
+    "peak": 0.0327,
+    "bpm": 62,
+    "originalArrangement": true
+  },
+  "canopy-dawn": {
+    "file": "canopy-dawn.mp3",
+    "duration": 104.348,
+    "sampleRate": 24000,
+    "peak": 0.0471,
+    "bpm": 92,
+    "originalArrangement": true
+  },
+  "frost-echo": {
+    "file": "frost-echo.mp3",
+    "duration": 120.0,
+    "sampleRate": 24000,
+    "peak": 0.0282,
+    "bpm": 64,
+    "originalArrangement": true
+  },
+  "ambient-tidal": {
+    "file": "ambient-tidal.mp3",
+    "duration": 36.0,
+    "sampleRate": 24000,
+    "peak": 0.1699,
+    "source": "Original project synthesis",
+    "loop": true
+  },
+  "ambient-wetlands": {
+    "file": "ambient-wetlands.mp3",
+    "duration": 36.0,
+    "sampleRate": 24000,
+    "peak": 0.0656,
+    "source": "Original project synthesis",
+    "loop": true
+  },
+  "ambient-sanctuary": {
+    "file": "ambient-sanctuary.mp3",
+    "duration": 36.0,
+    "sampleRate": 24000,
+    "peak": 0.0372,
+    "source": "Original project synthesis",
+    "loop": true
   }
 }

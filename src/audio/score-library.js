@@ -1,5 +1,7 @@
 // Original score rotations. A saved cursor survives page navigation without touching game saves.
 export const scorePools = {
+  canopy: ['canopy-dawn', 'canopy'],
+  frost: ['frost-echo', 'frost'],
   ship: ['ship-watch', 'ship-quiet', 'ship'],
   battle: ['battle-republic', 'battle-vanguard', 'battle-frontline', 'battle-shadow', 'battle'],
   flight: ['flight-alt', 'flight'],
@@ -8,6 +10,11 @@ export const scorePools = {
   tension: ['explore-alt', 'tension'],
 };
 export const scoreTempos = {
+  tidal: 74,
+  wetlands: 82,
+  sanctuary: 62,
+  'canopy-dawn': 92,
+  'frost-echo': 64,
   ship: 68,
   'ship-watch': 72,
   'ship-quiet': 68,

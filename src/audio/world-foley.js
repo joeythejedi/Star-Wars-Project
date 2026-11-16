@@ -6,7 +6,9 @@ export function environmentAudioProfile(biome = '') {
     )
   )
     return { step: 'metal', bed: 'industrial' };
-  if (/ocean|coast|water|tidal|abyss/.test(biome)) return { step: 'stone', bed: 'water' };
+  if (/ocean|coast|water|tidal|abyss/.test(biome)) return { step: 'stone', bed: 'tidal' };
+  if (/swamp|marsh|bog/.test(biome)) return { step: 'soft', bed: 'wetlands' };
+  if (/temple|sanctuary|monastery|tomb/.test(biome)) return { step: 'stone', bed: 'sanctuary' };
   if (/forest|wood|jungle|fungal|swamp|marsh|canopy/.test(biome))
     return { step: 'soft', bed: 'forest' };
   if (/desert|dunes|sand/.test(biome)) return { step: 'sand', bed: 'wind' };

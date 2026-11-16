@@ -3,6 +3,7 @@ import ctypes as C
 import ctypes.util
 from pathlib import Path
 import numpy as np
+from exploration_arrangements import exploration_bar
 
 def render_score(name, bpm, bars, root, sr, font, variation=0):
     lib=C.CDLL(ctypes.util.find_library('fluidsynth'))
@@ -39,6 +40,7 @@ def render_score(name, bpm, bars, root, sr, font, variation=0):
         phrases=[p[variation%len(p):]+p[:variation%len(p)] for p in phrases]
     for bar in range(bars):
         at=bar*4*beat;chord=root+progression[(bar//2)%8]
+        if exploration_bar(name, bar, root, beat, note):continue
         if name in ('dunes','skyline'):
             cycle=([0,3,-2,-5,0,7,5,-2] if name=='dunes' else [0,5,-2,3,7,0,-5,-2])
             chord=root+cycle[(bar//3)%8]

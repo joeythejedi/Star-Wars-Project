@@ -77,7 +77,9 @@ test('environment beds and footsteps fit the established map biomes', () => {
     ['ship', 'metal', 'industrial'],
     ['desert', 'sand', 'wind'],
     ['jungle', 'soft', 'forest'],
-    ['ocean', 'stone', 'water'],
+    ['ocean', 'stone', 'tidal'],
+    ['marsh', 'soft', 'wetlands'],
+    ['temple', 'stone', 'sanctuary'],
     ['cave', 'stone', 'wind'],
   ])
     assert.deepEqual(environmentAudioProfile(biome), { step, bed });

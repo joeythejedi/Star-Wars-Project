@@ -1,3 +1,5 @@
+import { storyEpilogues } from '../story/story-epilogues.js';
+import { renderStoryEpilogues } from './story-epilogue-panel.js';
 import { applyQolDisplay, installQolDisplay } from './qol-display.js';
 import { readQol, writeQol } from './qol-preferences.js';
 import { shipDirectory } from './ship-navigation.js';
@@ -620,7 +622,19 @@ function players() {
   );
   content.append(actions);
 }
+function epilogues(hero) {
+  voices.reset(state.hero);
+  renderStoryEpilogues(
+    open('Story epilogues', 'STORY / RECORDED DEBRIEFS'),
+    storyEpilogues(state, state.side, storyFor(state)),
+    hero
+  );
+}
 function crewConversation(person) {
+  if (person.epilogueHero) {
+    epilogues(person.epilogueHero);
+    return;
+  }
   const content = open(
     person.name,
     person.archive ? 'MISSION / ARCHIVE PROJECTION' : 'CREW / DECK BRIEFING'
@@ -679,7 +693,10 @@ function crewDirectory() {
   const contacts = node('div', undefined, 'panel-actions');
   for (const person of world?.crew || [])
     contacts.append(button(`${person.name} · ${person.role}`, () => crewConversation(person)));
-  content.append(contacts);
+  content.append(
+    contacts,
+    button('Story epilogues', () => epilogues())
+  );
 }
 function stationDirectory() {
   const content = open('Find a station', 'SHIP DIRECTORY');
@@ -759,6 +776,7 @@ function help() {
     button('Find a station', stationDirectory),
     button('Arena setup', arena),
     button('Mission advisers', crewDirectory),
+    button('Story epilogues', () => epilogues()),
     button('Players & saves', players)
   );
 }
@@ -829,7 +847,11 @@ try {
       $('interact-prompt').hidden = !near;
       $('interact-prompt').textContent = near ? `F · ${near.name}` : '';
     },
-    missionAdvisers(state.side, nextAdviserMission(state, storyFor(state)))
+    missionAdvisers(
+      state.side,
+      nextAdviserMission(state, storyFor(state)),
+      storyEpilogues(state, state.side, storyFor(state)).at(-1)
+    )
   );
   if (params.has('return') || params.has('shipHero')) {
     const last = readQol().lastStation?.[state.side];

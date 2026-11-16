@@ -9,7 +9,7 @@ export function nextAdviserMission(state, route) {
       : route[state.story.step]?.chapter;
   return chapters.find((c) => c.id === id) || null;
 }
-export function missionAdvisers(side, chapter) {
+export function missionAdvisers(side, chapter, epilogue = null) {
   const contacts = [...(crewRoster[side] || [])];
   const hero = heroes[chapter?.hero];
   if (hero)
@@ -22,6 +22,18 @@ export function missionAdvisers(side, chapter) {
       archive: true,
       missionLead: true,
       x: 16,
+      z: -12,
+    });
+  if (epilogue)
+    contacts.push({
+      id: 'story-epilogue',
+      name: epilogue.name,
+      kind: epilogue.hero,
+      species: 'projection',
+      role: 'Completed Story · recorded debrief',
+      archive: true,
+      epilogueHero: epilogue.hero,
+      x: -16,
       z: -12,
     });
   return contacts;

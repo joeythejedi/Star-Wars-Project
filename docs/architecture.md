@@ -849,3 +849,9 @@ Three `combat/frontier-enemies.js` profiles join the common infantry roster: a t
 ### Chronicle reinforcements
 
 `reinforcement-enemies.js` owns the five extra troop kits; `enemy-projectile-style.js` applies their shared projectile properties in ground and headless controllers. Online rendering uses bounded instanced pools by projectile style. `reinforcement-theatres.js` owns walkable deck layouts, while its world companion renders them. `kaiju-walker.js` owns AT-ST phase gates and attacks; separate walker model, effects and world modules handle presentation. Held equipment audio uses `character-audio.js` in online as well as ground and Kaiju modes. No character catalogue is copied into a mode.
+
+## Recorded Story epilogues and exploration soundscapes (6.58)
+
+`story-epilogues.js` derives read-only per-hero debriefs from successful Story records and previous completed-hero markers. It uses the exact chapter outcome or fleet report and never upgrades a partial mission into a completed arc. `story-epilogue-content.js` authors personal reflections; the UI panel owns selection/reply disclosure. The ship's separate archived debrief projection does not replace its next-mission lead. No new campaign save key or outcome mutation is introduced.
+
+Exploration music still passes through `habitatMusic`, `score-library` and the existing soundscape director. New assets are static MP3s generated offline from original phrases in `tools/exploration_arrangements.py`; runtime does not require Python, FluidSynth or a soundfont. Environment Foley uses the same lifecycle and effects settings for the new beds. Original background assets remain available.
