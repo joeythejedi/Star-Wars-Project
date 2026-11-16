@@ -1,3 +1,13 @@
+import {
+  beginHunterGrapple,
+  resolveHunterGrapple,
+  stepHunterGrapple,
+  interruptHunterGrapple,
+} from '../grapple-hunter.js';
+import {
+  dressGrappleHunter,
+  poseHunterGrapple,
+} from '../../characters/models/grapple-hunter-model.js';
 import { styleEnemyProjectile, spreadEnemyAim } from '../enemy-projectile-style.js';
 import { dressExpansionEnemy } from '../../characters/models/expansion-enemy-models.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
@@ -75,6 +85,7 @@ export function dressEraEnemy(enemy, id) {
     }
   }
   dressExpansionEnemy(enemy, c);
+  if (c.grapple) dressGrappleHunter(enemy);
   Object.assign(enemy, {
     castLock: false,
     castTime: 0,
@@ -118,6 +129,7 @@ export function eraEnemyAttack(enemy, origin, aim, api) {
   enemy.castTarget = aim.clone();
   enemy.castOrigin = origin.clone();
   enemy.castKind = 'era-' + c.role;
+  if (c.grapple) beginHunterGrapple(enemy, api);
   enemy.castLock = true;
   enemy.cooldown = enemy.castTime + 1.3;
   const warningWidth = c.role === 'scatter' ? 1.5 : c.role === 'sniper' ? 0.025 : 0.12;
@@ -162,6 +174,7 @@ export function eraEnemyAttack(enemy, origin, aim, api) {
 }
 export function interruptEraEnemy(enemy) {
   if (!eraEnemyVariants[enemy.variant]) return;
+  interruptHunterGrapple(enemy);
   enemy.castTime = 0;
   enemy.castLock = false;
   enemy.eraBurst = null;
@@ -173,6 +186,7 @@ export function interruptEraEnemy(enemy) {
 export function poseEraEnemy(enemy, time) {
   const c = eraEnemyVariants[enemy.variant];
   if (!c) return;
+  if (c.grapple) poseHunterGrapple(enemy);
   if (c.role === 'probe') enemy.body.position.y += 0.2 + Math.sin(time * 3.2) * 0.1;
   if (enemy.castTime > 0) enemy.root.rotation.y = enemy.castYaw;
   if (enemy.castTime > 0 && enemy.arms?.[1]) {
@@ -190,6 +204,7 @@ export function poseEraEnemy(enemy, time) {
 export function stepEraEnemy(enemy, dt, api) {
   const c = eraEnemyVariants[enemy.variant];
   if (!c) return false;
+  if (c.grapple) stepHunterGrapple(enemy, dt, api);
   enemy.recovery = Math.max(0, (enemy.recovery || 0) - dt);
   enemy.eraSwing = Math.max(0, (enemy.eraSwing || 0) - dt);
   if (c.role === 'vanguard' && enemy.shieldDelay <= 0)
@@ -228,7 +243,9 @@ export function stepEraEnemy(enemy, dt, api) {
       enemy.recovery = c.recoveryTime ?? 1.1;
       const p = enemy.root.position,
         target = enemy.castTarget;
-      if (['duelist', 'sentinel', 'guardian'].includes(c.role)) {
+      if (c.grapple && enemy.grappleCast) {
+        resolveHunterGrapple(enemy, api);
+      } else if (['duelist', 'sentinel', 'guardian'].includes(c.role)) {
         enemy.eraSwing = 0.28;
         if (
           api.player.distanceTo(p) < (c.meleeRange ?? 4.1) &&

@@ -66,7 +66,7 @@ export const chronicleLocations = [
     44,
     40,
     'octagon',
-    ['clan-jet-hunter', 'mandalorian-shieldbearer', 'commando'],
+    ['clan-jet-hunter', 'mandalorian-shieldbearer', 'commando', 'mandalorian-grapple-hunter'],
     [
       [-25, -12, 6, 10, 2.2],
       [25, 8, 8, 4, 2.2],

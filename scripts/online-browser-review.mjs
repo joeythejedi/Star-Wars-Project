@@ -322,6 +322,110 @@ try {
       console.log(
         '1v1 native Plagueis continuous stream/release and Anakin backflip are visible to both clients; jump inspection clock is controlled.'
       );
+    } else if (process.env.ONLINE_REVIEW_PART === 'grapple') {
+      sim.arrivals = [];
+      sim.queue = [{ type: 'troop', id: 'droid' }];
+      sim.spawnClock = 999;
+      const p = sim.players[0],
+        t = sim.players[1];
+      Object.assign(p, { x: 0, y: 0, z: 12, hp: 1000, maxHp: 1000, dodge: 0 });
+      Object.assign(t, { x: 30, z: 30 });
+      const hunter = {
+        id: 'grapple-fixture',
+        kind: 'mandalorian-grapple-hunter',
+        type: 'troop',
+        name: 'Mandalorian grapple hunter',
+        hero: null,
+        x: 3,
+        y: 0,
+        z: 2,
+        yaw: Math.PI,
+        hp: 1000,
+        maxHp: 1000,
+        dead: false,
+        radius: 0.65,
+        stun: 0,
+        choked: 0,
+        attack: 0,
+        windup: 0,
+        fireClock: 999,
+        damage: 8,
+      };
+      sim.enemies = [hunter];
+      sim.bolts = [];
+      await until(() => !!hunter.npc);
+      hunter.npc.cooldown = 999;
+      for (const page of [a, b])
+        await until(
+          () =>
+            page.evaluate(
+              "!!onlineReview.world.scene.getObjectByName('online-unit-grapple-fixture')"
+            ),
+          30000
+        );
+      hunter.npc.cooldown = 0.2;
+      await until(() => hunter.npc?.castTime > 0, 15000);
+      room.seats[0].paused = true; // Freeze the genuine wind-up for a readable art capture.
+      for (const page of [a, b])
+        await until(
+          () =>
+            page.evaluate(
+              "onlineReview.world.scene.getObjectByName('hunter-grapple-cable')?.visible"
+            ),
+          15000
+        );
+      // Read the freshly rendered canvas to inspect the cable without the pause UI.
+      const cableArt = await a.evaluate(
+        "(()=>{const w=onlineReview.world;w.renderer.render(w.scene,w.camera);return w.renderer.domElement.toDataURL('image/png')})()"
+      );
+      writeFileSync(
+        'browser-review/grapple-cable-art.png',
+        Buffer.from(cableArt.split(',')[1], 'base64')
+      );
+      await a.screenshot('online-grapple-warning');
+      room.seats[0].paused = false;
+      await until(() => p.hp < 1000 && p.z < 11, 15000);
+      assert.equal(hunter.npc.grappleTargetId, p.id);
+      await until(() => hunter.npc.grappleTime === 0);
+      const hp = t.hp;
+      Object.assign(p, { x: 35, z: 35 });
+      Object.assign(t, { x: 0, y: 0, z: 12, yaw: 0, dodge: 0, energy: 100 });
+      sim.bolts = [];
+      Object.assign(hunter.npc, {
+        cooldown: 2,
+        castTime: 0,
+        recovery: 0,
+        grappleTime: 0,
+        eraBurst: null,
+        grappleNextShot: false,
+      });
+      await b.click('#online-view');
+      await b.send('Input.dispatchMouseEvent', {
+        type: 'mousePressed',
+        x: 683,
+        y: 384,
+        button: 'right',
+        buttons: 2,
+        clickCount: 1,
+      });
+      await until(() => t.guard);
+      await until(() => hunter.npc.castTime > 0, 15000);
+      await until(() => hunter.npc.castTime === 0, 15000);
+      assert.equal(t.hp, hp, 'native saber guard rejects grapple damage');
+      assert.equal(t.z, 12, 'blocked hook cannot pull the defender');
+      assert.equal(hunter.npc.grappleTime || 0, 0);
+      await b.screenshot('online-grapple-block');
+      await b.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: 683,
+        y: 384,
+        button: 'right',
+        buttons: 0,
+        clickCount: 1,
+      });
+      console.log(
+        'Grapple subset: two clients render shared cable, real host hook damages/pulls its locked target, native saber guard prevents damage and displacement.'
+      );
     } else if (['hazard-duel', 'catalog-duel'].includes(process.env.ONLINE_REVIEW_PART)) {
       const catalog = process.env.ONLINE_REVIEW_PART === 'catalog-duel';
       for (const map of catalog
@@ -1127,7 +1231,7 @@ try {
     await b.evaluate('onlineReview.client.leave();true');
   }
   if (
-    !['current', 'flight', 'hazard-duel', 'catalog-duel', 'hero-parity'].includes(
+    !['current', 'flight', 'hazard-duel', 'catalog-duel', 'hero-parity', 'grapple'].includes(
       process.env.ONLINE_REVIEW_PART
     )
   )
@@ -1236,19 +1340,21 @@ try {
   assert.deepEqual([...a.errors, ...b.errors], []);
   assert.deepEqual([...a.missing, ...b.missing], []);
   console.log(
-    process.env.ONLINE_REVIEW_PART === 'hero-parity'
-      ? 'Hero parity 1v1 subset passed: native held lightning/release, backwards double jump, both-client presentation and save isolation.'
-      : process.env.ONLINE_REVIEW_PART === 'catalog-duel'
-        ? 'Five previously Arena-only stadiums passed in two native duel clients: selection, shared geometry, travel/fire and save isolation. Match setup and target HP are controlled.'
-        : process.env.ONLINE_REVIEW_PART === 'current'
-          ? 'Current co-op subset passed: selected map safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
-          : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
-            ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
-            : process.env.ONLINE_REVIEW_PART === 'flight'
-              ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
-              : process.env.ONLINE_REVIEW_PART === 'ship'
-                ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
-                : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
+    process.env.ONLINE_REVIEW_PART === 'grapple'
+      ? 'Grapple hunter native two-client subset passed; positions, enemy setup and health are controlled.'
+      : process.env.ONLINE_REVIEW_PART === 'hero-parity'
+        ? 'Hero parity 1v1 subset passed: native held lightning/release, backwards double jump, both-client presentation and save isolation.'
+        : process.env.ONLINE_REVIEW_PART === 'catalog-duel'
+          ? 'Five previously Arena-only stadiums passed in two native duel clients: selection, shared geometry, travel/fire and save isolation. Match setup and target HP are controlled.'
+          : process.env.ONLINE_REVIEW_PART === 'current'
+            ? 'Current co-op subset passed: selected map safe spawn, natural Easy giant milestone, two-client shared lightning, balanced render settings and save isolation.'
+            : process.env.ONLINE_REVIEW_PART === 'hazard-duel'
+              ? 'Three hazard 1v1 maps passed in two native clients; defeat placement is controlled.'
+              : process.env.ONLINE_REVIEW_PART === 'flight'
+                ? 'Capital assault subset passed: native shields, entry, reactor, evacuation, respawn, victory and rematch.'
+                : process.env.ONLINE_REVIEW_PART === 'ship'
+                  ? 'Ship-only review passed: both stations, changing mission-lead hologram after saved progression, contextual Satine/lead briefings, save isolation and removed generic NPCs.'
+                  : 'Online native review passed: two browser clients, shared movement and real shots, F revive/pause, reconnect, individual wave perks, giants/rocket/Bad Batch presentation, two duel wins, mutual rematch, save isolation and both ship stations. Damage setup, enemy placement and low target HP are controlled fixtures; this is not a cross-country latency/balance playthrough.'
   );
 } catch (error) {
   console.error(

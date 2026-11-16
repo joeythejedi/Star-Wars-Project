@@ -153,6 +153,15 @@ export function stepSharedEnemy(s, e, dt, api) {
   };
   const context = {
     player,
+    targetId: target.id,
+    grappleHit: (amount) =>
+      api.hurt(target, amount, e, false, true) && target.hp > 0 && !target.down,
+    tetherPlayer: (from, amount) => {
+      const dx = from.x - target.x,
+        dz = from.z - target.z,
+        d = Math.hypot(dx, dz) || 1;
+      api.move(target, (dx / d) * amount, (dz / d) * amount);
+    },
     distance,
     direction,
     time: s.time,
@@ -224,7 +233,16 @@ export function stepSharedEnemy(s, e, dt, api) {
     explosion: (point) => api.emit('blast', e, { ...point, radius: 4, color: '#ffad59' }),
     dangers: () => [],
   };
-  if (e.stun > 0 || e.choked > 0) return;
+  if (e.stun > 0 || e.choked > 0) {
+    if (config.grapple) {
+      n.grappleTime = 0;
+      n.castTime = 0;
+      n.castLock = false;
+      e.windup = 0;
+      e.grappleTime = 0;
+    }
+    return;
+  }
   if (e.type === 'hero') stepDuel(n, dt, context);
   else {
     stepEnemyVariant(n, dt, context);
@@ -345,6 +363,10 @@ export function stepSharedEnemy(s, e, dt, api) {
     n.duelBuff > 0 && ['malgus', 'bastila', 'quigon', 'sifodyas', 'marr'].includes(e.hero)
       ? { mitigation: heroAbilitySpecs[e.hero].mitigation }
       : null;
+  if (config.grapple) {
+    e.grappleTime = n.grappleTime || 0;
+    e.grappleCast = !!n.grappleCast;
+  }
   e.windup = n.castTime || 0;
   e.attack = n.presentationShot || n.firing || 0;
   e.attackAge = (n.castDuration || 0) - e.windup;

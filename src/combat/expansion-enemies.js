@@ -1,3 +1,4 @@
+import { orderedEnemies } from './ordered-enemies.js';
 import { reinforcementEnemies } from './reinforcement-enemies.js';
 import { chronicleEnemies } from './chronicle-enemies.js';
 import { frontierEnemies } from './frontier-enemies.js';
@@ -283,5 +284,6 @@ Object.assign(
   secondEnemies,
   frontierEnemies,
   chronicleEnemies,
-  reinforcementEnemies
+  reinforcementEnemies,
+  orderedEnemies
 );

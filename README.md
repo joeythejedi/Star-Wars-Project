@@ -345,3 +345,5 @@ Freeplay → Cody → **The relief stores must hold** adds an Anaxes supply defe
 Freeplay → Wolffe → **Two relays, one opening** adds an Umbara shield assault. Isolate two relay installations in either order, clear the generator counterattack, overload its exposed core with F, then extract. Relay completion checkpoints.
 
 Naboo and the Theed palace grounds now have small Nuna flocks in background habitat. The articulated ground birds peck, look around and run from combat without blocking objectives or shots.
+
+Mandalorian grapple hunters join the shared Arena troop pool and Mandalore forge roster. Their orange wrist cable warns before a short pull. Sidestep, jump, block with a saber or break line of sight; rifle bursts alternate with hooks.

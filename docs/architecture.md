@@ -879,3 +879,7 @@ The pilot definition reuses the escort director with `pilotRescue` metadata. `pi
 ## Ordered background populations (6.63)
 
 `ordered-wildlife.js` appends populations after the existing wildlife catalogue, preserving every older ambient actor index. `nuna-model.js` supplies an articulated ground-bird rig through the shared habitat factory. The existing ambient controller owns safe peripheral placement, movement, first-shot evacuation and checkpoint restore; the model only poses joints. New birds have disabled movement and combat colliders and cannot award rescue supplies.
+
+## Shared grapple specialist (6.64)
+
+`ordered-enemies.js` appends specialist identities to the shared catalogue. `grapple-hunter.js` owns alternating hook selection, committed aim, victim identity, the bounded tether clock and interruption. The era controller calls it in solo and authoritative co-op. `grappleHit` delegates to existing projectile guard/damage; `tetherPlayer` delegates to collision and floor checks. No hero state or damage is computed by the renderer. `grapple-hunter-model.js` owns a reusable wrist cable and equipment; online snapshots include tether presentation fields only for grapple hunters, and both clients pose the same rig. Easy's existing threat budget delays elite arrivals.

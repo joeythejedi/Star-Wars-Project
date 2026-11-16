@@ -4067,6 +4067,7 @@ function boot({
     hitTime = 0.12;
     if (enemy.hp <= 0) {
       enemy.dead = true;
+      if (enemyVariants[enemy.variant]?.grapple) interruptEraEnemy(enemy);
       enemy.soresuVisuals?.update(null);
       voices.emit('kill');
       sceneVoices.casualty(enemy, actor.root.position);
@@ -5249,27 +5250,28 @@ function boot({
       enemy.stun -= dt;
       const player = actor.root.position;
       const distance = enemy.root.position.distanceTo(player);
-      const allyTarget = !enemy.objectiveBoss
-        ? [
-            ...squad.members,
-            ...commandos.members,
-            ...(fieldStory?.escort ? [fieldStory.escort] : []),
-            ...(frontlineBattle?.escort ? [frontlineBattle.escort] : []),
-            ...(squadOperation.escort && !squadOperation.escort.down
-              ? [squadOperation.escort]
-              : []),
-          ]
-            .filter(
-              (u) =>
-                !u.down &&
-                u.root.position.distanceTo(enemy.root.position) < Math.min(18, distance * 0.85)
-            )
-            .sort(
-              (a, b) =>
-                a.root.position.distanceToSquared(enemy.root.position) -
-                b.root.position.distanceToSquared(enemy.root.position)
-            )[0]
-        : null;
+      const allyTarget =
+        !enemy.objectiveBoss && !enemyVariants[enemy.variant]?.grapple
+          ? [
+              ...squad.members,
+              ...commandos.members,
+              ...(fieldStory?.escort ? [fieldStory.escort] : []),
+              ...(frontlineBattle?.escort ? [frontlineBattle.escort] : []),
+              ...(squadOperation.escort && !squadOperation.escort.down
+                ? [squadOperation.escort]
+                : []),
+            ]
+              .filter(
+                (u) =>
+                  !u.down &&
+                  u.root.position.distanceTo(enemy.root.position) < Math.min(18, distance * 0.85)
+              )
+              .sort(
+                (a, b) =>
+                  a.root.position.distanceToSquared(enemy.root.position) -
+                  b.root.position.distanceToSquared(enemy.root.position)
+              )[0]
+          : null;
       const target = allyTarget
         ? allyTarget.root.position
         : lureTime > 0 && lurePoint
@@ -5388,6 +5390,24 @@ function boot({
         harm,
         pulse,
         spawn,
+        targetId: 'player',
+        grappleHit(amount, from) {
+          const result = harm(amount, from, false, true);
+          return result === undefined && state === 'playing' && hp > 0;
+        },
+        tetherPlayer(point, amount) {
+          const delta = point.clone().sub(actor.root.position);
+          delta.y = 0;
+          delta.normalize().multiplyScalar(amount);
+          if (
+            terrain.floorAt(
+              actor.root.position.x + delta.x,
+              actor.root.position.z + delta.z,
+              0.45
+            ) !== null
+          )
+            move(actor.root, delta.x, delta.z);
+        },
         safeLanding: freeArrival,
         perch(position) {
           for (const o of [...obstacles]

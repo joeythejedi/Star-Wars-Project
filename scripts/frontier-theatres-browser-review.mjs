@@ -225,10 +225,13 @@ try {
     ['chronicle-mandalore-forge', null, 'geonosian'],
     ['chronicle-mandalore-forge', null, 'purge-electrostaff'],
     ['ordered-geonosis-assembly', null, 'heavy'],
+    ['ordered-geonosis-assembly', null, 'mandalorian-grapple-hunter'],
     ['naboo', 'nuna', 'heavy'],
     ['naboo-theed-palace', 'nuna', 'heavy'],
   ].filter(
-    ([id]) =>
+    ([id, , foe]) =>
+      (!process.env.THEATRE_REVIEW_FOES ||
+        process.env.THEATRE_REVIEW_FOES.split(',').includes(foe)) &&
       (!process.env.THEATRE_REVIEW_IDS || process.env.THEATRE_REVIEW_IDS.split(',').includes(id)) &&
       (!process.env.CHRONICLE_REVIEW_ONLY || id.startsWith('chronicle-') || id.startsWith('arena-'))
   )) {

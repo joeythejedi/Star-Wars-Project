@@ -945,8 +945,8 @@ function updateEnemy(s, e, dt) {
       if (onlineFloorAt(s.solids, p.x, p.z, p.radius || 0.65) === null) Object.assign(p, before);
     },
     navigate: (e, p, speed, dt) => s.nav.step(e, p, speed, dt),
-    hurt: (target, n, owner, unguardable) =>
-      hurtOnline(s, target, n, owner, unguardable, false, owner, !unguardable),
+    hurt: (target, n, owner, unguardable, projectile = false) =>
+      hurtOnline(s, target, n, owner, unguardable, projectile, owner, !unguardable && !projectile),
     emit: (type, owner, data) => emit(s, type, owner, data),
     spawn: (kind, point) => {
       const count = s.enemies.length;

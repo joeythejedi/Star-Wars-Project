@@ -11,7 +11,7 @@ Owner order: original item 20 first, then the ranked list with 20 removed. Origi
 | 5 | 15 | Republic supply defence | Complete · 553 tests, Hard native damage/repair/pause/reload/three defences/extraction |
 | 6 | 12 | Shield-generator assault | Complete · 556 tests, Hard native shield gating/F/reload/counterattack/extraction |
 | 7 | 81 | Nuna flocks | Complete · 558 tests, native Naboo/Theed placement, articulated models and evacuation |
-| 8 | 49 | Mandalorian grapple hunter | In progress |
+| 8 | 49 | Mandalorian grapple hunter | Complete · 562 tests, native solo and two-client hook/block/cable review |
 | 9 | 51 | Imperial scout spotter | Pending |
 | 10 | 4 | Separatist convoy raid | Pending |
 | 11 | 6 | Prison-break chapter | Pending |

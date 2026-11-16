@@ -1,3 +1,4 @@
+import { poseHunterGrapple } from '../../characters/models/grapple-hunter-model.js';
 import { createAmbientLife } from '../../world/life/frontlines-life.js';
 import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
 import { createBladeDuelPresentation } from '../../combat/blade-duel-presentation.js';
@@ -587,6 +588,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
             u.guard || u.soresu > 0,
             u.reload > 0 ? 1 - u.reload / 2 : -1
           );
+          if (a.grappleCable && (u.dead || u.down)) a.grappleCable.visible = false;
           if (u.dead || u.down) poseCharacterDefeat(a, paused ? 0 : dt, u.down);
           else {
             animateLocomotion(a, paused ? 0 : dt, {
@@ -652,6 +654,17 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
                 u.castKind
               );
             if (a.onlineWindup) stepDuelWindup(a.onlineWindup);
+          }
+          if (a.grappleCable) {
+            a.dead = u.dead;
+            a.grappleCast = u.grappleCast;
+            a.grappleTime = u.grappleTime;
+            a.castTime = u.windup;
+            if (u.castTarget) {
+              a.castTarget ||= new THREE.Vector3();
+              a.castTarget.set(u.castTarget.x, u.castTarget.y, u.castTarget.z);
+            }
+            poseHunterGrapple(a);
           }
           updateCharacterSkin(a);
           poseLightningChannel(a, u.channel && s.stage === 'combat' && !paused);

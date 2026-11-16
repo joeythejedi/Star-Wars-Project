@@ -32,7 +32,7 @@ import { enemyVoice, residentVoice } from '../src/audio/voice-scene.js';
 test('both content packs have stable unique identities and every new location has a reachable story chapter', () => {
   assert.equal(expansionLocations.length, 23);
   assert.equal(expansionFaunaSpecies.length, 10);
-  assert.equal(Object.keys(expansionEnemies).length, 45);
+  assert.equal(Object.keys(expansionEnemies).length, 46);
   assert.equal(addedSpaceOperations.length, 16);
   assert.equal(Object.keys(addedSpaceCraft).length, 10);
   assert.equal(Object.keys(addedCapitalBlueprints).length, 8);
@@ -237,7 +237,8 @@ test('all twenty-eight enemy attacks wait for their warning, respect cover and d
         return b;
       },
     };
-    const e = { variant: id, root: new THREE.Group(), cooldown: 0 };
+    // Grapple timing is covered separately; this sweep checks the alternating rifle attack.
+    const e = { variant: id, root: new THREE.Group(), cooldown: 0, grappleNextShot: !!c.grapple };
     eraEnemyAttack(e, origin, aim, api);
     stepEraEnemy(e, c.cast - 0.001, api);
     assert.equal(shots.length + harm, 0, id + ' early contact');
