@@ -1,5 +1,5 @@
 import { THREE } from '../world/geometry/frontlines-primitives.js';
-export function identifyFriendly(unit, name = unit.name || 'Friendly') {
+export function identifyFriendly(unit, name = unit.name || 'Friendly', { health = false } = {}) {
   if (unit.friendlyTag) return unit.friendlyTag;
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -29,8 +29,9 @@ export function identifyFriendly(unit, name = unit.name || 'Friendly') {
     },
     update(position) {
       const text = (unit.down ? 'REVIVE · ' : 'ALLY · ') + name;
-      if (text !== previous) {
-        previous = text;
+      const identity = health ? `${text}|${Math.ceil(unit.hp)}|${unit.maxHp}` : text;
+      if (identity !== previous) {
+        previous = identity;
         context.clearRect(0, 0, 512, 96);
         context.fillStyle = '#102b3be8';
         context.fillRect(0, 0, 512, 96);
@@ -44,7 +45,14 @@ export function identifyFriendly(unit, name = unit.name || 'Friendly') {
         context.fill();
         context.font = '600 31px system-ui';
         context.fillStyle = '#efffff';
-        context.fillText(text, 68, 60);
+        context.fillText(text, 68, health ? 43 : 60);
+        if (health) {
+          const fraction = Math.max(0, Math.min(1, unit.hp / unit.maxHp));
+          context.fillStyle = '#263d48';
+          context.fillRect(68, 62, 410, 16);
+          context.fillStyle = fraction < 0.3 ? '#ef947c' : '#91d5ac';
+          context.fillRect(68, 62, 410 * fraction, 16);
+        }
         texture.needsUpdate = true;
       }
       sprite.position.y = unit.down ? 1 : 2.65;

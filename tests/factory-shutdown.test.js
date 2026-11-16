@@ -60,7 +60,7 @@ test('factory chapter appends after every previous fleet entry without altering 
       fleetStories[side].slice(0, previous[side].length).map((e) => e.chapter),
       previous[side]
     );
-  assert.equal(fleetStories.light.at(-1).chapter, definition.id);
+  assert.equal(fleetStories.light[previous.light.length].chapter, definition.id);
 });
 test('active factories produce bounded reinforcements, and disabled lines cannot produce again', () => {
   const f = fixture();

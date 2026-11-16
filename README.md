@@ -335,3 +335,7 @@ Story, Kaiju and online use shared hero-runtime policies for continuous primarie
 ### Echo’s assembly-annex assignment
 
 In Freeplay, choose Echo and **The assembly line falls silent**, or continue the appended Republic fleet assignments. Clear and disable three working fabricators in any order, then extract. Active lines produce reinforcements; each shutdown checkpoints immediately. The Geonosis assembly annex also joins both Arena and duel map catalogues.
+
+### Rex’s downed-pilot assignment
+
+Freeplay → Rex → **Blue Seven is still transmitting** adds a courier rescue on Ryloth. Recover the ejected recorder, stabilise the sheltered pilot, then protect Blue Seven through an interception patrol. The recorder, rescue and interception stages checkpoint; wounded health is preserved. The mission also appends to the Republic fleet route.

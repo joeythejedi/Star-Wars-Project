@@ -1,3 +1,4 @@
+import { buildPilotRescueSite, dressRescuePilot } from './pilot-rescue-world.js';
 import { buildFactoryLine } from './factory-line-world.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
 import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
@@ -48,18 +49,23 @@ export function createStoryFieldWorld(
   }
   const cargo = mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.7, 10), blue, root);
   cargo.visible = false;
+  const rescueSite = definition.pilotRescue ? buildPilotRescueSite(root, layout, obstacles) : null;
+  if (rescueSite) obstacles.push(...rescueSite.colliders);
   let escort = null;
   if (definition.kind === 'escort') {
-    escort = createActor('clone-medic', scene);
+    escort = createActor(definition.pilotRescue ? 'clone-trooper' : 'clone-medic', scene, {
+      authored: !definition.pilotRescue,
+    });
+    if (definition.pilotRescue) dressRescuePilot(escort);
     Object.assign(escort, {
       ally: true,
       fieldEscort: true,
       name: definition.person,
-      hp: 300,
-      maxHp: 300,
+      hp: definition.pilotHealth || 300,
+      maxHp: definition.pilotHealth || 300,
       down: false,
     });
-    identifyFriendly(escort);
+    identifyFriendly(escort, escort.name, { health: !!definition.pilotRescue });
     escort.root.position.set(...[layout.nodes[2][0], 0, layout.nodes[2][1]]);
   }
   root.traverse((o) => {
@@ -71,7 +77,11 @@ export function createStoryFieldWorld(
       solid.userData.noCombatCollision = false;
       solid.userData.noMovementCollision = false;
     }
-  if (factories.length) routesChanged();
+  for (const solid of rescueSite?.solids || []) {
+    solid.userData.noCombatCollision = false;
+    solid.userData.noMovementCollision = false;
+  }
+  if (factories.length || rescueSite) routesChanged();
   const gates =
     definition.kind === 'assault'
       ? [0, -25].map((z) => {
@@ -109,7 +119,7 @@ export function createStoryFieldWorld(
   let lastTime = null;
   const lastEscortPosition = escort?.root.position.clone();
   const meshes = [];
-  if (definition.kind === 'assault' || definition.kind === 'factory')
+  if (definition.kind === 'assault' || definition.kind === 'factory' || definition.pilotRescue)
     root.traverse((o) => {
       if (o.isMesh && !o.userData.noCombatCollision) meshes.push(o);
     });
@@ -119,6 +129,7 @@ export function createStoryFieldWorld(
     present(state, player, time) {
       const delta = lastTime === null ? 0 : Math.max(0, Math.min(0.1, time - lastTime));
       lastTime = time;
+      rescueSite?.update(state, time);
       factories.forEach((factory, i) => factory.update(delta, state.captured[i]));
       gates.forEach((g, i) => {
         const unlocked = !!state.captured[i];
@@ -144,10 +155,22 @@ export function createStoryFieldWorld(
         const moving = escort.root.position.distanceTo(lastEscortPosition) > 0.001;
         lastEscortPosition.copy(escort.root.position);
         animateActor(escort, time, moving ? 1 : 0);
+        if (definition.pilotRescue) {
+          escort.body.position.y = state.started ? 0 : -0.14;
+          escort.body.rotation.z = state.started ? 0 : -0.12;
+          if (!state.started) {
+            escort.head.rotation.x = 0.12;
+            escort.arms[0].rotation.x = -1.1;
+          }
+        }
         escort.friendlyTag?.update();
       }
     },
     dispose() {
+      for (const collider of rescueSite?.colliders || []) {
+        const index = obstacles.indexOf(collider);
+        if (index >= 0) obstacles.splice(index, 1);
+      }
       for (const factory of factories)
         for (const collider of factory.colliders) {
           const index = obstacles.indexOf(collider);

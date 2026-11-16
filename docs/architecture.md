@@ -861,3 +861,9 @@ Exploration music still passes through `habitatMusic`, `score-library` and the e
 `ordered-field-assignments.js` appends new missions after the complete earlier fleet sequence. `factory-shutdown.js` owns bounded production, uninterrupted holds and persistent shutdown flags using the existing field snapshot shape. `story-field.js` delegates this kind while retaining its ordinary survival/extraction rules. The ground adapter owns canonical enemy creation and checkpoint writes; no renderer changes progression.
 
 `factory-line-world.js` supplies independently animated machinery, solid cover and owned colliders through `story-field-world.js`. `ordered-locations.js` registers the shared annex, and its location renderer keeps architecture beyond navigable bounds. Arena/duels use the same base map without Story-only objectives. New content must continue appending rather than inserting into earlier saved routes.
+
+## Downed-pilot field archive (6.60)
+
+The pilot definition reuses the escort director with `pilotRescue` metadata. `pilot-rescue.js` owns its recorder stage; existing escort state owns activation, travel, survival and extraction. Two captured flags record the recovered recorder and once-only interception, avoiding a new save bank. The pilot stays out of hostile targeting before rescue; the existing escort getter exposes it afterward. Checkpoints retain wounded health.
+
+`pilot-rescue-world.js` reuses the canonical V-19 art, places its physical wreck beside a clear approach, and supplies flight gear, smoke and the recorder prop. Its resources/colliders remain owned by `story-field-world.js`. Optional health display in `friendly-identification.js` does not change other labels. The ordinary planetary squad scenario and foundry sequence exclude dedicated field missions, so objective ownership remains unambiguous.

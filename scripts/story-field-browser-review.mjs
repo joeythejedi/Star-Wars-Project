@@ -100,7 +100,7 @@ async function browser() {
           )
           .replace(
             '  const missionHUD = createMissionHUD();',
-            `globalThis.terminalReview={get state(){return state},get hero(){return hero},get planet(){return currentPlanet.id},get mission(){return mission},get enemies(){return enemies},get actor(){return actor},get ability(){return ability},get hp(){return hp},get energy(){return energy},get elapsed(){return elapsed},get ward(){return ward},get fieldStory(){return fieldStory},get fieldWorld(){return fieldWorld},get scoped(){return scopedView},get signature(){return signatureEvent},moveTo(p){actor.root.position.set(p.x,p.y||0,p.z);velocityY=0;jumps=0;updateCamera(1);},clear(){for(const e of enemies)if(!e.dead)damageEnemy(e,100000,{guardResolved:true});},saveCheckpoint,get checkpoint(){return checkpoint},get frontline(){return frontlineBattle},get frontlineField(){return frontlineField},moments,arenaRun,spawn,damageEnemy,harm,clearTransient,fireBolt,get bolts(){return bolts},unprotect(){resumeProtection=0;hp=maxHp;energy=100;ward=0;},get playerSnapshot(){return {hp,energy,ammo,ability,reload,elapsed,kills,stats:{...combatStats},squad:commandos.snapshot()}},collisionMeshes,signatureVisuals,cameraTarget,desiredCamera,staticMeshes,renderer,scene,camera,tick(){frame(previous+40);scene.updateMatrixWorld(true)},prepare(){arrivalScene.skip();moments.skip();resumeProtection=999;},fire(value){mouseDown=value}};const missionHUD = createMissionHUD();`
+            `globalThis.terminalReview={get state(){return state},get hero(){return hero},get planet(){return currentPlanet.id},get mission(){return mission},get enemies(){return enemies},get actor(){return actor},get ability(){return ability},get hp(){return hp},get energy(){return energy},get elapsed(){return elapsed},get ward(){return ward},get fieldStory(){return fieldStory},get ambientOperationActive(){return squadOperation.active||foundry.enabled},get nextObjective(){return nextObjective},get fieldWorld(){return fieldWorld},get scoped(){return scopedView},get signature(){return signatureEvent},moveTo(p){actor.root.position.set(p.x,p.y||0,p.z);velocityY=0;jumps=0;updateCamera(1);},clear(){for(const e of enemies)if(!e.dead)damageEnemy(e,100000,{guardResolved:true});},saveCheckpoint,get checkpoint(){return checkpoint},get frontline(){return frontlineBattle},get frontlineField(){return frontlineField},moments,arenaRun,spawn,damageEnemy,harm,clearTransient,fireBolt,get bolts(){return bolts},unprotect(){resumeProtection=0;hp=maxHp;energy=100;ward=0;},get playerSnapshot(){return {hp,energy,ammo,ability,reload,elapsed,kills,stats:{...combatStats},squad:commandos.snapshot()}},collisionMeshes,signatureVisuals,cameraTarget,desiredCamera,staticMeshes,renderer,scene,camera,tick(){frame(previous+40);scene.updateMatrixWorld(true)},prepare(){arrivalScene.skip();moments.skip();resumeProtection=999;},fire(value){mouseDown=value}};const missionHUD = createMissionHUD();`
           );
       if (name === 'kaiju.js')
         source =
@@ -230,12 +230,15 @@ try {
   for (const a of assignments.filter(
     (a) =>
       !['heroes', 'frontline'].includes(process.env.STORY_FIELD_REVIEW_PART) &&
-      (!process.env.STORY_FIELD_REVIEW_PART || process.env.STORY_FIELD_REVIEW_PART === a.kind) &&
+      (!process.env.STORY_FIELD_REVIEW_PART ||
+        (process.env.STORY_FIELD_REVIEW_PART === 'pilot'
+          ? a.pilotRescue
+          : process.env.STORY_FIELD_REVIEW_PART === a.kind)) &&
       !['flight', 'frontline'].includes(a.kind)
   )) {
     await page.load(base + '/hub.html');
     const url = await page.evaluate(
-      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},${JSON.stringify(a.kind === 'factory' ? 'master' : 'story')},'story');f.saveFleet(s);return url})()`
+      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},${JSON.stringify(a.kind === 'factory' || a.pilotRescue ? 'master' : 'story')},'story');f.saveFleet(s);return url})()`
     );
     await page.load(base + '/' + url);
     await until(
@@ -316,6 +319,102 @@ try {
         await move({ x: nodes[index][0], z: nodes[index][1] });
         await hold(80);
       }
+    } else if (a.pilotRescue) {
+      assert.equal(
+        await page.evaluate('terminalReview.ambientOperationActive'),
+        false,
+        'dedicated mission excludes unrelated planetary objectives'
+      );
+      assert.equal(
+        await page.evaluate('!!terminalReview.fieldStory.escort'),
+        false,
+        'pilot remains sheltered until rescued'
+      );
+      await ticks(4);
+      assert.match(await page.evaluate('terminalReview.nextObjective.name'), /FLIGHT RECORDER/);
+      assert(await page.evaluate("!!terminalReview.scene.getObjectByName('downed-pilot-v19')"));
+      const nodes = await page.evaluate(
+        `import('./src/ui/frontlines-layout.js').then(m=>m.layout.nodes)`
+      );
+      await clear();
+      await move(await page.evaluate('terminalReview.fieldWorld.escort.root.position'));
+      await hold(40);
+      assert.equal(
+        await page.evaluate('terminalReview.fieldStory.snapshot().started'),
+        false,
+        'recorder is required first'
+      );
+      await move({ x: nodes[0][0], z: nodes[0][1] });
+      await page.key('keyDown', 'KeyF', 'f', 70);
+      await ticks(20);
+      assert(await page.evaluate("!document.querySelector('#interaction-timer').hidden"));
+      await page.key('keyUp', 'KeyF', 'f', 70);
+      await page.key('keyDown', 'Escape', 'Escape', 27);
+      await page.key('keyUp', 'Escape', 'Escape', 27);
+      const frozen = await page.evaluate('terminalReview.fieldStory.snapshot()');
+      await ticks(25);
+      assert.deepEqual(await page.evaluate('terminalReview.fieldStory.snapshot()'), frozen);
+      await page.key('keyDown', 'Escape', 'Escape', 27);
+      await page.key('keyUp', 'Escape', 'Escape', 27);
+      await hold(60);
+      assert(await page.evaluate('terminalReview.fieldStory.snapshot().captured[0]'));
+      assert(await page.evaluate('terminalReview.checkpoint.fieldStory.captured[0]'));
+      const resume = await page.evaluate(
+        `(()=>{const u=new URL(location.href);u.searchParams.set('resume','1');return u.href})()`
+      );
+      await page.load(resume);
+      await until(
+        () => page.evaluate(`!!window.terminalReview&&terminalReview.state==='playing'`),
+        90000
+      );
+      assert(await page.evaluate('terminalReview.fieldStory.snapshot().captured[0]'));
+      assert(
+        await page.evaluate(
+          "!terminalReview.scene.getObjectByName('pilot-flight-recorder').visible"
+        )
+      );
+      await clear();
+      await move(await page.evaluate('terminalReview.fieldWorld.escort.root.position'));
+      await hold(80);
+      assert(await page.evaluate('terminalReview.fieldStory.snapshot().started'));
+      assert(
+        await page.evaluate('!!terminalReview.fieldStory.escort'),
+        'rescued pilot is exposed to enemy attacks'
+      );
+      await ticks(4);
+      assert.match(await page.evaluate('terminalReview.nextObjective.name'), /ESCORT BLUE SEVEN/);
+      assert(
+        await page.evaluate(
+          "!document.querySelector('#encounter-health').hidden && document.querySelector('#encounter-health').textContent.includes('Blue Seven')"
+        ),
+        'pilot uses the shared persistent escort health bar'
+      );
+      await page.evaluate(
+        `(()=>{const r=terminalReview,w=r.scene.getObjectByName('downed-pilot-v19');r.camera.position.set(w.position.x+11,7,w.position.z+12);r.camera.lookAt(w.position.x,1.5,w.position.z);r.renderer.render(r.scene,r.camera);return true})()`
+      );
+      await page.screenshot('pilot-crash-site');
+      let interception = false;
+      const start = await page.evaluate('terminalReview.fieldWorld.escort.root.position.toArray()');
+      for (
+        let i = 0;
+        i < 100 && !(await page.evaluate('terminalReview.fieldStory.complete'));
+        i++
+      ) {
+        await clear();
+        await move(await page.evaluate('terminalReview.fieldWorld.escort.root.position'));
+        await ticks(15);
+        if (
+          await page.evaluate(
+            'terminalReview.fieldStory.snapshot().captured[1]&&terminalReview.enemies.some(e=>!e.dead)'
+          )
+        )
+          interception = true;
+      }
+      assert(interception, 'actual late interception spawned');
+      assert.notDeepEqual(
+        await page.evaluate('terminalReview.fieldWorld.escort.root.position.toArray()'),
+        start
+      );
     } else if (a.kind === 'waves') {
       for (let i = 0; i < a.waves + 1; i++) {
         await ticks(110);
@@ -405,7 +504,7 @@ try {
     );
     console.log(a.id + ' native objectives and fleet settlement passed');
   }
-  if (process.env.STORY_FIELD_REVIEW_PART !== 'factory') {
+  if (!['factory', 'pilot'].includes(process.env.STORY_FIELD_REVIEW_PART)) {
     if (
       !process.env.STORY_FIELD_REVIEW_PART ||
       process.env.STORY_FIELD_REVIEW_PART === 'frontline'

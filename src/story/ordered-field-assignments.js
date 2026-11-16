@@ -16,4 +16,23 @@ export const orderedFieldAssignments = [
     victory:
       'All three production lines are offline. Echo brings the assembly records and his team back to the fleet.',
   },
+  {
+    id: 'field-rex-downed-pilot',
+    hero: 'rex',
+    side: 'light',
+    world: 'ryloth',
+    title: 'Blue Seven is still transmitting',
+    kind: 'escort',
+    chronicleAddition: true,
+    pilotRescue: true,
+    pilotHealth: 180,
+    person: 'Blue Seven',
+    era: 'Clone Wars · original field assignment',
+    location: 'Ryloth · Courier crash site',
+    foes: ['droid', 'heavy', 'commando'],
+    briefing:
+      'A courier has been brought down over Ryloth. Blue Seven is wounded but sheltered beside the wreck. Recover the ejected flight recorder from the patrol position, then hold F to stabilise Blue Seven beside the wreck. Escort the injured pilot to the gunship and watch for an interception patrol. Recorder recovery and rescue stages are checkpointed.',
+    victory:
+      'Blue Seven and the recovered flight recorder reach the gunship. Rex passes the courier route to the relief crews.',
+  },
 ];

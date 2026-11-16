@@ -1242,7 +1242,7 @@ function boot({
   const battleAtmosphere = createBattleAtmosphere(scene, currentPlanet.id);
   const foundry = createFoundryMission(
     scene,
-    !bossBattle && currentPlanet.id === 'geonosis-foundry',
+    !bossBattle && !mission.field && currentPlanet.id === 'geonosis-foundry',
     terrain,
     obstacles,
     {
@@ -1375,7 +1375,7 @@ function boot({
     {
       hero: () => hero,
       player: () => actor.root.position,
-      excluded: () => !!tutorialLesson || !!mission.boss,
+      excluded: () => !!tutorialLesson || !!mission.boss || !!mission.field,
       playing: () => state === 'playing',
       difficulty: () => difficulty.id,
       aimPoint,
@@ -3772,7 +3772,9 @@ function boot({
       ? createStoryFieldWorld(scene, mission.field, layout, obstacles, () => navigator.clear())
       : null;
   if (fieldWorld?.escort)
-    fieldWorld.escort.hp = fieldWorld.escort.maxHp = Math.round(300 * Math.sqrt(difficulty.health));
+    fieldWorld.escort.hp = fieldWorld.escort.maxHp = Math.round(
+      (mission.field?.pilotHealth || 300) * Math.sqrt(difficulty.health)
+    );
   const fieldStory = createStoryField(mission.field, layout, {
     escort: fieldWorld?.escort,
     enemies: () => enemies,
@@ -6875,7 +6877,14 @@ function boot({
           mission.field.kind === 'assault'
             ? ['Entrance hall', 'Archive hall', 'Inner sanctum', 'Secure the temple']
             : mission.field.kind === 'escort'
-              ? ['Find caretaker', 'Escort to transport', 'Extraction']
+              ? mission.field.pilotRescue
+                ? [
+                    'Recover flight recorder',
+                    'Stabilise Blue Seven',
+                    'Escort to transport',
+                    'Extraction',
+                  ]
+                : ['Find caretaker', 'Escort to transport', 'Extraction']
               : mission.field.kind === 'waves'
                 ? ['Hold the line', 'Extraction']
                 : mission.field.kind === 'flag'
@@ -6887,15 +6896,21 @@ function boot({
           ? labels.length - 1
           : mission.field.kind === 'assault'
             ? Math.min(2, f.captured.filter(Boolean).length)
-            : mission.field.kind === 'escort'
-              ? f.started
-                ? 1
-                : 0
-              : mission.field.kind === 'flag'
-                ? f.carrying >= 0
+            : mission.field.pilotRescue
+              ? !f.captured[0]
+                ? 0
+                : f.started
+                  ? 2
+                  : 1
+              : mission.field.kind === 'escort'
+                ? f.started
                   ? 1
                   : 0
-                : 0;
+                : mission.field.kind === 'flag'
+                  ? f.carrying >= 0
+                    ? 1
+                    : 0
+                  : 0;
       } else if (frontlineBattle) {
         labels = ['Forward post', 'Supply carrier', 'Command position'];
         current = frontlineBattle.stage;

@@ -1,3 +1,4 @@
+import { updatePilotRecorder } from './pilot-rescue.js';
 import { updateFactoryShutdown, validFactoryShutdown } from './factory-shutdown.js';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const point = ([x, z]) => ({ x, y: 0, z });
@@ -115,10 +116,18 @@ export function createStoryField(definition, layout, api) {
         height: 4,
       };
     }
+    if (definition.pilotRescue && !state.captured[0])
+      return { position: sites[0], name: 'RECOVER THE FLIGHT RECORDER', height: 3.5 };
     if (kind === 'escort')
       return {
         position: api.escort.root.position,
-        name: state.started ? 'ESCORT THE CARETAKER' : 'HOLD F · BEGIN ESCORT',
+        name: definition.pilotRescue
+          ? state.started
+            ? 'ESCORT BLUE SEVEN'
+            : 'HELP THE PILOT · HOLD F'
+          : state.started
+            ? 'ESCORT THE CARETAKER'
+            : 'HOLD F · BEGIN ESCORT',
         height: 3.5,
       };
     if (kind === 'flag' && state.carrying >= 0)
@@ -192,20 +201,45 @@ export function createStoryField(definition, layout, api) {
         p = escort.root.position;
       state.escortHp = Math.max(0, escort.hp);
       if (escort.hp <= 0) {
-        api.finish(false, 'The caretaker was lost. Regroup and retry the assignment.');
+        api.finish(
+          false,
+          definition.pilotRescue
+            ? 'Blue Seven was lost. Regroup and retry the rescue.'
+            : 'The caretaker was lost. Regroup and retry the assignment.'
+        );
         return;
       }
-      if (!state.started) {
+      if (definition.pilotRescue && !state.captured[0]) {
+        prompt = updatePilotRecorder(
+          state,
+          dt,
+          player,
+          working,
+          sites[0],
+          api.enemies(),
+          api
+        ).prompt;
+      } else if (!state.started) {
         if (distance(player, p) < 3.5) {
-          prompt = `Hold F · Help the caretaker · ${Math.max(0, 3 - state.progress).toFixed(1)}s · ${Math.round((state.progress / 3) * 100)}%`;
-          state.progress = working ? Math.min(3, state.progress + dt) : state.progress;
-          if (state.progress >= 3) {
-            state.started = true;
+          if (definition.pilotRescue && contested(p)) {
+            prompt = 'Clear the rescue area';
             state.progress = 0;
-            spawn(3, sites[1]);
-            api.objective?.();
+          } else {
+            prompt = `Hold F · ${definition.pilotRescue ? 'Stabilise Blue Seven' : 'Help the caretaker'} · ${Math.max(0, 3 - state.progress).toFixed(1)}s · ${Math.round((state.progress / 3) * 100)}%`;
+            state.progress = working
+              ? Math.min(3, state.progress + dt)
+              : definition.pilotRescue
+                ? 0
+                : state.progress;
+            if (state.progress >= 3) {
+              state.started = true;
+              state.progress = 0;
+              spawn(3, sites[1]);
+              api.objective?.();
+              if (definition.pilotRescue) api.checkpoint?.();
+            }
           }
-        }
+        } else if (definition.pilotRescue) state.progress = 0;
       } else if (distance(player, p) < 14 && !contested(p)) {
         const direction = api.direction(p, exit);
         api.move(escort.root, direction.x * dt * 2.7, direction.z * dt * 2.7);
@@ -214,6 +248,17 @@ export function createStoryField(definition, layout, api) {
           state.complete = true;
           api.objective?.();
         }
+      }
+      if (
+        definition.pilotRescue &&
+        state.started &&
+        !state.complete &&
+        !state.captured[1] &&
+        distance(p, exit) < 22
+      ) {
+        state.captured[1] = true;
+        spawn(3, sites[1]);
+        api.checkpoint?.();
       }
       state.escort = [p.x, p.y, p.z];
     } else if (kind === 'flag') {
@@ -267,19 +312,25 @@ export function createStoryField(definition, layout, api) {
       ? kind === 'assault'
         ? 'Temple secured · enter the inner sanctum'
         : 'Assignment complete · reach the gunship'
-      : kind === 'factory'
-        ? `Fabricators offline · ${state.captured.filter(Boolean).length} / 3`
-        : kind === 'assault'
-          ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
-          : kind === 'waves'
-            ? `Hold the line · wave ${state.wave} / ${definition.waves}`
-            : kind === 'escort'
-              ? state.started
-                ? 'Escort the caretaker'
-                : 'Find the caretaker'
-              : kind === 'flag'
-                ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
-                : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
+      : definition.pilotRescue
+        ? !state.captured[0]
+          ? 'Recover the flight recorder'
+          : state.started
+            ? 'Escort Blue Seven'
+            : 'Stabilise Blue Seven'
+        : kind === 'factory'
+          ? `Fabricators offline · ${state.captured.filter(Boolean).length} / 3`
+          : kind === 'assault'
+            ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
+            : kind === 'waves'
+              ? `Hold the line · wave ${state.wave} / ${definition.waves}`
+              : kind === 'escort'
+                ? state.started
+                  ? 'Escort the caretaker'
+                  : 'Find the caretaker'
+                : kind === 'flag'
+                  ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
+                  : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
     return {
       title,
       prompt,
@@ -292,13 +343,19 @@ export function createStoryField(definition, layout, api) {
             ? 'Return to your transport'
             : kind === 'waves' && !alive().length
               ? `Next attack in ${Math.ceil(state.clock)}s`
-              : kind === 'escort'
-                ? 'Stay nearby and clear the route'
-                : kind === 'factory'
-                  ? `Active production · next droid in ${Math.ceil(state.clock)}s · shut down the consoles in any order`
-                  : kind === 'capture'
-                    ? 'Capture the cleared courts in any order'
-                    : 'Follow the cargo marker; bring each item back to the departure transmitter',
+              : definition.pilotRescue
+                ? !state.captured[0]
+                  ? 'Find the ejected recorder before helping the pilot'
+                  : state.captured[1] && alive().length
+                    ? 'Interception patrol · protect Blue Seven'
+                    : 'Stay nearby and bring the pilot to the gunship'
+                : kind === 'escort'
+                  ? 'Stay nearby and clear the route'
+                  : kind === 'factory'
+                    ? `Active production · next droid in ${Math.ceil(state.clock)}s · shut down the consoles in any order`
+                    : kind === 'capture'
+                      ? 'Capture the cleared courts in any order'
+                      : 'Follow the cargo marker; bring each item back to the departure transmitter',
     };
   }
   return {
@@ -313,7 +370,9 @@ export function createStoryField(definition, layout, api) {
       return state?.carrying >= 0;
     },
     get escort() {
-      return kind === 'escort' && !state?.complete ? api.escort : null;
+      return kind === 'escort' && !state?.complete && (!definition.pilotRescue || state.started)
+        ? api.escort
+        : null;
     },
   };
 }
