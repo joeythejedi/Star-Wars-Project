@@ -1,12 +1,17 @@
 import { validShieldAssault, updateShieldAssault } from './shield-assault.js';
 import {
   supplyNames,
+  supplyDefenseStatus,
   validSupplyDefense,
   positionSupplyTarget,
   updateSupplyDefense,
 } from './supply-defense.js';
 import { updatePilotRecorder } from './pilot-rescue.js';
-import { updateFactoryShutdown, validFactoryShutdown } from './factory-shutdown.js';
+import {
+  updateFactoryShutdown,
+  validFactoryShutdown,
+  factoryConsolePosition,
+} from './factory-shutdown.js';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const point = ([x, z]) => ({ x, y: 0, z });
 export function validStoryField(value) {
@@ -170,7 +175,10 @@ export function createStoryField(definition, layout, api) {
     if (kind === 'flag' || kind === 'capture' || kind === 'factory') {
       const index = state.captured.findIndex((v, i) => !v && i < (definition.flags || 3));
       return {
-        position: sites[Math.max(0, index)],
+        position:
+          kind === 'factory'
+            ? factoryConsolePosition(sites[Math.max(0, index)])
+            : sites[Math.max(0, index)],
         name:
           kind === 'factory'
             ? 'SHUT DOWN AN ACTIVE FABRICATOR'
@@ -389,7 +397,7 @@ export function createStoryField(definition, layout, api) {
             : kind === 'waves' && !alive().length
               ? `Next attack in ${Math.ceil(state.clock)}s`
               : kind === 'supplies'
-                ? `${supplyNames[Math.min(2, state.wave)]} · defence ${Math.min(3, state.wave + 1)} / 3`
+                ? supplyDefenseStatus(state, api.escort.maxHp)
                 : definition.pilotRescue
                   ? !state.captured[0]
                     ? 'Find the ejected recorder before helping the pilot'

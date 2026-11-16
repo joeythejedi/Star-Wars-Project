@@ -1,3 +1,5 @@
+import { createObjectiveStatusMark } from './objective-status-mark.js';
+import { factoryConsoleOffset } from '../../story/factory-shutdown.js';
 import { consolidateRig } from '../../characters/models/frontlines-models.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
 export function buildFactoryLine(root, index) {
@@ -15,9 +17,19 @@ export function buildFactoryLine(root, index) {
     box(root, lamp, [0.12, 0.2, 4.8], [side * 1.4, 2.8, -3]);
   }
   for (let i = 0; i < 10; i++) box(root, metal, [2.5, 0.05, 0.12], [0, 0.69, -5.2 + i * 0.48]);
-  box(root, metal, [1.2, 1.2, 0.65], [2.8, 0.6, 0]);
-  const panel = box(root, screen, [1, 0.55, 0.1], [2.8, 1.3, -0.1]);
+  box(root, metal, [1.2, 1.2, 0.65], [factoryConsoleOffset.x, 0.6, 0]);
+  const panel = box(
+    root,
+    screen,
+    [1, 0.55, 0.1],
+    [factoryConsoleOffset.x, 1.3, factoryConsoleOffset.z]
+  );
   panel.rotation.x = -0.3;
+  const completeMark = createObjectiveStatusMark(root, [
+    factoryConsoleOffset.x,
+    2.1,
+    factoryConsoleOffset.z,
+  ]);
   const arm = new THREE.Group();
   arm.position.set(-1.6, 3.1, -3.8);
   root.add(arm);
@@ -54,6 +66,7 @@ export function buildFactoryLine(root, index) {
       })),
     ],
     update(dt, offline) {
+      completeMark.visible = offline;
       if (!offline) clock += dt;
       shell.position.set(0, 0.72, -4.8 + (clock % 4) * 0.8);
       arm.rotation.y = offline ? -0.8 : Math.sin(clock * 2) * 0.35;

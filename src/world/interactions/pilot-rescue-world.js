@@ -81,7 +81,7 @@ export function buildPilotRescueSite(root, layout, obstacles) {
   const dark = material('#27343b'),
     lamp = material('#e9b660', { emissive: '#c88632', emissiveIntensity: 0.8 });
   box(recorder, dark, [0.9, 0.6, 0.65], [0, 0.3, 0]);
-  box(recorder, lamp, [0.7, 0.13, 0.08], [0, 0.45, 0.36]);
+  box(recorder, lamp, [0.7, 0.13, 0.08], [0, 0.45, 0.36]).name = 'recorder-locator-light';
   rod(recorder, dark, [-0.25, 0.65, 0], [0.25, 0.65, 0], 0.04);
   let clock = 0,
     previous = null;
@@ -94,6 +94,7 @@ export function buildPilotRescueSite(root, layout, obstacles) {
       clock += previous === null ? 0 : Math.max(0, Math.min(0.1, time - previous));
       previous = time;
       recorder.visible = !state.captured[0];
+      lamp.emissiveIntensity = 0.65 + Math.sin(clock * 3) * 0.25;
       smoke.forEach((p, i) => {
         const u = (clock * 0.18 + i * 0.25) % 1;
         p.position.set(position.x + 1 + u * 0.9, 1.2 + u * 4, position.z + 0.5 + Math.sin(i) * 0.3);

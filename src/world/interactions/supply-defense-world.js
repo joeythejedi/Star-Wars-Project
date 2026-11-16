@@ -1,3 +1,4 @@
+import { createObjectiveStatusMark } from './objective-status-mark.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
 import { supplyNames } from '../../story/supply-defense.js';
 import { consolidateRig } from '../../characters/models/frontlines-models.js';
@@ -18,13 +19,13 @@ export function buildSupplyDefense(root, sites, obstacles) {
   const solids = [],
     lamps = [],
     colliders = [],
-    frames = [];
+    marks = [];
   for (let i = 0; i < 3; i++) {
     const frame = new THREE.Group();
     frame.name = 'supply-depot-' + i;
     frame.position.set(...[sites[i][0], 0, sites[i][1]]);
     root.add(frame);
-    frames.push(frame);
+    marks.push(createObjectiveStatusMark(frame, [0, 2.95, 0]));
     const face = material(['#627da0', '#c4d0d0', '#9f8b51'][i]);
     const body = box(frame, face, [2.8, 1.9, 4.4], [0, 0.95, 0]);
     body.userData.dynamic = true;
@@ -84,6 +85,7 @@ export function buildSupplyDefense(root, sites, obstacles) {
               ? '#ed816c'
               : '#f2bc65'
             : '#75d4e6';
+        marks[i].visible = secure;
         lamps[i].color.set(color);
         lamps[i].emissive.set(color);
         lamps[i].emissiveIntensity = secure ? 0.25 : 0.6;

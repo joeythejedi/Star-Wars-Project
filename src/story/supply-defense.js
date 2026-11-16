@@ -35,10 +35,14 @@ export function updateSupplyDefense(s, dt, player, working, sites, api) {
   }
   let prompt = '';
   if (working && distance(player, sites[index]) < 4 && target.hp < max) {
-    if (api.spendEnergy?.(dt * 10)) target.hp = Math.min(max, target.hp + dt * 18);
+    const repair = Math.min(max - target.hp, dt * 18);
+    const paid = api.spendEnergy?.((repair / 18) * 10);
+    if (paid) target.hp = Math.min(max, target.hp + repair);
     s.supplyHp[index] = target.hp;
     s.escortHp = target.hp;
-    prompt = `Hold F · Repair ${supplyNames[index].toLowerCase()} · ${((max - target.hp) / 18).toFixed(1)}s · ${Math.round((target.hp / max) * 100)}%`;
+    prompt = paid
+      ? `Hold F · Repair ${supplyNames[index].toLowerCase()} · ${((max - target.hp) / 18).toFixed(1)}s · ${Math.round((target.hp / max) * 100)}%`
+      : 'Repair paused · ability energy is too low';
   } else if (distance(player, sites[index]) < 4 && target.hp < max)
     prompt = 'Hold F · Repair supplies · uses ability energy';
   if (!s.started) {
@@ -61,4 +65,15 @@ export function updateSupplyDefense(s, dt, player, working, sites, api) {
     api.checkpoint?.();
   }
   return prompt;
+}
+
+export function supplyDefenseStatus(state, maxHp) {
+  const labels = ['Ammo', 'Medical', 'Power'];
+  const summary = state.supplyHp
+    .map(
+      (hp, i) =>
+        `${labels[i]} ${state.captured[i] ? 'secured' : Math.round((hp / maxHp) * 100) + '%'}`
+    )
+    .join(' · ');
+  return `${!state.started && !state.complete ? `Approach the marked store · attack in ${Math.ceil(state.clock)}s · ` : ''}${summary}`;
 }

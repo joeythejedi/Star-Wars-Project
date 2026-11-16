@@ -56,6 +56,7 @@ export function buildShieldAssault(root, sites, obstacles) {
     2.3,
     0
   );
+  core.name = 'shield-generator-core';
   const ribs = [];
   for (let i = 0; i < 4; i++) {
     const angle = (i * Math.PI) / 2,
@@ -91,7 +92,10 @@ export function buildShieldAssault(root, sites, obstacles) {
   ring.rotation.x = Math.PI / 2;
   colliders.push({ x: sites[2][0], z: sites[2][1], w: 1.9, d: 1.9, h: 4.4 });
   obstacles.push(...colliders);
-  let opening = 0;
+  let opening = 0,
+    shutdown = 0,
+    spin = 0,
+    initialized = false;
   return {
     solids,
     colliders,
@@ -111,9 +115,16 @@ export function buildShieldAssault(root, sites, obstacles) {
         g.position.x = Math.sin(g.rotation.y) * opening * 0.4;
         g.position.z = Math.cos(g.rotation.y) * opening * 0.4;
       });
-      core.rotation.y = time * (state.complete ? 0.08 : 0.65);
-      core.scale.y = state.complete ? 0.12 : 1;
-      coreMaterial.emissiveIntensity = state.complete ? 0.05 : 0.7 + Math.sin(time * 4) * 0.18;
+      if (!initialized) {
+        shutdown = state.complete ? 1 : 0;
+        initialized = true;
+      }
+      shutdown = THREE.MathUtils.damp(shutdown, state.complete ? 1 : 0, 4, dt);
+      spin += dt * (0.65 * (1 - shutdown) + 0.08 * shutdown);
+      core.rotation.y = spin;
+      core.scale.y = 1 - 0.88 * shutdown;
+      core.position.y = 0.55 + 1.75 * core.scale.y;
+      coreMaterial.emissiveIntensity = (0.7 + Math.sin(time * 4) * 0.18) * (1 - 0.93 * shutdown);
     },
   };
 }

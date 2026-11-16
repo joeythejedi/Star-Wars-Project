@@ -1,3 +1,9 @@
+export const factoryConsoleOffset = { x: 2.8, z: -0.1 };
+export const factoryConsolePosition = (site) => ({
+  x: site.x + factoryConsoleOffset.x,
+  y: 0,
+  z: site.z + factoryConsoleOffset.z,
+});
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 export function validFactoryShutdown(state) {
   return (
@@ -10,7 +16,9 @@ export function validFactoryShutdown(state) {
 }
 export function updateFactoryShutdown(state, dt, player, working, sites, enemies, api) {
   const alive = enemies.filter((e) => !e.dead);
-  const index = sites.findIndex((p, i) => !state.captured[i] && distance(player, p) < 3.5);
+  const index = sites.findIndex(
+    (p, i) => !state.captured[i] && distance(player, factoryConsolePosition(p)) < 3.5
+  );
   state.clock = Math.max(0, state.clock - dt);
   if (state.clock === 0) {
     const line = [0, 1, 2]

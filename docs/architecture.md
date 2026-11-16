@@ -883,3 +883,7 @@ The pilot definition reuses the escort director with `pilotRescue` metadata. `pi
 ## Shared grapple specialist (6.64)
 
 `ordered-enemies.js` appends specialist identities to the shared catalogue. `grapple-hunter.js` owns alternating hook selection, committed aim, victim identity, the bounded tether clock and interruption. The era controller calls it in solo and authoritative co-op. `grappleHit` delegates to existing projectile guard/damage; `tetherPlayer` delegates to collision and floor checks. No hero state or damage is computed by the renderer. `grapple-hunter-model.js` owns a reusable wrist cable and equipment; online snapshots include tether presentation fields only for grapple hunters, and both clients pose the same rig. Easy's existing threat budget delays elite arrivals.
+
+## Story interaction polish (6.65)
+
+Factory consoles share an authored offset between the model, interaction reach and required-objective guidance. `objective-status-mark.js` supplies pooled, noncolliding completion shapes for production lines and depots; field-world disposal still owns their resources. Supply repairs prorate energy to actual restored integrity, and status text reads the existing three-store snapshot. Recorder and generator animation follow simulation time, with completed restore distinguished from a live shutdown. No new save fields or mission sequencing are introduced.

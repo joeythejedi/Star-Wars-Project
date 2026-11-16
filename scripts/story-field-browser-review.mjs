@@ -231,11 +231,13 @@ try {
     (a) =>
       !['heroes', 'frontline'].includes(process.env.STORY_FIELD_REVIEW_PART) &&
       (!process.env.STORY_FIELD_REVIEW_PART ||
-        (process.env.STORY_FIELD_REVIEW_PART === 'shield'
-          ? a.shieldAssault
-          : process.env.STORY_FIELD_REVIEW_PART === 'pilot'
-            ? a.pilotRescue
-            : process.env.STORY_FIELD_REVIEW_PART === a.kind)) &&
+        (process.env.STORY_FIELD_REVIEW_PART === 'polish'
+          ? a.pilotRescue || a.shieldAssault || ['factory', 'supplies'].includes(a.kind)
+          : process.env.STORY_FIELD_REVIEW_PART === 'shield'
+            ? a.shieldAssault
+            : process.env.STORY_FIELD_REVIEW_PART === 'pilot'
+              ? a.pilotRescue
+              : process.env.STORY_FIELD_REVIEW_PART === a.kind)) &&
       !['flight', 'frontline'].includes(a.kind)
   )) {
     await page.load(base + '/hub.html');
@@ -359,6 +361,13 @@ try {
         await clear();
         await ticks(1);
         assert.equal(await page.evaluate('terminalReview.fieldStory.snapshot().wave'), i + 1);
+        assert(
+          await page.evaluate(
+            "terminalReview.scene.getObjectByName('supply-depot-" +
+              i +
+              "').getObjectByName('objective-complete-mark').visible"
+          )
+        );
         if (i === 0) {
           const saved = await page.evaluate('terminalReview.fieldStory.snapshot().supplyHp');
           const resume = await page.evaluate(
@@ -392,7 +401,11 @@ try {
       const nodes = await page.evaluate(
         `import('./src/ui/frontlines-layout.js').then(m=>m.layout.nodes)`
       );
-      await move({ x: nodes[2][0], z: nodes[2][1] });
+      await move({ x: nodes[2][0] + 4.5, z: nodes[2][1] });
+      assert.equal(
+        await page.evaluate('terminalReview.nextObjective.position.x'),
+        nodes[0][0] + 2.8
+      );
       await page.key('keyDown', 'KeyF', 'f', 70);
       await ticks(20);
       assert((await page.evaluate('terminalReview.fieldStory.snapshot().progress')) > 0);
@@ -438,6 +451,11 @@ try {
       );
       await page.evaluate(
         "(()=>{const r=terminalReview,line=r.scene.getObjectByName('factory-line-2');r.camera.position.set(line.position.x+11,7,line.position.z+10);r.camera.lookAt(line.position.x,2,line.position.z-3);r.renderer.render(r.scene,r.camera);return true})()"
+      );
+      assert(
+        await page.evaluate(
+          "terminalReview.scene.getObjectByName('factory-line-2').getObjectByName('objective-complete-mark').visible"
+        )
       );
       await page.screenshot('factory-shutdown-checkpoint');
       for (const index of [0, 1]) {
@@ -630,7 +648,11 @@ try {
     );
     console.log(a.id + ' native objectives and fleet settlement passed');
   }
-  if (!['factory', 'pilot', 'supplies', 'shield'].includes(process.env.STORY_FIELD_REVIEW_PART)) {
+  if (
+    !['factory', 'pilot', 'supplies', 'shield', 'polish'].includes(
+      process.env.STORY_FIELD_REVIEW_PART
+    )
+  ) {
     if (
       !process.env.STORY_FIELD_REVIEW_PART ||
       process.env.STORY_FIELD_REVIEW_PART === 'frontline'
