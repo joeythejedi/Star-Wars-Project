@@ -243,7 +243,18 @@ try {
   await page.evaluate('terminalReview.resetDuel();true');
   for (const kind of process.env.BLADE_REVIEW_PART
     ? [process.env.BLADE_REVIEW_PART]
-    : ['clash', 'targets', 'parry', 'guard', 'footwork', 'riposte', 'feint']) {
+    : [
+        'clash',
+        'targets',
+        'parry',
+        'guard',
+        'footwork',
+        'riposte',
+        'feint',
+        'sequence',
+        'tempo',
+        'sidestep',
+      ]) {
     await page.send('Emulation.setDeviceMetricsOverride', {
       width: kind === 'guard' ? 1440 : 1366,
       height: kind === 'guard' ? 900 : 768,
@@ -266,7 +277,7 @@ try {
     // Play through the actual capture listeners: mouse for clashes, keys for the other games.
     for (let i = 0; i < 3600; i++) {
       const d = await page.evaluate(
-        'terminalReview.duel && ({phase:terminalReview.duel.phase,t:terminalReview.duel.phaseTime,defender:terminalReview.duel.defender,direction:terminalReview.duel.direction,safe:terminalReview.duel.safeLane,responded:terminalReview.duel.responded,ready:terminalReview.duel.riposteReady,attacker:terminalReview.duel.attacker,turn:terminalReview.duel.turn,circles:terminalReview.duel.circles})'
+        'terminalReview.duel && ({beats:terminalReview.duel.beats,second:terminalReview.duel.secondDirection,phase:terminalReview.duel.phase,t:terminalReview.duel.phaseTime,defender:terminalReview.duel.defender,direction:terminalReview.duel.direction,safe:terminalReview.duel.safeLane,responded:terminalReview.duel.responded,ready:terminalReview.duel.riposteReady,attacker:terminalReview.duel.attacker,turn:terminalReview.duel.turn,circles:terminalReview.duel.circles})'
       );
       if (!d) break;
       if (
@@ -337,6 +348,36 @@ try {
         }
       }
       if (
+        d.phase === 'exchange' &&
+        d.defender === 0 &&
+        !d.responded &&
+        ['sequence', 'tempo', 'sidestep'].includes(kind)
+      ) {
+        const when =
+          kind === 'sequence'
+            ? d.beats === 0
+              ? 0.49
+              : 1.14
+            : kind === 'tempo'
+              ? [0.39, 0.84, 1.29][Math.min(2, d.beats)]
+              : d.ready
+                ? 1.24
+                : 0.49;
+        if (d.t >= when) {
+          const code =
+            kind === 'sequence'
+              ? { up: 'KeyW', right: 'KeyD', down: 'KeyS', left: 'KeyA' }[
+                  d.beats === 0 ? d.direction : d.second
+                ]
+              : kind === 'sidestep' && !d.ready
+                ? ['KeyA', 'KeyS', 'KeyD'][d.safe]
+                : 'Space';
+          await page.key('keyDown', code, code === 'Space' ? ' ' : 'a', code === 'Space' ? 32 : 65);
+          await page.key('keyUp', code, code === 'Space' ? ' ' : 'a', code === 'Space' ? 32 : 65);
+        }
+      }
+      if (
+        !['sequence', 'tempo', 'sidestep'].includes(kind) &&
         d.phase === 'exchange' &&
         d.defender === 0 &&
         !d.responded &&

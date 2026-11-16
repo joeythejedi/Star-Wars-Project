@@ -5,6 +5,7 @@ export function createEraAbilities(api) {
   let active = null,
     salvo = null;
   const position = () => api.actor().root.position;
+  const cColour = (id) => eraById[id].color;
   const targets = (range, cos = -1) =>
     api.enemies().filter((e) => {
       if (e.dead || !api.clear(position(), e.root.position)) return false;
@@ -24,7 +25,40 @@ export function createEraAbilities(api) {
       if (!eraById[id]) return false;
       const c = eraById[id];
       const spec = heroAbilitySpecs[id];
-      if (['sifodyas', 'marr'].includes(id)) active = { id, time: spec.duration };
+      if (id === 'sabine') {
+        const e = targets(spec.range, 0.35).sort(
+          (a, b) => a.root.position.distanceTo(position()) - b.root.position.distanceTo(position())
+        )[0];
+        const point = e
+          ? e.root.position.clone()
+          : position()
+              .clone()
+              .add({ x: -Math.sin(api.yaw()) * 18, y: 0, z: -Math.cos(api.yaw()) * 18 });
+        if (api.clear(position(), point)) {
+          salvo = { hero: id, point, time: spec.delay, shots: 1 };
+          api.feedback?.({ success: true, target: point });
+        } else api.feedback?.({ success: false, reason: 'BLOCKED BY COVER' });
+      } else if (id === 'nihilus') {
+        active = { id, time: spec.duration };
+        const selected = targets(spec.range, 0.35);
+        let drained = 0;
+        for (const e of selected) {
+          const hp = e.hp;
+          hit(e, spec.damage, spec.stun);
+          drained += Math.max(0, hp - Math.max(0, e.hp));
+        }
+        if (drained) api.heal(drained);
+        api.feedback?.({
+          success: drained > 0,
+          targets: selected.map((e) => ({
+            x: e.root.position.x,
+            y: e.root.position.y + 1.2,
+            z: e.root.position.z,
+          })),
+          target: selected[0]?.root.position,
+          reason: 'NO EXPOSED TARGET',
+        });
+      } else if (['sifodyas', 'marr'].includes(id)) active = { id, time: spec.duration };
       else if (['jocasta', 'zannah'].includes(id)) {
         for (const e of targets(spec.range, 0.2)) {
           e.shield = 0;
@@ -102,6 +136,20 @@ export function createEraAbilities(api) {
       if (salvo) {
         salvo.time -= dt;
         if (salvo.time <= 0) {
+          if (salvo.hero === 'sabine') {
+            const spec = heroAbilitySpecs.sabine;
+            for (const e of api.enemies())
+              if (
+                !e.dead &&
+                e.root.position.distanceTo(salvo.point) <= spec.radius &&
+                api.clear(salvo.point, e.root.position)
+              )
+                hit(e, spec.damage, 0.6);
+            api.explosion?.(salvo.point);
+            api.pulse(salvo.point, cColour('sabine'), spec.radius);
+            salvo = null;
+            return;
+          }
           const e = targets(50, 0.5).sort(
             (a, b) =>
               Number(salvo.seen.has(a)) - Number(salvo.seen.has(b)) ||
@@ -129,7 +177,12 @@ export function createEraAbilities(api) {
       active
         ? { hero: active.id, remaining: active.time }
         : salvo
-          ? { hero: 'hk47', remaining: salvo.shots * 0.32, shots: salvo.shots }
+          ? {
+              hero: salvo.hero || 'hk47',
+              remaining: salvo.hero === 'sabine' ? salvo.time : salvo.shots * 0.32,
+              shots: salvo.shots,
+              target: salvo.point,
+            }
           : null,
   };
 }

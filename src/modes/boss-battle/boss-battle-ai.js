@@ -12,6 +12,8 @@ import { heroes } from '../../characters/definitions/hero-catalog.js';
 
 // Simulator adaptations: signature names stay with their owners; every hostile effect is warned.
 export const duelSignatures = {
+  sabine: ['grenade', 22, 5],
+  nihilus: ['siphon', 12, 3],
   sifodyas: ['focus', 8, 7],
   jocasta: ['push', 15, 3],
   zannah: ['push', 16, 3],
@@ -441,7 +443,19 @@ export function stepDuel(enemy, dt, api) {
         target.clone().add(api.vector(0, 1.2, 0)),
         enemy.duelHero === 'plo' ? '#ffe26b' : profile.color
       );
-    if (kind === 'badbatch') {
+    if (kind === 'siphon') {
+      if (nearby(12)) {
+        const hp = api.playerHp?.();
+        api.beam?.(
+          player.clone().add(api.vector(0, 1.2, 0)),
+          position.clone().add(api.vector(0, 1.2, 0)),
+          '#ff3448'
+        );
+        api.harm(55 * power, position);
+        if (hp !== undefined && api.playerHp() < hp)
+          enemy.hp = Math.min(enemy.maxHp, enemy.hp + Math.max(0, hp - api.playerHp()));
+      }
+    } else if (kind === 'badbatch') {
       api.spawnBatch?.(position);
       api.notice(
         enemy.duelHero === 'commandos' ? 'DELTA · SQUAD REVIVAL' : 'ECHO · BAD BATCH COVERING FIRE'

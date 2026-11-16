@@ -1,4 +1,28 @@
 export const fieldChallengeKinds = {
+  patrol: [
+    'Patrol-grid infiltration',
+    'WASD / arrows moves one step. Collect the key, then reach EXIT. Red patrols move after each step; pale arrows show their next square. R resets.',
+  ],
+  reactor: [
+    'Coupled reactor capacitors',
+    'Press 1–3 or click to add one to a capacitor and two to the next, wrapping after 3. Match all three target values. Arrows and Space also work; R resets.',
+  ],
+  signal: [
+    'Relay route tracing',
+    'Select connected nodes to route IN to OUT without revisiting a node. Click or press 1–8. R restarts.',
+  ],
+  cipher: [
+    'Calibration cipher',
+    'Use the visible calibration shift to decode three signals. Click or press 1–8.',
+  ],
+  breaker: [
+    'Evacuation power bus',
+    'Toggle breakers to reach exactly 9 load units. Click or press 1–6; Enter tests.',
+  ],
+  manifest: [
+    'Cargo dispatch manifest',
+    'Match each order by label and mass. Click or press 1–3 to dispatch.',
+  ],
   cargo: [
     'Cargo docking controls',
     'WASD / arrows pushes crates onto the blue docking pads. Clear two bays. Crates cannot be pulled; R resets the current bay without resetting time.',
@@ -61,9 +85,19 @@ export const sideChallengeTypes = [
   'timing',
   'cargo',
   'valves',
+  'signal',
+  'cipher',
+  'breaker',
+  'manifest',
+  'patrol',
+  'reactor',
 ];
 // Authored deployments: other chapters retain their specified first challenge.
 export const storyTerminalChallenges = {
+  'story-marr-2': 'reactor',
+  'story-zannah-2': 'patrol',
+  'story-sabine-2': 'manifest',
+  'story-jocasta-1': 'breaker',
   'story-hunter-2': 'cargo',
   'story-fives-2': 'valves',
   'story-anakin-2': 'holo-battle',

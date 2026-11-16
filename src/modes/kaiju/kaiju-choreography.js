@@ -4,6 +4,7 @@ import { THREE } from '../../world/geometry/frontlines-primitives.js';
 const groups = {
   strike: [
     'royal-slam',
+    'atst-stomp',
     'fist',
     'double-fist',
     'four-arm',
@@ -19,6 +20,7 @@ const groups = {
   spit: ['acid', 'acid-fan', 'gas', 'mud-fling', 'webcast', 'spore-roar', 'hydrojet'],
   cast: [
     'royal-screech',
+    'atst-cannon',
     'roar',
     'shockwave',
     'sith-pulse',
@@ -31,7 +33,7 @@ const groups = {
     'blizzard',
     'molt',
   ],
-  throw: ['egg-volley', 'rock', 'debris', 'collapse', 'boulder-roar'],
+  throw: ['atst-barrage', 'egg-volley', 'rock', 'debris', 'collapse', 'boulder-roar'],
 };
 export const kaijuAttackActions = Object.fromEntries(
   Object.entries(groups).flatMap(([kind, moves]) => moves.map((name) => [name, kind]))
@@ -108,7 +110,7 @@ export function placeStrikeHand(arm, worldPoint, weight = 1, maxStretch = 2.8) {
 }
 export function animateAttack(rig, s) {
   const a = s.attack;
-  if (!a || s.status === 'won') return;
+  if (!a || s.status === 'won' || s.beast.id === 'atst') return;
   const kind = kaijuAttackActions[a.name];
   const hazards = s.hazards.filter((h) => h.attackId === a.id);
   const lead = hazards.find((h) => h.age < h.warning + h.duration) || hazards.at(-1);

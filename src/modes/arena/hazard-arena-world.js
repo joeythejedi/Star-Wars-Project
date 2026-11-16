@@ -1,8 +1,10 @@
+import { buildReinforcementTheatre } from './reinforcement-theatre-world.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { rod } from '../../characters/models/frontlines-models.js';
 import { consolidateRig } from '../../characters/models/frontlines-models.js';
 import { createHazardArenaLayout } from './hazard-arena-content.js';
 export function buildHazardArenaWorld(scene, planet) {
+  if (buildReinforcementTheatre(scene, planet)) return true;
   const layout = createHazardArenaLayout(planet.id);
   if (!layout) return false;
   const root = new THREE.Group();

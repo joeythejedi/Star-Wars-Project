@@ -116,8 +116,9 @@ test('new challenges are assigned to real Story deployments without replacing th
   for (const [chapter, kind] of Object.entries(storyTerminalChallenges)) {
     assert.equal(campaignDeployment(getMission(chapter)).challenge, kind);
     assert(fieldChallengeKinds[kind]);
+    assert(['sabotage','recovery','foundry'].includes(campaignDeployment(getMission(chapter)).mode),chapter+' needs a real relay interaction');
   }
-  assert.equal(Object.keys(fieldChallengeKinds).length, 12);
+  assert.equal(Object.keys(fieldChallengeKinds).length, 18);
   assert(fieldChallengeKinds.puzzle);
   assert(fieldChallengeKinds.splice);
 });

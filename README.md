@@ -2,7 +2,7 @@
 
 [Project structure and shared hero code](docs/project-structure.md) · [Contribution and testing guide](CONTRIBUTING.md)
 
-A laptop-first Star Wars action game centred on the Clone Wars, with sixty-three heroes, 252 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+A laptop-first Star Wars action game centred on the Clone Wars, with sixty-five heroes, 260 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
 
 [Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [First 100 additions](docs/content-expansion-100.md) · [Second 100 additions](docs/content-expansion-200.md) · [Current improvement checklist](docs/60-point-improvement-plan.md) · [Presentation/story upgrade status](docs/presentation-story-tracker.md)
 
@@ -10,7 +10,7 @@ A laptop-first Star Wars action game centred on the Clone Wars, with sixty-three
 
 Walk to the **Online · Two players** station on the right side of either ship, or open [online play](online.html). Create a private room and send the invite link to your friend. Both players choose Ready; the room creator starts.
 
-**Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. **Starfighter 1v1** pits two current selectable craft against each other’s capital ships, with ten-second fighter respawns. Online uses all 63 current heroes and 32 Arena maps, sharing character art, traversal, guard rules and signature definitions.
+**Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. **Starfighter 1v1** pits two current selectable craft against each other’s capital ships, with ten-second fighter respawns. Online uses all 65 current heroes and 43 Arena maps, sharing character art, traversal, guard rules and signature definitions.
 
 Both laptops use the same Render server: <https://star-wars-project-g1qf.onrender.com/>. The existing free Node service handles room codes and authoritative combat over secure WebSockets; no router setup, database or paid API is needed. GitHub Pages alone cannot run the server. Free Render services can sleep, restart and exhaust free allowances; temporary matches end on a server restart. Read [online controls, hosting and limits](docs/online.md).
 
@@ -44,7 +44,7 @@ Audio, graphics and combat-effects controls are now inside the pause menu. Talzi
 
 ## Character preparations and victory dances
 
-All sixty-three characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all 126 routines](docs/character-performances.md).
+All sixty-five characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all 130 routines](docs/character-performances.md).
 
 ## Boss Battle aboard both ships
 
@@ -54,7 +54,7 @@ Choose your fighter, any AI-controlled player character, a named map theatre and
 
 Creatures have anatomy-specific weight and stride, planted-foot movement on grounded rigs, articulated Krykna knees and directional reactions to real weak-point damage. Wear accumulates during a fight; attack timing and phase rules stay the same.
 
-Walk up to the green simulator opposite Boss Battle on either ship. Pair a saber hero with a blaster hero and face twenty-six unique giant creatures, including the Gorog, rancor, Zillo Beast, exogorth, Roggwart, Rathtar, Summa-verminoth, Gundark and Mythosaur. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, individual hero abilities, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
+Walk up to the green simulator opposite Boss Battle on either ship. Pair a saber hero with a blaster hero and face twenty-seven unique giant encounters, including the AT-ST siege walker, Gorog, rancor, Zillo Beast, exogorth, Roggwart, Rathtar, Summa-verminoth, Gundark and Mythosaur. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, individual hero abilities, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
 
 ## Forty-character story roster
 
@@ -206,7 +206,7 @@ Open **Freeplay** from the campaign hub or `freeplay.html`. All 279 chapters are
 
 ## Optional battle simulator
 
-`geonosis.html` without a chapter parameter is a standalone simulator with all forty-eight heroes and sixty-three named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
+`geonosis.html` without a chapter parameter is a standalone simulator with the full shared hero roster and named theatres. Its browser completion summaries use `outer-rim-3d-record`; they do not unlock or rewrite campaign chapters. Use the simulator for free practice. Plagueis is explicitly marked What If there too.
 
 The 3D renderer requires WebGL 2 and keyboard/mouse pointer lock. Hardware acceleration is recommended; Balanced and Performance settings are available for laptops. The environments and most models remain procedural art, with locally generated skies and reflection lighting. Broader hardware and combat balancing still need player feedback.
 

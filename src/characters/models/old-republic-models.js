@@ -1,3 +1,4 @@
+import { dressChronicleHero } from './chronicle-hero-models.js';
 import { dressSecondHero } from './second-expansion-hero-models.js';
 import { dressExpansionHero } from './expansion-hero-models.js';
 import { eraById } from '../definitions/old-republic-content.js';
@@ -27,6 +28,7 @@ export function dressEraHero(kind, head, body, arms, weapon) {
       child.removeFromParent();
       child.traverse((o) => o.geometry?.dispose());
     }
+  if (dressChronicleHero(kind, head, body, arms, weapon)) return true;
   if (dressSecondHero(kind, head, body, arms, weapon)) return true;
   if (dressExpansionHero(kind, head, body, arms, weapon)) return true;
   if (kind === 'malgus') {

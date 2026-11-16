@@ -68,3 +68,6 @@ Earlier-era archive performances:
 
 
 Sifo-Dyas, Jocasta Nu, Darth Zannah and Darth Marr add eight routines in `src/characters/animation/second-expansion-dances.js`. They share the existing arrival/victory performer and reversible joint poses.
+
+
+6.57 adds Sabine Wren’s Painted armour check / Spectre flourish and Darth Nihilus’s The silent hunger / A world falls silent. The shared catalogue now contains 130 entrance/victory routines.

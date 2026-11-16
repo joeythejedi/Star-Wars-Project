@@ -1,3 +1,4 @@
+import { walkerReady } from './kaiju-walker.js';
 import { queenReady } from './kaiju-queen.js';
 import { wildsInteractions, wildsReady } from './kaiju-wilds.js';
 import { frontierInteractions, frontierReady } from './kaiju-frontier.js';
@@ -314,6 +315,7 @@ export const expansionInteractionMechanics = [
   ...wildsInteractions,
 ];
 export function expansionInteractionReady(s, target) {
+  if (!walkerReady(s)) return false;
   if (!queenReady(s, target)) return false;
   if (wildsInteractions.includes(s.beast.phases[s.phase].mechanic)) return wildsReady(s, target);
   if (frontierInteractions.includes(s.beast.phases[s.phase].mechanic))

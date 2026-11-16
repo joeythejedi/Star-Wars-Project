@@ -267,6 +267,12 @@ try {
         'story-tech-2': 'memory',
         'story-echo-2': 'frequency',
         'story-padme-2': 'timing',
+        'story-sabine-1': 'signal',
+        'story-sabine-2': 'manifest',
+        'story-jocasta-1': 'breaker',
+        'story-nihilus-2': 'cipher',
+        'story-marr-2': 'reactor',
+        'story-zannah-2': 'patrol',
       }[chapter]
     );
     assert(await page.evaluate('groundReview.relays[0].active'));
@@ -282,7 +288,26 @@ try {
     'story-tech-2',
     'story-echo-2',
     'story-padme-2',
-  ]) {
+    'story-sabine-1',
+    'story-sabine-2',
+    'story-jocasta-1',
+    'story-nihilus-2',
+    'story-marr-2',
+    'story-zannah-2',
+  ].filter(
+    (chapter) =>
+      (!process.env.FIELD_REVIEW_IDS ||
+        process.env.FIELD_REVIEW_IDS.split(',').includes(chapter)) &&
+      (!process.env.FIELD_REVIEW_CHRONICLE ||
+        [
+          'story-sabine-1',
+          'story-sabine-2',
+          'story-jocasta-1',
+          'story-nihilus-2',
+          'story-marr-2',
+          'story-zannah-2',
+        ].includes(chapter))
+  )) {
     const frozen = await launch(chapter);
     const before = await page.evaluate(
       "JSON.stringify(Object.fromEntries(Object.entries(localStorage).filter(([k])=>!k.includes('audio')&&!k.includes('music'))))"
@@ -304,6 +329,35 @@ try {
     await press('KeyP', 'p', 80);
     assert.equal(await page.evaluate('fieldReview.paused'), false);
     const kind = await page.evaluate('fieldReview.kind');
+    await page.screenshot('field-' + kind);
+    if (['signal', 'manifest', 'breaker', 'cipher'].includes(kind)) {
+      const inputs =
+        kind === 'signal'
+          ? [5, 6, 7, 8, 4]
+          : kind === 'cipher'
+            ? [3, 6, 2]
+            : kind === 'breaker'
+              ? [1, 2, 3]
+              : [1, 3, 2, 1];
+      for (const n of inputs) {
+        await press('Digit' + n, String(n), 48 + n);
+        await ticks(1);
+      }
+      if (kind === 'breaker') await press('Enter', 'Enter', 13);
+      await ticks(2);
+    }
+    if (kind === 'reactor') {
+      for (const n of [1, 1, 1, 3, 3, 3]) {
+        await press('Digit' + n, String(n), 48 + n);
+        await ticks(1);
+      }
+    }
+    if (kind === 'patrol') {
+      for (const dir of ['Up', 'Right', 'Right', 'Up', 'Up', 'Up', 'Right', 'Right']) {
+        await press('Arrow' + dir, 'Arrow' + dir, 0);
+        await ticks(1);
+      }
+    }
     if (kind === 'cargo') {
       await page.screenshot('field-cargo');
       for (const dir of [

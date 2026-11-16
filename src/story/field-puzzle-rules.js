@@ -1,4 +1,9 @@
 import {
+  chroniclePuzzleKinds,
+  createChroniclePuzzle,
+  chroniclePuzzleInput,
+} from './chronicle-puzzle-rules.js';
+import {
   workshopKinds,
   createWorkshop,
   workshopInput,
@@ -60,6 +65,7 @@ export function createLightGrid(random) {
 }
 
 export function createTerminalPuzzle(kind, random, difficulty = 'medium') {
+  if (chroniclePuzzleKinds.includes(kind)) return createChroniclePuzzle(kind, random);
   if (workshopKinds.includes(kind)) return createWorkshop(kind, difficulty);
   const tier = { easy: 0, medium: 1, hard: 2, nightmare: 3 }[difficulty] ?? 1;
   if (kind === 'memory')
@@ -98,6 +104,7 @@ export function createTerminalPuzzle(kind, random, difficulty = 'medium') {
   };
 }
 export function terminalPuzzleInput(s, action) {
+  if (chroniclePuzzleKinds.includes(s.kind)) return chroniclePuzzleInput(s, action);
   if (workshopKinds.includes(s.kind)) return workshopInput(s, action);
   if (s.won || s.lost) return;
   if (
@@ -141,6 +148,7 @@ export function terminalPuzzleInput(s, action) {
   }
 }
 export function stepTerminalPuzzle(s, dt, { direction = 0, submit = false, vertical = 0 } = {}) {
+  if (chroniclePuzzleKinds.includes(s.kind)) return;
   if (workshopKinds.includes(s.kind)) return stepWorkshop(s, dt, { vertical });
   if (s.won || s.lost) return;
   if (s.kind === 'memory') {

@@ -22,7 +22,7 @@ function dispose(root) {
 }
 test('all 26 creature finales have authored anatomy profiles, settle without drift and leave combat state untouched', () => {
   assert.deepEqual(Object.keys(kaijuDefeatProfiles).sort(), kaijus.map((b) => b.id).sort());
-  assert.equal(new Set(Object.values(kaijuDefeatProfiles).map((p) => p.style)).size, 26);
+  assert.equal(new Set(Object.values(kaijuDefeatProfiles).map((p) => p.style)).size, 27);
   for (const beast of kaijus) {
     const s = createKaiju({ beast: beast.id, difficulty: 'training' });
     beginKaiju(s);

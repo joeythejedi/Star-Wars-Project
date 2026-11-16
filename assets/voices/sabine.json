@@ -1,0 +1,297 @@
+{
+  "signature": "36cded9708f138ec2d0a15970ef6b64a7bd4452d82a5e79c311110c1b5aa69bc",
+  "speaker": "sabine",
+  "duration": 87.88333,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.71617,
+        "text": "Time to add some colour."
+      },
+      {
+        "start": 1.93617,
+        "duration": 2.31133,
+        "text": "Spectre Five, moving in."
+      }
+    ],
+    "win": [
+      {
+        "start": 4.4675,
+        "duration": 1.61488,
+        "text": "That should leave a mark."
+      },
+      {
+        "start": 6.30237,
+        "duration": 2.62008,
+        "text": "Another job with a little style."
+      }
+    ],
+    "fail": [
+      {
+        "start": 9.14246,
+        "duration": 1.96887,
+        "text": "We need another way in."
+      },
+      {
+        "start": 11.33133,
+        "duration": 2.40108,
+        "text": "Next time, a better exit."
+      }
+    ],
+    "energy": [
+      {
+        "start": 13.95242,
+        "duration": 2.06333,
+        "text": "Jetpack needs a moment."
+      },
+      {
+        "start": 16.23575,
+        "duration": 1.538,
+        "text": "Saving that charge."
+      }
+    ],
+    "ship": [
+      {
+        "start": 17.99375,
+        "duration": 3.16533,
+        "text": "Back aboard. Who needs a fresh coat?"
+      },
+      {
+        "start": 21.37908,
+        "duration": 1.84304,
+        "text": "Ready for the next job."
+      }
+    ],
+    "objective": [
+      {
+        "start": 23.44213,
+        "duration": 1.71338,
+        "text": "That relay is ours."
+      },
+      {
+        "start": 25.3755,
+        "duration": 1.58488,
+        "text": "Marked and secured."
+      }
+    ],
+    "ability": [
+      {
+        "start": 27.18038,
+        "duration": 1.18421,
+        "text": "Fresh paint!"
+      },
+      {
+        "start": 28.58458,
+        "duration": 1.72913,
+        "text": "A little explosive colour."
+      }
+    ],
+    "attack": [
+      {
+        "start": 30.53371,
+        "duration": 0.85021,
+        "text": "Now!"
+      },
+      {
+        "start": 31.60392,
+        "duration": 0.86013,
+        "text": "Move!"
+      },
+      {
+        "start": 32.68404,
+        "duration": 1.01304,
+        "text": "Take this!"
+      }
+    ],
+    "hurt": [
+      {
+        "start": 33.91708,
+        "duration": 0.27187,
+        "text": "[sharp gasp]"
+      },
+      {
+        "start": 34.40896,
+        "duration": 0.35879,
+        "text": "[pain grunt]"
+      },
+      {
+        "start": 34.98775,
+        "duration": 0.30233,
+        "text": "[strained exhale]"
+      },
+      {
+        "start": 35.51008,
+        "duration": 0.23304,
+        "text": "[short gasp]"
+      },
+      {
+        "start": 35.96312,
+        "duration": 0.45921,
+        "text": "[low grunt]"
+      },
+      {
+        "start": 36.64233,
+        "duration": 0.52329,
+        "text": "[pained cry]"
+      },
+      {
+        "start": 37.38562,
+        "duration": 0.29129,
+        "text": "[sharp exhale]"
+      },
+      {
+        "start": 37.89692,
+        "duration": 0.40842,
+        "text": "[strained grunt]"
+      },
+      {
+        "start": 38.52533,
+        "duration": 0.32496,
+        "text": "[breathy gasp]"
+      },
+      {
+        "start": 39.07029,
+        "duration": 0.50479,
+        "text": "[short pain cry]"
+      }
+    ],
+    "kill": [
+      {
+        "start": 39.79508,
+        "duration": 1.19442,
+        "text": "Got that one."
+      },
+      {
+        "start": 41.2095,
+        "duration": 0.86887,
+        "text": "Clear."
+      },
+      {
+        "start": 42.29838,
+        "duration": 1.29392,
+        "text": "Nice opening."
+      },
+      {
+        "start": 43.81229,
+        "duration": 1.48592,
+        "text": "One less patrol."
+      },
+      {
+        "start": 45.51821,
+        "duration": 1.09042,
+        "text": "That worked."
+      },
+      {
+        "start": 46.82863,
+        "duration": 0.92246,
+        "text": "Marked."
+      },
+      {
+        "start": 47.97108,
+        "duration": 1.10296,
+        "text": "Moving on."
+      },
+      {
+        "start": 49.29404,
+        "duration": 1.13462,
+        "text": "Stay down."
+      },
+      {
+        "start": 50.64867,
+        "duration": 1.24446,
+        "text": "All clear here."
+      },
+      {
+        "start": 52.11312,
+        "duration": 1.1,
+        "text": "Good shot."
+      }
+    ],
+    "mission": [
+      {
+        "start": 53.43312,
+        "duration": 3.228,
+        "text": "That relay tower has a blind side."
+      },
+      {
+        "start": 56.88112,
+        "duration": 2.11054,
+        "text": "I can paint us a way out."
+      },
+      {
+        "start": 59.21167,
+        "duration": 1.94567,
+        "text": "Keep the supply lane clear."
+      },
+      {
+        "start": 61.37733,
+        "duration": 1.90429,
+        "text": "The camp should stay hidden."
+      },
+      {
+        "start": 63.50162,
+        "duration": 2.25996,
+        "text": "That armour could use some colour."
+      },
+      {
+        "start": 65.98158,
+        "duration": 1.95037,
+        "text": "I see another approach."
+      },
+      {
+        "start": 68.15196,
+        "duration": 1.547,
+        "text": "I will cover the runner."
+      },
+      {
+        "start": 69.91896,
+        "duration": 1.97338,
+        "text": "We can use that transmitter."
+      },
+      {
+        "start": 72.11233,
+        "duration": 2.21113,
+        "text": "A quiet landing for once."
+      },
+      {
+        "start": 74.54346,
+        "duration": 1.62554,
+        "text": "I have the next court."
+      },
+      {
+        "start": 76.389,
+        "duration": 2.34354,
+        "text": "Someone left a patrol gap."
+      },
+      {
+        "start": 78.95254,
+        "duration": 2.26746,
+        "text": "The forge crew needs time."
+      },
+      {
+        "start": 81.44,
+        "duration": 2.16838,
+        "text": "This is worth bringing home."
+      },
+      {
+        "start": 83.82837,
+        "duration": 2.10175,
+        "text": "Watch the far service lane."
+      },
+      {
+        "start": 86.15013,
+        "duration": 1.51321,
+        "text": "Let us keep moving."
+      }
+    ]
+  },
+  "exertion": {
+    "style": "vocal-v1",
+    "version": 3
+  },
+  "direction": {
+    "style": "command",
+    "version": 3
+  }
+}

@@ -1,3 +1,4 @@
+import { styleEnemyProjectile, spreadEnemyAim } from '../enemy-projectile-style.js';
 import { dressExpansionEnemy } from '../../characters/models/expansion-enemy-models.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 const shotColor = (id) =>
@@ -201,11 +202,18 @@ export function stepEraEnemy(enemy, dt, api) {
     enemy.eraBurst.time -= dt;
     if (enemy.eraBurst.time <= 0) {
       if (api.lineOfSight(enemy.castOrigin, enemy.castTarget)) {
-        const b = api.fire(enemy.castOrigin, enemy.castTarget, false, c.attackDamage ?? 11);
-        if (b) {
-          b.mesh.material.color.set(shotColor(enemy.variant));
-          if (c.shotSpeed) b.speed = c.shotSpeed;
-          b.deflectable = !c.unreflectable;
+        const count = c.reinforcementUnit ? c.pellets || 1 : 1;
+        for (let i = 0; i < count; i++) {
+          const aim =
+            count > 1
+              ? spreadEnemyAim(enemy.castOrigin, enemy.castTarget, i, count, c.spread || 0.25)
+              : enemy.castTarget;
+          const b = api.fire(enemy.castOrigin, aim, false, c.attackDamage ?? 11);
+          if (b) {
+            b.mesh.material.color.set(shotColor(enemy.variant));
+            b.deflectable = !c.unreflectable;
+            styleEnemyProjectile(b, c);
+          }
         }
       }
       if (--enemy.eraBurst.remaining > 0) enemy.eraBurst.time = c.burstInterval ?? 0.18;
@@ -234,8 +242,10 @@ export function stepEraEnemy(enemy, dt, api) {
         if ((c.burst ?? (c.role === 'rifle' ? 2 : 1)) > 1)
           enemy.eraBurst = { time: c.burstInterval ?? 0.18, remaining: (c.burst ?? 2) - 1 };
         for (let i = 0; i < count; i++) {
-          const to = target.clone();
-          if (count > 1)
+          const to = c.reinforcementUnit
+            ? spreadEnemyAim(enemy.castOrigin, target, i, count, c.spread || 0.25)
+            : target.clone();
+          if (count > 1 && !c.reinforcementUnit)
             to.x += (i - (count - 1) / 2) * (c.spread ?? (c.role === 'scatter' ? 1.6 : 0.25));
           const bolt = api.fire(
             enemy.castOrigin,
@@ -257,6 +267,7 @@ export function stepEraEnemy(enemy, dt, api) {
             bolt.unblockable = false;
             bolt.mesh.material.color.set(c.role === 'caster' ? c.colour : shotColor(enemy.variant));
             if (c.role === 'grenadier') bolt.mesh.scale.multiplyScalar(2.2);
+            styleEnemyProjectile(bolt, c);
           }
         }
       }

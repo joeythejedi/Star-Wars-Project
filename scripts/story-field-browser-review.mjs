@@ -521,7 +521,7 @@ try {
   console.log(
     process.env.STORY_FIELD_REVIEW_PART
       ? `Story field ${process.env.STORY_FIELD_REVIEW_PART} native review passed`
-      : 'Story field browser review passed; native input, six locations, scope and settlement'
+      : 'Story field browser review passed; all ground assignments, native input, Hard Frontline, scope and settlement'
   );
 } finally {
   page.close();

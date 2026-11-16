@@ -2,6 +2,7 @@ import { placeStrikeHand } from './kaiju-choreography.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Mass and stride describe the existing anatomy, independently of combat speed and damage.
 export const kaijuMassProfiles = {
+  atst: { mass: 1.3, stride: 4, gait: 'biped', breath: 0.01 },
   gorog: { mass: 1.8, stride: 8, gait: 'biped', breath: 0.48 },
   rancor: { mass: 1.3, stride: 5, gait: 'biped', breath: 0.7 },
   wampa: { mass: 0.8, stride: 3.4, gait: 'biped', breath: 0.9 },

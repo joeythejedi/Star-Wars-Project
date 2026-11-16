@@ -44,8 +44,9 @@ export function heroLoadout(id, { kaiju = false, blasterMode = false } = {}) {
                 : id === 'crosshair'
                   ? 'Magnified, steady sniper aim'
                   : 'Aim your blaster';
-  const movement =
-    jumpLimit(id, h.force) > 1
+  const movement = ['sabine', 'jango'].includes(id)
+    ? 'Hold Space to fly using energy'
+    : jumpLimit(id, h.force) > 1
       ? hasFloatJump(id)
         ? 'Jump again to rise high and descend slowly'
         : 'Jump again in the air'

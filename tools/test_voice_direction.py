@@ -46,8 +46,8 @@ class Direction(unittest.TestCase):
     def test_every_speech_hero_has_explicit_direction_and_aliens_keep_their_own_performances(self):
         data=json.loads((Path(__file__).parent/'voice-script.json').read_text())
         hero=[p for p in data.values() if 'arrival' in p['lines']]
-        self.assertEqual(len(hero),63)
-        self.assertEqual(sum('direction' in p for p in hero),60)
+        self.assertEqual(len(hero),65)
+        self.assertEqual(sum('direction' in p for p in hero),61)
         for p in hero:
             if 'direction' in p:self.assertIn(p['direction'],direction.STYLES)
             else:self.assertIn(p['performance'],['alien-v1','alien-v2'])

@@ -32,8 +32,8 @@ test('all old fleet chapters retain their exact indices before the appended era 
     mainStoryChapters.find((c) => c.id === 'story-bastila-1').deployment.field.kind,
     'capture'
   );
-  assert.equal(eraCharacters.length, 14);
-  assert.equal(Object.keys(eraEnemyVariants).length, 48);
+  assert.equal(eraCharacters.length, 16);
+  assert.equal(Object.keys(eraEnemyVariants).length, 62);
   for (const c of eraCharacters)
     assert(c.eraArchive && c.era && c.ending && c.foes.every((id) => eraEnemyVariants[id]));
 });

@@ -220,6 +220,8 @@ fleetStory.push(...storyFieldEntries('light'));
 darkFleetStory.push(...storyFieldEntries('dark'));
 fleetStory.push(...eraFleetEntries('light'));
 darkFleetStory.push(...eraFleetEntries('dark'));
+fleetStory.push(...storyFieldEntries('light', true));
+darkFleetStory.push(...storyFieldEntries('dark', true));
 export const fleetStories = { light: fleetStory, dark: darkFleetStory };
 function advancePastCompleted(story, side) {
   while (

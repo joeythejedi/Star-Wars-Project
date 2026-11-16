@@ -13,6 +13,15 @@ const legacy = new Set([
   'colo',
 ]);
 export const kaijuDefeatProfiles = {
+  atst: {
+    style: 'hydraulic-buckle',
+    sink: 0.17,
+    pitch: 0.35,
+    roll: 0.12,
+    arms: 0.15,
+    legs: 0.7,
+    duration: 4,
+  },
   gorog: { style: 'prison-fall' },
   sarlacc: { style: 'pit-retreat' },
   krayt: { style: 'sand-retreat' },

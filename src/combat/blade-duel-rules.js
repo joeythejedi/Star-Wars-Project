@@ -8,8 +8,14 @@ export const bladeDuelGames = [
   'footwork',
   'riposte',
   'feint',
+  'sequence',
+  'tempo',
+  'sidestep',
 ];
 export const bladeDuelNames = {
+  sequence: 'TWIN GUARD',
+  tempo: 'THREE BEAT EXCHANGE',
+  sidestep: 'SLIP & STRIKE',
   clash: 'SABER LOCK',
   targets: 'STRIKE & DEFEND',
   parry: 'PRECISION PARRY',
@@ -123,6 +129,8 @@ function nextExchange(d) {
   d.feint = rand(d) < 0.35;
   d.riposteReady = false;
   d.falseDirection = { up: 'down', down: 'up', left: 'right', right: 'left' }[d.direction];
+  d.beats = 0;
+  d.secondDirection = { up: 'right', right: 'down', down: 'left', left: 'up' }[d.direction];
   d.responded = false;
   d.success = false;
   phase(d, 'exchange');
@@ -191,7 +199,25 @@ export function bladeDuelAction(d, id, input) {
     return !!c;
   }
   if (d.phase === 'exchange' && i === d.defender && !d.responded) {
-    if (d.kind === 'riposte' && input.type === 'click') {
+    if (d.kind === 'sequence' && input.type === 'guard') {
+      const target = d.beats === 0 ? 0.5 : 1.15;
+      if (
+        input.direction !== (d.beats === 0 ? d.direction : d.secondDirection) ||
+        Math.abs(d.phaseTime - target) > d.skill.window + 0.12
+      )
+        exchangeResult(d, false);
+      else if (++d.beats === 2) exchangeResult(d, true);
+    } else if (d.kind === 'tempo' && input.type === 'click') {
+      if (Math.abs(d.phaseTime - [0.4, 0.85, 1.3][d.beats]) > d.skill.window)
+        exchangeResult(d, false);
+      else if (++d.beats === 3) exchangeResult(d, true);
+    } else if (d.kind === 'sidestep' && input.type === 'lane') {
+      if (input.lane !== d.safeLane || d.phaseTime < 0.35 || d.phaseTime > 0.85)
+        exchangeResult(d, false);
+      else d.riposteReady = true;
+    } else if (d.kind === 'sidestep' && input.type === 'click')
+      exchangeResult(d, d.riposteReady && Math.abs(d.phaseTime - 1.25) <= d.skill.window + 0.08);
+    else if (d.kind === 'riposte' && input.type === 'click') {
       const target = d.riposteReady ? 1.25 : 0.65;
       if (Math.abs(d.phaseTime - target) >= d.skill.window) exchangeResult(d, false);
       else if (d.riposteReady) exchangeResult(d, true);
@@ -239,6 +265,18 @@ function ai(d, dt) {
       if (target && !a.fail) act({ type: 'click', x: target.x, y: target.y });
       a.next += d.skill.reaction;
     } else if (d.phase === 'exchange' && i === d.defender && !d.responded) {
+      if (['sequence', 'tempo', 'sidestep'].includes(d.kind)) {
+        if (d.kind === 'sequence' && d.phaseTime >= (a.fail ? 0.1 : d.beats === 0 ? 0.5 : 1.15))
+          act({ type: 'guard', direction: d.beats === 0 ? d.direction : d.secondDirection });
+        if (d.kind === 'tempo' && d.phaseTime >= (a.fail ? 0.1 : [0.4, 0.85, 1.3][d.beats]))
+          act({ type: 'click' });
+        if (d.kind === 'sidestep') {
+          if (!d.riposteReady && d.phaseTime >= (a.fail ? 0.1 : 0.5))
+            act({ type: 'lane', lane: d.safeLane });
+          else if (d.riposteReady && d.phaseTime >= 1.25) act({ type: 'click' });
+        }
+        continue;
+      }
       const when =
         d.kind === 'riposte'
           ? a.fail

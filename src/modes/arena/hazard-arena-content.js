@@ -1,3 +1,4 @@
+import { reinforcementArenaProfiles, reinforcementArenaLayout } from './reinforcement-theatres.js';
 // Metres, at deck height zero. The gaps are real unsupported space, not decorative floors.
 export const hazardArenaProfiles = {
   'arena-ilum-caves': {
@@ -38,6 +39,7 @@ export const hazardArenaProfiles = {
     ground: '#ad7b4c',
     biome: 'desert',
   },
+  ...reinforcementArenaProfiles,
 };
 export const hazardArenaWorlds = Object.entries(hazardArenaProfiles).map(([id, p]) => ({
   ...p,
@@ -48,6 +50,8 @@ export const hazardArenaWorlds = Object.entries(hazardArenaProfiles).map(([id, p
   foes: ['security', 'commando', 'heavy'],
 }));
 export function createHazardArenaLayout(id) {
+  const extra = reinforcementArenaLayout(id);
+  if (extra) return extra;
   if (!hazardArenaProfiles[id]) return null;
   const ice = id === 'arena-ilum-caves',
     lava = id === 'arena-mustafar-river';

@@ -1,3 +1,4 @@
+import { drawWalkerAttack } from './kaiju-walker-effects.js';
 import { drawKaijuThreat } from './kaiju-threats.js';
 import { shockwaveRadius, shockwaveHalfWidth } from './kaiju-shockwaves.js';
 import { orientKaijuWarning } from './kaiju-telegraphs.js';
@@ -28,6 +29,7 @@ export function drawKaijuAttack(s, h, parent, tools = defaultTools) {
   const { THREE, mesh, material } = tools;
   const beam = (group, a, b, radius, mat) => createBeam(group, a, b, radius, mat, tools);
   drawKaijuThreat(s, h, parent, tools);
+  if (drawWalkerAttack(s, h, parent, tools)) return;
   const beat = attackBeat(h),
     active = beat.active;
   const name = h.attackName || s.attack?.name || 'shockwave';

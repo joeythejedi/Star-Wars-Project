@@ -182,7 +182,57 @@ discoveries.push(
     },
   ]
 );
-discoveries.push(...secondDiscoveries);
+discoveries.push(
+  ...secondDiscoveries,
+  {
+    id: 'chronicle-discovery-1',
+    planet: 'chronicle-lothal-court',
+    title: 'Paint under the panel',
+    prop: 'token',
+    color: '#b0c2bf',
+    text: 'Layers of bright paint hide a small Rebel route mark. Someone has carefully left the local delivery lane out of the patrol map. A tiny arrow points towards the kitchens, where the runners still bring supper.',
+  },
+  {
+    id: 'chronicle-discovery-2',
+    planet: 'chronicle-atollon-camp',
+    title: 'Canyon listening post',
+    prop: 'chart',
+    color: '#b0c2bf',
+    text: 'The chart marks wind shadows where an engine can idle unheard. The camp has survived by listening before it moves. The watch officer has pencilled in a quiet departure route for the next supply run.',
+  },
+  {
+    id: 'chronicle-discovery-3',
+    planet: 'chronicle-mandalore-forge',
+    title: 'A keeper\u2019s pattern',
+    prop: 'tablet',
+    color: '#b0c2bf',
+    text: 'An armour pattern lists repairs beside each owner\u2019s name. The newest plate is unpainted, waiting for its wearer to choose a story.',
+  },
+  {
+    id: 'chronicle-discovery-4',
+    planet: 'chronicle-trayus-court',
+    title: 'An unfinished warning',
+    prop: 'fragment',
+    color: '#b0c2bf',
+    text: 'The final line of a warning has been scraped away. The remaining words describe a hunger that mistakes silence for obedience. A second hand has added a mark for the path back to the landing court.',
+  },
+  {
+    id: 'chronicle-discovery-5',
+    planet: 'chronicle-dantooine-waterworks',
+    title: 'Aqueduct ledger',
+    prop: 'manifest',
+    color: '#b0c2bf',
+    text: 'Even after the enclave\u2019s abandonment, someone returned to clear the water channels. Their last note asks the next visitor to leave the gate open.',
+  },
+  {
+    id: 'chronicle-discovery-6',
+    planet: 'chronicle-dxun-ruins',
+    title: 'Rain-sealed survey notes',
+    prop: 'compass',
+    color: '#b0c2bf',
+    text: 'The survey team recorded shelter, drinking water and a route around the dens. The ruin\u2019s grand inscriptions occupy only the last page.',
+  }
+);
 export function readDiscoveries(storage) {
   try {
     const data = JSON.parse(storage.getItem(discoveryKey) || '[]');

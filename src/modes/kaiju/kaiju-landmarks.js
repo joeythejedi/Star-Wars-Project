@@ -1,5 +1,6 @@
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 export const kaijuLandmarks = {
+  atst: 'endor-generator-service-yard',
   gorog: 'suspended-prison-crane',
   rancor: 'keeper-palace-gallery',
   sarlacc: 'distant-sail-barge',
@@ -468,6 +469,19 @@ export function buildKaijuLandmark(beast, parent) {
       for (const side of [-1, 1]) beam(root, steel, [side * 14, 22, 0], [side * 5, 17, 0], 0.4);
       break;
     }
+    case 'atst':
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 5; i++) {
+          const x = side * (24 + i * 8);
+          mesh(new THREE.CylinderGeometry(3, 5, 70, 10), dark, root, x, 5, -i * 12);
+          for (let n = 0; n < 3; n++)
+            mesh(new THREE.SphereGeometry(12, 12, 8), stone, root, x, 30 + n * 7, -i * 12);
+        }
+      }
+      box(root, steel, [35, 20, 15], [0, -8, 0]);
+      box(root, dark, [13, 12, 0.5], [0, -10, 8]);
+      for (const x of [-12, 12]) box(root, steel, [4, 1, 1], [x, -3, 8]);
+      break;
     case 'geonosian-queen':
       platform(root, 44, 18);
       for (let i = 0; i < 5; i++) {

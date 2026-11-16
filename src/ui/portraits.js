@@ -1,6 +1,8 @@
 import { paintedPortraits } from './portrait-collection.js';
 // Original SVGs remain available as local fallbacks.
 const sourcedPortraits = {
+  sabine: 'png',
+  nihilus: 'png',
   wrecker: 'png',
   tech: 'png',
   barriss: 'png',

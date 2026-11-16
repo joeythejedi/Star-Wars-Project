@@ -1,3 +1,4 @@
+import { buildChronicleWorld, dressChronicleCover } from './chronicle-world.js';
 import { buildFrontierTheatre, dressFrontierCover } from './frontier-theatre-world.js';
 import {
   dressSecondCover,
@@ -12,6 +13,7 @@ const cylinder = (root, surface, r, h, x, y, z, top = r) =>
 export function dressExpansionCover(root, planet, x, z, w, d, h) {
   const p = expansionLocationById[planet.id];
   if (!p) return false;
+  if (dressChronicleCover(root, p, x, z, w, d, h)) return true;
   if (dressSecondCover(root, p, x, z, w, d, h)) return true;
   if (dressFrontierCover(root, p, x, z, w, d, h)) return true;
   const main = material(p.ground, { roughness: 0.85 }),
@@ -109,10 +111,11 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
       }
     }
   }
+  buildChronicleWorld(root, p, animations);
   buildSecondWorld(root, p, animations);
   buildFrontierTheatre(root, p, animations);
   // Architecture is beyond the movement rectangle; only authored cover enters navigation.
-  for (let i = 0; i < (p.secondPack || p.frontierPack ? 0 : 16); i++) {
+  for (let i = 0; i < (p.secondPack || p.frontierPack || p.chroniclePack ? 0 : 16); i++) {
     const a = (i * Math.PI) / 8,
       x = Math.sin(a) * (p.rx + 20),
       z = -5 + Math.cos(a) * (p.rz + 21);

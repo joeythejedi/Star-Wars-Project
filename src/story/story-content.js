@@ -185,7 +185,11 @@ export const mainStoryChapters = Object.entries(arcs).flatMap(([hero, arc]) => [
           : [arc.briefings?.[i], approachFor(hero, i)].filter(Boolean).join(' ') || undefined,
       duration: operationFor(arc, i)[0] === 'defence' ? (hero === 'embo' ? 65 : 50) : undefined,
       deadline: arc.era ? 0 : i === 0 ? (hero === 'hunter' ? 420 : 240) : 0,
-      challenge: arc.era ? undefined : operationFor(arc, i)[2],
+      challenge: ['sabine', 'nihilus'].includes(hero)
+        ? operationFor(arc, i)[2]
+        : arc.era
+          ? undefined
+          : operationFor(arc, i)[2],
       foes: arc.foes || (hero === 'vader' ? ['security', 'commando', 'rocket'] : undefined),
       enemyFaction:
         arc.enemyFaction ||

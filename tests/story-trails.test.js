@@ -56,7 +56,7 @@ function fixture(index) {
   };
 }
 test('three distinct field archives preserve all mandatory chronicles and award only once', () => {
-  assert.equal(chapters.filter((c) => c.storyMain).length, 252);
+  assert.equal(chapters.filter((c) => c.storyMain).length, 260);
   assert.equal(new Set(storyTrailChapters.map((c) => c.deployment.planet)).size, 3);
   for (const c of storyTrailChapters) {
     assert.equal(storyTrailContract(c.id).clues.length, 3);

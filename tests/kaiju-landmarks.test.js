@@ -5,7 +5,7 @@ import { kaijus } from '../src/modes/kaiju/kaiju-content.js';
 import { consolidateRig } from '../src/characters/models/frontlines-models.js';
 import { buildKaijuLandmark, animateKaijuLandmark, kaijuLandmarks } from '../src/modes/kaiju/kaiju-landmarks.js';
 import { collectKaijuScenery } from '../src/modes/kaiju/kaiju-scenery.js';
-test('all 26 settings have distinct landmarks outside playable routes and retained animated joints after batching', () => {
+test('all 27 settings have distinct landmarks outside playable routes and retained animated joints after batching', () => {
   assert.deepEqual(Object.keys(kaijuLandmarks).sort(), kaijus.map((b) => b.id).sort());
   const shapes = new Set();
   for (const beast of kaijus) {
@@ -67,5 +67,5 @@ test('all 26 settings have distinct landmarks outside playable routes and retain
     geometries.forEach((g) => g.dispose());
     materials.forEach((m) => m.dispose());
   }
-  assert.equal(shapes.size, 26);
+  assert.equal(shapes.size, 27);
 });

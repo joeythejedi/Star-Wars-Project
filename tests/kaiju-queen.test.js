@@ -43,7 +43,7 @@ const finishPhase = (s) => {
 };
 test('Queen appends safely and gongs accept any order but reject wrong openings, repeats and partial holds', () => {
   const s = live();
-  assert.equal(kaijus.at(-1).id, 'geonosian-queen');
+  assert.equal(kaijus[25].id, 'geonosian-queen');
   assert.equal(s.beast.world, 'Geonosis · Royal catacomb nursery');
   use(s, s.targets[2], 'royal-screech');
   assert.equal(s.completed, 1);

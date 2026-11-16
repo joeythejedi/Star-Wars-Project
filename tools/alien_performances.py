@@ -7,7 +7,7 @@ import numpy as np
 from scipy.signal import butter, sosfilt, iirpeak, lfilter
 
 VERSION = 1
-PROFILES = {'embo', 'poggle', 'tarfful', 'enemy-geonosian', 'civilian-alien'}
+PROFILES = {'nihilus', 'embo', 'poggle', 'tarfful', 'enemy-geonosian', 'civilian-alien'}
 PHRASES = [
     'Koh rah. Sho vah.', 'Eh roh kah. Thoh sah.', 'Sho nah, koh reh.',
     'Voh kah. Eh shoh.', 'Kah roh, thah voh.', 'Sho keh. Rah koh.',
@@ -49,6 +49,16 @@ def voice_syllable(duration, sr, rng, pitch, vowel, roughness=.1, intensity=1):
     return out * envelope(n, sr) * intensity
 
 def render(ident, event, index, rng, sr, speech):
+    if ident == 'nihilus':
+        chunks=[]
+        for j in range(1 if event in ('hurt','attack') else 3):
+            duration=rng.uniform(.25,.45)
+            voice=voice_syllable(duration,sr,rng,rng.uniform(52,72),(270,630,1550),roughness=.45)
+            noise=filtered_noise(len(voice),sr,rng,250,2100)*envelope(len(voice),sr)
+            voice=.55*voice+.05*noise
+            delay=int(sr*.09);echo=np.zeros(len(voice)+delay*2);echo[:len(voice)]+=voice;echo[delay:delay+len(voice)]+=voice*.25;echo[delay*2:]+=voice*.12
+            chunks.extend([echo,np.zeros(int(sr*.07))])
+        return np.concatenate(chunks)
     pain = event in ('hurt', 'death')
     forceful = event in ('attack', 'ability', 'win', 'death')
     if ident == 'embo':

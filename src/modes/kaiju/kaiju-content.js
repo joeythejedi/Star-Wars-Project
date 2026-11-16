@@ -1,3 +1,4 @@
+import { atstEncounter } from './kaiju-walker.js';
 import { geonosianQueen } from './kaiju-queen.js';
 import { wildsKaijus } from './kaiju-wilds.js';
 import { frontierKaijus } from './kaiju-frontier.js';
@@ -471,6 +472,7 @@ export const kaijus = [
   ...frontierKaijus,
   ...wildsKaijus,
   geonosianQueen,
+  atstEncounter,
 ];
 export const kaijuDifficulties = {
   training: { name: 'Easy', damage: 0.45, health: 0.7, tempo: 1.2, parry: 0.65 },

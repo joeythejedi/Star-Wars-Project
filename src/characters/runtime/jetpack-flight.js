@@ -4,7 +4,7 @@ export function jetpackFlight(
   { hero, held, boosted, velocity, height, energy, exhausted = false },
   dt
 ) {
-  if (hero !== 'jango') return null;
+  if (!['jango', 'sabine'].includes(hero)) return null;
   if (!held) exhausted = false;
   if (held && energy < 1) exhausted = true;
   const thrust = held && !exhausted && energy >= 1;

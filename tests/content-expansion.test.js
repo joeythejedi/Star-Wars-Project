@@ -28,15 +28,15 @@ import { buildExpandedCapital } from '../src/modes/starfighter/space-expanded-ar
 import { enemyVoice, residentVoice } from '../src/audio/voice-scene.js';
 
 test('both content packs have stable unique identities and every new location has a reachable story chapter', () => {
-  assert.equal(expansionLocations.length, 16);
+  assert.equal(expansionLocations.length, 22);
   assert.equal(expansionFaunaSpecies.length, 10);
-  assert.equal(Object.keys(expansionEnemies).length, 31);
+  assert.equal(Object.keys(expansionEnemies).length, 45);
   assert.equal(addedSpaceOperations.length, 16);
   assert.equal(Object.keys(addedSpaceCraft).length, 10);
   assert.equal(Object.keys(addedCapitalBlueprints).length, 8);
   assert.equal(discoveries.filter((d) => d.id.startsWith('exp-discovery-')).length, 16);
   assert.equal(Object.keys(bladeFinishers).length, 22);
-  assert.equal(expansionCharacters.length, 8);
+  assert.equal(expansionCharacters.length, 10);
   for (const p of expansionLocations) {
     const l = expansionLayout(p.id),
       clear = (x, z) =>
@@ -82,7 +82,7 @@ test('all eighteen articulated fauna have finite distinct silhouettes, visible m
         .join(',')
     );
   }
-  assert.equal(fingerprints.size, 21);
+  assert.equal(fingerprints.size, 28);
   assert.equal(residentVoice({ animal: true, species: 'bogwing' }), 'wildlife-bird');
   for (const species of ['tooka', 'gizka', 'voorpak'])
     assert.equal(residentVoice({ animal: true, species }), 'wildlife-small');
@@ -118,7 +118,7 @@ test('new populations append after original fauna and evacuate without changing 
     old.reset();
     assert.deepEqual(life.snapshot().slice(0, old.civilians.length), old.snapshot());
     const added = life.civilians.slice(old.civilians.length);
-    assert.equal(added.length, 2, id);
+    assert.equal(added.length, profiles.reduce((n,p)=>n+p.count,0), id);
     life.restore(old.snapshot());
     life.gunfire(new THREE.Vector3(0, 0, 0));
     for (const c of added) {
@@ -139,13 +139,15 @@ test('new personal powers produce their shared specified damage or duration inst
       enemies: () => [enemy],
       clear: () => true,
       yaw: () => 0,
-      damage: (e, n) => (damage += n),
+      damage: (e, n) => {damage += n;e.hp-=n;},
+      heal(){},
       pulse() {},
       notice() {},
       energy: (n) => (energy += n),
     });
     assert(power.activate(c.id));
     const spec = heroAbilitySpecs[c.id];
+    if(c.id==='sabine'){power.update(spec.delay,true);assert.equal(damage,0);power.update(spec.delay,false);assert.equal(damage,spec.damage);power.reset();continue;}
     if (spec.damage) assert.equal(damage, spec.damage, c.id);
     if (spec.duration) {
       assert.equal(power.presentation().remaining, spec.duration);
@@ -225,7 +227,7 @@ test('all twenty-eight enemy attacks wait for their warning, respect cover and d
     else {
       assert.equal(
         shots.length,
-        (c.pellets ?? (c.role === 'scatter' ? 3 : 1)) +
+        c.reinforcementUnit?(c.pellets||1)*(c.burst||1):(c.pellets ?? (c.role === 'scatter' ? 3 : 1)) +
           (c.burst ?? (c.role === 'rifle' ? 2 : 1)) -
           1,
         id

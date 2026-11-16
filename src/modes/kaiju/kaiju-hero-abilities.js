@@ -126,6 +126,7 @@ export function castKaijuHero(s, id, health, api) {
     s.abilityVisual.duration = Math.max(s.abilityVisual.duration, length / 150 + 0.15);
     for (const t of targets) api.hit(s, t.id, spec.damage);
   } else if (!spec.delay && (spec.damage || spec.stun)) damage(s, a, api);
+  if (spec.kind === 'siphon') health.hp = Math.min(180, health.hp + (a.drained || 0));
   if (spec.volleys > 1 && !spec.delay) {
     a.shots--;
     a.pending = spec.interval;
@@ -194,12 +195,15 @@ export function kaijuAbilityOutcome(s, a, api) {
     : 'FACE THE EXPOSED WEAK POINT';
 }
 function damage(s, a, api) {
+  if (a.kind === 'siphon' && s.abilityVisual) s.abilityVisual.drainTargets = [];
   if (['shot', 'support'].includes(a.kind) && s.abilityVisual) {
     s.abilityVisual.shotTargets = [];
     s.abilityVisual.shotElapsed = 0;
     s.abilityVisual.origin = { x: s.player.x, y: s.player.y, z: s.player.z };
   }
   const trackShot = (t) => {
+    if (a.kind === 'siphon' && s.abilityVisual)
+      s.abilityVisual.drainTargets.push({ x: t.x, y: t.y || 1.2, z: t.z });
     if (['shot', 'support'].includes(a.kind) && s.abilityVisual) {
       if (!s.abilityVisual.shotTargets.length) s.abilityVisual.target = { x: t.x, y: t.y, z: t.z };
       s.abilityVisual.shotTargets.push({ x: t.x, y: t.y, z: t.z });
@@ -228,7 +232,10 @@ function damage(s, a, api) {
     (a.kind !== 'demolition' || !kaijuSceneryBlocksSegment(a.target, t, s.scenery)) &&
     (!singleTarget || t.id === knifeTarget) &&
     abilityTargetInReach(s, a, t) &&
-    (!(a.hero === 'hk47' || ['support', 'lightning', 'recon', 'knife', 'probe'].includes(a.kind)) ||
+    (!(
+      a.hero === 'hk47' ||
+      ['support', 'lightning', 'recon', 'knife', 'probe', 'siphon'].includes(a.kind)
+    ) ||
       !kaijuSceneryBlocksSegment(
         { x: s.player.x, y: s.player.y + 1.4, z: s.player.z },
         t,
@@ -241,7 +248,12 @@ function damage(s, a, api) {
         s.abilityVisual.target = { ...m };
         s.abilityVisual.probePulseAt = s.abilityVisual.elapsed;
       }
+      const before = m.hp;
       api.hit(s, m.id, a.damage || 0);
+      if (m.hp < before) {
+        a.connected = true;
+        a.drained = (a.drained || 0) + Math.max(0, before - Math.max(0, m.hp));
+      }
       if (m.hp > 0) {
         m.cooldown = Math.max(m.cooldown, a.stun || 0);
         m.windup = 0;
@@ -264,11 +276,17 @@ function damage(s, a, api) {
       s.abilityVisual.target = { ...weak };
       s.abilityVisual.probePulseAt = s.abilityVisual.elapsed;
     }
+    const before = s.phaseHp,
+      phase = s.phase;
     api.hit(
       s,
       'weak',
       a.hero === 'sidious' ? Math.min(a.damage || 0, s.maxPhaseHp * 0.25) : a.damage || 0
     );
+    if (s.phase !== phase || s.phaseHp < before) {
+      a.connected = true;
+      a.drained = (a.drained || 0) + (s.phase !== phase ? before : Math.max(0, before - s.phaseHp));
+    }
   }
   if (a.kind === 'premonition')
     for (const m of s.minions) if (eligible(m)) m.cooldown = Math.max(m.cooldown, 4);
@@ -342,9 +360,9 @@ export function updateKaijuHero(s, health, dt, input, api) {
       damage(s, { ...a, damage: a.tick }, api);
     }
   }
-  if (a.kind === 'demolition' && a.shots <= 0 && s.abilityVisual)
+  if (a.hero === 'wrecker' && a.shots <= 0 && s.abilityVisual)
     s.abilityVisual.rockAge = wreckingImpact + Math.max(0, a.elapsed - a.impactAt);
-  if (a.kind === 'demolition' && a.shots > 0) {
+  if (a.hero === 'wrecker' && a.shots > 0) {
     if (a.elapsed < wreckingLift) a.origin = { x: s.player.x, y: s.player.y + 2.25, z: s.player.z };
     const point = wreckingPoint(a.origin, a.target, a.elapsed);
     if (a.elapsed < wreckingLift) point.y -= 1.05 * (1 - a.elapsed / wreckingLift);
@@ -371,7 +389,7 @@ export function updateKaijuHero(s, health, dt, input, api) {
       damage(s, a, api);
       if (outcome && s.phase === a.phase && s.status === 'playing')
         api.notice(s, `${heroes[a.hero].ability.toUpperCase()} · ${outcome}`);
-      if (a.kind === 'demolition' && s.abilityVisual) {
+      if (a.hero === 'wrecker' && s.abilityVisual) {
         a.impactAt = a.elapsed;
         s.abilityVisual.rockHit = true;
         s.abilityVisual.rockPoint = { ...a.target };

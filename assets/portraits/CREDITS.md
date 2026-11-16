@@ -48,3 +48,5 @@ Bo-Katan's revised helmet portrait is an original render of the project's refine
 ## Earlier-era archive portraits (6.44)
 
 Malgus, Revan, Bastila Shan, Satele Shan and HK-47 use original images generated for this game with OpenAI image generation. The reviewed images are locally encoded as WebP. They are not franchise publicity stills. `era-sources.json` records the files. Qui-Gon uses an original render of the game's own articulated rig, reproducible with `scripts/build-era-portraits.mjs`.
+
+6.57 adds original illustrated Sabine Wren and Darth Nihilus portraits. The editable source artwork is `assets/sabine.svg` and `assets/nihilus.svg`, rasterized locally with CairoSVG to the corresponding PNG files. No actor photographs or downloaded franchise stills are used.

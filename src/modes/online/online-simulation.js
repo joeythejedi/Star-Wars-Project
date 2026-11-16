@@ -415,7 +415,7 @@ function shoot(
     kind,
   };
   s.bolts.push(b);
-  emit(s, kind === 'rocket' ? 'rocket' : 'shot', p, { color });
+  emit(s, kind === 'rocket' ? 'rocket' : 'shot', p, { color, weapon: p.hero || p.kind });
   return b;
 }
 function sweepUnit(a, b, t, radius) {
@@ -862,8 +862,8 @@ function spawnEnemy(s, member, index, planned = null) {
     hp: health,
     maxHp: health,
     arrival: { x: p[0], z: p[1] },
-    height: beast?.height || 2,
-    radius: giant ? beast.bodyRadius : 0.65,
+    height: beast?.height || (member.id === 'geonosian' ? 1.55 : 2),
+    radius: giant ? beast.bodyRadius : member.id === 'geonosian' ? 0.47 : 0.65,
     dead: false,
     stun: 0,
     choked: 0,

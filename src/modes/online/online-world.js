@@ -73,11 +73,12 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
     layout = arena ? createSurvivalArenaLayout(map) : createLayout(map);
   const world = createWorld(canvas, { planet, layout, arena, duel: config.mode === 'duel' }),
     { renderer, scene, camera } = world;
-  const ambient = planet.frontierPack
-    ? createAmbientLife(scene, planet, world.terrain, world.obstacles, layout, {
-        wildlifeOnly: true,
-      })
-    : null;
+  const ambient =
+    planet.frontierPack || planet.chroniclePack
+      ? createAmbientLife(scene, planet, world.terrain, world.obstacles, layout, {
+          wildlifeOnly: true,
+        })
+      : null;
   const ambientPosition = new THREE.Vector3();
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1));
   renderer.shadowMap.enabled = false;
@@ -107,6 +108,25 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
   bolts.frustumCulled = false;
   bolts.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(bolts, hazards);
+  const shotPools = { bolt: bolts };
+  for (const [name, geometry] of Object.entries({
+    ring: new THREE.TorusGeometry(0.32, 0.06, 6, 20).rotateX(Math.PI / 2),
+    orb: new THREE.SphereGeometry(0.2, 10, 8),
+    flame: new THREE.SphereGeometry(0.2, 8, 6),
+    thorn: new THREE.OctahedronGeometry(0.2),
+    slug: new THREE.CylinderGeometry(0.035, 0.055, 1.8, 8),
+  })) {
+    const pool = new THREE.InstancedMesh(
+      geometry,
+      new THREE.MeshBasicMaterial({ color: '#ffffff' }),
+      128
+    );
+    pool.name = 'online-' + name + '-projectiles';
+    pool.frustumCulled = false;
+    pool.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    scene.add(pool);
+    shotPools[name] = pool;
+  }
   const dummy = new THREE.Object3D(),
     labelHost = document.getElementById('unit-labels');
   let latest = null,
@@ -743,25 +763,28 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
           new THREE.Vector3(b.vx, b.vy, b.vz).normalize()
         );
       }
-      for (let i = 0; i < ordinaryBolts.length && i < 128; i++) {
-        const b = ordinaryBolts[i];
+      for (const pool of Object.values(shotPools)) pool.count = 0;
+      for (const b of ordinaryBolts.slice(0, 128)) {
+        const pool = shotPools[b.style] || bolts,
+          index = pool.count++;
         dummy.position.set(b.x, b.y, b.z);
         dummy.quaternion.setFromUnitVectors(
           new THREE.Vector3(0, 1, 0),
           new THREE.Vector3(b.vx, b.vy, b.vz).normalize()
         );
         dummy.scale.set(
-          b.kind === 'ichor' ? 3 : 1,
-          b.kind === 'ichor' ? 0.5 : 1,
-          b.kind === 'ichor' ? 3 : 1
+          b.kind === 'ichor' ? 3 : b.style === 'flame' ? 0.9 : b.style === 'thorn' ? 0.65 : 1,
+          b.kind === 'ichor' ? 0.5 : b.style === 'flame' ? 2.2 : b.style === 'thorn' ? 2.5 : 1,
+          b.kind === 'ichor' ? 3 : b.style === 'flame' ? 0.9 : b.style === 'thorn' ? 0.65 : 1
         );
         dummy.updateMatrix();
-        bolts.setMatrixAt(i, dummy.matrix);
-        bolts.setColorAt(i, new THREE.Color(b.color));
+        pool.setMatrixAt(index, dummy.matrix);
+        pool.setColorAt(index, new THREE.Color(b.color));
       }
-      bolts.count = Math.min(128, ordinaryBolts.length);
-      bolts.instanceMatrix.needsUpdate = true;
-      if (bolts.instanceColor) bolts.instanceColor.needsUpdate = true;
+      for (const pool of Object.values(shotPools)) {
+        pool.instanceMatrix.needsUpdate = true;
+        if (pool.instanceColor) pool.instanceColor.needsUpdate = true;
+      }
       // Reuse a bounded set of warning meshes; the simulation owns their continuous radius.
       while (hazards.children.length < s.hazards.length) {
         const ring = mesh(

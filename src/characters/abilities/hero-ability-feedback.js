@@ -36,6 +36,7 @@ export function syncAbilityFeedback(visual, { position, active, hp, maxHp, movin
             ? 'REGROWTH · HEALTH FULL'
             : 'REGROWTH · HEALING';
   }
+  if (spec.kind === 'siphon') return active?.remaining > 0 ? 'FORCE DRAIN' : '';
   if (spec.kind !== 'heal') return '';
   if (visual.hero === 'yoda') return '';
   visual.healing = !!active && active.remaining > 0 && hp < maxHp && !moving && !working;
@@ -59,6 +60,7 @@ export function placeAbilityVisual(visual, active) {
 }
 
 export function recordAbilityOutcome(visual, result) {
+  if (visual && result?.targets) visual.drainTargets = result.targets;
   if (!visual) return;
   visual.outcome = result.success ? 'success' : 'miss';
   if (result.target) {

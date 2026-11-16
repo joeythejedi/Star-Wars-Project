@@ -100,7 +100,7 @@ async function browser() {
           )
           .replace(
             '  const missionHUD = createMissionHUD();',
-            `globalThis.terminalReview={get state(){return state},get hero(){return hero},get planet(){return currentPlanet.id},get mission(){return mission},get enemies(){return enemies},get actor(){return actor},get ability(){return ability},get maxHp(){return maxHp},get hp(){return hp},get energy(){return energy},get elapsed(){return elapsed},get ward(){return ward},get fieldStory(){return fieldStory},get fieldWorld(){return fieldWorld},get scoped(){return scopedView},get signature(){return signatureEvent},moveTo(p){actor.root.position.set(p.x,p.y||0,p.z);velocityY=0;jumps=0;updateCamera(1);},clear(){for(const e of enemies)if(!e.dead){damageEnemy(e,100000,{guardResolved:true});if(!e.dead)damageEnemy(e,100000,{guardResolved:true});}},saveCheckpoint,get checkpoint(){return checkpoint},get frontline(){return frontlineBattle},get frontlineField(){return frontlineField},moments,arenaRun,spawn,damageEnemy,harm,clearTransient,fireBolt,get bolts(){return bolts},unprotect(){resumeProtection=0;hp=maxHp;energy=100;ward=0;},get playerSnapshot(){return {hp,energy,ammo,ability,reload,elapsed,kills,stats:{...combatStats},squad:commandos.snapshot()}},collisionMeshes,signatureVisuals,cameraTarget,desiredCamera,staticMeshes,renderer,scene,camera,tick(){frame(previous+40);scene.updateMatrixWorld(true)},prepare(){arrivalScene.skip();moments.skip();resumeProtection=999;},fire(value){mouseDown=value}};const missionHUD = createMissionHUD();`
+            `globalThis.terminalReview={get state(){return state},get hero(){return hero},get planet(){return currentPlanet.id},get mission(){return mission},get enemies(){return enemies},get actor(){return actor},get ability(){return ability},powerSetup(){hp=maxHp-200;const chosen=enemies.filter(e=>!e.dead).slice(0,2);for(const [i,e]of chosen.entries()){e.hp=e.maxHp=300;e.shield=0;e.stun=999;e.objectiveBoss=false;e.root.position.copy(actor.root.position).add(new THREE.Vector3(-Math.sin(yaw)*5+(i?1:-1),0,-Math.cos(yaw)*5));}return {hp,targets:chosen.map(e=>e.hp)}},get maxHp(){return maxHp},get hp(){return hp},get energy(){return energy},get elapsed(){return elapsed},get ward(){return ward},get fieldStory(){return fieldStory},get fieldWorld(){return fieldWorld},get scoped(){return scopedView},get signature(){return signatureEvent},moveTo(p){actor.root.position.set(p.x,p.y||0,p.z);velocityY=0;jumps=0;updateCamera(1);},clear(){for(const e of enemies)if(!e.dead){damageEnemy(e,100000,{guardResolved:true});if(!e.dead)damageEnemy(e,100000,{guardResolved:true});}},saveCheckpoint,get checkpoint(){return checkpoint},get frontline(){return frontlineBattle},get frontlineField(){return frontlineField},moments,arenaRun,spawn,damageEnemy,harm,clearTransient,fireBolt,get bolts(){return bolts},unprotect(){resumeProtection=0;hp=maxHp;energy=100;ward=0;},get playerSnapshot(){return {hp,energy,ammo,ability,reload,elapsed,kills,stats:{...combatStats},squad:commandos.snapshot()}},collisionMeshes,signatureVisuals,cameraTarget,desiredCamera,staticMeshes,renderer,scene,camera,tick(){frame(previous+40);scene.updateMatrixWorld(true)},prepare(){arrivalScene.skip();moments.skip();resumeProtection=999;},fire(value){mouseDown=value}};const missionHUD = createMissionHUD();`
           );
       if (name === 'kaiju.js')
         source =
@@ -213,9 +213,11 @@ try {
       `(()=>{for(let i=0;i<${n};i++){terminalReview.prepare();terminalReview.tick();}return true})()`
     );
   for (const hero of (process.env.ERA_REVIEW_EXPANSION
-    ? process.env.ERA_REVIEW_EXPANSION === '2'
-      ? ['sifodyas', 'jocasta', 'zannah', 'marr']
-      : ['depa', 'yaddle', 'bane', 'traya']
+    ? process.env.ERA_REVIEW_EXPANSION === '3'
+      ? ['sabine', 'nihilus']
+      : process.env.ERA_REVIEW_EXPANSION === '2'
+        ? ['sifodyas', 'jocasta', 'zannah', 'marr']
+        : ['depa', 'yaddle', 'bane', 'traya']
     : ['malgus', 'revan', 'bastila', 'satele', 'hk47', 'quigon']
   ).filter(
     (id) =>
@@ -243,10 +245,21 @@ try {
     await ticks(2);
     assert.equal(await page.evaluate('terminalReview.energy'), 100, hero + ' F lock');
     await page.key('keyUp', 'KeyF', 'f', 70);
+    const powerBefore = ['sabine', 'nihilus'].includes(hero)
+      ? await page.evaluate('terminalReview.powerSetup()')
+      : null;
     await page.key('keyDown', 'KeyE', 'e', 69);
     await page.key('keyUp', 'KeyE', 'e', 69);
     await ticks(1);
     assert(await page.evaluate('terminalReview.ability>0'), hero + ' personal E');
+    if (hero === 'nihilus') {
+      const after = await page.evaluate(
+        '({hp:terminalReview.hp,targets:terminalReview.enemies.filter(e=>!e.dead).slice(0,2).map(e=>e.hp)})'
+      );
+      const drained = powerBefore.targets.reduce((n, v, i) => n + v - after.targets[i], 0);
+      assert(drained > 0);
+      assert.equal(after.hp - powerBefore.hp, drained, 'actual damage is transferred as health');
+    }
     await page.evaluate(
       'window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true'
     );
@@ -319,9 +332,11 @@ try {
   }
   if (process.env.ERA_REVIEW_FINALES) {
     for (const hero of process.env.ERA_REVIEW_EXPANSION
-      ? process.env.ERA_REVIEW_EXPANSION === '2'
-        ? ['sifodyas', 'jocasta', 'zannah', 'marr']
-        : ['depa', 'yaddle', 'bane', 'traya']
+      ? process.env.ERA_REVIEW_EXPANSION === '3'
+        ? ['sabine', 'nihilus']
+        : process.env.ERA_REVIEW_EXPANSION === '2'
+          ? ['sifodyas', 'jocasta', 'zannah', 'marr']
+          : ['depa', 'yaddle', 'bane', 'traya']
       : ['malgus', 'revan', 'bastila', 'satele', 'hk47', 'quigon']) {
       await page.load(
         base + '/geonosis.html?practiceChapter=story-' + hero + '-finale&difficulty=master'

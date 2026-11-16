@@ -20,7 +20,23 @@ export function castOnlineSignature(s, p, api) {
     p.signature = { ...a, hero: p.hero, remaining: a.duration || 6, clock: 0 };
   };
   const beam = (t) =>
-    api.emit('beam', p, { tx: t.x, ty: (t.y || 0) + 1.4, tz: t.z, color: heroes[p.hero].color });
+    api.emit('beam', p, {
+      tx: t.x,
+      ty: (t.y || 0) + 1.4,
+      tz: t.z,
+      color: p.hero === 'nihilus' ? '#ff3448' : heroes[p.hero].color,
+    });
+  if (a.kind === 'siphon') {
+    let drained = 0;
+    for (const t of list()) {
+      const hp = t.hp;
+      hit(t);
+      drained += Math.max(0, hp - Math.max(0, t.hp));
+      beam(t);
+    }
+    if (drained) p.hp = Math.min(p.maxHp, p.hp + drained);
+    return true;
+  }
   if (['pull', 'choke', 'ricochet', 'soresu', 'grenade', 'rocket', 'support'].includes(a.kind))
     return null;
   if (a.kind === 'dash' && !a.duration) return null;
@@ -93,6 +109,7 @@ export function castOnlineSignature(s, p, api) {
       range: a.range || 22,
       seen: [],
       kind: a.kind,
+      radius: a.radius,
     };
     if (a.kind === 'demolition') {
       const f = api.forward();
@@ -196,7 +213,7 @@ export function stepOnlineSignature(s, p, dt, api) {
     shot.remaining -= dt;
     if (shot.remaining <= 0) {
       if (shot.kind === 'demolition') {
-        api.blast(shot.point, 4, 80);
+        api.blast(shot.point, shot.radius || 4, shot.damage || 80);
       } else {
         const ts = api
           .targets(shot.range, shot.kind === 'sweep' ? -1 : 0.35)
@@ -207,7 +224,7 @@ export function stepOnlineSignature(s, p, dt, api) {
             tx: t.x,
             ty: (t.y || 0) + 1.4,
             tz: t.z,
-            color: heroes[p.hero].color,
+            color: p.hero === 'nihilus' ? '#ff3448' : heroes[p.hero].color,
           });
           api.hit(t, shot.damage, true);
         }

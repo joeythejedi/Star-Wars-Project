@@ -1,3 +1,4 @@
+import { chronicleCharacters } from './chronicle-characters.js';
 import { secondCharacters } from './second-expansion-characters.js';
 import { expansionLocationById, expansionLayout } from '../../world/catalog/expansion-locations.js';
 const authored = [
@@ -150,23 +151,25 @@ const authored = [
     foes: ['sith-ritual-adept', 'archive-sentinel', 'brotherhood-warblade'],
   },
 ];
-export const expansionCharacters = [...authored, ...secondCharacters].map((c) => {
-  const p = expansionLocationById[c.world],
-    l = expansionLayout(c.world);
-  return {
-    ...c,
-    force: true,
-    weapon: 'saber',
-    eraArchive: true,
-    planet: p.name,
-    biome: p.biome,
-    sky: p.sky,
-    ground: p.ground,
-    theme: p.theme,
-    spawn: l.spawn,
-    exit: l.exit,
-    nodes: l.nodes,
-    walls: l.walls.map((w) => [w.x, w.z, w.w, w.d, w.h]),
-    sites: l.sites,
-  };
-});
+export const expansionCharacters = [...authored, ...secondCharacters, ...chronicleCharacters].map(
+  (c) => {
+    const p = expansionLocationById[c.world],
+      l = expansionLayout(c.world);
+    return {
+      ...c,
+      force: c.force ?? true,
+      weapon: c.weapon || 'saber',
+      eraArchive: true,
+      planet: p.name,
+      biome: p.biome,
+      sky: p.sky,
+      ground: p.ground,
+      theme: p.theme,
+      spawn: l.spawn,
+      exit: l.exit,
+      nodes: l.nodes,
+      walls: l.walls.map((w) => [w.x, w.z, w.w, w.d, w.h]),
+      sites: l.sites,
+    };
+  }
+);

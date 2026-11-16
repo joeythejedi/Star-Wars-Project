@@ -68,6 +68,7 @@ export function decorateVariant(enemy, id) {
       rod(body, gold, [side * 1.3, 0.7, -1.3], [side * 1.6, 0.6, -1.8], 0.1);
     }
   } else if (id === 'geonosian') {
+    enemy.root.scale.multiplyScalar(0.72);
     for (const child of [...body.children]) {
       body.remove(child);
       child.traverse((o) => o.geometry?.dispose());
@@ -115,7 +116,7 @@ function beam(api, origin, target, colour, duration = 0.6) {
 }
 export function stepEnemyVariant(enemy, dt, api) {
   const id = enemy.variant;
-  if (stepEraEnemy(enemy, dt, api)) return;
+  if (!storyBosses[id] && stepEraEnemy(enemy, dt, api)) return;
   if (storyBosses[id]) {
     stepBoss(enemy, dt, api);
     return;
@@ -236,7 +237,7 @@ export function stepEnemyVariant(enemy, dt, api) {
   }
 }
 export function variantAttack(enemy, origin, aim, api) {
-  if (eraEnemyAttack(enemy, origin, aim, api)) return true;
+  if (!storyBosses[enemy.variant] && eraEnemyAttack(enemy, origin, aim, api)) return true;
   if (storyBosses[enemy.variant]) return bossAttack(enemy, origin, aim, api);
   if (cloneVariants[enemy.variant]) return cloneAttack(enemy, origin, aim, api);
   const id = enemy.variant;
@@ -255,8 +256,11 @@ export function variantAttack(enemy, origin, aim, api) {
   if (id === 'geonosian') {
     const bolt = api.fire(origin, aim, false, 10);
     if (bolt) {
-      bolt.mesh.geometry.dispose();
-      bolt.mesh.geometry = new THREE.TorusGeometry(0.32, 0.06, 6, 20);
+      bolt.style = 'ring';
+      if (bolt.mesh.isMesh) {
+        bolt.mesh.geometry.dispose();
+        bolt.mesh.geometry = new THREE.TorusGeometry(0.32, 0.06, 6, 20);
+      }
       bolt.mesh.material.color.set('#68ed78');
       bolt.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), bolt.direction);
       bolt.speed = 25;

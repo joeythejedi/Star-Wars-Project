@@ -1,3 +1,5 @@
+import { chronicleFieldAssignments } from './chronicle-field-assignments.js';
+import { expansionLocationById } from '../world/catalog/expansion-locations.js';
 import { landmarkById } from '../world/catalog/landmark-content.js';
 // Additive main-fleet chapters. They never rewrite a hero's established ending or old chapter ID.
 export const storyFieldAssignments = [
@@ -92,6 +94,7 @@ export const storyFieldAssignments = [
       'Fly a full relief sortie above Ryloth. Defend the relief station, escort its supply ship and break the blockade. Secured flight stages survive defeat.',
   },
 ];
+storyFieldAssignments.push(...chronicleFieldAssignments);
 export const storyFieldFor = (id) => storyFieldAssignments.find((a) => a.id === id) || null;
 export const storyFieldChapters = storyFieldAssignments.map((a) => ({
   id: a.id,
@@ -101,11 +104,17 @@ export const storyFieldChapters = storyFieldAssignments.map((a) => ({
   title: a.title,
   location:
     landmarkById(a.world)?.name ||
-    (a.kind === 'flight' ? 'Ryloth · Relief corridor' : 'Naboo · Theed relief front'),
+    expansionLocationById[a.world]?.name ||
+    (a.chronicleAddition
+      ? a.title
+      : a.kind === 'flight'
+        ? 'Ryloth · Relief corridor'
+        : 'Naboo · Theed relief front'),
   era:
-    a.hero === 'obiwan'
+    a.era ||
+    (a.hero === 'obiwan'
       ? 'Imperial era · original vigil'
-      : 'Clone Wars · original field assignment',
+      : 'Clone Wars · original field assignment'),
   mode: a.kind === 'flight' ? 'flight' : 'recovery',
   reward: 3,
   health: 100,
@@ -130,12 +139,13 @@ export const storyFieldChapters = storyFieldAssignments.map((a) => ({
     field: a,
   },
 }));
-export const storyFieldEntries = (side) =>
+export const storyFieldEntries = (side, additions = false) =>
   storyFieldAssignments
-    .filter((a) => a.side === side)
+    .filter((a) => a.side === side && !!a.chronicleAddition === additions)
     .map((a) => ({
       chapter: a.id,
-      year: a.hero === 'obiwan' ? 'IMPERIAL FIELD ARCHIVE' : 'CLONE WARS FIELD ASSIGNMENT',
+      year:
+        a.era || (a.hero === 'obiwan' ? 'IMPERIAL FIELD ARCHIVE' : 'CLONE WARS FIELD ASSIGNMENT'),
       title: a.title,
       text: a.briefing,
       next: 'Continue to the next field assignment.',

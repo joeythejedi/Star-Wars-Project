@@ -1,0 +1,293 @@
+{
+  "signature": "f1aa118885837d9a92dc3e8e643a9dcb233ee8446b0df16e4b8a6c9b3ef0c151",
+  "speaker": "nihilus",
+  "duration": 89.84508,
+  "cues": {
+    "arrival": [
+      {
+        "start": 0.0,
+        "duration": 1.91896,
+        "text": "[A low, hungry murmur.]"
+      },
+      {
+        "start": 2.13896,
+        "duration": 1.65871,
+        "text": "[A breath echoes beneath the mask.]"
+      }
+    ],
+    "win": [
+      {
+        "start": 4.01767,
+        "duration": 1.99154,
+        "text": "[The murmur falls silent.]"
+      },
+      {
+        "start": 6.22921,
+        "duration": 1.91271,
+        "text": "[A dark resonance fades.]"
+      }
+    ],
+    "fail": [
+      {
+        "start": 8.36192,
+        "duration": 1.77717,
+        "text": "[A hollow, frustrated exhalation.]"
+      },
+      {
+        "start": 10.35908,
+        "duration": 1.98696,
+        "text": "[The resonance breaks.]"
+      }
+    ],
+    "energy": [
+      {
+        "start": 12.56604,
+        "duration": 1.72667,
+        "text": "[A faint, empty whisper.]"
+      },
+      {
+        "start": 14.51271,
+        "duration": 1.87371,
+        "text": "[A hollow breath.]"
+      }
+    ],
+    "ship": [
+      {
+        "start": 16.60642,
+        "duration": 1.69592,
+        "text": "[A distant resonance returns.]"
+      },
+      {
+        "start": 18.52233,
+        "duration": 1.69413,
+        "text": "[The mask murmurs quietly.]"
+      }
+    ],
+    "objective": [
+      {
+        "start": 20.43646,
+        "duration": 1.83892,
+        "text": "[A seal answers the murmur.]"
+      },
+      {
+        "start": 22.49537,
+        "duration": 1.96863,
+        "text": "[A low note acknowledges the opening.]"
+      }
+    ],
+    "ability": [
+      {
+        "start": 24.684,
+        "duration": 1.84688,
+        "text": "[The hunger rises.]"
+      },
+      {
+        "start": 26.75088,
+        "duration": 1.85025,
+        "text": "[A deep, drawing breath.]"
+      }
+    ],
+    "attack": [
+      {
+        "start": 28.82112,
+        "duration": 0.64371,
+        "text": "[A sharp exhalation.]"
+      },
+      {
+        "start": 29.68483,
+        "duration": 0.68275,
+        "text": "[A low rasp.]"
+      },
+      {
+        "start": 30.58758,
+        "duration": 0.5335,
+        "text": "[A broken whisper.]"
+      }
+    ],
+    "kill": [
+      {
+        "start": 31.34108,
+        "duration": 1.73208,
+        "text": "[A hollow murmur.]"
+      },
+      {
+        "start": 33.29317,
+        "duration": 1.78862,
+        "text": "[A low breath.]"
+      },
+      {
+        "start": 35.30179,
+        "duration": 1.85408,
+        "text": "[A fading resonance.]"
+      },
+      {
+        "start": 37.37588,
+        "duration": 1.80633,
+        "text": "[A dark whisper.]"
+      },
+      {
+        "start": 39.40221,
+        "duration": 1.70696,
+        "text": "[A broken note.]"
+      },
+      {
+        "start": 41.32917,
+        "duration": 1.79017,
+        "text": "[A quiet rasp.]"
+      },
+      {
+        "start": 43.33933,
+        "duration": 1.89587,
+        "text": "[A deep exhalation.]"
+      },
+      {
+        "start": 45.45521,
+        "duration": 1.78554,
+        "text": "[A gathering sigh.]"
+      },
+      {
+        "start": 47.46075,
+        "duration": 1.82821,
+        "text": "[A distant echo.]"
+      },
+      {
+        "start": 49.50896,
+        "duration": 1.77871,
+        "text": "[A satisfied murmur.]"
+      }
+    ],
+    "mission": [
+      {
+        "start": 51.50767,
+        "duration": 1.724,
+        "text": "[A distant, wordless resonance.]"
+      },
+      {
+        "start": 53.45167,
+        "duration": 1.98254,
+        "text": "[A hollow whisper beneath the mask.]"
+      },
+      {
+        "start": 55.65421,
+        "duration": 1.85717,
+        "text": "[A low gathering murmur.]"
+      },
+      {
+        "start": 57.73137,
+        "duration": 1.76729,
+        "text": "[A rasp echoes through the court.]"
+      },
+      {
+        "start": 59.71867,
+        "duration": 1.78729,
+        "text": "[A dark breath draws inward.]"
+      },
+      {
+        "start": 61.72596,
+        "duration": 1.70692,
+        "text": "[A fractured note fades.]"
+      },
+      {
+        "start": 63.65288,
+        "duration": 1.75438,
+        "text": "[A deep resonance answers.]"
+      },
+      {
+        "start": 65.62725,
+        "duration": 1.85079,
+        "text": "[The mask whispers.]"
+      },
+      {
+        "start": 67.69804,
+        "duration": 1.67442,
+        "text": "[A low note rolls away.]"
+      },
+      {
+        "start": 69.59246,
+        "duration": 1.72837,
+        "text": "[An empty breath.]"
+      },
+      {
+        "start": 71.54083,
+        "duration": 1.79888,
+        "text": "[A restless murmur.]"
+      },
+      {
+        "start": 73.55971,
+        "duration": 1.77908,
+        "text": "[A deep, rising sigh.]"
+      },
+      {
+        "start": 75.55879,
+        "duration": 1.83221,
+        "text": "[A faint, broken whisper.]"
+      },
+      {
+        "start": 77.611,
+        "duration": 1.85804,
+        "text": "[A resonant exhalation.]"
+      },
+      {
+        "start": 79.68904,
+        "duration": 1.80733,
+        "text": "[The silence trembles.]"
+      }
+    ],
+    "hurt": [
+      {
+        "start": 81.71637,
+        "duration": 0.62492,
+        "text": "[Pained grunt.]"
+      },
+      {
+        "start": 82.56129,
+        "duration": 0.56254,
+        "text": "[Sharp gasp.]"
+      },
+      {
+        "start": 83.34383,
+        "duration": 0.53363,
+        "text": "[Angry growl.]"
+      },
+      {
+        "start": 84.09746,
+        "duration": 0.62146,
+        "text": "[Strained breath.]"
+      },
+      {
+        "start": 84.93892,
+        "duration": 0.5635,
+        "text": "[Short cry.]"
+      },
+      {
+        "start": 85.72242,
+        "duration": 0.53854,
+        "text": "[Defiant call.]"
+      },
+      {
+        "start": 86.48096,
+        "duration": 0.51087,
+        "text": "[Low hiss.]"
+      },
+      {
+        "start": 87.21183,
+        "duration": 0.6635,
+        "text": "[Startled grunt.]"
+      },
+      {
+        "start": 88.09533,
+        "duration": 0.64704,
+        "text": "[Ragged exhale.]"
+      },
+      {
+        "start": 88.96237,
+        "duration": 0.66271,
+        "text": "[Determined rumble.]"
+      }
+    ]
+  },
+  "performance": {
+    "style": "alien-v1",
+    "version": 1
+  }
+}

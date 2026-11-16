@@ -55,6 +55,7 @@ export function headlessEnemy(e) {
   }
   const cfg = enemyVariants[e.kind];
   if (cfg) {
+    if (cfg.role === 'vanguard') n.shield = 60;
     n.kind = e.kind.startsWith('clone-') ? 'clone' : cfg.base || e.kind;
     n.stopRange = cfg.stopRange;
     n.fireRange = cfg.fireRange;
@@ -112,6 +113,12 @@ export function stepSharedEnemy(s, e, dt, api) {
     if (!b) return null;
     return {
       direction: delta,
+      set life(v) {
+        b.life = v;
+      },
+      set style(v) {
+        b.style = v;
+      },
       get speed() {
         return Math.hypot(b.vx, b.vy, b.vz);
       },

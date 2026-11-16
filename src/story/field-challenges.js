@@ -14,7 +14,19 @@ import {
   stepTerminalPuzzle,
 } from './field-puzzle-rules.js';
 import { drawLightGrid, drawTerminalPuzzle } from './field-puzzle-view.js';
-const terminalKinds = new Set(['memory', 'frequency', 'timing', 'cargo', 'valves']);
+const terminalKinds = new Set([
+  'memory',
+  'frequency',
+  'timing',
+  'cargo',
+  'valves',
+  'signal',
+  'cipher',
+  'breaker',
+  'manifest',
+  'patrol',
+  'reactor',
+]);
 let holoModules;
 function loadHoloBattle() {
   return (holoModules ||= Promise.all([
@@ -155,6 +167,18 @@ export function createFieldChallenges(onResult) {
     if (kind === 'duel') keys.add('Mouse0');
     if (kind === 'holo-battle') keys.add(event.button === 2 ? 'Mouse2' : 'Mouse0');
     if (terminalKinds.has(kind)) {
+      if (
+        ['signal', 'cipher', 'breaker', 'manifest', 'patrol', 'reactor'].includes(kind) &&
+        x >= 170 &&
+        x < 775 &&
+        y >= 140 &&
+        y < 360
+      ) {
+        const col = Math.floor((x - 170) / 155),
+          row = Math.floor((y - 140) / 125);
+        if ((x - 170) % 155 < 140 && (y - 140) % 125 < 95)
+          terminalPuzzleInput(data.terminal, row * 4 + col);
+      }
       if (kind === 'memory' && x >= 210 && x < 590 && y >= 55 && y < 345) {
         const col = Math.floor((x - 210) / 200),
           row = Math.floor((y - 55) / 155);
@@ -264,8 +288,27 @@ export function createFieldChallenges(onResult) {
           KeyS: 'down',
           ArrowDown: 'down',
         }[event.code];
-        if (['cargo', 'valves'].includes(kind) && dir) terminalPuzzleInput(data.terminal, dir);
-        if (kind === 'cargo' && event.code === 'KeyR') terminalPuzzleInput(data.terminal, 'reset');
+        if (
+          [
+            'cargo',
+            'valves',
+            'signal',
+            'cipher',
+            'breaker',
+            'manifest',
+            'patrol',
+            'reactor',
+          ].includes(kind) &&
+          dir
+        )
+          terminalPuzzleInput(data.terminal, dir);
+        if (['cargo', 'signal', 'patrol', 'reactor'].includes(kind) && event.code === 'KeyR')
+          terminalPuzzleInput(data.terminal, 'reset');
+        if (
+          ['signal', 'cipher', 'breaker', 'manifest', 'patrol', 'reactor'].includes(kind) &&
+          /^Digit[1-8]$/.test(event.code)
+        )
+          terminalPuzzleInput(data.terminal, Number(event.code.slice(5)) - 1);
         if (kind === 'memory' && /^Digit[1-4]$/.test(event.code))
           terminalPuzzleInput(data.terminal, Number(event.code.slice(5)) - 1);
         if (['Space', 'Enter'].includes(event.code)) terminalPuzzleInput(data.terminal, 'submit');
@@ -510,8 +553,17 @@ export function createFieldChallenges(onResult) {
         submit: keys.has('Space') || keys.has('Mouse0'),
       });
       drawTerminalPuzzle(ctx, data.terminal);
-      progress =
-        kind === 'cargo'
+      progress = ['signal', 'cipher', 'breaker', 'manifest', 'patrol', 'reactor'].includes(kind)
+        ? kind === 'patrol'
+          ? `${data.terminal.key ? 'Key secured' : 'Find key'} · ${data.terminal.turn} steps`
+          : kind === 'reactor'
+            ? `Matched ${data.terminal.values.filter((v, i) => v === data.terminal.target[i]).length}/3`
+            : kind === 'signal'
+              ? `Route ${data.terminal.visited.map((i) => i + 1).join(' → ')}`
+              : kind === 'breaker'
+                ? 'Enter to test the load'
+                : `Decoded ${data.terminal.round}/${kind === 'manifest' ? 4 : 3}`
+        : kind === 'cargo'
           ? `Cargo bays ${Math.min(2, data.terminal.round)}/2`
           : kind === 'valves'
             ? `Balanced ${data.terminal.stable.toFixed(1)}/2s`

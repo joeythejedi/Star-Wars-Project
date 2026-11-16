@@ -1,3 +1,4 @@
+import { walkerAnatomy, walkerWeakPoints, walkerReady, walkerAttack } from './kaiju-walker.js';
 import {
   hasContinuousPrimary,
   secondJumpPresentation,
@@ -141,6 +142,7 @@ export function notice(s, text) {
 }
 const anatomicalTargets = {
   ...queenAnatomy,
+  ...walkerAnatomy,
   ...expansionAnatomy,
   ...frontierAnatomy,
   ...wildsAnatomy,
@@ -341,6 +343,7 @@ export function vulnerable(s) {
 // Local anatomical anchors match the procedural rigs. Saber windows lower a limb/root.
 const weakAnchors = {
   ...queenWeakPoints,
+  ...walkerWeakPoints,
   ...expansionWeakPoints,
   ...frontierWeakPoints,
   ...wildsWeakPoints,
@@ -427,6 +430,7 @@ export function stationReady(s, t) {
   )
     return false;
   return (
+    walkerReady(s) &&
     expansionInteractionReady(s, t) &&
     (m !== 'gate' || (s.recovery > 0 && s.recoveryFrom === 'charge')) &&
     (m !== 'winch' || (s.recovery > 0 && ['fist', 'double-fist'].includes(s.recoveryFrom)))
@@ -438,6 +442,7 @@ export function kaijuTargetColor(s, t) {
 export function targetReady(s, t) {
   if (t.done) return false;
   if (s.minions.includes(t)) return t.warning <= 0;
+  if (!walkerReady(s)) return false;
   if (!queenReady(s, t) || !frontierReady(s, t) || !wildsReady(s, t)) return false;
   const mechanic = currentPhase(s).mechanic;
   if (mechanic === 'icicle') return distance(t, s.boss) < 9;
@@ -666,6 +671,7 @@ function startAttack(s) {
     addHazard(s, 'circle', x, z, r, warning, 28, extra);
   const lane = (from, to, width, warning, extra = {}) =>
     addHazard(s, 'line', from.x, from.z, width, warning, 32, { end: to, ...extra });
+  walkerAttack(s, name, addHazard);
   queenAttack(s, name, addHazard);
   frontierAttack(s, name, addHazard);
   wildsAttack(s, name, addHazard);
@@ -1218,7 +1224,12 @@ export function stepKaiju(s, input, dt) {
   } else {
     s.nextAttack -= dt;
     if (s.nextAttack <= 0 && !s.arenaDeferAttack) startAttack(s);
-    if (!s.beast.stationary && s.recovery <= 0 && distance(s.boss, p) > 15) {
+    if (
+      !s.beast.stationary &&
+      !(s.beast.id === 'atst' && s.phase >= 2) &&
+      s.recovery <= 0 &&
+      distance(s.boss, p) > 15
+    ) {
       const dx = p.x - s.boss.x,
         dz = p.z - s.boss.z,
         d = Math.hypot(dx, dz);

@@ -21,7 +21,7 @@ test('every creature has an original distinct local vocal and every physical act
         assert(fs.existsSync(new URL('../assets/audio/' + cue.file, import.meta.url)));
       }
   }
-  assert.equal(hashes.size, 26);
+  assert.equal(hashes.size, 27);
 });
 test('attack sound observer follows actual windup and impact deadlines, coalesces volleys and freezes on pause', () => {
   const calls = [],

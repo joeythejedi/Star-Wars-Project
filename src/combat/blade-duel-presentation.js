@@ -133,15 +133,27 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
           a.body.position.y += Math.sin(time * 12 + i) * 0.018;
         } else if (d.phase === 'exchange') {
           if (i === d.defender) {
-            if (d.kind === 'footwork' && d.responded && d.success) {
+            if (
+              ['footwork', 'sidestep'].includes(d.kind) &&
+              (d.riposteReady || (d.responded && d.success))
+            ) {
               a.body.position.x += (d.safeLane - 1) * 0.48;
               a.body.rotation.z -= (d.safeLane - 1) * 0.35;
             } else if (d.kind === 'riposte' && d.riposteReady)
               strike(a, Math.min(1, Math.max(0, (d.phaseTime - 0.65) / 0.65)));
+            else if (d.kind === 'sequence') {
+              guard(a, time);
+              a.body.rotation.y += d.beats === 0 ? -0.3 : 0.3;
+              a.arms[0].rotation.x -= d.beats * 0.25;
+            } else if (d.kind === 'tempo') guard(a, time + d.beats * 0.4);
             else guard(a, time);
           } else if (d.kind === 'feint' && d.phaseTime < 0.8) {
             a.body.rotation.y += Math.sin((d.phaseTime / 0.8) * Math.PI) * 0.45;
             strike(a, d.phaseTime / 2);
+          } else if (d.kind === 'tempo') strike(a, (d.phaseTime % 0.45) / 0.45);
+          else if (d.kind === 'sequence') {
+            strike(a, (d.phaseTime % 0.65) / 0.65);
+            a.body.rotation.y += d.beats === 0 ? -0.25 : 0.25;
           } else strike(a, Math.min(1, d.phaseTime / 1.25));
         } else if (d.phase === 'place' || d.phase === 'defend') {
           if (i === d.attacker) strike(a, (time * 1.7) % 1);
@@ -276,7 +288,9 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
                 : d.phaseTime >= 3.85
                   ? 'enemy-hit'
                   : 'parry'
-              : 'parry',
+              : d.phase === 'exchange' && index % 2 === 0
+                ? 'saber'
+                : 'parry',
             center
           );
       }

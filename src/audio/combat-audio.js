@@ -36,7 +36,7 @@ export class CombatAudio {
     this.listener = { position, forward };
     setAudioListener(this.context, position, forward);
   }
-  play(type, position, caption) {
+  play(type, position, caption, weapon = this.weapon) {
     if (!this.disposed && this.active && type === 'enemy-windup')
       publishSoundCaption(caption || 'Weapon charging', position);
     const settings = readCombatSoundSettings();
@@ -115,7 +115,7 @@ export class CombatAudio {
         tone('triangle', 660, 990, 0.4, 0.012);
       } else if (type === 'blaster' || type === 'enemy-shot') {
         const volume = type === 'enemy-shot' ? 0.5 : 1;
-        const p = weaponSoundProfile(this.weapon, type === 'enemy-shot');
+        const p = weaponSoundProfile(weapon, type === 'enemy-shot');
         tone(p.wave, p.start, p.end, p.duration, 0.018 * volume);
         tone('sine', p.body, 50, p.duration + 0.04, 0.025 * volume);
         noise(p.duration * 0.6, p.noise, 0.007 * volume);
@@ -123,8 +123,16 @@ export class CombatAudio {
         noise(0.16, 850, 0.032);
         tone('sine', 180, 55, 0.2, 0.02);
       } else if (type === 'saber') {
-        tone('triangle', 165, 65, 0.18, 0.035);
-        noise(0.11, 1700, 0.025);
+        const sweep = (this.saberSweep = (this.saberSweep || 0) + 1) % 3;
+        tone(
+          'triangle',
+          [185, 235, 150][sweep],
+          [60, 85, 50][sweep],
+          [0.2, 0.16, 0.23][sweep],
+          0.035
+        );
+        noise(0.12, [1500, 2100, 1200][sweep], 0.027);
+        tone('sine', 95 + sweep * 18, 48, 0.16, 0.012);
       } else if (type === 'lightning') {
         noise(0.22, 6500, 0.04);
         tone('sawtooth', 85, 130, 0.2, 0.015);

@@ -34,7 +34,7 @@ export function createCharacterAudio() {
         return;
       }
       for (const [id, on, level] of [
-        ['saber-hum', saber && hero !== 'durge', 0.12],
+        ['saber-hum', saber && hero !== 'durge', 0.18],
         ['jetpack-loop', jet, 0.3],
         ['vader-breath', hero === 'vader', 0.24],
       ]) {

@@ -1,3 +1,4 @@
+import { dressReinforcementEnemy } from './reinforcement-enemy-models.js';
 import { dressSecondEnemy } from './second-expansion-enemy-models.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { ellipsoid, rod } from './frontlines-models.js';
@@ -141,5 +142,6 @@ export function dressExpansionEnemy(e, c) {
     }
   }
   dressSecondEnemy(e, c);
+  dressReinforcementEnemy(e, c);
   e.root.userData.expansionGear = gear;
 }

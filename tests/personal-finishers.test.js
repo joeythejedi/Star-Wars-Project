@@ -21,7 +21,7 @@ test('every character has three named, distinct personal finishers with finite c
       movements.add(shape);
     }
   }
-  assert.equal(movements.size, 189);
+  assert.equal(movements.size, 195);
 });
 test('authority selects all three variants across wins, publishes the choice once and keeps it fixed through pause/render snapshots', () => {
   const seen = new Set();

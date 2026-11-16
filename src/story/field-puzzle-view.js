@@ -1,3 +1,4 @@
+import { drawChroniclePuzzle } from './chronicle-puzzle-view.js';
 import { drawWorkshop } from './terminal-workshop-view.js';
 export function drawLightGrid(ctx, lights, hintIndex) {
   ctx.save();
@@ -19,6 +20,8 @@ export function drawLightGrid(ctx, lights, hintIndex) {
   ctx.restore();
 }
 export function drawTerminalPuzzle(ctx, s) {
+  if (['signal', 'cipher', 'breaker', 'manifest', 'patrol', 'reactor'].includes(s.kind))
+    return drawChroniclePuzzle(ctx, s);
   if (['cargo', 'valves'].includes(s.kind)) return drawWorkshop(ctx, s);
   ctx.save();
   ctx.textAlign = 'center';

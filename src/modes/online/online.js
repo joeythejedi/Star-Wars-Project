@@ -1,3 +1,5 @@
+import { createCharacterAudio } from '../../audio/character-audio.js';
+import { hasGuardSaber, canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import { installQolDisplay } from '../../ui/qol-display.js';
 import { createBladeDuelUI } from '../../ui/blade-duel-ui.js';
 import { createOnlineFlightWorld } from './online-flight-world.js';
@@ -45,6 +47,7 @@ let room = null,
   wasLocked = false;
 const actions = { jump: 0, ability: 0, dodge: 0, reload: 0 },
   sound = new CombatAudio(),
+  characterAudio = createCharacterAudio(),
   voices = createVoiceAudio({ hero: 'anakin', onSettings: () => pause(true) });
 $('online-help').append(document.querySelector('.voice-settings'));
 installQolDisplay($('online-help'));
@@ -168,8 +171,9 @@ const client = createOnlineClient({
           eventSeen = e.id;
           const position = new THREE.Vector3(e.x, e.y, e.z);
           if (e.type === 'shot') {
-            sound.weapon = room.match.players.find((p) => p.id === e.owner)?.hero;
-            sound.play('blaster', position);
+            const owner = room.match.players.find((p) => p.id === e.owner);
+            sound.weapon = owner?.hero || e.weapon;
+            sound.play(owner ? 'blaster' : 'enemy-shot', position, null, sound.weapon);
           }
           if (e.type === 'swing') sound.play('saber', position);
           if (e.type === 'lightning') sound.play('lightning', position);
@@ -705,6 +709,22 @@ function frame(now) {
       biome: room.config.map,
       missionContext: 'danger',
     });
+    const actor = room.match.players.find((p) => p.id === localId);
+    if (actor)
+      characterAudio.update(dt, {
+        hero: actor.hero,
+        saber:
+          canSaberGuard(actor.hero, actor.blasterMode) &&
+          (!hasGuardSaber(actor.hero) ||
+            guard ||
+            !!room.match.bladeDuel ||
+            actor.signature?.kind === 'spin') &&
+          !actor.down &&
+          !actor.dead,
+        jet: actor.jetting,
+        active:
+          room.match.stage === 'round' && !paused && panel.hidden && $('online-sound').checked,
+      });
     if (world) {
       sound.setListener(world.camera.position, world.camera.getWorldDirection(new THREE.Vector3()));
       voices.setListener(
@@ -715,6 +735,7 @@ function frame(now) {
   } else {
     bladeDuelUI.update(null, localId);
     sound.setActive(false);
+    characterAudio.update(0, { active: false });
     voices.update(dt, { active: false });
   }
   if (now > toastUntil) $('combat-toast').textContent = '';
@@ -730,6 +751,7 @@ addEventListener(
     world?.dispose();
     voices.dispose();
     sound.dispose();
+    characterAudio.dispose();
   },
   { once: true }
 );

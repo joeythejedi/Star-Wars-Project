@@ -6,6 +6,9 @@ import {
 } from './blade-duel-readout.js';
 import { bladeDuelNames } from '../combat/blade-duel-rules.js';
 const hints = {
+  sequence: 'Guard twice: match the first arrow on beat one, then the second on beat two',
+  tempo: 'Click / Space in each of the three gold beat windows',
+  sidestep: 'A / S / D into the blue lane, then click / Space in the gold counter window',
   clash: 'Break the saber lock · click repeatedly for five seconds',
   targets: 'Place three strikes, then defend · targets grow smaller each exchange',
   parry: 'Click when the moving blade reaches the gold centre',
@@ -81,9 +84,12 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           cursor.y + (dirs[e.code] === 'down' ? 0.05 : dirs[e.code] === 'up' ? -0.05 : 0)
         )
       );
-    } else if (['guard', 'feint'].includes(state?.kind) && dirs[e.code])
+    } else if (['guard', 'feint', 'sequence'].includes(state?.kind) && dirs[e.code])
       send({ type: 'guard', direction: dirs[e.code] });
-    else if (state?.kind === 'footwork' && ['KeyA', 'KeyS', 'KeyD'].includes(e.code))
+    else if (
+      ['footwork', 'sidestep'].includes(state?.kind) &&
+      ['KeyA', 'KeyS', 'KeyD'].includes(e.code)
+    )
       send({ type: 'lane', lane: ['KeyA', 'KeyS', 'KeyD'].indexOf(e.code) });
     else if (e.code === 'Space' || e.code === 'Enter') send({ type: 'click', ...cursor });
   }
@@ -175,6 +181,20 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
                   : d.feint && d.phaseTime < 0.75
                     ? 'FEINT · HOLD'
                     : 'MOVE TO THE BLUE GAP');
+      if (d.phase === 'exchange' && ['tempo', 'sequence', 'sidestep'].includes(d.kind))
+        status =
+          (d.defender === me ? 'YOUR DEFENCE' : 'YOUR ATTACK') +
+          ' · ' +
+          (d.kind === 'tempo'
+            ? `BEAT ${d.beats + 1}/3`
+            : d.kind === 'sequence'
+              ? `GUARD ${d.beats + 1}/2 · ` +
+                { up: '↑', right: '→', down: '↓', left: '←' }[
+                  d.beats === 0 ? d.direction : d.secondDirection
+                ]
+              : d.riposteReady
+                ? 'COUNTER · CLICK IN GOLD'
+                : 'STEP INTO THE BLUE LANE');
       if (d.phase === 'exchange')
         status = (duelDefenceFeedback(d, me) || status) + ' · ' + duelProgress(d);
       if (d.phase === 'finish') status = duelResultLabel(d, me);
@@ -186,7 +206,7 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           )
           .join('  ·  ') + (observer ? ' · SPECTATING' : '');
       svg.replaceChildren();
-      if (d.kind === 'feint' && d.phase === 'exchange') {
+      if (['feint', 'sequence'].includes(d.kind) && d.phase === 'exchange') {
         const n = node('text', {
           x: 800,
           y: 460,
@@ -195,7 +215,13 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           'font-size': 100,
         });
         n.textContent = { up: '↑', right: '→', down: '↓', left: '←' }[
-          d.phaseTime < 0.8 ? d.falseDirection : d.direction
+          d.kind === 'sequence'
+            ? d.beats === 0
+              ? d.direction
+              : d.secondDirection
+            : d.phaseTime < 0.8
+              ? d.falseDirection
+              : d.direction
         ];
       }
       if (d.kind === 'targets')
@@ -217,7 +243,10 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           });
           label.textContent = c.hit ? '✓' : i + 1;
         }
-      if (['parry', 'riposte'].includes(d.kind) && d.phase === 'exchange') {
+      if (
+        ['parry', 'riposte', 'tempo', 'sidestep', 'sequence'].includes(d.kind) &&
+        d.phase === 'exchange'
+      ) {
         node('rect', {
           x: 180,
           y: 420,
@@ -231,7 +260,20 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
           x:
             180 +
             (1240 *
-              ((d.kind === 'riposte' ? (d.riposteReady ? 1.25 : 0.65) : 0.95) - d.skill.window)) /
+              ((d.kind === 'tempo'
+                ? [0.4, 0.85, 1.3][Math.min(2, d.beats)]
+                : d.kind === 'sequence'
+                  ? d.beats === 0
+                    ? 0.5
+                    : 1.15
+                  : d.kind === 'sidestep'
+                    ? 1.25
+                    : d.kind === 'riposte'
+                      ? d.riposteReady
+                        ? 1.25
+                        : 0.65
+                      : 0.95) -
+                d.skill.window)) /
               1.7,
           y: 415,
           width: (1240 * d.skill.window * 2) / 1.7,
@@ -261,19 +303,20 @@ export function createBladeDuelUI({ action, pause = () => {} }) {
         key = nextKey;
         options.replaceChildren();
         if (d.phase === 'exchange' && me === d.defender && !d.responded) {
-          const labels = ['guard', 'feint'].includes(d.kind)
+          const labels = ['guard', 'feint', 'sequence'].includes(d.kind)
             ? ['↑ W', '→ D', '↓ S', '← A']
-            : d.kind === 'footwork'
+            : ['footwork', 'sidestep'].includes(d.kind)
               ? ['LEFT · A', 'CENTRE · S', 'RIGHT · D']
               : [];
           labels.forEach((label, i) => {
             const b = document.createElement('button');
             b.textContent = label;
-            if (d.kind === 'footwork') b.className = i === d.safeLane ? 'safe' : 'danger';
+            if (['footwork', 'sidestep'].includes(d.kind))
+              b.className = i === d.safeLane ? 'safe' : 'danger';
             b.onclick = (e) => {
               e.preventDefault();
               send(
-                ['guard', 'feint'].includes(d.kind)
+                ['guard', 'feint', 'sequence'].includes(d.kind)
                   ? { type: 'guard', direction: ['up', 'right', 'down', 'left'][i] }
                   : { type: 'lane', lane: i }
               );

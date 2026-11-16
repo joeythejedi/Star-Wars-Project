@@ -834,3 +834,18 @@ The shared `bladeDuelChance` is 0.075 per eligible close-range primary contact i
 `world/catalog/frontier-theatres.js` adds Varykino, Kessel's spice depot and Endor's bunker clearing to the shared simulator map catalogs. These are Arena-only locations rather than additions to saved Story planet order. `frontier-theatre-world.js` builds pergolas/island villas, silos/rails/elevator structures, or redwoods/bunker architecture outside the battle floor; authored cover remains the collision authority. Solo/co-op Arena and solo/online duels consume the same registrations.
 
 Three `combat/frontier-enemies.js` profiles join the common infantry roster: a two-shot marksman, slow-ordnance enforcer and warned scout sniper. Shared enemy execution, explicit equipment dressing and existing voice banks are reused. `frontier-fauna.js` supplies articulated veermok, Kessel energy spiders and Endor bordok; `frontier-wildlife.js` supplies background populations. They retain existing habitat placement, shot-triggered evacuation and nonblocking rules. Spider audio reuses the existing arachnid bank.
+
+
+## Chronicle expansion (6.57)
+
+`chronicle-characters.js` adds two data-defined heroes to the shared catalog. Personal powers remain in `hero-powers.js`; the ground, authoritative online and Kaiju adapters apply actual target damage and resource rules. Nihilus’s Force Drain transfers measured health loss, clamped at zero for overkill and at maximum health for its owner. Presentation owns pooled red branches and never grants healing. Sabine uses shared jetpack traversal; her delayed explosive uses the authored blast radius and cover checks.
+
+`chronicle-locations.js`, `chronicle-world.js`, `chronicle-enemies.js` and the Chronicle fauna/data modules own the six shared locations and their content. Habitat spawning dispatches the same creature models as direct model previews; a regression test prevents silent generic-model fallbacks. Map selections derive from the common expansion catalogs.
+
+`chronicle-field-assignments.js` supplies sixteen new assignments. `storyFieldEntries(side, true)` appends them after all existing era archive entries; the original default entries keep their old positions. The complete pre-expansion fleet sequence is frozen in `tests/fixtures/fleet-before-chronicle.json`. Flight/Frontline keep their existing validated mode leases and stage checkpoints.
+
+`chronicle-puzzle-rules.js` / `chronicle-puzzle-view.js` separate four terminal games from canvas/input orchestration. Shared blade duel rules add twin guard, three-beat exchange and slip/counter using existing authenticated input types. Solo AI and online authority advance the same rules; UI and joint poses do not own damage or battle clocks.
+
+### Chronicle reinforcements
+
+`reinforcement-enemies.js` owns the five extra troop kits; `enemy-projectile-style.js` applies their shared projectile properties in ground and headless controllers. Online rendering uses bounded instanced pools by projectile style. `reinforcement-theatres.js` owns walkable deck layouts, while its world companion renders them. `kaiju-walker.js` owns AT-ST phase gates and attacks; separate walker model, effects and world modules handle presentation. Held equipment audio uses `character-audio.js` in online as well as ground and Kaiju modes. No character catalogue is copied into a mode.

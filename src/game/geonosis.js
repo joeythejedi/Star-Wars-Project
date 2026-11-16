@@ -1029,7 +1029,7 @@ function boot({
     ...(fieldWorld?.meshes || []).filter(visible),
   ];
   const ambient = createAmbientLife(scene, currentPlanet, terrain, obstacles, layout, {
-    wildlifeOnly: currentPlanet.frontierPack,
+    wildlifeOnly: currentPlanet.frontierPack || currentPlanet.noResidents,
   });
   if (arenaMode)
     ambient.civilians.forEach((c) => {
@@ -4237,9 +4237,18 @@ function boot({
         : null;
     return fuse?.point ?? hits[0]?.point ?? raycaster.ray.at(120, new THREE.Vector3());
   }
-  function fireBolt(origin, target, friendly = false, damage = friendly ? 26 : 8, tint = null) {
+  function fireBolt(
+    origin,
+    target,
+    friendly = false,
+    damage = friendly ? 26 : 8,
+    tint = null,
+    weapon = null
+  ) {
+    if (!friendly && !tint)
+      tint = enemyVariants[weapon]?.shotColor || (weapon === 'geonosian' ? '#68ed78' : null);
     if (!friendly && origin.distanceTo(actor.root.position) < 35)
-      combatSound.play('enemy-shot', origin);
+      combatSound.play('enemy-shot', origin, null, weapon);
     ambient.gunfire(origin);
     hunterTracking.noise(origin);
     sceneVoices.alarm(origin, ambient.civilians);
@@ -4527,6 +4536,7 @@ function boot({
         choke: 'force',
         storm: 'lightning',
         lightning: 'lightning',
+        siphon: 'lightning',
         ion: 'lightning',
         snare: 'magic',
         jet: 'dash',
@@ -5393,7 +5403,8 @@ function boot({
           delta.normalize();
           move(actor.root, delta.x * amount, delta.z * amount, true);
         },
-        fire: fireBolt,
+        fire: (origin, target, friendly, damage, tint) =>
+          fireBolt(origin, target, friendly, damage, tint, enemy.variant || enemy.kind),
         lineOfSight(origin, target) {
           const delta = target.clone().sub(origin);
           raycaster.set(origin, delta.clone().normalize());
@@ -5408,6 +5419,7 @@ function boot({
       if ((bossBattle || arenaMode || frontlineRun) && enemy.duelHero) {
         const moving = stepDuel(enemy, dt, {
           playerAttacking: attack > 0.05,
+          playerHp: () => hp,
           ...variantAPI,
           dangers: () => bossArena?.dangers() || [],
           supportCount: () => enemies.filter((e) => !e.dead && !e.duelHero).length,
@@ -6615,7 +6627,7 @@ function boot({
     const lastY = actor.root.position.y;
     if (evadeTime > 0 && !working) {
       velocityY = 11;
-    } else if (hero === 'jango' && !working) {
+    } else if (['jango', 'sabine'].includes(hero) && !working) {
       const jet = jetpackFlight(
         {
           hero,

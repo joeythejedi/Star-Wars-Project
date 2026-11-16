@@ -1,5 +1,19 @@
 // Authored personal movement direction; shared choreography never owns combat damage.
 export const personalFinisherStyles = {
+  sabine: {
+    family: 'acrobatic',
+    reach: 1.1,
+    weight: 0.15,
+    side: 1,
+    names: ['Painted diversion', 'Spectre turning shot', 'Jet-assisted reversal'],
+  },
+  nihilus: {
+    family: 'heavy',
+    reach: 1.05,
+    weight: 0.4,
+    side: -1,
+    names: ['Empty horizon', 'Mask of silence', 'The hungering eclipse'],
+  },
   anakin: {
     family: 'aggressive',
     reach: 1.05,

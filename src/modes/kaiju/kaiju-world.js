@@ -878,7 +878,7 @@ export function createKaijuWorld(canvas, state) {
       actor.jetting =
         actor === player &&
         ((actor.kind === 'bokatan' && state.player.y > 0) ||
-          (actor.kind === 'jango' && state.player.jetting));
+          (['jango', 'sabine'].includes(actor.kind) && state.player.jetting));
       if (actor.kind === 'vizsla') setVizslaWeapon(actor, state.player.blasterMode);
       if (hasGuardSaber(actor.kind) && actor.weapon)
         actor.weapon.visible = actor === player && (player.spinning || state.player.guarding);

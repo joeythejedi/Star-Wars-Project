@@ -212,7 +212,23 @@ try {
     ['frontier-varykino', 'veermok', 'lake-security-marksman'],
     ['frontier-kessel-depot', 'energy-spider', 'spice-mortar-enforcer'],
     ['frontier-endor-bunker', 'bordok', 'forest-scout-sniper'],
-  ]) {
+    ['chronicle-mandalore-forge', null, 'clan-jet-hunter'],
+    ['chronicle-lothal-court', 'loth-wolf', 'imperial-signal-trooper'],
+    ['chronicle-atollon-camp', 'krykna-hatchling', 'storm-breacher'],
+    ['chronicle-trayus-court', 'shyrack', 'storm-cult-adept'],
+    ['chronicle-dantooine-waterworks', 'iriaz', 'relic-retrieval-droid'],
+    ['chronicle-dxun-ruins', 'ferrazid-hound', 'clan-jet-hunter'],
+    ['chronicle-lothal-court', 'tibidee', 'imperial-incinerator'],
+    ['chronicle-dantooine-waterworks', 'fathier-foal', 'ig-assassin-marksman'],
+    ['arena-kashyyyk-canopy', null, 'imperial-shield-suppressor'],
+    ['arena-scarif-gantries', null, 'nightsister-thorn-adept'],
+    ['chronicle-mandalore-forge', null, 'geonosian'],
+    ['chronicle-mandalore-forge', null, 'purge-electrostaff'],
+  ].filter(
+    ([id]) =>
+      (!process.env.THEATRE_REVIEW_IDS || process.env.THEATRE_REVIEW_IDS.split(',').includes(id)) &&
+      (!process.env.CHRONICLE_REVIEW_ONLY || id.startsWith('chronicle-') || id.startsWith('arena-'))
+  )) {
     await page.load(
       base +
         '/geonosis.html?bossBattle=obiwan&hero=anakin&planet=' +
@@ -222,25 +238,36 @@ try {
     await until(() => page.evaluate("window.terminalReview?.state==='playing'"), 90000);
     assert.equal(await page.evaluate('terminalReview.planet'), id);
     const residents = await page.evaluate(
-      `terminalReview.ambient.civilians.filter(c=>c.species==='${species}').length`
+      `(terminalReview.ambient?.civilians||[]).filter(c=>c.species==='${species}').length`
     );
-    assert(residents > 0, id + ' wildlife');
+    if (species) assert(residents > 0, id + ' wildlife');
     await page.evaluate(
       `(()=>{const r=terminalReview;r.prepare();for(const e of r.enemies)e.stun=999;for(let i=0;i<110;i++)r.tick();r.camera.position.set(0,12,40);r.camera.lookAt(0,2,-5);r.renderer.render(r.scene,r.camera);return true})()`
     );
     await page.screenshot('frontier-' + id);
-    await page.evaluate(
-      `(()=>{const r=terminalReview,c=r.ambient.civilians.find(c=>c.species==='${species}');r.camera.position.copy(c.root.position).add({x:0,y:2,z:6});r.camera.lookAt(c.root.position.x,c.root.position.y+1,c.root.position.z);r.renderer.render(r.scene,r.camera);return true})()`
-    );
-    await page.screenshot('wildlife-' + species);
+    if (species) {
+      await page.evaluate(
+        `(()=>{const r=terminalReview,c=r.ambient.civilians.find(c=>c.species==='${species}');r.camera.position.copy(c.root.position).add({x:0,y:2,z:6});r.camera.lookAt(c.root.position.x,c.root.position.y+1,c.root.position.z);r.renderer.render(r.scene,r.camera);return true})()`
+      );
+      await page.screenshot('wildlife-' + species);
+    }
     const shots = await page.evaluate(
-      `(()=>{const r=terminalReview,e=r.spawn(0,6,'${foe}');let shots=0;r.camera.position.set(0,4,14);r.camera.lookAt(e.root.position.x,1.4,e.root.position.z);for(let i=0;i<260;i++){r.prepare();r.tick();if(r.bolts.some(b=>!b.friendly))shots++;}r.scene.updateMatrixWorld(true);r.renderer.render(r.scene,r.camera);return shots})()`
+      `(()=>{const r=terminalReview,e=r.spawn(r.actor.root.position.x,r.actor.root.position.z-6,'${foe}');let shots=0;r.camera.position.set(0,4,14);r.camera.lookAt(e.root.position.x,1.4,e.root.position.z);for(let i=0;i<260;i++){r.prepare();r.tick();if(r.bolts.some(b=>!b.friendly)||e.eraSwing>0)shots++;}r.scene.updateMatrixWorld(true);r.renderer.render(r.scene,r.camera);return shots})()`
     );
-    assert(shots > 0, foe + ' fires real projectiles');
+    assert(
+      shots > 0,
+      foe +
+        ' performs real attacks: ' +
+        JSON.stringify(
+          await page.evaluate(
+            'terminalReview.enemies.map(e=>({id:e.variant,hp:e.hp,x:e.root.position.x,z:e.root.position.z,cast:e.castTime,range:e.fireRange}))'
+          )
+        )
+    );
     await page.screenshot('enemy-' + foe);
     assert(
       await page.evaluate(
-        `terminalReview.ambient.civilians.filter(c=>c.species==='${species}').every(c=>c.evacuating||c.evacuated)`
+        `(terminalReview.ambient?.civilians||[]).filter(c=>c.species==='${species}').every(c=>c.evacuating||c.evacuated)`
       ),
       'first gunfire evacuates wildlife'
     );

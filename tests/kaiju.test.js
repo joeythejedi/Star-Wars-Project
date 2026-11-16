@@ -79,6 +79,7 @@ function finishCounter(s) {
       if (p.mechanic === 'vent')
         s.attack = { name: 'pull', age: 0, duration: 5, from: { ...s.boss }, to: { ...s.player } };
       if (p.mechanic === 'hive-purge') s.minions = [];
+      if(s.beast.id==='atst'){s.attack=null;s.recovery=5;s.nextAttack=7;s.recoveryFrom='atst-barrage';}
       advance(s, 1.7, { interact: true });
       assert.equal(
         p.mechanic === 'circuit'
@@ -164,6 +165,7 @@ function finishCounter(s) {
       s.nextAttack = 5;
       if (['icicle', 'reveal'].includes(p.mechanic)) Object.assign(s.boss, { x: t.x, z: t.z - 1 });
       s.recovery = 4;
+      if(s.beast.id==='atst')s.recoveryFrom='atst-stomp';
       if (s.beast.id === 'geonosian-queen') s.recoveryFrom = 'royal-slam';
       if (p.mechanic === 'bell') s.recoveryFrom = 'boulder-roar';
       if (p.mechanic === 'capacitor') s.recoveryFrom = 'ion-bloom';
@@ -186,10 +188,10 @@ function finishCounter(s) {
   }
   assert.equal(s.completed, p.count, `${s.beast.id} phase ${s.phase + 1} counter complete`);
 }
-test('twenty-six distinct encounters have three mechanically authored phases and valid two-role teams', () => {
-  assert.equal(kaijus.length, 26);
-  assert.equal(new Set(kaijus.map((k) => k.world)).size, 26);
-  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 26);
+test('twenty-seven distinct encounters have three mechanically authored phases and valid two-role teams', () => {
+  assert.equal(kaijus.length, 27);
+  assert.equal(new Set(kaijus.map((k) => k.world)).size, 27);
+  assert.equal(new Set(kaijus.map((k) => k.phases.map((p) => p.mechanic).join(':'))).size, 27);
   for (const beast of kaijus) {
     assert.ok(beast.phases.length >= 3);
     assert.equal(new Set(beast.phases.map((p) => p.role)).size, 2);
@@ -471,7 +473,7 @@ test('creature rigs are distinct, articulated, finite and do not accumulate atta
     materials.forEach((m) => m.dispose());
     textures.forEach((t) => t.dispose());
   }
-  assert.equal(signatures.size, 26);
+  assert.equal(signatures.size, 27);
 });
 
 test('all attached objectives stay reachable after the beast moves to each arena edge', () => {

@@ -1,3 +1,4 @@
+import { chronicleLocations } from './chronicle-locations.js';
 import { frontierTheatres } from './frontier-theatres.js';
 import { secondLocations } from './second-expansion-locations.js';
 // Authored optional theatres. Existing IDs/layouts remain untouched.
@@ -223,7 +224,7 @@ export const expansionLocations = [
       'An original Legends archive within a fractured academy court. Tilted walls and green-lit stone seams frame a solid, traversable floor.',
   },
 ];
-expansionLocations.push(...secondLocations);
+expansionLocations.push(...secondLocations, ...chronicleLocations);
 export const expansionLocationById = Object.fromEntries(
   [...expansionLocations, ...frontierTheatres].map((p) => [p.id, p])
 );

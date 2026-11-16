@@ -3,6 +3,8 @@ export { storyBosses } from './enemy-catalog.js';
 import { storyBosses } from './enemy-catalog.js';
 
 const archiveCommanders = {
+  'boss-imperial-artificer': ['boss-security', 'Imperial artificer', 880, 3.8, 14, '#b79b7d'],
+  'boss-hungry-disciple': ['boss-maul', 'The unquiet disciple', 940, 4.1, 2.8, '#9988b8'],
   'boss-rotunda-infiltrator': ['boss-dooku', 'Rotunda infiltrator', 880, 4.5, 2.8, '#91becb'],
   'boss-relic-thief': ['boss-obiwan', 'The false curator', 850, 4.3, 2.8, '#b8ac82'],
   'boss-outpost-usurper': ['boss-sidious', 'Outpost usurper', 880, 4, 13, '#bd829e'],
@@ -66,6 +68,8 @@ for (const [id, hero] of [
   ['boss-citadel-mutineer', 'marr'],
 ])
   Object.assign(storyBosses[id], { hero });
+Object.assign(storyBosses['boss-imperial-artificer'], { hero: 'cody' });
+Object.assign(storyBosses['boss-hungry-disciple'], { hero: 'traya' });
 Object.assign(storyBosses['boss-ven-zallow'], { hero: 'quigon' });
 Object.assign(storyBosses['boss-sith-inquisitor'], { hero: 'revan' });
 Object.assign(storyBosses['boss-contract-assassin'], { hero: 'hk47' });

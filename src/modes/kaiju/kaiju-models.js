@@ -1,3 +1,4 @@
+import { buildWalkerCreature, animateWalker } from './kaiju-walker-model.js';
 import { applyKaijuReactions, clearKaijuReactionOffsets } from './kaiju-reactions.js';
 import {
   sampleKaijuWeight,
@@ -202,7 +203,9 @@ export function buildKaiju(beast, scene) {
     );
     return t;
   };
-  if (beast.id === 'geonosian-queen') {
+  if (beast.id === 'atst') {
+    ({ head, jaw } = buildWalkerCreature(beast, { body, mats, arms, legs, heads, joint }));
+  } else if (beast.id === 'geonosian-queen') {
     ({ head, jaw } = buildQueenCreature(beast, {
       body,
       mats,
@@ -801,6 +804,7 @@ export function animateKaiju(rig, state, dt) {
   animateQueen(rig, state);
   applyKaijuWeight(rig, state);
   animateAttack(rig, state);
+  animateWalker(rig, state);
   applyKaijuGrounding(rig, state);
   applyKaijuReactions(rig, state, dt);
 }

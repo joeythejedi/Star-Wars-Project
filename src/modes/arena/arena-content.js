@@ -133,6 +133,8 @@ export const arenaWorlds = Object.entries(arenaProfiles)
     ground: p.ground,
     biome: p.biome,
     frontierPack: !!p.frontierPack,
+    chroniclePack: !!p.chroniclePack,
+    noResidents: !!p.noResidents,
     title: 'Arena survival',
     rex: 'Arena survival',
     mode: 'elimination',

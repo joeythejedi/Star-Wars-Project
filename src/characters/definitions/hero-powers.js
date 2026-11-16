@@ -1,6 +1,8 @@
 // Canonical personal power mechanics shared by ground, Kaiju presentation and the online host.
 import { recoveryRate, whirlingDefenceMitigation } from '../runtime/hero-balance.js';
 export const heroAbilitySpecs = {
+  sabine: { kind: 'demolition', range: 22, radius: 5, damage: 85, delay: 1.1, duration: 1.6 },
+  nihilus: { kind: 'siphon', range: 12, damage: 55, lifesteal: 1, stun: 0.8, duration: 1.5 },
   sifodyas: { kind: 'focus', duration: 7, energy: 8, mitigation: 0.5 },
   jocasta: { kind: 'push', range: 15, damage: 60, stun: 1.8 },
   zannah: { kind: 'push', range: 16, damage: 50, stun: 2.5 },

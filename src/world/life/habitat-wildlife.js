@@ -1,3 +1,4 @@
+import { buildChronicleFauna, chronicleFaunaSpecies } from './chronicle-fauna.js';
 import { buildFrontierFauna, frontierFaunaSpecies } from './frontier-fauna.js';
 import { buildSecondFauna, secondFaunaSpecies } from './second-expansion-fauna.js';
 import { buildExpansionFauna, expansionFaunaSpecies } from './expansion-fauna.js';
@@ -8,6 +9,8 @@ import { buildExpandedHabitatWildlife } from './habitat-fauna-expansion.js';
 
 // Original articulated fauna, built locally without image or model downloads.
 export function buildHabitatWildlife(scene, profile, scale = 1) {
+  if (chronicleFaunaSpecies.includes(profile.species))
+    return buildChronicleFauna(scene, profile, scale);
   if (frontierFaunaSpecies.includes(profile.species))
     return buildFrontierFauna(scene, profile, scale);
   if (secondFaunaSpecies.includes(profile.species)) return buildSecondFauna(scene, profile, scale);

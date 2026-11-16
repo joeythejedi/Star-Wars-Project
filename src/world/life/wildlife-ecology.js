@@ -1,7 +1,20 @@
 import { THREE, material, mesh } from '../geometry/frontlines-primitives.js';
 import { rod } from '../../characters/models/frontlines-models.js';
-const predators = new Set(['kath-hound', 'wyyyschokk']);
-const nesters = new Set(['peko', 'sporewing', 'frost-burrower', 'mesa-glider', 'glider']);
+const predators = new Set([
+  'kath-hound',
+  'wyyyschokk',
+  'loth-wolf',
+  'ferrazid-hound',
+  'krykna-hatchling',
+]);
+const nesters = new Set([
+  'peko',
+  'sporewing',
+  'frost-burrower',
+  'mesa-glider',
+  'glider',
+  'shyrack',
+]);
 export function wildlifeRole(c) {
   const species = c.species || c.ecologySpecies;
   return predators.has(species) ? 'predator' : nesters.has(species) ? 'nester' : 'forager';
