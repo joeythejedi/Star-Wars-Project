@@ -27,7 +27,11 @@
       </nav>
       <form role="search" id="guide-search">
         <label
-          >Search heroes<input type="search" id="search" placeholder="Name, weapon, ability…"
+          >Search heroes<input
+            type="search"
+            id="search"
+            placeholder="Name, weapon, ability…"
+            maxlength="120"
         /></label>
         <label
           >Combat style<select id="style">
@@ -37,8 +41,23 @@
             <option value="support">Squad support</option>
           </select></label
         >
+        <label
+          >Faction<select id="faction">
+            <option value="all">Both sides</option>
+            <option value="light">Light side</option>
+            <option value="dark">Dark side</option>
+          </select></label
+        >
+        <label class="guide-favourite-filter"
+          ><input type="checkbox" id="favourites-only" />Favourites only</label
+        >
+        <button type="button" id="clear-guide">Reset filters</button>
+        <small class="guide-shortcuts"
+          >/ to search · Escape clears search · Enter focuses the first match</small
+        >
       </form>
       <p id="count" role="status"></p>
+      <p id="guide-notice" role="status"></p>
       <section id="heroes" aria-label="Hero reference"></section>
       <p id="empty" hidden>No heroes match. Try another name, weapon or ability.</p>
     </main>

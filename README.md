@@ -347,3 +347,5 @@ Freeplay → Wolffe → **Two relays, one opening** adds an Umbara shield assaul
 Naboo and the Theed palace grounds now have small Nuna flocks in background habitat. The articulated ground birds peck, look around and run from combat without blocking objectives or shots.
 
 Mandalorian grapple hunters join the shared Arena troop pool and Mandalore forge roster. Their orange wrist cable warns before a short pull. Sidestep, jump, block with a saber or break line of sight; rifle bursts alternate with hooks.
+
+The [Hero field guide](hero-guide.html) supports faction and combat-style filters, shared setup favourites, bookmarkable searches and direct hero-card links. Press / to search, Escape to clear the query or Enter to focus the first safe-practice result. Browsing the guide leaves Story progress unchanged.

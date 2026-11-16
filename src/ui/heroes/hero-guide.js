@@ -1,49 +1,90 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
+import { sideFor } from '../../characters/definitions/hero-factions.js';
 import { renderHeroLoadout, heroLoadout } from './hero-loadout.js';
-import { canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import { portraitFor, portraitAlt } from '../portraits.js';
-const root = document.getElementById('heroes');
+import { readQol, writeQol } from '../qol-preferences.js';
+import {
+  readGuideFilters,
+  guideHeroURL,
+  guideFilterURL,
+  guideMatches,
+  toggleGuideFavourite,
+} from './hero-guide-filters.js';
+const root = document.getElementById('heroes'),
+  form = document.getElementById('guide-search');
 const search = document.getElementById('search'),
-  style = document.getElementById('style');
-document.getElementById('guide-search').onsubmit = (e) => e.preventDefault();
-function render() {
+  style = document.getElementById('style'),
+  faction = document.getElementById('faction'),
+  favouritesOnly = document.getElementById('favourites-only'),
+  notice = document.getElementById('guide-notice');
+function restoreFilters() {
+  const filters = readGuideFilters(location.search);
+  search.value = filters.query;
+  style.value = filters.style;
+  faction.value = filters.faction;
+  favouritesOnly.checked = filters.favourites;
+}
+function render(updateURL = true, focusHero = null) {
+  const filters = {
+    query: search.value,
+    style: style.value,
+    faction: faction.value,
+    favourites: favouritesOnly.checked,
+  };
+  if (updateURL) history.replaceState(history.state, '', guideFilterURL(location.href, filters));
+  const saved = readQol(),
+    favourites = Array.isArray(saved.heroFavourites) ? saved.heroFavourites : [];
   root.replaceChildren();
-  const words = search.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
   let count = 0;
   for (const [id, hero] of Object.entries(heroes).sort((a, b) =>
     a[1].name.localeCompare(b[1].name)
   )) {
-    const text = [hero.name, hero.weapon, hero.style, ...heroLoadout(id)].join(' ').toLowerCase();
-    if (!words.every((word) => text.includes(word))) continue;
-    if (style.value === 'saber' && !canSaberGuard(id, false)) continue;
-    if (
-      style.value === 'ranged' &&
-      !['sidious', 'plagueis', 'talzin'].includes(id) &&
-      (hero.melee || hero.force)
-    )
-      continue;
-    if (style.value === 'support' && !['echo', 'commandos'].includes(id)) continue;
+    if (!guideMatches(id, filters, heroLoadout(id), favourites)) continue;
     count++;
     const card = document.createElement('article');
     card.className = 'hero-reference';
     card.dataset.hero = id;
+    card.id = 'hero-' + id;
     const header = document.createElement('header'),
       image = document.createElement('img'),
-      title = document.createElement('h2');
+      title = document.createElement('h2'),
+      permalink = document.createElement('a');
     image.src = portraitFor(id);
     image.alt = portraitAlt(id, hero.name);
     image.loading = 'lazy';
-    title.textContent = hero.name;
-    header.append(image, title);
+    permalink.href = guideHeroURL(location.href, id).href;
+    permalink.textContent = hero.name;
+    permalink.title = 'Link to ' + hero.name;
+    title.append(permalink);
+    const star = document.createElement('button');
+    star.type = 'button';
+    star.className = 'hero-favourite';
+    star.dataset.favourite = id;
+    const selected = favourites.includes(id);
+    star.textContent = selected ? '★' : '☆';
+    star.setAttribute('aria-pressed', String(selected));
+    star.setAttribute(
+      'aria-label',
+      `${selected ? 'Remove' : 'Add'} ${hero.name} ${selected ? 'from' : 'to'} favourites`
+    );
+    star.onclick = () => {
+      const next = toggleGuideFavourite(readQol().heroFavourites, id);
+      notice.textContent = writeQol({ heroFavourites: next })
+        ? 'Favourites saved.'
+        : 'Favourite kept for this visit only; browser storage is unavailable.';
+      render(true, id);
+    };
+    header.append(image, title, star);
     const role = document.createElement('p');
     role.className = 'style';
-    role.textContent = hero.style;
+    role.textContent = `${sideFor(id) === 'light' ? 'Light side' : 'Dark side'} · ${hero.style}`;
     const controls = document.createElement('div');
     renderHeroLoadout(controls, id);
     const play = document.createElement('a');
     play.href = `arena.html?hero=${encodeURIComponent(id)}`;
     play.textContent = 'Try in Arena →';
     const practice = document.createElement('a');
+    practice.className = 'guide-practice';
     practice.href = `practice.html?hero=${encodeURIComponent(id)}`;
     practice.textContent = 'Safe practice →';
     card.append(header, role, controls, practice, play);
@@ -51,6 +92,50 @@ function render() {
   }
   document.getElementById('count').textContent = `${count} / ${Object.keys(heroes).length} heroes`;
   document.getElementById('empty').hidden = count > 0;
+  if (focusHero)
+    (root.querySelector(`[data-favourite="${focusHero}"]`) || search).focus({
+      preventScroll: true,
+    });
 }
-search.oninput = style.onchange = render;
-render();
+search.oninput = style.onchange = faction.onchange = favouritesOnly.onchange = () => render();
+form.onsubmit = (e) => {
+  e.preventDefault();
+  root.querySelector('.guide-practice')?.focus();
+};
+search.onkeydown = (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    root.querySelector('.guide-practice')?.focus();
+    return;
+  }
+  if (e.key === 'Escape' && search.value) {
+    e.preventDefault();
+    search.value = '';
+    render();
+  }
+};
+document.getElementById('clear-guide').onclick = () => {
+  search.value = '';
+  style.value = faction.value = 'all';
+  favouritesOnly.checked = false;
+  render();
+  search.focus();
+};
+document.addEventListener('keydown', (e) => {
+  const target = e.target,
+    typing = target?.matches?.('input,textarea,select') || target?.isContentEditable;
+  if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    e.preventDefault();
+    search.focus();
+    search.select();
+  }
+});
+window.addEventListener('popstate', () => {
+  restoreFilters();
+  render(false);
+});
+window.addEventListener('storage', () => render(false));
+restoreFilters();
+render(false);
+if (location.hash)
+  document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' });

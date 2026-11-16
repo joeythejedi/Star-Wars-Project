@@ -17,8 +17,8 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 
 | Batch | Status | Commit |
 |---:|---|---|
-| 1 | Complete · 568 tests; four Hard native missions; source/format/whitespace pass | See release 6.65 |
-| 2 | Pending discovery | — |
+| 1 | Complete · 568 tests; four Hard native missions; source/format/whitespace pass | c7b55e4 |
+| 2 | Complete · 572 tests; full native QoL/guide review; source/format/whitespace pass | See release 6.66 |
 | 3 | Pending discovery | — |
 | 4 | Pending discovery | — |
 | 5 | Pending discovery | — |
@@ -47,3 +47,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 28 | Pending discovery | — |
 | 29 | Pending discovery | — |
 | 30 | Pending discovery | — |
+
+## Batch 2 · Hero guide navigation
+
+1. Include weapon-switching Vizsla in ranged results, using current hero capabilities.
+2. Filter heroes by canonical light/dark faction.
+3. Restore bookmarkable search, style, faction and favourite filters from the URL.
+4. Save card favourites in the existing optional preference bank.
+5. Filter the guide to favourite heroes.
+6. Reset all filters without clearing saved favourites.
+7. Focus search using / outside typing controls.
+8. Clear only the search using Escape.
+9. Focus the first matching safe-practice link with Enter.
+10. Share direct links to individual hero cards.

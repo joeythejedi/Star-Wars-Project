@@ -887,3 +887,7 @@ The pilot definition reuses the escort director with `pilotRescue` metadata. `pi
 ## Story interaction polish (6.65)
 
 Factory consoles share an authored offset between the model, interaction reach and required-objective guidance. `objective-status-mark.js` supplies pooled, noncolliding completion shapes for production lines and depots; field-world disposal still owns their resources. Supply repairs prorate energy to actual restored integrity, and status text reads the existing three-store snapshot. Recorder and generator animation follow simulation time, with completed restore distinguished from a live shutdown. No new save fields or mission sequencing are introduced.
+
+## Hero-guide browsing (6.66)
+
+`hero-guide-filters.js` owns pure guide-role matching, canonical faction/search filtering, URL restoration and bounded favourite toggling. The page reads existing `heroFavourites` from the optional QoL bank; it never writes campaign records. Hero permalinks remove filters that depend on another player's saved preferences. Native guide review covers keyboard focus, reset, reload, blocked storage, faction/role combinations and three viewport widths; the full QoL gate continues to exercise ship setup and navigation.

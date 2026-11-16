@@ -200,7 +200,7 @@ async function browser() {
     },
     async screenshot(name) {
       await evaluate(
-        'qolReview.tick();qolScene.renderer.render(qolScene.scene,qolScene.camera);true'
+        'if(window.qolReview&&window.qolScene){qolReview.tick();qolScene.renderer.render(qolScene.scene,qolScene.camera);}true'
       );
       const s = await send('Page.captureScreenshot', { format: 'png' });
       writeFileSync('browser-review/' + name + '.png', Buffer.from(s.data, 'base64'));
@@ -241,329 +241,449 @@ try {
     );
     await page.click('#review-action');
   }
-  await hub('bossBattle');
-  const fleet = await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")');
-  assert(await page.evaluate('!!document.querySelector(".qol-summary")'));
-  await page.evaluate(
-    'document.querySelector("#boss-hero").closest("label").nextElementSibling.id="review-hero";true'
-  );
-  await page.click('#review-hero summary');
-  await page.click('#review-hero input');
-  await page.send('Input.insertText', { text: 'Sidious' });
-  assert(
-    await page.evaluate(
-      'document.querySelector("#review-hero small").textContent.startsWith("1 matching")'
-    )
-  );
-  await page.key('keyDown', 'Enter', 'Enter', 13);
-  await page.key('keyUp', 'Enter', 'Enter', 13);
-  assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'sidious');
-  await page.click('#review-hero button[aria-pressed]');
-  assert.equal(
-    await page.evaluate(
-      'document.querySelector("#review-hero button[aria-pressed]").getAttribute("aria-pressed")'
-    ),
-    'true'
-  );
-  await page.set('#review-hero select', 'saber');
-  await page.click('#review-hero input');
-  await page.send('Input.insertText', { text: 'zzzz' });
-  assert(
-    await page.evaluate(
-      'document.querySelector("#review-hero small").textContent.startsWith("No matches")'
-    )
-  );
-  assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'sidious');
-  await page.key('keyDown', 'Escape', 'Escape', 27);
-  await page.key('keyUp', 'Escape', 'Escape', 27);
-  assert(await page.evaluate('document.querySelector("#ship-dialog").open'));
-  assert.equal(await page.evaluate('document.querySelector("#review-hero input").value'), '');
-  await page.set('#boss-hero', 'anakin');
-  await page.set('#boss-enemy', 'maul');
-  assert.equal(
-    await page.evaluate(
-      '[...document.querySelectorAll("#ship-dialog button")].filter(b=>b.textContent==="Swap fighters").length'
-    ),
-    1
-  );
-  await clickText('Swap fighters');
-  assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'maul');
-  assert(
-    await page.evaluate(
-      'JSON.parse(localStorage.getItem("outer-rim-qol-v1")).setups["boss:light"].hero==="maul"'
-    )
-  );
-  await clickText('Reset setup');
-  assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'anakin');
-  await page.set('#boss-hero', 'dooku');
-  await page.set('#boss-enemy', 'obiwan');
-  await page.set('#boss-planet', 'arena-ilum-caves');
-  await page.set('#boss-difficulty', 'hard');
-  assert(
-    await page.evaluate(
-      'document.querySelector(".qol-warning").textContent.includes("Lethal ice shaft")'
-    )
-  );
-  assert(
-    await page.evaluate('document.querySelector(".qol-summary").textContent.includes("Dooku")')
-  );
-  await page.evaluate(
-    'document.querySelector("#boss-planet").closest("label").nextElementSibling.id="review-map";true'
-  );
-  await page.click('#review-map summary');
-  await page.click('#review-map button[aria-pressed]');
-  assert(
-    await page.evaluate(
-      'JSON.parse(localStorage.getItem("outer-rim-qol-v1")).mapFavourites.includes("arena-ilum-caves")'
-    )
-  );
-  assert(
-    await page.evaluate(
-      'JSON.parse(localStorage.getItem("outer-rim-qol-v1")).heroRecent.includes("dooku")'
-    )
-  );
-  await page.evaluate('document.querySelector("#dialog-content").scrollTop=0;true');
-  await page.screenshot('qol-boss-setup');
-  await page.click('#close-dialog');
-  await page.evaluate('qolReview.world.focus("bossBattle");qolReview.tick(3);true');
-  await page.key('keyDown', 'KeyF', 'f', 70);
-  await page.key('keyUp', 'KeyF', 'f', 70);
-  assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'dooku');
-  assert.equal(
-    await page.evaluate('document.querySelector("#boss-planet").value'),
-    'arena-ilum-caves'
-  );
-  assert.equal(await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")'), fleet);
-  // Deliberately retain this document: test duplicate submission and recovery without creating a mission.
-  await page.evaluate(
-    'window.launches=0;document.querySelector("#ship-dialog form").onsubmit=e=>{e.preventDefault();launches++};document.querySelector("#ship-dialog form").requestSubmit();document.querySelector("#ship-dialog form").requestSubmit();true'
-  );
-  assert.equal(await page.evaluate('launches'), 1);
-  assert(await page.evaluate('document.querySelector("#station-launch").disabled'));
-  await until(() => page.evaluate('!document.querySelector("#station-launch").disabled'), 7000);
-  await page.evaluate(
-    'document.querySelector("#boss-hero").selectedIndex=-1;document.querySelector("#ship-dialog form").requestSubmit();true'
-  );
-  assert(
-    await page.evaluate('document.querySelector(".qol-status").textContent.includes("Check")')
-  );
-  assert.equal(await page.evaluate('launches'), 1);
-  assert(
-    await page.evaluate('!!document.querySelector(".qol-status").closest(".station-action-dock")'),
-    'Errors stay beside deployment actions'
-  );
-  await page.set('#boss-hero', 'dooku');
-  assert.equal(await page.evaluate('document.querySelector(".qol-error")?.textContent||""'), '');
-  await page.evaluate(
-    'window.restoreStorage=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="outer-rim-qol-v1")throw Error("quota");return restoreStorage.call(this,k,v)};true'
-  );
-  await page.set('#boss-hero', 'maul');
-  assert(
-    await page.evaluate(
-      'document.querySelector(".qol-status").textContent.includes("could not save")'
-    )
-  );
-  await page.evaluate('Storage.prototype.setItem=restoreStorage;true');
-  await page.set('#boss-hero', 'dooku');
-  assert(
-    await page.evaluate('document.querySelector(".qol-status").textContent.includes("saved")')
-  );
-  await page.evaluate('document.querySelector("#ship-dialog form").requestSubmit();true');
-  assert(await page.evaluate('document.querySelector("#station-launch").disabled'));
-  const history = await page.send('Page.getNavigationHistory');
-  const entry = history.entries[history.currentIndex].id;
-  await page.send('Page.navigate', { url: base + '/arena.html?backReview=1' });
-  await until(
-    () =>
-      page.evaluate('location.pathname==="/arena.html"&&!!document.querySelector("#arena-config")'),
-    90000
-  );
-  await page.send('Page.navigateToHistoryEntry', { entryId: entry });
-  await until(() => page.evaluate('!!document.querySelector("#station-launch")'), 90000);
-  assert(await page.evaluate('!document.querySelector("#station-launch").disabled'));
-  console.log(
-    'Boss setup: native search/Enter/Escape, role filter, favourites, no-match safety, swaps, reset, persistence, hazard copy, duplicate/invalid submission and recovery passed'
-  );
-  for (const panel of ['arena', 'kaijuClash', 'frontline', 'space']) {
-    await hub(panel);
+  if (process.env.QOL_REVIEW_PART !== 'guide') {
+    await hub('bossBattle');
+    const fleet = await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")');
     assert(await page.evaluate('!!document.querySelector(".qol-summary")'));
+    await page.evaluate(
+      'document.querySelector("#boss-hero").closest("label").nextElementSibling.id="review-hero";true'
+    );
+    await page.click('#review-hero summary');
+    await page.click('#review-hero input');
+    await page.send('Input.insertText', { text: 'Sidious' });
     assert(
       await page.evaluate(
-        '[...document.querySelectorAll("#ship-dialog button")].some(b=>b.textContent==="Reset setup")'
+        'document.querySelector("#review-hero small").textContent.startsWith("1 matching")'
       )
     );
-    const selection = await page.evaluate(
-      '(()=>{const s=document.querySelector("#ship-dialog form select");const options=[...s.options].filter(o=>!o.disabled);s.value=options[Math.min(2,options.length-1)].value;s.dispatchEvent(new Event("change",{bubbles:true}));return {id:s.id,value:s.value}})()'
+    await page.key('keyDown', 'Enter', 'Enter', 13);
+    await page.key('keyUp', 'Enter', 'Enter', 13);
+    assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'sidious');
+    await page.click('#review-hero button[aria-pressed]');
+    assert.equal(
+      await page.evaluate(
+        'document.querySelector("#review-hero button[aria-pressed]").getAttribute("aria-pressed")'
+      ),
+      'true'
     );
+    await page.set('#review-hero select', 'saber');
+    await page.click('#review-hero input');
+    await page.send('Input.insertText', { text: 'zzzz' });
+    assert(
+      await page.evaluate(
+        'document.querySelector("#review-hero small").textContent.startsWith("No matches")'
+      )
+    );
+    assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'sidious');
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    assert(await page.evaluate('document.querySelector("#ship-dialog").open'));
+    assert.equal(await page.evaluate('document.querySelector("#review-hero input").value'), '');
+    await page.set('#boss-hero', 'anakin');
+    await page.set('#boss-enemy', 'maul');
+    assert.equal(
+      await page.evaluate(
+        '[...document.querySelectorAll("#ship-dialog button")].filter(b=>b.textContent==="Swap fighters").length'
+      ),
+      1
+    );
+    await clickText('Swap fighters');
+    assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'maul');
+    assert(
+      await page.evaluate(
+        'JSON.parse(localStorage.getItem("outer-rim-qol-v1")).setups["boss:light"].hero==="maul"'
+      )
+    );
+    await clickText('Reset setup');
+    assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'anakin');
+    await page.set('#boss-hero', 'dooku');
+    await page.set('#boss-enemy', 'obiwan');
+    await page.set('#boss-planet', 'arena-ilum-caves');
+    await page.set('#boss-difficulty', 'hard');
+    assert(
+      await page.evaluate(
+        'document.querySelector(".qol-warning").textContent.includes("Lethal ice shaft")'
+      )
+    );
+    assert(
+      await page.evaluate('document.querySelector(".qol-summary").textContent.includes("Dooku")')
+    );
+    await page.evaluate(
+      'document.querySelector("#boss-planet").closest("label").nextElementSibling.id="review-map";true'
+    );
+    await page.click('#review-map summary');
+    await page.click('#review-map button[aria-pressed]');
+    assert(
+      await page.evaluate(
+        'JSON.parse(localStorage.getItem("outer-rim-qol-v1")).mapFavourites.includes("arena-ilum-caves")'
+      )
+    );
+    assert(
+      await page.evaluate(
+        'JSON.parse(localStorage.getItem("outer-rim-qol-v1")).heroRecent.includes("dooku")'
+      )
+    );
+    await page.evaluate('document.querySelector("#dialog-content").scrollTop=0;true');
+    await page.screenshot('qol-boss-setup');
     await page.click('#close-dialog');
-    await page.evaluate(`qolReview.world.focus('${panel}');qolReview.tick(4);true`);
+    await page.evaluate('qolReview.world.focus("bossBattle");qolReview.tick(3);true');
+    await page.key('keyDown', 'KeyF', 'f', 70);
+    await page.key('keyUp', 'KeyF', 'f', 70);
+    assert.equal(await page.evaluate('document.querySelector("#boss-hero").value'), 'dooku');
+    assert.equal(
+      await page.evaluate('document.querySelector("#boss-planet").value'),
+      'arena-ilum-caves'
+    );
+    assert.equal(await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")'), fleet);
+    // Deliberately retain this document: test duplicate submission and recovery without creating a mission.
+    await page.evaluate(
+      'window.launches=0;document.querySelector("#ship-dialog form").onsubmit=e=>{e.preventDefault();launches++};document.querySelector("#ship-dialog form").requestSubmit();document.querySelector("#ship-dialog form").requestSubmit();true'
+    );
+    assert.equal(await page.evaluate('launches'), 1);
+    assert(await page.evaluate('document.querySelector("#station-launch").disabled'));
+    await until(() => page.evaluate('!document.querySelector("#station-launch").disabled'), 7000);
+    await page.evaluate(
+      'document.querySelector("#boss-hero").selectedIndex=-1;document.querySelector("#ship-dialog form").requestSubmit();true'
+    );
+    assert(
+      await page.evaluate('document.querySelector(".qol-status").textContent.includes("Check")')
+    );
+    assert.equal(await page.evaluate('launches'), 1);
+    assert(
+      await page.evaluate(
+        '!!document.querySelector(".qol-status").closest(".station-action-dock")'
+      ),
+      'Errors stay beside deployment actions'
+    );
+    await page.set('#boss-hero', 'dooku');
+    assert.equal(await page.evaluate('document.querySelector(".qol-error")?.textContent||""'), '');
+    await page.evaluate(
+      'window.restoreStorage=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k==="outer-rim-qol-v1")throw Error("quota");return restoreStorage.call(this,k,v)};true'
+    );
+    await page.set('#boss-hero', 'maul');
+    assert(
+      await page.evaluate(
+        'document.querySelector(".qol-status").textContent.includes("could not save")'
+      )
+    );
+    await page.evaluate('Storage.prototype.setItem=restoreStorage;true');
+    await page.set('#boss-hero', 'dooku');
+    assert(
+      await page.evaluate('document.querySelector(".qol-status").textContent.includes("saved")')
+    );
+    await page.evaluate('document.querySelector("#ship-dialog form").requestSubmit();true');
+    assert(await page.evaluate('document.querySelector("#station-launch").disabled'));
+    const history = await page.send('Page.getNavigationHistory');
+    const entry = history.entries[history.currentIndex].id;
+    await page.send('Page.navigate', { url: base + '/arena.html?backReview=1' });
+    await until(
+      () =>
+        page.evaluate(
+          'location.pathname==="/arena.html"&&!!document.querySelector("#arena-config")'
+        ),
+      90000
+    );
+    await page.send('Page.navigateToHistoryEntry', { entryId: entry });
+    await until(() => page.evaluate('!!document.querySelector("#station-launch")'), 90000);
+    assert(await page.evaluate('!document.querySelector("#station-launch").disabled'));
+    console.log(
+      'Boss setup: native search/Enter/Escape, role filter, favourites, no-match safety, swaps, reset, persistence, hazard copy, duplicate/invalid submission and recovery passed'
+    );
+    for (const panel of ['arena', 'kaijuClash', 'frontline', 'space']) {
+      await hub(panel);
+      assert(await page.evaluate('!!document.querySelector(".qol-summary")'));
+      assert(
+        await page.evaluate(
+          '[...document.querySelectorAll("#ship-dialog button")].some(b=>b.textContent==="Reset setup")'
+        )
+      );
+      const selection = await page.evaluate(
+        '(()=>{const s=document.querySelector("#ship-dialog form select");const options=[...s.options].filter(o=>!o.disabled);s.value=options[Math.min(2,options.length-1)].value;s.dispatchEvent(new Event("change",{bubbles:true}));return {id:s.id,value:s.value}})()'
+      );
+      await page.click('#close-dialog');
+      await page.evaluate(`qolReview.world.focus('${panel}');qolReview.tick(4);true`);
+      await page.key('keyDown', 'KeyF', 'f', 70);
+      await page.key('keyUp', 'KeyF', 'f', 70);
+      assert.equal(
+        await page.evaluate(`document.getElementById(${JSON.stringify(selection.id)}).value`),
+        selection.value
+      );
+      const difficulty = await page.evaluate(
+        'document.querySelector("#ship-dialog select[id*=difficulty]").value'
+      );
+      await clickText('Shuffle hero / location');
+      assert.equal(
+        await page.evaluate('document.querySelector("#ship-dialog select[id*=difficulty]").value'),
+        difficulty,
+        'Shuffle preserves the chosen difficulty'
+      );
+      await clickText('Reset setup');
+      if (panel === 'space')
+        assert.equal(
+          await page.evaluate('document.querySelector("#space-craft").value'),
+          'interceptor'
+        );
+      if (panel === 'kaijuClash')
+        assert.equal(
+          await page.evaluate('document.querySelector("#kaiju-difficulty").value'),
+          'standard'
+        );
+      await page.screenshot('qol-' + panel + '-setup');
+    }
+    await page.load(base + '/hub.html?panel=freeplay');
+    await until(() => page.evaluate('!!document.querySelector(".mission-controls input")'), 90000);
+    await page.set('select[aria-label="Freeplay character"]', 'crosshair');
+    await page.set('select[aria-label="Mission type"]', 'field');
+    await page.set('select[aria-label="Mission difficulty"]', 'master');
+    await page.click('.mission-controls input');
+    await page.send('Input.insertText', { text: 'Ilum' });
+    await page.click('#close-dialog');
+    await page.evaluate('qolReview.world.focus("freeplay");qolReview.tick(5);true');
     await page.key('keyDown', 'KeyF', 'f', 70);
     await page.key('keyUp', 'KeyF', 'f', 70);
     assert.equal(
-      await page.evaluate(`document.getElementById(${JSON.stringify(selection.id)}).value`),
-      selection.value
+      await page.evaluate('document.querySelector(".mission-controls input").value'),
+      'Ilum'
     );
-    const difficulty = await page.evaluate(
-      'document.querySelector("#ship-dialog select[id*=difficulty]").value'
-    );
-    await clickText('Shuffle hero / location');
     assert.equal(
-      await page.evaluate('document.querySelector("#ship-dialog select[id*=difficulty]").value'),
-      difficulty,
-      'Shuffle preserves the chosen difficulty'
+      await page.evaluate(
+        `document.querySelector('select[aria-label="Freeplay character"]').value`
+      ),
+      'crosshair'
     );
-    await clickText('Reset setup');
-    if (panel === 'space')
-      assert.equal(
-        await page.evaluate('document.querySelector("#space-craft").value'),
-        'interceptor'
-      );
-    if (panel === 'kaijuClash')
-      assert.equal(
-        await page.evaluate('document.querySelector("#kaiju-difficulty").value'),
-        'standard'
-      );
-    await page.screenshot('qol-' + panel + '-setup');
-  }
-  await page.load(base + '/hub.html?panel=freeplay');
-  await until(() => page.evaluate('!!document.querySelector(".mission-controls input")'), 90000);
-  await page.set('select[aria-label="Freeplay character"]', 'crosshair');
-  await page.set('select[aria-label="Mission type"]', 'field');
-  await page.set('select[aria-label="Mission difficulty"]', 'master');
-  await page.click('.mission-controls input');
-  await page.send('Input.insertText', { text: 'Ilum' });
-  await page.click('#close-dialog');
-  await page.evaluate('qolReview.world.focus("freeplay");qolReview.tick(5);true');
-  await page.key('keyDown', 'KeyF', 'f', 70);
-  await page.key('keyUp', 'KeyF', 'f', 70);
-  assert.equal(
-    await page.evaluate('document.querySelector(".mission-controls input").value'),
-    'Ilum'
-  );
-  assert.equal(
-    await page.evaluate(`document.querySelector('select[aria-label="Freeplay character"]').value`),
-    'crosshair'
-  );
-  await page.click('#close-dialog');
-  assert(
-    await page.evaluate(
-      `(async()=>{const {createBladeDuelUI}=await import('/src/ui/blade-duel-ui.js');const {createBladeDuel}=await import('/src/combat/blade-duel-rules.js');const ui=createBladeDuelUI({action:()=>{}});const d=createBladeDuel({kind:'clash',fighters:[{id:'a',hero:'anakin'},{id:'b',hero:'obiwan'}]});ui.update(d,'a');const result=document.createElement('div');result.id='result';result.style.cssText='position:fixed;top:0;left:0';result.innerHTML='<button hidden>Hidden resume</button><button id="retry">Retry</button>';document.body.append(result);ui.update(null,'a');const okay=document.activeElement.id==='retry';result.remove();ui.dispose();return okay})()`
-    ),
-    'Duel results focus a visible action rather than a hidden control'
-  );
-  console.log('Freeplay filter persistence and visible post-duel result focus passed');
-  await hub('', 'dark');
-  assert(
-    await page.evaluate(
-      '(()=>{const a=qolReview.world.stations.find(s=>s.id==="freeplay"),b=qolReview.world.stations.find(s=>s.id==="online");return Math.hypot(a.x-b.x,a.z-b.z)>8})()'
-    )
-  );
-  await page.evaluate('qolReview.world.focus("freeplay");qolReview.tick(4);true');
-  assert.equal(await page.evaluate('qolReview.world.near.id'), 'freeplay');
-  await page.click('#ship-help');
-  await clickText('Find a station');
-  assert(
-    await page.evaluate(
-      '(()=>{const ds=[...document.querySelectorAll(".qol-directory article small")].map(s=>parseInt(s.textContent));return ds.every((n,i)=>!i||n>=ds[i-1])})()'
-    )
-  );
-  await page.click('.qol-directory input');
-  await page.send('Input.insertText', { text: 'Kaiju' });
-  assert.equal(
-    await page.evaluate('document.querySelectorAll(".qol-directory article").length'),
-    1
-  );
-  await clickText('Guide me');
-  assert.equal(await page.evaluate('qolReview.world.trackedStation'), 'kaijuClash');
-  await page.evaluate('qolReview.tick();true');
-  await page.evaluate('qolReview.world.focus("kaijuClash");qolReview.tick(5);true');
-  assert(
-    await page.evaluate('document.querySelector(".ship-route").textContent.includes("Arrived")')
-  );
-  await page.click('#ship-help');
-  await clickText('Find a station');
-  assert(
-    await page.evaluate(
-      'document.querySelector(".qol-directory .tracked").textContent.includes("Currently guided")'
-    )
-  );
-  await clickText('Continue guide');
-  await page.evaluate('qolReview.tick();true');
-  await page.click('.qol-route-cancel');
-  assert.equal(await page.evaluate('qolReview.world.trackedStation'), null);
-  await page.click('#ship-help');
-  await page.click('.qol-display summary');
-  await page.set('select[aria-label="Interface text"]', '1.3');
-  await page.set('select[aria-label="Subtitle size"]', '1.6');
-  await page.set('select[aria-label="Interface contrast"]', 'true');
-  await page.set('select[aria-label="Menu and ship motion"]', 'true');
-  assert(
-    await page.evaluate(
-      'parseFloat(getComputedStyle(document.querySelector(".voice-subtitle")).fontSize)>=25'
-    ),
-    'Subtitle size actually updates the caption'
-  );
-  assert(await page.evaluate('document.documentElement.classList.contains("qol-high-contrast")'));
-  await page.click('#close-dialog');
-  await page.evaluate('qolReview.tick(10);true');
-  assert(
-    await page.evaluate(
-      'qolReview.world.stations.filter(s=>s.ring).every(s=>s.ring.rotation.z===0)'
-    )
-  );
-  await page.click('#ship-help');
-  await clickText('Find a station');
-  await page.screenshot('qol-directory-dark');
-  await page.click('#close-dialog');
-  await page.evaluate('qolReview.world.focus("kaijuClash");qolReview.tick(5);true');
-  await page.key('keyDown', 'KeyF', 'f', 70);
-  await page.key('keyUp', 'KeyF', 'f', 70);
-  await page.load(base + '/hub.html?side=dark&return=1&shipHero=maul');
-  await until(() => page.evaluate('!!globalThis.qolReview?.world'), 90000);
-  await page.evaluate('qolReview.tick(60);true');
-  assert.equal(await page.evaluate('qolReview.world.trackedStation'), 'kaijuClash');
-  if (await page.evaluate('document.querySelector("#ship-dialog").open'))
     await page.click('#close-dialog');
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mousePressed',
-    x: 680,
-    y: 380,
-    button: 'left',
-    clickCount: 1,
-  });
-  assert(await page.evaluate('qolReview.dragging'));
-  await page.key('keyDown', 'Escape', 'Escape', 27);
-  await page.key('keyUp', 'Escape', 'Escape', 27);
-  assert.equal(await page.evaluate('qolReview.dragging'), false);
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mouseReleased',
-    x: 680,
-    y: 380,
-    button: 'left',
-    clickCount: 1,
-  });
-  for (const [width, height] of [
-    [1440, 900],
-    [1024, 600],
-  ]) {
-    await hub('bossBattle');
-    await page.send('Emulation.setDeviceMetricsOverride', {
-      width,
-      height,
-      deviceScaleFactor: 1,
-      mobile: false,
-    });
     assert(
       await page.evaluate(
-        '(()=>{const d=document.querySelector("#ship-dialog").getBoundingClientRect(),b=document.querySelector(".station-action-dock").getBoundingClientRect();return d.top>=0&&d.bottom<=innerHeight+1&&b.bottom<=innerHeight})()'
+        `(async()=>{const {createBladeDuelUI}=await import('/src/ui/blade-duel-ui.js');const {createBladeDuel}=await import('/src/combat/blade-duel-rules.js');const ui=createBladeDuelUI({action:()=>{}});const d=createBladeDuel({kind:'clash',fighters:[{id:'a',hero:'anakin'},{id:'b',hero:'obiwan'}]});ui.update(d,'a');const result=document.createElement('div');result.id='result';result.style.cssText='position:fixed;top:0;left:0';result.innerHTML='<button hidden>Hidden resume</button><button id="retry">Retry</button>';document.body.append(result);ui.update(null,'a');const okay=document.activeElement.id==='retry';result.remove();ui.dispose();return okay})()`
+      ),
+      'Duel results focus a visible action rather than a hidden control'
+    );
+    console.log('Freeplay filter persistence and visible post-duel result focus passed');
+    await hub('', 'dark');
+    assert(
+      await page.evaluate(
+        '(()=>{const a=qolReview.world.stations.find(s=>s.id==="freeplay"),b=qolReview.world.stations.find(s=>s.id==="online");return Math.hypot(a.x-b.x,a.z-b.z)>8})()'
       )
     );
-    await page.screenshot('qol-laptop-' + width);
+    await page.evaluate('qolReview.world.focus("freeplay");qolReview.tick(4);true');
+    assert.equal(await page.evaluate('qolReview.world.near.id'), 'freeplay');
+    await page.click('#ship-help');
+    await clickText('Find a station');
+    assert(
+      await page.evaluate(
+        '(()=>{const ds=[...document.querySelectorAll(".qol-directory article small")].map(s=>parseInt(s.textContent));return ds.every((n,i)=>!i||n>=ds[i-1])})()'
+      )
+    );
+    await page.click('.qol-directory input');
+    await page.send('Input.insertText', { text: 'Kaiju' });
+    assert.equal(
+      await page.evaluate('document.querySelectorAll(".qol-directory article").length'),
+      1
+    );
+    await clickText('Guide me');
+    assert.equal(await page.evaluate('qolReview.world.trackedStation'), 'kaijuClash');
+    await page.evaluate('qolReview.tick();true');
+    await page.evaluate('qolReview.world.focus("kaijuClash");qolReview.tick(5);true');
+    assert(
+      await page.evaluate('document.querySelector(".ship-route").textContent.includes("Arrived")')
+    );
+    await page.click('#ship-help');
+    await clickText('Find a station');
+    assert(
+      await page.evaluate(
+        'document.querySelector(".qol-directory .tracked").textContent.includes("Currently guided")'
+      )
+    );
+    await clickText('Continue guide');
+    await page.evaluate('qolReview.tick();true');
+    await page.click('.qol-route-cancel');
+    assert.equal(await page.evaluate('qolReview.world.trackedStation'), null);
+    await page.click('#ship-help');
+    await page.click('.qol-display summary');
+    await page.set('select[aria-label="Interface text"]', '1.3');
+    await page.set('select[aria-label="Subtitle size"]', '1.6');
+    await page.set('select[aria-label="Interface contrast"]', 'true');
+    await page.set('select[aria-label="Menu and ship motion"]', 'true');
+    assert(
+      await page.evaluate(
+        'parseFloat(getComputedStyle(document.querySelector(".voice-subtitle")).fontSize)>=25'
+      ),
+      'Subtitle size actually updates the caption'
+    );
+    assert(await page.evaluate('document.documentElement.classList.contains("qol-high-contrast")'));
+    await page.click('#close-dialog');
+    await page.evaluate('qolReview.tick(10);true');
+    assert(
+      await page.evaluate(
+        'qolReview.world.stations.filter(s=>s.ring).every(s=>s.ring.rotation.z===0)'
+      )
+    );
+    await page.click('#ship-help');
+    await clickText('Find a station');
+    await page.screenshot('qol-directory-dark');
+    await page.click('#close-dialog');
+    await page.evaluate('qolReview.world.focus("kaijuClash");qolReview.tick(5);true');
+    await page.key('keyDown', 'KeyF', 'f', 70);
+    await page.key('keyUp', 'KeyF', 'f', 70);
+    await page.load(base + '/hub.html?side=dark&return=1&shipHero=maul');
+    await until(() => page.evaluate('!!globalThis.qolReview?.world'), 90000);
+    await page.evaluate('qolReview.tick(60);true');
+    assert.equal(await page.evaluate('qolReview.world.trackedStation'), 'kaijuClash');
+    if (await page.evaluate('document.querySelector("#ship-dialog").open'))
+      await page.click('#close-dialog');
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x: 680,
+      y: 380,
+      button: 'left',
+      clickCount: 1,
+    });
+    assert(await page.evaluate('qolReview.dragging'));
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    assert.equal(await page.evaluate('qolReview.dragging'), false);
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 680,
+      y: 380,
+      button: 'left',
+      clickCount: 1,
+    });
+    for (const [width, height] of [
+      [1440, 900],
+      [1024, 600],
+    ]) {
+      await hub('bossBattle');
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      assert(
+        await page.evaluate(
+          '(()=>{const d=document.querySelector("#ship-dialog").getBoundingClientRect(),b=document.querySelector(".station-action-dock").getBoundingClientRect();return d.top>=0&&d.bottom<=innerHeight+1&&b.bottom<=innerHeight})()'
+        )
+      );
+      await page.screenshot('qol-laptop-' + width);
+    }
+    assert.deepEqual(page.errors, []);
+    console.log(
+      'Ship directory, station placement, guide cancellation, saved readability/reduced motion, five setup menus and laptop layouts passed'
+    );
+  }
+  if (!process.env.QOL_REVIEW_PART || process.env.QOL_REVIEW_PART === 'guide') {
+    await page.load(base + '/hero-guide.html?q=vizsla&style=ranged&faction=dark#hero-vizsla');
+    await until(() => page.evaluate("document.querySelectorAll('.hero-reference').length===1"));
+    assert(await page.evaluate("!!document.querySelector('#hero-vizsla')"));
+    const records = await page.evaluate(
+      "JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k=>k!=='outer-rim-qol-v1').sort().map(k=>[k,localStorage.getItem(k)])))"
+    );
+    await page.evaluate(
+      "(()=>{const k='outer-rim-qol-v1',s=JSON.parse(localStorage.getItem(k)||'{}');s.heroFavourites=[];localStorage.setItem(k,JSON.stringify(s));return true})()"
+    );
+    await page.click('#search');
+    await page.key('keyDown', 'Enter', 'Enter', 13);
+    await page.key('keyUp', 'Enter', 'Enter', 13);
+    assert(await page.evaluate("document.activeElement.classList.contains('guide-practice')"));
+    await page.key('keyDown', 'Slash', '/', 191);
+    await page.key('keyUp', 'Slash', '/', 191);
+    assert(await page.evaluate("document.activeElement.id==='search'"));
+    await page.send('Input.insertText', { text: 'vader' });
+    assert(
+      await page.evaluate("!document.getElementById('empty').hidden"),
+      'combined ranged/faction search genuinely filters'
+    );
+    await page.set('#style', 'all');
+    assert(
+      await page.evaluate(
+        "!!document.querySelector('#hero-vader')&&location.search.includes('q=vader')"
+      )
+    );
+    await page.click('#search');
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    assert(
+      await page.evaluate(
+        "!document.getElementById('search').value&&document.getElementById('faction').value==='dark'"
+      )
+    );
+    await page.click('[data-favourite=vader]');
+    assert(
+      await page.evaluate(
+        "JSON.parse(localStorage.getItem('outer-rim-qol-v1')).heroFavourites.includes('vader')"
+      )
+    );
+    await page.load(await page.evaluate('location.href'));
+    await until(() =>
+      page.evaluate(
+        "document.querySelector('[data-favourite=vader]')?.getAttribute('aria-pressed')==='true'"
+      )
+    );
+    await page.click('#favourites-only');
+    assert.equal(await page.evaluate("document.querySelectorAll('.hero-reference').length"), 1);
+    assert(await page.evaluate("location.search.includes('favourites=1')"));
+    await page.click('#hero-vader h2 a');
+    await until(() =>
+      page.evaluate(
+        "location.hash==='#hero-vader'&&!location.search.includes('favourites')&&document.querySelectorAll('.hero-reference').length===65"
+      )
+    );
+    await page.load(await page.evaluate('location.href'));
+    await until(() =>
+      page.evaluate(
+        "document.querySelectorAll('.hero-reference').length===65&&!!document.querySelector('#hero-vader')"
+      )
+    );
+    for (const [width, height] of [
+      [1366, 768],
+      [1440, 900],
+      [760, 900],
+    ]) {
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await page.evaluate('scrollTo(0,0);true');
+      assert(await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+      await page.screenshot('qol-hero-guide-' + width);
+    }
+    await page.click('#clear-guide');
+    assert.equal(await page.evaluate("document.querySelectorAll('.hero-reference').length"), 65);
+    assert(
+      await page.evaluate(
+        "JSON.parse(localStorage.getItem('outer-rim-qol-v1')).heroFavourites.includes('vader')"
+      )
+    );
+    await page.set('#faction', 'light');
+    assert(!(await page.evaluate("!!document.querySelector('#hero-vader')")));
+    await page.set('#style', 'support');
+    assert.equal(await page.evaluate("document.querySelectorAll('.hero-reference').length"), 2);
+    await page.click('#clear-guide');
+    await page.evaluate(
+      "Storage.prototype.setItem=function(){throw Error('review storage unavailable')};true"
+    );
+    await page.click('[data-favourite=rex]');
+    assert(
+      await page.evaluate(
+        "document.getElementById('guide-notice').textContent.includes('visit only')"
+      )
+    );
+    await page.click('#favourites-only');
+    assert.equal(await page.evaluate("document.querySelectorAll('.hero-reference').length"), 2);
+    assert.equal(
+      await page.evaluate(
+        "JSON.stringify(Object.fromEntries(Object.keys(localStorage).filter(k=>k!=='outer-rim-qol-v1').sort().map(k=>[k,localStorage.getItem(k)])))"
+      ),
+      records
+    );
+    console.log(
+      'Hero guide native filters, hybrid roles, bookmarks/reload, factions, shared favourites/storage failure, keyboard navigation, card anchors and three viewport layouts passed; gameplay records unchanged.'
+    );
   }
   assert.deepEqual(page.errors, []);
-  console.log(
-    'Ship directory, station placement, guide cancellation, saved readability/reduced motion, five setup menus and laptop layouts passed'
-  );
 } catch (e) {
   console.log(page?.errors);
   await page?.screenshot('qol-failure').catch(() => {});
