@@ -17,7 +17,9 @@ export function storyEpilogues(state, side, route) {
       chapter: chapter.id,
       title: chapter.title,
       report:
-        route.find((entry) => entry.chapter === chapter.id)?.text ||
+        (chapter.storyField
+          ? chapter.victory
+          : route.find((entry) => entry.chapter === chapter.id)?.text) ||
         (chapter.victory && !chapter.victory.startsWith('The local objective is complete')
           ? chapter.victory
           : `${chapter.location || chapter.title} · ${chapter.deployment?.label || chapter.title} — completed.`),

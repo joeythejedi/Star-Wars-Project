@@ -3767,7 +3767,8 @@ function boot({
   let crossModeSettled = false;
   const crossModeStory = frontlineStoryContext;
   fieldWorld =
-    mission.field && ['waves', 'escort', 'flag', 'capture', 'assault'].includes(mission.field.kind)
+    mission.field &&
+    ['waves', 'escort', 'flag', 'capture', 'assault', 'factory'].includes(mission.field.kind)
       ? createStoryFieldWorld(scene, mission.field, layout, obstacles, () => navigator.clear())
       : null;
   if (fieldWorld?.escort)
@@ -3779,12 +3780,18 @@ function boot({
     move,
     present: (value) => fieldWorld?.present(value, actor.root.position, time),
     finish,
+    checkpoint: () => saveCheckpoint(),
+    production: (center) => {
+      const position = new THREE.Vector3(center.x, 1.3, center.z + 1.2);
+      pulse(position, '#ffba64', 1.2);
+      combatSound.play('reload', position);
+    },
     objective: () => {
       voices.emit('objective');
       combatSound.play('order');
     },
     spawn(count, center, stage) {
-      if (mission.field?.kind === 'assault') {
+      if (['assault', 'factory'].includes(mission.field?.kind)) {
         const dead = enemies.filter((e) => e.dead);
         for (const e of dead.slice(0, Math.max(0, dead.length - 6))) {
           releaseActor(e);
@@ -3802,6 +3809,12 @@ function boot({
             center.z + Math.cos(i * 2.4) * (5 + (i % 3))
           )
         );
+        if (mission.field?.kind === 'factory') {
+          p.set(center.x + i * 0.8, 0, center.z + 1.8);
+          if (p.distanceTo(actor.root.position) < 3.5)
+            p.x += actor.root.position.x >= p.x ? -4.5 : 4.5;
+          p = freeArrival(p);
+        }
         if (mission.field?.kind === 'assault') {
           const bounds = [
             [2, 28],
@@ -6867,7 +6880,9 @@ function boot({
                 ? ['Hold the line', 'Extraction']
                 : mission.field.kind === 'flag'
                   ? ['Recover cargo', 'Return cargo', 'Extraction']
-                  : ['Capture signal courts', 'Extraction'];
+                  : mission.field.kind === 'factory'
+                    ? ['Shut down fabricators', 'Extraction']
+                    : ['Capture signal courts', 'Extraction'];
         current = f.complete
           ? labels.length - 1
           : mission.field.kind === 'assault'

@@ -1,3 +1,4 @@
+import { buildOrderedLocation } from './ordered-location-world.js';
 import { buildChronicleWorld, dressChronicleCover } from './chronicle-world.js';
 import { buildFrontierTheatre, dressFrontierCover } from './frontier-theatre-world.js';
 import {
@@ -111,11 +112,16 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
       }
     }
   }
+  buildOrderedLocation(root, p);
   buildChronicleWorld(root, p, animations);
   buildSecondWorld(root, p, animations);
   buildFrontierTheatre(root, p, animations);
   // Architecture is beyond the movement rectangle; only authored cover enters navigation.
-  for (let i = 0; i < (p.secondPack || p.frontierPack || p.chroniclePack ? 0 : 16); i++) {
+  for (
+    let i = 0;
+    i < (p.secondPack || p.frontierPack || p.chroniclePack || p.orderedPack ? 0 : 16);
+    i++
+  ) {
     const a = (i * Math.PI) / 8,
       x = Math.sin(a) * (p.rx + 20),
       z = -5 + Math.cos(a) * (p.rz + 21);

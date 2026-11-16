@@ -855,3 +855,9 @@ Three `combat/frontier-enemies.js` profiles join the common infantry roster: a t
 `story-epilogues.js` derives read-only per-hero debriefs from successful Story records and previous completed-hero markers. It uses the exact chapter outcome or fleet report and never upgrades a partial mission into a completed arc. `story-epilogue-content.js` authors personal reflections; the UI panel owns selection/reply disclosure. The ship's separate archived debrief projection does not replace its next-mission lead. No new campaign save key or outcome mutation is introduced.
 
 Exploration music still passes through `habitatMusic`, `score-library` and the existing soundscape director. New assets are static MP3s generated offline from original phrases in `tools/exploration_arrangements.py`; runtime does not require Python, FluidSynth or a soundfont. Environment Foley uses the same lifecycle and effects settings for the new beds. Original background assets remain available.
+
+## Assembly-annex Story assignment (6.59)
+
+`ordered-field-assignments.js` appends new missions after the complete earlier fleet sequence. `factory-shutdown.js` owns bounded production, uninterrupted holds and persistent shutdown flags using the existing field snapshot shape. `story-field.js` delegates this kind while retaining its ordinary survival/extraction rules. The ground adapter owns canonical enemy creation and checkpoint writes; no renderer changes progression.
+
+`factory-line-world.js` supplies independently animated machinery, solid cover and owned colliders through `story-field-world.js`. `ordered-locations.js` registers the shared annex, and its location renderer keeps architecture beyond navigable bounds. Arena/duels use the same base map without Story-only objectives. New content must continue appending rather than inserting into earlier saved routes.

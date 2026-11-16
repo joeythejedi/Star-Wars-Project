@@ -1,3 +1,4 @@
+import { updateFactoryShutdown, validFactoryShutdown } from './factory-shutdown.js';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const point = ([x, z]) => ({ x, y: 0, z });
 export function validStoryField(value) {
@@ -40,7 +41,10 @@ export function validTempleAssault(s) {
   );
 }
 export function createStoryField(definition, layout, api) {
-  if (!definition || !['waves', 'escort', 'flag', 'capture', 'assault'].includes(definition.kind))
+  if (
+    !definition ||
+    !['waves', 'escort', 'flag', 'capture', 'assault', 'factory'].includes(definition.kind)
+  )
     return null;
   const kind = definition.kind,
     sites = (
@@ -52,7 +56,7 @@ export function createStoryField(definition, layout, api) {
     exit = point(layout.exit);
   let state = {
     wave: 0,
-    clock: 2,
+    clock: kind === 'factory' ? 9 : 2,
     progress: 0,
     carrying: -1,
     captured: [false, false, false],
@@ -68,7 +72,7 @@ export function createStoryField(definition, layout, api) {
   function reset(saved) {
     state = {
       wave: 0,
-      clock: 2,
+      clock: kind === 'factory' ? 9 : 2,
       progress: 0,
       carrying: -1,
       captured: [false, false, false],
@@ -77,7 +81,12 @@ export function createStoryField(definition, layout, api) {
       escort: [sites[2].x, 0, sites[2].z],
       escortHp: api.escort?.maxHp || 240,
     };
-    if (saved && validStoryField(saved) && (kind !== 'assault' || validTempleAssault(saved)))
+    if (
+      saved &&
+      validStoryField(saved) &&
+      (kind !== 'assault' || validTempleAssault(saved)) &&
+      (kind !== 'factory' || validFactoryShutdown(saved))
+    )
       state = structuredClone(saved);
     if (api.escort) {
       api.escort.root.position.set(...state.escort);
@@ -85,7 +94,10 @@ export function createStoryField(definition, layout, api) {
       api.escort.down = false;
     }
     if (!saved && !['waves', 'assault'].includes(kind))
-      spawn(kind === 'escort' ? 4 : 6, kind === 'escort' ? sites[2] : sites[0]);
+      spawn(
+        kind === 'factory' ? 3 : kind === 'escort' ? 4 : 6,
+        kind === 'escort' ? sites[2] : sites[0]
+      );
     api.present?.(state);
   }
   function signal() {
@@ -111,11 +123,16 @@ export function createStoryField(definition, layout, api) {
       };
     if (kind === 'flag' && state.carrying >= 0)
       return { position: base, name: 'RETURN THE CARGO · HOLD F', height: 4 };
-    if (kind === 'flag' || kind === 'capture') {
+    if (kind === 'flag' || kind === 'capture' || kind === 'factory') {
       const index = state.captured.findIndex((v, i) => !v && i < (definition.flags || 3));
       return {
         position: sites[Math.max(0, index)],
-        name: kind === 'flag' ? 'RECOVER THE MARKED CARGO' : 'CAPTURE A SIGNAL COURT',
+        name:
+          kind === 'factory'
+            ? 'SHUT DOWN AN ACTIVE FABRICATOR'
+            : kind === 'flag'
+              ? 'RECOVER THE MARKED CARGO'
+              : 'CAPTURE A SIGNAL COURT',
         height: 4,
       };
     }
@@ -136,6 +153,8 @@ export function createStoryField(definition, layout, api) {
             ? 'The Jedi Temple defence is broken. The inner sanctum is secured.'
             : 'The field assignment is complete.'
         );
+    } else if (kind === 'factory') {
+      prompt = updateFactoryShutdown(state, dt, player, working, sites, api.enemies(), api);
     } else if (kind === 'assault') {
       if (!alive().length) {
         if (state.wave > 0 && state.wave % 4 === 0 && !state.captured[state.wave / 4 - 1]) {
@@ -248,17 +267,19 @@ export function createStoryField(definition, layout, api) {
       ? kind === 'assault'
         ? 'Temple secured · enter the inner sanctum'
         : 'Assignment complete · reach the gunship'
-      : kind === 'assault'
-        ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
-        : kind === 'waves'
-          ? `Hold the line · wave ${state.wave} / ${definition.waves}`
-          : kind === 'escort'
-            ? state.started
-              ? 'Escort the caretaker'
-              : 'Find the caretaker'
-            : kind === 'flag'
-              ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
-              : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
+      : kind === 'factory'
+        ? `Fabricators offline · ${state.captured.filter(Boolean).length} / 3`
+        : kind === 'assault'
+          ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
+          : kind === 'waves'
+            ? `Hold the line · wave ${state.wave} / ${definition.waves}`
+            : kind === 'escort'
+              ? state.started
+                ? 'Escort the caretaker'
+                : 'Find the caretaker'
+              : kind === 'flag'
+                ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
+                : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
     return {
       title,
       prompt,
@@ -273,9 +294,11 @@ export function createStoryField(definition, layout, api) {
               ? `Next attack in ${Math.ceil(state.clock)}s`
               : kind === 'escort'
                 ? 'Stay nearby and clear the route'
-                : kind === 'capture'
-                  ? 'Capture the cleared courts in any order'
-                  : 'Follow the cargo marker; bring each item back to the departure transmitter',
+                : kind === 'factory'
+                  ? `Active production · next droid in ${Math.ceil(state.clock)}s · shut down the consoles in any order`
+                  : kind === 'capture'
+                    ? 'Capture the cleared courts in any order'
+                    : 'Follow the cargo marker; bring each item back to the departure transmitter',
     };
   }
   return {

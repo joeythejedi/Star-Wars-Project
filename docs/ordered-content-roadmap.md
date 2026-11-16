@@ -6,8 +6,8 @@ Owner order: original item 20 first, then the ranked list with 20 removed. Origi
 |---:|---:|---|---|
 | 1 | 20 | Story epilogues | Complete · 65 reflections, native hologram/archive/reload; full tests and ship regression pass |
 | 2 | 99 | Location soundscapes and original music | Complete · five original scores, three beds, native playback/pause/mute, audio audit and presentation pass |
-| 3 | 11 | Droid-factory shutdown | Next · active production lines and persistent shutdowns |
-| 4 | 10 | Downed-pilot recovery | Pending |
+| 3 | 11 | Droid-factory shutdown | Complete · 545 tests, Hard native production/F/pause/checkpoint/extraction and shared-map review pass |
+| 4 | 10 | Downed-pilot recovery | In progress · recorder recovery, injured pilot and interception escort |
 | 5 | 15 | Republic supply defence | Pending |
 | 6 | 12 | Shield-generator assault | Pending |
 | 7 | 81 | Nuna flocks | Pending |

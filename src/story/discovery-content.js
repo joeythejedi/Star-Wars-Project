@@ -233,6 +233,14 @@ discoveries.push(
     text: 'The survey team recorded shelter, drinking water and a route around the dens. The ruin\u2019s grand inscriptions occupy only the last page.',
   }
 );
+discoveries.push({
+  id: 'ordered-assembly-work-order',
+  planet: 'ordered-geonosis-assembly',
+  title: 'The postponed inspection',
+  prop: 'manifest',
+  color: '#cfad78',
+  text: 'A foreman has crossed out the scheduled inspection three times. Each replacement order asks for a higher output from the same worn assemblies. Echo marks the dispatch codes for the fleet: stopping these lines will spare another settlement their next shipment.',
+});
 export function readDiscoveries(storage) {
   try {
     const data = JSON.parse(storage.getItem(discoveryKey) || '[]');

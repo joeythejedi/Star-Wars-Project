@@ -1,3 +1,4 @@
+import { storyFieldChapters } from '../src/story/story-field-content.js';
 import test from 'node:test';
 import { spaceSegmentBox } from '../src/modes/starfighter/space-combat.js';
 import assert from 'node:assert/strict';
@@ -28,7 +29,7 @@ import { buildExpandedCapital } from '../src/modes/starfighter/space-expanded-ar
 import { enemyVoice, residentVoice } from '../src/audio/voice-scene.js';
 
 test('both content packs have stable unique identities and every new location has a reachable story chapter', () => {
-  assert.equal(expansionLocations.length, 22);
+  assert.equal(expansionLocations.length, 23);
   assert.equal(expansionFaunaSpecies.length, 10);
   assert.equal(Object.keys(expansionEnemies).length, 45);
   assert.equal(addedSpaceOperations.length, 16);
@@ -44,7 +45,7 @@ test('both content packs have stable unique identities and every new location ha
     for (const point of [l.spawn, l.exit, l.uplink, ...l.nodes, ...l.encounters, ...l.duelSpawns])
       assert(clear(...point), p.id + ' has a blocked interaction/arrival');
     assert(
-      mainStoryChapters.some((m) => m.deployment?.planet === p.id),
+      [...mainStoryChapters, ...storyFieldChapters].some((m) => m.deployment?.planet === p.id),
       p.id + ' story reachability'
     );
     assert(discoveries.some((d) => d.planet === p.id));
@@ -118,7 +119,11 @@ test('new populations append after original fauna and evacuate without changing 
     old.reset();
     assert.deepEqual(life.snapshot().slice(0, old.civilians.length), old.snapshot());
     const added = life.civilians.slice(old.civilians.length);
-    assert.equal(added.length, profiles.reduce((n,p)=>n+p.count,0), id);
+    assert.equal(
+      added.length,
+      profiles.reduce((n, p) => n + p.count, 0),
+      id
+    );
     life.restore(old.snapshot());
     life.gunfire(new THREE.Vector3(0, 0, 0));
     for (const c of added) {
@@ -139,15 +144,25 @@ test('new personal powers produce their shared specified damage or duration inst
       enemies: () => [enemy],
       clear: () => true,
       yaw: () => 0,
-      damage: (e, n) => {damage += n;e.hp-=n;},
-      heal(){},
+      damage: (e, n) => {
+        damage += n;
+        e.hp -= n;
+      },
+      heal() {},
       pulse() {},
       notice() {},
       energy: (n) => (energy += n),
     });
     assert(power.activate(c.id));
     const spec = heroAbilitySpecs[c.id];
-    if(c.id==='sabine'){power.update(spec.delay,true);assert.equal(damage,0);power.update(spec.delay,false);assert.equal(damage,spec.damage);power.reset();continue;}
+    if (c.id === 'sabine') {
+      power.update(spec.delay, true);
+      assert.equal(damage, 0);
+      power.update(spec.delay, false);
+      assert.equal(damage, spec.damage);
+      power.reset();
+      continue;
+    }
     if (spec.damage) assert.equal(damage, spec.damage, c.id);
     if (spec.duration) {
       assert.equal(power.presentation().remaining, spec.duration);
@@ -227,9 +242,11 @@ test('all twenty-eight enemy attacks wait for their warning, respect cover and d
     else {
       assert.equal(
         shots.length,
-        c.reinforcementUnit?(c.pellets||1)*(c.burst||1):(c.pellets ?? (c.role === 'scatter' ? 3 : 1)) +
-          (c.burst ?? (c.role === 'rifle' ? 2 : 1)) -
-          1,
+        c.reinforcementUnit
+          ? (c.pellets || 1) * (c.burst || 1)
+          : (c.pellets ?? (c.role === 'scatter' ? 3 : 1)) +
+              (c.burst ?? (c.role === 'rifle' ? 2 : 1)) -
+              1,
         id
       );
       assert(shots.every((b) => b.damage === c.attackDamage && b.deflectable === !c.unreflectable));

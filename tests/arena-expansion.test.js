@@ -13,8 +13,8 @@ import { canReflectProjectile, withinSaberGuard } from '../src/characters/runtim
 import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 
 test('thirty-five bounded arenas vary in size, retain legacy IDs and have supported safe arrivals', () => {
-  assert.equal(arenaMaps.length, 43);
-  assert.equal(arenaWorlds.length, 35);
+  assert.equal(arenaMaps.length, 44);
+  assert.equal(arenaWorlds.length, 36);
   assert(arenaProfiles.geonosis.rx > arenaProfiles['arena-bespin-ring'].rx);
   assert.equal(arenaProfiles.geonosis.rx, arenaProfiles.geonosis.rz);
   for (const [id] of arenaMaps) {

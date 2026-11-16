@@ -1,3 +1,4 @@
+import { orderedLocations } from './ordered-locations.js';
 import { chronicleLocations } from './chronicle-locations.js';
 import { frontierTheatres } from './frontier-theatres.js';
 import { secondLocations } from './second-expansion-locations.js';
@@ -224,7 +225,7 @@ export const expansionLocations = [
       'An original Legends archive within a fractured academy court. Tilted walls and green-lit stone seams frame a solid, traversable floor.',
   },
 ];
-expansionLocations.push(...secondLocations, ...chronicleLocations);
+expansionLocations.push(...secondLocations, ...chronicleLocations, ...orderedLocations);
 export const expansionLocationById = Object.fromEntries(
   [...expansionLocations, ...frontierTheatres].map((p) => [p.id, p])
 );

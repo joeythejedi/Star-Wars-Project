@@ -1,3 +1,4 @@
+import { buildFactoryLine } from './factory-line-world.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
 import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
 import { identifyFriendly } from '../../ui/friendly-identification.js';
@@ -18,11 +19,16 @@ export function createStoryFieldWorld(
     definition.kind === 'flag' && definition.flags === 1
       ? [layout.nodes[2], layout.nodes[0], layout.nodes[1]]
       : layout.nodes;
+  const factories = [];
   const props = sites.map(([x, z], i) => {
     const g = new THREE.Group();
     root.add(g);
     g.position.set(x, 0, z);
-    if (definition.kind === 'capture') {
+    if (definition.kind === 'factory') {
+      const factory = buildFactoryLine(g, i);
+      factories.push(factory);
+      obstacles.push(...factory.colliders);
+    } else if (definition.kind === 'capture') {
       mesh(new THREE.CylinderGeometry(0.055, 0.07, 5, 8), steel, g, 0, 2.5, 0);
       const flag = box(g, blue.clone(), [2, 1, 0.05], [1, 1, 0]);
       g.userData.flag = flag;
@@ -60,6 +66,12 @@ export function createStoryFieldWorld(
     o.userData.noMovementCollision = true;
     o.userData.noCombatCollision = true;
   });
+  for (const factory of factories)
+    for (const solid of factory.solids) {
+      solid.userData.noCombatCollision = false;
+      solid.userData.noMovementCollision = false;
+    }
+  if (factories.length) routesChanged();
   const gates =
     definition.kind === 'assault'
       ? [0, -25].map((z) => {
@@ -97,7 +109,7 @@ export function createStoryFieldWorld(
   let lastTime = null;
   const lastEscortPosition = escort?.root.position.clone();
   const meshes = [];
-  if (definition.kind === 'assault')
+  if (definition.kind === 'assault' || definition.kind === 'factory')
     root.traverse((o) => {
       if (o.isMesh && !o.userData.noCombatCollision) meshes.push(o);
     });
@@ -107,6 +119,7 @@ export function createStoryFieldWorld(
     present(state, player, time) {
       const delta = lastTime === null ? 0 : Math.max(0, Math.min(0.1, time - lastTime));
       lastTime = time;
+      factories.forEach((factory, i) => factory.update(delta, state.captured[i]));
       gates.forEach((g, i) => {
         const unlocked = !!state.captured[i];
         if (g.collider.disabled !== unlocked) {
@@ -135,6 +148,11 @@ export function createStoryFieldWorld(
       }
     },
     dispose() {
+      for (const factory of factories)
+        for (const collider of factory.colliders) {
+          const index = obstacles.indexOf(collider);
+          if (index >= 0) obstacles.splice(index, 1);
+        }
       for (const g of gates)
         for (const collider of [g.collider, ...g.wings]) {
           const index = obstacles.indexOf(collider);

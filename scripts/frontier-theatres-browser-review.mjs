@@ -224,6 +224,7 @@ try {
     ['arena-scarif-gantries', null, 'nightsister-thorn-adept'],
     ['chronicle-mandalore-forge', null, 'geonosian'],
     ['chronicle-mandalore-forge', null, 'purge-electrostaff'],
+    ['ordered-geonosis-assembly', null, 'heavy'],
   ].filter(
     ([id]) =>
       (!process.env.THEATRE_REVIEW_IDS || process.env.THEATRE_REVIEW_IDS.split(',').includes(id)) &&

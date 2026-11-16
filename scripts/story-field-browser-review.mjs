@@ -235,7 +235,7 @@ try {
   )) {
     await page.load(base + '/hub.html');
     const url = await page.evaluate(
-      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},'story','story');f.saveFleet(s);return url})()`
+      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},${JSON.stringify(a.kind === 'factory' ? 'master' : 'story')},'story');f.saveFleet(s);return url})()`
     );
     await page.load(base + '/' + url);
     await until(
@@ -248,7 +248,75 @@ try {
       `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
     );
     await page.screenshot('field-' + a.id);
-    if (a.kind === 'waves') {
+    if (a.kind === 'factory') {
+      assert(
+        await page.evaluate("terminalReview.scene.getObjectByName('factory-line-0')?.visible"),
+        'actual mission builds visible factory machinery'
+      );
+      const initial = await page.evaluate('terminalReview.enemies.filter(e=>!e.dead).length');
+      await ticks(235);
+      assert(
+        (await page.evaluate('terminalReview.enemies.filter(e=>!e.dead).length')) > initial,
+        'active production creates actual combatants'
+      );
+      await clear();
+      const nodes = await page.evaluate(
+        `import('./src/ui/frontlines-layout.js').then(m=>m.layout.nodes)`
+      );
+      await move({ x: nodes[2][0], z: nodes[2][1] });
+      await page.key('keyDown', 'KeyF', 'f', 70);
+      await ticks(20);
+      assert((await page.evaluate('terminalReview.fieldStory.snapshot().progress')) > 0);
+      assert(
+        await page.evaluate(
+          "!document.querySelector('#interaction-timer').hidden && document.querySelector('#interaction-timer progress').value > 0"
+        ),
+        'top-centre F progress is visible'
+      );
+      const energy = await page.evaluate('terminalReview.energy');
+      await page.key('keyDown', 'KeyE', 'e', 69);
+      await page.key('keyUp', 'KeyE', 'e', 69);
+      await ticks(1);
+      assert.equal(await page.evaluate('terminalReview.energy'), energy, 'F locks personal E');
+      await page.key('keyUp', 'KeyF', 'f', 70);
+      await page.key('keyDown', 'Escape', 'Escape', 27);
+      await page.key('keyUp', 'Escape', 'Escape', 27);
+      const frozen = await page.evaluate('terminalReview.fieldStory.snapshot()');
+      await ticks(30);
+      assert.deepEqual(await page.evaluate('terminalReview.fieldStory.snapshot()'), frozen);
+      await page.key('keyDown', 'Escape', 'Escape', 27);
+      await page.key('keyUp', 'Escape', 'Escape', 27);
+      await hold(80);
+      assert(await page.evaluate('terminalReview.fieldStory.snapshot().captured[2]'));
+      assert(
+        await page.evaluate('terminalReview.checkpoint.fieldStory.captured[2]'),
+        'shutdown automatically checkpoints'
+      );
+      const resume = await page.evaluate(
+        `(()=>{const u=new URL(location.href);u.searchParams.set('resume','1');return u.href})()`
+      );
+      await page.load(resume);
+      await until(
+        () => page.evaluate(`!!window.terminalReview&&terminalReview.state==='playing'`),
+        90000
+      );
+      assert(
+        await page.evaluate('terminalReview.fieldStory.snapshot().captured[2]'),
+        'offline line survives actual reload'
+      );
+      await page.evaluate(
+        `window.reviewRender=true;terminalReview.prepare();terminalReview.tick();window.reviewRender=false;true`
+      );
+      await page.evaluate(
+        "(()=>{const r=terminalReview,line=r.scene.getObjectByName('factory-line-2');r.camera.position.set(line.position.x+11,7,line.position.z+10);r.camera.lookAt(line.position.x,2,line.position.z-3);r.renderer.render(r.scene,r.camera);return true})()"
+      );
+      await page.screenshot('factory-shutdown-checkpoint');
+      for (const index of [0, 1]) {
+        await clear();
+        await move({ x: nodes[index][0], z: nodes[index][1] });
+        await hold(80);
+      }
+    } else if (a.kind === 'waves') {
       for (let i = 0; i < a.waves + 1; i++) {
         await ticks(110);
         await clear();
@@ -337,185 +405,190 @@ try {
     );
     console.log(a.id + ' native objectives and fleet settlement passed');
   }
-  if (!process.env.STORY_FIELD_REVIEW_PART || process.env.STORY_FIELD_REVIEW_PART === 'frontline') {
-    await page.load(base + '/hub.html');
-    const url = await page.evaluate(
-      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,'light');s.story.step=f.storyFor(s).findIndex(e=>e.chapter==='field-theed-relief-front');const url=f.launchFleetMission(s,'field-theed-relief-front','master','story');f.saveFleet(s);return url})()`
-    );
-    await page.load(base + '/' + url);
-    await until(
-      () => page.evaluate(`!!window.terminalReview?.frontline&&terminalReview.state==='playing'`),
-      90000
-    );
-    await page.evaluate(
-      `terminalReview.prepare();terminalReview.clear();terminalReview.moveTo(terminalReview.frontlineField.posts[0].position);true`
-    );
-    await ticks(310);
-    assert.equal(await page.evaluate(`terminalReview.frontline.stage`), 1);
-    const before = await page.evaluate(
-      `terminalReview.frontlineField.carrier.root.position.toArray()`
-    );
-    await page.evaluate(
-      `terminalReview.clear();terminalReview.moveTo(terminalReview.frontlineField.carrier.root.position);true`
-    );
-    await ticks(10);
-    const after = await page.evaluate(
-      `terminalReview.frontlineField.carrier.root.position.toArray()`
-    );
-    assert.notDeepEqual(after, before);
-    await page.evaluate(
-      `terminalReview.moveTo(terminalReview.frontlineField.carrier.root.position);true`
-    );
-    const player = await page.evaluate(`terminalReview.actor.root.position.toArray()`);
-    await page.key('keyDown', 'KeyD', 'd', 68);
-    await ticks(25);
-    await page.key('keyUp', 'KeyD', 'd', 68);
-    const escaped = await page.evaluate(`terminalReview.actor.root.position.toArray()`);
-    assert(
-      Math.hypot(escaped[0] - player[0], escaped[2] - player[2]) > 1.5,
-      'Native sideways movement escapes carrier overlap'
-    );
-    await page.evaluate(
-      `(()=>{const r=terminalReview;for(let i=0;i<1600&&r.frontline.stage===1;i++){r.prepare();r.clear();r.moveTo(r.frontlineField.carrier.root.position.clone().add({x:4,y:0,z:0}));r.tick();}return true})()`
-    );
-    assert.equal(await page.evaluate(`terminalReview.frontline.stage`), 2);
-    await page.evaluate(
-      `terminalReview.moveTo(terminalReview.frontlineField.posts[1].position);true`
-    );
-    for (let i = 0; i < 110; i++) {
-      await clear();
-      await ticks(1);
+  if (process.env.STORY_FIELD_REVIEW_PART !== 'factory') {
+    if (
+      !process.env.STORY_FIELD_REVIEW_PART ||
+      process.env.STORY_FIELD_REVIEW_PART === 'frontline'
+    ) {
+      await page.load(base + '/hub.html');
+      const url = await page.evaluate(
+        `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,'light');s.story.step=f.storyFor(s).findIndex(e=>e.chapter==='field-theed-relief-front');const url=f.launchFleetMission(s,'field-theed-relief-front','master','story');f.saveFleet(s);return url})()`
+      );
+      await page.load(base + '/' + url);
+      await until(
+        () => page.evaluate(`!!window.terminalReview?.frontline&&terminalReview.state==='playing'`),
+        90000
+      );
+      await page.evaluate(
+        `terminalReview.prepare();terminalReview.clear();terminalReview.moveTo(terminalReview.frontlineField.posts[0].position);true`
+      );
+      await ticks(310);
+      assert.equal(await page.evaluate(`terminalReview.frontline.stage`), 1);
+      const before = await page.evaluate(
+        `terminalReview.frontlineField.carrier.root.position.toArray()`
+      );
+      await page.evaluate(
+        `terminalReview.clear();terminalReview.moveTo(terminalReview.frontlineField.carrier.root.position);true`
+      );
+      await ticks(10);
+      const after = await page.evaluate(
+        `terminalReview.frontlineField.carrier.root.position.toArray()`
+      );
+      assert.notDeepEqual(after, before);
+      await page.evaluate(
+        `terminalReview.moveTo(terminalReview.frontlineField.carrier.root.position);true`
+      );
+      const player = await page.evaluate(`terminalReview.actor.root.position.toArray()`);
+      await page.key('keyDown', 'KeyD', 'd', 68);
+      await ticks(25);
+      await page.key('keyUp', 'KeyD', 'd', 68);
+      const escaped = await page.evaluate(`terminalReview.actor.root.position.toArray()`);
+      assert(
+        Math.hypot(escaped[0] - player[0], escaped[2] - player[2]) > 1.5,
+        'Native sideways movement escapes carrier overlap'
+      );
+      await page.evaluate(
+        `(()=>{const r=terminalReview;for(let i=0;i<1600&&r.frontline.stage===1;i++){r.prepare();r.clear();r.moveTo(r.frontlineField.carrier.root.position.clone().add({x:4,y:0,z:0}));r.tick();}return true})()`
+      );
+      assert.equal(await page.evaluate(`terminalReview.frontline.stage`), 2);
+      await page.evaluate(
+        `terminalReview.moveTo(terminalReview.frontlineField.posts[1].position);true`
+      );
+      for (let i = 0; i < 110; i++) {
+        await clear();
+        await ticks(1);
+      }
+      assert.equal(await page.evaluate(`terminalReview.state`), 'ended');
+      assert(
+        await page.evaluate(
+          `import('./src/story/fleet-state.js').then(f=>{const s=f.loadFleet();return s.last.chapter==='field-theed-relief-front'&&s.last.won&&s.last.mode==='story'&&!s.pending;})`
+        )
+      );
+      console.log('Native carrier contact/escape and complete Frontline story settlement passed');
     }
-    assert.equal(await page.evaluate(`terminalReview.state`), 'ended');
+    // Crosshair scope through real RMB and E input; no production review hooks.
+    await page.load(base + '/geonosis.html?hero=crosshair&planet=naboo-palace-hangar');
+    await until(() => page.evaluate(`!!window.terminalReview`), 90000);
+    await page.click('#deploy');
+    await ticks(2);
+    await page.click('#battlefield');
+    await ticks(1);
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x: 683,
+      y: 384,
+      button: 'right',
+      clickCount: 1,
+    });
+    await ticks(3);
+    assert(
+      await page.evaluate(`terminalReview.scoped&&!document.querySelector('.sniper-scope').hidden`)
+    );
     assert(
       await page.evaluate(
-        `import('./src/story/fleet-state.js').then(f=>{const s=f.loadFleet();return s.last.chapter==='field-theed-relief-front'&&s.last.won&&s.last.mode==='story'&&!s.pending;})`
+        `terminalReview.camera.position.distanceTo(terminalReview.actor.root.position)<2`
       )
     );
-    console.log('Native carrier contact/escape and complete Frontline story settlement passed');
+    await page.evaluate(
+      `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
+    );
+    await page.screenshot('crosshair-first-person-scope');
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 683,
+      y: 384,
+      button: 'right',
+      clickCount: 1,
+    });
+    await ticks(1);
+    await page.key('keyDown', 'KeyE', 'e', 69);
+    await page.key('keyUp', 'KeyE', 'e', 69);
+    await ticks(1);
+    assert(
+      await page.evaluate(
+        `terminalReview.signature?.hero==='crosshair' && terminalReview.signature.shotTargets.length>0`
+      )
+    );
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    await ticks(1);
+    assert(await page.evaluate(`document.querySelector('.sniper-scope').hidden`));
+    await page.load(base + '/geonosis.html?hero=durge&planet=muunilinst-durge-yard');
+    await until(() => page.evaluate(`!!window.terminalReview`), 90000);
+    await page.click('#deploy');
+    await ticks(2);
+    await page.click('#battlefield');
+    await ticks(1);
+    await page.evaluate(
+      `terminalReview.clear();window.durgeTarget=terminalReview.spawn(terminalReview.actor.root.position.x,terminalReview.actor.root.position.z-2,'droid');true`
+    );
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x: 683,
+      y: 384,
+      button: 'left',
+      clickCount: 1,
+    });
+    await ticks(4);
+    await page.evaluate(
+      `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
+    );
+    await page.screenshot('durge-primary-tendrils');
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 683,
+      y: 384,
+      button: 'left',
+      clickCount: 1,
+    });
+    await ticks(20);
+    assert(
+      await page.evaluate(
+        `terminalReview.actor.isForce&&!terminalReview.actor.blade&&durgeTarget.hp<durgeTarget.maxHp`
+      )
+    );
+    await page.load(base + '/kaiju.html?beast=gorog&blaster=crosshair&saber=mace&autodeploy=1');
+    await until(
+      () => page.evaluate(`!!window.terminalReview&&terminalReview.status==='playing'`),
+      90000
+    );
+    await page.evaluate(`for(let i=0;i<100;i++)terminalReview.tick();true`);
+    await page.click('#kaiju-view');
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mousePressed',
+      x: 683,
+      y: 384,
+      button: 'right',
+      clickCount: 1,
+    });
+    await page.evaluate(
+      `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
+    );
+    assert(
+      await page.evaluate(
+        `!document.querySelector('.sniper-scope').hidden&&terminalReview.encounter.player.scoped`
+      )
+    );
+    assert(
+      await page.evaluate(
+        `terminalReview.world.camera.position.distanceTo(new terminalReview.world.camera.position.constructor(terminalReview.encounter.player.x,terminalReview.encounter.player.y,terminalReview.encounter.player.z))<2`
+      )
+    );
+    await page.screenshot('crosshair-kaiju-scope');
+    await page.send('Input.dispatchMouseEvent', {
+      type: 'mouseReleased',
+      x: 683,
+      y: 384,
+      button: 'right',
+      clickCount: 1,
+    });
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    await page.evaluate(
+      `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
+    );
+    assert(await page.evaluate(`document.querySelector('.sniper-scope').hidden`));
   }
-  // Crosshair scope through real RMB and E input; no production review hooks.
-  await page.load(base + '/geonosis.html?hero=crosshair&planet=naboo-palace-hangar');
-  await until(() => page.evaluate(`!!window.terminalReview`), 90000);
-  await page.click('#deploy');
-  await ticks(2);
-  await page.click('#battlefield');
-  await ticks(1);
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mousePressed',
-    x: 683,
-    y: 384,
-    button: 'right',
-    clickCount: 1,
-  });
-  await ticks(3);
-  assert(
-    await page.evaluate(`terminalReview.scoped&&!document.querySelector('.sniper-scope').hidden`)
-  );
-  assert(
-    await page.evaluate(
-      `terminalReview.camera.position.distanceTo(terminalReview.actor.root.position)<2`
-    )
-  );
-  await page.evaluate(
-    `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
-  );
-  await page.screenshot('crosshair-first-person-scope');
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mouseReleased',
-    x: 683,
-    y: 384,
-    button: 'right',
-    clickCount: 1,
-  });
-  await ticks(1);
-  await page.key('keyDown', 'KeyE', 'e', 69);
-  await page.key('keyUp', 'KeyE', 'e', 69);
-  await ticks(1);
-  assert(
-    await page.evaluate(
-      `terminalReview.signature?.hero==='crosshair' && terminalReview.signature.shotTargets.length>0`
-    )
-  );
-  await page.key('keyDown', 'Escape', 'Escape', 27);
-  await page.key('keyUp', 'Escape', 'Escape', 27);
-  await ticks(1);
-  assert(await page.evaluate(`document.querySelector('.sniper-scope').hidden`));
-  await page.load(base + '/geonosis.html?hero=durge&planet=muunilinst-durge-yard');
-  await until(() => page.evaluate(`!!window.terminalReview`), 90000);
-  await page.click('#deploy');
-  await ticks(2);
-  await page.click('#battlefield');
-  await ticks(1);
-  await page.evaluate(
-    `terminalReview.clear();window.durgeTarget=terminalReview.spawn(terminalReview.actor.root.position.x,terminalReview.actor.root.position.z-2,'droid');true`
-  );
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mousePressed',
-    x: 683,
-    y: 384,
-    button: 'left',
-    clickCount: 1,
-  });
-  await ticks(4);
-  await page.evaluate(
-    `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
-  );
-  await page.screenshot('durge-primary-tendrils');
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mouseReleased',
-    x: 683,
-    y: 384,
-    button: 'left',
-    clickCount: 1,
-  });
-  await ticks(20);
-  assert(
-    await page.evaluate(
-      `terminalReview.actor.isForce&&!terminalReview.actor.blade&&durgeTarget.hp<durgeTarget.maxHp`
-    )
-  );
-  await page.load(base + '/kaiju.html?beast=gorog&blaster=crosshair&saber=mace&autodeploy=1');
-  await until(
-    () => page.evaluate(`!!window.terminalReview&&terminalReview.status==='playing'`),
-    90000
-  );
-  await page.evaluate(`for(let i=0;i<100;i++)terminalReview.tick();true`);
-  await page.click('#kaiju-view');
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mousePressed',
-    x: 683,
-    y: 384,
-    button: 'right',
-    clickCount: 1,
-  });
-  await page.evaluate(
-    `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
-  );
-  assert(
-    await page.evaluate(
-      `!document.querySelector('.sniper-scope').hidden&&terminalReview.encounter.player.scoped`
-    )
-  );
-  assert(
-    await page.evaluate(
-      `terminalReview.world.camera.position.distanceTo(new terminalReview.world.camera.position.constructor(terminalReview.encounter.player.x,terminalReview.encounter.player.y,terminalReview.encounter.player.z))<2`
-    )
-  );
-  await page.screenshot('crosshair-kaiju-scope');
-  await page.send('Input.dispatchMouseEvent', {
-    type: 'mouseReleased',
-    x: 683,
-    y: 384,
-    button: 'right',
-    clickCount: 1,
-  });
-  await page.key('keyDown', 'Escape', 'Escape', 27);
-  await page.key('keyUp', 'Escape', 'Escape', 27);
-  await page.evaluate(
-    `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
-  );
-  assert(await page.evaluate(`document.querySelector('.sniper-scope').hidden`));
   assert.deepEqual(page.errors, []);
   assert.deepEqual(page.missing, []);
   console.log(

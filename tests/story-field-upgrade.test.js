@@ -76,10 +76,10 @@ function fixture(kind) {
 test('eight additive assignments keep the existing 196 core chapters and introduce five distinct mission rules', async () => {
   const { chapters } = await import('../src/story/campaign.js');
   assert.equal(chapters.filter((c) => c.storyMain).length, 260);
-  assert.equal(storyFieldChapters.length, 24);
+  assert.equal(storyFieldChapters.length, 25);
   assert.deepEqual(
     new Set(storyFieldAssignments.map((a) => a.kind)),
-    new Set(['escort', 'waves', 'flag', 'capture', 'frontline', 'flight'])
+    new Set(['escort', 'waves', 'flag', 'capture', 'frontline', 'flight', 'factory'])
   );
   assert(storyFieldChapters.every((c) => c.storyField && !c.optional));
   for (const side of ['light', 'dark']) {

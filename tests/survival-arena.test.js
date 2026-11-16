@@ -31,7 +31,7 @@ test('Arena grows from infantry to rivals to mixed multiple colossi with bounded
     assert(Number.isFinite(wave.damage));
   }
   assert(arenaWave(20, roster).health > arenaWave(10, roster).health);
-  assert.equal(arenaMaps.length, 43);
+  assert.equal(arenaMaps.length, 44);
 });
 test('six offers are unique, respect stack caps and cannot grow armour/speed/cooldowns without limit', () => {
   const capped = Object.fromEntries(arenaPerks.map((p) => [p.id, p.cap]));

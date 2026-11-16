@@ -1,3 +1,4 @@
+import { orderedFieldAssignments } from './ordered-field-assignments.js';
 import { chronicleFieldAssignments } from './chronicle-field-assignments.js';
 import { expansionLocationById } from '../world/catalog/expansion-locations.js';
 import { landmarkById } from '../world/catalog/landmark-content.js';
@@ -94,7 +95,7 @@ export const storyFieldAssignments = [
       'Fly a full relief sortie above Ryloth. Defend the relief station, escort its supply ship and break the blockade. Secured flight stages survive defeat.',
   },
 ];
-storyFieldAssignments.push(...chronicleFieldAssignments);
+storyFieldAssignments.push(...chronicleFieldAssignments, ...orderedFieldAssignments);
 export const storyFieldFor = (id) => storyFieldAssignments.find((a) => a.id === id) || null;
 export const storyFieldChapters = storyFieldAssignments.map((a) => ({
   id: a.id,
@@ -103,6 +104,7 @@ export const storyFieldChapters = storyFieldAssignments.map((a) => ({
   act: 'FIELD ASSIGNMENT',
   title: a.title,
   location:
+    a.location ||
     landmarkById(a.world)?.name ||
     expansionLocationById[a.world]?.name ||
     (a.chronicleAddition
@@ -125,7 +127,7 @@ export const storyFieldChapters = storyFieldAssignments.map((a) => ({
   backdrop: 'city',
   enemy: 'Hostile patrol',
   briefing: a.briefing,
-  victory: 'The assignment is complete. The fleet can continue to the next briefing.',
+  victory: a.victory || 'The assignment is complete. The fleet can continue to the next briefing.',
   deployment: {
     planet: a.world,
     mode: 'elimination',
