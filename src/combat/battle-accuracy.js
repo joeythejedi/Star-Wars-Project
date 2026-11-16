@@ -40,7 +40,7 @@ export function actorIntersection(ray, target, maxDistance = Infinity) {
     return hit?.point || null;
   }
   const base = target.root.position;
-  if (target.frontlineCarrier) {
+  if (target.frontlineCarrier || target.fieldSupply) {
     const c = Math.abs(Math.cos(target.root.rotation.y)),
       s = Math.abs(Math.sin(target.root.rotation.y)),
       w = 1.4 * c + 2.2 * s,

@@ -3768,7 +3768,9 @@ function boot({
   const crossModeStory = frontlineStoryContext;
   fieldWorld =
     mission.field &&
-    ['waves', 'escort', 'flag', 'capture', 'assault', 'factory'].includes(mission.field.kind)
+    ['waves', 'escort', 'flag', 'capture', 'assault', 'factory', 'supplies'].includes(
+      mission.field.kind
+    )
       ? createStoryFieldWorld(scene, mission.field, layout, obstacles, () => navigator.clear())
       : null;
   if (fieldWorld?.escort)
@@ -3783,6 +3785,11 @@ function boot({
     present: (value) => fieldWorld?.present(value, actor.root.position, time),
     finish,
     checkpoint: () => saveCheckpoint(),
+    spendEnergy(amount) {
+      if (energy < amount) return false;
+      energy -= amount;
+      return true;
+    },
     production: (center) => {
       const position = new THREE.Vector3(center.x, 1.3, center.z + 1.2);
       pulse(position, '#ffba64', 1.2);
@@ -3793,7 +3800,7 @@ function boot({
       combatSound.play('order');
     },
     spawn(count, center, stage) {
-      if (['assault', 'factory'].includes(mission.field?.kind)) {
+      if (['assault', 'factory', 'supplies'].includes(mission.field?.kind)) {
         const dead = enemies.filter((e) => e.dead);
         for (const e of dead.slice(0, Math.max(0, dead.length - 6))) {
           releaseActor(e);
@@ -6889,28 +6896,32 @@ function boot({
                 ? ['Hold the line', 'Extraction']
                 : mission.field.kind === 'flag'
                   ? ['Recover cargo', 'Return cargo', 'Extraction']
-                  : mission.field.kind === 'factory'
-                    ? ['Shut down fabricators', 'Extraction']
-                    : ['Capture signal courts', 'Extraction'];
+                  : mission.field.kind === 'supplies'
+                    ? ['Ammunition depot', 'Medical stores', 'Power cells', 'Extraction']
+                    : mission.field.kind === 'factory'
+                      ? ['Shut down fabricators', 'Extraction']
+                      : ['Capture signal courts', 'Extraction'];
         current = f.complete
           ? labels.length - 1
-          : mission.field.kind === 'assault'
-            ? Math.min(2, f.captured.filter(Boolean).length)
-            : mission.field.pilotRescue
-              ? !f.captured[0]
-                ? 0
-                : f.started
-                  ? 2
-                  : 1
-              : mission.field.kind === 'escort'
-                ? f.started
-                  ? 1
-                  : 0
-                : mission.field.kind === 'flag'
-                  ? f.carrying >= 0
+          : mission.field.kind === 'supplies'
+            ? Math.min(2, f.wave)
+            : mission.field.kind === 'assault'
+              ? Math.min(2, f.captured.filter(Boolean).length)
+              : mission.field.pilotRescue
+                ? !f.captured[0]
+                  ? 0
+                  : f.started
+                    ? 2
+                    : 1
+                : mission.field.kind === 'escort'
+                  ? f.started
                     ? 1
                     : 0
-                  : 0;
+                  : mission.field.kind === 'flag'
+                    ? f.carrying >= 0
+                      ? 1
+                      : 0
+                    : 0;
       } else if (frontlineBattle) {
         labels = ['Forward post', 'Supply carrier', 'Command position'];
         current = frontlineBattle.stage;

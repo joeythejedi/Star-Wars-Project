@@ -238,7 +238,7 @@ try {
   )) {
     await page.load(base + '/hub.html');
     const url = await page.evaluate(
-      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},${JSON.stringify(a.kind === 'factory' || a.pilotRescue ? 'master' : 'story')},'story');f.saveFleet(s);return url})()`
+      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},${JSON.stringify(['factory', 'supplies'].includes(a.kind) || a.pilotRescue ? 'master' : 'story')},'story');f.saveFleet(s);return url})()`
     );
     await page.load(base + '/' + url);
     await until(
@@ -251,7 +251,77 @@ try {
       `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
     );
     await page.screenshot('field-' + a.id);
-    if (a.kind === 'factory') {
+    if (a.kind === 'supplies') {
+      assert.equal(await page.evaluate('terminalReview.ambientOperationActive'), false);
+      for (let i = 0; i < 3; i++)
+        assert(await page.evaluate(`!!terminalReview.scene.getObjectByName('supply-depot-${i}')`));
+      const nodes = await page.evaluate(
+        `import('./src/ui/frontlines-layout.js').then(m=>m.layout.nodes)`
+      );
+      for (let i = 0; i < 3; i++) {
+        await move({ x: nodes[i][0] + 3, z: nodes[i][1] });
+        await ticks(110);
+        assert(await page.evaluate('terminalReview.fieldStory.snapshot().started'));
+        assert(await page.evaluate('terminalReview.enemies.some(e=>!e.dead)'));
+        if (i === 0) {
+          await move({ x: nodes[i][0] + 14, z: nodes[i][1] + 10 });
+          await ticks(250);
+          assert(
+            await page.evaluate(
+              'terminalReview.fieldWorld.escort.hp<terminalReview.fieldWorld.escort.maxHp'
+            ),
+            'actual enemy attacks damage the active supply store'
+          );
+          // Move genuine attackers aside during the repair/pause fixture.
+          await page.evaluate(
+            '(()=>{for(const e of terminalReview.enemies)if(!e.dead){e.root.position.set(45,0,40);e.cooldown=999;}return true})()'
+          );
+          await move({ x: nodes[i][0] + 3, z: nodes[i][1] });
+          const before = await page.evaluate(
+            '({hp:terminalReview.fieldWorld.escort.hp,energy:terminalReview.energy})'
+          );
+          await hold(20);
+          assert((await page.evaluate('terminalReview.fieldWorld.escort.hp')) > before.hp);
+          assert((await page.evaluate('terminalReview.energy')) < before.energy);
+          assert(
+            await page.evaluate(
+              "document.querySelector('#encounter-health').textContent.includes('DEFEND')"
+            )
+          );
+          await page.key('keyDown', 'Escape', 'Escape', 27);
+          await page.key('keyUp', 'Escape', 'Escape', 27);
+          const frozen = await page.evaluate('terminalReview.fieldStory.snapshot()');
+          await ticks(20);
+          assert.deepEqual(await page.evaluate('terminalReview.fieldStory.snapshot()'), frozen);
+          await page.key('keyDown', 'Escape', 'Escape', 27);
+          await page.key('keyUp', 'Escape', 'Escape', 27);
+          await page.evaluate(
+            "(()=>{const r=terminalReview,w=r.scene.getObjectByName('supply-depot-0');r.camera.position.set(w.position.x+9,7,w.position.z+10);r.camera.lookAt(w.position.x,1,w.position.z);r.renderer.render(r.scene,r.camera);return true})()"
+          );
+          await page.screenshot('supply-defence-repair');
+        }
+        await clear();
+        await ticks(1);
+        assert.equal(await page.evaluate('terminalReview.fieldStory.snapshot().wave'), i + 1);
+        if (i === 0) {
+          const saved = await page.evaluate('terminalReview.fieldStory.snapshot().supplyHp');
+          const resume = await page.evaluate(
+            "(()=>{const u=new URL(location.href);u.searchParams.set('resume','1');return u.href})()"
+          );
+          await page.load(resume);
+          await until(
+            () => page.evaluate("!!window.terminalReview&&terminalReview.state==='playing'"),
+            90000
+          );
+          await ticks(1);
+          assert.equal(await page.evaluate('terminalReview.fieldStory.snapshot().wave'), 1);
+          assert.deepEqual(
+            await page.evaluate('terminalReview.fieldStory.snapshot().supplyHp'),
+            saved
+          );
+        }
+      }
+    } else if (a.kind === 'factory') {
       assert(
         await page.evaluate("terminalReview.scene.getObjectByName('factory-line-0')?.visible"),
         'actual mission builds visible factory machinery'
@@ -504,7 +574,7 @@ try {
     );
     console.log(a.id + ' native objectives and fleet settlement passed');
   }
-  if (!['factory', 'pilot'].includes(process.env.STORY_FIELD_REVIEW_PART)) {
+  if (!['factory', 'pilot', 'supplies'].includes(process.env.STORY_FIELD_REVIEW_PART)) {
     if (
       !process.env.STORY_FIELD_REVIEW_PART ||
       process.env.STORY_FIELD_REVIEW_PART === 'frontline'

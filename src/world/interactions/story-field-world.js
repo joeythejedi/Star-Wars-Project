@@ -1,3 +1,4 @@
+import { buildSupplyDefense } from './supply-defense-world.js';
 import { buildPilotRescueSite, dressRescuePilot } from './pilot-rescue-world.js';
 import { buildFactoryLine } from './factory-line-world.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
@@ -20,6 +21,8 @@ export function createStoryFieldWorld(
     definition.kind === 'flag' && definition.flags === 1
       ? [layout.nodes[2], layout.nodes[0], layout.nodes[1]]
       : layout.nodes;
+  const supplySite =
+    definition.kind === 'supplies' ? buildSupplyDefense(root, sites, obstacles) : null;
   const factories = [];
   const props = sites.map(([x, z], i) => {
     const g = new THREE.Group();
@@ -81,7 +84,7 @@ export function createStoryFieldWorld(
     solid.userData.noCombatCollision = false;
     solid.userData.noMovementCollision = false;
   }
-  if (factories.length || rescueSite) routesChanged();
+  if (factories.length || rescueSite || supplySite) routesChanged();
   const gates =
     definition.kind === 'assault'
       ? [0, -25].map((z) => {
@@ -124,12 +127,15 @@ export function createStoryFieldWorld(
       if (o.isMesh && !o.userData.noCombatCollision) meshes.push(o);
     });
   return {
-    meshes,
-    escort,
+    get meshes() {
+      return supplySite ? supplySite.coverMeshes : meshes;
+    },
+    escort: escort || supplySite?.target,
     present(state, player, time) {
       const delta = lastTime === null ? 0 : Math.max(0, Math.min(0.1, time - lastTime));
       lastTime = time;
       rescueSite?.update(state, time);
+      supplySite?.update(state);
       factories.forEach((factory, i) => factory.update(delta, state.captured[i]));
       gates.forEach((g, i) => {
         const unlocked = !!state.captured[i];
@@ -167,6 +173,10 @@ export function createStoryFieldWorld(
       }
     },
     dispose() {
+      for (const collider of supplySite?.colliders || []) {
+        const index = obstacles.indexOf(collider);
+        if (index >= 0) obstacles.splice(index, 1);
+      }
       for (const collider of rescueSite?.colliders || []) {
         const index = obstacles.indexOf(collider);
         if (index >= 0) obstacles.splice(index, 1);

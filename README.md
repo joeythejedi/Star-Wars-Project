@@ -339,3 +339,5 @@ In Freeplay, choose Echo and **The assembly line falls silent**, or continue the
 ### Rex’s downed-pilot assignment
 
 Freeplay → Rex → **Blue Seven is still transmitting** adds a courier rescue on Ryloth. Recover the ejected recorder, stabilise the sheltered pilot, then protect Blue Seven through an interception patrol. The recorder, rescue and interception stages checkpoint; wounded health is preserved. The mission also appends to the Republic fleet route.
+
+Freeplay → Cody → **The relief stores must hold** adds an Anaxes supply defence. Protect ammunition, medical supplies and power cells against separate raids. Repair damaged stores with F using ability energy; each secured stage checkpoints, then extract.

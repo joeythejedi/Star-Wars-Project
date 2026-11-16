@@ -1,0 +1,7 @@
+# Ordered expansion · original item 15
+
+Cody's **The relief stores must hold** adds a Republic supply defence on Anaxes. Ammunition, medical supplies and power cells have distinct physical props and separate integrity. Approach the marked store to begin its raid; genuine enemy attacks can damage it. Hold F nearby to repair using ability energy. Each secured store becomes safe cover, the next is marked, and the cleared stage checkpoints its remaining integrity. Losing an active store fails the assignment. All three defences and extraction are required.
+
+The director owns finite stage rules; world props own colliders and rendering. A stable allied target uses the existing combat hit and defence-health pipeline. No second hero or enemy implementation is introduced. The chapter appends to the fleet route and is available through Cody's Freeplay list. Old missions and save keys are retained.
+
+Verification: all 553 automated tests pass, including five dedicated supply tests. Native Hard review confirms actual enemy damage, native F repairs and energy cost, shared persistent DEFEND health, pause, checkpoint reload with integrity preserved, three actual attacks and extraction/fleet settlement. The scene screenshot was inspected. Source/import, formatting and whitespace checks pass. Browser travel, protection, temporary enemy repositioning, defeats and clocks are controlled fixtures; this is not unaided balance or live Render verification. No GitHub Actions are used.

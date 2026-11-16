@@ -1,3 +1,9 @@
+import {
+  supplyNames,
+  validSupplyDefense,
+  positionSupplyTarget,
+  updateSupplyDefense,
+} from './supply-defense.js';
 import { updatePilotRecorder } from './pilot-rescue.js';
 import { updateFactoryShutdown, validFactoryShutdown } from './factory-shutdown.js';
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -28,7 +34,11 @@ export function validStoryField(value) {
       value.escort[1] >= 0 &&
       value.escort[1] <= 25 &&
       value.escort[2] >= -54 &&
-      value.escort[2] <= 43)
+      value.escort[2] <= 43 &&
+      (value.supplyHp === undefined ||
+        (Array.isArray(value.supplyHp) &&
+          value.supplyHp.length === 3 &&
+          value.supplyHp.every((hp) => Number.isFinite(hp) && hp >= 0 && hp <= 600))))
   );
 }
 // The coordinator owns combat, actors, saves and outcomes; this director owns finite objective rules.
@@ -44,7 +54,9 @@ export function validTempleAssault(s) {
 export function createStoryField(definition, layout, api) {
   if (
     !definition ||
-    !['waves', 'escort', 'flag', 'capture', 'assault', 'factory'].includes(definition.kind)
+    !['waves', 'escort', 'flag', 'capture', 'assault', 'factory', 'supplies'].includes(
+      definition.kind
+    )
   )
     return null;
   const kind = definition.kind,
@@ -65,6 +77,7 @@ export function createStoryField(definition, layout, api) {
     complete: false,
     escort: [sites[2].x, 0, sites[2].z],
     escortHp: 300,
+    ...(kind === 'supplies' ? { supplyHp: Array(3).fill(api.escort?.maxHp || 300) } : {}),
   };
   const alive = () => api.enemies().filter((e) => !e.dead);
   const contested = (p, radius = 7) => alive().some((e) => distance(p, e.root.position) < radius);
@@ -81,20 +94,23 @@ export function createStoryField(definition, layout, api) {
       complete: false,
       escort: [sites[2].x, 0, sites[2].z],
       escortHp: api.escort?.maxHp || 240,
+      ...(kind === 'supplies' ? { supplyHp: Array(3).fill(api.escort.maxHp) } : {}),
     };
     if (
       saved &&
       validStoryField(saved) &&
       (kind !== 'assault' || validTempleAssault(saved)) &&
-      (kind !== 'factory' || validFactoryShutdown(saved))
+      (kind !== 'factory' || validFactoryShutdown(saved)) &&
+      (kind !== 'supplies' || validSupplyDefense(saved, api.escort.maxHp))
     )
       state = structuredClone(saved);
-    if (api.escort) {
+    if (kind === 'supplies') positionSupplyTarget(state, sites, api.escort);
+    if (api.escort && kind === 'escort') {
       api.escort.root.position.set(...state.escort);
       api.escort.hp = state.escortHp;
       api.escort.down = false;
     }
-    if (!saved && !['waves', 'assault'].includes(kind))
+    if (!saved && !['waves', 'assault', 'supplies'].includes(kind))
       spawn(
         kind === 'factory' ? 3 : kind === 'escort' ? 4 : 6,
         kind === 'escort' ? sites[2] : sites[0]
@@ -116,6 +132,12 @@ export function createStoryField(definition, layout, api) {
         height: 4,
       };
     }
+    if (kind === 'supplies')
+      return {
+        position: sites[Math.min(2, state.wave)],
+        name: `${state.started ? 'DEFEND' : 'REACH'} ${supplyNames[Math.min(2, state.wave)].toUpperCase()}`,
+        height: 3.7,
+      };
     if (definition.pilotRescue && !state.captured[0])
       return { position: sites[0], name: 'RECOVER THE FLIGHT RECORDER', height: 3.5 };
     if (kind === 'escort')
@@ -162,6 +184,8 @@ export function createStoryField(definition, layout, api) {
             ? 'The Jedi Temple defence is broken. The inner sanctum is secured.'
             : 'The field assignment is complete.'
         );
+    } else if (kind === 'supplies') {
+      prompt = updateSupplyDefense(state, dt, player, working, sites, api);
     } else if (kind === 'factory') {
       prompt = updateFactoryShutdown(state, dt, player, working, sites, api.enemies(), api);
     } else if (kind === 'assault') {
@@ -312,25 +336,27 @@ export function createStoryField(definition, layout, api) {
       ? kind === 'assault'
         ? 'Temple secured · enter the inner sanctum'
         : 'Assignment complete · reach the gunship'
-      : definition.pilotRescue
-        ? !state.captured[0]
-          ? 'Recover the flight recorder'
-          : state.started
-            ? 'Escort Blue Seven'
-            : 'Stabilise Blue Seven'
-        : kind === 'factory'
-          ? `Fabricators offline · ${state.captured.filter(Boolean).length} / 3`
-          : kind === 'assault'
-            ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
-            : kind === 'waves'
-              ? `Hold the line · wave ${state.wave} / ${definition.waves}`
-              : kind === 'escort'
-                ? state.started
-                  ? 'Escort the caretaker'
-                  : 'Find the caretaker'
-                : kind === 'flag'
-                  ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
-                  : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
+      : kind === 'supplies'
+        ? `${supplyNames[Math.min(2, state.wave)]} · defence ${Math.min(3, state.wave + 1)} / 3`
+        : definition.pilotRescue
+          ? !state.captured[0]
+            ? 'Recover the flight recorder'
+            : state.started
+              ? 'Escort Blue Seven'
+              : 'Stabilise Blue Seven'
+          : kind === 'factory'
+            ? `Fabricators offline · ${state.captured.filter(Boolean).length} / 3`
+            : kind === 'assault'
+              ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
+              : kind === 'waves'
+                ? `Hold the line · wave ${state.wave} / ${definition.waves}`
+                : kind === 'escort'
+                  ? state.started
+                    ? 'Escort the caretaker'
+                    : 'Find the caretaker'
+                  : kind === 'flag'
+                    ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
+                    : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
     return {
       title,
       prompt,
@@ -343,19 +369,21 @@ export function createStoryField(definition, layout, api) {
             ? 'Return to your transport'
             : kind === 'waves' && !alive().length
               ? `Next attack in ${Math.ceil(state.clock)}s`
-              : definition.pilotRescue
-                ? !state.captured[0]
-                  ? 'Find the ejected recorder before helping the pilot'
-                  : state.captured[1] && alive().length
-                    ? 'Interception patrol · protect Blue Seven'
-                    : 'Stay nearby and bring the pilot to the gunship'
-                : kind === 'escort'
-                  ? 'Stay nearby and clear the route'
-                  : kind === 'factory'
-                    ? `Active production · next droid in ${Math.ceil(state.clock)}s · shut down the consoles in any order`
-                    : kind === 'capture'
-                      ? 'Capture the cleared courts in any order'
-                      : 'Follow the cargo marker; bring each item back to the departure transmitter',
+              : kind === 'supplies'
+                ? `${supplyNames[Math.min(2, state.wave)]} · defence ${Math.min(3, state.wave + 1)} / 3`
+                : definition.pilotRescue
+                  ? !state.captured[0]
+                    ? 'Find the ejected recorder before helping the pilot'
+                    : state.captured[1] && alive().length
+                      ? 'Interception patrol · protect Blue Seven'
+                      : 'Stay nearby and bring the pilot to the gunship'
+                  : kind === 'escort'
+                    ? 'Stay nearby and clear the route'
+                    : kind === 'factory'
+                      ? `Active production · next droid in ${Math.ceil(state.clock)}s · shut down the consoles in any order`
+                      : kind === 'capture'
+                        ? 'Capture the cleared courts in any order'
+                        : 'Follow the cargo marker; bring each item back to the departure transmitter',
     };
   }
   return {
@@ -370,6 +398,7 @@ export function createStoryField(definition, layout, api) {
       return state?.carrying >= 0;
     },
     get escort() {
+      if (kind === 'supplies' && !state.complete) return api.escort;
       return kind === 'escort' && !state?.complete && (!definition.pilotRescue || state.started)
         ? api.escort
         : null;

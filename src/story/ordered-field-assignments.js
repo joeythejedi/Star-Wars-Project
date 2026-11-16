@@ -35,4 +35,20 @@ export const orderedFieldAssignments = [
     victory:
       'Blue Seven and the recovered flight recorder reach the gunship. Rex passes the courier route to the relief crews.',
   },
+  {
+    id: 'field-cody-supply-defense',
+    hero: 'cody',
+    side: 'light',
+    world: 'anaxes',
+    title: 'The relief stores must hold',
+    kind: 'supplies',
+    chronicleAddition: true,
+    era: 'Clone Wars · original field assignment',
+    location: 'Anaxes · Relief depot',
+    briefing:
+      'Defend the ammunition depot, medical stores and power cells against separate attacks. Move to the marked store to begin each defence. Enemy fire can destroy the supplies. Hold F beside a damaged store to repair it using ability energy. Secured stores remain safe; cleared stages checkpoint.',
+    victory:
+      'The ammunition, medical stores and power cells survive the raids. Cody opens the depot for the relief column.',
+    foes: ['droid', 'droid', 'heavy'],
+  },
 ];

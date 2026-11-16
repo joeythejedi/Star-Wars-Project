@@ -23,7 +23,15 @@ export function encounterHealthEntries(enemies, escort, names = {}, defence = nu
           : '',
     }));
   if (escort && !escort.down && escort.hp > 0)
-    entries.push({ unit: escort, name: escort.name || 'Mission escort', role: 'ESCORT' });
+    entries.push({
+      unit: escort,
+      name: escort.name || 'Mission escort',
+      role: escort.fieldSupply ? 'DEFEND' : 'ESCORT',
+      hint:
+        escort.fieldSupply && escort.hp < escort.maxHp
+          ? 'Hold F nearby to repair · uses ability energy'
+          : '',
+    });
   if (defence)
     entries.push({
       unit: defence,

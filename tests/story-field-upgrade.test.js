@@ -76,10 +76,10 @@ function fixture(kind) {
 test('authored field assignments preserve the core chapters and use valid mission rules', async () => {
   const { chapters } = await import('../src/story/campaign.js');
   assert.equal(chapters.filter((c) => c.storyMain).length, 260);
-  assert.equal(storyFieldChapters.length, 26);
+  assert.equal(storyFieldChapters.length, 27);
   assert.deepEqual(
     new Set(storyFieldAssignments.map((a) => a.kind)),
-    new Set(['escort', 'waves', 'flag', 'capture', 'frontline', 'flight', 'factory'])
+    new Set(['escort', 'waves', 'flag', 'capture', 'frontline', 'flight', 'factory', 'supplies'])
   );
   assert(storyFieldChapters.every((c) => c.storyField && !c.optional));
   for (const side of ['light', 'dark']) {
