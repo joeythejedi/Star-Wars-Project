@@ -871,3 +871,7 @@ The pilot definition reuses the escort director with `pilotRescue` metadata. `pi
 ## Republic supply defence (6.61)
 
 `supply-defense.js` owns three finite defence stages, separate integrity, energy-funded repairs and checkpoint transitions. `supply-defense-world.js` owns distinct depot rigs and movement boxes. A stable `fieldSupply` allied target moves to the current depot; shared enemy targeting and `actorIntersection` apply actual damage. Inactive/secured depot bodies are static cover, while the active body is exclusively the damageable target. The shared encounter-health HUD labels it DEFEND. `story-field.js` validates optional supply integrity without adding save keys or changing old chapter rules.
+
+## Linked shield assault (6.62)
+
+`shield-assault.js` specializes capture fields when `shieldAssault` is set: two contested F relay holds unlock a third generator hold, with checkpoints and a finite counterattack. Captured flags carry the dependencies; semantic validation rejects a completed generator with live shield links. `shield-assault-world.js` owns relay towers, visible links, the shield and opening housing. Its solids and movement boxes are removed by the field world's existing lifecycle. Rendering never completes objectives or deals damage. Other capture missions retain their rules.

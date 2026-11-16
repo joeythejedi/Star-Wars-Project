@@ -51,4 +51,21 @@ export const orderedFieldAssignments = [
       'The ammunition, medical stores and power cells survive the raids. Cody opens the depot for the relief column.',
     foes: ['droid', 'droid', 'heavy'],
   },
+  {
+    id: 'field-wolffe-shield-assault',
+    hero: 'wolffe',
+    side: 'light',
+    world: 'umbara',
+    title: 'Two relays, one opening',
+    kind: 'capture',
+    shieldAssault: true,
+    chronicleAddition: true,
+    era: 'Clone Wars · original field assignment',
+    location: 'Umbara · Shield installation',
+    foes: ['droid', 'commando', 'heavy'],
+    briefing:
+      'A shield protects the generator. Clear the guards and hold F at both linked relay installations, in either order. The shield then drops and the generator guards counterattack. Clear them, hold F at the exposed generator to overload it, then extract. Each isolated relay checkpoints.',
+    victory:
+      'Both shield links are isolated and the generator is disabled. Wolffe opens the route for the Republic column.',
+  },
 ];

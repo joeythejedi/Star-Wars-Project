@@ -231,14 +231,16 @@ try {
     (a) =>
       !['heroes', 'frontline'].includes(process.env.STORY_FIELD_REVIEW_PART) &&
       (!process.env.STORY_FIELD_REVIEW_PART ||
-        (process.env.STORY_FIELD_REVIEW_PART === 'pilot'
-          ? a.pilotRescue
-          : process.env.STORY_FIELD_REVIEW_PART === a.kind)) &&
+        (process.env.STORY_FIELD_REVIEW_PART === 'shield'
+          ? a.shieldAssault
+          : process.env.STORY_FIELD_REVIEW_PART === 'pilot'
+            ? a.pilotRescue
+            : process.env.STORY_FIELD_REVIEW_PART === a.kind)) &&
       !['flight', 'frontline'].includes(a.kind)
   )) {
     await page.load(base + '/hub.html');
     const url = await page.evaluate(
-      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},${JSON.stringify(['factory', 'supplies'].includes(a.kind) || a.pilotRescue ? 'master' : 'story')},'story');f.saveFleet(s);return url})()`
+      `(async()=>{const f=await import('./src/story/fleet-state.js');let s=f.loadFleet();if(s.pending){f.settleFleetMission(false,new URLSearchParams({fleet:s.pending.id,practiceChapter:s.pending.chapter}));s=f.loadFleet();}f.switchFleetSide(s,${JSON.stringify(a.side)});s.story.step=f.storyFor(s).findIndex(e=>e.chapter===${JSON.stringify(a.id)});const url=f.launchFleetMission(s,${JSON.stringify(a.id)},${JSON.stringify(['factory', 'supplies'].includes(a.kind) || a.pilotRescue || a.shieldAssault ? 'master' : 'story')},'story');f.saveFleet(s);return url})()`
     );
     await page.load(base + '/' + url);
     await until(
@@ -251,7 +253,61 @@ try {
       `window.reviewRender=true;terminalReview.tick();window.reviewRender=false;true`
     );
     await page.screenshot('field-' + a.id);
-    if (a.kind === 'supplies') {
+    if (a.shieldAssault) {
+      assert.equal(await page.evaluate('terminalReview.ambientOperationActive'), false);
+      const nodes = await page.evaluate(
+        `import('./src/ui/frontlines-layout.js').then(m=>m.layout.nodes)`
+      );
+      assert(
+        await page.evaluate("terminalReview.scene.getObjectByName('generator-shield').visible")
+      );
+      await clear();
+      await move({ x: nodes[2][0] + 3, z: nodes[2][1] });
+      await hold(160);
+      assert(!(await page.evaluate('terminalReview.fieldStory.complete')));
+      assert.equal(await page.evaluate('terminalReview.fieldStory.snapshot().progress'), 0);
+      for (const i of [1, 0]) {
+        await clear();
+        await move({ x: nodes[i][0] + 2, z: nodes[i][1] });
+        await page.key('keyDown', 'KeyF', 'f', 70);
+        await ticks(30);
+        assert(await page.evaluate("!document.querySelector('#interaction-timer').hidden"));
+        await page.key('keyUp', 'KeyF', 'f', 70);
+        await ticks(1);
+        assert.equal(await page.evaluate('terminalReview.fieldStory.snapshot().progress'), 0);
+        await hold(160);
+        assert(await page.evaluate(`terminalReview.fieldStory.snapshot().captured[${i}]`));
+        assert(await page.evaluate(`terminalReview.checkpoint.fieldStory.captured[${i}]`));
+      }
+      assert(
+        !(await page.evaluate("terminalReview.scene.getObjectByName('generator-shield').visible"))
+      );
+      assert(await page.evaluate('terminalReview.enemies.some(e=>!e.dead)'));
+      const resume = await page.evaluate(
+        "(()=>{const u=new URL(location.href);u.searchParams.set('resume','1');return u.href})()"
+      );
+      await page.load(resume);
+      await until(
+        () => page.evaluate("!!window.terminalReview&&terminalReview.state==='playing'"),
+        90000
+      );
+      await ticks(1);
+      assert.deepEqual(await page.evaluate('terminalReview.fieldStory.snapshot().captured'), [
+        true,
+        true,
+        false,
+      ]);
+      assert(
+        !(await page.evaluate("terminalReview.scene.getObjectByName('generator-shield').visible"))
+      );
+      await page.evaluate(
+        "(()=>{const r=terminalReview,w=r.scene.getObjectByName('shield-generator');r.camera.position.set(w.position.x+11,8,w.position.z+10);r.camera.lookAt(w.position.x,2,w.position.z);r.renderer.render(r.scene,r.camera);return true})()"
+      );
+      await page.screenshot('shield-generator-exposed');
+      await clear();
+      await move({ x: nodes[2][0] + 3, z: nodes[2][1] });
+      await hold(110);
+    } else if (a.kind === 'supplies') {
       assert.equal(await page.evaluate('terminalReview.ambientOperationActive'), false);
       for (let i = 0; i < 3; i++)
         assert(await page.evaluate(`!!terminalReview.scene.getObjectByName('supply-depot-${i}')`));
@@ -574,7 +630,7 @@ try {
     );
     console.log(a.id + ' native objectives and fleet settlement passed');
   }
-  if (!['factory', 'pilot', 'supplies'].includes(process.env.STORY_FIELD_REVIEW_PART)) {
+  if (!['factory', 'pilot', 'supplies', 'shield'].includes(process.env.STORY_FIELD_REVIEW_PART)) {
     if (
       !process.env.STORY_FIELD_REVIEW_PART ||
       process.env.STORY_FIELD_REVIEW_PART === 'frontline'

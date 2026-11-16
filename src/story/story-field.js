@@ -1,3 +1,4 @@
+import { validShieldAssault, updateShieldAssault } from './shield-assault.js';
 import {
   supplyNames,
   validSupplyDefense,
@@ -101,7 +102,8 @@ export function createStoryField(definition, layout, api) {
       validStoryField(saved) &&
       (kind !== 'assault' || validTempleAssault(saved)) &&
       (kind !== 'factory' || validFactoryShutdown(saved)) &&
-      (kind !== 'supplies' || validSupplyDefense(saved, api.escort.maxHp))
+      (kind !== 'supplies' || validSupplyDefense(saved, api.escort.maxHp)) &&
+      (!definition.shieldAssault || validShieldAssault(saved))
     )
       state = structuredClone(saved);
     if (kind === 'supplies') positionSupplyTarget(state, sites, api.escort);
@@ -138,6 +140,17 @@ export function createStoryField(definition, layout, api) {
         name: `${state.started ? 'DEFEND' : 'REACH'} ${supplyNames[Math.min(2, state.wave)].toUpperCase()}`,
         height: 3.7,
       };
+    if (definition.shieldAssault) {
+      const index = !state.captured[0] ? 0 : !state.captured[1] ? 1 : 2;
+      return {
+        position: sites[index],
+        name:
+          index === 2
+            ? 'OVERLOAD THE EXPOSED GENERATOR · HOLD F'
+            : 'ISOLATE A SHIELD RELAY · HOLD F',
+        height: 5,
+      };
+    }
     if (definition.pilotRescue && !state.captured[0])
       return { position: sites[0], name: 'RECOVER THE FLIGHT RECORDER', height: 3.5 };
     if (kind === 'escort')
@@ -314,6 +327,8 @@ export function createStoryField(definition, layout, api) {
           state.complete = state.captured.slice(0, definition.flags || 1).every(Boolean);
         }
       } else state.progress = 0;
+    } else if (definition.shieldAssault) {
+      prompt = updateShieldAssault(state, dt, player, working, sites, api.enemies(), api);
     } else if (kind === 'capture') {
       const index = sites.findIndex((p, i) => !state.captured[i] && distance(player, p) < 5);
       if (index >= 0 && !contested(sites[index])) {
@@ -336,27 +351,31 @@ export function createStoryField(definition, layout, api) {
       ? kind === 'assault'
         ? 'Temple secured · enter the inner sanctum'
         : 'Assignment complete · reach the gunship'
-      : kind === 'supplies'
-        ? `${supplyNames[Math.min(2, state.wave)]} · defence ${Math.min(3, state.wave + 1)} / 3`
-        : definition.pilotRescue
-          ? !state.captured[0]
-            ? 'Recover the flight recorder'
-            : state.started
-              ? 'Escort Blue Seven'
-              : 'Stabilise Blue Seven'
-          : kind === 'factory'
-            ? `Fabricators offline · ${state.captured.filter(Boolean).length} / 3`
-            : kind === 'assault'
-              ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
-              : kind === 'waves'
-                ? `Hold the line · wave ${state.wave} / ${definition.waves}`
-                : kind === 'escort'
-                  ? state.started
-                    ? 'Escort the caretaker'
-                    : 'Find the caretaker'
-                  : kind === 'flag'
-                    ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
-                    : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
+      : definition.shieldAssault
+        ? state.captured[0] && state.captured[1]
+          ? 'Shield down · overload the generator'
+          : `Shield links isolated · ${state.captured.slice(0, 2).filter(Boolean).length} / 2`
+        : kind === 'supplies'
+          ? `${supplyNames[Math.min(2, state.wave)]} · defence ${Math.min(3, state.wave + 1)} / 3`
+          : definition.pilotRescue
+            ? !state.captured[0]
+              ? 'Recover the flight recorder'
+              : state.started
+                ? 'Escort Blue Seven'
+                : 'Stabilise Blue Seven'
+            : kind === 'factory'
+              ? `Fabricators offline · ${state.captured.filter(Boolean).length} / 3`
+              : kind === 'assault'
+                ? `Temple assault · hall ${Math.min(3, state.captured.filter(Boolean).length + 1)} / 3 · ${alive().length} defenders`
+                : kind === 'waves'
+                  ? `Hold the line · wave ${state.wave} / ${definition.waves}`
+                  : kind === 'escort'
+                    ? state.started
+                      ? 'Escort the caretaker'
+                      : 'Find the caretaker'
+                    : kind === 'flag'
+                      ? `Cargo secured · ${state.captured.filter(Boolean).length} / ${definition.flags || 1}`
+                      : `Signal courts · ${state.captured.filter(Boolean).length} / 3`;
     return {
       title,
       prompt,
@@ -381,9 +400,13 @@ export function createStoryField(definition, layout, api) {
                     ? 'Stay nearby and clear the route'
                     : kind === 'factory'
                       ? `Active production · next droid in ${Math.ceil(state.clock)}s · shut down the consoles in any order`
-                      : kind === 'capture'
-                        ? 'Capture the cleared courts in any order'
-                        : 'Follow the cargo marker; bring each item back to the departure transmitter',
+                      : definition.shieldAssault
+                        ? state.captured[0] && state.captured[1]
+                          ? 'Clear the generator guards, then hold F beside the core'
+                          : 'Isolate both installations in any order; the generator is shielded'
+                        : kind === 'capture'
+                          ? 'Capture the cleared courts in any order'
+                          : 'Follow the cargo marker; bring each item back to the departure transmitter',
     };
   }
   return {

@@ -9,8 +9,8 @@ Owner order: original item 20 first, then the ranked list with 20 removed. Origi
 | 3 | 11 | Droid-factory shutdown | Complete · 545 tests, Hard native production/F/pause/checkpoint/extraction and shared-map review pass |
 | 4 | 10 | Downed-pilot recovery | Complete · 548 tests, Hard native rescue/recorder/pause/reload/interception/extraction and guidance review |
 | 5 | 15 | Republic supply defence | Complete · 553 tests, Hard native damage/repair/pause/reload/three defences/extraction |
-| 6 | 12 | Shield-generator assault | In progress |
-| 7 | 81 | Nuna flocks | Pending |
+| 6 | 12 | Shield-generator assault | Complete · 556 tests, Hard native shield gating/F/reload/counterattack/extraction |
+| 7 | 81 | Nuna flocks | In progress |
 | 8 | 49 | Mandalorian grapple hunter | Pending |
 | 9 | 51 | Imperial scout spotter | Pending |
 | 10 | 4 | Separatist convoy raid | Pending |

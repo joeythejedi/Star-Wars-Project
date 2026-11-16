@@ -1,3 +1,4 @@
+import { buildShieldAssault } from './shield-assault-world.js';
 import { buildSupplyDefense } from './supply-defense-world.js';
 import { buildPilotRescueSite, dressRescuePilot } from './pilot-rescue-world.js';
 import { buildFactoryLine } from './factory-line-world.js';
@@ -23,6 +24,7 @@ export function createStoryFieldWorld(
       : layout.nodes;
   const supplySite =
     definition.kind === 'supplies' ? buildSupplyDefense(root, sites, obstacles) : null;
+  const shieldSite = definition.shieldAssault ? buildShieldAssault(root, sites, obstacles) : null;
   const factories = [];
   const props = sites.map(([x, z], i) => {
     const g = new THREE.Group();
@@ -32,7 +34,7 @@ export function createStoryFieldWorld(
       const factory = buildFactoryLine(g, i);
       factories.push(factory);
       obstacles.push(...factory.colliders);
-    } else if (definition.kind === 'capture') {
+    } else if (definition.kind === 'capture' && !definition.shieldAssault) {
       mesh(new THREE.CylinderGeometry(0.055, 0.07, 5, 8), steel, g, 0, 2.5, 0);
       const flag = box(g, blue.clone(), [2, 1, 0.05], [1, 1, 0]);
       g.userData.flag = flag;
@@ -84,7 +86,11 @@ export function createStoryFieldWorld(
     solid.userData.noCombatCollision = false;
     solid.userData.noMovementCollision = false;
   }
-  if (factories.length || rescueSite || supplySite) routesChanged();
+  for (const solid of shieldSite?.solids || []) {
+    solid.userData.noCombatCollision = false;
+    solid.userData.noMovementCollision = false;
+  }
+  if (factories.length || rescueSite || supplySite || shieldSite) routesChanged();
   const gates =
     definition.kind === 'assault'
       ? [0, -25].map((z) => {
@@ -122,7 +128,12 @@ export function createStoryFieldWorld(
   let lastTime = null;
   const lastEscortPosition = escort?.root.position.clone();
   const meshes = [];
-  if (definition.kind === 'assault' || definition.kind === 'factory' || definition.pilotRescue)
+  if (
+    definition.kind === 'assault' ||
+    definition.kind === 'factory' ||
+    definition.pilotRescue ||
+    definition.shieldAssault
+  )
     root.traverse((o) => {
       if (o.isMesh && !o.userData.noCombatCollision) meshes.push(o);
     });
@@ -136,6 +147,7 @@ export function createStoryFieldWorld(
       lastTime = time;
       rescueSite?.update(state, time);
       supplySite?.update(state);
+      shieldSite?.update(state, delta, time);
       factories.forEach((factory, i) => factory.update(delta, state.captured[i]));
       gates.forEach((g, i) => {
         const unlocked = !!state.captured[i];
@@ -173,6 +185,10 @@ export function createStoryFieldWorld(
       }
     },
     dispose() {
+      for (const collider of shieldSite?.colliders || []) {
+        const index = obstacles.indexOf(collider);
+        if (index >= 0) obstacles.splice(index, 1);
+      }
       for (const collider of supplySite?.colliders || []) {
         const index = obstacles.indexOf(collider);
         if (index >= 0) obstacles.splice(index, 1);

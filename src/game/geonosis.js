@@ -3790,6 +3790,11 @@ function boot({
       energy -= amount;
       return true;
     },
+    generatorDisabled: (center) => {
+      const position = new THREE.Vector3(center.x, 2.2, center.z);
+      pulse(position, '#9bddff', 4);
+      combatSound.play('explosion', position);
+    },
     production: (center) => {
       const position = new THREE.Vector3(center.x, 1.3, center.z + 1.2);
       pulse(position, '#ffba64', 1.2);
@@ -6880,8 +6885,9 @@ function boot({
       }
       if (fieldStory) {
         const f = fieldStory.snapshot();
-        labels =
-          mission.field.kind === 'assault'
+        labels = mission.field.shieldAssault
+          ? ['Isolate both relays', 'Overload generator', 'Extraction']
+          : mission.field.kind === 'assault'
             ? ['Entrance hall', 'Archive hall', 'Inner sanctum', 'Secure the temple']
             : mission.field.kind === 'escort'
               ? mission.field.pilotRescue
@@ -6903,25 +6909,29 @@ function boot({
                       : ['Capture signal courts', 'Extraction'];
         current = f.complete
           ? labels.length - 1
-          : mission.field.kind === 'supplies'
-            ? Math.min(2, f.wave)
-            : mission.field.kind === 'assault'
-              ? Math.min(2, f.captured.filter(Boolean).length)
-              : mission.field.pilotRescue
-                ? !f.captured[0]
-                  ? 0
-                  : f.started
-                    ? 2
-                    : 1
-                : mission.field.kind === 'escort'
-                  ? f.started
-                    ? 1
-                    : 0
-                  : mission.field.kind === 'flag'
-                    ? f.carrying >= 0
+          : mission.field.shieldAssault
+            ? f.captured[0] && f.captured[1]
+              ? 1
+              : 0
+            : mission.field.kind === 'supplies'
+              ? Math.min(2, f.wave)
+              : mission.field.kind === 'assault'
+                ? Math.min(2, f.captured.filter(Boolean).length)
+                : mission.field.pilotRescue
+                  ? !f.captured[0]
+                    ? 0
+                    : f.started
+                      ? 2
+                      : 1
+                  : mission.field.kind === 'escort'
+                    ? f.started
                       ? 1
                       : 0
-                    : 0;
+                    : mission.field.kind === 'flag'
+                      ? f.carrying >= 0
+                        ? 1
+                        : 0
+                      : 0;
       } else if (frontlineBattle) {
         labels = ['Forward post', 'Supply carrier', 'Command position'];
         current = frontlineBattle.stage;

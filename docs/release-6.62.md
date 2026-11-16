@@ -1,0 +1,7 @@
+# Ordered expansion · original item 12
+
+Wolffe's **Two relays, one opening** adds a shield-installation assault on Umbara. Clear guards and hold F at two relay towers in either order. Visible energy links break individually; after both are isolated, the generator shield drops and its housing opens. A real counterattack guards the exposed generator. Clear the guards and hold F to overload it, then extract. Release, leaving the site or nearby guards cancel the interaction. Each completed installation checkpoints.
+
+The new chapter specializes the existing capture field rule through `shield-assault.js`; `shield-assault-world.js` owns linked towers, cables, shield, moving housings and colliders. Existing capture courts keep their original rules. No new save bank or hero implementation is introduced. The chapter appends after existing fleet entries and is available through Wolffe's Freeplay list.
+
+Verification: all 556 automated tests pass. Twenty-seven focused field/director checks pass, including both relay orders, guard/release cancellation, dependencies, checkpoints, real geometry and cleanup. Native Hard review passes on the final source: locked generator, F timer and cancellation, relay checkpoints, actual reload with shield down, counterattack enemies, overload and extraction/fleet settlement. Scene screenshots were inspected. Source/import, formatting and whitespace checks pass. Travel, protection, defeats and clocks are controlled browser fixtures, not unaided balance or live Render verification. No GitHub Actions are used.
