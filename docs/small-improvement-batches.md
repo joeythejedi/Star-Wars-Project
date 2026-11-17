@@ -45,7 +45,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 26 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.90 |
 | 27 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.91 |
 | 28 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.92 |
-| 29 | Pending discovery | — |
+| 29 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.93 |
 | 30 | Pending discovery | — |
 
 ## Batch 2 · Hero guide navigation
@@ -400,3 +400,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Drexl sky matriarch · complete current phase instructions and Arena distinction.
 9. Colo claw fish · complete current phase instructions and Arena distinction.
 10. Fambaa shield carrier · complete current phase instructions and Arena distinction.
+
+## Batch 29 · Practical field references
+
+1. Krykna nest sovereign · complete current phase instructions and Arena distinction.
+2. Mudhorn basin bull · complete current phase instructions and Arena distinction.
+3. Gorax woodland giant · complete current phase instructions and Arena distinction.
+4. K’lor’slug brood mother · complete current phase instructions and Arena distinction.
+5. Mynock brood queen · complete current phase instructions and Arena distinction.
+6. Karina the Great · complete current phase instructions and Arena distinction.
+7. AT-ST siege walker · complete current phase instructions and Arena distinction.
+8. Fighting beside a giant · mode guidance.
+9. Reading interaction windows · mode guidance.
+10. Keeping both partners ready · mode guidance.
