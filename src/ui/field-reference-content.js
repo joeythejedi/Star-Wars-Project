@@ -1,0 +1,73 @@
+// Original field tactics and references. Canonical definitions remain the source of rules.
+export const referenceEntries = [
+  {
+    id: 'hero-mace',
+    category: 'heroes',
+    subject: 'mace',
+    tip: 'Use Shatterpoint on the defended enemy that is holding up the fight. Follow the opening with deliberate saber strikes rather than spending it chasing another target.',
+    batch: 10,
+  },
+  {
+    id: 'hero-aayla',
+    category: 'heroes',
+    subject: 'aayla',
+    tip: 'Use Ataru feint to cross a dangerous lane or escape a committed attack. The movement window is useful even when you choose not to keep attacking.',
+    batch: 10,
+  },
+  {
+    id: 'hero-kit',
+    category: 'heroes',
+    subject: 'kit',
+    tip: 'Face the group before using Force push. Make room against ordinary troops, then choose a safer position; do not expect a giant creature to be thrown like a soldier.',
+    batch: 10,
+  },
+  {
+    id: 'hero-kiadi',
+    category: 'heroes',
+    subject: 'kiadi',
+    tip: 'Two-front focus helps steady a pressured defence. Use the breathing space to recover your options instead of treating extra energy as a reason to ignore incoming warnings.',
+    batch: 10,
+  },
+  {
+    id: 'hero-luminara',
+    category: 'heroes',
+    subject: 'luminara',
+    tip: 'Measured ward protects its circle rather than following every step you take. Place it where you can hold useful ground, and remember where its edge is.',
+    batch: 10,
+  },
+  {
+    id: 'hero-shaakti',
+    category: 'heroes',
+    subject: 'shaakti',
+    tip: "Find cover before Centred renewal and give the recovery a quiet moment. Remaining still in an enemy's firing lane is a poor trade for the health you hope to regain.",
+    batch: 10,
+  },
+  {
+    id: 'hero-cody',
+    category: 'heroes',
+    subject: 'cody',
+    tip: "Line up the enemies ahead before calling the fire mission. Watch the rockets' approach and use the resulting opening to move, reload or protect the next objective.",
+    batch: 10,
+  },
+  {
+    id: 'hero-aurra',
+    category: 'heroes',
+    subject: 'aurra',
+    tip: 'Save Deadeye shot for an exposed priority target. A careful sightline is worth more than firing the ability into cover just because its cooldown has finished.',
+    batch: 10,
+  },
+  {
+    id: 'hero-vizsla',
+    category: 'heroes',
+    subject: 'vizsla',
+    tip: 'Switch weapons to match the distance. Darksaber mode gives you saber guard; blaster mode changes that defence. Your jetpack-assisted second jump remains a separate movement tool.',
+    batch: 10,
+  },
+  {
+    id: 'hero-trench',
+    category: 'heroes',
+    subject: 'trench',
+    tip: 'Use the ion command web where enemies are already committing to a route. A disruption field is most useful when opponents have to spend time moving through it.',
+    batch: 10,
+  },
+];

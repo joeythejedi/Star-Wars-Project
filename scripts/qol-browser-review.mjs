@@ -241,7 +241,7 @@ try {
     );
     await page.click('#review-action');
   }
-  if (!['guide', 'journal'].includes(process.env.QOL_REVIEW_PART)) {
+  if (!['guide', 'journal', 'reference'].includes(process.env.QOL_REVIEW_PART)) {
     await hub('bossBattle');
     const fleet = await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")');
     assert(await page.evaluate('!!document.querySelector(".qol-summary")'));
@@ -771,6 +771,104 @@ try {
     );
     console.log(
       'Journal native search/group/count/sort/folding/keyboard/current-location/layout and paused Story isolation passed. Collection is a controlled fixture.'
+    );
+  }
+  if (!process.env.QOL_REVIEW_PART || process.env.QOL_REVIEW_PART === 'reference') {
+    await page.load(base + '/field-reference.html');
+    const entries = await page.evaluate(
+      "import('/src/ui/field-reference-content.js').then(m=>m.referenceEntries)"
+    );
+    const batch = Number(
+      process.env.REFERENCE_REVIEW_BATCH || Math.max(...entries.map((e) => e.batch))
+    );
+    const additions = entries.filter((e) => e.batch === batch);
+    assert.equal(additions.length, 10);
+    const storage = await page.evaluate('JSON.stringify(localStorage)');
+    for (const e of additions) {
+      assert.equal(
+        await page.evaluate(`document.querySelectorAll('[data-reference="${e.id}"]').length`),
+        1
+      );
+      const details = await page.evaluate(
+        `import('/src/ui/field-reference-rules.js').then(m=>m.referenceDetails(${JSON.stringify(e)}))`
+      );
+      await page.set('#reference-category', e.category);
+      await page.click('#reference-search');
+      await page.evaluate(
+        `document.getElementById('reference-search').value=${JSON.stringify(details.name)};document.getElementById('reference-search').dispatchEvent(new Event('input',{bubbles:true}));true`
+      );
+      assert(
+        await page.evaluate(
+          `document.querySelector('[data-reference="${e.id}"]').textContent.includes(${JSON.stringify(details.name)})`
+        )
+      );
+      if (e.category === 'maps')
+        assert(
+          await page.evaluate(
+            `document.querySelector('[data-reference="${e.id}"] svg path').getAttribute('d').length>100`
+          )
+        );
+      if (e.category === 'kaiju')
+        assert(
+          await page.evaluate(
+            `document.querySelector('[data-reference="${e.id}"]').textContent.includes('Stage 3')`
+          )
+        );
+      await page.click('#reference-reset');
+    }
+    await page.click('#reference-search');
+    await page.send('Input.insertText', { text: 'Mace Shatterpoint' });
+    assert.equal(await page.evaluate("document.querySelectorAll('.reference-card').length"), 1);
+    await page.key('keyDown', 'Enter', 'Enter', 13);
+    await page.key('keyUp', 'Enter', 'Enter', 13);
+    assert(await page.evaluate("document.activeElement.tagName==='H2'"));
+    await page.click('#reference-search');
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    assert.equal(
+      await page.evaluate("document.querySelectorAll('.reference-card').length"),
+      entries.length
+    );
+    await page.evaluate(
+      "document.getElementById('reference-search').value='no such reference qqq';document.getElementById('reference-search').dispatchEvent(new Event('input'));true"
+    );
+    assert(await page.evaluate("!document.getElementById('reference-empty').hidden"));
+    await page.click('#reference-reset');
+    const first = additions[0];
+    await page.load(base + '/field-reference.html?category=' + first.category + '#ref-' + first.id);
+    assert.equal(
+      await page.evaluate("document.getElementById('reference-category').value"),
+      first.category
+    );
+    for (const width of [1366, 1440, 760]) {
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height: width === 1440 ? 900 : 768,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      assert(await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+      await page.evaluate(
+        `document.getElementById('ref-${first.id}').scrollIntoView({block:'start'});true`
+      );
+      await page.screenshot('reference-batch-' + batch + '-' + width);
+    }
+    await page.load(base + '/field-reference.html');
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      width: 2100,
+      height: 1750,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await page.evaluate(
+      `(()=>{for(const card of document.querySelectorAll('.reference-card'))if(Number(card.dataset.batch)!==${batch})card.hidden=true;const s=document.createElement('style');s.textContent='main{max-width:none;padding:16px}main>h1,main>p,main>form,main>a{display:none}#reference-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.reference-card{padding:16px;font-size:14px}.reference-card h2{font-size:19px}.reference-card[hidden]{display:none}.reference-card svg{max-height:280px}';document.head.append(s);return true})()`
+    );
+    await page.screenshot('reference-batch-' + batch + '-atlas');
+    assert.equal(await page.evaluate('JSON.stringify(localStorage)'), storage);
+    console.log(
+      'Reference batch ' +
+        batch +
+        ': all ten additions, search/category/reset, keyboard, bookmark reload, empty state, native DOM/SVG and three widths passed. Gameplay records unchanged.'
     );
   }
   assert.deepEqual(page.errors, []);

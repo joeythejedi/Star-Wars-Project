@@ -1,2 +1,2 @@
 // Online peers must run the same release.
-export const gameVersion = '6.73.0';
+export const gameVersion = '6.74.0';

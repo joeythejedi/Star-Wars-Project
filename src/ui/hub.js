@@ -773,6 +773,9 @@ function help() {
     button('Hero field guide', () => {
       location.href = 'hero-guide.html';
     }),
+    button('Field reference', () => {
+      location.href = 'field-reference.html';
+    }),
     button('Find a station', stationDirectory),
     button('Arena setup', arena),
     button('Mission advisers', crewDirectory),

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Field reference · Outer Rim</title>
+    <link rel="stylesheet" href="styles/arena-menu.css" />
+    <link rel="stylesheet" href="styles/field-reference.css" />
+  </head>
+  <body>
+    <main>
+      <a href="hub.html">← Return to ship</a>
+      <p class="eyebrow">TACTICS / COUNTERS / LOCATION PLANS</p>
+      <h1>Field reference</h1>
+      <p>
+        Look up an existing character, opponent or location. This guide never changes your loadout,
+        difficulty or Story progress.
+      </p>
+      <a href="hero-guide.html">Hero controls and practice →</a>
+      <form role="search" id="reference-form">
+        <label
+          >Search<input
+            type="search"
+            maxlength="120"
+            id="reference-search"
+            placeholder="Name or tactic…" /></label
+        ><label
+          >Category<select id="reference-category">
+            <option value="">All entries</option>
+          </select></label
+        ><button type="button" id="reference-reset">Reset filters</button>
+      </form>
+      <p id="reference-count" role="status"></p>
+      <p id="reference-empty" hidden>
+        No matching reference entries. Reset the filters to see everything available.
+      </p>
+      <section id="reference-cards" aria-label="Field reference entries"></section>
+    </main>
+    <script type="module" src="src/ui/field-reference.js"></script>
+  </body>
+</html>

@@ -10,6 +10,10 @@ import {
   guideMatches,
   toggleGuideFavourite,
 } from './hero-guide-filters.js';
+import { referenceEntries } from '../field-reference-content.js';
+const tactics = new Map(
+  referenceEntries.filter((e) => e.category === 'heroes').map((e) => [e.subject, e.tip])
+);
 const root = document.getElementById('heroes'),
   form = document.getElementById('guide-search');
 const search = document.getElementById('search'),
@@ -87,7 +91,14 @@ function render(updateURL = true, focusHero = null) {
     practice.className = 'guide-practice';
     practice.href = `practice.html?hero=${encodeURIComponent(id)}`;
     practice.textContent = 'Safe practice →';
-    card.append(header, role, controls, practice, play);
+    card.append(header, role, controls);
+    if (tactics.has(id)) {
+      const tip = document.createElement('p');
+      tip.className = 'hero-tactic';
+      tip.textContent = tactics.get(id);
+      card.append(tip);
+    }
+    card.append(practice, play);
     root.append(card);
   }
   document.getElementById('count').textContent = `${count} / ${Object.keys(heroes).length} heroes`;

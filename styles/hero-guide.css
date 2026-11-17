@@ -128,3 +128,9 @@ button:focus-visible {
     gap: 12px;
   }
 }
+
+.hero-tactic {
+  border-left: 3px solid #e9bc79;
+  padding-left: 12px;
+  line-height: 1.6;
+}

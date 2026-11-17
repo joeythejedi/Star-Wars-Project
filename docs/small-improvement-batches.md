@@ -26,7 +26,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 7 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.71 |
 | 8 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.72 |
 | 9 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.73 |
-| 10 | Pending discovery | — |
+| 10 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.74 |
 | 11 | Pending discovery | — |
 | 12 | Pending discovery | — |
 | 13 | Pending discovery | — |
@@ -151,3 +151,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. A weaving kept open · ryloth.
 9. The ferry garden's seeds · naboo.
 10. The worker's air compass · geonosis.
+
+## Batch 10 · Practical field references
+
+1. Mace Windu · original personal tactic; also shown in Hero guide.
+2. Aayla Secura · original personal tactic; also shown in Hero guide.
+3. Kit Fisto · original personal tactic; also shown in Hero guide.
+4. Ki-Adi-Mundi · original personal tactic; also shown in Hero guide.
+5. Luminara Unduli · original personal tactic; also shown in Hero guide.
+6. Shaak Ti · original personal tactic; also shown in Hero guide.
+7. Commander Cody · original personal tactic; also shown in Hero guide.
+8. Aurra Sing · original personal tactic; also shown in Hero guide.
+9. Pre Vizsla · original personal tactic; also shown in Hero guide.
+10. Admiral Trench · original personal tactic; also shown in Hero guide.
