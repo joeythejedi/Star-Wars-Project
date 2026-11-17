@@ -6,7 +6,7 @@ See [project structure](project-structure.md) for current source paths and share
 
 ## Follow a main story mission
 
-1. `index.html` opens `hub.js` and the walkable `hub-world.js`. `fleet-state.js` owns the fixed fleet story and selects its next hero/chapter. Freeplay filters all chapters independently. Ship launches carry a pending fleet lease and deploy directly; outcomes settle once before returning to the ship. Original per-character chronicles remain separate.
+1. `index.html` is the lightweight title screen; Play opens `hub.html`, which loads `hub.js` and the walkable `hub-world.js`. Legacy root URLs carrying ship state are forwarded with their query and hash intact. `fleet-state.js` owns the fixed fleet story and selects its next hero/chapter. Freeplay filters all chapters independently. Ship launches carry a pending fleet lease and deploy directly; outcomes settle once before returning to the ship. Original per-character chronicles remain separate.
 2. `story-content.js` owns the character four-mission arcs. `campaign.js` validates access, consequences and progression; older chapters remain available in Freeplay.
 3. `frontlines-campaign.js` maps the selected chapter to a 3D deployment and settles its outcome through the existing save system.
 4. `geonosis.js` coordinates input, combat and objectives. `field-challenges.js` temporarily owns input and pauses combat during F interactions.

@@ -1,0 +1,200 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #080e18;
+  color: #e4eaf2;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  background:
+    radial-gradient(ellipse at 50% 42%, #1b2a40aa, transparent 65%),
+    linear-gradient(120deg, #080e18, #0b1420);
+}
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  background-image:
+    radial-gradient(1px 1px at 15% 18%, #fff 98%, transparent),
+    radial-gradient(1px 1px at 76% 32%, #fff 98%, transparent),
+    radial-gradient(2px 2px at 53% 75%, #b5cce8 98%, transparent);
+  background-size:
+    213px 199px,
+    337px 311px,
+    487px 431px;
+}
+.planet {
+  position: fixed;
+  width: 105vw;
+  height: 105vw;
+  max-width: 1500px;
+  max-height: 1500px;
+  border-radius: 50%;
+  left: 38%;
+  top: 69%;
+  background: radial-gradient(circle at 20% 0%, #315372, #0b1728 33%, #050910 65%);
+  box-shadow: 0 -2px 35px #568db755;
+  pointer-events: none;
+}
+main {
+  position: relative;
+  z-index: 1;
+  width: min(1060px, 100%);
+  margin: auto;
+  padding: 44px 26px 30px;
+  text-align: center;
+}
+.fan-label {
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  color: #a9becf;
+  margin: 0 0 32px;
+}
+.aside {
+  color: #d1b680;
+  font-size: clamp(17px, 2.5vw, 24px);
+  margin: 0 0 12px;
+  font-style: italic;
+}
+h1 {
+  margin: 0;
+  line-height: 1;
+  color: #f1cc84;
+  text-shadow: 0 0 45px #d6a85624;
+}
+h1 span {
+  display: block;
+}
+.star-wars {
+  font-size: clamp(58px, 10vw, 128px);
+  letter-spacing: -0.06em;
+  font-weight: 900;
+}
+.battlefront {
+  margin-top: 14px;
+  font-size: clamp(29px, 5.7vw, 72px);
+  letter-spacing: 0.045em;
+  font-weight: 650;
+}
+.battlefront b {
+  color: #fff1cd;
+  font-weight: 900;
+}
+.tagline {
+  color: #c3cfdd;
+  font-size: clamp(15px, 2vw, 20px);
+  margin: 28px 0;
+}
+a {
+  color: #b6e6ff;
+}
+.play {
+  display: inline-flex;
+  justify-content: center;
+  gap: 52px;
+  align-items: center;
+  min-width: 250px;
+  padding: 17px 28px;
+  border: 1px solid #ffe1a0;
+  border-radius: 3px;
+  background: #edc67d;
+  color: #101823;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  box-shadow: 0 0 40px #c39b3e19;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.play:hover {
+  background: #ffe4ab;
+  box-shadow: 0 0 45px #d7ad532e;
+}
+:focus-visible {
+  outline: 3px solid #89dcff;
+  outline-offset: 5px;
+}
+.play-note {
+  margin: 14px 0 30px;
+  font-size: 13px;
+  color: #afc0d0;
+}
+.modes {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+  line-height: 2;
+  color: #b9c8d9;
+}
+.modes span {
+  color: #b79c6b;
+  margin: 0 7px;
+}
+details {
+  max-width: 650px;
+  margin: 26px auto 0;
+  font-size: 14px;
+  line-height: 1.7;
+}
+summary {
+  cursor: pointer;
+  color: #ddbd82;
+  padding: 8px;
+}
+details[open] {
+  background: #0b1624ee;
+  border: 1px solid #456078;
+  padding: 14px 24px 22px;
+  border-radius: 5px;
+}
+footer {
+  position: relative;
+  z-index: 1;
+  color: #a5b2c2;
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+  padding: 18px 24px;
+}
+@media (max-width: 600px) {
+  main {
+    padding: 35px 20px 20px;
+  }
+  .fan-label {
+    margin-bottom: 28px;
+    letter-spacing: 0.1em;
+  }
+  .battlefront {
+    letter-spacing: 0;
+  }
+  .modes {
+    max-width: 340px;
+    margin-inline: auto;
+  }
+  .modes span {
+    margin: 0 3px;
+  }
+  .planet {
+    top: 76%;
+    left: 15%;
+    width: 160vw;
+    height: 160vw;
+  }
+  .play {
+    min-width: 230px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    transition: none;
+  }
+}

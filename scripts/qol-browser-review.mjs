@@ -242,7 +242,7 @@ try {
     );
     await page.click('#review-action');
   }
-  if (!['guide', 'journal', 'reference'].includes(process.env.QOL_REVIEW_PART)) {
+  if (!['guide', 'journal', 'reference', 'title'].includes(process.env.QOL_REVIEW_PART)) {
     await hub('bossBattle');
     const fleet = await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")');
     assert(await page.evaluate('!!document.querySelector(".qol-summary")'));
@@ -874,6 +874,61 @@ try {
       'Reference batch ' +
         batch +
         ': all ten additions, search/category/reset, keyboard, bookmark reload, empty state, native DOM/SVG and three widths passed. Gameplay records unchanged.'
+    );
+  }
+  if (!process.env.QOL_REVIEW_PART || process.env.QOL_REVIEW_PART === 'title') {
+    await page.load(base + '/');
+    assert(await page.evaluate("document.querySelector('h1').textContent.includes('BATTLEFRONT')"));
+    assert(
+      await page.evaluate("!document.querySelector('canvas')&&!document.querySelector('audio')")
+    );
+    const before = await page.evaluate('JSON.stringify(localStorage)');
+    for (const width of [1366, 1440, 760, 390]) {
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height: width === 1440 ? 900 : 768,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      assert(await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+      await page.evaluate('scrollTo(0,0);true');
+      await page.screenshot('title-' + width);
+    }
+    await page.click('summary');
+    assert(await page.evaluate("document.querySelector('details').open"));
+    await page.key('keyDown', 'Tab', 'Tab', 9);
+    await page.key('keyUp', 'Tab', 'Tab', 9);
+    assert(await page.evaluate("document.activeElement.getAttribute('href')==='hero-guide.html'"));
+    assert.equal(await page.evaluate('JSON.stringify(localStorage)'), before);
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      width: 1366,
+      height: 768,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await page.click('#enter-ship');
+    await until(() => page.evaluate('!!window.qolReview?.world'));
+    assert(
+      await page.evaluate("location.pathname==='/hub.html'&&!!document.querySelector('#ship-view')")
+    );
+    await page.click('#close-dialog');
+    assert(await page.evaluate("!document.getElementById('ship-dialog').open"));
+    await page.screenshot('title-ship');
+    await page.load(base + '/index.html?panel=briefing&side=light#legacy');
+    await until(() => page.evaluate("location.pathname==='/hub.html'&&!!window.qolReview?.world"));
+    assert(
+      await page.evaluate(
+        "location.search==='?panel=briefing&side=light'&&location.hash==='#legacy'"
+      )
+    );
+    await page.load(base + '/?utm_source=test');
+    assert(await page.evaluate("!!document.getElementById('enter-ship')"));
+    assert.deepEqual(page.errors, []);
+    assert.deepEqual(page.missing, []);
+    const health = await (await fetch(base + '/api/health')).json();
+    assert(health.ok);
+    console.log(
+      'Title native layout at four widths, Play to actual ship, help/keyboard, unchanged title storage, legacy deep links, tracking URL, resources/errors and local health passed.'
     );
   }
   assert.deepEqual(page.errors, []);
