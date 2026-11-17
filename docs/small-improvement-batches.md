@@ -38,7 +38,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 19 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.83 |
 | 20 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.84 |
 | 21 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.85 |
-| 22 | Pending discovery | — |
+| 22 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.86 |
 | 23 | Pending discovery | — |
 | 24 | Pending discovery | — |
 | 25 | Pending discovery | — |
@@ -309,3 +309,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Imperial incinerator · original counter advice and current enemy tell.
 9. IG assassin marksman · original counter advice and current enemy tell.
 10. Imperial shield suppressor · original counter advice and current enemy tell.
+
+## Batch 22 · Practical field references
+
+1. Nightsister thorn adept · original counter advice and current enemy tell.
+2. Purge electrostaff trooper · original counter advice and current enemy tell.
+3. Mandalorian grapple hunter · original counter advice and current enemy tell.
+4. BX trail sentry · original counter advice and current enemy tell.
+5. Clone rifleman · original counter advice and current enemy tell.
+6. Republic commando · original counter advice and current enemy tell.
+7. ARC trooper · original counter advice and current enemy tell.
+8. Clone heavy gunner · original counter advice and current enemy tell.
+9. Clone marksman · original counter advice and current enemy tell.
+10. Clone rocket specialist · original counter advice and current enemy tell.
