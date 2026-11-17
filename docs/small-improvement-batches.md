@@ -29,7 +29,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 10 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.74 |
 | 11 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.75 |
 | 12 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.76 |
-| 13 | Pending discovery | — |
+| 13 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.77 |
 | 14 | Pending discovery | — |
 | 15 | Pending discovery | — |
 | 16 | Pending discovery | — |
@@ -190,3 +190,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. Tech · original personal tactic; also shown in Hero guide.
 9. Wrecker · original personal tactic; also shown in Hero guide.
 10. Darth Malgus · original personal tactic; also shown in Hero guide.
+
+## Batch 13 · Practical field references
+
+1. Revan · original personal tactic; also shown in Hero guide.
+2. Bastila Shan · original personal tactic; also shown in Hero guide.
+3. Satele Shan · original personal tactic; also shown in Hero guide.
+4. HK-47 · original personal tactic; also shown in Hero guide.
+5. Qui-Gon Jinn · original personal tactic; also shown in Hero guide.
+6. Depa Billaba · original personal tactic; also shown in Hero guide.
+7. Yaddle · original personal tactic; also shown in Hero guide.
+8. Darth Bane · original personal tactic; also shown in Hero guide.
+9. Darth Traya · original personal tactic; also shown in Hero guide.
+10. Sifo-Dyas · original personal tactic; also shown in Hero guide.
