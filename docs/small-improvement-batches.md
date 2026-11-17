@@ -41,7 +41,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 22 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.86 |
 | 23 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.87 |
 | 24 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.88 |
-| 25 | Pending discovery | — |
+| 25 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.89 |
 | 26 | Pending discovery | — |
 | 27 | Pending discovery | — |
 | 28 | Pending discovery | — |
@@ -348,3 +348,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Scarif · Cargo-lift gantries · canonical floor, cover and arrival diagram.
 9. Dagobah · Bog training clearing · canonical floor, cover and arrival diagram.
 10. Scarif · Landing-pad causeway · canonical floor, cover and arrival diagram.
+
+## Batch 25 · Practical field references
+
+1. Sullust · Magma refinery · canonical floor, cover and arrival diagram.
+2. Corellia · Cargo tram yard · canonical floor, cover and arrival diagram.
+3. Jedha · Pilgrim courtyard · canonical floor, cover and arrival diagram.
+4. Mon Cala · Coral promenade · canonical floor, cover and arrival diagram.
+5. Coruscant · Jedi healing cloister · canonical floor, cover and arrival diagram.
+6. Coruscant · Council arboretum · canonical floor, cover and arrival diagram.
+7. Ruusan · Brotherhood war camp · canonical floor, cover and arrival diagram.
+8. Malachor V · Ravaged academy · canonical floor, cover and arrival diagram.
+9. Felucia · Nysillin terraces · canonical floor, cover and arrival diagram.
+10. Kamino · Archive rotunda · canonical floor, cover and arrival diagram.
