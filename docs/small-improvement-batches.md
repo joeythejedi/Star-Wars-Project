@@ -32,7 +32,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 13 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.77 |
 | 14 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.78 |
 | 15 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.79 |
-| 16 | Pending discovery | — |
+| 16 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.80 |
 | 17 | Pending discovery | — |
 | 18 | Pending discovery | — |
 | 19 | Pending discovery | — |
@@ -231,3 +231,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Captain Rex · original personal tactic; also shown in Hero guide.
 9. Ahsoka Tano · original personal tactic; also shown in Hero guide.
 10. Obi-Wan Kenobi · original personal tactic; also shown in Hero guide.
+
+## Batch 16 · Practical field references
+
+1. Jedi Knight · original counter advice and current enemy tell.
+2. Jedi Sentinel · original counter advice and current enemy tell.
+3. Jedi Guardian · original counter advice and current enemy tell.
+4. Jedi Consular · original counter advice and current enemy tell.
+5. Temple blade instructor · original counter advice and current enemy tell.
+6. Temple gate warden · original counter advice and current enemy tell.
+7. Sith Acolyte · original counter advice and current enemy tell.
+8. Sith Juggernaut · original counter advice and current enemy tell.
+9. Sith Inquisitor · original counter advice and current enemy tell.
+10. Republic expedition rifleman · original counter advice and current enemy tell.
