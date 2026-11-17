@@ -40,7 +40,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 21 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.85 |
 | 22 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.86 |
 | 23 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.87 |
-| 24 | Pending discovery | — |
+| 24 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.88 |
 | 25 | Pending discovery | — |
 | 26 | Pending discovery | — |
 | 27 | Pending discovery | — |
@@ -335,3 +335,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Felucia · Fungal amphitheatre · canonical floor, cover and arrival diagram.
 9. Hutt territory · Gladiator arena · canonical floor, cover and arrival diagram.
 10. Bespin · Carbon-freezing ring · canonical floor, cover and arrival diagram.
+
+## Batch 24 · Practical field references
+
+1. Mustafar · Crucible arena · canonical floor, cover and arrival diagram.
+2. Kamino · Training amphitheatre · canonical floor, cover and arrival diagram.
+3. Naboo · Royal tournament court · canonical floor, cover and arrival diagram.
+4. Ilum · Kyber chasm caves · canonical floor, cover and arrival diagram.
+5. Mustafar · Lava river crossings · canonical floor, cover and arrival diagram.
+6. Tatooine · Jabba’s sail barge · canonical floor, cover and arrival diagram.
+7. Kashyyyk · Tree-village skywalks · canonical floor, cover and arrival diagram.
+8. Scarif · Cargo-lift gantries · canonical floor, cover and arrival diagram.
+9. Dagobah · Bog training clearing · canonical floor, cover and arrival diagram.
+10. Scarif · Landing-pad causeway · canonical floor, cover and arrival diagram.
