@@ -44,7 +44,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 25 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.89 |
 | 26 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.90 |
 | 27 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.91 |
-| 28 | Pending discovery | — |
+| 28 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.92 |
 | 29 | Pending discovery | — |
 | 30 | Pending discovery | — |
 
@@ -387,3 +387,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Reek warbull · complete current phase instructions and Arena distinction.
 9. Nexu alpha · complete current phase instructions and Arena distinction.
 10. Exogorth · complete current phase instructions and Arena distinction.
+
+## Batch 28 · Practical field references
+
+1. Roggwart · complete current phase instructions and Arena distinction.
+2. Rathtar matriarch · complete current phase instructions and Arena distinction.
+3. Summa-verminoth · complete current phase instructions and Arena distinction.
+4. Gundark elder · complete current phase instructions and Arena distinction.
+5. Mythosaur · complete current phase instructions and Arena distinction.
+6. Oggdo brood patriarch · complete current phase instructions and Arena distinction.
+7. Terentatek tomb guardian · complete current phase instructions and Arena distinction.
+8. Drexl sky matriarch · complete current phase instructions and Arena distinction.
+9. Colo claw fish · complete current phase instructions and Arena distinction.
+10. Fambaa shield carrier · complete current phase instructions and Arena distinction.
