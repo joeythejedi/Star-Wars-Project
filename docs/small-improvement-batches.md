@@ -34,7 +34,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 15 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.79 |
 | 16 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.80 |
 | 17 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.81 |
-| 18 | Pending discovery | — |
+| 18 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.82 |
 | 19 | Pending discovery | — |
 | 20 | Pending discovery | — |
 | 21 | Pending discovery | — |
@@ -257,3 +257,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Brotherhood warblade · original counter advice and current enemy tell.
 9. Sith ritual adept · original counter advice and current enemy tell.
 10. Mandalorian shieldbearer · original counter advice and current enemy tell.
+
+## Batch 18 · Practical field references
+
+1. Mandalorian rocket sapper · original counter advice and current enemy tell.
+2. Aqua droid lancer · original counter advice and current enemy tell.
+3. Mon Calamari security rifleman · original counter advice and current enemy tell.
+4. Clone shock trooper · original counter advice and current enemy tell.
+5. Senate pike guard · original counter advice and current enemy tell.
+6. Imperial shore trooper · original counter advice and current enemy tell.
+7. Imperial scout marksman · original counter advice and current enemy tell.
+8. Pyke blaster enforcer · original counter advice and current enemy tell.
+9. Pyke stun specialist · original counter advice and current enemy tell.
+10. Subverted Temple training droid · original counter advice and current enemy tell.

@@ -153,7 +153,8 @@ async function browser() {
   };
   await send('Page.enable');
   await send('Page.addScriptToEvaluateOnNewDocument', {
-    source: 'window.requestAnimationFrame=()=>1;',
+    source:
+      "if(!location.pathname.endsWith('/field-reference.html'))window.requestAnimationFrame=()=>1;",
   });
   await send('Emulation.setFocusEmulationEnabled', { enabled: true });
   await send('Runtime.enable');
@@ -864,7 +865,9 @@ try {
     await page.evaluate(
       `(()=>{for(const card of document.querySelectorAll('.reference-card'))if(Number(card.dataset.batch)!==${batch})card.hidden=true;const s=document.createElement('style');s.textContent='main{max-width:none;padding:16px}main>h1,main>p,main>form,main>a{display:none}#reference-cards{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.reference-card{padding:16px;font-size:14px}.reference-card h2{font-size:19px}.reference-card[hidden]{display:none}.reference-card svg{max-height:280px}';document.head.append(s);return true})()`
     );
-    await delay(250);
+    await page.evaluate(
+      'new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))'
+    );
     await page.screenshot('reference-batch-' + batch + '-atlas');
     assert.equal(await page.evaluate('JSON.stringify(localStorage)'), storage);
     console.log(
