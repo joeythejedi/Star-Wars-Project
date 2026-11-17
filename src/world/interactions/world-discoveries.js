@@ -2,6 +2,26 @@ import { createFieldJournal } from '../../ui/field-journal.js';
 import { planets } from '../catalog/planet-catalog.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
 import { discoveries, readDiscoveries, recordDiscovery } from '../../story/discovery-content.js';
+export function discoveryPosition(layout, floor, blocked) {
+  const [sx, sz] = layout.spawn;
+  const candidates = [
+    [7, 4],
+    [-7, 4],
+    [9, -3],
+    [-9, -3],
+    [4, 8],
+    [-4, 8],
+  ].map(([x, z]) => ({ x: sx + x, z: sz + z }));
+  return candidates.find((p) => {
+    const y = floor(p.x, p.z);
+    return (
+      y !== null &&
+      Math.abs(y - floor(sx, sz)) < 0.6 &&
+      !blocked(p.x, p.z, y) &&
+      layout.nodes.every(([x, z]) => Math.hypot(x - p.x, z - p.z) > 5)
+    );
+  });
+}
 export function createWorldDiscoveries(scene, api) {
   let storage;
   try {
@@ -39,26 +59,12 @@ export function createWorldDiscoveries(scene, api) {
       currentPlanet = planet;
       drawJournal();
       clear();
-      entry = enabled ? discoveries.find((d) => d.planet === planet) : null;
+      entry = enabled
+        ? discoveries.find((d) => d.planet === planet && !known.includes(d.id)) ||
+          discoveries.find((d) => d.planet === planet)
+        : null;
       if (!entry) return;
-      const [sx, sz] = layout.spawn;
-      const candidates = [
-        [7, 4],
-        [-7, 4],
-        [9, -3],
-        [-9, -3],
-        [4, 8],
-        [-4, 8],
-      ].map(([x, z]) => ({ x: sx + x, z: sz + z }));
-      const p = candidates.find((p) => {
-        const y = api.floor(p.x, p.z);
-        return (
-          y !== null &&
-          Math.abs(y - api.floor(sx, sz)) < 0.6 &&
-          !api.blocked(p.x, p.z, y) &&
-          layout.nodes.every(([x, z]) => Math.hypot(x - p.x, z - p.z) > 5)
-        );
-      });
+      const p = discoveryPosition(layout, api.floor, api.blocked);
       if (!p) return;
       prop = new THREE.Group();
       prop.name = `discovery-${entry.id}`;

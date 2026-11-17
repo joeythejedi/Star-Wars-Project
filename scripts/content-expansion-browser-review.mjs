@@ -209,6 +209,7 @@ try {
   await page.click('body');
   const reports = await page.evaluate(`(async()=>{
  const second=${JSON.stringify(process.env.CONTENT_REVIEW_PACK === '2')};
+ const small=${JSON.stringify(Number(process.env.SMALL_BATCH_REVIEW) || 0)};
  const {THREE}=await import('./src/world/geometry/frontlines-primitives.js');
  const {createActor}=await import('./src/characters/models/geonosis-actors.js');
  const {buildExpansionFauna}=await import('./src/world/life/expansion-fauna.js');
@@ -217,6 +218,7 @@ try {
  const {createWorldDiscoveries}=await import('./src/world/interactions/world-discoveries.js');
  const {discoveries}=await import('./src/story/discovery-content.js');
  const {expansionLayout}=await import('./src/world/catalog/expansion-locations.js');
+ const {createLayout}=await import('./src/world/layouts/level-layouts.js');
  const {createBladeDuelPresentation}=await import('./src/combat/blade-duel-presentation.js');
  const {bladeFinishers}=await import('./src/combat/blade-finisher-content.js');
  const {voiceContent}=await import('./src/audio/voice-content.js');
@@ -226,6 +228,12 @@ try {
  const makeScene=()=>{const s=new THREE.Scene();s.add(new THREE.HemisphereLight('#d7edff','#675345',2.4));const l=new THREE.DirectionalLight('#ffe0b1',3.4);l.position.set(-3,5,-5);s.add(l);return s;};
  const atlas=(items,cols,build)=>{const canvas=document.createElement('canvas');canvas.width=420*cols;canvas.height=Math.ceil(items.length/cols)*460;const c=canvas.getContext('2d');c.fillStyle='#10202b';c.fillRect(0,0,canvas.width,canvas.height);for(let i=0;i<items.length;i++){const scene=makeScene(),root=build(items[i],scene);scene.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(root),size=b.getSize(new THREE.Vector3()),center=b.getCenter(new THREE.Vector3());const camera=new THREE.PerspectiveCamera(32,1,.01,5000);const dist=Math.max(size.x,size.y,size.z)*2.15;camera.position.copy(center).add(new THREE.Vector3(-dist*.22,dist*.17,-dist));camera.lookAt(center);renderer.render(scene,camera);c.drawImage(renderer.domElement,(i%cols)*420,Math.floor(i/cols)*460);c.fillStyle='#e8dfca';c.font='18px sans-serif';c.fillText(items[i].name||(items[i].id||items[i]),(i%cols)*420+12,Math.floor(i/cols)*460+445);scene.traverse(o=>{o.geometry?.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose();});}return canvas.toDataURL('image/png');};
  const seen=new Set(),fauna=Object.entries(expansionWildlife).filter(([id])=>!second||id.startsWith('p2-')||['naboo-palace-hangar','bracca-breaker-yard'].includes(id)).map(([,v])=>v).flat().filter(p=>{if(seen.has(p.species))return false;seen.add(p.species);return true;});
+ if(small){
+   const selected=discoveries.filter(d=>d.smallBatch===small);
+   localStorage.setItem('outer-rim-field-discoveries-v1',JSON.stringify(discoveries.filter(d=>d.smallBatch!==small).map(d=>d.id)));
+   const picture=atlas(selected.map(d=>({...d,name:d.title})),5,(d,scene)=>{const pause=document.createElement('div');const j=createWorldDiscoveries(scene,{pause,floor:()=>0,blocked:()=>false,assertSession(){},notice(){},sound(){}});j.reset(d.planet,createLayout(d.planet),true);const root=scene.getObjectByName('discovery-'+d.id);if(!root)throw Error('Missing new discovery '+d.id);j.update(.1,root.position.clone(),true);if(!JSON.parse(localStorage.getItem('outer-rim-field-discoveries-v1')).includes(d.id))throw Error('Not collected '+d.id);return root;});
+   renderer.dispose();return {small:true,count:selected.length,picture};
+ }
  const result={wildlife:atlas(fauna,3,(p,s)=>{const r=buildExpansionFauna(s,p);r.animate({time:1.25,phase:2,moving:true,mood:'fleeing',dt:.1});return r.root;}),
  enemies:atlas(Object.entries(expansionEnemies).filter(([,c])=>!second||c.secondUnit).map(([id,c])=>({id,name:c.name})),4,(p,s)=>createActor(p.id,s,{authored:false}).root)};
  const pause=document.createElement('div');document.body.append(pause);
@@ -238,19 +246,34 @@ try {
  for(const id of (second?['sifodyas','jocasta','zannah','marr','mace','kit','shaakti','luminara','aayla','kiadi','cody','echo','bokatan','hondo','bossk','bastila']:['depa','yaddle','bane','traya','anakin','obiwan','ahsoka','rex','plo','dooku','ventress','maul','vader','padme'])){const bank=await (await fetch('./assets/voices/'+id+'.json')).json();audio.src='./assets/voices/'+id+'.mp3';await new Promise((resolve,reject)=>{audio.onloadedmetadata=resolve;audio.onerror=reject;audio.load();});audio.currentTime=bank.cues.objective.at(-1).start;await audio.play();await new Promise(r=>setTimeout(r,80));if(audio.paused||audio.error)throw Error('Playback '+id);audio.pause();voiced.push(id);}
  result.voiced=voiced;result.counts={fauna:fauna.length,enemies:Object.values(expansionEnemies).filter(c=>!second||c.secondUnit).length,discoveries:discoveries.filter(d=>d.id.startsWith(second?'pack2-discovery-':'exp-discovery-')).length};renderer.dispose();return result;
  })()`);
-  for (const key of ['wildlife', 'enemies', 'discoveries', 'finishers', 'planets'])
+  if (reports.small) {
+    assert.equal(reports.count, 10);
+    assert.deepEqual(page.errors, []);
+    assert.deepEqual(page.missing, []);
     writeFileSync(
-      'browser-review/content-' + key + '.png',
-      Buffer.from(reports[key].split(',')[1], 'base64')
+      'browser-review/small-batch-' + process.env.SMALL_BATCH_REVIEW + '.png',
+      Buffer.from(reports.picture.split(',')[1], 'base64')
     );
-  assert.equal(reports.voiced.length, process.env.CONTENT_REVIEW_PACK === '2' ? 16 : 14);
-  if (process.env.CONTENT_REVIEW_PACK === '2')
-    assert.deepEqual(reports.counts, { fauna: 8, enemies: 12, discoveries: 20 });
-  assert.deepEqual(page.errors, []);
-  assert.deepEqual(page.missing, []);
-  console.log(
-    `Native content review passed: ${reports.counts.fauna} fauna, ${reports.counts.enemies} enemy rigs, ${reports.counts.discoveries} collected discoveries, finisher/planet atlases and ${reports.voiced.length} MP3 playback banks. Controlled presentation fixture, not a balance playthrough.`
-  );
+    console.log(
+      'Ten native collectible models built and collected for batch ' +
+        process.env.SMALL_BATCH_REVIEW +
+        '; controlled presentation fixture.'
+    );
+  } else {
+    for (const key of ['wildlife', 'enemies', 'discoveries', 'finishers', 'planets'])
+      writeFileSync(
+        'browser-review/content-' + key + '.png',
+        Buffer.from(reports[key].split(',')[1], 'base64')
+      );
+    assert.equal(reports.voiced.length, process.env.CONTENT_REVIEW_PACK === '2' ? 16 : 14);
+    if (process.env.CONTENT_REVIEW_PACK === '2')
+      assert.deepEqual(reports.counts, { fauna: 8, enemies: 12, discoveries: 20 });
+    assert.deepEqual(page.errors, []);
+    assert.deepEqual(page.missing, []);
+    console.log(
+      `Native content review passed: ${reports.counts.fauna} fauna, ${reports.counts.enemies} enemy rigs, ${reports.counts.discoveries} collected discoveries, finisher/planet atlases and ${reports.voiced.length} MP3 playback banks. Controlled presentation fixture, not a balance playthrough.`
+    );
+  }
 } finally {
   page.close();
   await new Promise((r) => server.close(r));

@@ -20,7 +20,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 1 | Complete · 568 tests; four Hard native missions; source/format/whitespace pass | c7b55e4 |
 | 2 | Complete · 572 tests; full native QoL/guide review; source/format/whitespace pass | 0ba22fd |
 | 3 | Complete · 575 tests; native paused journal and three layouts | See release 6.67 |
-| 4 | Pending discovery | — |
+| 4 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.68 |
 | 5 | Pending discovery | — |
 | 6 | Pending discovery | — |
 | 7 | Pending discovery | — |
@@ -73,3 +73,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. Identify records from the current location.
 9. Enter focuses the first matching record.
 10. Escape clears the search.
+
+## Batch 4 · Optional world discoveries
+
+1. A crystal apprentice's marker · ilum-jedi-sanctuary.
+2. The unsent appointment · coruscant-chancellor-office.
+3. A seal from below · naboo-otoh-gunga.
+4. The gardener's ledger · naboo-theed-palace.
+5. One missing socket · naboo-palace-hangar.
+6. The draft finder · geonosis-catacombs.
+7. A helmet passed forward · kamino-annex.
+8. The basin service round · utapau-basin.
+9. A piece worth keeping · florrum-salvage.
+10. The last lamp on shift · concordia-foundry.

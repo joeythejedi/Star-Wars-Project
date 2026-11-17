@@ -1,2 +1,2 @@
-// Bump with package.json for a release; online peers must run the same game content.
-export const gameVersion = '6.67.0';
+// Online peers must run the same release.
+export const gameVersion = '6.68.0';
