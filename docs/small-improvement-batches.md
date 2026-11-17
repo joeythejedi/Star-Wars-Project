@@ -27,7 +27,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 8 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.72 |
 | 9 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.73 |
 | 10 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.74 |
-| 11 | Pending discovery | — |
+| 11 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.75 |
 | 12 | Pending discovery | — |
 | 13 | Pending discovery | — |
 | 14 | Pending discovery | — |
@@ -164,3 +164,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. Aurra Sing · original personal tactic; also shown in Hero guide.
 9. Pre Vizsla · original personal tactic; also shown in Hero guide.
 10. Admiral Trench · original personal tactic; also shown in Hero guide.
+
+## Batch 11 · Practical field references
+
+1. Quinlan Vos · original personal tactic; also shown in Hero guide.
+2. Adi Gallia · original personal tactic; also shown in Hero guide.
+3. Saesee Tiin · original personal tactic; also shown in Hero guide.
+4. Commander Wolffe · original personal tactic; also shown in Hero guide.
+5. Echo · original personal tactic; also shown in Hero guide.
+6. Pong Krell · original personal tactic; also shown in Hero guide.
+7. Hondo Ohnaka · original personal tactic; also shown in Hero guide.
+8. Bossk · original personal tactic; also shown in Hero guide.
+9. Wat Tambor · original personal tactic; also shown in Hero guide.
+10. Poggle the Lesser · original personal tactic; also shown in Hero guide.
