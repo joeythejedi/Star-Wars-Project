@@ -36,7 +36,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 17 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.81 |
 | 18 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.82 |
 | 19 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.83 |
-| 20 | Pending discovery | — |
+| 20 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.84 |
 | 21 | Pending discovery | — |
 | 22 | Pending discovery | — |
 | 23 | Pending discovery | — |
@@ -283,3 +283,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Dockside boarding raider · original counter advice and current enemy tell.
 9. Jetpack boarding scout · original counter advice and current enemy tell.
 10. Relic vault warden · original counter advice and current enemy tell.
+
+## Batch 20 · Practical field references
+
+1. Relic blade sentinel · original counter advice and current enemy tell.
+2. Sith outpost skirmisher · original counter advice and current enemy tell.
+3. Sith disruption adept · original counter advice and current enemy tell.
+4. Imperial war droid · original counter advice and current enemy tell.
+5. Citadel shield bulwark · original counter advice and current enemy tell.
+6. Lake security marksman · original counter advice and current enemy tell.
+7. Spice ordnance enforcer · original counter advice and current enemy tell.
+8. Forest scout sniper · original counter advice and current enemy tell.
+9. Imperial signal trooper · original counter advice and current enemy tell.
+10. Imperial pursuit scout · original counter advice and current enemy tell.
