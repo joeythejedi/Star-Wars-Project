@@ -21,7 +21,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 2 | Complete · 572 tests; full native QoL/guide review; source/format/whitespace pass | 0ba22fd |
 | 3 | Complete · 575 tests; native paused journal and three layouts | See release 6.67 |
 | 4 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.68 |
-| 5 | Pending discovery | — |
+| 5 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.69 |
 | 6 | Pending discovery | — |
 | 7 | Pending discovery | — |
 | 8 | Pending discovery | — |
@@ -86,3 +86,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. The basin service round · utapau-basin.
 9. A piece worth keeping · florrum-salvage.
 10. The last lamp on shift · concordia-foundry.
+
+## Batch 5 · Optional world discoveries
+
+1. The quiet dispatch · anaxes-command.
+2. A garden over bad water · nalhutta-canals.
+3. The coolant reserve · sullust-relay.
+4. A dial for the weather · iktotch-observatory.
+5. The seal inspector · skako-signal-vault.
+6. The low-light route · umbara-command-court.
+7. The little satchel · wasskah-hunting-camp.
+8. A tool between hands · metalorn-assembly.
+9. A spire keeper's charm · geonosis-spire-court.
+10. The scrapper's wind line · bracca-scrap-perch.
