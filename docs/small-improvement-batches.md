@@ -28,7 +28,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 9 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.73 |
 | 10 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.74 |
 | 11 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.75 |
-| 12 | Pending discovery | — |
+| 12 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.76 |
 | 13 | Pending discovery | — |
 | 14 | Pending discovery | — |
 | 15 | Pending discovery | — |
@@ -177,3 +177,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. Bossk · original personal tactic; also shown in Hero guide.
 9. Wat Tambor · original personal tactic; also shown in Hero guide.
 10. Poggle the Lesser · original personal tactic; also shown in Hero guide.
+
+## Batch 12 · Practical field references
+
+1. Crosshair · original personal tactic; also shown in Hero guide.
+2. Delta Squad · original personal tactic; also shown in Hero guide.
+3. Durge · original personal tactic; also shown in Hero guide.
+4. Bo-Katan Kryze · original personal tactic; also shown in Hero guide.
+5. Fives · original personal tactic; also shown in Hero guide.
+6. Hunter · original personal tactic; also shown in Hero guide.
+7. Barriss Offee · original personal tactic; also shown in Hero guide.
+8. Tech · original personal tactic; also shown in Hero guide.
+9. Wrecker · original personal tactic; also shown in Hero guide.
+10. Darth Malgus · original personal tactic; also shown in Hero guide.
