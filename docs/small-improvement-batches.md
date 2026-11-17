@@ -24,7 +24,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 5 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.69 |
 | 6 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.70 |
 | 7 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.71 |
-| 8 | Pending discovery | — |
+| 8 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.72 |
 | 9 | Pending discovery | — |
 | 10 | Pending discovery | — |
 | 11 | Pending discovery | — |
@@ -125,3 +125,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. The sanctuary relief lamp · ilum-sanctuary-front.
 9. A shield workshop's kit · gunga-bubble-front.
 10. The temple's growing lesson · jedi-temple.
+
+## Batch 8 · Optional world discoveries
+
+1. The fortress inspection route · vader-fortress.
+2. The returned thread · dathomir-sanctuary.
+3. The refuge's next season · felucia-farmstead.
+4. The furnace tool test · geonosis-foundry.
+5. The lift attendant's list · coruscant.
+6. A fare for the return trip · ord-mantell-train.
+7. The deck's guiding beacon · venator.
+8. A sample taken cold · mustafar.
+9. The evening gardener's lamp · serenno.
+10. The suit service satchel · skako-minor.
