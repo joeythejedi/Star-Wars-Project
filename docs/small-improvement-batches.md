@@ -31,7 +31,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 12 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.76 |
 | 13 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.77 |
 | 14 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.78 |
-| 15 | Pending discovery | — |
+| 15 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.79 |
 | 16 | Pending discovery | — |
 | 17 | Pending discovery | — |
 | 18 | Pending discovery | — |
@@ -218,3 +218,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 10. Embo · original personal tactic; also shown in Hero guide.
 
 Additional batch 14 polish: shared hero loadout copy now labels E once, even when an older canonical description already starts with `E:`. The all-hero copy check covers this presentation rule. No ability behavior changed.
+
+## Batch 15 · Practical field references
+
+1. Cad Bane · original personal tactic; also shown in Hero guide.
+2. Jango Fett · original personal tactic; also shown in Hero guide.
+3. Savage Opress · original personal tactic; also shown in Hero guide.
+4. Darth Sidious · original personal tactic; also shown in Hero guide.
+5. General Grievous · original personal tactic; also shown in Hero guide.
+6. Plo Koon · original personal tactic; also shown in Hero guide.
+7. Anakin Skywalker · original personal tactic; also shown in Hero guide.
+8. Captain Rex · original personal tactic; also shown in Hero guide.
+9. Ahsoka Tano · original personal tactic; also shown in Hero guide.
+10. Obi-Wan Kenobi · original personal tactic; also shown in Hero guide.

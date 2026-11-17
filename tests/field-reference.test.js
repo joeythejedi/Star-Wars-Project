@@ -63,3 +63,21 @@ test('arena diagrams preserve real chasms and lava gaps instead of filling their
   assert(!lava.floor.includes('M0 8h'));
   assert(lava.floor.includes('M0 -6h'));
 });
+
+// Complete coverage is checked when the last scheduled group is published.
+if (Math.max(...referenceEntries.map((e) => e.batch)) === 30) {
+  test('the completed field reference covers every playable hero, Arena floor and Kaiju', async () => {
+    const { heroes } = await import('../src/characters/definitions/hero-catalog.js');
+    const subjects = (category) =>
+      referenceEntries
+        .filter((e) => e.category === category)
+        .map((e) => e.subject)
+        .sort();
+    assert.deepEqual(subjects('heroes'), Object.keys(heroes).sort());
+    assert.deepEqual(subjects('maps'), arenaMaps.map(([id]) => id).sort());
+    assert.deepEqual(subjects('kaiju'), kaijus.map((k) => k.id).sort());
+    assert.equal(subjects('enemies').length, 70);
+    assert.equal(referenceEntries.filter((e) => e.category === 'basics').length, 4);
+    assert.equal(referenceEntries.length, 210);
+  });
+}
