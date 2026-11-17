@@ -1,6 +1,6 @@
 import { heroes } from '../characters/definitions/hero-catalog.js';
 import { enemyVariants } from '../combat/enemy-catalog.js';
-import { arenaMaps, arenaContains } from '../modes/arena/arena-content.js';
+import { arenaMaps, arenaContains, arenaProfile } from '../modes/arena/arena-content.js';
 import { createSurvivalArenaLayout } from '../modes/arena/survival-arena-layouts.js';
 import { hazardFloorAt } from '../modes/arena/hazard-arena-content.js';
 import { kaijus } from '../modes/kaiju/kaiju-content.js';
@@ -37,6 +37,9 @@ export function referenceDetails(entry) {
       lines: [
         hazardHelp[entry.subject] ||
           entry.tip ||
+          (arenaProfile(entry.subject).story
+            ? 'Location: ' + arenaProfile(entry.subject).story
+            : '') ||
           'Use the plan to compare cover and the open fighting space. The blue point marks the standard arrival; this is a static reference, not enemy intelligence.',
       ],
       plan: true,

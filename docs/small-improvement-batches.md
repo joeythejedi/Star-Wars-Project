@@ -39,7 +39,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 20 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.84 |
 | 21 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.85 |
 | 22 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.86 |
-| 23 | Pending discovery | — |
+| 23 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.87 |
 | 24 | Pending discovery | — |
 | 25 | Pending discovery | — |
 | 26 | Pending discovery | — |
@@ -322,3 +322,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Clone heavy gunner · original counter advice and current enemy tell.
 9. Clone marksman · original counter advice and current enemy tell.
 10. Clone rocket specialist · original counter advice and current enemy tell.
+
+## Batch 23 · Practical field references
+
+1. Geonosis · Petranaki arena · canonical floor, cover and arrival diagram.
+2. Christophsis · Crystal amphitheatre · canonical floor, cover and arrival diagram.
+3. Ryloth · Canyon fighting pit · canonical floor, cover and arrival diagram.
+4. Anaxes · Foundry combat bowl · canonical floor, cover and arrival diagram.
+5. Mandalore · Plaza combat dome · canonical floor, cover and arrival diagram.
+6. Dantooine · Windbreak outpost · canonical floor, cover and arrival diagram.
+7. Geonosis · Spire court · canonical floor, cover and arrival diagram.
+8. Felucia · Fungal amphitheatre · canonical floor, cover and arrival diagram.
+9. Hutt territory · Gladiator arena · canonical floor, cover and arrival diagram.
+10. Bespin · Carbon-freezing ring · canonical floor, cover and arrival diagram.

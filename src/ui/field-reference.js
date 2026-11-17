@@ -88,7 +88,7 @@ function render(update = true) {
         svg,
         node(
           'small',
-          'Plan: green floor · gold cover · grey walls · blue arrival. Not a live tactical map.'
+          'Approximate plan: green floor · gold cover · grey walls · blue solo arrival. Not a live tactical map.'
         )
       );
     }
