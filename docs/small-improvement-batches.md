@@ -2,6 +2,12 @@
 
 Owner request: find ten modest improvements, implement and verify them, push, then repeat thirty times. This is a separate 300-item assignment; the unfinished ordered-content roadmap remains recorded separately. No batch is complete until its checks pass and its commit is pushed. No GitHub Actions.
 
+## Scope of the 300-item set
+
+30 Story/UI refinements; 60 optional world discovery stories; 65 personal hero tactics; 70 enemy counter entries; 44 Arena floor plans; 27 Kaiju phase guides; four mode reminders. The later reference batches document existing characters, opponents and maps using their shared definitions.
+
+Open the field reference from ship Help, the Hero guide or paused combat. Paused links open a separate tab. Optional discoveries remain separate from mission requirements and combat rewards. Verification and limitations are recorded in each release; the completion table below is authoritative.
+
 ## Batch 1 · Story interaction clarity
 
 1. Prorate depot repair energy at full integrity.
@@ -19,34 +25,34 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 |---:|---|---|
 | 1 | Complete · 568 tests; four Hard native missions; source/format/whitespace pass | c7b55e4 |
 | 2 | Complete · 572 tests; full native QoL/guide review; source/format/whitespace pass | 0ba22fd |
-| 3 | Complete · 575 tests; native paused journal and three layouts | See release 6.67 |
-| 4 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.68 |
-| 5 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.69 |
-| 6 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.70 |
-| 7 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.71 |
-| 8 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.72 |
-| 9 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.73 |
-| 10 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.74 |
-| 11 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.75 |
-| 12 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.76 |
-| 13 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.77 |
-| 14 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.78 |
-| 15 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.79 |
-| 16 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.80 |
-| 17 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.81 |
-| 18 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.82 |
-| 19 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.83 |
-| 20 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.84 |
-| 21 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.85 |
-| 22 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.86 |
-| 23 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.87 |
-| 24 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.88 |
-| 25 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.89 |
-| 26 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.90 |
-| 27 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.91 |
-| 28 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.92 |
-| 29 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.93 |
-| 30 | Pending discovery | — |
+| 3 | Complete · 575 tests; native paused journal and three layouts | 1a216b0 |
+| 4 | Complete · full tests/source/format; native ten-object collection atlas | 6c6209e |
+| 5 | Complete · full tests/source/format; native ten-object collection atlas | 89e95d0 |
+| 6 | Complete · full tests/source/format; native ten-object collection atlas | 5a69817 |
+| 7 | Complete · full tests/source/format; native ten-object collection atlas | 56f4ecf |
+| 8 | Complete · full tests/source/format; native ten-object collection atlas | e6a697c |
+| 9 | Complete · full tests/source/format; native ten-object collection atlas | 8eefcf6 |
+| 10 | Complete · full tests/source/format; native reference browser review at three widths | 2d15998 |
+| 11 | Complete · full tests/source/format; native reference browser review at three widths | 3f926e2 |
+| 12 | Complete · full tests/source/format; native reference browser review at three widths | b2cac77 |
+| 13 | Complete · full tests/source/format; native reference browser review at three widths | f0122c3 |
+| 14 | Complete · full tests/source/format; native reference browser review at three widths | c1d9941 |
+| 15 | Complete · full tests/source/format; native reference browser review at three widths | 2356a8d |
+| 16 | Complete · full tests/source/format; native reference browser review at three widths | 828c0f3 |
+| 17 | Complete · full tests/source/format; native reference browser review at three widths | 6d3674d |
+| 18 | Complete · full tests/source/format; native reference browser review at three widths | 6c77bae |
+| 19 | Complete · full tests/source/format; native reference browser review at three widths | 14a779b |
+| 20 | Complete · full tests/source/format; native reference browser review at three widths | d709fe4 |
+| 21 | Complete · full tests/source/format; native reference browser review at three widths | 89ef290 |
+| 22 | Complete · full tests/source/format; native reference browser review at three widths | 44ff7e0 |
+| 23 | Complete · full tests/source/format; native reference browser review at three widths | 4069856 |
+| 24 | Complete · full tests/source/format; native reference browser review at three widths | ffa0732 |
+| 25 | Complete · full tests/source/format; native reference browser review at three widths | b88bdbc |
+| 26 | Complete · full tests/source/format; native reference browser review at three widths | 787ac23 |
+| 27 | Complete · full tests/source/format; native reference browser review at three widths | ab76cf6 |
+| 28 | Complete · full tests/source/format; native reference browser review at three widths | c2b9b9e |
+| 29 | Complete · full tests/source/format; native reference browser review at three widths | e702035 |
+| 30 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.94 |
 
 ## Batch 2 · Hero guide navigation
 
@@ -413,3 +419,24 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Fighting beside a giant · mode guidance.
 9. Reading interaction windows · mode guidance.
 10. Keeping both partners ready · mode guidance.
+
+## Batch 30 · Practical field references
+
+1. Darth Maul · original personal tactic; also shown in Hero guide.
+2. Count Dooku · original personal tactic; also shown in Hero guide.
+3. Asajj Ventress · original personal tactic; also shown in Hero guide.
+4. Darth Plagueis · original personal tactic; also shown in Hero guide.
+5. Padmé Amidala · original personal tactic; also shown in Hero guide.
+6. Geonosis · Assembly annex · canonical floor, cover and arrival diagram.
+7. Naboo · Varykino lake terrace · canonical floor, cover and arrival diagram.
+8. Kessel · Spice rail depot · canonical floor, cover and arrival diagram.
+9. Endor · Shield bunker clearing · canonical floor, cover and arrival diagram.
+10. Story retries and difficulty · mode guidance.
+
+## Final local verification · 6.94
+
+- Full automated suite: 584 passed, zero failed, skipped or cancelled. The completion assertion covers every playable hero, Arena location and Kaiju in the shared catalogues.
+- Source/import checks, formatting and whitespace checks pass.
+- Full native Chrome QoL review passes: ship directory and setup menus, Freeplay persistence, result focus, Hero guide filters/favourites/bookmarks/storage failure/keyboard, paused field journal, and all ten final reference additions. Layouts include 1366×768, 1440×900 and 760×768. Screenshots were inspected.
+- Reference browsing leaves browser gameplay records unchanged. Discovery IDs append after the original records; repeat-location selection has an explicit regression check. Earlier releases record the mission and physical collectible reviews.
+- Reviews use local controlled fixtures. They do not establish a full unaided campaign playthrough or a live Render deployment. No GitHub Actions were used.
