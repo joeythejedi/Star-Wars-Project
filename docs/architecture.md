@@ -891,3 +891,5 @@ Factory consoles share an authored offset between the model, interaction reach a
 ## Hero-guide browsing (6.66)
 
 `hero-guide-filters.js` owns pure guide-role matching, canonical faction/search filtering, URL restoration and bounded favourite toggling. The page reads existing `heroFavourites` from the optional QoL bank; it never writes campaign records. Hero permalinks remove filters that depend on another player's saved preferences. Native guide review covers keyboard focus, reset, reload, blocked storage, faction/role combinations and three viewport widths; the full QoL gate continues to exercise ship setup and navigation.
+
+The field journal's DOM owner is `ui/field-journal.js`; pure `journalMatches` filters only known IDs. It reads names from the existing world catalogue and never writes Story progress. `world-discoveries.js` retains pickup/persistence ownership. Search-key handling prevents Escape from leaking through to the game resume handler. The scoped journal stylesheet does not alter combat HUD layouts.

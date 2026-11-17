@@ -18,8 +18,8 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | Batch | Status | Commit |
 |---:|---|---|
 | 1 | Complete · 568 tests; four Hard native missions; source/format/whitespace pass | c7b55e4 |
-| 2 | Complete · 572 tests; full native QoL/guide review; source/format/whitespace pass | See release 6.66 |
-| 3 | Pending discovery | — |
+| 2 | Complete · 572 tests; full native QoL/guide review; source/format/whitespace pass | 0ba22fd |
+| 3 | Complete · 575 tests; native paused journal and three layouts | See release 6.67 |
 | 4 | Pending discovery | — |
 | 5 | Pending discovery | — |
 | 6 | Pending discovery | — |
@@ -60,3 +60,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. Clear only the search using Escape.
 9. Focus the first matching safe-practice link with Enter.
 10. Share direct links to individual hero cards.
+
+## Batch 3 · Field journal browsing
+
+1. Search collected titles, locations and stories.
+2. Group records by named location.
+3. Show matching and collection counts.
+4. Clear a search without losing the collection.
+5. Read newest discoveries first.
+6. Collapse individual records.
+7. Expand or collapse matching records together.
+8. Identify records from the current location.
+9. Enter focuses the first matching record.
+10. Escape clears the search.

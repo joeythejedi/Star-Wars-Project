@@ -1,0 +1,71 @@
+.field-journal {
+  color: #e5edf5;
+  background: #142432;
+  border: 1px solid #6c8798;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 14px;
+}
+.field-journal > summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.field-journal form {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) auto auto;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  margin: 14px 0;
+  background: transparent;
+}
+.field-journal input,
+.field-journal select,
+.field-journal button {
+  min-width: 0;
+  font: inherit;
+  padding: 10px;
+  color: #e5edf5;
+  background: #0c1925;
+  border: 1px solid #809aad;
+  border-radius: 5px;
+}
+.field-journal :focus-visible {
+  outline: 3px solid #e9bc79;
+  outline-offset: 3px;
+}
+.journal-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.journal-count {
+  color: #bed4dd;
+}
+.discovery-list {
+  max-height: 45vh;
+  overflow: auto;
+  padding: 4px;
+}
+.discovery-record {
+  border-top: 1px solid #526c7c;
+  padding: 12px 4px;
+}
+.discovery-record > summary {
+  color: #e9cc95;
+  cursor: pointer;
+}
+.discovery-record small {
+  display: block;
+  color: #b8d2df;
+  margin-top: 8px;
+}
+.discovery-record p {
+  line-height: 1.6;
+  max-width: 75ch;
+}
+@media (max-width: 700px) {
+  .field-journal form {
+    grid-template-columns: 1fr;
+  }
+}

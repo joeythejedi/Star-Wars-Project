@@ -1,3 +1,5 @@
+import { createFieldJournal } from '../../ui/field-journal.js';
+import { planets } from '../catalog/planet-catalog.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
 import { discoveries, readDiscoveries, recordDiscovery } from '../../story/discovery-content.js';
 export function createWorldDiscoveries(scene, api) {
@@ -11,26 +13,13 @@ export function createWorldDiscoveries(scene, api) {
   const journal = document.createElement('details');
   journal.className = 'field-journal';
   api.pause.append(journal);
-  function drawJournal() {
-    journal.replaceChildren();
-    const heading = document.createElement('summary');
-    heading.textContent = `Field discoveries · ${known.length} / ${discoveries.length}`;
-    journal.append(heading);
-    if (!known.length) {
-      const p = document.createElement('p');
-      p.textContent =
-        'Look for personal belongings away from the fighting. Approach to collect their stories.';
-      journal.append(p);
-    }
-    for (const id of known) {
-      const d = discoveries.find((d) => d.id === id),
-        h = document.createElement('h4'),
-        p = document.createElement('p');
-      h.textContent = d.title;
-      p.textContent = d.text;
-      journal.append(h, p);
-    }
-  }
+  const journalView = createFieldJournal(
+    journal,
+    discoveries,
+    Object.fromEntries(planets.map((p) => [p.id, p.name || p.title]))
+  );
+  let currentPlanet = '';
+  const drawJournal = () => journalView.update(known, currentPlanet);
   function clear() {
     if (!prop) return;
     const geometries = new Set(),
@@ -47,6 +36,8 @@ export function createWorldDiscoveries(scene, api) {
   drawJournal();
   return {
     reset(planet, layout, enabled) {
+      currentPlanet = planet;
+      drawJournal();
       clear();
       entry = enabled ? discoveries.find((d) => d.planet === planet) : null;
       if (!entry) return;

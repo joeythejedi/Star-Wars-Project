@@ -241,7 +241,7 @@ try {
     );
     await page.click('#review-action');
   }
-  if (process.env.QOL_REVIEW_PART !== 'guide') {
+  if (!['guide', 'journal'].includes(process.env.QOL_REVIEW_PART)) {
     await hub('bossBattle');
     const fleet = await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")');
     assert(await page.evaluate('!!document.querySelector(".qol-summary")'));
@@ -681,6 +681,96 @@ try {
     );
     console.log(
       'Hero guide native filters, hybrid roles, bookmarks/reload, factions, shared favourites/storage failure, keyboard navigation, card anchors and three viewport layouts passed; gameplay records unchanged.'
+    );
+  }
+  if (!process.env.QOL_REVIEW_PART || process.env.QOL_REVIEW_PART === 'journal') {
+    await page.load(base + '/hero-guide.html');
+    const journalTotal = await page.evaluate(
+      "import('./src/story/discovery-content.js').then(m=>{localStorage.setItem(m.discoveryKey,JSON.stringify(m.discoveries.map(d=>d.id)));return m.discoveries.length})"
+    );
+    const before = await page.evaluate(
+      "JSON.stringify(['outer-rim-fleet-v1','outer-rim-campaign-v2'].map(k=>localStorage.getItem(k)))"
+    );
+    await page.load(base + '/geonosis.html?tutorial=0&hero=rex&planet=kamino');
+    await until(() => page.evaluate('!!window.terminalReview'), 90000);
+    await page.click('#deploy');
+    await until(() => page.evaluate("window.terminalReview?.state==='playing'"), 90000);
+    await page.evaluate('terminalReview.prepare();terminalReview.tick();true');
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    assert.equal(await page.evaluate('terminalReview.state'), 'paused');
+    await page.click('.field-journal>summary');
+    assert(
+      await page.evaluate(
+        `document.querySelector('.journal-count').textContent.includes('${journalTotal} / ${journalTotal}')`
+      )
+    );
+    await page.click('.field-journal input');
+    await page.send('Input.insertText', { text: 'The night shift' });
+    assert.equal(await page.evaluate("document.querySelectorAll('.discovery-record').length"), 1);
+    await page.key('keyDown', 'Enter', 'Enter', 13);
+    await page.key('keyUp', 'Enter', 'Enter', 13);
+    assert(
+      await page.evaluate(
+        "document.activeElement.parentElement.classList.contains('discovery-record')"
+      )
+    );
+    await page.click('.field-journal input');
+    await page.key('keyDown', 'Escape', 'Escape', 27);
+    await page.key('keyUp', 'Escape', 'Escape', 27);
+    assert.equal(
+      await page.evaluate('terminalReview.state'),
+      'paused',
+      'clearing journal search cannot resume combat'
+    );
+    assert.equal(
+      await page.evaluate("document.querySelectorAll('.discovery-record').length"),
+      journalTotal
+    );
+    await page.set('.field-journal select', 'location');
+    assert((await page.evaluate("document.querySelectorAll('.discovery-list h4').length")) > 20);
+    assert(
+      await page.evaluate(
+        "document.querySelector('.discovery-list').textContent.includes('Current location')"
+      )
+    );
+    await page.click('.journal-actions button');
+    assert.equal(
+      await page.evaluate("document.querySelectorAll('.discovery-record[open]').length"),
+      journalTotal
+    );
+    await page.click('.journal-actions button:last-child');
+    assert.equal(
+      await page.evaluate("document.querySelectorAll('.discovery-record[open]').length"),
+      0
+    );
+    for (const [width, height] of [
+      [1366, 768],
+      [1440, 900],
+      [760, 900],
+    ]) {
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await page.click('.field-journal input');
+      assert(await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+      const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+      writeFileSync(
+        'browser-review/qol-journal-' + width + '.png',
+        Buffer.from(shot.data, 'base64')
+      );
+    }
+    assert.equal(
+      await page.evaluate(
+        "JSON.stringify(['outer-rim-fleet-v1','outer-rim-campaign-v2'].map(k=>localStorage.getItem(k)))"
+      ),
+      before
+    );
+    console.log(
+      'Journal native search/group/count/sort/folding/keyboard/current-location/layout and paused Story isolation passed. Collection is a controlled fixture.'
     );
   }
   assert.deepEqual(page.errors, []);
