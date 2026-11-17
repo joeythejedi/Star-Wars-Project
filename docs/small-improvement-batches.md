@@ -33,7 +33,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 14 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.78 |
 | 15 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.79 |
 | 16 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.80 |
-| 17 | Pending discovery | — |
+| 17 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.81 |
 | 18 | Pending discovery | — |
 | 19 | Pending discovery | — |
 | 20 | Pending discovery | — |
@@ -244,3 +244,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Sith Juggernaut · original counter advice and current enemy tell.
 9. Sith Inquisitor · original counter advice and current enemy tell.
 10. Republic expedition rifleman · original counter advice and current enemy tell.
+
+## Batch 17 · Practical field references
+
+1. Republic shield vanguard · original counter advice and current enemy tell.
+2. Sith expedition trooper · original counter advice and current enemy tell.
+3. Sith ion grenadier · original counter advice and current enemy tell.
+4. Old Republic Mandalorian raider · original counter advice and current enemy tell.
+5. Exchange dock enforcer · original counter advice and current enemy tell.
+6. Exchange contract marksman · original counter advice and current enemy tell.
+7. HK reconnaissance probe · original counter advice and current enemy tell.
+8. Brotherhood warblade · original counter advice and current enemy tell.
+9. Sith ritual adept · original counter advice and current enemy tell.
+10. Mandalorian shieldbearer · original counter advice and current enemy tell.
