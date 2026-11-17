@@ -23,7 +23,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 4 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.68 |
 | 5 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.69 |
 | 6 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.70 |
-| 7 | Pending discovery | — |
+| 7 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.71 |
 | 8 | Pending discovery | — |
 | 9 | Pending discovery | — |
 | 10 | Pending discovery | — |
@@ -112,3 +112,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. The court's first shoots · dantooine-enclave-courts.
 9. The upper-city fare · taris-upper-transit.
 10. The generator handover · naboo-generator-galleries.
+
+## Batch 7 · Optional world discoveries
+
+1. A ravine surveyor's bearing · vanqor-ravine-trail.
+2. The sled repair bag · hoth-sled-trail.
+3. A measured drink · tatooine-basin-trail.
+4. The canyon loading order · geonosis-canyon-front.
+5. The canal's return markers · ryloth-canal-front.
+6. A survey with extra stops · muunilinst-western-front.
+7. The street volunteer's helmet · theed-liberation-front.
+8. The sanctuary relief lamp · ilum-sanctuary-front.
+9. A shield workshop's kit · gunga-bubble-front.
+10. The temple's growing lesson · jedi-temple.
