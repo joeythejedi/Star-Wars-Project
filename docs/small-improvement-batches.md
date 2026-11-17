@@ -43,7 +43,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 24 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.88 |
 | 25 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.89 |
 | 26 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.90 |
-| 27 | Pending discovery | — |
+| 27 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.91 |
 | 28 | Pending discovery | — |
 | 29 | Pending discovery | — |
 | 30 | Pending discovery | — |
@@ -374,3 +374,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Malachor V · Trayus storm court · canonical floor, cover and arrival diagram.
 9. Dantooine · Enclave aqueduct · canonical floor, cover and arrival diagram.
 10. Dxun · Jungle landing ruins · canonical floor, cover and arrival diagram.
+
+## Batch 27 · Practical field references
+
+1. Gorog · complete current phase instructions and Arena distinction.
+2. Rancor · complete current phase instructions and Arena distinction.
+3. Sarlacc · complete current phase instructions and Arena distinction.
+4. Wampa matriarch · complete current phase instructions and Arena distinction.
+5. Zillo Beast · complete current phase instructions and Arena distinction.
+6. Greater Krayt Dragon · complete current phase instructions and Arena distinction.
+7. Acklay broodmother · complete current phase instructions and Arena distinction.
+8. Reek warbull · complete current phase instructions and Arena distinction.
+9. Nexu alpha · complete current phase instructions and Arena distinction.
+10. Exogorth · complete current phase instructions and Arena distinction.
