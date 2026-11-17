@@ -25,7 +25,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 6 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.70 |
 | 7 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.71 |
 | 8 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.72 |
-| 9 | Pending discovery | — |
+| 9 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.73 |
 | 10 | Pending discovery | — |
 | 11 | Pending discovery | — |
 | 12 | Pending discovery | — |
@@ -138,3 +138,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. A sample taken cold · mustafar.
 9. The evening gardener's lamp · serenno.
 10. The suit service satchel · skako-minor.
+
+## Batch 9 · Optional world discoveries
+
+1. The reflected street map · christophsis.
+2. A bottle for the bridge crew · mygeeto.
+3. The inspection seal · cato-neimoidia.
+4. The tools that stayed behind · anaxes.
+5. The shipboard quartermaster · invisible-hand.
+6. A sample of undamaged ground · malastare.
+7. The technician's second helmet · kamino.
+8. A weaving kept open · ryloth.
+9. The ferry garden's seeds · naboo.
+10. The worker's air compass · geonosis.

@@ -243,6 +243,13 @@ discoveries.push({
   text: 'A foreman has crossed out the scheduled inspection three times. Each replacement order asks for a higher output from the same worn assemblies. Echo marks the dispatch codes for the fleet: stopping these lines will spare another settlement their next shipment.',
 });
 discoveries.push(...smallFieldNotes);
+export function nextDiscovery(planet, known) {
+  return (
+    discoveries.find((d) => d.planet === planet && !known.includes(d.id)) ||
+    discoveries.find((d) => d.planet === planet) ||
+    null
+  );
+}
 export function readDiscoveries(storage) {
   try {
     const data = JSON.parse(storage.getItem(discoveryKey) || '[]');

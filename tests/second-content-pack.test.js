@@ -60,7 +60,10 @@ test('every Arena location is selectable in both Arenas and both duels, without 
 });
 test('second-pack discoveries cannot shadow one another or refer to absent worlds', () => {
   assert.equal(new Set(discoveries.map((d) => d.id)).size, discoveries.length);
-  assert.equal(new Set(discoveries.map((d) => d.planet)).size, discoveries.length);
+  assert.equal(
+    new Set(discoveries.filter((d) => !d.smallBatch).map((d) => d.planet)).size,
+    discoveries.filter((d) => !d.smallBatch).length
+  );
   assert.equal(discoveries.filter((d) => d.id.startsWith('pack2-discovery-')).length, 20);
   for (const d of discoveries)
     assert(

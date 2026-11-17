@@ -1,7 +1,12 @@
 import { createFieldJournal } from '../../ui/field-journal.js';
 import { planets } from '../catalog/planet-catalog.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
-import { discoveries, readDiscoveries, recordDiscovery } from '../../story/discovery-content.js';
+import {
+  discoveries,
+  nextDiscovery,
+  readDiscoveries,
+  recordDiscovery,
+} from '../../story/discovery-content.js';
 export function discoveryPosition(layout, floor, blocked) {
   const [sx, sz] = layout.spawn;
   const candidates = [
@@ -59,10 +64,7 @@ export function createWorldDiscoveries(scene, api) {
       currentPlanet = planet;
       drawJournal();
       clear();
-      entry = enabled
-        ? discoveries.find((d) => d.planet === planet && !known.includes(d.id)) ||
-          discoveries.find((d) => d.planet === planet)
-        : null;
+      entry = enabled ? nextDiscovery(planet, known) : null;
       if (!entry) return;
       const p = discoveryPosition(layout, api.floor, api.blocked);
       if (!p) return;

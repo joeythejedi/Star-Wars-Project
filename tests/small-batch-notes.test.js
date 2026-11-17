@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { smallFieldNotes } from '../src/story/small-batch-field-notes.js';
-import { discoveries } from '../src/story/discovery-content.js';
+import { discoveries, nextDiscovery } from '../src/story/discovery-content.js';
 import { planets } from '../src/world/catalog/planet-catalog.js';
 import { createLayout } from '../src/world/layouts/level-layouts.js';
 globalThis.location = { search: '' };
@@ -49,4 +49,20 @@ test('new records have supported optional pickup positions away from required ob
     assert.equal(floor(position.x, position.z), 0);
     assert(layout.nodes.every(([x, z]) => Math.hypot(x - position.x, z - position.z) > 5));
   }
+});
+
+test('returning to a world offers each later story only after its older story, without mutating collected records', () => {
+  for (const planet of ['kamino', 'ryloth', 'naboo', 'geonosis']) {
+    const all = discoveries.filter((d) => d.planet === planet),
+      known = [];
+    assert(all.length > 1);
+    for (const expected of all) {
+      const before = JSON.stringify(known);
+      assert.equal(nextDiscovery(planet, known).id, expected.id);
+      assert.equal(JSON.stringify(known), before);
+      known.push(expected.id);
+    }
+    assert.equal(nextDiscovery(planet, known).id, all[0].id);
+  }
+  assert.equal(nextDiscovery('unknown-world', []), null);
 });
