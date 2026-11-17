@@ -35,7 +35,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 16 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.80 |
 | 17 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.81 |
 | 18 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.82 |
-| 19 | Pending discovery | — |
+| 19 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.83 |
 | 20 | Pending discovery | — |
 | 21 | Pending discovery | — |
 | 22 | Pending discovery | — |
@@ -270,3 +270,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Pyke blaster enforcer · original counter advice and current enemy tell.
 9. Pyke stun specialist · original counter advice and current enemy tell.
 10. Subverted Temple training droid · original counter advice and current enemy tell.
+
+## Batch 19 · Practical field references
+
+1. Fallen archive sentinel · original counter advice and current enemy tell.
+2. Refinery security loader · original counter advice and current enemy tell.
+3. Scrap-yard skirmisher · original counter advice and current enemy tell.
+4. Felucian perimeter sentry · original counter advice and current enemy tell.
+5. Spore-pod sapper · original counter advice and current enemy tell.
+6. Archive watch droid · original counter advice and current enemy tell.
+7. Clone signals officer · original counter advice and current enemy tell.
+8. Dockside boarding raider · original counter advice and current enemy tell.
+9. Jetpack boarding scout · original counter advice and current enemy tell.
+10. Relic vault warden · original counter advice and current enemy tell.
