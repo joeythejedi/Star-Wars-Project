@@ -37,7 +37,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 18 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.82 |
 | 19 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.83 |
 | 20 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.84 |
-| 21 | Pending discovery | — |
+| 21 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.85 |
 | 22 | Pending discovery | — |
 | 23 | Pending discovery | — |
 | 24 | Pending discovery | — |
@@ -296,3 +296,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Forest scout sniper · original counter advice and current enemy tell.
 9. Imperial signal trooper · original counter advice and current enemy tell.
 10. Imperial pursuit scout · original counter advice and current enemy tell.
+
+## Batch 21 · Practical field references
+
+1. Stormtrooper breach specialist · original counter advice and current enemy tell.
+2. Clan pursuit hunter · original counter advice and current enemy tell.
+3. Disciple of hunger · original counter advice and current enemy tell.
+4. Storm cult adept · original counter advice and current enemy tell.
+5. Relic retrieval droid · original counter advice and current enemy tell.
+6. Imperial artificer · original counter advice and current enemy tell.
+7. The unquiet disciple · original counter advice and current enemy tell.
+8. Imperial incinerator · original counter advice and current enemy tell.
+9. IG assassin marksman · original counter advice and current enemy tell.
+10. Imperial shield suppressor · original counter advice and current enemy tell.
