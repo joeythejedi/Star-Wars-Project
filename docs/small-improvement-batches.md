@@ -42,7 +42,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 23 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.87 |
 | 24 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.88 |
 | 25 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.89 |
-| 26 | Pending discovery | — |
+| 26 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.90 |
 | 27 | Pending discovery | — |
 | 28 | Pending discovery | — |
 | 29 | Pending discovery | — |
@@ -361,3 +361,16 @@ Additional batch 14 polish: shared hero loadout copy now labels E once, even whe
 8. Malachor V · Ravaged academy · canonical floor, cover and arrival diagram.
 9. Felucia · Nysillin terraces · canonical floor, cover and arrival diagram.
 10. Kamino · Archive rotunda · canonical floor, cover and arrival diagram.
+
+## Batch 26 · Practical field references
+
+1. Coruscant · Diplomatic transit hangar · canonical floor, cover and arrival diagram.
+2. Ossus · Library cloister · canonical floor, cover and arrival diagram.
+3. Ambria · Abandoned survey outpost · canonical floor, cover and arrival diagram.
+4. Dromund Kaas · Citadel service court · canonical floor, cover and arrival diagram.
+5. Lothal · Communications courtyard · canonical floor, cover and arrival diagram.
+6. Atollon · Chopper Base canyon · canonical floor, cover and arrival diagram.
+7. Mandalore · Clan forge yard · canonical floor, cover and arrival diagram.
+8. Malachor V · Trayus storm court · canonical floor, cover and arrival diagram.
+9. Dantooine · Enclave aqueduct · canonical floor, cover and arrival diagram.
+10. Dxun · Jungle landing ruins · canonical floor, cover and arrival diagram.
