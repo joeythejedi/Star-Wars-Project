@@ -30,7 +30,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 11 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.75 |
 | 12 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.76 |
 | 13 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.77 |
-| 14 | Pending discovery | — |
+| 14 | Complete · full tests/source/format; native reference browser review at three widths | See release 6.78 |
 | 15 | Pending discovery | — |
 | 16 | Pending discovery | — |
 | 17 | Pending discovery | — |
@@ -203,3 +203,18 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. Darth Bane · original personal tactic; also shown in Hero guide.
 9. Darth Traya · original personal tactic; also shown in Hero guide.
 10. Sifo-Dyas · original personal tactic; also shown in Hero guide.
+
+## Batch 14 · Practical field references
+
+1. Jocasta Nu · original personal tactic; also shown in Hero guide.
+2. Darth Zannah · original personal tactic; also shown in Hero guide.
+3. Darth Marr · original personal tactic; also shown in Hero guide.
+4. Sabine Wren · original personal tactic; also shown in Hero guide.
+5. Darth Nihilus · original personal tactic; also shown in Hero guide.
+6. Tarfful · original personal tactic; also shown in Hero guide.
+7. Darth Vader · original personal tactic; also shown in Hero guide.
+8. Yoda · original personal tactic; also shown in Hero guide.
+9. Mother Talzin · original personal tactic; also shown in Hero guide.
+10. Embo · original personal tactic; also shown in Hero guide.
+
+Additional batch 14 polish: shared hero loadout copy now labels E once, even when an older canonical description already starts with `E:`. The all-hero copy check covers this presentation rule. No ability behavior changed.

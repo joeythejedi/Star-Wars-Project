@@ -12,6 +12,7 @@ test('every hero has a concise loadout with primary, secondary, ability and move
       id
     );
     assert(!lines.join(' ').includes('%'));
+    assert(!/^E · .*: E:/.test(lines[2]), id + ' has only one ability key label');
   }
   assert(heroLoadout('crosshair')[1].includes('Magnified'));
   assert(heroLoadout('talzin')[1].includes('green lightning'));

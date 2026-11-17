@@ -54,7 +54,7 @@ export function heroLoadout(id, { kaiju = false, blasterMode = false } = {}) {
   return [
     `LMB · ${primary}`,
     `${kaiju && id !== 'crosshair' && !canSaberGuard(id, blasterMode) && !['talzin', 'embo'].includes(id) ? 'Aiming' : 'RMB'} · ${secondary}`,
-    `E · ${h.ability}: ${h.abilityDescription}`,
+    `E · ${h.ability}: ${h.abilityDescription.replace(/^E:\s*/i, '')}`,
     `Space · ${movement}`,
   ];
 }
