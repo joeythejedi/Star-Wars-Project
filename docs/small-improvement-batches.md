@@ -22,7 +22,7 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 | 3 | Complete · 575 tests; native paused journal and three layouts | See release 6.67 |
 | 4 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.68 |
 | 5 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.69 |
-| 6 | Pending discovery | — |
+| 6 | Complete · full tests/source/format; native ten-object collection atlas | See release 6.70 |
 | 7 | Pending discovery | — |
 | 8 | Pending discovery | — |
 | 9 | Pending discovery | — |
@@ -99,3 +99,16 @@ Owner request: find ten modest improvements, implement and verify them, push, th
 8. A tool between hands · metalorn-assembly.
 9. A spire keeper's charm · geonosis-spire-court.
 10. The scrapper's wind line · bracca-scrap-perch.
+
+## Batch 6 · Optional world discoveries
+
+1. The spare helmet · geonosis-delta-bunker.
+2. A repair beneath the shelling · muunilinst-durge-yard.
+3. The rooftop return light · mandalore-owl-rooftops.
+4. Seeds beside the bandages · felucia-medical-grove.
+5. A relay keeper's correction · daro-relay-yard.
+6. The borrowed cutting head · bracca-breaker-yard.
+7. A page from the fallen shelves · coruscant-sacked-temple.
+8. The court's first shoots · dantooine-enclave-courts.
+9. The upper-city fare · taris-upper-transit.
+10. The generator handover · naboo-generator-galleries.
