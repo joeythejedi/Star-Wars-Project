@@ -1,5 +1,7 @@
 # Outer Rim
 
+**New to the project? [Start here](START-HERE.md).** [Save backups and hosting handover](docs/final-handover.md).
+
 [Project structure and shared hero code](docs/project-structure.md) · [Contribution and testing guide](CONTRIBUTING.md)
 
 A laptop-first Star Wars action game centred on the Clone Wars, with sixty-five heroes, 260 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.

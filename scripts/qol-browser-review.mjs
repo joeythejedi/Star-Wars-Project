@@ -1,221 +1,8 @@
-import { sourceFile } from './source-files.mjs';
-import { spawn } from 'node:child_process';
-import { createServer } from 'node:net';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { browser, until } from './lib/chrome-review.mjs';
+import { readFileSync, mkdirSync, writeFileSync, readdirSync, unlinkSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { createGameServer } from '../server.js';
-const delay = (ms) => new Promise((r) => setTimeout(r, ms));
-async function until(task, timeout = 30000) {
-  const end = Date.now() + timeout;
-  let error;
-  while (Date.now() < end) {
-    try {
-      const v = await task();
-      if (v) return v;
-    } catch (e) {
-      error = e;
-    }
-    await delay(100);
-  }
-  throw error || Error('Online browser review timed out');
-}
-async function browser() {
-  const reservation = createServer();
-  await new Promise((r) => reservation.listen(0, '127.0.0.1', r));
-  const port = reservation.address().port;
-  await new Promise((r) => reservation.close(r));
-  const process = spawn(
-    globalThis.process.env.CHROME_BIN || 'google-chrome',
-    [
-      '--headless=new',
-      '--no-sandbox',
-      '--disable-dev-shm-usage',
-      '--enable-unsafe-swiftshader',
-      '--use-angle=swiftshader',
-      `--remote-debugging-port=${port}`,
-      `--user-data-dir=/tmp/outer-rim-online-${globalThis.process.pid}-${port}`,
-      'about:blank',
-    ],
-    { stdio: 'ignore', detached: true }
-  );
-  const target = await until(async () => {
-    const r = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: 'PUT' });
-    return r.ok ? r.json() : null;
-  });
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((r, j) => {
-    ws.addEventListener('open', r, { once: true });
-    ws.addEventListener('error', j, { once: true });
-  });
-  let serial = 0;
-  const pending = new Map(),
-    errors = [],
-    missing = [];
-  const send = (method, params = {}) =>
-    new Promise((resolve, reject) => {
-      const id = ++serial;
-      const timeout = setTimeout(() => {
-        pending.delete(id);
-        reject(Error('CDP timeout: ' + method));
-      }, 45000);
-      pending.set(id, {
-        resolve: (v) => {
-          clearTimeout(timeout);
-          resolve(v);
-        },
-        reject: (e) => {
-          clearTimeout(timeout);
-          reject(e);
-        },
-      });
-      ws.send(JSON.stringify({ id, method, params }));
-    });
-  ws.addEventListener('message', (e) => {
-    const p = JSON.parse(e.data);
-    if (p.method === 'Runtime.exceptionThrown')
-      errors.push(
-        p.params.exceptionDetails.exception?.description || p.params.exceptionDetails.text
-      );
-    if (
-      p.method === 'Log.entryAdded' &&
-      p.params.entry.level === 'error' &&
-      p.params.entry.source !== 'network'
-    )
-      errors.push(p.params.entry.text);
-    if (
-      p.method === 'Network.responseReceived' &&
-      p.params.response.status >= 400 &&
-      !p.params.response.url.endsWith('favicon.ico')
-    )
-      missing.push(p.params.response.url);
-    if (p.method === 'Fetch.requestPaused') {
-      const req = p.params,
-        name = new URL(req.request.url).pathname.split('/').at(-1);
-      let source = readFileSync(sourceFile(name), 'utf8');
-      if (name === 'geonosis.js')
-        source = source
-          .replaceAll(
-            'renderer.render(scene, camera);',
-            'if(window.reviewRender)renderer.render(scene,camera);'
-          )
-          .replace(
-            '  const missionHUD = createMissionHUD();',
-            `globalThis.terminalReview={get state(){return state},get hero(){return hero},get planet(){return currentPlanet.id},get mission(){return mission},get enemies(){return enemies},get actor(){return actor},get ability(){return ability},get energy(){return energy},get stream(){return lightningStream},collisionMeshes,signatureVisuals,cameraTarget,desiredCamera,staticMeshes,renderer,scene,camera,tick(){frame(previous+40);scene.updateMatrixWorld(true)},prepare(){arrivalScene.skip();moments.skip();resumeProtection=999;},fire(value){mouseDown=value}};const missionHUD = createMissionHUD();`
-          );
-      if (name === 'kaiju.js')
-        source =
-          source.replace(
-            'world.update(dt, voices.speech);',
-            'if(window.reviewRender)world.update(dt,voices.speech);'
-          ) +
-          '\nglobalThis.terminalReview={get status(){return encounter.status},get config(){return encounter.config},get encounter(){return encounter},get held(){return [...keys]},get world(){return world},tick(){frame(previous+40)}};';
-      if (name === 'space.js')
-        source =
-          source.replace('world.render(sim, dt);', 'if(window.reviewRender)world.render(sim,dt);') +
-          '\nglobalThis.terminalReview={get started(){return started},get sim(){return sim},get config(){return run.config}};';
-      if (name === 'hub.js')
-        source +=
-          '\nglobalThis.qolReview={get world(){return world},get state(){return state},get dragging(){return drag},tick(n=1){for(let i=0;i<n;i++)world.update(.04,keys,document.querySelector("dialog").open,voices.speech)}};';
-      if (name === 'hub-world.js')
-        source = source
-          .replace(
-            '  return {\n    update,',
-            '  globalThis.qolScene={renderer,scene,camera};\n  return {\n    update,'
-          )
-          .replaceAll(
-            'renderer.render(scene, camera);',
-            'if(window.reviewRender)renderer.render(scene,camera);'
-          );
-      send('Fetch.fulfillRequest', {
-        requestId: req.requestId,
-        responseCode: 200,
-        responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }],
-        body: Buffer.from(source).toString('base64'),
-      }).catch((e) => errors.push(e.message));
-      return;
-    }
-    const task = pending.get(p.id);
-    if (task) {
-      pending.delete(p.id);
-      if (p.error) task.reject(Error(p.error.message));
-      else task.resolve(p.result);
-    }
-  });
-  const evaluate = async (expression) => {
-    const r = await send('Runtime.evaluate', {
-      expression,
-      awaitPromise: true,
-      returnByValue: true,
-    });
-    if (r.exceptionDetails)
-      throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
-    return r.result.value;
-  };
-  await send('Page.enable');
-  await send('Page.addScriptToEvaluateOnNewDocument', {
-    source:
-      "if(!location.pathname.endsWith('/field-reference.html'))window.requestAnimationFrame=()=>1;",
-  });
-  await send('Emulation.setFocusEmulationEnabled', { enabled: true });
-  await send('Runtime.enable');
-  await send('Log.enable');
-  await send('Network.enable');
-  await send('Fetch.enable', {
-    patterns: ['geonosis.js', 'kaiju.js', 'space.js', 'hub-world.js', 'hub.js'].map((name) => ({
-      urlPattern: '*/' + name,
-      requestStage: 'Request',
-    })),
-  });
-  await send('Emulation.setDeviceMetricsOverride', {
-    width: 1366,
-    height: 768,
-    deviceScaleFactor: 1,
-    mobile: false,
-  });
-  const click = async (selector) => {
-    const pos = await until(() =>
-      evaluate(
-        `(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e||e.hidden||e.disabled)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return r.width>0&&r.height>0?{x:r.x+r.width/2,y:r.y+r.height/2}:null})()`
-      )
-    );
-    for (const type of ['mousePressed', 'mouseReleased'])
-      await send('Input.dispatchMouseEvent', { type, ...pos, button: 'left', clickCount: 1 });
-  };
-  const set = async (selector, value) =>
-    evaluate(
-      `(()=>{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));return true})()`
-    );
-  const key = (type, code, key, windowsVirtualKeyCode) =>
-    send('Input.dispatchKeyEvent', { type, code, key, windowsVirtualKeyCode });
-  return {
-    errors,
-    missing,
-    evaluate,
-    send,
-    click,
-    set,
-    key,
-    async load(url) {
-      await send('Page.navigate', { url });
-      await until(() => evaluate(`document.readyState==='complete'`), 90000);
-    },
-    async screenshot(name) {
-      await evaluate(
-        'if(window.qolReview&&window.qolScene){qolReview.tick();qolScene.renderer.render(qolScene.scene,qolScene.camera);}true'
-      );
-      const s = await send('Page.captureScreenshot', { format: 'png' });
-      writeFileSync('browser-review/' + name + '.png', Buffer.from(s.data, 'base64'));
-    },
-    close() {
-      ws.close();
-      try {
-        globalThis.process.kill(-process.pid, 'SIGKILL');
-      } catch {
-        process.kill();
-      }
-    },
-  };
-}
 
 const server = createGameServer();
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
@@ -242,7 +29,9 @@ try {
     );
     await page.click('#review-action');
   }
-  if (!['guide', 'journal', 'reference', 'title'].includes(process.env.QOL_REVIEW_PART)) {
+  if (
+    !['guide', 'journal', 'reference', 'title', 'onboarding'].includes(process.env.QOL_REVIEW_PART)
+  ) {
     await hub('bossBattle');
     const fleet = await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")');
     assert(await page.evaluate('!!document.querySelector(".qol-summary")'));
@@ -929,6 +718,139 @@ try {
     assert(health.ok);
     console.log(
       'Title native layout at four widths, Play to actual ship, help/keyboard, unchanged title storage, legacy deep links, tracking URL, resources/errors and local health passed.'
+    );
+  }
+  if (!process.env.QOL_REVIEW_PART || process.env.QOL_REVIEW_PART === 'onboarding') {
+    await page.load(base + '/hero-guide.html');
+    await page.evaluate('localStorage.clear();true');
+    await page.load(base + '/hub.html');
+    await until(() =>
+      page.evaluate(
+        '!!window.qolReview?.world&&document.querySelectorAll(".ship-mode-card").length===8'
+      )
+    );
+    const originalProgress = await page.evaluate(
+      "JSON.stringify(['outer-rim-fleet-v1','outer-rim-campaign-v2'].map(k=>localStorage.getItem(k)))"
+    );
+    for (const width of [1366, 1440, 760]) {
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height: width === 1440 ? 900 : 768,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      assert(await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+      await page.screenshot('first-visit-' + width);
+    }
+    await clickText('Guide me to Story');
+    assert(
+      await page.evaluate(
+        "qolReview.world.trackedStation==='briefing'&&!document.getElementById('ship-dialog').open"
+      )
+    );
+    assert.equal(
+      await page.evaluate(
+        "JSON.stringify(['outer-rim-fleet-v1','outer-rim-campaign-v2'].map(k=>localStorage.getItem(k)))"
+      ),
+      originalProgress
+    );
+    await page.screenshot('first-visit-route');
+    await page.load(base + '/hub.html?player=loaded');
+    await until(() => page.evaluate('!!window.qolReview?.world'));
+    assert(await page.evaluate("!document.getElementById('ship-dialog').open"));
+    await page.evaluate(
+      "localStorage.setItem('outer-rim-review-backup-sentinel','first-player-only');true"
+    );
+    await page.click('#player-saves');
+    await page.click('[aria-label="New player name"]');
+    await page.send('Input.insertText', { text: 'New test pilot' });
+    await page.click('#station-launch');
+    await until(() =>
+      page.evaluate(
+        "location.search==='?player=new'&&document.querySelectorAll('.ship-mode-card').length===8"
+      )
+    );
+    assert(await page.evaluate("localStorage.getItem('outer-rim-review-backup-sentinel')===null"));
+    await clickText('Explore the ship');
+    await page.click('#player-saves');
+    const downloadDirectory = resolve('browser-review/player-backup-downloads');
+    mkdirSync(downloadDirectory, { recursive: true });
+    for (const file of readdirSync(downloadDirectory)) unlinkSync(resolve(downloadDirectory, file));
+    await page.send('Browser.setDownloadBehavior', {
+      behavior: 'allow',
+      downloadPath: downloadDirectory,
+    });
+    await clickText('Download all saves');
+    const backupPath = await until(() => {
+      const file = readdirSync(downloadDirectory).find((file) => file.endsWith('.json'));
+      return file ? resolve(downloadDirectory, file) : null;
+    });
+    const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
+    assert.equal(backup.registry.slots.length, 2);
+    assert(
+      backup.registry.slots.some(
+        (slot) => slot.data['outer-rim-review-backup-sentinel'] === 'first-player-only'
+      )
+    );
+    await page.click('[aria-label="New player name"]');
+    await page.send('Input.insertText', { text: 'Temporary pilot' });
+    await page.click('#station-launch');
+    await until(() => page.evaluate("document.querySelectorAll('.ship-mode-card').length===8"));
+    await clickText('Explore the ship');
+    await page.click('#player-saves');
+    const beforeImport = await page.evaluate("localStorage.getItem('outer-rim-player-slots-v1')");
+    const documentNode = await page.send('DOM.getDocument');
+    const inputNode = await page.send('DOM.querySelector', {
+      nodeId: documentNode.root.nodeId,
+      selector: '.player-backup input[type=file]',
+    });
+    const invalidPath = resolve('browser-review/invalid-player-backup.json');
+    writeFileSync(invalidPath, '{"format":"wrong"}');
+    await page.send('DOM.setFileInputFiles', { nodeId: inputNode.nodeId, files: [invalidPath] });
+    await until(() =>
+      page.evaluate("document.querySelector('.player-backup [role=status]').textContent.length>0")
+    );
+    assert(
+      await page.evaluate("document.querySelector('.player-backup button:last-of-type').hidden")
+    );
+    assert.equal(
+      await page.evaluate("localStorage.getItem('outer-rim-player-slots-v1')"),
+      beforeImport
+    );
+    await page.send('DOM.setFileInputFiles', { nodeId: inputNode.nodeId, files: [backupPath] });
+    await until(() =>
+      page.evaluate("!document.querySelector('.player-backup button:last-of-type').hidden")
+    );
+    assert.equal(
+      await page.evaluate(
+        "JSON.parse(localStorage.getItem('outer-rim-player-slots-v1')).slots.length"
+      ),
+      3
+    );
+    await page.screenshot('player-backup-preview');
+    await clickText('Restore this backup');
+    await until(() =>
+      page.evaluate("location.search==='?player=restored'&&!!window.qolReview?.world")
+    );
+    const restored = await page.evaluate(
+      "JSON.parse(localStorage.getItem('outer-rim-player-slots-v1'))"
+    );
+    assert.equal(restored.slots.length, 2);
+    assert.equal(restored.slots.find((slot) => slot.id === restored.active).name, 'New test pilot');
+    assert(await page.evaluate("!document.querySelector('#ship-dialog').open"));
+    await page.click('#ship-help');
+    await clickText('Modes & first steps');
+    assert.equal(await page.evaluate("document.querySelectorAll('.ship-mode-card').length"), 8);
+    await clickText('Explore the ship');
+    // A direct station link keeps its requested destination even on a new unintroduced slot.
+    await page.evaluate(
+      "(()=>{const key='outer-rim-player-slots-v1',r=JSON.parse(localStorage.getItem(key));r.slots.find(s=>s.id===r.active).needsIntroduction=true;localStorage.setItem(key,JSON.stringify(r));return true})()"
+    );
+    await page.load(base + '/hub.html?panel=arena');
+    await until(() => page.evaluate("!!document.getElementById('arena-config')"));
+    assert.equal(await page.evaluate("document.querySelectorAll('.ship-mode-card').length"), 0);
+    console.log(
+      'First-visit native mode copy/Story route/reload/new player/legacy station entry and real backup download/validation/confirmation/restore passed. Three widths and unchanged campaign records checked.'
     );
   }
   assert.deepEqual(page.errors, []);

@@ -2,7 +2,10 @@ import { storyEpilogues } from '../story/story-epilogues.js';
 import { renderStoryEpilogues } from './story-epilogue-panel.js';
 import { applyQolDisplay, installQolDisplay } from './qol-display.js';
 import { readQol, writeQol } from './qol-preferences.js';
-import { shipDirectory } from './ship-navigation.js';
+import { node, button } from './ship/ship-dom.js';
+import { renderPlayerMenu } from './ship/player-menu.js';
+import { renderShipIntroduction } from './ship/ship-first-visit.js';
+import { renderStationDirectory } from './ship/ship-station-directory.js';
 import { arrangeStationPanel } from './station-layout.js';
 import { renderArenaSetup } from '../modes/arena/arena-form.js';
 import { nextAdviserMission, missionAdvisers } from './mission-advisers.js';
@@ -17,11 +20,8 @@ import { renderKaijuMenu } from '../modes/kaiju/kaiju-menu.js';
 import { renderBossBattleMenu } from '../modes/boss-battle/boss-battle-menu.js';
 import {
   playerSaves,
-  savePlayer,
-  loadPlayer,
-  createPlayer,
-  removePlayer,
-  renamePlayer,
+  needsPlayerIntroduction,
+  completePlayerIntroduction,
 } from '../story/player-saves.js';
 import { keepGameHostAwake } from '../game/game-host.js';
 import { getBattleDifficulty } from '../combat/frontlines-difficulty.js';
@@ -78,18 +78,7 @@ function persist() {
     return false;
   }
 }
-function node(tag, text, className) {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text;
-  if (className) e.className = className;
-  return e;
-}
-function button(text, action) {
-  const b = node('button', text);
-  b.type = 'button';
-  b.onclick = action;
-  return b;
-}
+
 function notify(text) {
   if ($('ship-dialog').open) {
     document.getElementById('service-error')?.remove();
@@ -496,132 +485,28 @@ function transfer() {
   );
 }
 function players() {
-  const content = open('Players & saves', 'LOCAL SAVE SLOTS');
-  let registry;
-  try {
-    if (!persist()) return;
-    registry = savePlayer();
-  } catch (error) {
-    notify(error.message);
-    return;
-  }
-  content.append(
-    node(
-      'p',
-      'Choose your player or start fresh. Each slot keeps your stories and checkpoints. Progress autosaves in this browser on this website; other players will not overwrite your slot.',
-      'subtle'
-    )
-  );
-  const grid = node('div', undefined, 'service-grid');
-  function switchPlayer(id) {
-    try {
-      loadPlayer(id);
-      traveling = true;
+  renderPlayerMenu({
+    open,
+    persist,
+    notify,
+    close,
+    depart: () => {
       keys.clear();
-      location.href = 'index.html?player=loaded';
-    } catch (error) {
-      notify(error.message);
-    }
-  }
-  for (const slot of registry.slots) {
-    const card = node('article', undefined, 'service-card');
-    let fleet = {};
-    try {
-      fleet = JSON.parse(slot.data['outer-rim-fleet-v1'] || '{}');
-    } catch {}
-    const light = fleet.stories?.light?.step ?? fleet.story?.step ?? 0;
-    const dark = fleet.stories?.dark?.step ?? 0;
-    const current = slot.id === registry.active;
-    card.append(
-      node('p', current ? 'CURRENT PLAYER · AUTOSAVED' : 'SAVED PLAYER', 'eyebrow'),
-      node('h3', slot.name),
-      node(
-        'p',
-        `Republic: ${Math.min(light, fleetStories.light.length)}/${fleetStories.light.length} · Dark: ${Math.min(dark, fleetStories.dark.length)}/${fleetStories.dark.length} chapters complete`
-      ),
-      node('small', new Date(slot.updated).toLocaleString()),
-      button(current ? `Continue as ${slot.name}` : `Load ${slot.name}`, () =>
-        current ? close() : switchPlayer(slot.id)
-      )
-    );
-    if (!current)
-      card.append(
-        button('Remove this save…', () => {
-          const confirm = node('div');
-          confirm.append(
-            node('p', `Permanently remove ${slot.name} from this browser?`),
-            button('Remove save', () => {
-              try {
-                removePlayer(slot.id);
-                players();
-              } catch (error) {
-                notify(error.message);
-              }
-            }),
-            button('Keep save', () => confirm.remove())
-          );
-          card.append(confirm);
-        })
-      );
-    grid.append(card);
-  }
-  content.append(grid);
-  const create = node('form', undefined, 'player-form'),
-    name = node('input'),
-    add = node('button', 'Start a new player');
-  name.placeholder = 'New player name';
-  name.maxLength = 24;
-  name.required = true;
-  name.setAttribute('aria-label', 'New player name');
-  add.type = 'submit';
-  create.append(name, add);
-  create.onsubmit = (event) => {
-    event.preventDefault();
-    try {
-      createPlayer(name.value);
-      traveling = true;
-      keys.clear();
-      location.href = 'index.html?player=new';
-    } catch (error) {
-      notify(error.message);
-    }
-  };
-  content.append(node('h3', 'Someone else playing?'), create);
-  const actions = node('div', undefined, 'panel-actions');
-  actions.append(
-    button('Save current progress', () => {
-      try {
-        savePlayer();
-        notify('Progress saved in this browser.');
-      } catch (error) {
-        notify(error.message);
-      }
-    }),
-    button('Rename current player…', () => {
-      const form = node('form', undefined, 'player-form'),
-        input = node('input'),
-        submit = node('button', 'Save name');
-      input.value = registry.slots.find((s) => s.id === registry.active).name;
-      input.maxLength = 24;
-      input.required = true;
-      input.setAttribute('aria-label', 'Player name');
-      submit.type = 'submit';
-      form.append(input, submit);
-      content.append(form);
-      form.onsubmit = (event) => {
-        event.preventDefault();
-        try {
-          renamePlayer(input.value);
-          players();
-        } catch (error) {
-          notify(error.message);
-        }
-      };
-      input.focus();
-    })
-  );
-  content.append(actions);
+      beginTravel();
+    },
+  });
 }
+function modeIntroduction() {
+  renderShipIntroduction({
+    open,
+    onFinish: (guide) => {
+      completePlayerIntroduction();
+      if (guide) world?.trackStation('briefing');
+      close();
+    },
+  });
+}
+
 function epilogues(hero) {
   voices.reset(state.hero);
   renderStoryEpilogues(
@@ -699,60 +584,9 @@ function crewDirectory() {
   );
 }
 function stationDirectory() {
-  const content = open('Find a station', 'SHIP DIRECTORY');
-  content.append(node('p', 'Choose a station for a walking guide.'));
-  const purposes = {
-    briefing: 'Continue the story',
-    freeplay: 'Pick a hero and mission',
-    bossBattle: 'Duel an AI hero',
-    kaijuClash: 'Team up against a giant',
-    arena: 'Survive waves and choose upgrades',
-    frontline: 'Capture posts and escort supplies',
-    space: 'Fly a fighter and break a blockade',
-    online: 'Join a friend online · team survival or 1v1',
-    transfer: 'Visit the other ship',
-  };
-  const wrap = node('div');
-  wrap.className = 'qol-directory';
-  const search = node('input');
-  search.type = 'search';
-  search.placeholder = 'Find a station';
-  search.setAttribute('aria-label', 'Search stations');
-  const list = node('div'),
-    empty = node('p', 'No stations match. Try another name.');
-  const render = () => {
-    list.replaceChildren();
-    const rows = shipDirectory(
-      (world?.stations || []).map((s) => ({ ...s, purpose: purposes[s.id] })),
-      world?.actor.root.position || { x: 0, z: 10 },
-      search.value
-    );
-    empty.hidden = rows.length > 0;
-    for (const station of rows) {
-      const row = node('article', null, 'service-card');
-      const tracked = world.trackedStation === station.id;
-      row.classList.toggle('tracked', tracked);
-      row.append(
-        node('h3', station.name),
-        node(
-          'small',
-          `${Math.ceil(station.distance)}m away${tracked ? ' · Currently guided' : ''}`
-        ),
-        node('p', station.purpose),
-        button(tracked ? 'Continue guide' : 'Guide me', () => {
-          world.trackStation(station.id);
-          close();
-        })
-      );
-      list.append(row);
-    }
-  };
-  search.oninput = render;
-  wrap.append(search, list, empty);
-  content.append(wrap);
-  render();
-  search.focus();
+  renderStationDirectory({ open, close, world });
 }
+
 function help() {
   const content = open('Your home between deployments', 'DECK / CONTROLS');
   installQolDisplay(content);
@@ -776,6 +610,7 @@ function help() {
     button('Field reference', () => {
       location.href = 'field-reference.html';
     }),
+    button('Modes & first steps', modeIntroduction),
     button('Find a station', stationDirectory),
     button('Arena setup', arena),
     button('Mission advisers', crewDirectory),
@@ -994,7 +829,16 @@ if (params.get('panel') === 'arena') arena();
 if (['hunt', 'fieldAssignments'].includes(params.get('panel'))) fieldAssignments();
 if (params.get('panel') === 'frontline') frontline();
 
-if (
+let firstVisit = false;
+try {
+  firstVisit =
+    needsPlayerIntroduction() &&
+    !params.has('panel') &&
+    !params.has('return') &&
+    !params.has('transfer');
+} catch {}
+if (firstVisit) modeIntroduction();
+else if (
   !params.has('return') &&
   !params.has('transfer') &&
   !params.has('player') &&

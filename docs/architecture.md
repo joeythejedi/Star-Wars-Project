@@ -897,3 +897,11 @@ The field journal's DOM owner is `ui/field-journal.js`; pure `journalMatches` fi
 ## Read-only field reference
 
 `ui/field-reference-content.js` contains append-only reference IDs and original tactic text. `field-reference-rules.js` resolves names, loadouts, enemy counters and Kaiju stages from their canonical catalogues. Arena diagrams sample `arenaContains` plus authored deck support through `hazardFloorAt`, and draw cover/arrival from `createSurvivalArenaLayout`; they are static approximate plans, not live tactical state. `field-reference.js` owns search, category, URL and DOM presentation without touching save records. Hero guide cards reuse the same authored hero tactics. Ship Help and paused combat offer access; paused links open a separate tab.
+
+## Ship onboarding and player backups
+
+`ui/ship/ship-mode-guide.js` owns the one-sentence mode descriptions used by the first-visit panel and station directory. `ship-first-visit.js`, `player-menu.js`, `player-backup-controls.js` and `ship-station-directory.js` are views with explicit callbacks; `ui/hub.js` retains travel, dialog and world ownership. The DOM helpers construct text with `textContent`.
+
+A new player slot has `needsIntroduction: true` in its registry metadata. Acknowledging the guide clears it for that player only. Legacy slots without the property do not receive a surprise first-visit prompt. Explicit station links, returns and ship transfers keep their destinations; Help can reopen the explanation.
+
+`story/player-backup-format.js` validates the bounded JSON envelope, unique slots, active identity and game-only string records without touching storage. `player-saves.js` owns capture, restore and rollback. Slot changes and backup imports assign a registry generation so an older tab cannot overwrite restored progress even when the active player's ID is unchanged. The browser must navigate/reload after activation. Imports require a separate preview and Restore click; file selection alone does not mutate saves.

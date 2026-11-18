@@ -952,3 +952,43 @@ dialog.station-dialog[open] {
 #difficulty-copy {
   grid-column: auto !important;
 }
+
+.ship-mode-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ship-mode-card {
+  padding: 14px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: #142635;
+}
+.ship-mode-card h3 {
+  font-size: 16px;
+  color: var(--gold);
+  margin: 0 0 6px;
+}
+.ship-mode-card p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+}
+.player-backup {
+  border-top: 1px solid var(--edge);
+  margin-top: 28px;
+  padding-top: 10px;
+}
+.player-backup label {
+  display: grid;
+  gap: 8px;
+  margin-top: 22px;
+}
+.player-backup input {
+  max-width: 100%;
+}
+@media (max-width: 650px) {
+  .ship-mode-list {
+    grid-template-columns: 1fr;
+  }
+}

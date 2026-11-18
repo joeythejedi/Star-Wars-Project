@@ -91,3 +91,7 @@ Keep save keys, hero/map IDs, ordered Story worlds, HTML routes and asset URLs s
 `src/game/game-version.js`, `package.json` and the lockfile identify the same release. Online handshakes include this version; older clients receive an update message. Node-served application modules revalidate on navigation. Both clients and Render must deploy a matching release; a source push alone does not verify deployment.
 
 Run `npm test`, `npm run check`, `npm run format:check` and relevant native browser reviews. See [CONTRIBUTING](../CONTRIBUTING.md) for the actual gameplay checks required for each area. Inspect the generated screenshots as well as assertions.
+
+## Ship UI ownership
+
+`ui/hub.js` coordinates the deck, station launches and navigation. Focused views live under `ui/ship/`: `player-menu.js`, `player-backup-controls.js`, `ship-first-visit.js` and `ship-station-directory.js`. `ship-mode-guide.js` owns the shared one-sentence mode descriptions; `ship-dom.js` supplies text-safe element/button construction. Menus receive explicit callbacks rather than importing mutable ship state. Backup format validation is pure in `story/player-backup-format.js`; storage mutation and player-session checks remain in `story/player-saves.js`.
