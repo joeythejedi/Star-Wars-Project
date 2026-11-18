@@ -1,10 +1,5 @@
-import {
-  playerRegistryKey,
-  isPlayerDataKey,
-  validatePlayerRegistry,
-  encodePlayerBackup,
-  decodePlayerBackup,
-} from './player-backup-format.js';
+const playerRegistryKey = 'outer-rim-player-slots-v1';
+const isPlayerDataKey = (key) => key.startsWith('outer-rim-') && key !== playerRegistryKey;
 
 let loadedPlayer = null;
 let loadedGeneration = null;
@@ -12,7 +7,14 @@ let loadedGeneration = null;
 function readRegistry() {
   const raw = localStorage.getItem(playerRegistryKey);
   if (!raw) return null;
-  return validatePlayerRegistry(JSON.parse(raw));
+  const registry = JSON.parse(raw);
+  if (
+    registry?.version !== 1 ||
+    !Array.isArray(registry.slots) ||
+    !registry.slots.some((slot) => slot.id === registry.active)
+  )
+    throw Error('Player saves could not be read. Reload or create a new player save.');
+  return registry;
 }
 
 function capture() {
@@ -68,9 +70,7 @@ export function assertPlayerSession() {
     registry &&
     (registry.active !== loadedPlayer || (registry.generation || null) !== loadedGeneration)
   )
-    throw Error(
-      'The player or backup changed in a different tab. Reload before continuing; their save has not been overwritten.'
-    );
+    throw Error('The player changed in another tab. Reload before continuing.');
 }
 
 export function savePlayer() {
@@ -83,12 +83,10 @@ export function savePlayer() {
   return registry;
 }
 
-// Switching several localStorage keys can fail on quota or browser-storage errors.
-// Keep the previous live data and registry so an interrupted restore can roll back.
-function activateRegistry(registry, { replaceAllPlayers = false } = {}) {
-  // Only an explicitly confirmed whole-backup restore can replace an unreadable
-  // registry. Ordinary saves and player switches still require the current session.
-  if (!replaceAllPlayers) assertPlayerSession();
+// Switching localStorage keys can fail on quota or browser-storage errors.
+// Keep the previous live data and registry so an interrupted switch can roll back.
+function activateRegistry(registry) {
+  assertPlayerSession();
   const before = capture();
   const previous = localStorage.getItem(playerRegistryKey);
   localStorage.setItem(playerRegistryKey, previous ?? JSON.stringify(registry));
@@ -154,16 +152,6 @@ export function completePlayerIntroduction() {
   assertPlayerSession();
   registry.slots.find((slot) => slot.id === registry.active).needsIntroduction = false;
   write(registry);
-}
-
-export function exportPlayerBackup() {
-  return encodePlayerBackup(savePlayer());
-}
-
-export function importPlayerBackup(text) {
-  const backup = decodePlayerBackup(text);
-  const registry = { ...backup.registry, generation: crypto.randomUUID() };
-  activateRegistry(registry, { replaceAllPlayers: true });
 }
 
 try {

@@ -1,12 +1,12 @@
-# Outer Rim
+# Outer Rim Operations
 
-**New to the project? [Start here](START-HERE.md).** [Save backups and hosting handover](docs/final-handover.md).
+A free browser action game with Clone Wars stories, 65 playable heroes, Starfighter Operations, Arena, Frontline Assault, Boss Battle, Kaiju Clash and two-player online modes.
 
-[Project structure and shared hero code](docs/project-structure.md) · [Contribution and testing guide](CONTRIBUTING.md)
+**[Play the game](https://star-wars-project-g1qf.onrender.com/)** · **[Watch the trailer](https://star-wars-project-g1qf.onrender.com/trailer.html)** · [Online play](online.html)
 
-A laptop-first Star Wars action game centred on the Clone Wars, with sixty-five heroes, 260 core story missions plus field assignments and distinct 3D theatres. Jango Fett has a separate pre-war story. Each hero has three operations and a boss finale. New Clone Wars archives use dedicated personal theatres; earlier multi-planet arcs remain available. Freeplay also preserves 103 earlier chapters across 3D, 2D, flight and specialist modes. Plagueis remains a separate What If continuity. Vader has a clearly labelled Imperial-era archive, ending the fixed dark-side route at Fortress Vader on Mustafar. Its original route follows twelve characters once each, on twelve different maps before the recovered assignments; Freeplay retains the full individual arcs.
+[Contribution guide](CONTRIBUTING.md) · [Code structure](docs/project-structure.md) · [Architecture](docs/architecture.md)
 
-[Hero field guide and training](hero-guide.html) · [Safe combat practice](practice.html) · [First 100 additions](docs/content-expansion-100.md) · [Second 100 additions](docs/content-expansion-200.md) · [Ordered content roadmap](docs/ordered-content-roadmap.md) · [Current improvement checklist](docs/60-point-improvement-plan.md) · [Presentation/story upgrade status](docs/presentation-story-tracker.md)
+This repository contains the browser game, its playable trailer and developer documentation. Game modes and controls are explained at the ship's terminals.
 
 ## Online · Two players
 
@@ -76,7 +76,7 @@ Talzin casts aimed green ichor orbs instead of using a saber. Her magick ward sp
 
 Embo fires a slower, harder-hitting bowcaster. Aiming with the hat available reduces frontal damage by 65%, using energy. E sends the hat out and back for 85 base damage; defence is unavailable until it returns after 1.1 seconds. Both characters retain the F interaction lock. They have original procedural models, local illustrated portraits, four separate-map chapters each, boss finales and return gestures.
 
-**Dathomir · Nightsister sanctuary** has a central ichor basin, crescent burial gallery, open arches, ritual relics, restoration brazier and focus shrine. **Felucia · farmers’ refuge** has round homesteads, crop cover, irrigation lanes, fungal windbreaks, a cistern and a fuel-cache opportunity. Embo’s local defence is inspired by *The Clone Wars*, S2 E17, “Bounty Hunters”; it does not replace that episode’s events.
+**Dathomir · Nightsister sanctuary** has a central ichor basin, crescent burial gallery, open arches, ritual relics, restoration brazier and focus shrine. **Felucia · farmers’ refuge** has round homesteads, crop cover, irrigation lanes, fungal windbreaks, a cistern and a fuel-cache opportunity. Embo’s local defence is inspired by _The Clone Wars_, S2 E17, “Bounty Hunters”; it does not replace that episode’s events.
 
 The two fleet chapters are appended as archive epilogues, preserving all existing chapter indices and rewards. Talzin’s story precedes her established death; her own finale records that fate in the original chronicle. Freeplay remains a simulation.
 
@@ -294,7 +294,6 @@ Developers can open [the character workshop](art-studio.html) to preview rigs, e
 
 Tarfful is a Republic-allied Wookiee chieftain with a heavy bowcaster. His E roar lasts six seconds: 40% less weapon damage received, 50% stronger personal shots, and 35% stronger allied fire within 12 m. It briefly staggers visible ordinary enemies within 8 m; bosses resist it. He has no Force powers or double jump. Four original wartime relief missions visit Kashyyyk, Felucia, a Venator and Anaxes. His Kashyyyk defence also follows Plo Koon in the fixed Republic dossier; older completed Republic saves can continue without losing credits or upgrades. His later assistance to Yoda remains unchanged.
 
-
 ## Field droid slicing
 
 The 3D **Droid slicing** challenge now routes an actual signal from IN to OUT through several circuit layers. Arrows select a tile; Space or a mouse click rotates it; Enter submits a connected layer. The solved rotations are not shown. Easy has two 4×3 layers, Medium has three, Hard has three 5×4 layers, and Nightmare has four 5×4 layers. Training uses one gentler layer. Each board is guaranteed solvable and starts disconnected. Broken submissions cost time; the existing timeout and safe-abort rules remain in force.
@@ -317,18 +316,15 @@ Wrecker joins the earlier Clone Force 99 archives with a dedicated Bracca breake
 
 Earlier-era archives add Malgus, Revan, Bastila Shan, Satele Shan, HK-47 and Qui-Gon Jinn, each with a dedicated location and four-part story. Malgus’s first mission is a deliberately overpowered three-hall Jedi Temple assault. Old Republic Legends and pre–Phantom Menace records are labelled independently from the Clone Wars. Existing saved route indices are retained.
 
-
 ## Second content expansion · 6.51
 
 [100 more additions](docs/content-expansion-200.md) expand the existing game: Sifo-Dyas, Jocasta Nu, Darth Zannah and Darth Marr each bring an original four-chapter archive, personal power, portrait, paired dances and complete synthetic voice bank. Six locations range from Felucia’s Nysillin terraces to an Ossus library and a Dromund Kaas service court. Eight articulated wildlife types, twelve enemy variants, twenty discoveries, twelve hero voice extensions, twelve duel finishers and ten animated background scenes enrich existing systems. Four flyable craft, eight operations and four capital classes expand flight.
 
 All 32 Arena locations are selectable in solo and co-op Arena. The five older Arena-only stadiums now also appear in Boss Battle and online duels, using their stadium geometry rather than the default map. Bespoke Kaiju Clash encounters and flight theatres keep their appropriate separate maps. See [verification and limitations](docs/release-6.51.md) and [how shared hero code works](docs/project-structure.md).
 
-
 ## Personal duel finishers · 6.52
 
 Every character now has three named personal finisher definitions, with movement tailored to their style. The 39 duel-capable heroes randomly use one of their three on each cinematic duel win. The authority selects the variant once and shares it with both online clients. Heavy fighters brace/pivot, agile fighters vault, and staff/paired fighters use broader exchanges. Existing eligibility, impact damage and battle freezes are preserved. See [all personal routines](docs/character-finishers.md) and [shared hero ownership](docs/project-structure.md).
-
 
 ## Shared hero controls · 6.53
 

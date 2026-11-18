@@ -2,7 +2,7 @@
   "name": "outer-rim-operations",
   "version": "6.96.0",
   "private": true,
-  "description": "A Star Wars action game with sixty-five heroes, story missions, Arena, Frontline Assault, Boss Battle, Kaiju Clash and Starfighter Operations",
+  "description": "A free browser action game with Clone Wars stories, space battles, giant monsters and two-player online modes",
   "type": "module",
   "scripts": {
     "start": "node server.js",
@@ -34,6 +34,22 @@
     "test:epilogues-browser": "node scripts/story-epilogues-browser-review.mjs",
     "test:exploration-audio-browser": "node scripts/exploration-audio-browser-review.mjs"
   },
+  "files": [
+    "*.html",
+    "*.mp4",
+    "*.svg",
+    "*.css",
+    "CONTRIBUTING.md",
+    "README.md",
+    "assets/",
+    "docs/",
+    "package.json",
+    "render.yaml",
+    "server.js",
+    "src/",
+    "styles/",
+    "vendor/"
+  ],
   "engines": {
     "node": ">=20"
   },

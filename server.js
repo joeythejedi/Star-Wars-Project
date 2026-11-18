@@ -16,6 +16,7 @@ const types = {
   '.json': 'application/json',
   '.glb': 'model/gltf-binary',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
   '.md': 'text/plain',
 };
 export function createGameServer(options = {}) {
@@ -61,8 +62,8 @@ export function createGameServer(options = {}) {
       // Revalidate application modules on navigation; mixed cached releases can show old controls.
       if (['.html', '.css', '.js', '.json'].includes(path.extname(file)))
         headers['Cache-Control'] = 'no-cache';
-      // Audio sprites seek to individual lines. Browsers need byte ranges and a known length.
-      if (path.extname(file) === '.mp3') {
+      // Audio sprites and the trailer need byte ranges for browser seeking.
+      if (['.mp3', '.mp4'].includes(path.extname(file))) {
         headers['Accept-Ranges'] = 'bytes';
         headers['Cache-Control'] = 'public, max-age=3600';
         if (req.headers.range) {

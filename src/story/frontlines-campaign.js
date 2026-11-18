@@ -349,7 +349,7 @@ export function beginStory() {
       localStorage.removeItem(leaseKey);
     } catch {}
     throw new Error(
-      'The campaign save could not be written. Return to the campaign and export a backup before deploying.'
+      'The campaign save could not be written. Check that browser storage is available, then try again.'
     );
   }
   return {

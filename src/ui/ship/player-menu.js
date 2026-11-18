@@ -1,5 +1,4 @@
 import { node, button } from './ship-dom.js';
-import { renderPlayerBackupControls } from './player-backup-controls.js';
 import {
   savePlayer,
   loadPlayer,
@@ -14,14 +13,10 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
   const content = open('Players & saves', 'LOCAL SAVE SLOTS');
   let registry;
   try {
-    if (!persist()) {
-      renderPlayerBackupControls(content, depart);
-      return;
-    }
+    if (!persist()) return;
     registry = savePlayer();
   } catch (error) {
     notify(error.message);
-    renderPlayerBackupControls(content, depart);
     return;
   }
   content.append(
@@ -106,14 +101,6 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
   content.append(node('h3', 'Someone else playing?'), create);
   const actions = node('div', undefined, 'panel-actions');
   actions.append(
-    button('Save current progress', () => {
-      try {
-        savePlayer();
-        notify('Progress saved in this browser.');
-      } catch (error) {
-        notify(error.message);
-      }
-    }),
     button('Rename current player…', () => {
       const form = node('form', undefined, 'player-form'),
         input = node('input'),
@@ -138,5 +125,4 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
     })
   );
   content.append(actions);
-  renderPlayerBackupControls(content, depart);
 }

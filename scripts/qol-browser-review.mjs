@@ -30,7 +30,9 @@ try {
     await page.click('#review-action');
   }
   if (
-    !['guide', 'journal', 'reference', 'title', 'onboarding'].includes(process.env.QOL_REVIEW_PART)
+    !['guide', 'journal', 'reference', 'title', 'trailer', 'onboarding'].includes(
+      process.env.QOL_REVIEW_PART
+    )
   ) {
     await hub('bossBattle');
     const fleet = await page.evaluate('localStorage.getItem("outer-rim-fleet-v1")');
@@ -720,6 +722,19 @@ try {
       'Title native layout at four widths, Play to actual ship, help/keyboard, unchanged title storage, legacy deep links, tracking URL, resources/errors and local health passed.'
     );
   }
+  if (process.env.QOL_REVIEW_PART === 'trailer') {
+    await page.load(base + '/trailer.html');
+    await until(() => page.evaluate('document.querySelector("video")?.readyState >= 2'));
+    const trailer = await page.evaluate(
+      `(()=>{const video=document.querySelector('video');return {duration:video.duration,width:video.videoWidth,height:video.videoHeight,source:video.querySelector('source').getAttribute('src')}})()`
+    );
+    assert.equal(trailer.source, 'trailer.mp4');
+    assert.equal(trailer.width, 1280);
+    assert.equal(trailer.height, 720);
+    assert(Math.abs(trailer.duration - 25.2) < 0.1);
+    await page.screenshot('trailer-page');
+    console.log('Trailer page loads the actual MP4 with native video controls and dimensions.');
+  }
   if (!process.env.QOL_REVIEW_PART || process.env.QOL_REVIEW_PART === 'onboarding') {
     await page.load(base + '/hero-guide.html');
     await page.evaluate('localStorage.clear();true');
@@ -759,7 +774,7 @@ try {
     await until(() => page.evaluate('!!window.qolReview?.world'));
     assert(await page.evaluate("!document.getElementById('ship-dialog').open"));
     await page.evaluate(
-      "localStorage.setItem('outer-rim-review-backup-sentinel','first-player-only');true"
+      "localStorage.setItem('outer-rim-review-player-sentinel','first-player-only');true"
     );
     await page.click('#player-saves');
     await page.click('[aria-label="New player name"]');
@@ -770,73 +785,23 @@ try {
         "location.search==='?player=new'&&document.querySelectorAll('.ship-mode-card').length===8"
       )
     );
-    assert(await page.evaluate("localStorage.getItem('outer-rim-review-backup-sentinel')===null"));
+    assert(await page.evaluate("localStorage.getItem('outer-rim-review-player-sentinel')===null"));
     await clickText('Explore the ship');
     await page.click('#player-saves');
-    const downloadDirectory = resolve('browser-review/player-backup-downloads');
-    mkdirSync(downloadDirectory, { recursive: true });
-    for (const file of readdirSync(downloadDirectory)) unlinkSync(resolve(downloadDirectory, file));
-    await page.send('Browser.setDownloadBehavior', {
-      behavior: 'allow',
-      downloadPath: downloadDirectory,
-    });
-    await clickText('Download all saves');
-    const backupPath = await until(() => {
-      const file = readdirSync(downloadDirectory).find((file) => file.endsWith('.json'));
-      return file ? resolve(downloadDirectory, file) : null;
-    });
-    const backup = JSON.parse(readFileSync(backupPath, 'utf8'));
-    assert.equal(backup.registry.slots.length, 2);
-    assert(
-      backup.registry.slots.some(
-        (slot) => slot.data['outer-rim-review-backup-sentinel'] === 'first-player-only'
-      )
-    );
     await page.click('[aria-label="New player name"]');
     await page.send('Input.insertText', { text: 'Temporary pilot' });
     await page.click('#station-launch');
     await until(() => page.evaluate("document.querySelectorAll('.ship-mode-card').length===8"));
     await clickText('Explore the ship');
     await page.click('#player-saves');
-    const beforeImport = await page.evaluate("localStorage.getItem('outer-rim-player-slots-v1')");
-    const documentNode = await page.send('DOM.getDocument');
-    const inputNode = await page.send('DOM.querySelector', {
-      nodeId: documentNode.root.nodeId,
-      selector: '.player-backup input[type=file]',
-    });
-    const invalidPath = resolve('browser-review/invalid-player-backup.json');
-    writeFileSync(invalidPath, '{"format":"wrong"}');
-    await page.send('DOM.setFileInputFiles', { nodeId: inputNode.nodeId, files: [invalidPath] });
-    await until(() =>
-      page.evaluate("document.querySelector('.player-backup [role=status]').textContent.length>0")
-    );
-    assert(
-      await page.evaluate("document.querySelector('.player-backup button:last-of-type').hidden")
-    );
-    assert.equal(
-      await page.evaluate("localStorage.getItem('outer-rim-player-slots-v1')"),
-      beforeImport
-    );
-    await page.send('DOM.setFileInputFiles', { nodeId: inputNode.nodeId, files: [backupPath] });
-    await until(() =>
-      page.evaluate("!document.querySelector('.player-backup button:last-of-type').hidden")
-    );
-    assert.equal(
-      await page.evaluate(
-        "JSON.parse(localStorage.getItem('outer-rim-player-slots-v1')).slots.length"
-      ),
-      3
-    );
-    await page.screenshot('player-backup-preview');
-    await clickText('Restore this backup');
-    await until(() =>
-      page.evaluate("location.search==='?player=restored'&&!!window.qolReview?.world")
-    );
-    const restored = await page.evaluate(
+    const registry = await page.evaluate(
       "JSON.parse(localStorage.getItem('outer-rim-player-slots-v1'))"
     );
-    assert.equal(restored.slots.length, 2);
-    assert.equal(restored.slots.find((slot) => slot.id === restored.active).name, 'New test pilot');
+    assert.equal(registry.slots.length, 3);
+    assert.equal(
+      registry.slots.find((slot) => slot.id === registry.active).name,
+      'Temporary pilot'
+    );
     assert(await page.evaluate("!document.querySelector('#ship-dialog').open"));
     await page.click('#ship-help');
     await clickText('Modes & first steps');
@@ -850,7 +815,7 @@ try {
     await until(() => page.evaluate("!!document.getElementById('arena-config')"));
     assert.equal(await page.evaluate("document.querySelectorAll('.ship-mode-card').length"), 0);
     console.log(
-      'First-visit native mode copy/Story route/reload/new player/legacy station entry and real backup download/validation/confirmation/restore passed. Three widths and unchanged campaign records checked.'
+      'First-visit native mode copy/Story route/reload/new player/legacy station entry and mode guide from Help passed. Three widths and unchanged campaign records checked.'
     );
   }
   assert.deepEqual(page.errors, []);

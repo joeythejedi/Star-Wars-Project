@@ -2,23 +2,23 @@
 
 The game runs as native browser modules. There is no build step. Run `npm ci`, then `npm start`; open `http://localhost:3000`. Public HTML pages remain at the repository root, so existing links and saves work.
 
-| Folder | Purpose |
-| --- | --- |
-| `src/characters/` | The shared hero catalogue, signature powers, art, traversal and guard rules |
-| `src/combat/` | Attacks, enemies, collision responses, saber poses and battlefield simulation |
-| `src/modes/` | Arena, Boss Battle, Kaiju, Starfighter, Frontline, online and training controllers |
-| `src/story/` | Missions, objectives, campaign progress and story settlements |
-| `src/world/` | Maps, scenery, navigation, wildlife, geometry and Three.js primitives |
-| `src/ui/` | Ship stations, menus, HUD, portraits and settings |
-| `src/audio/` | Voices, music and procedural sound effects |
-| `src/input/` | Keyboard/controller input and directional jump poses |
-| `src/game/` | Main ground encounter and launch coordinators |
-| `src/legacy/` | The separate 2D minigame |
-| `styles/` | Page stylesheets |
-| `assets/` | Runtime art, audio and libraries |
-| `tests/`, `scripts/` | Rules tests and actual Chrome gameplay reviews |
-| `tools/` | Offline asset generation and audits |
-| `docs/` | Architecture, release notes and content guides |
+| Folder               | Purpose                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `src/characters/`    | The shared hero catalogue, signature powers, art, traversal and guard rules        |
+| `src/combat/`        | Attacks, enemies, collision responses, saber poses and battlefield simulation      |
+| `src/modes/`         | Arena, Boss Battle, Kaiju, Starfighter, Frontline, online and training controllers |
+| `src/story/`         | Missions, objectives, campaign progress and story settlements                      |
+| `src/world/`         | Maps, scenery, navigation, wildlife, geometry and Three.js primitives              |
+| `src/ui/`            | Ship stations, menus, HUD, portraits and settings                                  |
+| `src/audio/`         | Voices, music and procedural sound effects                                         |
+| `src/input/`         | Keyboard/controller input and directional jump poses                               |
+| `src/game/`          | Main ground encounter and launch coordinators                                      |
+| `src/legacy/`        | The separate 2D minigame                                                           |
+| `styles/`            | Page stylesheets                                                                   |
+| `assets/`            | Runtime art, audio and libraries                                                   |
+| `tests/`, `scripts/` | Rules tests and actual Chrome gameplay reviews                                     |
+| `tools/`             | Offline asset generation and audits                                                |
+| `docs/`              | Architecture, release notes and content guides                                     |
 
 `server.js` stays at the root: it serves these files and attaches the online WebSocket room server. GitHub Pages serves the same client; online rooms connect to the configured Render host.
 
@@ -34,21 +34,21 @@ Starfighter shares `modes/starfighter/space-content.js`, `space-abilities.js` an
 
 ## Where to make a change
 
-| Change | Start here |
-| --- | --- |
-| Hero identity, stats, power | `characters/definitions/hero-catalog.js`, `hero-powers.js` |
-| Jump, guard, regeneration or channel rules | `characters/runtime/` |
-| Hero meshes and costumes | `characters/models/` |
-| Motion, dances, visual power feedback | `characters/animation/`, `characters/effects/` |
-| Story chapter and progression | `story/` and character story content in `characters/definitions/` |
-| Map metadata and placement | `world/catalog/`, `world/layouts/` |
-| Named location scenery | `world/locations/` |
-| Background residents and wildlife | `world/life/` |
-| Ship station, menu or HUD | `ui/` |
-| Mode setup, targeting or progression | `modes/<mode>/` |
-| Online rooms and transport | `modes/online/online-server.js`, `online-client.js` |
-| Enemy stats and specialist AI | `combat/base-enemy-rules.js`, `combat/enemies/` |
-| Finisher choices | `combat/personal-finisher-styles.js`, `personal-finisher-sets.js` |
+| Change                                     | Start here                                                        |
+| ------------------------------------------ | ----------------------------------------------------------------- |
+| Hero identity, stats, power                | `characters/definitions/hero-catalog.js`, `hero-powers.js`        |
+| Jump, guard, regeneration or channel rules | `characters/runtime/`                                             |
+| Hero meshes and costumes                   | `characters/models/`                                              |
+| Motion, dances, visual power feedback      | `characters/animation/`, `characters/effects/`                    |
+| Story chapter and progression              | `story/` and character story content in `characters/definitions/` |
+| Map metadata and placement                 | `world/catalog/`, `world/layouts/`                                |
+| Named location scenery                     | `world/locations/`                                                |
+| Background residents and wildlife          | `world/life/`                                                     |
+| Ship station, menu or HUD                  | `ui/`                                                             |
+| Mode setup, targeting or progression       | `modes/<mode>/`                                                   |
+| Online rooms and transport                 | `modes/online/online-server.js`, `online-client.js`               |
+| Enemy stats and specialist AI              | `combat/base-enemy-rules.js`, `combat/enemies/`                   |
+| Finisher choices                           | `combat/personal-finisher-styles.js`, `personal-finisher-sets.js` |
 
 Paths in this table are relative to `src/`. Older release notes may mention a previous location; look up its filename in [module-locations.json](module-locations.json).
 
@@ -61,7 +61,6 @@ Paths in this table are relative to `src/`. Older release notes may mention a pr
 `src/modes/starfighter/capital-assault-rules.js` owns phase durations and chamber/core/wall geometry; simulation and original carrier art use it together. Only interior-launched shots can hurt an exposed core. Sealing kills trapped fighters, preserves hull progress and restores shields.
 
 Ordinary troop HP, movement speeds, ranges, damage, attack intervals and wind-ups live in `src/combat/base-enemy-rules.js`. Both the ground coordinator and online headless adapter consume these profiles. Catalogue IDs and model base kinds are distinct; `online-world.js` retains the requested catalogue identity so a variant is not rebuilt every frame.
-
 
 ## Character and world folders
 
@@ -94,4 +93,6 @@ Run `npm test`, `npm run check`, `npm run format:check` and relevant native brow
 
 ## Ship UI ownership
 
-`ui/hub.js` coordinates the deck, station launches and navigation. Focused views live under `ui/ship/`: `player-menu.js`, `player-backup-controls.js`, `ship-first-visit.js` and `ship-station-directory.js`. `ship-mode-guide.js` owns the shared one-sentence mode descriptions; `ship-dom.js` supplies text-safe element/button construction. Menus receive explicit callbacks rather than importing mutable ship state. Backup format validation is pure in `story/player-backup-format.js`; storage mutation and player-session checks remain in `story/player-saves.js`.
+`ui/hub.js` coordinates the deck, station launches and navigation. Focused views live under `ui/ship/`: `player-menu.js`, `ship-first-visit.js` and `ship-station-directory.js`. `ship-mode-guide.js` owns the shared one-sentence mode descriptions; `ship-dom.js` supplies text-safe element/button construction. Menus receive explicit callbacks rather than importing mutable ship state. Local storage mutation and player-session checks remain in `story/player-saves.js`.
+
+`trailer.html` is a standalone native video page. The root `trailer.mp4` uses ordinary HTTP byte-range requests for browser seeking; `trailer-poster.svg` supplies its preview frame.

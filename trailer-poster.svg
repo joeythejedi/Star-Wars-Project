@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs><radialGradient id="sky"><stop stop-color="#213b59"/><stop offset="1" stop-color="#060b14"/></radialGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1bf"/><stop offset="1" stop-color="#e9bd64"/></linearGradient></defs>
+  <rect width="1280" height="720" fill="url(#sky)"/><g fill="#dce7f4" opacity=".7"><circle cx="111" cy="112" r="2"/><circle cx="245" cy="221" r="2"/><circle cx="1040" cy="110" r="2"/><circle cx="900" cy="255" r="2"/><circle cx="1160" cy="379" r="2"/><circle cx="196" cy="490" r="2"/></g>
+  <path d="M0 586 Q282 504 520 599 T1002 568 T1280 557 V720 H0Z" fill="#102742"/>
+  <text x="640" y="100" fill="#d6e2f0" font-family="Arial,sans-serif" font-size="18" letter-spacing="7" text-anchor="middle">UNOFFICIAL FAN PROJECT · FREE TO PLAY</text>
+  <text x="640" y="248" fill="url(#gold)" font-family="Arial,sans-serif" font-weight="700" font-size="82" letter-spacing="8" text-anchor="middle">OUTER RIM</text><text x="640" y="345" fill="url(#gold)" font-family="Arial,sans-serif" font-weight="700" font-size="82" letter-spacing="8" text-anchor="middle">OPERATIONS</text>
+  <text x="640" y="411" fill="#c9d6e5" font-family="Arial,sans-serif" font-size="28" text-anchor="middle">Story · Starfighters · Arena · Kaiju Clash · Online</text><rect x="520" y="488" width="240" height="76" rx="7" fill="#f2cc7c"/><path d="m626 510 33 16-33 16z" fill="#152231"/>
+</svg>

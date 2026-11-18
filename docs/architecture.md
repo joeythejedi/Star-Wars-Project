@@ -27,7 +27,7 @@ See [project structure](project-structure.md) for current source paths and share
 | `frontlines-tactics.js`  | Ranged cover/peek/flank goals and temporary suppression/casualty reactions                                       |
 | `frontlines-motion.js`   | Locomotion weight, airborne/landing poses and alternating saber strikes                                          |
 | `frontlines-bosses.js`   | Named boss wind-ups, follow-ups, guards, recovery windows and second phases                                      |
-| `frontlines-tutorial.js` | Seven isolated lessons, checklists, completion records and hero/planet transition URLs                             |
+| `frontlines-tutorial.js` | Seven isolated lessons, checklists, completion records and hero/planet transition URLs                           |
 
 The sortie director pauses the ordinary objective engine during its approach and escape. Native victory checks hand off to extraction rather than bypassing boarding. The objective deadline begins when the operation stage starts; defence timers additionally wait for their uplink challenge. All directors pause with the encounter during field challenges and the pause menu.
 
@@ -47,24 +47,24 @@ Tutorial URLs cannot settle campaign progress. Their validated lesson index cont
 
 ## Module owners
 
-| Area                             | Start here                                                      | Responsibility                                                         |
-| -------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| Characters, chapters, difficulty | `campaign.js`                                                   | Content, chronology, normalization, entry rules, rewards and saved progress     |
-| Ground simulation                | `arena.js`                                                      | Player actions, damage, projectiles and objectives                     |
-| Shared collision                 | `arena-geometry.js`, `world.js`                                 | Movement, line of sight, cover, pathfinding and map layouts            |
-| Character Q actions              | `hero-abilities.js`                                             | Metadata, activation, resources, effects and signature indicators      |
-| Character styles                 | `hero-combat.js`                                                | B actions, aggression, focus, gadgets and style bonuses                |
-| Enemy decisions                  | `enemy-ai.js`, `tactics.js`                                     | Ordinary behavior, coordinated teams and attack limits                 |
-| Specialist enemies and terrain   | `battlefield.js`                                                | Spider beams, mortar salvos, MagnaGuard counters, footing and conduits |
-| Bosses and set pieces            | `bosses.js`, `boss-arenas.js`, `showcase.js`                    | Boss patterns, interactive arenas and bespoke routes                   |
-| Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-art.js`         | Scene composition, animated characters and silhouettes                 |
-| Presentation                     | `presentation.js`, `scenery.js`, `battle-overlay.js`            | Feedback, materials, cached surfaces and HUD overlays                  |
-| Field continuity                 | `campaign-memory.js`                                            | Previous choices, follow-up reports and local deployment support       |
-| Training                         | `training.js`, `training-content.js`                            | Safe drills, optional first steps and stage-specific instructions      |
-| Operations and resources         | `operations-content.js`, `operation-progress.js`, `strategy.js` | Stage checkpoints, logistics, survivors and irreversible choices       |
-| Assets and image UI              | `portraits.js`, `location-art.js`, `image-ui.js`                | Source selection, galleries, zoom and local fallbacks                  |
-| Journal and navigation           | `app.js`                                                        | Tabs, Holocron, permanent records and consequences                     |
-| Timing and input                 | `game-feel.js`, `bindings.js`, `interactions.js`                | Fixed-step support, input buffers, bindings and contextual use         |
+| Area                             | Start here                                                      | Responsibility                                                              |
+| -------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Characters, chapters, difficulty | `campaign.js`                                                   | Content, chronology, normalization, entry rules, rewards and saved progress |
+| Ground simulation                | `arena.js`                                                      | Player actions, damage, projectiles and objectives                          |
+| Shared collision                 | `arena-geometry.js`, `world.js`                                 | Movement, line of sight, cover, pathfinding and map layouts                 |
+| Character Q actions              | `hero-abilities.js`                                             | Metadata, activation, resources, effects and signature indicators           |
+| Character styles                 | `hero-combat.js`                                                | B actions, aggression, focus, gadgets and style bonuses                     |
+| Enemy decisions                  | `enemy-ai.js`, `tactics.js`                                     | Ordinary behavior, coordinated teams and attack limits                      |
+| Specialist enemies and terrain   | `battlefield.js`                                                | Spider beams, mortar salvos, MagnaGuard counters, footing and conduits      |
+| Bosses and set pieces            | `bosses.js`, `boss-arenas.js`, `showcase.js`                    | Boss patterns, interactive arenas and bespoke routes                        |
+| Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-art.js`         | Scene composition, animated characters and silhouettes                      |
+| Presentation                     | `presentation.js`, `scenery.js`, `battle-overlay.js`            | Feedback, materials, cached surfaces and HUD overlays                       |
+| Field continuity                 | `campaign-memory.js`                                            | Previous choices, follow-up reports and local deployment support            |
+| Training                         | `training.js`, `training-content.js`                            | Safe drills, optional first steps and stage-specific instructions           |
+| Operations and resources         | `operations-content.js`, `operation-progress.js`, `strategy.js` | Stage checkpoints, logistics, survivors and irreversible choices            |
+| Assets and image UI              | `portraits.js`, `location-art.js`, `image-ui.js`                | Source selection, galleries, zoom and local fallbacks                       |
+| Journal and navigation           | `app.js`                                                        | Tabs, Holocron, permanent records and consequences                          |
+| Timing and input                 | `game-feel.js`, `bindings.js`, `interactions.js`                | Fixed-step support, input buffers, bindings and contextual use              |
 
 ## State and saves
 
@@ -217,7 +217,6 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 
 `createOperationFinale` delegates artillery, prisms and train brakes to `squad-operation-setpieces.js`. Artillery uses `aimPoint` and line of sight, with delayed impacts and a reload; tagged armor survives checkpoints without spawning duplicates. Crystal bodies have matching movement and shot collision, while sockets and targeting rings are holograms. F-edge state prevents a held key rotating a prism repeatedly. Nearby puzzle controls take priority over overlapping rescue prompts. `frontier-battlefield.advance` updates scenery independently of objective interactions, including saved train distance and brake-controlled speed; `update` retains lift and terminal input.
 
-
 ## Shared mission cinematics
 
 `objective-signals.js` applies the same ready/locked/complete colours to regular relays, squad consoles and Furnace Nine controls. Signal materials are independent so changing one marker cannot recolour another. Completed markers remain visible; their flash is presentation state and does not affect mission progression.
@@ -284,7 +283,6 @@ The six-second roar in `geonosis.js` modifies Tarfful’s own shots and non-envi
 
 `encounter-health.js` selects living objective bosses, boss actors, operation commanders and the active squad-operation escort. `geonosis.js` passes current encounter state to its presentation-only panel every frame, including while paused. Health does not depend on aim, range, line of sight or transient notice timers. Rows use actor identity so multiple bosses can coexist and replaced actors cannot leave stale bars after a restart or checkpoint restore. The panel hides outside active encounters; boss attack hints retain their compact corner notice behavior.
 
-
 ## Freeplay library and camera comfort
 
 `freeplay.js` filters each chapter's resolved routes using `chapterPresentation`, so a 3D filter cannot launch a 2D alternate route. Search covers hero, location, briefing, objective and route text with word-based, accent-insensitive matching. The library URL retains hero/search/type/favourites filters, while seeds and difficulty remain owned by the existing launch dialog. Tarfful is eligible for the same squad-operation cards as the other Republic heroes.
@@ -293,7 +291,6 @@ The six-second roar in `geonosis.js` modifies Tarfful’s own shots and non-envi
 
 `battle-preferences.js` adds an optional boolean `reduceMotion` to the existing preference record. Missing or malformed choices inherit the system setting. The pause checkbox feeds a live callback to `battle-direction.js`, suppressing both new and pending shake. `geonosis.js` uses the same preference for sprint FOV; aiming zoom, recoil, cinematic skip controls, hit-stop timing and simulation rules retain their existing behavior.
 
-
 ## Rescue training and mission-critical readouts
 
 `squad-rescue-hud.js` observes squad state without advancing casualty clocks. It sorts casualties by remaining rescue time, then distance, and shows at most two detailed rows in the corner notice stack. Its count announcement changes only when the number down changes; per-frame countdowns are outside the live region. Revival progress replaces the deadline bar while the squad controller pauses that casualty's bleedout. Dead/revived actors and ended deployments clear the panel.
@@ -301,7 +298,6 @@ The six-second roar in `geonosis.js` modifies Tarfful’s own shots and non-envi
 The existing encounter-health panel also accepts a separate defence descriptor for visible uplinks. `geonosis.js` copies authoritative integrity into that descriptor; the UI cannot damage or repair the objective. Integrity, critical state and repair hints update while playing or paused, independently of transient objective text. Boss and escort entries retain their existing behavior.
 
 The seventh tutorial lesson appends to the existing six indices, preserving saved lesson records. It uses one held-position squadmate and an explicitly empty hostile roster. An in-range, unobstructed F interaction starts the casualty; ordinary `frontlines-squad.js` damage, deadlines, interruptions and revival rules then apply. A successful revival completes the lesson; an expired deadline offers unlimited training retries. Tutorial casualties cannot enter persisted squad-loss records. The readout is shared with normal deployments, and the redundant squad summary is hidden only in this rescue drill.
-
 
 ## Native wildlife additions
 
@@ -315,7 +311,6 @@ Utapau adds young varactyls through the original `habitat-wildlife.js` builder, 
 
 `habitat-fauna-expansion.js` adds three more original procedural species on Felucia, Rodia and Ilum. The existing habitat builder delegates only those species to the new rig module, retaining the first three species unchanged. Sporewings flutter and rise when startled; bog hoppers leap with articulated hind legs and breathing throat pouches; frost burrowers skitter on six legs beneath crystal spines. They use the same bounded population, footprint-aware navigation, disabled colliders, checkpoint order and reset contract.
 
-
 ## Crew briefings, tactical awareness and squad debrief
 
 The four existing ship crew offer optional, non-AI deck briefings. `crew-briefings.js` supplies side-specific assignment and life-aboard topics, with a mission-state summary for pending deployments, setbacks and completed routes. `hub-world.js` handles proximity and visual markers; `hub.js` owns the accessible F-opened dialog and a keyboard-accessible crew directory in Controls / help. Conversations do not modify fleet or campaign records, and the opposing deck remains explicitly a simulator.
@@ -323,7 +318,6 @@ The four existing ship crew offer optional, non-AI deck briefings. `crew-briefin
 The expanded M tactical map overlays only visible, living squad members. Downed allies use outlined orange markers; ready squadmates use violet. `tactical-intel.js` filters invalid or hidden actors, and `frontlines-map.js` retains the existing hazard warnings, objectives, grid, north indicator and legend without modifying pathfinding or revealing hostile positions. The normal combat HUD stays uncluttered.
 
 `battle-debrief-summary.js` derives a mission-end squad roster from existing live squad state. The report distinguishes ready, downed and lost members without settling casualties or writing saves. Existing debrief statistics, commendations and mission consequences remain unchanged.
-
 
 ## Required objective guidance and timed interactions
 
@@ -337,7 +331,6 @@ The expanded M tactical map overlays only visible, living squad members. Downed 
 
 The shared `fireBolt` path calls `ambient.gunfire` at an actual shot's origin. Its first call sends every visible ambient actor onto a supported escape route, including distant actors that would not hear the ordinary local noise radius. Optional assistance stops during evacuation; squads, captives and required escorts are outside this population. Repeated shots do not restart or reverse departures. Actors retire after reaching safe refuge, with bounded stuck/escape time so they cannot accumulate indefinitely in blocked corners. Existing actor checkpoint descriptors carry optional evacuation flags and origin; older records remain valid. Reset restores the original populations for a fresh attempt.
 
-
 ## Thirty-character Clone Wars archive
 
 `cw-*.js` records own the ten new characters’ profiles, briefings, local operations, dedicated theatre layouts and fixed-fate endings. `clone-wars-roster.js` derives the existing profile, campaign, layout and fleet interfaces from those records. Fleet assignments append after legacy migration snapshots; completed-character records and save keys remain valid. The complete roster has fifteen perspectives per side and 120 main chapters.
@@ -348,11 +341,9 @@ The shared `fireBolt` path calls `ambient.gunfire` at an actual shot's origin. I
 
 Eight original local commanders share the tested tactical/security telegraphs through an explicit `pattern` field in `frontlines-bosses.js`, with individual names, health, movement, range and colour. Existing boss IDs and patterns retain their behavior. The new Vizsla/Trench finales use existing Jedi duelists and explicitly nonlethal outcomes. See [the roster guide](clone-wars-roster.md).
 
-
 ## Archive portrait presentation
 
 `portraits.js` is the shared portrait lookup, including the ten Clone Wars additions. Their 3D profiles obtain the same paths through `portraitFor`, avoiding different art in the ship and deployment roster. `portrait-framing.css` supplies character-specific image positions through the shared menu, ship and battle stylesheets. Six sourced reference images remain unmodified; four generated fan-art portraits are identified explicitly in `assets/portraits/sources.json` and the credits. Simple original SVGs remain archived. Portrait changes do not enter campaign or save state.
-
 
 ## Forty-character archive continuation
 
@@ -360,13 +351,11 @@ The second ten `cw-*.js` records append to `clone-wars-roster.js`. Existing flee
 
 `clone-wars-reinforcement-abilities.js` owns the additional signatures through the existing resource gate. The coordinator supplies decoy/concealment and nonlethal exertion callbacks. Designated-target multipliers apply through friendly damage; suit reserves mitigate ordinary attacks only. Timed volleys and resonance damage advance in bounded steps, use the current facing and line of sight, stop under Interact and clear on encounter reset. Bosses resist added interrupts. Bossk’s regeneration requires measured displacement as well as movement input, so walking into a wall cannot heal him. The new source tests cover these rules and migration from a completed thirty-character fleet.
 
-
 ## Boss Battle simulator
 
 The walk-up `bossBattle` deck station opens `boss-battle-menu.js`. `boss-battle-rules.js` resolves random choices once, rejects mixed story/tutorial/fleet URLs, and owns pure majority-round and bounded record rules. `boss-battle-ai.js` adapts all player profiles into warned encounter signatures; it reserves a connected, supported opponent spawn using actual floor/collision queries, including midpoint clearance.
 
 A valid `bossBattle` URL switches `geonosis.js` into a one-opponent elimination session. It reuses existing player weapons/abilities and rigs, but bypasses operation objectives, extraction, reinforcements, map hazards, checkpoints, campaign settlement and fleet upgrades. Countdown and round state follow the existing pause/reset lifecycle. Finished matches alone update `outer-rim-boss-battle-v1` after the player-session guard; the ordinary player-slot snapshot includes that key automatically. Repeated round settlement is rejected, and reload/withdrawal never awards a result. See [the mode guide](boss-battle.md).
-
 
 ## Character preparations, victories and expanded duels
 
@@ -408,7 +397,6 @@ Kaiju scenery also uses `kaiju-cutaway.js`: a presentation-only foreground clip 
 
 Browser verification used native Space/E/F/P input for the four boost characters and Bossk, actual blaster projectiles, a deliberately embedded scenery position, and the pause-menu return action. Controlled encounter fixtures checked rare-cache pickup/full-health behavior, persisted collection through a story reload, and Acklay/Rathtar brood rendering and pause/resume. Reviews covered 1366×768 and 1440×900. These focused checks do not constitute complete story playthroughs or exhaustive difficulty balancing.
 
-
 ## Background residents and persistent story progress
 
 `ambient-populations.js` assigns local species and roles by world, with aliases for distinct locations on the same planet. Kamino and its annex use Kaminoans; Ryloth uses Twi’leks. Mixed cities retain varied inhabitants, human settlements retain people, and hazardous installations retain service droids. `ambient-resident-models.js` authors the species silhouettes, faces, work clothing and head features without modifying combatants, required escorts or named story characters.
@@ -421,14 +409,11 @@ The mission pause menu can change combat difficulty without restarting. Health c
 
 Browser review covered local populations on Kamino, Ryloth, Mon Cala and Dantooine, including supported ground, nonblocking actors and gunfire evacuation. Controlled failure fixtures exercised an exhausted fleet save through launch, mid-mission difficulty change, defeat, retry and ship return without losing chapters, upgrades or credits. Focused reviews are not full campaign playthroughs.
 
-
 `kaiju-frontier.js` appends Oggdo, Terentatek, Drexl, Colo and Fambaa encounters. It owns their authored arenas/phases, anatomical anchors, attack warnings and opening predicates. `kaiju-frontier-models.js` builds and animates their original rigs; `kaiju-frontier-world.js` owns perimeter architecture, machinery, harpoon/rune cables and the shield-carrier dome. Their ordinary collision boundaries, counters, handoffs, input locks and records still run through the shared simulator. Rune numbering also drives the next-counter bearing. Terentatek immunity rejects Force Choke without spending energy. Drexl targets follow its dive height, and the Colo’s pool exclusion has a deterministic outward direction even at the exact centre. All prior encounter IDs/order and save formats remain unchanged.
-
 
 `kaiju-wilds.js` appends Krykna, Mudhorn, Gorax, K’lor’slug and Mynock battles. Shared simulation delegates their opening predicates, attack warning footprints and paired circuit interactions to this pure module. `powerLink` is temporary encounter state: activation starts a phase-clock deadline, an incorrect partner is rejected before hold progress, expiry clears only the unfinished pair, and completing its matching feeder resolves both counters exactly once. Phase start/retry clears the link; pause does not advance it. Beacon guidance selects the nearest unfinished station; weapon-fired log bells retain their authored sequence.
 
 `kaiju-wilds-models.js` builds five original articulated silhouettes; `kaiju-wilds-world.js` owns their peripheral architecture, counter machinery and persistent web/rope/power/vent effects. Brood helpers append slug and Mynock profiles to the existing bounded system. Energy-draining hazards spend energy only after a real health hit and only once per hazard, retaining ordinary invulnerability, dodge and F locks. All earlier twenty encounter IDs, ordering, records and campaign save keys remain unchanged.
-
 
 ## Physical attack animation and full-scale interaction machinery
 
@@ -437,7 +422,6 @@ Browser review covered local populations on Kamino, Ryloth, Mon Cala and Dantooi
 `kaiju-queen.js` appends Karina without changing earlier IDs or records. Her ordered gongs require royal-screech recovery, grounded cords require royal-slam recovery, and fumigators require both egg-volley recovery and no living brood guards. `kaiju-queen-world.js` owns the segmented insect rig, lowered saber-stage head, royal nursery and distinct winged guard rigs. Brood caps, warning time and phase cleanup use the existing minion lifecycle.
 
 `combat-motion.js` finishes player, duel-rival and story-enemy poses after gameplay-specific posing. It blends skeleton quaternions/positions with elapsed-time damping, adds full-body cast anticipation and follow-through, flushes momentum during F interactions/dances and leaves root movement, spin joints, damage, hitboxes and saves to their existing owners. Duel warning callbacks carry action metadata: melee is communicated by the fighter, charge effects track hands, and grenades physically travel according to the authoritative cast clock. Canceled casts discard their cues. Arena environmental hazard warnings retain their own existing rules.
-
 
 ## Shared character presentation and grounded motion
 
@@ -475,7 +459,6 @@ Controllers pass presentation-only mood, flight intensity and actual interaction
 
 `assets/audio/` contains original orchestral recordings and offline-generated world, interface, character and creature effects. Sources, sample-bank MIT attribution and offline regeneration instructions are in its credits file. No Star Wars/Battlefront recordings, external video embeds or streaming dependencies are included. `soundtrack-store.js` optionally keeps one user-selected audio Blob in a separate IndexedDB store. A custom track overrides score selection across same-origin navigation; reset restores game music and deletes it. Unsupported/quota-blocked storage falls back gracefully without preventing play. The classic settings music checkbox now controls the shared music bus rather than layering the earlier procedural accompaniment over it.
 
-
 ## Kaiju hero fidelity and attack readability
 
 `kaiju-abilities.js` derives E names, costs and cooldowns from the ordinary forty-four-hero roster. `kaiju-hero-abilities.js` adapts the existing signatures to giant encounters: distinct delayed grenades/rockets and returning weapons, Force attacks, shielding, targeted damage marks, stationary renewal, decoys, area fields, clone volleys, jet flight, weapon swaps and rally/pursuit buffs. Exposed weak-point damage still goes through the existing counter gate; powers cannot complete required stations or move a giant. Ordinary minions can be stunned, pulled or pushed. Delayed damage exits the simulation step immediately on a phase handoff or victory, preserving the fresh transition state. F suspends signature effects, pause freezes the encounter, and handoffs clear the outgoing hero’s effects. None of this changes campaign saves or existing encounter IDs.
@@ -487,7 +470,6 @@ Ranged Force casters use the ranged slot with their own primary effects and ener
 `kaiju-threats.js` draws high-contrast outlines for each authored circle, lane, fan and annulus using its committed coordinates and warning deadline. Tall fan edges and elevated sonic wavefronts remain visible in the grounded camera; a separate HUD readout names the attack, counts down to impact and identifies jumping, moving out of the fan/lane, or timed guarding. Existing physical attack choreography remains authoritative. `stationReady` is shared by actual F input, labels and red/blue diamond/halo colours. Weapon counters use their existing readiness predicate; unavailable stations remain red, including Queen gongs and recovery-gated Rancor/Gorog controls.
 
 Kaiju voice ownership now has a persistent hero cursor, checked after simulation and player attacks rather than comparing only within one frame. An externally triggered weak-point hit or an in-frame projectile handoff cancels the old speaker, resets damage observation and selects the new hero’s arrival and ability pools.
-
 
 `hero-guard.js` separates defensive saber ownership from primary weapon classification: Sidious and Plagueis keep lightning primaries, but draw red sabers for right-click guard/parry in ordinary combat and Kaiju. Plagueis no longer uses an omnidirectional barrier. Guard poses do not enable saber-only focus targeting for either caster. Kaiju guarding uses the actual hero rather than the team slot; F still locks guarding and unblockable hazards retain their rules.
 
@@ -588,11 +570,9 @@ Fives is appended to the archive roster (45 heroes, 180 main story chapters, 57 
 
 `field-hospital.js` specializes only Barriss’s first archive with three physical stretcher shelters and protected wounded scouts. Hold-F treatment and successful E care settle the same existing relay flags, in any order. Patient recovery and the walk into shelter freeze with pause; completed placement derives from relay flags on reload. No live medical actors enter checkpoint data. Shelters own their added colliders and meshes; disabled old terminal colliders restore on disposal. The later chapters retain sabotage, evacuation defence and the quarantine-sentinel boss. This is an original earlier assignment, preserving her later canonical crimes and arrest.
 
-
 `engineering-yard.js` specializes only Tech’s first archive. Three physical rotating distributors have visible tall receivers and capped dead sockets. F turns once per press, wrong outputs remain incomplete, and correct connections settle ordinary relay flags in any order. Remote probe assistance picks only one nearby visible incomplete coupler. Restoring derives connected placement from those flags; reset happens after relay flags reset. Geometry/colliders are owned and disposed locally without changing old layout or frontier prop indices.
 
 `engineering-probe.js` owns four delayed, single-target pulses over six seconds. Every pulse rechecks the bearer’s current aim, range and cover; ordinary electronic troops receive stronger damage and a short disruption, while organic opponents and bosses avoid that disable. Hold-F and pause suspend the player’s probe. `engineering-probe-visuals.js` owns a fixed drone/beam pool, reused in ground and Kaiju presentation. Kaiju pulses retain armour gates, current facing, real cover, single-target selection and personal resources. Tech rivals advertise deployment and use the same bounded pulse count, with a per-rival owned drone; presentation never spawns a probe during unrelated primary attacks. Barriss rival treatment likewise appears at the actual recipient after successful healing rather than painting the opponent during a wind-up.
-
 
 `gen-dai-regrowth.js` owns normalized pressure and eligible healing time for Durge. Only actual HP loss records pressure; damage callbacks run after defence/mitigation. Two active seconds without damage restore eligibility, while sustained pressure breaks the existing channel without refunding energy/cooldown. Ground ability state, Kaiju ability state and rival state share this primitive-only rule. Step integration excludes the suppressed part of an interval and the time beyond channel expiry. Paused/F-held player casts do not advance.
 
@@ -664,7 +644,6 @@ The Render free-service blueprint still runs `npm ci --omit=dev` / `npm start`; 
 
 `ship-crew-models.js` uses the selected hero's recognisable procedural rig for that archived projection and the shared hologram material treatment. No live historical encounter or new spoken recording is implied. `crew-briefings.js` uses the actual chapter/hero/location/objective for all mission advisers, handles pending/completed routes, and keeps archive topic text distinct from legacy recorded crew dialogue. Each adviser can open the current fleet orders; Satine's optional relief replays remain separately labelled. Adviser selection/conversation never writes game progress.
 
-
 ## Direct terminal launches and Arena refinement
 
 `arena-form.js` renders the same hero/map/difficulty/rule form in the ship terminal and standalone setup route. Confirmed terminal launches carry `autodeploy=1`; ground, Kaiju and flight coordinators deploy after validating and initializing their mode. Plain deep links retain their briefing. Invalid/replaced saves retain a visible explanation. Automatic deployment waits for real input before requesting pointer lock; changing controls never re-deploys the mission.
@@ -674,7 +653,6 @@ The Render free-service blueprint still runs `npm ci --omit=dev` / `npm start`; 
 Arena countdowns delay arrivals without suspending player physics, combat or cooldowns. Standard Easy Arena spends a threat budget across ordinary troops, specialists, rivals and giants. Heavy/shielded units consume more budget and unlock later, while higher difficulties retain their existing wave plans. Explicit encounter modifiers retain their early encounters; the first rival and giant waves introduce that threat alone. Saved reward breaks keep their existing format.
 
 Arena giants use `arena-kaiju-rules.js` species health and whole articulated body projectile intersections, instead of the ordinary human capsule. HP thirds select attack phases without a transition cutscene or apparatus gate. Kaiju Clash retains its authored armour, weak points, counters, phases and team swaps.
-
 
 ## Arena coliseums and defensive combat (6.42)
 
@@ -738,7 +716,6 @@ Ordinary troop profiles are shared through `base-enemy-rules.js`, including comm
 
 Navigation grids and NPC motion reject void. Forced falls still kill troops and credit their last attacking player. Giant controllers restore supported footing after attempted movement into a gap. Online casualties fall without leaving an unreachable rescue interaction, and floor landing requires a crossing from above, matching ground physics. Shared pause and round settlement remain owned by their existing mode coordinators.
 
-
 ## Cinematic blade duels (6.48)
 
 `src/combat/blade-duel-rules.js` is the pure, shared five-game state machine. Eligible close-range primary contacts roll five percent, with a fifteen-second recovery after a contest. Eligibility uses the existing saber guard catalogue, including Durge, Vizsla and the two saber-bearing lightning heroes; ordinary riflemen and giant creatures do not enter blade duels. F interactions, airborne separation and obstructed contact cannot start one. A contest replaces its triggering hit.
@@ -759,7 +736,6 @@ Browser review interception suppresses every ordinary/cinematic render call duri
 
 `ship-navigation.js` owns pure proximity hysteresis and nearest-first searchable directory ordering. The ship world retains actual F targets, collision and guidance. Dark-ship Freeplay is separated from Online; signs, holograms and colliders share its station record. Guidance has explicit arrival/cancel states. Returning to the ship can guide the player toward the last physically used station without moving the avatar or changing story progress. Opening a dialog cancels/relinquishes camera dragging. `blade-duel-readout.js` owns growing-target instructions, defence feedback, local results and exchange progress; it never changes contest rules or damage. The overlay restores focus to gameplay or a visible result action after completion.
 
-
 ## Additive content expansion (6.50)
 
 `world/expansion-locations.js` is the pure shared catalogue for ten optional theatres. Story, Arena, Boss Battle and network rooms resolve the same IDs and authored cover. `expansion-world.js` renders these locations and six simulation-clock background vignettes; Arena boundaries visibly match the authoritative containment shape. Only authored cover enters navigation. Scenery stays outside travel routes and combat collision.
@@ -778,7 +754,6 @@ The numbered content ledger is `docs/content-expansion-100.md`. `test:content-br
 
 New capital target approaches are checked with the actual inclusive segment/box routine, not just point-inside comparisons: a target exactly on a hull face can still be unshootable. Engine targets sit clear of their physical housings. Expansion worlds have procedural planet surfaces appropriate to their setting, including dark Sullust lava seams, Mon Cala water and Coruscant city lights.
 
-
 ## Second additive pack and simulator map coverage (6.51)
 
 The second pack extends the same catalogues through `second-expansion-*` modules in their owning folders. It adds six locations, eight species, twelve enemies, four complete hero archives, eight operations/four craft/four capitals, twenty discoveries, twelve six-line voice extensions, twelve finishers and ten background mechanisms. Components of a complete hero are not counted as extra ledger items. Existing fleet chapters, old maps, powers and saves retain their stable IDs.
@@ -786,7 +761,6 @@ The second pack extends the same catalogues through `second-expansion-*` modules
 `world/battle-map-catalog.js` forms a pure union of ordered Story worlds and Arena-only worlds. Both Boss Battle’s form and `onlineDuelMaps` consume it. The five regular Arena-only stadiums resolve their actual Arena layout/rendering and containment in solo and server duels; they no longer silently fall back to Geonosis. Solo/co-op Arena retain their separate shared 32-map catalogue. The fix does not append simulator-only maps to the ordered campaign bank or inject ground maps into flight/Kaiju encounters.
 
 New authored scenery uses the existing simulation clock and stays paused during menus/cinematic duels. The new heads replace inherited hair rather than layering over it. The same actor factory, feet and pose/restoration helpers serve their live models and generated portraits. See the second numbered ledger and release notes for executed verification and limits.
-
 
 ## Per-character finisher choices (6.52)
 
@@ -796,14 +770,13 @@ New authored scenery uses the existing simulation clock and stays paused during 
 
 Character consistency comes from shared `hero-catalog`, `hero-powers`, traversal/guard rules and the actor factory, backed by cross-mode tests. Separate mode adapters still own targeting and authority. Sharing a class alone would not establish behavioral parity; changes to an adapter need actual simulation/input checks. The existing shared-mode suite checks every hero’s base health/damage and E cost/cooldown on four difficulties, and the online power suite verifies actual bounded effects and cover rules.
 
-
 ## Hero runtime policies and deployment consistency (6.53)
 
 The shared pure `characters/hero-runtime.js` references `heroes`, `heroAbilitySpecs` and traversal rules without copying another roster. Its held-primary and second-jump policies are consumed by the ground coordinator, Kaiju adapter and online simulation/presentation. This removes duplicated Sidious/Plagueis lists and separate second-jump flip/float decisions. Mode coordinate conventions remain explicit at the adapters; the common directional flip axis and continuous stream renderer remain unchanged. Range, damage, energy costs, jumps and float behavior keep their existing balance.
 
 A prefab-like character architecture consists of canonical definitions, shared behaviors and a mode context providing input/targets/collision. It does not require one class per hero. The current runtime centralizes these policies; some ability execution still belongs to mode adapters and needs parity checks. Data sharing alone does not prove identical behavior.
 
-Online compatibility now uses `3:<gameVersion>` rather than accepting every content release with wire protocol 3. `game-version.js`, package metadata and the lockfile must advance together. Application modules on the Node server use `Cache-Control: no-cache`; MP3 range/caching behavior is retained. This prevents mixed *release* connections and reduces stale module reuse, while a developer still must bump releases and test actual behavior. There is no permanent guarantee against future adapter bugs.
+Online compatibility now uses `3:<gameVersion>` rather than accepting every content release with wire protocol 3. `game-version.js`, package metadata and the lockfile must advance together. Application modules on the Node server use `Cache-Control: no-cache`; MP3 range/caching behavior is retained. This prevents mixed _release_ connections and reduces stale module reuse, while a developer still must bump releases and test actual behavior. There is no permanent guarantee against future adapter bugs.
 
 `tests/hero-runtime.test.js` covers the canonical references, held-primary blocking states, actual 1v1 damage/channel/release, directional second jumps and release identity. `ONLINE_REVIEW_PART=hero-parity` uses two real browsers for Plagueis's continuous primary and Anakin's backflip in 1v1, including both-client geometry. Placement/target health and freezing an already-observed jump for inspection are controlled fixtures. Full online and terminal gates remain required for changes to held controls.
 
@@ -834,7 +807,6 @@ The shared `bladeDuelChance` is 0.075 per eligible close-range primary contact i
 `world/catalog/frontier-theatres.js` adds Varykino, Kessel's spice depot and Endor's bunker clearing to the shared simulator map catalogs. These are Arena-only locations rather than additions to saved Story planet order. `frontier-theatre-world.js` builds pergolas/island villas, silos/rails/elevator structures, or redwoods/bunker architecture outside the battle floor; authored cover remains the collision authority. Solo/co-op Arena and solo/online duels consume the same registrations.
 
 Three `combat/frontier-enemies.js` profiles join the common infantry roster: a two-shot marksman, slow-ordnance enforcer and warned scout sniper. Shared enemy execution, explicit equipment dressing and existing voice banks are reused. `frontier-fauna.js` supplies articulated veermok, Kessel energy spiders and Endor bordok; `frontier-wildlife.js` supplies background populations. They retain existing habitat placement, shot-triggered evacuation and nonblocking rules. Spider audio reuses the existing arachnid bank.
-
 
 ## Chronicle expansion (6.57)
 
@@ -898,10 +870,10 @@ The field journal's DOM owner is `ui/field-journal.js`; pure `journalMatches` fi
 
 `ui/field-reference-content.js` contains append-only reference IDs and original tactic text. `field-reference-rules.js` resolves names, loadouts, enemy counters and Kaiju stages from their canonical catalogues. Arena diagrams sample `arenaContains` plus authored deck support through `hazardFloorAt`, and draw cover/arrival from `createSurvivalArenaLayout`; they are static approximate plans, not live tactical state. `field-reference.js` owns search, category, URL and DOM presentation without touching save records. Hero guide cards reuse the same authored hero tactics. Ship Help and paused combat offer access; paused links open a separate tab.
 
-## Ship onboarding and player backups
+## Ship onboarding and player saves
 
-`ui/ship/ship-mode-guide.js` owns the one-sentence mode descriptions used by the first-visit panel and station directory. `ship-first-visit.js`, `player-menu.js`, `player-backup-controls.js` and `ship-station-directory.js` are views with explicit callbacks; `ui/hub.js` retains travel, dialog and world ownership. The DOM helpers construct text with `textContent`.
+`ui/ship/ship-mode-guide.js` owns the one-sentence mode descriptions used by the first-visit panel and station directory. `ship-first-visit.js`, `player-menu.js` and `ship-station-directory.js` are views with explicit callbacks; `ui/hub.js` retains travel, dialog and world ownership. The DOM helpers construct text with `textContent`.
 
 A new player slot has `needsIntroduction: true` in its registry metadata. Acknowledging the guide clears it for that player only. Legacy slots without the property do not receive a surprise first-visit prompt. Explicit station links, returns and ship transfers keep their destinations; Help can reopen the explanation.
 
-`story/player-backup-format.js` validates the bounded JSON envelope, unique slots, active identity and game-only string records without touching storage. `player-saves.js` owns capture, restore and rollback. Slot changes and backup imports assign a registry generation so an older tab cannot overwrite restored progress even when the active player's ID is unchanged. The browser must navigate/reload after activation. Imports require a separate preview and Restore click; file selection alone does not mutate saves.
+`story/player-saves.js` owns local player slots, autosaving and stale-tab checks. Save identities and game progress stay in browser storage for the same website.
