@@ -2895,12 +2895,7 @@ function boot({
       start();
       return;
     }
-    if (shipParams.has('fleet')) {
-      try {
-        settleFleetMission(false);
-      } catch {}
-      location.href = shipReturnURL(`hub.html?side=${hubSide}&return=1`, hero);
-    } else start();
+    start();
   };
   $('return-ship').onclick = () => {
     if (state !== 'paused') return;
