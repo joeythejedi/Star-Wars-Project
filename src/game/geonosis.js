@@ -66,7 +66,6 @@ import {
   storeArenaSuspension,
   takeArenaSuspension,
 } from '../modes/arena/arena-suspend.js';
-import { createWorldDiscoveries } from '../world/interactions/world-discoveries.js';
 import { createCombatPractice, practiceTargets } from '../combat/combat-practice.js';
 import { arenaModifier, arenaRecordKey } from '../modes/arena/arena-modifiers.js';
 import { createArenaAttackSchedule } from '../modes/arena/survival-arena-attacks.js';
@@ -398,6 +397,80 @@ $('planet-select').onchange = () => {
   });
   location.href = 'geonosis.html?' + query;
 };
+function setMapSelectionName() {
+  const selected = menuPlanets.find((p) => p.id === $('planet-select').value);
+  $('map-selection-name').textContent = selected?.name || 'Choose a map';
+}
+setMapSelectionName();
+$('map-selection-name').onclick = () => {
+  const opening = $('map-search-panel').hidden;
+  $('map-search-panel').hidden = !opening;
+  $('map-selection-name').setAttribute('aria-expanded', String(opening));
+  if (opening) {
+    $('map-search').value = '';
+    renderMapResults('');
+    $('map-search').focus();
+  }
+};
+function renderMapResults(query) {
+  const needle = query.trim().toLowerCase();
+  const matches = menuPlanets.filter((p) => `${p.name} ${p.id}`.toLowerCase().includes(needle));
+  $('map-results').replaceChildren();
+  for (const map of matches) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'selection-result';
+    button.textContent = map.name;
+    button.onclick = () => {
+      $('planet-select').value = map.id;
+      $('map-search-panel').hidden = true;
+      $('map-selection-name').setAttribute('aria-expanded', 'false');
+      setMapSelectionName();
+      $('planet-select').dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    $('map-results').append(button);
+  }
+  if (!matches.length) {
+    const empty = document.createElement('p');
+    empty.className = 'selection-empty';
+    empty.textContent = 'No matching maps.';
+    $('map-results').append(empty);
+  }
+}
+$('map-search').oninput = () => renderMapResults($('map-search').value);
+function setCharacterSelectionName() {
+  const selected = document.querySelector('[data-hero].selected');
+  const profile = selected ? heroes[selected.dataset.hero] : null;
+  $('character-selection-name').textContent = profile?.name || 'Choose a character';
+}
+setCharacterSelectionName();
+$('character-selection-name').onclick = () => {
+  const opening = $('character-search-panel').hidden;
+  $('character-search-panel').hidden = !opening;
+  $('character-selection-name').setAttribute('aria-expanded', String(opening));
+  if (opening) {
+    $('character-search').value = '';
+    filterCharacterResults('');
+    $('character-search').focus();
+  }
+};
+function filterCharacterResults(query) {
+  const needle = query.trim().toLowerCase();
+  $('hero-roster').querySelectorAll('[data-hero]').forEach((button) => {
+    const profile = heroes[button.dataset.hero];
+    button.hidden = !`${profile.name} ${profile.era || ''} ${profile.style || ''}`
+      .toLowerCase()
+      .includes(needle);
+  });
+}
+$('character-search').oninput = () => filterCharacterResults($('character-search').value);
+$('hero-roster').addEventListener('click', (event) => {
+  const button = event.target.closest('[data-hero]');
+  if (!button) return;
+  $('character-search-panel').hidden = true;
+  $('character-selection-name').setAttribute('aria-expanded', 'false');
+  $('character-selection-name').textContent = heroes[button.dataset.hero]?.name || 'Choose a character';
+});
 $('theatre-name').textContent = `${currentPlanet.name.toUpperCase()} / ${layout.name}`;
 $('theatre-eyebrow').textContent =
   `${storyChapter?.era || 'OPERATIONS'} / ${currentPlanet.name.toUpperCase()}`;
@@ -1656,6 +1729,7 @@ function boot({
       button.classList.toggle('selected', selected);
       button.setAttribute('aria-pressed', String(selected));
     });
+    setCharacterSelectionName();
     if (huntRun) {
       $('theatre-eyebrow').textContent = `HUNT / ${currentPlanet.name.toUpperCase()}`;
       $('live-planet').textContent = `${currentPlanet.name.toUpperCase()} / HUNT SURVEY`;
@@ -2425,11 +2499,6 @@ function boot({
       }
       arenaRun.reset(restored);
     }
-    worldDiscoveries.reset(
-      currentPlanet.id,
-      layout,
-      !frontlineRun && !arenaMode && !bossBattle && !tutorialLesson
-    );
     specialistMissions.reset(
       hero,
       !arenaMode && !bossBattle && !tutorialLesson ? storyChapter?.id : null,
@@ -2968,15 +3037,6 @@ function boot({
   function meleeEquipped() {
     return (profile.force || profile.melee) && !(hero === 'vizsla' && actor.blasterMode);
   }
-  const worldDiscoveries = createWorldDiscoveries(scene, {
-    pause: $('pause-panel'),
-    floor: (x, z) => terrain.floorAt(x, z, 0.75),
-    blocked: (x, z, y) => blocked(x, z, 1, y, 2),
-    assertSession: assertPlayerSession,
-    notice: combatNotice,
-    sound: () => combatSound.play('order'),
-  });
-  addEventListener('pagehide', () => worldDiscoveries.dispose(), { once: true });
   const specialistMissions = createSpecialistMissions(scene, {
     relays,
     members: () => commandos.members,
@@ -6787,7 +6847,6 @@ function boot({
     if (!arenaMode || currentPlanet.frontierPack)
       ambient.update(dt, actor.root.position, enemies, attack > 0 || mouseDown);
     aftermath.update(dt);
-    worldDiscoveries.update(dt, actor.root.position, state === 'playing' && !working);
     updateEnemyReadability(enemies, time);
     if (!arenaMode)
       reinforcements.update(dt, sortie.active ? sortie.phase : 'operations', baseReadyToExtract());

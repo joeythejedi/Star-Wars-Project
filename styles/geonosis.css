@@ -374,11 +374,65 @@ header > span {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 15px;
   font-size: 10px;
   letter-spacing: 1px;
   color: #e1b976;
   margin-top: 18px;
+}
+.planet-picker > span {
+  flex: 1;
+}
+#map-selection-name,
+#character-selection-name {
+  min-width: 220px;
+  text-align: left;
+  color: #f6dec1;
+  background: #252a2e;
+  border-color: #bba47988;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+.character-selection {
+  display: grid;
+  gap: 10px;
+  margin: 24px 0;
+}
+.selection-search {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #bba47955;
+  background: #151b20cc;
+  border-radius: 4px;
+}
+.selection-search input {
+  width: 100%;
+  padding: 10px 12px;
+  color: #f6dec1;
+  background: #252a2e;
+  border: 1px solid #bba47988;
+  border-radius: 4px;
+  font: inherit;
+}
+.selection-results {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  max-height: 220px;
+  overflow: auto;
+}
+.selection-result {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 12px;
+}
+.selection-empty {
+  margin: 6px;
+  color: #b4b7b7;
+  font-size: 12px;
 }
 #planet-select {
   padding: 10px;
@@ -1356,7 +1410,16 @@ body.battle-playing > header:not(.transient-visible) {
 body.camera-mode > header,
 body.camera-mode #hud,
 body.camera-mode .blade-duel,
-body.camera-mode .world-marker {
+body.camera-mode .world-marker,
+body.camera-mode .voice-subtitle,
+body.camera-mode .sound-captions,
+body.camera-mode #battle-messages,
+body.camera-mode #prompt,
+body.camera-mode #hazard-status,
+body.camera-mode #incoming-direction,
+body.camera-mode #ability-feedback,
+body.camera-mode #combat-notice,
+body.camera-mode .chapter-banner {
   visibility: hidden !important;
   pointer-events: none !important;
 }

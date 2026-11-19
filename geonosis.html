@@ -9,7 +9,6 @@
     </script>
     <title>Frontlines · Outer Rim Operations</title>
     <link rel="stylesheet" href="styles/geonosis.css" />
-    <link rel="stylesheet" href="styles/field-journal.css" />
   </head>
   <body>
     <p class="deployment-loading" role="status">Arriving at the mission…</p>
@@ -36,17 +35,40 @@
       <p class="intro" id="roster-intro">
         Two soldiers. Twelve worlds. Choose your next Clone Wars operation.
       </p>
-      <label class="planet-picker"
-        >DEPLOYMENT THEATRE
-        <select id="planet-select" aria-label="Choose planet"></select
-      ></label>
+      <div class="planet-picker" id="planet-picker">
+        <span>DEPLOYMENT THEATRE</span>
+        <button type="button" id="map-selection-name" aria-expanded="false"></button>
+        <div id="map-search-panel" class="selection-search" hidden>
+          <input
+            id="map-search"
+            type="search"
+            maxlength="80"
+            aria-label="Search deployment maps"
+            placeholder="Search maps"
+          />
+          <div id="map-results" class="selection-results"></div>
+        </div>
+        <select id="planet-select" aria-label="Choose planet" hidden></select>
+      </div>
       <label class="planet-picker" for="combat-difficulty"
         >3D DIFFICULTY
         <select id="combat-difficulty" aria-describedby="combat-difficulty-detail"></select>
       </label>
       <p id="combat-difficulty-detail" class="note"></p>
       <h2 id="mission-title"></h2>
-      <div class="roster" id="hero-roster"></div>
+      <div class="character-selection" id="character-selection">
+        <button type="button" id="character-selection-name" aria-expanded="false"></button>
+        <div id="character-search-panel" class="selection-search" hidden>
+          <input
+            id="character-search"
+            type="search"
+            maxlength="80"
+            aria-label="Search characters"
+            placeholder="Search characters"
+          />
+          <div class="roster" id="hero-roster"></div>
+        </div>
+      </div>
       <p id="mission-copy">
         Breach the foundry approach. Disable three shield relays, defeat the MagnaGuard commander,
         then reach the gunship.
