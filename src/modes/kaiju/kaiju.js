@@ -326,6 +326,10 @@ function init() {
   );
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape') {
+      if (e.repeat) {
+        e.preventDefault();
+        return;
+      }
       if (encounter.status === 'playing') {
         e.preventDefault();
         pause();

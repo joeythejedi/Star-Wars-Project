@@ -194,13 +194,6 @@ export function missionComms(state, mission) {
     padme: 'Get what we came for. Give them as little as possible.',
   };
   const lines = [{ id: 'opening', when: true, text: opening[name], priority: 1 }];
-  if (state.fieldReport)
-    lines.push({
-      id: 'field-report',
-      when: state.time > 5,
-      text: state.fieldReport.text,
-      priority: 2,
-    });
   if (state.kind === 'flight') {
     lines.push({
       id: 'heat',

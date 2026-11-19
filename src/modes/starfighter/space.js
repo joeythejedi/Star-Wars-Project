@@ -27,6 +27,7 @@ import { playerSaves } from '../../story/player-saves.js';
 import { shipReturnURL } from '../../ui/ship-return.js';
 import { createSoundCaptions } from '../../audio/sound-captions.js';
 import { keepGameHostAwake } from '../../game/game-host.js';
+import { updatePauseSettings } from '../../ui/pause-settings.js';
 const $ = (id) => document.getElementById(id),
   keys = new Set(),
   canvas = $('space-view');
@@ -434,6 +435,11 @@ function frame(now) {
   if (disposed) return;
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
+  updatePauseSettings(
+    $('space-panel'),
+    sim?.status === 'paused',
+    sim?.status === 'playing'
+  );
   if (sim && started) {
     if (sim.status === 'playing') {
       const a = controllerMovement(
@@ -558,6 +564,7 @@ addEventListener('keydown', (e) => {
   if (e.gamepad) gamepad = true;
   else gamepad = false;
   if (e.code === 'Escape') {
+    if (e.repeat) return;
     e.preventDefault();
     if (sim?.status === 'paused') resume();
     else pause();

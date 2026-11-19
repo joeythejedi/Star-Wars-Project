@@ -10,7 +10,7 @@ export function renderBattleDebrief(root, battle) {
     ? 'Practice report'
     : battle.arena
       ? 'Arena run report'
-      : 'Field report';
+      : 'Battle report';
   const table = document.createElement('dl');
   const accuracy = stats.shots
     ? `${Math.round(Math.min(1, (stats.blasterHits || 0) / stats.shots) * 100)}%`

@@ -895,6 +895,7 @@ function boot({
     recoil = 0;
   let previous = performance.now(),
     time = 0;
+  let escapeToggleUntil = 0;
   const markers = Array.from({ length: 4 }, () => {
     const element = document.createElement('div');
     element.className = 'world-marker';
@@ -2583,6 +2584,7 @@ function boot({
   function resume() {
     if (state !== 'paused') return;
     state = 'playing';
+    escapeToggleUntil = performance.now() + 300;
     controls.cancel();
     $('pause-panel').hidden = true;
     requestPointer();
@@ -2992,6 +2994,10 @@ function boot({
     const code = event.gamepad ? event.code : controls.code(event.code);
     if (code && state === 'playing') event.preventDefault();
     if (event.code === 'Escape') {
+      if (event.repeat) {
+        event.preventDefault();
+        return;
+      }
       if (state === 'playing') pause();
       else if (state === 'paused') resume();
       return;
@@ -3239,7 +3245,13 @@ function boot({
 
   addEventListener('blur', pause);
   document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement && state === 'playing' && !bladeDuel) pause();
+    if (
+      !document.pointerLockElement &&
+      state === 'playing' &&
+      !bladeDuel &&
+      performance.now() >= escapeToggleUntil
+    )
+      pause();
   });
   canvas.addEventListener(
     'wheel',

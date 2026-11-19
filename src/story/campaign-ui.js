@@ -22,7 +22,6 @@ import { playLegacyDeparture } from '../legacy/legacy-mission-cinema.js';
 import { campaignURL, freeplayURL, chapterPresentation } from './frontlines-campaign.js';
 import { campaignShell } from './campaign-shell.js';
 import { renderEnemyReferences } from '../ui/enemy-reference.js';
-import { fieldReport, applyFieldReport, nextFieldReport } from './campaign-memory.js';
 import { signatureFor } from '../legacy/characters/hero-abilities.js';
 import { hasUnlimitedLives, difficultyLifeLabel, campaignLifeLabel } from './campaign.js';
 import {
@@ -482,7 +481,7 @@ function renderLobby() {
     const chapter = getMission(selectedChapter.id, selectedRouteId);
     selectedRouteId = chapter.routeId;
     $('chapter-briefing').innerHTML =
-      `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${new URL(locationFor(chapter).file, document.baseURI).href}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapterPresentation(chapter)}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}${fieldReport(progress, chapter) ? `<details class="field-report"><summary>Previous field report</summary><p>${fieldReport(progress, chapter).text}</p></details>` : ''}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><small>${chapterPresentation(getMission(chapter.id, route.id))}</small><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
+        `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${new URL(locationFor(chapter).file, document.baseURI).href}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapterPresentation(chapter)}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><small>${chapterPresentation(getMission(chapter.id, route.id))}</small><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
         chapter
       )
         .map(
@@ -715,7 +714,6 @@ function startBattle() {
     }
   restoreFieldCheckpoint(state, progress.fieldCheckpoints[chapter.id]);
   applyDeployment(progress, state, chapter, chapters);
-  if (!state.practice) applyFieldReport(state, fieldReport(progress, chapter));
   state.assisted = preferences.assistSpeed < 1 || preferences.toggleGuard || preferences.aimAssist;
   deployed = false;
   commsState = { seen: new Set(), queue: [], current: null, until: 0 };
@@ -1527,7 +1525,6 @@ function finishBattle(state) {
       (hasUnlimitedLives(progress.difficulty)
         ? 'Completed progress stays saved after defeat. Retry this mission or choose another available chapter. Completed chapters, choices and permanent casualties are retained.'
         : 'The encounter is not yet complete. Adapt your approach, protect vulnerable allies, use your character’s tools, and keep clear of incoming attacks. You can train your champion before retrying. Completed chapters and story consequences remain, but completed progress is saved.');
-  if (won && nextFieldReport(state)) $('outcome-copy').textContent += ' ' + nextFieldReport(state);
   const medals = progress.approaches[context?.id || state.chapterId]?.commendations || [];
   const retryId = context?.id || state.chapterId;
   $('retry-battle').textContent = 'Retry level';

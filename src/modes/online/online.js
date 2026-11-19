@@ -22,6 +22,7 @@ import { createOnlineWorld } from './online-world.js';
 import { CombatAudio } from '../../audio/combat-audio.js';
 import { createVoiceAudio } from '../../audio/voice-audio.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
+import { updatePauseSettings } from '../../ui/pause-settings.js';
 const $ = (id) => document.getElementById(id),
   canvas = $('online-view'),
   panel = $('online-panel'),
@@ -601,6 +602,7 @@ function input() {
 }
 addEventListener('keydown', (e) => {
   if (e.code === 'Escape' && room?.match && !['upgrade', 'ended'].includes(room.match.stage)) {
+    if (e.repeat) return;
     e.preventDefault();
     pause(!menuRequested);
     return;
@@ -693,6 +695,11 @@ function frame(now) {
   if (disposed) return;
   const dt = Math.min(0.05, Math.max(0, (now - previous) / 1000));
   previous = now;
+  updatePauseSettings(
+    $('match-menu'),
+    !!room?.paused || menuRequested,
+    !!room?.match && !room?.paused && !menuRequested
+  );
   if (room?.match) {
     const paused = room.paused || menuRequested || !client.connected;
     const view = { yaw: lookYaw, pitch: lookPitch, guard, revive: keys.has('KeyF') };
