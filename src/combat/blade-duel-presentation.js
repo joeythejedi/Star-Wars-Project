@@ -12,7 +12,8 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
     actors = [],
     saved = [],
     lastBeat = -1,
-    cameraOffset = null;
+    cameraOffset = null,
+    savedCamera = null;
   const geometry = new THREE.BufferGeometry(),
     positions = new Float32Array(48 * 3);
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -46,6 +47,15 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
     actors = [];
     current = 0;
     cameraOffset = null;
+    if (savedCamera) {
+      camera.position.copy(savedCamera.position);
+      camera.quaternion.copy(savedCamera.quaternion);
+      camera.fov = savedCamera.fov;
+      camera.zoom = savedCamera.zoom;
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      savedCamera = null;
+    }
     sparks.visible = false;
   }
   function capture(a) {
@@ -105,6 +115,12 @@ export function createBladeDuelPresentation(scene, camera, { beat = () => {} } =
       }
       if (d.id !== current) {
         restore();
+        savedCamera = {
+          position: camera.position.clone(),
+          quaternion: camera.quaternion.clone(),
+          fov: camera.fov,
+          zoom: camera.zoom,
+        };
         actors = d.fighters.map((f) => getActor(f.id));
         if (actors.some((a) => !a)) return false;
         saved = actors.map(capture);

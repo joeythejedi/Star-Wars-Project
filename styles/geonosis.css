@@ -1353,6 +1353,18 @@ body:not(.battle-playing) > header {
 body.battle-playing > header:not(.transient-visible) {
   pointer-events: none;
 }
+body.camera-mode > header,
+body.camera-mode #hud,
+body.camera-mode .blade-duel,
+body.camera-mode .world-marker {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+.camera-mode-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
 img[src$='portraits/cadbane.png'] {
   object-view-box: inset(26% 12% 35% 12%);

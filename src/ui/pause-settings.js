@@ -1,5 +1,6 @@
 import { installQolDisplay } from './qol-display.js';
 const installed = new WeakSet();
+const settings = new WeakMap();
 export function updatePauseSettings(panel, paused, playing) {
   if (!panel) return;
   if (!installed.has(panel)) {
@@ -8,6 +9,21 @@ export function updatePauseSettings(panel, paused, playing) {
     const title = document.createElement('h3');
     title.textContent = 'Audio and display';
     group.append(title);
+    if (panel.id === 'pause-panel') {
+      const cameraMode = document.createElement('label');
+      cameraMode.className = 'camera-mode-setting';
+      const cameraModeInput = document.createElement('input');
+      cameraModeInput.type = 'checkbox';
+      cameraModeInput.checked = false;
+      cameraMode.append(cameraModeInput, 'Camera mode · hide interface during gameplay');
+      settings.set(panel, { enabled: false, input: cameraModeInput, paused: false, playing: false });
+      cameraModeInput.onchange = () => {
+        const state = settings.get(panel);
+        state.enabled = cameraModeInput.checked;
+        updateCameraMode(panel);
+      };
+      group.append(cameraMode);
+    }
     for (const selector of ['.quality-label', '#detail', '#sound', '.voice-settings']) {
       const control = document.querySelector(selector);
       if (control) group.append(control);
@@ -26,4 +42,16 @@ export function updatePauseSettings(panel, paused, playing) {
   }
   document.body.classList.toggle('gameplay-active', playing && !paused);
   document.body.classList.toggle('game-paused', paused);
+  const state = settings.get(panel);
+  if (state) {
+    state.paused = paused;
+    state.playing = playing;
+  }
+  updateCameraMode(panel);
+}
+
+function updateCameraMode(panel) {
+  const state = settings.get(panel);
+  if (!state) return;
+  document.body.classList.toggle('camera-mode', state.enabled && (state.playing || state.paused));
 }
