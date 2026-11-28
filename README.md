@@ -1,4 +1,8 @@
-# Outer Rim Operations
+# whilst you wait for battlefront 3
+
+This is the main link https://joeythejedi.github.io/Star-Wars-Project/
+
+The rest of this is written by AI because I didn't want to write a read me (you've been warned) 
 
 A free browser action game with Clone Wars stories, 65 playable heroes, Starfighter Operations, Arena, Frontline Assault, Boss Battle, Kaiju Clash and two-player online modes.
 
