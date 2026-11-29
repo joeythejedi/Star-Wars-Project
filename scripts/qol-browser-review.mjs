@@ -741,9 +741,11 @@ try {
     await page.load(base + '/hub.html');
     await until(() =>
       page.evaluate(
-        '!!window.qolReview?.world&&document.querySelectorAll(".ship-mode-card").length===8'
+        '!!window.qolReview?.world&&document.querySelector("#ship-dialog").open&&document.querySelector("#dialog-heading").textContent==="Players & saves"'
       )
     );
+    assert.equal(await page.evaluate('document.querySelectorAll(".ship-mode-card").length'), 0);
+    assert.equal(await page.evaluate('document.querySelectorAll(".service-card").length'), 1);
     const originalProgress = await page.evaluate(
       "JSON.stringify(['outer-rim-fleet-v1','outer-rim-campaign-v2'].map(k=>localStorage.getItem(k)))"
     );
@@ -754,13 +756,37 @@ try {
         deviceScaleFactor: 1,
         mobile: false,
       });
-      assert(await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'));
+      await until(
+        () =>
+          page.evaluate(
+            `document.querySelector("#ship-view")?.getBoundingClientRect().width===innerWidth`
+          ),
+        5000
+      );
+      const viewport = await page.evaluate(
+        '({width:innerWidth,documentWidth:document.documentElement.scrollWidth,overflow:[...document.querySelectorAll("body *")].map(e=>({id:e.id,className:e.className,rect:e.getBoundingClientRect()})).filter(e=>e.rect.right>innerWidth+1&&e.rect.width>0).map(e=>({id:e.id,className:String(e.className),x:e.rect.x,right:e.rect.right,width:e.rect.width})).slice(0,8)})'
+      );
+      assert(
+        viewport.documentWidth <= viewport.width + 1,
+        `Horizontal overflow at ${width}px: ${JSON.stringify(viewport)}`
+      );
       await page.screenshot('first-visit-' + width);
     }
-    await clickText('Guide me to Story');
+    await page.send('Emulation.setDeviceMetricsOverride', {
+      width: 1366,
+      height: 768,
+      deviceScaleFactor: 1,
+      mobile: false,
+    });
+    await until(() =>
+      page.evaluate(
+        'document.querySelector("#ship-view")?.getBoundingClientRect().width===innerWidth'
+      )
+    );
+    await clickText('Continue as Player 1');
     assert(
       await page.evaluate(
-        "qolReview.world.trackedStation==='briefing'&&!document.getElementById('ship-dialog').open"
+        "!document.getElementById('ship-dialog').open&&!document.querySelector('.ship-mode-card')"
       )
     );
     assert.equal(
@@ -782,17 +808,32 @@ try {
     await page.click('#station-launch');
     await until(() =>
       page.evaluate(
-        "location.search==='?player=new'&&document.querySelectorAll('.ship-mode-card').length===8"
+        "!!window.qolReview?.world&&location.search==='?player=new'&&!document.querySelector('#ship-dialog').open"
       )
     );
     assert(await page.evaluate("localStorage.getItem('outer-rim-review-player-sentinel')===null"));
-    await clickText('Explore the ship');
+    await page.click('#player-saves');
+    await clickText('Load Player 1');
+    await until(() =>
+      page.evaluate(
+        "!!window.qolReview?.world&&location.search==='?player=loaded'&&!document.querySelector('#ship-dialog').open"
+      )
+    );
+    assert.equal(
+      await page.evaluate(
+        "(()=>{const registry=JSON.parse(localStorage.getItem('outer-rim-player-slots-v1'));return registry.slots.find(slot=>slot.id===registry.active).name})()"
+      ),
+      'Player 1'
+    );
     await page.click('#player-saves');
     await page.click('[aria-label="New player name"]');
     await page.send('Input.insertText', { text: 'Temporary pilot' });
     await page.click('#station-launch');
-    await until(() => page.evaluate("document.querySelectorAll('.ship-mode-card').length===8"));
-    await clickText('Explore the ship');
+    await until(() =>
+      page.evaluate(
+        "!!window.qolReview?.world&&location.search==='?player=new'&&!document.querySelector('#ship-dialog').open"
+      )
+    );
     await page.click('#player-saves');
     const registry = await page.evaluate(
       "JSON.parse(localStorage.getItem('outer-rim-player-slots-v1'))"
@@ -802,7 +843,8 @@ try {
       registry.slots.find((slot) => slot.id === registry.active).name,
       'Temporary pilot'
     );
-    assert(await page.evaluate("!document.querySelector('#ship-dialog').open"));
+    assert(await page.evaluate("document.querySelector('#ship-dialog').open"));
+    await page.click('#close-dialog');
     await page.click('#ship-help');
     await clickText('Modes & first steps');
     assert.equal(await page.evaluate("document.querySelectorAll('.ship-mode-card').length"), 8);

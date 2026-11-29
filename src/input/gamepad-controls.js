@@ -90,6 +90,8 @@ export function installGamepad(canvas) {
     matchMedia('(pointer: coarse)').matches ||
     matchMedia('(hover: none)').matches ||
     navigator.maxTouchPoints > 0;
+  const isPhoneDevice =
+    isTouchDevice && Math.min(screen.width || innerWidth, screen.height || innerHeight) <= 600;
   const touchKeys = new Map();
   const settingsPanel = createControllerSettings((value) => {
     settings = value;
@@ -142,20 +144,23 @@ export function installGamepad(canvas) {
     .controller-settings p{max-width:65ch}
     .touch-controls{position:fixed;inset:0;z-index:14;pointer-events:none;touch-action:none;user-select:none;-webkit-user-select:none;display:none}
     .touch-controls[hidden]{display:none!important}
-    .touch-stick{position:absolute;right:max(24px,env(safe-area-inset-right));bottom:max(28px,env(safe-area-inset-bottom));width:132px;height:132px;border-radius:50%;border:2px solid #c6dfeb55;background:#10233178;pointer-events:auto;touch-action:none;backdrop-filter:blur(5px)}
+    .touch-stick{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(132px,calc(env(safe-area-inset-bottom) + 112px));width:132px;height:132px;border-radius:50%;border:2px solid #c6dfeb55;background:#10233178;pointer-events:auto;touch-action:none;backdrop-filter:blur(5px)}
     .touch-stick i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#d2ebf4cc;border:2px solid #eefaffaa;box-shadow:0 5px 18px #0008}
-    .touch-actions{position:absolute;left:max(18px,env(safe-area-inset-left));bottom:max(28px,env(safe-area-inset-bottom));width:190px;height:190px;pointer-events:none}
+    .touch-actions{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:194px;height:126px;pointer-events:none}
     .touch-action{position:absolute;pointer-events:auto;touch-action:none;width:58px;height:58px;border:1px solid #d7edf4aa;border-radius:50%;background:#102331c7;color:#f7fbff;font-size:13px;font-weight:800;box-shadow:0 5px 18px #0007;-webkit-tap-highlight-color:transparent}
     .touch-action:active,.touch-action.active{background:#d8ad63;color:#17130d;transform:scale(.94)}
-    .touch-right-actions{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:max(168px,env(safe-area-inset-bottom));width:138px;height:58px;pointer-events:none}
-    .touch-right-actions .touch-action{pointer-events:auto}
-    .touch-dash{left:0;bottom:0}.touch-right-actions .touch-jump{right:0;bottom:0}
-    .touch-fire{right:0;bottom:0;width:68px;height:68px;font-size:15px}
-    .touch-ability{right:73px;bottom:18px}
-    .touch-interact{left:0;top:20px}
-    .touch-guard{left:0;top:82px;width:58px;font-size:10px}
-    .touch-pause{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;padding:0;font-size:14px}
-    .touch-look-zone{position:absolute;left:0;top:74px;width:38%;bottom:220px;pointer-events:auto;touch-action:none}
+    .touch-interact{left:0;top:0}
+    .touch-guard{left:64px;top:0;width:58px;font-size:10px}
+    .touch-ability{left:128px;top:0}
+    .touch-dash{left:0;bottom:0}
+    .touch-jump{left:64px;bottom:0}
+    .touch-fire{right:0;bottom:0;width:60px;height:60px;font-size:13px}
+    .touch-pause{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));width:44px;height:44px;padding:0;font-size:14px}
+    .mobile-orientation-gate{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:24px;background:#06111ef5;color:#f3f8fc;font:16px/1.5 system-ui;text-align:center}
+    .mobile-orientation-gate[hidden]{display:none}
+    .mobile-orientation-card{width:min(420px,100%);padding:24px;border:1px solid #82a9bf;border-radius:12px;background:#102331}
+    .mobile-orientation-card h1{font-size:clamp(24px,6vw,36px);margin:0 0 12px}
+    .mobile-orientation-card button{min-height:48px;margin-top:12px;padding:10px 18px;border:1px solid #f0c77e;border-radius:5px;background:#d8ad63;color:#17130d;font:700 15px system-ui}
     @media (pointer:coarse),(hover:none),(max-width:900px){.touch-controls.available{display:block}}
     @media (max-width:900px){
       body{touch-action:manipulation}
@@ -170,42 +175,77 @@ export function installGamepad(canvas) {
       #pause-panel.modal,#result.modal,#error.modal{left:12px;right:12px;top:70px;width:auto;max-height:calc(100dvh - 82px);overflow:auto;padding:20px;transform:none}
       #pause-panel #resume,#result #retry{position:absolute;top:10px;right:10px;width:132px;margin:0;z-index:2}
       #pause-panel > .eyebrow,#result > .eyebrow{padding-right:145px}
-      #hud .mission{left:12px!important;top:64px!important;max-width:58vw}
-      .telemetry{left:50%!important;right:auto!important;bottom:12px!important;width:min(220px,32vw);padding:8px;transform:translateX(-50%)}
+      #hud .mission{left:8px!important;top:58px!important;max-width:min(220px,29vw);max-height:72px;overflow:hidden}
+      #hud .mission h2{font-size:13px;line-height:1.2;margin:3px 0}
+      #hud .mission p{font-size:9px;line-height:1.3;margin:2px 0}
+      #battle-messages{top:58px;right:8px;width:min(188px,27vw);max-width:27vw;max-height:118px;overflow:hidden;gap:3px}
+      #battle-messages > *{padding:4px 6px;font-size:9px;line-height:1.3}
+      #battle-messages p,#battle-messages small,#battle-messages li,#battle-messages .eyebrow{font-size:9px;line-height:1.3;margin:2px 0}
+      #battle-messages > .transient-hud{max-height:64px}
+      .operation-progress{top:58px!important;right:8px!important;width:min(188px,27vw)!important}
+      .telemetry{left:8px!important;right:auto!important;bottom:6px!important;width:clamp(126px,22vw,190px)!important;padding:6px!important;transform:none!important}
+      .telemetry div{font-size:9px;letter-spacing:0}
+      .telemetry meter{height:6px;margin:2px 0 4px}
+      .telemetry #ability-readout{font-size:9px;letter-spacing:0}
+      .telemetry #ability-progress{height:5px}
+      .telemetry #combat-state,.telemetry #map-benefits{display:none!important}
+      #prompt{bottom:142px;max-width:34vw;padding:5px 8px;font-size:10px;line-height:1.3}
+      .rear-threats,.rear-threat{display:none!important}
+      .voice-subtitle,.sound-captions{display:none!important}
       .controller-status{display:none!important}
     }
     @media (orientation:portrait){
-      .touch-stick{width:118px;height:118px}
-      .touch-actions{left:12px;width:155px}
-      .touch-look-zone{width:42%;bottom:180px}
-      .touch-right-actions{bottom:max(150px,env(safe-area-inset-bottom))}
-      .telemetry{bottom:170px!important;width:min(270px,64vw)}
+      .touch-stick{width:118px;height:118px;bottom:calc(env(safe-area-inset-bottom) + 110px)}
+      .touch-actions{right:max(12px,env(safe-area-inset-right));width:194px}
+      .telemetry{width:min(190px,45vw)!important}
     }
     @media (max-height:500px) and (max-width:900px){
-      .voice-subtitle{top:8px!important;bottom:auto!important;left:50vw!important;transform:translateX(-50%)!important;max-width:45vw!important}
-      #battle-messages{top:6px;max-height:150px;overflow:hidden}
-      #battle-messages > *{padding:4px 6px;font-size:9px}
-      #battle-messages p,#battle-messages small,#battle-messages li,#battle-messages .eyebrow{font-size:9px;line-height:1.3}
-      #battle-messages > .transient-hud{max-height:72px}
+      .telemetry{width:clamp(126px,22vw,190px)!important}
+      #prompt{bottom:142px}
     }`;
   document.head.append(style);
   let touchControls = null;
   let releaseTouchControls = () => {};
+  let orientationGate = null;
+  if (isPhoneDevice) {
+    orientationGate = document.createElement('div');
+    orientationGate.className = 'mobile-orientation-gate';
+    orientationGate.innerHTML =
+      '<div class="mobile-orientation-card"><h1>Play in landscape</h1><p>Rotate your device sideways for the full game layout.</p><p class="orientation-status" role="status">Your browser will switch to landscape where supported.</p><button type="button">Enter landscape</button></div>';
+    document.body.append(orientationGate);
+    const orientationStatus = orientationGate.querySelector('.orientation-status');
+    const updateOrientationGate = () => {
+      orientationGate.hidden = !matchMedia('(orientation: portrait)').matches;
+    };
+    orientationGate.querySelector('button').addEventListener('click', async () => {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen)
+          await document.documentElement.requestFullscreen();
+        if (!screen.orientation?.lock)
+          throw new Error('Rotate your device sideways; this browser cannot lock orientation.');
+        await screen.orientation.lock('landscape');
+      } catch {
+        orientationStatus.textContent =
+          'Rotate your device sideways to continue. Your browser does not allow orientation locking here.';
+      }
+      updateOrientationGate();
+    });
+    addEventListener('resize', updateOrientationGate);
+    screen.orientation?.addEventListener('change', updateOrientationGate);
+    updateOrientationGate();
+  }
   if (isTouchDevice && canvas !== document.body) {
     touchControls = document.createElement('div');
     touchControls.className = 'touch-controls';
     touchControls.setAttribute('aria-label', 'Touch controls');
     touchControls.innerHTML =
-      '<div class="touch-look-zone" aria-hidden="true"></div>' +
       '<div class="touch-stick" role="group" aria-label="Movement joystick"><i></i></div>' +
-      '<div class="touch-right-actions" role="group" aria-label="Movement actions">' +
-      '<button type="button" class="touch-action touch-dash" data-touch-code="ShiftLeft" aria-label="Sprint or dash">SPRINT</button>' +
-      '<button type="button" class="touch-action touch-jump" data-touch-code="Space" aria-label="Jump">JUMP</button>' +
-      '</div>' +
       '<div class="touch-actions" role="group" aria-label="Actions">' +
       '<button type="button" class="touch-action touch-interact" data-touch-code="KeyF" aria-label="Interact">USE</button>' +
       '<button type="button" class="touch-action touch-guard" data-touch-action="guard" aria-label="Block with a melee weapon or aim with a blaster">BLOCK / AIM</button>' +
       '<button type="button" class="touch-action touch-ability" data-touch-code="KeyE" aria-label="Ability">PWR</button>' +
+      '<button type="button" class="touch-action touch-dash" data-touch-code="ShiftLeft" aria-label="Sprint or dash">SPRINT</button>' +
+      '<button type="button" class="touch-action touch-jump" data-touch-code="Space" aria-label="Jump">JUMP</button>' +
       '<button type="button" class="touch-action touch-fire" data-touch-action="fire" aria-label="Attack">FIRE</button>' +
       '</div>' +
       '<button type="button" class="touch-action touch-pause" data-touch-action="pause" aria-label="Pause">II</button>';
@@ -394,40 +434,41 @@ export function installGamepad(canvas) {
       if (document.hidden) releaseTouchControls();
     });
 
-    let lookPointer = null;
-    let lookX = 0;
-    let lookY = 0;
-    const lookZone = touchControls.querySelector('.touch-look-zone');
-    lookZone.addEventListener('pointerdown', (event) => {
-      event.preventDefault();
-      lookPointer = event.pointerId;
-      lookX = event.clientX;
-      lookY = event.clientY;
-      lookZone.setPointerCapture(event.pointerId);
-    });
-    lookZone.addEventListener('pointermove', (event) => {
-      if (event.pointerId !== lookPointer) return;
-      event.preventDefault();
-      const dx = event.clientX - lookX;
-      const dy = event.clientY - lookY;
-      lookX = event.clientX;
-      lookY = event.clientY;
-      const props = {
-        bubbles: true,
-        clientX: innerWidth / 2,
-        clientY: innerHeight / 2,
-        movementX: dx,
-        movementY: dy,
-      };
-      window.dispatchEvent(motion(new MouseEvent('mousemove', props), props));
-      window.dispatchEvent(motion(new PointerEvent('pointermove', props), props));
-    });
-    lookZone.addEventListener('pointerup', (event) => {
-      if (event.pointerId === lookPointer) lookPointer = null;
-    });
-    lookZone.addEventListener('pointercancel', () => {
-      lookPointer = null;
-    });
+    if (canvas.id === 'battlefield') {
+      let lookPointer = null;
+      let lookX = 0;
+      let lookY = 0;
+      canvas.addEventListener('pointerdown', (event) => {
+        if (event.pointerType !== 'touch') return;
+        lookPointer = event.pointerId;
+        lookX = event.clientX;
+        lookY = event.clientY;
+      });
+      addEventListener('pointermove', (event) => {
+        if (event.pointerId !== lookPointer) return;
+        event.preventDefault();
+        const dx = event.clientX - lookX;
+        const dy = event.clientY - lookY;
+        lookX = event.clientX;
+        lookY = event.clientY;
+        const props = {
+          bubbles: true,
+          clientX: innerWidth / 2,
+          clientY: innerHeight / 2,
+          movementX: dx,
+          movementY: dy,
+        };
+        window.dispatchEvent(motion(new MouseEvent('mousemove', props), props));
+        window.dispatchEvent(motion(new PointerEvent('pointermove', props), props));
+      });
+      addEventListener('pointerup', (event) => {
+        if (event.pointerId === lookPointer) lookPointer = null;
+      });
+      addEventListener('pointercancel', (event) => {
+        if (event.pointerId !== lookPointer) return;
+        lookPointer = null;
+      });
+    }
   }
   function prompts(enabled) {
     for (const root of document.querySelectorAll(

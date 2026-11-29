@@ -18,11 +18,7 @@ import { renderFrontlineMenu } from '../modes/frontline/frontline-menu.js';
 import { storyTrails } from '../story/story-trails.js';
 import { renderKaijuMenu } from '../modes/kaiju/kaiju-menu.js';
 import { renderBossBattleMenu } from '../modes/boss-battle/boss-battle-menu.js';
-import {
-  playerSaves,
-  needsPlayerIntroduction,
-  completePlayerIntroduction,
-} from '../story/player-saves.js';
+import { playerSaves, completePlayerIntroduction } from '../story/player-saves.js';
 import { keepGameHostAwake } from '../game/game-host.js';
 import { getBattleDifficulty } from '../combat/frontlines-difficulty.js';
 import { createHubWorld } from '../world/locations/hub-world.js';
@@ -829,16 +825,7 @@ if (params.get('panel') === 'arena') arena();
 if (['hunt', 'fieldAssignments'].includes(params.get('panel'))) fieldAssignments();
 if (params.get('panel') === 'frontline') frontline();
 
-let firstVisit = false;
-try {
-  firstVisit =
-    needsPlayerIntroduction() &&
-    !params.has('panel') &&
-    !params.has('return') &&
-    !params.has('transfer');
-} catch {}
-if (firstVisit) modeIntroduction();
-else if (
+if (
   !params.has('return') &&
   !params.has('transfer') &&
   !params.has('player') &&
