@@ -70,6 +70,14 @@ export const hubStations = [
     color: '#ed9c87',
   },
   {
+    id: 'hungerGames',
+    name: 'Hunger Games',
+    detail: 'F · Watch twelve heroes fight to survive',
+    x: 18,
+    z: 2,
+    color: '#d2ad71',
+  },
+  {
     id: 'briefing',
     name: 'Next mission',
     detail: 'F · Continue your story',

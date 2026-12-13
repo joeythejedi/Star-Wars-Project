@@ -19,10 +19,130 @@ const types = {
   '.mp4': 'video/mp4',
   '.md': 'text/plain',
 };
+async function readJsonBody(req, maxBytes = 16_384) {
+  const chunks = [];
+  let length = 0;
+  for await (const chunk of req) {
+    length += chunk.length;
+    if (length > maxBytes) throw new RangeError('Request body is too large.');
+    chunks.push(chunk);
+  }
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    throw new TypeError('Request body must be valid JSON.');
+  }
+}
 export function createGameServer(options = {}) {
+  let aiWindowStarted = Date.now(),
+    aiWindowRequests = 0;
+  const allowAiRequest = () => {
+    const now = Date.now();
+    if (now - aiWindowStarted >= 60_000) {
+      aiWindowStarted = now;
+      aiWindowRequests = 0;
+    }
+    if (aiWindowRequests >= 40) return false;
+    aiWindowRequests++;
+    return true;
+  };
   const server = http.createServer(async (req, res) => {
     try {
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+      if (pathname === '/api/hunger-games/status' && req.method === 'GET') {
+        res
+          .writeHead(200, {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Cache-Control': 'no-store',
+          })
+          .end(JSON.stringify({ enabled: !!process.env.GEMINI_API_KEY }));
+        return;
+      }
+      if (pathname === '/api/hunger-games/ai' && req.method === 'POST') {
+        if (!process.env.GEMINI_API_KEY) {
+          res
+            .writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' })
+            .end(JSON.stringify({ error: 'Gemini narration is not configured.' }));
+          return;
+        }
+        if (!allowAiRequest()) {
+          res.writeHead(429, { 'Content-Type': 'application/json; charset=utf-8' }).end(
+            JSON.stringify({
+              error: 'The narration request limit has been reached. Try again shortly.',
+            })
+          );
+          return;
+        }
+        try {
+          const body = await readJsonBody(req);
+          const event = typeof body.event === 'string' ? body.event.trim().slice(0, 800) : '';
+          const task = body.task === 'suggest' ? 'suggest' : 'narrate';
+          if (!event) throw new TypeError('An event description is required.');
+          const tributes = Array.isArray(body.tributes)
+            ? body.tributes
+                .slice(0, 36)
+                .filter((tribute) => tribute && typeof tribute.name === 'string')
+                .map((tribute) => ({
+                  name: tribute.name.slice(0, 80),
+                  alive: tribute.alive === true,
+                  health: Math.max(0, Math.min(100, Number(tribute.hp) || 0)),
+                  status: typeof tribute.status === 'string' ? tribute.status.slice(0, 80) : '',
+                  alliance: typeof tribute.alliance === 'string',
+                }))
+            : [];
+          const prompt =
+            task === 'suggest'
+              ? `You are a neutral Star Wars arena narrator. Suggest one short, plausible next event involving these living characters. Never change their health or decide who wins. Return only the event sentence. Event focus: ${event}\nContestants: ${JSON.stringify(tributes)}`
+              : `You are a neutral Star Wars arena narrator. Narrate this event vividly in two or three concise sentences. The user's event is canon: do not change who acts, who is hurt or eliminated, or its outcome. Do not invent a different winner. Event: ${event}\nContestants: ${JSON.stringify(tributes)}`;
+          const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+          const upstream = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: { temperature: 0.75, maxOutputTokens: 180 },
+              }),
+              signal: AbortSignal.timeout(12_000),
+            }
+          );
+          if (!upstream.ok) {
+            console.error(`Gemini narration returned HTTP ${upstream.status}.`);
+            res
+              .writeHead(502, { 'Content-Type': 'application/json; charset=utf-8' })
+              .end(JSON.stringify({ error: 'Gemini narration is temporarily unavailable.' }));
+            return;
+          }
+          const result = await upstream.json();
+          const text = result?.candidates?.[0]?.content?.parts
+            ?.map((part) => (typeof part.text === 'string' ? part.text : ''))
+            .join('')
+            .trim()
+            .slice(0, 1200);
+          if (!text) throw new Error('Gemini returned no narration.');
+          res
+            .writeHead(200, {
+              'Content-Type': 'application/json; charset=utf-8',
+              'Cache-Control': 'no-store',
+            })
+            .end(JSON.stringify({ text }));
+        } catch (error) {
+          const status = error instanceof RangeError ? 413 : error instanceof TypeError ? 400 : 502;
+          console.error('Hunger Games Gemini request failed:', error.name);
+          res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }).end(
+            JSON.stringify({
+              error:
+                status === 400
+                  ? error.message
+                  : status === 413
+                    ? 'The narration request is too large.'
+                    : 'Gemini narration is temporarily unavailable.',
+            })
+          );
+        }
+        return;
+      }
       // Preserve the old read-only health path for existing Render service settings.
       if (['/api/health', '/api/crew'].includes(pathname) && req.method === 'GET') {
         res

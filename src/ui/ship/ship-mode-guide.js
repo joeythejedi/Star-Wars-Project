@@ -16,6 +16,12 @@ export const shipModes = [
     summary: 'Choose your hero, an AI-controlled rival and a map for a duel.',
   },
   {
+    id: 'hungerGames',
+    name: 'Hunger Games',
+    summary:
+      'Watch familiar heroes form alliances, fight, hide and try to survive a customizable arena.',
+  },
+  {
     id: 'kaijuClash',
     name: 'Kaiju Clash',
     summary: 'Switch between two heroes to defeat giant monsters across different battle stages.',

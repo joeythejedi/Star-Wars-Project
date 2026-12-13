@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#09111a" />
+    <title>Hunger Games · Outer Rim Operations</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23111922' stroke='%23e4bd77' stroke-width='4'/%3E%3Cpath d='M32 13v38M13 32h38' stroke='%23e4bd77' stroke-width='3'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="styles/hunger-games.css" />
+  </head>
+  <body>
+    <canvas id="arena" aria-label="Live 3D Star Wars arena"></canvas>
+    <div class="arena-vignette" aria-hidden="true"></div>
+    <header class="topbar">
+      <a href="hub.html" class="back-link">← Ship</a>
+      <div><small>SIMULATION / SPECTATOR MODE</small><strong>HUNGER GAMES</strong></div>
+      <div class="topbar-actions">
+        <a href="hunger-games.html" class="back-link">New draw</a>
+        <label
+          >CAMERA
+          <select id="camera-mode" aria-label="Arena camera mode">
+            <option value="cinematic">Cinematic</option>
+            <option value="bird">Bird's-eye</option>
+            <option value="free">Free camera</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <section id="setup" class="panel setup-panel">
+      <p class="eyebrow">STAR WARS / ARENA SIMULATOR</p>
+      <h1>Who survives?</h1>
+      <p>
+        Draw tributes from the characters already in the game. Watch the arena unfold, step in with
+        your own events, or let the simulation play on.
+      </p>
+      <label
+        >ARENA
+        <select id="map-select"></select>
+      </label>
+      <label
+        >TRIBUTES
+        <input id="tribute-count" type="number" min="2" max="24" value="12" />
+      </label>
+      <label class="check-row"
+        ><input id="duplicates" type="checkbox" checked /> Allow duplicate characters</label
+      >
+      <label
+        >PLAY STYLE
+        <select id="play-style">
+          <option value="spectator">Spectator · watch and direct events</option>
+          <option value="player">Play as one tribute · WASD + Space</option>
+        </select>
+      </label>
+      <button id="draw-tributes" class="primary">Draw tributes →</button>
+      <p id="setup-status" class="status" role="status"></p>
+      <small
+        >Gemini narration is optional. The simulation runs locally if the API is missing or
+        unavailable.</small
+      >
+    </section>
+
+    <section id="battle-panel" class="panel battle-panel" hidden>
+      <p class="eyebrow" id="arena-title">ARENA / LIVE</p>
+      <h2 id="battle-heading">The tributes are ready.</h2>
+      <div class="battle-stats">
+        <span><b id="alive-count">12</b> alive</span><span>EVENT <b id="round-count">0</b></span>
+      </div>
+      <label
+        >YOUR WINNER PREDICTION
+        <select id="prediction-select">
+          <option value="">Choose a tribute</option>
+        </select>
+      </label>
+      <div id="player-pick-wrap" hidden>
+        <label
+          >YOUR TRIBUTE
+          <select id="player-select"></select>
+        </label>
+      </div>
+      <div class="panel-actions">
+        <button id="begin-battle" class="primary">Begin battle</button>
+        <button id="autoplay" disabled>Let the arena play</button>
+      </div>
+      <div class="contestant-list" id="contestants"></div>
+    </section>
+
+    <aside id="event-panel" class="panel event-panel" hidden>
+      <p class="eyebrow">YOUR STORY / YOUR CALL</p>
+      <label for="event-input">Describe what happens</label>
+      <textarea
+        id="event-input"
+        maxlength="800"
+        placeholder="Ahsoka and Maul make a temporary alliance..."
+      ></textarea>
+      <label
+        >OUTCOME
+        <select id="event-outcome">
+          <option value="narrate">Narrate only / resolve names in the text</option>
+          <option value="injure">Injure a tribute</option>
+          <option value="eliminate">Eliminate a tribute</option>
+          <option value="winner">Declare the victor</option>
+        </select>
+      </label>
+      <label
+        >TRIBUTE
+        <select id="event-tribute"></select>
+      </label>
+      <div class="panel-actions">
+        <button id="play-event" class="primary">Play this event</button>
+        <button id="ai-suggest">Suggest an event</button>
+      </div>
+      <div class="suggestions" id="suggestions"></div>
+      <p id="ai-status" class="status" role="status"></p>
+    </aside>
+
+    <aside id="event-log-panel" class="panel event-log-panel" hidden>
+      <p class="eyebrow">ARENA DISPATCHES</p>
+      <div id="event-log" aria-live="polite"></div>
+    </aside>
+
+    <div id="arena-hint" class="arena-hint" hidden>Drag to orbit · scroll to zoom</div>
+    <script type="module" src="src/modes/hunger-games/hunger-games.js"></script>
+  </body>
+</html>

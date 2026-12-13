@@ -648,6 +648,22 @@ function fieldAssignments() {
 function bossBattle() {
   renderBossBattleMenu(open('Boss Battle', 'SIMULATOR / CHARACTER DUELS'), state.side);
 }
+function hungerGames() {
+  const content = open('Hunger Games', 'SIMULATOR / STAR WARS ARENA');
+  content.append(
+    node(
+      'p',
+      'Draw familiar heroes into a live 3D arena. Watch them make alliances, take risks and fight to survive—or direct the story with your own events.'
+    ),
+    node(
+      'p',
+      'Choose a map, tribute count, duplicate-character setting and camera. Spectator mode is the default; optional player control lets you move and strike as one tribute.'
+    ),
+    button('Enter Hunger Games →', () => {
+      location.href = 'hunger-games.html';
+    })
+  );
+}
 function kaijuClash() {
   renderKaijuMenu(open('Kaiju Clash', 'SIMULATOR / COLOSSAL ENCOUNTERS'), state.side);
 }
@@ -666,6 +682,7 @@ const services = {
   freeplay,
   transfer,
   bossBattle,
+  hungerGames,
   kaijuClash,
 };
 $('ship-help').onclick = help;
@@ -820,6 +837,7 @@ requestAnimationFrame(frame);
 if (!homecomingInProgress && params.get('panel') === 'briefing') briefing();
 if (params.get('panel') === 'freeplay') freeplay();
 if (params.get('panel') === 'bossBattle') bossBattle();
+if (params.get('panel') === 'hungerGames') hungerGames();
 if (params.get('panel') === 'kaijuClash') kaijuClash();
 if (params.get('panel') === 'arena') arena();
 if (['hunt', 'fieldAssignments'].includes(params.get('panel'))) fieldAssignments();

@@ -2,9 +2,9 @@
 
 This is the main link https://joeythejedi.github.io/Star-Wars-Project/
 
-The rest of this is written by AI because I didn't want to write a read me (you've been warned) 
+The rest of this is written by AI because I didn't want to write a read me (you've been warned)
 
-A free browser action game with Clone Wars stories, 65 playable heroes, Starfighter Operations, Arena, Frontline Assault, Boss Battle, Kaiju Clash and two-player online modes.
+A free browser action game with Clone Wars stories, 65 playable heroes, Starfighter Operations, Arena, Frontline Assault, Boss Battle, Hunger Games, Kaiju Clash and two-player online modes.
 
 **[Play the game](https://star-wars-project-g1qf.onrender.com/)** · **[Watch the trailer](https://star-wars-project-g1qf.onrender.com/trailer.html)** · [Online play](online.html)
 
@@ -55,6 +55,10 @@ All sixty-five characters have two authored routines: a battle-preparation entra
 ## Boss Battle aboard both ships
 
 Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with quicker character-based attacks, erratic movement, interruptible healing, weaker support troops, ten difficulty tiers, weapon-filtered random choices and optional Volatile/Chaos arenas. Portrait scores, quick rematches and separate matchup records remain available. Story progress and fleet credits are untouched. Open Boss Battle at the orange simulator station on either ship; walk up and press F. See [the mode guide](docs/boss-battle.md).
+
+## Hunger Games
+
+The new Hunger Games terminal launches a spectator-first 3D simulation with familiar hero models, configurable arenas and tribute counts, optional duplicate draws, three camera styles, and an optional player-controlled tribute. Viewers can write events, decide injuries or eliminations, predict the winner, or let the local simulator continue on its own. Gemini can add narration and event suggestions when `GEMINI_API_KEY` is configured on the Render service; game state and the rules-based fallback remain local, so the mode still works without the key or when the provider is unavailable. See [Hunger Games setup and hosting](docs/hunger-games.md).
 
 ## Kaiju Clash
 
