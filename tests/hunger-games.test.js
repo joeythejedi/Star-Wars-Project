@@ -6,7 +6,10 @@ import {
   createHungerGames,
   finishHungerGamesDuel,
   parseHungerGamesCommand,
+  recoverHungerGamesBetweenEvents,
   resolveHungerGamesDuel,
+  resolveHungerGamesEvent,
+  settleHungerGames,
   spinHungerGamesCharacter,
 } from '../src/modes/hunger-games/hunger-games-rules.js';
 
@@ -83,7 +86,53 @@ test('parses user-declared winners and eliminated tributes', () => {
   }
 });
 
-test('power odds strongly favor Yoda over Sabine while keeping the result probabilistic', () => {
+test('parses confrontations as fights, forest retreats as movement, and rejected alliances', () => {
+  const state = createHungerGames(roster, {
+    count: 3,
+    picks: ['ahsoka', 'maul', 'rex'],
+  });
+  assert.equal(parseHungerGamesCommand(state, 'Ahsoka confronts Darth Maul.')[0].kind, 'fight');
+  assert.equal(
+    parseHungerGamesCommand(state, 'Ahsoka and Captain Rex run into the trees.')[0].kind,
+    'hide'
+  );
+  assert.equal(
+    parseHungerGamesCommand(state, 'Ahsoka refuses Darth Maul’s offer to team up.')[0].kind,
+    'refusal'
+  );
+  const [duel] = parseHungerGamesCommand(state, 'Ahsoka and Darth Maul fight each other.');
+  assert.equal(duel.kind, 'fight');
+  assert.deepEqual(duel.participants, [1, 2]);
+  assert.equal(
+    parseHungerGamesCommand(state, 'Ahsoka and Darth Maul team up.')[0].kind,
+    'alliance'
+  );
+  assert.deepEqual(
+    parseHungerGamesCommand(state, 'Ahsoka fights Darth Maul and Captain Rex attacks Ahsoka.').map(
+      (action) => action.participants
+    ),
+    [
+      [1, 2],
+      [3, 1],
+    ]
+  );
+});
+
+test('Aayla is favored over Crosshair without making the matchup certain', () => {
+  const state = createHungerGames(
+    Object.entries(heroes).map(([id, hero]) => ({ id, ...hero })),
+    { count: 2, picks: ['aayla', 'crosshair'] }
+  );
+  const result = resolveHungerGamesDuel(
+    state,
+    { participants: [1, 2], forcedWinner: null },
+    { random: () => 0.5 }
+  );
+  assert.ok(result.probability > 0.75 && result.probability < 0.99);
+  assert.equal(result.winner.heroId, 'aayla');
+});
+
+test('power odds strongly favor Yoda over Sabine while remaining probabilistic', () => {
   const state = createHungerGames(
     Object.entries(heroes).map(([id, hero]) => ({ id, ...hero })),
     { count: 2, picks: ['yoda', 'sabine'] }
@@ -93,8 +142,49 @@ test('power odds strongly favor Yoda over Sabine while keeping the result probab
     { participants: [1, 2], forcedWinner: null },
     { random: () => 0.5 }
   );
-  assert.ok(result.probability > 0.99);
+  assert.ok(result.probability > 0.85 && result.probability < 1);
   assert.equal(result.winner.heroId, 'yoda');
+});
+
+test('close victories cost the winner health, while healer allies restore idle health', () => {
+  const state = createHungerGames(
+    Object.entries(heroes).map(([id, hero]) => ({ id, ...hero })),
+    { count: 3, picks: ['aayla', 'crosshair', 'barriss'] }
+  );
+  state.tributes[0].alliance = state.tributes[2].alliance = 'blue-team';
+  state.tributes[0].hp -= 35;
+  const action = { participants: [1, 2], forcedWinner: 1 };
+  const result = resolveHungerGamesDuel(state, action, { random: () => 0.5 });
+  const winnerHpBefore = state.tributes[0].hp;
+  finishHungerGamesDuel(state, action, result);
+  assert.ok(state.tributes[0].hp < winnerHpBefore);
+  assert.ok(state.tributes[0].damageTaken > 0);
+  const injuredIdleHealth = state.tributes[0].hp;
+  recoverHungerGamesBetweenEvents(state, [2]);
+  assert.ok(state.tributes[0].hp > injuredIdleHealth);
+  assert.match(state.tributes[0].status, /medical support/);
+});
+
+test('fate proposes team behaviour rather than applying a random outcome', () => {
+  const state = createHungerGames(
+    Object.entries(heroes).map(([id, hero]) => ({ id, ...hero })),
+    { count: 2, picks: ['aayla', 'yoda'] }
+  );
+  const suggestion = resolveHungerGamesEvent(state, { random: () => 0 });
+  assert.equal(suggestion.actions[0].kind, 'proposal');
+  assert.match(suggestion.text, /team up/);
+  assert.equal(
+    state.tributes.every((tribute) => !tribute.alliance),
+    true
+  );
+});
+
+test('settling a zero-survivor arena ends without inventing a winner', () => {
+  const state = createHungerGames(roster, { count: 2, picks: ['ahsoka', 'rex'] });
+  for (const tribute of state.tributes) tribute.alive = false;
+  settleHungerGames(state);
+  assert.equal(state.finished, true);
+  assert.equal(state.winner, null);
 });
 
 test('user-specified fight winner and damage recipient are honored and recorded', () => {

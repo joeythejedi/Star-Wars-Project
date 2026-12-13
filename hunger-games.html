@@ -85,7 +85,7 @@
       </label>
       <div class="panel-actions">
         <button id="begin-battle" class="primary">Begin phase one</button>
-        <button id="play-suggestion">Let fate choose one action</button>
+        <button id="play-suggestion">Suggest next event</button>
         <button id="status-toggle">Status &amp; statistics</button>
       </div>
       <p class="subtle">
@@ -128,6 +128,13 @@
       <p class="eyebrow">ARENA DISPATCHES</p>
       <div id="event-log" aria-live="polite"></div>
     </aside>
+
+    <section id="victory-panel" class="victory-panel" role="dialog" aria-modal="true" hidden>
+      <p class="eyebrow">THE ARENA IS QUIET</p>
+      <h1 id="victory-title">The winner claims the arena</h1>
+      <p id="victory-copy"></p>
+      <button id="return-to-menu" class="primary">Back to tribute draft</button>
+    </section>
 
     <div id="action-caption" class="action-caption" aria-live="polite"></div>
     <button id="ui-toggle" type="button" class="ui-toggle" hidden>Show controls · Tab</button>

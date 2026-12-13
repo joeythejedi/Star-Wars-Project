@@ -1,13 +1,18 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
+import { paintedPortraits } from '../../ui/portrait-collection.js';
+import { originalPortraitFor } from '../../ui/portraits.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import {
   applyHungerGamesEvent,
   createHungerGames,
   finishHungerGamesDuel,
   hungerGamesSuggestions,
+  recoverHungerGamesBetweenEvents,
+  parseHungerGamesCommand,
   resolveHungerGamesDuel,
   resolveHungerGamesEvent,
+  settleHungerGames,
   spinHungerGamesCharacter,
 } from './hunger-games-rules.js';
 
@@ -16,6 +21,7 @@ const cameraSelect = $('camera-mode');
 const heroRoster = Object.entries(heroes).map(([id, hero]) => ({ id, ...hero }));
 const participants = [];
 const selectedIds = [];
+const draftActors = new Map();
 const keys = new Set();
 const random = Math.random;
 let renderer = null,
@@ -35,12 +41,72 @@ let renderer = null,
   uiRevealed = true,
   activeAction = false,
   actionGeneration = 0,
-  selectedStatusSlot = null;
+  selectedStatusSlot = null,
+  recentSubjectSlots = [];
 const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27 };
 const activeSlot = { value: 0 };
 
 function chooseFloorColor() {
   return '#66744b';
+}
+
+function portraitForMode(id) {
+  const original = originalPortraitFor(id);
+  if (original) return original;
+  if (paintedPortraits.has(id)) return null;
+  return heroes[id]?.portrait || null;
+}
+
+function makePortrait(id, className = '') {
+  const hero = heroes[id];
+  const portrait = portraitForMode(id);
+  if (!portrait) {
+    const placeholder = document.createElement('span');
+    placeholder.className = `tribute-portrait-placeholder ${className}`.trim();
+    placeholder.textContent = hero?.short?.slice(0, 2) || hero?.name?.slice(0, 2) || '?';
+    placeholder.setAttribute('role', 'img');
+    placeholder.setAttribute('aria-label', `${hero?.name || 'Character'} portrait unavailable`);
+    if (hero?.color) placeholder.style.setProperty('--portrait-color', hero.color);
+    return placeholder;
+  }
+  const image = document.createElement('img');
+  image.className = className;
+  image.src = portrait;
+  image.alt = '';
+  image.loading = 'lazy';
+  image.addEventListener(
+    'error',
+    () => {
+      const placeholder = makePortrait(id);
+      image.replaceWith(placeholder);
+    },
+    { once: true }
+  );
+  return image;
+}
+
+function syncDraftActors(count) {
+  for (const [slot, preview] of draftActors) {
+    if (slot < count && selectedIds[slot] === preview.heroId) continue;
+    scene.remove(preview.actor.root);
+    draftActors.delete(slot);
+  }
+  for (let slot = 0; slot < count; slot++) {
+    const heroId = selectedIds[slot];
+    if (!heroId) continue;
+    let preview = draftActors.get(slot);
+    if (!preview) {
+      preview = { heroId, actor: createActor(heroId, scene) };
+      draftActors.set(slot, preview);
+    }
+    const angle = (slot / count) * Math.PI * 2;
+    const x = Math.cos(angle) * 25;
+    const z = Math.sin(angle) * 25;
+    preview.actor.root.position.set(x, 0, z);
+    preview.actor.root.rotation.y = Math.atan2(-x, -z);
+    preview.actor.root.scale.setScalar(0.92);
+    preview.actor.root.visible = true;
+  }
 }
 
 function createArena() {
@@ -122,6 +188,7 @@ function updateDraftSlots() {
   const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
   selectedIds.length = Math.min(selectedIds.length, count);
   activeSlot.value = Math.min(activeSlot.value, Math.max(0, count - 1));
+  syncDraftActors(count);
   const container = $('draft-slots');
   const cards = [];
   for (let index = 0; index < count; index++) {
@@ -142,9 +209,7 @@ function updateDraftSlots() {
     number.textContent = String(index + 1).padStart(2, '0');
     button.append(number);
     if (selectedIds[index]) {
-      const image = document.createElement('img');
-      image.src = heroes[selectedIds[index]].portrait;
-      image.alt = '';
+      const image = makePortrait(selectedIds[index]);
       const name = document.createElement('span');
       name.textContent = heroes[selectedIds[index]].short || heroes[selectedIds[index]].name;
       button.append(image, name);
@@ -162,9 +227,12 @@ function updateDraftSlots() {
   $('spin-slot-label').textContent = selectedIds[activeSlot.value]
     ? `REROLL SLOT ${activeSlot.value + 1}`
     : `SLOT ${activeSlot.value + 1}`;
-  const selected = heroes[selectedIds[activeSlot.value]];
+  const selectedId = selectedIds[activeSlot.value];
+  const selected = heroes[selectedId];
   $('spin-name').textContent = selected?.name || 'Ready to spin';
-  $('spin-portrait').src = selected?.portrait || 'assets/portraits/yoda.jpg';
+  $('spin-portrait').replaceWith(
+    Object.assign(makePortrait(selectedId || 'yoda', 'spin-portrait'), { id: 'spin-portrait' })
+  );
   $('spin').textContent = `${selected ? 'Reroll' : 'Spin'} for slot ${activeSlot.value + 1} ↻`;
   $('skip-slot').textContent = selectedIds[activeSlot.value] ? 'Keep & next slot' : 'Skip slot';
   $('start-game').disabled = selectedIds.slice(0, count).filter(Boolean).length < count;
@@ -188,7 +256,9 @@ async function spinCurrentSlot() {
   const flashes = Math.min(12, Math.max(6, Math.floor(available.length / 5)));
   for (let frame = 0; frame < flashes; frame++) {
     const preview = available[Math.floor(random() * available.length)];
-    $('spin-portrait').src = preview.portrait;
+    $('spin-portrait').replaceWith(
+      Object.assign(makePortrait(preview.id, 'spin-portrait'), { id: 'spin-portrait' })
+    );
     $('spin-name').textContent = preview.name;
     await sleep(55 + frame * 9);
   }
@@ -248,10 +318,11 @@ function beginDraftedGame() {
     state = createHungerGames(heroRoster, { count: picks.length, duplicates: true, picks });
     participants.splice(0, participants.length);
     for (const tribute of state.tributes) {
-      const actor = createActor(tribute.heroId, scene);
+      const actor = draftActors.get(tribute.slot - 1)?.actor || createActor(tribute.heroId, scene);
       actor.root.position.set(tribute.x, 0, tribute.z);
       actor.root.rotation.y = Math.atan2(-tribute.x, -tribute.z);
       actor.root.scale.setScalar(0.92);
+      draftActors.delete(tribute.slot - 1);
       tribute.actor = actor;
       tribute.target = new THREE.Vector3(tribute.x, 0, tribute.z);
       tribute.path = [];
@@ -262,8 +333,9 @@ function beginDraftedGame() {
     }
     $('setup').hidden = true;
     $('battle-panel').hidden = false;
-    $('event-panel').hidden = true;
-    $('event-log-panel').hidden = true;
+    $('event-panel').hidden = false;
+    $('event-log-panel').hidden = false;
+    $('victory-panel').hidden = true;
     $('status-panel').hidden = true;
     $('new-game').hidden = false;
     $('alive-count').textContent = String(participants.length);
@@ -290,9 +362,7 @@ function updateStatus() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `contestant${tribute.alive ? '' : ' out'}`;
-    const image = document.createElement('img');
-    image.src = heroes[tribute.heroId].portrait;
-    image.alt = '';
+    const image = makePortrait(tribute.heroId);
     const info = document.createElement('span');
     const name = document.createElement('strong');
     name.textContent = tribute.displayName;
@@ -329,9 +399,7 @@ function showTributeDetails(tribute) {
   detail.replaceChildren();
   const heading = document.createElement('h3');
   heading.textContent = tribute.displayName;
-  const portrait = document.createElement('img');
-  portrait.src = heroes[tribute.heroId].portrait;
-  portrait.alt = '';
+  const portrait = makePortrait(tribute.heroId);
   const biography = document.createElement('p');
   biography.textContent = `${heroes[tribute.heroId].style || 'Arena combatant'} · Power ${Math.round(tribute.power)} · ${tribute.alive ? 'Alive' : 'Eliminated'}.`;
   const statistics = document.createElement('dl');
@@ -373,7 +441,7 @@ function addDispatch(event, narration = event.text || event.source) {
   const title = document.createElement('small');
   title.textContent = `STAGE ${event.id || state.round + 1} · ${event.kind.toUpperCase()}`;
   const text = document.createElement('p');
-  text.textContent = narration;
+  text.textContent = event.details ? `${narration} ${event.details}` : narration;
   dispatch.append(title, text);
   $('event-log').prepend(dispatch);
   while ($('event-log').children.length > 10) $('event-log').lastElementChild.remove();
@@ -483,11 +551,27 @@ function moveTribute(dt) {
 
 function waitForMovement() {
   return new Promise((resolve) => {
+    let finished = false;
+    const finish = (snapToEnd = false) => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timeout);
+      if (snapToEnd) {
+        for (const tribute of participants) {
+          if (!tribute.alive || tribute.pathIndex >= tribute.path.length) continue;
+          tribute.actor.root.position.copy(tribute.path.at(-1));
+          tribute.pathIndex = tribute.path.length;
+        }
+      }
+      resolve();
+    };
+    const timeout = setTimeout(() => finish(true), 9000);
     const check = () => {
+      if (finished) return;
       if (
         !participants.some((tribute) => tribute.alive && tribute.pathIndex < tribute.path.length)
       ) {
-        resolve();
+        finish();
         return;
       }
       requestAnimationFrame(check);
@@ -623,8 +707,11 @@ function planPhaseOne() {
     });
     const second = targets[0];
     unpaired.delete(second.slot);
+    const alreadyAllied = first.alliance && first.alliance === second.alliance;
+    const compatible =
+      first.team !== 'independent' && first.team === second.team && random() < 0.68;
     actions.push({
-      kind: first.alliance && first.alliance === second.alliance ? 'alliance' : 'fight',
+      kind: alreadyAllied || compatible ? 'alliance' : 'fight',
       participants: [first.slot, second.slot],
       forcedWinner: null,
       damageTarget: null,
@@ -655,150 +742,218 @@ function planAllyMove(action) {
   showCaption(`${first.displayName} and ${second.displayName} form an alliance`);
 }
 
+function showVictoryScreen() {
+  $('battle-panel').hidden = true;
+  $('event-panel').hidden = true;
+  $('event-log-panel').hidden = true;
+  $('status-panel').hidden = true;
+  $('victory-title').textContent = state.winner
+    ? `${state.winner.displayName} wins the Hunger Games`
+    : 'The arena ends without a victor';
+  $('victory-copy').textContent = state.winner
+    ? `${state.winner.displayName} survives ${state.round} stages with ${state.winner.hp} health remaining.`
+    : 'No tributes remain alive.';
+  $('victory-panel').hidden = false;
+}
+
 async function runCommand(command) {
   if (activeAction || state?.finished || !command.actions?.length) return;
   activeAction = true;
+  recentSubjectSlots = [...new Set(command.actions.flatMap((action) => action.participants || []))];
   const generation = ++actionGeneration;
   cameraDistance = 25;
   $('status-toggle').disabled = true;
   setUiVisible(false);
   $('battle-heading').textContent = 'Resolving the next stage…';
   const allPairs = command.actions.length > 1;
-  for (let index = 0; index < command.actions.length; index++) {
-    const action = command.actions[index];
-    if (state.finished) break;
-    if (allPairs) showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
-    if (action.kind === 'fight') {
-      await playDuel(action);
-    } else if (action.kind === 'alliance') {
-      planAllyMove(action);
-      await waitForMovement();
-      const [first, second] = action.participants.map(tributeBySlot);
-      if (first && second) {
-        first.alliance = second.alliance = `alliance-${first.slot}-${second.slot}`;
-        first.status = second.status = 'Temporary alliance';
-        const event = { kind: 'alliance', participants: action.participants, text: action.source };
-        state.round++;
-        addDispatch(event);
-      }
-      updateStatus();
-      await sleep(600);
-    } else if (action.kind === 'injure') {
-      const tribute = tributeBySlot(action.participants[0]);
-      if (tribute?.alive) {
-        const damage = Math.max(1, Math.round(tribute.maxHp * 0.3));
-        tribute.hp = Math.max(1, tribute.hp - damage);
-        tribute.damageTaken += damage;
-        tribute.injured = true;
-        tribute.status = 'Wounded · recovering';
+  try {
+    for (let index = 0; index < command.actions.length; index++) {
+      const action = command.actions[index];
+      if (state.finished) break;
+      if (allPairs)
+        showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
+      if (action.kind === 'fight') {
+        await playDuel(action);
+      } else if (action.kind === 'alliance') {
+        planAllyMove(action);
+        await waitForMovement();
+        const [first, second] = action.participants.map(tributeBySlot);
+        if (first && second) {
+          first.alliance = second.alliance = `alliance-${first.slot}-${second.slot}`;
+          first.status = second.status = 'Temporary alliance';
+          const event = {
+            kind: 'alliance',
+            participants: action.participants,
+            text: action.source,
+          };
+          state.round++;
+          addDispatch(event);
+        }
+        await sleep(600);
+      } else if (action.kind === 'refusal') {
         state.round++;
         const event = {
-          kind: 'injury',
-          participants: [tribute.slot],
-          text: `${tribute.displayName} is wounded.`,
+          kind: 'refusal',
+          participants: action.participants,
+          text: action.source,
         };
+        for (const tribute of action.participants.map(tributeBySlot).filter(Boolean))
+          tribute.status = 'Alliance declined';
         addDispatch(event);
-        updateStatus();
-      }
-    } else if (action.kind === 'eliminate') {
-      const tribute = tributeBySlot(action.participants[0]);
-      if (tribute?.alive) {
-        tribute.alive = false;
-        tribute.hp = 0;
-        tribute.status = 'Eliminated';
-        state.round++;
-        addDispatch({
-          kind: 'elimination',
-          participants: [tribute.slot],
-          text: `${tribute.displayName} is eliminated.`,
-        });
-        updateStatus();
-      }
-    } else if (action.kind === 'victory') {
-      const victor = tributeBySlot(action.participants[0]);
-      if (victor?.alive) {
-        for (const tribute of participants) {
-          if (tribute.slot === victor.slot || !tribute.alive) continue;
+        showCaption(action.source);
+        await sleep(650);
+      } else if (action.kind === 'injure') {
+        const tribute = tributeBySlot(action.participants[0]);
+        if (tribute?.alive) {
+          const damage = Math.max(1, Math.round(tribute.maxHp * 0.3));
+          tribute.hp = Math.max(1, tribute.hp - damage);
+          tribute.damageTaken += damage;
+          tribute.injured = true;
+          tribute.status = 'Wounded · recovering';
+          state.round++;
+          const event = {
+            kind: 'injury',
+            participants: [tribute.slot],
+            text: `${tribute.displayName} is wounded.`,
+          };
+          addDispatch(event);
+          updateStatus();
+        }
+      } else if (action.kind === 'eliminate') {
+        const tribute = tributeBySlot(action.participants[0]);
+        if (tribute?.alive) {
           tribute.alive = false;
           tribute.hp = 0;
           tribute.status = 'Eliminated';
+          state.round++;
+          addDispatch({
+            kind: 'elimination',
+            participants: [tribute.slot],
+            text: `${tribute.displayName} is eliminated.`,
+          });
+          updateStatus();
         }
-        state.finished = true;
-        state.winner = victor;
-        victor.status = 'Arena victor';
+      } else if (action.kind === 'victory') {
+        const victor = tributeBySlot(action.participants[0]);
+        if (victor?.alive) {
+          for (const tribute of participants) {
+            if (tribute.slot === victor.slot || !tribute.alive) continue;
+            tribute.alive = false;
+            tribute.hp = 0;
+            tribute.status = 'Eliminated';
+          }
+          state.finished = true;
+          state.winner = victor;
+          victor.status = 'Arena victor';
+          state.round++;
+          addDispatch({
+            kind: 'victory',
+            participants: [victor.slot],
+            text: `${victor.displayName} wins the arena.`,
+          });
+          updateStatus();
+        }
+      } else if (action.kind === 'hide') {
+        const tributes = action.participants.map(tributeBySlot).filter((tribute) => tribute?.alive);
+        for (const tribute of tributes) {
+          const direction = tribute.actor.root.position.clone().setY(0).normalize();
+          const point = direction.multiplyScalar(arena.radius - 6);
+          setPath(tribute, point);
+        }
+        if (tributes.length) {
+          cinematicFocus.copy(tributes[0].actor.root.position);
+          showCaption(action.source);
+          await waitForMovement();
+          for (const tribute of tributes) {
+            const recovery = Math.min(20, tribute.maxHp - tribute.hp);
+            tribute.hp += recovery;
+            tribute.status = 'Hiding · recovering';
+          }
+          state.round++;
+          addDispatch({
+            kind: 'hide',
+            participants: tributes.map((tribute) => tribute.slot),
+            text: `${action.source} They reach the tree line and recover.`,
+          });
+        }
+      } else {
+        const mentioned = action.participants.map(tributeBySlot).filter(Boolean);
+        if (mentioned.length) {
+          const focus = mentioned.reduce(
+            (point, tribute) => point.add(tribute.actor.root.position),
+            new THREE.Vector3()
+          );
+          cinematicFocus.copy(focus.divideScalar(mentioned.length));
+        }
         state.round++;
         addDispatch({
-          kind: 'victory',
-          participants: [victor.slot],
-          text: `${victor.displayName} wins the arena.`,
+          kind: 'narration',
+          participants: action.participants,
+          text: action.source,
         });
-        updateStatus();
+        showCaption(action.source);
+        await sleep(800);
       }
-    } else if (action.kind === 'hide') {
-      const tribute = tributeBySlot(action.participants[0]);
-      if (tribute?.alive) {
-        const point = new THREE.Vector3(
-          tribute.actor.root.position.x * 0.78,
-          0,
-          tribute.actor.root.position.z * 0.78
-        );
-        setPath(tribute, point);
-        await waitForMovement();
-        const recovery = Math.min(20, tribute.maxHp - tribute.hp);
-        tribute.hp += recovery;
-        tribute.status = 'Hiding · recovering';
-        state.round++;
-        addDispatch({
-          kind: 'hide',
-          participants: [tribute.slot],
-          text: `${tribute.displayName} slips into cover and recovers ${recovery} health.`,
-        });
-        updateStatus();
-      }
-    } else {
-      const mentioned = action.participants.map(tributeBySlot).filter(Boolean);
-      cinematicFocus.set(0, 0, 0);
-      state.round++;
-      const event = {
-        kind: 'narration',
-        participants: action.participants,
-        text: action.source,
-      };
-      addDispatch(event);
-      if (mentioned.length) {
-        const focus = mentioned.reduce(
-          (point, tribute) => point.add(tribute.actor.root.position),
-          new THREE.Vector3()
-        );
-        cinematicFocus.copy(focus.divideScalar(mentioned.length));
-      }
-      showCaption(action.source);
-      await sleep(800);
+      settleHungerGames(state);
+      recoverHungerGamesBetweenEvents(state, action.participants);
+      updateStatus();
     }
-    updateStatus();
+  } catch (error) {
+    $('ai-status').textContent = error instanceof Error ? error.message : String(error);
+  } finally {
+    activeAction = false;
+    if (generation !== actionGeneration) return;
+    cameraDistance = 56;
+    setUiVisible(true);
+    $('status-toggle').disabled = false;
+    showCaption('');
+    $('battle-heading').textContent = state.finished
+      ? state.winner?.displayName
+        ? `${state.winner.displayName} claims victory.`
+        : 'The arena ends without a victor.'
+      : command.text || 'The tributes await your next command.';
+    updateSuggestions();
+    if (state.finished) showVictoryScreen();
   }
-  activeAction = false;
-  if (generation !== actionGeneration) return;
-  cameraDistance = 56;
-  setUiVisible(true);
-  $('status-toggle').disabled = false;
-  showCaption('');
-  $('battle-heading').textContent = state.finished
-    ? `${state.winner?.displayName || 'The arena'} claims victory.`
-    : command.text || 'The tributes await your next command.';
-  updateSuggestions();
   const narration = await askGemini(command);
   if (narration) addDispatch({ kind: 'narration', id: state.events.length + 1, text: narration });
 }
 
+function addContextToPronouns(text) {
+  let context = recentSubjectSlots.map(tributeBySlot).filter((tribute) => tribute?.alive);
+  if (context.length < 2 && selectedStatusSlot !== null) {
+    const selected = tributeBySlot(selectedStatusSlot);
+    if (selected?.alive && !context.some((tribute) => tribute.slot === selected.slot))
+      context.unshift(selected);
+  }
+  if (context.length < 2)
+    context.push(
+      ...participants.filter(
+        (tribute) => tribute.alive && !context.some((entry) => entry.slot === tribute.slot)
+      )
+    );
+  const [first, second] = context.slice(0, 2);
+  if (!first || !second) return text;
+  return text.replace(
+    /\b(they|them|both|each other)\b/gi,
+    `${first.displayName} and ${second.displayName}`
+  );
+}
+
+function rememberSubjects(text) {
+  const slots = parseHungerGamesCommand(state, text).flatMap((action) => action.participants || []);
+  if (slots.length) recentSubjectSlots = [...new Set(slots)];
+}
+
 function handleTypedEvent() {
-  const text = $('event-input').value.trim();
+  const text = addContextToPronouns($('event-input').value.trim());
   if (!text) {
     $('ai-status').textContent = 'Describe what happens first.';
     return;
   }
   try {
     const command = applyHungerGamesEvent(state, text);
+    rememberSubjects(text);
     $('event-input').value = '';
     $('ai-status').textContent = '';
     runCommand(command);
@@ -845,7 +1000,13 @@ function phaseOne() {
 async function suggestOneAction() {
   if (!state || activeAction || state.finished) return;
   const command = resolveHungerGamesEvent(state, { random });
-  if (command) runCommand(command);
+  if (!command) return;
+  $('event-panel').hidden = false;
+  $('event-log-panel').hidden = false;
+  $('event-input').value = command.text;
+  $('ai-status').textContent = 'Suggested event ready. Edit it, or play it when you are ready.';
+  recentSubjectSlots = command.actions[0]?.participants || [];
+  $('event-input').focus();
 }
 
 function toggleStatus() {
@@ -956,13 +1117,20 @@ $('ai-suggest').addEventListener('click', async () => {
   const fallback = hungerGamesSuggestions(state)[0];
   if (!fallback) return;
   const suggestion = await askGemini({ text: fallback }, 'suggest');
-  $('event-input').value = suggestion || fallback;
+  const text = suggestion || fallback;
+  $('event-panel').hidden = false;
+  $('event-log-panel').hidden = false;
+  $('event-input').value = text;
+  $('ai-status').textContent = 'Suggested event ready. Edit it, or play it when you are ready.';
+  rememberSubjects(text);
+  $('event-input').focus();
 });
 $('status-toggle').addEventListener('click', toggleStatus);
 $('status-close').addEventListener('click', () => {
   $('status-panel').hidden = true;
 });
 $('new-game').addEventListener('click', () => location.reload());
+$('return-to-menu').addEventListener('click', () => location.reload());
 $('event-input').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) handleTypedEvent();
 });
