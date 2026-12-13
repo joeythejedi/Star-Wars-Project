@@ -35,8 +35,8 @@
       <p class="eyebrow">STAR WARS / ARENA SIMULATOR</p>
       <h1>Choose your tributes</h1>
       <p>
-        Spin each slot to reveal a Star Wars character. Reroll any slot, or fill the remaining slots
-        automatically.
+        Choose a category for each slot, then spin to reveal a Star Wars character. Reroll any slot,
+        or fill the remaining slots automatically.
       </p>
       <div class="setup-options">
         <label
@@ -47,20 +47,23 @@
           ><input id="duplicates" type="checkbox" /> Allow duplicate characters</label
         >
       </div>
-      <label class="draft-category-label" for="draft-category">CHARACTER CATEGORY</label>
-      <select id="draft-category" aria-label="Character category">
-        <option value="all">All characters</option>
-        <option value="lightsaber">Lightsaber wielders</option>
-        <option value="jedi">Jedi / light-side Force users</option>
-        <option value="sith">Sith / dark-side Force users</option>
-        <option value="clones">Clone troopers</option>
-        <option value="blasters">Blaster and ranged fighters</option>
-      </select>
       <div class="draft-progress">
         <span id="draft-progress-label">SLOT 1 OF 12</span>
         <progress id="draft-progress" max="12" value="0"></progress>
       </div>
       <div id="draft-slots" class="draft-slots" aria-label="Tribute slots"></div>
+      <label class="draft-category-label" id="draft-category-label" for="draft-category"
+        >CATEGORY FOR SLOT 1</label
+      >
+      <select id="draft-category" aria-label="Character category for this tribute slot">
+        <option value="all">All characters</option>
+        <option value="lightsaber">Lightsaber wielders</option>
+        <option value="jedi">Jedi / light-side Force users</option>
+        <option value="sith">Sith</option>
+        <option value="darkside">Other dark-side Force users</option>
+        <option value="clones">Clone troopers</option>
+        <option value="blasters">Blaster and ranged fighters</option>
+      </select>
       <article id="spin-card" class="spin-card">
         <img id="spin-portrait" src="assets/portraits/yoda.jpg" alt="" />
         <div>

@@ -6,6 +6,7 @@ import {
   applyHungerGamesEvent,
   createHungerGames,
   expandHungerGamesAllianceSides,
+  hungerGamesCategoryMatches,
   finishHungerGamesDuel,
   finishHungerGamesSkirmish,
   recoverHungerGamesBetweenEvents,
@@ -23,20 +24,10 @@ const cameraSelect = $('camera-mode');
 const heroRoster = Object.entries(heroes).map(([id, hero]) => ({ id, ...hero }));
 const participants = [];
 const selectedIds = [];
+const slotCategories = [];
 const draftActors = new Map();
 const keys = new Set();
 const random = Math.random;
-const cloneIds = new Set([
-  'commandos',
-  'cody',
-  'echo',
-  'fives',
-  'hunter',
-  'rex',
-  'tech',
-  'wolffe',
-  'wrecker',
-]);
 let renderer = null,
   scene = null,
   camera = null,
@@ -70,23 +61,8 @@ function portraitForMode(id) {
   return portraitFor(id) || heroes[id]?.portrait || null;
 }
 
-function categoryMatches(hero, category) {
-  const profile = heroes[hero.id] || hero;
-  const weapon =
-    `${profile.weapon || ''} ${profile.style || ''} ${profile.combatStyle || ''}`.toLowerCase();
-  const isLightsaberUser = !!profile.force || /saber|lightsaber|blade/.test(weapon);
-  const isClone = cloneIds.has(hero.id) || /clone trooper/i.test(profile.faction || '');
-  const isRanged = /blaster|rifle|pistol|sniper|bowcaster|bow|ranged|gun/.test(weapon);
-  if (category === 'lightsaber') return isLightsaberUser;
-  if (category === 'jedi') return !!profile.force && profile.side !== 'dark';
-  if (category === 'sith') return profile.side === 'dark';
-  if (category === 'clones') return isClone;
-  if (category === 'blasters') return isRanged;
-  return true;
-}
-
-function draftRoster() {
-  return heroRoster.filter((hero) => categoryMatches(hero, $('draft-category').value));
+function draftRoster(category = slotCategories[activeSlot.value] || 'all') {
+  return heroRoster.filter((hero) => hungerGamesCategoryMatches(hero, category));
 }
 
 function makePortrait(id, className = '') {
@@ -218,6 +194,7 @@ function createArena() {
 function updateDraftSlots() {
   const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
   selectedIds.length = Math.min(selectedIds.length, count);
+  slotCategories.length = Math.min(slotCategories.length, count);
   activeSlot.value = Math.min(activeSlot.value, Math.max(0, count - 1));
   syncDraftActors(count);
   const container = $('draft-slots');
@@ -255,6 +232,8 @@ function updateDraftSlots() {
   $('draft-progress-label').textContent = `SLOT ${activeSlot.value + 1} OF ${count}`;
   $('draft-progress').max = count;
   $('draft-progress').value = selectedIds.filter(Boolean).length;
+  $('draft-category-label').textContent = `CATEGORY FOR SLOT ${activeSlot.value + 1}`;
+  $('draft-category').value = slotCategories[activeSlot.value] || 'all';
   $('spin-slot-label').textContent = selectedIds[activeSlot.value]
     ? `REROLL SLOT ${activeSlot.value + 1}`
     : `SLOT ${activeSlot.value + 1}`;
@@ -272,12 +251,14 @@ function updateDraftSlots() {
 async function spinCurrentSlot() {
   const spinButton = $('spin');
   if (spinButton.disabled) return;
+  const pickedSlot = activeSlot.value;
+  const selectedCategory = slotCategories[pickedSlot] || 'all';
   const duplicates = $('duplicates').checked;
-  const categoryRoster = draftRoster();
+  const categoryRoster = draftRoster(selectedCategory);
   const available = duplicates
     ? categoryRoster
     : categoryRoster.filter((hero) =>
-        selectedIds.every((id, index) => index === activeSlot.value || id !== hero.id)
+        selectedIds.every((id, index) => index === pickedSlot || id !== hero.id)
       );
   if (available.length === 0) {
     $('setup-status').textContent =
@@ -285,6 +266,9 @@ async function spinCurrentSlot() {
     return;
   }
   spinButton.disabled = true;
+  $('draft-category').disabled = true;
+  $('autofill-draft').disabled = true;
+  $('next-character').disabled = true;
   const flashes = Math.min(12, Math.max(6, Math.floor(available.length / 5)));
   for (let frame = 0; frame < flashes; frame++) {
     const preview = available[Math.floor(random() * available.length)];
@@ -295,13 +279,14 @@ async function spinCurrentSlot() {
     await sleep(55 + frame * 9);
   }
   const selected = available[Math.floor(random() * available.length)];
-  const pickedSlot = activeSlot.value;
   selectedIds[pickedSlot] = selected.id;
   $('setup-status').textContent = `${selected.name} enters slot ${pickedSlot + 1}.`;
   if (selectedIds.filter(Boolean).length === Number($('tribute-count').value))
     $('setup-status').textContent += ' Your roster is ready.';
   updateDraftSlots();
   spinButton.disabled = false;
+  $('draft-category').disabled = false;
+  $('autofill-draft').disabled = false;
 }
 
 function autofillDraft() {
@@ -309,7 +294,7 @@ function autofillDraft() {
   for (let index = 0; index < count; index++) {
     if (selectedIds[index]) continue;
     const hero = spinHungerGamesCharacter(
-      draftRoster(),
+      draftRoster(slotCategories[index] || 'all'),
       selectedIds,
       $('duplicates').checked,
       random
@@ -1352,7 +1337,14 @@ $('start-game').addEventListener('click', beginDraftedGame);
 $('tribute-count').addEventListener('change', updateDraftSlots);
 $('duplicates').addEventListener('change', updateDraftSlots);
 $('draft-category').addEventListener('change', () => {
-  $('setup-status').textContent = `${draftRoster().length} characters available in this category.`;
+  slotCategories[activeSlot.value] = $('draft-category').value;
+  const available = draftRoster().filter(
+    (hero) =>
+      $('duplicates').checked ||
+      selectedIds.every((id, index) => index === activeSlot.value || id !== hero.id)
+  ).length;
+  $('setup-status').textContent =
+    `${available} characters available for slot ${activeSlot.value + 1}.`;
 });
 $('play-suggestion').addEventListener('click', suggestOneAction);
 $('play-event').addEventListener('click', handleTypedEvent);

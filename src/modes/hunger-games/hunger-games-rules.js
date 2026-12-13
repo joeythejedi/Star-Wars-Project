@@ -8,12 +8,13 @@ const SITH_IDS = new Set([
   'nihilus',
   'plagueis',
   'revan',
+  'savage',
   'sidious',
   'traya',
   'vader',
-  'ventress',
   'zannah',
 ]);
+const OTHER_DARK_SIDE_IDS = new Set(['krell', 'talzin', 'ventress']);
 const randomIndex = (length, random) =>
   Math.min(length - 1, Math.max(0, Math.floor((Number(random()) || 0) * length)));
 
@@ -54,6 +55,32 @@ function allianceGroup(hero) {
   if (SITH_IDS.has(hero.id)) return 'sith';
   if (hero.force) return hero.side === 'dark' ? 'dark side' : 'jedi';
   return hero.side === 'dark' ? 'dark side' : 'independent';
+}
+
+export function hungerGamesCategoryMatches(hero, category = 'all') {
+  const profile = hero || {};
+  const weapon =
+    `${profile.weapon || ''} ${profile.style || ''} ${profile.combatStyle || ''}`.toLowerCase();
+  const isLightsaberUser = !!profile.force || /saber|lightsaber|blade/.test(weapon);
+  const isClone = cloneFactions.has(profile.id) || /clone trooper/i.test(profile.faction || '');
+  const isRanged = /blaster|rifle|pistol|sniper|bowcaster|bow|ranged|gun/.test(weapon);
+  if (category === 'sith') return SITH_IDS.has(profile.id);
+  if (category === 'darkside')
+    return (
+      OTHER_DARK_SIDE_IDS.has(profile.id) ||
+      (profile.force && profile.side === 'dark' && !SITH_IDS.has(profile.id))
+    );
+  if (category === 'lightsaber') return isLightsaberUser;
+  if (category === 'jedi')
+    return (
+      !!profile.force &&
+      profile.side !== 'dark' &&
+      !SITH_IDS.has(profile.id) &&
+      !OTHER_DARK_SIDE_IDS.has(profile.id)
+    );
+  if (category === 'clones') return isClone;
+  if (category === 'blasters') return isRanged;
+  return true;
 }
 
 export function settleHungerGames(state) {

@@ -57,9 +57,11 @@ const projectPortraits = new Set([
   'durge',
   'quigon',
   'yaddle',
+  'bane',
+  'zannah',
 ]);
 export function portraitFor(id) {
-  if (id === 'yaddle') return 'assets/portraits/yaddle.svg';
+  if (projectPortraits.has(id)) return `assets/portraits/${id}.svg`;
   if (Object.hasOwn(sourcedPortraits, id)) return `assets/portraits/${id}.${sourcedPortraits[id]}`;
   if (paintedPortraits.has(id)) return `assets/portraits/repainted/${id}.webp`;
   if (['savage', 'rex', 'ahsoka'].includes(id))

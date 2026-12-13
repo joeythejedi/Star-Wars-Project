@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-labelledby="title description">
+  <title id="title">Illustrated portrait of Darth Zannah</title>
+  <desc id="description">Original painted-style fan illustration of the dark-haired Sith sorceress in black robes, with blue Force energy.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#202d43"/>
+      <stop offset=".58" stop-color="#17202d"/>
+      <stop offset="1" stop-color="#0a1018"/>
+    </linearGradient>
+    <radialGradient id="aura">
+      <stop stop-color="#466aab" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#466aab" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skin" x2=".8" y2="1">
+      <stop stop-color="#e1c6b0"/>
+      <stop offset=".58" stop-color="#b58f7f"/>
+      <stop offset="1" stop-color="#765a58"/>
+    </linearGradient>
+    <linearGradient id="hair" x2=".8" y2="1">
+      <stop stop-color="#47363a"/>
+      <stop offset=".45" stop-color="#201e25"/>
+      <stop offset="1" stop-color="#0d1119"/>
+    </linearGradient>
+    <linearGradient id="robe" x2=".85" y2="1">
+      <stop stop-color="#36323a"/>
+      <stop offset=".45" stop-color="#1b1b22"/>
+      <stop offset="1" stop-color="#090e16"/>
+    </linearGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="27"/>
+    </filter>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v800H0z"/>
+  <ellipse cx="469" cy="441" rx="145" ry="170" fill="url(#aura)" filter="url(#soft)"/>
+  <path fill="#0b1018" d="M30 800q17-181 139-246l147-52 141 44q131 57 161 254z"/>
+  <path fill="url(#robe)" stroke="#6b5b59" stroke-opacity=".55" stroke-width="5" d="m105 800 34-181 116-84 64 51 55-51 119 80 38 185z"/>
+  <path fill="#171821" stroke="#8b7161" stroke-opacity=".75" stroke-width="4" d="m222 800 19-194 82-53 72 52 24 195z"/>
+  <path fill="#4a3737" d="m255 617 64-43 12 13-60 50zm126 0-65-43-11 13 59 50z"/>
+  <path fill="url(#skin)" stroke="#181820" stroke-width="6" d="M235 253q12-111 91-127 82 15 91 119l-9 175q-17 72-83 99-74-26-88-103z"/>
+  <path fill="url(#hair)" d="M220 288q-22-162 104-190 100 19 112 146l-17 252-38 91-30-113q42-76 34-203-8-72-45-111-34 51-119 52l5 252-39 105-25-91z"/>
+  <path fill="#30272c" d="M255 212q29-68 85-91-46 44-50 114-22 104-6 213-43-80-29-236zm108-71q51 43 57 116 5 111-28 189 20-124-5-226z"/>
+  <path fill="#574044" d="M244 286q31-28 73-3l-9 15q-32-14-58 3zm90-2q35-25 70 2l-7 16q-33-16-60-1z"/>
+  <path fill="#e0b56d" d="M258 297q22-8 40 4l-3 8q-18 7-35-1zm87 2q19-10 39 3l-4 8q-18 6-33-1z"/>
+  <ellipse cx="280" cy="303" rx="4" ry="6" fill="#382a20"/>
+  <ellipse cx="365" cy="304" rx="4" ry="6" fill="#382a20"/>
+  <path fill="none" stroke="#76574f" stroke-width="7" stroke-linecap="round" d="m322 308-12 75 17 10m-43 38q36 16 70-3"/>
+  <path fill="none" stroke="#533d3c" stroke-width="3" d="m246 363 14 9m120-8 14-10"/>
+  <path fill="#ad8974" stroke="#211d25" stroke-width="5" d="M426 546q41-41 74-10l26 36-25 68-42 9-39-43z"/>
+  <path fill="none" stroke="#84b8ff" stroke-width="8" stroke-linecap="round" d="m451 555 43-79m-24 98 72-25m-92 37 29 68m-20-94 83-77"/>
+  <path fill="none" stroke="#c3dfff" stroke-width="2" opacity=".9" d="m452 555 43-79m-24 98 72-25m-92 37 29 68"/>
+  <path fill="#5b2938" opacity=".68" d="m229 473 21 51-18 60-29-85zm169-15-20 62 25 65 28-83z"/>
+  <path fill="#cbb28e" opacity=".45" d="m157 637 74-55m-63 95 59-45m166 0 64 48m-46-85 67 49"/>
+</svg>
