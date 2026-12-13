@@ -1,6 +1,6 @@
 import { holdPrompt } from '../ui/interaction-prompt.js';
 import { THREE, box, material, mesh } from '../world/geometry/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../characters/models/shared-character-actors.js';
 import { updateCharacterSkin } from '../characters/models/character-skin.js';
 
 export function createFoundrySupport(scene, enabled, obstacles, api) {

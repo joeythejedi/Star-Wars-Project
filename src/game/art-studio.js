@@ -1,5 +1,5 @@
 import { THREE } from '../world/geometry/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../characters/models/shared-character-actors.js';
 import { heroes } from '../characters/definitions/hero-catalog.js';
 import { updateCharacterSkin } from '../characters/models/character-skin.js';
 import { bakeCharacterClips } from '../characters/models/character-art-bake.js';

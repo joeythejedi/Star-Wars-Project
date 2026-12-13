@@ -99,6 +99,11 @@ button:disabled {
 .topbar-actions label {
   margin: 0;
 }
+.plain-button {
+  border: 0;
+  background: transparent;
+  color: #f1d7af;
+}
 .back-link {
   color: #f1d7af;
   text-decoration: none;
@@ -127,6 +132,9 @@ button:disabled {
   margin: 6px 0 12px;
   font-size: 22px;
   font-weight: 500;
+}
+.panel h3 {
+  margin: 8px 0;
 }
 .panel p {
   color: #d3d8de;
@@ -163,6 +171,118 @@ button:disabled {
   width: 17px;
   height: 17px;
   accent-color: var(--gold);
+}
+.setup-options {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: end;
+  gap: 14px;
+}
+.setup-options label {
+  margin: 5px 0 10px;
+}
+.draft-progress {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  margin: 9px 0;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.draft-progress progress {
+  width: 100%;
+  height: 7px;
+  accent-color: var(--gold);
+}
+.draft-slots {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  max-height: 164px;
+  overflow: auto;
+  padding: 2px;
+}
+.draft-slot {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 2px;
+  border-color: #ffffff19;
+  background: #070d14a8;
+}
+.draft-slot.current {
+  border-color: var(--gold);
+  box-shadow: 0 0 12px #e4bd7730;
+}
+.draft-slot.filled {
+  border-color: #a4ca9a55;
+}
+.draft-slot img {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.draft-slot small {
+  font-size: 8px;
+  color: var(--muted);
+}
+.draft-slot span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 9px;
+}
+.spin-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 68px;
+  margin: 10px 0;
+  padding: 8px;
+  border: 1px solid #d5b16b3a;
+  border-radius: 5px;
+  background: linear-gradient(110deg, #19232d, #0b1118);
+}
+.spin-card img {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.spin-card div {
+  display: grid;
+  gap: 5px;
+}
+.spin-card small {
+  color: var(--gold);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+.spin-card strong {
+  font-size: 16px;
+}
+.draft-actions {
+  display: grid;
+  grid-template-columns: 1.1fr 0.8fr 1.2fr;
+  gap: 5px;
+}
+.draft-actions button {
+  padding: 8px 5px;
+  font-size: 11px;
+}
+.full-width {
+  width: 100%;
+  margin-top: 9px;
+}
+.subtle {
+  margin-bottom: 0;
+  color: var(--muted) !important;
+  font-size: 11px;
 }
 .primary {
   border-color: #e4bd77aa;
@@ -207,13 +327,35 @@ button:disabled {
 }
 .contestant {
   display: grid;
-  grid-template-columns: 38px 1fr 54px;
+  grid-template-columns: 38px 1fr minmax(65px, 86px);
   align-items: center;
   gap: 8px;
   padding: 5px;
   border: 1px solid #ffffff0f;
   border-radius: 4px;
   background: #080e15a8;
+}
+.status-panel {
+  top: 72px;
+  left: 50%;
+  width: min(590px, calc(100vw - 24px));
+  max-height: calc(100vh - 90px);
+  transform: translateX(-50%);
+}
+.status-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.status-heading h2 {
+  margin: 3px 0 10px;
+}
+.health-stat {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 9px;
 }
 .contestant img {
   width: 38px;
@@ -230,9 +372,52 @@ button:disabled {
   font-size: 10px;
 }
 .contestant progress {
-  width: 54px;
+  width: 64px;
   height: 7px;
   accent-color: #78c995;
+}
+.status-detail {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 4px 12px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #ffffff15;
+  border-radius: 5px;
+  background: #080e15a8;
+}
+.status-detail h3 {
+  grid-column: 2;
+  margin: 0;
+}
+.status-detail > img {
+  grid-row: 1 / span 2;
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+.status-detail p {
+  grid-column: 2;
+  margin: 0;
+  font-size: 11px;
+}
+.status-detail dl {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 4px 0 0;
+}
+.status-detail dt {
+  color: var(--muted);
+  font-size: 10px;
+}
+.status-detail dd {
+  margin: 2px 0 0;
+  color: #f4e3bf;
+  font-size: 12px;
 }
 .contestant.out {
   opacity: 0.42;
@@ -247,6 +432,9 @@ button:disabled {
 }
 .event-panel textarea {
   min-height: 62px;
+}
+.event-panel .panel-actions {
+  display: flex;
 }
 .suggestions {
   display: grid;
@@ -292,6 +480,62 @@ button:disabled {
   text-shadow: 0 2px 6px #000;
   font-size: 11px;
 }
+.action-caption {
+  position: fixed;
+  z-index: 8;
+  top: 17%;
+  left: 50%;
+  width: min(640px, calc(100vw - 36px));
+  transform: translateX(-50%);
+  color: #fff3d9;
+  text-align: center;
+  text-shadow: 0 3px 12px #000;
+  font-size: clamp(16px, 2.5vw, 26px);
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  pointer-events: none;
+}
+.action-playing .topbar,
+.action-playing .panel,
+.action-playing .ui-toggle {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.action-playing .ui-toggle:not([hidden]) {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+.ui-toggle {
+  position: fixed;
+  z-index: 9;
+  top: 16px;
+  right: 16px;
+  padding: 8px 12px;
+  background: #101923dd;
+}
+#damage-layer {
+  position: fixed;
+  z-index: 7;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.damage-pop {
+  position: absolute;
+  color: #ffe085;
+  font-weight: 800;
+  font-size: 25px;
+  text-shadow: 0 2px 6px #000;
+  animation: damage-float 430ms ease-out both;
+}
+@keyframes damage-float {
+  to {
+    transform: translate(-50%, -40px);
+    opacity: 0;
+  }
+}
 @media (max-width: 760px) {
   body {
     overflow: auto;
@@ -302,6 +546,9 @@ button:disabled {
   }
   .topbar strong {
     font-size: 13px;
+  }
+  .topbar-actions {
+    gap: 4px;
   }
   .topbar label {
     font-size: 9px;
@@ -317,6 +564,13 @@ button:disabled {
     max-height: 48vh;
     padding: 14px;
   }
+  .draft-slots {
+    max-height: 125px;
+  }
+  .draft-slot img {
+    width: 28px;
+    height: 28px;
+  }
   .event-panel {
     top: auto;
     bottom: 10px;
@@ -327,6 +581,13 @@ button:disabled {
     left: auto;
     width: min(300px, calc(100vw - 20px));
     max-height: 30vh;
+  }
+  .status-panel {
+    top: 67px;
+    left: 50%;
+    width: calc(100vw - 20px);
+    max-height: calc(100vh - 75px);
+    transform: translateX(-50%);
   }
   #event-log {
     max-height: 19vh;

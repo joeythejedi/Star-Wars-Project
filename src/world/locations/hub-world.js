@@ -13,7 +13,7 @@ import {
 } from '../../characters/animation/character-dances.js';
 import { poseHomecoming } from '../../characters/animation/homecoming-poses.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
-import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
 import { updateCharacterSkin } from '../../characters/models/character-skin.js';
 import { buildRepublicGunship } from '../../story/fleet-models.js';
 import { consolidateRig } from '../../characters/models/frontlines-models.js';

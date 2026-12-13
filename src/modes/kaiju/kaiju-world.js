@@ -43,7 +43,7 @@ import { createKaijuSetpieces } from './kaiju-setpieces.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { consolidateRig } from '../../characters/models/frontlines-models.js';
 import { buildKaiju, animateKaiju } from './kaiju-models.js';
-import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
 import { updateCharacterSkin } from '../../characters/models/character-skin.js';
 import {
   currentPhase,

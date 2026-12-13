@@ -2,7 +2,7 @@ import { identifyFriendly } from '../../ui/friendly-identification.js';
 import { dressBadBatchMember, badBatchNames } from '../definitions/bad-batch-members.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { buildHero } from '../models/frontlines-models.js';
-import { animateActor } from '../models/geonosis-actors.js';
+import { animateActor } from '../models/shared-character-actors.js';
 
 export function createBadBatchVisuals(scene) {
   const root = new THREE.Group();

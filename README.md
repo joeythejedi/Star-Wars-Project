@@ -58,7 +58,7 @@ Choose your fighter, any AI-controlled player character, a named map theatre and
 
 ## Hunger Games
 
-The new Hunger Games terminal launches a spectator-first 3D simulation with familiar hero models, configurable arenas and tribute counts, optional duplicate draws, three camera styles, and an optional player-controlled tribute. Viewers can write events, decide injuries or eliminations, predict the winner, or let the local simulator continue on its own. Gemini can add narration and event suggestions when `GEMINI_API_KEY` is configured on the Render service; game state and the rules-based fallback remain local, so the mode still works without the key or when the provider is unavailable. See [Hunger Games setup and hosting](docs/hunger-games.md).
+The new Hunger Games terminal launches a staged 3D simulation with familiar hero models, a character spinner, a single open plain and tree-lined outskirts. Viewers can write one or multiple events, predict the winner, and inspect health and fight statistics. Characters take calculated paths, play out AI-versus-AI duels, and pause for the next command. Gemini can add narration and event suggestions when `GEMINI_HUNGER_GAMES_API_KEY` is configured on Render; game state and fight outcomes remain local. See [Hunger Games setup and hosting](docs/hunger-games.md).
 
 ## Kaiju Clash
 

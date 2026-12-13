@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { createGameServer } from '../server.js';
 
 test('Hunger Games reports its optional narrator state and degrades without a Gemini key', async (t) => {
-  const previousKey = process.env.GEMINI_API_KEY;
-  delete process.env.GEMINI_API_KEY;
+  const previousKey = process.env.GEMINI_HUNGER_GAMES_API_KEY;
+  delete process.env.GEMINI_HUNGER_GAMES_API_KEY;
   const server = createGameServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(async () => {
-    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousKey === undefined) delete process.env.GEMINI_HUNGER_GAMES_API_KEY;
+    else process.env.GEMINI_HUNGER_GAMES_API_KEY = previousKey;
     server.online.close();
     await new Promise((resolve) => server.close(resolve));
   });
@@ -29,11 +29,11 @@ test('Hunger Games reports its optional narrator state and degrades without a Ge
 });
 
 test('configured Gemini narration stays server-side and returns only generated prose', async (t) => {
-  const previousKey = process.env.GEMINI_API_KEY;
+  const previousKey = process.env.GEMINI_HUNGER_GAMES_API_KEY;
   const previousModel = process.env.GEMINI_MODEL;
   const originalFetch = globalThis.fetch;
   let upstreamRequest;
-  process.env.GEMINI_API_KEY = 'test-key-not-a-real-credential';
+  process.env.GEMINI_HUNGER_GAMES_API_KEY = 'test-key-not-a-real-credential';
   process.env.GEMINI_MODEL = 'gemini-test';
   globalThis.fetch = async (input, options) => {
     if (String(input).includes('generativelanguage.googleapis.com')) {
@@ -50,8 +50,8 @@ test('configured Gemini narration stays server-side and returns only generated p
   const server = createGameServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(async () => {
-    if (previousKey === undefined) delete process.env.GEMINI_API_KEY;
-    else process.env.GEMINI_API_KEY = previousKey;
+    if (previousKey === undefined) delete process.env.GEMINI_HUNGER_GAMES_API_KEY;
+    else process.env.GEMINI_HUNGER_GAMES_API_KEY = previousKey;
     if (previousModel === undefined) delete process.env.GEMINI_MODEL;
     else process.env.GEMINI_MODEL = previousModel;
     globalThis.fetch = originalFetch;

@@ -1,5 +1,5 @@
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
-import { animateActor } from './geonosis-actors.js';
+import { animateActor } from './shared-character-actors.js';
 import { updateCharacterSkin } from './character-skin.js';
 import { poseSaber } from '../../combat/saber-combat.js';
 import { characterClips } from './character-art-contract.js';

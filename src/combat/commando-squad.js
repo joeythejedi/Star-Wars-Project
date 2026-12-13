@@ -2,7 +2,7 @@ import { commandoVitals } from './commando-vitals.js';
 import { identifyFriendly } from '../ui/friendly-identification.js';
 import { updateCharacterSkin } from '../characters/models/character-skin.js';
 import { THREE } from '../world/geometry/frontlines-primitives.js';
-import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../characters/models/shared-character-actors.js';
 import { finishCombatMotion } from './combat-motion.js';
 export function createCommandoSquad(scene, api) {
   const members = [];

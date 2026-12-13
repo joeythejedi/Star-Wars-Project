@@ -273,7 +273,7 @@ import {
   enemyNames,
 } from '../world/catalog/frontlines-content.js';
 import { THREE, createWorld, material, mesh } from '../world/locations/geonosis-world.js';
-import { createActor, animateActor } from '../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../characters/models/shared-character-actors.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('battlefield');

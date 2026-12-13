@@ -26,7 +26,7 @@ The game runs as native browser modules. There is no build step. Run `npm ci`, t
 
 `src/characters/definitions/hero-catalog.js` assembles the canonical roster: names, weapons, stats and ability descriptions. `hero-powers.js` supplies signature specifications. A hero is a data entry plus reusable controllers, not a separate class copied for each mode.
 
-`src/characters/runtime/hero-runtime.js` references those definitions and supplies shared primary-channel and second-jump policies. Traversal, guards and regeneration live beside it. Ground Story, Arena and Boss Battle, Kaiju Clash and online adapters consume those rules. `models/geonosis-actors.js` calls `buildHero()` in `models/frontlines-models.js`; animation and effects use the same rigs.
+`src/characters/runtime/hero-runtime.js` references those definitions and supplies shared primary-channel and second-jump policies. Traversal, guards and regeneration live beside it. Ground Story, Arena and Boss Battle, Kaiju Clash and online adapters consume those rules. `models/shared-character-actors.js` calls `buildHero()` in `models/frontlines-models.js`; animation and effects use the same rigs.
 
 Modes supply their input, targets, collision and authority. Online simulation owns damage, movement, guard, powers and timers; browsers draw snapshots and send inputs. Keep DOM, canvases and renderers out of authoritative simulation. Kaiju Clash retains its staged counters; Arena monsters intentionally take direct HP damage. Some power execution remains mode-specific and requires parity tests.
 

@@ -6,7 +6,7 @@ import { nextAdviserMission, missionAdvisers } from '../src/ui/mission-advisers.
 import { crewBriefing } from '../src/ui/crew-briefings.js';
 import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { createCrewActor } from '../src/ui/ship-crew-models.js';
-import { animateActor } from '../src/characters/models/geonosis-actors.js';
+import { animateActor } from '../src/characters/models/shared-character-actors.js';
 import { updateCharacterSkin } from '../src/characters/models/character-skin.js';
 globalThis.location = { search: '' };
 const { fleetStories } = await import('../src/story/fleet-state.js');

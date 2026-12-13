@@ -3,7 +3,7 @@ import { buildSupplyDefense } from './supply-defense-world.js';
 import { buildPilotRescueSite, dressRescuePilot } from './pilot-rescue-world.js';
 import { buildFactoryLine } from './factory-line-world.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
-import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
 import { identifyFriendly } from '../../ui/friendly-identification.js';
 export function createStoryFieldWorld(
   scene,

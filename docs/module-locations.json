@@ -207,7 +207,7 @@
   "game-soundscape.js": "src/audio/game-soundscape.js",
   "gamepad-controls.js": "src/input/gamepad-controls.js",
   "gen-dai-regrowth.js": "src/combat/gen-dai-regrowth.js",
-  "geonosis-actors.js": "src/characters/models/geonosis-actors.js",
+  "shared-character-actors.js": "src/characters/models/shared-character-actors.js",
   "geonosis-world.js": "src/world/locations/geonosis-world.js",
   "geonosis.js": "src/game/geonosis.js",
   "grievous-content.js": "src/characters/definitions/grievous-content.js",

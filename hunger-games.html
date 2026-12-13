@@ -13,12 +13,13 @@
   </head>
   <body>
     <canvas id="arena" aria-label="Live 3D Star Wars arena"></canvas>
+    <div id="damage-layer" aria-hidden="true"></div>
     <div class="arena-vignette" aria-hidden="true"></div>
     <header class="topbar">
       <a href="hub.html" class="back-link">← Ship</a>
-      <div><small>SIMULATION / SPECTATOR MODE</small><strong>HUNGER GAMES</strong></div>
+      <div><small>TURN-BASED SIMULATION</small><strong>HUNGER GAMES</strong></div>
       <div class="topbar-actions">
-        <a href="hunger-games.html" class="back-link">New draw</a>
+        <button id="new-game" type="button" class="plain-button" hidden>New game</button>
         <label
           >CAMERA
           <select id="camera-mode" aria-label="Arena camera mode">
@@ -32,34 +33,41 @@
 
     <section id="setup" class="panel setup-panel">
       <p class="eyebrow">STAR WARS / ARENA SIMULATOR</p>
-      <h1>Who survives?</h1>
+      <h1>Choose your tributes</h1>
       <p>
-        Draw tributes from the characters already in the game. Watch the arena unfold, step in with
-        your own events, or let the simulation play on.
+        Spin each slot to reveal a Star Wars character. Reroll, skip a slot, or fill the rest
+        automatically.
       </p>
-      <label
-        >ARENA
-        <select id="map-select"></select>
-      </label>
-      <label
-        >TRIBUTES
-        <input id="tribute-count" type="number" min="2" max="24" value="12" />
-      </label>
-      <label class="check-row"
-        ><input id="duplicates" type="checkbox" checked /> Allow duplicate characters</label
-      >
-      <label
-        >PLAY STYLE
-        <select id="play-style">
-          <option value="spectator">Spectator · watch and direct events</option>
-          <option value="player">Play as one tribute · WASD + Space</option>
-        </select>
-      </label>
-      <button id="draw-tributes" class="primary">Draw tributes →</button>
+      <div class="setup-options">
+        <label
+          >TRIBUTES
+          <input id="tribute-count" type="number" min="2" max="24" value="12" />
+        </label>
+        <label class="check-row"
+          ><input id="duplicates" type="checkbox" /> Allow duplicate characters</label
+        >
+      </div>
+      <div class="draft-progress">
+        <span id="draft-progress-label">SLOT 1 OF 12</span>
+        <progress id="draft-progress" max="12" value="0"></progress>
+      </div>
+      <div id="draft-slots" class="draft-slots" aria-label="Tribute slots"></div>
+      <article id="spin-card" class="spin-card">
+        <img id="spin-portrait" src="assets/portraits/yoda.jpg" alt="" />
+        <div>
+          <small id="spin-slot-label">SLOT 1</small><strong id="spin-name">Ready to spin</strong>
+        </div>
+      </article>
+      <div class="draft-actions">
+        <button id="spin" class="primary">Spin for slot 1 ↻</button>
+        <button id="skip-slot">Skip slot</button>
+        <button id="autofill-draft">Auto-fill remaining</button>
+      </div>
+      <button id="start-game" class="primary full-width" disabled>Enter the arena</button>
       <p id="setup-status" class="status" role="status"></p>
       <small
-        >Gemini narration is optional. The simulation runs locally if the API is missing or
-        unavailable.</small
+        >Single open plain, tree-lined outskirts. Battles resolve in visible, turn-based stages; the
+        arena waits for your next command.</small
       >
     </section>
 
@@ -67,7 +75,7 @@
       <p class="eyebrow" id="arena-title">ARENA / LIVE</p>
       <h2 id="battle-heading">The tributes are ready.</h2>
       <div class="battle-stats">
-        <span><b id="alive-count">12</b> alive</span><span>EVENT <b id="round-count">0</b></span>
+        <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
       </div>
       <label
         >YOUR WINNER PREDICTION
@@ -75,18 +83,30 @@
           <option value="">Choose a tribute</option>
         </select>
       </label>
-      <div id="player-pick-wrap" hidden>
-        <label
-          >YOUR TRIBUTE
-          <select id="player-select"></select>
-        </label>
-      </div>
       <div class="panel-actions">
-        <button id="begin-battle" class="primary">Begin battle</button>
-        <button id="autoplay" disabled>Let the arena play</button>
+        <button id="begin-battle" class="primary">Begin phase one</button>
+        <button id="play-suggestion">Let fate choose one action</button>
+        <button id="status-toggle">Status &amp; statistics</button>
+      </div>
+      <p class="subtle">
+        The simulation pauses after each phase or command. Tributes only move when you advance the
+        story.
+      </p>
+    </section>
+
+    <aside id="status-panel" class="panel status-panel" hidden>
+      <div class="status-heading">
+        <div>
+          <p class="eyebrow">TRIBUTE DOSSIER</p>
+          <h2>Alive / eliminated</h2>
+        </div>
+        <button id="status-close" type="button">Close</button>
       </div>
       <div class="contestant-list" id="contestants"></div>
-    </section>
+      <article id="status-detail" class="status-detail">
+        <p>Select a tribute to see their fight record.</p>
+      </article>
+    </aside>
 
     <aside id="event-panel" class="panel event-panel" hidden>
       <p class="eyebrow">YOUR STORY / YOUR CALL</p>
@@ -96,19 +116,6 @@
         maxlength="800"
         placeholder="Ahsoka and Maul make a temporary alliance..."
       ></textarea>
-      <label
-        >OUTCOME
-        <select id="event-outcome">
-          <option value="narrate">Narrate only / resolve names in the text</option>
-          <option value="injure">Injure a tribute</option>
-          <option value="eliminate">Eliminate a tribute</option>
-          <option value="winner">Declare the victor</option>
-        </select>
-      </label>
-      <label
-        >TRIBUTE
-        <select id="event-tribute"></select>
-      </label>
       <div class="panel-actions">
         <button id="play-event" class="primary">Play this event</button>
         <button id="ai-suggest">Suggest an event</button>
@@ -122,7 +129,8 @@
       <div id="event-log" aria-live="polite"></div>
     </aside>
 
-    <div id="arena-hint" class="arena-hint" hidden>Drag to orbit · scroll to zoom</div>
+    <div id="action-caption" class="action-caption" aria-live="polite"></div>
+    <button id="ui-toggle" type="button" class="ui-toggle" hidden>Show controls · Tab</button>
     <script type="module" src="src/modes/hunger-games/hunger-games.js"></script>
   </body>
 </html>

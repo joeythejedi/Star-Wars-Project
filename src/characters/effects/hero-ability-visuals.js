@@ -4,7 +4,7 @@ import { createEngineeringProbeVisuals } from './engineering-probe-visuals.js';
 import { createBadBatchVisuals } from './bad-batch-visuals.js';
 import { createAbilityShapes } from './hero-ability-shapes.js';
 import { buildHero } from '../models/frontlines-models.js';
-import { animateActor } from '../models/geonosis-actors.js';
+import { animateActor } from '../models/shared-character-actors.js';
 import { THREE, mesh } from '../../world/geometry/frontlines-primitives.js';
 import { heroes } from '../definitions/hero-catalog.js';
 import { heroAbilitySpecs } from '../definitions/hero-powers.js';

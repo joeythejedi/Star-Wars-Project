@@ -1,5 +1,5 @@
 import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
-import { createActor } from '../characters/models/geonosis-actors.js';
+import { createActor } from '../characters/models/shared-character-actors.js';
 import { buildHero } from '../characters/models/frontlines-models.js';
 import { installCharacterSkin } from '../characters/models/character-skin.js';
 

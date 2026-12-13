@@ -211,7 +211,7 @@ try {
  const second=${JSON.stringify(process.env.CONTENT_REVIEW_PACK === '2')};
  const small=${JSON.stringify(Number(process.env.SMALL_BATCH_REVIEW) || 0)};
  const {THREE}=await import('./src/world/geometry/frontlines-primitives.js');
- const {createActor}=await import('./src/characters/models/geonosis-actors.js');
+ const {createActor}=await import('./src/characters/models/shared-character-actors.js');
  const {buildExpansionFauna}=await import('./src/world/life/expansion-fauna.js');
  const {expansionWildlife}=await import('./src/world/life/wildlife-content.js');
  const {expansionEnemies}=await import('./src/combat/expansion-enemies.js');

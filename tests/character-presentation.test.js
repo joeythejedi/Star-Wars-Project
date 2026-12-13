@@ -2,7 +2,7 @@ import { animateCharacterFace } from '../src/characters/models/character-face.js
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE } from '../src/world/geometry/frontlines-primitives.js';
-import { createActor, animateActor } from '../src/characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../src/characters/models/shared-character-actors.js';
 import { updateCharacterSkin } from '../src/characters/models/character-skin.js';
 import { finishCombatMotion } from '../src/combat/combat-motion.js';
 import { animateLocomotion } from '../src/combat/frontlines-motion.js';

@@ -6,7 +6,7 @@ import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { GLTFLoader } from '../vendor/three/addons/GLTFLoader.js';
 import { clone } from '../vendor/three/addons/SkeletonUtils.js';
 import { inspectCharacterArt, characterClips } from '../src/characters/models/character-art-contract.js';
-import { createActor, animateActor } from '../src/characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../src/characters/models/shared-character-actors.js';
 import { bindArtPresentation, syncArtPresentation } from '../src/characters/models/character-art-retarget.js';
 import { updateCharacterSkin } from '../src/characters/models/character-skin.js';
 import { poseCharacterDance, clearCharacterDance } from '../src/characters/animation/character-dances.js';

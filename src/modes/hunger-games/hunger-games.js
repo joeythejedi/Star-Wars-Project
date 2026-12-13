@@ -1,54 +1,49 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
-import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
-import { battleMaps } from '../../world/catalog/battle-map-catalog.js';
-import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
+import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
+import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import {
   applyHungerGamesEvent,
   createHungerGames,
+  finishHungerGamesDuel,
   hungerGamesSuggestions,
+  resolveHungerGamesDuel,
   resolveHungerGamesEvent,
+  spinHungerGamesCharacter,
 } from './hunger-games-rules.js';
 
 const $ = (id) => document.getElementById(id);
-const heroRoster = Object.entries(heroes).map(([id, hero]) => ({ id, ...hero }));
-const mapSelect = $('map-select');
-for (const map of battleMaps) mapSelect.add(new Option(map.name, map.id));
-mapSelect.value = battleMaps.some((map) => map.id === 'geonosis')
-  ? 'geonosis'
-  : battleMaps[0]?.id || '';
 const cameraSelect = $('camera-mode');
+const heroRoster = Object.entries(heroes).map(([id, hero]) => ({ id, ...hero }));
 const participants = [];
+const selectedIds = [];
 const keys = new Set();
+const random = Math.random;
 let renderer = null,
   scene = null,
   camera = null,
   state = null,
-  active = false,
-  autoplay = false,
-  autoClock = 0,
-  elapsed = 0,
+  geminiStatusPromise = Promise.resolve(),
+  geminiConfigured = false,
+  actorsReady = false,
   previous = 0,
+  elapsed = 0,
   cinematicFocus = new THREE.Vector3(),
   drag = null,
   cameraYaw = 0,
-  cameraPitch = 0.8,
-  cameraDistance = 49,
-  playerSlot = null,
-  lastActionSlots = [],
-  geminiConfigured = false,
-  geminiStatusPromise = Promise.resolve();
+  cameraPitch = 0.72,
+  cameraDistance = 56,
+  uiRevealed = true,
+  activeAction = false,
+  actionGeneration = 0,
+  selectedStatusSlot = null;
+const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27 };
+const activeSlot = { value: 0 };
 
-function chooseFloorColor(map) {
-  const theme = `${map.id} ${map.biome || ''}`.toLowerCase();
-  if (/ice|snow|mygeeto|hoth/.test(theme)) return '#899da4';
-  if (/forest|jungle|felucia|kashyyyk|endor/.test(theme)) return '#44583c';
-  if (/ocean|kamino|tidal/.test(theme)) return '#365766';
-  if (/volcan|mustafar|sullust/.test(theme)) return '#51423f';
-  if (/desert|geonosis|tatooine|arena/.test(theme)) return '#766249';
-  return '#59616a';
+function chooseFloorColor() {
+  return '#66744b';
 }
 
-function createArena(map) {
+function createArena() {
   const canvas = $('arena');
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -56,89 +51,177 @@ function createArena(map) {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   scene = new THREE.Scene();
-  scene.background = new THREE.Color(map.sky || '#6c8792');
-  scene.fog = new THREE.Fog(map.sky || '#6c8792', 75, 145);
-  camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 300);
-  scene.add(new THREE.HemisphereLight('#dceaff', '#473d30', 2.1));
+  scene.background = new THREE.Color('#a7bfca');
+  scene.fog = new THREE.Fog('#a7bfca', 100, 185);
+  camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 320);
+  scene.add(new THREE.HemisphereLight('#e5f1ed', '#4b4632', 2.2));
   const sun = new THREE.DirectionalLight('#fff1d2', 3.2);
   sun.position.set(-20, 42, 18);
   sun.castShadow = true;
   scene.add(sun);
 
-  const floor = mesh(
-    new THREE.CircleGeometry(33, 96),
-    material(chooseFloorColor(map)),
+  const ground = mesh(
+    new THREE.CircleGeometry(arena.radius, 112),
+    material(chooseFloorColor()),
     scene,
     0,
     -0.18,
     0
   );
-  floor.rotation.x = -Math.PI / 2;
-  const outerGround = mesh(
-    new THREE.CircleGeometry(100, 96),
-    material('#202a2d'),
+  ground.rotation.x = -Math.PI / 2;
+  const surroundingGround = mesh(
+    new THREE.CircleGeometry(125, 112),
+    material('#465844'),
     scene,
     0,
-    -0.28,
+    -0.3,
     0
   );
-  outerGround.rotation.x = -Math.PI / 2;
-  const ring = mesh(
-    new THREE.TorusGeometry(32.8, 0.28, 8, 120),
-    material('#d1ad6a', { emissive: '#4d3717', emissiveIntensity: 0.6 }),
+  surroundingGround.rotation.x = -Math.PI / 2;
+  const boundary = mesh(
+    new THREE.TorusGeometry(arena.radius - 0.4, 0.22, 8, 144),
+    material('#d1ad6a', { emissive: '#4d3717', emissiveIntensity: 0.5 }),
     scene,
     0,
-    0.08,
+    0.05,
     0
   );
-  ring.rotation.x = Math.PI / 2;
-  const palette = ['#dcb76d', '#72c7e4', '#d97865', '#8cc58a'];
-  for (let i = 0; i < 12; i++) {
-    const angle = (i / 12) * Math.PI * 2;
-    const points = [
-      new THREE.Vector3(0, 0.035, 0),
-      new THREE.Vector3(Math.cos(angle) * 32.5, 0.035, Math.sin(angle) * 32.5),
-    ];
-    const line = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(points),
-      new THREE.LineBasicMaterial({ color: '#b8c2c2', transparent: true, opacity: 0.25 })
-    );
-    scene.add(line);
-    const pad = mesh(
-      new THREE.CircleGeometry(2.2, 32),
-      material(palette[i % palette.length], { transparent: true, opacity: 0.42 }),
-      scene,
-      Math.cos(angle) * 22,
-      0.025,
-      Math.sin(angle) * 22
-    );
-    pad.rotation.x = -Math.PI / 2;
-  }
-  for (let i = 0; i < 24; i++) {
-    const angle = (i / 24) * Math.PI * 2;
-    const x = Math.cos(angle) * 36;
-    const z = Math.sin(angle) * 36;
-    const base = mesh(
-      new THREE.CylinderGeometry(0.7, 1.4, 4 + (i % 3), 7),
-      material(i % 2 ? '#56514a' : '#62645c'),
+  boundary.rotation.x = Math.PI / 2;
+  arena.trees = [];
+  for (let i = 0; i < 54; i++) {
+    const angle = (i / 54) * Math.PI * 2 + (random() - 0.5) * 0.09;
+    const radius = 37 + random() * 15;
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    const trunkHeight = 4 + random() * 3;
+    const trunkRadius = 0.4 + random() * 0.5;
+    const trunk = mesh(
+      new THREE.CylinderGeometry(trunkRadius * 0.72, trunkRadius, trunkHeight, 7),
+      material('#594833'),
       scene,
       x,
-      2,
+      trunkHeight / 2,
       z
     );
-    base.castShadow = true;
-    if (/forest|jungle|felucia|kashyyyk|endor/i.test(`${map.id} ${map.biome || ''}`)) {
-      mesh(
-        new THREE.ConeGeometry(2 + (i % 2), 5, 7),
-        material(i % 2 ? '#344a35' : '#485d39'),
-        scene,
-        x,
-        5.2,
-        z
-      );
-    }
+    trunk.castShadow = true;
+    const crown = mesh(
+      new THREE.ConeGeometry(2 + random() * 1.7, 5 + random() * 2, 8),
+      material(i % 3 === 0 ? '#3d5a39' : '#526b40'),
+      scene,
+      x,
+      trunkHeight + 1.8,
+      z
+    );
+    crown.castShadow = true;
+    arena.trees.push({ x, z, radius: trunkRadius + 1.05 });
   }
-  $('arena-title').textContent = `${map.name.toUpperCase()} / LIVE`;
+  $('arena-title').textContent = 'OPEN PLAINS / OUTSKIRTS FOREST';
+}
+
+function updateDraftSlots() {
+  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
+  selectedIds.length = Math.min(selectedIds.length, count);
+  activeSlot.value = Math.min(activeSlot.value, Math.max(0, count - 1));
+  const container = $('draft-slots');
+  const cards = [];
+  for (let index = 0; index < count; index++) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `draft-slot${selectedIds[index] ? ' filled' : ''}${index === activeSlot.value ? ' current' : ''}`;
+    button.setAttribute(
+      'aria-label',
+      selectedIds[index]
+        ? `Slot ${index + 1}: ${heroes[selectedIds[index]].name}`
+        : `Empty slot ${index + 1}`
+    );
+    button.addEventListener('click', () => {
+      activeSlot.value = index;
+      updateDraftSlots();
+    });
+    const number = document.createElement('small');
+    number.textContent = String(index + 1).padStart(2, '0');
+    button.append(number);
+    if (selectedIds[index]) {
+      const image = document.createElement('img');
+      image.src = heroes[selectedIds[index]].portrait;
+      image.alt = '';
+      const name = document.createElement('span');
+      name.textContent = heroes[selectedIds[index]].short || heroes[selectedIds[index]].name;
+      button.append(image, name);
+    } else {
+      const empty = document.createElement('span');
+      empty.textContent = '＋';
+      button.append(empty);
+    }
+    cards.push(button);
+  }
+  container.replaceChildren(...cards);
+  $('draft-progress-label').textContent = `SLOT ${activeSlot.value + 1} OF ${count}`;
+  $('draft-progress').max = count;
+  $('draft-progress').value = selectedIds.filter(Boolean).length;
+  $('spin-slot-label').textContent = selectedIds[activeSlot.value]
+    ? `REROLL SLOT ${activeSlot.value + 1}`
+    : `SLOT ${activeSlot.value + 1}`;
+  const selected = heroes[selectedIds[activeSlot.value]];
+  $('spin-name').textContent = selected?.name || 'Ready to spin';
+  $('spin-portrait').src = selected?.portrait || 'assets/portraits/yoda.jpg';
+  $('spin').textContent = `${selected ? 'Reroll' : 'Spin'} for slot ${activeSlot.value + 1} ↻`;
+  $('skip-slot').textContent = selectedIds[activeSlot.value] ? 'Keep & next slot' : 'Skip slot';
+  $('start-game').disabled = selectedIds.slice(0, count).filter(Boolean).length < count;
+}
+
+async function spinCurrentSlot() {
+  const spinButton = $('spin');
+  if (spinButton.disabled) return;
+  const duplicates = $('duplicates').checked;
+  const available = duplicates
+    ? heroRoster
+    : heroRoster.filter((hero) =>
+        selectedIds.every((id, index) => index === activeSlot.value || id !== hero.id)
+      );
+  if (available.length === 0) {
+    $('setup-status').textContent =
+      'Every unique character has a slot. Allow duplicates or reroll a current slot.';
+    return;
+  }
+  spinButton.disabled = true;
+  const flashes = Math.min(12, Math.max(6, Math.floor(available.length / 5)));
+  for (let frame = 0; frame < flashes; frame++) {
+    const preview = available[Math.floor(random() * available.length)];
+    $('spin-portrait').src = preview.portrait;
+    $('spin-name').textContent = preview.name;
+    await sleep(55 + frame * 9);
+  }
+  const selected = available[Math.floor(random() * available.length)];
+  selectedIds[activeSlot.value] = selected.id;
+  $('setup-status').textContent = `${selected.name} enters slot ${activeSlot.value + 1}.`;
+  if (selectedIds.filter(Boolean).length === Number($('tribute-count').value))
+    $('setup-status').textContent += ' Your roster is ready.';
+  updateDraftSlots();
+  spinButton.disabled = false;
+}
+
+function nextDraftSlot() {
+  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
+  if (activeSlot.value < count - 1) activeSlot.value++;
+  $('setup-status').textContent = selectedIds[activeSlot.value]
+    ? `Slot ${activeSlot.value + 1} is ready. Spin to reroll, or keep it and advance.`
+    : `Choose a character for slot ${activeSlot.value + 1}.`;
+  updateDraftSlots();
+}
+
+function autofillDraft() {
+  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
+  for (let index = 0; index < count; index++) {
+    if (selectedIds[index]) continue;
+    const hero = spinHungerGamesCharacter(heroRoster, selectedIds, $('duplicates').checked, random);
+    if (!hero) break;
+    selectedIds[index] = hero.id;
+  }
+  activeSlot.value = selectedIds.findIndex((id) => !id);
+  if (activeSlot.value < 0) activeSlot.value = count - 1;
+  $('setup-status').textContent = `${selectedIds.filter(Boolean).length} tribute slots filled.`;
+  updateDraftSlots();
 }
 
 function tributeBySlot(slot) {
@@ -158,102 +241,115 @@ function makeTributeSelect(select, includeEmpty = false) {
   }
 }
 
-function buildTributes() {
-  const requested = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
-  const duplicates = $('duplicates').checked;
-  const chosen = createHungerGames(heroRoster, { count: requested, duplicates });
-  state = chosen;
-  participants.splice(0, participants.length);
-  for (const tribute of state.tributes) {
-    const actor = createActor(tribute.heroId, scene);
-    actor.root.position.set(tribute.x, 0, tribute.z);
-    actor.root.rotation.y = Math.atan2(-tribute.x, -tribute.z);
-    actor.root.scale.setScalar(0.92);
-    tribute.actor = actor;
-    tribute.target = new THREE.Vector3(tribute.x, 0, tribute.z);
-    tribute.attackTimer = 0;
-    participants.push(tribute);
+function beginDraftedGame() {
+  try {
+    const picks = selectedIds.filter(Boolean);
+    if (picks.length < 2) throw new Error('Spin at least two characters into the roster.');
+    state = createHungerGames(heroRoster, { count: picks.length, duplicates: true, picks });
+    participants.splice(0, participants.length);
+    for (const tribute of state.tributes) {
+      const actor = createActor(tribute.heroId, scene);
+      actor.root.position.set(tribute.x, 0, tribute.z);
+      actor.root.rotation.y = Math.atan2(-tribute.x, -tribute.z);
+      actor.root.scale.setScalar(0.92);
+      tribute.actor = actor;
+      tribute.target = new THREE.Vector3(tribute.x, 0, tribute.z);
+      tribute.path = [];
+      tribute.pathIndex = 0;
+      tribute.attackPose = 0;
+      tribute.guardPose = false;
+      participants.push(tribute);
+    }
+    $('setup').hidden = true;
+    $('battle-panel').hidden = false;
+    $('event-panel').hidden = true;
+    $('event-log-panel').hidden = true;
+    $('status-panel').hidden = true;
+    $('new-game').hidden = false;
+    $('alive-count').textContent = String(participants.length);
+    $('round-count').textContent = '0';
+    $('battle-heading').textContent = 'The tributes wait for the first phase.';
+    $('prediction-select').replaceChildren(new Option('Choose a tribute', ''));
+    makeTributeSelect($('prediction-select'), true);
+    $('contestants').replaceChildren();
+    $('event-log').replaceChildren();
+    $('suggestions').replaceChildren();
+    $('setup-status').textContent = '';
+    updateStatus();
+    updateSuggestions();
+  } catch (error) {
+    $('setup-status').textContent = error.message;
   }
-  $('alive-count').textContent = String(participants.length);
-  $('round-count').textContent = '0';
-  $('battle-heading').textContent = 'The tributes are ready.';
-  $('prediction-select').replaceChildren(new Option('Choose a tribute', ''));
-  makeTributeSelect($('prediction-select'), true);
-  makeTributeSelect($('event-tribute'), true);
-  makeTributeSelect($('player-select'));
-  $('player-pick-wrap').hidden = $('play-style').value !== 'player';
-  $('begin-battle').disabled = false;
-  $('autoplay').disabled = true;
-  $('autoplay').textContent = 'Let the arena play';
-  $('contestants').replaceChildren();
-  $('event-log').replaceChildren();
-  $('suggestions').replaceChildren();
-  $('setup').hidden = true;
-  $('battle-panel').hidden = false;
-  $('event-panel').hidden = true;
-  $('event-log-panel').hidden = true;
-  $('arena-hint').hidden = true;
-  $('ai-status').textContent = '';
-  $('event-tribute').disabled = $('event-outcome').value === 'narrate';
-  $('setup-status').textContent = '';
-  if (!duplicates && requested > heroRoster.length)
-    $('battle-heading').textContent =
-      `Only ${heroRoster.length} unique characters are available; all have entered.`;
-  updateContestants();
-  updateSuggestions();
 }
 
-function updateContestants() {
+function updateStatus() {
   if (!state) return;
-  const living = participants.filter((tribute) => tribute.alive);
-  $('alive-count').textContent = String(living.length);
-  $('round-count').textContent = String(state.events.length);
-  const rows = participants.map((tribute) => {
-    const row = document.createElement('div');
-    row.className = `contestant${tribute.alive ? '' : ' out'}`;
+  $('alive-count').textContent = String(participants.filter((tribute) => tribute.alive).length);
+  $('round-count').textContent = String(state.round);
+  const cards = participants.map((tribute) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `contestant${tribute.alive ? '' : ' out'}`;
     const image = document.createElement('img');
     image.src = heroes[tribute.heroId].portrait;
     image.alt = '';
-    const info = document.createElement('div');
+    const info = document.createElement('span');
     const name = document.createElement('strong');
     name.textContent = tribute.displayName;
-    const status = document.createElement('small');
-    status.textContent = tribute.alive
+    const description = document.createElement('small');
+    description.textContent = tribute.alive
       ? `${tribute.status}${tribute.alliance ? ' · allied' : ''}`
       : 'Eliminated';
-    info.append(name, status);
-    const health = document.createElement('progress');
-    health.max = 100;
-    health.value = tribute.hp;
-    health.setAttribute('aria-label', `${tribute.displayName} health`);
-    row.append(image, info, health);
-    return row;
+    info.append(name, description);
+    const health = document.createElement('span');
+    health.className = 'health-stat';
+    const bar = document.createElement('progress');
+    bar.max = tribute.maxHp;
+    bar.value = tribute.hp;
+    bar.setAttribute('aria-label', `${tribute.displayName} health`);
+    health.append(bar, document.createTextNode(`${tribute.hp}/${tribute.maxHp}`));
+    button.append(image, info, health);
+    button.addEventListener('click', () => showTributeDetails(tribute));
+    return button;
   });
-  $('contestants').replaceChildren(...rows);
-  for (const select of [$('prediction-select'), $('event-tribute'), $('player-select')]) {
-    const previousValue = select.value;
-    const includeEmpty = select === $('event-tribute') || select === $('prediction-select');
-    makeTributeSelect(select, includeEmpty);
-    if ([...select.options].some((option) => option.value === previousValue))
-      select.value = previousValue;
+  $('contestants').replaceChildren(...cards);
+  const prediction = $('prediction-select').value;
+  makeTributeSelect($('prediction-select'), true);
+  if ([...$('prediction-select').options].some((option) => option.value === prediction))
+    $('prediction-select').value = prediction;
+  if (selectedStatusSlot !== null) {
+    const selected = tributeBySlot(selectedStatusSlot);
+    if (selected) showTributeDetails(selected);
   }
-  if (state.finished) {
-    active = false;
-    autoplay = false;
-    $('autoplay').textContent = 'Arena complete';
-    $('autoplay').disabled = true;
-    $('battle-heading').textContent = state.winner
-      ? `${state.winner.displayName} wins.`
-      : 'The arena ends with no victor.';
-    const prediction = tributeBySlot($('prediction-select').value);
-    if (prediction)
-      $('battle-heading').textContent +=
-        prediction.slot === state.winner?.slot
-          ? ' Your prediction was right.'
-          : ' Your prediction was wrong.';
-    for (const id of ['event-input', 'event-outcome', 'event-tribute', 'play-event', 'ai-suggest'])
-      $(id).disabled = true;
+}
+
+function showTributeDetails(tribute) {
+  selectedStatusSlot = tribute.slot;
+  const detail = $('status-detail');
+  detail.replaceChildren();
+  const heading = document.createElement('h3');
+  heading.textContent = tribute.displayName;
+  const portrait = document.createElement('img');
+  portrait.src = heroes[tribute.heroId].portrait;
+  portrait.alt = '';
+  const biography = document.createElement('p');
+  biography.textContent = `${heroes[tribute.heroId].style || 'Arena combatant'} · Power ${Math.round(tribute.power)} · ${tribute.alive ? 'Alive' : 'Eliminated'}.`;
+  const statistics = document.createElement('dl');
+  for (const [label, value] of [
+    ['Health', `${tribute.hp} / ${tribute.maxHp}`],
+    ['Win rate', `${tribute.fights ? Math.round((tribute.wins / tribute.fights) * 100) : 0}%`],
+    ['Wins / fights', `${tribute.wins} / ${tribute.fights}`],
+    ['Eliminations', tribute.eliminations],
+    ['Damage dealt', tribute.damageDealt],
+    ['Damage taken', tribute.damageTaken],
+  ]) {
+    const term = document.createElement('dt');
+    term.textContent = label;
+    const valueElement = document.createElement('dd');
+    valueElement.textContent = String(value);
+    statistics.append(term, valueElement);
   }
+  detail.append(heading, portrait, biography, statistics);
 }
 
 function updateSuggestions() {
@@ -271,37 +367,11 @@ function updateSuggestions() {
   $('suggestions').replaceChildren(...buttons);
 }
 
-function setEventMotion(event) {
-  const involved = event.participants.map(tributeBySlot).filter(Boolean);
-  lastActionSlots = involved.map((tribute) => tribute.slot);
-  if (involved.length >= 2) {
-    const [first, second] = involved;
-    const midpoint = first.actor.root.position
-      .clone()
-      .add(second.actor.root.position)
-      .multiplyScalar(0.5);
-    const direction = second.actor.root.position.clone().sub(first.actor.root.position).normalize();
-    first.target.copy(midpoint).addScaledVector(direction, -1.6);
-    second.target.copy(midpoint).addScaledVector(direction, 1.6);
-    first.attackTimer = second.attackTimer =
-      event.kind === 'fight' || event.kind === 'elimination' ? 1.3 : 0;
-    cinematicFocus.copy(midpoint);
-  } else if (involved.length === 1) {
-    const tribute = involved[0];
-    tribute.target.set(
-      tribute.actor.root.position.x + (Math.random() - 0.5) * 5,
-      0,
-      tribute.actor.root.position.z + (Math.random() - 0.5) * 5
-    );
-    cinematicFocus.copy(tribute.actor.root.position);
-  }
-}
-
-function addDispatch(event, narration = event.text) {
+function addDispatch(event, narration = event.text || event.source) {
   const dispatch = document.createElement('article');
   dispatch.className = 'dispatch';
   const title = document.createElement('small');
-  title.textContent = `EVENT ${event.id || state.events.length} · ${event.kind.toUpperCase()}`;
+  title.textContent = `STAGE ${event.id || state.round + 1} · ${event.kind.toUpperCase()}`;
   const text = document.createElement('p');
   text.textContent = narration;
   dispatch.append(title, text);
@@ -309,11 +379,439 @@ function addDispatch(event, narration = event.text) {
   while ($('event-log').children.length > 10) $('event-log').lastElementChild.remove();
 }
 
+function setUiVisible(visible) {
+  uiRevealed = visible;
+  document.body.classList.toggle('action-playing', !visible);
+  $('ui-toggle').hidden = visible;
+}
+
+function showCaption(text) {
+  $('action-caption').textContent = text;
+}
+
+function nearestPath(start, goal) {
+  const step = arena.gridStep;
+  const limit = arena.gridLimit;
+  const toGrid = (value) => Math.max(-limit, Math.min(limit, Math.round(value / step)));
+  const source = [toGrid(start.x), toGrid(start.z)];
+  const destination = [toGrid(goal.x), toGrid(goal.z)];
+  const key = (x, z) => `${x},${z}`;
+  const blocked = (x, z) => {
+    const px = x * step;
+    const pz = z * step;
+    return (
+      px * px + pz * pz > (arena.radius - 2) ** 2 ||
+      arena.trees.some((tree) => Math.hypot(tree.x - px, tree.z - pz) < tree.radius + 1)
+    );
+  };
+  const sourceKey = key(...source);
+  const destinationKey = key(...destination);
+  const frontier = [source];
+  const previousCell = new Map([[sourceKey, null]]);
+  const directions = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [1, -1],
+    [-1, 1],
+    [-1, -1],
+  ];
+  let cursor = 0;
+  while (cursor < frontier.length && !previousCell.has(destinationKey)) {
+    const [x, z] = frontier[cursor++];
+    for (const [dx, dz] of directions) {
+      const next = [x + dx, z + dz];
+      const nextKey = key(...next);
+      if (
+        Math.abs(next[0]) > limit ||
+        Math.abs(next[1]) > limit ||
+        previousCell.has(nextKey) ||
+        (blocked(...next) && nextKey !== destinationKey)
+      )
+        continue;
+      previousCell.set(nextKey, key(x, z));
+      frontier.push(next);
+    }
+  }
+  if (!previousCell.has(destinationKey)) return [new THREE.Vector3(goal.x, 0, goal.z)];
+  const path = [];
+  let current = destinationKey;
+  while (current && current !== sourceKey) {
+    const [x, z] = current.split(',').map(Number);
+    path.push(new THREE.Vector3(x * step, 0, z * step));
+    current = previousCell.get(current);
+  }
+  path.reverse();
+  if (path.length > 5)
+    return [
+      path[Math.floor(path.length / 3)],
+      path[Math.floor((path.length * 2) / 3)],
+      path.at(-1),
+    ];
+  return path.length ? path : [new THREE.Vector3(goal.x, 0, goal.z)];
+}
+
+function setPath(tribute, point) {
+  tribute.path = nearestPath(tribute.actor.root.position, point);
+  tribute.pathIndex = 0;
+  tribute.target.copy(point);
+  tribute.status = 'Moving through the arena';
+}
+
+function moveTribute(dt) {
+  const travelSpeed = 5.2;
+  let anyMoving = false;
+  for (const tribute of participants) {
+    if (!tribute.alive || tribute.pathIndex >= tribute.path.length) continue;
+    anyMoving = true;
+    const waypoint = tribute.path[tribute.pathIndex];
+    const delta = waypoint.clone().sub(tribute.actor.root.position);
+    delta.y = 0;
+    const distance = delta.length();
+    if (distance < 0.4) {
+      tribute.pathIndex++;
+      continue;
+    }
+    delta.normalize();
+    tribute.actor.root.position.addScaledVector(delta, Math.min(distance, travelSpeed * dt));
+    tribute.actor.root.rotation.y = Math.atan2(-delta.x, -delta.z);
+  }
+  return anyMoving;
+}
+
+function waitForMovement() {
+  return new Promise((resolve) => {
+    const check = () => {
+      if (
+        !participants.some((tribute) => tribute.alive && tribute.pathIndex < tribute.path.length)
+      ) {
+        resolve();
+        return;
+      }
+      requestAnimationFrame(check);
+    };
+    requestAnimationFrame(check);
+  });
+}
+
+function stageDuel(first, second) {
+  const midpoint = first.actor.root.position
+    .clone()
+    .add(second.actor.root.position)
+    .multiplyScalar(0.5);
+  const direction = second.actor.root.position.clone().sub(first.actor.root.position).normalize();
+  const leftPosition = midpoint.clone().addScaledVector(direction, -1.65);
+  const rightPosition = midpoint.clone().addScaledVector(direction, 1.65);
+  setPath(first, leftPosition);
+  setPath(second, rightPosition);
+  return midpoint;
+}
+
+function chooseFighterWinner(action) {
+  const result = resolveHungerGamesDuel(state, action, { random });
+  return result;
+}
+
+function updateCombatPose(duelists, attacker, defending) {
+  for (const tribute of duelists) {
+    const target = tribute === attacker ? defending : attacker;
+    const direction = target.actor.root.position.clone().sub(tribute.actor.root.position);
+    direction.y = 0;
+    if (direction.lengthSq())
+      tribute.actor.root.rotation.y = Math.atan2(-direction.x, -direction.z);
+    tribute.attackPose = tribute === attacker ? 0.9 : 0;
+    tribute.guardPose = tribute === defending;
+  }
+}
+
+function hitPulse(attacker, target, amount, beat) {
+  const contact = target.actor.root.position.clone().add(new THREE.Vector3(0, 1.25, 0));
+  const color = heroes[attacker.heroId].color || '#f0d477';
+  const flash = mesh(
+    new THREE.SphereGeometry(0.48 + beat * 0.08, 12, 8),
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.88 }),
+    scene,
+    contact.x,
+    contact.y,
+    contact.z
+  );
+  const line = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([
+      attacker.actor.root.position.clone().add(new THREE.Vector3(0, 1.35, 0)),
+      contact,
+    ]),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })
+  );
+  scene.add(line);
+  const beatCaption = document.createElement('span');
+  beatCaption.className = 'damage-pop';
+  beatCaption.textContent = `−${amount}`;
+  beatCaption.style.left = '50%';
+  beatCaption.style.top = '50%';
+  $('damage-layer').append(beatCaption);
+  setTimeout(() => {
+    scene?.remove(flash, line);
+    flash.geometry.dispose();
+    flash.material.dispose();
+    line.geometry.dispose();
+    line.material.dispose();
+    beatCaption.remove();
+  }, 430);
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function playDuel(action) {
+  const first = tributeBySlot(action.participants[0]);
+  const second = tributeBySlot(action.participants[1]);
+  if (!first?.alive || !second?.alive) return;
+  const midpoint = stageDuel(first, second);
+  cinematicFocus.copy(midpoint);
+  cameraDistance = 21;
+  showCaption(`${first.displayName} vs ${second.displayName} · closing in`);
+  await waitForMovement();
+  const result = chooseFighterWinner(action);
+  const duelists = [first, second];
+  const powerOdds = result.winner.slot === first.slot ? result.probability : 1 - result.probability;
+  const firstPercent = Math.round(powerOdds * 100);
+  showCaption(`POWER ODDS · ${result.winner.displayName} ${firstPercent}%`);
+  await sleep(550);
+  for (let beat = 0; beat < result.turns; beat++) {
+    const attacker =
+      beat === result.turns - 1 ? result.winner : random() < 0.7 ? result.winner : result.loser;
+    const target = attacker.slot === first.slot ? second : first;
+    updateCombatPose(duelists, attacker, target);
+    showCaption(
+      `${attacker.displayName} strikes · ${target.displayName} ${beat + 1}/${result.turns}`
+    );
+    await sleep(460);
+    hitPulse(attacker, target, Math.max(5, Math.round(attacker.damage * 0.24)), beat);
+    await sleep(300);
+  }
+  first.attackPose = second.attackPose = 0;
+  first.guardPose = second.guardPose = false;
+  finishHungerGamesDuel(state, action, result);
+  const event = state.events.at(-1);
+  addDispatch(event);
+  $('battle-heading').textContent = state.finished
+    ? `${state.winner?.displayName || result.winner.displayName} wins the arena.`
+    : `${result.winner.displayName} wins the duel.`;
+  updateStatus();
+  await sleep(900);
+}
+
+function planPhaseOne() {
+  const living = participants.filter((tribute) => tribute.alive);
+  const unpaired = new Set(living.map((tribute) => tribute.slot));
+  const actions = [];
+  while (unpaired.size > 1) {
+    const first = tributeBySlot(unpaired.values().next().value);
+    unpaired.delete(first.slot);
+    const targets = [...unpaired].map(tributeBySlot);
+    targets.sort((a, b) => {
+      const alliedA = first.alliance && first.alliance === a.alliance ? 0 : 1;
+      const alliedB = first.alliance && first.alliance === b.alliance ? 0 : 1;
+      if (alliedA !== alliedB) return alliedA - alliedB;
+      return (
+        first.actor.root.position.distanceTo(a.actor.root.position) -
+        first.actor.root.position.distanceTo(b.actor.root.position)
+      );
+    });
+    const second = targets[0];
+    unpaired.delete(second.slot);
+    actions.push({
+      kind: first.alliance && first.alliance === second.alliance ? 'alliance' : 'fight',
+      participants: [first.slot, second.slot],
+      forcedWinner: null,
+      damageTarget: null,
+      source: `${first.displayName} approaches ${second.displayName}.`,
+    });
+  }
+  return {
+    kind: 'phase',
+    text: 'Phase one: the tributes approach their nearest partners.',
+    actions,
+  };
+}
+
+function planAllyMove(action) {
+  const first = tributeBySlot(action.participants[0]);
+  const second = tributeBySlot(action.participants[1]);
+  if (!first?.alive || !second?.alive) return;
+  const midpoint = first.actor.root.position
+    .clone()
+    .add(second.actor.root.position)
+    .multiplyScalar(0.5);
+  const direction = second.actor.root.position.clone().sub(first.actor.root.position).normalize();
+  setPath(first, midpoint.clone().addScaledVector(direction, -1.8));
+  setPath(second, midpoint.clone().addScaledVector(direction, 1.8));
+  first.status = second.status = 'Teamed up';
+  first.alliance = second.alliance = `alliance-${first.slot}-${second.slot}`;
+  cinematicFocus.copy(midpoint);
+  showCaption(`${first.displayName} and ${second.displayName} form an alliance`);
+}
+
+async function runCommand(command) {
+  if (activeAction || state?.finished || !command.actions?.length) return;
+  activeAction = true;
+  const generation = ++actionGeneration;
+  cameraDistance = 25;
+  $('status-toggle').disabled = true;
+  setUiVisible(false);
+  $('battle-heading').textContent = 'Resolving the next stage…';
+  const allPairs = command.actions.length > 1;
+  for (let index = 0; index < command.actions.length; index++) {
+    const action = command.actions[index];
+    if (state.finished) break;
+    if (allPairs) showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
+    if (action.kind === 'fight') {
+      await playDuel(action);
+    } else if (action.kind === 'alliance') {
+      planAllyMove(action);
+      await waitForMovement();
+      const [first, second] = action.participants.map(tributeBySlot);
+      if (first && second) {
+        first.alliance = second.alliance = `alliance-${first.slot}-${second.slot}`;
+        first.status = second.status = 'Temporary alliance';
+        const event = { kind: 'alliance', participants: action.participants, text: action.source };
+        state.round++;
+        addDispatch(event);
+      }
+      updateStatus();
+      await sleep(600);
+    } else if (action.kind === 'injure') {
+      const tribute = tributeBySlot(action.participants[0]);
+      if (tribute?.alive) {
+        const damage = Math.max(1, Math.round(tribute.maxHp * 0.3));
+        tribute.hp = Math.max(1, tribute.hp - damage);
+        tribute.damageTaken += damage;
+        tribute.injured = true;
+        tribute.status = 'Wounded · recovering';
+        state.round++;
+        const event = {
+          kind: 'injury',
+          participants: [tribute.slot],
+          text: `${tribute.displayName} is wounded.`,
+        };
+        addDispatch(event);
+        updateStatus();
+      }
+    } else if (action.kind === 'eliminate') {
+      const tribute = tributeBySlot(action.participants[0]);
+      if (tribute?.alive) {
+        tribute.alive = false;
+        tribute.hp = 0;
+        tribute.status = 'Eliminated';
+        state.round++;
+        addDispatch({
+          kind: 'elimination',
+          participants: [tribute.slot],
+          text: `${tribute.displayName} is eliminated.`,
+        });
+        updateStatus();
+      }
+    } else if (action.kind === 'victory') {
+      const victor = tributeBySlot(action.participants[0]);
+      if (victor?.alive) {
+        for (const tribute of participants) {
+          if (tribute.slot === victor.slot || !tribute.alive) continue;
+          tribute.alive = false;
+          tribute.hp = 0;
+          tribute.status = 'Eliminated';
+        }
+        state.finished = true;
+        state.winner = victor;
+        victor.status = 'Arena victor';
+        state.round++;
+        addDispatch({
+          kind: 'victory',
+          participants: [victor.slot],
+          text: `${victor.displayName} wins the arena.`,
+        });
+        updateStatus();
+      }
+    } else if (action.kind === 'hide') {
+      const tribute = tributeBySlot(action.participants[0]);
+      if (tribute?.alive) {
+        const point = new THREE.Vector3(
+          tribute.actor.root.position.x * 0.78,
+          0,
+          tribute.actor.root.position.z * 0.78
+        );
+        setPath(tribute, point);
+        await waitForMovement();
+        const recovery = Math.min(20, tribute.maxHp - tribute.hp);
+        tribute.hp += recovery;
+        tribute.status = 'Hiding · recovering';
+        state.round++;
+        addDispatch({
+          kind: 'hide',
+          participants: [tribute.slot],
+          text: `${tribute.displayName} slips into cover and recovers ${recovery} health.`,
+        });
+        updateStatus();
+      }
+    } else {
+      const mentioned = action.participants.map(tributeBySlot).filter(Boolean);
+      cinematicFocus.set(0, 0, 0);
+      state.round++;
+      const event = {
+        kind: 'narration',
+        participants: action.participants,
+        text: action.source,
+      };
+      addDispatch(event);
+      if (mentioned.length) {
+        const focus = mentioned.reduce(
+          (point, tribute) => point.add(tribute.actor.root.position),
+          new THREE.Vector3()
+        );
+        cinematicFocus.copy(focus.divideScalar(mentioned.length));
+      }
+      showCaption(action.source);
+      await sleep(800);
+    }
+    updateStatus();
+  }
+  activeAction = false;
+  if (generation !== actionGeneration) return;
+  cameraDistance = 56;
+  setUiVisible(true);
+  $('status-toggle').disabled = false;
+  showCaption('');
+  $('battle-heading').textContent = state.finished
+    ? `${state.winner?.displayName || 'The arena'} claims victory.`
+    : command.text || 'The tributes await your next command.';
+  updateSuggestions();
+  const narration = await askGemini(command);
+  if (narration) addDispatch({ kind: 'narration', id: state.events.length + 1, text: narration });
+}
+
+function handleTypedEvent() {
+  const text = $('event-input').value.trim();
+  if (!text) {
+    $('ai-status').textContent = 'Describe what happens first.';
+    return;
+  }
+  try {
+    const command = applyHungerGamesEvent(state, text);
+    $('event-input').value = '';
+    $('ai-status').textContent = '';
+    runCommand(command);
+  } catch (error) {
+    $('ai-status').textContent = error.message;
+  }
+}
+
 async function askGemini(event, task = 'narrate') {
   try {
     await geminiStatusPromise;
     if (!geminiConfigured) return null;
-    const response = await fetch('/api/hunger-games/ai', {
+    const response = await fetch('./api/hunger-games/ai', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -332,169 +830,36 @@ async function askGemini(event, task = 'narrate') {
     const result = await response.json();
     if (typeof result.text !== 'string' || !result.text.trim()) throw new Error('Empty narration.');
     return result.text.trim();
-  } catch (error) {
-    $('ai-status').textContent =
-      `Gemini unavailable (${error.message}) · local simulation remains active.`;
+  } catch {
     return null;
   }
 }
 
-function playNextEvent() {
-  if (!state || state.finished) return;
-  const event = resolveHungerGamesEvent(state);
-  if (!event) return;
-  setEventMotion(event);
-  addDispatch(event);
-  updateContestants();
-  updateSuggestions();
-  askGemini(event).then((text) => {
-    if (text) {
-      const current = $('event-log').firstElementChild?.querySelector('p');
-      if (current) current.textContent = text;
-    }
-  });
-}
-
-async function applyTypedEvent() {
-  const text = $('event-input').value.trim();
-  if (!text) {
-    $('ai-status').textContent = 'Describe an event first.';
-    return;
-  }
-  try {
-    const event = applyHungerGamesEvent(state, text, {
-      outcome: $('event-outcome').value,
-      tributeSlot: $('event-tribute').value,
-    });
-    $('event-input').value = '';
-    setEventMotion(event);
-    addDispatch(event);
-    updateContestants();
-    updateSuggestions();
-    const narration = await askGemini(event);
-    $('ai-status').textContent = narration
-      ? 'Gemini narration added.'
-      : 'Local simulation active · Gemini is unavailable.';
-    if (narration) {
-      const current = $('event-log').firstElementChild?.querySelector('p');
-      if (current) current.textContent = narration;
-    }
-  } catch (error) {
-    $('ai-status').textContent = error.message;
-  }
-}
-
-async function requestSuggestion() {
-  const fallback = hungerGamesSuggestions(state);
-  const focus = fallback[0] || 'A new event unfolds among the living tributes.';
-  $('ai-status').textContent = 'Thinking…';
-  const suggestion = await askGemini({ text: `Suggest an event: ${focus}` }, 'suggest');
-  const text = suggestion || focus;
-  $('event-input').value = text;
-  $('ai-status').textContent = suggestion
-    ? 'Gemini suggested an event. Edit it or play it as written.'
-    : 'Gemini is unavailable; here is a local suggestion. Edit it or play it as written.';
-}
-
-function beginBattle() {
-  if (!state) return;
-  active = true;
+function phaseOne() {
+  if (!state || activeAction || state.finished) return;
   $('event-panel').hidden = false;
   $('event-log-panel').hidden = false;
-  $('arena-hint').hidden = false;
-  $('begin-battle').disabled = true;
-  $('autoplay').disabled = false;
-  $('battle-heading').textContent = 'The arena is live.';
-  if ($('play-style').value === 'player') {
-    playerSlot = Number($('player-select').value) || participants[0]?.slot || null;
-    $('ai-status').textContent = 'WASD to move · Space to strike the nearest tribute.';
-  } else playerSlot = null;
-  if ($('prediction-select').value)
-    $('ai-status').textContent += ' Your winner prediction is locked in.';
-  updateSuggestions();
+  runCommand(planPhaseOne());
 }
 
-function toggleAutoplay() {
-  autoplay = !autoplay;
-  autoClock = 0;
-  $('autoplay').textContent = autoplay ? 'Pause the arena' : 'Let the arena play';
+async function suggestOneAction() {
+  if (!state || activeAction || state.finished) return;
+  const command = resolveHungerGamesEvent(state, { random });
+  if (command) runCommand(command);
 }
 
-function movePlayer(dt) {
-  const player = participants.find((tribute) => tribute.slot === playerSlot && tribute.alive);
-  if (!player || !keys.size) return;
-  const direction = new THREE.Vector3(
-    Number(keys.has('KeyD') || keys.has('ArrowRight')) -
-      Number(keys.has('KeyA') || keys.has('ArrowLeft')),
-    0,
-    Number(keys.has('KeyS') || keys.has('ArrowDown')) -
-      Number(keys.has('KeyW') || keys.has('ArrowUp'))
-  );
-  if (direction.lengthSq() === 0) return;
-  direction.normalize();
-  const position = player.actor.root.position;
-  position.addScaledVector(direction, player.speed * dt);
-  position.y = 0;
-  const radius = Math.hypot(position.x, position.z);
-  if (radius > 31) position.setLength(31);
-  player.actor.root.rotation.y = Math.atan2(-direction.x, -direction.z);
-}
-
-function playerAttack() {
-  const player = participants.find((tribute) => tribute.slot === playerSlot && tribute.alive);
-  if (!active || !player) return;
-  const target = participants
-    .filter((tribute) => tribute.alive && tribute.slot !== player.slot)
-    .sort(
-      (a, b) =>
-        a.actor.root.position.distanceTo(player.actor.root.position) -
-        b.actor.root.position.distanceTo(player.actor.root.position)
-    )[0];
-  if (!target || target.actor.root.position.distanceTo(player.actor.root.position) > 5) {
-    $('ai-status').textContent = 'Move within striking distance of another living tribute.';
-    return;
-  }
-  const previousOutcome = $('event-outcome').value;
-  const previousTribute = $('event-tribute').value;
-  const event = applyHungerGamesEvent(
-    state,
-    `${player.displayName} strikes ${target.displayName}.`,
-    {
-      outcome: 'injure',
-      tributeSlot: target.slot,
-    }
-  );
-  $('event-outcome').value = previousOutcome;
-  $('event-tribute').value = previousTribute;
-  setEventMotion(event);
-  addDispatch(event);
-  updateContestants();
-  updateSuggestions();
-  askGemini(event).then((text) => {
-    if (text) {
-      const current = $('event-log').firstElementChild?.querySelector('p');
-      if (current) current.textContent = text;
-    }
-  });
+function toggleStatus() {
+  $('status-panel').hidden = !$('status-panel').hidden;
 }
 
 function updateCamera(dt) {
-  const mode = cameraSelect.value;
-  const focus = new THREE.Vector3();
-  if (mode === 'cinematic' && lastActionSlots.length) {
-    const activeTributes = lastActionSlots.map(tributeBySlot).filter((tribute) => tribute?.alive);
-    if (activeTributes.length) {
-      focus.copy(activeTributes[0].actor.root.position);
-      if (activeTributes[1]) focus.add(activeTributes[1].actor.root.position).multiplyScalar(0.5);
-      cinematicFocus.lerp(focus, Math.min(1, dt * 0.8));
-    }
-    cameraYaw += dt * 0.045;
-  } else if (mode === 'bird') {
-    cameraYaw = 0;
-    cameraPitch = 1.32;
-    cameraDistance = 55;
-    cinematicFocus.set(0, 0, 0);
-  } else if (mode === 'free' && !playerSlot) {
+  if (cameraSelect.value === 'bird') {
+    cameraPitch = 1.35;
+    cameraDistance = 76;
+    cinematicFocus.lerp(new THREE.Vector3(0, 0, 0), Math.min(1, dt * 1.3));
+  } else if (cameraSelect.value === 'cinematic' && activeAction) {
+    cameraYaw += dt * 0.09;
+  } else if (cameraSelect.value === 'free' && !activeAction) {
     const move = new THREE.Vector3(
       Number(keys.has('KeyD')) - Number(keys.has('KeyA')),
       0,
@@ -502,22 +867,17 @@ function updateCamera(dt) {
     );
     if (move.lengthSq()) {
       move.applyAxisAngle(new THREE.Vector3(0, 1, 0), cameraYaw);
-      cinematicFocus.addScaledVector(move.normalize(), dt * 15);
+      cinematicFocus.addScaledVector(move.normalize(), dt * 14);
     }
   }
-  const player =
-    mode === 'free' && playerSlot
-      ? participants.find((tribute) => tribute.slot === playerSlot && tribute.alive)
-      : null;
-  const target = player ? player.actor.root.position : cinematicFocus;
   const horizontal = Math.cos(cameraPitch) * cameraDistance;
   const desired = new THREE.Vector3(
-    target.x + Math.sin(cameraYaw) * horizontal,
-    target.y + Math.sin(cameraPitch) * cameraDistance,
-    target.z + Math.cos(cameraYaw) * horizontal
+    cinematicFocus.x + Math.sin(cameraYaw) * horizontal,
+    cinematicFocus.y + Math.sin(cameraPitch) * cameraDistance,
+    cinematicFocus.z + Math.cos(cameraYaw) * horizontal
   );
-  camera.position.lerp(desired, Math.min(1, dt * 2));
-  camera.lookAt(target.x, target.y + 1.2, target.z);
+  camera.position.lerp(desired, Math.min(1, dt * (activeAction ? 1.8 : 1.2)));
+  camera.lookAt(cinematicFocus.x, cinematicFocus.y + 1.1, cinematicFocus.z);
 }
 
 function frame(now) {
@@ -526,44 +886,19 @@ function frame(now) {
   const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
   previous = now;
   elapsed += dt;
-  if (active && autoplay && !state.finished) {
-    autoClock += dt;
-    if (autoClock >= 7.5) {
-      autoClock = 0;
-      playNextEvent();
-    }
-  }
-  if (active && playerSlot) movePlayer(dt);
+  const moving = activeAction ? moveTribute(dt) : false;
   for (const tribute of participants) {
     if (!tribute.actor?.root) continue;
     const root = tribute.actor.root;
-    if (!tribute.alive) {
-      root.visible = false;
-      continue;
-    }
-    root.visible = true;
-    const delta = tribute.target.clone().sub(root.position);
-    delta.y = 0;
-    const distance = delta.length();
-    if (distance > 0.5) {
-      delta.normalize();
-      root.position.addScaledVector(delta, Math.min(distance, tribute.speed * dt * 0.65));
-      root.rotation.y = Math.atan2(-delta.x, -delta.z);
-    } else if (
-      active &&
-      tribute.slot !== playerSlot &&
-      tribute.target.distanceTo(root.position) < 0.8 &&
-      tribute.attackTimer <= 0
-    ) {
-      const phase = elapsed + tribute.slot;
-      tribute.target.set(Math.cos(phase) * 25, 0, Math.sin(phase) * 25);
-    }
-    tribute.attackTimer = Math.max(0, tribute.attackTimer - dt);
+    root.visible = tribute.alive;
+    if (!tribute.alive) continue;
+    const hasPath = tribute.pathIndex < tribute.path.length;
     animateActor(
       tribute.actor,
       elapsed,
-      distance > 0.5 ? 1 : 0,
-      tribute.attackTimer > 0 ? 0.75 : 0
+      hasPath && moving ? 1 : 0,
+      tribute.attackPose || 0,
+      tribute.guardPose || false
     );
   }
   if (camera) updateCamera(dt);
@@ -577,59 +912,83 @@ function onResize() {
   renderer.setSize(innerWidth, innerHeight);
 }
 
-$('draw-tributes').addEventListener('click', () => {
-  try {
-    const map = battleMaps.find((item) => item.id === mapSelect.value);
-    if (!map) throw new Error('Choose an available arena.');
-    createArena(map);
-    buildTributes();
-    requestAnimationFrame(frame);
-  } catch (error) {
-    console.error('Hunger Games setup failed:', error);
-    $('setup-status').textContent = `The arena could not be prepared: ${error.message}`;
+function isGithubPages() {
+  return location.hostname.endsWith('.github.io');
+}
+
+function setupGeminiStatus() {
+  if (
+    location.protocol === 'file:' ||
+    isGithubPages() ||
+    (!location.hostname.endsWith('.onrender.com') &&
+      location.hostname !== 'localhost' &&
+      location.hostname !== '127.0.0.1')
+  ) {
+    $('setup-status').textContent = 'Local simulator ready · hosted AI narration is optional.';
+    return;
   }
+  geminiStatusPromise = fetch('./api/hunger-games/status')
+    .then((response) => {
+      if (!response.ok) throw new Error('Narrator status unavailable.');
+      return response.json();
+    })
+    .then((result) => {
+      geminiConfigured = result.enabled === true;
+      $('setup-status').textContent = geminiConfigured
+        ? 'Optional AI narration is configured; all arena outcomes remain local.'
+        : 'No Gemini key detected · fully playable local simulation.';
+    })
+    .catch(() => {
+      $('setup-status').textContent = 'Local simulator ready · hosted AI narration is optional.';
+    });
+}
+
+$('spin').addEventListener('click', spinCurrentSlot);
+$('skip-slot').addEventListener('click', nextDraftSlot);
+$('autofill-draft').addEventListener('click', autofillDraft);
+$('start-game').addEventListener('click', beginDraftedGame);
+$('tribute-count').addEventListener('change', updateDraftSlots);
+$('duplicates').addEventListener('change', updateDraftSlots);
+$('begin-battle').addEventListener('click', phaseOne);
+$('play-suggestion').addEventListener('click', suggestOneAction);
+$('play-event').addEventListener('click', handleTypedEvent);
+$('ai-suggest').addEventListener('click', async () => {
+  const fallback = hungerGamesSuggestions(state)[0];
+  if (!fallback) return;
+  const suggestion = await askGemini({ text: fallback }, 'suggest');
+  $('event-input').value = suggestion || fallback;
 });
-$('play-style').addEventListener('change', () => {
-  $('player-pick-wrap').hidden = $('play-style').value !== 'player';
+$('status-toggle').addEventListener('click', toggleStatus);
+$('status-close').addEventListener('click', () => {
+  $('status-panel').hidden = true;
 });
-$('begin-battle').addEventListener('click', beginBattle);
-$('autoplay').addEventListener('click', toggleAutoplay);
-$('play-event').addEventListener('click', applyTypedEvent);
-$('ai-suggest').addEventListener('click', requestSuggestion);
-$('event-outcome').addEventListener('change', () => {
-  $('event-tribute').disabled = $('event-outcome').value === 'narrate';
-});
-$('camera-mode').addEventListener('change', () => {
-  if (cameraSelect.value === 'bird') {
-    cameraYaw = 0;
-    cameraPitch = 1.32;
-    cameraDistance = 55;
-  } else {
-    cameraPitch = 0.8;
-    cameraDistance = 49;
-  }
-});
+$('new-game').addEventListener('click', () => location.reload());
 $('event-input').addEventListener('keydown', (event) => {
-  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) applyTypedEvent();
+  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) handleTypedEvent();
+});
+$('ui-toggle').addEventListener('click', () => setUiVisible(true));
+$('camera-mode').addEventListener('change', () => {
+  cameraPitch = cameraSelect.value === 'bird' ? 1.35 : 0.72;
+  cameraDistance = cameraSelect.value === 'bird' ? 76 : 56;
 });
 window.addEventListener('keydown', (event) => {
-  if (event.target instanceof HTMLElement && /INPUT|SELECT|TEXTAREA/.test(event.target.tagName))
-    return;
+  if (event.code === 'Tab' && activeAction) {
+    event.preventDefault();
+    setUiVisible(!uiRevealed);
+  }
+  if (!activeAction && $('status-panel').hidden === false && event.code === 'Escape')
+    $('status-panel').hidden = true;
   if (
     ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(
       event.code
     )
   )
     keys.add(event.code);
-  if (event.code === 'Space' && $('play-style').value === 'player') {
-    event.preventDefault();
-    playerAttack();
-  }
 });
 window.addEventListener('keyup', (event) => keys.delete(event.code));
 const canvas = $('arena');
 canvas.addEventListener('pointerdown', (event) => {
-  if (event.target !== canvas || cameraSelect.value === 'bird') return;
+  if (cameraSelect.value === 'bird') return;
   drag = { x: event.clientX, y: event.clientY, pointer: event.pointerId };
   canvas.setPointerCapture(event.pointerId);
 });
@@ -646,36 +1005,20 @@ canvas.addEventListener('pointerup', () => {
 canvas.addEventListener(
   'wheel',
   (event) => {
-    cameraDistance = THREE.MathUtils.clamp(cameraDistance + event.deltaY * 0.025, 22, 75);
+    cameraDistance = THREE.MathUtils.clamp(cameraDistance + event.deltaY * 0.025, 22, 90);
   },
   { passive: true }
 );
 window.addEventListener('resize', onResize);
-window.addEventListener('pagehide', () => {
-  if (renderer) renderer.dispose();
-});
+window.addEventListener(
+  'pagehide',
+  () => {
+    if (renderer) renderer.dispose();
+  },
+  { once: true }
+);
 
-if (
-  location.protocol === 'file:' ||
-  location.hostname.endsWith('.github.io') ||
-  (!location.hostname.endsWith('.onrender.com') &&
-    location.hostname !== 'localhost' &&
-    location.hostname !== '127.0.0.1')
-) {
-  $('setup-status').textContent = 'Local simulation ready · hosted AI narration is optional.';
-} else {
-  geminiStatusPromise = fetch('/api/hunger-games/status')
-    .then((response) => {
-      if (!response.ok) throw new Error('Narrator status unavailable.');
-      return response.json();
-    })
-    .then((result) => {
-      geminiConfigured = result.enabled === true;
-      $('setup-status').textContent = geminiConfigured
-        ? 'Gemini narration is configured; local simulation remains active as a fallback.'
-        : 'No Gemini key detected · fully playable local simulation.';
-    })
-    .catch(() => {
-      $('setup-status').textContent = 'Local simulation ready · hosted AI narration is optional.';
-    });
-}
+createArena();
+updateDraftSlots();
+setupGeminiStatus();
+requestAnimationFrame(frame);

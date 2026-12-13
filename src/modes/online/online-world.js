@@ -31,7 +31,7 @@ import {
   buildSurvivalArenaWorld,
   animateSurvivalArenaWorld,
 } from '../arena/survival-arena-world.js';
-import { createActor, animateActor } from '../../characters/models/geonosis-actors.js';
+import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
 import { animateLocomotion } from '../../combat/frontlines-motion.js';
 import { finishCombatMotion } from '../../combat/combat-motion.js';
 import { updateCharacterSkin } from '../../characters/models/character-skin.js';

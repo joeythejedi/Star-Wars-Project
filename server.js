@@ -34,6 +34,7 @@ async function readJsonBody(req, maxBytes = 16_384) {
   }
 }
 export function createGameServer(options = {}) {
+  const geminiApiKey = process.env.GEMINI_HUNGER_GAMES_API_KEY || process.env.GEMINI_API_KEY || '';
   let aiWindowStarted = Date.now(),
     aiWindowRequests = 0;
   const allowAiRequest = () => {
@@ -55,11 +56,11 @@ export function createGameServer(options = {}) {
             'Content-Type': 'application/json; charset=utf-8',
             'Cache-Control': 'no-store',
           })
-          .end(JSON.stringify({ enabled: !!process.env.GEMINI_API_KEY }));
+          .end(JSON.stringify({ enabled: !!geminiApiKey }));
         return;
       }
       if (pathname === '/api/hunger-games/ai' && req.method === 'POST') {
-        if (!process.env.GEMINI_API_KEY) {
+        if (!geminiApiKey) {
           res
             .writeHead(503, { 'Content-Type': 'application/json; charset=utf-8' })
             .end(JSON.stringify({ error: 'Gemini narration is not configured.' }));
@@ -96,7 +97,7 @@ export function createGameServer(options = {}) {
               : `You are a neutral Star Wars arena narrator. Narrate this event vividly in two or three concise sentences. The user's event is canon: do not change who acts, who is hurt or eliminated, or its outcome. Do not invent a different winner. Event: ${event}\nContestants: ${JSON.stringify(tributes)}`;
           const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
           const upstream = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiApiKey)}`,
             {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
