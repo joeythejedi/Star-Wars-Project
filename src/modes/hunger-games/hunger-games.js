@@ -1,16 +1,17 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
-import { paintedPortraits } from '../../ui/portrait-collection.js';
 import { originalPortraitFor } from '../../ui/portraits.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import {
   applyHungerGamesEvent,
   createHungerGames,
   finishHungerGamesDuel,
-  hungerGamesSuggestions,
+  finishHungerGamesSkirmish,
   recoverHungerGamesBetweenEvents,
   parseHungerGamesCommand,
   resolveHungerGamesDuel,
+  resolveHungerGamesSkirmish,
+  restoreHungerGamesHealth,
   resolveHungerGamesEvent,
   settleHungerGames,
   spinHungerGamesCharacter,
@@ -24,6 +25,18 @@ const selectedIds = [];
 const draftActors = new Map();
 const keys = new Set();
 const random = Math.random;
+const modelPortraits = new Set(['bokatan', 'commandos', 'crosshair', 'durge', 'quigon']);
+const cloneIds = new Set([
+  'commandos',
+  'cody',
+  'echo',
+  'fives',
+  'hunter',
+  'rex',
+  'tech',
+  'wolffe',
+  'wrecker',
+]);
 let renderer = null,
   scene = null,
   camera = null,
@@ -53,8 +66,27 @@ function chooseFloorColor() {
 function portraitForMode(id) {
   const original = originalPortraitFor(id);
   if (original) return original;
-  if (paintedPortraits.has(id)) return null;
+  if (modelPortraits.has(id)) return null;
   return heroes[id]?.portrait || null;
+}
+
+function categoryMatches(hero, category) {
+  const profile = heroes[hero.id] || hero;
+  const weapon =
+    `${profile.weapon || ''} ${profile.style || ''} ${profile.combatStyle || ''}`.toLowerCase();
+  const isLightsaberUser = !!profile.force || /saber|lightsaber|blade/.test(weapon);
+  const isClone = cloneIds.has(hero.id) || /clone trooper/i.test(profile.faction || '');
+  const isRanged = /blaster|rifle|pistol|sniper|bowcaster|bow|ranged|gun/.test(weapon);
+  if (category === 'lightsaber') return isLightsaberUser;
+  if (category === 'jedi') return !!profile.force && profile.side !== 'dark';
+  if (category === 'sith') return profile.side === 'dark';
+  if (category === 'clones') return isClone;
+  if (category === 'blasters') return isRanged;
+  return true;
+}
+
+function draftRoster() {
+  return heroRoster.filter((hero) => categoryMatches(hero, $('draft-category').value));
 }
 
 function makePortrait(id, className = '') {
@@ -181,7 +213,6 @@ function createArena() {
     crown.castShadow = true;
     arena.trees.push({ x, z, radius: trunkRadius + 1.05 });
   }
-  $('arena-title').textContent = 'OPEN PLAINS / OUTSKIRTS FOREST';
 }
 
 function updateDraftSlots() {
@@ -242,9 +273,10 @@ async function spinCurrentSlot() {
   const spinButton = $('spin');
   if (spinButton.disabled) return;
   const duplicates = $('duplicates').checked;
+  const categoryRoster = draftRoster();
   const available = duplicates
-    ? heroRoster
-    : heroRoster.filter((hero) =>
+    ? categoryRoster
+    : categoryRoster.filter((hero) =>
         selectedIds.every((id, index) => index === activeSlot.value || id !== hero.id)
       );
   if (available.length === 0) {
@@ -284,7 +316,12 @@ function autofillDraft() {
   const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
   for (let index = 0; index < count; index++) {
     if (selectedIds[index]) continue;
-    const hero = spinHungerGamesCharacter(heroRoster, selectedIds, $('duplicates').checked, random);
+    const hero = spinHungerGamesCharacter(
+      draftRoster(),
+      selectedIds,
+      $('duplicates').checked,
+      random
+    );
     if (!hero) break;
     selectedIds[index] = hero.id;
   }
@@ -296,19 +333,6 @@ function autofillDraft() {
 
 function tributeBySlot(slot) {
   return participants.find((participant) => participant.slot === Number(slot));
-}
-
-function makeTributeSelect(select, includeEmpty = false) {
-  select.replaceChildren();
-  if (includeEmpty) select.add(new Option('Choose a tribute', ''));
-  for (const tribute of participants) {
-    select.add(
-      new Option(
-        `${tribute.displayName}${tribute.alive ? '' : ' · eliminated'}`,
-        String(tribute.slot)
-      )
-    );
-  }
 }
 
 function beginDraftedGame() {
@@ -332,7 +356,6 @@ function beginDraftedGame() {
       participants.push(tribute);
     }
     $('setup').hidden = true;
-    $('battle-panel').hidden = false;
     $('event-panel').hidden = false;
     $('event-log-panel').hidden = false;
     $('victory-panel').hidden = true;
@@ -341,14 +364,10 @@ function beginDraftedGame() {
     $('alive-count').textContent = String(participants.length);
     $('round-count').textContent = '0';
     $('battle-heading').textContent = 'The tributes wait for the first phase.';
-    $('prediction-select').replaceChildren(new Option('Choose a tribute', ''));
-    makeTributeSelect($('prediction-select'), true);
     $('contestants').replaceChildren();
     $('event-log').replaceChildren();
-    $('suggestions').replaceChildren();
     $('setup-status').textContent = '';
     updateStatus();
-    updateSuggestions();
   } catch (error) {
     $('setup-status').textContent = error.message;
   }
@@ -383,10 +402,6 @@ function updateStatus() {
     return button;
   });
   $('contestants').replaceChildren(...cards);
-  const prediction = $('prediction-select').value;
-  makeTributeSelect($('prediction-select'), true);
-  if ([...$('prediction-select').options].some((option) => option.value === prediction))
-    $('prediction-select').value = prediction;
   if (selectedStatusSlot !== null) {
     const selected = tributeBySlot(selectedStatusSlot);
     if (selected) showTributeDetails(selected);
@@ -418,21 +433,6 @@ function showTributeDetails(tribute) {
     statistics.append(term, valueElement);
   }
   detail.append(heading, portrait, biography, statistics);
-}
-
-function updateSuggestions() {
-  if (!state) return;
-  const buttons = hungerGamesSuggestions(state).map((text) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = text;
-    button.addEventListener('click', () => {
-      $('event-input').value = text;
-      $('event-input').focus();
-    });
-    return button;
-  });
-  $('suggestions').replaceChildren(...buttons);
 }
 
 function addDispatch(event, narration = event.text || event.source) {
@@ -680,10 +680,54 @@ async function playDuel(action) {
   first.guardPose = second.guardPose = false;
   finishHungerGamesDuel(state, action, result);
   const event = state.events.at(-1);
+  event.details += ` Condition after battle: ${first.displayName} ${first.alive ? `${first.hp}/${first.maxHp} HP` : 'eliminated'}; ${second.displayName} ${second.alive ? `${second.hp}/${second.maxHp} HP` : 'eliminated'}.`;
   addDispatch(event);
   $('battle-heading').textContent = state.finished
     ? `${state.winner?.displayName || result.winner.displayName} wins the arena.`
     : `${result.winner.displayName} wins the duel.`;
+  updateStatus();
+  await sleep(900);
+}
+
+async function playSkirmish(action) {
+  const duelists = action.participants.map(tributeBySlot).filter((tribute) => tribute?.alive);
+  if (duelists.length < 3) return playDuel(action);
+  const midpoint = duelists
+    .reduce((point, tribute) => point.add(tribute.actor.root.position), new THREE.Vector3())
+    .multiplyScalar(1 / duelists.length);
+  const result = resolveHungerGamesSkirmish(state, action, { random });
+  duelists.forEach((tribute, index) => {
+    const angle = (index / duelists.length) * Math.PI * 2;
+    const position = midpoint
+      .clone()
+      .add(new THREE.Vector3(Math.cos(angle) * 2.8, 0, Math.sin(angle) * 2.8));
+    setPath(tribute, position);
+  });
+  cinematicFocus.copy(midpoint);
+  cameraDistance = 24;
+  showCaption(`${duelists.length}-tribute fight · closing in`);
+  await waitForMovement();
+  showCaption(`${result.winner.displayName}'s side takes control`);
+  await sleep(500);
+  for (const [index, exchange] of result.exchanges.entries()) {
+    const attacker = tributeBySlot(exchange.attacker);
+    const target = tributeBySlot(exchange.target);
+    if (!attacker?.alive || !target?.alive) continue;
+    updateCombatPose([attacker, target], attacker, target);
+    showCaption(`${attacker.displayName} strikes ${target.displayName}`);
+    await sleep(380);
+    hitPulse(attacker, target, exchange.amount, index % 4);
+    await sleep(260);
+  }
+  for (const tribute of duelists) {
+    tribute.attackPose = 0;
+    tribute.guardPose = false;
+  }
+  const event = finishHungerGamesSkirmish(state, action, result);
+  addDispatch(event);
+  $('battle-heading').textContent = state.finished
+    ? `${state.winner?.displayName || result.winner.displayName} wins the arena.`
+    : `${result.winner.displayName}'s side wins the fight.`;
   updateStatus();
   await sleep(900);
 }
@@ -725,25 +769,59 @@ function planPhaseOne() {
   };
 }
 
+function expandAllianceFight(action) {
+  if (action.kind !== 'fight' || !/\b(alliance|team)\b/i.test(action.source)) return;
+  const sides = action.sides || action.participants.map((slot) => [slot]);
+  action.sides = sides.map((side) => {
+    const seeds = side.map(tributeBySlot).filter((tribute) => tribute?.alive);
+    const allianceIds = new Set(seeds.map((tribute) => tribute.alliance).filter(Boolean));
+    const members = participants.filter(
+      (tribute) =>
+        tribute.alive &&
+        (seeds.some((seed) => seed.slot === tribute.slot) ||
+          (tribute.alliance && allianceIds.has(tribute.alliance)))
+    );
+    return [...new Set(members.map((tribute) => tribute.slot))];
+  });
+  action.participants = [...new Set(action.sides.flat())];
+}
+
 function planAllyMove(action) {
-  const first = tributeBySlot(action.participants[0]);
-  const second = tributeBySlot(action.participants[1]);
-  if (!first?.alive || !second?.alive) return;
-  const midpoint = first.actor.root.position
-    .clone()
-    .add(second.actor.root.position)
-    .multiplyScalar(0.5);
-  const direction = second.actor.root.position.clone().sub(first.actor.root.position).normalize();
-  setPath(first, midpoint.clone().addScaledVector(direction, -1.8));
-  setPath(second, midpoint.clone().addScaledVector(direction, 1.8));
-  first.status = second.status = 'Teamed up';
-  first.alliance = second.alliance = `alliance-${first.slot}-${second.slot}`;
+  const requested = action.participants.map(tributeBySlot).filter((tribute) => tribute?.alive);
+  const existingIds = new Set(requested.map((tribute) => tribute.alliance).filter(Boolean));
+  let members = participants.filter(
+    (tribute) => tribute.alive && tribute.alliance && existingIds.has(tribute.alliance)
+  );
+  members = [
+    ...new Map([...members, ...requested].map((tribute) => [tribute.slot, tribute])).values(),
+  ];
+  if (action.kind === 'allianceJoin' && !existingIds.size)
+    throw new Error(
+      'There is no existing alliance to join. Name at least two characters to form one.'
+    );
+  if (members.length < 2)
+    throw new Error('Name at least two living characters to form an alliance.');
+  const allianceId =
+    existingIds.size === 1 ? [...existingIds][0] : `alliance-${state.round + 1}-${members[0].slot}`;
+  for (const tribute of members) tribute.alliance = allianceId;
+  const midpoint = members
+    .reduce((point, tribute) => point.add(tribute.actor.root.position), new THREE.Vector3())
+    .multiplyScalar(1 / members.length);
+  const radius = Math.max(1.7, Math.min(3.2, members.length * 0.45));
+  members.forEach((tribute, index) => {
+    const angle = (index / members.length) * Math.PI * 2;
+    const point = midpoint
+      .clone()
+      .add(new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
+    setPath(tribute, point);
+    tribute.status = 'Teamed up';
+  });
   cinematicFocus.copy(midpoint);
-  showCaption(`${first.displayName} and ${second.displayName} form an alliance`);
+  showCaption(`${members.map((tribute) => tribute.displayName).join(', ')} form an alliance`);
+  return members;
 }
 
 function showVictoryScreen() {
-  $('battle-panel').hidden = true;
   $('event-panel').hidden = true;
   $('event-log-panel').hidden = true;
   $('status-panel').hidden = true;
@@ -770,26 +848,38 @@ async function runCommand(command) {
     for (let index = 0; index < command.actions.length; index++) {
       const action = command.actions[index];
       if (state.finished) break;
+      expandAllianceFight(action);
       if (allPairs)
         showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
       if (action.kind === 'fight') {
-        await playDuel(action);
-      } else if (action.kind === 'alliance') {
-        planAllyMove(action);
+        if (action.participants.length > 2 || action.sides?.some((side) => side.length > 1))
+          await playSkirmish(action);
+        else await playDuel(action);
+      } else if (action.kind === 'alliance' || action.kind === 'allianceJoin') {
+        const members = planAllyMove(action);
         await waitForMovement();
-        const [first, second] = action.participants.map(tributeBySlot);
-        if (first && second) {
-          first.alliance = second.alliance = `alliance-${first.slot}-${second.slot}`;
-          first.status = second.status = 'Temporary alliance';
+        if (members?.length) {
+          for (const tribute of members) tribute.status = 'Temporary alliance';
           const event = {
             kind: 'alliance',
-            participants: action.participants,
+            participants: members.map((tribute) => tribute.slot),
             text: action.source,
+            details: `${members.map((tribute) => tribute.displayName).join(', ')} are now together.`,
           };
           state.round++;
           addDispatch(event);
         }
         await sleep(600);
+      } else if (action.kind === 'healthOverride') {
+        const restore = restoreHungerGamesHealth(state, action.participants);
+        const names = restore.map((slot) => tributeBySlot(slot)?.displayName).filter(Boolean);
+        state.round++;
+        addDispatch({
+          kind: 'health override',
+          participants: restore,
+          text: action.source,
+          details: `${names.join(', ')} return to their health before the last fight.`,
+        });
       } else if (action.kind === 'refusal') {
         state.round++;
         const event = {
@@ -854,7 +944,20 @@ async function runCommand(command) {
           updateStatus();
         }
       } else if (action.kind === 'hide') {
-        const tributes = action.participants.map(tributeBySlot).filter((tribute) => tribute?.alive);
+        const requested = action.participants
+          .map(tributeBySlot)
+          .filter((tribute) => tribute?.alive);
+        const allianceIds = new Set(
+          action.group ? requested.map((tribute) => tribute.alliance).filter(Boolean) : []
+        );
+        const tributes = action.group
+          ? participants.filter(
+              (tribute) =>
+                tribute.alive &&
+                (requested.some((entry) => entry.slot === tribute.slot) ||
+                  (tribute.alliance && allianceIds.has(tribute.alliance)))
+            )
+          : requested;
         for (const tribute of tributes) {
           const direction = tribute.actor.root.position.clone().setY(0).normalize();
           const point = direction.multiplyScalar(arena.radius - 6);
@@ -912,7 +1015,6 @@ async function runCommand(command) {
         ? `${state.winner.displayName} claims victory.`
         : 'The arena ends without a victor.'
       : command.text || 'The tributes await your next command.';
-    updateSuggestions();
     if (state.finished) showVictoryScreen();
   }
   const narration = await askGemini(command);
@@ -950,6 +1052,33 @@ function handleTypedEvent() {
   if (!text) {
     $('ai-status').textContent = 'Describe what happens first.';
     return;
+  }
+  const question = text.toLowerCase();
+  if (/\b(who|what|which|how|status|health|statistics|stats)\b/.test(question)) {
+    const living = participants.filter((tribute) => tribute.alive);
+    if (/\balliance|team|together\b/.test(question)) {
+      const groups = new Map();
+      for (const tribute of living) {
+        if (!tribute.alliance) continue;
+        if (!groups.has(tribute.alliance)) groups.set(tribute.alliance, []);
+        groups.get(tribute.alliance).push(tribute.displayName);
+      }
+      $('ai-status').textContent = groups.size
+        ? [...groups.values()].map((members) => members.join(', ')).join(' · ')
+        : 'No living tributes are currently allied.';
+      return;
+    }
+    if (/\balive|left|remaining\b/.test(question)) {
+      $('ai-status').textContent = living.length
+        ? `${living.length} alive: ${living.map((tribute) => tribute.displayName).join(', ')}.`
+        : 'No living tributes remain.';
+      return;
+    }
+    if (/\bhealth|status|statistics|stats\b/.test(question)) {
+      $('status-panel').hidden = false;
+      $('ai-status').textContent = 'Tribute status and statistics are open.';
+      return;
+    }
   }
   try {
     const command = applyHungerGamesEvent(state, text);
@@ -1110,21 +1239,12 @@ $('autofill-draft').addEventListener('click', autofillDraft);
 $('start-game').addEventListener('click', beginDraftedGame);
 $('tribute-count').addEventListener('change', updateDraftSlots);
 $('duplicates').addEventListener('change', updateDraftSlots);
+$('draft-category').addEventListener('change', () => {
+  $('setup-status').textContent = `${draftRoster().length} characters available in this category.`;
+});
 $('begin-battle').addEventListener('click', phaseOne);
 $('play-suggestion').addEventListener('click', suggestOneAction);
 $('play-event').addEventListener('click', handleTypedEvent);
-$('ai-suggest').addEventListener('click', async () => {
-  const fallback = hungerGamesSuggestions(state)[0];
-  if (!fallback) return;
-  const suggestion = await askGemini({ text: fallback }, 'suggest');
-  const text = suggestion || fallback;
-  $('event-panel').hidden = false;
-  $('event-log-panel').hidden = false;
-  $('event-input').value = text;
-  $('ai-status').textContent = 'Suggested event ready. Edit it, or play it when you are ready.';
-  rememberSubjects(text);
-  $('event-input').focus();
-});
 $('status-toggle').addEventListener('click', toggleStatus);
 $('status-close').addEventListener('click', () => {
   $('status-panel').hidden = true;

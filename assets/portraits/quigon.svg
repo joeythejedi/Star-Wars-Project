@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-labelledby="title description">
+  <title id="title">Qui-Gon Jinn</title>
+  <desc id="description">Original vector portrait of Jedi Master Qui-Gon Jinn with long brown hair and beard.</desc>
+  <defs>
+    <linearGradient id="temple" x2="0" y2="1"><stop stop-color="#8d826c"/><stop offset="1" stop-color="#222b2c"/></linearGradient>
+    <linearGradient id="robe" x2=".8" y2="1"><stop stop-color="#d0c3a0"/><stop offset="1" stop-color="#6b6557"/></linearGradient>
+  </defs>
+  <rect width="640" height="800" fill="url(#temple)"/>
+  <path d="M37 800c18-171 102-264 283-264s265 93 283 264z" fill="#3c4842"/>
+  <path d="M175 800c11-139 56-226 145-264 89 38 134 125 145 264z" fill="url(#robe)"/>
+  <path d="m278 559 42-27 42 27 25 241h-134z" fill="#463f37"/>
+  <path d="M225 192c16-87 48-136 95-150 47 14 79 63 95 150v294c-16 85-48 127-95 127s-79-42-95-127z" fill="#c8a47f"/>
+  <path d="M195 279c-30-175 7-253 125-272 118 19 155 97 125 272l-33 256-59 71-33-83-33 83-59-71z" fill="#513b30"/>
+  <path d="M222 221c16-49 48-78 98-87 50 9 82 38 98 87l-19 214-79 62-79-62z" fill="#d3b38b"/>
+  <path d="M222 306c20-17 43-20 66-8" fill="none" stroke="#7d664f" stroke-width="10" stroke-linecap="round"/>
+  <path d="M352 298c23-12 46-9 66 8" fill="none" stroke="#7d664f" stroke-width="10" stroke-linecap="round"/>
+  <path d="M230 335c17-16 37-17 56 0-17 18-39 18-56 0zm124 0c18-17 39-16 56 0-18 18-39 18-56 0z" fill="#f3e8ce"/>
+  <circle cx="259" cy="335" r="8" fill="#29302d"/><circle cx="383" cy="335" r="8" fill="#29302d"/>
+  <path d="M320 341v77" stroke="#aa8a6b" stroke-width="9" stroke-linecap="round"/>
+  <path d="M273 450c20 19 39 29 47 29s27-10 47-29l-14 87-33 36-33-36z" fill="#553a2d"/>
+  <path d="M438 485l84 217" stroke="#dce8df" stroke-width="8"/>
+  <path d="M442 481l86 221" stroke="#86ed9f" stroke-width="15" opacity=".82"/>
+  <text x="320" y="764" fill="#eee2c8" font-family="Georgia,serif" font-size="24" text-anchor="middle" letter-spacing="8">JEDI MASTER</text>
+</svg>

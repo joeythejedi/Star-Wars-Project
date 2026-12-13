@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-labelledby="title description">
+  <title id="title">Crosshair</title>
+  <desc id="description">Original vector portrait of clone sniper Crosshair in grey armour.</desc>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1"><stop stop-color="#71818a"/><stop offset="1" stop-color="#151b20"/></linearGradient>
+    <linearGradient id="plate" x2=".8" y2="1"><stop stop-color="#d5d7cf"/><stop offset="1" stop-color="#66737a"/></linearGradient>
+  </defs>
+  <rect width="640" height="800" fill="url(#night)"/>
+  <path d="m0 468 185-151h270l185 151v332H0z" fill="#252d32"/>
+  <path d="M72 800c14-160 83-243 248-250 165 7 234 90 248 250z" fill="#303c42"/>
+  <path d="m182 544 138-51 138 51 41 256H141z" fill="url(#plate)" stroke="#d3d4ca" stroke-width="8"/>
+  <path d="m267 500 53-17 53 17 20 300H247z" fill="#454f52"/>
+  <path d="M236 207c22-78 50-124 84-139 34 15 62 61 84 139v255c-20 68-48 103-84 103s-64-35-84-103z" fill="#d9d4c3"/>
+  <path d="M197 267 218 124l55-61 47 26 47-26 55 61 21 143-36-14-13 228-74 59-74-59-13-228z" fill="url(#plate)" stroke="#e0e0d4" stroke-width="12"/>
+  <path d="M218 265h204l-17 64-85 29-85-29z" fill="#20282d"/>
+  <path d="m240 274 80 13 80-13-14 30-66 21-66-21z" fill="#9eaaa9"/>
+  <path d="m264 136 56 24 56-24-9 44-47 16-47-16z" fill="#6d7778"/>
+  <path d="M282 216h76" stroke="#b53f38" stroke-width="12"/>
+  <circle cx="406" cy="228" r="13" fill="#cf4c41"/>
+  <path d="M167 130h111m-55-55v111M431 130h111m-55-55v111" stroke="#d5b568" stroke-width="5" opacity=".8"/>
+  <path d="M462 482l90 244" stroke="#c5d5d7" stroke-width="9"/>
+  <path d="M467 479l91 246" stroke="#8de0ee" stroke-width="15" opacity=".75"/>
+  <text x="320" y="764" fill="#e3e1d7" font-family="Georgia,serif" font-size="25" text-anchor="middle" letter-spacing="9">PRECISION</text>
+</svg>

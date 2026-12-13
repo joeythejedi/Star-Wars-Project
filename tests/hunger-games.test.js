@@ -5,9 +5,12 @@ import {
   applyHungerGamesEvent,
   createHungerGames,
   finishHungerGamesDuel,
+  finishHungerGamesSkirmish,
   parseHungerGamesCommand,
   recoverHungerGamesBetweenEvents,
+  restoreHungerGamesHealth,
   resolveHungerGamesDuel,
+  resolveHungerGamesSkirmish,
   resolveHungerGamesEvent,
   settleHungerGames,
   spinHungerGamesCharacter,
@@ -118,6 +121,76 @@ test('parses confrontations as fights, forest retreats as movement, and rejected
   );
 });
 
+test('parses multi-member alliances, nicknames, typos, and alliance travel', () => {
+  const state = createHungerGames(
+    [
+      { id: 'plo', name: 'Plo Koon' },
+      { id: 'luminara', name: 'Luminara Unduli' },
+      { id: 'obiwan', name: 'Obi-Wan Kenobi' },
+      { id: 'fives', name: 'Fives' },
+    ],
+    { count: 4, picks: ['plo', 'luminara', 'obiwan', 'fives'] }
+  );
+  const [alliance] = parseHungerGamesCommand(
+    state,
+    'Plo, Luminaa, Kenobi and Fives join an alliance.'
+  );
+  assert.equal(alliance.kind, 'alliance');
+  assert.deepEqual(alliance.participants, [1, 2, 3, 4]);
+  const [travel] = parseHungerGamesCommand(state, "Plo's alliance moves into the trees.");
+  assert.equal(travel.kind, 'hide');
+  assert.equal(travel.group, true);
+});
+
+test('parses a multi-sided battle and an explicit health correction', () => {
+  const state = createHungerGames(
+    [
+      { id: 'plo', name: 'Plo Koon' },
+      { id: 'luminara', name: 'Luminara Unduli' },
+      { id: 'obiwan', name: 'Obi-Wan Kenobi' },
+      { id: 'fives', name: 'Fives' },
+    ],
+    { count: 4, picks: ['plo', 'luminara', 'obiwan', 'fives'] }
+  );
+  const [battle] = parseHungerGamesCommand(state, 'Plo and Luminara fight Kenobi and Fives.');
+  assert.equal(battle.kind, 'fight');
+  assert.deepEqual(battle.sides, [
+    [1, 2],
+    [3, 4],
+  ]);
+  assert.equal(
+    parseHungerGamesCommand(state, 'Kenobi did not lose any health.')[0].kind,
+    'healthOverride'
+  );
+});
+
+test('multi-party fights damage all sides, report conditions, and can be overridden', () => {
+  const state = createHungerGames(roster, {
+    count: 3,
+    picks: ['ahsoka', 'maul', 'rex'],
+  });
+  const action = {
+    kind: 'fight',
+    participants: [1, 2, 3],
+    sides: [[1], [2], [3]],
+    forcedWinner: 1,
+  };
+  const result = resolveHungerGamesSkirmish(state, action, { random: () => 0.5 });
+  const event = finishHungerGamesSkirmish(state, action, result);
+  assert.ok(state.tributes.some((tribute) => tribute.hp < tribute.maxHp));
+  assert.ok(state.tributes.every((tribute) => tribute.fights === 1));
+  assert.match(event.details, /Condition after battle/);
+  assert.equal(state.winner?.slot, undefined);
+  const restored = restoreHungerGamesHealth(state, [2]);
+  assert.deepEqual(restored, [2]);
+  assert.equal(state.tributes[1].hp, state.tributes[1].maxHp);
+  assert.equal(state.tributes[1].alive, true);
+  assert.deepEqual(
+    parseHungerGamesCommand(state, 'Ahsoka did not lose any health.')[0].kind,
+    'healthOverride'
+  );
+});
+
 test('Aayla is favored over Crosshair without making the matchup certain', () => {
   const state = createHungerGames(
     Object.entries(heroes).map(([id, hero]) => ({ id, ...hero })),
@@ -163,6 +236,18 @@ test('close victories cost the winner health, while healer allies restore idle h
   recoverHungerGamesBetweenEvents(state, [2]);
   assert.ok(state.tributes[0].hp > injuredIdleHealth);
   assert.match(state.tributes[0].status, /medical support/);
+});
+
+test('ordinary duels can leave both tributes alive with reduced health', () => {
+  const state = createHungerGames(roster, { count: 2, picks: ['ahsoka', 'rex'] });
+  const action = { participants: [1, 2], forcedWinner: 1 };
+  const loserHp = state.tributes[1].hp;
+  const result = resolveHungerGamesDuel(state, action, { random: () => 0.5 });
+  finishHungerGamesDuel(state, action, result);
+  assert.equal(state.tributes[0].alive, true);
+  assert.equal(state.tributes[1].alive, true);
+  assert.ok(state.tributes[1].hp < loserHp);
+  assert.ok(state.tributes[1].hp > 0);
 });
 
 test('fate proposes team behaviour rather than applying a random outcome', () => {

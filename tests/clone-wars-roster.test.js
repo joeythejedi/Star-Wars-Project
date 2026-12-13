@@ -38,8 +38,9 @@ test('every addition has four authored missions, a recognisable portrait and a d
     assert(
       art.subarray(0, 2).equals(Buffer.from([0xff, 0xd8])) ||
         art.subarray(1, 4).toString() === 'PNG' ||
-        (art.subarray(0, 4).toString() === 'RIFF' && art.subarray(8, 12).toString() === 'WEBP'),
-      `${c.id}: readable raster portrait`
+        (art.subarray(0, 4).toString() === 'RIFF' && art.subarray(8, 12).toString() === 'WEBP') ||
+        (c.id === 'yaddle' && art.toString('utf8').startsWith('<svg')),
+      `${c.id}: readable portrait asset`
     );
     assert.equal(new Set(cloneWarsArcs[c.id].operations.map((o) => o[0])).size, 3);
     assert(c.abilityDescription.includes('E:'));

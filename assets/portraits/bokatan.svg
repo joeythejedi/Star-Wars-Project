@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-labelledby="title description">
+  <title id="title">Bo-Katan Kryze</title>
+  <desc id="description">Original vector portrait of Mandalorian leader Bo-Katan in blue armour.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#657d8a"/><stop offset="1" stop-color="#171e28"/></linearGradient>
+    <linearGradient id="armor" x2=".8" y2="1"><stop stop-color="#647f9b"/><stop offset="1" stop-color="#283d52"/></linearGradient>
+    <linearGradient id="visor" x2="0" y2="1"><stop stop-color="#10171c"/><stop offset=".5" stop-color="#26333b"/><stop offset="1" stop-color="#10171c"/></linearGradient>
+  </defs>
+  <rect width="640" height="800" fill="url(#sky)"/>
+  <path d="M0 500 168 350h304l168 150v300H0z" fill="#222b32"/>
+  <path d="M90 800c13-169 91-253 230-253s217 84 230 253z" fill="url(#armor)"/>
+  <path d="m187 600 133-50 133 50-37 200H224z" fill="#b84a3f"/>
+  <path d="m254 563 66-29 66 29-19 237h-94z" fill="#ccd2c9"/>
+  <path d="M212 167c17-76 55-116 108-116s91 40 108 116l-25 342c-21 51-49 77-83 77s-62-26-83-77z" fill="#b95e48"/>
+  <path d="M174 264 202 108l73-49 45 18 45-18 73 49 28 156-37-22-20 240-86 63-86-63-20-240z" fill="#536f86" stroke="#a8bac3" stroke-width="12"/>
+  <path d="m239 126 81 20 81-20 27 109-108 28-108-28z" fill="#2c3b48"/>
+  <path d="M205 236h230l-20 77-95 34-95-34z" fill="url(#visor)"/>
+  <path d="m236 254 84 14 84-14-14 40-70 22-70-22z" fill="#b9c9c8"/>
+  <path d="m252 134 68 18 68-18-9 57-59 13-59-13z" fill="#2b3843"/>
+  <path d="m203 363 39 61-19 67-38-56zM437 363l-39 61 19 67 38-56z" fill="#344b5d"/>
+  <path d="M278 540h84l-42 54z" fill="#d2c8b1"/>
+  <path d="M451 524l70 211" stroke="#d7e5df" stroke-width="8" opacity=".8"/>
+  <path d="M455 524l70 211" stroke="#8ee4ff" stroke-width="14" opacity=".78"/>
+  <text x="320" y="766" fill="#e1e3d8" font-family="Georgia,serif" font-size="24" text-anchor="middle" letter-spacing="8">MANDALORE</text>
+</svg>

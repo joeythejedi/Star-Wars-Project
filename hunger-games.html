@@ -47,6 +47,15 @@
           ><input id="duplicates" type="checkbox" /> Allow duplicate characters</label
         >
       </div>
+      <label class="draft-category-label" for="draft-category">CHARACTER CATEGORY</label>
+      <select id="draft-category" aria-label="Character category">
+        <option value="all">All characters</option>
+        <option value="lightsaber">Lightsaber wielders</option>
+        <option value="jedi">Jedi / light-side Force users</option>
+        <option value="sith">Sith / dark-side Force users</option>
+        <option value="clones">Clone troopers</option>
+        <option value="blasters">Blaster and ranged fighters</option>
+      </select>
       <div class="draft-progress">
         <span id="draft-progress-label">SLOT 1 OF 12</span>
         <progress id="draft-progress" max="12" value="0"></progress>
@@ -71,29 +80,6 @@
       >
     </section>
 
-    <section id="battle-panel" class="panel battle-panel" hidden>
-      <p class="eyebrow" id="arena-title">ARENA / LIVE</p>
-      <h2 id="battle-heading">The tributes are ready.</h2>
-      <div class="battle-stats">
-        <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
-      </div>
-      <label
-        >YOUR WINNER PREDICTION
-        <select id="prediction-select">
-          <option value="">Choose a tribute</option>
-        </select>
-      </label>
-      <div class="panel-actions">
-        <button id="begin-battle" class="primary">Begin phase one</button>
-        <button id="play-suggestion">Suggest next event</button>
-        <button id="status-toggle">Status &amp; statistics</button>
-      </div>
-      <p class="subtle">
-        The simulation pauses after each phase or command. Tributes only move when you advance the
-        story.
-      </p>
-    </section>
-
     <aside id="status-panel" class="panel status-panel" hidden>
       <div class="status-heading">
         <div>
@@ -110,6 +96,15 @@
 
     <aside id="event-panel" class="panel event-panel" hidden>
       <p class="eyebrow">YOUR STORY / YOUR CALL</p>
+      <h2 id="battle-heading">The tributes wait for the first phase.</h2>
+      <div class="battle-stats">
+        <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
+      </div>
+      <div class="panel-actions event-controls">
+        <button id="begin-battle" class="primary">Begin phase one</button>
+        <button id="play-suggestion">Suggest random event</button>
+        <button id="status-toggle">Tribute status &amp; statistics</button>
+      </div>
       <label for="event-input">Describe what happens</label>
       <textarea
         id="event-input"
@@ -118,9 +113,7 @@
       ></textarea>
       <div class="panel-actions">
         <button id="play-event" class="primary">Play this event</button>
-        <button id="ai-suggest">Suggest an event</button>
       </div>
-      <div class="suggestions" id="suggestions"></div>
       <p id="ai-status" class="status" role="status"></p>
     </aside>
 

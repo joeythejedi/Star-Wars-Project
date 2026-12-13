@@ -50,7 +50,16 @@ const sourcedPortraits = {
   ventress: 'png',
   plagueis: 'png',
 };
+const projectPortraits = new Set([
+  'bokatan',
+  'commandos',
+  'crosshair',
+  'durge',
+  'quigon',
+  'yaddle',
+]);
 export function portraitFor(id) {
+  if (id === 'yaddle') return 'assets/portraits/yaddle.svg';
   if (Object.hasOwn(sourcedPortraits, id)) return `assets/portraits/${id}.${sourcedPortraits[id]}`;
   if (paintedPortraits.has(id) || ['bokatan', 'quigon'].includes(id))
     return `assets/portraits/repainted/${id}.webp`;
@@ -59,6 +68,7 @@ export function portraitFor(id) {
   return `assets/${id}.svg`;
 }
 export function originalPortraitFor(id) {
+  if (projectPortraits.has(id)) return `assets/portraits/${id}.svg`;
   return Object.hasOwn(sourcedPortraits, id)
     ? `assets/portraits/${id}.${sourcedPortraits[id]}`
     : null;
