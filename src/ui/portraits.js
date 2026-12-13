@@ -61,10 +61,10 @@ const projectPortraits = new Set([
 export function portraitFor(id) {
   if (id === 'yaddle') return 'assets/portraits/yaddle.svg';
   if (Object.hasOwn(sourcedPortraits, id)) return `assets/portraits/${id}.${sourcedPortraits[id]}`;
-  if (paintedPortraits.has(id) || ['bokatan', 'quigon'].includes(id))
-    return `assets/portraits/repainted/${id}.webp`;
+  if (paintedPortraits.has(id)) return `assets/portraits/repainted/${id}.webp`;
   if (['savage', 'rex', 'ahsoka'].includes(id))
     return `assets/portraits/repainted/${id}-framed.svg`;
+  if (['bokatan', 'quigon'].includes(id)) return `assets/portraits/repainted/${id}.webp`;
   return `assets/${id}.svg`;
 }
 export function originalPortraitFor(id) {

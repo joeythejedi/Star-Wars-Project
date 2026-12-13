@@ -77,24 +77,30 @@ export function createGameServer(options = {}) {
         try {
           const body = await readJsonBody(req);
           const event = typeof body.event === 'string' ? body.event.trim().slice(0, 800) : '';
-          const task = body.task === 'suggest' ? 'suggest' : 'narrate';
+          const task = ['suggest', 'interpret'].includes(body.task) ? body.task : 'narrate';
           if (!event) throw new TypeError('An event description is required.');
           const tributes = Array.isArray(body.tributes)
             ? body.tributes
                 .slice(0, 36)
                 .filter((tribute) => tribute && typeof tribute.name === 'string')
                 .map((tribute) => ({
+                  id: typeof tribute.id === 'string' ? tribute.id.slice(0, 80) : '',
                   name: tribute.name.slice(0, 80),
                   alive: tribute.alive === true,
                   health: Math.max(0, Math.min(100, Number(tribute.hp) || 0)),
                   status: typeof tribute.status === 'string' ? tribute.status.slice(0, 80) : '',
-                  alliance: typeof tribute.alliance === 'string',
+                  alliance:
+                    typeof tribute.alliance === 'string' ? tribute.alliance.slice(0, 80) : '',
+                  team: typeof tribute.team === 'string' ? tribute.team.slice(0, 80) : '',
+                  faction: typeof tribute.faction === 'string' ? tribute.faction.slice(0, 80) : '',
                 }))
             : [];
           const prompt =
             task === 'suggest'
               ? `You are a neutral Star Wars arena narrator. Suggest one short, plausible next event involving these living characters. Never change their health or decide who wins. Return only the event sentence. Event focus: ${event}\nContestants: ${JSON.stringify(tributes)}`
-              : `You are a neutral Star Wars arena narrator. Narrate this event vividly in two or three concise sentences. The user's event is canon: do not change who acts, who is hurt or eliminated, or its outcome. Do not invent a different winner. Event: ${event}\nContestants: ${JSON.stringify(tributes)}`;
+              : task === 'interpret'
+                ? `Translate the user's arena instruction into one concise, explicit event sentence using only these living contestants. Resolve clear nicknames, misspellings, pronouns, and group names (Jedi, Sith, or alliances) from the roster. Preserve the user's exact actors, targets, movement, teams, and stated outcome. Never replace a named target with their allies, invent a kill, choose a winner, or add an action. If the intent or identity is genuinely ambiguous, return one short clarification question beginning with "CLARIFY:". Return only the event sentence or clarification. User instruction: ${event}\nLiving contestants and affiliations: ${JSON.stringify(tributes.filter((tribute) => tribute.alive))}`
+                : `You are a neutral Star Wars arena narrator. Narrate this event vividly in two or three concise sentences. The user's event is canon: do not change who acts, who is hurt or eliminated, or its outcome. Do not invent a different winner. Event: ${event}\nContestants: ${JSON.stringify(tributes)}`;
           const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
           const upstream = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(geminiApiKey)}`,
@@ -103,7 +109,10 @@ export function createGameServer(options = {}) {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.75, maxOutputTokens: 180 },
+                generationConfig: {
+                  temperature: task === 'interpret' ? 0.1 : 0.75,
+                  maxOutputTokens: task === 'interpret' ? 120 : 180,
+                },
               }),
               signal: AbortSignal.timeout(12_000),
             }

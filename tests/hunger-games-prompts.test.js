@@ -138,6 +138,48 @@ test('attacks draw the target tribute’s full alliance into the defending side'
   assert.deepEqual(attack.participants, [1, 2, 3]);
 });
 
+test('faction shorthand forms separate Jedi and Sith teams and fights both alliances', () => {
+  const state = createHungerGames(roster, {
+    count: 6,
+    picks: ['ahsoka', 'yoda', 'obiwan', 'malgus', 'bane', 'zannah'],
+  });
+  const [jedi, sith] = parseHungerGamesCommand(state, 'the Jedi team up, and so do the Sith');
+  assert.equal(jedi.kind, 'alliance');
+  assert.equal(sith.kind, 'alliance');
+  assert.deepEqual(jedi.participants, [1, 2, 3]);
+  assert.deepEqual(sith.participants, [4, 5, 6]);
+
+  state.tributes.slice(0, 3).forEach((tribute) => (tribute.alliance = 'jedi-alliance'));
+  state.tributes.slice(3).forEach((tribute) => (tribute.alliance = 'sith-alliance'));
+  const [battle] = parseHungerGamesCommand(state, 'the 2 alliances fight');
+  assert.equal(battle.kind, 'fight');
+  assert.equal(battle.explicitSides, true);
+  assert.deepEqual(battle.sides, [
+    [1, 2, 3],
+    [4, 5, 6],
+  ]);
+});
+
+test('nicknames, transposed typos, and explicit kills keep the user-selected target', () => {
+  const state = createHungerGames(roster, {
+    count: 3,
+    picks: ['bane', 'ahsoka', 'maul'],
+  });
+  const [snipsFight] = parseHungerGamesCommand(state, 'Snips fights Maul');
+  assert.deepEqual(snipsFight.participants, [2, 3]);
+
+  const [kill] = parseHungerGamesCommand(state, 'Bane kills Ahoska');
+  assert.equal(kill.forcedWinner, 1);
+  assert.equal(kill.forcedEliminationTarget, 2);
+  state.tributes[1].alliance = state.tributes[2].alliance = 'ahsoka-alliance';
+  expandHungerGamesAllianceSides(state, kill);
+  assert.deepEqual(kill.participants, [1, 2]);
+  const result = resolveHungerGamesDuel(state, kill, { random: () => 0.5 });
+  finishHungerGamesDuel(state, kill, result);
+  assert.equal(state.tributes[1].alive, false);
+  assert.equal(state.tributes[2].alive, true);
+});
+
 test('allied random events almost never betray and nearby opponents are strongly preferred', () => {
   const allies = createHungerGames(roster, { count: 3, picks: ['yoda', 'padme', 'rex'] });
   for (const tribute of allies.tributes) tribute.alliance = 'one-team';

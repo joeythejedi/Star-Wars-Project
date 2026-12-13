@@ -77,3 +77,53 @@ test('configured Gemini narration stays server-side and returns only generated p
     /Ahsoka and Maul/
   );
 });
+
+test('configured Gemini interpretation preserves explicit targets and uses living faction context', async (t) => {
+  const previousKey = process.env.GEMINI_HUNGER_GAMES_API_KEY;
+  const originalFetch = globalThis.fetch;
+  let promptText = '';
+  process.env.GEMINI_HUNGER_GAMES_API_KEY = 'test-key-not-a-real-credential';
+  globalThis.fetch = async (input, options) => {
+    if (String(input).includes('generativelanguage.googleapis.com')) {
+      promptText = JSON.parse(options.body).contents[0].parts[0].text;
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: 'Darth Bane kills Ahsoka Tano.' }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    return originalFetch(input, options);
+  };
+  const server = createGameServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    if (previousKey === undefined) delete process.env.GEMINI_HUNGER_GAMES_API_KEY;
+    else process.env.GEMINI_HUNGER_GAMES_API_KEY = previousKey;
+    globalThis.fetch = originalFetch;
+    server.online.close();
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  const response = await originalFetch(
+    `http://127.0.0.1:${server.address().port}/api/hunger-games/ai`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        task: 'interpret',
+        event: 'Bane kills Ahoska',
+        tributes: [
+          { name: 'Darth Bane', alive: true, team: 'sith' },
+          { name: 'Ahsoka Tano', alive: true, team: 'jedi' },
+          { name: 'Darth Maul', alive: false, team: 'sith' },
+        ],
+      }),
+    }
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { text: 'Darth Bane kills Ahsoka Tano.' });
+  assert.match(promptText, /preserve the user's exact actors, targets/i);
+  assert.match(promptText, /Darth Bane.*Ahsoka Tano/s);
+  assert.doesNotMatch(promptText, /Darth Maul/);
+});

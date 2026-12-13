@@ -26,7 +26,6 @@ const selectedIds = [];
 const draftActors = new Map();
 const keys = new Set();
 const random = Math.random;
-const modelPortraits = new Set(['bokatan', 'commandos', 'crosshair', 'durge', 'quigon']);
 const cloneIds = new Set([
   'commandos',
   'cody',
@@ -68,7 +67,6 @@ function chooseFloorColor() {
 function portraitForMode(id) {
   const original = originalPortraitFor(id);
   if (original) return original;
-  if (modelPortraits.has(id)) return null;
   return portraitFor(id) || heroes[id]?.portrait || null;
 }
 
@@ -266,7 +264,8 @@ function updateDraftSlots() {
   $('spin-portrait').replaceWith(
     Object.assign(makePortrait(selectedId || 'yoda', 'spin-portrait'), { id: 'spin-portrait' })
   );
-  $('spin').textContent = `${selected ? 'Reroll' : 'Spin'} for slot ${activeSlot.value + 1} ↻`;
+  $('spin').textContent = selected ? 'Reroll character ↻' : 'Spin character ↻';
+  $('next-character').disabled = activeSlot.value >= count - 1 || !selectedIds[activeSlot.value];
   $('start-game').disabled = selectedIds.slice(0, count).filter(Boolean).length < count;
 }
 
@@ -298,10 +297,6 @@ async function spinCurrentSlot() {
   const selected = available[Math.floor(random() * available.length)];
   const pickedSlot = activeSlot.value;
   selectedIds[pickedSlot] = selected.id;
-  const nextEmpty = selectedIds.findIndex((id, index) => index > activeSlot.value && !id);
-  const firstEmpty = selectedIds.findIndex((id) => !id);
-  if (nextEmpty >= 0) activeSlot.value = nextEmpty;
-  else if (firstEmpty >= 0) activeSlot.value = firstEmpty;
   $('setup-status').textContent = `${selected.name} enters slot ${pickedSlot + 1}.`;
   if (selectedIds.filter(Boolean).length === Number($('tribute-count').value))
     $('setup-status').textContent += ' Your roster is ready.';
@@ -699,11 +694,17 @@ async function playSkirmish(action) {
     .reduce((point, tribute) => point.add(tribute.actor.root.position), new THREE.Vector3())
     .multiplyScalar(1 / duelists.length);
   const result = resolveHungerGamesSkirmish(state, action, { random });
+  const sideIndices = new Map(
+    (action.sides || []).flatMap((side, index) => side.map((slot) => [slot, index]))
+  );
   duelists.forEach((tribute, index) => {
-    const angle = (index / duelists.length) * Math.PI * 2;
+    const sideIndex = sideIndices.get(tribute.slot) ?? index % 2;
+    const sideAngle = (sideIndex / Math.max(2, action.sides?.length || 2)) * Math.PI * 2;
+    const memberOffset = index * 2.4;
     const position = midpoint
       .clone()
-      .add(new THREE.Vector3(Math.cos(angle) * 2.8, 0, Math.sin(angle) * 2.8));
+      .add(new THREE.Vector3(Math.cos(sideAngle) * 5, 0, Math.sin(sideAngle) * 5))
+      .add(new THREE.Vector3(Math.cos(memberOffset) * 1.3, 0, Math.sin(memberOffset) * 1.3));
     setPath(tribute, position);
   });
   cinematicFocus.copy(midpoint);
@@ -712,15 +713,21 @@ async function playSkirmish(action) {
   await waitForMovement();
   showCaption(`${result.winner.displayName}'s side takes control`);
   await sleep(500);
-  for (const [index, exchange] of result.exchanges.entries()) {
-    const attacker = tributeBySlot(exchange.attacker);
-    const target = tributeBySlot(exchange.target);
-    if (!attacker?.alive || !target?.alive) continue;
-    updateCombatPose([attacker, target], attacker, target);
-    showCaption(`${attacker.displayName} strikes ${target.displayName}`);
-    await sleep(380);
-    hitPulse(attacker, target, exchange.amount, index % 4);
-    await sleep(260);
+  const segmentSize = 3;
+  const segmentCount = Math.ceil(result.exchanges.length / segmentSize);
+  for (let segment = 0; segment < segmentCount; segment++) {
+    showCaption(`CLASH ${segment + 1} OF ${segmentCount}`);
+    const exchanges = result.exchanges.slice(segment * segmentSize, (segment + 1) * segmentSize);
+    for (const [index, exchange] of exchanges.entries()) {
+      const attacker = tributeBySlot(exchange.attacker);
+      const target = tributeBySlot(exchange.target);
+      if (!attacker?.alive || !target?.alive) continue;
+      updateCombatPose([attacker, target], attacker, target);
+      showCaption(`${attacker.displayName} strikes ${target.displayName}`);
+      await sleep(380);
+      hitPulse(attacker, target, exchange.amount, index % 4);
+      await sleep(260);
+    }
   }
   for (const tribute of duelists) {
     tribute.attackPose = 0;
@@ -737,7 +744,9 @@ async function playSkirmish(action) {
 
 function planAllyMove(action) {
   const requested = action.participants.map(tributeBySlot).filter((tribute) => tribute?.alive);
-  const existingIds = new Set(requested.map((tribute) => tribute.alliance).filter(Boolean));
+  const existingIds = new Set(
+    action.groupAlliance ? [] : requested.map((tribute) => tribute.alliance).filter(Boolean)
+  );
   if (action.kind === 'allianceJoin' && !existingIds.size && requested.length) {
     const groups = new Map();
     for (const tribute of participants) {
@@ -1105,7 +1114,8 @@ function rememberSubjects(text) {
   if (slots.length) recentSubjectSlots = [...new Set(slots)];
 }
 
-function handleTypedEvent() {
+async function handleTypedEvent() {
+  if (activeAction || $('play-event').disabled) return;
   const text = addContextToPronouns($('event-input').value.trim());
   if (!text) {
     $('ai-status').textContent = 'Describe what happens first.';
@@ -1138,15 +1148,48 @@ function handleTypedEvent() {
       return;
     }
   }
+  let command = null;
+  let localError = null;
   try {
-    const command = applyHungerGamesEvent(state, text);
-    rememberSubjects(text);
-    $('event-input').value = '';
-    $('ai-status').textContent = '';
-    runCommand(command);
+    command = applyHungerGamesEvent(state, text);
   } catch (error) {
-    $('ai-status').textContent = error.message;
+    localError = error;
   }
+  const needsInterpretation =
+    !command || command.actions.every((action) => action.kind === 'narration');
+  let interpreted = false;
+  if (needsInterpretation && geminiConfigured) {
+    $('play-event').disabled = true;
+    $('ai-status').textContent = 'Interpreting your instruction…';
+    const interpretation = await askGemini({ text }, 'interpret');
+    $('play-event').disabled = false;
+    if (interpretation?.startsWith('CLARIFY:')) {
+      $('ai-status').textContent = interpretation.slice('CLARIFY:'.length).trim();
+      return;
+    }
+    if (interpretation) {
+      try {
+        command = applyHungerGamesEvent(state, interpretation);
+        interpreted = true;
+      } catch (error) {
+        $('ai-status').textContent =
+          `I couldn't safely turn that into an arena action: ${error.message}`;
+        return;
+      }
+    } else if (!command) {
+      $('ai-status').textContent = localError?.message || 'The AI could not interpret that action.';
+      return;
+    }
+  }
+  if (!command) {
+    $('ai-status').textContent =
+      localError?.message || 'Describe an action involving a living tribute.';
+    return;
+  }
+  rememberSubjects(text);
+  $('event-input').value = '';
+  $('ai-status').textContent = interpreted ? 'AI interpretation ready.' : '';
+  runCommand(command);
 }
 
 async function askGemini(event, task = 'narrate') {
@@ -1159,18 +1202,24 @@ async function askGemini(event, task = 'narrate') {
       body: JSON.stringify({
         task,
         event: event.text,
-        tributes: participants.map(({ displayName, alive, hp, status, alliance }) => ({
-          name: displayName,
-          alive,
-          hp,
-          status,
-          alliance,
-        })),
+        tributes: participants.map(
+          ({ heroId, displayName, alive, hp, status, alliance, team, faction }) => ({
+            id: heroId,
+            name: displayName,
+            alive,
+            hp,
+            status,
+            alliance: alliance || '',
+            team,
+            faction,
+          })
+        ),
       }),
     });
-    if (!response.ok) throw new Error(`Narrator unavailable (${response.status}).`);
+    if (!response.ok) throw new Error(`AI service unavailable (${response.status}).`);
     const result = await response.json();
-    if (typeof result.text !== 'string' || !result.text.trim()) throw new Error('Empty narration.');
+    if (typeof result.text !== 'string' || !result.text.trim())
+      throw new Error('Empty AI response.');
     return result.text.trim();
   } catch {
     return null;
@@ -1270,26 +1319,34 @@ function setupGeminiStatus() {
       location.hostname !== 'localhost' &&
       location.hostname !== '127.0.0.1')
   ) {
-    $('setup-status').textContent = 'Local simulator ready · hosted AI narration is optional.';
+    $('setup-status').textContent =
+      'Local simulator ready · hosted AI interpretation and narration are optional.';
     return;
   }
   geminiStatusPromise = fetch('./api/hunger-games/status')
     .then((response) => {
-      if (!response.ok) throw new Error('Narrator status unavailable.');
+      if (!response.ok) throw new Error('AI service status unavailable.');
       return response.json();
     })
     .then((result) => {
       geminiConfigured = result.enabled === true;
       $('setup-status').textContent = geminiConfigured
-        ? 'Optional AI narration is configured; all arena outcomes remain local.'
-        : 'No Gemini key detected · fully playable local simulation.';
+        ? 'Optional AI interpretation and narration are configured; arena outcomes resolve locally.'
+        : 'No Gemini key detected · local prompt rules remain fully playable.';
     })
     .catch(() => {
-      $('setup-status').textContent = 'Local simulator ready · hosted AI narration is optional.';
+      $('setup-status').textContent =
+        'Local simulator ready · hosted AI interpretation and narration are optional.';
     });
 }
 
 $('spin').addEventListener('click', spinCurrentSlot);
+$('next-character').addEventListener('click', () => {
+  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
+  if (!selectedIds[activeSlot.value] || activeSlot.value >= count - 1) return;
+  activeSlot.value++;
+  updateDraftSlots();
+});
 $('autofill-draft').addEventListener('click', autofillDraft);
 $('start-game').addEventListener('click', beginDraftedGame);
 $('tribute-count').addEventListener('change', updateDraftSlots);

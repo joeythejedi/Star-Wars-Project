@@ -292,11 +292,11 @@ button:disabled {
 }
 .draft-actions {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 5px;
 }
 .draft-actions button {
-  padding: 8px 5px;
+  padding: 8px 3px;
   font-size: 11px;
 }
 .full-width {

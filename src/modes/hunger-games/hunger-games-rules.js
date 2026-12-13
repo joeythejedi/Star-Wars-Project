@@ -1,4 +1,19 @@
 const MAX_TRIBUTES = 24;
+const SITH_IDS = new Set([
+  'bane',
+  'dooku',
+  'malgus',
+  'maul',
+  'marr',
+  'nihilus',
+  'plagueis',
+  'revan',
+  'sidious',
+  'traya',
+  'vader',
+  'ventress',
+  'zannah',
+]);
 const randomIndex = (length, random) =>
   Math.min(length - 1, Math.max(0, Math.floor((Number(random()) || 0) * length)));
 
@@ -36,8 +51,9 @@ const cloneFactions = new Set([
 function allianceGroup(hero) {
   if (hero.faction) return hero.faction.toLowerCase();
   if (cloneFactions.has(hero.id)) return 'clone troopers';
-  if (hero.force) return hero.side === 'dark' ? 'sith' : 'jedi';
-  return hero.side === 'dark' ? 'sith' : 'independent';
+  if (SITH_IDS.has(hero.id)) return 'sith';
+  if (hero.force) return hero.side === 'dark' ? 'dark side' : 'jedi';
+  return hero.side === 'dark' ? 'dark side' : 'independent';
 }
 
 export function settleHungerGames(state) {
@@ -115,6 +131,9 @@ export function createHungerGames(
       speed: Math.max(3, Math.min(9, Number(hero.speed) || 5)),
       power: powerRating(hero),
       team: allianceGroup(hero),
+      side: hero.side || '',
+      force: !!hero.force,
+      faction: hero.faction || '',
       healer: ['barriss', 'plo', 'shaakti'].includes(hero.id),
       wins: 0,
       fights: 0,
@@ -162,6 +181,7 @@ function findMentionedTributes(state, text) {
       if (tribute.heroId === 'luminara') aliases.push('Luminara Unduli');
       if (tribute.heroId === 'shaakti') aliases.push('Shaak Ti');
       if (tribute.heroId === 'cadbane') aliases.push('Cad Bane');
+      if (tribute.heroId === 'ahsoka') aliases.push('Snips');
       return [...new Set(aliases.filter(Boolean))].map((alias) => ({ tribute, alias }));
     })
     .sort((a, b) => b.alias.length - a.alias.length);
@@ -220,6 +240,15 @@ function findMentionedTributes(state, text) {
           return (
             value.length >= 3 &&
             (word === value ||
+              (word.length === value.length &&
+                [...word].some(
+                  (_, index) =>
+                    index + 1 < word.length &&
+                    word[index] === value[index + 1] &&
+                    word[index + 1] === value[index] &&
+                    word.slice(0, index) === value.slice(0, index) &&
+                    word.slice(index + 2) === value.slice(index + 2)
+                )) ||
               (word.length >= 5 &&
                 value.length >= 5 &&
                 distance(word, value) <= (word.length >= 7 && value.length >= 7 ? 2 : 1)))
@@ -280,7 +309,7 @@ function nearestOpponent(state, tribute) {
 }
 
 export function expandHungerGamesAllianceSides(state, action) {
-  if (action.finalFight) return action;
+  if (action.finalFight || action.explicitSides || action.forcedEliminationTarget) return action;
   const sides = action.sides || action.participants.map((slot) => [slot]);
   action.sides = sides.map((side) => {
     const seeds = side
@@ -386,9 +415,92 @@ function splitHungerGamesClauses(state, command) {
   return clauses.filter(Boolean);
 }
 
+function livingAffiliation(state, affiliation) {
+  return state.tributes.filter((tribute) => {
+    if (!tribute.alive) return false;
+    const identity = `${tribute.team} ${tribute.faction}`.toLowerCase();
+    if (affiliation === 'jedi')
+      return (
+        (tribute.force && tribute.side !== 'dark' && !SITH_IDS.has(tribute.heroId)) ||
+        (/\bjedi\b/.test(identity) && !SITH_IDS.has(tribute.heroId))
+      );
+    if (affiliation === 'sith') return SITH_IDS.has(tribute.heroId) || /\bsith\b/.test(identity);
+    return false;
+  });
+}
+
+function allianceGroups(state) {
+  const grouped = new Map();
+  for (const tribute of state.tributes) {
+    if (!tribute.alive || !tribute.alliance) continue;
+    if (!grouped.has(tribute.alliance)) grouped.set(tribute.alliance, []);
+    grouped.get(tribute.alliance).push(tribute);
+  }
+  return [...grouped.values()].filter((group) => group.length > 1);
+}
+
+function parseGroupCommand(state, command) {
+  const affiliations = [...command.matchAll(/\b(?:the\s+)?(jedi|sith)\b/gi)].map((match) => ({
+    name: match[1].toLowerCase(),
+    index: match.index,
+  }));
+  const fighting = /\b(fight|fights|battle|battles|attack|attacks|clash|clashes)\b/i.test(command);
+  const grouping = /\b(team up|join forces|form an alliance|unite|band together)\b/i.test(command);
+  if (affiliations.length >= 2 && fighting) {
+    const sides = affiliations.map(({ name }) => livingAffiliation(state, name));
+    if (sides.some((side) => !side.length))
+      throw new Error('That faction has no living tributes in the arena.');
+    const action = makeFightAction(sides.flat(), sides, command, { explicitSides: true });
+    return [action];
+  }
+  if (affiliations.length && grouping) {
+    const distinctAffiliations = [...new Set(affiliations.map(({ name }) => name))];
+    if (
+      distinctAffiliations.length > 1 &&
+      /\b(?:and so do|and so does|as do|while the)\b/i.test(command)
+    ) {
+      return distinctAffiliations.map((name) => {
+        const members = livingAffiliation(state, name);
+        if (members.length < 2)
+          throw new Error(`There are not enough living ${name} to form an alliance.`);
+        return {
+          kind: 'alliance',
+          participants: members.map((tribute) => tribute.slot),
+          groupAlliance: true,
+          source: `${name} team up`,
+        };
+      });
+    }
+    const members = livingAffiliation(state, distinctAffiliations[0]);
+    if (members.length < 2)
+      throw new Error(
+        `There are not enough living ${distinctAffiliations[0]} to form an alliance.`
+      );
+    return [
+      {
+        kind: 'alliance',
+        participants: members.map((tribute) => tribute.slot),
+        groupAlliance: true,
+        source: command,
+      },
+    ];
+  }
+  if (/\b(?:the\s+)?(?:two|2)\s+alliances?\b/i.test(command) && fighting) {
+    const groups = allianceGroups(state);
+    if (groups.length !== 2)
+      throw new Error(
+        `There are ${groups.length} active alliances. Name the two alliances you want to fight.`
+      );
+    return [makeFightAction(groups.flat(), groups, command, { explicitSides: true })];
+  }
+  return null;
+}
+
 export function parseHungerGamesCommand(state, text) {
   const command = String(text || '').trim();
   if (!command) return [];
+  const groupActions = parseGroupCommand(state, command);
+  if (groupActions) return groupActions;
   const clauses = splitHungerGamesClauses(state, command);
   const actions = [];
   for (const clause of clauses) {
