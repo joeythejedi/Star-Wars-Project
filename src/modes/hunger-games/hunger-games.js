@@ -1,10 +1,11 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
-import { originalPortraitFor } from '../../ui/portraits.js';
+import { originalPortraitFor, portraitFor } from '../../ui/portraits.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import {
   applyHungerGamesEvent,
   createHungerGames,
+  expandHungerGamesAllianceSides,
   finishHungerGamesDuel,
   finishHungerGamesSkirmish,
   recoverHungerGamesBetweenEvents,
@@ -55,6 +56,7 @@ let renderer = null,
   activeAction = false,
   actionGeneration = 0,
   selectedStatusSlot = null,
+  victoryDance = null,
   recentSubjectSlots = [];
 const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27 };
 const activeSlot = { value: 0 };
@@ -67,7 +69,7 @@ function portraitForMode(id) {
   const original = originalPortraitFor(id);
   if (original) return original;
   if (modelPortraits.has(id)) return null;
-  return heroes[id]?.portrait || null;
+  return portraitFor(id) || heroes[id]?.portrait || null;
 }
 
 function categoryMatches(hero, category) {
@@ -265,7 +267,6 @@ function updateDraftSlots() {
     Object.assign(makePortrait(selectedId || 'yoda', 'spin-portrait'), { id: 'spin-portrait' })
   );
   $('spin').textContent = `${selected ? 'Reroll' : 'Spin'} for slot ${activeSlot.value + 1} ↻`;
-  $('skip-slot').textContent = selectedIds[activeSlot.value] ? 'Keep & next slot' : 'Skip slot';
   $('start-game').disabled = selectedIds.slice(0, count).filter(Boolean).length < count;
 }
 
@@ -295,21 +296,17 @@ async function spinCurrentSlot() {
     await sleep(55 + frame * 9);
   }
   const selected = available[Math.floor(random() * available.length)];
-  selectedIds[activeSlot.value] = selected.id;
-  $('setup-status').textContent = `${selected.name} enters slot ${activeSlot.value + 1}.`;
+  const pickedSlot = activeSlot.value;
+  selectedIds[pickedSlot] = selected.id;
+  const nextEmpty = selectedIds.findIndex((id, index) => index > activeSlot.value && !id);
+  const firstEmpty = selectedIds.findIndex((id) => !id);
+  if (nextEmpty >= 0) activeSlot.value = nextEmpty;
+  else if (firstEmpty >= 0) activeSlot.value = firstEmpty;
+  $('setup-status').textContent = `${selected.name} enters slot ${pickedSlot + 1}.`;
   if (selectedIds.filter(Boolean).length === Number($('tribute-count').value))
     $('setup-status').textContent += ' Your roster is ready.';
   updateDraftSlots();
   spinButton.disabled = false;
-}
-
-function nextDraftSlot() {
-  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
-  if (activeSlot.value < count - 1) activeSlot.value++;
-  $('setup-status').textContent = selectedIds[activeSlot.value]
-    ? `Slot ${activeSlot.value + 1} is ready. Spin to reroll, or keep it and advance.`
-    : `Choose a character for slot ${activeSlot.value + 1}.`;
-  updateDraftSlots();
 }
 
 function autofillDraft() {
@@ -528,6 +525,10 @@ function setPath(tribute, point) {
   tribute.status = 'Moving through the arena';
 }
 
+function distanceBetweenActors(first, second) {
+  return first.actor.root.position.distanceTo(second.actor.root.position);
+}
+
 function moveTribute(dt) {
   const travelSpeed = 5.2;
   let anyMoving = false;
@@ -544,6 +545,8 @@ function moveTribute(dt) {
     }
     delta.normalize();
     tribute.actor.root.position.addScaledVector(delta, Math.min(distance, travelSpeed * dt));
+    tribute.x = tribute.actor.root.position.x;
+    tribute.z = tribute.actor.root.position.z;
     tribute.actor.root.rotation.y = Math.atan2(-delta.x, -delta.z);
   }
   return anyMoving;
@@ -732,63 +735,24 @@ async function playSkirmish(action) {
   await sleep(900);
 }
 
-function planPhaseOne() {
-  const living = participants.filter((tribute) => tribute.alive);
-  const unpaired = new Set(living.map((tribute) => tribute.slot));
-  const actions = [];
-  while (unpaired.size > 1) {
-    const first = tributeBySlot(unpaired.values().next().value);
-    unpaired.delete(first.slot);
-    const targets = [...unpaired].map(tributeBySlot);
-    targets.sort((a, b) => {
-      const alliedA = first.alliance && first.alliance === a.alliance ? 0 : 1;
-      const alliedB = first.alliance && first.alliance === b.alliance ? 0 : 1;
-      if (alliedA !== alliedB) return alliedA - alliedB;
-      return (
-        first.actor.root.position.distanceTo(a.actor.root.position) -
-        first.actor.root.position.distanceTo(b.actor.root.position)
-      );
-    });
-    const second = targets[0];
-    unpaired.delete(second.slot);
-    const alreadyAllied = first.alliance && first.alliance === second.alliance;
-    const compatible =
-      first.team !== 'independent' && first.team === second.team && random() < 0.68;
-    actions.push({
-      kind: alreadyAllied || compatible ? 'alliance' : 'fight',
-      participants: [first.slot, second.slot],
-      forcedWinner: null,
-      damageTarget: null,
-      source: `${first.displayName} approaches ${second.displayName}.`,
-    });
-  }
-  return {
-    kind: 'phase',
-    text: 'Phase one: the tributes approach their nearest partners.',
-    actions,
-  };
-}
-
-function expandAllianceFight(action) {
-  if (action.kind !== 'fight' || !/\b(alliance|team)\b/i.test(action.source)) return;
-  const sides = action.sides || action.participants.map((slot) => [slot]);
-  action.sides = sides.map((side) => {
-    const seeds = side.map(tributeBySlot).filter((tribute) => tribute?.alive);
-    const allianceIds = new Set(seeds.map((tribute) => tribute.alliance).filter(Boolean));
-    const members = participants.filter(
-      (tribute) =>
-        tribute.alive &&
-        (seeds.some((seed) => seed.slot === tribute.slot) ||
-          (tribute.alliance && allianceIds.has(tribute.alliance)))
-    );
-    return [...new Set(members.map((tribute) => tribute.slot))];
-  });
-  action.participants = [...new Set(action.sides.flat())];
-}
-
 function planAllyMove(action) {
   const requested = action.participants.map(tributeBySlot).filter((tribute) => tribute?.alive);
   const existingIds = new Set(requested.map((tribute) => tribute.alliance).filter(Boolean));
+  if (action.kind === 'allianceJoin' && !existingIds.size && requested.length) {
+    const groups = new Map();
+    for (const tribute of participants) {
+      if (!tribute.alive || !tribute.alliance) continue;
+      if (!groups.has(tribute.alliance)) groups.set(tribute.alliance, []);
+      groups.get(tribute.alliance).push(tribute);
+    }
+    const nearest = [...groups.entries()]
+      .map(([id, members]) => ({
+        id,
+        distance: Math.min(...members.map((member) => distanceBetweenActors(requested[0], member))),
+      }))
+      .sort((a, b) => a.distance - b.distance)[0];
+    if (nearest) existingIds.add(nearest.id);
+  }
   let members = participants.filter(
     (tribute) => tribute.alive && tribute.alliance && existingIds.has(tribute.alliance)
   );
@@ -825,6 +789,7 @@ function showVictoryScreen() {
   $('event-panel').hidden = true;
   $('event-log-panel').hidden = true;
   $('status-panel').hidden = true;
+  document.body.classList.remove('showing-status');
   $('victory-title').textContent = state.winner
     ? `${state.winner.displayName} wins the Hunger Games`
     : 'The arena ends without a victor';
@@ -832,6 +797,47 @@ function showVictoryScreen() {
     ? `${state.winner.displayName} survives ${state.round} stages with ${state.winner.hp} health remaining.`
     : 'No tributes remain alive.';
   $('victory-panel').hidden = false;
+  if (!state.winner) return;
+  const victor = state.winner;
+  const color = heroes[victor.heroId].color || '#e4bd77';
+  const base = mesh(
+    new THREE.BoxGeometry(7.5, 0.45, 4.6),
+    material('#323a3e', { emissive: '#111820', emissiveIntensity: 0.25 }),
+    scene,
+    0,
+    0.225,
+    0
+  );
+  const step = mesh(
+    new THREE.BoxGeometry(3.2, 0.75, 2.8),
+    material('#75613f', { emissive: color, emissiveIntensity: 0.12 }),
+    scene,
+    0,
+    0.825,
+    0
+  );
+  const badge = mesh(
+    new THREE.BoxGeometry(1.7, 0.14, 0.08),
+    material(color, { emissive: color, emissiveIntensity: 0.9 }),
+    scene,
+    0,
+    0.86,
+    1.45
+  );
+  base.castShadow = step.castShadow = true;
+  victor.actor.root.position.set(0, 1.2, 0);
+  victor.actor.root.rotation.y = Math.PI;
+  cinematicFocus.set(0, 0.8, 0);
+  cameraDistance = 18;
+  cameraPitch = 0.7;
+  victoryDance = { tribute: victor, baseY: 1.2, baseYaw: Math.PI, meshes: [base, step, badge] };
+}
+
+function showStatusPanel(visible) {
+  $('status-panel').hidden = !visible;
+  $('event-panel').hidden = visible;
+  $('event-log-panel').hidden = visible;
+  document.body.classList.toggle('showing-status', visible);
 }
 
 async function runCommand(command) {
@@ -848,13 +854,61 @@ async function runCommand(command) {
     for (let index = 0; index < command.actions.length; index++) {
       const action = command.actions[index];
       if (state.finished) break;
-      expandAllianceFight(action);
+      if (['fight', 'allianceFight'].includes(action.kind))
+        expandHungerGamesAllianceSides(state, action);
       if (allPairs)
         showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
       if (action.kind === 'fight') {
         if (action.participants.length > 2 || action.sides?.some((side) => side.length > 1))
           await playSkirmish(action);
         else await playDuel(action);
+      } else if (action.kind === 'chase') {
+        const [pursuer, runner] = action.participants.map(tributeBySlot);
+        if (!pursuer?.alive || !runner?.alive) continue;
+        const distance = distanceBetweenActors(pursuer, runner);
+        const pursuitPower = pursuer.power * (0.6 + (pursuer.hp / pursuer.maxHp) * 0.4);
+        const escapePower = runner.power * (0.6 + (runner.hp / runner.maxHp) * 0.4);
+        if (pursuitPower >= escapePower * (1.05 + distance / 200)) {
+          const chaseFight = {
+            kind: 'fight',
+            participants: [pursuer.slot, runner.slot],
+            sides: [[pursuer.slot], [runner.slot]],
+            forcedWinner: null,
+            forcedElimination: false,
+            source: action.source,
+          };
+          expandHungerGamesAllianceSides(state, chaseFight);
+          await playSkirmish(chaseFight);
+        } else {
+          const direction = runner.actor.root.position.clone().setY(0).normalize();
+          setPath(runner, direction.multiplyScalar(arena.radius - 6));
+          cinematicFocus.copy(runner.actor.root.position);
+          showCaption(`${runner.displayName} gets away from ${pursuer.displayName}`);
+          await waitForMovement();
+          state.round++;
+          addDispatch({
+            kind: 'escape',
+            participants: [pursuer.slot, runner.slot],
+            text: `${runner.displayName} escapes into the trees.`,
+          });
+        }
+      } else if (action.kind === 'allianceFight') {
+        const members = planAllyMove({
+          kind: 'alliance',
+          participants: action.sides[0],
+        });
+        await waitForMovement();
+        if (members?.length) {
+          for (const tribute of members) tribute.status = 'Defending their alliance';
+          addDispatch({
+            kind: 'alliance',
+            participants: members.map((tribute) => tribute.slot),
+            text: `${members.map((tribute) => tribute.displayName).join(', ')} unite to fight.`,
+          });
+        }
+        action.kind = 'fight';
+        expandHungerGamesAllianceSides(state, action);
+        await playSkirmish(action);
       } else if (action.kind === 'alliance' || action.kind === 'allianceJoin') {
         const members = planAllyMove(action);
         await waitForMovement();
@@ -968,6 +1022,10 @@ async function runCommand(command) {
           showCaption(action.source);
           await waitForMovement();
           for (const tribute of tributes) {
+            tribute.x = tribute.actor.root.position.x;
+            tribute.z = tribute.actor.root.position.z;
+          }
+          for (const tribute of tributes) {
             const recovery = Math.min(20, tribute.maxHp - tribute.hp);
             tribute.hp += recovery;
             tribute.status = 'Hiding · recovering';
@@ -1075,7 +1133,7 @@ function handleTypedEvent() {
       return;
     }
     if (/\bhealth|status|statistics|stats\b/.test(question)) {
-      $('status-panel').hidden = false;
+      showStatusPanel(true);
       $('ai-status').textContent = 'Tribute status and statistics are open.';
       return;
     }
@@ -1119,13 +1177,6 @@ async function askGemini(event, task = 'narrate') {
   }
 }
 
-function phaseOne() {
-  if (!state || activeAction || state.finished) return;
-  $('event-panel').hidden = false;
-  $('event-log-panel').hidden = false;
-  runCommand(planPhaseOne());
-}
-
 async function suggestOneAction() {
   if (!state || activeAction || state.finished) return;
   const command = resolveHungerGamesEvent(state, { random });
@@ -1139,7 +1190,7 @@ async function suggestOneAction() {
 }
 
 function toggleStatus() {
-  $('status-panel').hidden = !$('status-panel').hidden;
+  showStatusPanel($('status-panel').hidden);
 }
 
 function updateCamera(dt) {
@@ -1183,11 +1234,16 @@ function frame(now) {
     root.visible = tribute.alive;
     if (!tribute.alive) continue;
     const hasPath = tribute.pathIndex < tribute.path.length;
+    const dancing = victoryDance?.tribute === tribute;
+    if (dancing) {
+      root.position.y = victoryDance.baseY + Math.abs(Math.sin(elapsed * 5.4)) * 0.22;
+      root.rotation.y = victoryDance.baseYaw + Math.sin(elapsed * 2.8) * 0.48;
+    }
     animateActor(
       tribute.actor,
       elapsed,
       hasPath && moving ? 1 : 0,
-      tribute.attackPose || 0,
+      dancing ? 0.45 + Math.abs(Math.sin(elapsed * 6.2)) * 0.45 : tribute.attackPose || 0,
       tribute.guardPose || false
     );
   }
@@ -1234,7 +1290,6 @@ function setupGeminiStatus() {
 }
 
 $('spin').addEventListener('click', spinCurrentSlot);
-$('skip-slot').addEventListener('click', nextDraftSlot);
 $('autofill-draft').addEventListener('click', autofillDraft);
 $('start-game').addEventListener('click', beginDraftedGame);
 $('tribute-count').addEventListener('change', updateDraftSlots);
@@ -1242,12 +1297,11 @@ $('duplicates').addEventListener('change', updateDraftSlots);
 $('draft-category').addEventListener('change', () => {
   $('setup-status').textContent = `${draftRoster().length} characters available in this category.`;
 });
-$('begin-battle').addEventListener('click', phaseOne);
 $('play-suggestion').addEventListener('click', suggestOneAction);
 $('play-event').addEventListener('click', handleTypedEvent);
 $('status-toggle').addEventListener('click', toggleStatus);
 $('status-close').addEventListener('click', () => {
-  $('status-panel').hidden = true;
+  showStatusPanel(false);
 });
 $('new-game').addEventListener('click', () => location.reload());
 $('return-to-menu').addEventListener('click', () => location.reload());
@@ -1265,7 +1319,7 @@ window.addEventListener('keydown', (event) => {
     setUiVisible(!uiRevealed);
   }
   if (!activeAction && $('status-panel').hidden === false && event.code === 'Escape')
-    $('status-panel').hidden = true;
+    showStatusPanel(false);
   if (
     ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(
       event.code

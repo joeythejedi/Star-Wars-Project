@@ -152,24 +152,38 @@ function findMentionedTributes(state, text) {
       const aliases = [
         tribute.displayName,
         tribute.name,
+        tribute.short,
         tribute.heroId.replaceAll('-', ' '),
         tribute.name.split(/\s+/).at(-1),
       ];
       if (tribute.heroId === 'obiwan') aliases.push('Kenobi', 'Obi Wan');
       if (tribute.heroId === 'plo') aliases.push('Plo Koon');
+      if (tribute.heroId === 'krell') aliases.push('Pong');
       if (tribute.heroId === 'luminara') aliases.push('Luminara Unduli');
       if (tribute.heroId === 'shaakti') aliases.push('Shaak Ti');
       if (tribute.heroId === 'cadbane') aliases.push('Cad Bane');
-      return [...new Set(aliases)].map((alias) => ({ tribute, alias }));
+      return [...new Set(aliases.filter(Boolean))].map((alias) => ({ tribute, alias }));
     })
     .sort((a, b) => b.alias.length - a.alias.length);
+  const normalize = (value) => value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
+  const aliasOwners = new Map();
+  for (const { tribute, alias } of candidates) {
+    const key = normalize(alias);
+    if (!aliasOwners.has(key)) aliasOwners.set(key, new Set());
+    aliasOwners.get(key).add(tribute.slot);
+  }
   for (const { tribute, alias } of candidates) {
     if (mentions.some((mention) => mention.slot === tribute.slot)) continue;
+    if (aliasOwners.get(normalize(alias))?.size > 1) continue;
     const escaped = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const match = new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?=$|[^\\p{L}\\p{N}])`, 'iu').exec(text);
-    if (match) mentions.push({ ...tribute, mentionIndex: match.index + match[1].length });
+    if (match)
+      mentions.push({
+        ...tribute,
+        mentionIndex: match.index + match[1].length,
+        mentionEnd: match.index + match[1].length + match[0].length - match[1].length,
+      });
   }
-  const normalize = (value) => value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
   const distance = (left, right) => {
     const row = Array.from({ length: right.length + 1 }, (_, index) => index);
     for (let i = 1; i <= left.length; i++) {
@@ -188,7 +202,15 @@ function findMentionedTributes(state, text) {
     return row[right.length];
   };
   for (const token of text.matchAll(/[\p{L}\p{N}]+/gu)) {
-    if (token[0].length < 5) continue;
+    if (token[0].length < 3) continue;
+    if (
+      mentions.some(
+        (mention) =>
+          token.index >= mention.mentionIndex &&
+          token.index < (mention.mentionEnd || mention.mentionIndex)
+      )
+    )
+      continue;
     const word = normalize(token[0]);
     const possible = candidates
       .filter(({ tribute, alias }) => {
@@ -196,17 +218,139 @@ function findMentionedTributes(state, text) {
         return alias.split(/[\s-]+/).some((part) => {
           const value = normalize(part);
           return (
-            value.length >= 5 &&
-            distance(word, value) <= (word.length >= 7 && value.length >= 7 ? 2 : 1)
+            value.length >= 3 &&
+            (word === value ||
+              (word.length >= 5 &&
+                value.length >= 5 &&
+                distance(word, value) <= (word.length >= 7 && value.length >= 7 ? 2 : 1)))
           );
         });
       })
       .map(({ tribute }) => tribute);
     const unique = [...new Map(possible.map((tribute) => [tribute.slot, tribute])).values()];
-    if (unique.length === 1)
-      mentions.push({ ...unique[0], mentionIndex: token.index, correctedAlias: token[0] });
+    if (unique.length === 1) {
+      mentions.push({
+        ...unique[0],
+        mentionIndex: token.index,
+        mentionEnd: token.index + token[0].length,
+        correctedAlias: token[0],
+      });
+    } else if (unique.length > 1 && mentions.length) {
+      const closest = unique
+        .map((tribute) => ({
+          tribute,
+          distance: Math.min(
+            ...mentions.map((mention) =>
+              Math.hypot((tribute.x || 0) - (mention.x || 0), (tribute.z || 0) - (mention.z || 0))
+            )
+          ),
+        }))
+        .sort((a, b) => a.distance - b.distance);
+      if (closest[0].distance < closest[1].distance)
+        mentions.push({
+          ...closest[0].tribute,
+          mentionIndex: token.index,
+          mentionEnd: token.index + token[0].length,
+          correctedAlias: token[0],
+        });
+    }
   }
   return mentions.sort((a, b) => a.mentionIndex - b.mentionIndex);
+}
+
+function distanceBetween(first, second) {
+  return Math.hypot((first.x || 0) - (second.x || 0), (first.z || 0) - (second.z || 0));
+}
+
+function effectivePower(tribute) {
+  const healthRatio = tribute.maxHp > 0 ? tribute.hp / tribute.maxHp : 0;
+  return tribute.power * (0.6 + Math.max(0, Math.min(1, healthRatio)) * 0.4);
+}
+
+function nearestOpponent(state, tribute) {
+  const living = state.tributes.filter(
+    (candidate) => candidate.alive && candidate.slot !== tribute.slot
+  );
+  const enemies = living.filter(
+    (candidate) => !tribute.alliance || candidate.alliance !== tribute.alliance
+  );
+  return [...(enemies.length ? enemies : living)].sort(
+    (a, b) => distanceBetween(tribute, a) - distanceBetween(tribute, b)
+  )[0];
+}
+
+export function expandHungerGamesAllianceSides(state, action) {
+  if (action.finalFight) return action;
+  const sides = action.sides || action.participants.map((slot) => [slot]);
+  action.sides = sides.map((side) => {
+    const seeds = side
+      .map((slot) => state.tributes.find((tribute) => tribute.slot === slot && tribute.alive))
+      .filter(Boolean);
+    const allianceIds = new Set(seeds.map((tribute) => tribute.alliance).filter(Boolean));
+    const members = state.tributes.filter(
+      (tribute) =>
+        tribute.alive &&
+        (seeds.some((seed) => seed.slot === tribute.slot) ||
+          (tribute.alliance && allianceIds.has(tribute.alliance)))
+    );
+    return [...new Set(members.map((tribute) => tribute.slot))];
+  });
+  action.participants = [...new Set(action.sides.flat())];
+  return action;
+}
+
+function makeFightAction(participants, sides, source, extras = {}) {
+  const unique = [...new Map(participants.map((tribute) => [tribute.slot, tribute])).values()];
+  return {
+    kind: 'fight',
+    participants: unique.map((tribute) => tribute.slot),
+    sides: sides.map((side) => side.map((tribute) => tribute.slot)),
+    forcedWinner: null,
+    forcedElimination: false,
+    forcedEliminationTarget: null,
+    damageTarget: null,
+    source,
+    ...extras,
+  };
+}
+
+function finalFightAction(state, source) {
+  const living = state.tributes.filter((tribute) => tribute.alive);
+  if (living.length < 2) throw new Error('A final fight needs at least two living tributes.');
+  if (living.length === 2)
+    return makeFightAction(
+      living,
+      living.map((tribute) => [tribute]),
+      source,
+      { finalFight: true }
+    );
+  const existingTeams = new Map();
+  for (const tribute of living) {
+    if (!tribute.alliance) continue;
+    if (!existingTeams.has(tribute.alliance)) existingTeams.set(tribute.alliance, []);
+    existingTeams.get(tribute.alliance).push(tribute);
+  }
+  const teamOfTwo = [...existingTeams.values()].find((team) => team.length === 2);
+  const sides =
+    teamOfTwo && living.length === 3
+      ? [teamOfTwo, living.filter((tribute) => !teamOfTwo.includes(tribute))]
+      : living.length === 3
+        ? (() => {
+            let closestPair = [living[0], living[1]];
+            let closestDistance = Infinity;
+            for (let first = 0; first < living.length; first++) {
+              for (let second = first + 1; second < living.length; second++) {
+                const distance = distanceBetween(living[first], living[second]);
+                if (distance < closestDistance) {
+                  closestDistance = distance;
+                  closestPair = [living[first], living[second]];
+                }
+              }
+            }
+            return [closestPair, living.filter((tribute) => !closestPair.includes(tribute))];
+          })()
+        : living.map((tribute) => [tribute]);
+  return makeFightAction(living, sides, source, { finalFight: true });
 }
 
 function splitHungerGamesClauses(state, command) {
@@ -215,11 +359,13 @@ function splitHungerGamesClauses(state, command) {
     .map((sentence) => sentence.trim())
     .filter(Boolean);
   const clauses = [];
-  const startsWithActionTribute = (text) =>
-    findMentionedTributes(state, text).some((tribute) => tribute.mentionIndex === 0) &&
-    /\b(fights?|attacks?|duels?|battles?|kills?|eliminates?|defeats?|beats?|hides?|runs?|retreats?|escapes?|recovers?|teams? up|allies|joins? forces|joins? (?:the|an?) alliance|takes? damage|is injured|is wounded)\b/i.test(
-      text
+  const startsWithActionTribute = (text) => {
+    const first = findMentionedTributes(state, text).find((tribute) => tribute.mentionIndex === 0);
+    if (!first) return false;
+    return /^\s*(?:then\s+)?(?:fights?|attacks?|duels?|battles?|kills?|eliminates?|defeats?|beats?|hides?|runs?|retreats?|escapes?|recovers?|teams? up|allies|joins? forces|joins? (?:the|an?) alliance|takes? damage|is injured|is wounded)\b/i.test(
+      text.slice(first.mentionEnd)
     );
+  };
   const actionBeforeAnd =
     /\b(fights?|attacks?|duels?|battles?|kills?|eliminates?|defeats?|beats?|takes? out|hides?|runs?|retreats?|escapes?|recovers?|teams? up|allies|joins? forces)\b/i;
   for (const sentence of sentences) {
@@ -246,13 +392,23 @@ export function parseHungerGamesCommand(state, text) {
   const clauses = splitHungerGamesClauses(state, command);
   const actions = [];
   for (const clause of clauses) {
-    const tributes = findMentionedTributes(state, clause);
+    let tributes = findMentionedTributes(state, clause);
     const lower = clause.toLowerCase();
-    const participants = tributes;
-    const allyAction =
-      /\b(team(?:s)? up|ally|join forces|travel together|form(?:s|ed)? (?:an? )?alliance|join(?:s|ed)? (?:(?:the|an?) )?(?:team|alliance))\b/.test(
-        lower
+    const finalFight =
+      /\b(?:final|last|remaining)\s*(?:fight|battle|duel|three|3|two|2)?\b|\b2\s*(?:v|vs\.?|versus)\s*1\b/i.test(
+        clause
       );
+    const combatIntent =
+      /\b(fight|fights|fighting|attack|attacks|attacking|duel|duels|battle|battles|kill(?:s|ed|ing)?|eliminat(?:e|es|ed|ing)|defeat(?:s|ed|ing)?|beat(?:s|ing)?|takes? out|wins?|loses?|prevails|confronts?|clashes?|faces? off|challenge[sd]?|chasing|chase|pursues|pursue|protects?|defends?|tracks? down|injur(?:e|es|ed|ing))\b|\b(?:against|versus|vs\.?)\b/i.test(
+        clause
+      );
+    if (!tributes.length && finalFight) {
+      actions.push(finalFightAction(state, clause));
+      continue;
+    }
+    if (!tributes.length) continue;
+
+    let participants = tributes;
     if (
       participants.length &&
       /\b(?:did not|didn't|never)\s+(?:lose|take)\s+(?:any\s+)?(?:health|damage)|\b(?:takes?|suffers?)\s+no\s+(?:health\s+)?damage\b/i.test(
@@ -277,9 +433,52 @@ export function parseHungerGamesCommand(state, text) {
       });
       continue;
     }
+    if (
+      participants.length === 1 &&
+      /\b(?:eliminated|is out|dies|is killed|was killed)\b/i.test(clause)
+    ) {
+      actions.push({
+        kind: 'eliminate',
+        participants: [participants[0].slot],
+        source: clause,
+      });
+      continue;
+    }
+    if (
+      participants.length &&
+      /\b(?:run|runs|flee|flees|retreat|retreats|escape|escapes|hide|hides|head|heads|disappear|disappears|move|moves|go|goes|travel|travels)\b.*\b(?:trees?|forest|woods|cover|outskirts)\b|\b(?:into|through|for)\s+(?:the\s+)?(?:trees?|forest|woods|cover)\b/i.test(
+        clause
+      )
+    ) {
+      actions.push({
+        kind: 'hide',
+        participants: participants.map((tribute) => tribute.slot),
+        group: /\b(?:team|alliance|group|together)\b/i.test(clause),
+        source: clause,
+      });
+      continue;
+    }
+    const allyVerb =
+      /\b(team(?:s)? up|ally|join forces|travel together|form(?:s|ed)? (?:an? )?alliance|join(?:s|ed)?\b.*\b(?:team|alliance)|join(?:s|ed)?)\b/i.exec(
+        clause
+      );
+    const allyAction = !!allyVerb;
+    const fightVerb =
+      /\b(fight|fights|fighting|attack|attacks|attacking|duel|duels|battle|battles|confronts?|clashes?|faces? off|challenge[sd]?|protects?|defends?|tracks? down)\b/i.exec(
+        clause
+      );
+    const killVerb = /\b(kill(?:s|ed|ing)?|eliminat(?:e|es|ed|ing)|takes? out)\b/i.exec(clause);
+    const chaseVerb = /\b(chase|chases|chasing|pursue|pursues|pursuing|tracks? down)\b/i.exec(
+      clause
+    );
+    const surviveVerb = /\b(survive|survives|protect|protects|defend|defends)\b/i.exec(clause);
+    const protectionVerb = /\b(protect|protects|defend|defends)\b/i.exec(clause);
     const explicitWinner = tributes.find((tribute) =>
       /\b(wins?|prevails|defeats?|beats?|kills?|eliminates?|takes? out|is (?:the )?winner|is victorious|comes out on top)\b/i.test(
-        clause.slice(tribute.mentionIndex)
+        clause.slice(
+          tribute.mentionIndex,
+          tributes[tributes.indexOf(tribute) + 1]?.mentionIndex ?? clause.length
+        )
       )
     );
     const explicitLoser = tributes.find((tribute) =>
@@ -288,11 +487,54 @@ export function parseHungerGamesCommand(state, text) {
     const explicitlyKilled = tributes.find((tribute) =>
       /\b(dies|is killed|is eliminated)\b/i.test(clause.slice(tribute.mentionIndex))
     );
-    const combatAction =
-      /\b(fight|fights|fighting|attack|attacks|attacking|duel|duels|battle|battles|kill|kills|eliminate|eliminates|defeat|defeats|beat|beats|take out|wins?|loses?|prevails|confronts?|clashes?|faces? off)\b/.test(
-        lower
-      );
-    if (participants.length >= 1 && allyAction) {
+    if (
+      (allyAction || protectionVerb) &&
+      combatIntent &&
+      participants.length >= 2 &&
+      !explicitLoser
+    ) {
+      let allyMembers;
+      let opponents;
+      if (protectionVerb && !allyAction) {
+        const from = /\bfrom\b/i.exec(clause);
+        allyMembers = participants.filter((tribute) => !from || tribute.mentionIndex < from.index);
+        opponents = from ? participants.filter((tribute) => tribute.mentionIndex > from.index) : [];
+      } else if (surviveVerb && allyVerb.index < surviveVerb.index) {
+        allyMembers = participants.filter((tribute) => tribute.mentionIndex < surviveVerb.index);
+        opponents = participants.filter((tribute) => tribute.mentionIndex > surviveVerb.index);
+      } else if (fightVerb && allyVerb.index < fightVerb.index) {
+        allyMembers = participants.filter((tribute) => tribute.mentionIndex < fightVerb.index);
+        opponents = participants.filter((tribute) => tribute.mentionIndex > fightVerb.index);
+      } else if (killVerb && allyVerb.index < killVerb.index) {
+        allyMembers = participants.filter((tribute) => tribute.mentionIndex < killVerb.index);
+        opponents = participants.filter((tribute) => tribute.mentionIndex > killVerb.index);
+      } else if (surviveVerb && /protect|defend/i.test(surviveVerb[0])) {
+        const from = /\bfrom\b/i.exec(clause);
+        allyMembers = participants.filter((tribute) => !from || tribute.mentionIndex < from.index);
+        opponents = from ? participants.filter((tribute) => tribute.mentionIndex > from.index) : [];
+      } else if (fightVerb && fightVerb.index < allyVerb.index) {
+        allyMembers = participants.filter((tribute) => tribute.mentionIndex > allyVerb.index);
+        opponents = participants.filter((tribute) => tribute.mentionIndex < allyVerb.index);
+      } else {
+        allyMembers = participants.slice(0, -1);
+        opponents = participants.slice(-1);
+      }
+      if (allyMembers.length >= 2 && opponents.length) {
+        const source = clause;
+        const sideSlots = [
+          allyMembers.map((tribute) => tribute.slot),
+          opponents.map((tribute) => tribute.slot),
+        ];
+        actions.push({
+          kind: 'allianceFight',
+          participants: [...new Set([...sideSlots[0], ...sideSlots[1]])],
+          sides: sideSlots,
+          source,
+        });
+        continue;
+      }
+    }
+    if (participants.length >= 1 && allyAction && !combatIntent) {
       actions.push({
         kind: participants.length === 1 ? 'allianceJoin' : 'alliance',
         participants: participants.map((tribute) => tribute.slot),
@@ -300,13 +542,37 @@ export function parseHungerGamesCommand(state, text) {
       });
       continue;
     }
-    const fightVerb =
-      /\b(fight|fights|fighting|attack|attacks|attacking|duel|duels|battle|battles|confronts?|clashes?|faces? off)\b/i.exec(
-        clause
-      );
+    if (chaseVerb && participants.length >= 2) {
+      const pursuer = participants.find((tribute) => tribute.mentionIndex < chaseVerb.index);
+      const target = participants.find((tribute) => tribute.mentionIndex > chaseVerb.index);
+      if (pursuer && target) {
+        actions.push({
+          kind: 'chase',
+          participants: [pursuer.slot, target.slot],
+          source: clause,
+        });
+        continue;
+      }
+    }
+    const fleeing =
+      /\b(run|runs|running|flee|flees|fleeing|escape|escapes|retreat|retreats)\b/i.exec(clause);
+    if (fleeing && participants.length >= 2 && /\b(?:from|away from)\b/i.test(clause)) {
+      const fleeingTribute = participants.find((tribute) => tribute.mentionIndex < fleeing.index);
+      const pursuer = participants.find((tribute) => tribute.mentionIndex > fleeing.index);
+      if (fleeingTribute && pursuer) {
+        actions.push({
+          kind: 'chase',
+          participants: [pursuer.slot, fleeingTribute.slot],
+          source: clause,
+        });
+        continue;
+      }
+    }
     const versus = /\b(?:versus|vs\.?|against)\b/i.exec(clause);
     let sides = null;
-    if (participants.length >= 2 && versus) {
+    if (/\b2\s*(?:v|vs\.?|versus)\s*1\b/i.test(clause) && participants.length >= 3) {
+      sides = [participants.slice(0, 2), participants.slice(2)];
+    } else if (participants.length >= 2 && versus) {
       sides = [
         participants.filter((tribute) => tribute.mentionIndex < versus.index),
         participants.filter((tribute) => tribute.mentionIndex > versus.index),
@@ -319,9 +585,28 @@ export function parseHungerGamesCommand(state, text) {
     } else if (participants.length === 2) {
       sides = participants.map((tribute) => [tribute]);
     }
+    const inferredTarget =
+      participants.length === 1 && combatIntent ? nearestOpponent(state, participants[0]) : null;
+    if (inferredTarget) {
+      const actor = participants[0];
+      const targetIsActor = /\b(?:is killed|dies|is eliminated|loses)\b/i.test(
+        clause.slice(actor.mentionIndex)
+      );
+      participants = targetIsActor ? [inferredTarget, actor] : [actor, inferredTarget];
+      tributes = participants;
+      sides = tributes.map((tribute) => [tribute]);
+    }
+    if (
+      finalFight &&
+      participants.length === 1 &&
+      state.tributes.filter((tribute) => tribute.alive).length >= 2
+    ) {
+      actions.push(finalFightAction(state, clause));
+      continue;
+    }
     if (
       participants.length >= 2 &&
-      (combatAction || /\b(hurt|injure|wound|damage)\b/.test(lower))
+      (combatIntent || /\b(hurt|injure|wound|damage)\b/.test(lower))
     ) {
       const forcedWinner = explicitWinner
         ? explicitWinner.slot
@@ -341,23 +626,22 @@ export function parseHungerGamesCommand(state, text) {
       const damageTarget =
         hurtMention?.slot ||
         (/\b(hurt|injure|wound|damages?)\b/.test(lower) ? participants.at(-1).slot : null);
-      actions.push({
-        kind: 'fight',
-        participants: participants.map((tribute) => tribute.slot),
-        sides: (sides || participants.map((tribute) => [tribute])).map((side) =>
-          side.map((tribute) => tribute.slot)
-        ),
-        forcedWinner,
-        forcedElimination:
-          /\b(kill|kills|eliminate|eliminates|take out)\b/.test(lower) || !!explicitlyKilled,
-        forcedEliminationTarget:
-          explicitlyKilled?.slot ||
-          (/\b(kill|kills|eliminate|eliminates|take out)\b/.test(lower)
-            ? participants.find((tribute) => tribute.slot !== forcedWinner)?.slot
-            : null),
-        damageTarget,
-        source: clause,
-      });
+      const forcedElimination = !!killVerb || !!explicitlyKilled;
+      const eliminationTarget =
+        explicitlyKilled?.slot ||
+        (forcedElimination && forcedWinner
+          ? participants.find((tribute) => tribute.slot !== forcedWinner)?.slot
+          : null);
+      actions.push(
+        makeFightAction(participants, sides || participants.map((tribute) => [tribute]), clause, {
+          forcedWinner:
+            forcedWinner || (inferredTarget && forcedElimination ? tributes[0].slot : null),
+          forcedElimination,
+          forcedEliminationTarget:
+            eliminationTarget || (inferredTarget && forcedElimination ? tributes[1].slot : null),
+          damageTarget,
+        })
+      );
       continue;
     }
     if (
@@ -386,15 +670,10 @@ export function parseHungerGamesCommand(state, text) {
       });
       continue;
     }
-    if (participants.length === 1 && /\b(eliminated|is out|dies|is killed)\b/i.test(clause)) {
-      actions.push({
-        kind: 'eliminate',
-        participants: [participants[0].slot],
-        source: clause,
-      });
-      continue;
-    }
-    if (participants.length === 1 && /\b(hurt|injured|wounded|takes? damage)\b/i.test(clause)) {
+    if (
+      participants.length === 1 &&
+      /\b(hurt|injur(?:e|es|ed|ing)|wound(?:s|ed|ing)?|takes? damage)\b/i.test(clause)
+    ) {
       actions.push({
         kind: 'injure',
         participants: [participants[0].slot],
@@ -404,7 +683,9 @@ export function parseHungerGamesCommand(state, text) {
     }
     if (
       participants.length === 1 &&
-      /\b(hide|escape|run|retreat|recover|move|head|go|travel)\b/.test(lower)
+      /\b(hide|hides|hiding|escape|escapes|run|runs|retreat|retreats|recover|recovers|move|moves|head|heads|go|goes|travel|travels)\b/.test(
+        lower
+      )
     ) {
       actions.push({ kind: 'hide', participants: [participants[0].slot], source: clause });
     } else if (participants.length) {
@@ -417,6 +698,21 @@ export function parseHungerGamesCommand(state, text) {
   }
   if (!actions.length) {
     const allTributes = state.tributes.filter((tribute) => tribute.alive);
+    const normalizeAlias = (value) => value.toLocaleLowerCase().replace(/[^a-z0-9]/g, '');
+    for (const word of command.match(/[\p{L}\p{N}]{3,}/gu) || []) {
+      const normalizedWord = normalizeAlias(word);
+      const matches = allTributes.filter((tribute) =>
+        [tribute.displayName, tribute.name, tribute.short, tribute.heroId.replaceAll('-', ' ')]
+          .filter(Boolean)
+          .some((alias) =>
+            alias.split(/[\s-]+/).some((part) => normalizeAlias(part) === normalizedWord)
+          )
+      );
+      if (matches.length < 2) return false;
+      throw new Error(
+        `“${word}” could mean ${matches.map((tribute) => tribute.displayName).join(' or ')}. Please specify which tribute.`
+      );
+    }
     const token = command.match(/[\p{L}\p{N}]{4,}/u)?.[0];
     const candidates = allTributes
       .map((tribute) => ({
@@ -469,7 +765,7 @@ export function resolveHungerGamesDuel(state, action, { random = Math.random } =
     state.tributes.find((tribute) => tribute.slot === slot && tribute.alive)
   );
   if (!first || !second) throw new Error('Both duelists must still be in the arena.');
-  const probability = 1 / (1 + Math.exp(-(first.power - second.power) / 8));
+  const probability = 1 / (1 + Math.exp(-(effectivePower(first) - effectivePower(second)) / 8));
   const winner =
     action.forcedWinner === first.slot
       ? first
@@ -480,15 +776,15 @@ export function resolveHungerGamesDuel(state, action, { random = Math.random } =
           : second;
   const loser = winner.slot === first.slot ? second : first;
   const turns = 4 + Math.floor(random() * 3);
-  const damage = Math.max(
-    8,
-    Math.round(12 + winner.damage * 0.34 + random() * 14 - loser.power * 0.025)
-  );
   const closeness = Math.max(0, 1 - Math.abs(probability - 0.5) * 2);
+  const damage = Math.max(24, Math.round(winner.damage * 0.72 + loser.maxHp * 0.1));
   const winnerDamage = action.damageTarget
     ? 0
-    : Math.round(winner.maxHp * (0.015 + closeness * 0.13) * (0.65 + random() * 0.7));
-  const losingHealth = Math.min(loser.hp - 1, Math.round(8 + loser.damage * 0.18 + random() * 14));
+    : Math.round(winner.maxHp * (0.07 + closeness * 0.16) * (0.75 + random() * 0.5));
+  const losingHealth = Math.min(
+    loser.hp,
+    Math.round(loser.maxHp * (0.32 + closeness * 0.18 + random() * 0.08))
+  );
   const inflictedDamage =
     action.damageTarget === first.slot
       ? { tribute: first, amount: Math.max(1, Math.min(first.hp - 1, damage)) }
@@ -589,8 +885,7 @@ export function resolveHungerGamesSkirmish(state, action, { random = Math.random
     .filter((side) => side.length);
   if (sides.length < 2) throw new Error('A multi-sided fight needs at least two living sides.');
   const score = (side) =>
-    side.reduce((total, tribute) => total + tribute.power + (tribute.hp / tribute.maxHp) * 5, 0) /
-      side.length +
+    side.reduce((total, tribute) => total + effectivePower(tribute), 0) / side.length +
     Math.min(side.length - 1, 4) * 2.5;
   const forcedSide = action.forcedWinner
     ? sides.find((side) => side.some((tribute) => tribute.slot === action.forcedWinner))
@@ -776,7 +1071,7 @@ export function recoverHungerGamesBetweenEvents(state, busySlots = []) {
         candidate.alliance &&
         candidate.alliance === tribute.alliance
     );
-    const recovery = Math.round(tribute.maxHp * (healer ? 0.06 : 0.015));
+    const recovery = Math.round(tribute.maxHp * (healer ? 0.1 : tribute.alliance ? 0.045 : 0.015));
     const healed = Math.min(tribute.maxHp - tribute.hp, recovery);
     if (healed <= 0) continue;
     tribute.hp += healed;
@@ -798,32 +1093,55 @@ export function resolveHungerGamesEvent(state, { random = Math.random } = {}) {
   const living = state.tributes.filter((tribute) => tribute.alive);
   if (living.length < 2) return null;
   const actor = living[randomIndex(living.length, random)];
-  const options = living.filter((tribute) => tribute.slot !== actor.slot);
-  const target = options[randomIndex(options.length, random)];
+  const allOptions = living.filter((tribute) => tribute.slot !== actor.slot);
+  const opponents = allOptions.filter(
+    (tribute) => !actor.alliance || tribute.alliance !== actor.alliance
+  );
+  const options = opponents.length ? opponents : allOptions;
+  const weights = options.map((tribute) => Math.exp(-distanceBetween(actor, tribute) / 18));
+  const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
+  let draw = random() * totalWeight;
+  const target =
+    options.find((tribute, index) => {
+      draw -= weights[index];
+      return draw <= 0;
+    }) || options.at(-1);
   if (!target) return null;
   const alreadyAllied = actor.alliance && actor.alliance === target.alliance;
   const compatible = alreadyAllied || (actor.team !== 'independent' && actor.team === target.team);
   const choice = random();
   let text;
-  if (alreadyAllied && choice < 0.16) {
+  let kind = 'proposal';
+  if (alreadyAllied && choice < 0.02) {
     text = `${actor.displayName} betrays ${target.displayName} and attacks them.`;
-  } else if (compatible && choice < 0.62) {
+    kind = 'fight';
+  } else if (compatible && choice < 0.7 && !alreadyAllied) {
     text = `${actor.displayName} and ${target.displayName} agree to team up.`;
-  } else if (compatible && choice < 0.77) {
+  } else if (compatible && choice < 0.82 && !alreadyAllied) {
     text = `${actor.displayName} refuses ${target.displayName}'s offer to team up.`;
-  } else if (!compatible && choice < 0.16) {
+    kind = 'refusal';
+  } else if (!compatible && choice < 0.04) {
     text = `${actor.displayName} and ${target.displayName} unexpectedly agree to team up.`;
-  } else if (choice < 0.34) {
+  } else if (
+    target.status?.includes('Hiding') &&
+    actor.power > target.power * 1.12 &&
+    choice < 0.45
+  ) {
+    text = `${actor.displayName} tracks down ${target.displayName} as they try to escape.`;
+    kind = 'chase';
+  } else if (actor.hp / actor.maxHp < 0.55 && choice < 0.56) {
     text = `${actor.displayName} slips into the trees to hide and recover.`;
+    kind = 'hide';
   } else {
-    text = `${actor.displayName} confronts ${target.displayName}.`;
+    text = `${actor.displayName} confronts ${target.displayName}${target.alliance ? ` and their allies` : ''}.`;
+    kind = 'fight';
   }
   return {
     kind: 'suggested',
     text,
     actions: [
       {
-        kind: alreadyAllied && choice < 0.16 ? 'fight' : 'proposal',
+        kind,
         participants: [actor.slot, target.slot],
         source: text,
       },
