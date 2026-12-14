@@ -49,7 +49,7 @@ The local portraits `bokatan.svg`, `commandos.svg`, `crosshair.svg`, `durge.svg`
 
 Darth Bane and Darth Zannah use original, hand-authored illustrated SVG portraits at `bane.svg` and `zannah.svg`. These replace earlier procedural-model renders and are project fan art, not official book or screen artwork.
 
-Darth Vader and Darth Nihilus use original, hand-authored illustrated SVG portraits at `vader.svg` and `nihilus.svg`, replacing the lower-detail archived render assets in the shared character portrait lookup. The Hunger Games roster now prefers the reviewed painted portraits for Delta Squad, Crosshair, Durge, Bo-Katan, Qui-Gon, Ventress, Sifo-Dyas, Jocasta Nu, Darth Marr and Darth Traya where available; the older source files remain archived.
+Darth Vader and Darth Nihilus use original, hand-authored illustrated SVG portraits at `vader.svg` and `nihilus.svg`, replacing the lower-detail archived render assets in the shared character portrait lookup. Delta Squad uses its original four-member illustrated SVG instead of the archived 3D-model portrait. The Hunger Games roster prefers reviewed painted portraits for Crosshair, Durge, Bo-Katan, Qui-Gon, Ventress, Sifo-Dyas, Jocasta Nu, Darth Marr and Darth Traya where available; the older source files remain archived.
 
 ## Earlier-era archive portraits (6.44)
 

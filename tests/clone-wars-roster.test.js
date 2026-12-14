@@ -47,7 +47,7 @@ test('every addition has four authored missions, a recognisable portrait and a d
       art.subarray(0, 2).equals(Buffer.from([0xff, 0xd8])) ||
         art.subarray(1, 4).toString() === 'PNG' ||
         (art.subarray(0, 4).toString() === 'RIFF' && art.subarray(8, 12).toString() === 'WEBP') ||
-        (['bane', 'nihilus', 'vader', 'yaddle', 'zannah'].includes(c.id) &&
+        (['bane', 'commandos', 'nihilus', 'vader', 'yaddle', 'zannah'].includes(c.id) &&
           art.toString('utf8').startsWith('<svg')),
       `${c.id}: readable portrait asset`
     );

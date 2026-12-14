@@ -62,7 +62,7 @@ const projectPortraits = new Set([
   'vader',
   'nihilus',
 ]);
-const illustratedPortraits = new Set(['yaddle', 'bane', 'zannah', 'vader', 'nihilus']);
+const illustratedPortraits = new Set(['commandos', 'yaddle', 'bane', 'zannah', 'vader', 'nihilus']);
 export function portraitFor(id) {
   if (illustratedPortraits.has(id)) return `assets/portraits/${id}.svg`;
   if (paintedPortraits.has(id)) return `assets/portraits/repainted/${id}.webp`;
@@ -80,6 +80,8 @@ export function originalPortraitFor(id) {
     : null;
 }
 export function portraitAlt(id, name) {
+  if (id === 'commandos')
+    return `Original illustrated portrait of ${name} with all four squad members`;
   if (['vader', 'nihilus'].includes(id)) return `Original illustrated fan-art portrait of ${name}`;
   if (id === 'quigon') return `Original rendered portrait of ${name}`;
   if (id === 'bokatan') return `Original rendered helmet portrait of ${name}`;

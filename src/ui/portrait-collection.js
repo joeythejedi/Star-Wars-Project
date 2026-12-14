@@ -19,7 +19,6 @@ export const paintedPortraits = new Set([
   'bossk',
   'cadbane',
   'cody',
-  'commandos',
   'crosshair',
   'dooku',
   'durge',

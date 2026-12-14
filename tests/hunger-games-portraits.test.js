@@ -29,7 +29,6 @@ test('every Hunger Games roster character resolves to an existing portrait asset
   assert.equal(portraitFor('zannah'), 'assets/portraits/zannah.svg');
   for (const id of [
     'bokatan',
-    'commandos',
     'crosshair',
     'durge',
     'jocasta',
@@ -48,6 +47,7 @@ test('every Hunger Games roster character resolves to an existing portrait asset
   for (const id of ['vader', 'nihilus']) {
     assert.equal(portraitFor(id), `assets/portraits/${id}.svg`);
   }
+  assert.equal(portraitFor('commandos'), 'assets/portraits/commandos.svg');
 });
 
 test('Sith drafting excludes generic dark-side characters and distinguishes other dark users', () => {
