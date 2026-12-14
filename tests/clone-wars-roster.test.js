@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cloneWarsCharacters, cloneWarsProfiles, cloneWarsArcs } from '../src/characters/definitions/clone-wars-roster.js';
+import {
+  cloneWarsCharacters,
+  cloneWarsProfiles,
+  cloneWarsArcs,
+} from '../src/characters/definitions/clone-wars-roster.js';
 import { heroes, chapters } from '../src/story/campaign.js';
 globalThis.location = { search: '' };
 const { fleetStories, sideFor, loadFleet, fleetKey } = await import('../src/story/fleet-state.js');
@@ -30,7 +34,11 @@ test('every addition has four authored missions, a recognisable portrait and a d
   for (const c of cloneWarsCharacters) {
     const arc = chapters.filter((m) => m.storyMain && m.hero === c.id);
     assert.equal(arc.length, 4, c.id);
-    assert(arc.every((m,i) => m.deployment.planet === (i<3 ? c.missionWorlds?.[i] || c.world : c.world)));
+    assert(
+      arc.every(
+        (m, i) => m.deployment.planet === (i < 3 ? c.missionWorlds?.[i] || c.world : c.world)
+      )
+    );
     assert(arc.slice(0, 3).every((m, i) => m.briefing.includes(c.briefings[i])));
     assert.equal(arc.at(-1).deployment.foes[0], c.boss);
     assert.equal(arc.at(-1).victory, c.ending);
@@ -39,7 +47,8 @@ test('every addition has four authored missions, a recognisable portrait and a d
       art.subarray(0, 2).equals(Buffer.from([0xff, 0xd8])) ||
         art.subarray(1, 4).toString() === 'PNG' ||
         (art.subarray(0, 4).toString() === 'RIFF' && art.subarray(8, 12).toString() === 'WEBP') ||
-        (c.id === 'yaddle' && art.toString('utf8').startsWith('<svg')),
+        (['bane', 'nihilus', 'vader', 'yaddle', 'zannah'].includes(c.id) &&
+          art.toString('utf8').startsWith('<svg')),
       `${c.id}: readable portrait asset`
     );
     assert.equal(new Set(cloneWarsArcs[c.id].operations.map((o) => o[0])).size, 3);

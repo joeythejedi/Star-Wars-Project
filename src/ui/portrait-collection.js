@@ -5,6 +5,7 @@ export const paintedPortraits = new Set([
   'zannah',
   'marr',
   'depa',
+  'traya',
   'yaddle',
   'bane',
   'traya',

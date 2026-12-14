@@ -59,14 +59,18 @@ const projectPortraits = new Set([
   'yaddle',
   'bane',
   'zannah',
+  'vader',
+  'nihilus',
 ]);
+const illustratedPortraits = new Set(['yaddle', 'bane', 'zannah', 'vader', 'nihilus']);
 export function portraitFor(id) {
-  if (projectPortraits.has(id)) return `assets/portraits/${id}.svg`;
-  if (Object.hasOwn(sourcedPortraits, id)) return `assets/portraits/${id}.${sourcedPortraits[id]}`;
+  if (illustratedPortraits.has(id)) return `assets/portraits/${id}.svg`;
   if (paintedPortraits.has(id)) return `assets/portraits/repainted/${id}.webp`;
+  if (['bokatan', 'quigon'].includes(id)) return `assets/portraits/repainted/${id}.webp`;
   if (['savage', 'rex', 'ahsoka'].includes(id))
     return `assets/portraits/repainted/${id}-framed.svg`;
-  if (['bokatan', 'quigon'].includes(id)) return `assets/portraits/repainted/${id}.webp`;
+  if (Object.hasOwn(sourcedPortraits, id)) return `assets/portraits/${id}.${sourcedPortraits[id]}`;
+  if (projectPortraits.has(id)) return `assets/portraits/${id}.svg`;
   return `assets/${id}.svg`;
 }
 export function originalPortraitFor(id) {
@@ -76,6 +80,7 @@ export function originalPortraitFor(id) {
     : null;
 }
 export function portraitAlt(id, name) {
+  if (['vader', 'nihilus'].includes(id)) return `Original illustrated fan-art portrait of ${name}`;
   if (id === 'quigon') return `Original rendered portrait of ${name}`;
   if (id === 'bokatan') return `Original rendered helmet portrait of ${name}`;
   if (paintedPortraits.has(id) && Object.hasOwn(sourcedPortraits, id))

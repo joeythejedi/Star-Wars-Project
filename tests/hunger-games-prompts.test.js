@@ -160,6 +160,44 @@ test('faction shorthand forms separate Jedi and Sith teams and fights both allia
   ]);
 });
 
+test('Jedi and clone groups form one coalition against a named target', () => {
+  const state = createHungerGames(roster, {
+    count: 5,
+    picks: ['yoda', 'obiwan', 'rex', 'fives', 'tambor'],
+  });
+  const [action] = parseHungerGamesCommand(state, 'the Jedi and the clone team up to fight Tambor');
+  assert.equal(action.kind, 'allianceFight');
+  assert.deepEqual(action.sides, [[1, 2, 3, 4], [5]]);
+  assert.deepEqual(action.participants, [1, 2, 3, 4, 5]);
+});
+
+test('misspelled names normalize and an instruction to continue repeats the previous battle', () => {
+  const typoState = createHungerGames(roster, {
+    count: 3,
+    picks: ['talzin', 'yoda', 'padme'],
+  });
+  const [movement] = parseHungerGamesCommand(typoState, 'Talzini runs into the trees');
+  assert.equal(movement.kind, 'hide');
+  assert.deepEqual(movement.participants, [1]);
+  assert.match(movement.source, /Talzin/);
+  assert.doesNotMatch(movement.source, /Talzini/i);
+
+  const state = createHungerGames(roster, {
+    count: 3,
+    picks: ['yoda', 'malgus', 'padme'],
+  });
+  const [firstFight] = parseHungerGamesCommand(state, 'Yoda fights Malgus');
+  const result = resolveHungerGamesDuel(state, firstFight, { random: () => 0.5 });
+  finishHungerGamesDuel(state, firstFight, result);
+  const [continuedFight] = parseHungerGamesCommand(state, 'fight continues');
+  assert.equal(continuedFight.kind, 'fight');
+  assert.deepEqual([...continuedFight.participants].sort(), [1, 2]);
+  assert.deepEqual(
+    continuedFight.sides.map((side) => side.length),
+    [1, 1]
+  );
+});
+
 test('nicknames, transposed typos, and explicit kills keep the user-selected target', () => {
   const state = createHungerGames(roster, {
     count: 3,

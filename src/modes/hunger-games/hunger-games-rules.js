@@ -14,7 +14,41 @@ const SITH_IDS = new Set([
   'vader',
   'zannah',
 ]);
-const OTHER_DARK_SIDE_IDS = new Set(['krell', 'talzin', 'ventress']);
+const BAD_GUY_IDS = new Set([
+  'aurra',
+  'bossk',
+  'cadbane',
+  'crosshair',
+  'dooku',
+  'durge',
+  'grievous',
+  'hk47',
+  'hondo',
+  'krell',
+  'maul',
+  'poggle',
+  'savage',
+  'sidious',
+  'tambor',
+  'talzin',
+  'trench',
+  'vader',
+  'ventress',
+  'vizsla',
+  ...SITH_IDS,
+]);
+const CLONE_IDS = new Set([
+  'commandos',
+  'cody',
+  'crosshair',
+  'echo',
+  'fives',
+  'hunter',
+  'rex',
+  'tech',
+  'wolffe',
+  'wrecker',
+]);
 const randomIndex = (length, random) =>
   Math.min(length - 1, Math.max(0, Math.floor((Number(random()) || 0) * length)));
 
@@ -61,24 +95,19 @@ export function hungerGamesCategoryMatches(hero, category = 'all') {
   const profile = hero || {};
   const weapon =
     `${profile.weapon || ''} ${profile.style || ''} ${profile.combatStyle || ''}`.toLowerCase();
-  const isLightsaberUser = !!profile.force || /saber|lightsaber|blade/.test(weapon);
-  const isClone = cloneFactions.has(profile.id) || /clone trooper/i.test(profile.faction || '');
+  const isLightsaberUser =
+    /saber|lightsaber|blade/.test(weapon) ||
+    (!!profile.force && !/lightning|magick|magic|sorcery|ichor/.test(weapon));
   const isRanged = /blaster|rifle|pistol|sniper|bowcaster|bow|ranged|gun/.test(weapon);
   if (category === 'sith') return SITH_IDS.has(profile.id);
   if (category === 'darkside')
-    return (
-      OTHER_DARK_SIDE_IDS.has(profile.id) ||
-      (profile.force && profile.side === 'dark' && !SITH_IDS.has(profile.id))
-    );
-  if (category === 'lightsaber') return isLightsaberUser;
+    return !!profile.force && BAD_GUY_IDS.has(profile.id) && !SITH_IDS.has(profile.id);
   if (category === 'jedi')
-    return (
-      !!profile.force &&
-      profile.side !== 'dark' &&
-      !SITH_IDS.has(profile.id) &&
-      !OTHER_DARK_SIDE_IDS.has(profile.id)
-    );
-  if (category === 'clones') return isClone;
+    return !!profile.force && !BAD_GUY_IDS.has(profile.id) && !SITH_IDS.has(profile.id);
+  if (category === 'clones') return CLONE_IDS.has(profile.id);
+  if (category === 'bad') return profile.side === 'dark' || BAD_GUY_IDS.has(profile.id);
+  if (category === 'good') return profile.side !== 'dark' && !BAD_GUY_IDS.has(profile.id);
+  if (category === 'lightsabers') return isLightsaberUser;
   if (category === 'blasters') return isRanged;
   return true;
 }
@@ -409,6 +438,78 @@ function finalFightAction(state, source) {
   return makeFightAction(living, sides, source, { finalFight: true });
 }
 
+function latestBattlePrompt(state) {
+  const event = [...state.events]
+    .reverse()
+    .find(
+      (entry) =>
+        ['fight', 'elimination'].includes(entry.kind) &&
+        Array.isArray(entry.participants) &&
+        entry.participants.length > 1
+    );
+  const mentionedSlots =
+    event?.participants ||
+    state.lastBattle?.participants?.map((participant) => participant.slot) ||
+    [];
+  const fighters = mentionedSlots
+    .map((slot) => state.tributes.find((tribute) => tribute.slot === slot && tribute.alive))
+    .filter(Boolean);
+  if (fighters.length < 2) return '';
+
+  const statedWinners =
+    Array.isArray(event?.winners) && event.winners.length
+      ? event.winners
+      : event?.winner
+        ? [event.winner]
+        : [];
+  const winningSlots = statedWinners.filter((slot) =>
+    fighters.some((tribute) => tribute.slot === slot)
+  );
+  const losingSide = fighters.filter((tribute) => !winningSlots.includes(tribute.slot));
+  const sides =
+    winningSlots.length && losingSide.length
+      ? [fighters.filter((tribute) => winningSlots.includes(tribute.slot)), losingSide]
+      : fighters.map((tribute) => [tribute]);
+  const left = sides[0].map((tribute) => tribute.displayName).join(' and ');
+  const right = sides
+    .slice(1)
+    .flat()
+    .map((tribute) => tribute.displayName)
+    .join(' and ');
+  return `${left} ${sides[0].length === 1 ? 'fights' : 'fight'} ${right}`;
+}
+
+export function normalizeHungerGamesInstruction(state, text) {
+  let command = String(text || '').trim();
+  if (
+    /\b(?:(?:the|our|previous|last)\s+)?(?:fight|battle|duel)\s+(?:continues?|resumes?)\b|\b(?:continue|resume)\s+(?:(?:the|our|previous|last)\s+)?(?:fight|battle|duel)\b/i.test(
+      command
+    )
+  ) {
+    const continuation = latestBattlePrompt(state);
+    if (continuation) command = continuation;
+    else throw new Error('There is no recent battle with two living fighters to continue.');
+  }
+
+  const mentions = findMentionedTributes(state, command).sort(
+    (first, second) => second.mentionIndex - first.mentionIndex
+  );
+  for (const tribute of mentions) {
+    const start = tribute.mentionIndex;
+    const end = tribute.mentionEnd || start;
+    const currentName = command.slice(start, end);
+    const canonicalName = tribute.displayName || tribute.name;
+    if (
+      canonicalName &&
+      currentName &&
+      currentName.toLocaleLowerCase() !== canonicalName.toLocaleLowerCase()
+    ) {
+      command = `${command.slice(0, start)}${canonicalName}${command.slice(end)}`;
+    }
+  }
+  return command;
+}
+
 function splitHungerGamesClauses(state, command) {
   const sentences = command
     .split(/\s+\b(?:then|after that|next)\b\s+|[.!?;\n]+\s*/i)
@@ -456,6 +557,30 @@ function livingAffiliation(state, affiliation) {
   });
 }
 
+function livingGroup(state, group) {
+  if (group === 'jedi' || group === 'sith') return livingAffiliation(state, group);
+  if (group === 'clone' || group === 'clones')
+    return state.tributes.filter(
+      (tribute) =>
+        tribute.alive && (CLONE_IDS.has(tribute.heroId) || /clone trooper/i.test(tribute.faction))
+    );
+  if (group === 'bad guys')
+    return state.tributes.filter(
+      (tribute) =>
+        tribute.alive &&
+        hungerGamesCategoryMatches(
+          {
+            id: tribute.heroId,
+            side: tribute.side,
+            force: tribute.force,
+            faction: tribute.faction,
+          },
+          'bad'
+        )
+    );
+  return [];
+}
+
 function allianceGroups(state) {
   const grouped = new Map();
   for (const tribute of state.tributes) {
@@ -467,14 +592,47 @@ function allianceGroups(state) {
 }
 
 function parseGroupCommand(state, command) {
-  const affiliations = [...command.matchAll(/\b(?:the\s+)?(jedi|sith)\b/gi)].map((match) => ({
-    name: match[1].toLowerCase(),
-    index: match.index,
-  }));
+  const affiliations = [...command.matchAll(/\b(?:the\s+)?(jedi|sith|clones?|bad guys)\b/gi)].map(
+    (match) => ({
+      name: match[1].toLowerCase(),
+      index: match.index,
+    })
+  );
   const fighting = /\b(fight|fights|battle|battles|attack|attacks|clash|clashes)\b/i.test(command);
   const grouping = /\b(team up|join forces|form an alliance|unite|band together)\b/i.test(command);
+  const namedTributes = findMentionedTributes(state, command);
+  const lastCombatVerb = [
+    ...command.matchAll(/\b(?:fight|fights|battle|battles|attack|attacks|clash|clashes)\b/gi),
+  ].at(-1);
+  const namedOpponents = lastCombatVerb
+    ? namedTributes.filter((tribute) => tribute.mentionIndex > lastCombatVerb.index)
+    : [];
+  if (affiliations.length >= 1 && fighting && grouping && namedOpponents.length) {
+    const coalition = [
+      ...new Map(
+        affiliations
+          .flatMap(({ name }) => livingGroup(state, name))
+          .map((tribute) => [tribute.slot, tribute])
+      ).values(),
+    ];
+    if (!coalition.length)
+      throw new Error('There are no living characters in the groups you named.');
+    const targetSlots = namedOpponents.map((tribute) => tribute.slot);
+    if (coalition.some((tribute) => targetSlots.includes(tribute.slot)))
+      throw new Error('A character cannot be on both sides of the same fight.');
+    return [
+      {
+        kind: 'allianceFight',
+        participants: [...coalition.map((tribute) => tribute.slot), ...targetSlots],
+        sides: [coalition.map((tribute) => tribute.slot), targetSlots],
+        explicitSides: true,
+        groupAlliance: true,
+        source: command,
+      },
+    ];
+  }
   if (affiliations.length >= 2 && fighting) {
-    const sides = affiliations.map(({ name }) => livingAffiliation(state, name));
+    const sides = affiliations.map(({ name }) => livingGroup(state, name));
     if (sides.some((side) => !side.length))
       throw new Error('That faction has no living tributes in the arena.');
     const action = makeFightAction(sides.flat(), sides, command, { explicitSides: true });
@@ -487,7 +645,7 @@ function parseGroupCommand(state, command) {
       /\b(?:and so do|and so does|as do|while the)\b/i.test(command)
     ) {
       return distinctAffiliations.map((name) => {
-        const members = livingAffiliation(state, name);
+        const members = livingGroup(state, name);
         if (members.length < 2)
           throw new Error(`There are not enough living ${name} to form an alliance.`);
         return {
@@ -498,7 +656,7 @@ function parseGroupCommand(state, command) {
         };
       });
     }
-    const members = livingAffiliation(state, distinctAffiliations[0]);
+    const members = livingGroup(state, distinctAffiliations[0]);
     if (members.length < 2)
       throw new Error(
         `There are not enough living ${distinctAffiliations[0]} to form an alliance.`
@@ -524,7 +682,7 @@ function parseGroupCommand(state, command) {
 }
 
 export function parseHungerGamesCommand(state, text) {
-  const command = String(text || '').trim();
+  const command = normalizeHungerGamesInstruction(state, text);
   if (!command) return [];
   const groupActions = parseGroupCommand(state, command);
   if (groupActions) return groupActions;

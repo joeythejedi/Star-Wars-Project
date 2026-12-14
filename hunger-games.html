@@ -56,14 +56,15 @@
         >CATEGORY FOR SLOT 1</label
       >
       <select id="draft-category" aria-label="Character category for this tribute slot">
-        <option value="all">All characters</option>
-        <option value="lightsaber">Lightsaber wielders</option>
-        <option value="jedi">Jedi / light-side Force users</option>
-        <option value="sith">Sith</option>
-        <option value="darkside">Other dark-side Force users</option>
-        <option value="clones">Clone troopers</option>
-        <option value="blasters">Blaster and ranged fighters</option>
+        <option value="bad">Bad guys</option>
+        <option value="good">Good guys</option>
+        <option value="lightsabers">Lightsaber wielders</option>
+        <option value="blasters">Blaster heroes</option>
+        <option value="all" selected>All</option>
       </select>
+      <label class="draft-category-label" for="character-choice">PICK A CHARACTER</label>
+      <select id="character-choice" aria-label="Choose a specific character"></select>
+      <button id="choose-character" type="button" disabled>Use selected character</button>
       <article id="spin-card" class="spin-card">
         <img id="spin-portrait" src="assets/portraits/yoda.jpg" alt="" />
         <div>

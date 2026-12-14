@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-labelledby="title description">
+  <title id="title">Illustrated portrait of Darth Nihilus</title>
+  <desc id="description">Original fan-art portrait of the masked Sith Lord in a windblown black cloak, with crimson light.</desc>
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#28212a"/>
+      <stop offset=".55" stop-color="#17151d"/>
+      <stop offset="1" stop-color="#090b11"/>
+    </linearGradient>
+    <radialGradient id="ember">
+      <stop stop-color="#9d242a" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#9d242a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cloth" x2=".85" y2="1">
+      <stop stop-color="#454049"/>
+      <stop offset=".32" stop-color="#24232c"/>
+      <stop offset="1" stop-color="#0a0c12"/>
+    </linearGradient>
+    <linearGradient id="mask" x2=".9" y2="1">
+      <stop stop-color="#ece2d7"/>
+      <stop offset=".48" stop-color="#a9a19a"/>
+      <stop offset="1" stop-color="#504e52"/>
+    </linearGradient>
+    <filter id="blur">
+      <feGaussianBlur stdDeviation="32"/>
+    </filter>
+  </defs>
+  <path fill="url(#night)" d="M0 0h640v800H0z"/>
+  <ellipse cx="461" cy="328" rx="165" ry="190" fill="url(#ember)" filter="url(#blur)"/>
+  <path fill="#080a10" d="M0 800q35-207 169-266l137-62 144 54q144 62 190 274z"/>
+  <path fill="url(#cloth)" stroke="#787078" stroke-opacity=".5" stroke-width="5" d="m54 800 38-212 145-99 81 59 69-62 162 95 59 219z"/>
+  <path fill="#15151c" stroke="#675f68" stroke-width="4" d="m215 800 16-208 89-62 90 61 24 209z"/>
+  <path fill="#0b0d13" d="M142 237q18-139 180-193 160 60 181 200-47-58-128-74-97 19-233 67z"/>
+  <path fill="url(#cloth)" stroke="#8a8288" stroke-width="5" d="M139 258q49-94 181-113 130 22 181 114l-22 246q-63 91-160 118-99-31-160-119z"/>
+  <path fill="#090c12" d="M196 265q39-74 124-96 85 23 125 98l-28 209q-39 56-97 88-62-32-96-89z"/>
+  <path fill="url(#mask)" stroke="#d3cbc3" stroke-width="5" d="m242 288 78-49 80 50-10 160-70 84-72-84z"/>
+  <path fill="#4f4a50" d="m246 301 69-42-8 94-59 21zm145 0-68-42 8 94 59 21z"/>
+  <path fill="#121319" d="m250 321 53-31-5 42-49 16zm137 0-52-31 5 42 48 16z"/>
+  <path fill="#b13539" d="m266 328 35-19-3 15-33 18zm105 0-35-19 3 15 33 18z"/>
+  <path fill="#26232a" d="m320 333 16 26-12 41 16 20-20 41-20-41 16-20-12-41z"/>
+  <path fill="none" stroke="#665d63" stroke-width="6" d="m261 433 20 24m98-24-20 24m-73 11 34 36m55-36-35 36"/>
+  <path fill="#2c2026" d="M199 504q123 88 245 0l-31 87q-98 66-188 0z"/>
+  <path fill="none" stroke="#b62931" stroke-width="10" stroke-linecap="round" d="m472 659 111-407"/>
+  <path fill="none" stroke="#ffd5ca" stroke-width="2" opacity=".75" d="m478 647 103-383"/>
+  <path fill="#16151a" stroke="#92726e" stroke-width="4" d="m456 670 37 8-20 69-38-9z"/>
+  <path fill="none" stroke="#b9afb0" stroke-width="4" opacity=".48" d="m176 256 49-41m233 47-49-43m-206 266 38 44m148-44-35 44"/>
+</svg>

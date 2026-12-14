@@ -21,12 +21,33 @@ test('local project portraits are available for model-render-only characters', (
 
 test('every Hunger Games roster character resolves to an existing portrait asset', () => {
   for (const id of Object.keys(heroes)) {
-    const portrait = originalPortraitFor(id) || portraitFor(id) || heroes[id].portrait;
+    const portrait = portraitFor(id) || originalPortraitFor(id) || heroes[id].portrait;
     assert.ok(portrait, `${id} has a portrait mapping`);
     assert.equal(existsSync(portrait), true, `${id} portrait exists at ${portrait}`);
   }
   assert.equal(portraitFor('bane'), 'assets/portraits/bane.svg');
   assert.equal(portraitFor('zannah'), 'assets/portraits/zannah.svg');
+  for (const id of [
+    'bokatan',
+    'commandos',
+    'crosshair',
+    'durge',
+    'jocasta',
+    'marr',
+    'quigon',
+    'sifodyas',
+    'traya',
+    'ventress',
+  ]) {
+    assert.equal(
+      portraitFor(id),
+      `assets/portraits/repainted/${id}.webp`,
+      `${id} should use the reviewed painted portrait`
+    );
+  }
+  for (const id of ['vader', 'nihilus']) {
+    assert.equal(portraitFor(id), `assets/portraits/${id}.svg`);
+  }
 });
 
 test('Sith drafting excludes generic dark-side characters and distinguishes other dark users', () => {
@@ -48,4 +69,20 @@ test('Sith drafting excludes generic dark-side characters and distinguishes othe
       (hero) => ['talzin', 'ventress'].includes(hero.id) && hungerGamesCategoryMatches(hero, 'jedi')
     )
   );
+});
+
+test('draft categories identify antagonists, heroes, saber users and blaster users', () => {
+  const roster = Object.entries(heroes).map(([id, hero]) => ({ id, ...hero }));
+  const idsFor = (category) =>
+    roster.filter((hero) => hungerGamesCategoryMatches(hero, category)).map((hero) => hero.id);
+  assert.equal(idsFor('all').length, roster.length);
+  assert.ok(idsFor('bad').includes('vader'));
+  assert.ok(idsFor('bad').includes('tambor'));
+  assert.ok(!idsFor('bad').includes('yoda'));
+  assert.ok(idsFor('good').includes('yoda'));
+  assert.ok(!idsFor('good').includes('vader'));
+  assert.ok(idsFor('lightsabers').includes('yoda'));
+  assert.ok(!idsFor('lightsabers').includes('talzin'));
+  assert.ok(!idsFor('lightsabers').includes('sidious'));
+  assert.ok(idsFor('blasters').includes('crosshair'));
 });

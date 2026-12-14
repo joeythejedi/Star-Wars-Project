@@ -11,6 +11,7 @@ import {
   finishHungerGamesSkirmish,
   recoverHungerGamesBetweenEvents,
   parseHungerGamesCommand,
+  normalizeHungerGamesInstruction,
   resolveHungerGamesDuel,
   resolveHungerGamesSkirmish,
   restoreHungerGamesHealth,
@@ -56,13 +57,38 @@ function chooseFloorColor() {
 }
 
 function portraitForMode(id) {
-  const original = originalPortraitFor(id);
-  if (original) return original;
-  return portraitFor(id) || heroes[id]?.portrait || null;
+  return portraitFor(id) || originalPortraitFor(id) || heroes[id]?.portrait || null;
 }
 
 function draftRoster(category = slotCategories[activeSlot.value] || 'all') {
   return heroRoster.filter((hero) => hungerGamesCategoryMatches(hero, category));
+}
+
+function availableRosterForSlot(slot) {
+  const roster = draftRoster(slotCategories[slot] || 'all');
+  if ($('duplicates').checked) return roster;
+  return roster.filter((hero) =>
+    selectedIds.every((id, index) => index === slot || id !== hero.id)
+  );
+}
+
+function createTributeActor(id) {
+  const actor = createActor(id, scene);
+  if (id !== 'commandos') return actor;
+  const formation = [
+    [-1.15, -0.5],
+    [1.15, -0.5],
+    [0, 1.25],
+  ];
+  actor.squadMembers = formation.map(([x, z]) => {
+    const member = createActor(id, scene);
+    actor.root.add(member.root);
+    member.root.position.set(x, 0, z);
+    member.root.scale.setScalar(0.58);
+    member.root.rotation.y = Math.atan2(-x, -z);
+    return member;
+  });
+  return actor;
 }
 
 function makePortrait(id, className = '') {
@@ -104,7 +130,7 @@ function syncDraftActors(count) {
     if (!heroId) continue;
     let preview = draftActors.get(slot);
     if (!preview) {
-      preview = { heroId, actor: createActor(heroId, scene) };
+      preview = { heroId, actor: createTributeActor(heroId) };
       draftActors.set(slot, preview);
     }
     const angle = (slot / count) * Math.PI * 2;
@@ -234,6 +260,17 @@ function updateDraftSlots() {
   $('draft-progress').value = selectedIds.filter(Boolean).length;
   $('draft-category-label').textContent = `CATEGORY FOR SLOT ${activeSlot.value + 1}`;
   $('draft-category').value = slotCategories[activeSlot.value] || 'all';
+  const available = availableRosterForSlot(activeSlot.value);
+  const characterSelect = $('character-choice');
+  const selectedChoice = selectedIds[activeSlot.value] || characterSelect.value;
+  characterSelect.replaceChildren(new Option('Choose a character…', ''));
+  for (const hero of [...available].sort((a, b) => a.name.localeCompare(b.name))) {
+    characterSelect.add(new Option(hero.name, hero.id));
+  }
+  characterSelect.value = available.some((hero) => hero.id === selectedChoice)
+    ? selectedChoice
+    : '';
+  $('choose-character').disabled = !characterSelect.value;
   $('spin-slot-label').textContent = selectedIds[activeSlot.value]
     ? `REROLL SLOT ${activeSlot.value + 1}`
     : `SLOT ${activeSlot.value + 1}`;
@@ -245,6 +282,7 @@ function updateDraftSlots() {
   );
   $('spin').textContent = selected ? 'Reroll character ↻' : 'Spin character ↻';
   $('next-character').disabled = activeSlot.value >= count - 1 || !selectedIds[activeSlot.value];
+  $('spin').disabled = !available.length;
   $('start-game').disabled = selectedIds.slice(0, count).filter(Boolean).length < count;
 }
 
@@ -319,7 +357,7 @@ function beginDraftedGame() {
     state = createHungerGames(heroRoster, { count: picks.length, duplicates: true, picks });
     participants.splice(0, participants.length);
     for (const tribute of state.tributes) {
-      const actor = draftActors.get(tribute.slot - 1)?.actor || createActor(tribute.heroId, scene);
+      const actor = draftActors.get(tribute.slot - 1)?.actor || createTributeActor(tribute.heroId);
       actor.root.position.set(tribute.x, 0, tribute.z);
       actor.root.rotation.y = Math.atan2(-tribute.x, -tribute.z);
       actor.root.scale.setScalar(0.92);
@@ -1101,7 +1139,14 @@ function rememberSubjects(text) {
 
 async function handleTypedEvent() {
   if (activeAction || $('play-event').disabled) return;
-  const text = addContextToPronouns($('event-input').value.trim());
+  const rawText = $('event-input').value.trim();
+  let text;
+  try {
+    text = normalizeHungerGamesInstruction(state, addContextToPronouns(rawText));
+  } catch (error) {
+    $('ai-status').textContent = error instanceof Error ? error.message : String(error);
+    return;
+  }
   if (!text) {
     $('ai-status').textContent = 'Describe what happens first.';
     return;
@@ -1135,6 +1180,7 @@ async function handleTypedEvent() {
   }
   let command = null;
   let localError = null;
+  let interpretedPrompt = '';
   try {
     command = applyHungerGamesEvent(state, text);
   } catch (error) {
@@ -1156,6 +1202,7 @@ async function handleTypedEvent() {
       try {
         command = applyHungerGamesEvent(state, interpretation);
         interpreted = true;
+        interpretedPrompt = normalizeHungerGamesInstruction(state, interpretation);
       } catch (error) {
         $('ai-status').textContent =
           `I couldn't safely turn that into an arena action: ${error.message}`;
@@ -1173,8 +1220,42 @@ async function handleTypedEvent() {
   }
   rememberSubjects(text);
   $('event-input').value = '';
-  $('ai-status').textContent = interpreted ? 'AI interpretation ready.' : '';
+  $('ai-status').textContent = interpreted
+    ? `Understood as: ${interpretedPrompt}`
+    : text !== rawText
+      ? `Resolved as: ${text}`
+      : '';
   runCommand(command);
+}
+
+function recentBattleContext() {
+  const event = [...(state?.events || [])]
+    .reverse()
+    .find(
+      (entry) =>
+        ['fight', 'elimination'].includes(entry.kind) &&
+        Array.isArray(entry.participants) &&
+        entry.participants.length > 1
+    );
+  const slots =
+    event?.participants || state?.lastBattle?.participants?.map((item) => item.slot) || [];
+  const livingSlots = slots.filter((slot) => tributeBySlot(slot)?.alive);
+  const statedWinners =
+    Array.isArray(event?.winners) && event.winners.length
+      ? event.winners
+      : event?.winner
+        ? [event.winner]
+        : [];
+  const winners = statedWinners.filter((slot) => livingSlots.includes(slot));
+  const sides =
+    winners.length && livingSlots.some((slot) => !winners.includes(slot))
+      ? [winners, livingSlots.filter((slot) => !winners.includes(slot))]
+      : livingSlots.map((slot) => [slot]);
+  return {
+    sides: sides.map((side) =>
+      side.map((slot) => tributeBySlot(slot)?.displayName).filter(Boolean)
+    ),
+  };
 }
 
 async function askGemini(event, task = 'narrate') {
@@ -1187,6 +1268,7 @@ async function askGemini(event, task = 'narrate') {
       body: JSON.stringify({
         task,
         event: event.text,
+        recentBattle: recentBattleContext(),
         tributes: participants.map(
           ({ heroId, displayName, alive, hp, status, alliance, team, faction }) => ({
             id: heroId,
@@ -1329,7 +1411,19 @@ $('spin').addEventListener('click', spinCurrentSlot);
 $('next-character').addEventListener('click', () => {
   const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
   if (!selectedIds[activeSlot.value] || activeSlot.value >= count - 1) return;
+  slotCategories[activeSlot.value + 1] = slotCategories[activeSlot.value] || 'all';
   activeSlot.value++;
+  updateDraftSlots();
+});
+$('character-choice').addEventListener('change', () => {
+  $('choose-character').disabled = !$('character-choice').value;
+});
+$('choose-character').addEventListener('click', () => {
+  const hero = heroes[$('character-choice').value];
+  if (!hero) return;
+  const slot = activeSlot.value;
+  selectedIds[slot] = hero.id;
+  $('setup-status').textContent = `${hero.name} selected for slot ${slot + 1}.`;
   updateDraftSlots();
 });
 $('autofill-draft').addEventListener('click', autofillDraft);
@@ -1337,14 +1431,17 @@ $('start-game').addEventListener('click', beginDraftedGame);
 $('tribute-count').addEventListener('change', updateDraftSlots);
 $('duplicates').addEventListener('change', updateDraftSlots);
 $('draft-category').addEventListener('change', () => {
-  slotCategories[activeSlot.value] = $('draft-category').value;
-  const available = draftRoster().filter(
-    (hero) =>
-      $('duplicates').checked ||
-      selectedIds.every((id, index) => index === activeSlot.value || id !== hero.id)
-  ).length;
-  $('setup-status').textContent =
-    `${available} characters available for slot ${activeSlot.value + 1}.`;
+  const slot = activeSlot.value;
+  slotCategories[slot] = $('draft-category').value;
+  if (
+    selectedIds[slot] &&
+    !hungerGamesCategoryMatches(heroes[selectedIds[slot]], slotCategories[slot])
+  ) {
+    selectedIds[slot] = '';
+  }
+  const available = availableRosterForSlot(slot).length;
+  $('setup-status').textContent = `${available} characters available for slot ${slot + 1}.`;
+  updateDraftSlots();
 });
 $('play-suggestion').addEventListener('click', suggestOneAction);
 $('play-event').addEventListener('click', handleTypedEvent);

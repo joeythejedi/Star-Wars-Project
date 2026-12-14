@@ -118,6 +118,7 @@ test('configured Gemini interpretation preserves explicit targets and uses livin
           { name: 'Ahsoka Tano', alive: true, team: 'jedi' },
           { name: 'Darth Maul', alive: false, team: 'sith' },
         ],
+        recentBattle: { sides: [['Darth Bane'], ['Ahsoka Tano']] },
       }),
     }
   );
@@ -125,5 +126,6 @@ test('configured Gemini interpretation preserves explicit targets and uses livin
   assert.deepEqual(await response.json(), { text: 'Darth Bane kills Ahsoka Tano.' });
   assert.match(promptText, /preserve the user's exact actors, targets/i);
   assert.match(promptText, /Darth Bane.*Ahsoka Tano/s);
+  assert.match(promptText, /most recent battle.*Darth Bane.*Ahsoka Tano/s);
   assert.doesNotMatch(promptText, /Darth Maul/);
 });
