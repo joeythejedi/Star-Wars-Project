@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import {
+  applyHungerGamesAbility,
   applyHungerGamesEvent,
   createHungerGames,
   expandHungerGamesAllianceSides,
   finishHungerGamesDuel,
+  hungerGamesCapabilities,
   parseHungerGamesCommand,
   resolveHungerGamesDuel,
   resolveHungerGamesEvent,
@@ -196,6 +198,130 @@ test('misspelled names normalize and an instruction to continue repeats the prev
     continuedFight.sides.map((side) => side.length),
     [1, 1]
   );
+});
+
+test('character abilities are capability-gated and apply validated arena effects', () => {
+  const state = createHungerGames(roster, {
+    count: 7,
+    picks: ['yoda', 'malgus', 'talzin', 'padme', 'cadbane', 'barriss', 'vader'],
+  });
+  const heroById = (id) => ({ id, ...heroes[id] });
+  assert.ok(hungerGamesCapabilities(heroes.yoda).includes('forcePush'));
+  assert.ok(!hungerGamesCapabilities(heroes.padme).includes('forcePush'));
+  assert.deepEqual(
+    hungerGamesCapabilities(heroById('talzin')).filter((ability) => ability === 'revive'),
+    ['revive']
+  );
+  assert.ok(!hungerGamesCapabilities(heroById('barriss')).includes('revive'));
+
+  const [push] = parseHungerGamesCommand(state, 'Yoda force-pushes Malgus');
+  assert.equal(push.kind, 'forcePush');
+  assert.equal(
+    parseHungerGamesCommand(state, 'Yoda uses the Force to push Malgus')[0].kind,
+    'forcePush'
+  );
+  const [passivePush] = parseHungerGamesCommand(state, 'Malgus is force-pushed by Yoda');
+  assert.equal(passivePush.caster, 1);
+  assert.deepEqual(passivePush.targets, [2]);
+  assert.throws(
+    () => parseHungerGamesCommand(state, 'Force-push Malgus'),
+    /Name the character who attempts to forcePush/
+  );
+  const malgus = state.tributes[1];
+  const startingHealth = malgus.hp;
+  applyHungerGamesAbility(state, push);
+  assert.ok(malgus.hp < startingHealth);
+
+  const [lightning] = parseHungerGamesCommand(state, 'Malgus uses Force lightning on Yoda');
+  const yoda = state.tributes[0];
+  const beforeLightning = yoda.hp;
+  applyHungerGamesAbility(state, lightning);
+  assert.ok(yoda.hp < beforeLightning);
+  const [choke] = parseHungerGamesCommand(state, 'Vader force-chokes Malgus');
+  assert.equal(choke.kind, 'forceChoke');
+  const lethalState = createHungerGames(roster, {
+    count: 2,
+    picks: ['malgus', 'yoda'],
+  });
+  const [lethalLightning] = parseHungerGamesCommand(
+    lethalState,
+    'Malgus uses Force lightning on Yoda and kills him'
+  );
+  applyHungerGamesAbility(lethalState, lethalLightning);
+  assert.equal(lethalState.tributes[1].alive, false);
+
+  const [speed] = parseHungerGamesCommand(state, 'Yoda uses Force speed to run into the trees');
+  assert.equal(speed.kind, 'forceSpeed');
+  assert.throws(
+    () => parseHungerGamesCommand(state, 'Padme uses Force speed to escape'),
+    /Padm.*cannot use force speed/
+  );
+  assert.throws(
+    () => parseHungerGamesCommand(state, 'Padme force-pushes Yoda'),
+    /Padm.*cannot use force push/
+  );
+  assert.throws(
+    () => parseHungerGamesCommand(state, 'Yoda uses Force lightning on Malgus'),
+    /Yoda cannot use force lightning/
+  );
+  assert.throws(
+    () => parseHungerGamesCommand(state, 'Padme turns invisible'),
+    /Padm.*cannot use stealth/
+  );
+
+  const [cloak] = parseHungerGamesCommand(state, 'Cad Bane turns invisible');
+  assert.equal(cloak.kind, 'stealth');
+  applyHungerGamesAbility(state, cloak);
+  assert.equal(state.tributes[4].hidden, true);
+
+  const padme = state.tributes[3];
+  padme.alive = false;
+  padme.hp = 0;
+  state.finished = true;
+  state.winner = state.tributes[0];
+  const [revive] = parseHungerGamesCommand(state, 'Talzin revives Padme');
+  assert.equal(revive.kind, 'revive');
+  assert.equal(applyHungerGamesEvent(state, 'Talzin revives Padme').actions[0].kind, 'revive');
+  applyHungerGamesAbility(state, revive);
+  assert.equal(padme.alive, true);
+  assert.ok(padme.hp > 0);
+  assert.equal(state.finished, false);
+
+  const [heal] = parseHungerGamesCommand(state, 'Barriss heals Yoda');
+  yoda.hp -= 20;
+  const injuredHealth = yoda.hp;
+  applyHungerGamesAbility(state, heal);
+  assert.ok(yoda.hp > injuredHealth);
+  assert.throws(
+    () => parseHungerGamesCommand(state, 'Yoda revives Padme'),
+    /Yoda cannot use revive/
+  );
+});
+
+test('fate suggestions can choose only abilities present in the acting tribute capabilities', () => {
+  const pushState = createHungerGames(roster, {
+    count: 2,
+    picks: ['yoda', 'malgus'],
+  });
+  const draws = [0, 0, 0.94];
+  const suggestion = resolveHungerGamesEvent(pushState, {
+    random: () => draws.shift() ?? 0.94,
+  });
+  assert.equal(suggestion.actions[0].kind, 'forcePush');
+  assert.equal(applyHungerGamesEvent(pushState, suggestion.text).actions[0].kind, 'forcePush');
+
+  const reviveState = createHungerGames(roster, {
+    count: 3,
+    picks: ['talzin', 'yoda', 'maul'],
+  });
+  reviveState.tributes[2].alive = false;
+  reviveState.tributes[2].hp = 0;
+  const reviveDraws = [0, 0, 0.995];
+  const revival = resolveHungerGamesEvent(reviveState, {
+    random: () => reviveDraws.shift() ?? 0.995,
+  });
+  assert.equal(revival.actions[0].kind, 'revive');
+  assert.equal(applyHungerGamesEvent(reviveState, revival.text).actions[0].kind, 'revive');
 });
 
 test('nicknames, transposed typos, and explicit kills keep the user-selected target', () => {

@@ -12,6 +12,7 @@ import {
   recoverHungerGamesBetweenEvents,
   parseHungerGamesCommand,
   normalizeHungerGamesInstruction,
+  applyHungerGamesAbility,
   resolveHungerGamesDuel,
   resolveHungerGamesSkirmish,
   restoreHungerGamesHealth,
@@ -366,6 +367,9 @@ function beginDraftedGame() {
       tribute.target = new THREE.Vector3(tribute.x, 0, tribute.z);
       tribute.path = [];
       tribute.pathIndex = 0;
+      tribute.hidden = false;
+      tribute.hiddenUntilRound = 0;
+      tribute.movementMultiplier = 1;
       tribute.attackPose = 0;
       tribute.guardPose = false;
       participants.push(tribute);
@@ -548,7 +552,6 @@ function distanceBetweenActors(first, second) {
 }
 
 function moveTribute(dt) {
-  const travelSpeed = 5.2;
   let anyMoving = false;
   for (const tribute of participants) {
     if (!tribute.alive || tribute.pathIndex >= tribute.path.length) continue;
@@ -562,7 +565,10 @@ function moveTribute(dt) {
       continue;
     }
     delta.normalize();
-    tribute.actor.root.position.addScaledVector(delta, Math.min(distance, travelSpeed * dt));
+    tribute.actor.root.position.addScaledVector(
+      delta,
+      Math.min(distance, 5.2 * (tribute.movementMultiplier || 1) * dt)
+    );
     tribute.x = tribute.actor.root.position.x;
     tribute.z = tribute.actor.root.position.z;
     tribute.actor.root.rotation.y = Math.atan2(-delta.x, -delta.z);
@@ -829,6 +835,9 @@ function showVictoryScreen() {
     ? `${state.winner.displayName} survives ${state.round} stages with ${state.winner.hp} health remaining.`
     : 'No tributes remain alive.';
   $('victory-panel').hidden = false;
+  $('continue-after-victory').hidden =
+    !participants.some((tribute) => tribute.alive && tribute.heroId === 'talzin') ||
+    !participants.some((tribute) => !tribute.alive);
   if (!state.winner) return;
   const victor = state.winner;
   const color = heroes[victor.heroId].color || '#e4bd77';
@@ -865,6 +874,126 @@ function showVictoryScreen() {
   victoryDance = { tribute: victor, baseY: 1.2, baseYaw: Math.PI, meshes: [base, step, badge] };
 }
 
+function revealForAttack(action) {
+  const sides =
+    action.sides ||
+    (action.caster && action.targets
+      ? [[action.caster], action.targets]
+      : action.participants.map((slot) => [slot]));
+  const initiator = tributeBySlot(action.participants[0]);
+  for (const [sideIndex, side] of sides.entries()) {
+    for (const slot of side) {
+      const target = tributeBySlot(slot);
+      if (!target?.alive || !target.hidden) continue;
+      const attackers = sides
+        .filter((_, index) => index !== sideIndex)
+        .flat()
+        .map(tributeBySlot)
+        .filter((tribute) => tribute?.alive);
+      if (target.slot !== initiator?.slot && !attackers.some((attacker) => attacker.force)) {
+        throw new Error(
+          `${target.displayName} is hidden. A Force user must reveal them before attacking.`
+        );
+      }
+      target.hidden = false;
+      target.status = 'Revealed by the Force';
+    }
+  }
+}
+
+async function playAbility(action) {
+  const caster = tributeBySlot(action.caster);
+  if (!caster?.alive) return;
+  const targets = (action.targets || []).map(tributeBySlot).filter(Boolean);
+  if (caster.hidden) caster.hidden = false;
+
+  if (action.kind === 'forceSpeed') {
+    const direction = caster.actor.root.position.clone().setY(0);
+    if (direction.lengthSq() < 0.01) direction.set(Math.cos(caster.slot), 0, Math.sin(caster.slot));
+    direction.normalize();
+    setPath(caster, direction.multiplyScalar(arena.radius - 6));
+    const previousMultiplier = caster.movementMultiplier || 1;
+    caster.movementMultiplier = 2.6;
+    cinematicFocus.copy(caster.actor.root.position);
+    showCaption(`${caster.displayName} bursts away with Force speed`);
+    await waitForMovement();
+    caster.movementMultiplier = previousMultiplier;
+    caster.x = caster.actor.root.position.x;
+    caster.z = caster.actor.root.position.z;
+    const event = applyHungerGamesAbility(state, action);
+    addDispatch(event);
+    updateStatus();
+    return;
+  }
+
+  if (action.kind === 'forcePush') {
+    for (const target of targets) {
+      if (!target.alive) continue;
+      const direction = target.actor.root.position.clone().sub(caster.actor.root.position);
+      direction.y = 0;
+      if (direction.lengthSq() < 0.01) direction.set(1, 0, 0);
+      direction.normalize();
+      const destination = target.actor.root.position.clone().add(direction.multiplyScalar(9));
+      destination.clampLength(0, arena.radius - 5);
+      setPath(target, destination);
+    }
+    cinematicFocus.copy(caster.actor.root.position);
+    showCaption(`${caster.displayName} unleashes a Force push`);
+    await waitForMovement();
+    for (const target of targets) {
+      target.x = target.actor.root.position.x;
+      target.z = target.actor.root.position.z;
+    }
+  } else if (['forceLightning', 'forceChoke'].includes(action.kind)) {
+    cinematicFocus.copy(caster.actor.root.position);
+    cameraDistance = 20;
+    for (const [index, target] of targets.entries()) {
+      if (!target.alive) continue;
+      updateCombatPose([caster, target], caster, target);
+      showCaption(
+        action.kind === 'forceLightning'
+          ? `${caster.displayName} hurls Force lightning at ${target.displayName}`
+          : `${caster.displayName} lifts ${target.displayName} in a Force choke`
+      );
+      hitPulse(
+        caster,
+        target,
+        Math.round(target.maxHp * (action.kind === 'forceLightning' ? 0.22 : 0.26)),
+        index
+      );
+      await sleep(600);
+    }
+    caster.attackPose = 0;
+  } else if (action.kind === 'revive') {
+    showCaption(`${caster.displayName} calls a fallen tribute back to life`);
+    await sleep(700);
+  } else if (action.kind === 'stealth') {
+    showCaption(`${caster.displayName} vanishes from sight`);
+    await sleep(500);
+  } else if (action.kind === 'heal') {
+    showCaption(`${caster.displayName} uses the Force to heal`);
+    await sleep(500);
+  }
+
+  const event = applyHungerGamesAbility(state, action);
+  addDispatch(event);
+  if (action.kind === 'revive') {
+    $('victory-panel').hidden = true;
+    $('event-panel').hidden = false;
+    $('event-log-panel').hidden = false;
+    if (victoryDance) {
+      for (const object of victoryDance.meshes) {
+        scene.remove(object);
+        object.geometry.dispose();
+        object.material.dispose();
+      }
+      victoryDance = null;
+    }
+    $('battle-heading').textContent = 'A fallen tribute has returned. The arena resumes.';
+  }
+  updateStatus();
+}
+
 function showStatusPanel(visible) {
   $('status-panel').hidden = !visible;
   $('event-panel').hidden = visible;
@@ -873,7 +1002,8 @@ function showStatusPanel(visible) {
 }
 
 async function runCommand(command) {
-  if (activeAction || state?.finished || !command.actions?.length) return;
+  const reviveOnly = command.actions?.length && command.actions.every((a) => a.kind === 'revive');
+  if (activeAction || (state?.finished && !reviveOnly) || !command.actions?.length) return;
   activeAction = true;
   recentSubjectSlots = [...new Set(command.actions.flatMap((action) => action.participants || []))];
   const generation = ++actionGeneration;
@@ -885,7 +1015,17 @@ async function runCommand(command) {
   try {
     for (let index = 0; index < command.actions.length; index++) {
       const action = command.actions[index];
-      if (state.finished) break;
+      if (state.finished && action.kind !== 'revive') break;
+      if (['fight', 'allianceFight'].includes(action.kind)) revealForAttack(action);
+      if (['forcePush', 'forceLightning', 'forceChoke'].includes(action.kind)) {
+        revealForAttack(action);
+      }
+      if (action.kind !== 'stealth') {
+        for (const slot of action.participants || []) {
+          const tribute = tributeBySlot(slot);
+          if (tribute?.hidden && tribute.slot === action.caster) tribute.hidden = false;
+        }
+      }
       if (['fight', 'allianceFight'].includes(action.kind))
         expandHungerGamesAllianceSides(state, action);
       if (allPairs)
@@ -1069,6 +1209,18 @@ async function runCommand(command) {
             text: `${action.source} They reach the tree line and recover.`,
           });
         }
+      } else if (
+        [
+          'forcePush',
+          'forceSpeed',
+          'forceLightning',
+          'forceChoke',
+          'stealth',
+          'heal',
+          'revive',
+        ].includes(action.kind)
+      ) {
+        await playAbility(action);
       } else {
         const mentioned = action.participants.map(tributeBySlot).filter(Boolean);
         if (mentioned.length) {
@@ -1086,6 +1238,12 @@ async function runCommand(command) {
         });
         showCaption(action.source);
         await sleep(800);
+      }
+      for (const tribute of participants) {
+        if (tribute.hidden && tribute.hiddenUntilRound <= state.round) {
+          tribute.hidden = false;
+          tribute.status = 'Visible';
+        }
       }
       settleHungerGames(state);
       recoverHungerGamesBetweenEvents(state, action.participants);
@@ -1270,7 +1428,7 @@ async function askGemini(event, task = 'narrate') {
         event: event.text,
         recentBattle: recentBattleContext(),
         tributes: participants.map(
-          ({ heroId, displayName, alive, hp, status, alliance, team, faction }) => ({
+          ({ heroId, displayName, alive, hp, status, alliance, team, faction, capabilities }) => ({
             id: heroId,
             name: displayName,
             alive,
@@ -1279,6 +1437,7 @@ async function askGemini(event, task = 'narrate') {
             alliance: alliance || '',
             team,
             faction,
+            capabilities: capabilities || [],
           })
         ),
       }),
@@ -1347,7 +1506,7 @@ function frame(now) {
   for (const tribute of participants) {
     if (!tribute.actor?.root) continue;
     const root = tribute.actor.root;
-    root.visible = tribute.alive;
+    root.visible = tribute.alive && !tribute.hidden;
     if (!tribute.alive) continue;
     const hasPath = tribute.pathIndex < tribute.path.length;
     const dancing = victoryDance?.tribute === tribute;
@@ -1450,6 +1609,13 @@ $('status-close').addEventListener('click', () => {
   showStatusPanel(false);
 });
 $('new-game').addEventListener('click', () => location.reload());
+$('continue-after-victory').addEventListener('click', () => {
+  $('victory-panel').hidden = true;
+  $('event-panel').hidden = false;
+  $('event-log-panel').hidden = false;
+  $('ai-status').textContent = 'Only Talzin can revive an eliminated tribute.';
+  $('event-input').focus();
+});
 $('return-to-menu').addEventListener('click', () => location.reload());
 $('event-input').addEventListener('keydown', (event) => {
   if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) handleTypedEvent();

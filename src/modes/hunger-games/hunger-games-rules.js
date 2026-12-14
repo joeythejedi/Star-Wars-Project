@@ -49,8 +49,25 @@ const CLONE_IDS = new Set([
   'wolffe',
   'wrecker',
 ]);
+const SPECIAL_CAPABILITIES = {
+  stealth: new Set(['aurra', 'cadbane', 'durge', 'hk47', 'sidious', 'traya', 'zannah']),
+  forceLightning: new Set(['dooku', 'malgus', 'plagueis', 'savage', 'sidious', 'talzin']),
+  forceChoke: new Set(['dooku', 'malgus', 'savage', 'sidious', 'vader']),
+  revive: new Set(['talzin']),
+  heal: new Set(['barriss', 'plo', 'shaakti']),
+};
 const randomIndex = (length, random) =>
   Math.min(length - 1, Math.max(0, Math.floor((Number(random()) || 0) * length)));
+
+export function hungerGamesCapabilities(hero) {
+  if (!hero) return [];
+  const capabilities = [];
+  if (hero.force) capabilities.push('forcePush', 'forceSpeed');
+  for (const [capability, ids] of Object.entries(SPECIAL_CAPABILITIES)) {
+    if (ids.has(hero.id)) capabilities.push(capability);
+  }
+  return capabilities;
+}
 
 function powerRating(hero) {
   const weapon = String(hero.weapon || hero.style || hero.combatStyle || '').toLowerCase();
@@ -189,6 +206,7 @@ export function createHungerGames(
       team: allianceGroup(hero),
       side: hero.side || '',
       force: !!hero.force,
+      capabilities: hungerGamesCapabilities(hero),
       faction: hero.faction || '',
       healer: ['barriss', 'plo', 'shaakti'].includes(hero.id),
       wins: 0,
@@ -219,10 +237,10 @@ export function hungerGamesSuggestions(state) {
   ].filter(Boolean);
 }
 
-function findMentionedTributes(state, text) {
+function findMentionedTributes(state, text, { includeEliminated = false } = {}) {
   const mentions = [];
   const candidates = state.tributes
-    .filter((tribute) => tribute.alive)
+    .filter((tribute) => includeEliminated || tribute.alive)
     .flatMap((tribute) => {
       const aliases = [
         tribute.displayName,
@@ -479,6 +497,129 @@ function latestBattlePrompt(state) {
   return `${left} ${sides[0].length === 1 ? 'fights' : 'fight'} ${right}`;
 }
 
+function parseSpecialAbility(state, clause) {
+  const patterns = [
+    {
+      kind: 'revive',
+      capability: 'revive',
+      expression: /\b(revives?|resurrects?|brings?\s+back\s+to\s+life)\b/i,
+      includeEliminated: true,
+    },
+    {
+      kind: 'forcePush',
+      capability: 'forcePush',
+      expression:
+        /\b(?:force[- ]push(?:es|ed|ing)?|force\s+to\s+push(?:es|ed|ing)?|push(?:es|ed|ing)\s+(?:them\s+)?with the force)\b/i,
+      targetRequired: true,
+    },
+    {
+      kind: 'forceSpeed',
+      capability: 'forceSpeed',
+      expression: /\b(?:force[- ]speed(?:s|ed|ing)?|force\s+dash(?:es|ed|ing)?)\b/i,
+    },
+    {
+      kind: 'stealth',
+      capability: 'stealth',
+      expression:
+        /\b(?:becomes?|turns?|goes?)\s+invisible\b|\binvisib(?:le|ility)\b|\bvanishes?\s+from\s+sight\b|\b(?:cloaks?|camouflages?|conceals?\s+(?:themself|themselves|herself|himself|itself))\b/i,
+    },
+    {
+      kind: 'forceLightning',
+      capability: 'forceLightning',
+      expression: /\b(?:force\s+)?lightning\b|\bzaps?\b/i,
+      targetRequired: true,
+    },
+    {
+      kind: 'forceChoke',
+      capability: 'forceChoke',
+      expression: /\b(?:force\s+)?chokes?\b/i,
+      targetRequired: true,
+    },
+    {
+      kind: 'heal',
+      capability: 'heal',
+      expression: /\b(?:heals?|mends?)\b/i,
+    },
+  ];
+
+  for (const spec of patterns) {
+    const verb = spec.expression.exec(clause);
+    if (!verb) continue;
+    const mentions = findMentionedTributes(state, clause, {
+      includeEliminated: spec.includeEliminated,
+    }).sort((first, second) => first.mentionIndex - second.mentionIndex);
+    const verbEnd = verb.index + verb[0].length;
+    const by = /\bby\b/i.exec(clause.slice(verbEnd));
+    const actor = by
+      ? mentions.find((tribute) => tribute.mentionIndex > verbEnd + by.index)
+      : mentions.find((tribute) => tribute.mentionIndex < verb.index);
+    if (
+      spec.kind === 'heal' &&
+      mentions.length === 1 &&
+      /\b(?:while|before|after)\s+(?:hiding|running|fighting|resting)\b/i.test(clause)
+    )
+      continue;
+    if (!actor) throw new Error(`Name the character who attempts to ${spec.kind}.`);
+    if (!actor.alive)
+      throw new Error(`${actor.displayName} is eliminated and cannot use an ability.`);
+    const targets = mentions.filter((tribute) => tribute.slot !== actor.slot);
+    if (!actor.capabilities?.includes(spec.capability)) {
+      const label = spec.capability.replace(/([A-Z])/g, ' $1').toLowerCase();
+      throw new Error(`${actor.displayName} cannot use ${label}.`);
+    }
+    if (spec.targetRequired && !targets.length) {
+      throw new Error(`Name at least one living target for ${spec.kind}.`);
+    }
+    if (spec.kind === 'revive') {
+      const reviveTargets = targets.filter((tribute) => !tribute.alive);
+      if (!targets.length) throw new Error('Name an eliminated tribute for Talzin to revive.');
+      if (!reviveTargets.length)
+        throw new Error('Revival only works on an eliminated tribute; the named target is alive.');
+      return {
+        kind: spec.kind,
+        participants: [actor.slot, ...reviveTargets.map((target) => target.slot)],
+        caster: actor.slot,
+        targets: reviveTargets.map((target) => target.slot),
+        source: clause,
+      };
+    }
+    if (spec.kind === 'heal') {
+      const livingTargets = targets.filter((tribute) => tribute.alive);
+      return {
+        kind: spec.kind,
+        participants: [
+          actor.slot,
+          ...(livingTargets.length ? livingTargets.map((t) => t.slot) : [actor.slot]),
+        ],
+        caster: actor.slot,
+        targets: livingTargets.length ? livingTargets.map((t) => t.slot) : [actor.slot],
+        source: clause,
+      };
+    }
+    if (spec.kind === 'stealth' || spec.kind === 'forceSpeed') {
+      return {
+        kind: spec.kind,
+        participants: [actor.slot],
+        caster: actor.slot,
+        targets: [],
+        source: clause,
+      };
+    }
+    return {
+      kind: spec.kind,
+      participants: [actor.slot, ...targets.filter((t) => t.alive).map((t) => t.slot)],
+      caster: actor.slot,
+      targets: targets.filter((t) => t.alive).map((t) => t.slot),
+      forcedEliminationTargets:
+        /\b(?:kills?|eliminates?|takes?\s+out|dies|is killed|is eliminated)\b/i.test(clause)
+          ? targets.filter((target) => target.alive).map((target) => target.slot)
+          : [],
+      source: clause,
+    };
+  }
+  return null;
+}
+
 export function normalizeHungerGamesInstruction(state, text) {
   let command = String(text || '').trim();
   if (
@@ -689,6 +830,11 @@ export function parseHungerGamesCommand(state, text) {
   const clauses = splitHungerGamesClauses(state, command);
   const actions = [];
   for (const clause of clauses) {
+    const abilityAction = parseSpecialAbility(state, clause);
+    if (abilityAction) {
+      actions.push(abilityAction);
+      continue;
+    }
     let tributes = findMentionedTributes(state, clause);
     const lower = clause.toLowerCase();
     const finalFight =
@@ -1356,6 +1502,113 @@ export function restoreHungerGamesHealth(state, slots) {
   return restored.map((snapshot) => snapshot.slot);
 }
 
+export function applyHungerGamesAbility(state, action) {
+  const caster = state.tributes.find((tribute) => tribute.slot === action.caster && tribute.alive);
+  if (
+    !caster?.capabilities?.some((capability) => {
+      const required = {
+        forcePush: 'forcePush',
+        forceSpeed: 'forceSpeed',
+        forceLightning: 'forceLightning',
+        forceChoke: 'forceChoke',
+        stealth: 'stealth',
+        heal: 'heal',
+        revive: 'revive',
+      }[action.kind];
+      return capability === required;
+    })
+  ) {
+    throw new Error('That character cannot perform this ability.');
+  }
+  const targets = (action.targets || [])
+    .map((slot) => state.tributes.find((tribute) => tribute.slot === slot))
+    .filter(Boolean);
+  if (!targets.length && !['forceSpeed', 'stealth'].includes(action.kind))
+    throw new Error('The ability has no valid target.');
+
+  const details = [];
+  if (['forcePush', 'forceLightning', 'forceChoke'].includes(action.kind)) {
+    const damageRatio = {
+      forcePush: 0.1,
+      forceLightning: 0.22,
+      forceChoke: 0.26,
+    }[action.kind];
+    for (const target of targets) {
+      if (!target.alive) continue;
+      const damage = Math.max(1, Math.round(target.maxHp * damageRatio));
+      const actualDamage = Math.min(damage, Math.max(0, target.hp - 1));
+      target.hp -= actualDamage;
+      target.damageTaken += actualDamage;
+      caster.damageDealt += actualDamage;
+      target.injured = target.hp < target.maxHp * 0.65;
+      target.status = target.injured ? 'Wounded · recovering' : 'Struck by the Force';
+      details.push(`${target.displayName} takes ${actualDamage} damage`);
+      if (
+        action.forcedEliminationTarget === target.slot ||
+        action.forcedEliminationTargets?.includes(target.slot)
+      ) {
+        target.alive = false;
+        target.hp = 0;
+        target.status = 'Eliminated';
+        caster.eliminations++;
+        details.push(`${target.displayName} is eliminated`);
+      }
+    }
+  } else if (action.kind === 'heal') {
+    for (const target of targets) {
+      if (!target.alive) continue;
+      const healed = Math.min(Math.round(target.maxHp * 0.3), target.maxHp - target.hp);
+      target.hp += healed;
+      target.injured = target.hp < target.maxHp * 0.65;
+      target.status = target.injured ? 'Wounded · recovering' : 'Healed';
+      details.push(
+        healed
+          ? `${target.displayName} recovers ${healed} HP`
+          : `${target.displayName} is already at full health`
+      );
+    }
+  } else if (action.kind === 'revive') {
+    const fallen = targets.filter((tribute) => !tribute.alive);
+    if (!fallen.length) throw new Error('There is no eliminated target to revive.');
+    for (const target of fallen) {
+      target.alive = true;
+      target.hp = Math.max(1, Math.round(target.maxHp * 0.35));
+      target.injured = true;
+      target.hidden = false;
+      target.status = 'Revived · critically wounded';
+      details.push(`${target.displayName} returns with ${target.hp}/${target.maxHp} HP`);
+    }
+    caster.status = 'Revival performed';
+    state.finished = false;
+    state.winner = null;
+  } else if (action.kind === 'stealth') {
+    caster.hidden = true;
+    caster.hiddenUntilRound = state.round + 3;
+    caster.status = 'Cloaked · hidden';
+    details.push(`${caster.displayName} is hidden until they act or are discovered`);
+  } else if (action.kind === 'forceSpeed') {
+    caster.status = 'Force-speed escape';
+    details.push(`${caster.displayName} bursts away using the Force`);
+  }
+
+  state.round++;
+  settleHungerGames(state);
+  const condition = targets
+    .map(
+      (target) =>
+        `${target.displayName}: ${target.alive ? `${target.hp}/${target.maxHp} HP` : 'eliminated'}`
+    )
+    .join('; ');
+  const eventKind = action.kind === 'revive' ? 'revival' : action.kind;
+  return addEvent(state, {
+    kind: eventKind,
+    participants: action.participants,
+    winner: caster.slot,
+    text: action.source,
+    details: `${details.join('; ')}.${condition ? ` Condition: ${condition}.` : ''}`,
+  });
+}
+
 export function recoverHungerGamesBetweenEvents(state, busySlots = []) {
   const busy = new Set(busySlots);
   const living = state.tributes.filter((tribute) => tribute.alive);
@@ -1379,9 +1632,10 @@ export function recoverHungerGamesBetweenEvents(state, busySlots = []) {
 export function applyHungerGamesEvent(state, text) {
   const command = String(text || '').trim();
   if (!command) throw new Error('Describe what happens before applying the event.');
-  if (state.finished) throw new Error('The Hunger Games have already ended.');
   const actions = parseHungerGamesCommand(state, command);
   if (!actions.length) throw new Error('Describe an action involving the living tributes.');
+  if (state.finished && !actions.every((action) => action.kind === 'revive'))
+    throw new Error('The Hunger Games have already ended. Only a valid revival can resume them.');
   return { kind: 'command', text: command, actions };
 }
 
@@ -1407,6 +1661,7 @@ export function resolveHungerGamesEvent(state, { random = Math.random } = {}) {
   const alreadyAllied = actor.alliance && actor.alliance === target.alliance;
   const compatible = alreadyAllied || (actor.team !== 'independent' && actor.team === target.team);
   const choice = random();
+  const fallenTribute = state.tributes.find((tribute) => !tribute.alive);
   let text;
   let kind = 'proposal';
   if (alreadyAllied && choice < 0.02) {
@@ -1426,6 +1681,31 @@ export function resolveHungerGamesEvent(state, { random = Math.random } = {}) {
   ) {
     text = `${actor.displayName} tracks down ${target.displayName} as they try to escape.`;
     kind = 'chase';
+  } else if (actor.capabilities?.includes('revive') && fallenTribute && choice > 0.98) {
+    text = `${actor.displayName} revives ${fallenTribute.displayName}.`;
+    kind = 'revive';
+  } else if (
+    actor.capabilities?.includes('heal') &&
+    actor.hp < actor.maxHp * 0.8 &&
+    choice > 0.95
+  ) {
+    text = `${actor.displayName} heals.`;
+    kind = 'heal';
+  } else if (actor.capabilities?.includes('forceLightning') && choice > 0.97) {
+    text = `${actor.displayName} uses Force lightning on ${target.displayName}.`;
+    kind = 'forceLightning';
+  } else if (actor.capabilities?.includes('forceChoke') && choice > 0.95) {
+    text = `${actor.displayName} force-chokes ${target.displayName}.`;
+    kind = 'forceChoke';
+  } else if (actor.capabilities?.includes('forcePush') && choice > 0.93) {
+    text = `${actor.displayName} Force-pushes ${target.displayName}.`;
+    kind = 'forcePush';
+  } else if (actor.capabilities?.includes('forceSpeed') && choice > 0.91) {
+    text = `${actor.displayName} uses Force speed to escape into the trees.`;
+    kind = 'forceSpeed';
+  } else if (actor.capabilities?.includes('stealth') && choice > 0.89) {
+    text = `${actor.displayName} turns invisible and hides.`;
+    kind = 'stealth';
   } else if (actor.hp / actor.maxHp < 0.55 && choice < 0.56) {
     text = `${actor.displayName} slips into the trees to hide and recover.`;
     kind = 'hide';

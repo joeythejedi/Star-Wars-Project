@@ -114,7 +114,12 @@ test('configured Gemini interpretation preserves explicit targets and uses livin
         task: 'interpret',
         event: 'Bane kills Ahoska',
         tributes: [
-          { name: 'Darth Bane', alive: true, team: 'sith' },
+          {
+            name: 'Darth Bane',
+            alive: true,
+            team: 'sith',
+            capabilities: ['forcePush', 'forceSpeed'],
+          },
           { name: 'Ahsoka Tano', alive: true, team: 'jedi' },
           { name: 'Darth Maul', alive: false, team: 'sith' },
         ],
@@ -127,5 +132,6 @@ test('configured Gemini interpretation preserves explicit targets and uses livin
   assert.match(promptText, /preserve the user's exact actors, targets/i);
   assert.match(promptText, /Darth Bane.*Ahsoka Tano/s);
   assert.match(promptText, /most recent battle.*Darth Bane.*Ahsoka Tano/s);
+  assert.match(promptText, /forcePush.*forceSpeed/);
   assert.doesNotMatch(promptText, /Darth Maul/);
 });

@@ -93,6 +93,11 @@ export function createGameServer(options = {}) {
                     typeof tribute.alliance === 'string' ? tribute.alliance.slice(0, 80) : '',
                   team: typeof tribute.team === 'string' ? tribute.team.slice(0, 80) : '',
                   faction: typeof tribute.faction === 'string' ? tribute.faction.slice(0, 80) : '',
+                  capabilities: Array.isArray(tribute.capabilities)
+                    ? tribute.capabilities
+                        .filter((capability) => typeof capability === 'string')
+                        .slice(0, 12)
+                    : [],
                 }))
             : [];
           const recentBattleSides = Array.isArray(body.recentBattle?.sides)
@@ -110,9 +115,9 @@ export function createGameServer(options = {}) {
             : [];
           const prompt =
             task === 'suggest'
-              ? `You are a neutral Star Wars arena narrator. Suggest one short, plausible next event involving these living characters. Never change their health or decide who wins. Return only the event sentence. Event focus: ${event}\nContestants: ${JSON.stringify(tributes)}`
+              ? `You are a neutral Star Wars arena narrator. Suggest one short, plausible next event involving these living characters. Only give a character an ability listed in that character's capabilities. Never change health or decide who wins. Return only an event sentence that the game can execute. Event focus: ${event}\nContestants: ${JSON.stringify(tributes.filter((tribute) => tribute.alive))}`
               : task === 'interpret'
-                ? `Normalize the user's arena instruction into one concise, readable, explicit event sentence using only these living contestants. Correct misspelled names to their exact roster names; resolve clear nicknames, pronouns, and group names (Jedi, Sith, clones, or alliances). If the user says the fight continues, use the most recent battle and keep its same opposing sides: ${JSON.stringify(recentBattleSides)}. Preserve the user's exact actors, targets, movement, teams, and stated outcome. Never replace a named target with allies, invent a kill, choose a winner, or add an action. If the intent or identity is genuinely ambiguous, return one short clarification question beginning with "CLARIFY:". Return only the normalized event sentence or clarification. User instruction: ${event}\nLiving contestants and affiliations: ${JSON.stringify(tributes.filter((tribute) => tribute.alive))}`
+                ? `Normalize the user's arena instruction into one concise, readable, explicit event sentence using only these living contestants. Correct misspelled names to their exact roster names; resolve clear nicknames, pronouns, and group names (Jedi, Sith, clones, or alliances). Only normalize an ability when that character has it in their capabilities list; if the user requests an ability they cannot perform, return a short explanation beginning with "CLARIFY:". If the user says the fight continues, use the most recent battle and keep its same opposing sides: ${JSON.stringify(recentBattleSides)}. Preserve the user's exact actors, targets, movement, teams, and stated outcome. Never replace a named target with allies, invent a kill, choose a winner, or add an action. If the intent or identity is genuinely ambiguous, return one short clarification question beginning with "CLARIFY:". Return only the normalized event sentence or clarification. User instruction: ${event}\nLiving contestants and their available abilities: ${JSON.stringify(tributes.filter((tribute) => tribute.alive))}`
                 : `You are a neutral Star Wars arena narrator. Narrate this event vividly in two or three concise sentences. The user's event is canon: do not change who acts, who is hurt or eliminated, or its outcome. Do not invent a different winner. Event: ${event}\nContestants: ${JSON.stringify(tributes)}`;
           const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
           const upstream = await fetch(
