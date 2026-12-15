@@ -12,6 +12,8 @@ Character abilities are checked locally against each tribute's capability list. 
 
 Open **Status & statistics** between stages to inspect health, wins, fights, win rate, eliminations, and damage dealt/taken for each tribute.
 
+Open **Map** to see a live 3×3 section view of tribute positions and active hazards. Select one or more sections and trigger poison gas, a meteor strike, Tusken raiders, or fire; affected living tributes take non-lethal initial damage and flee toward the nearest safe section. Gas, fire, and raiders remain active for several stages, dealing further damage to anyone still inside. **Start fire on left side** targets the three western sections. Environment state is saved with the arena and restored when you resume it.
+
 ## Optional Gemini narration
 
 The browser never receives the Gemini key. To enable hosted narration and generated event suggestions, add `GEMINI_HUNGER_GAMES_API_KEY` as a secret environment variable in the Render service dashboard. `GEMINI_MODEL` is optional and defaults to `gemini-2.5-flash`. No key is required for local gameplay. Gemini only adds narration or suggests/normalizes text; the browser's shared local rules own health, alliances, eliminations, fight results and winner state. Render and GitHub Pages use the same Hunger Games page, rules, portraits and local parser; only Render can provide hosted Gemini features. If the service is not configured, a request fails, or the game is served from static GitHub Pages, the local simulation and suggestions remain available.

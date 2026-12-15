@@ -462,6 +462,72 @@ button:disabled {
   bottom: 18px;
   width: min(400px, calc(100vw - 40px));
 }
+.arena-map-panel {
+  z-index: 7;
+  top: 50%;
+  left: 50%;
+  width: min(650px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
+  transform: translate(-50%, -50%);
+}
+.arena-map-panel h2 {
+  margin-bottom: 4px;
+}
+.map-instructions {
+  margin: 8px 0;
+  font-size: 12px;
+}
+.arena-map-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.arena-map-section {
+  display: flex;
+  min-height: 100px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 8px;
+  border-color: #93a2af66;
+  background: linear-gradient(145deg, #293a2b, #121c1d 75%), #111922;
+  text-align: left;
+}
+.arena-map-section.selected {
+  border-color: var(--gold);
+  box-shadow: inset 0 0 14px #e4bd7730;
+}
+.arena-map-section[data-environment='gas'] {
+  background: linear-gradient(145deg, #386b48, #13251d 80%);
+}
+.arena-map-section[data-environment='fire'],
+.arena-map-section[data-environment='meteor'] {
+  background: linear-gradient(145deg, #873c23, #281512 80%);
+}
+.arena-map-section[data-environment='raiders'] {
+  background: linear-gradient(145deg, #685037, #201a14 80%);
+}
+.arena-map-section small {
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.map-section-tributes {
+  display: grid;
+  gap: 3px;
+  font-size: 11px;
+}
+.map-section-tributes span {
+  color: #f0eee8;
+}
+.map-section-hazard {
+  color: #fff0cf;
+  font-size: 10px;
+  font-weight: 700;
+}
+.map-actions {
+  margin-top: 9px;
+}
 .event-panel > label {
   margin: 7px 0;
 }
@@ -509,6 +575,19 @@ button:disabled {
   right: 20px;
   left: auto;
   width: min(365px, calc(100vw - 40px));
+}
+.arena-map-panel {
+  top: 50%;
+  left: 50%;
+  width: calc(100vw - 20px);
+  max-height: calc(100vh - 30px);
+}
+.arena-map-section {
+  min-height: 74px;
+  padding: 5px;
+}
+.map-section-tributes {
+  font-size: 10px;
 }
 #event-log {
   display: grid;

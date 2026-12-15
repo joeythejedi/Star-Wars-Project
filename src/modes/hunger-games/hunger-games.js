@@ -5,6 +5,7 @@ import { THREE, material, mesh } from '../../world/geometry/frontlines-primitive
 import {
   applyHungerGamesEvent,
   applyHungerGamesHazard,
+  applyHungerGamesEnvironmentTick,
   createHungerGames,
   expandHungerGamesAllianceSides,
   hungerGamesCategoryMatches,
@@ -22,6 +23,8 @@ import {
   resolveHungerGamesEvent,
   settleHungerGames,
   spinHungerGamesCharacter,
+  hungerGamesSectionForPosition,
+  triggerHungerGamesEnvironment,
 } from './hunger-games-rules.js';
 
 const $ = (id) => document.getElementById(id);
@@ -47,6 +50,7 @@ let renderer = null,
   cameraYaw = 0,
   cameraPitch = 0.72,
   cameraDistance = 56,
+  mapRenderTime = 0,
   uiRevealed = true,
   activeAction = false,
   actionGeneration = 0,
@@ -56,8 +60,9 @@ let renderer = null,
 let pendingCommand = null;
 let lastCommandText = '';
 const undoStack = [];
-const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27 };
+const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27, environmentObjects: [] };
 const activeSlot = { value: 0 };
+const selectedMapSections = new Set();
 
 function chooseFloorColor() {
   return '#66744b';
@@ -376,12 +381,14 @@ function beginDraftedGame() {
       draftActors.delete(tribute.slot - 1);
       participants.push(attachRuntimeTribute(tribute, actor));
     }
+    syncEnvironmentVisuals();
     $('setup').hidden = true;
     $('event-panel').hidden = false;
     $('event-log-panel').hidden = false;
     $('victory-panel').hidden = true;
     $('status-panel').hidden = true;
     $('new-game').hidden = false;
+    $('arena-map-toggle').hidden = false;
     $('save-game').hidden = false;
     $('undo-event').hidden = false;
     $('undo-event').disabled = true;
@@ -392,6 +399,7 @@ function beginDraftedGame() {
     $('event-log').replaceChildren();
     $('setup-status').textContent = '';
     updateStatus();
+    renderArenaMap();
   } catch (error) {
     $('setup-status').textContent = error.message;
   }
@@ -469,6 +477,296 @@ function addDispatch(event, narration = event.text || event.source) {
   dispatch.append(title, text);
   $('event-log').prepend(dispatch);
   while ($('event-log').children.length > 10) $('event-log').lastElementChild.remove();
+}
+
+function sectionCenter(section) {
+  const column = (section - 1) % 3;
+  const row = Math.floor((section - 1) / 3);
+  const width = (arena.radius * 2) / 3;
+  return new THREE.Vector3((column - 1) * width, 0, (row - 1) * width);
+}
+
+function initializeArenaMap() {
+  const grid = $('arena-map-grid');
+  grid.replaceChildren();
+  for (let section = 1; section <= 9; section++) {
+    const cell = document.createElement('button');
+    cell.type = 'button';
+    cell.className = 'arena-map-section';
+    cell.dataset.section = String(section);
+    const number = document.createElement('small');
+    number.className = 'map-section-number';
+    number.textContent = `SECTION ${section}`;
+    const eventLabel = document.createElement('span');
+    eventLabel.className = 'map-section-hazard';
+    const tributes = document.createElement('span');
+    tributes.className = 'map-section-tributes';
+    cell.append(number, eventLabel, tributes);
+    cell.addEventListener('click', () => {
+      if (selectedMapSections.has(section)) selectedMapSections.delete(section);
+      else selectedMapSections.add(section);
+      renderArenaMap();
+    });
+    grid.append(cell);
+  }
+  renderArenaMap();
+}
+
+function renderArenaMap() {
+  const grid = $('arena-map-grid');
+  if (!grid) return;
+  const events = (state?.environmentEvents || []).filter(
+    (event) => event.expiresAtRound >= (state?.round || 0)
+  );
+  for (const cell of grid.children) {
+    const section = Number(cell.dataset.section);
+    const activeEvents = events.filter((event) => event.sections.includes(section));
+    const tributes = (state?.tributes || []).filter(
+      (tribute) => hungerGamesSectionForPosition(tribute.x, tribute.z) === section
+    );
+    cell.classList.toggle('selected', selectedMapSections.has(section));
+    cell.setAttribute('aria-pressed', String(selectedMapSections.has(section)));
+    cell.dataset.environment = activeEvents.at(-1)?.kind || '';
+    cell.querySelector('.map-section-hazard').textContent = activeEvents
+      .map(
+        (event) => `${event.label} · ${Math.max(1, event.expiresAtRound - state.round + 1)} stages`
+      )
+      .join(' / ');
+    const names = tributes.map((tribute) => {
+      const line = document.createElement('span');
+      line.textContent = `${tribute.alive ? '' : 'OUT · '}${tribute.displayName}${tribute.alive ? ` · ${tribute.hp} HP` : ''}`;
+      return line;
+    });
+    cell.querySelector('.map-section-tributes').replaceChildren(...names);
+    cell.setAttribute(
+      'aria-label',
+      `Section ${section}${activeEvents.length ? `, ${activeEvents.map((event) => event.label).join(', ')}` : ''}: ${tributes.map((tribute) => tribute.displayName).join(', ') || 'empty'}`
+    );
+  }
+  $('trigger-environment').disabled = selectedMapSections.size === 0;
+}
+
+function clearEnvironmentVisuals() {
+  for (const root of arena.environmentObjects) {
+    scene.remove(root);
+    root.traverse?.((object) => {
+      if (!object.isMesh) return;
+      object.geometry.dispose();
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const entry of materials) entry.dispose();
+    });
+  }
+  arena.environmentObjects = [];
+}
+
+function addEnvironmentVisual(event) {
+  const colors = {
+    gas: '#5bd485',
+    fire: '#fb652d',
+    raiders: '#c19b5d',
+  };
+  for (const section of event.sections) {
+    const center = sectionCenter(section);
+    const marker = new THREE.Mesh(
+      new THREE.CircleGeometry(17, 36),
+      new THREE.MeshBasicMaterial({
+        color: colors[event.kind] || '#f4bb54',
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+      })
+    );
+    marker.rotation.x = -Math.PI / 2;
+    marker.position.set(center.x, 0.04, center.z);
+    scene.add(marker);
+    arena.environmentObjects.push(marker);
+
+    if (event.kind === 'gas') {
+      for (let puff = 0; puff < 4; puff++) {
+        const cloud = new THREE.Mesh(
+          new THREE.SphereGeometry(3 + (puff % 2), 10, 8),
+          new THREE.MeshBasicMaterial({
+            color: '#79e39a',
+            transparent: true,
+            opacity: 0.25,
+            depthWrite: false,
+          })
+        );
+        cloud.position.set(center.x + (puff - 1.5) * 4, 2.8 + (puff % 2) * 1.5, center.z);
+        scene.add(cloud);
+        arena.environmentObjects.push(cloud);
+      }
+    } else if (event.kind === 'fire') {
+      for (let flame = 0; flame < 7; flame++) {
+        const angle = (flame / 7) * Math.PI * 2;
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(1.25, 4 + (flame % 3), 7),
+          new THREE.MeshBasicMaterial({
+            color: flame % 2 ? '#ffb536' : '#f04b20',
+            transparent: true,
+            opacity: 0.88,
+          })
+        );
+        cone.position.set(center.x + Math.cos(angle) * 10, 2.1, center.z + Math.sin(angle) * 10);
+        scene.add(cone);
+        arena.environmentObjects.push(cone);
+      }
+    } else if (event.kind === 'raiders') {
+      for (let index = 0; index < 3; index++) {
+        const raider = new THREE.Group();
+        const robe = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.45, 0.72, 1.8, 7),
+          new THREE.MeshStandardMaterial({ color: '#786247', roughness: 1 })
+        );
+        robe.position.y = 0.95;
+        const hood = new THREE.Mesh(
+          new THREE.SphereGeometry(0.48, 8, 7),
+          new THREE.MeshStandardMaterial({ color: '#a18a69', roughness: 1 })
+        );
+        hood.position.y = 2.05;
+        const mask = new THREE.Mesh(
+          new THREE.BoxGeometry(0.48, 0.3, 0.25),
+          new THREE.MeshStandardMaterial({ color: '#302923' })
+        );
+        mask.position.set(0, 1.98, 0.42);
+        const staff = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.07, 0.1, 2.2, 6),
+          new THREE.MeshStandardMaterial({ color: '#332a20', roughness: 1 })
+        );
+        staff.position.set(0.62, 1.35, 0.05);
+        staff.rotation.z = -0.32;
+        raider.add(robe, hood, mask, staff);
+        const angle = (index / 3) * Math.PI * 2;
+        raider.position.set(center.x + Math.cos(angle) * 15, 0, center.z + Math.sin(angle) * 15);
+        raider.rotation.y = Math.atan2(center.x - raider.position.x, center.z - raider.position.z);
+        scene.add(raider);
+        arena.environmentObjects.push(raider);
+      }
+    }
+  }
+}
+
+function syncEnvironmentVisuals() {
+  clearEnvironmentVisuals();
+  if (!state) return;
+  for (const event of state.environmentEvents || []) {
+    if (event.expiresAtRound >= state.round) addEnvironmentVisual(event);
+  }
+  renderArenaMap();
+}
+
+function safeSectionPoint(tribute) {
+  const dangerousSections = new Set(
+    (state.environmentEvents || [])
+      .filter((event) => event.expiresAtRound >= state.round)
+      .flatMap((event) => event.sections)
+  );
+  const candidates = Array.from({ length: 9 }, (_, index) => index + 1)
+    .filter((section) => !dangerousSections.has(section))
+    .map((section) => ({ section, point: sectionCenter(section) }))
+    .sort(
+      (first, second) =>
+        first.point.distanceTo(new THREE.Vector3(tribute.x, 0, tribute.z)) -
+        second.point.distanceTo(new THREE.Vector3(tribute.x, 0, tribute.z))
+    );
+  return candidates[0]?.point || new THREE.Vector3(0, 0, 0);
+}
+
+async function evacuateTributes(slots, reason) {
+  const evacuees = [...new Set(slots)].map(tributeBySlot).filter((tribute) => tribute?.alive);
+  if (!evacuees.length) return;
+  const focus = new THREE.Vector3();
+  for (const tribute of evacuees) {
+    const destination = safeSectionPoint(tribute);
+    setPath(tribute, destination);
+    focus.add(tribute.actor.root.position);
+  }
+  cinematicFocus.copy(focus.divideScalar(evacuees.length));
+  showCaption(`${reason} · evacuating affected sections`);
+  await waitForMovement();
+  for (const tribute of evacuees) {
+    tribute.x = tribute.actor.root.position.x;
+    tribute.z = tribute.actor.root.position.z;
+    tribute.status = 'Evacuated from an environmental threat';
+  }
+  const event = {
+    id: state.events.length + 1,
+    kind: 'evacuation',
+    participants: evacuees.map((tribute) => tribute.slot),
+    text: `${evacuees.map((tribute) => tribute.displayName).join(', ')} flee ${reason}.`,
+  };
+  state.events.push(event);
+  addDispatch(event);
+  updateStatus();
+}
+
+async function triggerEnvironment(kind, sections) {
+  if (!state || activeAction || state.finished) return;
+  const eventNames = {
+    gas: 'Poison gas',
+    meteor: 'Meteor strike',
+    raiders: 'Tusken raiders',
+    fire: 'Arena fire',
+  };
+  const label = eventNames[kind];
+  if (!label || !sections.length) return;
+  selectedMapSections.clear();
+  $('arena-map-panel').hidden = true;
+  const source = `${label} hits section${sections.length > 1 ? 's' : ''} ${sections.join(', ')}.`;
+  const affected = participants
+    .filter(
+      (tribute) =>
+        tribute.alive && sections.includes(hungerGamesSectionForPosition(tribute.x, tribute.z))
+    )
+    .map((tribute) => tribute.slot);
+  await runCommand({
+    kind: 'command',
+    text: source,
+    actions: [
+      {
+        kind: 'environment',
+        environmentKind: kind,
+        sections: [...sections],
+        participants: affected,
+        source,
+      },
+    ],
+  });
+}
+
+function animateMeteor(section) {
+  const center = sectionCenter(section);
+  const projectile = new THREE.Mesh(
+    new THREE.SphereGeometry(1.35, 12, 10),
+    new THREE.MeshStandardMaterial({
+      color: '#ff7a2c',
+      emissive: '#ff4a14',
+      emissiveIntensity: 2,
+      roughness: 0.6,
+    })
+  );
+  projectile.position.set(center.x + 12, 34, center.z - 10);
+  scene.add(projectile);
+  const started = performance.now();
+  return new Promise((resolve) => {
+    const fall = (now) => {
+      const progress = Math.min(1, (now - started) / 750);
+      projectile.position.set(
+        center.x + 12 * (1 - progress),
+        34 * (1 - progress) + 0.8,
+        center.z - 10 * (1 - progress)
+      );
+      if (progress < 1) {
+        requestAnimationFrame(fall);
+        return;
+      }
+      scene.remove(projectile);
+      projectile.geometry.dispose();
+      projectile.material.dispose();
+      resolve();
+    };
+    requestAnimationFrame(fall);
+  });
 }
 
 function setUiVisible(visible) {
@@ -1000,6 +1298,7 @@ async function playAbility(action) {
 }
 
 function showStatusPanel(visible) {
+  if (visible) $('arena-map-panel').hidden = true;
   $('status-panel').hidden = !visible;
   $('event-panel').hidden = visible;
   $('event-log-panel').hidden = visible;
@@ -1016,6 +1315,7 @@ function captureGameState() {
     version: 1,
     tributes,
     events: structuredClone(state.events),
+    environmentEvents: structuredClone(state.environmentEvents || []),
     round: state.round,
     finished: state.finished,
     winnerSlot: state.winner?.slot || null,
@@ -1047,6 +1347,7 @@ function restoreGameState(snapshot) {
   state = {
     tributes,
     events: structuredClone(snapshot.events || []),
+    environmentEvents: structuredClone(snapshot.environmentEvents || []),
     round: Number(snapshot.round) || 0,
     finished: snapshot.finished === true,
     winner: null,
@@ -1064,6 +1365,7 @@ function restoreGameState(snapshot) {
   );
   state.winner = participants.find((tribute) => tribute.slot === snapshot.winnerSlot) || null;
   lastCommandText = snapshot.lastCommandText || '';
+  syncEnvironmentVisuals();
   $('event-panel').hidden = state.finished;
   $('event-log-panel').hidden = false;
   $('victory-panel').hidden = !state.finished;
@@ -1110,6 +1412,7 @@ function resumeSavedGame() {
     $('new-game').hidden = false;
     $('save-game').hidden = false;
     $('undo-event').hidden = false;
+    $('arena-map-toggle').hidden = false;
     undoStack.length = 0;
     $('undo-event').disabled = true;
     $('event-input').focus();
@@ -1245,6 +1548,24 @@ async function runCommand(command) {
         showCaption('ARENA HAZARD · the tributes scramble for cover');
         addDispatch(event);
         await sleep(650);
+      } else if (action.kind === 'environment') {
+        const result = triggerHungerGamesEnvironment(state, {
+          kind: action.environmentKind,
+          sections: action.sections,
+          source: action.source,
+        });
+        syncEnvironmentVisuals();
+        if (action.environmentKind === 'meteor') {
+          showCaption(`METEOR INBOUND · section ${action.sections[0]}`);
+          await animateMeteor(action.sections[0]);
+        } else {
+          showCaption(
+            `${action.environmentKind.toUpperCase()} · sections ${action.sections.join(', ')}`
+          );
+          await sleep(550);
+        }
+        addDispatch(result.event);
+        await evacuateTributes(result.affectedSlots, action.environmentKind);
       } else if (action.kind === 'move') {
         const requested = action.participants
           .map(tributeBySlot)
@@ -1429,6 +1750,24 @@ async function runCommand(command) {
           tribute.hidden = false;
           tribute.status = 'Visible';
         }
+      }
+      const activeEnvironmentIds = (state.environmentEvents || [])
+        .map((event) => event.id)
+        .join('|');
+      const ongoingEffects = applyHungerGamesEnvironmentTick(state);
+      if (ongoingEffects.length) {
+        const affected = [...new Set(ongoingEffects.flatMap((effect) => effect.affectedSlots))];
+        await evacuateTributes(
+          affected,
+          ongoingEffects.map((effect) => effect.event.label).join(' and ')
+        );
+      }
+      if (
+        activeEnvironmentIds !== (state.environmentEvents || []).map((event) => event.id).join('|')
+      ) {
+        syncEnvironmentVisuals();
+      } else {
+        renderArenaMap();
       }
       settleHungerGames(state);
       recoverHungerGamesBetweenEvents(state, action.participants);
@@ -1783,6 +2122,10 @@ function frame(now) {
   const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
   previous = now;
   elapsed += dt;
+  if (!$('arena-map-panel').hidden && now - mapRenderTime >= 250) {
+    mapRenderTime = now;
+    renderArenaMap();
+  }
   const moving = activeAction ? moveTribute(dt) : false;
   for (const tribute of participants) {
     if (!tribute.actor?.root) continue;
@@ -1909,6 +2252,28 @@ $('event-input').addEventListener('input', () => {
 $('save-game').addEventListener('click', saveCurrentGame);
 $('resume-game').addEventListener('click', resumeSavedGame);
 $('undo-event').addEventListener('click', undoLastEvent);
+$('open-arena-map').addEventListener('click', () => {
+  $('status-panel').hidden = true;
+  $('arena-map-panel').hidden = false;
+  renderArenaMap();
+});
+$('arena-map-toggle').addEventListener('click', () => {
+  $('status-panel').hidden = true;
+  $('arena-map-panel').hidden = !$('arena-map-panel').hidden;
+  if (!$('arena-map-panel').hidden) renderArenaMap();
+});
+$('close-arena-map').addEventListener('click', () => {
+  $('arena-map-panel').hidden = true;
+});
+$('trigger-environment').addEventListener('click', () => {
+  triggerEnvironment(
+    $('environment-event').value,
+    [...selectedMapSections].sort((a, b) => a - b)
+  );
+});
+$('fire-left-side').addEventListener('click', () => {
+  triggerEnvironment('fire', [1, 4, 7]);
+});
 $('status-toggle').addEventListener('click', toggleStatus);
 $('status-close').addEventListener('click', () => {
   showStatusPanel(false);
@@ -1978,6 +2343,7 @@ window.addEventListener(
 );
 
 createArena();
+initializeArenaMap();
 updateDraftSlots();
 try {
   $('resume-game').hidden = !localStorage.getItem(savedGameKey);

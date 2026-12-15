@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import {
   applyHungerGamesAbility,
+  applyHungerGamesEnvironmentTick,
   applyHungerGamesHazard,
   applyHungerGamesEvent,
   createHungerGames,
@@ -13,6 +14,8 @@ import {
   resolveHungerGamesDuel,
   resolveHungerGamesEvent,
   summarizeHungerGamesAction,
+  hungerGamesSectionForPosition,
+  triggerHungerGamesEnvironment,
   unresolvedHungerGamesClauses,
 } from '../src/modes/hunger-games/hunger-games-rules.js';
 
@@ -99,6 +102,38 @@ const promptCases = [
   ['Pong joins Yoda and Yaddle to confront Malgus', 'allianceFight'],
   ['Plo and Luminara retreat together to the outskirts', 'hide'],
 ];
+
+test('segmented arena maps positions and environmental hazards persist then expire', () => {
+  assert.equal(hungerGamesSectionForPosition(-40, -40), 1);
+  assert.equal(hungerGamesSectionForPosition(0, 0), 5);
+  assert.equal(hungerGamesSectionForPosition(40, 40), 9);
+
+  const state = createHungerGames(roster, { count: 2, picks: ['yoda', 'malgus'] });
+  state.tributes[0].x = -40;
+  state.tributes[0].z = -40;
+  state.tributes[1].x = 40;
+  state.tributes[1].z = 40;
+  const remoteHp = state.tributes[1].hp;
+  const { event, affectedSlots } = triggerHungerGamesEnvironment(state, {
+    kind: 'gas',
+    sections: [1],
+    source: 'Poison gas hits section 1.',
+  });
+  assert.deepEqual(affectedSlots, [1]);
+  assert.match(event.details, /takes \d+ damage/);
+  assert.ok(state.tributes[0].hp < state.tributes[0].maxHp);
+  assert.equal(state.tributes[1].hp, remoteHp);
+  assert.equal(state.environmentEvents[0].expiresAtRound, 3);
+
+  state.round++;
+  assert.deepEqual(
+    applyHungerGamesEnvironmentTick(state).map(({ event: active }) => active.kind),
+    ['gas']
+  );
+  state.round = state.environmentEvents[0].expiresAtRound + 1;
+  assert.deepEqual(applyHungerGamesEnvironmentTick(state), []);
+  assert.equal(state.environmentEvents.length, 0);
+});
 
 test('50 varied event prompts resolve into the requested action types', () => {
   assert.equal(promptCases.length, 50);

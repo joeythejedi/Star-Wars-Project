@@ -19,6 +19,7 @@
       <a href="hub.html" class="back-link">← Ship</a>
       <div><small>TURN-BASED SIMULATION</small><strong>HUNGER GAMES</strong></div>
       <div class="topbar-actions">
+        <button id="arena-map-toggle" type="button" class="plain-button" hidden>Map</button>
         <button id="save-game" type="button" class="plain-button" hidden>Save game</button>
         <button id="undo-event" type="button" class="plain-button" hidden disabled>
           Undo last event
@@ -110,6 +111,7 @@
         <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
       </div>
       <div class="panel-actions event-controls">
+        <button id="open-arena-map" type="button">Map</button>
         <button id="play-suggestion">Suggest random event</button>
         <button id="status-toggle">Tribute status &amp; statistics</button>
       </div>
@@ -137,6 +139,34 @@
       </section>
       <p id="ai-status" class="status" role="status"></p>
       <button id="apply-correction" type="button" hidden>Apply suggested name correction</button>
+    </aside>
+
+    <aside id="arena-map-panel" class="panel arena-map-panel" hidden>
+      <div class="status-heading">
+        <div>
+          <p class="eyebrow">LIVE ARENA MAP</p>
+          <h2>Sections &amp; tributes</h2>
+        </div>
+        <button id="close-arena-map" type="button">Close</button>
+      </div>
+      <p class="map-instructions">
+        Select one or more sections, then trigger an environment event. North is at the top.
+      </p>
+      <div id="arena-map-grid" class="arena-map-grid" aria-label="Nine-section arena map"></div>
+      <label for="environment-event">ENVIRONMENT EVENT</label>
+      <select id="environment-event">
+        <option value="gas">Poison gas · forces evacuation</option>
+        <option value="meteor">Meteor strike · damages and ignites</option>
+        <option value="raiders">Tusken raiders · attack and force retreat</option>
+        <option value="fire">Fire · burns selected sections</option>
+      </select>
+      <div class="panel-actions map-actions">
+        <button id="trigger-environment" class="primary" type="button" disabled>
+          Trigger in selected sections
+        </button>
+        <button id="fire-left-side" type="button">Start fire on left side</button>
+      </div>
+      <p id="environment-status" class="status" role="status"></p>
     </aside>
 
     <aside id="event-log-panel" class="panel event-log-panel" hidden>

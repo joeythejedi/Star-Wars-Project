@@ -1,4 +1,6 @@
 const MAX_TRIBUTES = 24;
+export const HUNGER_GAMES_MAP_SEGMENTS = 9;
+const HUNGER_GAMES_MAP_RADIUS = 56;
 const SITH_IDS = new Set([
   'bane',
   'dooku',
@@ -67,6 +69,115 @@ export function hungerGamesCapabilities(hero) {
     if (ids.has(hero.id)) capabilities.push(capability);
   }
   return capabilities;
+}
+
+export function hungerGamesSectionForPosition(x, z, radius = HUNGER_GAMES_MAP_RADIUS) {
+  const column = Math.max(
+    0,
+    Math.min(2, Math.floor(((Number(x) || 0) + radius) / ((radius * 2) / 3)))
+  );
+  const row = Math.max(
+    0,
+    Math.min(2, Math.floor(((Number(z) || 0) + radius) / ((radius * 2) / 3)))
+  );
+  return row * 3 + column + 1;
+}
+
+function damageTributeForEnvironment(tribute, ratio, status) {
+  const damage = Math.min(
+    Math.max(0, tribute.hp - 1),
+    Math.max(1, Math.round(tribute.maxHp * ratio))
+  );
+  tribute.hp -= damage;
+  tribute.damageTaken += damage;
+  tribute.injured = true;
+  tribute.status = status;
+  return damage;
+}
+
+export function triggerHungerGamesEnvironment(state, { kind, sections, source = '' }) {
+  const definitions = {
+    gas: { label: 'Poison gas', ratio: 0.14, duration: 3, status: 'Evacuating poison gas' },
+    meteor: {
+      label: 'Meteor impact',
+      ratio: 0.3,
+      duration: 0,
+      status: 'Caught in a meteor impact',
+    },
+    raiders: { label: 'Tusken raiders', ratio: 0.18, duration: 2, status: 'Under Tusken raid' },
+    fire: { label: 'Arena fire', ratio: 0.2, duration: 3, status: 'Evacuating arena fire' },
+  };
+  const definition = definitions[kind];
+  if (!definition) throw new Error('Choose a supported arena environment event.');
+  const targets = [...new Set(sections.map(Number))].filter(
+    (section) => Number.isInteger(section) && section >= 1 && section <= HUNGER_GAMES_MAP_SEGMENTS
+  );
+  if (!targets.length) throw new Error('Select at least one arena section.');
+  state.environmentEvents ||= [];
+  state.round++;
+  const expiresAtRound = state.round + definition.duration - 1;
+  const environmentEvent = {
+    id: `${state.round}-${kind}-${targets.join('-')}`,
+    kind,
+    sections: targets,
+    expiresAtRound,
+    label: definition.label,
+  };
+  if (kind === 'meteor') {
+    state.environmentEvents.push({
+      ...environmentEvent,
+      id: `${environmentEvent.id}-fire`,
+      kind: 'fire',
+      expiresAtRound: state.round + 1,
+      label: 'Meteor fire',
+    });
+  } else {
+    state.environmentEvents.push(environmentEvent);
+  }
+  const affected = state.tributes.filter(
+    (tribute) =>
+      tribute.alive && targets.includes(hungerGamesSectionForPosition(tribute.x, tribute.z))
+  );
+  const conditions = affected.map((tribute) => {
+    const damage = damageTributeForEnvironment(tribute, definition.ratio, definition.status);
+    return `${tribute.displayName} takes ${damage} damage (${tribute.hp}/${tribute.maxHp} HP)`;
+  });
+  const event = addEvent(state, {
+    kind: 'environment',
+    participants: affected.map((tribute) => tribute.slot),
+    text: source || `${definition.label} affects sections ${targets.join(', ')}.`,
+    details: conditions.length ? conditions.join('; ') : 'No tributes were in the affected area.',
+  });
+  return { event, affectedSlots: affected.map((tribute) => tribute.slot) };
+}
+
+export function applyHungerGamesEnvironmentTick(state) {
+  const currentRound = state.round;
+  const active = (state.environmentEvents || []).filter(
+    (event) => event.expiresAtRound >= currentRound
+  );
+  state.environmentEvents = active;
+  const effects = [];
+  for (const event of active) {
+    const affected = state.tributes.filter(
+      (tribute) =>
+        tribute.alive &&
+        event.sections.includes(hungerGamesSectionForPosition(tribute.x, tribute.z))
+    );
+    if (!affected.length) continue;
+    for (const tribute of affected) {
+      damageTributeForEnvironment(
+        tribute,
+        event.kind === 'gas' ? 0.08 : event.kind === 'fire' ? 0.1 : 0.12,
+        `${event.label} · flee the area`
+      );
+    }
+    effects.push({
+      event,
+      affectedSlots: affected.map((tribute) => tribute.slot),
+    });
+  }
+  return effects;
 }
 
 function powerRating(hero) {
@@ -216,7 +327,14 @@ export function createHungerGames(
       eliminations: 0,
     };
   });
-  return { tributes, events: [], finished: false, winner: null, round: 0 };
+  return {
+    tributes,
+    events: [],
+    environmentEvents: [],
+    finished: false,
+    winner: null,
+    round: 0,
+  };
 }
 
 export function hungerGamesSuggestions(state) {
