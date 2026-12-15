@@ -4,6 +4,7 @@ import { originalPortraitFor, portraitFor } from '../../ui/portraits.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import {
   applyHungerGamesEvent,
+  applyHungerGamesHazard,
   createHungerGames,
   expandHungerGamesAllianceSides,
   hungerGamesCategoryMatches,
@@ -15,6 +16,8 @@ import {
   applyHungerGamesAbility,
   resolveHungerGamesDuel,
   resolveHungerGamesSkirmish,
+  summarizeHungerGamesAction,
+  unresolvedHungerGamesClauses,
   restoreHungerGamesHealth,
   resolveHungerGamesEvent,
   settleHungerGames,
@@ -50,6 +53,9 @@ let renderer = null,
   selectedStatusSlot = null,
   victoryDance = null,
   recentSubjectSlots = [];
+let pendingCommand = null;
+let lastCommandText = '';
+const undoStack = [];
 const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27 };
 const activeSlot = { value: 0 };
 
@@ -357,22 +363,18 @@ function beginDraftedGame() {
     if (picks.length < 2) throw new Error('Spin at least two characters into the roster.');
     state = createHungerGames(heroRoster, { count: picks.length, duplicates: true, picks });
     participants.splice(0, participants.length);
+    undoStack.length = 0;
+    lastCommandText = '';
+    try {
+      localStorage.removeItem(savedGameKey);
+      $('resume-game').hidden = true;
+    } catch (error) {
+      $('setup-status').textContent = `The previous save could not be cleared: ${error.message}`;
+    }
     for (const tribute of state.tributes) {
       const actor = draftActors.get(tribute.slot - 1)?.actor || createTributeActor(tribute.heroId);
-      actor.root.position.set(tribute.x, 0, tribute.z);
-      actor.root.rotation.y = Math.atan2(-tribute.x, -tribute.z);
-      actor.root.scale.setScalar(0.92);
       draftActors.delete(tribute.slot - 1);
-      tribute.actor = actor;
-      tribute.target = new THREE.Vector3(tribute.x, 0, tribute.z);
-      tribute.path = [];
-      tribute.pathIndex = 0;
-      tribute.hidden = false;
-      tribute.hiddenUntilRound = 0;
-      tribute.movementMultiplier = 1;
-      tribute.attackPose = 0;
-      tribute.guardPose = false;
-      participants.push(tribute);
+      participants.push(attachRuntimeTribute(tribute, actor));
     }
     $('setup').hidden = true;
     $('event-panel').hidden = false;
@@ -380,6 +382,9 @@ function beginDraftedGame() {
     $('victory-panel').hidden = true;
     $('status-panel').hidden = true;
     $('new-game').hidden = false;
+    $('save-game').hidden = false;
+    $('undo-event').hidden = false;
+    $('undo-event').disabled = true;
     $('alive-count').textContent = String(participants.length);
     $('round-count').textContent = '0';
     $('battle-heading').textContent = 'The tributes wait for the first phase.';
@@ -1001,9 +1006,138 @@ function showStatusPanel(visible) {
   document.body.classList.toggle('showing-status', visible);
 }
 
+const savedGameKey = 'outer-rim-hunger-games-save-v1';
+
+function captureGameState() {
+  const tributes = participants.map(({ actor, target, path, ...tribute }) =>
+    structuredClone(tribute)
+  );
+  return {
+    version: 1,
+    tributes,
+    events: structuredClone(state.events),
+    round: state.round,
+    finished: state.finished,
+    winnerSlot: state.winner?.slot || null,
+    lastBattle: structuredClone(state.lastBattle || null),
+    lastCommandText,
+  };
+}
+
+function attachRuntimeTribute(tribute, actor) {
+  tribute.actor = actor;
+  tribute.target = new THREE.Vector3(tribute.x, 0, tribute.z);
+  tribute.path = [];
+  tribute.pathIndex = 0;
+  tribute.hidden = tribute.hidden || false;
+  tribute.hiddenUntilRound = tribute.hiddenUntilRound || 0;
+  tribute.movementMultiplier = tribute.movementMultiplier || 1;
+  tribute.attackPose = 0;
+  tribute.guardPose = false;
+  actor.root.position.set(tribute.x, 0, tribute.z);
+  actor.root.rotation.y = Math.atan2(-tribute.x, -tribute.z);
+  actor.root.scale.setScalar(0.92);
+  actor.root.visible = !tribute.hidden;
+  return tribute;
+}
+
+function restoreGameState(snapshot) {
+  const oldActors = new Map(participants.map((tribute) => [tribute.slot, tribute.actor]));
+  const tributes = structuredClone(snapshot.tributes);
+  state = {
+    tributes,
+    events: structuredClone(snapshot.events || []),
+    round: Number(snapshot.round) || 0,
+    finished: snapshot.finished === true,
+    winner: null,
+    lastBattle: structuredClone(snapshot.lastBattle || null),
+  };
+  participants.splice(
+    0,
+    participants.length,
+    ...tributes.map((tribute) =>
+      attachRuntimeTribute(
+        tribute,
+        oldActors.get(tribute.slot) || createTributeActor(tribute.heroId)
+      )
+    )
+  );
+  state.winner = participants.find((tribute) => tribute.slot === snapshot.winnerSlot) || null;
+  lastCommandText = snapshot.lastCommandText || '';
+  $('event-panel').hidden = state.finished;
+  $('event-log-panel').hidden = false;
+  $('victory-panel').hidden = !state.finished;
+  $('event-log').replaceChildren();
+  for (const event of state.events.slice(-10)) addDispatch(event);
+  updateStatus();
+  $('battle-heading').textContent = state.finished
+    ? state.winner?.displayName
+      ? `${state.winner.displayName} claims victory.`
+      : 'The arena ends without a victor.'
+    : 'Saved arena restored. The tributes await your next command.';
+  if (state.finished) showVictoryScreen();
+}
+
+function saveCurrentGame() {
+  if (activeAction) {
+    $('ai-status').textContent = 'Wait until the current action finishes before saving.';
+    return;
+  }
+  try {
+    localStorage.setItem(savedGameKey, JSON.stringify(captureGameState()));
+    $('ai-status').textContent = 'Arena saved in this browser. You can resume it later.';
+    $('resume-game').hidden = false;
+  } catch (error) {
+    $('ai-status').textContent = `Could not save this arena: ${error.message}`;
+  }
+}
+
+function resumeSavedGame() {
+  try {
+    const saved = localStorage.getItem(savedGameKey);
+    if (!saved) throw new Error('There is no saved arena in this browser.');
+    const snapshot = JSON.parse(saved);
+    if (
+      snapshot.version !== 1 ||
+      !Array.isArray(snapshot.tributes) ||
+      snapshot.tributes.length < 2 ||
+      snapshot.tributes.some((tribute) => !heroes[tribute.heroId])
+    ) {
+      throw new Error('The saved arena is invalid or uses characters not in this version.');
+    }
+    restoreGameState(snapshot);
+    $('setup').hidden = true;
+    $('new-game').hidden = false;
+    $('save-game').hidden = false;
+    $('undo-event').hidden = false;
+    undoStack.length = 0;
+    $('undo-event').disabled = true;
+    $('event-input').focus();
+  } catch (error) {
+    $('setup-status').textContent = `Could not resume the saved arena: ${error.message}`;
+  }
+}
+
+function undoLastEvent() {
+  if (activeAction) return;
+  if (!undoStack.length) {
+    $('ai-status').textContent = 'There is no arena event to undo yet.';
+    return;
+  }
+  const commandToRepeat = lastCommandText;
+  restoreGameState(undoStack.pop());
+  if (commandToRepeat) lastCommandText = commandToRepeat;
+  $('undo-event').disabled = !undoStack.length;
+  $('ai-status').textContent = 'The previous event was undone.';
+}
+
 async function runCommand(command) {
   const reviveOnly = command.actions?.length && command.actions.every((a) => a.kind === 'revive');
   if (activeAction || (state?.finished && !reviveOnly) || !command.actions?.length) return;
+  undoStack.push(captureGameState());
+  if (undoStack.length > 10) undoStack.shift();
+  lastCommandText = command.text;
+  $('undo-event').disabled = false;
   activeAction = true;
   recentSubjectSlots = [...new Set(command.actions.flatMap((action) => action.participants || []))];
   const generation = ++actionGeneration;
@@ -1106,6 +1240,57 @@ async function runCommand(command) {
           text: action.source,
           details: `${names.join(', ')} return to their health before the last fight.`,
         });
+      } else if (action.kind === 'hazard') {
+        const event = applyHungerGamesHazard(state, action);
+        showCaption('ARENA HAZARD · the tributes scramble for cover');
+        addDispatch(event);
+        await sleep(650);
+      } else if (action.kind === 'move') {
+        const requested = action.participants
+          .map(tributeBySlot)
+          .filter((tribute) => tribute?.alive);
+        const allianceIds = new Set(
+          action.group ? requested.map((tribute) => tribute.alliance).filter(Boolean) : []
+        );
+        const movers = action.group
+          ? participants.filter(
+              (tribute) =>
+                tribute.alive &&
+                (requested.some((entry) => entry.slot === tribute.slot) ||
+                  (tribute.alliance && allianceIds.has(tribute.alliance)))
+            )
+          : requested;
+        const destination = {
+          center: [0, 0],
+          north: [0, -30],
+          south: [0, 30],
+          east: [30, 0],
+          west: [-30, 0],
+        }[action.location];
+        if (destination && movers.length) {
+          movers.forEach((tribute, index) => {
+            const offset = (index - (movers.length - 1) / 2) * 1.8;
+            setPath(
+              tribute,
+              new THREE.Vector3(destination[0] + offset, 0, destination[1] + offset)
+            );
+          });
+          cinematicFocus.set(destination[0], 0, destination[1]);
+          showCaption(action.source);
+          await waitForMovement();
+          for (const tribute of movers) {
+            tribute.x = tribute.actor.root.position.x;
+            tribute.z = tribute.actor.root.position.z;
+            tribute.status = `Moved to the ${action.location}`;
+          }
+          state.round++;
+          addDispatch({
+            kind: 'movement',
+            participants: movers.map((tribute) => tribute.slot),
+            text: action.source,
+            details: `${movers.map((tribute) => tribute.displayName).join(', ')} reach the ${action.location}.`,
+          });
+        }
       } else if (action.kind === 'refusal') {
         state.round++;
         const event = {
@@ -1295,14 +1480,44 @@ function rememberSubjects(text) {
   if (slots.length) recentSubjectSlots = [...new Set(slots)];
 }
 
+function showPromptError(error, text) {
+  const message = error instanceof Error ? error.message : String(error);
+  $('ai-status').textContent = message;
+  const suggestedName = message.match(/Did you mean (.+?)\?/i)?.[1];
+  const uncertainToken = message.match(/[“"]([^”"]+)[”"]/i)?.[1];
+  $('apply-correction').hidden = !(suggestedName && uncertainToken);
+  $('apply-correction').dataset.prompt =
+    suggestedName && uncertainToken
+      ? text.replace(
+          new RegExp(uncertainToken.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
+          suggestedName
+        )
+      : '';
+}
+
 async function handleTypedEvent() {
   if (activeAction || $('play-event').disabled) return;
-  const rawText = $('event-input').value.trim();
+  $('apply-correction').hidden = true;
+  let rawText = $('event-input').value.trim();
+  if (/^(?:undo|undo that|undo the last event|revert|take that back)[.! ]*$/i.test(rawText)) {
+    $('event-input').value = '';
+    dismissCommandPreview();
+    undoLastEvent();
+    return;
+  }
+  if (/^(?:again|repeat|repeat that|do that again)[.! ]*$/i.test(rawText)) {
+    if (!lastCommandText) {
+      $('ai-status').textContent = 'There is no previous prompt to repeat.';
+      return;
+    }
+    rawText = lastCommandText;
+    $('event-input').value = rawText;
+  }
   let text;
   try {
     text = normalizeHungerGamesInstruction(state, addContextToPronouns(rawText));
   } catch (error) {
-    $('ai-status').textContent = error instanceof Error ? error.message : String(error);
+    showPromptError(error, rawText);
     return;
   }
   if (!text) {
@@ -1360,10 +1575,13 @@ async function handleTypedEvent() {
       try {
         command = applyHungerGamesEvent(state, interpretation);
         interpreted = true;
-        interpretedPrompt = normalizeHungerGamesInstruction(state, interpretation);
+        text = normalizeHungerGamesInstruction(state, interpretation);
+        interpretedPrompt = text;
       } catch (error) {
-        $('ai-status').textContent =
-          `I couldn't safely turn that into an arena action: ${error.message}`;
+        showPromptError(
+          new Error(`I couldn't safely turn that into an arena action: ${error.message}`),
+          rawText
+        );
         return;
       }
     } else if (!command) {
@@ -1372,18 +1590,49 @@ async function handleTypedEvent() {
     }
   }
   if (!command) {
-    $('ai-status').textContent =
-      localError?.message || 'Describe an action involving a living tribute.';
+    showPromptError(
+      localError || new Error('Describe an action involving a living tribute.'),
+      rawText
+    );
     return;
   }
   rememberSubjects(text);
-  $('event-input').value = '';
+  $('event-input').value = interpretedPrompt || text;
+  showCommandPreview(command, $('event-input').value, interpreted, rawText);
+}
+
+function showCommandPreview(command, text, interpreted = false, original = text) {
+  $('apply-correction').hidden = true;
+  pendingCommand = { command, text };
+  const actions = $('preview-actions');
+  actions.replaceChildren(
+    ...command.actions.map((action) => {
+      const item = document.createElement('li');
+      item.textContent = summarizeHungerGamesAction(state, action);
+      return item;
+    })
+  );
+  const unresolved = unresolvedHungerGamesClauses(state, text, command.actions);
+  $('preview-unresolved').hidden = unresolved.length === 0;
+  $('preview-unresolved').textContent = unresolved.length
+    ? `Not understood: ${unresolved.join(' · ')}. Edit the prompt, or play only the understood actions.`
+    : '';
+  $('event-preview').hidden = false;
+  $('confirm-event').textContent = unresolved.length
+    ? 'Play understood actions'
+    : 'Confirm and play';
   $('ai-status').textContent = interpreted
-    ? `Understood as: ${interpretedPrompt}`
-    : text !== rawText
-      ? `Resolved as: ${text}`
-      : '';
-  runCommand(command);
+    ? `Normalized from: ${original}`
+    : text !== original
+      ? `Names or references resolved: ${text}`
+      : 'Review the planned actions before they affect the arena.';
+  $('play-event').textContent = 'Update preview';
+}
+
+function dismissCommandPreview() {
+  pendingCommand = null;
+  $('event-preview').hidden = true;
+  $('play-event').textContent = 'Review action';
 }
 
 function recentBattleContext() {
@@ -1426,6 +1675,7 @@ async function askGemini(event, task = 'narrate') {
       body: JSON.stringify({
         task,
         event: event.text,
+        improvise: $('improvise-mode').checked,
         recentBattle: recentBattleContext(),
         tributes: participants.map(
           ({ heroId, displayName, alive, hp, status, alliance, team, faction, capabilities }) => ({
@@ -1454,14 +1704,45 @@ async function askGemini(event, task = 'narrate') {
 
 async function suggestOneAction() {
   if (!state || activeAction || state.finished) return;
-  const command = resolveHungerGamesEvent(state, { random });
+  let command = null;
+  let localFallback = false;
+  if (geminiConfigured) {
+    $('play-suggestion').disabled = true;
+    $('ai-status').textContent = $('improvise-mode').checked
+      ? 'Dreaming up a surprise event…'
+      : 'Suggesting a plausible arena event…';
+    const suggestion = await askGemini(
+      {
+        text: $('improvise-mode').checked
+          ? 'Create one surprising but executable complication for this arena.'
+          : 'Suggest one plausible next event for the arena.',
+      },
+      'suggest'
+    );
+    $('play-suggestion').disabled = false;
+    if (suggestion) {
+      try {
+        command = applyHungerGamesEvent(state, suggestion);
+      } catch (error) {
+        localFallback = true;
+        console.warn(`Ignoring an unexecutable AI arena suggestion: ${error.message}`);
+        command = null;
+      }
+    }
+  }
+  command ||= resolveHungerGamesEvent(state, {
+    random,
+    improvise: $('improvise-mode').checked,
+  });
   if (!command) return;
   $('event-panel').hidden = false;
   $('event-log-panel').hidden = false;
   $('event-input').value = command.text;
-  $('ai-status').textContent = 'Suggested event ready. Edit it, or play it when you are ready.';
   recentSubjectSlots = command.actions[0]?.participants || [];
-  $('event-input').focus();
+  showCommandPreview(command, command.text);
+  if (localFallback)
+    $('ai-status').textContent =
+      'The AI suggestion could not be played, so this is a local fallback event. Review it before accepting.';
 }
 
 function toggleStatus() {
@@ -1604,6 +1885,30 @@ $('draft-category').addEventListener('change', () => {
 });
 $('play-suggestion').addEventListener('click', suggestOneAction);
 $('play-event').addEventListener('click', handleTypedEvent);
+$('confirm-event').addEventListener('click', () => {
+  if (!pendingCommand || activeAction) return;
+  const { command, text } = pendingCommand;
+  command.text = text;
+  dismissCommandPreview();
+  $('event-input').value = '';
+  runCommand(command);
+});
+$('edit-event').addEventListener('click', () => {
+  dismissCommandPreview();
+  $('event-input').focus();
+});
+$('apply-correction').addEventListener('click', () => {
+  $('event-input').value = $('apply-correction').dataset.prompt || '';
+  $('apply-correction').hidden = true;
+  $('event-input').focus();
+});
+$('event-input').addEventListener('input', () => {
+  dismissCommandPreview();
+  $('apply-correction').hidden = true;
+});
+$('save-game').addEventListener('click', saveCurrentGame);
+$('resume-game').addEventListener('click', resumeSavedGame);
+$('undo-event').addEventListener('click', undoLastEvent);
 $('status-toggle').addEventListener('click', toggleStatus);
 $('status-close').addEventListener('click', () => {
   showStatusPanel(false);
@@ -1674,5 +1979,10 @@ window.addEventListener(
 
 createArena();
 updateDraftSlots();
+try {
+  $('resume-game').hidden = !localStorage.getItem(savedGameKey);
+} catch (error) {
+  $('setup-status').textContent = `Saved games are unavailable in this browser: ${error.message}`;
+}
 setupGeminiStatus();
 requestAnimationFrame(frame);

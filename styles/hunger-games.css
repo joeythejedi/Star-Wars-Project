@@ -468,6 +468,29 @@ button:disabled {
 .event-panel textarea {
   min-height: 62px;
 }
+.improvise-row {
+  margin: 8px 0 !important;
+  letter-spacing: normal !important;
+}
+.event-preview {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #d5b16b55;
+  border-radius: 5px;
+  background: #070d14bd;
+}
+.event-preview ol {
+  display: grid;
+  gap: 5px;
+  margin: 6px 0 10px;
+  padding-left: 22px;
+  color: #f2f0e9;
+  font-size: 12px;
+}
+.preview-unresolved {
+  color: #f0c77b !important;
+  font-size: 12px;
+}
 .event-panel .panel-actions {
   display: flex;
 }

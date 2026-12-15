@@ -19,6 +19,10 @@
       <a href="hub.html" class="back-link">← Ship</a>
       <div><small>TURN-BASED SIMULATION</small><strong>HUNGER GAMES</strong></div>
       <div class="topbar-actions">
+        <button id="save-game" type="button" class="plain-button" hidden>Save game</button>
+        <button id="undo-event" type="button" class="plain-button" hidden disabled>
+          Undo last event
+        </button>
         <button id="new-game" type="button" class="plain-button" hidden>New game</button>
         <label
           >CAMERA
@@ -38,6 +42,7 @@
         Choose a category for each slot, then spin to reveal a Star Wars character. Reroll any slot,
         or fill the remaining slots automatically.
       </p>
+      <button id="resume-game" type="button" hidden>Resume saved arena</button>
       <div class="setup-options">
         <label
           >TRIBUTES
@@ -108,6 +113,10 @@
         <button id="play-suggestion">Suggest random event</button>
         <button id="status-toggle">Tribute status &amp; statistics</button>
       </div>
+      <label class="check-row improvise-row">
+        <input id="improvise-mode" type="checkbox" />
+        Improvise: allow surprising complications
+      </label>
       <label for="event-input">Describe what happens</label>
       <textarea
         id="event-input"
@@ -115,9 +124,19 @@
         placeholder="Ahsoka and Maul make a temporary alliance..."
       ></textarea>
       <div class="panel-actions">
-        <button id="play-event" class="primary">Play this event</button>
+        <button id="play-event" class="primary">Review action</button>
       </div>
+      <section id="event-preview" class="event-preview" aria-live="polite" hidden>
+        <p class="eyebrow">ACTION PREVIEW</p>
+        <ol id="preview-actions"></ol>
+        <p id="preview-unresolved" class="preview-unresolved" hidden></p>
+        <div class="panel-actions">
+          <button id="confirm-event" class="primary">Play understood actions</button>
+          <button id="edit-event">Edit prompt</button>
+        </div>
+      </section>
       <p id="ai-status" class="status" role="status"></p>
+      <button id="apply-correction" type="button" hidden>Apply suggested name correction</button>
     </aside>
 
     <aside id="event-log-panel" class="panel event-log-panel" hidden>

@@ -135,3 +135,53 @@ test('configured Gemini interpretation preserves explicit targets and uses livin
   assert.match(promptText, /forcePush.*forceSpeed/);
   assert.doesNotMatch(promptText, /Darth Maul/);
 });
+
+test('improvised Gemini suggestions request surprising but executable events', async (t) => {
+  const previousKey = process.env.GEMINI_HUNGER_GAMES_API_KEY;
+  const originalFetch = globalThis.fetch;
+  let promptText = '';
+  process.env.GEMINI_HUNGER_GAMES_API_KEY = 'test-key-not-a-real-credential';
+  globalThis.fetch = async (input, options) => {
+    if (String(input).includes('generativelanguage.googleapis.com')) {
+      promptText = JSON.parse(options.body).contents[0].parts[0].text;
+      return new Response(
+        JSON.stringify({
+          candidates: [{ content: { parts: [{ text: 'Ahsoka ambushes Maul.' }] } }],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    return originalFetch(input, options);
+  };
+  const server = createGameServer();
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => {
+    if (previousKey === undefined) delete process.env.GEMINI_HUNGER_GAMES_API_KEY;
+    else process.env.GEMINI_HUNGER_GAMES_API_KEY = previousKey;
+    globalThis.fetch = originalFetch;
+    server.online.close();
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  const response = await originalFetch(
+    `http://127.0.0.1:${server.address().port}/api/hunger-games/ai`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        task: 'suggest',
+        improvise: true,
+        event: 'Create a surprise.',
+        tributes: [
+          { name: 'Ahsoka Tano', alive: true },
+          { name: 'Darth Maul', alive: true },
+        ],
+      }),
+    }
+  );
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { text: 'Ahsoka ambushes Maul.' });
+  assert.match(promptText, /surprising and varied/i);
+  assert.match(promptText, /environmental complication/i);
+  assert.match(promptText, /Do not decide health, damage, deaths, or a fight winner/i);
+});

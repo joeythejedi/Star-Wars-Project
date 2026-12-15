@@ -733,22 +733,94 @@ function allianceGroups(state) {
 }
 
 function parseGroupCommand(state, command) {
+  const allTributes = state.tributes.filter((tribute) => tribute.alive);
+  const allLivingGroup =
+    /\b(?:everyone|everybody|all(?:\s+the)?(?:\s+remaining)?(?:\s+living)?\s+(?:tributes|survivors|contestants))\b/i.test(
+      command
+    );
+  const location = arenaLocationIn(command);
+  const movementIntent =
+    /\b(?:move|moves|go|goes|head|heads|run|runs|retreat|retreats|travel|travels|hide|hides|escape|escapes)\b/i.test(
+      command
+    );
+  if (
+    allLivingGroup &&
+    movementIntent &&
+    (location || /\b(?:hide|hides|escape|escapes)\b/i.test(command))
+  ) {
+    const destination = location || 'trees';
+    return [
+      {
+        kind: destination === 'trees' ? 'hide' : 'move',
+        participants: allTributes.map((tribute) => tribute.slot),
+        group: true,
+        location: destination,
+        source: command,
+      },
+    ];
+  }
+  if (
+    allLivingGroup &&
+    /\b(?:rockslide|falling tree|snare trap|avalanche|explosion|debris|collapse|sandstorm)\b/i.test(
+      command
+    )
+  ) {
+    return [
+      {
+        kind: 'hazard',
+        participants: allTributes.map((tribute) => tribute.slot),
+        source: command,
+      },
+    ];
+  }
   const affiliations = [...command.matchAll(/\b(?:the\s+)?(jedi|sith|clones?|bad guys)\b/gi)].map(
     (match) => ({
       name: match[1].toLowerCase(),
       index: match.index,
     })
   );
-  const fighting = /\b(fight|fights|battle|battles|attack|attacks|clash|clashes)\b/i.test(command);
+  const fighting =
+    /\b(fight|fights|battle|battles|attack|attacks|clash|clashes|ambush(?:es|ed)?|sabotage(?:s|d)?)\b/i.test(
+      command
+    );
   const grouping = /\b(team up|join forces|form an alliance|unite|band together)\b/i.test(command);
   const namedTributes = findMentionedTributes(state, command);
   const lastCombatVerb = [
-    ...command.matchAll(/\b(?:fight|fights|battle|battles|attack|attacks|clash|clashes)\b/gi),
+    ...command.matchAll(
+      /\b(?:fight|fights|battle|battles|attack|attacks|clash|clashes|ambush(?:es|ed)?|sabotage(?:s|d)?)\b/gi
+    ),
   ].at(-1);
   const namedOpponents = lastCombatVerb
     ? namedTributes.filter((tribute) => tribute.mentionIndex > lastCombatVerb.index)
     : [];
-  if (affiliations.length >= 1 && fighting && grouping && namedOpponents.length) {
+  if (allLivingGroup && fighting) {
+    const targets = namedOpponents.map((tribute) => tribute.slot);
+    const attackers = allTributes.filter((tribute) => !targets.includes(tribute.slot));
+    const sides = targets.length
+      ? [attackers.map((tribute) => tribute.slot), targets]
+      : allTributes.map((tribute) => [tribute.slot]);
+    if (sides.filter((side) => side.length).length < 2)
+      throw new Error('A group fight needs at least two opposing sides.');
+    const validSides = sides.filter((side) => side.length);
+    return [
+      makeFightAction(
+        validSides.flatMap((side) =>
+          side.map((slot) => allTributes.find((tribute) => tribute.slot === slot))
+        ),
+        validSides.map((side) =>
+          side.map((slot) => allTributes.find((tribute) => tribute.slot === slot))
+        ),
+        command,
+        { explicitSides: true }
+      ),
+    ];
+  }
+  if (
+    affiliations.length >= 1 &&
+    fighting &&
+    namedOpponents.length &&
+    (grouping || affiliations.length === 1)
+  ) {
     const coalition = [
       ...new Map(
         affiliations
@@ -763,7 +835,7 @@ function parseGroupCommand(state, command) {
       throw new Error('A character cannot be on both sides of the same fight.');
     return [
       {
-        kind: 'allianceFight',
+        kind: grouping ? 'allianceFight' : 'fight',
         participants: [...coalition.map((tribute) => tribute.slot), ...targetSlots],
         sides: [coalition.map((tribute) => tribute.slot), targetSlots],
         explicitSides: true,
@@ -772,6 +844,7 @@ function parseGroupCommand(state, command) {
       },
     ];
   }
+
   if (affiliations.length >= 2 && fighting) {
     const sides = affiliations.map(({ name }) => livingGroup(state, name));
     if (sides.some((side) => !side.length))
@@ -822,6 +895,21 @@ function parseGroupCommand(state, command) {
   return null;
 }
 
+function arenaLocationIn(text) {
+  if (/\b(?:trees?|forest|woods|cover|outskirts)\b/i.test(text)) return 'trees';
+  return /\b(?:center|centre|middle)\b/i.test(text)
+    ? 'center'
+    : /\bnorth(?:ern)?\b/i.test(text)
+      ? 'north'
+      : /\bsouth(?:ern)?\b/i.test(text)
+        ? 'south'
+        : /\beast(?:ern)?\b/i.test(text)
+          ? 'east'
+          : /\bwest(?:ern)?\b/i.test(text)
+            ? 'west'
+            : null;
+}
+
 export function parseHungerGamesCommand(state, text) {
   const command = normalizeHungerGamesInstruction(state, text);
   if (!command) return [];
@@ -842,7 +930,7 @@ export function parseHungerGamesCommand(state, text) {
         clause
       );
     const combatIntent =
-      /\b(fight|fights|fighting|attack|attacks|attacking|duel|duels|battle|battles|kill(?:s|ed|ing)?|eliminat(?:e|es|ed|ing)|defeat(?:s|ed|ing)?|beat(?:s|ing)?|takes? out|wins?|loses?|prevails|confronts?|clashes?|faces? off|challenge[sd]?|chasing|chase|pursues|pursue|protects?|defends?|tracks? down|injur(?:e|es|ed|ing))\b|\b(?:against|versus|vs\.?)\b/i.test(
+      /\b(fight|fights|fighting|attack|attacks|attacking|ambush(?:es|ed|ing)?|sabotage(?:s|d|ing)?|duel|duels|battle|battles|kill(?:s|ed|ing)?|eliminat(?:e|es|ed|ing)|defeat(?:s|ed|ing)?|beat(?:s|ing)?|takes? out|wins?|loses?|prevails|confronts?|clashes?|faces? off|challenge[sd]?|chasing|chase|pursues|pursue|protects?|defends?|tracks? down|injur(?:e|es|ed|ing))\b|\b(?:against|versus|vs\.?)\b/i.test(
         clause
       );
     if (!tributes.length && finalFight) {
@@ -852,6 +940,37 @@ export function parseHungerGamesCommand(state, text) {
     if (!tributes.length) continue;
 
     let participants = tributes;
+    const destination = arenaLocationIn(clause);
+    if (
+      participants.length &&
+      destination &&
+      /\b(?:move|moves|go|goes|head|heads|run|runs|retreat|retreats|travel|travels)\b/i.test(
+        clause
+      ) &&
+      destination !== 'trees'
+    ) {
+      actions.push({
+        kind: 'move',
+        participants: participants.map((tribute) => tribute.slot),
+        location: destination,
+        group: /\b(?:team|alliance|group|together)\b/i.test(clause),
+        source: clause,
+      });
+      continue;
+    }
+    if (
+      participants.length &&
+      /\b(?:sandstorm|snare trap|falling tree|rockslide|avalanche|explosion|debris|collapses?|cave-?in)\b/i.test(
+        clause
+      )
+    ) {
+      actions.push({
+        kind: 'hazard',
+        participants: participants.map((tribute) => tribute.slot),
+        source: clause,
+      });
+      continue;
+    }
     if (
       participants.length &&
       /\b(?:did not|didn't|never)\s+(?:lose|take)\s+(?:any\s+)?(?:health|damage)|\b(?:takes?|suffers?)\s+no\s+(?:health\s+)?damage\b/i.test(
@@ -902,12 +1021,12 @@ export function parseHungerGamesCommand(state, text) {
       continue;
     }
     const allyVerb =
-      /\b(team(?:s)? up|ally|join forces|travel together|form(?:s|ed)? (?:an? )?alliance|join(?:s|ed)?\b.*\b(?:team|alliance)|join(?:s|ed)?)\b/i.exec(
+      /\b(team(?:s)? up|ally|join forces|travel together|form(?:s|ed)? (?:an? )?alliance|join(?:s|ed)?\b.*\b(?:team|alliance)|join(?:s|ed)?|negotiat(?:e|es|ed|ing)|rescue(?:s|d|ing))\b/i.exec(
         clause
       );
     const allyAction = !!allyVerb;
     const fightVerb =
-      /\b(fight|fights|fighting|attack|attacks|attacking|duel|duels|battle|battles|confronts?|clashes?|faces? off|challenge[sd]?|protects?|defends?|tracks? down)\b/i.exec(
+      /\b(fight|fights|fighting|attack|attacks|attacking|ambush(?:es|ed|ing)?|sabotage(?:s|d|ing)?|duel|duels|battle|battles|confronts?|clashes?|faces? off|challenge[sd]?|protects?|defends?|tracks? down)\b/i.exec(
         clause
       );
     const killVerb = /\b(kill(?:s|ed|ing)?|eliminat(?:e|es|ed|ing)|takes? out)\b/i.exec(clause);
@@ -930,6 +1049,7 @@ export function parseHungerGamesCommand(state, text) {
     const explicitlyKilled = tributes.find((tribute) =>
       /\b(dies|is killed|is eliminated)\b/i.test(clause.slice(tribute.mentionIndex))
     );
+    const attemptedAction = /\b(?:tries? to|attempts? to|tries|attempts)\b/i.test(clause);
     if (
       (allyAction || protectionVerb) &&
       combatIntent &&
@@ -1052,13 +1172,21 @@ export function parseHungerGamesCommand(state, text) {
       (combatIntent || /\b(hurt|injure|wound|damage)\b/.test(lower))
     ) {
       const forcedWinner = explicitWinner
-        ? explicitWinner.slot
+        ? attemptedAction
+          ? null
+          : explicitWinner.slot
         : explicitLoser
-          ? participants.find((tribute) => tribute.slot !== explicitLoser.slot)?.slot
+          ? attemptedAction
+            ? null
+            : participants.find((tribute) => tribute.slot !== explicitLoser.slot)?.slot
           : explicitlyKilled
-            ? participants.find((tribute) => tribute.slot !== explicitlyKilled.slot)?.slot
+            ? attemptedAction
+              ? null
+              : participants.find((tribute) => tribute.slot !== explicitlyKilled.slot)?.slot
             : /\b(kill|kills|eliminate|eliminates|defeat|defeats|beat|beats|take out)\b/.test(lower)
-              ? participants[0].slot
+              ? attemptedAction
+                ? null
+                : participants[0].slot
               : null;
       const hurtMention = tributes.find((tribute, index) => {
         const nextMention = tributes[index + 1]?.mentionIndex ?? clause.length;
@@ -1069,7 +1197,7 @@ export function parseHungerGamesCommand(state, text) {
       const damageTarget =
         hurtMention?.slot ||
         (/\b(hurt|injure|wound|damages?)\b/.test(lower) ? participants.at(-1).slot : null);
-      const forcedElimination = !!killVerb || !!explicitlyKilled;
+      const forcedElimination = !attemptedAction && (!!killVerb || !!explicitlyKilled);
       const eliminationTarget =
         explicitlyKilled?.slot ||
         (forcedElimination && forcedWinner
@@ -1201,6 +1329,49 @@ export function parseHungerGamesCommand(state, text) {
     );
   }
   return actions;
+}
+
+export function unresolvedHungerGamesClauses(state, text, actions) {
+  const command = normalizeHungerGamesInstruction(state, text);
+  if (!command || parseGroupCommand(state, command)) return [];
+  const clauses = splitHungerGamesClauses(state, command);
+  return clauses.filter(
+    (clause) => !actions.some((action) => action.source === clause || action.source === command)
+  );
+}
+
+export function summarizeHungerGamesAction(state, action) {
+  const names = (slots = action.participants || []) =>
+    slots
+      .map((slot) => state.tributes.find((tribute) => tribute.slot === slot)?.displayName)
+      .filter(Boolean)
+      .join(', ');
+  const sides = action.sides?.map((side) => names(side)).filter(Boolean);
+  const summaries = {
+    fight: () => (sides?.length > 1 ? `Fight: ${sides.join(' vs. ')}` : `Fight: ${names()}`),
+    allianceFight: () => `Team-up and fight: ${sides?.join(' vs. ') || names()}`,
+    alliance: () => `Form an alliance: ${names()}`,
+    allianceJoin: () => `Join an alliance: ${names()}`,
+    refusal: () => `Refuse an alliance: ${names()}`,
+    chase: () => `Chase: ${names()}`,
+    hide: () => `Move to cover: ${names()}`,
+    move: () => `Move to ${action.location}: ${names()}`,
+    eliminate: () => `Eliminate: ${names()}`,
+    victory: () => `Declare victor: ${names()}`,
+    healthOverride: () => `Restore previous health: ${names()}`,
+    hazard: () => `Arena hazard: ${names()}`,
+    injure: () => `Injure: ${names()}`,
+    forcePush: () => `Force push: ${names()}`,
+    forceSpeed: () => `Force speed: ${names()}`,
+    forceLightning: () => `Force lightning: ${names()}`,
+    forceChoke: () => `Force choke: ${names()}`,
+    stealth: () => `Use stealth: ${names()}`,
+    heal: () => `Heal: ${names()}`,
+    revive: () => `Revive: ${names()}`,
+    narration: () => `Narrate: ${action.source}`,
+    proposal: () => `Story event: ${action.source}`,
+  };
+  return summaries[action.kind]?.() || `${action.kind}: ${names()}`;
 }
 
 export function resolveHungerGamesDuel(state, action, { random = Math.random } = {}) {
@@ -1502,6 +1673,32 @@ export function restoreHungerGamesHealth(state, slots) {
   return restored.map((snapshot) => snapshot.slot);
 }
 
+export function applyHungerGamesHazard(state, action) {
+  const affected = action.participants
+    .map((slot) => state.tributes.find((tribute) => tribute.slot === slot && tribute.alive))
+    .filter(Boolean);
+  if (!affected.length) throw new Error('A hazard needs at least one living tribute.');
+  const conditions = [];
+  for (const tribute of affected) {
+    const damage = Math.min(
+      Math.max(0, tribute.hp - 1),
+      Math.max(1, Math.round(tribute.maxHp * 0.18))
+    );
+    tribute.hp -= damage;
+    tribute.damageTaken += damage;
+    tribute.injured = true;
+    tribute.status = 'Injured by an arena hazard';
+    conditions.push(`${tribute.displayName}: ${tribute.hp}/${tribute.maxHp} HP`);
+  }
+  state.round++;
+  return addEvent(state, {
+    kind: 'hazard',
+    participants: affected.map((tribute) => tribute.slot),
+    text: action.source,
+    details: `The arena hazard causes moderate injuries. ${conditions.join('; ')}.`,
+  });
+}
+
 export function applyHungerGamesAbility(state, action) {
   const caster = state.tributes.find((tribute) => tribute.slot === action.caster && tribute.alive);
   if (
@@ -1639,7 +1836,7 @@ export function applyHungerGamesEvent(state, text) {
   return { kind: 'command', text: command, actions };
 }
 
-export function resolveHungerGamesEvent(state, { random = Math.random } = {}) {
+export function resolveHungerGamesEvent(state, { random = Math.random, improvise = false } = {}) {
   if (state.finished) return null;
   const living = state.tributes.filter((tribute) => tribute.alive);
   if (living.length < 2) return null;
@@ -1664,7 +1861,21 @@ export function resolveHungerGamesEvent(state, { random = Math.random } = {}) {
   const fallenTribute = state.tributes.find((tribute) => !tribute.alive);
   let text;
   let kind = 'proposal';
-  if (alreadyAllied && choice < 0.02) {
+  if (improvise && choice < 0.24) {
+    text = `${actor.displayName} ambushes ${target.displayName} before they can react.`;
+    kind = 'fight';
+  } else if (improvise && choice < 0.45) {
+    text = `${actor.displayName} negotiates with ${target.displayName} for a temporary alliance.`;
+  } else if (improvise && choice < 0.66) {
+    text = `${actor.displayName} chases ${target.displayName} toward the tree line.`;
+    kind = 'chase';
+  } else if (improvise && choice < 0.84) {
+    text = `${actor.displayName} and ${target.displayName} retreat into the trees together.`;
+    kind = 'hide';
+  } else if (improvise && choice < 0.94) {
+    text = `A falling tree injures ${actor.displayName} and ${target.displayName}.`;
+    kind = 'hazard';
+  } else if (alreadyAllied && choice < 0.02) {
     text = `${actor.displayName} betrays ${target.displayName} and attacks them.`;
     kind = 'fight';
   } else if (compatible && choice < 0.7 && !alreadyAllied) {

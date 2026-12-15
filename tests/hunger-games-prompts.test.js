@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import {
   applyHungerGamesAbility,
+  applyHungerGamesHazard,
   applyHungerGamesEvent,
   createHungerGames,
   expandHungerGamesAllianceSides,
@@ -11,6 +12,8 @@ import {
   parseHungerGamesCommand,
   resolveHungerGamesDuel,
   resolveHungerGamesEvent,
+  summarizeHungerGamesAction,
+  unresolvedHungerGamesClauses,
 } from '../src/modes/hunger-games/hunger-games-rules.js';
 
 const roster = Object.entries(heroes).map(([id, hero]) => ({ id, ...hero }));
@@ -303,6 +306,7 @@ test('fate suggestions can choose only abilities present in the acting tribute c
     count: 2,
     picks: ['yoda', 'malgus'],
   });
+
   const draws = [0, 0, 0.94];
   const suggestion = resolveHungerGamesEvent(pushState, {
     random: () => draws.shift() ?? 0.94,
@@ -322,6 +326,83 @@ test('fate suggestions can choose only abilities present in the acting tribute c
   });
   assert.equal(revival.actions[0].kind, 'revive');
   assert.equal(applyHungerGamesEvent(reviveState, revival.text).actions[0].kind, 'revive');
+});
+
+test('broad action verbs resolve to arena actions and preview leaves unclear clauses visible', () => {
+  const state = createHungerGames(roster, {
+    count: 3,
+    picks: ['malgus', 'yoda', 'padme'],
+  });
+  const sabotage = parseHungerGamesCommand(state, 'Malgus sabotages Padme')[0];
+  assert.equal(sabotage.kind, 'fight');
+  assert.equal(sabotage.forcedElimination, false);
+
+  const negotiation = parseHungerGamesCommand(state, 'Yoda negotiates with Padme')[0];
+  assert.equal(negotiation.kind, 'alliance');
+  const rescue = parseHungerGamesCommand(state, 'Yoda rescues Padme')[0];
+  assert.equal(rescue.kind, 'alliance');
+  const movement = parseHungerGamesCommand(state, 'Yoda moves north')[0];
+  assert.equal(movement.kind, 'move');
+  assert.equal(movement.location, 'north');
+  const groupMovement = parseHungerGamesCommand(state, 'All remaining tributes head west')[0];
+  assert.equal(groupMovement.kind, 'move');
+  assert.deepEqual(groupMovement.participants, [1, 2, 3]);
+  const groupHazard = parseHungerGamesCommand(state, 'A rockslide injures everyone')[0];
+  assert.equal(groupHazard.kind, 'hazard');
+  assert.deepEqual(groupHazard.participants, [1, 2, 3]);
+  const everyoneHides = parseHungerGamesCommand(state, 'Everyone hides')[0];
+  assert.equal(everyoneHides.kind, 'hide');
+  assert.deepEqual(everyoneHides.participants, [1, 2, 3]);
+  const everyoneAttacks = parseHungerGamesCommand(state, 'Everyone fights Malgus')[0];
+  assert.deepEqual(everyoneAttacks.sides, [[2, 3], [1]]);
+
+  const attemptedKill = parseHungerGamesCommand(state, 'Malgus tries to kill Yoda')[0];
+  assert.equal(attemptedKill.kind, 'fight');
+  assert.equal(attemptedKill.forcedWinner, null);
+  assert.equal(attemptedKill.forcedElimination, false);
+
+  const command = applyHungerGamesEvent(state, 'Malgus fights Yoda. The sky turns red.');
+  assert.deepEqual(unresolvedHungerGamesClauses(state, command.text, command.actions), [
+    'The sky turns red',
+  ]);
+  assert.equal(
+    summarizeHungerGamesAction(state, command.actions[0]),
+    'Fight: Darth Malgus vs. Yoda'
+  );
+
+  const factionState = createHungerGames(roster, {
+    count: 3,
+    picks: ['yoda', 'obiwan', 'maul'],
+  });
+  const factionFight = parseHungerGamesCommand(factionState, 'The Jedi fight Maul')[0];
+  assert.deepEqual(factionFight.sides, [[1, 2], [3]]);
+});
+
+test('improvise mode creates more varied, locally executable proposals', () => {
+  const state = createHungerGames(roster, {
+    count: 3,
+    picks: ['malgus', 'yoda', 'padme'],
+  });
+  const draws = [0, 0, 0.1];
+  const suggestion = resolveHungerGamesEvent(state, {
+    improvise: true,
+    random: () => draws.shift() ?? 0,
+  });
+  assert.match(suggestion.text, /ambushes/);
+  assert.equal(applyHungerGamesEvent(state, suggestion.text).actions[0].kind, 'fight');
+
+  const hazardDraws = [0, 0, 0.88];
+  const hazardSuggestion = resolveHungerGamesEvent(state, {
+    improvise: true,
+    random: () => hazardDraws.shift() ?? 0,
+  });
+  const [hazard] = applyHungerGamesEvent(state, hazardSuggestion.text).actions;
+  assert.equal(hazard.kind, 'hazard');
+  const originalHealth = state.tributes[0].hp;
+  const event = applyHungerGamesHazard(state, hazard);
+  assert.equal(event.kind, 'hazard');
+  assert.ok(state.tributes[0].hp < originalHealth);
+  assert.ok(state.tributes[0].alive);
 });
 
 test('nicknames, transposed typos, and explicit kills keep the user-selected target', () => {
