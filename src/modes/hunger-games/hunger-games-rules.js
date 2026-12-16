@@ -165,16 +165,21 @@ export function applyHungerGamesEnvironmentTick(state) {
         event.sections.includes(hungerGamesSectionForPosition(tribute.x, tribute.z))
     );
     if (!affected.length) continue;
+    const conditions = [];
     for (const tribute of affected) {
-      damageTributeForEnvironment(
+      const damage = damageTributeForEnvironment(
         tribute,
         event.kind === 'gas' ? 0.08 : event.kind === 'fire' ? 0.1 : 0.12,
         `${event.label} · flee the area`
+      );
+      conditions.push(
+        `${tribute.displayName} takes ${damage} damage (${tribute.hp}/${tribute.maxHp} HP)`
       );
     }
     effects.push({
       event,
       affectedSlots: affected.map((tribute) => tribute.slot),
+      details: conditions.join('; '),
     });
   }
   return effects;

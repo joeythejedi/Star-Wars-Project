@@ -543,7 +543,9 @@ function renderArenaMap() {
       `Section ${section}${activeEvents.length ? `, ${activeEvents.map((event) => event.label).join(', ')}` : ''}: ${tributes.map((tribute) => tribute.displayName).join(', ') || 'empty'}`
     );
   }
-  $('trigger-environment').disabled = selectedMapSections.size === 0;
+  $('trigger-environment').disabled =
+    selectedMapSections.size === 0 || activeAction || state?.finished === true;
+  $('fire-left-side').disabled = activeAction || state?.finished === true;
 }
 
 function clearEnvironmentVisuals() {
@@ -672,7 +674,7 @@ function safeSectionPoint(tribute) {
   return candidates[0]?.point || new THREE.Vector3(0, 0, 0);
 }
 
-async function evacuateTributes(slots, reason) {
+async function evacuateTributes(slots, reason, damageDetails = '') {
   const evacuees = [...new Set(slots)].map(tributeBySlot).filter((tribute) => tribute?.alive);
   if (!evacuees.length) return;
   const focus = new THREE.Vector3();
@@ -694,6 +696,7 @@ async function evacuateTributes(slots, reason) {
     kind: 'evacuation',
     participants: evacuees.map((tribute) => tribute.slot),
     text: `${evacuees.map((tribute) => tribute.displayName).join(', ')} flee ${reason}.`,
+    details: damageDetails,
   };
   state.events.push(event);
   addDispatch(event);
@@ -1556,8 +1559,11 @@ async function runCommand(command) {
         });
         syncEnvironmentVisuals();
         if (action.environmentKind === 'meteor') {
-          showCaption(`METEOR INBOUND · section ${action.sections[0]}`);
-          await animateMeteor(action.sections[0]);
+          for (const section of action.sections) {
+            cinematicFocus.copy(sectionCenter(section));
+            showCaption(`METEOR INBOUND · section ${section}`);
+            await animateMeteor(section);
+          }
         } else {
           showCaption(
             `${action.environmentKind.toUpperCase()} · sections ${action.sections.join(', ')}`
@@ -1759,7 +1765,8 @@ async function runCommand(command) {
         const affected = [...new Set(ongoingEffects.flatMap((effect) => effect.affectedSlots))];
         await evacuateTributes(
           affected,
-          ongoingEffects.map((effect) => effect.event.label).join(' and ')
+          ongoingEffects.map((effect) => effect.event.label).join(' and '),
+          ongoingEffects.map((effect) => effect.details).join('; ')
         );
       }
       if (

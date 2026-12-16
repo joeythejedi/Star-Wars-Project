@@ -126,13 +126,42 @@ test('segmented arena maps positions and environmental hazards persist then expi
   assert.equal(state.environmentEvents[0].expiresAtRound, 3);
 
   state.round++;
+  const gasTick = applyHungerGamesEnvironmentTick(state);
   assert.deepEqual(
-    applyHungerGamesEnvironmentTick(state).map(({ event: active }) => active.kind),
+    gasTick.map(({ event: active }) => active.kind),
     ['gas']
   );
+  assert.match(gasTick[0].details, /Yoda takes \d+ damage \(\d+\/\d+ HP\)/);
   state.round = state.environmentEvents[0].expiresAtRound + 1;
   assert.deepEqual(applyHungerGamesEnvironmentTick(state), []);
   assert.equal(state.environmentEvents.length, 0);
+});
+
+test('all arena hazards are non-lethal and meteor/fire effects cover each selected section', () => {
+  for (const kind of ['gas', 'meteor', 'raiders', 'fire']) {
+    const state = createHungerGames(roster, { count: 2, picks: ['yoda', 'malgus'] });
+    const tribute = state.tributes[0];
+    tribute.x = -40;
+    tribute.z = -40;
+    tribute.hp = 5;
+    const { affectedSlots } = triggerHungerGamesEnvironment(state, {
+      kind,
+      sections: [1, 1, 2],
+    });
+
+    assert.deepEqual(affectedSlots, [tribute.slot], kind);
+    assert.equal(tribute.hp, 1, kind);
+    assert.equal(tribute.alive, true, kind);
+    assert.ok(
+      state.environmentEvents.every((event) => event.sections.includes(1)),
+      kind
+    );
+  }
+
+  const meteor = createHungerGames(roster, { count: 2, picks: ['yoda', 'malgus'] });
+  triggerHungerGamesEnvironment(meteor, { kind: 'meteor', sections: [1, 9] });
+  assert.deepEqual(meteor.environmentEvents[0].sections, [1, 9]);
+  assert.equal(meteor.environmentEvents[0].kind, 'fire');
 });
 
 test('50 varied event prompts resolve into the requested action types', () => {
