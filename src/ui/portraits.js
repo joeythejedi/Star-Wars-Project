@@ -63,10 +63,13 @@ const projectPortraits = new Set([
   'nihilus',
 ]);
 const illustratedPortraits = new Set(['commandos', 'yaddle', 'bane', 'zannah', 'vader', 'nihilus']);
+const unavailablePortraits = new Set(['depa', 'jocasta', 'marr', 'sifodyas', 'traya']);
+const modelPortraitAlternatives = new Set(['bokatan', 'quigon']);
 export function portraitFor(id) {
+  if (unavailablePortraits.has(id)) return 'assets/portraits/artwork-needed.svg';
+  if (modelPortraitAlternatives.has(id)) return `assets/portraits/${id}.svg`;
   if (illustratedPortraits.has(id)) return `assets/portraits/${id}.svg`;
   if (paintedPortraits.has(id)) return `assets/portraits/repainted/${id}.webp`;
-  if (['bokatan', 'quigon'].includes(id)) return `assets/portraits/repainted/${id}.webp`;
   if (['savage', 'rex', 'ahsoka'].includes(id))
     return `assets/portraits/repainted/${id}-framed.svg`;
   if (Object.hasOwn(sourcedPortraits, id)) return `assets/portraits/${id}.${sourcedPortraits[id]}`;
@@ -80,11 +83,11 @@ export function originalPortraitFor(id) {
     : null;
 }
 export function portraitAlt(id, name) {
+  if (unavailablePortraits.has(id)) return `Character portrait artwork needed for ${name}`;
   if (id === 'commandos')
     return `Original illustrated portrait of ${name} with all four squad members`;
   if (['vader', 'nihilus'].includes(id)) return `Original illustrated fan-art portrait of ${name}`;
-  if (id === 'quigon') return `Original rendered portrait of ${name}`;
-  if (id === 'bokatan') return `Original rendered helmet portrait of ${name}`;
+  if (modelPortraitAlternatives.has(id)) return `Original illustrated portrait of ${name}`;
   if (paintedPortraits.has(id) && Object.hasOwn(sourcedPortraits, id))
     return `Locally sourced character portrait of ${name}`;
   if (paintedPortraits.has(id)) return `Original generated game portrait of ${name}`;

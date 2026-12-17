@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" role="img" aria-labelledby="title">
+  <title id="title">Character portrait artwork needed</title>
+  <defs>
+    <linearGradient id="background" x2="0" y2="1">
+      <stop stop-color="#293948"/>
+      <stop offset="1" stop-color="#101820"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="800" fill="url(#background)"/>
+  <circle cx="320" cy="292" r="112" fill="#65717a"/>
+  <path d="M104 746c14-166 93-252 216-252s202 86 216 252z" fill="#65717a"/>
+  <path d="M320 168v248m-124-124h248" fill="none" stroke="#aab4bb" stroke-width="18" opacity=".7"/>
+  <text x="320" y="696" fill="#e1bd73" font-family="Arial,sans-serif" font-size="28" font-weight="700" text-anchor="middle" letter-spacing="3">ARTWORK NEEDED</text>
+</svg>

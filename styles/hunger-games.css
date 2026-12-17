@@ -99,6 +99,48 @@ button:disabled {
 .topbar-actions label {
   margin: 0;
 }
+.in-arena .topbar {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+.pause-toggle,
+.stop-autoplay {
+  position: fixed;
+  z-index: 11;
+  top: 16px;
+  padding: 9px 13px;
+  border-color: #d5b16b88;
+  background: #101923ed;
+}
+.pause-toggle {
+  right: 16px;
+}
+.stop-autoplay {
+  left: 16px;
+}
+.pause-menu {
+  z-index: 10;
+  top: 64px;
+  right: 16px;
+  left: auto;
+  width: min(340px, calc(100vw - 32px));
+}
+.pause-menu > label {
+  margin: 14px 0 6px;
+}
+.pause-menu > select {
+  width: 100%;
+}
+.menu-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 11px;
+  border: 1px solid #8794a344;
+  border-radius: 4px;
+  color: #f1d7af;
+  text-decoration: none;
+}
 .plain-button {
   border: 0;
   background: transparent;
@@ -347,7 +389,10 @@ button:disabled {
 .contestant-list {
   display: grid;
   gap: 5px;
+  min-height: 0;
+  max-height: min(48vh, 480px);
   margin-top: 12px;
+  overflow: auto;
 }
 .contestant {
   display: grid;
@@ -362,14 +407,21 @@ button:disabled {
 .status-panel {
   top: 72px;
   left: 50%;
+  display: flex;
+  flex-direction: column;
   width: min(590px, calc(100vw - 24px));
   max-height: calc(100vh - 90px);
+  overflow: hidden;
   transform: translateX(-50%);
 }
 .status-heading {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0 6px;
+  background: var(--panel);
 }
 .status-heading h2 {
   margin: 3px 0 10px;
@@ -406,6 +458,7 @@ button:disabled {
   accent-color: #78c995;
 }
 .status-detail {
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: 52px 1fr;
   gap: 4px 12px;
@@ -480,17 +533,24 @@ button:disabled {
 .arena-map-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid #d5b16b77;
+  border-radius: 5px;
+  background: #0a1116;
 }
 .arena-map-section {
   display: flex;
-  min-height: 100px;
+  min-height: 114px;
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 8px;
-  border-color: #93a2af66;
-  background: linear-gradient(145deg, #293a2b, #121c1d 75%), #111922;
+  padding: 7px;
+  border: 0;
+  border-radius: 1px;
+  background:
+    linear-gradient(145deg, #293a2b, #121c1d 75%),
+    repeating-linear-gradient(45deg, transparent 0 14px, #ffffff08 15px 16px);
   text-align: left;
 }
 .arena-map-section.selected {
@@ -507,18 +567,46 @@ button:disabled {
 .arena-map-section[data-environment='raiders'] {
   background: linear-gradient(145deg, #685037, #201a14 80%);
 }
-.arena-map-section small {
+.arena-map-section .map-section-number {
+  align-self: flex-end;
   color: var(--gold);
   font-size: 10px;
   letter-spacing: 1px;
 }
 .map-section-tributes {
-  display: grid;
-  gap: 3px;
-  font-size: 11px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 4px;
 }
-.map-section-tributes span {
+.map-tribute-badge {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px 2px 2px;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  background: #080e15c9;
   color: #f0eee8;
+  font-size: 9px;
+}
+.map-tribute-badge.eliminated {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+.map-tribute-face,
+.map-tribute-badge .tribute-portrait-placeholder {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.map-tribute-badge > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .map-section-hazard {
   color: #fff0cf;
@@ -579,12 +667,12 @@ button:disabled {
 .arena-map-panel {
   top: 50%;
   left: 50%;
-  width: calc(100vw - 20px);
-  max-height: calc(100vh - 30px);
+  width: min(650px, calc(100vw - 32px));
+  max-height: calc(100vh - 40px);
 }
 .arena-map-section {
-  min-height: 74px;
-  padding: 5px;
+  min-height: 90px;
+  padding: 7px;
 }
 .map-section-tributes {
   font-size: 10px;
@@ -634,7 +722,8 @@ button:disabled {
 }
 .action-playing .topbar,
 .action-playing .panel,
-.action-playing .ui-toggle {
+.action-playing .ui-toggle,
+.action-playing .pause-toggle {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
@@ -751,6 +840,21 @@ button:disabled {
     width: calc(100vw - 20px);
     max-height: calc(100vh - 75px);
     transform: translateX(-50%);
+  }
+  .contestant-list {
+    max-height: 32vh;
+  }
+  .status-detail dl {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .pause-toggle {
+    top: auto;
+    right: 10px;
+    bottom: 10px;
+  }
+  .stop-autoplay {
+    top: 10px;
+    left: 10px;
   }
   #event-log {
     max-height: 19vh;

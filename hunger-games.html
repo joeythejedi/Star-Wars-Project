@@ -18,22 +18,6 @@
     <header class="topbar">
       <a href="hub.html" class="back-link">← Ship</a>
       <div><small>TURN-BASED SIMULATION</small><strong>HUNGER GAMES</strong></div>
-      <div class="topbar-actions">
-        <button id="arena-map-toggle" type="button" class="plain-button" hidden>Map</button>
-        <button id="save-game" type="button" class="plain-button" hidden>Save game</button>
-        <button id="undo-event" type="button" class="plain-button" hidden disabled>
-          Undo last event
-        </button>
-        <button id="new-game" type="button" class="plain-button" hidden>New game</button>
-        <label
-          >CAMERA
-          <select id="camera-mode" aria-label="Arena camera mode">
-            <option value="cinematic">Cinematic</option>
-            <option value="bird">Bird's-eye</option>
-            <option value="free">Free camera</option>
-          </select>
-        </label>
-      </div>
     </header>
 
     <section id="setup" class="panel setup-panel">
@@ -111,9 +95,10 @@
         <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
       </div>
       <div class="panel-actions event-controls">
-        <button id="open-arena-map" type="button">Map</button>
         <button id="play-suggestion">Suggest random event</button>
         <button id="status-toggle">Tribute status &amp; statistics</button>
+        <button id="dispatch-toggle" type="button" aria-pressed="true">Hide dispatches</button>
+        <button id="auto-play-game" type="button">Autoplay to a winner</button>
       </div>
       <label class="check-row improvise-row">
         <input id="improvise-mode" type="checkbox" />
@@ -155,6 +140,7 @@
       <div id="arena-map-grid" class="arena-map-grid" aria-label="Nine-section arena map"></div>
       <label for="environment-event">ENVIRONMENT EVENT</label>
       <select id="environment-event">
+        <option value="random">Random environment event</option>
         <option value="gas">Poison gas · forces evacuation</option>
         <option value="meteor">Meteor strike · damages and ignites</option>
         <option value="raiders">Tusken raiders · attack and force retreat</option>
@@ -164,9 +150,32 @@
         <button id="trigger-environment" class="primary" type="button" disabled>
           Trigger in selected sections
         </button>
-        <button id="fire-left-side" type="button">Start fire on left side</button>
       </div>
       <p id="environment-status" class="status" role="status"></p>
+    </aside>
+
+    <aside id="pause-menu" class="panel pause-menu" hidden>
+      <div class="status-heading">
+        <div>
+          <p class="eyebrow">ARENA MENU</p>
+          <h2>Pause &amp; options</h2>
+        </div>
+        <button id="close-pause-menu" type="button">Resume</button>
+      </div>
+      <div class="panel-actions pause-actions">
+        <button id="pause-map" type="button">Arena map</button>
+        <button id="save-game" type="button">Save game</button>
+        <button id="undo-event" type="button" disabled>Undo last event</button>
+        <button id="new-game" type="button">New game</button>
+        <a href="hub.html" class="menu-link">Return to ship</a>
+      </div>
+      <label for="camera-mode">CAMERA MODE</label>
+      <select id="camera-mode" aria-label="Arena camera mode">
+        <option value="cinematic">Cinematic</option>
+        <option value="bird">Bird's-eye</option>
+        <option value="free">Free camera</option>
+      </select>
+      <p id="pause-menu-status" class="status" role="status"></p>
     </aside>
 
     <aside id="event-log-panel" class="panel event-log-panel" hidden>
@@ -186,6 +195,10 @@
 
     <div id="action-caption" class="action-caption" aria-live="polite"></div>
     <button id="ui-toggle" type="button" class="ui-toggle" hidden>Show controls · Tab</button>
+    <button id="pause-toggle" type="button" class="pause-toggle" hidden aria-expanded="false">
+      Pause / menu
+    </button>
+    <button id="stop-autoplay" type="button" class="stop-autoplay" hidden>Stop autoplay</button>
     <script type="module" src="src/modes/hunger-games/hunger-games.js"></script>
   </body>
 </html>

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { hungerGamesCategoryMatches } from '../src/modes/hunger-games/hunger-games-rules.js';
-import { originalPortraitFor, portraitFor } from '../src/ui/portraits.js';
+import { originalPortraitFor, portraitAlt, portraitFor } from '../src/ui/portraits.js';
 
-test('local project portraits are available for model-render-only characters', () => {
+test('local character illustrations are available as non-model alternatives', () => {
   for (const id of ['aayla', 'bokatan', 'commandos', 'crosshair', 'durge', 'quigon', 'yaddle']) {
     const portrait = originalPortraitFor(id);
     assert.ok(portrait);
@@ -19,25 +19,41 @@ test('local project portraits are available for model-render-only characters', (
   }
 });
 
-test('every Hunger Games roster character resolves to an existing portrait asset', () => {
+test('every Hunger Games character maps to a valid image without model-render fallbacks', () => {
   for (const id of Object.keys(heroes)) {
     const portrait = portraitFor(id) || originalPortraitFor(id) || heroes[id].portrait;
     assert.ok(portrait, `${id} has a portrait mapping`);
     assert.equal(existsSync(portrait), true, `${id} portrait exists at ${portrait}`);
   }
-  assert.equal(portraitFor('bane'), 'assets/portraits/bane.svg');
-  assert.equal(portraitFor('zannah'), 'assets/portraits/zannah.svg');
-  for (const id of [
+  const modelRenderedPortraits = [
+    'bane',
     'bokatan',
-    'crosshair',
-    'durge',
+    'depa',
     'jocasta',
     'marr',
     'quigon',
     'sifodyas',
     'traya',
-    'ventress',
-  ]) {
+    'yaddle',
+    'zannah',
+  ];
+  for (const id of modelRenderedPortraits) {
+    assert.doesNotMatch(
+      portraitFor(id),
+      new RegExp(`assets/portraits/repainted/${id}\\.webp`),
+      `${id} must not use a portrait rendered from its 3D model`
+    );
+  }
+  for (const id of ['depa', 'jocasta', 'marr', 'sifodyas', 'traya']) {
+    assert.equal(portraitFor(id), 'assets/portraits/artwork-needed.svg');
+  }
+  assert.equal(portraitAlt('traya', 'Darth Traya'), 'Character portrait artwork needed for Darth Traya');
+  for (const id of ['bokatan', 'quigon']) {
+    assert.equal(portraitFor(id), `assets/portraits/${id}.svg`);
+  }
+  assert.equal(portraitFor('bane'), 'assets/portraits/bane.svg');
+  assert.equal(portraitFor('zannah'), 'assets/portraits/zannah.svg');
+  for (const id of ['crosshair', 'durge', 'ventress']) {
     assert.equal(
       portraitFor(id),
       `assets/portraits/repainted/${id}.webp`,

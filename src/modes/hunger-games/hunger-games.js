@@ -1,6 +1,6 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
-import { originalPortraitFor, portraitFor } from '../../ui/portraits.js';
+import { originalPortraitFor, portraitAlt, portraitFor } from '../../ui/portraits.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import {
   applyHungerGamesEvent,
@@ -59,6 +59,9 @@ let renderer = null,
   recentSubjectSlots = [];
 let pendingCommand = null;
 let lastCommandText = '';
+let dispatchesVisible = true;
+let autoPlayActive = false;
+let mapReturnToPause = false;
 const undoStack = [];
 const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27, environmentObjects: [] };
 const activeSlot = { value: 0 };
@@ -118,7 +121,7 @@ function makePortrait(id, className = '') {
   const image = document.createElement('img');
   image.className = className;
   image.src = portrait;
-  image.alt = '';
+  image.alt = portraitAlt(id, hero?.name || id);
   image.loading = 'lazy';
   image.addEventListener(
     'error',
@@ -384,13 +387,10 @@ function beginDraftedGame() {
     syncEnvironmentVisuals();
     $('setup').hidden = true;
     $('event-panel').hidden = false;
-    $('event-log-panel').hidden = false;
+    $('event-log-panel').hidden = !dispatchesVisible;
     $('victory-panel').hidden = true;
     $('status-panel').hidden = true;
-    $('new-game').hidden = false;
-    $('arena-map-toggle').hidden = false;
-    $('save-game').hidden = false;
-    $('undo-event').hidden = false;
+    enterArenaMode();
     $('undo-event').disabled = true;
     $('alive-count').textContent = String(participants.length);
     $('round-count').textContent = '0';
@@ -403,6 +403,13 @@ function beginDraftedGame() {
   } catch (error) {
     $('setup-status').textContent = error.message;
   }
+}
+
+function enterArenaMode() {
+  document.body.classList.add('in-arena');
+  $('pause-toggle').hidden = false;
+  $('pause-menu').hidden = true;
+  $('pause-toggle').setAttribute('aria-expanded', 'false');
 }
 
 function updateStatus() {
@@ -532,12 +539,22 @@ function renderArenaMap() {
         (event) => `${event.label} · ${Math.max(1, event.expiresAtRound - state.round + 1)} stages`
       )
       .join(' / ');
-    const names = tributes.map((tribute) => {
-      const line = document.createElement('span');
-      line.textContent = `${tribute.alive ? '' : 'OUT · '}${tribute.displayName}${tribute.alive ? ` · ${tribute.hp} HP` : ''}`;
-      return line;
-    });
-    cell.querySelector('.map-section-tributes').replaceChildren(...names);
+    const signature = tributes
+      .map((tribute) => `${tribute.slot}:${tribute.heroId}:${tribute.alive}`)
+      .join('|');
+    if (cell.dataset.tributeSignature !== signature) {
+      const badges = tributes.map((tribute) => {
+        const badge = document.createElement('span');
+        badge.className = `map-tribute-badge${tribute.alive ? '' : ' eliminated'}`;
+        const portrait = makePortrait(tribute.heroId, 'map-tribute-face');
+        const name = document.createElement('span');
+        name.textContent = tribute.displayName;
+        badge.append(portrait, name);
+        return badge;
+      });
+      cell.querySelector('.map-section-tributes').replaceChildren(...badges);
+      cell.dataset.tributeSignature = signature;
+    }
     cell.setAttribute(
       'aria-label',
       `Section ${section}${activeEvents.length ? `, ${activeEvents.map((event) => event.label).join(', ')}` : ''}: ${tributes.map((tribute) => tribute.displayName).join(', ') || 'empty'}`
@@ -545,7 +562,48 @@ function renderArenaMap() {
   }
   $('trigger-environment').disabled =
     selectedMapSections.size === 0 || activeAction || state?.finished === true;
-  $('fire-left-side').disabled = activeAction || state?.finished === true;
+}
+
+function openArenaMap() {
+  if (!state || activeAction) return;
+  mapReturnToPause = !$('pause-menu').hidden;
+  $('pause-menu').hidden = true;
+  $('status-panel').hidden = true;
+  $('event-panel').hidden = true;
+  $('event-log-panel').hidden = true;
+  $('arena-map-panel').hidden = false;
+  $('pause-toggle').setAttribute('aria-expanded', 'false');
+  renderArenaMap();
+}
+
+function closeArenaMap(restore = true) {
+  $('arena-map-panel').hidden = true;
+  const returnToPause = mapReturnToPause;
+  mapReturnToPause = false;
+  if (!restore) return;
+  if (returnToPause) {
+    $('pause-menu').hidden = false;
+    $('pause-toggle').setAttribute('aria-expanded', 'true');
+  } else {
+    $('event-panel').hidden = false;
+    $('event-log-panel').hidden = !dispatchesVisible;
+  }
+}
+
+function togglePauseMenu(forceOpen) {
+  if (!state || activeAction || autoPlayActive) return;
+  const shouldOpen = forceOpen ?? $('pause-menu').hidden;
+  $('pause-menu').hidden = !shouldOpen;
+  $('pause-toggle').setAttribute('aria-expanded', String(shouldOpen));
+  if (shouldOpen) {
+    $('arena-map-panel').hidden = true;
+    $('status-panel').hidden = true;
+    $('event-panel').hidden = true;
+    $('event-log-panel').hidden = true;
+  } else {
+    $('event-panel').hidden = false;
+    $('event-log-panel').hidden = !dispatchesVisible;
+  }
 }
 
 function clearEnvironmentVisuals() {
@@ -711,11 +769,21 @@ async function triggerEnvironment(kind, sections) {
     raiders: 'Tusken raiders',
     fire: 'Arena fire',
   };
-  const label = eventNames[kind];
+  const resolvedKind =
+    kind === 'random' ? ['gas', 'meteor', 'raiders', 'fire'][Math.floor(random() * 4)] : kind;
+  const label = eventNames[resolvedKind];
   if (!label || !sections.length) return;
   selectedMapSections.clear();
-  $('arena-map-panel').hidden = true;
-  const source = `${label} hits section${sections.length > 1 ? 's' : ''} ${sections.join(', ')}.`;
+  closeArenaMap(false);
+  $('event-panel').hidden = false;
+  $('event-log-panel').hidden = !dispatchesVisible;
+  const sectionList = `section${sections.length > 1 ? 's' : ''} ${sections.join(', ')}`;
+  const source =
+    kind === 'random'
+      ? `A random arena event brings ${label.toLowerCase()} to ${sectionList}.`
+      : resolvedKind === 'raiders'
+        ? `Tusken raiders invade ${sectionList}.`
+        : `${label} hits ${sectionList}.`;
   const affected = participants
     .filter(
       (tribute) =>
@@ -728,7 +796,7 @@ async function triggerEnvironment(kind, sections) {
     actions: [
       {
         kind: 'environment',
-        environmentKind: kind,
+        environmentKind: resolvedKind,
         sections: [...sections],
         participants: affected,
         source,
@@ -1133,6 +1201,9 @@ function showVictoryScreen() {
   $('event-panel').hidden = true;
   $('event-log-panel').hidden = true;
   $('status-panel').hidden = true;
+  $('pause-menu').hidden = true;
+  $('arena-map-panel').hidden = true;
+  $('pause-toggle').hidden = true;
   document.body.classList.remove('showing-status');
   $('victory-title').textContent = state.winner
     ? `${state.winner.displayName} wins the Hunger Games`
@@ -1301,10 +1372,14 @@ async function playAbility(action) {
 }
 
 function showStatusPanel(visible) {
-  if (visible) $('arena-map-panel').hidden = true;
+  if (visible) {
+    $('arena-map-panel').hidden = true;
+    $('pause-menu').hidden = true;
+    $('pause-toggle').setAttribute('aria-expanded', 'false');
+  }
   $('status-panel').hidden = !visible;
   $('event-panel').hidden = visible;
-  $('event-log-panel').hidden = visible;
+  $('event-log-panel').hidden = visible || !dispatchesVisible;
   document.body.classList.toggle('showing-status', visible);
 }
 
@@ -1386,14 +1461,17 @@ function restoreGameState(snapshot) {
 function saveCurrentGame() {
   if (activeAction) {
     $('ai-status').textContent = 'Wait until the current action finishes before saving.';
+    $('pause-menu-status').textContent = 'Wait until the current action finishes before saving.';
     return;
   }
   try {
     localStorage.setItem(savedGameKey, JSON.stringify(captureGameState()));
     $('ai-status').textContent = 'Arena saved in this browser. You can resume it later.';
+    $('pause-menu-status').textContent = 'Arena saved in this browser.';
     $('resume-game').hidden = false;
   } catch (error) {
     $('ai-status').textContent = `Could not save this arena: ${error.message}`;
+    $('pause-menu-status').textContent = `Could not save this arena: ${error.message}`;
   }
 }
 
@@ -1412,10 +1490,9 @@ function resumeSavedGame() {
     }
     restoreGameState(snapshot);
     $('setup').hidden = true;
-    $('new-game').hidden = false;
-    $('save-game').hidden = false;
-    $('undo-event').hidden = false;
-    $('arena-map-toggle').hidden = false;
+    enterArenaMode();
+    $('event-panel').hidden = false;
+    $('event-log-panel').hidden = !dispatchesVisible;
     undoStack.length = 0;
     $('undo-event').disabled = true;
     $('event-input').focus();
@@ -1428,6 +1505,7 @@ function undoLastEvent() {
   if (activeAction) return;
   if (!undoStack.length) {
     $('ai-status').textContent = 'There is no arena event to undo yet.';
+    $('pause-menu-status').textContent = 'There is no arena event to undo yet.';
     return;
   }
   const commandToRepeat = lastCommandText;
@@ -1435,9 +1513,10 @@ function undoLastEvent() {
   if (commandToRepeat) lastCommandText = commandToRepeat;
   $('undo-event').disabled = !undoStack.length;
   $('ai-status').textContent = 'The previous event was undone.';
+  $('pause-menu-status').textContent = 'The previous event was undone.';
 }
 
-async function runCommand(command) {
+async function runCommand(command, { narrate = true } = {}) {
   const reviveOnly = command.actions?.length && command.actions.every((a) => a.kind === 'revive');
   if (activeAction || (state?.finished && !reviveOnly) || !command.actions?.length) return;
   undoStack.push(captureGameState());
@@ -1796,8 +1875,10 @@ async function runCommand(command) {
       : command.text || 'The tributes await your next command.';
     if (state.finished) showVictoryScreen();
   }
-  const narration = await askGemini(command);
-  if (narration) addDispatch({ kind: 'narration', id: state.events.length + 1, text: narration });
+  if (narrate) {
+    const narration = await askGemini(command);
+    if (narration) addDispatch({ kind: 'narration', id: state.events.length + 1, text: narration });
+  }
 }
 
 function addContextToPronouns(text) {
@@ -2095,6 +2176,45 @@ function toggleStatus() {
   showStatusPanel($('status-panel').hidden);
 }
 
+async function autoplayToWinner() {
+  if (!state || activeAction || autoPlayActive || state.finished) return;
+  autoPlayActive = true;
+  $('event-panel').hidden = true;
+  $('status-panel').hidden = true;
+  $('pause-menu').hidden = true;
+  $('arena-map-panel').hidden = true;
+  $('pause-toggle').hidden = true;
+  $('stop-autoplay').hidden = false;
+  $('battle-heading').textContent = 'Autoplay is resolving the arena…';
+  $('ai-status').textContent = 'The arena is playing out. Stop autoplay at any time.';
+  let stages = 0;
+  try {
+    while (autoPlayActive && !state.finished && stages < 400) {
+      const command = resolveHungerGamesEvent(state, { random, improvise: false });
+      if (!command) break;
+      stages++;
+      await runCommand(command, { narrate: false });
+      if (autoPlayActive && !state.finished) await sleep(180);
+    }
+    if (!state.finished && stages >= 400) {
+      $('ai-status').textContent =
+        'Autoplay reached its 400-stage safety limit. You can continue with manual commands.';
+    } else if (!state.finished && autoPlayActive) {
+      $('ai-status').textContent =
+        'Autoplay could not find another valid event. Continue with a manual command.';
+    }
+  } finally {
+    autoPlayActive = false;
+    $('stop-autoplay').hidden = true;
+    if (!state.finished) {
+      $('event-panel').hidden = false;
+      $('event-log-panel').hidden = !dispatchesVisible;
+      $('pause-toggle').hidden = false;
+      $('battle-heading').textContent = 'Autoplay stopped. The tributes await your next command.';
+    }
+  }
+}
+
 function updateCamera(dt) {
   if (cameraSelect.value === 'bird') {
     cameraPitch = 1.35;
@@ -2209,10 +2329,11 @@ $('character-choice').addEventListener('change', () => {
   $('choose-character').disabled = !$('character-choice').value;
 });
 $('choose-character').addEventListener('click', () => {
-  const hero = heroes[$('character-choice').value];
+  const heroId = $('character-choice').value;
+  const hero = heroes[heroId];
   if (!hero) return;
   const slot = activeSlot.value;
-  selectedIds[slot] = hero.id;
+  selectedIds[slot] = heroId;
   $('setup-status').textContent = `${hero.name} selected for slot ${slot + 1}.`;
   updateDraftSlots();
 });
@@ -2259,27 +2380,28 @@ $('event-input').addEventListener('input', () => {
 $('save-game').addEventListener('click', saveCurrentGame);
 $('resume-game').addEventListener('click', resumeSavedGame);
 $('undo-event').addEventListener('click', undoLastEvent);
-$('open-arena-map').addEventListener('click', () => {
-  $('status-panel').hidden = true;
-  $('arena-map-panel').hidden = false;
-  renderArenaMap();
-});
-$('arena-map-toggle').addEventListener('click', () => {
-  $('status-panel').hidden = true;
-  $('arena-map-panel').hidden = !$('arena-map-panel').hidden;
-  if (!$('arena-map-panel').hidden) renderArenaMap();
-});
 $('close-arena-map').addEventListener('click', () => {
-  $('arena-map-panel').hidden = true;
+  closeArenaMap();
 });
+$('pause-map').addEventListener('click', openArenaMap);
+$('pause-toggle').addEventListener('click', () => togglePauseMenu());
+$('close-pause-menu').addEventListener('click', () => togglePauseMenu(false));
 $('trigger-environment').addEventListener('click', () => {
   triggerEnvironment(
     $('environment-event').value,
     [...selectedMapSections].sort((a, b) => a - b)
   );
 });
-$('fire-left-side').addEventListener('click', () => {
-  triggerEnvironment('fire', [1, 4, 7]);
+$('dispatch-toggle').addEventListener('click', () => {
+  dispatchesVisible = !dispatchesVisible;
+  $('event-log-panel').hidden = !dispatchesVisible || $('status-panel').hidden === false;
+  $('dispatch-toggle').textContent = dispatchesVisible ? 'Hide dispatches' : 'Show dispatches';
+  $('dispatch-toggle').setAttribute('aria-pressed', String(dispatchesVisible));
+});
+$('auto-play-game').addEventListener('click', autoplayToWinner);
+$('stop-autoplay').addEventListener('click', () => {
+  autoPlayActive = false;
+  $('ai-status').textContent = 'Autoplay will stop after the current stage finishes.';
 });
 $('status-toggle').addEventListener('click', toggleStatus);
 $('status-close').addEventListener('click', () => {
@@ -2289,7 +2411,8 @@ $('new-game').addEventListener('click', () => location.reload());
 $('continue-after-victory').addEventListener('click', () => {
   $('victory-panel').hidden = true;
   $('event-panel').hidden = false;
-  $('event-log-panel').hidden = false;
+  $('event-log-panel').hidden = !dispatchesVisible;
+  $('pause-toggle').hidden = false;
   $('ai-status').textContent = 'Only Talzin can revive an eliminated tribute.';
   $('event-input').focus();
 });
@@ -2309,6 +2432,12 @@ window.addEventListener('keydown', (event) => {
   }
   if (!activeAction && $('status-panel').hidden === false && event.code === 'Escape')
     showStatusPanel(false);
+  else if (!activeAction && $('arena-map-panel').hidden === false && event.code === 'Escape')
+    closeArenaMap();
+  else if (!activeAction && $('pause-menu').hidden === false && event.code === 'Escape')
+    togglePauseMenu(false);
+  else if (event.code === 'Escape' && !activeAction && $('pause-toggle').hidden === false)
+    togglePauseMenu(true);
   if (
     ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(
       event.code
