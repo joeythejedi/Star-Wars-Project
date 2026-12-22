@@ -97,6 +97,8 @@ function damageTributeForEnvironment(tribute, ratio, status) {
 
 export function triggerHungerGamesEnvironment(state, { kind, sections, source = '' }) {
   const definitions = {
+    acid: { label: 'Acid rain', ratio: 0.16, duration: 3, status: 'Fleeing acid rain' },
+    beasts: { label: 'Wild pack', ratio: 0.24, duration: 2, status: 'Hunted by wild animals' },
     gas: { label: 'Poison gas', ratio: 0.14, duration: 3, status: 'Evacuating poison gas' },
     meteor: {
       label: 'Meteor impact',
@@ -120,6 +122,7 @@ export function triggerHungerGamesEnvironment(state, { kind, sections, source = 
     id: `${state.round}-${kind}-${targets.join('-')}`,
     kind,
     sections: targets,
+    startedAtRound: state.round,
     expiresAtRound,
     label: definition.label,
   };
@@ -159,6 +162,7 @@ export function applyHungerGamesEnvironmentTick(state) {
   state.environmentEvents = active;
   const effects = [];
   for (const event of active) {
+    if (event.startedAtRound === currentRound) continue;
     const affected = state.tributes.filter(
       (tribute) =>
         tribute.alive &&
@@ -1048,6 +1052,39 @@ export function parseHungerGamesCommand(state, text) {
     }
     let tributes = findMentionedTributes(state, clause);
     const lower = clause.toLowerCase();
+    if (/\bbetray(?:s|ed|al)?\b/.test(lower)) {
+      if (
+        tributes.length !== 2 ||
+        !tributes[0].alliance ||
+        tributes[0].alliance !== tributes[1].alliance
+      )
+        throw new Error('Name two current allies, with the betrayer first.');
+      actions.push({ kind: 'betrayal', participants: tributes.map((t) => t.slot), source: clause });
+      continue;
+    }
+    const threat = /\bacid rain\b/.test(lower)
+      ? 'acid'
+      : /\b(wild animals?|wild beasts?|wolf pack)\b/.test(lower)
+        ? 'beasts'
+        : null;
+    if (threat) {
+      const section = lower.match(/\bsection\s+(\d+)\b/);
+      const locations = tributes.map((t) => hungerGamesSectionForPosition(t.x, t.z));
+      const sections = section ? [Number(section[1])] : [...new Set(locations)];
+      if (!sections.length || sections.some((n) => n < 1 || n > 9))
+        throw new Error('Name a tribute or section 1–9 for the threat.');
+      const affected = state.tributes.filter(
+        (t) => t.alive && sections.includes(hungerGamesSectionForPosition(t.x, t.z))
+      );
+      actions.push({
+        kind: 'environment',
+        environmentKind: threat,
+        sections,
+        participants: affected.map((t) => t.slot),
+        source: clause,
+      });
+      continue;
+    }
     const finalFight =
       /\b(?:final|last|remaining)\s*(?:fight|battle|duel|three|3|two|2)?\b|\b2\s*(?:v|vs\.?|versus)\s*1\b/i.test(
         clause
@@ -1471,6 +1508,13 @@ export function summarizeHungerGamesAction(state, action) {
       .join(', ');
   const sides = action.sides?.map((side) => names(side)).filter(Boolean);
   const summaries = {
+    environment: () =>
+      (action.environmentKind === 'acid' ? 'Acid rain' : 'Wild pack') +
+      ' · section ' +
+      action.sections.join(', ') +
+      ' · ' +
+      (names() || 'empty'),
+    betrayal: () => 'Break alliance and attack: ' + names(),
     fight: () => (sides?.length > 1 ? `Fight: ${sides.join(' vs. ')}` : `Fight: ${names()}`),
     allianceFight: () => `Team-up and fight: ${sides?.join(' vs. ') || names()}`,
     alliance: () => `Form an alliance: ${names()}`,
@@ -1492,7 +1536,7 @@ export function summarizeHungerGamesAction(state, action) {
     heal: () => `Heal: ${names()}`,
     revive: () => `Revive: ${names()}`,
     narration: () => `Narrate: ${action.source}`,
-    proposal: () => `Story event: ${action.source}`,
+    proposal: () => 'Form an alliance: ' + names(),
   };
   return summaries[action.kind]?.() || `${action.kind}: ${names()}`;
 }
@@ -1522,8 +1566,9 @@ export function resolveHungerGamesDuel(state, action, { random = Math.random } =
     loser.hp,
     Math.round(loser.maxHp * (0.32 + closeness * 0.18 + random() * 0.08))
   );
-  const inflictedDamage =
-    action.damageTarget === first.slot
+  const inflictedDamage = action.forcedElimination
+    ? { tribute: loser, amount: loser.hp }
+    : action.damageTarget === first.slot
       ? { tribute: first, amount: Math.max(1, Math.min(first.hp - 1, damage)) }
       : action.damageTarget === second.slot
         ? { tribute: second, amount: Math.max(1, Math.min(second.hp - 1, damage)) }
@@ -1968,6 +2013,16 @@ export function resolveHungerGamesEvent(state, { random = Math.random, improvise
   const opponents = allOptions.filter(
     (tribute) => !actor.alliance || tribute.alliance !== actor.alliance
   );
+  const allies = allOptions.filter((other) => actor.alliance && actor.alliance === other.alliance);
+  if (improvise && allies.length && random() < 0.2) {
+    const ally = allies[randomIndex(allies.length, random)];
+    const text = actor.displayName + ' betrays ' + ally.displayName;
+    return {
+      kind: 'suggested',
+      text,
+      actions: [{ kind: 'betrayal', participants: [actor.slot, ally.slot], source: text }],
+    };
+  }
   const options = opponents.length ? opponents : allOptions;
   const weights = options.map((tribute) => Math.exp(-distanceBetween(actor, tribute) / 18));
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
@@ -2000,7 +2055,7 @@ export function resolveHungerGamesEvent(state, { random = Math.random, improvise
     kind = 'hazard';
   } else if (alreadyAllied && choice < 0.02) {
     text = `${actor.displayName} betrays ${target.displayName} and attacks them.`;
-    kind = 'fight';
+    kind = 'betrayal';
   } else if (compatible && choice < 0.7 && !alreadyAllied) {
     text = `${actor.displayName} and ${target.displayName} agree to team up.`;
   } else if (compatible && choice < 0.82 && !alreadyAllied) {
@@ -2047,13 +2102,23 @@ export function resolveHungerGamesEvent(state, { random = Math.random, improvise
     text = `${actor.displayName} confronts ${target.displayName}${target.alliance ? ` and their allies` : ''}.`;
     kind = 'fight';
   }
+  const ability = actor.capabilities?.includes(kind);
+  const abilityTarget =
+    kind === 'revive'
+      ? fallenTribute
+      : ['heal', 'stealth', 'forceSpeed'].includes(kind)
+        ? actor
+        : target;
   return {
     kind: 'suggested',
     text,
     actions: [
       {
         kind,
-        participants: [actor.slot, target.slot],
+        participants: ability
+          ? [...new Set([actor.slot, abilityTarget.slot])]
+          : [actor.slot, target.slot],
+        ...(ability ? { caster: actor.slot, targets: [abilityTarget.slot] } : {}),
         source: text,
       },
     ],

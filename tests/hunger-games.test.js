@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import {
   applyHungerGamesEvent,
+  triggerHungerGamesEnvironment,
+  applyHungerGamesEnvironmentTick,
   createHungerGames,
   finishHungerGamesDuel,
   finishHungerGamesSkirmish,
@@ -308,4 +310,34 @@ test('explicit kill eliminates its named victim and declares the surviving winne
   assert.equal(state.winner.slot, 1);
   assert.equal(state.tributes[1].alive, false);
   assert.equal(state.finished, true);
+});
+
+test('director hazards target occupied sections and apply the initial hit only once', () => {
+  for (const [prompt, kind] of [
+    ['Acid rain on Maul', 'acid'],
+    ['Wild animals attack Maul', 'beasts'],
+  ]) {
+    const state = createHungerGames(roster, { count: 3, picks: ['ahsoka', 'maul', 'rex'] });
+    const [action] = parseHungerGamesCommand(state, prompt);
+    assert.equal(action.environmentKind, kind);
+    assert.deepEqual(action.participants, [2]);
+    const target = state.tributes[1];
+    triggerHungerGamesEnvironment(state, { kind, sections: action.sections });
+    const afterImpact = target.hp;
+    assert.ok(afterImpact < target.maxHp);
+    applyHungerGamesEnvironmentTick(state);
+    assert.equal(target.hp, afterImpact);
+    state.round++;
+    applyHungerGamesEnvironmentTick(state);
+    assert.ok(target.hp < afterImpact);
+  }
+});
+
+test('betrayals require living allies and preserve the order of names', () => {
+  const state = createHungerGames(roster, { count: 3, picks: ['ahsoka', 'maul', 'rex'] });
+  assert.throws(() => parseHungerGamesCommand(state, 'Maul betrays Ahsoka'), /allies/);
+  state.tributes[0].alliance = state.tributes[1].alliance = 'team';
+  const [action] = parseHungerGamesCommand(state, 'Maul betrays Ahsoka');
+  assert.equal(action.kind, 'betrayal');
+  assert.deepEqual(action.participants, [2, 1]);
 });

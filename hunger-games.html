@@ -16,17 +16,20 @@
     <div id="damage-layer" aria-hidden="true"></div>
     <div class="arena-vignette" aria-hidden="true"></div>
     <header class="topbar">
-      <a href="hub.html" class="back-link">← Ship</a>
-      <div><small>TURN-BASED SIMULATION</small><strong>HUNGER GAMES</strong></div>
+      <a href="hub.html?player=loaded" class="back-link">← Ship</a>
+      <div><small>ARENA DIRECTOR</small><strong>HUNGER GAMES</strong></div>
     </header>
 
     <section id="setup" class="panel setup-panel">
       <p class="eyebrow">STAR WARS / ARENA SIMULATOR</p>
       <h1>Choose your tributes</h1>
-      <p>
-        Choose a category for each slot, then spin to reveal a Star Wars character. Reroll any slot,
-        or fill the remaining slots automatically.
-      </p>
+      <label for="arena-location">BATTLEGROUND</label>
+      <select id="arena-location">
+        <option value="forest">Pinefall · Forest ring</option>
+        <option value="canyon">Ember Rift · Sandstone mesas</option>
+        <option value="ice">Frost Relay · Crystal spires</option>
+        <option value="forge">Night Forge · Reactor pylons</option>
+      </select>
       <button id="resume-game" type="button" hidden>Resume saved arena</button>
       <div class="setup-options">
         <label
@@ -42,36 +45,35 @@
         <progress id="draft-progress" max="12" value="0"></progress>
       </div>
       <div id="draft-slots" class="draft-slots" aria-label="Tribute slots"></div>
-      <label class="draft-category-label" id="draft-category-label" for="draft-category"
-        >CATEGORY FOR SLOT 1</label
-      >
-      <select id="draft-category" aria-label="Character category for this tribute slot">
-        <option value="bad">Bad guys</option>
-        <option value="good">Good guys</option>
-        <option value="lightsabers">Lightsaber wielders</option>
-        <option value="blasters">Blaster heroes</option>
-        <option value="all" selected>All</option>
-      </select>
-      <label class="draft-category-label" for="character-choice">PICK A CHARACTER</label>
-      <select id="character-choice" aria-label="Choose a specific character"></select>
-      <button id="choose-character" type="button" disabled>Use selected character</button>
-      <article id="spin-card" class="spin-card">
-        <img id="spin-portrait" src="assets/portraits/yoda.jpg" alt="" />
-        <div>
-          <small id="spin-slot-label">SLOT 1</small><strong id="spin-name">Ready to spin</strong>
-        </div>
-      </article>
-      <div class="draft-actions">
-        <button id="spin" class="primary">Spin character</button>
-        <button id="next-character" type="button" disabled>Next character →</button>
-        <button id="autofill-draft">Auto-fill remaining</button>
-      </div>
+      <div class="draft-actions"><button id="autofill-draft">Auto-fill remaining</button></div>
       <button id="start-game" class="primary full-width" disabled>Enter the arena</button>
+      <details id="edit-slot">
+        <summary>Choose or reroll a tribute</summary>
+        <label class="draft-category-label" id="draft-category-label" for="draft-category"
+          >CATEGORY FOR SLOT 1</label
+        >
+        <select id="draft-category" aria-label="Character category for this tribute slot">
+          <option value="bad">Bad guys</option>
+          <option value="good">Good guys</option>
+          <option value="lightsabers">Lightsaber wielders</option>
+          <option value="blasters">Blaster heroes</option>
+          <option value="all" selected>All</option>
+        </select>
+        <label class="draft-category-label" for="character-choice">PICK A CHARACTER</label>
+        <select id="character-choice" aria-label="Choose a specific character"></select>
+        <button id="choose-character" type="button" disabled>Use selected character</button>
+        <article id="spin-card" class="spin-card">
+          <img id="spin-portrait" src="assets/portraits/yoda.jpg" alt="" />
+          <div>
+            <small id="spin-slot-label">SLOT 1</small><strong id="spin-name">Ready to spin</strong>
+          </div>
+        </article>
+        <div class="draft-actions">
+          <button id="spin" class="primary">Spin character</button>
+          <button id="next-character" type="button" disabled>Next character →</button>
+        </div>
+      </details>
       <p id="setup-status" class="status" role="status"></p>
-      <small
-        >Single open plain, tree-lined outskirts. Battles resolve in visible, turn-based stages; the
-        arena waits for your next command.</small
-      >
     </section>
 
     <aside id="status-panel" class="panel status-panel" hidden>
@@ -89,26 +91,27 @@
     </aside>
 
     <aside id="event-panel" class="panel event-panel" hidden>
-      <p class="eyebrow">YOUR STORY / YOUR CALL</p>
+      <p class="eyebrow">ARENA DIRECTOR</p>
       <h2 id="battle-heading">The tributes wait for the first phase.</h2>
       <div class="battle-stats">
         <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
       </div>
       <div class="panel-actions event-controls">
-        <button id="play-suggestion">Suggest random event</button>
-        <button id="status-toggle">Tribute status &amp; statistics</button>
+        <button id="director-map">Map &amp; threats</button>
+        <button id="play-suggestion">Suggest event</button>
+        <button id="status-toggle">Tributes</button>
         <button id="dispatch-toggle" type="button" aria-pressed="true">Hide dispatches</button>
-        <button id="auto-play-game" type="button">Autoplay to a winner</button>
+        <button id="auto-play-game" type="button">Autoplay</button>
       </div>
       <label class="check-row improvise-row">
         <input id="improvise-mode" type="checkbox" />
-        Improvise: allow surprising complications
+        More surprises
       </label>
       <label for="event-input">Describe what happens</label>
       <textarea
         id="event-input"
         maxlength="800"
-        placeholder="Ahsoka and Maul make a temporary alliance..."
+        placeholder="Try “Acid rain in section 5” or name two allies for a betrayal."
       ></textarea>
       <div class="panel-actions">
         <button id="play-event" class="primary">Review action</button>
@@ -141,6 +144,8 @@
       <label for="environment-event">ENVIRONMENT EVENT</label>
       <select id="environment-event">
         <option value="random">Random environment event</option>
+        <option value="acid">Acid rain · three stages</option>
+        <option value="beasts">Wild animals · pack attack</option>
         <option value="gas">Poison gas · forces evacuation</option>
         <option value="meteor">Meteor strike · damages and ignites</option>
         <option value="raiders">Tusken raiders · attack and force retreat</option>
@@ -167,7 +172,7 @@
         <button id="save-game" type="button">Save game</button>
         <button id="undo-event" type="button" disabled>Undo last event</button>
         <button id="new-game" type="button">New game</button>
-        <a href="hub.html" class="menu-link">Return to ship</a>
+        <a href="hub.html?player=loaded" class="menu-link">Return to ship</a>
       </div>
       <label for="camera-mode">CAMERA MODE</label>
       <select id="camera-mode" aria-label="Arena camera mode">
@@ -193,6 +198,7 @@
       <button id="return-to-menu" class="primary">Back to tribute draft</button>
     </section>
 
+    <div id="duel-health" hidden></div>
     <div id="action-caption" class="action-caption" aria-live="polite"></div>
     <button id="ui-toggle" type="button" class="ui-toggle" hidden>Show controls · Tab</button>
     <button id="pause-toggle" type="button" class="pause-toggle" hidden aria-expanded="false">
