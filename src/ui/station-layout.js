@@ -7,6 +7,7 @@ export function arrangeStationPanel(content) {
   if (previous && form && previous.dataset.form === form.id) return;
   previous?.remove();
   dialog.classList.remove('station-dialog');
+  if (form?.classList.contains('player-form')) return;
   if (!form || !form.querySelector('button[type=submit],button.primary')) return;
   dialog.classList.add('station-dialog');
   form.classList.add('station-form');

@@ -138,3 +138,25 @@ test('Kaiju Soresu preserves the personal six-second defence and F action lock',
   for (let i = 0; i < 130; i++) stepKaiju(s, {}, 0.05);
   assert.equal(kaijuHeroMitigation(s, 40), 40);
 });
+
+test('reopening the ship preserves the revision and another tab can still save', () => {
+  const storage = memory();
+  const first = loadFleet(storage);
+  saveFleet(first, storage);
+  const second = loadFleet(storage);
+  saveFleet(second, storage);
+  assert.equal(second.revision, first.revision);
+  first.credits += 10;
+  saveFleet(first, storage);
+  assert.equal(loadFleet(storage).credits, 10);
+  assert.throws(() => saveFleet(second, storage), /another tab/);
+});
+
+test('opening the ship preserves damaged and unknown fleet formats', () => {
+  for (const raw of ['{', '{"version":2}']) {
+    const storage = memory();
+    storage.setItem('outer-rim-fleet-v1', raw);
+    assert.throws(() => saveFleet(loadFleet(storage), storage), /saved data has been kept/);
+    assert.equal(storage.getItem('outer-rim-fleet-v1'), raw);
+  }
+});

@@ -1,3 +1,4 @@
+import { readBattlePreferences } from '../../ui/battle-preferences.js';
 import { chooseShipService } from '../../ui/ship-navigation.js';
 import { releaseCharacterArtIn } from '../../characters/models/character-assets.js';
 import { controllerMovement } from '../../input/gamepad-controls.js';
@@ -131,13 +132,15 @@ function sign(parent, text, detail, x, y, z, color = '#b7e4f2') {
 }
 export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster[side]) {
   const foley = createWorldFoley();
-  const dark = side === 'dark',
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const dark = side === 'dark';
+  const { quality } = readBattlePreferences();
+  const pixelLimit = { high: 1.5, balanced: 1, performance: 0.75 };
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, pixelLimit[quality]));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.enabled = quality !== 'performance';
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#050b15');

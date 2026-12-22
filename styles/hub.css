@@ -979,3 +979,64 @@ dialog.station-dialog[open] {
     grid-template-columns: 1fr;
   }
 }
+#deck-loading {
+  position: fixed;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  color: var(--gold);
+  pointer-events: none;
+}
+@media (max-width: 680px) {
+  .ship-header {
+    padding: 10px;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .ship-header > div {
+    display: none;
+  }
+  .ship-header button {
+    font-size: 13px;
+    padding: 9px;
+  }
+}
+.player-slots {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  margin-bottom: 22px;
+}
+.player-slots .service-card {
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.player-slots .current-player {
+  border-color: var(--gold);
+}
+.player-slots .eyebrow {
+  margin: 0;
+  color: var(--gold);
+  font-size: 11px;
+}
+.player-slots small {
+  display: block;
+  letter-spacing: normal;
+  color: var(--muted);
+}
+.player-slots button {
+  margin: 6px 6px 0 0;
+}
+.current-player > button:first-of-type {
+  background: var(--gold);
+  color: #101f2d;
+  font-weight: 650;
+}
+.player-form {
+  flex-wrap: wrap;
+}
+.player-form input {
+  min-width: 0;
+  flex: 1 1 180px;
+}
+#ship-dialog:has(.player-slots) > .pause-settings {
+  display: none;
+}
