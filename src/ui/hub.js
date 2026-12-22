@@ -40,9 +40,11 @@ import { chapterPresentation, freeplayURL } from '../story/frontlines-campaign.j
 try {
   playerSaves();
 } catch {}
-const $ = (id) => document.getElementById(id),
-  params = new URLSearchParams(location.search),
-  state = loadFleet();
+const elementById = (id) => document.getElementById(id);
+const shipView = elementById('ship-view');
+const shipDialog = elementById('ship-dialog');
+const params = new URLSearchParams(location.search);
+const state = loadFleet();
 const requestedSide = params.get('side');
 if (['light', 'dark'].includes(requestedSide) && requestedSide !== state.side)
   switchFleetSide(state, requestedSide);
@@ -50,55 +52,60 @@ applyShipReturn(state, params);
 applyQolDisplay();
 const roster = heroes.filter((h) => sideFor(h.id) === state.side);
 if (!roster.some((h) => h.id === state.hero)) state.hero = state.side === 'light' ? 'yoda' : 'maul';
-let world = null,
-  drag = false,
-  dragPointer = null,
-  lastX = 0,
-  traveling = false;
-const keys = new Set();
-const voices = createVoiceAudio({ hero: state.hero, onSettings: () => keys.clear() });
+let world = null;
+let isDragging = false;
+let capturedPointerId = null;
+let previousPointerX = 0;
+let traveling = false;
+const pressedKeys = new Set();
+const voices = createVoiceAudio({ hero: state.hero, onSettings: () => pressedKeys.clear() });
 voices.emit('ship');
 addEventListener('pagehide', () => voices.dispose(), { once: true });
 function persist() {
   try {
     saveFleet(state);
-    $('storage-note').textContent = '';
+    elementById('storage-note').textContent = '';
     return true;
   } catch (error) {
     if (error.message.includes('another tab') || error.message.includes('different tab')) {
       notify(error.message);
       return false;
     }
-    $('storage-note').textContent =
+    elementById('storage-note').textContent =
       'Browser storage is unavailable. Enable it before deploying so your fleet progress can be saved.';
     return false;
   }
 }
 
 function notify(text) {
-  if ($('ship-dialog').open) {
+  if (shipDialog.open) {
     document.getElementById('service-error')?.remove();
     const message = node('p', text, 'service-error');
     message.id = 'service-error';
     message.setAttribute('role', 'alert');
-    $('dialog-content').prepend(message);
+    elementById('dialog-content').prepend(message);
     return;
   }
-  $('hub-error').textContent = text;
-  $('hub-error').hidden = false;
-  setTimeout(() => ($('hub-error').hidden = true), 4500);
+  elementById('hub-error').textContent = text;
+  elementById('hub-error').hidden = false;
+  setTimeout(() => (elementById('hub-error').hidden = true), 4500);
 }
 function refreshStatus() {
-  $('ship-name').textContent =
+  elementById('ship-name').textContent =
     state.side === 'light' ? 'Venator · Dawnwatch' : 'Separatist dreadnought · Obsidian';
-  $('ship-faction').textContent =
+  elementById('ship-faction').textContent =
     state.side === 'light' ? 'REPUBLIC / FLEET COMMAND' : 'SEPARATIST / INDEPENDENT OPERATIVES';
-  $('balance').textContent =
-    `${state.credits} fleet credits · ${state.side === 'light' ? `story ${Math.min(storyFor(state).length, state.story.step + 1)} / ${storyFor(state).length}` : `dark story ${Math.min(storyFor(state).length, state.story.step + 1)} / ${storyFor(state).length}`}`;
+  const missionCount = storyFor(state).length;
+  const missionNumber = Math.min(missionCount, state.story.step + 1);
+  const storyLabel = state.side === 'light' ? 'story' : 'dark story';
+  elementById('balance').textContent =
+    `${state.credits} fleet credits · ${storyLabel} ${missionNumber} / ${missionCount}`;
   const last = state.last;
   if (last) {
-    $('welcome').textContent = last.won ? 'Welcome home, Commander.' : 'Regroup. We’re still here.';
-    $('return-copy').textContent =
+    elementById('welcome').textContent = last.won
+      ? 'Welcome home, Commander.'
+      : 'Regroup. We’re still here.';
+    elementById('return-copy').textContent =
       `${getMission(last.chapter)?.title || 'Last deployment'} · ${last.won ? 'successful extraction' : 'operation lost'}. ${last.won ? 'The crew has something to celebrate.' : 'Refit before your next attempt.'}`;
   }
 }
@@ -108,39 +115,39 @@ function beginTravel() {
     element.inert = true;
 }
 function cancelDrag() {
-  drag = false;
-  keys.clear();
-  if (dragPointer !== null && $('ship-view').hasPointerCapture(dragPointer))
-    $('ship-view').releasePointerCapture(dragPointer);
-  dragPointer = null;
+  isDragging = false;
+  pressedKeys.clear();
+  if (capturedPointerId !== null && shipView.hasPointerCapture(capturedPointerId))
+    shipView.releasePointerCapture(capturedPointerId);
+  capturedPointerId = null;
 }
 function close() {
   cancelDrag();
-  $('ship-dialog').close();
-  $('ship-view').focus({ preventScroll: true });
+  shipDialog.close();
+  shipView.focus({ preventScroll: true });
 }
-$('close-dialog').onclick = close;
-$('ship-view').tabIndex = 0;
-$('ship-dialog').addEventListener('close', () => {
-  if ($('dialog-label').textContent === 'CREW / DECK BRIEFING') voices.reset(state.hero);
-  $('ship-view').focus({ preventScroll: true });
+elementById('close-dialog').onclick = close;
+shipView.tabIndex = 0;
+shipDialog.addEventListener('close', () => {
+  if (elementById('dialog-label').textContent === 'CREW / DECK BRIEFING') voices.reset(state.hero);
+  shipView.focus({ preventScroll: true });
 });
-$('ship-dialog').addEventListener('cancel', (event) => {
+shipDialog.addEventListener('cancel', (event) => {
   event.preventDefault();
   close();
 });
 function open(title, label = 'FLEET SERVICES') {
   cancelDrag();
-  if ($('dialog-label').textContent === 'CREW / DECK BRIEFING') voices.reset(state.hero);
-  keys.clear();
-  $('dialog-heading').textContent = title;
-  $('dialog-label').textContent = label;
-  $('ship-dialog').querySelector('.station-action-dock')?.remove();
-  $('ship-dialog').classList.remove('station-dialog');
-  $('dialog-content').replaceChildren();
-  queueMicrotask(() => arrangeStationPanel($('dialog-content')));
-  if (!$('ship-dialog').open) $('ship-dialog').showModal();
-  return $('dialog-content');
+  if (elementById('dialog-label').textContent === 'CREW / DECK BRIEFING') voices.reset(state.hero);
+  pressedKeys.clear();
+  elementById('dialog-heading').textContent = title;
+  elementById('dialog-label').textContent = label;
+  shipDialog.querySelector('.station-action-dock')?.remove();
+  shipDialog.classList.remove('station-dialog');
+  elementById('dialog-content').replaceChildren();
+  queueMicrotask(() => arrangeStationPanel(elementById('dialog-content')));
+  if (!shipDialog.open) shipDialog.showModal();
+  return elementById('dialog-content');
 }
 function difficultySelect(value = 'story') {
   const select = node('select');
@@ -201,10 +208,10 @@ function deploy(chapter, difficulty, mode) {
     if (!persist()) return;
     close();
     beginTravel();
-    $('ship-transition').classList.add('launch-film');
-    $('ship-transition').querySelector('h2').textContent =
+    elementById('ship-transition').classList.add('launch-film');
+    elementById('ship-transition').querySelector('h2').textContent =
       'Departure cleared · next stop, the mission.';
-    $('ship-transition').hidden = false;
+    elementById('ship-transition').hidden = false;
     if (world)
       world.depart(() => {
         location.href = url;
@@ -469,8 +476,8 @@ function transfer() {
       if (!persist()) return;
       close();
       beginTravel();
-      $('ship-transition').classList.add('launch-film');
-      $('ship-transition').hidden = false;
+      elementById('ship-transition').classList.add('launch-film');
+      elementById('ship-transition').hidden = false;
       const destination = `hub.html?side=${other}&transfer=1`;
       if (world)
         world.depart(() => {
@@ -487,7 +494,7 @@ function players() {
     notify,
     close,
     depart: () => {
-      keys.clear();
+      pressedKeys.clear();
       beginTravel();
     },
   });
@@ -632,13 +639,13 @@ function fieldAssignments() {
       'Tracking is now part of character stories. These earlier assignments also extend each side’s story route; Freeplay lets you revisit them without changing campaign progress.'
     )
   );
-  for (const t of storyTrails) {
+  for (const trail of storyTrails) {
     const card = node('article', null, 'service-card');
     card.append(
-      node('h3', t.title),
-      node('p', t.briefing),
-      button('Play as ' + heroes.find((h) => h.id === t.hero).name, () =>
-        deploy(getMission(t.id), state.story.difficulty, 'freeplay')
+      node('h3', trail.title),
+      node('p', trail.briefing),
+      button('Play as ' + heroes.find((hero) => hero.id === trail.hero).name, () =>
+        deploy(getMission(trail.id), state.story.difficulty, 'freeplay')
       )
     );
     content.append(card);
@@ -671,7 +678,7 @@ function arena() {
   renderArenaSetup(open('Arena', 'SIMULATOR / ENDLESS SURVIVAL'), state.side);
 }
 
-const services = {
+const stationActions = {
   online: () => {
     location.href = 'online.html?side=' + state.side;
   },
@@ -685,18 +692,18 @@ const services = {
   hungerGames,
   kaijuClash,
 };
-$('ship-help').onclick = help;
-$('player-saves').onclick = players;
+elementById('ship-help').onclick = help;
+elementById('player-saves').onclick = players;
 try {
   voices.reset(state.hero);
   voices.emit('ship');
   world = createHubWorld(
-    $('ship-view'),
+    shipView,
     state.side,
     state.hero,
     (near) => {
-      $('interact-prompt').hidden = !near;
-      $('interact-prompt').textContent = near ? `F · ${near.name}` : '';
+      elementById('interact-prompt').hidden = !near;
+      elementById('interact-prompt').textContent = near ? `F · ${near.name}` : '';
     },
     missionAdvisers(
       state.side,
@@ -709,19 +716,33 @@ try {
     if (typeof last === 'string') world.trackStation(last);
   }
 } catch (error) {
-  $('hub-error').textContent =
+  elementById('hub-error').textContent =
     `The ship renderer could not start: ${error.message}. Try reloading with hardware acceleration enabled.`;
-  $('hub-error').hidden = false;
+  elementById('hub-error').hidden = false;
 }
+function interactWithTarget(target) {
+  voices.sound.interact();
+  if (stationActions[target.id]) {
+    if (world.stations.some((s) => s.id === target.id)) {
+      writeQol({ lastStation: { ...(readQol().lastStation || {}), [state.side]: target.id } });
+      if (world.trackedStation === target.id) world.trackStation(null);
+    }
+    stationActions[target.id]();
+  } else {
+    const person = world.crew.find((member) => member.id === target.id);
+    if (person) crewConversation(person);
+  }
+}
+
 addEventListener('keydown', (event) => {
-  if (event.code === 'Escape' && !traveling && !$('ship-dialog').open) {
+  if (event.code === 'Escape' && !traveling && !shipDialog.open) {
     event.preventDefault();
     help();
     return;
   }
   if (
     traveling ||
-    $('ship-dialog').open ||
+    shipDialog.open ||
     /INPUT|SELECT|TEXTAREA/.test(event.target.tagName) ||
     event.ctrlKey ||
     event.metaKey
@@ -742,39 +763,28 @@ addEventListener('keydown', (event) => {
     ].includes(event.code)
   )
     event.preventDefault();
-  keys.add(event.code);
+  pressedKeys.add(event.code);
   if (event.code === 'KeyF' && !event.repeat && world?.near) {
-    const near = world.near;
-    voices.sound.interact();
-    if (services[near.id]) {
-      if (world.stations.some((s) => s.id === near.id)) {
-        writeQol({ lastStation: { ...(readQol().lastStation || {}), [state.side]: near.id } });
-        if (world.trackedStation === near.id) world.trackStation(null);
-      }
-      services[near.id]();
-    } else {
-      const person = world.crew.find((member) => member.id === near.id);
-      if (person) crewConversation(person);
-    }
+    interactWithTarget(world.near);
   }
 });
-addEventListener('keyup', (event) => keys.delete(event.code));
+addEventListener('keyup', (event) => pressedKeys.delete(event.code));
 addEventListener('blur', cancelDrag);
-document.addEventListener('visibilitychange', () => keys.clear());
-$('ship-view').addEventListener('pointerdown', (event) => {
-  drag = true;
-  dragPointer = event.pointerId;
-  lastX = event.clientX;
-  $('ship-view').setPointerCapture(event.pointerId);
+document.addEventListener('visibilitychange', () => pressedKeys.clear());
+shipView.addEventListener('pointerdown', (event) => {
+  isDragging = true;
+  capturedPointerId = event.pointerId;
+  previousPointerX = event.clientX;
+  shipView.setPointerCapture(event.pointerId);
 });
-$('ship-view').addEventListener('pointermove', (event) => {
-  if (drag) {
-    world?.turn((lastX - event.clientX) * 0.006);
-    lastX = event.clientX;
+shipView.addEventListener('pointermove', (event) => {
+  if (isDragging) {
+    world?.turn((previousPointerX - event.clientX) * 0.006);
+    previousPointerX = event.clientX;
   }
 });
-$('ship-view').addEventListener('pointerup', () => (drag = false));
-$('ship-view').addEventListener('pointercancel', () => (drag = false));
+shipView.addEventListener('pointerup', () => (isDragging = false));
+shipView.addEventListener('pointercancel', () => (isDragging = false));
 refreshStatus();
 persist();
 setTimeout(() => document.body.classList.add('settled-deck'), 7000);
@@ -782,11 +792,11 @@ keepGameHostAwake();
 let homecomingInProgress = false;
 function dock(onDone) {
   homecomingInProgress = true;
-  $('ship-transition').classList.add('launch-film');
-  $('ship-transition').hidden = false;
+  elementById('ship-transition').classList.add('launch-film');
+  elementById('ship-transition').hidden = false;
   const complete = () => {
     homecomingInProgress = false;
-    $('ship-transition').hidden = true;
+    elementById('ship-transition').hidden = true;
     onDone?.();
     if (params.get('panel') === 'briefing') briefing();
   };
@@ -800,31 +810,32 @@ if (params.has('return') && state.last) {
     sessionStorage.setItem('fleet-return-seen', state.last.id);
   } catch {}
   if (!seen) {
-    $('ship-transition').querySelector('h2').textContent = state.last.won
+    elementById('ship-transition').querySelector('h2').textContent = state.last.won
       ? 'Transport docked · welcome home.'
       : 'Recovery shuttle docked · regroup.';
     dock(() => world?.celebrate(state.last));
   }
 } else if (params.has('transfer')) {
-  $('ship-transition').querySelector('h2').textContent = 'Transfer complete · welcome aboard.';
+  elementById('ship-transition').querySelector('h2').textContent =
+    'Transfer complete · welcome aboard.';
   dock();
 }
 let previous = performance.now();
 function frame(now) {
-  const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
+  const elapsedSeconds = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
-  updatePauseSettings($('ship-dialog'), $('ship-dialog').open, !$('ship-dialog').open);
+  updatePauseSettings(shipDialog, shipDialog.open, !shipDialog.open);
   if (!document.hidden)
     world?.update(
-      dt,
-      keys,
-      traveling || $('ship-dialog').open || voices.settingsOpen,
+      elapsedSeconds,
+      pressedKeys,
+      traveling || shipDialog.open || voices.settingsOpen,
       voices.speech
     );
-  voices.update(dt, {
+  voices.update(elapsedSeconds, {
     active: !document.hidden && !traveling,
     soundActive: !document.hidden,
-    quiet: $('ship-dialog').open,
+    quiet: shipDialog.open,
     mood: world?.flight ? 'cinematic' : 'hub',
     flight: world?.flight
       ? 0.35 + 0.6 * Math.sin(Math.PI * Math.min(1, world.flight.time / 1.6))
@@ -851,10 +862,10 @@ if (
 )
   players();
 
-installGamepad(document.getElementById('ship-view'));
+installGamepad(shipView);
 
 addEventListener('mousemove', (e) => {
-  if (e.gamepad && !$('ship-dialog').open) world?.turn(-e.movementX * 0.005);
+  if (e.gamepad && !shipDialog.open) world?.turn(-e.movementX * 0.005);
 });
 
 if (params.get('panel') === 'space') space();

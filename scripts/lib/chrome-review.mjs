@@ -119,7 +119,7 @@ export async function browser({ width = 1366, height = 768, transformSource = nu
             '\nglobalThis.terminalReview={get started(){return started},get sim(){return sim},get config(){return run.config}};';
         if (name === 'hub.js')
           source +=
-            '\nglobalThis.qolReview={get world(){return world},get state(){return state},get dragging(){return drag},tick(n=1){for(let i=0;i<n;i++)world.update(.04,keys,document.querySelector("dialog").open,voices.speech)}};';
+            '\nglobalThis.qolReview={get world(){return world},get state(){return state},get dragging(){return isDragging},tick(n=1){for(let i=0;i<n;i++)world.update(.04,pressedKeys,document.querySelector("dialog").open,voices.speech)}};';
         if (name === 'hub-world.js')
           source = source
             .replace(
