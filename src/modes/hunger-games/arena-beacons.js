@@ -1,3 +1,4 @@
+import { personality, remember, trust } from './arena-stories.js';
 import { danger, distanceBetween, localStep, safeRoute, sectionOf } from './arena-tactics.js';
 
 export const beaconRewards = {
@@ -162,14 +163,62 @@ function grantReward(state, actor) {
   };
 }
 
-export function updateBeacons(state) {
+function interceptRunner(state, runner, random) {
+  const site = state.beacon;
+  if (!state.survival || site.intercepted) return null;
+  const ambusher = state.tributes.find(
+    (t) =>
+      t !== runner &&
+      t.alive &&
+      (t.hidden || t.coverBonus) &&
+      (!runner.alliance || t.alliance !== runner.alliance) &&
+      distanceBetween(t, runner) <= 11 &&
+      safeRoute(state, t, runner) &&
+      trust(t, runner) < 0.6 &&
+      ['hunter', 'schemer', 'scout'].includes(personality(t))
+  );
+  if (!ambusher || random() > 0.58) return null;
+  site.intercepted = true;
+  const participants = [ambusher.slot, runner.slot];
+  if (personality(runner) === 'scout' || random() < 0.22) {
+    remember(runner, ambusher, state.round, -18, 'Spotted their ambush');
+    return {
+      kind: 'scouting',
+      participants,
+      text: runner.displayName + ' spots ' + ambusher.displayName + ' in cover and slips past.',
+    };
+  }
+  const damage = Math.min(runner.hp - 1, Math.max(1, Math.round(ambusher.damage * 0.45)));
+  if (!(damage > 0)) return null;
+  ambusher.hidden = false;
+  ambusher.damageDealt += damage;
+  runner.damageTaken += damage;
+  runner.hp -= damage;
+  runner.injured = runner.hp < runner.maxHp * 0.65;
+  remember(runner, ambusher, state.round, -40, 'Ambushed me at a beacon');
+  return {
+    kind: 'ambush',
+    participants,
+    text:
+      ambusher.displayName +
+      ' ambushes ' +
+      runner.displayName +
+      ' at the beacon for ' +
+      damage +
+      ' HP. Capture delayed one stage.',
+  };
+}
+export function updateBeacons(state, random = Math.random) {
   const b = state.beacon;
   if (state.finished) return [];
   const events = [];
   if (b && b.placed !== state.round && !b.claimedBy && !danger(state, b)) {
     const [leader, ...others] = entrants(state);
-    if (leader && others.every((t) => leader.alliance && leader.alliance === t.alliance))
-      events.push(grantReward(state, leader));
+    if (leader && others.every((t) => leader.alliance && leader.alliance === t.alliance)) {
+      const encounter = interceptRunner(state, leader, random);
+      if (encounter) events.push(encounter);
+      if (encounter?.kind !== 'ambush') events.push(grantReward(state, leader));
+    }
   }
   for (const t of state.tributes) {
     if (t.alive && t.medkit && t.hp <= t.maxHp * 0.5) {

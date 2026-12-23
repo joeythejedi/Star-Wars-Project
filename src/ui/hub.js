@@ -590,7 +590,7 @@ function crewDirectory() {
   );
 }
 function stationDirectory() {
-  renderStationDirectory({ open, close, world });
+  renderStationDirectory({ open, close, world, visit: interactWithTarget });
 }
 
 function help() {
@@ -698,6 +698,7 @@ const stationActions = {
 elementById('ship-help').onclick = help;
 elementById('player-saves').onclick = players;
 function initializeDeck() {
+  elementById('deck-progress').textContent = 'Building the flight deck…';
   if (traveling) return;
   try {
     voices.reset(state.hero);
@@ -730,7 +731,27 @@ function initializeDeck() {
 const choosePlayerOnEntry = !['return', 'transfer', 'player', 'panel'].some((key) =>
   params.has(key)
 );
-if (params.has('return') || params.has('transfer') || params.has('panel')) initializeDeck();
+const quickMode = params.get('panel');
+if (Object.hasOwn(stationActions, quickMode) && quickMode !== 'transfer') {
+  writeQol({ recentMode: quickMode });
+}
+if (
+  params.has('lite') &&
+  ['briefing', 'freeplay', 'arena', 'bossBattle', 'kaijuClash', 'frontline', 'space'].includes(
+    quickMode
+  ) &&
+  !params.has('return') &&
+  !params.has('transfer')
+) {
+  elementById('deck-loading').hidden = true;
+  shipDialog.addEventListener(
+    'close',
+    () => {
+      if (!traveling && !shipDialog.open) location.href = 'index.html?directory=1';
+    },
+    { once: true }
+  );
+} else if (params.has('return') || params.has('transfer') || params.has('panel')) initializeDeck();
 else {
   // Give the browser a paint before constructing the 3D scene.
   requestAnimationFrame(() => requestAnimationFrame(initializeDeck));
@@ -740,7 +761,10 @@ function interactWithTarget(target) {
   voices.sound.interact();
   if (stationActions[target.id]) {
     if (world.stations.some((s) => s.id === target.id)) {
-      writeQol({ lastStation: { ...(readQol().lastStation || {}), [state.side]: target.id } });
+      writeQol({
+        recentMode: target.id,
+        lastStation: { ...(readQol().lastStation || {}), [state.side]: target.id },
+      });
       if (world.trackedStation === target.id) world.trackStation(null);
     }
     stationActions[target.id]();

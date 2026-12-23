@@ -1,8 +1,9 @@
+import { readQol, writeQol } from '../qol-preferences.js';
 import { node, button } from './ship-dom.js';
 import { shipDirectory } from '../ship-navigation.js';
 import { stationPurposes } from './ship-mode-guide.js';
 
-export function renderStationDirectory({ open, close, world }) {
+export function renderStationDirectory({ open, close, world, visit }) {
   const content = open('Find a station', 'SHIP DIRECTORY');
   content.append(node('p', 'Choose a station for a walking guide.'));
   const wrap = node('div');
@@ -21,6 +22,8 @@ export function renderStationDirectory({ open, close, world }) {
       search.value
     );
     empty.hidden = rows.length > 0;
+    const pinned = Array.isArray(readQol().pinnedModes) ? readQol().pinnedModes : [];
+    rows.sort((a, b) => Number(pinned.includes(b.id)) - Number(pinned.includes(a.id)));
     for (const station of rows) {
       const row = node('article', null, 'service-card');
       const tracked = world.trackedStation === station.id;
@@ -37,6 +40,22 @@ export function renderStationDirectory({ open, close, world }) {
           close();
         })
       );
+      if (visit && station.id !== 'transfer') {
+        const marked = pinned.includes(station.id);
+        const pin = button(marked ? '★ Unpin' : '☆ Pin', () => {
+          writeQol({
+            pinnedModes: marked
+              ? pinned.filter((id) => id !== station.id)
+              : [...pinned, station.id],
+          });
+          render();
+        });
+        pin.disabled = !marked && pinned.length >= 3;
+        row.append(
+          button('Open now', () => visit(station)),
+          pin
+        );
+      }
       list.append(row);
     }
   };

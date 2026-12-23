@@ -1,8 +1,17 @@
+import {
+  aidDecision,
+  battleReport,
+  bond,
+  decisionReason,
+  personality,
+  rememberFight,
+  trust,
+} from './arena-stories.js';
+import { phase, seekSafety } from './arena-survival.js';
 import { beaconOrder, beaconRewards, beaconMove, beaconSuggestion } from './arena-beacons.js';
 import {
   eras,
   ratings,
-  allianceChance,
   recordAlliances,
   distanceBetween,
   hungerGamesSectionForPosition,
@@ -125,6 +134,19 @@ function resolveExposure(event, affected, ratio, status, ticking = false) {
       event.sections = event.sections.filter((n) => n !== section);
       continue;
     }
+    if (event.kind === 'beasts' && group.length) {
+      event.packHealth ||= {};
+      const hp =
+        (event.packHealth[section] ?? 100) -
+        group.reduce((sum, t) => sum + Math.round(effectivePower(t) * 0.33), 0);
+      event.packHealth[section] = Math.max(0, hp);
+      if (hp <= 0) {
+        conditions.push(group.map((t) => t.displayName).join(' and ') + ' defeat the pack.');
+        event.sections = event.sections.filter((n) => n !== section);
+        continue;
+      }
+      conditions.push('Pack in section ' + section + ' · ' + hp + ' HP');
+    }
     for (const t of group) {
       if (t.shield) {
         t.shield = false;
@@ -158,7 +180,7 @@ function resolveExposure(event, affected, ratio, status, ticking = false) {
 export function triggerHungerGamesEnvironment(state, { kind, sections, source = '' }) {
   const definitions = {
     acid: { label: 'Acid rain', ratio: 0.32, duration: 3, status: 'Fleeing acid rain' },
-    beasts: { label: 'Wild pack', ratio: 0.24, duration: 2, status: 'Hunted by wild animals' },
+    beasts: { label: 'Wild pack', ratio: 0.24, duration: 4, status: 'Hunted by wild animals' },
     gas: { label: 'Poison gas', ratio: 0.14, duration: 3, status: 'Evacuating poison gas' },
     meteor: {
       label: 'Meteor impact',
@@ -227,6 +249,28 @@ export function applyHungerGamesEnvironmentTick(state) {
   const effects = [];
   for (const event of active) {
     if (event.startedAtRound === currentRound) continue;
+    if (event.kind === 'beasts' && !event.pursued) {
+      for (const section of [...event.sections]) {
+        if (state.tributes.some((t) => t.alive && sectionOf(t) === section)) continue;
+        const neighbor = state.tributes
+          .filter(
+            (t) =>
+              t.alive &&
+              !event.sections.includes(sectionOf(t)) &&
+              Math.abs(((sectionOf(t) - 1) % 3) - ((section - 1) % 3)) +
+                Math.abs(Math.floor((sectionOf(t) - 1) / 3) - Math.floor((section - 1) / 3)) ===
+                1
+          )
+          .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+        if (!neighbor) continue;
+        const next = sectionOf(neighbor);
+        event.sections[event.sections.indexOf(section)] = next;
+        event.packHealth ||= {};
+        event.packHealth[next] = event.packHealth[section] ?? 100;
+        event.pursued = true;
+        break;
+      }
+    }
     const affected = state.tributes.filter(
       (tribute) =>
         tribute.alive &&
@@ -316,6 +360,7 @@ export function settleHungerGames(state) {
   }
   recordAlliances(state);
   const living = state.tributes.filter((tribute) => tribute.alive);
+  if (living.length <= 3) for (const t of living) t.finalThree = true;
   if (living.length <= 1) {
     state.finished = true;
     state.winner = living[0] || null;
@@ -565,7 +610,10 @@ function findMentionedTributes(state, text, { includeEliminated = false } = {}) 
 function effectivePower(tribute) {
   const healthRatio = tribute.maxHp > 0 ? tribute.hp / tribute.maxHp : 0;
   return (
-    (tribute.power + (tribute.droids ? 15 : 0) + (tribute.overcharge ? 12 : 0)) *
+    (tribute.power +
+      (tribute.coverBonus || 0) +
+      (tribute.droids ? 15 : 0) +
+      (tribute.overcharge ? 12 : 0)) *
     (0.6 + Math.max(0, Math.min(1, healthRatio)) * 0.4)
   );
 }
@@ -1130,6 +1178,13 @@ export function parseHungerGamesCommand(state, text) {
     }
     let tributes = findMentionedTributes(state, clause);
     const lower = clause.toLowerCase();
+    if (
+      /\b(?:assist|assists|give first aid to|helps? recover|shares? a medkit with)\b/.test(lower)
+    ) {
+      if (tributes.length !== 2) throw Error('Name a rescuer and an injured tribute.');
+      actions.push({ kind: 'assist', participants: tributes.map((t) => t.slot), source: clause });
+      continue;
+    }
     if (/\bbetray(?:s|ed|al)?\b/.test(lower)) {
       if (
         tributes.length !== 2 ||
@@ -1644,6 +1699,7 @@ export function summarizeHungerGamesAction(state, action) {
       (state.beacon && !state.beacon.claimedBy ? 'Replace current beacon with ' : 'Deploy ') +
       (beaconRewards[action.reward]?.title || 'a random beacon') +
       (action.section ? ' in section ' + action.section : ' in a random section'),
+    assist: () => 'Give first aid: ' + names(),
     advance: () => action.source,
     supply: () => supplyNames[action.supply] + ' · section ' + action.sections.join(', '),
     environment: () =>
@@ -1722,6 +1778,13 @@ export function resolveHungerGamesDuel(state, action, { random = Math.random } =
     winner,
     loser,
     probability,
+    report: battleReport(
+      [[first], [second]],
+      [effectivePower(first), effectivePower(second)],
+      [probability, 1 - probability],
+      winner,
+      action
+    ),
     turns,
     damage,
     winnerDamage,
@@ -1795,8 +1858,10 @@ export function finishHungerGamesDuel(state, action, result) {
   if (!winner.injured) winner.status = 'Victory · ready for the next event';
   state.lastBattle = { participants: snapshots };
   state.round++;
+  rememberFight(state, [[winner], [loser]], [winner.slot]);
   settleHungerGames(state);
   return addEvent(state, {
+    report: result.report,
     kind: loserDied ? 'elimination' : 'fight',
     participants: action.participants,
     winner: winner.slot,
@@ -1824,9 +1889,10 @@ export function resolveHungerGamesSkirmish(state, action, { random = Math.random
     : null;
   const scores = sides.map(score);
   let winnerSideIndex = forcedSide ? sides.indexOf(forcedSide) : -1;
+  const weights = scores.map((value) => Math.exp((value - Math.max(...scores)) / 9));
+  const total = weights.reduce((sum, w) => sum + w, 0);
   if (winnerSideIndex < 0) {
-    const weights = scores.map((value) => Math.exp((value - Math.max(...scores)) / 9));
-    const draw = random() * weights.reduce((sum, weight) => sum + weight, 0);
+    const draw = random() * total;
     let accumulated = 0;
     winnerSideIndex = weights.findIndex((weight) => {
       accumulated += weight;
@@ -1908,6 +1974,13 @@ export function resolveHungerGamesSkirmish(state, action, { random = Math.random
     }
   }
   return {
+    report: battleReport(
+      sides,
+      scores,
+      weights.map((w) => w / total),
+      winner,
+      action
+    ),
     sides: sides.map((side) => side.map((tribute) => tribute.slot)),
     winnerSide: winnerSide.map((tribute) => tribute.slot),
     winner,
@@ -1978,6 +2051,11 @@ export function finishHungerGamesSkirmish(state, action, result) {
   }
   state.lastBattle = { participants: snapshots };
   state.round++;
+  rememberFight(
+    state,
+    result.sides.map((side) => side.map((slot) => state.tributes.find((t) => t.slot === slot))),
+    result.winnerSide
+  );
   settleHungerGames(state);
   const conditions = action.participants
     .map((slot) => state.tributes.find((tribute) => tribute.slot === slot))
@@ -1992,6 +2070,7 @@ export function finishHungerGamesSkirmish(state, action, result) {
     .filter((tribute) => tribute && !tribute.alive)
     .map((tribute) => tribute.displayName);
   return addEvent(state, {
+    report: result.report,
     kind: eliminated.length ? 'elimination' : 'fight',
     participants: action.participants,
     winner: result.winner.slot,
@@ -2202,11 +2281,22 @@ export function resolveHungerGamesEvent(
     if (objective) return objective;
   }
   const actor = living[randomIndex(living.length, random)];
+  const safety = seekSafety(state, actor);
+  if (safety) return safety;
   const others = living.filter((t) => t !== actor);
+  const trait = personality(actor);
+  const visibility =
+    !state.survival || trait === 'scout'
+      ? 18
+      : { Dusk: 15, Night: 12, Dawn: 16, Day: 18 }[phase(state.round)];
+  if (!showdown && others.some((t) => t.hp < t.maxHp * 0.54)) {
+    const help = aidDecision(state, actor, others, random());
+    if (help) return help;
+  }
   const allied = (t) => !!actor.alliance && actor.alliance === t.alliance;
   const enemies = others.filter((t) => !allied(t));
   const pool = enemies.length ? enemies : others;
-  const near = (t) => distanceBetween(actor, t) <= 18 && safeRoute(state, actor, t);
+  const near = (t) => distanceBetween(actor, t) <= visibility && safeRoute(state, actor, t);
   const options = pool.filter(near);
   const allies = others.filter((t) => allied(t) && near(t));
   function move(target, retreat) {
@@ -2229,11 +2319,14 @@ export function resolveHungerGamesEvent(
     const closest = pool.sort((a, b) => distanceBetween(actor, a) - distanceBetween(actor, b))[0];
     return move(closest, false);
   }
-  const rival = (t) => actor.betrayedBy?.includes(t.slot) || t.betrayedBy?.includes(actor.slot);
+  const rival = (t) =>
+    bond(actor, t)?.avenging ||
+    bond(actor, t)?.trust <= -30 ||
+    actor.betrayedBy?.includes(t.slot) ||
+    t.betrayedBy?.includes(actor.slot);
   const weights = options.map(
     (t) =>
-      Math.exp(-distanceBetween(actor, t) / 6) *
-      (rival(t) ? 2 : allianceChance(actor, t) > 0.8 ? 1.6 : 1)
+      Math.exp(-distanceBetween(actor, t) / 6) * (rival(t) ? 2 : trust(actor, t) > 0.8 ? 1.6 : 1)
   );
   let draw = random() * weights.reduce((sum, w) => sum + w, 0);
   const target = options.find((t, i) => (draw -= weights[i]) <= 0) || options.at(-1);
@@ -2257,8 +2350,10 @@ export function resolveHungerGamesEvent(
       ],
     };
   }
-  const uneasy = allies.filter((ally) => choice < 0.16 * (1 - allianceChance(actor, ally)));
-  if (improvise && uneasy.length) {
+  const uneasy = allies.filter(
+    (ally) => choice < (trait === 'schemer' ? 0.28 : 0.16) * (1 - trust(actor, ally))
+  );
+  if ((improvise || (trait === 'schemer' && state.round > 4)) && uneasy.length) {
     const ally = uneasy[randomIndex(uneasy.length, random)];
     const text = actor.displayName + ' betrays ' + ally.displayName;
     return {
@@ -2270,7 +2365,11 @@ export function resolveHungerGamesEvent(
     };
   }
   const fallenTribute = state.tributes.find((t) => !t.alive && near(t));
-  const affinity = allianceChance(actor, target);
+  const affinity =
+    Math.min(trust(actor, target), trust(target, actor)) *
+    (actor.goal === 'partner' && !actor.alliance ? 1.1 : 1);
+  const fear = trait === 'hunter' ? 0.58 : trait === 'scout' ? 0.94 : 0.78;
+  const history = bond(actor, target);
   let text;
   let kind = 'proposal';
   if (allied(target)) {
@@ -2279,15 +2378,30 @@ export function resolveHungerGamesEvent(
       text = actor.displayName + ' betrays ' + target.displayName;
     } else return move(target, true);
   } else if (rival(target)) {
-    if (!showdown && effectivePower(actor) < effectivePower(target) * 0.75 && choice < 0.45)
+    if (
+      !showdown &&
+      effectivePower(actor) < effectivePower(target) * fear &&
+      choice < (history?.losses ? 0.72 : 0.45)
+    )
       return move(target, true);
     kind = 'fight';
-    text = actor.displayName + ' confronts ' + target.displayName + ' over their broken alliance.';
+    text = actor.displayName + ' ' + decisionReason(actor, target) + ' ' + target.displayName + '.';
+  } else if (
+    state.beacon &&
+    !state.beacon.claimedBy &&
+    distanceBetween(target, state.beacon) < 9 &&
+    ['hunter', 'schemer'].includes(trait) &&
+    choice < 0.58
+  ) {
+    kind = 'fight';
+    text = actor.displayName + ' ambushes ' + target.displayName + ' at the beacon.';
   } else if (improvise && choice < 0.24) {
     kind = 'fight';
     text = actor.displayName + ' ambushes ' + target.displayName + ' before they can react.';
   } else if (choice < affinity || (improvise && affinity > 0 && choice < 0.4 && choice >= 0.24)) {
-    text = actor.displayName + ' and ' + target.displayName + ' agree to team up.';
+    text = history?.debt
+      ? actor.displayName + ' teams up with ' + target.displayName + ' after their rescue.'
+      : actor.displayName + ' and ' + target.displayName + ' agree to team up.';
   } else if (improvise && choice < 0.66) {
     kind = 'chase';
     text = actor.displayName + ' chases ' + target.displayName + ' toward cover.';
@@ -2296,7 +2410,7 @@ export function resolveHungerGamesEvent(
   } else if (improvise && choice < 0.94) {
     kind = 'hazard';
     text = 'Falling debris injures ' + actor.displayName + ' and ' + target.displayName + '.';
-  } else if (choice < 0.5 && effectivePower(actor) < effectivePower(target) * 0.78) {
+  } else if (choice < 0.5 && effectivePower(actor) < effectivePower(target) * fear) {
     return move(target, true);
   } else if (actor.capabilities?.includes('revive') && fallenTribute && choice > 0.98) {
     kind = 'revive';

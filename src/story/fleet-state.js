@@ -1,3 +1,4 @@
+import { recordRevision } from './fleet-history.js';
 import { eraFleetEntries } from '../characters/definitions/old-republic-content.js';
 import { storyFieldEntries } from './story-field-content.js';
 import { storyTrailEntries } from './story-trails.js';
@@ -378,6 +379,7 @@ export function saveFleet(state, storage = browserStorage()) {
   const revision = state.revision + 1;
   storage.setItem(fleetKey, JSON.stringify({ ...state, revision }));
   state.revision = revision;
+  if (storage === browserStorage()) recordRevision(saved);
 }
 export function buyFleetUpgrade(state, id) {
   return false; // Retired; legacy save ranks are preserved without affecting combat.

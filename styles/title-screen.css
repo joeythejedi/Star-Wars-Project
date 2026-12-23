@@ -198,3 +198,30 @@ footer {
     transition: none;
   }
 }
+#quick-modes nav div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid #37526b;
+  text-align: left;
+}
+#quick-modes button {
+  background: none;
+  border: 0;
+  color: #fac775;
+  cursor: pointer;
+  font-size: 24px;
+  padding: 6px 12px;
+}
+#quick-modes button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#continue a,
+#quick-modes a {
+  color: #a5dcff;
+}
+#enter-ship {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}

@@ -1157,3 +1157,44 @@ summary:focus-visible {
     width: auto;
   }
 }
+.arena-extra {
+  grid-column: 1/-1;
+  margin: 8px 0;
+  border-top: 1px solid #ffffff21;
+  padding-top: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.arena-extra > summary {
+  color: var(--gold);
+  cursor: pointer;
+  font-size: 13px;
+}
+.arena-extra p,
+#threat-forecast {
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 6px 0;
+}
+.arena-extra button,
+#orders button {
+  font-size: 12px;
+  padding: 7px;
+}
+#orders > div {
+  padding: 6px 0;
+  border-bottom: 1px solid #ffffff20;
+}
+#orders span {
+  display: block;
+}
+#status-detail {
+  max-height: 42vh;
+  overflow: auto;
+}
+#status-detail > button {
+  grid-column: 1/-1;
+}
+#standings .arena-extra {
+  display: block;
+}

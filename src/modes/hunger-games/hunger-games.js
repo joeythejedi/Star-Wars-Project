@@ -1,3 +1,19 @@
+import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
+import { readQol, writeQol } from '../../ui/qol-preferences.js';
+let adjustResolution;
+import { archive, recentMatches, seasonRecord } from './arena-archive.js';
+import { currentPlayerRegistry } from '../../story/player-saves.js';
+import { createSightlines } from './arena-camera.js';
+import {
+  assist,
+  assignGoals,
+  ambientAction,
+  objective,
+  personality,
+  relationshipNotes,
+  remember,
+} from './arena-stories.js';
+import { arenaRadius, applyTerrain, forecast, phase, survivalStep } from './arena-survival.js';
 import {
   autoplayBeacon,
   beaconOrder,
@@ -105,6 +121,50 @@ const landscapes = {
   forge: ['#343642', '#391f26', '#703636', '#ff6622'],
 };
 const terrain = new THREE.Group();
+const sightlines = createSightlines();
+const focusPoint = new THREE.Vector3(),
+  leftFocus = new THREE.Vector3(),
+  rightFocus = new THREE.Vector3();
+let duelTargets = null;
+let safetyRing = null;
+function playbackSpeed() {
+  return autoPlayActive ? Number($('tempo').value) : 1;
+}
+function updateArenaPhase() {
+  const live = state?.survival;
+  const light = live ? { Day: 1, Dusk: 0.78, Night: 0.57, Dawn: 0.85 }[phase(state.round)] : 1;
+  scene.background.set(landscapes[$('arena-location').value][2]).multiplyScalar(light);
+  scene.fog.color.copy(scene.background);
+  $('arena').style.filter =
+    light === 1 ? '' : 'brightness(' + (light * 0.65 + 0.35) + ') saturate(.87)';
+  if (safetyRing) {
+    safetyRing.visible = !!live && arenaRadius(state.round) < 54;
+    safetyRing.scale.setScalar(live ? arenaRadius(state.round) : 54);
+  }
+}
+function detailBlock(title, lines) {
+  const group = document.createElement('details');
+  group.className = 'arena-extra';
+  const summary = document.createElement('summary');
+  summary.textContent = title;
+  group.append(summary);
+  for (const line of lines) {
+    const p = document.createElement('p');
+    p.textContent = line;
+    group.append(p);
+  }
+  return group;
+}
+function allianceTag(element, t) {
+  if (!t.alive || !t.alliance) return;
+  const index = participants.findIndex((other) => other.alliance === t.alliance);
+  const mark = document.createElement('b');
+  mark.style.color = 'hsl(' + ((index * 137) % 360) + ' 80% 74%)';
+  mark.textContent = '◆ ' + String.fromCharCode(65 + index) + ' ';
+  element.prepend(mark);
+  element.title = 'Allies · ' + allyNames(t);
+}
+
 function buildTerrain(location) {
   const [floor, outskirts, sky, accent] = landscapes[location];
   scene.background = new THREE.Color(sky);
@@ -116,6 +176,17 @@ function buildTerrain(location) {
     }
   });
   terrain.clear();
+  sightlines.reset();
+  safetyRing = mesh(
+    new THREE.RingGeometry(0.989, 1, 100),
+    new THREE.MeshBasicMaterial({ color: '#ff7447', side: THREE.DoubleSide }),
+    terrain,
+    0,
+    0.06,
+    0
+  );
+  safetyRing.rotation.x = -Math.PI / 2;
+  safetyRing.visible = false;
   const ground = mesh(
     new THREE.CircleGeometry(arena.radius, 112),
     material(floor),
@@ -158,6 +229,7 @@ function buildTerrain(location) {
   if (location !== 'forest') {
     const count = { ice: 36, canyon: 18, forge: 24, ruins: 14, port: 22 }[location];
     for (let i = 0; i < count; i++) {
+      const firstObject = terrain.children.length;
       const angle = (i * Math.PI * 2) / count;
       const radius =
         location === 'canyon'
@@ -253,6 +325,7 @@ function buildTerrain(location) {
             z
           );
       }
+      sightlines.register(terrain.children.slice(firstObject));
       arena.trees.push({ x, z, radius: location === 'canyon' ? 4.6 : 2.8 });
     }
     return;
@@ -282,6 +355,7 @@ function buildTerrain(location) {
       z
     );
     crown.castShadow = true;
+    sightlines.register([trunk, crown]);
     arena.trees.push({ x, z, radius: trunkRadius + 1.05 });
   }
 }
@@ -382,6 +456,7 @@ function createArena() {
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
+  adjustResolution = adaptiveResolution(renderer);
   renderer.shadowMap.type = THREE.PCFShadowMap;
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#a7bfca');
@@ -414,6 +489,10 @@ function updateDraftSlots() {
   selectedEras.length = Math.min(selectedEras.length, count);
   slotCategories.length = Math.min(slotCategories.length, count);
   activeSlot.value = Math.min(activeSlot.value, Math.max(0, count - 1));
+  starts.length = Math.min(starts.length, count);
+  powers.length = Math.min(powers.length, count);
+  $('start-position').value = starts[activeSlot.value] || '';
+  $('slot-power').value = powers[activeSlot.value] || '';
   syncDraftActors(count);
   const container = $('draft-slots');
   const cards = [];
@@ -459,6 +538,7 @@ function updateDraftSlots() {
       ? 'Auto-fill remaining'
       : 'Auto-fill · ' + category.selectedOptions[0].textContent;
   const available = availableRosterForSlot(activeSlot.value);
+  $('character-search').value = '';
   const characterSelect = $('character-choice');
   const selectedChoice = selectedIds[activeSlot.value] || characterSelect.value;
   characterSelect.replaceChildren(new Option('Choose a character…', ''));
@@ -566,6 +646,7 @@ function beginDraftedGame() {
       picks,
       eraChoices: selectedEras,
     });
+    prepareMatch(state);
     participants.splice(0, participants.length);
     undoStack.length = 0;
     lastCommandText = '';
@@ -589,6 +670,7 @@ function beginDraftedGame() {
     $('event-log').replaceChildren();
     $('setup-status').textContent = '';
     updateStatus();
+    checkpoint();
     renderArenaMap();
   } catch (error) {
     $('setup-status').textContent = error.message;
@@ -604,7 +686,9 @@ function enterArenaMode() {
 
 function updateStatus() {
   if (!state) return;
+  updateArenaPhase();
   updateBeaconPanel();
+  updateTools();
   $('alive-count').textContent = String(participants.filter((tribute) => tribute.alive).length);
   $('round-count').textContent = String(state.round);
   const cards = participants.map((tribute) => {
@@ -615,6 +699,7 @@ function updateStatus() {
     const info = document.createElement('span');
     const name = document.createElement('strong');
     name.textContent = tribute.displayName;
+    allianceTag(name, tribute);
     const description = document.createElement('small');
     description.textContent = tribute.alive
       ? `${tribute.status}${allyNames(tribute) ? ' · Allies: ' + allyNames(tribute) : ''}`
@@ -702,6 +787,32 @@ function showTributeDetails(tribute) {
     history.append(line);
   }
   detail.append(heading, portrait, biography, statistics, history);
+  const notes = relationshipNotes(tribute, participants);
+  detail.append(
+    detailBlock(
+      'Relationships · ' + personality(tribute),
+      notes.length ? notes : ['No shared encounters yet.']
+    )
+  );
+  const battles = state.events
+    .filter((e) => e.report && e.participants.includes(tribute.slot))
+    .reverse();
+  if (battles.length)
+    detail.append(
+      detailBlock(
+        'Fight analysis · odds and outcomes',
+        battles.flatMap((e) => ['Stage ' + e.stage + ' · ' + e.text, ...e.report])
+      )
+    );
+  const follow = document.createElement('button');
+  follow.type = 'button';
+  follow.textContent = state.follow === tribute.slot ? 'Release camera' : 'Follow between events';
+  follow.onclick = () => {
+    state.follow = state.follow === tribute.slot ? null : tribute.slot;
+    cameraSelect.value = 'cinematic';
+    showTributeDetails(tribute);
+  };
+  if (tribute.alive) detail.append(follow);
 }
 
 function addDispatch(event, narration = event.text || event.source) {
@@ -754,6 +865,7 @@ function initializeArenaMap() {
       if (selectedMapSections.has(section)) selectedMapSections.delete(section);
       else selectedMapSections.add(section);
       renderArenaMap();
+      updateForecast();
     });
     grid.append(cell);
   }
@@ -791,7 +903,7 @@ function renderArenaMap() {
       .concat(marked ? [beaconRewards[beacon.kind].title] : [])
       .join(' / ');
     const signature = tributes
-      .map((tribute) => `${tribute.slot}:${tribute.heroId}:${tribute.alive}`)
+      .map((tribute) => `${tribute.slot}:${tribute.heroId}:${tribute.alive}:${tribute.alliance}`)
       .join('|');
     if (cell.dataset.tributeSignature !== signature) {
       const badges = tributes.map((tribute) => {
@@ -800,6 +912,7 @@ function renderArenaMap() {
         const portrait = makePortrait(tribute.heroId, 'map-tribute-face');
         const name = document.createElement('span');
         name.textContent = tribute.displayName;
+        allianceTag(name, tribute);
         badge.append(portrait, name);
         return badge;
       });
@@ -852,6 +965,7 @@ function updateBeaconPanel() {
 }
 function openArenaMap() {
   if (!state || activeAction) return;
+  updateForecast();
   mapReturnToPause = !$('pause-menu').hidden;
   $('pause-menu').hidden = true;
   $('status-panel').hidden = true;
@@ -880,7 +994,7 @@ function togglePauseMenu(forceOpen) {
   if (!state || activeAction || autoPlayActive) return;
   const shouldOpen = forceOpen ?? $('pause-menu').hidden;
   $('pause-menu').hidden = !shouldOpen;
-  if (shouldOpen) $('pause-menu-status').textContent = '';
+  if (shouldOpen) openHistory();
   $('pause-toggle').setAttribute('aria-expanded', String(shouldOpen));
   if (shouldOpen) {
     $('arena-map-panel').hidden = true;
@@ -1369,7 +1483,7 @@ function moveTribute(dt) {
     delta.normalize();
     tribute.actor.root.position.addScaledVector(
       delta,
-      Math.min(distance, 5.2 * (tribute.movementMultiplier || 1) * dt)
+      Math.min(distance, playbackSpeed() * 5.2 * (tribute.movementMultiplier || 1) * dt)
     );
     tribute.x = tribute.actor.root.position.x;
     tribute.z = tribute.actor.root.position.z;
@@ -1396,7 +1510,7 @@ function waitForMovement() {
       }
       resolve();
     };
-    const timeout = setTimeout(() => finish(true), 9000);
+    const timeout = setTimeout(() => finish(true), 9000 / playbackSpeed());
     const check = () => {
       if (finished) return;
       if (
@@ -1499,7 +1613,13 @@ async function exchangeBlows(attacker, target, amount) {
   direction.normalize();
   const ranged = isRanged(attacker);
   const travel = ranged ? 0 : Math.max(0, distance - 1.6);
-  const duration = 620 + travel * 75;
+  duelTargets = [source, victim];
+  const style = personality(attacker);
+  const duration =
+    ((ranged ? 480 : style === 'hunter' ? 790 : style === 'guardian' ? 570 : 640) + travel * 75) /
+    playbackSpeed();
+  const lateral = new THREE.Vector3(-direction.z, 0, direction.x);
+  const sidestep = ranged ? 0.45 : style === 'guardian' ? 0.8 : style === 'hunter' ? 0.18 : 0.52;
   if (cameraSelect.value === 'cinematic') {
     cinematicFocus.lerpVectors(start, end, 0.5);
     // Keep the camera on the same side when a defender counters.
@@ -1529,7 +1649,10 @@ async function exchangeBlows(attacker, target, amount) {
         startingYaw + (ranged ? 0 : 0.43 * Math.sin(progress * 2 * Math.PI));
       target.actor.root.rotation.x =
         amount && progress > 0.5 ? -0.17 * Math.sin((progress - 0.5) * 2 * Math.PI) : 0;
-      source.copy(start).addScaledVector(direction, travel * stride);
+      source
+        .copy(start)
+        .addScaledVector(direction, travel * stride)
+        .addScaledVector(lateral, sidestep * Math.sin(progress * Math.PI * 2));
       if (bolt) {
         bolt.visible = progress < 0.5;
         bolt.position.lerpVectors(start, end, progress * 2);
@@ -1561,7 +1684,7 @@ async function exchangeBlows(attacker, target, amount) {
 }
 
 function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+  return new Promise((resolve) => setTimeout(resolve, ms / playbackSpeed()));
 }
 
 async function playDuel(action) {
@@ -1676,6 +1799,11 @@ function planAllyMove(action) {
     throw new Error('Name at least two living characters to form an alliance.');
   const allianceId =
     existingIds.size === 1 ? [...existingIds][0] : `alliance-${state.round + 1}-${members[0].slot}`;
+  for (const a of members)
+    for (const b of members) {
+      if (a !== b && (!a.alliance || a.alliance !== b.alliance))
+        remember(a, b, state.round + 1, 12, 'Joined my alliance');
+    }
   for (const tribute of members) tribute.alliance = allianceId;
   const gathering = action.local ? requested : members;
   const midpoint = gathering
@@ -1722,6 +1850,7 @@ function showMatchReport() {
         (participants.some((tribute) => tribute.captures)
           ? ' · ' + (t.captures || 0) + (t.captures === 1 ? ' beacon' : ' beacons')
           : '');
+      outcome.textContent += ' · ' + objective(t);
       row.append(makePortrait(t.heroId), title, outcome, record);
       return row;
     })
@@ -1733,6 +1862,7 @@ function showMatchReport() {
       line.textContent =
         (event.stage != null ? 'Stage ' + event.stage + ' · ' : '') +
         [event.text, event.details].filter(Boolean).join(' ');
+      if (event.report) return detailBlock(line.textContent, event.report);
       return line;
     })
   );
@@ -1755,6 +1885,7 @@ function rematch() {
     picks: participants.map((t) => t.heroId),
     eraChoices: participants.map((t) => t.era),
   });
+  prepareMatch(fresh, state.rules);
   actionGeneration++;
   clearPodium();
   undoStack.length = 0;
@@ -1772,12 +1903,24 @@ function rematch() {
   });
   enterArenaMode();
   $('event-log-panel').hidden = !dispatchesVisible;
+  checkpoint();
   $('battle-heading').textContent = 'Rematch · The tributes return to the arena.';
   cameraDistance = 56;
   cinematicFocus.set(0, 0, 0);
 }
 function showVictoryScreen() {
   showMatchReport();
+  const season = $('season-record');
+  season.hidden = true;
+  try {
+    const scores = seasonRecord(captureGameState());
+    if (scores) {
+      season.replaceChildren(...detailBlock('Season · ' + state.rules.season, scores).childNodes);
+      season.hidden = false;
+    }
+  } catch {
+    $('victory-copy').title = 'Season could not be saved.';
+  }
   $('event-panel').hidden = true;
   $('event-log-panel').hidden = true;
   $('status-panel').hidden = true;
@@ -1971,6 +2114,11 @@ function captureGameState() {
   return {
     version: 1,
     location: $('arena-location').value,
+    rules: structuredClone(state.rules),
+    survival: state.survival,
+    follow: state.follow,
+    credits: state.credits,
+    matchId: state.matchId,
     recentSubjectSlots: [...recentSubjectSlots],
     tributes,
     events: structuredClone(state.events),
@@ -2016,6 +2164,11 @@ function restoreGameState(snapshot) {
   const tributes = structuredClone(snapshot.tributes);
   state = {
     tributes,
+    rules: structuredClone(snapshot.rules),
+    survival: snapshot.survival,
+    follow: snapshot.follow,
+    credits: snapshot.credits,
+    matchId: snapshot.matchId,
     events: structuredClone(snapshot.events || []),
     beacon: structuredClone(snapshot.beacon || null),
     supplies: structuredClone(snapshot.supplies || []),
@@ -2060,6 +2213,7 @@ function saveCurrentGame() {
     return;
   }
   try {
+    currentPlayerRegistry();
     localStorage.setItem(savedGameKey, JSON.stringify(captureGameState()));
     $('ai-status').textContent = 'Arena saved in this browser. You can resume it later.';
     $('pause-menu-status').textContent = 'Arena saved in this browser.';
@@ -2070,9 +2224,11 @@ function saveCurrentGame() {
   }
 }
 
-function resumeSavedGame() {
+function resumeSavedGame(recovery) {
   try {
-    const saved = localStorage.getItem(savedGameKey);
+    const saved = recovery?.tributes
+      ? JSON.stringify(recovery)
+      : localStorage.getItem(savedGameKey);
     if (!saved) throw new Error('There is no saved arena in this browser.');
     const snapshot = JSON.parse(saved);
     if (
@@ -2084,6 +2240,8 @@ function resumeSavedGame() {
       throw new Error('The saved arena is invalid or uses characters not in this version.');
     }
     restoreGameState(snapshot);
+    timeline.length = 0;
+    timeline.push(snapshot);
     $('setup').hidden = true;
     enterArenaMode();
     $('event-panel').hidden = false;
@@ -2106,6 +2264,7 @@ function undoLastEvent() {
   dismissCommandPreview();
   const commandToRepeat = lastCommandText;
   restoreGameState(undoStack.pop());
+  while (timeline.length && timeline.at(-1).round > state.round) timeline.pop();
   if (!state.finished) togglePauseMenu(false);
   if (commandToRepeat) lastCommandText = commandToRepeat;
   $('undo-event').disabled = !undoStack.length;
@@ -2116,8 +2275,24 @@ function undoLastEvent() {
 async function runCommand(command, { narrate = true } = {}) {
   const reviveOnly = command.actions?.length && command.actions.every((a) => a.kind === 'revive');
   if (activeAction || (state?.finished && !reviveOnly) || !command.actions?.length) return;
+  const cost =
+    autoPlayActive || state.credits == null
+      ? 0
+      : command.actions.reduce(
+          (sum, a) =>
+            sum +
+            (['environment', 'supply', 'spawnBeacon'].includes(a.kind)
+              ? (a.kind === 'environment' ? 10 : 20) * (a.sections?.length || 1)
+              : 0),
+          0
+        );
+  if (cost > state.credits) {
+    $('ai-status').textContent = 'Insufficient sponsor credits.';
+    return;
+  }
   dismissCommandPreview();
   undoStack.push(captureGameState());
+  if (cost) state.credits -= cost;
   if (undoStack.length > 10) undoStack.shift();
   lastCommandText = command.text;
   $('undo-event').disabled = false;
@@ -2133,6 +2308,7 @@ async function runCommand(command, { narrate = true } = {}) {
     for (let index = 0; index < command.actions.length; index++) {
       const action = command.actions[index];
       if (state.finished && action.kind !== 'revive') break;
+      applyTerrain(state, arena.trees);
       if (action.showdown)
         for (const slot of action.participants) tributeBySlot(slot).hidden = false;
       if (['fight', 'allianceFight'].includes(action.kind)) revealForAttack(action);
@@ -2149,7 +2325,22 @@ async function runCommand(command, { narrate = true } = {}) {
         expandHungerGamesAllianceSides(state, action);
       if (allPairs)
         showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
-      if (action.kind === 'betrayal') {
+      if (action.kind === 'assist') {
+        const [actor, other] = action.participants.map(tributeBySlot);
+        const result = assist(state, actor, other);
+        cinematicFocus.copy(other.actor.root.position);
+        const point = actor.actor.root.position
+          .clone()
+          .sub(other.actor.root.position)
+          .normalize()
+          .multiplyScalar(1.7)
+          .add(other.actor.root.position);
+        setPath(actor, point);
+        showCaption(result.text);
+        await waitForMovement();
+        addDispatch(result);
+        await sleep(600);
+      } else if (action.kind === 'betrayal') {
         const [traitor, ally] = action.participants.map(tributeBySlot);
         if (
           !traitor?.alive ||
@@ -2159,12 +2350,22 @@ async function runCommand(command, { narrate = true } = {}) {
         )
           throw new Error('These tributes are no longer allies.');
         const formerTeam = traitor.alliance;
+        for (const member of participants.filter(
+          (t) => t.alive && t !== traitor && t.alliance === formerTeam
+        ))
+          remember(member, traitor, state.round + 1, -95, 'Betrayed our alliance');
+        remember(traitor, ally, state.round + 1, -45, 'I broke our alliance');
         traitor.alliance = null;
         ally.betrayedBy ||= [];
         if (!ally.betrayedBy.includes(traitor.slot)) ally.betrayedBy.push(traitor.slot);
         if (participants.filter((t) => t.alive && t.alliance === formerTeam).length === 1)
           ally.alliance = null;
-        addDispatch({ kind: 'betrayal', text: action.source, participants: action.participants });
+        addDispatch({
+          stage: state.round + 1,
+          kind: 'betrayal',
+          text: action.source,
+          participants: action.participants,
+        });
         showCaption(action.source);
         await sleep(850);
         await playDuel(action);
@@ -2494,6 +2695,7 @@ async function runCommand(command, { narrate = true } = {}) {
           tribute.status = 'Visible';
         }
       }
+      duelTargets = null;
       const activeEnvironmentIds = (state.environmentEvents || [])
         .map((event) => event.id + event.sections.join())
         .join('|');
@@ -2516,18 +2718,27 @@ async function runCommand(command, { narrate = true } = {}) {
       }
       settleHungerGames(state);
       if (!state.finished) {
-        const finds = [...updateBeacons(state), ...collectSupplies(state)];
+        applyTerrain(state, arena.trees);
+        const finds = [...updateBeacons(state, random), ...collectSupplies(state)];
         for (const find of finds) addDispatch(find);
         if (finds.length) syncEnvironmentVisuals();
       }
-      recoverHungerGamesBetweenEvents(state, action.participants);
+      if (!state.finished && autoPlayActive) {
+        const parallel = ambientAction(state, action.participants || [], random);
+        if (parallel) addDispatch(parallel);
+      }
+      for (const event of survivalStep(state)) addDispatch(event);
+      settleHungerGames(state);
+      if (!state.finished) recoverHungerGamesBetweenEvents(state, action.participants);
       updateStatus();
+      checkpoint();
     }
   } catch (error) {
     $('ai-status').textContent = error instanceof Error ? error.message : String(error);
   } finally {
     $('duel-health').hidden = true;
     activeAction = false;
+    duelTargets = null;
     if (generation !== actionGeneration) return;
     if (cameraSelect.value === 'cinematic') {
       cameraDistance = 56;
@@ -2884,7 +3095,11 @@ async function autoplayToWinner() {
     while (autoPlayActive && !state.finished && stages < 400) {
       const living = participants.filter((t) => t.alive);
       const improvise = $('improvise-mode').checked;
-      const showdown = living.length === 2 || stages % 4 === 3;
+      const showdown =
+        living.length === 2 ||
+        (!state.survival && random() < 0.2) ||
+        (state.survival && state.round >= 64);
+      const before = state.events.length;
       let command = showdown ? null : autoplayBeacon(state, random);
       if (!command && !showdown && random() < (improvise ? 0.32 : 0.15)) {
         const section = sectionOf(living[Math.floor(random() * living.length)]);
@@ -2917,7 +3132,15 @@ async function autoplayToWinner() {
       if (!command) break;
       stages++;
       await runCommand(command, { narrate: false });
-      if (autoPlayActive && !state.finished) await sleep(180);
+      if (autoPlayActive && !state.finished) {
+        const big = state.events
+          .slice(before)
+          .find((e) =>
+            ['betrayal', 'elimination', 'rescue', 'capture', 'boundary'].includes(e.kind)
+          );
+        if (big) $('live-news').textContent = big.text;
+        await sleep(big ? 1650 : 350);
+      }
     }
     if (!state.finished && stages >= 400) {
       $('ai-status').textContent =
@@ -2940,6 +3163,11 @@ async function autoplayToWinner() {
 }
 
 function updateCamera(dt) {
+  const pinned = state?.follow && tributeBySlot(state.follow);
+  if (pinned?.alive && !activeAction && !state.finished && cameraSelect.value === 'cinematic') {
+    cinematicFocus.lerp(pinned.actor.root.position, Math.min(1, dt * 5));
+    cameraDistance = 13;
+  }
   if (cameraSelect.value === 'bird') {
     cameraPitch = 1.35;
     cameraDistance = 76;
@@ -2964,7 +3192,18 @@ function updateCamera(dt) {
     cinematicFocus.z + Math.cos(cameraYaw) * horizontal
   );
   camera.position.lerp(desired, Math.min(1, dt * (activeAction ? 7 : 1.8)));
-  camera.lookAt(cinematicFocus.x, cinematicFocus.y + 1.1, cinematicFocus.z);
+  focusPoint.copy(cinematicFocus);
+  focusPoint.y += 1.1;
+  camera.lookAt(focusPoint);
+  const targets = [focusPoint];
+  if (duelTargets) {
+    leftFocus.copy(duelTargets[0]);
+    rightFocus.copy(duelTargets[1]);
+    leftFocus.y += 1;
+    rightFocus.y += 1;
+    targets.push(leftFocus, rightFocus);
+  }
+  sightlines.update(camera.position, state ? targets : []);
 }
 
 function frame(now) {
@@ -3001,6 +3240,7 @@ function frame(now) {
     );
   }
   if (camera) updateCamera(dt);
+  if (activeAction || !$('adaptive').checked) adjustResolution(now, $('adaptive').checked);
   renderer.render(scene, camera);
 }
 
@@ -3042,6 +3282,309 @@ function setupGeminiStatus() {
     });
 }
 
+const draftKey = 'outer-rim-hunger-drafts';
+const starts = [],
+  powers = [],
+  timeline = [],
+  orders = [];
+const matchSettings = () => ({
+  preset: $('rule-set').value,
+  power: $('power-mode').value,
+  starts: [...starts],
+  powers: [...powers],
+  season: $('season-name').value.trim(),
+  sponsor: $('sponsor').checked,
+});
+function prepareMatch(game, rules = matchSettings()) {
+  game.rules = rules;
+  game.survival = rules.preset !== 'classic';
+  game.credits = rules.sponsor ? 100 : null;
+  game.matchId = crypto.randomUUID();
+  assignGoals(game, random);
+  game.tributes.forEach((t, i) => {
+    const section = rules.starts[i];
+    const angle = i * 2.4;
+    if (section) {
+      t.x = (((section - 1) % 3) - 1) * 24 + Math.cos(angle) * 3;
+      t.z = (Math.floor((section - 1) / 3) - 1) * 24 + Math.sin(angle) * 3;
+    } else if (rules.preset === 'rush') {
+      t.x *= 0.33;
+      t.z *= 0.33;
+    }
+    if (rules.preset === 'grounded') t.capabilities = [];
+    if (rules.power === 'balance') t.power = 100;
+    if (rules.power === 'custom' && rules.powers[i]) t.power = rules.powers[i];
+  });
+  timeline.length = orders.length = 0;
+  renderQueue();
+}
+function savedDrafts() {
+  currentPlayerRegistry();
+  return JSON.parse(localStorage.getItem(draftKey) || '[]');
+}
+function updateDraftList() {
+  try {
+    $('draft-list').replaceChildren(...savedDrafts().map((d, i) => new Option(d.name, i)));
+  } catch {
+    $('setup-status').textContent = 'Saved drafts are unavailable.';
+  }
+  $('load-draft').disabled = !$('draft-list').options.length;
+}
+$('save-draft').onclick = () => {
+  const name = $('draft-name').value.trim();
+  if (!name || $('start-game').disabled) {
+    $('setup-status').textContent = 'Complete the lineup and enter a draft name.';
+    return;
+  }
+  try {
+    const drafts = savedDrafts();
+    if (drafts.some((d) => d.name === name) && !confirm('Replace this saved draft?')) return;
+    const entry = {
+      name,
+      ids: selectedIds.slice(),
+      eras: selectedEras.slice(),
+      rules: matchSettings(),
+      map: $('arena-location').value,
+      duplicates: $('duplicates').checked,
+    };
+    localStorage.setItem(
+      draftKey,
+      JSON.stringify([entry, ...drafts.filter((d) => d.name !== name)])
+    );
+    updateDraftList();
+    $('setup-status').textContent = 'Saved ' + name + '.';
+  } catch {
+    $('setup-status').textContent = 'Could not store the draft. Check available browser storage.';
+  }
+};
+$('load-draft').onclick = () => {
+  try {
+    const d = savedDrafts()[Number($('draft-list').value)];
+    if (!d?.ids.every((id) => heroes[id])) throw Error('A character in this draft is unavailable.');
+    $('draft-name').value = d.name;
+    $('duplicates').checked = d.duplicates;
+    $('tribute-count').value = d.ids.length;
+    selectedIds.splice(0, selectedIds.length, ...d.ids);
+    selectedEras.splice(0, selectedEras.length, ...d.eras);
+    starts.splice(0, starts.length, ...d.rules.starts);
+    powers.splice(0, powers.length, ...d.rules.powers);
+    $('season-name').value = d.rules.season;
+    $('sponsor').checked = d.rules.sponsor;
+    $('rule-set').value = d.rules.preset;
+    $('power-mode').value = d.rules.power;
+    slotCategories.length = 0;
+    activeSlot.value = 0;
+    $('arena-location').value = d.map;
+    buildTerrain(d.map);
+    updateDraftSlots();
+    $('setup-status').textContent = 'Loaded ' + d.name + '.';
+  } catch (e) {
+    $('setup-status').textContent = e.message;
+  }
+};
+for (let i = 1; i <= 9; i++) $('start-position').add(new Option('Section ' + i, i));
+$('start-position').onchange = () => {
+  starts[activeSlot.value] = Number($('start-position').value);
+};
+$('slot-power').onchange = () => {
+  const input = $('slot-power');
+  const value = input.value ? Math.min(160, Math.max(40, Math.round(input.value))) : null;
+  powers[activeSlot.value] = value;
+  input.value = value ?? '';
+  if (value) $('power-mode').value = 'custom';
+};
+function checkpoint() {
+  const snapshot = captureGameState();
+  timeline.push({ ...snapshot, events: state.events.slice() });
+  if (timeline.length > 401) timeline.shift();
+  if (!state.finished)
+    archive(snapshot).catch(() => {
+      $('pause-menu-status').textContent = 'Automatic recovery unavailable. Use Save game.';
+    });
+}
+function openHistory() {
+  $('rewind-stage').replaceChildren(
+    ...timeline.map(
+      (s, i) =>
+        new Option(
+          'Stage ' + s.round + ' · ' + (s.events.at(-1)?.text || 'Starting positions').slice(0, 65),
+          i
+        )
+    )
+  );
+  $('rewind-stage').selectedIndex = Math.max(0, timeline.length - 2);
+}
+$('branch').onclick = () => {
+  const index = Number($('rewind-stage').value),
+    snapshot = timeline[index];
+  if (!snapshot || snapshot.finished || activeAction) return;
+  undoStack.length = 0;
+  $('undo-event').disabled = true;
+  timeline.length = index + 1;
+  orders.length = 0;
+  renderQueue();
+  restoreGameState({ ...snapshot, matchId: crypto.randomUUID() });
+  dismissCommandPreview();
+  togglePauseMenu(false);
+};
+async function loadRecovery() {
+  try {
+    const entries = await recentMatches();
+    $('recover-list').replaceChildren(
+      ...entries.map(
+        ({ snapshot: s, time }, i) =>
+          new Option(
+            new Date(time).toLocaleString() + ' · ' + s.location + ' · Stage ' + s.round,
+            i
+          )
+      )
+    );
+    $('recover-match').disabled = !entries.length;
+    $('recover-match').onclick = () => {
+      currentPlayerRegistry();
+      resumeSavedGame(entries[Number($('recover-list').value)].snapshot);
+    };
+  } catch {
+    $('recover-match').disabled = true;
+    $('recover-list').replaceChildren(new Option('Storage unavailable', ''));
+  }
+}
+function builderTargets() {
+  const actor = tributeBySlot($('builder-actor').value);
+  const verb = $('builder-verb').value;
+  const valid = participants.filter((t) => {
+    if (!actor || !t.alive || actor === t) return false;
+    const allied = actor.alliance && actor.alliance === t.alliance;
+    if (verb === 'betrayal') return allied;
+    if (verb === 'assist')
+      return actor.helpAfter <= state.round || !actor.helpAfter
+        ? t.hp < t.maxHp && distanceBetween(t, actor) <= 14 && safeRoute(state, t, actor)
+        : false;
+    return !allied;
+  });
+  const select = $('builder-target'),
+    old = select.value;
+  select.replaceChildren(...valid.map((t) => new Option(t.displayName, t.slot)));
+  if (valid.some((t) => String(t.slot) === old)) select.value = old;
+  if (!valid.length) select.add(new Option('No eligible targets', ''));
+  $('queue-order').disabled = $('build-order').disabled = !valid.length;
+}
+function updateTools() {
+  const actor = $('builder-actor'),
+    old = actor.value;
+  actor.replaceChildren(
+    ...participants.filter((t) => t.alive).map((t) => new Option(t.displayName, t.slot))
+  );
+  if (tributeBySlot(old)?.alive) actor.value = old;
+  builderTargets();
+  $('conditions').textContent =
+    (state.survival
+      ? phase(state.round) + ' · Safe radius ' + arenaRadius(state.round) + ' m'
+      : 'Classic arena') + (state.credits != null ? ' · ' + state.credits + ' credits' : '');
+}
+function builtAction() {
+  const a = tributeBySlot($('builder-actor').value),
+    b = tributeBySlot($('builder-target').value),
+    kind = $('builder-verb').value;
+  const source =
+    a.displayName +
+    ' ' +
+    {
+      fight: 'fights',
+      alliance: 'teams up with',
+      betrayal: 'betrays',
+      assist: 'assists',
+      chase: 'chases',
+    }[kind] +
+    ' ' +
+    b.displayName;
+  return { kind, participants: [a.slot, b.slot], source };
+}
+function renderQueue() {
+  $('run-orders').hidden = !orders.length;
+  $('orders').replaceChildren(
+    ...orders.map((order, index) => {
+      const row = document.createElement('div'),
+        title = document.createElement('span');
+      title.textContent = index + 1 + '. ' + order.source;
+      row.append(title);
+      for (const [label, handler] of [
+        [
+          'Move up',
+          () => {
+            if (index) orders.splice(index - 1, 0, ...orders.splice(index, 1));
+          },
+        ],
+        ['Remove', () => orders.splice(index, 1)],
+      ]) {
+        const b = document.createElement('button');
+        b.textContent = label;
+        b.onclick = () => {
+          handler();
+          renderQueue();
+        };
+        row.append(b);
+      }
+      return row;
+    })
+  );
+}
+$('builder-actor').onchange = $('builder-verb').onchange = builderTargets;
+$('build-order').onclick = () => {
+  const action = builtAction();
+  $('event-input').value = action.source;
+  showCommandPreview({ text: action.source, actions: [action] }, action.source);
+};
+$('queue-order').onclick = () => {
+  orders.push(builtAction());
+  renderQueue();
+};
+$('run-orders').onclick = async () => {
+  while (orders.length && !activeAction && !state.finished) {
+    const action = orders[0];
+    const [a, b] = action.participants.map(tributeBySlot);
+    const allied = a.alliance && a.alliance === b.alliance;
+    if (
+      !a.alive ||
+      !b.alive ||
+      (action.kind !== 'assist' && !!allied !== (action.kind === 'betrayal'))
+    ) {
+      $('ai-status').textContent = 'Queue stopped. The next order is no longer valid.';
+      return;
+    }
+    const round = state.round;
+    await runCommand(
+      { actions: [structuredClone(action)], text: action.source },
+      { narrate: false }
+    );
+    if (state.round === round) return;
+    orders.shift();
+    renderQueue();
+  }
+};
+$('step-stage').onclick = async () => {
+  const command = resolveHungerGamesEvent(state, {
+    random,
+    improvise: $('improvise-mode').checked,
+  });
+  if (command) await runCommand(command, { narrate: false });
+};
+function updateForecast() {
+  if (!state) return;
+  const sections = [...selectedMapSections];
+  const type = $('environment-event').value;
+  $('threat-forecast').textContent =
+    (state.credits != null
+      ? state.credits +
+        ' credits · ' +
+        (supplyNames[type] || beaconRewards[type] ? 20 : 10) +
+        ' per section. '
+      : '') +
+    (sections.length ? 'Nearby exits · ' + (forecast(state, sections) || 'No tributes here.') : '');
+}
+
+updateDraftList();
+loadRecovery();
 $('spin').addEventListener('click', spinCurrentSlot);
 $('next-character').addEventListener('click', () => {
   const count = draftSize();
@@ -3050,6 +3593,30 @@ $('next-character').addEventListener('click', () => {
   activeSlot.value++;
   updateDraftSlots();
 });
+$('adaptive').checked = readQol().adaptive !== false;
+$('adaptive').onchange = () => writeQol({ adaptive: $('adaptive').checked });
+$('character-search').oninput = () => {
+  const clean = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const aliases = {
+    sidious: 'palpatine',
+    vader: 'darth vader',
+    dooku: 'tyranus',
+    obiwan: 'ben kenobi',
+    traya: 'kreia',
+    commandos: 'delta squad',
+  };
+  const q = clean($('character-search').value);
+  const picker = $('character-choice');
+  const hits = availableRosterForSlot(activeSlot.value)
+    .filter((h) => clean([h.id, h.name, heroes[h.id]?.short, aliases[h.id]].join(' ')).includes(q))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  picker.replaceChildren(
+    new Option(hits.length ? 'Choose a character…' : 'No matches', ''),
+    ...hits.map((h) => new Option(h.name, h.id))
+  );
+  if (hits.length === 1) picker.value = hits[0].id;
+  picker.dispatchEvent(new Event('change'));
+};
 $('character-choice').addEventListener('change', () => {
   updateEraMenu();
   $('choose-character').disabled = !$('character-choice').value;
@@ -3145,6 +3712,7 @@ $('pause-map').addEventListener('click', openArenaMap);
 $('pause-toggle').addEventListener('click', () => togglePauseMenu());
 $('close-pause-menu').addEventListener('click', () => togglePauseMenu(false));
 $('environment-event').addEventListener('change', () => {
+  updateForecast();
   $('environment-status').textContent = '';
 });
 $('trigger-environment').addEventListener('click', () => {

@@ -128,7 +128,7 @@ export function loadPlayer(id) {
   activateRegistry(registry);
 }
 
-export function createPlayer(name) {
+export function createPlayer(name, fleetCopy) {
   const registry = savePlayer();
   if (registry.slots.length >= 6)
     throw Error('All six player slots are in use. Remove an unused slot first.');
@@ -137,8 +137,8 @@ export function createPlayer(name) {
     id,
     name: name.trim().slice(0, 24) || `Player ${registry.slots.length + 1}`,
     updated: Date.now(),
-    data: {},
-    needsIntroduction: true,
+    data: fleetCopy?.version === 1 ? { 'outer-rim-fleet-v1': JSON.stringify(fleetCopy) } : {},
+    needsIntroduction: fleetCopy?.version !== 1,
   });
   registry.active = id;
   registry.generation = crypto.randomUUID();

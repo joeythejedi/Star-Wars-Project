@@ -150,3 +150,36 @@ restoreFilters();
 render(false);
 if (location.hash)
   document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+
+const compare = document.querySelector('#comparison div');
+const roster = Object.entries(heroes).sort((a, b) => a[1].name.localeCompare(b[1].name));
+for (const [index, initial] of ['anakin', 'rex'].entries()) {
+  const column = document.createElement('article'),
+    pick = document.createElement('select'),
+    stats = document.createElement('p'),
+    practice = document.createElement('a');
+  pick.setAttribute('aria-label', 'Comparison hero ' + (index + 1));
+  for (const [id, hero] of roster) pick.add(new Option(hero.name, id));
+  pick.value = initial;
+  pick.onchange = () => {
+    const hero = heroes[pick.value];
+    stats.textContent =
+      'Base damage ' +
+      hero.damage +
+      ' · Speed ' +
+      hero.speed +
+      ' · Attack interval ' +
+      hero.swing +
+      ' s\n' +
+      hero.ability +
+      ' · ' +
+      hero.cooldown +
+      ' s cooldown\n' +
+      hero.abilityDescription;
+    practice.href = 'practice.html?hero=' + encodeURIComponent(pick.value);
+    practice.textContent = 'Practise with ' + hero.name + ' →';
+  };
+  pick.onchange();
+  column.append(pick, stats, practice);
+  compare.append(column);
+}

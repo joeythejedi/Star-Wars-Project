@@ -134,3 +134,26 @@ button:focus-visible {
   padding-left: 12px;
   line-height: 1.6;
 }
+#comparison {
+  padding: 12px 0;
+}
+#comparison summary {
+  cursor: pointer;
+  color: #ffc978;
+}
+#comparison div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+#comparison article {
+  padding: 14px;
+  background: #102132;
+}
+#comparison p {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+#comparison select {
+  max-width: 100%;
+}

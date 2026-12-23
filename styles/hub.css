@@ -1040,3 +1040,7 @@ dialog.station-dialog[open] {
 #ship-dialog:has(.player-slots) > .pause-settings {
   display: none;
 }
+#deck-loading a {
+  pointer-events: auto;
+  color: #a5dcff;
+}

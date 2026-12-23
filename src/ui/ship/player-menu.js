@@ -1,3 +1,4 @@
+import { fleetHistory } from '../../story/fleet-history.js';
 import { node, button } from './ship-dom.js';
 import {
   currentPlayerRegistry,
@@ -119,6 +120,42 @@ export function renderPlayerMenu({ open, notify, close, depart }) {
       node('p', 'All six slots are full. Remove an unused save to create another player.')
     );
   const activeCard = grid.firstElementChild;
+  const savedAt = Number(localStorage.getItem('outer-rim-fleet-time'));
+  if (savedAt)
+    activeCard.append(
+      node('small', 'Fleet saved in this browser · ' + new Date(savedAt).toLocaleString())
+    );
+  const history = node('details');
+  history.append(node('summary', 'Earlier fleet saves'));
+  activeCard.append(history);
+  fleetHistory(active.id)
+    .then((entries) => {
+      if (!entries.length) history.append(node('p', 'No earlier fleet saves yet.'));
+      for (const { time, previous } of entries) {
+        const step = previous.story?.step || 0;
+        history.append(
+          node(
+            'p',
+            new Date(time).toLocaleString() +
+              ' · ' +
+              previous.side +
+              ' · ' +
+              step +
+              ' chapters complete'
+          ),
+          button('Copy fleet to a new player', () => {
+            try {
+              createPlayer(active.name.slice(0, 16) + ' (copy)', previous);
+              depart();
+              location.href = 'hub.html?player=loaded';
+            } catch (error) {
+              notify(error.message);
+            }
+          })
+        );
+      }
+    })
+    .catch(() => history.append(node('p', 'Backup history unavailable in this browser.')));
   activeCard.append(
     button('Rename current player…', (event) => {
       const trigger = event.currentTarget;
@@ -140,6 +177,42 @@ export function renderPlayerMenu({ open, notify, close, depart }) {
           trigger.focus();
         })
       );
+      const savedAt = Number(localStorage.getItem('outer-rim-fleet-time'));
+      if (savedAt)
+        activeCard.append(
+          node('small', 'Fleet saved in this browser · ' + new Date(savedAt).toLocaleString())
+        );
+      const history = node('details');
+      history.append(node('summary', 'Earlier fleet saves'));
+      activeCard.append(history);
+      fleetHistory(active.id)
+        .then((entries) => {
+          if (!entries.length) history.append(node('p', 'No earlier fleet saves yet.'));
+          for (const { time, previous } of entries) {
+            const step = previous.story?.step || 0;
+            history.append(
+              node(
+                'p',
+                new Date(time).toLocaleString() +
+                  ' · ' +
+                  previous.side +
+                  ' · ' +
+                  step +
+                  ' chapters complete'
+              ),
+              button('Copy fleet to a new player', () => {
+                try {
+                  createPlayer(active.name.slice(0, 16) + ' (copy)', previous);
+                  depart();
+                  location.href = 'hub.html?player=loaded';
+                } catch (error) {
+                  notify(error.message);
+                }
+              })
+            );
+          }
+        })
+        .catch(() => history.append(node('p', 'Backup history unavailable in this browser.')));
       activeCard.append(form);
       form.onsubmit = (event) => {
         event.preventDefault();

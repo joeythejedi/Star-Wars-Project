@@ -62,9 +62,31 @@
           <option value="all" selected>All</option>
         </select>
         <label class="draft-category-label" for="character-choice">PICK A CHARACTER</label>
+        <input
+          id="character-search"
+          type="search"
+          aria-label="Filter characters by name"
+          placeholder="Search by name or alias"
+        />
         <select id="character-choice" aria-label="Choose a specific character"></select>
         <label id="era-label" hidden>CHARACTER ERA<select id="character-era"></select></label>
         <button id="choose-character" type="button" disabled>Use selected character</button>
+        <details class="arena-extra">
+          <summary>Starting position &amp; power</summary>
+          <label
+            >Starting section<select id="start-position">
+              <option value="">Default formation</option>
+            </select></label
+          >
+          <label
+            >Individual power · selects custom mode<input
+              type="number"
+              id="slot-power"
+              min="40"
+              max="160"
+              placeholder="Use era"
+          /></label>
+        </details>
         <article id="spin-card" class="spin-card">
           <img id="spin-portrait" src="assets/portraits/yoda.jpg" alt="" />
           <div>
@@ -75,6 +97,39 @@
           <button id="spin" class="primary">Spin character</button>
           <button id="next-character" type="button" disabled>Next character →</button>
         </div>
+      </details>
+      <details class="arena-extra">
+        <summary>Drafts, match rules &amp; recovery</summary>
+        <label
+          >Rules<select id="rule-set">
+            <option value="survival">Survival · moving boundary and day cycle</option>
+            <option value="classic">Classic · fixed arena</option>
+            <option value="grounded">No special powers</option>
+            <option value="rush">Central scramble</option>
+          </select></label
+        >
+        <label
+          >Power<select id="power-mode">
+            <option value="era">Use character era</option>
+            <option value="balance">Balanced · 100 each</option>
+            <option value="custom">Individual slot overrides</option>
+          </select></label
+        >
+        <label
+          >Season name · optional<input
+            id="season-name"
+            maxlength="32"
+            placeholder="Leave empty for one match"
+        /></label>
+        <label class="check-row"
+          ><input id="sponsor" type="checkbox" /> Sponsor budget · 100 credits</label
+        >
+        <label>Draft name<input id="draft-name" maxlength="48" /></label>
+        <button id="save-draft">Save lineup &amp; rules</button>
+        <label>Saved drafts<select id="draft-list"></select></label
+        ><button id="load-draft">Load draft</button>
+        <label>Recent stages<select id="recover-list"></select></label
+        ><button id="recover-match">Resume stage</button>
       </details>
       <p id="setup-status" class="status" role="status"></p>
     </section>
@@ -113,6 +168,36 @@
         <input id="improvise-mode" type="checkbox" />
         More surprises · ambushes, betrayals &amp; more drops or hazards (15% → 32%)
       </label>
+      <details class="arena-extra" id="director-tools">
+        <summary>Director tools</summary>
+        <p id="conditions"></p>
+        <label
+          >Autoplay speed<select id="tempo">
+            <option value=".5">Half speed</option>
+            <option selected value="1">Normal</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+          </select></label
+        >
+        <button id="step-stage">Play one stage</button>
+        <label>Tribute<select id="builder-actor"></select></label>
+        <label
+          >Action<select id="builder-verb">
+            <option value="fight">Fight</option>
+            <option value="alliance">Team up</option>
+            <option value="betrayal">Betray an ally</option>
+            <option value="assist">Give first aid</option>
+            <option value="chase">Chase</option>
+          </select></label
+        >
+        <label>Target<select id="builder-target"></select></label>
+        <div class="panel-actions">
+          <button id="build-order">Preview order</button
+          ><button id="queue-order">Queue order</button>
+        </div>
+        <div id="orders"></div>
+        <button id="run-orders" hidden>Play queue</button>
+      </details>
       <label for="event-input">Describe what happens</label>
       <textarea
         id="event-input"
@@ -178,6 +263,7 @@
           Trigger in selected sections
         </button>
       </div>
+      <p id="threat-forecast"></p>
       <p id="environment-status" class="status" role="status"></p>
     </aside>
 
@@ -196,12 +282,21 @@
         <button id="new-game" type="button">New game</button>
         <a href="hub.html?player=loaded" class="menu-link">Return to ship</a>
       </div>
-      <label for="camera-mode">CAMERA MODE</label>
+      <label
+        ><input type="checkbox" id="adaptive" checked /> Adjust resolution and shadows when frames
+        slow down</label
+      ><label for="camera-mode">CAMERA MODE</label>
       <select id="camera-mode" aria-label="Arena camera mode">
         <option value="cinematic">Cinematic</option>
         <option value="bird">Bird's-eye</option>
         <option value="free">Free camera</option>
       </select>
+      <details class="arena-extra">
+        <summary>Stage history</summary>
+        <label>Return to a completed stage<select id="rewind-stage"></select></label>
+        <button id="branch">Continue from here</button>
+        <p>This starts a new branch of the current match.</p>
+      </details>
       <p id="pause-menu-status" class="status" role="status"></p>
     </aside>
 
@@ -220,6 +315,7 @@
         <h3>Stage history</h3>
         <div id="match-timeline"></div>
       </details>
+      <details id="season-record" class="arena-extra" hidden></details>
       <button id="rematch" type="button">Rematch</button>
       <button id="continue-after-victory" type="button" hidden>
         Continue with Talzin's revival

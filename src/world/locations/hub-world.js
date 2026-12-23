@@ -1,3 +1,5 @@
+import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
+import { readQol } from '../../ui/qol-preferences.js';
 import { readBattlePreferences } from '../../ui/battle-preferences.js';
 import { chooseShipService } from '../../ui/ship-navigation.js';
 import { releaseCharacterArtIn } from '../../characters/models/character-assets.js';
@@ -42,8 +44,8 @@ export const hubStations = [
     id: 'frontline',
     name: 'Frontline Assault',
     detail: 'F · Capture · escort · push the front',
-    x: 5,
-    z: 9,
+    x: 18,
+    z: 2,
     color: '#8dd5e5',
   },
   {
@@ -73,9 +75,9 @@ export const hubStations = [
   {
     id: 'hungerGames',
     name: 'Hunger Games',
-    detail: 'F · Watch twelve heroes fight to survive',
-    x: 18,
-    z: 2,
+    detail: 'F · Direct a survival match',
+    x: 5,
+    z: 9,
     color: '#d2ad71',
   },
   {
@@ -141,6 +143,8 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = quality !== 'performance';
+  const adjustResolution = adaptiveResolution(renderer);
+  const adaptive = readQol().adaptive !== false;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#050b15');
@@ -591,6 +595,7 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
         y: 1.4,
         z: p.z - Math.cos(yaw) * 20,
       });
+    adjustResolution(performance.now(), adaptive);
     renderer.render(scene, camera);
   }
   camera.position.set(0, 5.6, 19);
