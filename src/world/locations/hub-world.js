@@ -132,7 +132,14 @@ function sign(parent, text, detail, x, y, z, color = '#b7e4f2') {
   label.castShadow = false;
   return label;
 }
-export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster[side]) {
+export function createHubWorld(
+  canvas,
+  side,
+  hero,
+  onNear,
+  advisers = crewRoster[side],
+  credits = 0
+) {
   const foley = createWorldFoley();
   const dark = side === 'dark';
   const { quality } = readBattlePreferences();
@@ -175,6 +182,13 @@ export function createHubWorld(canvas, side, hero, onNear, advisers = crewRoster
     return object;
   }
   box(architecture, floor, [48, 0.3, 56], [0, -0.16, 0]);
+  // Progress lights are flush with the deck and do not change navigation.
+  for (const [index, threshold] of [35, 120, 240].entries()) {
+    if (credits < threshold) continue;
+    const stripe = material('#ffe2a0', { emissive: '#f6b854', emissiveIntensity: 1.4 });
+    for (const x of [-2.7, 2.7])
+      box(architecture, stripe, [1.5, 0.018, 0.16], [x, 0.018, 9 - index * 0.44]);
+  }
   for (const side of [-1, 1]) {
     solid(metal, 1, 17, 56, side * 24, 8.4, 0);
     for (let z = -24; z <= 24; z += 8) {

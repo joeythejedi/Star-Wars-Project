@@ -1,3 +1,5 @@
+import { renderOperation } from './ship/operation-builder.js';
+import { operationsView } from './ship/operations-view.js';
 import { heroAliases } from './hero-aliases.js';
 import { weeklyMission, missionPace } from '../story/weekly-mission.js';
 import { storyEpilogues } from '../story/story-epilogues.js';
@@ -310,6 +312,39 @@ function briefing() {
 }
 function showLog() {
   const content = open('Fleet operation log');
+  operationsView(content, state, storyFor(state)[state.story.step], { briefing, frontline, space });
+  const facilities = node('details');
+  facilities.append(
+    node('summary', 'Ship facilities · ' + state.credits + ' fleet credits'),
+    node('p', 'Each milestone lights a pair of gold deck stripes. Credits stay in your balance.')
+  );
+  for (const [threshold, name, action] of [
+    [
+      35,
+      'Training · practise with your current hero',
+      () => {
+        location.href = 'practice.html?hero=' + encodeURIComponent(state.hero);
+      },
+    ],
+    [120, 'Hangar · open fighter loadouts', space],
+    [
+      240,
+      'Simulation room · repeat the last deployment',
+      () => {
+        const last = state.last;
+        if (!last || state.pending) return freeplay();
+        missionBriefing(getMission(last.chapter, last.routeId), 'standard');
+      },
+    ],
+  ]) {
+    const control = button(
+      name + (state.credits < threshold ? ' · ' + threshold + ' credits' : ''),
+      action
+    );
+    control.disabled = state.credits < threshold;
+    facilities.append(control);
+  }
+  content.append(facilities, node('h3', 'Recent routes and outcomes'));
   if (!state.history.length)
     content.append(
       node('p', 'No deployments recorded yet. Your first chapter is waiting at the briefing table.')
@@ -323,6 +358,18 @@ function showLog() {
         `${record.won ? 'Completed' : 'Lost'} · ${record.mode === 'story' ? 'Fleet story' : record.mode === 'character' ? 'Character story' : 'Freeplay'} · ${heroes.find((h) => h.id === record.hero)?.name || record.hero}`
       )
     );
+    const mission = getMission(record.chapter, record.routeId);
+    const details = node('details');
+    details.append(node('summary', mission.routeName + ' · ' + mission.location));
+    if (record.won && mission.victory) details.append(node('p', mission.victory));
+    if (Array.isArray(record.casualties) && record.casualties.length)
+      details.append(node('p', 'Squad lost · ' + record.casualties.join(', ')));
+    const visited = state.history
+      .filter((r) => r.chapter === record.chapter && r.won)
+      .map((r) => r.routeId);
+    for (const route of mission.routes || [])
+      if (visited.includes(route.id)) details.append(node('p', 'Cleared → ' + route.name));
+    card.append(details);
     content.append(card);
   }
 }
@@ -377,6 +424,7 @@ function freeplay() {
       render();
     })
   );
+  renderOperation(content, { deploy, difficulty, notify });
   const challenge = weeklyMission(chapters);
   if (challenge) {
     const { week, chapter, difficulty } = challenge;
@@ -665,6 +713,7 @@ function help() {
     }),
     button('Modes & first steps', modeIntroduction),
     button('Find a station', stationDirectory),
+    button('Objectives & operation log', showLog),
     button('Arena setup', arena),
     button('Mission advisers', crewDirectory),
     button('Story epilogues', () => epilogues()),
@@ -762,7 +811,8 @@ function initializeDeck() {
         state.side,
         nextAdviserMission(state, storyFor(state)),
         storyEpilogues(state, state.side, storyFor(state)).at(-1)
-      )
+      ),
+      state.credits
     );
     if (params.has('return') || params.has('shipHero')) {
       const last = readQol().lastStation?.[state.side];

@@ -2777,7 +2777,12 @@ function boot({
     if (hubSide) {
       try {
         if (shipParams.has('fleet')) {
-          const result = settleFleetMission(won);
+          const result = settleFleetMission(
+            won,
+            undefined,
+            undefined,
+            squad.members.filter((unit) => unit.dead).map((unit) => unit.name)
+          );
           if (!result) {
             $('result-label').textContent = 'FLEET SAVE CHANGED';
             $('result-copy').textContent =

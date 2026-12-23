@@ -440,7 +440,8 @@ export function fleetMissionContext(
 export function settleFleetMission(
   won,
   params = new URLSearchParams(location.search),
-  storage = browserStorage()
+  storage = browserStorage(),
+  casualties = []
 ) {
   const context = fleetMissionContext(params, storage);
   if (!context) return null;
@@ -459,6 +460,7 @@ export function settleFleetMission(
     } else if (pending.mode === 'freeplay') state.credits += 35;
   }
   state.last = { ...pending, won, at: Date.now() };
+  if (casualties.length) state.last.casualties = [...new Set(casualties)].slice(0, 12);
   state.history.push(state.last);
   state.history = state.history.slice(-32);
   state.pending = null;
