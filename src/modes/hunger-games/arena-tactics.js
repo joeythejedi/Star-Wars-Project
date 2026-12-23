@@ -103,12 +103,36 @@ export const ratings = {
   padme: 64,
 };
 
+// Defaults for familiar partners when neither era specifies a different relationship.
+const partners = [
+  ['anakin', 'ahsoka', 'rex'],
+  ['anakin', 'padme'],
+  ['anakin', 'obiwan'],
+  ['obiwan', 'cody'],
+  ['quigon', 'obiwan'],
+  ['rex', 'fives', 'echo'],
+  ['hunter', 'tech', 'wrecker', 'echo', 'crosshair'],
+  ['plo', 'wolffe'],
+  ['maul', 'savage'],
+  ['luminara', 'barriss'],
+  ['revan', 'bastila', 'hk47'],
+  ['bane', 'zannah'],
+  ['sidious', 'vader'],
+  ['dooku', 'grievous'],
+  ['talzin', 'ventress'],
+  ['mace', 'depa'],
+];
 export function allianceChance(a, b) {
   const preference = (t) => eras[t.heroId]?.find(([name]) => name === t.era)?.[2];
   const preferences = [preference(a)?.[b.heroId], preference(b)?.[a.heroId]].filter(
     Number.isFinite
   );
   if (preferences.length) return Math.min(...preferences);
+  if (
+    a.heroId !== b.heroId &&
+    partners.some((group) => group.includes(a.heroId) && group.includes(b.heroId))
+  )
+    return 0.9;
   return a.team !== 'independent' && a.team === b.team ? 0.7 : 0.04;
 }
 

@@ -1,3 +1,4 @@
+import { beaconMove, beaconRewards, beaconStatus, updateBeacons } from './arena-beacons.js';
 import {
   eras,
   sectionOf,
@@ -556,6 +557,7 @@ function beginDraftedGame() {
       duplicates: true,
       picks,
       eraChoices: selectedEras,
+      beaconMap: $('enable-beacons').checked ? $('arena-location').value : null,
     });
     participants.splice(0, participants.length);
     undoStack.length = 0;
@@ -595,6 +597,7 @@ function enterArenaMode() {
 
 function updateStatus() {
   if (!state) return;
+  updateBeaconPanel();
   $('alive-count').textContent = String(participants.filter((tribute) => tribute.alive).length);
   $('round-count').textContent = String(state.round);
   const cards = participants.map((tribute) => {
@@ -646,6 +649,18 @@ function showTributeDetails(tribute) {
   const portrait = makePortrait(tribute.heroId);
   const biography = document.createElement('p');
   biography.textContent = `${heroes[tribute.heroId].style || 'Arena combatant'} · ${tribute.era || 'Standard'} · Power ${Math.round(tribute.power)}${tribute.droids ? ' +15 droids' : ''} · Section ${sectionOf(tribute)} · ${tribute.alive ? 'Alive' : 'Eliminated'}.`;
+  const equipment = [
+    tribute.shield && 'Relay shield',
+    tribute.overcharge && '+12 next fight',
+    tribute.medkit && 'Emergency medkit',
+  ].filter(Boolean);
+  if (equipment.length) biography.textContent += ' ' + equipment.join(' · ') + '.';
+  if (tribute.captures) biography.textContent += ' Beacons secured: ' + tribute.captures + '.';
+  if (tribute.betrayedBy?.length)
+    biography.textContent +=
+      ' Betrayed by ' +
+      tribute.betrayedBy.map((slot) => tributeBySlot(slot).displayName).join(', ') +
+      '.';
   const statistics = document.createElement('dl');
   for (const [label, value] of [
     ['Health', `${tribute.hp} / ${tribute.maxHp}`],
@@ -688,6 +703,11 @@ function addDispatch(event, narration = event.text || event.source) {
     state.events.push(event);
   }
   event.stage ??= state.round;
+  if (autoPlayActive) {
+    $('live-count').textContent =
+      'Stage ' + state.round + ' · ' + participants.filter((t) => t.alive).length + ' alive';
+    $('live-news').textContent = narration;
+  }
   const dispatch = document.createElement('article');
   dispatch.className = 'dispatch';
   const title = document.createElement('small');
@@ -747,6 +767,10 @@ function renderArenaMap() {
     cell.classList.toggle('selected', selectedMapSections.has(section));
     cell.setAttribute('aria-pressed', String(selectedMapSections.has(section)));
     cell.dataset.environment = activeEvents.at(-1)?.kind || '';
+    const beacon = state?.beacon;
+    const marked = beacon && !beacon.claimedBy && sectionOf(beacon) === section;
+    cell.classList.toggle('signal-site', !!marked);
+    if (marked) cell.style.setProperty('--signal', beaconRewards[beacon.kind].color);
     cell.querySelector('.map-section-hazard').textContent = activeEvents
       .map(
         (event) => `${event.label} · ${Math.max(1, event.expiresAtRound - state.round + 1)} stages`
@@ -756,6 +780,7 @@ function renderArenaMap() {
           .filter((item) => item.section === section)
           .map((item) => supplyNames[item.kind])
       )
+      .concat(marked ? [beaconRewards[beacon.kind].title] : [])
       .join(' / ');
     const signature = tributes
       .map((tribute) => `${tribute.slot}:${tribute.heroId}:${tribute.alive}`)
@@ -775,13 +800,48 @@ function renderArenaMap() {
     }
     cell.setAttribute(
       'aria-label',
-      `Section ${section}${activeEvents.length ? `, ${activeEvents.map((event) => event.label).join(', ')}` : ''}: ${tributes.map((tribute) => tribute.displayName).join(', ') || 'empty'}`
+      `Section ${section}${marked ? ', ' + beaconRewards[beacon.kind].title : ''}${activeEvents.length ? `, ${activeEvents.map((event) => event.label).join(', ')}` : ''}: ${tributes.map((tribute) => tribute.displayName).join(', ') || 'empty'}`
     );
   }
   $('trigger-environment').disabled =
     selectedMapSections.size === 0 || activeAction || state?.finished === true;
 }
 
+function updateBeaconPanel() {
+  const b = state.beacon;
+  $('signal').hidden = $('beacon-orders').hidden = !b;
+  if (!b) return;
+  const reward = beaconRewards[b.kind];
+  const left = b.expires - state.round;
+  const label =
+    reward.title +
+    ' · Section ' +
+    sectionOf(b) +
+    ' · ' +
+    left +
+    (left === 1 ? ' stage' : ' stages');
+  $('signal').style.setProperty('--signal', reward.color);
+  $('beacon-label').textContent = $('signal-title').textContent = label;
+  $('signal-effect').textContent = beaconStatus(state);
+  const select = $('beacon-runner');
+  const previousRunner = select.value;
+  const runners = participants
+    .filter((t) => t.alive && beaconMove(state, t))
+    .sort((a, c) => distanceBetween(a, b) - distanceBetween(c, b));
+  select.replaceChildren(
+    ...runners.map(
+      (t) => new Option(t.displayName + ' · ' + Math.ceil(distanceBetween(t, b)) + ' m', t.slot)
+    )
+  );
+  if (runners.some((t) => String(t.slot) === previousRunner)) select.value = previousRunner;
+  $('send-runner').disabled = select.disabled = !runners.length;
+  $('beacon-hint').textContent =
+    beaconStatus(state) +
+    (b.claimedBy
+      ? ''
+      : ' · Advance one stage at a time. Reach the ring without enemies to claim the reward.');
+  $('beacon-orders').querySelector('.beacon-row').hidden = !runners.length;
+}
 function openArenaMap() {
   if (!state || activeAction) return;
   mapReturnToPause = !$('pause-menu').hidden;
@@ -982,6 +1042,31 @@ function addEnvironmentVisual(event) {
 function syncEnvironmentVisuals() {
   clearEnvironmentVisuals();
   if (!state) return;
+  const beacon = state.beacon;
+  if (beacon && !beacon.claimedBy) {
+    const root = new THREE.Group();
+    root.position.set(beacon.x, 0.08, beacon.z);
+    const color = beaconRewards[beacon.kind].color;
+    const bright = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+    const ring = mesh(new THREE.RingGeometry(5.8, 6, 64), bright, root, 0, 0, 0);
+    ring.rotation.x = -Math.PI / 2;
+    const column = mesh(
+      new THREE.CylinderGeometry(0.26, 0.65, 8, 12),
+      new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.23, depthWrite: false }),
+      root,
+      0,
+      4,
+      0
+    );
+    const gem = mesh(new THREE.OctahedronGeometry(0.85), bright, root, 0, 4, 0);
+    root.userData.animate = (time) => {
+      gem.rotation.y = time * 1.7;
+      gem.position.y = 4 + 0.5 * Math.sin(time * 2);
+      column.material.opacity = 0.23 + 0.09 * Math.sin(time * 3);
+    };
+    scene.add(root);
+    arena.environmentObjects.push(root);
+  }
   for (const item of state.supplies || []) {
     const marker = new THREE.Group();
     const med = item.kind === 'bacta';
@@ -1592,7 +1677,90 @@ function planAllyMove(action) {
   return members;
 }
 
+function showMatchReport() {
+  const ordered = [...participants].sort(
+    (a, b) =>
+      Number(b.alive) - Number(a.alive) ||
+      (b.fallenAt || 0) - (a.fallenAt || 0) ||
+      b.eliminations - a.eliminations
+  );
+  $('match-report').open = false;
+  $('victory-panel').scrollTop = 0;
+  $('standings').replaceChildren(
+    ...ordered.map((t) => {
+      const row = document.createElement('div');
+      const title = document.createElement('strong');
+      title.textContent = t.displayName;
+      const outcome = document.createElement('small');
+      const killer = tributeBySlot(t.eliminatedBy);
+      const cause = killer ? 'Defeated by ' + killer.displayName : t.status;
+      outcome.textContent = t.alive
+        ? 'Victor · ' + t.hp + ' HP'
+        : (t.fallenAt ? 'Stage ' + t.fallenAt + ' · ' : '') + cause;
+      const record = document.createElement('span');
+      record.textContent =
+        t.eliminations +
+        ' KO' +
+        (state.beacon
+          ? ' · ' + (t.captures || 0) + (t.captures === 1 ? ' beacon' : ' beacons')
+          : '');
+      row.append(makePortrait(t.heroId), title, outcome, record);
+      return row;
+    })
+  );
+  $('match-timeline').scrollTop = 0;
+  $('match-timeline').replaceChildren(
+    ...state.events.map((event) => {
+      const line = document.createElement('p');
+      line.textContent =
+        (event.stage != null ? 'Stage ' + event.stage + ' · ' : '') +
+        [event.text, event.details].filter(Boolean).join(' ');
+      return line;
+    })
+  );
+}
+
+function clearPodium() {
+  if (!victoryDance) return;
+  for (const object of victoryDance.meshes) {
+    scene.remove(object);
+    object.geometry.dispose();
+    object.material.dispose();
+  }
+  victoryDance = null;
+}
+
+function rematch() {
+  if (activeAction) return;
+  const fresh = createHungerGames(heroRoster, {
+    count: participants.length,
+    picks: participants.map((t) => t.heroId),
+    eraChoices: participants.map((t) => t.era),
+    beaconMap: state.beacon ? $('arena-location').value : null,
+  });
+  actionGeneration++;
+  clearPodium();
+  undoStack.length = 0;
+  selectedMapSections.clear();
+  selectedStatusSlot = null;
+  $('status-detail').textContent = 'Select a tribute to see their fight record.';
+  $('event-input').value = '';
+  $('ai-status').textContent = '';
+  $('undo-event').disabled = true;
+  dismissCommandPreview();
+  restoreGameState({
+    ...fresh,
+    location: $('arena-location').value,
+    improvise: $('improvise-mode').checked,
+  });
+  enterArenaMode();
+  $('event-log-panel').hidden = !dispatchesVisible;
+  $('battle-heading').textContent = 'Rematch · The tributes return to the arena.';
+  cameraDistance = 56;
+  cinematicFocus.set(0, 0, 0);
+}
 function showVictoryScreen() {
+  showMatchReport();
   $('event-panel').hidden = true;
   $('event-log-panel').hidden = true;
   $('status-panel').hidden = true;
@@ -1759,14 +1927,7 @@ async function playAbility(action) {
     $('victory-panel').hidden = true;
     $('event-panel').hidden = false;
     $('event-log-panel').hidden = false;
-    if (victoryDance) {
-      for (const object of victoryDance.meshes) {
-        scene.remove(object);
-        object.geometry.dispose();
-        object.material.dispose();
-      }
-      victoryDance = null;
-    }
+    clearPodium();
     $('battle-heading').textContent = 'A fallen tribute has returned. The arena resumes.';
   }
   updateStatus();
@@ -1796,6 +1957,7 @@ function captureGameState() {
     recentSubjectSlots: [...recentSubjectSlots],
     tributes,
     events: structuredClone(state.events),
+    beacon: structuredClone(state.beacon || null),
     supplies: structuredClone(state.supplies || []),
     improvise: $('improvise-mode').checked,
     environmentEvents: structuredClone(state.environmentEvents || []),
@@ -1838,6 +2000,7 @@ function restoreGameState(snapshot) {
   state = {
     tributes,
     events: structuredClone(snapshot.events || []),
+    beacon: structuredClone(snapshot.beacon || null),
     supplies: structuredClone(snapshot.supplies || []),
     environmentEvents: structuredClone(snapshot.environmentEvents || []),
     round: Number(snapshot.round) || 0,
@@ -1980,6 +2143,8 @@ async function runCommand(command, { narrate = true } = {}) {
           throw new Error('These tributes are no longer allies.');
         const formerTeam = traitor.alliance;
         traitor.alliance = null;
+        ally.betrayedBy ||= [];
+        if (!ally.betrayedBy.includes(traitor.slot)) ally.betrayedBy.push(traitor.slot);
         if (participants.filter((t) => t.alive && t.alliance === formerTeam).length === 1)
           ally.alliance = null;
         addDispatch({ kind: 'betrayal', text: action.source, participants: action.participants });
@@ -2078,6 +2243,7 @@ async function runCommand(command, { narrate = true } = {}) {
         const actor = tributeBySlot(action.participants[0]);
         if (!actor?.alive) continue;
         cinematicFocus.copy(actor.actor.root.position);
+        if (action.beacon) actor.hidden = false;
         setPath(actor, new THREE.Vector3(action.destination.x, 0, action.destination.z));
         showCaption(action.source);
         await waitForMovement();
@@ -2326,7 +2492,10 @@ async function runCommand(command, { narrate = true } = {}) {
       }
       settleHungerGames(state);
       if (!state.finished) {
-        const finds = collectSupplies(state);
+        const finds = [
+          ...updateBeacons(state, $('arena-location').value),
+          ...collectSupplies(state),
+        ];
         for (const find of finds) addDispatch(find);
         if (finds.length) syncEnvironmentVisuals();
       }
@@ -2679,6 +2848,13 @@ async function autoplayToWinner() {
   $('arena-map-panel').hidden = true;
   $('pause-toggle').hidden = true;
   $('stop-autoplay').hidden = false;
+  $('live-score').hidden = false;
+  $('live-count').textContent =
+    'Stage ' + state.round + ' · ' + participants.filter((t) => t.alive).length + ' alive';
+  $('live-news').textContent = state.beacon
+    ? $('signal-title').textContent
+    : 'Waiting for the first encounter';
+  $('event-log-panel').hidden = true;
   $('stop-autoplay').textContent = 'Stop autoplay';
   $('battle-heading').textContent = 'Autoplay is resolving the arena…';
   $('ai-status').textContent = 'The arena is playing out. Stop autoplay at any time.';
@@ -2730,6 +2906,7 @@ async function autoplayToWinner() {
     }
   } finally {
     autoPlayActive = false;
+    $('live-score').hidden = true;
     $('stop-autoplay').hidden = true;
     if (!state.finished) {
       $('event-panel').hidden = false;
@@ -2930,6 +3107,16 @@ $('resume-game').addEventListener('click', resumeSavedGame);
 $('undo-event').addEventListener('click', undoLastEvent);
 $('close-arena-map').addEventListener('click', () => {
   closeArenaMap();
+});
+$('rematch').addEventListener('click', rematch);
+$('signal').addEventListener('click', openArenaMap);
+$('send-runner').addEventListener('click', () => {
+  const action = beaconMove(state, tributeBySlot($('beacon-runner').value));
+  if (!action || activeAction) return;
+  closeArenaMap(false);
+  $('event-panel').hidden = false;
+  $('event-log-panel').hidden = !dispatchesVisible;
+  runCommand({ text: action.source, actions: [action] }, { narrate: false });
 });
 $('director-map').addEventListener('click', openArenaMap);
 $('pause-map').addEventListener('click', openArenaMap);

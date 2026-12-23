@@ -32,6 +32,10 @@
         <option value="port">Neon Port · Cargo stacks</option>
         <option value="forge">Night Forge · Reactor pylons</option>
       </select>
+      <label class="check-row"
+        ><input type="checkbox" id="enable-beacons" checked /> Rotating beacons · new reward every
+        six stages</label
+      >
       <button id="resume-game" type="button" hidden>Resume saved arena</button>
       <div class="setup-options">
         <label
@@ -99,6 +103,9 @@
       <div class="battle-stats">
         <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
       </div>
+      <button type="button" id="signal" hidden>
+        <strong id="signal-title"></strong><span id="signal-effect"></span>
+      </button>
       <div class="panel-actions event-controls">
         <button id="director-map">Map &amp; drops</button>
         <button id="play-suggestion">Suggest event</button>
@@ -141,9 +148,17 @@
         <button id="close-arena-map" type="button">Close</button>
       </div>
       <p class="map-instructions">
-        Select one or more sections, then trigger an environment event. North is at the top.
+        Select sections to send supplies or trigger a hazard. North is at the top.
       </p>
       <div id="arena-map-grid" class="arena-map-grid" aria-label="Nine-section arena map"></div>
+      <div id="beacon-orders" hidden>
+        <label id="beacon-label" for="beacon-runner">BEACON</label>
+        <div class="beacon-row">
+          <select id="beacon-runner"></select
+          ><button id="send-runner" type="button">Advance</button>
+        </div>
+        <small id="beacon-hint"></small>
+      </div>
       <label for="environment-event">THREAT OR SUPPLY DROP</label>
       <select id="environment-event">
         <option value="random">Random environment event</option>
@@ -197,6 +212,13 @@
       <p class="eyebrow">THE ARENA IS QUIET</p>
       <h1 id="victory-title">The winner claims the arena</h1>
       <p id="victory-copy"></p>
+      <details id="match-report">
+        <summary>Match report</summary>
+        <div id="standings"></div>
+        <h3>Stage history</h3>
+        <div id="match-timeline"></div>
+      </details>
+      <button id="rematch" type="button">Rematch</button>
       <button id="continue-after-victory" type="button" hidden>
         Continue with Talzin's revival
       </button>
@@ -209,6 +231,10 @@
     <button id="pause-toggle" type="button" class="pause-toggle" hidden aria-expanded="false">
       Pause / menu
     </button>
+    <aside id="live-score" hidden aria-live="polite">
+      <strong id="live-count"></strong>
+      <span id="live-news"></span>
+    </aside>
     <button id="stop-autoplay" type="button" class="stop-autoplay" hidden>Stop autoplay</button>
     <script type="module" src="src/modes/hunger-games/hunger-games.js"></script>
   </body>
