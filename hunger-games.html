@@ -28,6 +28,8 @@
         <option value="forest">Pinefall · Forest ring</option>
         <option value="canyon">Ember Rift · Sandstone mesas</option>
         <option value="ice">Frost Relay · Crystal spires</option>
+        <option value="ruins">Sunken Temple · Broken arches</option>
+        <option value="port">Neon Port · Cargo stacks</option>
         <option value="forge">Night Forge · Reactor pylons</option>
       </select>
       <button id="resume-game" type="button" hidden>Resume saved arena</button>
@@ -61,6 +63,7 @@
         </select>
         <label class="draft-category-label" for="character-choice">PICK A CHARACTER</label>
         <select id="character-choice" aria-label="Choose a specific character"></select>
+        <label id="era-label" hidden>CHARACTER ERA<select id="character-era"></select></label>
         <button id="choose-character" type="button" disabled>Use selected character</button>
         <article id="spin-card" class="spin-card">
           <img id="spin-portrait" src="assets/portraits/yoda.jpg" alt="" />
@@ -97,7 +100,7 @@
         <span><b id="alive-count">12</b> alive</span><span>STAGE <b id="round-count">0</b></span>
       </div>
       <div class="panel-actions event-controls">
-        <button id="director-map">Map &amp; threats</button>
+        <button id="director-map">Map &amp; drops</button>
         <button id="play-suggestion">Suggest event</button>
         <button id="status-toggle">Tributes</button>
         <button id="dispatch-toggle" type="button" aria-pressed="true">Hide dispatches</button>
@@ -105,7 +108,7 @@
       </div>
       <label class="check-row improvise-row">
         <input id="improvise-mode" type="checkbox" />
-        More surprises
+        More surprises · ambushes, betrayals &amp; more drops or hazards (15% → 32%)
       </label>
       <label for="event-input">Describe what happens</label>
       <textarea
@@ -141,9 +144,11 @@
         Select one or more sections, then trigger an environment event. North is at the top.
       </p>
       <div id="arena-map-grid" class="arena-map-grid" aria-label="Nine-section arena map"></div>
-      <label for="environment-event">ENVIRONMENT EVENT</label>
+      <label for="environment-event">THREAT OR SUPPLY DROP</label>
       <select id="environment-event">
         <option value="random">Random environment event</option>
+        <option value="bacta">Drop bacta spray · heals wounded tributes</option>
+        <option value="droids">Drop droid patrol · hack for combat support</option>
         <option value="acid">Acid rain · three stages</option>
         <option value="beasts">Wild animals · pack attack</option>
         <option value="gas">Poison gas · forces evacuation</option>

@@ -1,3 +1,13 @@
+import {
+  eras,
+  sectionOf,
+  supplyNames,
+  collectSupplies,
+  danger,
+  localStep,
+  safeRoute,
+  distanceBetween,
+} from './arena-tactics.js';
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
 import { originalPortraitFor, portraitAlt, portraitFor } from '../../ui/portraits.js';
@@ -32,6 +42,16 @@ const cameraSelect = $('camera-mode');
 const heroRoster = Object.entries(heroes).map(([id, hero]) => ({ id, ...hero }));
 const participants = [];
 const selectedIds = [];
+const selectedEras = [];
+function updateEraMenu() {
+  const id = $('character-choice').value;
+  const select = $('character-era');
+  $('era-label').hidden = !eras[id];
+  select.replaceChildren(new Option('Standard', ''));
+  for (const [name, power] of eras[id] || [])
+    select.add(new Option(name + ' · Power ' + power, name));
+  if (selectedIds[activeSlot.value] === id) select.value = selectedEras[activeSlot.value] || '';
+}
 const slotCategories = [];
 const draftActors = new Map();
 const keys = new Set();
@@ -68,6 +88,8 @@ const activeSlot = { value: 0 };
 const selectedMapSections = new Set();
 
 const landscapes = {
+  ruins: ['#58766e', '#25414a', '#9ce6ca', '#ffd97b'],
+  port: ['#333657', '#202038', '#665087', '#55edff'],
   forest: ['#66744b', '#465844', '#a7bfca', '#d1ad6a'],
   canyon: ['#b07850', '#763c30', '#f7bc81', '#ffe7a1'],
   ice: ['#81afbf', '#436587', '#c9e9ff', '#92ffff'],
@@ -125,7 +147,7 @@ function buildTerrain(location) {
     stripe.rotation.x = -Math.PI / 2;
   }
   if (location !== 'forest') {
-    const count = { ice: 36, canyon: 18, forge: 24 }[location];
+    const count = { ice: 36, canyon: 18, forge: 24, ruins: 14, port: 22 }[location];
     for (let i = 0; i < count; i++) {
       const angle = (i * Math.PI * 2) / count;
       const radius =
@@ -139,7 +161,49 @@ function buildTerrain(location) {
       const x = Math.cos(angle) * radius,
         z = Math.sin(angle) * radius;
       const height = 6 + ((i * 7) % 11);
-      if (location === 'canyon') {
+      if (location === 'ruins') {
+        const arch = new THREE.Group();
+        arch.position.set(x, 0, z);
+        arch.rotation.y = -angle;
+        terrain.add(arch);
+        for (const offset of [-2, 2]) {
+          const rise = i % 3 === 0 && offset === 2 ? 3 : height;
+          mesh(
+            new THREE.CylinderGeometry(0.85, 1.1, rise, 6),
+            material('#937f65'),
+            arch,
+            0,
+            rise / 2,
+            offset
+          );
+          mesh(new THREE.BoxGeometry(2.2, 0.55, 2.2), material('#455947'), arch, 0, rise, offset);
+        }
+        if (i % 3 !== 0)
+          mesh(new THREE.BoxGeometry(2, 1.2, 6), material('#c7b387'), arch, 0, height + 0.6, 0);
+      } else if (location === 'port') {
+        const stack = new THREE.Group();
+        stack.position.set(x, 0, z);
+        stack.rotation.y = -angle;
+        terrain.add(stack);
+        for (let j = 0; j <= i % 4; j++) {
+          mesh(
+            new THREE.BoxGeometry(3.8, 2.85, 5),
+            material(['#236681', '#ab553e', '#57496e'][(i + j) % 3]),
+            stack,
+            0,
+            1.5 + j * 3,
+            0
+          );
+          mesh(
+            new THREE.BoxGeometry(3.9, 0.15, 5.1),
+            new THREE.MeshBasicMaterial({ color: j % 2 ? '#ff7ac2' : accent }),
+            stack,
+            0,
+            2.92 + j * 3,
+            0
+          );
+        }
+      } else if (location === 'canyon') {
         for (let layer = 0; layer < 3; layer++) {
           mesh(
             new THREE.CylinderGeometry(3.2 - layer * 0.6, 4 - layer * 0.6, height / 3, 7),
@@ -338,6 +402,7 @@ function draftSize() {
 function updateDraftSlots() {
   const count = draftSize();
   selectedIds.length = Math.min(selectedIds.length, count);
+  selectedEras.length = Math.min(selectedEras.length, count);
   slotCategories.length = Math.min(slotCategories.length, count);
   activeSlot.value = Math.min(activeSlot.value, Math.max(0, count - 1));
   syncDraftActors(count);
@@ -394,6 +459,7 @@ function updateDraftSlots() {
   characterSelect.value = available.some((hero) => hero.id === selectedChoice)
     ? selectedChoice
     : '';
+  updateEraMenu();
   $('choose-character').disabled = !characterSelect.value;
   $('spin-slot-label').textContent = selectedIds[activeSlot.value]
     ? `REROLL SLOT ${activeSlot.value + 1}`
@@ -444,6 +510,7 @@ async function spinCurrentSlot() {
     await sleep(55 + frame * 9);
   }
   const selected = available[Math.floor(random() * available.length)];
+  selectedEras[pickedSlot] = '';
   selectedIds[pickedSlot] = selected.id;
   $('setup-status').textContent = `${selected.name} enters slot ${pickedSlot + 1}.`;
   if (selectedIds.filter(Boolean).length === Number($('tribute-count').value))
@@ -464,6 +531,7 @@ function autofillDraft() {
     if (selectedIds[index]) continue;
     slotCategories[index] = category;
     const hero = spinHungerGamesCharacter(roster, selectedIds, duplicates, random);
+    selectedEras[index] = '';
     selectedIds[index] = hero?.id || '';
   }
   const filled = selectedIds.filter(Boolean).length;
@@ -483,7 +551,12 @@ function beginDraftedGame() {
   try {
     const picks = selectedIds.filter(Boolean);
     if (picks.length < 2) throw new Error('Spin at least two characters into the roster.');
-    state = createHungerGames(heroRoster, { count: picks.length, duplicates: true, picks });
+    state = createHungerGames(heroRoster, {
+      count: picks.length,
+      duplicates: true,
+      picks,
+      eraChoices: selectedEras,
+    });
     participants.splice(0, participants.length);
     undoStack.length = 0;
     lastCommandText = '';
@@ -534,7 +607,7 @@ function updateStatus() {
     name.textContent = tribute.displayName;
     const description = document.createElement('small');
     description.textContent = tribute.alive
-      ? `${tribute.status}${tribute.alliance ? ' · allied' : ''}`
+      ? `${tribute.status}${allyNames(tribute) ? ' · Allies: ' + allyNames(tribute) : ''}`
       : 'Eliminated';
     info.append(name, description);
     const health = document.createElement('span');
@@ -555,6 +628,15 @@ function updateStatus() {
   }
 }
 
+function allyNames(tribute) {
+  return participants
+    .filter(
+      (t) =>
+        t !== tribute && t.alive && tribute.alive && t.alliance && t.alliance === tribute.alliance
+    )
+    .map((t) => t.displayName)
+    .join(', ');
+}
 function showTributeDetails(tribute) {
   selectedStatusSlot = tribute.slot;
   const detail = $('status-detail');
@@ -563,7 +645,7 @@ function showTributeDetails(tribute) {
   heading.textContent = tribute.displayName;
   const portrait = makePortrait(tribute.heroId);
   const biography = document.createElement('p');
-  biography.textContent = `${heroes[tribute.heroId].style || 'Arena combatant'} · Power ${Math.round(tribute.power)} · ${tribute.alive ? 'Alive' : 'Eliminated'}.`;
+  biography.textContent = `${heroes[tribute.heroId].style || 'Arena combatant'} · ${tribute.era || 'Standard'} · Power ${Math.round(tribute.power)}${tribute.droids ? ' +15 droids' : ''} · Section ${sectionOf(tribute)} · ${tribute.alive ? 'Alive' : 'Eliminated'}.`;
   const statistics = document.createElement('dl');
   for (const [label, value] of [
     ['Health', `${tribute.hp} / ${tribute.maxHp}`],
@@ -577,9 +659,27 @@ function showTributeDetails(tribute) {
     term.textContent = label;
     const valueElement = document.createElement('dd');
     valueElement.textContent = String(value);
-    statistics.append(term, valueElement);
+    const pair = document.createElement('div');
+    pair.append(term, valueElement);
+    statistics.append(pair);
   }
-  detail.append(heading, portrait, biography, statistics);
+  const history = document.createElement('div');
+  history.className = 'alliance-history';
+  const current = document.createElement('strong');
+  current.textContent = 'Current allies · ' + (allyNames(tribute) || 'None');
+  history.append(current);
+  if (tribute.allianceHistory?.some((entry) => entry.end != null)) {
+    const label = document.createElement('div');
+    label.textContent = 'Previous alliances';
+    history.append(label);
+  }
+  for (const entry of [...(tribute.allianceHistory || [])].reverse()) {
+    if (entry.end == null) continue;
+    const line = document.createElement('div');
+    line.textContent = 'Stages ' + entry.start + '–' + entry.end + ' · ' + entry.members.join(', ');
+    history.append(line);
+  }
+  detail.append(heading, portrait, biography, statistics, history);
 }
 
 function addDispatch(event, narration = event.text || event.source) {
@@ -650,6 +750,11 @@ function renderArenaMap() {
     cell.querySelector('.map-section-hazard').textContent = activeEvents
       .map(
         (event) => `${event.label} · ${Math.max(1, event.expiresAtRound - state.round + 1)} stages`
+      )
+      .concat(
+        (state?.supplies || [])
+          .filter((item) => item.section === section)
+          .map((item) => supplyNames[item.kind])
       )
       .join(' / ');
     const signature = tributes
@@ -877,6 +982,34 @@ function addEnvironmentVisual(event) {
 function syncEnvironmentVisuals() {
   clearEnvironmentVisuals();
   if (!state) return;
+  for (const item of state.supplies || []) {
+    const marker = new THREE.Group();
+    const med = item.kind === 'bacta';
+    marker.position.copy(sectionCenter(item.section));
+    marker.position.x += med ? -2 : 2;
+    const glow = new THREE.MeshBasicMaterial({ color: med ? '#6effcd' : '#ffbf54' });
+    mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.14, 16), glow, marker, 0, 0.1, 0);
+    if (med) {
+      mesh(new THREE.BoxGeometry(1.8, 1.4, 1), material('#1e4951'), marker, 0, 0.9, 0);
+      for (const side of [-0.52, 0.52]) {
+        mesh(new THREE.BoxGeometry(1, 0.28, 0.08), glow, marker, 0, 0.9, side);
+        mesh(new THREE.BoxGeometry(0.28, 1, 0.08), glow, marker, 0, 0.9, side);
+      }
+    } else
+      for (const x of [-1, 0, 1]) {
+        mesh(
+          new THREE.CylinderGeometry(0.26, 0.21, 1.45, 6),
+          material('#a78252'),
+          marker,
+          x,
+          0.9,
+          0
+        );
+        mesh(new THREE.BoxGeometry(0.52, 0.42, 0.68), glow, marker, x, 1.8, 0);
+      }
+    scene.add(marker);
+    arena.environmentObjects.push(marker);
+  }
   for (const event of state.environmentEvents || []) {
     if (event.expiresAtRound >= state.round) addEnvironmentVisual(event);
   }
@@ -902,10 +1035,15 @@ function safeSectionPoint(tribute) {
 
 async function evacuateTributes(slots, reason, damageDetails = '') {
   const evacuees = [...new Set(slots)].map(tributeBySlot).filter((tribute) => tribute?.alive);
-  if (!evacuees.length) return;
+  if (!evacuees.length) {
+    if (damageDetails)
+      addDispatch({ kind: 'environment', text: damageDetails, participants: slots });
+    return;
+  }
   const focus = new THREE.Vector3();
   for (const tribute of evacuees) {
-    const destination = safeSectionPoint(tribute).clone();
+    const escape = localStep(state, tribute, safeSectionPoint(tribute));
+    const destination = new THREE.Vector3(escape.x, 0, escape.z);
     const bearing = tribute.slot * 2.4;
     destination.x += Math.cos(bearing) * 3;
     destination.z += Math.sin(bearing) * 3;
@@ -919,7 +1057,7 @@ async function evacuateTributes(slots, reason, damageDetails = '') {
   for (const tribute of evacuees) {
     tribute.x = tribute.actor.root.position.x;
     tribute.z = tribute.actor.root.position.z;
-    tribute.status = 'Evacuated from an environmental threat';
+    tribute.status = danger(state, tribute) ? 'Still exposed · seeking shelter' : 'Reached safety';
   }
   const event = {
     id: state.events.length + 1,
@@ -948,15 +1086,16 @@ async function triggerEnvironment(kind, sections) {
     kind === 'random'
       ? Object.keys(eventNames)[Math.floor(random() * Object.keys(eventNames).length)]
       : kind;
-  const label = eventNames[resolvedKind];
+  const label = eventNames[resolvedKind] || supplyNames[resolvedKind];
   if (!label || !sections.length) return;
   selectedMapSections.clear();
   closeArenaMap(false);
   $('event-panel').hidden = false;
   $('event-log-panel').hidden = !dispatchesVisible;
   const sectionList = `section${sections.length > 1 ? 's' : ''} ${sections.join(', ')}`;
-  const source =
-    kind === 'random'
+  const source = supplyNames[resolvedKind]
+    ? label + ' dropped in ' + sectionList + '.'
+    : kind === 'random'
       ? `A random arena event brings ${label.toLowerCase()} to ${sectionList}.`
       : resolvedKind === 'raiders'
         ? `Tusken raiders invade ${sectionList}.`
@@ -972,7 +1111,8 @@ async function triggerEnvironment(kind, sections) {
     text: source,
     actions: [
       {
-        kind: 'environment',
+        kind: supplyNames[resolvedKind] ? 'supply' : 'environment',
+        supply: resolvedKind,
         environmentKind: resolvedKind,
         sections: [...sections],
         participants: affected,
@@ -1034,10 +1174,13 @@ function nearestPath(start, goal) {
   const source = [toGrid(start.x), toGrid(start.z)];
   const destination = [toGrid(goal.x), toGrid(goal.z)];
   const key = (x, z) => `${x},${z}`;
+  const avoidThreats =
+    state?.environmentEvents?.length && !danger(state, start) && !danger(state, goal);
   const blocked = (x, z) => {
     const px = x * step;
     const pz = z * step;
     return (
+      (avoidThreats && danger(state, { x: px, z: pz })) ||
       px * px + pz * pz > (arena.radius - 2) ** 2 ||
       arena.trees.some((tree) => Math.hypot(tree.x - px, tree.z - pz) < tree.radius + 1)
     );
@@ -1083,7 +1226,11 @@ function nearestPath(start, goal) {
   }
   path.reverse();
   path.push(new THREE.Vector3(goal.x, 0, goal.z));
-  if (path.length > 5 && !arena.trees.some((tree) => Math.hypot(tree.x, tree.z) < 36))
+  if (
+    !avoidThreats &&
+    path.length > 5 &&
+    !arena.trees.some((tree) => Math.hypot(tree.x, tree.z) < 36)
+  )
     return [
       path[Math.floor(path.length / 3)],
       path[Math.floor((path.length * 2) / 3)],
@@ -1427,16 +1574,17 @@ function planAllyMove(action) {
   const allianceId =
     existingIds.size === 1 ? [...existingIds][0] : `alliance-${state.round + 1}-${members[0].slot}`;
   for (const tribute of members) tribute.alliance = allianceId;
-  const midpoint = members
+  const gathering = action.local ? requested : members;
+  const midpoint = gathering
     .reduce((point, tribute) => point.add(tribute.actor.root.position), new THREE.Vector3())
-    .multiplyScalar(1 / members.length);
+    .multiplyScalar(1 / gathering.length);
   const radius = Math.max(1.7, Math.min(3.2, members.length * 0.45));
-  members.forEach((tribute, index) => {
-    const angle = (index / members.length) * Math.PI * 2;
+  gathering.forEach((tribute, index) => {
+    const angle = (index / gathering.length) * Math.PI * 2;
     const point = midpoint
       .clone()
       .add(new THREE.Vector3(Math.cos(angle) * radius, 0, Math.sin(angle) * radius));
-    setPath(tribute, point);
+    if (!action.local || safeRoute(state, tribute, point)) setPath(tribute, point);
     tribute.status = 'Teamed up';
   });
   cinematicFocus.copy(midpoint);
@@ -1535,7 +1683,13 @@ async function playAbility(action) {
     const direction = caster.actor.root.position.clone().setY(0);
     if (direction.lengthSq() < 0.01) direction.set(Math.cos(caster.slot), 0, Math.sin(caster.slot));
     direction.normalize();
-    setPath(caster, direction.multiplyScalar(arena.radius - 6));
+    const step = localStep(state, caster, { x: 0, z: 0 }, true);
+    setPath(
+      caster,
+      action.local
+        ? new THREE.Vector3(step.x, 0, step.z)
+        : direction.multiplyScalar(arena.radius - 6)
+    );
     const previousMultiplier = caster.movementMultiplier || 1;
     caster.movementMultiplier = 2.6;
     cinematicFocus.copy(caster.actor.root.position);
@@ -1642,6 +1796,8 @@ function captureGameState() {
     recentSubjectSlots: [...recentSubjectSlots],
     tributes,
     events: structuredClone(state.events),
+    supplies: structuredClone(state.supplies || []),
+    improvise: $('improvise-mode').checked,
     environmentEvents: structuredClone(state.environmentEvents || []),
     round: state.round,
     finished: state.finished,
@@ -1682,6 +1838,7 @@ function restoreGameState(snapshot) {
   state = {
     tributes,
     events: structuredClone(snapshot.events || []),
+    supplies: structuredClone(snapshot.supplies || []),
     environmentEvents: structuredClone(snapshot.environmentEvents || []),
     round: Number(snapshot.round) || 0,
     finished: snapshot.finished === true,
@@ -1699,6 +1856,7 @@ function restoreGameState(snapshot) {
     )
   );
   state.winner = participants.find((tribute) => tribute.slot === snapshot.winnerSlot) || null;
+  $('improvise-mode').checked = !!snapshot.improvise;
   lastCommandText = snapshot.lastCommandText || '';
   syncEnvironmentVisuals();
   $('event-panel').hidden = state.finished;
@@ -1841,6 +1999,7 @@ async function runCommand(command, { narrate = true } = {}) {
         if (pursuitPower >= escapePower * (1.05 + distance / 200)) {
           const chaseFight = {
             kind: 'fight',
+            local: action.local,
             participants: [pursuer.slot, runner.slot],
             sides: [[pursuer.slot], [runner.slot]],
             forcedWinner: null,
@@ -1851,7 +2010,13 @@ async function runCommand(command, { narrate = true } = {}) {
           await playSkirmish(chaseFight);
         } else {
           const direction = runner.actor.root.position.clone().setY(0).normalize();
-          setPath(runner, direction.multiplyScalar(arena.radius - 6));
+          const away = localStep(state, runner, pursuer, true);
+          setPath(
+            runner,
+            action.local
+              ? new THREE.Vector3(away.x, 0, away.z)
+              : direction.multiplyScalar(arena.radius - 6)
+          );
           cinematicFocus.copy(runner.actor.root.position);
           showCaption(`${runner.displayName} gets away from ${pursuer.displayName}`);
           await waitForMovement();
@@ -1888,7 +2053,7 @@ async function runCommand(command, { narrate = true } = {}) {
             kind: 'alliance',
             participants: members.map((tribute) => tribute.slot),
             text: action.source,
-            details: `${members.map((tribute) => tribute.displayName).join(', ')} are now together.`,
+            details: `${members.map((tribute) => tribute.displayName).join(', ')} are now allied.`,
           };
           state.round++;
           addDispatch(event);
@@ -1909,6 +2074,29 @@ async function runCommand(command, { narrate = true } = {}) {
         showCaption('ARENA HAZARD · the tributes scramble for cover');
         addDispatch(event);
         await sleep(650);
+      } else if (action.kind === 'advance') {
+        const actor = tributeBySlot(action.participants[0]);
+        if (!actor?.alive) continue;
+        cinematicFocus.copy(actor.actor.root.position);
+        setPath(actor, new THREE.Vector3(action.destination.x, 0, action.destination.z));
+        showCaption(action.source);
+        await waitForMovement();
+        state.round++;
+        actor.status = 'Scouting section ' + sectionOf(actor);
+        addDispatch({ kind: 'movement', text: action.source, participants: action.participants });
+      } else if (action.kind === 'supply') {
+        state.round++;
+        for (const section of action.sections) {
+          if (
+            !state.supplies.some((item) => item.section === section && item.kind === action.supply)
+          )
+            state.supplies.push({ kind: action.supply, section });
+        }
+        syncEnvironmentVisuals();
+        cinematicFocus.copy(sectionCenter(action.sections[0]));
+        showCaption(action.source);
+        addDispatch({ kind: 'supply', text: action.source, participants: [] });
+        await sleep(600);
       } else if (action.kind === 'environment') {
         const result = triggerHungerGamesEnvironment(state, {
           kind: action.environmentKind,
@@ -1930,10 +2118,7 @@ async function runCommand(command, { narrate = true } = {}) {
           await sleep(1250);
         }
         addDispatch(result.event);
-        await evacuateTributes(
-          result.affectedSlots,
-          eventNames[action.environmentKind].toLowerCase()
-        );
+        await evacuateTributes(result.flee, eventNames[action.environmentKind].toLowerCase());
       } else if (action.kind === 'move') {
         const requested = action.participants
           .map(tributeBySlot)
@@ -2120,7 +2305,7 @@ async function runCommand(command, { narrate = true } = {}) {
         }
       }
       const activeEnvironmentIds = (state.environmentEvents || [])
-        .map((event) => event.id)
+        .map((event) => event.id + event.sections.join())
         .join('|');
       const ongoingEffects = applyHungerGamesEnvironmentTick(state);
       if (ongoingEffects.length) {
@@ -2132,13 +2317,19 @@ async function runCommand(command, { narrate = true } = {}) {
         );
       }
       if (
-        activeEnvironmentIds !== (state.environmentEvents || []).map((event) => event.id).join('|')
+        activeEnvironmentIds !==
+        (state.environmentEvents || []).map((event) => event.id + event.sections.join()).join('|')
       ) {
         syncEnvironmentVisuals();
       } else {
         renderArenaMap();
       }
       settleHungerGames(state);
+      if (!state.finished) {
+        const finds = collectSupplies(state);
+        for (const find of finds) addDispatch(find);
+        if (finds.length) syncEnvironmentVisuals();
+      }
       recoverHungerGamesBetweenEvents(state, action.participants);
       updateStatus();
     }
@@ -2442,6 +2633,17 @@ async function suggestOneAction() {
     if (suggestion) {
       try {
         command = applyHungerGamesEvent(state, suggestion);
+        for (const action of command.actions) {
+          const group = action.participants.map(tributeBySlot);
+          if (
+            !['fight', 'chase', 'betrayal'].includes(action.kind) ||
+            group.length !== 2 ||
+            distanceBetween(...group) > 18 ||
+            !safeRoute(state, ...group)
+          )
+            throw new Error('No safe local encounter');
+          action.local = true;
+        }
       } catch (error) {
         localFallback = true;
         console.warn(`Ignoring an unexecutable AI arena suggestion: ${error.message}`);
@@ -2485,38 +2687,35 @@ async function autoplayToWinner() {
     while (autoPlayActive && !state.finished && stages < 400) {
       const living = participants.filter((t) => t.alive);
       let command;
-      if (living.length === 2 || stages % 4 === 3) {
-        const pair = living
-          .slice()
-          .sort((a, b) => a.hp - b.hp)
-          .slice(0, 2);
-        const betrayal = pair[0].alliance && pair[0].alliance === pair[1].alliance;
-        const text = pair.map((t) => t.displayName).join(betrayal ? ' betrays ' : ' vs ');
+      const improvise = $('improvise-mode').checked;
+      const showdown = living.length === 2 || stages % 4 === 3;
+      if (!showdown && random() < (improvise ? 0.32 : 0.15)) {
+        const section = sectionOf(living[Math.floor(random() * living.length)]);
+        const signature = {
+          forest: 'beasts',
+          ice: 'meteor',
+          canyon: 'raiders',
+          forge: 'fire',
+          port: 'gas',
+          ruins: 'acid',
+        }[$('arena-location').value];
+        const pool = ['acid', 'beasts', signature, signature, 'droids', 'bacta'];
+        const kind = pool[Math.floor(random() * pool.length)];
+        const text = (supplyNames[kind] || eventNames[kind]) + ' in section ' + section;
         command = {
           text,
           actions: [
             {
-              kind: betrayal ? 'betrayal' : 'fight',
-              showdown: true,
+              kind: supplyNames[kind] ? 'supply' : 'environment',
+              supply: kind,
+              environmentKind: kind,
+              sections: [section],
+              participants: living.filter((t) => sectionOf(t) === section).map((t) => t.slot),
               source: text,
-              participants: pair.map((t) => t.slot),
-              explicitSides: true,
-              forcedElimination: true,
             },
           ],
         };
-      } else if (random() < ($('improvise-mode').checked ? 0.32 : 0.15)) {
-        const target = living[Math.floor(random() * living.length)];
-        const section = hungerGamesSectionForPosition(target.x, target.z);
-        command = applyHungerGamesEvent(
-          state,
-          (random() < 0.5 ? 'Acid rain' : 'Wild animals') + ' in section ' + section
-        );
-      } else
-        command = resolveHungerGamesEvent(state, {
-          random,
-          improvise: $('improvise-mode').checked,
-        });
+      } else command = resolveHungerGamesEvent(state, { random, improvise, showdown });
       if (!command) break;
       stages++;
       await runCommand(command, { narrate: false });
@@ -2653,13 +2852,28 @@ $('next-character').addEventListener('click', () => {
   updateDraftSlots();
 });
 $('character-choice').addEventListener('change', () => {
+  updateEraMenu();
   $('choose-character').disabled = !$('character-choice').value;
+});
+$('character-era').addEventListener('change', () => {
+  const slot = activeSlot.value;
+  if (selectedIds[slot] && selectedIds[slot] === $('character-choice').value) {
+    selectedEras[slot] = $('character-era').value;
+    $('setup-status').textContent =
+      heroes[selectedIds[slot]].name +
+      ' · ' +
+      (selectedEras[slot] || 'Standard') +
+      ' selected for slot ' +
+      (slot + 1) +
+      '.';
+  }
 });
 $('choose-character').addEventListener('click', () => {
   const heroId = $('character-choice').value;
   const hero = heroes[heroId];
   if (!hero) return;
   const slot = activeSlot.value;
+  selectedEras[slot] = $('character-era').value;
   selectedIds[slot] = heroId;
   $('setup-status').textContent = `${hero.name} selected for slot ${slot + 1}.`;
   updateDraftSlots();

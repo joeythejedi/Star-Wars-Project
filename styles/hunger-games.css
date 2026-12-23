@@ -1002,3 +1002,19 @@ summary:focus-visible {
   accent-color: #ffc05b;
   direction: rtl;
 }
+.alliance-history {
+  grid-column: 1 / -1;
+  border-top: 1px solid #ffffff24;
+  padding-top: 7px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
+  max-height: 96px;
+  overflow: auto;
+}
+.alliance-history strong {
+  color: #a1e8d4;
+}
+#era-label[hidden] {
+  display: none;
+}

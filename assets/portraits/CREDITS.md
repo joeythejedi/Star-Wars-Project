@@ -60,3 +60,7 @@ The shared roster uses the project's painted four-member Delta Squad portrait in
 Malgus, Revan, Bastila Shan, Satele Shan and HK-47 use original images generated for this game with OpenAI image generation. The reviewed images are locally encoded as WebP. They are not franchise publicity stills. `era-sources.json` records the files. Qui-Gon uses an original render of the game's own articulated rig, reproducible with `scripts/build-era-portraits.mjs`.
 
 6.57 adds original illustrated Sabine Wren and Darth Nihilus portraits. The editable source artwork is `assets/sabine.svg` and `assets/nihilus.svg`, rasterized locally with CairoSVG to the corresponding PNG files. No actor photographs or downloaded franchise stills are used.
+
+## User-supplied character archive
+
+The active roster now prioritizes portraits from the supplied starwars-characters-master.zip. Eight unmodified files were added for Vader, Bossk, Qui-Gon, Poggle, Barriss, Jocasta, Wat Tambor and Tarfful. The [archive manifest](archive/manifest.txt) lists each roster key, ZIP member path and SHA-256 digest. The original images for Dooku, Adi Gallia, Ki-Adi-Mundi, Kit Fisto, Luminara, Mace Windu, Padmé, Plo Koon, Saesee Tiin and Shaak Ti already matched the ZIP byte for byte and now take priority over alternate portraits. Earlier entries describe the archived alternatives. Rights remain with the original owners.

@@ -29,9 +29,7 @@ test('every Hunger Games character maps to a valid image without model-render fa
     'bane',
     'bokatan',
     'depa',
-    'jocasta',
     'marr',
-    'quigon',
     'sifodyas',
     'traya',
     'yaddle',
@@ -44,17 +42,7 @@ test('every Hunger Games character maps to a valid image without model-render fa
       `${id} must not use a portrait rendered from its 3D model`
     );
   }
-  for (const id of [
-    'bane',
-    'depa',
-    'jocasta',
-    'marr',
-    'sifodyas',
-    'traya',
-    'quigon',
-    'yaddle',
-    'zannah',
-  ]) {
+  for (const id of ['bane', 'depa', 'marr', 'sifodyas', 'traya', 'yaddle', 'zannah']) {
     assert.equal(portraitFor(id), `assets/portraits/illustrated/${id}.svg`);
     assert.equal(portraitAlt(id, heroes[id].name), `Illustrated portrait of ${heroes[id].name}`);
   }
@@ -66,7 +54,7 @@ test('every Hunger Games character maps to a valid image without model-render fa
       `${id} should use the reviewed painted portrait`
     );
   }
-  for (const id of ['vader', 'nihilus']) {
+  for (const id of ['nihilus']) {
     assert.equal(portraitFor(id), `assets/portraits/${id}.svg`);
   }
   assert.equal(portraitFor('commandos'), 'assets/portraits/repainted/commandos.webp');
@@ -108,4 +96,20 @@ test('draft categories identify antagonists, heroes, saber users and blaster use
   assert.ok(!idsFor('lightsabers').includes('talzin'));
   assert.ok(!idsFor('lightsabers').includes('sidious'));
   assert.ok(idsFor('blasters').includes('crosshair'));
+});
+
+test('archive portraits take priority over generated art and models', () => {
+  for (const id of [
+    'jocasta',
+    'quigon',
+    'vader',
+    'bossk',
+    'poggle',
+    'tambor',
+    'barriss',
+    'tarfful',
+  ]) {
+    assert.match(portraitFor(id), /^assets\/portraits\/archive\//);
+    assert.match(portraitAlt(id, heroes[id].name), /^Archive portrait/);
+  }
 });

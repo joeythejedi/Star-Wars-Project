@@ -62,14 +62,34 @@ const projectPortraits = new Set([
   'vader',
   'nihilus',
 ]);
+const archivePortraits = new Map(
+  Object.entries({
+    vader: 'assets/portraits/archive/vader.jpg',
+    bossk: 'assets/portraits/archive/bossk.png',
+    quigon: 'assets/portraits/archive/quigon.jpg',
+    poggle: 'assets/portraits/archive/poggle.jpg',
+    barriss: 'assets/portraits/archive/barriss.jpg',
+    jocasta: 'assets/portraits/archive/jocasta.jpg',
+    tambor: 'assets/portraits/archive/tambor.jpg',
+    tarfful: 'assets/portraits/archive/tarfful.png',
+    dooku: 'assets/portraits/dooku.jpg',
+    gallia: 'assets/portraits/gallia.jpg',
+    kiadi: 'assets/portraits/kiadi.jpg',
+    kit: 'assets/portraits/kit.jpg',
+    luminara: 'assets/portraits/luminara.jpg',
+    mace: 'assets/portraits/mace.jpg',
+    padme: 'assets/portraits/padme.jpg',
+    plo: 'assets/portraits/plo.jpg',
+    saesee: 'assets/portraits/saesee.png',
+    shaakti: 'assets/portraits/shaakti.jpg',
+  })
+);
 const illustratedHeadshots = new Set([
   'bane',
   'depa',
-  'jocasta',
   'marr',
   'sifodyas',
   'traya',
-  'quigon',
   'yaddle',
   'zannah',
 ]);
@@ -77,6 +97,7 @@ function usesVectorPortrait(id) {
   return projectPortraits.has(id) && !['commandos', 'crosshair', 'durge'].includes(id);
 }
 export function portraitFor(id) {
+  if (archivePortraits.has(id)) return archivePortraits.get(id);
   if (illustratedHeadshots.has(id)) return `assets/portraits/illustrated/${id}.svg`;
   if (id === 'commandos') return 'assets/portraits/repainted/commandos.webp';
   if (usesVectorPortrait(id)) return originalPortraitFor(id);
@@ -93,6 +114,7 @@ export function originalPortraitFor(id) {
     : null;
 }
 export function portraitAlt(id, name) {
+  if (archivePortraits.has(id)) return 'Archive portrait of ' + name;
   if (id === 'commandos') return `Painted group portrait of ${name}`;
   if (illustratedHeadshots.has(id) || usesVectorPortrait(id))
     return `Illustrated portrait of ${name}`;

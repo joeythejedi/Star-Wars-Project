@@ -137,7 +137,7 @@ test('segmented arena maps positions and environmental hazards persist then expi
   assert.equal(state.environmentEvents.length, 0);
 });
 
-test('all arena hazards are non-lethal and meteor/fire effects cover each selected section', () => {
+test('initial gas, fire, meteor and raider hits leave a chance to escape and meteor/fire effects cover each selected section', () => {
   for (const kind of ['gas', 'meteor', 'raiders', 'fire']) {
     const state = createHungerGames(roster, { count: 2, picks: ['yoda', 'malgus'] });
     const tribute = state.tributes[0];
@@ -371,6 +371,7 @@ test('fate suggestions can choose only abilities present in the acting tribute c
     picks: ['yoda', 'malgus'],
   });
 
+  pushState.tributes.forEach((t, i) => Object.assign(t, { x: i * 3, z: 0 }));
   const draws = [0, 0, 0.94];
   const suggestion = resolveHungerGamesEvent(pushState, {
     random: () => draws.shift() ?? 0.94,
@@ -384,6 +385,7 @@ test('fate suggestions can choose only abilities present in the acting tribute c
   });
   reviveState.tributes[2].alive = false;
   reviveState.tributes[2].hp = 0;
+  reviveState.tributes.forEach((t, i) => Object.assign(t, { x: i * 3, z: 0 }));
   const reviveDraws = [0, 0, 0.995];
   const revival = resolveHungerGamesEvent(reviveState, {
     random: () => reviveDraws.shift() ?? 0.995,
@@ -447,6 +449,7 @@ test('improvise mode creates more varied, locally executable proposals', () => {
     count: 3,
     picks: ['malgus', 'yoda', 'padme'],
   });
+  state.tributes.forEach((t, i) => Object.assign(t, { x: i * 3, z: 0 }));
   const draws = [0, 0, 0.1];
   const suggestion = resolveHungerGamesEvent(state, {
     improvise: true,

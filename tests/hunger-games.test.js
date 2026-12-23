@@ -227,6 +227,7 @@ test('close victories cost the winner health, while healer allies restore idle h
     { count: 3, picks: ['aayla', 'crosshair', 'barriss'] }
   );
   state.tributes[0].alliance = state.tributes[2].alliance = 'blue-team';
+  Object.assign(state.tributes[2], { x: 23, z: 0 });
   state.tributes[0].hp -= 35;
   const action = { participants: [1, 2], forcedWinner: 1 };
   const result = resolveHungerGamesDuel(state, action, { random: () => 0.5 });
@@ -257,6 +258,7 @@ test('fate proposes team behaviour rather than applying a random outcome', () =>
     Object.entries(heroes).map(([id, hero]) => ({ id, ...hero })),
     { count: 2, picks: ['aayla', 'yoda'] }
   );
+  Object.assign(state.tributes[1], { x: 23, z: 0 });
   const suggestion = resolveHungerGamesEvent(state, { random: () => 0 });
   assert.equal(suggestion.actions[0].kind, 'proposal');
   assert.match(suggestion.text, /team up/);
