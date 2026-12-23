@@ -1,4 +1,12 @@
-import { beaconMove, beaconRewards, beaconStatus, updateBeacons } from './arena-beacons.js';
+import {
+  autoplayBeacon,
+  beaconOrder,
+  deployBeacon,
+  beaconMove,
+  beaconRewards,
+  beaconStatus,
+  updateBeacons,
+} from './arena-beacons.js';
 import {
   eras,
   sectionOf,
@@ -557,7 +565,6 @@ function beginDraftedGame() {
       duplicates: true,
       picks,
       eraChoices: selectedEras,
-      beaconMap: $('enable-beacons').checked ? $('arena-location').value : null,
     });
     participants.splice(0, participants.length);
     undoStack.length = 0;
@@ -743,6 +750,7 @@ function initializeArenaMap() {
     tributes.className = 'map-section-tributes';
     cell.append(number, eventLabel, tributes);
     cell.addEventListener('click', () => {
+      $('environment-status').textContent = '';
       if (selectedMapSections.has(section)) selectedMapSections.delete(section);
       else selectedMapSections.add(section);
       renderArenaMap();
@@ -1171,13 +1179,23 @@ async function triggerEnvironment(kind, sections) {
     kind === 'random'
       ? Object.keys(eventNames)[Math.floor(random() * Object.keys(eventNames).length)]
       : kind;
-  const label = eventNames[resolvedKind] || supplyNames[resolvedKind];
+  const beacon = beaconRewards[resolvedKind];
+  if (beacon && sections.length !== 1) {
+    $('environment-status').textContent = 'Select exactly one section for a beacon.';
+    return;
+  }
+  const label = beacon?.title || eventNames[resolvedKind] || supplyNames[resolvedKind];
   if (!label || !sections.length) return;
   selectedMapSections.clear();
   closeArenaMap(false);
   $('event-panel').hidden = false;
   $('event-log-panel').hidden = !dispatchesVisible;
   const sectionList = `section${sections.length > 1 ? 's' : ''} ${sections.join(', ')}`;
+  if (beacon) {
+    const text = 'Deploy ' + label + ' in ' + sectionList;
+    await runCommand({ text, actions: [beaconOrder(resolvedKind, sections[0], text)] });
+    return;
+  }
   const source = supplyNames[resolvedKind]
     ? label + ' dropped in ' + sectionList + '.'
     : kind === 'random'
@@ -1701,7 +1719,7 @@ function showMatchReport() {
       record.textContent =
         t.eliminations +
         ' KO' +
-        (state.beacon
+        (participants.some((tribute) => tribute.captures)
           ? ' · ' + (t.captures || 0) + (t.captures === 1 ? ' beacon' : ' beacons')
           : '');
       row.append(makePortrait(t.heroId), title, outcome, record);
@@ -1736,7 +1754,6 @@ function rematch() {
     count: participants.length,
     picks: participants.map((t) => t.heroId),
     eraChoices: participants.map((t) => t.era),
-    beaconMap: state.beacon ? $('arena-location').value : null,
   });
   actionGeneration++;
   clearPodium();
@@ -2239,6 +2256,13 @@ async function runCommand(command, { narrate = true } = {}) {
         showCaption('ARENA HAZARD · the tributes scramble for cover');
         addDispatch(event);
         await sleep(650);
+      } else if (action.kind === 'spawnBeacon') {
+        const event = deployBeacon(state, action, random);
+        syncEnvironmentVisuals();
+        cinematicFocus.set(state.beacon.x, 0, state.beacon.z);
+        showCaption(event.text);
+        addDispatch(event);
+        await sleep(1000);
       } else if (action.kind === 'advance') {
         const actor = tributeBySlot(action.participants[0]);
         if (!actor?.alive) continue;
@@ -2492,10 +2516,7 @@ async function runCommand(command, { narrate = true } = {}) {
       }
       settleHungerGames(state);
       if (!state.finished) {
-        const finds = [
-          ...updateBeacons(state, $('arena-location').value),
-          ...collectSupplies(state),
-        ];
+        const finds = [...updateBeacons(state), ...collectSupplies(state)];
         for (const find of finds) addDispatch(find);
         if (finds.length) syncEnvironmentVisuals();
       }
@@ -2862,10 +2883,10 @@ async function autoplayToWinner() {
   try {
     while (autoPlayActive && !state.finished && stages < 400) {
       const living = participants.filter((t) => t.alive);
-      let command;
       const improvise = $('improvise-mode').checked;
       const showdown = living.length === 2 || stages % 4 === 3;
-      if (!showdown && random() < (improvise ? 0.32 : 0.15)) {
+      let command = showdown ? null : autoplayBeacon(state, random);
+      if (!command && !showdown && random() < (improvise ? 0.32 : 0.15)) {
         const section = sectionOf(living[Math.floor(random() * living.length)]);
         const signature = {
           forest: 'beasts',
@@ -2891,7 +2912,8 @@ async function autoplayToWinner() {
             },
           ],
         };
-      } else command = resolveHungerGamesEvent(state, { random, improvise, showdown });
+      }
+      command ||= resolveHungerGamesEvent(state, { random, improvise, showdown });
       if (!command) break;
       stages++;
       await runCommand(command, { narrate: false });
@@ -3122,6 +3144,9 @@ $('director-map').addEventListener('click', openArenaMap);
 $('pause-map').addEventListener('click', openArenaMap);
 $('pause-toggle').addEventListener('click', () => togglePauseMenu());
 $('close-pause-menu').addEventListener('click', () => togglePauseMenu(false));
+$('environment-event').addEventListener('change', () => {
+  $('environment-status').textContent = '';
+});
 $('trigger-environment').addEventListener('click', () => {
   triggerEnvironment(
     $('environment-event').value,

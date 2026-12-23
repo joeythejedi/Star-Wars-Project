@@ -32,10 +32,6 @@
         <option value="port">Neon Port · Cargo stacks</option>
         <option value="forge">Night Forge · Reactor pylons</option>
       </select>
-      <label class="check-row"
-        ><input type="checkbox" id="enable-beacons" checked /> Rotating beacons · new reward every
-        six stages</label
-      >
       <button id="resume-game" type="button" hidden>Resume saved arena</button>
       <div class="setup-options">
         <label
@@ -121,7 +117,7 @@
       <textarea
         id="event-input"
         maxlength="800"
-        placeholder="Try “Acid rain in section 5” or name two allies for a betrayal."
+        placeholder="Try “Spawn a shield beacon in section 5” or “Acid rain on Rex”."
       ></textarea>
       <div class="panel-actions">
         <button id="play-event" class="primary">Review action</button>
@@ -148,7 +144,8 @@
         <button id="close-arena-map" type="button">Close</button>
       </div>
       <p class="map-instructions">
-        Select sections to send supplies or trigger a hazard. North is at the top.
+        Choose one section for a beacon, or several for supplies and hazards. Beacons last six
+        stages and can also appear during autoplay.
       </p>
       <div id="arena-map-grid" class="arena-map-grid" aria-label="Nine-section arena map"></div>
       <div id="beacon-orders" hidden>
@@ -159,9 +156,14 @@
         </div>
         <small id="beacon-hint"></small>
       </div>
-      <label for="environment-event">THREAT OR SUPPLY DROP</label>
+      <label for="environment-event">THREAT, SUPPLY OR BEACON</label>
       <select id="environment-event">
         <option value="random">Random environment event</option>
+        <optgroup label="Beacons · select one section · replaces current beacon">
+          <option value="shield">Shield relay · block a hazard</option>
+          <option value="armory">Weapons cache · boost the next fight</option>
+          <option value="rescue">Rescue station · heal nearby allies</option>
+        </optgroup>
         <option value="bacta">Drop bacta spray · heals wounded tributes</option>
         <option value="droids">Drop droid patrol · hack for combat support</option>
         <option value="acid">Acid rain · three stages</option>

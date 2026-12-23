@@ -1,4 +1,4 @@
-import { createBeacon, beaconMove, beaconSuggestion } from './arena-beacons.js';
+import { beaconOrder, beaconRewards, beaconMove, beaconSuggestion } from './arena-beacons.js';
 import {
   eras,
   ratings,
@@ -344,14 +344,7 @@ export function spinHungerGamesCharacter(
 
 export function createHungerGames(
   roster,
-  {
-    count = 12,
-    duplicates = true,
-    random = Math.random,
-    picks = [],
-    eraChoices = [],
-    beaconMap = null,
-  } = {}
+  { count = 12, duplicates = true, random = Math.random, picks = [], eraChoices = [] } = {}
 ) {
   const pool = roster.filter((hero) => hero && typeof hero.id === 'string' && hero.name);
   if (!pool.length) throw new Error('The Hunger Games roster is empty.');
@@ -415,7 +408,7 @@ export function createHungerGames(
   return {
     tributes,
     events: [],
-    beacon: beaconMap ? createBeacon(beaconMap) : null,
+    beacon: null,
     supplies: [
       { kind: 'bacta', section: 5 },
       { kind: 'droids', section: 2 },
@@ -1147,8 +1140,26 @@ export function parseHungerGamesCommand(state, text) {
       actions.push({ kind: 'betrayal', participants: tributes.map((t) => t.slot), source: clause });
       continue;
     }
-    if (/\b(?:beacon|relay|weapons cache|rescue station)\b/.test(lower)) {
-      if (!state.beacon) throw new Error('Enable rotating beacons in the draft to use this order.');
+    if (/\b(?:bea?con|shield relay|weapons cache|rescue station)\b/.test(lower)) {
+      const spawning =
+        /\b(?:spawn|drop|place|deploy|add|summon|create|activate|appears?|spawns?)\b/.test(lower) ||
+        (!tributes.length && !/\b(?:go|move|advance|head|run|capture|reach)\b/.test(lower));
+      if (spawning) {
+        const match = lower.match(/\bsection\s*#?\s*(\d+)\b/);
+        if (/\bsections?\b/.test(lower) && !match)
+          throw new Error('Choose one section from 1 to 9.');
+        const section = match ? Number(match[1]) : tributes[0] ? sectionOf(tributes[0]) : null;
+        const reward = /\b(?:shield|relay)\b/.test(lower)
+          ? 'shield'
+          : /\b(?:weapons?|armou?ry)\b/.test(lower)
+            ? 'armory'
+            : /\b(?:rescue|medical|healing|medic)\b/.test(lower)
+              ? 'rescue'
+              : null;
+        actions.push(beaconOrder(reward, section, clause));
+        continue;
+      }
+      if (!state.beacon) throw new Error('No beacon is active. Try “Spawn a beacon in section 5”.');
       if (tributes.length !== 1) throw new Error('Name one living tribute to send to the beacon.');
       const move = beaconMove(state, tributes[0]);
       if (!move) throw new Error('The beacon is claimed, already in reach, or unsafe to approach.');
@@ -1629,6 +1640,10 @@ export function summarizeHungerGamesAction(state, action) {
       .join(', ');
   const sides = action.sides?.map((side) => names(side)).filter(Boolean);
   const summaries = {
+    spawnBeacon: () =>
+      (state.beacon && !state.beacon.claimedBy ? 'Replace current beacon with ' : 'Deploy ') +
+      (beaconRewards[action.reward]?.title || 'a random beacon') +
+      (action.section ? ' in section ' + action.section : ' in a random section'),
     advance: () => action.source,
     supply: () => supplyNames[action.supply] + ' · section ' + action.sections.join(', '),
     environment: () =>

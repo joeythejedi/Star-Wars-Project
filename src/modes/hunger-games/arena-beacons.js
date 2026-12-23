@@ -1,13 +1,5 @@
 import { danger, distanceBetween, localStep, safeRoute, sectionOf } from './arena-tactics.js';
 
-// Keep sites inside the terrain ring. Each window lasts six actual stages, including travel.
-const sites = [
-  [0, 0],
-  [0, -26],
-  [26, 0],
-  [0, 26],
-  [-26, 0],
-];
 export const beaconRewards = {
   shield: {
     title: 'Shield relay',
@@ -25,23 +17,55 @@ export const beaconRewards = {
     color: '#6dffc0',
   },
 };
-const opening = {
-  ice: 'shield',
-  forest: 'rescue',
-  forge: 'armory',
-  port: 'armory',
-  ruins: 'shield',
-  canyon: 'rescue',
-};
 const windowLength = 6;
 const captureRadius = 6;
+const sections = Array.from({ length: 9 }, (_, i) => i + 1);
+const pick = (options, random) => options[Math.floor(random() * options.length)];
 
-export function createBeacon(location, round = 0) {
-  const index = Math.floor(round / windowLength);
-  const keys = Object.keys(beaconRewards);
-  const kind = keys[(keys.indexOf(opening[location] || 'shield') + index) % keys.length];
-  const [x, z] = sites[index % sites.length];
-  return { kind, x, z, expires: (index + 1) * windowLength, claimedBy: null };
+function site(section) {
+  // Keep all nine sites inside the terrain ring.
+  return { x: (((section - 1) % 3) - 1) * 24, z: (Math.floor((section - 1) / 3) - 1) * 24 };
+}
+
+export function beaconOrder(reward, section, source) {
+  if (section != null && !sections.includes(section))
+    throw new Error('Choose one section from 1 to 9.');
+  if (reward && !Object.hasOwn(beaconRewards, reward)) throw new Error('Unknown beacon reward.');
+  return { kind: 'spawnBeacon', reward, section, source, participants: [] };
+}
+
+export function autoplayBeacon(state, random = Math.random) {
+  if (
+    state.finished ||
+    (state.beacon && !state.beacon.claimedBy) ||
+    state.tributes.filter((t) => t.alive).length <= 2 ||
+    random() >= 0.12
+  )
+    return null;
+  const safe = sections.filter((n) => !danger(state, site(n)));
+  if (!safe.length) return null;
+  const section = pick(safe, random);
+  const reward = pick(Object.keys(beaconRewards), random);
+  const text = beaconRewards[reward].title + ' appears in section ' + section + '.';
+  return { text, actions: [beaconOrder(reward, section, text)] };
+}
+
+export function deployBeacon(state, action, random = Math.random) {
+  const kind = action.reward || pick(Object.keys(beaconRewards), random);
+  const section = action.section ?? pick(sections, random);
+  state.round++;
+  state.beacon = {
+    kind,
+    ...site(section),
+    expires: state.round + windowLength,
+    claimedBy: null,
+    placed: state.round,
+  };
+  return {
+    kind: 'beacon',
+    participants: [],
+    text: beaconRewards[kind].title + ' deployed in section ' + section + ' for six stages.',
+  };
 }
 
 function entrants(state) {
@@ -138,11 +162,11 @@ function grantReward(state, actor) {
   };
 }
 
-export function updateBeacons(state, location) {
+export function updateBeacons(state) {
   const b = state.beacon;
-  if (!b || state.finished) return [];
+  if (state.finished) return [];
   const events = [];
-  if (!b.claimedBy && !danger(state, b)) {
+  if (b && b.placed !== state.round && !b.claimedBy && !danger(state, b)) {
     const [leader, ...others] = entrants(state);
     if (leader && others.every((t) => leader.alliance && leader.alliance === t.alliance))
       events.push(grantReward(state, leader));
@@ -157,16 +181,12 @@ export function updateBeacons(state, location) {
       });
     }
   }
-  if (state.round >= b.expires) {
-    state.beacon = createBeacon(location, state.round);
+  if (b && state.round >= b.expires) {
+    state.beacon = null;
     events.push({
       kind: 'beacon',
       participants: [],
-      text:
-        beaconRewards[state.beacon.kind].title +
-        ' online in section ' +
-        sectionOf(state.beacon) +
-        ' for six stages.',
+      text: beaconRewards[b.kind].title + ' in section ' + sectionOf(b) + ' has closed.',
     });
   }
   return events;
