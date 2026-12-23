@@ -664,7 +664,7 @@ function hungerGames() {
     ),
     node(
       'p',
-      'Choose a map, tribute count, duplicate-character setting and camera. Spectator mode is the default; optional player control lets you move and strike as one tribute.'
+      'Choose a battleground and draft 2–24 tributes. Direct each event, send threats from the map or let autoplay decide the winner. Open the arena menu to save.'
     ),
     button('Enter Hunger Games →', () => {
       location.href = 'hunger-games.html';

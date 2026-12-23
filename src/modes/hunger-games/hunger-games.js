@@ -67,8 +67,150 @@ const arena = { radius: 56, trees: [], gridStep: 2, gridLimit: 27, environmentOb
 const activeSlot = { value: 0 };
 const selectedMapSections = new Set();
 
-function chooseFloorColor() {
-  return '#66744b';
+const landscapes = {
+  forest: ['#66744b', '#465844', '#a7bfca', '#d1ad6a'],
+  canyon: ['#b07850', '#763c30', '#f7bc81', '#ffe7a1'],
+  ice: ['#81afbf', '#436587', '#c9e9ff', '#92ffff'],
+  forge: ['#343642', '#391f26', '#703636', '#ff6622'],
+};
+const terrain = new THREE.Group();
+function buildTerrain(location) {
+  const [floor, outskirts, sky, accent] = landscapes[location];
+  scene.background = new THREE.Color(sky);
+  scene.fog = new THREE.Fog(sky, 48, 115);
+  terrain.traverse((object) => {
+    if (object.isMesh) {
+      object.geometry.dispose();
+      object.material.dispose();
+    }
+  });
+  terrain.clear();
+  const ground = mesh(
+    new THREE.CircleGeometry(arena.radius, 112),
+    material(floor),
+    terrain,
+    0,
+    -0.18,
+    0
+  );
+  ground.rotation.x = -Math.PI / 2;
+  const surroundingGround = mesh(
+    new THREE.CircleGeometry(125, 112),
+    material(outskirts),
+    terrain,
+    0,
+    -0.3,
+    0
+  );
+  surroundingGround.rotation.x = -Math.PI / 2;
+  const boundary = mesh(
+    new THREE.TorusGeometry(arena.radius - 0.4, 0.22, 8, 144),
+    material(accent, { emissive: '#4d3717', emissiveIntensity: 0.5 }),
+    terrain,
+    0,
+    0.05,
+    0
+  );
+  boundary.rotation.x = Math.PI / 2;
+  arena.trees = [];
+  for (const radius of [6, 25, 54]) {
+    const stripe = mesh(
+      new THREE.RingGeometry(radius, radius + 0.15, 96),
+      new THREE.MeshBasicMaterial({ color: accent, transparent: true, opacity: 0.55 }),
+      terrain,
+      0,
+      -0.15,
+      0
+    );
+    stripe.rotation.x = -Math.PI / 2;
+  }
+  if (location !== 'forest') {
+    const count = { ice: 36, canyon: 18, forge: 24 }[location];
+    for (let i = 0; i < count; i++) {
+      const angle = (i * Math.PI * 2) / count;
+      const radius =
+        location === 'canyon'
+          ? 40 + 10 * Math.cos(angle * 3)
+          : location === 'ice'
+            ? 32 + (i % 4) * 6
+            : i % 3 === 0
+              ? 34
+              : 51;
+      const x = Math.cos(angle) * radius,
+        z = Math.sin(angle) * radius;
+      const height = 6 + ((i * 7) % 11);
+      if (location === 'canyon') {
+        for (let layer = 0; layer < 3; layer++) {
+          mesh(
+            new THREE.CylinderGeometry(3.2 - layer * 0.6, 4 - layer * 0.6, height / 3, 7),
+            material(['#81402d', '#ad5e36', '#de9855'][layer]),
+            terrain,
+            x,
+            (height * (layer + 0.5)) / 3,
+            z
+          );
+        }
+      } else if (location === 'ice') {
+        const shard = mesh(
+          new THREE.OctahedronGeometry(1),
+          material(i % 2 ? '#9feaff' : '#558ac6', { flatShading: true }),
+          terrain,
+          x,
+          2,
+          z
+        );
+        shard.scale.set(2.4, height, 2.4);
+        shard.rotation.z = Math.sin(i) * 0.24;
+      } else {
+        mesh(
+          new THREE.CylinderGeometry(1.3, 2, height, 8),
+          material('#202632'),
+          terrain,
+          x,
+          height / 2,
+          z
+        );
+        for (const y of [1, height - 1])
+          mesh(
+            new THREE.CylinderGeometry(2.05, 2.05, 0.35, 8),
+            new THREE.MeshBasicMaterial({ color: accent }),
+            terrain,
+            x,
+            y,
+            z
+          );
+      }
+      arena.trees.push({ x, z, radius: location === 'canyon' ? 4.6 : 2.8 });
+    }
+    return;
+  }
+  for (let i = 0; i < 54; i++) {
+    const angle = (i / 54) * Math.PI * 2 + Math.sin(i * 17) * 0.04;
+    const radius = 37 + ((i * 13) % 15);
+    const x = Math.cos(angle) * radius;
+    const z = Math.sin(angle) * radius;
+    const trunkHeight = 4 + (i % 3);
+    const trunkRadius = 0.4 + (i % 5) / 10;
+    const trunk = mesh(
+      new THREE.CylinderGeometry(trunkRadius * 0.72, trunkRadius, trunkHeight, 7),
+      material('#594833'),
+      terrain,
+      x,
+      trunkHeight / 2,
+      z
+    );
+    trunk.castShadow = true;
+    const crown = mesh(
+      new THREE.ConeGeometry(2 + (i % 4) / 3, 5 + (i % 2), 8),
+      material(i % 3 === 0 ? '#3d5a39' : '#526b40'),
+      terrain,
+      x,
+      trunkHeight + 1.8,
+      z
+    );
+    crown.castShadow = true;
+    arena.trees.push({ x, z, radius: trunkRadius + 1.05 });
+  }
 }
 
 function portraitForMode(id) {
@@ -109,7 +251,7 @@ function createTributeActor(id) {
 function makePortrait(id, className = '') {
   const hero = heroes[id];
   const portrait = portraitForMode(id);
-  if (!portrait) {
+  function fallbackPortrait() {
     const placeholder = document.createElement('span');
     placeholder.className = `tribute-portrait-placeholder ${className}`.trim();
     placeholder.textContent = hero?.short?.slice(0, 2) || hero?.name?.slice(0, 2) || '?';
@@ -118,6 +260,7 @@ function makePortrait(id, className = '') {
     if (hero?.color) placeholder.style.setProperty('--portrait-color', hero.color);
     return placeholder;
   }
+  if (!portrait) return fallbackPortrait();
   const image = document.createElement('img');
   image.className = className;
   image.src = portrait;
@@ -126,7 +269,8 @@ function makePortrait(id, className = '') {
   image.addEventListener(
     'error',
     () => {
-      const placeholder = makePortrait(id);
+      const placeholder = fallbackPortrait();
+      placeholder.id = image.id;
       image.replaceWith(placeholder);
     },
     { once: true }
@@ -165,6 +309,7 @@ function createArena() {
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#a7bfca');
   scene.fog = new THREE.Fog('#a7bfca', 100, 185);
@@ -173,67 +318,25 @@ function createArena() {
   const sun = new THREE.DirectionalLight('#fff1d2', 3.2);
   sun.position.set(-20, 42, 18);
   sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, far: 120 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.normalBias = 0.035;
   scene.add(sun);
 
-  const ground = mesh(
-    new THREE.CircleGeometry(arena.radius, 112),
-    material(chooseFloorColor()),
-    scene,
-    0,
-    -0.18,
-    0
-  );
-  ground.rotation.x = -Math.PI / 2;
-  const surroundingGround = mesh(
-    new THREE.CircleGeometry(125, 112),
-    material('#465844'),
-    scene,
-    0,
-    -0.3,
-    0
-  );
-  surroundingGround.rotation.x = -Math.PI / 2;
-  const boundary = mesh(
-    new THREE.TorusGeometry(arena.radius - 0.4, 0.22, 8, 144),
-    material('#d1ad6a', { emissive: '#4d3717', emissiveIntensity: 0.5 }),
-    scene,
-    0,
-    0.05,
-    0
-  );
-  boundary.rotation.x = Math.PI / 2;
-  arena.trees = [];
-  for (let i = 0; i < 54; i++) {
-    const angle = (i / 54) * Math.PI * 2 + (random() - 0.5) * 0.09;
-    const radius = 37 + random() * 15;
-    const x = Math.cos(angle) * radius;
-    const z = Math.sin(angle) * radius;
-    const trunkHeight = 4 + random() * 3;
-    const trunkRadius = 0.4 + random() * 0.5;
-    const trunk = mesh(
-      new THREE.CylinderGeometry(trunkRadius * 0.72, trunkRadius, trunkHeight, 7),
-      material('#594833'),
-      scene,
-      x,
-      trunkHeight / 2,
-      z
-    );
-    trunk.castShadow = true;
-    const crown = mesh(
-      new THREE.ConeGeometry(2 + random() * 1.7, 5 + random() * 2, 8),
-      material(i % 3 === 0 ? '#3d5a39' : '#526b40'),
-      scene,
-      x,
-      trunkHeight + 1.8,
-      z
-    );
-    crown.castShadow = true;
-    arena.trees.push({ x, z, radius: trunkRadius + 1.05 });
-  }
+  scene.add(terrain);
+  buildTerrain($('arena-location').value);
+  $('arena-location').addEventListener('change', (event) => buildTerrain(event.target.value));
 }
 
+function draftSize() {
+  const input = $('tribute-count');
+  const count = Math.max(2, Math.min(24, Math.trunc(Number(input.value)) || 12));
+  input.value = String(count);
+  return count;
+}
 function updateDraftSlots() {
-  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
+  const count = draftSize();
   selectedIds.length = Math.min(selectedIds.length, count);
   slotCategories.length = Math.min(slotCategories.length, count);
   activeSlot.value = Math.min(activeSlot.value, Math.max(0, count - 1));
@@ -251,6 +354,7 @@ function updateDraftSlots() {
         : `Empty slot ${index + 1}`
     );
     button.addEventListener('click', () => {
+      $('edit-slot').open = true;
       activeSlot.value = index;
       updateDraftSlots();
     });
@@ -298,6 +402,8 @@ function updateDraftSlots() {
   $('spin').textContent = selected ? 'Reroll character ↻' : 'Spin character ↻';
   $('next-character').disabled = activeSlot.value >= count - 1 || !selectedIds[activeSlot.value];
   $('spin').disabled = !available.length;
+  $('autofill-draft').hidden = selectedIds.filter(Boolean).length === count;
+
   $('start-game').disabled = selectedIds.slice(0, count).filter(Boolean).length < count;
 }
 
@@ -318,6 +424,7 @@ async function spinCurrentSlot() {
       'Every unique character has a slot. Allow duplicates or reroll a current slot.';
     return;
   }
+  $('setup').inert = true;
   spinButton.disabled = true;
   $('draft-category').disabled = true;
   $('autofill-draft').disabled = true;
@@ -337,13 +444,14 @@ async function spinCurrentSlot() {
   if (selectedIds.filter(Boolean).length === Number($('tribute-count').value))
     $('setup-status').textContent += ' Your roster is ready.';
   updateDraftSlots();
+  $('setup').inert = false;
   spinButton.disabled = false;
   $('draft-category').disabled = false;
   $('autofill-draft').disabled = false;
 }
 
 function autofillDraft() {
-  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
+  const count = draftSize();
   for (let index = 0; index < count; index++) {
     if (selectedIds[index]) continue;
     const hero = spinHungerGamesCharacter(
@@ -373,12 +481,6 @@ function beginDraftedGame() {
     participants.splice(0, participants.length);
     undoStack.length = 0;
     lastCommandText = '';
-    try {
-      localStorage.removeItem(savedGameKey);
-      $('resume-game').hidden = true;
-    } catch (error) {
-      $('setup-status').textContent = `The previous save could not be cleared: ${error.message}`;
-    }
     for (const tribute of state.tributes) {
       const actor = draftActors.get(tribute.slot - 1)?.actor || createTributeActor(tribute.heroId);
       draftActors.delete(tribute.slot - 1);
@@ -475,10 +577,15 @@ function showTributeDetails(tribute) {
 }
 
 function addDispatch(event, narration = event.text || event.source) {
+  if (!event.id) {
+    event.id = state.events.length + 1;
+    state.events.push(event);
+  }
+  event.stage ??= state.round;
   const dispatch = document.createElement('article');
   dispatch.className = 'dispatch';
   const title = document.createElement('small');
-  title.textContent = `STAGE ${event.id || state.round + 1} · ${event.kind.toUpperCase()}`;
+  title.textContent = `STAGE ${event.stage} · ${event.kind.toUpperCase()}`;
   const text = document.createElement('p');
   text.textContent = event.details ? `${narration} ${event.details}` : narration;
   dispatch.append(title, text);
@@ -594,6 +701,7 @@ function togglePauseMenu(forceOpen) {
   if (!state || activeAction || autoPlayActive) return;
   const shouldOpen = forceOpen ?? $('pause-menu').hidden;
   $('pause-menu').hidden = !shouldOpen;
+  if (shouldOpen) $('pause-menu-status').textContent = '';
   $('pause-toggle').setAttribute('aria-expanded', String(shouldOpen));
   if (shouldOpen) {
     $('arena-map-panel').hidden = true;
@@ -621,6 +729,8 @@ function clearEnvironmentVisuals() {
 
 function addEnvironmentVisual(event) {
   const colors = {
+    acid: '#cbff33',
+    beasts: '#ee8743',
     gas: '#5bd485',
     fire: '#fb652d',
     raiders: '#c19b5d',
@@ -641,7 +751,59 @@ function addEnvironmentVisual(event) {
     scene.add(marker);
     arena.environmentObjects.push(marker);
 
-    if (event.kind === 'gas') {
+    if (event.kind === 'acid') {
+      const drops = new THREE.InstancedMesh(
+        new THREE.CylinderGeometry(0.03, 0.03, 1.1, 3),
+        new THREE.MeshBasicMaterial({ color: '#ccff44' }),
+        320
+      );
+      const transform = new THREE.Matrix4();
+      drops.userData.animate = (time) => {
+        for (let i = 0; i < drops.count; i++) {
+          transform.makeTranslation(
+            16 * Math.sin(i * 71),
+            16 - ((time * 15 + i * 1.73) % 16),
+            16 * Math.sin(i * 31)
+          );
+          drops.setMatrixAt(i, transform);
+        }
+        drops.instanceMatrix.needsUpdate = true;
+      };
+      drops.position.copy(center);
+      scene.add(drops);
+      arena.environmentObjects.push(drops);
+    } else if (event.kind === 'beasts') {
+      for (let i = 0; i < 4; i++) {
+        const beast = new THREE.Group();
+        const fur = material('#503128');
+        mesh(new THREE.BoxGeometry(1, 0.86, 2.3), fur, beast, 0, 1, 0);
+        mesh(new THREE.BoxGeometry(0.86, 0.85, 1), fur, beast, 0, 1.45, 1.1);
+        const legs = [];
+        for (const side of [-1, 1]) {
+          mesh(new THREE.ConeGeometry(0.2, 0.6, 5), fur, beast, side * 0.32, 2, 1);
+          mesh(
+            new THREE.BoxGeometry(0.18, 0.09, 0.11),
+            new THREE.MeshBasicMaterial({ color: 0xffba22 }),
+            beast,
+            side * 0.24,
+            1.55,
+            1.6
+          );
+          for (const z of [-0.8, 0.8])
+            legs.push(
+              mesh(new THREE.BoxGeometry(0.26, 0.94, 0.28), fur, beast, side * 0.37, 0.48, z)
+            );
+        }
+        beast.userData.animate = (time) => {
+          const angle = time * 0.9 + i * 1.57;
+          beast.position.set(center.x + 9 * Math.sin(angle), 0, center.z + 9 * Math.cos(angle));
+          beast.rotation.y = angle + Math.PI / 2;
+          legs.forEach((leg, index) => (leg.rotation.x = Math.sin(time * 12 + index * 2) * 0.65));
+        };
+        scene.add(beast);
+        arena.environmentObjects.push(beast);
+      }
+    } else if (event.kind === 'gas') {
       for (let puff = 0; puff < 4; puff++) {
         const cloud = new THREE.Mesh(
           new THREE.SphereGeometry(3 + (puff % 2), 10, 8),
@@ -737,7 +899,11 @@ async function evacuateTributes(slots, reason, damageDetails = '') {
   if (!evacuees.length) return;
   const focus = new THREE.Vector3();
   for (const tribute of evacuees) {
-    const destination = safeSectionPoint(tribute);
+    const destination = safeSectionPoint(tribute).clone();
+    const bearing = tribute.slot * 2.4;
+    destination.x += Math.cos(bearing) * 3;
+    destination.z += Math.sin(bearing) * 3;
+    destination.clampLength(0, arena.radius - 3);
     setPath(tribute, destination);
     focus.add(tribute.actor.root.position);
   }
@@ -753,7 +919,7 @@ async function evacuateTributes(slots, reason, damageDetails = '') {
     id: state.events.length + 1,
     kind: 'evacuation',
     participants: evacuees.map((tribute) => tribute.slot),
-    text: `${evacuees.map((tribute) => tribute.displayName).join(', ')} flee ${reason}.`,
+    text: `${evacuees.map((tribute) => tribute.displayName).join(', ')} ${evacuees.length === 1 ? 'flees' : 'flee'} ${reason}.`,
     details: damageDetails,
   };
   state.events.push(event);
@@ -761,16 +927,21 @@ async function evacuateTributes(slots, reason, damageDetails = '') {
   updateStatus();
 }
 
+const eventNames = {
+  acid: 'Acid rain',
+  beasts: 'Wild animals',
+  gas: 'Poison gas',
+  meteor: 'Meteor strike',
+  raiders: 'Tusken raiders',
+  fire: 'Arena fire',
+};
+
 async function triggerEnvironment(kind, sections) {
   if (!state || activeAction || state.finished) return;
-  const eventNames = {
-    gas: 'Poison gas',
-    meteor: 'Meteor strike',
-    raiders: 'Tusken raiders',
-    fire: 'Arena fire',
-  };
   const resolvedKind =
-    kind === 'random' ? ['gas', 'meteor', 'raiders', 'fire'][Math.floor(random() * 4)] : kind;
+    kind === 'random'
+      ? Object.keys(eventNames)[Math.floor(random() * Object.keys(eventNames).length)]
+      : kind;
   const label = eventNames[resolvedKind];
   if (!label || !sections.length) return;
   selectedMapSections.clear();
@@ -843,7 +1014,7 @@ function animateMeteor(section) {
 function setUiVisible(visible) {
   uiRevealed = visible;
   document.body.classList.toggle('action-playing', !visible);
-  $('ui-toggle').hidden = visible;
+  $('ui-toggle').hidden = visible || autoPlayActive;
 }
 
 function showCaption(text) {
@@ -905,7 +1076,8 @@ function nearestPath(start, goal) {
     current = previousCell.get(current);
   }
   path.reverse();
-  if (path.length > 5)
+  path.push(new THREE.Vector3(goal.x, 0, goal.z));
+  if (path.length > 5 && !arena.trees.some((tree) => Math.hypot(tree.x, tree.z) < 36))
     return [
       path[Math.floor(path.length / 3)],
       path[Math.floor((path.length * 2) / 3)],
@@ -961,6 +1133,8 @@ function waitForMovement() {
         for (const tribute of participants) {
           if (!tribute.alive || tribute.pathIndex >= tribute.path.length) continue;
           tribute.actor.root.position.copy(tribute.path.at(-1));
+          tribute.x = tribute.actor.root.position.x;
+          tribute.z = tribute.actor.root.position.z;
           tribute.pathIndex = tribute.path.length;
         }
       }
@@ -987,8 +1161,10 @@ function stageDuel(first, second) {
     .add(second.actor.root.position)
     .multiplyScalar(0.5);
   const direction = second.actor.root.position.clone().sub(first.actor.root.position).normalize();
-  const leftPosition = midpoint.clone().addScaledVector(direction, -1.65);
-  const rightPosition = midpoint.clone().addScaledVector(direction, 1.65);
+  if (!direction.lengthSq()) direction.set(1, 0, 0);
+  const separation = isRanged(first) && isRanged(second) ? 4 : 1.45;
+  const leftPosition = midpoint.clone().addScaledVector(direction, -separation);
+  const rightPosition = midpoint.clone().addScaledVector(direction, separation);
   setPath(first, leftPosition);
   setPath(second, rightPosition);
   return midpoint;
@@ -1011,39 +1187,121 @@ function updateCombatPose(duelists, attacker, defending) {
   }
 }
 
-function hitPulse(attacker, target, amount, beat) {
-  const contact = target.actor.root.position.clone().add(new THREE.Vector3(0, 1.25, 0));
-  const color = heroes[attacker.heroId].color || '#f0d477';
+function isRanged(tribute) {
+  return hungerGamesCategoryMatches(heroes[tribute.heroId], 'blasters');
+}
+
+function showDuelHealth(duelists) {
+  const display = $('duel-health');
+  const cards = duelists.map((tribute) => {
+    const card = document.createElement('label');
+    const bar = document.createElement('progress');
+    bar.id = 'duel-hp-' + tribute.slot;
+    bar.max = tribute.maxHp;
+    bar.value = tribute.hp;
+    card.append(tribute.displayName, bar);
+    return card;
+  });
+  display.replaceChildren(...cards);
+  display.hidden = false;
+}
+
+function hitPulse(attacker, target, amount) {
+  const health = $('duel-hp-' + target.slot);
+  if (health && !$('duel-health').hidden) health.value = Math.max(0, health.value - amount);
+  const contact = target.actor.root.position.clone().add(new THREE.Vector3(0, 1.2, 0));
   const flash = mesh(
-    new THREE.SphereGeometry(0.48 + beat * 0.08, 12, 8),
-    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.88 }),
+    new THREE.OctahedronGeometry(0.22),
+    new THREE.MeshBasicMaterial({ color: '#fff2b3' }),
     scene,
     contact.x,
     contact.y,
     contact.z
   );
-  const line = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([
-      attacker.actor.root.position.clone().add(new THREE.Vector3(0, 1.35, 0)),
-      contact,
-    ]),
-    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })
-  );
-  scene.add(line);
-  const beatCaption = document.createElement('span');
-  beatCaption.className = 'damage-pop';
-  beatCaption.textContent = `−${amount}`;
-  beatCaption.style.left = '50%';
-  beatCaption.style.top = '50%';
-  $('damage-layer').append(beatCaption);
+  const label = document.createElement('span');
+  label.className = 'damage-pop';
+  label.textContent = amount ? '−' + amount : 'Block';
+  const screen = contact.project(camera);
+  label.style.left = (screen.x + 1) * 50 + '%';
+  label.style.top = (1 - screen.y) * 50 + '%';
+  $('damage-layer').append(label);
   setTimeout(() => {
-    scene?.remove(flash, line);
+    scene.remove(flash);
     flash.geometry.dispose();
     flash.material.dispose();
-    line.geometry.dispose();
-    line.material.dispose();
-    beatCaption.remove();
-  }, 430);
+  }, 110);
+  setTimeout(() => label.remove(), 430);
+}
+
+async function exchangeBlows(attacker, target, amount) {
+  const source = attacker.actor.root.position;
+  const victim = target.actor.root.position;
+  const start = source.clone(),
+    end = victim.clone();
+  const direction = end.clone().sub(start);
+  const distance = direction.length();
+  direction.normalize();
+  const ranged = isRanged(attacker);
+  const travel = ranged ? 0 : Math.max(0, distance - 1.6);
+  const duration = 620 + travel * 75;
+  if (cameraSelect.value === 'cinematic') {
+    cinematicFocus.lerpVectors(start, end, 0.5);
+    // Keep the camera on the same side when a defender counters.
+    const sideView = Math.atan2(-direction.z, direction.x);
+    cameraYaw = Math.cos(sideView - cameraYaw) < 0 ? sideView + Math.PI : sideView;
+    cameraPitch = 0.26;
+    cameraDistance = Math.max(6.8, distance * 1.45);
+  }
+  const bolt = ranged
+    ? mesh(
+        new THREE.SphereGeometry(0.09, 6, 4),
+        new THREE.MeshBasicMaterial({ color: '#ff643b' }),
+        scene
+      )
+    : null;
+  if (bolt) bolt.visible = false;
+  updateCombatPose([attacker, target], attacker, target);
+  const startingYaw = attacker.actor.root.rotation.y;
+  const begin = performance.now();
+  let hit = false;
+  await new Promise((resolve) => {
+    function step(now) {
+      const progress = Math.min(1, Math.max(0, (now - begin) / duration));
+      const stride = Math.sin(Math.PI * progress);
+      attacker.attackPose = progress;
+      attacker.actor.root.rotation.y =
+        startingYaw + (ranged ? 0 : 0.43 * Math.sin(progress * 2 * Math.PI));
+      target.actor.root.rotation.x =
+        amount && progress > 0.5 ? -0.17 * Math.sin((progress - 0.5) * 2 * Math.PI) : 0;
+      source.copy(start).addScaledVector(direction, travel * stride);
+      if (bolt) {
+        bolt.visible = progress < 0.5;
+        bolt.position.lerpVectors(start, end, progress * 2);
+        bolt.position.y += 1.2;
+      }
+      if (progress >= 0.5) {
+        if (!hit) hitPulse(attacker, target, amount);
+        hit = true;
+        victim
+          .copy(end)
+          .addScaledVector(direction, 0.35 * Math.sin((progress - 0.5) * Math.PI * 2));
+      }
+      if (progress < 1) requestAnimationFrame(step);
+      else resolve();
+    }
+    requestAnimationFrame(step);
+  });
+  source.copy(start);
+  victim.copy(end);
+  attacker.actor.root.rotation.y = startingYaw;
+  target.actor.root.rotation.x = 0;
+  attacker.attackPose = 0;
+  target.guardPose = false;
+  if (bolt) {
+    scene.remove(bolt);
+    bolt.geometry.dispose();
+    bolt.material.dispose();
+  }
 }
 
 function sleep(ms) {
@@ -1060,23 +1318,16 @@ async function playDuel(action) {
   showCaption(`${first.displayName} vs ${second.displayName} · closing in`);
   await waitForMovement();
   const result = chooseFighterWinner(action);
-  const duelists = [first, second];
-  const powerOdds = result.winner.slot === first.slot ? result.probability : 1 - result.probability;
-  const firstPercent = Math.round(powerOdds * 100);
-  showCaption(`POWER ODDS · ${result.winner.displayName} ${firstPercent}%`);
-  await sleep(550);
-  for (let beat = 0; beat < result.turns; beat++) {
-    const attacker =
-      beat === result.turns - 1 ? result.winner : random() < 0.7 ? result.winner : result.loser;
-    const target = attacker.slot === first.slot ? second : first;
-    updateCombatPose(duelists, attacker, target);
-    showCaption(
-      `${attacker.displayName} strikes · ${target.displayName} ${beat + 1}/${result.turns}`
-    );
-    await sleep(460);
-    hitPulse(attacker, target, Math.max(5, Math.round(attacker.damage * 0.24)), beat);
-    await sleep(300);
-  }
+  const { winner, inflictedDamage } = result;
+  const target = inflictedDamage.tribute;
+  const attacker = target === first ? second : first;
+  const damage = Math.min(target.hp, inflictedDamage.amount);
+  const counter = target === winner ? 0 : Math.min(winner.hp - 1, result.winnerDamage);
+  showDuelHealth([first, second]);
+  showCaption('');
+  await exchangeBlows(attacker, target, Math.floor(damage / 2));
+  await exchangeBlows(target, attacker, counter);
+  await exchangeBlows(attacker, target, Math.ceil(damage / 2));
   first.attackPose = second.attackPose = 0;
   first.guardPose = second.guardPose = false;
   finishHungerGamesDuel(state, action, result);
@@ -1088,6 +1339,7 @@ async function playDuel(action) {
     : `${result.winner.displayName} wins the duel.`;
   updateStatus();
   await sleep(900);
+  $('duel-health').hidden = true;
 }
 
 async function playSkirmish(action) {
@@ -1114,23 +1366,12 @@ async function playSkirmish(action) {
   cameraDistance = 24;
   showCaption(`${duelists.length}-tribute fight · closing in`);
   await waitForMovement();
-  showCaption(`${result.winner.displayName}'s side takes control`);
-  await sleep(500);
-  const segmentSize = 3;
-  const segmentCount = Math.ceil(result.exchanges.length / segmentSize);
-  for (let segment = 0; segment < segmentCount; segment++) {
-    showCaption(`CLASH ${segment + 1} OF ${segmentCount}`);
-    const exchanges = result.exchanges.slice(segment * segmentSize, (segment + 1) * segmentSize);
-    for (const [index, exchange] of exchanges.entries()) {
-      const attacker = tributeBySlot(exchange.attacker);
-      const target = tributeBySlot(exchange.target);
-      if (!attacker?.alive || !target?.alive) continue;
-      updateCombatPose([attacker, target], attacker, target);
-      showCaption(`${attacker.displayName} strikes ${target.displayName}`);
-      await sleep(380);
-      hitPulse(attacker, target, exchange.amount, index % 4);
-      await sleep(260);
-    }
+  for (const exchange of result.exchanges) {
+    const attacker = tributeBySlot(exchange.attacker);
+    const target = tributeBySlot(exchange.target);
+    if (!attacker?.alive || !target?.alive || attacker === target) continue;
+    showCaption(attacker.displayName + '  •  ' + target.displayName);
+    await exchangeBlows(attacker, target, exchange.amount);
   }
   for (const tribute of duelists) {
     tribute.attackPose = 0;
@@ -1386,11 +1627,13 @@ function showStatusPanel(visible) {
 const savedGameKey = 'outer-rim-hunger-games-save-v1';
 
 function captureGameState() {
-  const tributes = participants.map(({ actor, target, path, ...tribute }) =>
+  const tributes = participants.map(({ actor, target, path, pathIndex, ...tribute }) =>
     structuredClone(tribute)
   );
   return {
     version: 1,
+    location: $('arena-location').value,
+    recentSubjectSlots: [...recentSubjectSlots],
     tributes,
     events: structuredClone(state.events),
     environmentEvents: structuredClone(state.environmentEvents || []),
@@ -1420,6 +1663,14 @@ function attachRuntimeTribute(tribute, actor) {
 }
 
 function restoreGameState(snapshot) {
+  recentSubjectSlots = snapshot.recentSubjectSlots || [];
+  const location = Object.hasOwn(landscapes, snapshot.location) ? snapshot.location : 'forest';
+  if ($('arena-location').value !== location) {
+    $('arena-location').value = location;
+    buildTerrain(location);
+  }
+  for (const { actor } of draftActors.values()) scene.remove(actor.root);
+  draftActors.clear();
   const oldActors = new Map(participants.map((tribute) => [tribute.slot, tribute.actor]));
   const tributes = structuredClone(snapshot.tributes);
   state = {
@@ -1508,8 +1759,10 @@ function undoLastEvent() {
     $('pause-menu-status').textContent = 'There is no arena event to undo yet.';
     return;
   }
+  dismissCommandPreview();
   const commandToRepeat = lastCommandText;
   restoreGameState(undoStack.pop());
+  if (!state.finished) togglePauseMenu(false);
   if (commandToRepeat) lastCommandText = commandToRepeat;
   $('undo-event').disabled = !undoStack.length;
   $('ai-status').textContent = 'The previous event was undone.';
@@ -1519,6 +1772,7 @@ function undoLastEvent() {
 async function runCommand(command, { narrate = true } = {}) {
   const reviveOnly = command.actions?.length && command.actions.every((a) => a.kind === 'revive');
   if (activeAction || (state?.finished && !reviveOnly) || !command.actions?.length) return;
+  dismissCommandPreview();
   undoStack.push(captureGameState());
   if (undoStack.length > 10) undoStack.shift();
   lastCommandText = command.text;
@@ -1535,6 +1789,8 @@ async function runCommand(command, { narrate = true } = {}) {
     for (let index = 0; index < command.actions.length; index++) {
       const action = command.actions[index];
       if (state.finished && action.kind !== 'revive') break;
+      if (action.showdown)
+        for (const slot of action.participants) tributeBySlot(slot).hidden = false;
       if (['fight', 'allianceFight'].includes(action.kind)) revealForAttack(action);
       if (['forcePush', 'forceLightning', 'forceChoke'].includes(action.kind)) {
         revealForAttack(action);
@@ -1549,7 +1805,24 @@ async function runCommand(command, { narrate = true } = {}) {
         expandHungerGamesAllianceSides(state, action);
       if (allPairs)
         showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
-      if (action.kind === 'fight') {
+      if (action.kind === 'betrayal') {
+        const [traitor, ally] = action.participants.map(tributeBySlot);
+        if (
+          !traitor?.alive ||
+          !ally?.alive ||
+          !traitor.alliance ||
+          traitor.alliance !== ally.alliance
+        )
+          throw new Error('These tributes are no longer allies.');
+        const formerTeam = traitor.alliance;
+        traitor.alliance = null;
+        if (participants.filter((t) => t.alive && t.alliance === formerTeam).length === 1)
+          ally.alliance = null;
+        addDispatch({ kind: 'betrayal', text: action.source, participants: action.participants });
+        showCaption(action.source);
+        await sleep(850);
+        await playDuel(action);
+      } else if (action.kind === 'fight') {
         if (action.participants.length > 2 || action.sides?.some((side) => side.length > 1))
           await playSkirmish(action);
         else await playDuel(action);
@@ -1600,7 +1873,7 @@ async function runCommand(command, { narrate = true } = {}) {
         action.kind = 'fight';
         expandHungerGamesAllianceSides(state, action);
         await playSkirmish(action);
-      } else if (action.kind === 'alliance' || action.kind === 'allianceJoin') {
+      } else if (['proposal', 'alliance', 'allianceJoin'].includes(action.kind)) {
         const members = planAllyMove(action);
         await waitForMovement();
         if (members?.length) {
@@ -1637,6 +1910,7 @@ async function runCommand(command, { narrate = true } = {}) {
           source: action.source,
         });
         syncEnvironmentVisuals();
+        cinematicFocus.copy(sectionCenter(action.sections[0]));
         if (action.environmentKind === 'meteor') {
           for (const section of action.sections) {
             cinematicFocus.copy(sectionCenter(section));
@@ -1645,12 +1919,15 @@ async function runCommand(command, { narrate = true } = {}) {
           }
         } else {
           showCaption(
-            `${action.environmentKind.toUpperCase()} · sections ${action.sections.join(', ')}`
+            `${eventNames[action.environmentKind].toUpperCase()} · sections ${action.sections.join(', ')}`
           );
-          await sleep(550);
+          await sleep(1250);
         }
         addDispatch(result.event);
-        await evacuateTributes(result.affectedSlots, action.environmentKind);
+        await evacuateTributes(
+          result.affectedSlots,
+          eventNames[action.environmentKind].toLowerCase()
+        );
       } else if (action.kind === 'move') {
         const requested = action.participants
           .map(tributeBySlot)
@@ -1862,9 +2139,14 @@ async function runCommand(command, { narrate = true } = {}) {
   } catch (error) {
     $('ai-status').textContent = error instanceof Error ? error.message : String(error);
   } finally {
+    $('duel-health').hidden = true;
     activeAction = false;
     if (generation !== actionGeneration) return;
-    cameraDistance = 56;
+    if (cameraSelect.value === 'cinematic') {
+      cameraDistance = 56;
+      cameraPitch = 0.72;
+      cinematicFocus.set(0, 0, 0);
+    }
     setUiVisible(true);
     $('status-toggle').disabled = false;
     showCaption('');
@@ -1877,7 +2159,8 @@ async function runCommand(command, { narrate = true } = {}) {
   }
   if (narrate) {
     const narration = await askGemini(command);
-    if (narration) addDispatch({ kind: 'narration', id: state.events.length + 1, text: narration });
+    if (narration && generation === actionGeneration)
+      addDispatch({ kind: 'narration', text: narration });
   }
 }
 
@@ -2054,6 +2337,7 @@ function showCommandPreview(command, text, interpreted = false, original = text)
       ? `Names or references resolved: ${text}`
       : 'Review the planned actions before they affect the arena.';
   $('play-event').textContent = 'Update preview';
+  $('confirm-event').scrollIntoView({ block: 'nearest' });
 }
 
 function dismissCommandPreview() {
@@ -2131,6 +2415,7 @@ async function askGemini(event, task = 'narrate') {
 
 async function suggestOneAction() {
   if (!state || activeAction || state.finished) return;
+  const generation = actionGeneration;
   let command = null;
   let localFallback = false;
   if (geminiConfigured) {
@@ -2147,6 +2432,7 @@ async function suggestOneAction() {
       'suggest'
     );
     $('play-suggestion').disabled = false;
+    if (generation !== actionGeneration) return;
     if (suggestion) {
       try {
         command = applyHungerGamesEvent(state, suggestion);
@@ -2185,12 +2471,46 @@ async function autoplayToWinner() {
   $('arena-map-panel').hidden = true;
   $('pause-toggle').hidden = true;
   $('stop-autoplay').hidden = false;
+  $('stop-autoplay').textContent = 'Stop autoplay';
   $('battle-heading').textContent = 'Autoplay is resolving the arena…';
   $('ai-status').textContent = 'The arena is playing out. Stop autoplay at any time.';
   let stages = 0;
   try {
     while (autoPlayActive && !state.finished && stages < 400) {
-      const command = resolveHungerGamesEvent(state, { random, improvise: false });
+      const living = participants.filter((t) => t.alive);
+      let command;
+      if (living.length === 2 || stages % 4 === 3) {
+        const pair = living
+          .slice()
+          .sort((a, b) => a.hp - b.hp)
+          .slice(0, 2);
+        const betrayal = pair[0].alliance && pair[0].alliance === pair[1].alliance;
+        const text = pair.map((t) => t.displayName).join(betrayal ? ' betrays ' : ' vs ');
+        command = {
+          text,
+          actions: [
+            {
+              kind: betrayal ? 'betrayal' : 'fight',
+              showdown: true,
+              source: text,
+              participants: pair.map((t) => t.slot),
+              explicitSides: true,
+              forcedElimination: true,
+            },
+          ],
+        };
+      } else if (random() < ($('improvise-mode').checked ? 0.32 : 0.15)) {
+        const target = living[Math.floor(random() * living.length)];
+        const section = hungerGamesSectionForPosition(target.x, target.z);
+        command = applyHungerGamesEvent(
+          state,
+          (random() < 0.5 ? 'Acid rain' : 'Wild animals') + ' in section ' + section
+        );
+      } else
+        command = resolveHungerGamesEvent(state, {
+          random,
+          improvise: $('improvise-mode').checked,
+        });
       if (!command) break;
       stages++;
       await runCommand(command, { narrate: false });
@@ -2239,16 +2559,19 @@ function updateCamera(dt) {
     cinematicFocus.y + Math.sin(cameraPitch) * cameraDistance,
     cinematicFocus.z + Math.cos(cameraYaw) * horizontal
   );
-  camera.position.lerp(desired, Math.min(1, dt * (activeAction ? 1.8 : 1.2)));
+  camera.position.lerp(desired, Math.min(1, dt * (activeAction ? 7 : 1.8)));
   camera.lookAt(cinematicFocus.x, cinematicFocus.y + 1.1, cinematicFocus.z);
 }
 
 function frame(now) {
   requestAnimationFrame(frame);
-  if (!renderer) return;
+  if (!renderer || document.hidden) return;
+  if (!activeAction && !victoryDance && !drag && !keys.size && previous && now - previous < 50)
+    return;
   const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
   previous = now;
   elapsed += dt;
+  for (const object of arena.environmentObjects) object.userData.animate?.(elapsed);
   if (!$('arena-map-panel').hidden && now - mapRenderTime >= 250) {
     mapRenderTime = now;
     renderArenaMap();
@@ -2296,8 +2619,7 @@ function setupGeminiStatus() {
       location.hostname !== 'localhost' &&
       location.hostname !== '127.0.0.1')
   ) {
-    $('setup-status').textContent =
-      'Local simulator ready · hosted AI interpretation and narration are optional.';
+    $('setup-status').textContent = 'Pick a slot to customize it, or auto-fill the roster.';
     return;
   }
   geminiStatusPromise = fetch('./api/hunger-games/status')
@@ -2309,17 +2631,16 @@ function setupGeminiStatus() {
       geminiConfigured = result.enabled === true;
       $('setup-status').textContent = geminiConfigured
         ? 'Optional AI interpretation and narration are configured; arena outcomes resolve locally.'
-        : 'No Gemini key detected · local prompt rules remain fully playable.';
+        : 'Pick a slot to customize it, or auto-fill the roster.';
     })
     .catch(() => {
-      $('setup-status').textContent =
-        'Local simulator ready · hosted AI interpretation and narration are optional.';
+      $('setup-status').textContent = 'Pick a slot to customize it, or auto-fill the roster.';
     });
 }
 
 $('spin').addEventListener('click', spinCurrentSlot);
 $('next-character').addEventListener('click', () => {
-  const count = Math.max(2, Math.min(24, Number($('tribute-count').value) || 12));
+  const count = draftSize();
   if (!selectedIds[activeSlot.value] || activeSlot.value >= count - 1) return;
   slotCategories[activeSlot.value + 1] = slotCategories[activeSlot.value] || 'all';
   activeSlot.value++;
@@ -2340,7 +2661,14 @@ $('choose-character').addEventListener('click', () => {
 $('autofill-draft').addEventListener('click', autofillDraft);
 $('start-game').addEventListener('click', beginDraftedGame);
 $('tribute-count').addEventListener('change', updateDraftSlots);
-$('duplicates').addEventListener('change', updateDraftSlots);
+$('duplicates').addEventListener('change', () => {
+  if (!$('duplicates').checked) {
+    selectedIds.forEach((id, index) => {
+      if (selectedIds.indexOf(id) !== index) selectedIds[index] = '';
+    });
+  }
+  updateDraftSlots();
+});
 $('draft-category').addEventListener('change', () => {
   const slot = activeSlot.value;
   slotCategories[slot] = $('draft-category').value;
@@ -2383,6 +2711,7 @@ $('undo-event').addEventListener('click', undoLastEvent);
 $('close-arena-map').addEventListener('click', () => {
   closeArenaMap();
 });
+$('director-map').addEventListener('click', openArenaMap);
 $('pause-map').addEventListener('click', openArenaMap);
 $('pause-toggle').addEventListener('click', () => togglePauseMenu());
 $('close-pause-menu').addEventListener('click', () => togglePauseMenu(false));
@@ -2401,6 +2730,7 @@ $('dispatch-toggle').addEventListener('click', () => {
 $('auto-play-game').addEventListener('click', autoplayToWinner);
 $('stop-autoplay').addEventListener('click', () => {
   autoPlayActive = false;
+  $('stop-autoplay').textContent = 'Stopping after this stage…';
   $('ai-status').textContent = 'Autoplay will stop after the current stage finishes.';
 });
 $('status-toggle').addEventListener('click', toggleStatus);
@@ -2426,7 +2756,7 @@ $('camera-mode').addEventListener('change', () => {
   cameraDistance = cameraSelect.value === 'bird' ? 76 : 56;
 });
 window.addEventListener('keydown', (event) => {
-  if (event.code === 'Tab' && activeAction) {
+  if (event.code === 'Tab' && activeAction && !autoPlayActive) {
     event.preventDefault();
     setUiVisible(!uiRevealed);
   }
@@ -2438,6 +2768,7 @@ window.addEventListener('keydown', (event) => {
     togglePauseMenu(false);
   else if (event.code === 'Escape' && !activeAction && $('pause-toggle').hidden === false)
     togglePauseMenu(true);
+  if (event.target.matches('textarea,input,select')) return;
   if (
     ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(
       event.code
@@ -2465,7 +2796,7 @@ canvas.addEventListener('pointerup', () => {
 canvas.addEventListener(
   'wheel',
   (event) => {
-    cameraDistance = THREE.MathUtils.clamp(cameraDistance + event.deltaY * 0.025, 22, 90);
+    cameraDistance = THREE.MathUtils.clamp(cameraDistance + event.deltaY * 0.025, 5, 90);
   },
   { passive: true }
 );
