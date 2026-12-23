@@ -62,18 +62,28 @@ const projectPortraits = new Set([
   'vader',
   'nihilus',
 ]);
-const illustratedPortraits = new Set(['commandos', 'yaddle', 'bane', 'zannah', 'vader', 'nihilus']);
-const unavailablePortraits = new Set(['depa', 'jocasta', 'marr', 'sifodyas', 'traya']);
-const modelPortraitAlternatives = new Set(['bokatan', 'quigon']);
+const illustratedHeadshots = new Set([
+  'bane',
+  'depa',
+  'jocasta',
+  'marr',
+  'sifodyas',
+  'traya',
+  'quigon',
+  'yaddle',
+  'zannah',
+]);
+function usesVectorPortrait(id) {
+  return projectPortraits.has(id) && !['commandos', 'crosshair', 'durge'].includes(id);
+}
 export function portraitFor(id) {
-  if (unavailablePortraits.has(id)) return 'assets/portraits/artwork-needed.svg';
-  if (modelPortraitAlternatives.has(id)) return `assets/portraits/${id}.svg`;
-  if (illustratedPortraits.has(id)) return `assets/portraits/${id}.svg`;
+  if (illustratedHeadshots.has(id)) return `assets/portraits/illustrated/${id}.svg`;
+  if (id === 'commandos') return 'assets/portraits/repainted/commandos.webp';
+  if (usesVectorPortrait(id)) return originalPortraitFor(id);
   if (paintedPortraits.has(id)) return `assets/portraits/repainted/${id}.webp`;
   if (['savage', 'rex', 'ahsoka'].includes(id))
     return `assets/portraits/repainted/${id}-framed.svg`;
   if (Object.hasOwn(sourcedPortraits, id)) return `assets/portraits/${id}.${sourcedPortraits[id]}`;
-  if (projectPortraits.has(id)) return `assets/portraits/${id}.svg`;
   return `assets/${id}.svg`;
 }
 export function originalPortraitFor(id) {
@@ -83,11 +93,9 @@ export function originalPortraitFor(id) {
     : null;
 }
 export function portraitAlt(id, name) {
-  if (unavailablePortraits.has(id)) return `Character portrait artwork needed for ${name}`;
-  if (id === 'commandos')
-    return `Original illustrated portrait of ${name} with all four squad members`;
-  if (['vader', 'nihilus'].includes(id)) return `Original illustrated fan-art portrait of ${name}`;
-  if (modelPortraitAlternatives.has(id)) return `Original illustrated portrait of ${name}`;
+  if (id === 'commandos') return `Painted group portrait of ${name}`;
+  if (illustratedHeadshots.has(id) || usesVectorPortrait(id))
+    return `Illustrated portrait of ${name}`;
   if (paintedPortraits.has(id) && Object.hasOwn(sourcedPortraits, id))
     return `Locally sourced character portrait of ${name}`;
   if (paintedPortraits.has(id)) return `Original generated game portrait of ${name}`;

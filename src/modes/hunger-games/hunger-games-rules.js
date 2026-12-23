@@ -234,8 +234,10 @@ export function hungerGamesCategoryMatches(hero, category = 'all') {
     `${profile.weapon || ''} ${profile.style || ''} ${profile.combatStyle || ''}`.toLowerCase();
   const isLightsaberUser =
     /saber|lightsaber|blade/.test(weapon) ||
-    (!!profile.force && !/lightning|magick|magic|sorcery|ichor/.test(weapon));
-  const isRanged = /blaster|rifle|pistol|sniper|bowcaster|bow|ranged|gun/.test(weapon);
+    (!!profile.force && !/lightning|magick|magic|sorcery|ichor/.test(profile.weapon || ''));
+  const isRanged = /blaster|rifle|pistol|sniper|bowcaster|bow|ranged|gun|carbine|westar/.test(
+    weapon
+  );
   if (category === 'sith') return SITH_IDS.has(profile.id);
   if (category === 'darkside')
     return !!profile.force && BAD_GUY_IDS.has(profile.id) && !SITH_IDS.has(profile.id);

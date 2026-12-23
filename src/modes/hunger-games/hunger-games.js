@@ -377,8 +377,13 @@ function updateDraftSlots() {
   $('draft-progress-label').textContent = `SLOT ${activeSlot.value + 1} OF ${count}`;
   $('draft-progress').max = count;
   $('draft-progress').value = selectedIds.filter(Boolean).length;
-  $('draft-category-label').textContent = `CATEGORY FOR SLOT ${activeSlot.value + 1}`;
-  $('draft-category').value = slotCategories[activeSlot.value] || 'all';
+  $('draft-category-label').textContent = `CATEGORY FOR SLOT ${activeSlot.value + 1} & AUTO-FILL`;
+  const category = $('draft-category');
+  category.value = slotCategories[activeSlot.value] || 'all';
+  $('autofill-draft').textContent =
+    category.value === 'all'
+      ? 'Auto-fill remaining'
+      : 'Auto-fill · ' + category.selectedOptions[0].textContent;
   const available = availableRosterForSlot(activeSlot.value);
   const characterSelect = $('character-choice');
   const selectedChoice = selectedIds[activeSlot.value] || characterSelect.value;
@@ -452,20 +457,21 @@ async function spinCurrentSlot() {
 
 function autofillDraft() {
   const count = draftSize();
+  const category = $('draft-category').value;
+  const roster = draftRoster(category);
+  const duplicates = $('duplicates').checked;
   for (let index = 0; index < count; index++) {
     if (selectedIds[index]) continue;
-    const hero = spinHungerGamesCharacter(
-      draftRoster(slotCategories[index] || 'all'),
-      selectedIds,
-      $('duplicates').checked,
-      random
-    );
-    if (!hero) break;
-    selectedIds[index] = hero.id;
+    slotCategories[index] = category;
+    const hero = spinHungerGamesCharacter(roster, selectedIds, duplicates, random);
+    selectedIds[index] = hero?.id || '';
   }
-  activeSlot.value = selectedIds.findIndex((id) => !id);
-  if (activeSlot.value < 0) activeSlot.value = count - 1;
-  $('setup-status').textContent = `${selectedIds.filter(Boolean).length} tribute slots filled.`;
+  const filled = selectedIds.filter(Boolean).length;
+  activeSlot.value = filled === count ? count - 1 : selectedIds.findIndex((id) => !id);
+  $('setup-status').textContent =
+    filled === count
+      ? `${count} tributes ready.`
+      : `${filled} of ${count} slots filled. No more unique characters in this category. Allow duplicates or choose another category.`;
   updateDraftSlots();
 }
 

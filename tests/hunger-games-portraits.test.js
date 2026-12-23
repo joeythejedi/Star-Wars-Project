@@ -12,9 +12,8 @@ test('local character illustrations are available as non-model alternatives', ()
     assert.equal(existsSync(portrait), true);
   }
   assert.equal(originalPortraitFor('crosshair'), 'assets/portraits/crosshair.svg');
-  assert.equal(portraitFor('yaddle'), originalPortraitFor('yaddle'));
+  assert.equal(originalPortraitFor('yaddle'), 'assets/portraits/yaddle.svg');
   for (const id of ['bane', 'zannah']) {
-    assert.equal(portraitFor(id), `assets/portraits/${id}.svg`);
     assert.equal(originalPortraitFor(id), `assets/portraits/${id}.svg`);
   }
 });
@@ -23,6 +22,7 @@ test('every Hunger Games character maps to a valid image without model-render fa
   for (const id of Object.keys(heroes)) {
     const portrait = portraitFor(id) || originalPortraitFor(id) || heroes[id].portrait;
     assert.ok(portrait, `${id} has a portrait mapping`);
+    assert.doesNotMatch(portrait, /artwork-needed/);
     assert.equal(existsSync(portrait), true, `${id} portrait exists at ${portrait}`);
   }
   const modelRenderedPortraits = [
@@ -44,15 +44,21 @@ test('every Hunger Games character maps to a valid image without model-render fa
       `${id} must not use a portrait rendered from its 3D model`
     );
   }
-  for (const id of ['depa', 'jocasta', 'marr', 'sifodyas', 'traya']) {
-    assert.equal(portraitFor(id), 'assets/portraits/artwork-needed.svg');
+  for (const id of [
+    'bane',
+    'depa',
+    'jocasta',
+    'marr',
+    'sifodyas',
+    'traya',
+    'quigon',
+    'yaddle',
+    'zannah',
+  ]) {
+    assert.equal(portraitFor(id), `assets/portraits/illustrated/${id}.svg`);
+    assert.equal(portraitAlt(id, heroes[id].name), `Illustrated portrait of ${heroes[id].name}`);
   }
-  assert.equal(portraitAlt('traya', 'Darth Traya'), 'Character portrait artwork needed for Darth Traya');
-  for (const id of ['bokatan', 'quigon']) {
-    assert.equal(portraitFor(id), `assets/portraits/${id}.svg`);
-  }
-  assert.equal(portraitFor('bane'), 'assets/portraits/bane.svg');
-  assert.equal(portraitFor('zannah'), 'assets/portraits/zannah.svg');
+  assert.equal(portraitFor('bokatan'), 'assets/portraits/bokatan.svg');
   for (const id of ['crosshair', 'durge', 'ventress']) {
     assert.equal(
       portraitFor(id),
@@ -63,7 +69,7 @@ test('every Hunger Games character maps to a valid image without model-render fa
   for (const id of ['vader', 'nihilus']) {
     assert.equal(portraitFor(id), `assets/portraits/${id}.svg`);
   }
-  assert.equal(portraitFor('commandos'), 'assets/portraits/commandos.svg');
+  assert.equal(portraitFor('commandos'), 'assets/portraits/repainted/commandos.webp');
 });
 
 test('Sith drafting excludes generic dark-side characters and distinguishes other dark users', () => {
@@ -98,6 +104,7 @@ test('draft categories identify antagonists, heroes, saber users and blaster use
   assert.ok(idsFor('good').includes('yoda'));
   assert.ok(!idsFor('good').includes('vader'));
   assert.ok(idsFor('lightsabers').includes('yoda'));
+  assert.ok(idsFor('lightsabers').includes('dooku'));
   assert.ok(!idsFor('lightsabers').includes('talzin'));
   assert.ok(!idsFor('lightsabers').includes('sidious'));
   assert.ok(idsFor('blasters').includes('crosshair'));

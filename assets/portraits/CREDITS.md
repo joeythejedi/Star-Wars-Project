@@ -49,7 +49,11 @@ The local portraits `bokatan.svg`, `commandos.svg`, `crosshair.svg`, `durge.svg`
 
 Darth Bane and Darth Zannah use original, hand-authored illustrated SVG portraits at `bane.svg` and `zannah.svg`. These replace earlier procedural-model renders and are project fan art, not official book or screen artwork.
 
-Darth Vader and Darth Nihilus use original, hand-authored illustrated SVG portraits at `vader.svg` and `nihilus.svg`, replacing the lower-detail archived render assets in the shared character portrait lookup. Delta Squad uses its original four-member illustrated SVG instead of the archived 3D-model portrait. Crosshair and Durge use the reviewed fan-art portraits; Bo-Katan and Qui-Gon use original vector illustrations instead of portraits rendered from their game rigs. The repository has no non-model portraits for Depa Billaba, Jocasta Nu, Darth Marr, Sifo-Dyas or Darth Traya. Their shared portrait lookup uses an explicit artwork-needed placeholder rather than presenting a game model render as character artwork. Replace those placeholders only when appropriately licensed or user-provided artwork is available.
+Darth Vader and Darth Nihilus use original, hand-authored illustrated SVG portraits at `vader.svg` and `nihilus.svg`, replacing the lower-detail archived render assets in the shared character portrait lookup. Crosshair and Durge use the reviewed fan-art portraits. Bo-Katan and Qui-Gon use original vector illustrations.
+
+## Tribute portraits
+
+The shared roster uses the project's painted four-member Delta Squad portrait in `repainted/commandos.webp`, credited in `repainted/manifest.json`. The nine headshots in `illustrated/` are original AI-authored SVG illustrations based on the project's character references for Darth Bane, Depa Billaba, Jocasta Nu, Darth Marr, Sifo-Dyas, Darth Traya, Qui-Gon Jinn, Yaddle and Darth Zannah.
 
 ## Earlier-era archive portraits (6.44)
 

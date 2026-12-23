@@ -31,7 +31,6 @@ test('the shared story characters preserve both routes and append specialist per
 });
 
 test('every addition has four authored missions, a portrait asset and a dedicated boss encounter', () => {
-  const unavailableArtwork = new Set(['depa', 'jocasta', 'marr', 'sifodyas', 'traya']);
   for (const c of cloneWarsCharacters) {
     const arc = chapters.filter((m) => m.storyMain && m.hero === c.id);
     assert.equal(arc.length, 4, c.id);
@@ -49,15 +48,8 @@ test('every addition has four authored missions, a portrait asset and a dedicate
       art.subarray(0, 2).equals(Buffer.from([0xff, 0xd8])) ||
       art.subarray(1, 4).toString() === 'PNG' ||
       (art.subarray(0, 4).toString() === 'RIFF' && art.subarray(8, 12).toString() === 'WEBP') ||
-      (['bane', 'bokatan', 'commandos', 'nihilus', 'quigon', 'vader', 'yaddle', 'zannah'].includes(
-        c.id
-      ) &&
-        text.startsWith('<svg'));
-    const disclosedFallback =
-      unavailableArtwork.has(c.id) &&
-      text.includes('Character portrait artwork needed') &&
-      text.includes('ARTWORK NEEDED');
-    assert(imageAsset || disclosedFallback, `${c.id}: portrait asset or disclosed art fallback`);
+      (text.startsWith('<svg') && text.includes('</svg>') && !text.includes('ARTWORK NEEDED'));
+    assert(imageAsset, `${c.id}: expected a character portrait`);
     assert.equal(new Set(cloneWarsArcs[c.id].operations.map((o) => o[0])).size, 3);
     assert(c.abilityDescription.includes('E:'));
   }
