@@ -1,20 +1,19 @@
 import { node, button } from './ship-dom.js';
 import {
-  savePlayer,
+  currentPlayerRegistry,
   loadPlayer,
   createPlayer,
   removePlayer,
   renamePlayer,
 } from '../../story/player-saves.js';
-import { fleetStories } from '../../story/fleet-state.js';
+import { fleetStories, fleetKey } from '../../story/fleet-state.js';
 
-export function renderPlayerMenu({ open, persist, notify, close, depart }) {
-  const refresh = () => renderPlayerMenu({ open, persist, notify, close, depart });
+export function renderPlayerMenu({ open, notify, close, depart }) {
+  const refresh = () => renderPlayerMenu({ open, notify, close, depart });
   const content = open('Players & saves', 'LOCAL SAVE SLOTS');
   let registry;
   try {
-    if (!persist()) return;
-    registry = savePlayer();
+    registry = currentPlayerRegistry();
   } catch (error) {
     notify(error.message);
     return;
@@ -22,44 +21,55 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
   content.append(
     node(
       'p',
-      'Choose your player or start fresh. Each slot keeps your stories and checkpoints. Progress autosaves in this browser on this website; other players will not overwrite your slot.',
+      'Each player’s stories and checkpoints autosave in this browser on this site.',
       'subtle'
     )
   );
-  const grid = node('div', undefined, 'service-grid');
+  const grid = node('div', undefined, 'service-grid player-slots');
   function switchPlayer(id) {
     try {
       loadPlayer(id);
       depart();
-      location.href = 'index.html?player=loaded';
+      location.href = 'hub.html?player=loaded';
     } catch (error) {
       notify(error.message);
     }
   }
-  for (const slot of registry.slots) {
+  const active = registry.slots.find((slot) => slot.id === registry.active);
+  const others = registry.slots.filter((slot) => slot !== active);
+  for (const slot of [active, ...others]) {
     const card = node('article', undefined, 'service-card');
+    const current = slot.id === registry.active;
+    if (current) card.classList.add('current-player');
     let fleet = {};
     try {
-      fleet = JSON.parse(slot.data['outer-rim-fleet-v1'] || '{}');
-    } catch {}
-    const light = fleet.stories?.light?.step ?? fleet.story?.step ?? 0;
-    const dark = fleet.stories?.dark?.step ?? 0;
-    const current = slot.id === registry.active;
+      // Live progress is copied into the slot when switching players.
+      const raw = current ? localStorage.getItem(fleetKey) : slot.data[fleetKey];
+      fleet = JSON.parse(raw || '{}') || {};
+    } catch {
+      fleet = null;
+    }
+    const light = fleet?.stories?.light?.step ?? fleet?.story?.step ?? 0;
+    const dark = fleet?.stories?.dark?.step ?? 0;
     card.append(
-      node('p', current ? 'CURRENT PLAYER · AUTOSAVED' : 'SAVED PLAYER', 'eyebrow'),
+      node('p', current ? 'CURRENT PLAYER' : 'SAVED PLAYER', 'eyebrow'),
       node('h3', slot.name),
       node(
         'p',
-        `Republic: ${Math.min(light, fleetStories.light.length)}/${fleetStories.light.length} · Dark: ${Math.min(dark, fleetStories.dark.length)}/${fleetStories.dark.length} chapters complete`
+        fleet === null
+          ? 'Progress unavailable. The original save is still stored.'
+          : `Republic: ${Math.min(light, fleetStories.light.length)}/${fleetStories.light.length} · Dark: ${Math.min(dark, fleetStories.dark.length)}/${fleetStories.dark.length} chapters complete`
       ),
-      node('small', new Date(slot.updated).toLocaleString()),
+      ...(current ? [] : [node('small', new Date(slot.updated).toLocaleString())]),
       button(current ? `Continue as ${slot.name}` : `Load ${slot.name}`, () =>
         current ? close() : switchPlayer(slot.id)
       )
     );
     if (!current)
       card.append(
-        button('Remove this save…', () => {
+        button('Remove this save…', (event) => {
+          const trigger = event.currentTarget;
+          trigger.hidden = true;
           const confirm = node('div');
           confirm.append(
             node('p', `Permanently remove ${slot.name} from this browser?`),
@@ -71,7 +81,11 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
                 notify(error.message);
               }
             }),
-            button('Keep save', () => confirm.remove())
+            button('Keep save', () => {
+              confirm.remove();
+              trigger.hidden = false;
+              trigger.focus();
+            })
           );
           card.append(confirm);
         })
@@ -86,6 +100,7 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
   name.maxLength = 24;
   name.required = true;
   name.setAttribute('aria-label', 'New player name');
+  add.id = 'station-launch';
   add.type = 'submit';
   create.append(name, add);
   create.onsubmit = (event) => {
@@ -93,25 +108,39 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
     try {
       createPlayer(name.value);
       depart();
-      location.href = 'index.html?player=new';
+      location.href = 'hub.html?player=new';
     } catch (error) {
       notify(error.message);
     }
   };
-  content.append(node('h3', 'Someone else playing?'), create);
-  const actions = node('div', undefined, 'panel-actions');
-  actions.append(
-    button('Rename current player…', () => {
+  if (registry.slots.length < 6) content.append(node('h3', 'Someone else playing?'), create);
+  else
+    content.append(
+      node('p', 'All six slots are full. Remove an unused save to create another player.')
+    );
+  const activeCard = grid.firstElementChild;
+  activeCard.append(
+    button('Rename current player…', (event) => {
+      const trigger = event.currentTarget;
+      trigger.hidden = true;
       const form = node('form', undefined, 'player-form'),
         input = node('input'),
         submit = node('button', 'Save name');
-      input.value = registry.slots.find((s) => s.id === registry.active).name;
+      input.value = active.name;
       input.maxLength = 24;
       input.required = true;
       input.setAttribute('aria-label', 'Player name');
       submit.type = 'submit';
-      form.append(input, submit);
-      content.append(form);
+      form.append(
+        input,
+        submit,
+        button('Cancel', () => {
+          form.remove();
+          trigger.hidden = false;
+          trigger.focus();
+        })
+      );
+      activeCard.append(form);
       form.onsubmit = (event) => {
         event.preventDefault();
         try {
@@ -124,5 +153,4 @@ export function renderPlayerMenu({ open, persist, notify, close, depart }) {
       input.focus();
     })
   );
-  content.append(actions);
 }

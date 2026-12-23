@@ -7,10 +7,18 @@ let loadedGeneration = null;
 function readRegistry() {
   const raw = localStorage.getItem(playerRegistryKey);
   if (!raw) return null;
-  const registry = JSON.parse(raw);
+  let registry;
+  try {
+    registry = JSON.parse(raw);
+  } catch {
+    throw Error('The player list is damaged. Your saved data has been kept.');
+  }
   if (
     registry?.version !== 1 ||
     !Array.isArray(registry.slots) ||
+    registry.slots.some(
+      (slot) => !slot?.id || !slot.data || typeof slot.data !== 'object' || Array.isArray(slot.data)
+    ) ||
     !registry.slots.some((slot) => slot.id === registry.active)
   )
     throw Error('Player saves could not be read. Reload or create a new player save.');
@@ -38,6 +46,7 @@ function write(registry) {
 export function playerSaves() {
   let registry = readRegistry();
   if (!registry) {
+    checkSession(registry);
     const data = capture();
     const id = crypto.randomUUID();
     registry = {
@@ -64,18 +73,27 @@ export function playerSaves() {
 }
 
 export function assertPlayerSession() {
-  const registry = readRegistry();
+  checkSession(readRegistry());
+}
+
+function checkSession(registry) {
   if (
     loadedPlayer &&
-    registry &&
-    (registry.active !== loadedPlayer || (registry.generation || null) !== loadedGeneration)
+    (!registry ||
+      registry.active !== loadedPlayer ||
+      (registry.generation || null) !== loadedGeneration)
   )
     throw Error('The player changed in another tab. Reload before continuing.');
 }
 
-export function savePlayer() {
+export function currentPlayerRegistry() {
   const registry = playerSaves();
-  assertPlayerSession();
+  checkSession(registry);
+  return registry;
+}
+
+export function savePlayer() {
+  const registry = currentPlayerRegistry();
   const slot = registry.slots.find((player) => player.id === registry.active);
   slot.data = capture();
   slot.updated = Date.now();
@@ -148,8 +166,7 @@ export function needsPlayerIntroduction() {
 }
 
 export function completePlayerIntroduction() {
-  const registry = playerSaves();
-  assertPlayerSession();
+  const registry = currentPlayerRegistry();
   registry.slots.find((slot) => slot.id === registry.active).needsIntroduction = false;
   write(registry);
 }

@@ -59,7 +59,6 @@ let previousPointerX = 0;
 let traveling = false;
 const pressedKeys = new Set();
 const voices = createVoiceAudio({ hero: state.hero, onSettings: () => pressedKeys.clear() });
-voices.emit('ship');
 addEventListener('pagehide', () => voices.dispose(), { once: true });
 function persist() {
   try {
@@ -71,8 +70,13 @@ function persist() {
       notify(error.message);
       return false;
     }
-    elementById('storage-note').textContent =
-      'Browser storage is unavailable. Enable it before deploying so your fleet progress can be saved.';
+    const message = error.message.includes('saved data')
+      ? error.message
+      : error.name === 'QuotaExceededError'
+        ? 'Browser storage is full. Free space before deploying to save your progress.'
+        : 'Browser storage is unavailable. Enable it before deploying so your fleet progress can be saved.';
+    elementById('storage-note').textContent = message;
+    if (shipDialog.open) notify(message);
     return false;
   }
 }
@@ -490,7 +494,6 @@ function transfer() {
 function players() {
   renderPlayerMenu({
     open,
-    persist,
     notify,
     close,
     depart: () => {
@@ -694,32 +697,45 @@ const stationActions = {
 };
 elementById('ship-help').onclick = help;
 elementById('player-saves').onclick = players;
-try {
-  voices.reset(state.hero);
-  voices.emit('ship');
-  world = createHubWorld(
-    shipView,
-    state.side,
-    state.hero,
-    (near) => {
-      elementById('interact-prompt').hidden = !near;
-      elementById('interact-prompt').textContent = near ? `F · ${near.name}` : '';
-    },
-    missionAdvisers(
+function initializeDeck() {
+  if (traveling) return;
+  try {
+    voices.reset(state.hero);
+    voices.emit('ship');
+    world = createHubWorld(
+      shipView,
       state.side,
-      nextAdviserMission(state, storyFor(state)),
-      storyEpilogues(state, state.side, storyFor(state)).at(-1)
-    )
-  );
-  if (params.has('return') || params.has('shipHero')) {
-    const last = readQol().lastStation?.[state.side];
-    if (typeof last === 'string') world.trackStation(last);
+      state.hero,
+      (near) => {
+        elementById('interact-prompt').hidden = !near;
+        elementById('interact-prompt').textContent = near ? `F · ${near.name}` : '';
+      },
+      missionAdvisers(
+        state.side,
+        nextAdviserMission(state, storyFor(state)),
+        storyEpilogues(state, state.side, storyFor(state)).at(-1)
+      )
+    );
+    if (params.has('return') || params.has('shipHero')) {
+      const last = readQol().lastStation?.[state.side];
+      if (typeof last === 'string') world.trackStation(last);
+    }
+  } catch (error) {
+    elementById('deck-loading').hidden = true;
+    elementById('hub-error').textContent =
+      `The ship renderer could not start: ${error.message}. Try reloading with hardware acceleration enabled.`;
+    elementById('hub-error').hidden = false;
   }
-} catch (error) {
-  elementById('hub-error').textContent =
-    `The ship renderer could not start: ${error.message}. Try reloading with hardware acceleration enabled.`;
-  elementById('hub-error').hidden = false;
 }
+const choosePlayerOnEntry = !['return', 'transfer', 'player', 'panel'].some((key) =>
+  params.has(key)
+);
+if (params.has('return') || params.has('transfer') || params.has('panel')) initializeDeck();
+else {
+  // Give the browser a paint before constructing the 3D scene.
+  requestAnimationFrame(() => requestAnimationFrame(initializeDeck));
+}
+
 function interactWithTarget(target) {
   voices.sound.interact();
   if (stationActions[target.id]) {
@@ -824,18 +840,21 @@ let previous = performance.now();
 function frame(now) {
   const elapsedSeconds = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
-  updatePauseSettings(shipDialog, shipDialog.open, !shipDialog.open);
-  if (!document.hidden)
-    world?.update(
+  const dialogOpen = shipDialog.open;
+  updatePauseSettings(shipDialog, dialogOpen, !dialogOpen);
+  if (world && !document.hidden && (!dialogOpen || world.flight)) {
+    world.update(
       elapsedSeconds,
       pressedKeys,
-      traveling || shipDialog.open || voices.settingsOpen,
+      traveling || dialogOpen || voices.settingsOpen,
       voices.speech
     );
+    elementById('deck-loading').hidden = true;
+  }
   voices.update(elapsedSeconds, {
     active: !document.hidden && !traveling,
     soundActive: !document.hidden,
-    quiet: shipDialog.open,
+    quiet: dialogOpen,
     mood: world?.flight ? 'cinematic' : 'hub',
     flight: world?.flight
       ? 0.35 + 0.6 * Math.sin(Math.PI * Math.min(1, world.flight.time / 1.6))
@@ -854,13 +873,7 @@ if (params.get('panel') === 'arena') arena();
 if (['hunt', 'fieldAssignments'].includes(params.get('panel'))) fieldAssignments();
 if (params.get('panel') === 'frontline') frontline();
 
-if (
-  !params.has('return') &&
-  !params.has('transfer') &&
-  !params.has('player') &&
-  !params.has('panel')
-)
-  players();
+if (choosePlayerOnEntry) players();
 
 installGamepad(shipView);
 

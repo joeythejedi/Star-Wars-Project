@@ -233,11 +233,11 @@ function advancePastCompleted(story, side) {
 }
 export const storyFor = (state) => fleetStories[state.side];
 const freshStory = () => ({
+  completedHeroes: [],
   step: 0,
   difficulty: 'story',
-  lives: null,
   started: false,
-  completedHeroes: [],
+  lives: null,
 });
 export function switchFleetSide(state, side) {
   state.stories[state.side] = state.story;
@@ -360,12 +360,21 @@ export function saveFleet(state, storage = browserStorage()) {
   if (storage === browserStorage()) assertPlayerSession();
   state.stories[state.side] = state.story;
   state.shipHeroes[state.side] = state.hero;
+  const raw = storage.getItem(fleetKey);
   let saved = null;
-  try {
-    saved = JSON.parse(storage.getItem(fleetKey));
-  } catch {}
+  if (raw !== null && raw !== undefined) {
+    try {
+      saved = JSON.parse(raw);
+    } catch {
+      throw Error('The fleet save is damaged. Your saved data has been kept.');
+    }
+    if (saved?.version !== 1)
+      throw Error('This fleet save uses an unsupported format. Your saved data has been kept.');
+  }
   if (saved?.version === 1 && (saved.revision || 0) !== state.revision)
     throw Error('The fleet changed in another tab. Reload this ship before making more changes.');
+  // Merely opening the ship must not invalidate another tab's fleet revision.
+  if (raw === JSON.stringify(state)) return;
   const revision = state.revision + 1;
   storage.setItem(fleetKey, JSON.stringify({ ...state, revision }));
   state.revision = revision;

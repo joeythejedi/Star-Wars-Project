@@ -10,12 +10,15 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c1014'/%3E%3Cpath d='M50 12L86 80H14Z' fill='none' stroke='%23e9b872' stroke-width='7'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="styles/hub.css" />
+    <link rel="modulepreload" href="src/ui/hub.js" />
+    <link rel="modulepreload" href="vendor/three/three.module.js" />
   </head>
   <body>
     <canvas
       id="ship-view"
       aria-label="Walkable ship hub. Use WASD or arrow keys to move and F to interact."
     ></canvas>
+    <p id="deck-loading" role="status">Preparing the ship…</p>
     <header class="ship-header">
       <a href="index.html">◭ OUTER RIM</a>
       <div>
