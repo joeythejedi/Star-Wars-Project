@@ -29,6 +29,7 @@ import { playerSaves } from '../../story/player-saves.js';
 import { keepGameHostAwake } from '../../game/game-host.js';
 import {
   createKaiju,
+  recentKaijuDamage,
   beginKaiju,
   stepKaiju,
   fireKaiju,
@@ -150,7 +151,7 @@ function restart() {
     location.href = current ? huntLairURL(current) : backURL();
     return;
   }
-  location.href = `kaiju.html?${new URLSearchParams({ ...encounter.config, autodeploy: '1', ...(performanceMode ? { quality: 'performance' } : {}) })}`;
+  location.href = `kaiju.html?${new URLSearchParams({ ...encounter.config, ...encounter.practice, autodeploy: '1', ...(performanceMode ? { quality: 'performance' } : {}) })}`;
 }
 function init() {
   try {
@@ -225,6 +226,15 @@ function init() {
     $('kaiju-view').setAttribute('aria-label', 'Hunt lair battlefield');
   }
   $('beast-name').textContent = beast.name;
+  if (encounter.practice) {
+    document.querySelector('#kaiju-hud header .eyebrow').textContent =
+      'PRACTICE · PHASE ' +
+      encounter.practice.practicePhase +
+      ' · ' +
+      encounter.practice.practiceSpeed +
+      '%';
+    $('retry').textContent = $('result-retry').textContent = 'Retry phase';
+  }
   $('beast-map').textContent = beast.world;
   $('briefing-title').textContent = `${beast.name} · ${beast.epithet}`;
   $('briefing-copy').textContent = huntRun
@@ -641,7 +651,18 @@ function result() {
     : 'The team needs another approach';
   $('result-copy').textContent =
     `${won ? 'All three phases cleared.' : `Reached phase ${encounter.phase + 1}. ${currentPhase(encounter).instruction}`} ${Math.floor(encounter.time)} seconds · ${encounter.hits} weak-point hits · ${encounter.parries} parries · ${encounter.dodges} dodges · ${encounter.supportHits} partner assists. Campaign progress, lives and credits are unchanged.`;
-  if (won) {
+  if (!won) {
+    const hits = recentKaijuDamage(encounter);
+    if (hits.length) $('result-copy').append(' Last 10 seconds · ' + hits.join(' / '));
+  }
+  if (encounter.practice) {
+    if (won) {
+      $('result-title').textContent = 'Practice phase cleared';
+      $('result-copy').textContent =
+        currentPhase(encounter).name + ' · ' + Math.round(encounter.time) + ' simulation seconds';
+    }
+    $('save-note').textContent = 'Practice does not change your clear record.';
+  } else if (won) {
     try {
       if (huntRun) {
         if (!completeHunt(localStorage, huntRun.id, encounter))

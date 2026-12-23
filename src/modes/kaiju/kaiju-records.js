@@ -23,7 +23,7 @@ export function readKaijuRecords(storage) {
   }
 }
 export function recordKaijuClear(state, storage) {
-  if (state.status !== 'won' || state.recorded) return false;
+  if (state.practice || state.status !== 'won' || state.recorded) return false;
   if (storage === globalThis.localStorage) assertPlayerSession();
   const records = readKaijuRecords(storage),
     key = `${state.beast.id}:${state.config.difficulty}`;

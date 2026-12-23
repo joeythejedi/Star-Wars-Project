@@ -71,6 +71,23 @@ export function renderKaijuMenu(parent, side) {
     Object.entries(kaijuDifficulties).map(([id, d]) => [id, d.name]),
     'standard'
   );
+  const practice = node('details'),
+    phase = node('select'),
+    speed = node('select');
+  practice.append(
+    node('summary', 'Practise one phase'),
+    node('p', 'Practice clears are separate from simulator records. Retry repeats this phase.')
+  );
+  phase.setAttribute('aria-label', 'Practice phase');
+  speed.setAttribute('aria-label', 'Practice speed');
+  phase.add(new Option('Full encounter', ''));
+  for (let i = 1; i <= 3; i++) phase.add(new Option('Practice phase ' + i, i));
+  for (const n of [100, 75, 50]) speed.add(new Option(n + '% speed', n));
+  speed.disabled = true;
+  phase.onchange = () => {
+    speed.disabled = !phase.value;
+  };
+  practice.append(phase, speed);
   const loadouts = node('div', null, 'kaiju-loadouts');
   const refreshHeroes = () => {
     loadouts.replaceChildren();
@@ -128,7 +145,7 @@ export function renderKaijuMenu(parent, side) {
   const launch = node('button', 'Deploy the team');
   launch.type = 'submit';
   form.append(launch);
-  parent.append(form, loadouts, card);
+  parent.append(form, practice, loadouts, card);
   parent.append(
     node(
       'p',
@@ -142,7 +159,7 @@ export function renderKaijuMenu(parent, side) {
       ...Object.fromEntries(Object.entries(selects).map(([key, select]) => [key, select.value])),
       hub: side,
     });
-    location.href = `kaiju.html?${new URLSearchParams({ ...config, autodeploy: '1' })}`;
+    location.href = `kaiju.html?${new URLSearchParams({ ...config, autodeploy: '1', ...(phase.value ? { practicePhase: phase.value, practiceSpeed: speed.value } : {}) })}`;
   };
   enhanceSetup(parent.querySelector('form'), 'kaiju', side);
 }

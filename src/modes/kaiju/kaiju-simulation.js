@@ -130,6 +130,16 @@ export function createKaiju(selection) {
     messageTime: 0,
     shake: 0,
   };
+  const phase = Number(selection?.practicePhase) - 1;
+  if (Number.isInteger(phase) && phase >= 0 && phase < beast.phases.length) {
+    state.phase = phase;
+    state.practice = {
+      practicePhase: phase + 1,
+      practiceSpeed: [50, 75].includes(Number(selection.practiceSpeed))
+        ? Number(selection.practiceSpeed)
+        : 100,
+    };
+  }
   startPhase(state);
   return state;
 }
@@ -483,8 +493,8 @@ export function hitKaijuTarget(s, id, amount, source = currentPhase(s).role) {
     s.phaseHp = Math.max(0, s.phaseHp - Math.min(amount, 120));
     s.hits++;
     if (s.phaseHp === 0) {
-      if (s.phase === s.beast.phases.length - 1) {
-        if (beginKaijuFinale(s)) return true;
+      if (s.practice || s.phase === s.beast.phases.length - 1) {
+        if (s.phase === s.beast.phases.length - 1 && beginKaijuFinale(s)) return true;
         s.status = 'won';
         s.minions = [];
         s.attack = null;
@@ -580,7 +590,16 @@ export function mechanismHint(s) {
     }[m] || currentPhase(s).instruction
   );
 }
-function hurt(s, amount, parryable = false, contact = false) {
+export function recentKaijuDamage(s) {
+  const totals = new Map();
+  for (const { time, source, amount } of s.recentHits || []) {
+    if (s.time - time <= 10) totals.set(source, (totals.get(source) || 0) + amount);
+  }
+  return [...totals]
+    .sort((a, b) => b[1] - a[1])
+    .map(([name, amount]) => name.replaceAll('-', ' ') + ' · ' + Math.round(amount) + ' HP');
+}
+function hurt(s, amount, parryable = false, contact = false, source = 'Brood') {
   if (s.player.invulnerable > 0 || s.player.dodge > 0 || s.transition || s.status !== 'playing')
     return;
   const p = s.player;
@@ -613,6 +632,11 @@ function hurt(s, amount, parryable = false, contact = false) {
     0,
     activeHealth(s).hp - kaijuHeroMitigation(s, amount) * s.difficulty.damage * (guarded ? 0.3 : 1)
   );
+  if (hpBefore > activeHealth(s).hp) {
+    s.recentHits ||= [];
+    while (s.recentHits.length && s.time - s.recentHits[0].time > 10) s.recentHits.shift();
+    s.recentHits.push({ time: s.time, source, amount: hpBefore - activeHealth(s).hp });
+  }
   if (kaijuHeroHurt(s, hpBefore - activeHealth(s).hp)) notice(s, 'REGROWTH BROKEN · FIND COVER');
   if (!contact) {
     p.invulnerable = 0.75;
@@ -917,7 +941,7 @@ function stepHazards(s, dt) {
       within = kaijuHazardContains(s, h, p, dt);
     if (within && !h.decoy && !(h.jumpable && p.y > 0.9)) {
       const before = activeHealth(s).hp;
-      hurt(s, h.damage, h.parryable);
+      hurt(s, h.damage, h.parryable, false, h.attackName || 'Arena hazard');
       if (h.energyDrain && !h.drained && activeHealth(s).hp < before) {
         activeHealth(s).energy = Math.max(0, activeHealth(s).energy - h.energyDrain);
         h.drained = true;
@@ -928,7 +952,7 @@ function stepHazards(s, dt) {
 }
 export function stepKaiju(s, input, dt) {
   if (s.status !== 'playing') return;
-  dt = clamp(dt, 0, 0.05);
+  dt = (clamp(dt, 0, 0.05) * (s.practice?.practiceSpeed ?? 100)) / 100;
   s.time += dt;
   s.messageTime = Math.max(0, s.messageTime - dt);
   s.shake = Math.max(0, s.shake - dt);
@@ -1181,10 +1205,10 @@ export function stepKaiju(s, input, dt) {
     const d = Math.hypot(dx, dz);
     p.x = s.boss.x + (dx / d) * (s.beast.bodyRadius + 2);
     p.z = s.boss.z + (dz / d) * (s.beast.bodyRadius + 2);
-    hurt(s, 15);
+    hurt(s, 15, false, false, 'Body impact');
   }
   if (distance(p, s.boss) < s.beast.bodyRadius * 0.55 && p.y < s.beast.height * 0.7)
-    hurt(s, 4 * dt, false, true);
+    hurt(s, 4 * dt, false, true, 'Close contact');
   stepBrood(s, dt, hurt, notice);
   s.recovery = Math.max(0, s.recovery - dt);
   if (s.attack) {
