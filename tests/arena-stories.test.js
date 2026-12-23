@@ -105,3 +105,33 @@ test('resolution steps down on sustained slow frames and manual lock restores qu
   assert.equal(ratio, 1);
   assert.equal(renderer.shadowMap.enabled, true);
 });
+
+import { intervene, remember } from '../src/modes/hunger-games/arena-stories.js';
+test('a grateful witness joins the injured defender, but cannot override explicit sides or cross the arena', () => {
+  const [attacker, target, helper] = [1, 2, 3].map(player);
+  const state = { survival: true, tributes: [attacker, target, helper], round: 5 };
+  target.hp = 35;
+  remember(helper, target, 2, 48, 'Saved me');
+  bond(helper, target).debt = true;
+  const action = {
+    kind: 'fight',
+    autonomous: true,
+    participants: [1, 2],
+    sides: [[1], [2]],
+    protectedSlot: 2,
+  };
+  assert.equal(
+    intervene(state, { ...action, explicitSides: true }, () => 0),
+    null
+  );
+  helper.x = 34;
+  assert.equal(
+    intervene(state, action, () => 0),
+    null
+  );
+  helper.x = 4;
+  assert.equal(intervene(state, action, () => 0).kind, 'rescue');
+  assert.deepEqual(action.sides, [[1], [2, 3]]);
+  assert.deepEqual(action.participants, [1, 2, 3]);
+  assert.equal(bond(helper, target).debt, false);
+});

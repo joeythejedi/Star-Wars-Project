@@ -1778,6 +1778,7 @@ export function resolveHungerGamesDuel(state, action, { random = Math.random } =
     winner,
     loser,
     probability,
+    upset: !action.forcedWinner && (winner === first ? probability < 0.5 : probability > 0.5),
     report: battleReport(
       [[first], [second]],
       [effectivePower(first), effectivePower(second)],
@@ -1862,6 +1863,7 @@ export function finishHungerGamesDuel(state, action, result) {
   settleHungerGames(state);
   return addEvent(state, {
     report: result.report,
+    upset: result.upset,
     kind: loserDied ? 'elimination' : 'fight',
     participants: action.participants,
     winner: winner.slot,
@@ -1974,6 +1976,7 @@ export function resolveHungerGamesSkirmish(state, action, { random = Math.random
     }
   }
   return {
+    upset: !action.forcedWinner && scores[winnerSideIndex] < Math.max(...scores),
     report: battleReport(
       sides,
       scores,
@@ -2071,6 +2074,7 @@ export function finishHungerGamesSkirmish(state, action, result) {
     .map((tribute) => tribute.displayName);
   return addEvent(state, {
     report: result.report,
+    upset: result.upset,
     kind: eliminated.length ? 'elimination' : 'fight',
     participants: action.participants,
     winner: result.winner.slot,
@@ -2455,6 +2459,7 @@ export function resolveHungerGamesEvent(
       {
         kind,
         local: true,
+        ...(kind === 'fight' ? { autonomous: true, protectedSlot: target.slot } : {}),
         participants: ability
           ? [...new Set([actor.slot, abilityTarget.slot])]
           : [actor.slot, target.slot],

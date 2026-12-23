@@ -328,3 +328,30 @@ test('duel actions use authenticated seats, reconnect freezes the same contest, 
   await a.wait('state', (m) => m.room.match?.stage === 'ended');
   assert.equal(s.bladeDuel, null);
 });
+
+test('guest director gets a scoreboard and one advisory vote per stage', async (t) => {
+  const f = await fixture(t),
+    host = await f.client(),
+    guest = await f.client();
+  host.send({ type: 'host-arena' });
+  const { code } = await host.wait('invite');
+  guest.send({ type: 'watch-arena', code });
+  await host.wait('joined');
+  const players = [
+    { name: 'One', hp: 90, section: 5 },
+    { name: 'Two', hp: 30, section: 9 },
+  ];
+  host.send({ type: 'board', stage: 3, players });
+  assert.deepEqual((await guest.wait('board')).players, players);
+  guest.send({ type: 'vote', stage: 3, section: 5, kind: 'shield' });
+  assert.equal((await host.wait('vote')).kind, 'shield');
+  guest.send({ type: 'vote', stage: 3, section: 4, kind: 'acid' });
+  host.send({ type: 'board', stage: 4, players });
+  await guest.wait('board', (m) => m.stage === 4);
+  guest.send({ type: 'vote', stage: 4, section: 7, kind: 'bacta' });
+  await host.wait('vote', (m) => m.stage === 4);
+  assert.deepEqual(
+    host.messages.filter((m) => m.type === 'vote').map((m) => m.kind),
+    ['shield', 'bacta']
+  );
+});

@@ -1198,3 +1198,7 @@ summary:focus-visible {
 #standings .arena-extra {
   display: block;
 }
+.map-tribute-badge.team-hover {
+  outline: 2px solid #ffcf76;
+  background: #354257;
+}

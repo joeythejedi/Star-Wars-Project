@@ -197,6 +197,17 @@
         </div>
         <div id="orders"></div>
         <button id="run-orders" hidden>Play queue</button>
+        <details class="arena-extra">
+          <summary>Invite a guest director</summary>
+          <p>
+            Share the live standings and latest dispatch with one guest. They can vote once per
+            stage. You approve each event.
+          </p>
+          <button id="host-room">Open room</button>
+          <input id="invite-room" readonly hidden aria-label="Guest link" />
+          <p role="status" id="room-status"></p>
+          <button hidden id="room-review">Review vote</button>
+        </details>
       </details>
       <label for="event-input">Describe what happens</label>
       <textarea

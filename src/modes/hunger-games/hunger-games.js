@@ -1,3 +1,4 @@
+import { hostDirector } from './director-client.js';
 import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
 import { readQol, writeQol } from '../../ui/qol-preferences.js';
 let adjustResolution;
@@ -6,6 +7,7 @@ import { currentPlayerRegistry } from '../../story/player-saves.js';
 import { createSightlines } from './arena-camera.js';
 import {
   assist,
+  intervene,
   assignGoals,
   ambientAction,
   objective,
@@ -684,8 +686,43 @@ function enterArenaMode() {
   $('pause-toggle').setAttribute('aria-expanded', 'false');
 }
 
+const publishBoard = hostDirector(
+  () => ({
+    stage: state.round,
+    news: state.events.at(-1)?.text || 'Starting positions',
+    players: participants.map((t) => ({
+      name: t.displayName,
+      hp: t.alive ? t.hp : 0,
+      section: sectionOf(t),
+    })),
+  }),
+  ({ kind, section }) => {
+    if (activeAction || state.finished || autoPlayActive) return false;
+    const text =
+      { acid: 'Acid rain', bacta: 'Bacta spray', shield: 'Spawn a shield beacon' }[kind] +
+      ' in section ' +
+      section;
+    const action =
+      kind === 'shield'
+        ? beaconOrder('shield', section, text)
+        : {
+            kind: kind === 'acid' ? 'environment' : 'supply',
+            supply: kind === 'bacta' ? kind : undefined,
+            environmentKind: kind === 'acid' ? kind : undefined,
+            sections: [section],
+            participants: participants
+              .filter((t) => t.alive && sectionOf(t) === section)
+              .map((t) => t.slot),
+            source: text,
+          };
+    $('event-input').value = text;
+    showCommandPreview({ text, actions: [action] }, text);
+    return true;
+  }
+);
 function updateStatus() {
   if (!state) return;
+  publishBoard();
   updateArenaPhase();
   updateBeaconPanel();
   updateTools();
@@ -902,9 +939,12 @@ function renderArenaMap() {
       )
       .concat(marked ? [beaconRewards[beacon.kind].title] : [])
       .join(' / ');
-    const signature = tributes
-      .map((tribute) => `${tribute.slot}:${tribute.heroId}:${tribute.alive}:${tribute.alliance}`)
-      .join('|');
+    const signature =
+      (state?.round || 0) +
+      ':' +
+      tributes
+        .map((tribute) => `${tribute.slot}:${tribute.heroId}:${tribute.alive}:${tribute.alliance}`)
+        .join('|');
     if (cell.dataset.tributeSignature !== signature) {
       const badges = tributes.map((tribute) => {
         const badge = document.createElement('span');
@@ -913,6 +953,24 @@ function renderArenaMap() {
         const name = document.createElement('span');
         name.textContent = tribute.displayName;
         allianceTag(name, tribute);
+        if (
+          tribute.alive &&
+          !tribute.alliance &&
+          tribute.allianceHistory?.at(-1)?.end === state.round
+        )
+          name.append(' · Split');
+        if (tribute.alive && tribute.coverBonus) name.append(' · Cover');
+        if (tribute.alliance && tribute.alive) {
+          badge.dataset.team = tribute.alliance;
+          const highlight = (active) => {
+            for (const peer of grid.querySelectorAll('[data-team]')) {
+              if (peer.dataset.team === badge.dataset.team)
+                peer.classList.toggle('team-hover', active);
+            }
+          };
+          badge.onmouseenter = () => highlight(true);
+          badge.onmouseleave = () => highlight(false);
+        }
         badge.append(portrait, name);
         return badge;
       });
@@ -2119,6 +2177,8 @@ function captureGameState() {
     follow: state.follow,
     credits: state.credits,
     matchId: state.matchId,
+    orders: structuredClone(orders),
+    tempo: $('tempo').value,
     recentSubjectSlots: [...recentSubjectSlots],
     tributes,
     events: structuredClone(state.events),
@@ -2153,6 +2213,9 @@ function attachRuntimeTribute(tribute, actor) {
 
 function restoreGameState(snapshot) {
   recentSubjectSlots = snapshot.recentSubjectSlots || [];
+  orders.splice(0, orders.length, ...structuredClone(snapshot.orders || []));
+  renderQueue();
+  $('tempo').value = snapshot.tempo || '1';
   const location = Object.hasOwn(landscapes, snapshot.location) ? snapshot.location : 'forest';
   if ($('arena-location').value !== location) {
     $('arena-location').value = location;
@@ -2323,6 +2386,12 @@ async function runCommand(command, { narrate = true } = {}) {
       }
       if (['fight', 'allianceFight'].includes(action.kind))
         expandHungerGamesAllianceSides(state, action);
+      const rescue = intervene(state, action, random);
+      if (rescue) {
+        addDispatch(rescue);
+        showCaption(rescue.text);
+        await sleep(1100);
+      }
       if (allPairs)
         showCaption(`STAGE ${index + 1} OF ${command.actions.length} · ${action.source}`);
       if (action.kind === 'assist') {
@@ -2404,10 +2473,12 @@ async function runCommand(command, { narrate = true } = {}) {
           showCaption(`${runner.displayName} gets away from ${pursuer.displayName}`);
           await waitForMovement();
           state.round++;
+          remember(runner, pursuer, state.round, -25, 'Hunted me down');
+          remember(pursuer, runner, state.round, -9, 'Escaped my pursuit');
           addDispatch({
             kind: 'escape',
             participants: [pursuer.slot, runner.slot],
-            text: `${runner.displayName} escapes into the trees.`,
+            text: `${runner.displayName} breaks away from the pursuit.`,
           });
         }
       } else if (action.kind === 'allianceFight') {
@@ -3449,11 +3520,15 @@ async function loadRecovery() {
     $('recover-list').replaceChildren(new Option('Storage unavailable', ''));
   }
 }
+function inOrderRange(a, b, kind) {
+  return distanceBetween(a, b) <= (kind === 'assist' ? 14 : 18) && safeRoute(state, a, b);
+}
 function builderTargets() {
   const actor = tributeBySlot($('builder-actor').value);
   const verb = $('builder-verb').value;
   const valid = participants.filter((t) => {
     if (!actor || !t.alive || actor === t) return false;
+    if (!inOrderRange(actor, t, verb)) return false;
     const allied = actor.alliance && actor.alliance === t.alliance;
     if (verb === 'betrayal') return allied;
     if (verb === 'assist')
@@ -3466,7 +3541,7 @@ function builderTargets() {
     old = select.value;
   select.replaceChildren(...valid.map((t) => new Option(t.displayName, t.slot)));
   if (valid.some((t) => String(t.slot) === old)) select.value = old;
-  if (!valid.length) select.add(new Option('No eligible targets', ''));
+  if (!valid.length) select.add(new Option('No reachable targets nearby', ''));
   $('queue-order').disabled = $('build-order').disabled = !valid.length;
 }
 function updateTools() {
@@ -3479,7 +3554,14 @@ function updateTools() {
   builderTargets();
   $('conditions').textContent =
     (state.survival
-      ? phase(state.round) + ' · Safe radius ' + arenaRadius(state.round) + ' m'
+      ? phase(state.round) +
+        ' · ' +
+        phase(state.round + 5) +
+        ' in ' +
+        (5 - (state.round % 5)) +
+        ' · Safe radius ' +
+        arenaRadius(state.round) +
+        ' m'
       : 'Classic arena') + (state.credits != null ? ' · ' + state.credits + ' credits' : '');
 }
 function builtAction() {
@@ -3498,7 +3580,7 @@ function builtAction() {
     }[kind] +
     ' ' +
     b.displayName;
-  return { kind, participants: [a.slot, b.slot], source };
+  return { kind, participants: [a.slot, b.slot], source, local: true };
 }
 function renderQueue() {
   $('run-orders').hidden = !orders.length;
@@ -3547,19 +3629,24 @@ $('run-orders').onclick = async () => {
     if (
       !a.alive ||
       !b.alive ||
+      !inOrderRange(a, b, action.kind) ||
       (action.kind !== 'assist' && !!allied !== (action.kind === 'betrayal'))
     ) {
       $('ai-status').textContent = 'Queue stopped. The next order is no longer valid.';
       return;
     }
     const round = state.round;
+    orders.shift();
+    renderQueue();
     await runCommand(
       { actions: [structuredClone(action)], text: action.source },
       { narrate: false }
     );
-    if (state.round === round) return;
-    orders.shift();
-    renderQueue();
+    if (state.round === round) {
+      orders.unshift(action);
+      renderQueue();
+      return;
+    }
   }
 };
 $('step-stage').onclick = async () => {

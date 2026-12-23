@@ -1,3 +1,4 @@
+import { weeklyMission, missionPace } from '../story/weekly-mission.js';
 import { storyEpilogues } from '../story/story-epilogues.js';
 import { renderStoryEpilogues } from './story-epilogue-panel.js';
 import { applyQolDisplay, installQolDisplay } from './qol-display.js';
@@ -205,10 +206,12 @@ function pendingActions(container) {
   container.append(row);
   return true;
 }
-function deploy(chapter, difficulty, mode) {
+function deploy(chapter, difficulty, mode, week) {
   try {
     const url = launchFleetMission(state, chapter, difficulty, mode);
     state.pending.url = url;
+    state.pending.startedAt = Date.now();
+    if (Number.isInteger(week)) state.pending.week = week;
     if (!persist()) return;
     close();
     beginTravel();
@@ -253,7 +256,8 @@ function briefing() {
       node('p', `${entry.year} / CHAPTER ${state.story.step + 1} / ${hero.name}`, 'eyebrow'),
       node('h3', entry.title),
       node('p', entry.text),
-      node('p', entry.next, 'subtle')
+      node('p', entry.next, 'subtle'),
+      node('small', missionPace(chapter, state.history, state.story.difficulty), 'chapter-pace')
     );
     lead.append(image, copy);
     content.append(lead);
@@ -283,6 +287,11 @@ function briefing() {
     actions.append(difficulty, launch);
     const rulesNote = node('p', undefined, 'subtle');
     function describeRules() {
+      copy.querySelector('.chapter-pace').textContent = missionPace(
+        chapter,
+        state.history,
+        difficulty.value
+      );
       rulesNote.textContent = `${getBattleDifficulty(difficulty.value).description}. Progress is kept after defeat. Change difficulty at any time; completed chapters stay saved.`;
     }
     difficulty.onchange = () => {
@@ -367,6 +376,34 @@ function freeplay() {
       render();
     })
   );
+  const challenge = weeklyMission(chapters);
+  if (challenge) {
+    const { week, chapter, difficulty } = challenge;
+    const info = node('details');
+    const runs = state.history.filter(
+      (r) => r.week === week && r.chapter === chapter.id && r.won && r.at > r.startedAt
+    );
+    const best = Math.min(...runs.map((r) => Math.ceil((r.at - r.startedAt) / 1000)));
+    info.append(
+      node('summary', 'Weekly challenge · ' + chapter.title),
+      node(
+        'p',
+        heroes.find((h) => h.id === chapter.hero).name +
+          ' · ' +
+          chapter.location +
+          ' · ' +
+          (difficulty === 'master' ? 'Hard' : 'Medium') +
+          ' · Changes Monday UTC'
+      ),
+      node(
+        'p',
+        'Try to beat your time. Time includes pauses.' +
+          (runs.length ? ' Recent best · ' + best + ' s' : '')
+      ),
+      button('Start weekly challenge', () => deploy(chapter.id, difficulty, 'freeplay', week))
+    );
+    content.append(info);
+  }
   content.append(controls, count, list);
   function render() {
     list.replaceChildren();
@@ -401,7 +438,15 @@ function freeplay() {
       copy.append(
         node('small', `${chapter.location} / ${chapterPresentation(mission)}`),
         node('strong', chapter.title),
-        node('em', chapter.era || 'Original encounter')
+        node(
+          'em',
+          [
+            chapter.era || 'Original encounter',
+            missionPace(mission, state.history, difficulty.value),
+          ]
+            .filter(Boolean)
+            .join(' · ')
+        )
       );
       tile.append(image, copy);
       list.append(tile);

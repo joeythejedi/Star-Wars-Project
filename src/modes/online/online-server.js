@@ -1,3 +1,4 @@
+import { directorRooms } from './director-rooms.js';
 import { spaceCraft } from '../starfighter/space-content.js';
 import { randomBytes } from 'node:crypto';
 import { WebSocketServer, WebSocket } from 'ws';
@@ -42,6 +43,7 @@ export function attachOnlineServer(
       ws.send(JSON.stringify(data));
     }
   };
+  const directors = directorRooms(send, maxRooms);
   const failure = (ws, message) => send(ws, { type: 'error', message });
   const paused = (room) => room.seats.some((p) => !p?.ws || p.paused);
   function view(room) {
@@ -109,6 +111,7 @@ export function attachOnlineServer(
   }
   function detach(ws) {
     connections.delete(ws);
+    directors.leave(ws);
     if (!ws.room) return;
     const seat = ws.room.seats.find((p) => p?.ws === ws);
     if (seat) {
@@ -183,6 +186,8 @@ export function attachOnlineServer(
         }
         const m = JSON.parse(data.toString());
         if (!m || typeof m !== 'object') return;
+        if (ws.director || (!ws.room && ['host-arena', 'watch-arena'].includes(m.type)))
+          return directors.receive(ws, m);
         if (m.type === 'ping') {
           send(ws, { type: 'pong', at: m.at });
           return;
@@ -369,7 +374,7 @@ export function attachOnlineServer(
     if (heartbeat >= 200) {
       heartbeat = 0;
       for (const ws of connections) {
-        if (!ws.room && stamp - ws.created > 15000) {
+        if (!ws.room && !ws.director && stamp - ws.created > 15000) {
           ws.close(1008, 'Join timeout');
           continue;
         }
@@ -392,6 +397,12 @@ export function attachOnlineServer(
       for (const ws of connections) ws.terminate();
       wss.close();
     },
-    status: () => ({ protocol: onlineProtocol, enabled: true, rooms: rooms.size, maxRooms }),
+    status: () => ({
+      protocol: onlineProtocol,
+      enabled: true,
+      directorRooms: true,
+      rooms: rooms.size,
+      maxRooms,
+    }),
   };
 }

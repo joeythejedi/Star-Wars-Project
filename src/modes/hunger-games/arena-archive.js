@@ -53,27 +53,57 @@ export function seasonRecord(snapshot) {
   if (!season.matches.some((m) => m.id === snapshot.matchId)) {
     season.matches.push({
       id: snapshot.matchId,
+      rivalries: snapshot.events
+        .filter((e) => e.report && e.loser)
+        .map((e) =>
+          [e.winner, e.loser]
+            .map((slot) => snapshot.tributes.find((t) => t.slot === slot)?.displayName)
+            .sort()
+            .join(' vs ')
+        ),
       results: snapshot.tributes.map((t) => ({
         name: t.displayName,
         won: t.slot === snapshot.winnerSlot,
+        upsets: snapshot.events.filter((e) => e.upset && (e.winners || [e.winner]).includes(t.slot))
+          .length,
         eliminations: t.eliminations,
         stages: t.fallenAt ?? snapshot.round,
       })),
     });
     localStorage.setItem(key, JSON.stringify(seasons));
   }
+  const pairs = new Map();
+  for (const match of season.matches)
+    for (const pair of match.rivalries || []) pairs.set(pair, (pairs.get(pair) || 0) + 1);
+  const rivalry = [...pairs].sort((a, b) => b[1] - a[1])[0];
   const totals = new Map();
   for (const match of season.matches)
     for (const result of match.results) {
-      const score = totals.get(result.name) || { wins: 0, kos: 0, stages: 0 };
+      const score = totals.get(result.name) || { wins: 0, kos: 0, stages: 0, upsets: 0 };
       score.wins += Number(result.won);
       score.kos += result.eliminations;
+      score.upsets += result.upsets || 0;
       score.stages += result.stages;
       totals.set(result.name, score);
     }
   return [...totals]
     .sort((a, b) => b[1].wins - a[1].wins || b[1].kos - a[1].kos)
     .map(
-      ([name, r]) => name + ' · ' + r.wins + ' wins · ' + r.kos + ' KO · ' + r.stages + ' stages'
+      ([name, r]) =>
+        name +
+        ' · ' +
+        r.wins +
+        ' wins · ' +
+        r.kos +
+        ' KO · ' +
+        r.stages +
+        ' stages · ' +
+        r.upsets +
+        ' upsets'
+    )
+    .concat(
+      rivalry?.[1] > 1
+        ? ['Most frequent duel · ' + rivalry[0] + ' · ' + rivalry[1] + ' fights']
+        : []
     );
 }

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Arena · Guest director</title>
+    <link rel="stylesheet" href="styles/arena-menu.css" />
+    <style>
+      body {
+        height: auto;
+        overflow: auto;
+        color: #e7f4ff;
+        background: #071524;
+        font-family: system-ui;
+      }
+      main {
+        position: static;
+        max-width: 620px;
+        margin: 5vh auto;
+        padding: 24px;
+      }
+      h1 {
+        color: #ffd191;
+      }
+      form {
+        padding: 16px;
+        background: #172c41;
+      }
+      input,
+      select,
+      button {
+        padding: 10px;
+        max-width: 100%;
+      }
+      #standings p {
+        border-bottom: 1px solid #385572;
+        padding-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Guest director</h1>
+      <p id="guest-status" role="status">Joining the arena…</p>
+      <form id="vote" hidden>
+        <p>Vote once per stage. The host chooses whether to play your event.</p>
+        <label
+          >Event
+          <select id="event">
+            <option value="shield">Shield beacon</option>
+            <option value="bacta">Bacta spray</option>
+            <option value="acid">Acid rain</option>
+          </select></label
+        >
+        <label
+          >Section <input id="section" type="number" required min="1" max="9" value="5" /></label
+        ><button>Send vote</button>
+      </form>
+      <section id="standings"></section>
+    </main>
+    <script type="module">
+      import { watchDirector } from './src/modes/hunger-games/director-client.js';
+      watchDirector();
+    </script>
+  </body>
+</html>

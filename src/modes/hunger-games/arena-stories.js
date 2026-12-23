@@ -319,3 +319,59 @@ export function ambientAction(state, busy, random) {
     participants: [actor.slot, peer.slot],
   };
 }
+
+// Once automatic alliance reinforcements have joined, a third party may
+// intervene. A director's named sides and decisive duels always take priority.
+export function intervene(state, action, random) {
+  if (
+    !state.survival ||
+    !action.autonomous ||
+    action.kind !== 'fight' ||
+    action.explicitSides ||
+    action.sides?.length !== 2
+  )
+    return null;
+  const [attacking, defending] = action.sides;
+  const target = state.tributes.find((t) => t.slot === action.protectedSlot);
+  if (!target?.alive || !defending.includes(target.slot) || target.hp > target.maxHp * 0.62)
+    return null;
+  const opposition = state.tributes.filter((t) => attacking.includes(t.slot));
+  const volunteers = state.tributes.filter(
+    (t) =>
+      t.alive &&
+      !t.hidden &&
+      !action.participants.includes(t.slot) &&
+      t.hp > t.maxHp * 0.45 &&
+      distanceBetween(t, target) <= 12 &&
+      safeRoute(state, t, target) &&
+      !opposition.some((enemy) => t.alliance && enemy.alliance === t.alliance) &&
+      (bond(t, target)?.debt || (personality(t) === 'guardian' && trust(t, target) > 0.8))
+  );
+  const helper = volunteers.sort((a, b) => trust(b, target) - trust(a, target))[0];
+  if (!helper) return null;
+  const owes = bond(helper, target)?.debt;
+  if (random() > (owes ? 0.88 : 0.55)) return null;
+  defending.push(helper.slot);
+  action.participants.push(helper.slot);
+  helper.rescues = (helper.rescues || 0) + 1;
+  remember(
+    helper,
+    target,
+    state.round + 1,
+    12,
+    owes ? 'Repaid a rescue in battle' : 'Defended them in battle'
+  );
+  remember(target, helper, state.round + 1, 45, 'Risked their life to defend me');
+  bond(helper, target).debt = false;
+  bond(target, helper).debt = !owes;
+  return {
+    kind: 'rescue',
+    stage: state.round + 1,
+    participants: [helper.slot, target.slot],
+    text:
+      helper.displayName +
+      (owes ? ' repays a debt and fights beside ' : ' steps in to defend ') +
+      target.displayName +
+      '.',
+  };
+}
