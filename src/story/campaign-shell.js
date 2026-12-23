@@ -280,11 +280,12 @@ export function campaignShell() {
 </span>
 </div>
 <div class="squad-orders" id="squad-orders" hidden>
-<span>REX / SQUAD ORDERS</span>
+<button id="squad-wheel" type="button" aria-expanded="false">V · SQUAD WHEEL</button>
 <button data-control="1">1 · ADVANCE</button>
 <button data-control="2">2 · DEFEND</button>
 <button data-control="3">3 · FOCUS AIM POINT</button>
 <button data-control="4">4 · SUPPRESS</button>
+<button data-control="5">5 · REGROUP</button><button data-control="6">6 · FLANK</button>
 <small id="squad-order-status">
 </small>
 </div>

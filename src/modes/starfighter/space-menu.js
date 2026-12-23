@@ -57,6 +57,18 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
     l.append(select);
     form.append(l);
   }
+  const wing = node('select'),
+    role = node('label', 'WINGMAN');
+  wing.name = 'wingman';
+  for (const [id, label] of [
+    ['', 'Solo'],
+    ['cover', 'Cover me'],
+    ['intercept', 'Intercept my target'],
+    ['escort', 'Guard the escort'],
+  ])
+    wing.add(new Option(label, id));
+  role.append(wing);
+  form.append(role);
   const start = node('button', 'Launch space operation →', 'primary');
   start.id = 'space-launch';
   start.type = 'submit';
@@ -67,6 +79,7 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
     try {
       const run = beginSpaceOperation(localStorage, {
         craft: ship.value,
+        wingman: wing.value,
         operation: operation.value,
         difficulty: difficulty.value,
         hub,

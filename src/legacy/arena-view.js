@@ -6,7 +6,7 @@ import { drawLocationBackdrop } from '../ui/location-art.js';
 import { drawScenery } from './world/scenery.js';
 import { drawShowcase } from './showcase.js';
 import { drawBossArena } from './boss-arenas.js';
-import { drawTeamTactics } from '../combat/tactics.js';
+import { drawTeamTactics, squadCommands } from '../combat/tactics.js';
 import { drawHeroSystems } from './characters/hero-combat.js';
 import { drawBattleOverlay } from '../ui/battle-overlay.js';
 import { drawEnemyTorso } from './characters/character-art.js';
@@ -117,6 +117,15 @@ export class ArenaView {
           /INPUT|TEXTAREA|SELECT/.test(event.target.tagName)
         )
           return;
+        if (
+          event.code === 'KeyV' &&
+          !event.repeat &&
+          !document.getElementById('squad-orders')?.hidden &&
+          this.state.heroId === 'rex'
+        ) {
+          document.getElementById('squad-wheel')?.click();
+          return;
+        }
         if (event.code === 'Enter' && this.introRemaining > 0 && !this.paused) {
           event.preventDefault();
           this.introRemaining = 0;
@@ -149,6 +158,8 @@ export class ArenaView {
             '2',
             '3',
             '4',
+            '5',
+            '6',
             'g',
             'z',
             'm',
@@ -356,17 +367,9 @@ export class ArenaView {
         map: has('m'),
         boost: has('b'),
         flare: has('h'),
-        command: this.taps.has('1')
-          ? 'advance'
-          : this.taps.has('2')
-            ? 'defend'
-            : this.taps.has('3')
-              ? 'focus'
-              : this.taps.has('4')
-                ? 'suppress'
-                : this.taps.has('c')
-                  ? 'cycle'
-                  : null,
+        command:
+          squadCommands.find((_, i) => this.taps.has(String(i + 1))) ||
+          (this.taps.has('c') ? 'cycle' : null),
       };
       if (this.touchMove) {
         input.x = this.touchMove.x;

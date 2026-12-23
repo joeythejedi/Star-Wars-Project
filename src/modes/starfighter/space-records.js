@@ -1,7 +1,7 @@
 import { spaceOperations, spaceOperation } from './space-content.js';
 import { assertPlayerSession } from '../../story/player-saves.js';
 import { heroes } from '../../characters/definitions/hero-catalog.js';
-import { spaceRules, spaceCraft } from './space-combat.js';
+import { spaceRules, spaceCraft, wingOrders } from './space-combat.js';
 export const spaceKey = 'outer-rim-space-operations-v1';
 const validNumber = (n) => Number.isFinite(n) && n >= 0 && n <= Number.MAX_SAFE_INTEGER;
 export function spaceConfig(c) {
@@ -13,6 +13,7 @@ export function spaceConfig(c) {
     spaceOperation(c.operation || 'rishi')
     ? {
         difficulty: c.difficulty,
+        ...(wingOrders.includes(c.wingman) ? { wingman: c.wingman } : {}),
         craft: c.craft,
         hero: c.hero,
         hub: c.hub,

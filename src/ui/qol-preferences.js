@@ -1,3 +1,4 @@
+import { heroAliases } from './hero-aliases.js';
 export const qolKey = 'outer-rim-qol-v1';
 const bounded = (n, fallback, lo, hi) =>
   Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fallback;
@@ -49,7 +50,7 @@ export function matchingChoices(options, query = '', role = '', heroes = {}) {
   return options.filter(
     (o) =>
       !o.disabled &&
-      (!q || o.label.toLocaleLowerCase().includes(q)) &&
+      (!q || (o.label + ' ' + heroAliases(o.value)).toLocaleLowerCase().includes(q)) &&
       (!role ||
         (heroes[o.value] && (role === 'saber' ? heroes[o.value].saber : heroes[o.value].ranged)))
   );

@@ -1,3 +1,4 @@
+import { heroAliases } from '../ui/hero-aliases.js';
 import { sideChallengeTypes } from '../story/field-challenge-content.js';
 import { createGroundLightning } from '../combat/ground/ground-lightning.js';
 import {
@@ -456,12 +457,15 @@ $('character-selection-name').onclick = () => {
 };
 function filterCharacterResults(query) {
   const needle = query.trim().toLowerCase();
-  $('hero-roster').querySelectorAll('[data-hero]').forEach((button) => {
-    const profile = heroes[button.dataset.hero];
-    button.hidden = !`${profile.name} ${profile.era || ''} ${profile.style || ''}`
-      .toLowerCase()
-      .includes(needle);
-  });
+  $('hero-roster')
+    .querySelectorAll('[data-hero]')
+    .forEach((button) => {
+      const profile = heroes[button.dataset.hero];
+      button.hidden =
+        !`${profile.name} ${heroAliases(button.dataset.hero)} ${profile.era || ''} ${profile.style || ''}`
+          .toLowerCase()
+          .includes(needle);
+    });
 }
 $('character-search').oninput = () => filterCharacterResults($('character-search').value);
 $('hero-roster').addEventListener('click', (event) => {
@@ -469,7 +473,8 @@ $('hero-roster').addEventListener('click', (event) => {
   if (!button) return;
   $('character-search-panel').hidden = true;
   $('character-selection-name').setAttribute('aria-expanded', 'false');
-  $('character-selection-name').textContent = heroes[button.dataset.hero]?.name || 'Choose a character';
+  $('character-selection-name').textContent =
+    heroes[button.dataset.hero]?.name || 'Choose a character';
 });
 $('theatre-name').textContent = `${currentPlanet.name.toUpperCase()} / ${layout.name}`;
 $('theatre-eyebrow').textContent =
@@ -1170,7 +1175,9 @@ function boot({
         floor = Math.max(floor, o.h);
     return floor;
   }
+  const squadWheel = $('squad-wheel-3d');
   const squad = createSquad(scene, {
+    key: (code) => controls.key(code),
     difficulty: () => (frontlineRun ? 'easy' : difficulty.id),
     casualty: recordSquadLoss,
     losses: () => checkpoint?.squadLosses || [],
@@ -2550,6 +2557,7 @@ function boot({
     });
   }
   function pause() {
+    squadWheel.hidden = true;
     if (huntRun) {
       let notes = document.getElementById('hunt-pause-notes');
       if (!notes) {
@@ -3011,10 +3019,18 @@ function boot({
       tacticalMap.toggle();
       tutorial.event('map');
     }
-    if (['Digit1', 'Digit2', 'Digit3'].includes(code)) {
+    if (code === 'KeyJ' && squad.active) {
+      squadWheel.hidden = !squadWheel.hidden;
+      const choices = ['Rally', 'Hold', 'Focus', 'Flank'];
+      [...squadWheel.children].forEach(
+        (item, i) => (item.textContent = controls.key('Digit' + (i + 1)) + ' · ' + choices[i])
+      );
+    }
+    if (['Digit1', 'Digit2', 'Digit3', 'Digit4'].includes(code)) {
+      squadWheel.hidden = true;
       const target = aimedEnemy();
       squad.command(code, target);
-      if (code !== 'Digit3' || target)
+      if (code !== 'Digit4' && (code !== 'Digit3' || target))
         tutorial.event({ Digit1: 'rally', Digit2: 'hold', Digit3: 'focus' }[code]);
     }
     if (code === 'Space' && !tryJump()) jumpBuffer = 0.14;

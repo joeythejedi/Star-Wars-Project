@@ -1,3 +1,4 @@
+import { drawSquadOrders } from '../combat/tactics.js';
 import { drawHero } from './characters/hero-renderer.js';
 import { drawEnemyTorso } from './characters/character-art.js';
 import { drawScenery } from './world/scenery.js';
@@ -63,6 +64,7 @@ export function drawHoloBattle(ctx, battle) {
     ctx.fillRect(pickup.x - 10, pickup.y - 3, 20, 6);
     ctx.fillRect(pickup.x - 3, pickup.y - 10, 6, 20);
   }
+  drawSquadOrders(ctx, s);
   for (const ally of s.squad) {
     if (ally.hp <= 0) continue;
     ctx.save();

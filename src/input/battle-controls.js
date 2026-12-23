@@ -16,6 +16,8 @@ const actions = {
   Digit1: 'Squad rally',
   Digit2: 'Squad hold',
   Digit3: 'Squad focus',
+  Digit4: 'Squad flank',
+  KeyJ: 'Squad order wheel',
 };
 const valid = (code) =>
   /^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight)$/.test(code);

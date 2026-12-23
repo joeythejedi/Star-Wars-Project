@@ -170,6 +170,7 @@ function fighter(s, i) {
 function setup(s, stage) {
   s.stage = stage;
   s.stageTime = 0;
+  if (s.wingman) s.wingman = null;
   s.enemies = [];
   s.bolts = [];
   s.targets = [];
@@ -490,6 +491,7 @@ export function stepSpaceCombat(s, input, dt) {
     emit(s, 'boundary');
   }
   if (input.cycle) cycleSpaceTarget(s);
+  if (s.config.wingman) stepWingman(s, dt);
   const targets = spaceTargets(s);
   if (!targets.some((t) => t.id === s.selected)) {
     s.selected =
@@ -757,7 +759,7 @@ export function stepSpaceCombat(s, input, dt) {
           hit = { kind: 'hull' };
         }
       }
-    if (b.owner === 'player') {
+    if (b.owner === 'player' || b.owner === 'wingman') {
       for (const t of [...s.targets, ...s.enemies])
         if (!t.dead && (b.kind !== 'mine' || !blocked(s, b, t)))
           consider(
@@ -772,7 +774,13 @@ export function stepSpaceCombat(s, input, dt) {
     }
     if (hit) {
       b.life = 0;
-      if (hit.kind === 'target') targetHit(s, hit.target, b.damage);
+      if (hit.kind === 'target' && b.owner === 'wingman') {
+        // A supporting pilot can soften a fighter but the player earns the finish.
+        if (s.enemies.includes(hit.target)) {
+          hit.target.hp = Math.max(1, hit.target.hp - b.damage);
+          emit(s, 'impact', { x: b.x, y: b.y, z: b.z });
+        }
+      } else if (hit.kind === 'target') targetHit(s, hit.target, b.damage);
       else if (hit.kind === 'armour' || hit.kind === 'hull')
         emit(s, 'armour', { x: b.x, y: b.y, z: b.z });
       else if (hit.kind === 'player') playerHit(s, b.damage);
@@ -866,4 +874,49 @@ function spawnWing(s, count) {
     s.enemies.push(e);
   }
   if (room) emit(s, 'reinforcements');
+}
+
+export const wingOrders = ['cover', 'intercept', 'escort'];
+export function orderWingman(s, order) {
+  if (!s.config.wingman || s.status !== 'playing' || !wingOrders.includes(order)) return;
+  s.wingOrder = order;
+}
+function stepWingman(s, dt) {
+  const p = s.player,
+    order = s.wingOrder || s.config.wingman;
+  const guarding = order === 'escort' && ['escort', 'defend'].includes(spaceStage(s));
+  const anchor = guarding ? s.escort : p;
+  const wing = (s.wingman ??= {
+    x: p.x + 9,
+    y: p.y + 3,
+    z: p.z + 2,
+    dir: flightForward(p.yaw, p.pitch),
+    cooldown: 0.7,
+  });
+  const enemies = s.enemies.filter((e) => !e.dead);
+  const target =
+    (order === 'intercept' && enemies.find((e) => e.id === s.selected)) ||
+    enemies.sort((a, b) => distance(a, anchor) - distance(b, anchor))[0];
+  const formation = point(
+    anchor.x + Math.cos(p.yaw) * 14,
+    anchor.y + 5,
+    anchor.z + Math.sin(p.yaw) * 14
+  );
+  const chasing = order === 'intercept' && target && distance(wing, anchor) < 190;
+  const goal = chasing && distance(wing, target) > 26 ? target : formation;
+  const heading = unit(sub(goal, wing));
+  const aim =
+    target && distance(target, wing) < 135 && !blocked(s, wing, target)
+      ? unit(sub(spaceLeadPoint(wing, target), wing))
+      : null;
+  wing.dir = turn(wing.dir, aim || heading, dt * 3);
+  const next = point(wing.x, wing.y, wing.z);
+  move(next, heading, Math.min(distance(wing, goal), dt * (p.speed + 42)));
+  if (blocked(s, wing, next, 1.6)) next.y = wing.y + dt * 35;
+  if (!blocked(s, wing, next, 1)) Object.assign(wing, next);
+  wing.cooldown -= dt;
+  if (aim && wing.cooldown <= 0 && dot(wing.dir, aim) > 0.95) {
+    shot(s, 'wingman', wing, aim, 7, { speed: 205, life: 1.2 });
+    wing.cooldown = 0.95;
+  }
 }

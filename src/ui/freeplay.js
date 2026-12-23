@@ -1,3 +1,4 @@
+import { heroAliases } from './hero-aliases.js';
 import { applyQolDisplay } from './qol-display.js';
 import { cloneWarsLightIds } from '../characters/definitions/clone-wars-roster.js';
 import { squadOperations } from '../story/squad-operation-content.js';
@@ -59,6 +60,7 @@ function matchingRoutes(chapter) {
         matchesMissionSearch(
           search.value,
           hero.name,
+          heroAliases(hero.id),
           chapter.title,
           chapter.location,
           chapter.era,
@@ -159,6 +161,7 @@ function render() {
           operation.intro,
           operation.finale,
           '3D squad rescue',
+          heroAliases(hero),
           heroes.find((entry) => entry.id === hero).name
         )
       )

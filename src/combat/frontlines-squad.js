@@ -97,6 +97,9 @@ export function createSquad(scene, api) {
       order = 'hold';
       hold = api.player().clone();
       focus = null;
+    } else if (code === 'Digit4') {
+      order = 'flank';
+      focus = target || null;
     } else if (code === 'Digit3') {
       if (!target) {
         api.notice('Aim at a visible enemy, then press 3');
@@ -106,7 +109,7 @@ export function createSquad(scene, api) {
       focus = target;
     } else return;
     api.notice(
-      `SQUAD · ${order === 'follow' ? 'RALLY ON YOU' : order === 'hold' ? 'HOLD THIS POSITION' : 'FOCUS YOUR TARGET'}`
+      `SQUAD · ${order === 'follow' ? 'RALLY ON YOU' : order === 'hold' ? 'HOLD THIS POSITION' : order === 'flank' ? 'FLANK THE TARGET' : 'FOCUS YOUR TARGET'}`
     );
     draw();
   }
@@ -135,7 +138,14 @@ export function createSquad(scene, api) {
   function draw() {
     panel.querySelector('strong').textContent = title;
     panel.querySelector('p').textContent =
-      `1 Rally · 2 Hold · 3 Focus target · ${order.toUpperCase()}`;
+      ['Rally', 'Hold', 'Focus', 'Flank', 'Wheel']
+        .map((label, i) => {
+          const code = i === 4 ? 'KeyJ' : 'Digit' + (i + 1);
+          return (api.key?.(code) || (i === 4 ? 'J' : i + 1)) + ' ' + label;
+        })
+        .join(' · ') +
+      ' · ' +
+      order.toUpperCase();
     panel.querySelector('small').textContent = members
       .map(
         (u) =>
@@ -245,7 +255,22 @@ export function createSquad(scene, api) {
       let destination = anchor.clone().add(formation(i, api.heading()));
       if (order === 'focus' && enemy && unit.root.position.distanceTo(enemy.root.position) > 17)
         destination.copy(enemy.root.position).lerp(player, 0.35);
-      if (unit.blade && enemy && order !== 'hold') destination.copy(enemy.root.position);
+      if (order === 'flank' && enemy) {
+        const offset = enemy.root.position.clone().sub(player);
+        offset.y = 0;
+        offset.normalize();
+        destination.copy(enemy.root.position).lerp(player, 0.2);
+        const lateral = i % 2 ? 7 : -7;
+        destination.x += offset.z * lateral;
+        destination.z -= offset.x * lateral;
+      }
+      if (
+        unit.blade &&
+        enemy &&
+        order !== 'hold' &&
+        (order !== 'flank' || unit.root.position.distanceTo(enemy.root.position) < 9)
+      )
+        destination.copy(enemy.root.position);
       const distance = unit.root.position.distanceTo(destination);
       let moving = 0;
       if (distance > 1.8 && unit.stun <= 0) {

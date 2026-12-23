@@ -2275,3 +2275,45 @@ img[src$='portraits/savage.png'] {
 img[src$='portraits/yoda.jpg'] {
   object-position: 62% 35%;
 }
+.squad-orders.wheel-open:not([hidden]) {
+  position: fixed;
+  z-index: 25;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(390px, 93vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #081829ec;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  align-items: center;
+  padding: 16px;
+  border: 2px solid #67899f;
+  gap: 3px;
+}
+.squad-orders.wheel-open #squad-wheel {
+  grid-area: 3/2;
+}
+.squad-orders.wheel-open [data-control='1'] {
+  grid-area: 1/2;
+}
+.squad-orders.wheel-open [data-control='2'] {
+  grid-area: 2/1;
+}
+.squad-orders.wheel-open [data-control='3'] {
+  grid-area: 2/3;
+}
+.squad-orders.wheel-open [data-control='4'] {
+  grid-area: 4/1;
+}
+.squad-orders.wheel-open [data-control='5'] {
+  grid-area: 5/2;
+}
+.squad-orders.wheel-open [data-control='6'] {
+  grid-area: 4/3;
+}
+.squad-orders.wheel-open small {
+  grid-area: 4/2;
+  text-align: center;
+}

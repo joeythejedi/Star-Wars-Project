@@ -1,3 +1,4 @@
+import { heroAliases } from '../../ui/hero-aliases.js';
 import { hostDirector } from './director-client.js';
 import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
 import { readQol, writeQol } from '../../ui/qol-preferences.js';
@@ -3684,18 +3685,12 @@ $('adaptive').checked = readQol().adaptive !== false;
 $('adaptive').onchange = () => writeQol({ adaptive: $('adaptive').checked });
 $('character-search').oninput = () => {
   const clean = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const aliases = {
-    sidious: 'palpatine',
-    vader: 'darth vader',
-    dooku: 'tyranus',
-    obiwan: 'ben kenobi',
-    traya: 'kreia',
-    commandos: 'delta squad',
-  };
   const q = clean($('character-search').value);
   const picker = $('character-choice');
   const hits = availableRosterForSlot(activeSlot.value)
-    .filter((h) => clean([h.id, h.name, heroes[h.id]?.short, aliases[h.id]].join(' ')).includes(q))
+    .filter((h) =>
+      clean([h.id, h.name, heroes[h.id]?.short, heroAliases(h.id)].join(' ')).includes(q)
+    )
     .sort((a, b) => a.name.localeCompare(b.name));
   picker.replaceChildren(
     new Option(hits.length ? 'Choose a character…' : 'No matches', ''),

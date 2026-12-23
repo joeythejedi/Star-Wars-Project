@@ -1,3 +1,4 @@
+import { heroAliases } from '../hero-aliases.js';
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { sideFor } from '../../characters/definitions/hero-factions.js';
 import { canSaberGuard } from '../../characters/runtime/hero-guard.js';
@@ -37,7 +38,7 @@ export function guideMatches(id, filters, loadout, favourites = []) {
     (filters.favourites && !favourites.includes(id))
   )
     return false;
-  const text = [h.name, h.weapon, h.style, ...loadout].join(' ').toLowerCase();
+  const text = [h.name, heroAliases(id), h.weapon, h.style, ...loadout].join(' ').toLowerCase();
   return filters.query
     .toLowerCase()
     .trim()

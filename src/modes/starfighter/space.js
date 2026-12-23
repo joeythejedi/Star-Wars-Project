@@ -3,6 +3,8 @@ import { spaceScoreMood } from '../../audio/score-state.js';
 import { spaceAbilities, spaceOperation, capitalNames } from './space-content.js';
 import {
   createSpaceCombat,
+  wingOrders,
+  orderWingman,
   spaceStage,
   spaceTargets,
   spaceObjective,
@@ -291,6 +293,12 @@ function hud() {
   $('flight-status').textContent = sim.boundary
     ? 'Combat boundary · turn toward the markers'
     : `${Math.round(p.speed)} m/s · ${sim.stage === 2 ? 'Tracer lines warn fire · destroying systems silences guns.' : 'Blue frame: target · green pip: laser lead'}`;
+  if (sim.config.wingman && !sim.boundary)
+    $('flight-status').textContent =
+      Math.round(p.speed) +
+      ' m/s · Wingman ' +
+      (sim.wingOrder || sim.config.wingman) +
+      ' · 1 Cover / 2 Intercept / 3 Escort';
   $('capital-health').hidden = sim.stage !== 2;
   $('escort-health').hidden = !['escort', 'defend'].includes(spaceStage(sim));
   if (sim.stage === 2) {
@@ -435,11 +443,7 @@ function frame(now) {
   if (disposed) return;
   const dt = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
-  updatePauseSettings(
-    $('space-panel'),
-    sim?.status === 'paused',
-    sim?.status === 'playing'
-  );
+  updatePauseSettings($('space-panel'), sim?.status === 'paused', sim?.status === 'playing');
   if (sim && started) {
     if (sim.status === 'playing') {
       const a = controllerMovement(
@@ -571,6 +575,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (!started || sim?.status !== 'playing' || !panel.hidden) return;
+  if (/^Digit[123]$/.test(e.code)) orderWingman(sim, wingOrders[Number(e.code.at(-1)) - 1]);
   if (
     ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyE', 'KeyR', 'KeyF', 'KeyT'].includes(
       e.code

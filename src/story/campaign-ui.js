@@ -1,3 +1,4 @@
+import { squadCommands } from '../combat/tactics.js';
 import {
   readCombatSoundSettings,
   saveCombatSoundSettings,
@@ -220,6 +221,12 @@ selectedChapter = freeplayChapter || nextChapter();
 if (freeplayMode)
   selectedRouteId = getMission(freeplayChapter.id, freeplayParams.get('route')).routeId;
 root.innerHTML = campaignShell();
+function openSquadWheel(active) {
+  $('squad-orders').classList.toggle('wheel-open', active);
+  $('squad-wheel').setAttribute('aria-expanded', String(active));
+}
+$('squad-wheel').onclick = () =>
+  openSquadWheel(!$('squad-orders').classList.contains('wheel-open'));
 if (!freeplayMode) {
   const intro = document.createElement('section');
   intro.className = 'linear-story-intro';
@@ -481,7 +488,7 @@ function renderLobby() {
     const chapter = getMission(selectedChapter.id, selectedRouteId);
     selectedRouteId = chapter.routeId;
     $('chapter-briefing').innerHTML =
-        `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${new URL(locationFor(chapter).file, document.baseURI).href}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapterPresentation(chapter)}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><small>${chapterPresentation(getMission(chapter.id, route.id))}</small><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
+      `<div class="briefing-landscape ${chapter.backdrop}${locationFor(chapter) ? ' has-location-photo' : ''}" ${locationFor(chapter) ? `style="--location-image:url('${new URL(locationFor(chapter).file, document.baseURI).href}')"` : ''} aria-hidden="true"><span>ACT ${chapter.act}</span><div class="briefing-moon"></div><div class="briefing-terrain"></div><div class="briefing-caption"><small>THEATER OF OPERATIONS</small><strong>${chapter.location}</strong><span>${hero.name} / ACT ${chapter.act}</span></div></div><div class="briefing-copy"><p class="eyebrow">${chapter.location} / ${chapterPresentation(chapter)}</p><h2>${chapter.title}</h2><p class="chapter-era">${chapter.era}</p>${opponentDossier(chapter)}<p>${chapter.briefing}</p>${chapter.source ? `<button class="episode-source" id="episode-context">${chapter.source} <span>Read context →</span></button>` : ''}${chapter.routes ? `<div class="approach-picker"><p class="eyebrow">YOUR APPROACH CHANGES THE GAMEPLAY</p>${chapter.routes.map((route) => `<button class="approach-option ${route.id === chapter.routeId ? 'selected' : ''}" data-route="${route.id}" aria-pressed="${route.id === chapter.routeId}">${heroThumb(hero.id, 'route-image')}<strong>${route.name}</strong><small>${chapterPresentation(getMission(chapter.id, route.id))}</small><span>${route.description}</span></button>`).join('')}</div>` : ''}${chapter.mode === 'operation' ? operationBriefing(chapter) : ''}<div class="deployment-intel"><p class="eyebrow">FIELD INTELLIGENCE</p><p><strong>TACTICS</strong>${chapter.mode === 'special' ? specialControls[chapter.game] : deploymentIntel(hero, chapter).equipment}</p><p><strong>ORDERS</strong>${chapter.mode === 'special' ? chapter.objective : deploymentIntel(hero, chapter).orders}</p></div><details class="field-challenges"><summary>OPTIONAL COMMENDATIONS · ${missionChallenges(chapter).length} challenges</summary><p>Cosmetic mission distinctions. Earned once, preserved in the War Journal.</p>${missionChallenges(
         chapter
       )
         .map(
@@ -836,6 +843,7 @@ function startBattle() {
   $('flight-tools').hidden = !flight;
   $('stamina-panel').hidden = mini || flight;
   $('utility-control').hidden = mini || flight;
+  openSquadWheel(false);
   $('squad-orders').hidden = mini || flight || hero.id !== 'rex';
   if (mini) {
     $('attack-label').textContent =
@@ -1155,9 +1163,8 @@ function updateBattle(state) {
   $('live-time').classList.toggle('critical', remaining <= 20);
   $('live-time').setAttribute('aria-label', `${remaining} seconds until mission failure`);
   if (state.heroId === 'rex' && state.kind !== 'minigame') {
-    for (const [i, button] of [...$('squad-orders').querySelectorAll('button')].entries()) {
-      const selected =
-        ['advance', 'defend', 'focus', 'suppress'][i] === (state.squadOrder || 'advance');
+    for (const [i, button] of [...$('squad-orders').querySelectorAll('[data-control]')].entries()) {
+      const selected = squadCommands[i] === (state.squadOrder || 'advance');
       button.setAttribute('aria-pressed', String(selected));
     }
   }
@@ -1389,7 +1396,10 @@ function updateBattle(state) {
     if (state.events.includes(event)) sound(event);
   if (state.events.includes('enemy-lightning')) sound('lightning');
   if (state.events.includes('enemy-saber')) sound('saber');
-  if (state.events.includes('squad-order')) sound('order');
+  if (state.events.includes('squad-order')) {
+    openSquadWheel(false);
+    sound('order');
+  }
   if (state.events.includes('force')) sound(state.heroId === 'dooku' ? 'lightning' : 'force');
   if (state.events.includes('swing'))
     sound(

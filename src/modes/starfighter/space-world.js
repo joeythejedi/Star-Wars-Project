@@ -233,6 +233,8 @@ export function createSpaceWorld(canvas, config) {
     enemies = new Map(),
     targets = new Map();
   scene.add(player, capital, escort);
+  const wingman = config.wingman ? buildSpaceFighter(config.hub, 'interceptor') : null;
+  if (wingman) scene.add(wingman);
   const station = buildSpaceSite('station'),
     pods = new Map(),
     powers = createSpacePowerArt(scene);
@@ -339,6 +341,13 @@ export function createSpaceWorld(canvas, config) {
       if (o.name === 'EngineGlow') o.scale.y = 0.75 + (s.player.speed / s.craft.speed) * 0.35;
     });
     powers.update(s);
+    if (wingman) {
+      wingman.visible = !!s.wingman;
+      if (s.wingman) {
+        wingman.position.copy(v(s.wingman));
+        orient(wingman, s.wingman.dir);
+      }
+    }
     player.position.copy(v(s.player));
     orient(player, flightForward(s.player.yaw, s.player.pitch), s.player.bank);
     bank = s.player.bank;
@@ -461,13 +470,15 @@ export function createSpaceWorld(canvas, config) {
             ? '#ffe49b'
             : b.kind === 'ion'
               ? '#dba4ff'
-              : b.owner === 'player'
-                ? b.guided
-                  ? '#beeaff'
-                  : '#72ffad'
-                : b.guided
-                  ? '#ffaf65'
-                  : '#ff5950'
+              : b.owner === 'wingman'
+                ? '#7fffd5'
+                : b.owner === 'player'
+                  ? b.guided
+                    ? '#beeaff'
+                    : '#72ffad'
+                  : b.guided
+                    ? '#ffaf65'
+                    : '#ff5950'
         )
       );
     });

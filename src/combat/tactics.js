@@ -1,9 +1,10 @@
 import { navigate } from '../legacy/world/world.js';
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+export const squadCommands = ['advance', 'defend', 'focus', 'suppress', 'regroup', 'flank'];
 export function updateSquad(s, input, dt, { move, lineBlocked }) {
   if (s.heroId !== 'rex') return;
   if (input.command) {
-    const orders = ['advance', 'defend', 'focus', 'suppress'];
+    const orders = squadCommands;
     s.squadOrder =
       input.command === 'cycle'
         ? orders[(orders.indexOf(s.squadOrder) + 1) % orders.length]
@@ -24,7 +25,7 @@ export function updateSquad(s, input, dt, { move, lineBlocked }) {
     unit.invulnerable = Math.max(0, unit.invulnerable - dt);
     unit.cooldown = Math.max(0, unit.cooldown - dt);
     const targets = s.enemies.filter((e) => !e.dead);
-    const focus = ['focus', 'suppress'].includes(s.squadOrder) ? s.focusPoint || s : s;
+    const focus = ['focus', 'suppress', 'flank'].includes(s.squadOrder) ? s.focusPoint || s : s;
     const target = targets.sort((a, b) => dist(a, focus) - dist(b, focus))[0];
     if (
       target &&
@@ -34,17 +35,24 @@ export function updateSquad(s, input, dt, { move, lineBlocked }) {
     ) {
       target.suppressed = 0.3;
     }
+    const angle = target ? Math.atan2(target.y - s.y, target.x - s.x) : s.angle;
     const anchor =
-      s.squadOrder === 'defend'
-        ? s.squadAnchor || s
-        : s.squadOrder === 'advance' && target
-          ? {
-              x: target.x - Math.cos(Math.atan2(target.y - s.y, target.x - s.x)) * 150,
-              y: target.y - Math.sin(Math.atan2(target.y - s.y, target.x - s.x)) * 150,
-            }
-          : s;
+      s.squadOrder === 'flank' && target
+        ? {
+            x: target.x - Math.sin(angle) * 125 * (unit.side || 1),
+            y: target.y + Math.cos(angle) * 125 * (unit.side || 1),
+          }
+        : s.squadOrder === 'defend'
+          ? s.squadAnchor || s
+          : s.squadOrder === 'advance' && target
+            ? {
+                x: target.x - Math.cos(Math.atan2(target.y - s.y, target.x - s.x)) * 150,
+                y: target.y - Math.sin(Math.atan2(target.y - s.y, target.x - s.x)) * 150,
+              }
+            : s;
     const desired = { x: anchor.x + (unit.side || 1) * 42, y: anchor.y + 30 },
       a = Math.atan2(desired.y - unit.y, desired.x - unit.x);
+    unit.destination = desired;
     if (dist(unit, desired) > 12) navigate(unit, desired, s, dt, 185, move, 12);
     if (target) {
       unit.angle = Math.atan2(target.y - unit.y, target.x - unit.x);
@@ -181,7 +189,28 @@ export function canStartAttack(s, e) {
     s.enemies.filter((u) => u !== e && !u.dead && !u.boss && u.windup > 0).length < cap
   );
 }
+export function drawSquadOrders(c, s) {
+  if (s.heroId !== 'rex' || !s.squad?.length) return;
+  c.save();
+  c.strokeStyle = '#92e6fc';
+  c.lineWidth = 1.5;
+  for (const unit of s.squad) {
+    const goal = unit.destination;
+    if (unit.hp <= 0 || !goal || dist(unit, goal) < 14) continue;
+    c.setLineDash([4, 6]);
+    c.beginPath();
+    c.moveTo(unit.x, unit.y);
+    c.lineTo(goal.x, goal.y);
+    c.stroke();
+    c.setLineDash([]);
+    c.beginPath();
+    c.arc(goal.x, goal.y, 7, 0, Math.PI * 2);
+    c.stroke();
+  }
+  c.restore();
+}
 export function drawTeamTactics(c, s) {
+  drawSquadOrders(c, s);
   c.save();
   for (const e of s.enemies) {
     if (e.dead) continue;

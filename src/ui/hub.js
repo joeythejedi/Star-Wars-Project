@@ -1,3 +1,4 @@
+import { heroAliases } from './hero-aliases.js';
 import { weeklyMission, missionPace } from '../story/weekly-mission.js';
 import { storyEpilogues } from '../story/story-epilogues.js';
 import { renderStoryEpilogues } from './story-epilogue-panel.js';
@@ -408,11 +409,12 @@ function freeplay() {
   function render() {
     list.replaceChildren();
     const query = search.value.toLowerCase();
+    const heroNames = new Map(heroes.map((h) => [h.id, h.name + ' ' + heroAliases(h.id)]));
     const visible = chapters.filter(
       (c) =>
         (character.value === 'all' || c.hero === character.value) &&
         (type.value === 'all' || (type.value === 'boss') === !!c.deployment?.boss) &&
-        `${c.title} ${c.location}`.toLowerCase().includes(query)
+        `${c.title} ${c.location} ${heroNames.get(c.hero)}`.toLowerCase().includes(query)
     );
     writeQol({
       freeplayFilters: {
