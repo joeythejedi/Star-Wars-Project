@@ -2,6 +2,12 @@ import { heroes } from '../../characters/definitions/hero-catalog.js';
 
 // Only list performers with a matching local portrait and the shared humanoid rig.
 const portraits = {
+  grievous: 'grievous.jpg',
+  sidious: 'sidious.jpg',
+  jocasta: 'archive/jocasta.jpg',
+  poggle: 'archive/poggle.jpg',
+  tambor: 'archive/tambor.jpg',
+  tarfful: 'archive/tarfful.png',
   aayla: 'aayla.png',
   gallia: 'gallia.jpg',
   anakin: 'anakin.jpg',

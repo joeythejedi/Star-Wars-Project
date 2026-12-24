@@ -629,3 +629,121 @@ dialog::backdrop {
   width: 100%;
   border-radius: 5px;
 }
+#timeline > .row {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#timeline .link {
+  margin-left: 0;
+}
+#timeline #find {
+  margin-left: auto;
+}
+#timeline #loop {
+  width: auto;
+  padding: 5px;
+  font-size: 13px;
+}
+#modal:has(.workspace-form) {
+  width: min(94vw, 680px);
+}
+.workspace-form {
+  display: grid;
+  gap: 13px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.workspace-form > .workspace-form:not(.role-review) {
+  gap: 8px;
+}
+.workspace-form small,
+.workspace-form summary {
+  color: #b2c0d2;
+  font-size: 14px;
+}
+.workspace-form summary {
+  cursor: pointer;
+}
+.workspace-form label:not(:has(input[type='checkbox'])) {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  min-width: 0;
+}
+.workspace-form hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+#body .row {
+  flex-wrap: wrap;
+}
+#body .workspace-form .row {
+  margin: 0;
+  align-items: center;
+}
+#body .workspace-form .row label:not(:has(input[type='checkbox'])) {
+  min-width: 145px;
+}
+#body .workspace-form .row label:has(input[type='checkbox']) {
+  display: flex;
+  flex: none;
+}
+#body .workspace-form button {
+  white-space: normal;
+  text-align: left;
+}
+#body .workspace-form .role-review {
+  gap: 5px;
+  background: #101720;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 9px;
+}
+.role-review img {
+  height: 39px;
+  width: 39px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.role-review span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.role-review .row label:last-child {
+  max-width: 190px;
+}
+.workspace-form input[type='checkbox'] {
+  flex-shrink: 0;
+  accent-color: var(--gold);
+}
+.workspace-form .warning {
+  color: #ffac91;
+}
+.workspace-form :is(.warning, .hint):empty {
+  display: none;
+}
+.cast-grid {
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+}
+.floor {
+  width: 100%;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 8px;
+}
+.transition {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+#direct .row {
+  flex-wrap: wrap;
+}
+#direct .row button {
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+}

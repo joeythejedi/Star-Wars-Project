@@ -135,7 +135,13 @@
       <section id="timeline">
         <div class="row">
           <h2>Shot list</h2>
-          <span id="summary"></span><button class="link" id="edit">Edit shot</button>
+          <span id="summary"></span><button class="link" id="find">Find</button
+          ><button class="link" id="multi">Batch</button
+          ><select aria-label="Loop playback" id="loop">
+            <option value="">Loop off</option>
+            <option value="shot">Loop shot</option>
+            <option value="scene">Loop scene</option></select
+          ><button class="link" id="edit">Edit shot</button>
         </div>
         <div id="strip"></div>
       </section>

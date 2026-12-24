@@ -1,3 +1,4 @@
+import { prepareStage } from './continuity.js';
 import { subtitleCues } from './pacing.js';
 import { duration } from './screenplay.js';
 
@@ -9,7 +10,11 @@ export function prepare(film) {
   for (const shot of film.shots) {
     shot.start = end;
     shot.cues = subtitleCues(shot.text);
-    shot.length = Math.max(duration(shot), (shot.take?.seconds || 0) + 0.4);
+    shot.contentLength = Math.max(
+      shot.seconds || duration(shot),
+      shot.take ? shot.take.seconds + 0.4 : 0.1
+    );
+    shot.length = shot.contentLength + (shot.hold || 0);
     end += shot.length;
     if (activeScene !== shot.scene) {
       activeScene = shot.scene;
@@ -26,23 +31,8 @@ export function prepare(film) {
   }
   for (const scene of film.scenes)
     if (!scene.members.length && film.cast.length === 1) scene.members.push(film.cast[0].name);
-  // Use nearby lines for the supporting cast, keeping blocking stable across cuts.
-  film.shots.forEach((shot, i) => {
-    const all = film.scenes[shot.scene].members;
-    if (shot.scenery) {
-      shot.members = [];
-      return;
-    }
-    shot.actor ||= all[0] || '';
-    const nearby = new Set([shot.actor, ...(shot.others || [])]);
-    for (const step of [-1, 1, -2, 2]) {
-      const other = film.shots[i + step];
-      if (other?.scene === shot.scene && other.actor) nearby.add(other.actor);
-    }
-    // Reserve the four places for the lead and explicit extras before filling gaps.
-    const visible = new Set([...nearby].slice(0, 4));
-    shot.members = all.filter((name) => visible.has(name));
-  });
+  for (const s of film.shots) if (!s.scenery) s.actor ||= film.scenes[s.scene].members[0] || '';
+  prepareStage(film);
   film.length = end;
 }
 export function voices(includeOnline = false) {
@@ -120,7 +110,7 @@ export const canRecord = () =>
     HTMLCanvasElement.prototype.captureStream &&
     MediaRecorder.isTypeSupported('video/webm')
   );
-export function recordFilm(view, title, outputAudio, complete) {
+export function recordFilm(view, title, outputAudio, complete, captions, director) {
   const output = document.createElement('canvas');
   output.width = 1280;
   output.height = 720;
@@ -154,37 +144,7 @@ export function recordFilm(view, title, outputAudio, complete) {
   return {
     outputAudio,
     frame(shot, caption) {
-      const w = output.width,
-        h = output.height;
-      ctx.drawImage(view, 0, 0, w, h);
-      ctx.textAlign = 'center';
-      ctx.font = '600 29px system-ui';
-      const lines = [];
-      let line = '';
-      for (const word of caption.split(/\s+/)) {
-        if (line && ctx.measureText(line + ' ' + word).width > w * 0.84) {
-          lines.push(line);
-          line = '';
-        }
-        line = line ? line + ' ' + word : word;
-      }
-      lines.push(line);
-      const top = h - 51 - 38 * lines.length;
-      const gradient = ctx.createLinearGradient(0, top - 99, 0, h);
-      gradient.addColorStop(0, 'transparent');
-      gradient.addColorStop(1, '#01040bee');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, top - 99, w, h - top + 99);
-      ctx.shadowColor = 'black';
-      ctx.shadowBlur = 5;
-      ctx.fillStyle = 'white';
-      lines.forEach((text, i) => ctx.fillText(text, w / 2, top + 38 * (i + 1), w * 0.93));
-      if (shot.dialogue) {
-        ctx.font = 'bold 20px monospace';
-        ctx.fillStyle = '#ffdb98';
-        ctx.fillText(shot.actor.toUpperCase(), w / 2, top - 3);
-      }
-      ctx.shadowBlur = 0;
+      paintFrame(ctx, view, shot, captions ? caption : '', director);
     },
     stop(cancel = false) {
       cancelled ||= cancel;
@@ -199,7 +159,8 @@ export function createTakes() {
   let audio,
     source,
     request = 0;
-  const cache = new WeakMap();
+  const cache = new WeakMap(),
+    levels = new WeakMap();
   function context() {
     audio ??= new AudioContext();
     if (audio.state === 'suspended') audio.resume();
@@ -212,7 +173,19 @@ export function createTakes() {
         file,
         file.arrayBuffer().then((data) => ctx.decodeAudioData(data))
       );
-    return cache.get(file);
+    const buffer = await cache.get(file);
+    if (!levels.has(file)) {
+      const data = buffer.getChannelData(0),
+        step = Math.round(buffer.sampleRate / 30);
+      const envelope = new Float32Array(Math.ceil(data.length / step));
+      for (let i = 0; i < data.length; i += step) {
+        let power = 0;
+        for (let j = i; j < Math.min(data.length, i + step); j++) power += data[j] ** 2;
+        envelope[i / step] = Math.min(1, Math.max(0, Math.sqrt(power / step) - 0.009) * 9);
+      }
+      levels.set(file, envelope);
+    }
+    return buffer;
   }
   function stop() {
     request++;
@@ -229,5 +202,47 @@ export function createTakes() {
     source.connect(output || audio.destination);
     source.start(0, offset);
   }
-  return { decode, stop, play, output: () => context().createMediaStreamDestination() };
+  return {
+    decode,
+    stop,
+    play,
+    level: (file, t) => levels.get(file)?.[Math.floor(t * 30)] || 0,
+    output: () => context().createMediaStreamDestination(),
+  };
+}
+
+export function paintFrame(ctx, view, shot, caption, director) {
+  const w = ctx.canvas.width,
+    h = ctx.canvas.height;
+  ctx.drawImage(view, 0, 0, w, h);
+  director.composite(ctx);
+  if (!caption) return;
+  ctx.textAlign = 'center';
+  ctx.font = '600 29px system-ui';
+  const lines = [];
+  let line = '';
+  for (const word of caption.split(/\s+/)) {
+    if (line && ctx.measureText(line + ' ' + word).width > w * 0.84) {
+      lines.push(line);
+      line = '';
+    }
+    line = line ? line + ' ' + word : word;
+  }
+  lines.push(line);
+  const top = h - 51 - 38 * lines.length;
+  const gradient = ctx.createLinearGradient(0, top - 99, 0, h);
+  gradient.addColorStop(0, 'transparent');
+  gradient.addColorStop(1, '#01040bee');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, top - 99, w, h - top + 99);
+  ctx.shadowColor = 'black';
+  ctx.shadowBlur = 5;
+  ctx.fillStyle = 'white';
+  lines.forEach((text, i) => ctx.fillText(text, w / 2, top + 38 * (i + 1), w * 0.93));
+  if (shot.dialogue) {
+    ctx.font = 'bold 20px monospace';
+    ctx.fillStyle = '#ffdb98';
+    ctx.fillText(shot.actor.toUpperCase(), w / 2, top - 3);
+  }
+  ctx.shadowBlur = 0;
 }

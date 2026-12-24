@@ -187,7 +187,12 @@ export function readCast(events, previous, isBackdrop) {
     }
   }
   for (const c of candidates) {
-    if (!c.strong && counts.get(key(c.base)) < 2) continue;
+    if (
+      !c.strong &&
+      counts.get(key(c.base)) < 2 &&
+      !previous.some((p) => [p.name, ...(p.aliases || [])].some((n) => key(n) === key(c.base)))
+    )
+      continue;
     const existing = known.get(key(c.base));
     if (!existing || (!existing.title && c.title)) known.set(key(c.base), c);
   }
@@ -228,8 +233,15 @@ export function readCast(events, previous, isBackdrop) {
           type: main.type,
           aliases: new Set(old?.aliases || []),
           context: event.tag || event.text,
+          evidence: [],
         });
       const profile = profiles.get(name);
+      if (profile.evidence.length < 5)
+        profile.evidence.push(
+          event.kind === 'dialogue'
+            ? [event.name, event.tag, '“' + event.text + '”'].filter(Boolean).join(' ')
+            : event.text
+        );
       for (const alias of [ref.name, main.name, main.base])
         if (alias !== name) profile.aliases.add(alias);
       names.add(name);
@@ -264,6 +276,12 @@ export function recast(film, person, newName) {
         shot.scenery = true;
       }
     }
+    for (const field of ['frame'])
+      if (shot[field])
+        shot[field] = [...new Set(shot[field].map((n) => (n === from ? to : n)).filter(Boolean))];
+    for (const field of ['listener', 'partner', 'holder'])
+      if (shot[field] === from) shot[field] = to;
+    if (shot.path?.actor === from) shot.path = to ? { ...shot.path, actor: to } : undefined;
     shot.others = [...new Set((shot.others || []).map((n) => (n === from ? to : n)))].filter(
       (n) => n && n !== shot.actor
     );

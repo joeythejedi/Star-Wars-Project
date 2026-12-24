@@ -3,15 +3,17 @@ import { hash } from './screenplay.js';
 
 // One deterministic set per location, built on demand. Keep the foreground free for the camera.
 export function setStage(scene, setting) {
-  const { place, weather } = setting;
-  let seed = hash(setting.label.replace(/\s*[-—–].*$/, '') + place);
+  const { place, roomLayout } = setting,
+    weather = setting.sky || setting.weather,
+    light = setting.light || setting.weather;
+  let seed = hash((setting.room || setting.label).replace(/\s*[-—–].*$/, '') + place);
   function random() {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
   const cavern = place === 'Cavern';
-  const night = cavern || weather === 'Night' || place === 'Orbit',
-    dusk = weather === 'Sunset' && !night;
+  const night = cavern || light === 'Night' || place === 'Orbit',
+    dusk = light === 'Sunset' && !night;
   const haze = weather === 'Rain' || weather === 'Mist' || weather === 'Snow';
   const warm = place === 'Temple' || place === 'Desert' || place === 'Palace';
   const interior = ['Starship', 'Palace', 'Laboratory'].includes(place);
@@ -33,7 +35,7 @@ export function setStage(scene, setting) {
         value: new THREE.Color(night ? '#040416' : haze ? '#394664' : dusk ? '#242252' : '#2162a0'),
       },
       sun: { value: night || haze ? 0 : 1 },
-      stars: { value: haze || weather === 'Day' ? 0 : 1 },
+      stars: { value: haze || light === 'Day' ? 0 : 1 },
     },
     vertexShader: `varying vec3 dir;
    void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
@@ -98,6 +100,24 @@ export function setStage(scene, setting) {
     b.rotation.y = random() * 4;
     return b;
   };
+  if (roomLayout) {
+    if (roomLayout.door !== 'None') {
+      for (const sign of [-1, 1]) block(edge, sign * 0.99, 1.4, -3.4, 0.16, 2.8, 0.28);
+      block(metal, 0, 2.8, -3.4, 2.16, 0.2, 0.28);
+      if (roomLayout.door === 'Closed') block(metal, 0, 1.4, -3.4, 1.9, 2.8, 0.2);
+    }
+    if (roomLayout.lamp === 'On') {
+      block(line, 0, 2.75, -3.2, 1.6, 0.05, 0.12);
+      const lamp = new THREE.PointLight('#fac894', 8, 6);
+      lamp.position.set(0, 2.68, -2.9);
+      scene.add(lamp);
+    } else key.intensity *= 0.45;
+    if (roomLayout.table !== 'None') {
+      const x = { Left: -1.6, Right: 1.6 }[roomLayout.table] || 0;
+      block(edge, x, 0.73, 0.6, 0.85, 0.09, 0.64);
+      block(metal, x, 0.36, 0.6, 0.24, 0.7, 0.26);
+    }
+  }
   const city = place === 'City',
     deck = city || interior || place === 'Orbit',
     ruin = place === 'Temple',

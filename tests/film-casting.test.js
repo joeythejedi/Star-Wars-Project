@@ -66,3 +66,32 @@ test('Rebuilding respects cast removals without losing the spoken text', () => {
     ]
   );
 });
+
+test('Regeneration preserves grouped edits and takes while replacing changed lines', async () => {
+  const { markSources, splitShot, joinShot, preserveCuts } = await import(
+    '../src/modes/film/editing.js'
+  );
+  const film = compile('Mira: I can see the gate. It is closed. Wait.\nOrin: Yes.');
+  markSources(film);
+  splitShot(film, 0, 6);
+  joinShot(film, 2);
+  film.shots[1].camera = 'Tracking';
+  film.shots[2].take = { seconds: 1 };
+  const draft = compile(film.story.replace('Yes.', 'Ready.'), film.cast);
+  const result = preserveCuts(film, draft);
+  assert.deepEqual(result.changed, ['Ready.']);
+  assert.equal(result.takes, 1);
+  assert.equal(draft.shots[1].camera, 'Tracking');
+  assert.equal(draft.shots[2].text, 'It is closed. Wait.');
+});
+test('Blocking follows exits and an off-screen speaker stays out of the frame', () => {
+  const film = compile(
+    'INT. Cave — Night\nMira entered the cave. Orin nodded. Mira left the cave. Orin remembered the palace.\nOrin: Wait!'
+  );
+  film.shots.at(-1).frame = [];
+  prepare(film);
+  assert.equal(film.scenes.length, 1);
+  assert.deepEqual(film.shots.at(-2).members, ['Orin']);
+  assert.deepEqual(film.shots.at(-1).members, []);
+  assert.equal(film.shots.at(-1).actor, 'Orin');
+});

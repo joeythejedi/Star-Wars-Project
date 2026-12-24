@@ -1,3 +1,19 @@
+import { uid, markSources, spokenText, download } from './editing.js';
+import {
+  box,
+  row,
+  popup,
+  field,
+  choose,
+  aliasEditor,
+  review,
+  findShots,
+  batch,
+  trim,
+} from './workbench.js';
+import { bundle, unpack } from './archive.js';
+import { stageForm, roomForm } from './staging.js';
+import { voiceTools, exportPanel, fixedExport } from './output.js';
 import { gameCast, gameModel } from './game-cast.js';
 import { visibleCaption } from './pacing.js';
 import { species, speciesOf, changeSpecies } from './species.js';
@@ -13,11 +29,10 @@ import {
   cameras,
   actions,
   moods,
-  weather,
 } from './screenplay.js';
 import { createDirector } from './director.js';
 import { saveFilm, removeFilm, films } from './library.js';
-import { prepare, voices, createSpeech, createTakes, canRecord, recordFilm } from './playback.js';
+import { prepare, voices, createSpeech, createTakes, recordFilm } from './playback.js';
 
 const $ = (id) => document.getElementById(id);
 const status = (message) => ($('status').textContent = message);
@@ -47,11 +62,11 @@ try {
 } catch {
   $('empty').textContent = 'Enable WebGL 2 in your browser for 3D playback.';
 }
-function popup(heading, ...children) {
-  $('heading').textContent = heading;
-  $('body').replaceChildren(...children);
-  $('modal').showModal();
-}
+let imported = [],
+  importedDictionary = '';
+let loopMode = '',
+  previewAudio = false,
+  previewEnd = 0;
 function updateTitle() {
   $('title').style.width = Math.max(12, $('title').value.length * 0.57 + 1) + 'em';
 }
@@ -59,6 +74,7 @@ function count() {
   const text = $('story').value.trim();
   $('words').textContent = (text ? text.split(/\s+/).length : 0).toLocaleString() + ' words';
   $('build').disabled = !text;
+  if (unmatched($('story').value) >= 0) $('words').textContent += ' · Check quotes';
 }
 function changed() {
   revision++;
@@ -81,9 +97,11 @@ function refresh() {
   const enabled = !!film && !!director;
   for (const id of ['prev', 'next', 'toggle', 'full', 'cc', 'seek', 'export'])
     $(id).disabled = !enabled;
-  $('store').disabled = $('edit').disabled = !film;
+  for (const id of ['store', 'edit', 'find', 'loop', 'multi']) $(id).disabled = !film;
   $('empty').hidden = enabled;
   $('view').hidden = !enabled;
+  const overlay = $('frame').querySelector('.transition');
+  if (overlay) overlay.hidden = !enabled;
   $('cue').hidden = !enabled || $('cc').getAttribute('aria-pressed') !== 'true';
   $('summary').textContent = film
     ? film.scenes.length +
@@ -100,7 +118,12 @@ function refresh() {
 }
 function load(value, state) {
   stop();
+  imported = [];
+  importedDictionary = '';
   film = value;
+  loopMode = $('loop').value = '';
+  previewAudio = false;
+  if (film) markSources(film);
   removals.length = 0;
   index = offset = 0;
   ended = false;
@@ -141,21 +164,66 @@ function install(story, title, state, previous) {
     return false;
   }
 }
-function build() {
-  if (
-    film &&
-    film.edited &&
-    !confirm(
-      'Rebuild the film? This replaces shot edits and attached voice files. Matching cast settings will be kept.'
-    )
-  )
+function build(skipCheck = false) {
+  stop();
+  const story = $('story').value,
+    title =
+      film?.story === example && story !== example && $('title').value === 'The Last Relay'
+        ? 'Untitled film'
+        : $('title').value.trim() || 'Untitled film';
+  const quote = unmatched(story);
+  if (skipCheck !== true && quote >= 0) {
+    popup(
+      'Check dialogue',
+      box(
+        node('p', 'A quotation may be missing its closing mark.'),
+        node('p', story.slice(quote, quote + 200)),
+        row(
+          button('Show in script', () => {
+            $('modal').close();
+            $('story').focus();
+            $('story').setSelectionRange(quote, quote + 1);
+          }),
+          button('Close at line end', () => {
+            const end = story.indexOf('\n', quote);
+            $('story').setRangeText(
+              story[quote] === '“' ? '”' : '"',
+              end < 0 ? story.length : end,
+              end < 0 ? story.length : end
+            );
+            $('modal').close();
+            changed();
+            build();
+          }),
+          button('Continue anyway', () => build(true))
+        )
+      )
+    );
     return;
-  const source = $('story').value;
-  const title =
-    film?.story === example && source !== example && $('title').value === 'The Last Relay'
-      ? 'Untitled film'
-      : $('title').value.trim();
-  if (install(source, title, 'Unsaved', film)) play();
+  }
+  try {
+    const next = {
+      ...compile(story, film?.cast || imported, film?.removed),
+      id: film?.id || uid(),
+      title,
+      dialogue: $('dialogue').checked,
+      narration: $('narration').checked,
+      narrator: film?.narrator || { voice: '', pitch: 1 },
+      dictionary: film?.dictionary || importedDictionary,
+      rooms: film?.rooms || {},
+    };
+    review(next, film, (draft) => {
+      load(draft, 'Unsaved');
+      play();
+    });
+  } catch (e) {
+    status(e.message);
+  }
+}
+function unmatched(text) {
+  let open = -1;
+  for (const m of text.matchAll(/["“”«»„]/g)) open = open < 0 ? m.index : -1;
+  return open;
 }
 function exampleFilm() {
   install(example, 'The Last Relay', 'Example');
@@ -195,7 +263,7 @@ $('tips').onclick = () =>
     ),
     node(
       'p',
-      'For a long story, work a chapter at a time. Rebuilding replaces shot edits and keeps matching cast settings. Saves stay in this browser.'
+      'For a long story, work a chapter at a time. Use Review cast to keep matching edits and voice files. Use My films to save a copy before rebuilding. Saves stay in this browser.'
     )
   );
 $('store').onclick = async () => {
@@ -233,6 +301,49 @@ $('library').onclick = async () => {
           : 'Save a generated film to find it here.'
       )
     );
+    const upload = node('input');
+    upload.type = 'file';
+    upload.accept = '.film';
+    upload.onchange = async () => {
+      if (!upload.files.length || !canLeave()) return;
+      try {
+        const project = await unpack(upload.files[0]);
+        prepare(project);
+        $('modal').close();
+        load(project, 'Unsaved');
+        status('Imported copy. Select voices on this device.');
+      } catch {
+        popup('Import failed', node('p', 'Choose an intact .film project.'));
+      }
+    };
+    list.append(field('Open .film backup', upload));
+    if (film) {
+      const tools = row(
+        button('Save a copy', async () => {
+          const copy = {
+            ...structuredClone(film),
+            title: ($('title').value.trim() || 'Film') + ' (copy)',
+            updated: Date.now(),
+            id: uid(),
+          };
+          try {
+            await saveFilm(copy);
+            $('library').click();
+          } catch {
+            list.append(node('p', 'Could not save copy. Check browser storage.'));
+          }
+        }),
+        button('Download backup', () => {
+          const title = $('title').value.trim() || 'Film';
+          download(bundle({ ...film, title }), title + '.film');
+        })
+      );
+      if (film.story !== $('story').value)
+        list.append(
+          node('p', 'Copies include the current cut. Generate again to include the new script.')
+        );
+      list.append(tools);
+    }
     for (const item of items) {
       const row = node('div', null, 'row');
       row.append(
@@ -241,6 +352,21 @@ $('library').onclick = async () => {
           if (!canLeave()) return;
           $('modal').close();
           load(item, 'Saved');
+        }),
+        button('Use cast', () => {
+          const cast = structuredClone(item.cast);
+          if (film) {
+            for (const c of cast)
+              if (!film.cast.some((p) => p.name.toLowerCase() === c.name.toLowerCase()))
+                film.cast.push(c);
+            film.dictionary ||= item.dictionary;
+            edited(true);
+          } else {
+            imported = cast;
+            importedDictionary = item.dictionary || '';
+          }
+          $('modal').close();
+          status('Cast ready. Generate the chapter to match names and aliases.');
         }),
         button('Delete', async () => {
           if (!confirm('Delete “' + item.title + '” from this browser?')) return;
@@ -265,19 +391,6 @@ addEventListener('beforeunload', (e) => {
     e.returnValue = '';
   }
 });
-function field(label, control) {
-  const el = node('label', label);
-  control.setAttribute('aria-label', label);
-  el.append(control);
-  return el;
-}
-function choose(label, values, value, onchange) {
-  const select = node('select');
-  for (const v of values) select.add(Array.isArray(v) ? new Option(...v) : new Option(v, v));
-  select.value = value;
-  select.onchange = () => onchange(select.value);
-  return field(label, select);
-}
 function adjust(label, type, value, apply) {
   const input = node('input');
   input.type = type;
@@ -336,7 +449,17 @@ function manageCast(person) {
       ? 'Also recognised as ' + person.aliases.join(', ') + '.'
       : 'Corrections apply to all shots. The original story stays unchanged.'
   );
-  popup('Manage character', row, info);
+  popup(
+    'Manage character',
+    row,
+    info,
+    aliasEditor(person, film.cast, () => {
+      $('modal').close();
+      edited(true);
+      panel('cast');
+      status('Aliases saved for the next generation.');
+    })
+  );
   if (others.length) {
     const merge = node('div', undefined, 'row');
     merge.append(
@@ -369,7 +492,13 @@ function manageCast(person) {
 function removePerson(person) {
   const position = film.cast.indexOf(person);
   const shots = film.shots
-    .filter((s) => s.actor === person.name || s.others?.includes(person.name))
+    .filter(
+      (s) =>
+        s.actor === person.name ||
+        s.others?.includes(person.name) ||
+        s.frame?.includes(person.name) ||
+        [s.holder, s.listener, s.partner, s.path?.actor].includes(person.name)
+    )
     .map((shot) => [shot, { ...shot }]);
   removals.push({ person, position, shots, removed: film.removed });
   film.removed = [...new Set([...(film.removed || []), person.name, ...(person.aliases || [])])];
@@ -408,7 +537,7 @@ function pickGameModel(person) {
       if (!role) {
         role = film.cast.find((c) => c.name.toLowerCase() === model.name.toLowerCase());
         if (!role) {
-          role = character(model.name, '', film.cast.length);
+          role = { ...character(model.name, '', film.cast.length), manual: true };
           film.cast.push(role);
         }
         allowName(model.name);
@@ -419,6 +548,10 @@ function pickGameModel(person) {
         } else if (shot.actor !== role.name) {
           shot.others = [...new Set([role.name, ...(shot.others || [])])];
         }
+      }
+      if (!person && film.shots[index].frame) {
+        const current = film.shots[index];
+        current.frame = [...new Set([current.actor, role.name, ...current.frame])].slice(0, 4);
       }
       role.gameModel = model.id;
       selected = role.name;
@@ -475,7 +608,7 @@ function castForm(container) {
     const type = speciesOf(person);
     const summary = node('div', undefined, 'row subtle');
     const lines = film.shots.filter((shot) => shot.actor === person.name && shot.dialogue).length;
-    const manage = button('Rename or merge', () => manageCast(person));
+    const manage = button('Name & aliases', () => manageCast(person));
     manage.className = 'link';
     const remove = button('Remove', () => removePerson(person));
     remove.className = 'remove-cast';
@@ -611,9 +744,11 @@ function castForm(container) {
       return;
     }
     allowName(name);
-    film.cast.push(character(name, name, film.cast.length));
+    film.cast.push({ ...character(name, name, film.cast.length), manual: true });
     selected = name;
     film.shots[index].actor = name;
+    if (film.shots[index].frame)
+      film.shots[index].frame = [...new Set([name, ...film.shots[index].frame])].slice(0, 4);
     film.shots[index].scenery = false;
     film.shots[index].inferred = false;
     edited(true);
@@ -622,7 +757,10 @@ function castForm(container) {
   const game = button('+ Game character', () => pickGameModel(null));
   const additions = node('div', undefined, 'row add-cast');
   additions.append(game, add);
-  container.append(preview);
+  container.append(
+    preview,
+    button('Pronunciation & takes', () => voiceTools(film, takes, () => edited(true)))
+  );
   container.insertBefore(additions, container.children[1]);
 }
 function shotForm(container) {
@@ -630,7 +768,10 @@ function shotForm(container) {
     scene = film.scenes[shot.scene];
   function change(object, key, value) {
     object[key] = value;
+    if (object === scene) scene.custom = true;
+    if (key === 'action') delete shot.beats;
     if (key === 'actor' || key === 'dialogue') {
+      if (key === 'actor' && shot.frame && !value) shot.frame = [];
       shot.inferred = false;
       shot.scenery = key === 'actor' && !value;
       if (shot.dialogue && !shot.actor) {
@@ -689,12 +830,22 @@ function shotForm(container) {
     next.className = 'link';
     header.append(next);
   }
-  container.append(header);
-  if (shot.inferred && shot.dialogue) {
+  container.append(
+    header,
+    row(
+      button('Timing & cuts', () => trim(film, index, () => edited(true))),
+      button('Stage', () => stageForm(film, index, () => edited(true)))
+    )
+  );
+  if (film.shots.some((s) => s.inferred))
+    container.append(
+      button('Review uncertain lines', () => batch(film, index, () => edited(true), true))
+    );
+  if (shot.inferred) {
     const note = node('div', undefined, 'row subtle');
     const accept = button('Confirm', () => change(shot, 'actor', shot.actor));
     accept.className = 'link';
-    note.append(node('span', 'Inferred speaker · ' + shot.actor), accept);
+    note.append(node('span', 'Inferred role · ' + shot.actor), accept);
     container.append(note);
   }
   container.append(
@@ -726,7 +877,23 @@ function shotForm(container) {
       : field('Voice file', clip),
     node('h2', 'Scene ' + pad(shot.scene + 1) + ' · All shots'),
     choose('Location', locations, scene.place, (v) => change(scene, 'place', v)),
-    choose('Atmosphere', weather, scene.weather, (v) => change(scene, 'weather', v))
+    choose(
+      'Light',
+      ['Day', 'Sunset', 'Night'],
+      scene.light || (['Day', 'Sunset', 'Night'].includes(scene.weather) ? scene.weather : 'Day'),
+      (v) => change(scene, 'light', v)
+    ),
+    choose(
+      'Weather',
+      ['Clear', 'Rain', 'Mist', 'Snow'],
+      scene.sky || (['Rain', 'Mist', 'Snow'].includes(scene.weather) ? scene.weather : 'Clear'),
+      (v) => change(scene, 'sky', v)
+    ),
+    choose('Transition', ['Cut', 'Fade', 'Dissolve'], scene.transition || 'Cut', (v) =>
+      change(scene, 'transition', v)
+    ),
+    button('Room layout', () => roomForm(film, scene, () => edited(true))),
+    button('Pronunciation & takes', () => voiceTools(film, takes, () => edited(true)))
   );
 }
 function panel(name, updating = false) {
@@ -800,21 +967,41 @@ function render() {
         actor: selected,
         members: [selected],
         camera: 'Portrait',
+        beats: null,
+        stage: null,
+        path: null,
+        blocking: null,
         action: 'Stand',
         held: {},
         mood: 'Calm',
       }
     : shot;
-  director?.render(film, take, Math.min(1, offset / shot.length), shot.start + offset, running);
-  const captionText = visibleCaption(
-    shot,
-    offset / shot.length,
-    running ? speech.spokenIndex : undefined
+  const holding = offset >= shot.contentLength && !speech.busy;
+  if (holding) $('cue').hidden = true;
+  const level = holding
+    ? 0
+    : shot.take && film.dialogue
+      ? takes.level(shot.take.file, offset)
+      : undefined;
+  const label = shot.dialogue && !holding ? shot.actor : '';
+  if ($('speaker').textContent !== label) $('speaker').textContent = label;
+  director?.render(
+    film,
+    take,
+    Math.min(1, offset / shot.contentLength),
+    shot.start + offset,
+    running,
+    level
   );
+  const captionText = holding
+    ? ''
+    : visibleCaption(shot, offset / shot.contentLength, running ? speech.spokenIndex : undefined);
   if ($('caption').textContent !== captionText) $('caption').textContent = captionText;
   recording?.frame(shot, captionText);
 }
+let voiceStart;
 function say() {
+  voiceStart = performance.now();
   const shot = film.shots[index];
   if (shot.dialogue ? !film.dialogue : !film.narration) return;
   if (shot.take) {
@@ -823,10 +1010,10 @@ function say() {
       .catch(() => status('Could not play this voice file.'));
     return;
   }
-  if (recording || offset > 0.1) return;
+  if (recording || previewAudio || offset > 0.1) return;
   const person = film.cast.find((c) => c.name === shot.actor);
   speech.speak(
-    shot,
+    { ...shot, cues: shot.cues.map((c) => ({ ...c, text: spokenText(c.text, film.dictionary) })) },
     shot.dialogue && person ? person : film.narrator,
     shot.dialogue ? film.cast.indexOf(person) + 1 : 0
   );
@@ -837,8 +1024,6 @@ function jump(to, elapsed = 0) {
   ended = false;
   index = Math.max(0, Math.min(to, film.shots.length - 1));
   offset = elapsed;
-  const shot = film.shots[index];
-  $('speaker').textContent = shot.dialogue ? shot.actor : '';
   $('prev').disabled = index === 0;
   $('next').disabled = index === film.shots.length - 1;
   shots();
@@ -857,6 +1042,7 @@ function stop() {
   running = false;
   speech.stop();
   takes.stop();
+  previewAudio = false;
   controls();
 }
 function tick(time) {
@@ -864,22 +1050,42 @@ function tick(time) {
   offset += Math.min(0.4, Math.max(0, (time - lastTick) / 1000));
   lastTick = time;
   const shot = film.shots[index];
+  if (previewAudio && shot.start + offset >= previewEnd) {
+    stop();
+    status('Export preview ended.');
+    return;
+  }
+  if (
+    speech.busy &&
+    shot.hold &&
+    offset >= shot.contentLength &&
+    time - voiceStart < (shot.contentLength * 2 + 8) * 1000
+  )
+    offset = shot.contentLength;
+  else if (speech.busy && time - voiceStart > (shot.contentLength * 2 + 8) * 1000) speech.stop();
   if (offset >= shot.length && (!speech.busy || offset > shot.length * 2 + 8)) {
-    if (index === film.shots.length - 1) {
+    if (!recording && !previewAudio && loopMode === 'shot') jump(index);
+    else if (
+      !recording &&
+      !previewAudio &&
+      loopMode === 'scene' &&
+      film.shots[index + 1]?.scene !== shot.scene
+    )
+      jump(film.shots.findIndex((s) => s.scene === shot.scene));
+    else if (index === film.shots.length - 1) {
       offset = shot.length;
       render();
       ended = true;
       stop();
       recording?.stop();
       return;
-    }
-    jump(index + 1);
+    } else jump(index + 1);
   } else render();
   loop = requestAnimationFrame(tick);
 }
 function play() {
   if (!film || !director) return;
-  if (ended) jump(0);
+  if (ended) jump(loopMode ? index : 0);
   if (running) return;
   running = true;
   controls();
@@ -899,6 +1105,18 @@ function toggle() {
     }
   } else play();
 }
+$('loop').onchange = () => (loopMode = $('loop').value);
+$('find').onclick = () => {
+  stop();
+  findShots(film, clock, (i) => {
+    jump(i);
+    panel('direct');
+  });
+};
+$('multi').onclick = () => {
+  stop();
+  batch(film, index, () => edited(true));
+};
 $('toggle').onclick = $('frame').onclick = toggle;
 $('next').onclick = () => jump(index + 1);
 $('prev').onclick = () => jump(index - 1);
@@ -964,34 +1182,32 @@ addEventListener('pagehide', stop);
 $('export').onclick = () => {
   if (stale()) return;
   stop();
-  if (!canRecord()) {
-    popup(
-      'Video export',
-      node(
-        'p',
-        'This browser cannot record WebM. Try a recent desktop version of Chrome or Firefox.'
-      )
-    );
-    return;
-  }
-  const hasAudio = film.shots.some(
-    (shot) => shot.take && (shot.dialogue ? film.dialogue : film.narration)
-  );
-  const begin = button('Record film', () => {
+  const title = $('title').value || 'Film';
+  const preview = () => {
+    previewAudio = true;
+    previewEnd = film.shots[index].start + 12;
+    jump(index);
+    play();
+  };
+  const real = (captions, hasAudio) => {
     try {
       jump(0);
       recording = recordFilm(
         $('view'),
-        $('title').value || 'Film',
+        title,
         hasAudio ? takes.output() : null,
         (ok) => {
           recording = null;
+          $('modal').onclose = null;
           $('modal').close();
-          status(ok ? 'Captioned WebM exported.' : 'Recording stopped without export.');
-        }
+          status(ok ? 'WebM exported.' : 'Recording stopped.');
+        },
+        captions,
+        director
       );
-      $('body').replaceChildren(
-        node('p', 'Recording the full film. Keep this tab visible.'),
+      popup(
+        'Recording',
+        node('p', 'Keep this tab visible.'),
         button('Cancel recording', () => $('modal').close())
       );
       $('modal').onclose = () => {
@@ -1005,19 +1221,45 @@ $('export').onclick = () => {
       status('Recording failed. Check WebM support.');
       $('modal').close();
     }
-  });
-  popup(
-    'Export video',
-    node(
-      'p',
-      'Record a 720p WebM with subtitles in real time. Browser speech is playback only. ' +
-        (hasAudio
-          ? 'Attached voice files will be included.'
-          : 'This export will be silent. To include audio, attach voice files in Direction.') +
-        ' Keep this tab visible until the download starts.'
-    ),
-    begin
-  );
+  };
+  const offline = async (captions, audio) => {
+    const controller = new AbortController();
+    const text = node('p', 'Preparing frames…');
+    recording = { stop: () => controller.abort() };
+    popup(
+      'Rendering film',
+      text,
+      button('Cancel render', () => controller.abort())
+    );
+    $('modal').onclose = () => controller.abort();
+    try {
+      await fixedExport({
+        film,
+        view: $('view'),
+        director,
+        takes,
+        title,
+        captions,
+        audio,
+        signal: controller.signal,
+        progress: (n) => (text.textContent = n + '% rendered · Keep this tab visible.'),
+      });
+      status('WebM exported.');
+    } catch (e) {
+      status(
+        controller.signal.aborted
+          ? 'Render cancelled.'
+          : 'Render unavailable. Try real-time recording.'
+      );
+      if (!controller.signal.aborted) console.error(e);
+    } finally {
+      recording = null;
+      $('modal').onclose = null;
+      $('modal').close();
+      render();
+    }
+  };
+  exportPanel(film, title, preview, real, offline);
 };
 exampleFilm();
 voiceInfo();

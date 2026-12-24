@@ -1,0 +1,349 @@
+import { node, button } from '../../ui/ship/ship-dom.js';
+import { aliasesFor, applyReview, preserveCuts, canJoin, joinShot, splitShot } from './editing.js';
+import { actions, moods, cameras } from './screenplay.js';
+import { gameModel } from './game-cast.js';
+export const modal = () => document.getElementById('modal');
+export function row(...children) {
+  const el = node('div', null, 'row');
+  el.append(...children);
+  return el;
+}
+export function field(label, control) {
+  const el = node('label', label);
+  control.setAttribute('aria-label', label);
+  el.append(control);
+  return el;
+}
+export function choose(label, values, value, onchange) {
+  const select = node('select');
+  for (const v of values) select.add(Array.isArray(v) ? new Option(...v) : new Option(v, v));
+  select.value = value;
+  select.onchange = () => onchange(select.value);
+  return field(label, select);
+}
+function input(type, value) {
+  const el = node('input');
+  el.type = type;
+  el.value = value;
+  return el;
+}
+export function box(...children) {
+  const el = node('div', null, 'workspace-form');
+  el.append(...children);
+  return el;
+}
+export function popup(heading, ...children) {
+  document.getElementById('heading').textContent = heading;
+  document.getElementById('body').replaceChildren(...children);
+  modal().showModal();
+  modal().scrollTop = 0;
+}
+export function check(label, value = false) {
+  const el = input('checkbox', '');
+  el.checked = value;
+  const container = node('label');
+  container.append(el, label);
+  return container;
+}
+export function review(next, previous, finish) {
+  if (previous?.edited)
+    for (const person of previous.cast)
+      if (person.manual && !next.cast.some((c) => c.name === person.name)) next.cast.push(person);
+  const choices = new Map(next.cast.map((c) => [c.name, c.name]));
+  const list = box(),
+    note = node('p', null, 'hint'),
+    warning = node('p', null, 'warning');
+  const keep = check('Keep unchanged shots and voice files', true);
+  const copy = structuredClone(next);
+  if (previous?.edited) {
+    const { kept, takes, changed } = preserveCuts(previous, copy);
+    note.textContent =
+      kept +
+      ' matching shots · ' +
+      takes +
+      ' of ' +
+      previous.shots.filter((s) => s.take).length +
+      ' voice files retained. Changed lines get fresh direction.';
+    list.append(keep, note);
+    if (changed.length) {
+      const changes = node('details');
+      changes.append(
+        node('summary', changed.length + ' fresh lines'),
+        ...changed.map((t) => node('p', t))
+      );
+      list.append(changes);
+    }
+  }
+  const edits = new Map();
+  const go = button('Create & play', () => {
+    const draft = structuredClone(previous?.edited && keep.firstChild.checked ? copy : next);
+    try {
+      applyReview(draft, choices);
+      for (const person of draft.cast) {
+        const edit = edits.get(person.name);
+        if (edit && edit.value !== edit.defaultValue) {
+          const additions = (person.aliases || []).filter(
+            (n) => !next.cast.find((c) => c.name === person.name).aliases?.includes(n)
+          );
+          aliasesFor(person, [edit.value, ...additions].join(','), draft.cast);
+        }
+      }
+    } catch (e) {
+      warning.textContent = e.message;
+      return;
+    }
+    draft.edited = !!previous?.edited && keep.firstChild.checked;
+    modal().close();
+    finish(draft);
+  });
+  go.className = 'primary';
+  list.append(
+    row(node('span', next.cast.length + ' roles · ' + next.shots.length + ' shots'), go),
+    warning
+  );
+  for (const person of next.cast) {
+    const name = person.name;
+    const from = next.shots.filter((s) => s.actor === name || s.others?.includes(name));
+    const label = node('strong', name);
+    const role = check('', true);
+    role.firstChild.setAttribute('aria-label', 'Include ' + name);
+    const photo = gameModel(person.gameModel);
+    const header = row(
+      role,
+      label,
+      node('span', from.filter((s) => s.actor === name && s.dialogue).length + ' spoken')
+    );
+    if (photo) {
+      const img = node('img');
+      img.src = photo.portrait;
+      img.alt = '';
+      header.insertBefore(img, label);
+    }
+    const merge = choose(
+      'Role',
+      [
+        ['Keep separate', name],
+        ...next.cast.filter((c) => c !== person).map((c) => ['Merge into ' + c.name, c.name]),
+      ],
+      name,
+      (v) => choices.set(name, v)
+    );
+    role.firstChild.onchange = () => {
+      merge.lastChild.disabled = !role.firstChild.checked;
+      choices.set(name, role.firstChild.checked ? merge.lastChild.value : '');
+    };
+    const lines = person.evidence?.length ? person.evidence : from.slice(0, 4).map((s) => s.text);
+    const why = node('details');
+    why.append(
+      node('summary', lines[0] || 'No source line'),
+      ...lines.slice(1).map((t) => node('p', t))
+    );
+    const aliases = input('text', '');
+    aliases.defaultValue = aliases.value = (person.aliases || []).join(', ');
+    edits.set(name, aliases);
+    why.append(field('Aliases for future chapters · separate with commas', aliases));
+    header.append(merge);
+    const item = box(header, why);
+    item.classList.add('role-review');
+    list.append(item);
+  }
+  popup('Review cast', list);
+}
+export function aliasEditor(person, cast, done) {
+  const text = input('text', (person.aliases || []).join(', ')),
+    message = node('p', null, 'warning');
+  const source = node('details');
+  source.append(
+    node('summary', 'Source mentions'),
+    ...(person.evidence || []).map((t) => node('p', t))
+  );
+  return box(
+    field('Aliases · separate with commas', text),
+    source,
+    message,
+    button('Save aliases', () => {
+      try {
+        aliasesFor(person, text.value, cast);
+        done();
+      } catch (e) {
+        message.textContent = e.message;
+      }
+    })
+  );
+}
+export function findShots(film, clock, go) {
+  const query = input('search', ''),
+    list = box(),
+    scenes = film.scenes.map((scene, id) => {
+      const shots = film.shots.filter((s) => s.scene === id),
+        first = shots[0];
+      return [
+        clock(first.start) +
+          '  ' +
+          scene.label +
+          ' · ' +
+          clock(shots.at(-1).start + shots.at(-1).length - first.start),
+        String(id),
+      ];
+    });
+  let scene = '';
+  const fieldScene = choose('Scene', [['All scenes', ''], ...scenes], scene, (v) => {
+    scene = v;
+    show();
+  });
+  function show() {
+    list.replaceChildren();
+    film.shots.forEach((s, i) => {
+      if (
+        (scene !== '' && s.scene !== Number(scene)) ||
+        !(s.actor + ' ' + s.text).toLowerCase().includes(query.value.trim().toLowerCase())
+      )
+        return;
+      list.append(
+        button(
+          clock(s.start) + '  ·  ' + (s.dialogue ? s.actor : 'Narration') + '   ' + s.text,
+          () => {
+            modal().close();
+            go(i);
+          }
+        )
+      );
+    });
+    if (!list.childElementCount) list.append(node('p', 'No matching shots.'));
+  }
+  query.oninput = show;
+  show();
+  popup('Find a shot', box(row(field('Words or actor', query), fieldScene), list));
+  query.focus();
+}
+export function batch(film, index, done, uncertain = false) {
+  const list = box(),
+    picks = new Map(),
+    edits = {},
+    count = node('p'),
+    top = box();
+  const selected = () => [...picks].filter(([, el]) => el.checked).map(([s]) => s);
+  const update = () => (count.textContent = selected().length + ' shots selected');
+  const buttons = row();
+  for (const [text, test] of [
+    ['All', () => true],
+    ['This scene', (s) => s.scene === film.shots[index].scene],
+    ['None', () => false],
+  ]) {
+    buttons.append(
+      button(text, () => {
+        for (const [s, el] of picks) el.checked = test(s);
+        update();
+      })
+    );
+  }
+  for (const [key, title, values] of [
+    ['actor', 'Character', film.cast.map((c) => c.name)],
+    ...(uncertain
+      ? []
+      : [
+          ['camera', 'Camera', cameras],
+          ['mood', 'Emotion', moods],
+          ['action', 'Action', actions],
+        ]),
+  ]) {
+    top.append(choose(title, [['Keep current', ''], ...values], '', (v) => (edits[key] = v)));
+  }
+  film.shots.forEach((s, i) => {
+    if (uncertain && !s.inferred) return;
+    const tick = check(
+      i + 1 + ' · ' + (s.actor || 'Scenery') + ' — ' + s.text,
+      i === index && !uncertain
+    );
+    picks.set(s, tick.firstChild);
+    tick.firstChild.onchange = update;
+    const context = (j) => node('small', film.shots[j]?.text || '');
+    list.append(uncertain ? box(context(i - 1), tick, context(i + 1)) : tick);
+  });
+  update();
+  buttons.append(
+    button(uncertain ? 'Confirm selected' : 'Apply to selected', () => {
+      if (!selected().length) return;
+      for (const s of selected()) {
+        for (const [key, value] of Object.entries(edits)) if (value) s[key] = value;
+        if (uncertain || edits.actor) s.inferred = false;
+        if (edits.actor) s.scenery = false;
+        if (edits.action) delete s.beats;
+      }
+      modal().close();
+      done();
+    })
+  );
+  popup(
+    uncertain ? 'Review uncertain lines' : 'Edit multiple shots',
+    box(top, buttons, count, list)
+  );
+}
+export function trim(film, index, done) {
+  const shot = film.shots[index],
+    next = film.shots[index + 1],
+    words = node('textarea');
+  words.value = shot.text;
+  words.readOnly = true;
+  words.rows = 4;
+  const cut = button('Split at cursor', () => {
+    let at = words.selectionStart;
+    while (at > 0 && at < words.value.length && !/\s/.test(words.value[at - 1])) at--;
+    if (splitShot(film, index, at)) {
+      modal().close();
+      done();
+    } else message.textContent = 'Place the cursor between two words.';
+  });
+  const join = button('Join next shot', () => {
+    joinShot(film, index);
+    modal().close();
+    done();
+  });
+  cut.disabled = !!shot.take;
+  join.disabled = !canJoin(shot, next);
+  const message = node(
+    'p',
+    shot.take
+      ? 'Detach the recording to split this shot.'
+      : 'Join works with the same performer and delivery in one scene, without recordings.'
+  );
+  const seconds = input('number', shot.seconds || ''),
+    pause = input('number', shot.hold || 0);
+  seconds.placeholder = 'Auto';
+  for (const n of [seconds, pause]) {
+    n.min = 0;
+    n.max = 600;
+    n.step = 0.1;
+  }
+  const beats = [...(shot.beats || [shot.action])];
+  const series = Array.from({ length: 4 }, (_, i) =>
+    choose(
+      'Action ' + (i + 1),
+      i ? [['None', ''], ...actions] : actions,
+      beats[i] || '',
+      (v) => (beats[i] = v)
+    )
+  );
+  popup(
+    'Timing & cuts',
+    box(
+      row(field('Shot length (s)', seconds), field('Pause after (s)', pause)),
+      node('small', 'Voice takes always play in full. Set up to four actions within the shot.'),
+      row(...series.slice(0, 2)),
+      row(...series.slice(2)),
+      button('Apply timing & actions', () => {
+        if (!seconds.reportValidity() || !pause.reportValidity()) return;
+        shot.seconds = Number(seconds.value);
+        shot.hold = Number(pause.value);
+        shot.beats = beats.filter(Boolean);
+        shot.action = shot.beats[0];
+        modal().close();
+        done();
+      }),
+      node('hr'),
+      words,
+      row(cut, join),
+      message
+    )
+  );
+}

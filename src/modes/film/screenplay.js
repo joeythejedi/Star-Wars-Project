@@ -80,7 +80,7 @@ const gestures = [
   ],
   ['Point', /point(?:ed|s)?|gestured/],
   ['Nod', /nods?|nodded|agreed/],
-  ['Reach', /reached|offered|held|grabbed|touched|waved|lifted|gave/],
+  ['Reach', /opened|opens|reached|offered|held|grabbed|touched|waved|lifted|gave/],
   ['Watch', /watch(?:ed|es)?|stared|gazed|look(?:ed|s)?|surveyed/],
 ];
 const emotions = [
@@ -158,6 +158,25 @@ function motion(text) {
     )
   );
 }
+function actionSequence(text) {
+  const parts = text
+    .split(/(?:,\s*|\s+(?:and|then|before)\s+)/i)
+    .map(motion)
+    .filter(Boolean);
+  return parts.length > 1 ? parts.slice(0, 4) : undefined;
+}
+function arrival(text) {
+  if (
+    /\b(?:dreamed|remembered|discussed|imagined|about|recalled|thought of|picture of|map of|towards?|could see|looked at)\b/i.test(
+      text
+    )
+  )
+    return;
+  const cue = text.match(
+    /(?:^(?:meanwhile[, ]*|in |inside |at |outside |on )|\b(?:entered|enters|reached|stepped into|arrived (?:at|in|on)|returned to|walked into|ran into|emerged from|crossed into|travelled to)\b)/i
+  );
+  if (cue) return detect(places, text.slice(cue.index + cue[0].length));
+}
 export function duration(shot) {
   return Math.max(3, 1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72);
 }
@@ -171,7 +190,7 @@ export function compile(story, previous = [], removed = []) {
   const excluded = new Set(removed.map((n) => n.toLowerCase()));
   const omitted = new Set();
   const cast = [];
-  for (const { name, old, type, aliases, context } of profiles.values()) {
+  for (const { name, old, type, aliases, context, evidence } of profiles.values()) {
     if (
       excluded.has(name.toLowerCase()) ||
       [...aliases].some((n) => excluded.has(n.toLowerCase()))
@@ -183,6 +202,7 @@ export function compile(story, previous = [], removed = []) {
       ...(old || character(name, name + ' ' + context, cast.length)),
       name,
       aliases: [...aliases],
+      evidence,
     };
     if (type && !old?.species) {
       changeSpecies(person, type);
@@ -196,12 +216,17 @@ export function compile(story, previous = [], removed = []) {
     last = '',
     speaker = '',
     heading = '';
+  const pronouns = new Map();
   function start(label, text, place) {
     const location =
       place || detect(places, label) || detect(places, text) || scene?.place || 'City';
     scene = {
       label: label || location,
       place: location,
+      light:
+        detect(conditions.slice(3), text) ||
+        (['Orbit', 'Cavern'].includes(location) ? 'Night' : 'Sunset'),
+      sky: detect(conditions.slice(0, 3), text) || (location === 'Ice field' ? 'Snow' : 'Clear'),
       weather:
         detect(conditions, text) ||
         (location === 'Ice field'
@@ -211,6 +236,7 @@ export function compile(story, previous = [], removed = []) {
             : 'Sunset'),
     };
     scenes.push(scene);
+    pronouns.clear();
     speaker = '';
     last = '';
   }
@@ -220,8 +246,11 @@ export function compile(story, previous = [], removed = []) {
       heading = '';
     }
     const opening = shots.at(-1)?.scene !== scenes.length - 1;
+    const sequence = dialogue ? undefined : actionSequence(text);
     const action =
-      motion(dialogue ? context.replace(text, '') : text) || (dialogue ? 'Talk' : 'Stand');
+      sequence?.[0] ||
+      motion(dialogue ? context.replace(text, '') : text) ||
+      (dialogue ? 'Talk' : 'Stand');
     const mood = detect(emotions, context) || (/!$/.test(text) ? 'Excited' : 'Calm');
     for (const part of sentences(text)) {
       const camera = opening
@@ -238,6 +267,9 @@ export function compile(story, previous = [], removed = []) {
       shots.push({
         scene: scenes.length - 1,
         actor: who,
+        sourceActor: who,
+        sourceText: part,
+        beats: sequence,
         dialogue,
         action,
         camera,
@@ -264,26 +296,31 @@ export function compile(story, previous = [], removed = []) {
       continue;
     }
     if (kind === 'narration') {
-      const place = detect(places, text),
-        condition = detect(conditions, text);
-      if (
-        !heading &&
-        scene &&
-        place &&
-        place !== scene.place &&
-        /\b(in|at|into|inside|outside|entered|reached|to|through|across|on|arrived|meanwhile)\b/i.test(
-          text
-        )
-      ) {
-        const prior = last;
+      const place = arrival(text);
+      if (!heading && scene && place && place !== scene.place) {
+        const traveller = last;
         start('', text, place);
-        last = prior;
-      } else if (!heading && scene && condition) scene.weather = condition;
-      add(text, names[0] || last, false);
-      shots.at(-1).others = names.slice(1);
+        last = traveller;
+      } else if (!heading && scene) {
+        scene.sky = detect(conditions.slice(0, 3), text) || scene.sky;
+        scene.light = detect(conditions.slice(3), text) || scene.light;
+      }
+      const pronoun = text.match(/^(he|she|they)\b/i)?.[1].toLowerCase();
+      const actor = pronoun ? pronouns.get(pronoun) || last || names[0] : names[0] || last;
+      add(text, actor, false);
+      const shot = shots.at(-1);
+      shot.others = names.filter((n) => n !== actor);
+      if (pronoun && actor) {
+        shot.inferred = true;
+        pronouns.set(pronoun, actor);
+      }
+      const identity = text.match(/\b(?:his|her|their)\b/i)?.[0].toLowerCase();
+      if (identity && names.length === 1)
+        pronouns.set({ his: 'he', her: 'she', their: 'they' }[identity], actor);
       continue;
     }
-    let who = names[0];
+    const tagged = tag?.match(/\b(he|she|they)\b/i)?.[1].toLowerCase();
+    let who = names[0] || (!heading && tagged && pronouns.get(tagged));
     if (!who && event.continuing) who = speaker;
     if (!who && (tag || last !== speaker)) who = last;
     if (!who && speaker) {
@@ -304,6 +341,7 @@ export function compile(story, previous = [], removed = []) {
     if (event.continuing && prior?.dialogue && prior.actor === who && /[,—-]$/.test(prior.text)) {
       const [rest, ...more] = sentences(text);
       prior.text += ' ' + rest;
+      prior.sourceText = prior.text;
       if (!more.length) continue;
       add(more.join(' '), who, true, tag + ' ' + text);
       continue;

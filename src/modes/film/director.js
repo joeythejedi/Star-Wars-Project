@@ -1,3 +1,4 @@
+import { clearView, facePartner, props } from './performance.js';
 import { gameModel } from './game-cast.js';
 import { gamePerformer } from './game-performer.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
@@ -33,25 +34,69 @@ export function createDirector(canvas) {
   }
   const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.045, 145);
   const scene = new THREE.Scene();
+  const sight = clearView();
+  const overlay = document.createElement('canvas');
+  overlay.className = 'transition';
+  overlay.width = 1280;
+  overlay.height = 720;
+  canvas.after(overlay);
+  let placeProps,
+    previousCut,
+    overlayAlpha = 0;
   let set,
     people = [],
     animate,
     signature;
   // Keep only the current set and the performers in the frame on the GPU.
-  function render(film, shot, t, seconds, playing) {
-    adapt(playing);
+  function render(film, shot, t, seconds, playing, level, fixed = false) {
+    if (fixed && canvas.width !== 1280) renderer.setSize(1280, 720, false);
+    if (!fixed) adapt(playing);
+    const part = shot.beats?.length
+      ? Math.min(shot.beats.length - 1, Math.floor(t * shot.beats.length))
+      : 0;
+    const action = shot.beats?.[part] || shot.action;
+    const local = shot.beats?.length ? t * shot.beats.length - part : t;
+    const roomKey =
+      film.scenes[shot.scene].room || film.scenes[shot.scene].label.split(/\s+[—–-]/)[0];
+    const room = Object.hasOwn(film.rooms || {}, roomKey) ? film.rooms[roomKey] : undefined;
     const setting = film.scenes[shot.scene];
+    const elapsed = seconds - shot.start;
+    const cut = shot.camera === 'Portrait' ? -1 : shot.ordinal;
+    const prior = film.shots[cut - 1];
+    overlayAlpha = 0;
+    if (
+      prior &&
+      prior.scene !== shot.scene &&
+      setting.transition &&
+      setting.transition !== 'Cut' &&
+      elapsed < 0.8
+    ) {
+      if (previousCut !== shot) {
+        const ctx = overlay.getContext('2d');
+        if (setting.transition === 'Dissolve') {
+          render(film, prior, 1, prior.start + prior.length, false, 0, fixed);
+          ctx.drawImage(canvas, 0, 0, 1280, 720);
+        } else {
+          ctx.fillStyle = 'black';
+          ctx.fillRect(0, 0, 1280, 720);
+        }
+        previousCut = shot;
+      }
+      overlayAlpha = 1 - elapsed / 0.8;
+    }
+    overlay.style.opacity = overlayAlpha;
     if (set !== setting) {
       release(scene);
       set = setting;
-      animate = setStage(scene, set);
+      animate = setStage(scene, { ...set, roomLayout: room });
+      placeProps = props(scene);
       signature = null;
       people = [];
     }
     const names = shot.members;
-    const who = shot.actor || names[0];
+    const who = names.includes(shot.actor) ? shot.actor : names[0];
     const visible = names.slice(0, 4);
-    if (who && !visible.includes(who)) visible[visible.length - 1] = who;
+
     const key = JSON.stringify(visible);
     if (signature !== key) {
       signature = key;
@@ -70,41 +115,85 @@ export function createDirector(canvas) {
     const index = visible.indexOf(who),
       side = index % 2 === 0 ? 1 : -1;
     const alone = people.length === 1;
-    const fight = ['Strike', 'Guard', 'Shoot'].includes(shot.action);
-    const watch = shot.action === 'Watch';
-    const walk = ['Walk', 'Run'].includes(shot.action);
+    const partner = visible.indexOf(shot.partner);
+    const opponent = partner >= 0 && partner !== index ? partner : index === 0 ? 1 : 0;
+    const listener = visible.indexOf(shot.listener);
+    const listening = listener >= 0 && listener !== index ? listener : opponent;
+    const fight = ['Strike', 'Guard', 'Shoot'].includes(action);
     const ease = t * t * (3 - 2 * t);
     const lunge =
-      shot.action === 'Strike'
-        ? Math.sin(Math.PI * THREE.MathUtils.clamp((t - 0.16) * 1.39, 0, 1))
+      action === 'Strike'
+        ? Math.sin(Math.PI * THREE.MathUtils.clamp((local - 0.16) * 1.39, 0, 1))
         : 0;
     for (const [i, person] of people.entries()) {
-      const main = i === index,
+      const main = i === index && who === shot.actor,
         sign = i % 2 === 0 ? 1 : -1;
-      const toward = alone ? 0 : sign;
-      let x = -toward * (i < 2 ? 0.96 : 1.91),
-        z = i < 2 ? 0 : -0.88;
-      let yaw = watch ? Math.PI - sign * 0.21 : toward * (fight ? 1.46 : 0.86);
-      if (main && walk) {
-        z -= 2.12 * (1 - ease);
-        yaw = toward * 0.85 * ease;
+      const name = visible[i],
+        reacts = fight && i === opponent;
+      const path = shot.path?.actor === name ? shot.path : null;
+      const priorPosition = Object.hasOwn(shot.blocking || {}, name) ? shot.blocking[name] : null;
+      let x = alone ? 0 : -sign * (i < 2 ? 0.96 : 1.91),
+        z = i < 2 ? 0 : -0.88,
+        yaw = action === 'Watch' ? Math.PI - sign * 0.21 : alone ? 0 : sign * (fight ? 1.46 : 0.86);
+      if (priorPosition) ({ x, z, yaw } = priorPosition);
+
+      if (main && ['Walk', 'Run'].includes(action)) z -= 2.12 * (1 - local);
+
+      if (path) {
+        x = path.x + (path.endX - path.x) * ease;
+        z = path.z + (path.endZ - path.z) * ease;
+        yaw = path.yaw;
       }
       if (main && fight) x += sign * 0.67 * lunge;
       if (main && shot.camera === 'Close-up') yaw *= 0.82;
+      const counter = reacts && shot.defence === 'Counter' && local > 0.54;
+      const dodge = reacts && shot.defence === 'Dodge';
+      const motion =
+        shot.stage &&
+        shot.stage.holder !== shot.stage.from &&
+        [shot.stage.from, shot.stage.holder].includes(name);
+      const reply = i === listening && !fight && (shot.dialogue || shot.reaction);
+      let response = shot.reaction || 'Automatic';
+      if (response === 'Automatic')
+        response = shot.mood === 'Angry' ? 'Flinch' : shot.mood === 'Sad' ? 'Nod' : 'Glance';
+      let pose = main ? action : shot.held[name] || 'Stand';
+      let progress = local;
+      if (reacts) {
+        pose = counter ? 'Strike' : dodge ? 'Stand' : 'Guard';
+        if (counter) {
+          progress = (local - 0.54) / 0.46;
+          x += sign * 0.48 * Math.sin(progress * Math.PI);
+        }
+        x -= sign * (dodge ? 0.63 : 0.14) * lunge;
+        if (dodge) z -= 0.45 * lunge;
+      } else if (main && fight && shot.defence === 'Counter' && local > 0.54) pose = 'Guard';
+      else if (reply && response === 'Nod') {
+        pose = 'Nod';
+        progress = THREE.MathUtils.smoothstep(t, 0.42, 0.9);
+      }
+      if (motion && !fight) pose = 'Reach';
       person.root.position.set(x, 0, z);
       person.root.rotation.y = yaw;
-      const held = Object.hasOwn(shot.held, visible[i]) ? shot.held[visible[i]] : null;
-      const reacts = !main && fight && i === (index === 0 ? 1 : 0);
       person.pose(
-        reacts ? 'Guard' : held || (main ? shot.action : 'Stand'),
+        pose,
         main ? shot.mood : 'Calm',
         seconds + i * 0.27,
-        t,
-        main && shot.dialogue && playing,
-        playing
+        progress,
+        main && shot.dialogue && playing && level !== 0,
+        playing,
+        level
       );
-      if (reacts) person.root.position.x -= sign * 0.14 * lunge;
+      if (reply && response === 'Flinch')
+        person.root.position.z -=
+          0.34 * Math.sin(Math.PI * THREE.MathUtils.smoothstep(t, 0.28, 0.63));
+      if (reply && response === 'Glance')
+        person.head.rotation.y += sign * 0.21 * Math.sin(t * Math.PI);
     }
+    if (action !== 'Watch' && !alone)
+      people.forEach((p, i) =>
+        facePartner(p, people[i === index ? (fight ? opponent : listening) : index])
+      );
+    placeProps(shot.stage, people, visible, t, room);
     const lead = people[index] || { root: { position: { x: 0, z: 0 } }, height: 1, crown: 0 },
       { x, z } = lead.root.position;
     const eye =
@@ -156,11 +245,21 @@ export function createDirector(canvas) {
     }
     camera.position.set(...position);
     camera.lookAt(...focus);
+    sight(shot, camera, scene, people[index], people);
     renderer.render(scene, camera);
   }
   return {
     render,
+    composite(ctx) {
+      if (overlayAlpha) {
+        ctx.save();
+        ctx.globalAlpha = overlayAlpha;
+        ctx.drawImage(overlay, 0, 0);
+        ctx.restore();
+      }
+    },
     reset() {
+      previousCut = null;
       set = null;
     },
   };

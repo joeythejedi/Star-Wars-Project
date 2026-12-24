@@ -258,7 +258,7 @@ export function performer(person) {
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.scale.y = 0.6;
-  function pose(action, mood, time, t, talking, playing) {
+  function pose(action, mood, time, t, talking, playing, level) {
     const walks = action === 'Walk' || action === 'Run';
     const step = walks
       ? Math.sin(t * Math.PI * 2 * (action === 'Run' ? 4 : 3)) * Math.min(1, 10 * t, 10 * (1 - t))
@@ -288,7 +288,10 @@ export function performer(person) {
           (i ? 1 : -1) *
           (mood === 'Angry' ? 0.31 : mood === 'Afraid' || mood === 'Sad' ? -0.29 : 0.065))
     );
-    mouth.scale.y = talking ? 0.009 + Math.abs(Math.sin(time * 15)) * 0.012 : 0.005;
+    mouth.scale.y =
+      talking && !guard && !robot
+        ? 0.009 + (level ?? Math.abs(Math.sin(time * 15))) * 0.012
+        : 0.005;
     cape.rotation.x = 0.14 + wave * 0.027 + Math.abs(step) * 0.16;
     gun.visible = ['Shoot', 'Aim'].includes(action);
     bolt.visible = action === 'Shoot' && t > 0.39 && t < 0.61;
@@ -318,5 +321,5 @@ export function performer(person) {
       }
     }
   }
-  return { root, pose, height, crown: shape.crown || 0 };
+  return { root, hand, head, pitchSign: 1, pose, height, crown: shape.crown || 0 };
 }

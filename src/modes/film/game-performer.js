@@ -16,7 +16,7 @@ export function gamePerformer(person) {
   const crown = Math.max(0, new THREE.Box3().setFromObject(head).max.y / height - 2);
   const rest = head.rotation.clone();
   const centre = rig.flipPivot.position.y;
-  function pose(action, mood, time, t, talking, playing) {
+  function pose(action, mood, time, t, talking, playing, level) {
     const step =
       action === 'Walk' || action === 'Run'
         ? Math.sin(t * Math.PI * (action === 'Run' ? 8 : 6)) * Math.min(1, t * 10, (1 - t) * 10)
@@ -63,15 +63,19 @@ export function gamePerformer(person) {
         rig.muzzleFlash.visible = action === 'Shoot' && Math.abs(t - 0.42) < 0.045;
     }
     if (rig.face) {
+      if (['vader', 'jango', 'grievous', 'plo', 'tambor'].includes(person.gameModel))
+        talking = false;
       rig.face.time = time;
       rig.face.level = 0;
       animateCharacterFace(
         rig,
         0.04,
-        talking ? { speaker: rig.kind, level: 0.36 + 0.6 * Math.abs(Math.sin(time * 14)) } : null
+        talking
+          ? { speaker: rig.kind, level: level ?? 0.36 + 0.6 * Math.abs(Math.sin(time * 14)) }
+          : null
       );
       if (!playing) for (const lid of rig.face.lids) lid.scale.y = 0.001;
     }
   }
-  return { root, height, crown, pose };
+  return { root, hand: elbows[0], head, pitchSign: -1, height, crown, pose };
 }
