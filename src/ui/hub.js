@@ -788,6 +788,9 @@ const stationActions = {
   freeplay,
   transfer,
   bossBattle,
+  filmCreator: () => {
+    location.href = 'film-creator.html';
+  },
   hungerGames,
   kaijuClash,
 };
@@ -988,6 +991,7 @@ requestAnimationFrame(frame);
 if (!homecomingInProgress && params.get('panel') === 'briefing') briefing();
 if (params.get('panel') === 'freeplay') freeplay();
 if (params.get('panel') === 'bossBattle') bossBattle();
+if (params.get('panel') === 'filmCreator') location.replace('film-creator.html');
 if (params.get('panel') === 'hungerGames') hungerGames();
 if (params.get('panel') === 'kaijuClash') kaijuClash();
 if (params.get('panel') === 'arena') arena();

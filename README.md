@@ -42,6 +42,26 @@ The separate Hunt mode has been retired. Its tracking maps now host three charac
 
 Find **Character field assignments** at the ship’s Story briefing, or select them in Freeplay. They also extend the completed light/dark story routes. Existing required chronicles, progress and historical Hunt records remain intact. See [field assignments](docs/hunt.md).
 
+## Film Creator
+
+Open **Film Creator** on either ship, from the title directory or at [film-creator.html](film-creator.html). Press Play to watch *The Last Relay*, or choose **New**, paste an English story and select **Generate film**. Films use WebGL 2. The story reader runs in the browser using word patterns. It builds stylised 3D scenes with original performers, so expect to adjust ambiguous dialogue and complex action.
+
+```text
+EXT. Forest — Mist
+Vale entered the forest. A soldier raised his blaster.
+Soldier: Who sent you?
+“I came alone,” Vale whispered.
+
+INT. Temple — Night
+Vale knelt by the gate.
+```
+
+- **Script** accepts prose or a screenplay. Scene headings, named speakers and short action sentences work best. For longer stories, work chapter by chapter. Generating again replaces shot edits and attached files while retaining matching cast settings.
+- **Cast** lets you adjust costumes, colours and voices. Automatic speech uses local device voices. Selecting an online voice can send that role’s lines to the browser’s speech provider. Subtitles also work without speech.
+- Choose a shot and open **Direction** to edit its text, delivery, performer, action, mood or camera. Location and atmosphere changes apply to the entire scene. Attach a voice file to override speech for the selected shot.
+- **Save** stores the project and its voice files in **My films** using this browser’s IndexedDB. Film projects are separate from player saves and are shared across players in the same browser profile and site.
+- **Export** records a captioned 720p WebM in real time on supported browsers. Keep the tab visible. Attached files for enabled dialogue and narration are included. Browser speech cannot be recorded by the canvas.
+
 ## Arena survival
 
 Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of thirty-two dedicated locations, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of three perks every three waves. Optional encounter rules offer additional wave variety. Survival has no fixed wave ending. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).

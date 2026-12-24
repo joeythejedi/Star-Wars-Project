@@ -97,6 +97,14 @@ export const hubStations = [
     color: '#9bd5ba',
   },
   {
+    id: 'filmCreator',
+    name: 'Film Creator',
+    detail: 'F · Turn a story into a 3D film',
+    x: 7,
+    z: 16,
+    color: '#ffc57d',
+  },
+  {
     id: 'transfer',
     name: 'Transfer shuttle',
     detail: 'F · Visit the other ship',

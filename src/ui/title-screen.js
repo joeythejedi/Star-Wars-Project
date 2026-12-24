@@ -20,6 +20,7 @@ let pins = shipModes
   .map((mode) => mode.id)
   .slice(0, 3);
 function route(id) {
+  if (id === 'filmCreator') return 'film-creator.html';
   if (id === 'hungerGames') return 'hunger-games.html';
   if (id === 'online') return 'online.html';
   return 'hub.html?panel=' + id + '&lite=1';

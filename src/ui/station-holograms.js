@@ -34,6 +34,16 @@ export function createStationHologram(station, scene) {
       orbit.rotation.x = Math.PI / 2;
     }
     rod(root, [-0.25, 0.9, 0], [0.25, 0.9, 0], 0.025, bright);
+  } else if (station.id === 'filmCreator') {
+    box(root, wire, [1.12, 0.7, 0.42], [0, -0.14, 0]);
+    for (const side of [-1, 1]) {
+      const reel = ring(0.29);
+      reel.position.set(side * 0.315, 0.5, 0);
+      rod(root, [side * 0.315, 0.5, -0.09], [side * 0.315, 0.5, 0.09], 0.09, bright);
+    }
+    const lens = mesh(new THREE.CylinderGeometry(0.3, 0.13, 0.36, 12), wire, root, 0.75, -0.1);
+    lens.rotation.z = -Math.PI / 2;
+    rod(root, [0, -0.48, 0], [0, -0.8, 0], 0.06, bright);
   } else if (station.id === 'space') {
     const craft = new THREE.Group();
     root.add(craft);

@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Film Creator · Outer Rim Operations</title>
+    <link rel="stylesheet" href="styles/film-creator.css" />
+  </head>
+  <body>
+    <svg aria-hidden="true" style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7" /></symbol>
+      <symbol id="slate" viewBox="0 0 24 24">
+        <path d="m2 6 18-4 1 4-18 4zm1 4h18v11H3zm3-5 4 3m2-4 4 3" />
+      </symbol>
+      <symbol id="folder" viewBox="0 0 24 24"><path d="M2 5h8l3 3h9v12H2zM2 11h20" /></symbol>
+      <symbol id="save" viewBox="0 0 24 24">
+        <path d="M3 3h15l3 3v15H3zm4 0v7h9V3M7 21v-7h10v7" />
+      </symbol>
+      <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V2m-6 6 6-6 6 6M3 15v6h18v-6" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z" fill="currentColor" /></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path d="M8 4v16m8-16v16" stroke-width="5" /></symbol>
+      <symbol id="skip" viewBox="0 0 24 24">
+        <path d="M5 5v14l10-7Z" fill="currentColor" />
+        <path d="M19 5v14" />
+      </symbol>
+      <symbol id="expand" viewBox="0 0 24 24">
+        <path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6" />
+      </symbol>
+      <symbol id="spark" viewBox="0 0 24 24">
+        <path d="m10 3 2.2 7L19 12l-6.8 2L10 21l-2.2-7L1 12l6.8-2zM20 2v6m-3-3h6" />
+      </symbol>
+      <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></symbol>
+    </svg>
+    <header>
+      <a href="hub.html?player=loaded"
+        ><svg><use href="#back" /></svg>Ship</a
+      >
+      <h1>
+        <svg><use href="#slate" /></svg>Film Creator
+      </h1>
+      <nav aria-label="Film projects">
+        <button id="new">
+          <svg><use href="#plus" /></svg>New
+        </button>
+        <button id="library">
+          <svg><use href="#folder" /></svg>My films
+        </button>
+        <button id="store">
+          <svg><use href="#save" /></svg>Save
+        </button>
+        <button id="export">
+          <svg><use href="#up" /></svg>Export
+        </button>
+      </nav>
+    </header>
+    <main>
+      <div id="project">
+        <input id="title" aria-label="Film title" maxlength="75" placeholder="Untitled film" />
+        <span id="state"></span>
+        <output id="status" role="status"></output>
+      </div>
+      <div class="workspace">
+        <aside>
+          <nav aria-label="Film tools" id="tabs">
+            <button data-tab="script">Script</button><button data-tab="cast">Cast</button
+            ><button data-tab="direct">Direction</button>
+          </nav>
+          <section id="script">
+            <div class="row">
+              <label for="story" class="eyebrow">Story text</label
+              ><button class="link" id="sample">Use example</button>
+            </div>
+            <textarea
+              id="story"
+              spellcheck="false"
+              placeholder="Paste a story or screenplay here…"
+            ></textarea>
+            <div class="row subtle">
+              <span id="words"></span><button class="link" id="tips">Formatting tips</button>
+            </div>
+            <button id="build" class="primary">
+              <svg><use href="#spark" /></svg>Generate film
+            </button>
+          </section>
+          <section id="cast" hidden></section>
+          <section id="direct" hidden></section>
+        </aside>
+        <div id="monitor">
+          <div id="theatre">
+            <div id="frame">
+              <canvas id="view" aria-label="3D film"></canvas>
+              <div id="cue"><span id="speaker"></span><span id="caption"></span></div>
+              <div id="empty" hidden>Paste your story and choose Generate film.</div>
+            </div>
+            <div id="transport">
+              <input
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                step="0.05"
+                id="seek"
+                aria-label="Seek through film"
+              />
+              <div class="row">
+                <button id="prev" title="Previous shot" aria-label="Previous shot">
+                  <svg><use href="#skip" /></svg>
+                </button>
+                <button id="toggle" title="Play" aria-label="Play">
+                  <svg><use id="symbol" href="#play" /></svg>
+                </button>
+                <button id="next" title="Next shot" aria-label="Next shot">
+                  <svg><use href="#skip" /></svg>
+                </button>
+                <span id="time"></span>
+                <button id="cc" aria-pressed="true" title="Subtitles" aria-label="Subtitles">
+                  CC
+                </button>
+                <button id="full" title="Full screen" aria-label="Full screen">
+                  <svg><use href="#expand" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="row" id="sound">
+            <label><input id="dialogue" type="checkbox" checked />Dialogue</label>
+            <label><input id="narration" type="checkbox" checked />Narration</label>
+            <span id="voiceInfo"></span>
+          </div>
+        </div>
+      </div>
+      <section id="timeline">
+        <div class="row">
+          <h2>Shot list</h2>
+          <span id="summary"></span><button class="link" id="edit">Edit shot</button>
+        </div>
+        <div id="strip"></div>
+      </section>
+    </main>
+    <dialog id="modal">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="heading"></h2>
+      <div id="body"></div>
+    </dialog>
+    <script type="module" src="src/modes/film/studio.js"></script>
+  </body>
+</html>

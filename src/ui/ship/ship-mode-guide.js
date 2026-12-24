@@ -22,6 +22,11 @@ export const shipModes = [
       'Watch familiar heroes form alliances, fight, hide and try to survive a customizable arena.',
   },
   {
+    id: 'filmCreator',
+    name: 'Film Creator',
+    summary: 'Paste a story, direct your cast and watch it as a 3D film with spoken dialogue.',
+  },
+  {
     id: 'kaijuClash',
     name: 'Kaiju Clash',
     summary: 'Switch between two heroes to defeat giant monsters across different battle stages.',
