@@ -1,3 +1,4 @@
+import { relayLine } from './relay.js';
 import { prepareStage } from './continuity.js';
 import { subtitleCues } from './pacing.js';
 import { duration } from './screenplay.js';
@@ -8,10 +9,11 @@ export function prepare(film) {
 
   for (const scene of film.scenes) scene.members = [];
   for (const shot of film.shots) {
+    if (shot.take?.relay && shot.take.relay !== relayLine(shot)?.[0]) delete shot.take;
     shot.start = end;
     shot.cues = subtitleCues(shot.text);
     shot.contentLength = Math.max(
-      shot.seconds || duration(shot),
+      shot.seconds || (shot.take?.relay ? 0 : duration(shot)),
       shot.take ? shot.take.seconds + 0.4 : 0.1
     );
     shot.length = shot.contentLength + (shot.hold || 0);
@@ -26,7 +28,12 @@ export function prepare(film) {
     if (['Aim', 'Shoot'].includes(shot.action)) held.set(shot.actor, 'Aim');
     if (['Ignite', 'Strike', 'Guard'].includes(shot.action)) held.set(shot.actor, 'Guard');
 
-    for (const name of [shot.actor, ...(shot.others || [])])
+    for (const name of [
+      shot.actor,
+      ...(shot.beatActors || []).slice(1),
+      ...(shot.others || []),
+      shot.listener,
+    ])
       if (name && !group.includes(name)) group.push(name);
   }
   for (const scene of film.scenes)
@@ -46,7 +53,9 @@ export function voices(includeOnline = false) {
 // A cancelled utterance may still fire its callback, so only its own token can finish a line.
 export function createSpeech(onError) {
   let current = null,
-    spokenIndex;
+    spokenIndex,
+    started,
+    boundary;
   const synth = window.speechSynthesis;
   function stop() {
     spokenIndex = undefined;
@@ -65,9 +74,24 @@ export function createSpeech(onError) {
       const line = new SpeechSynthesisUtterance(cues[part].text);
       line.voice = available.find((v) => v.voiceURI === person.voice) || list[index % list.length];
       line.lang = line.voice.lang;
-      line.pitch = person.pitch;
+      const question = /[?]$/.test(line.text);
+      const hesitant = /…|\.\.\.|—$/.test(line.text);
+      const inflection =
+        { Quiet: -0.04, Angry: -0.05, Excited: 0.09, Sad: -0.08, Afraid: 0.1 }[shot.mood] || 0;
+      line.pitch = Math.max(
+        0.5,
+        Math.min(1.8, (person.pitch || 1) + inflection + (question ? 0.045 : 0))
+      );
       line.rate =
         { Quiet: 0.88, Angry: 1.09, Excited: 1.13, Sad: 0.84, Afraid: 1.06 }[shot.mood] || 0.97;
+      line.rate *= (person.rate || 1) * (hesitant ? 0.88 : 1);
+      started = boundary = null;
+      line.onstart = () => {
+        if (current === line) started = performance.now();
+      };
+      line.onboundary = (event) => {
+        if (current === line && event.name !== 'sentence') boundary = performance.now();
+      };
       line.volume = shot.mood === 'Quiet' ? 0.67 : 1;
       current = line;
       spokenIndex = part;
@@ -98,6 +122,12 @@ export function createSpeech(onError) {
     stop,
     get spokenIndex() {
       return spokenIndex;
+    },
+    get level() {
+      if (!current || started === null) return 0;
+      const elapsed = performance.now() - (boundary ?? started);
+      const strength = boundary === null ? 0.85 : Math.max(0.08, 1 - elapsed / 530);
+      return strength * Math.abs(Math.sin(elapsed * 0.016));
     },
     get busy() {
       return !!current;

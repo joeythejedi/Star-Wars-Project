@@ -169,7 +169,7 @@ export function stageForm(film, index, done) {
         select(
           'Reaction',
           'reaction',
-          ['Automatic', 'Glance', 'Nod', 'Flinch', 'Still'],
+          ['Automatic', 'Glance', 'Nod', 'Flinch', 'Listen', 'Think', 'Sigh', 'Laugh', 'Still'],
           'Automatic'
         )
       ),

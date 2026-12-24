@@ -68,7 +68,7 @@ function gait(motion, scale, running) {
   };
 }
 
-export function act(person, motion, action, time, t, talking, mood, seed) {
+export function act(person, motion, action, time, t, speaking, mood, seed, question) {
   const { pivot, hip, limbs, head, pitchSign: axis } = person;
   const { from, to, mix } = motion;
   const step = gait(motion, person.height, action === 'Run');
@@ -89,7 +89,17 @@ export function act(person, motion, action, time, t, talking, mood, seed) {
   const armed = ['Shoot', 'Aim', 'Ignite', 'Strike', 'Guard'].includes(action);
   const strideWeight = motion.walking ? 1 : 0;
   const energy = { Quiet: 0.42, Angry: 1.3, Excited: 1.28, Sad: 0.54 }[mood] || 1;
-  const accent = talking ? energy * (0.38 + 0.62 * Math.sin(time * 2.95 + seed) ** 2) : 0;
+  // Mouth shapes follow the audio. Give the hands a slower phrase arc so
+  // they don't snap back to rest in every gap between syllables.
+  const phrase = speaking ? Math.min(ease(t * 6), ease((1 - t) * 5)) * (1 - rest) : 0;
+  const accent = phrase * energy * (0.43 + 0.57 * Math.sin(time * 2.95 + seed) ** 2);
+  const expression = pulse * (1 - rest);
+  const listening = action === 'Listen' ? expression : 0;
+  const thinking = action === 'Think' ? expression : 0;
+  const laugh = action === 'Laugh' ? expression * (0.55 + 0.45 * Math.cos(t * 6 * Math.PI)) : 0;
+  const sigh = action === 'Sigh' ? Math.sin(Math.PI * ease(t)) * (1 - rest) : 0;
+  const asking = question ? phrase * ease((t - 0.16) * 2.5) : 0;
+  const emphasis = ({ Angry: 0.14, Afraid: -0.1, Quiet: 0.11, Sad: 0.08 }[mood] || 0.04) * accent;
   const bow = action === 'Bow' ? pulse * 0.73 : 0;
   const shock = action === 'Recoil' ? Math.sin(Math.PI * ease((t - 0.1) / 0.56)) : 0;
   const jump = action === 'Jump' ? Math.max(0, 1 - ((t - 0.5) / 0.3) ** 2) : 0;
@@ -97,7 +107,15 @@ export function act(person, motion, action, time, t, talking, mood, seed) {
     action === 'Jump'
       ? Math.sin(Math.PI * ease(t / 0.26)) + 0.78 * Math.sin(Math.PI * ease((t - 0.79) / 0.21))
       : 0;
-  const lean = bow - 0.31 * shock + 0.24 * bend + 0.035 * accent + 0.015 * breath * (1 - rest);
+  const lean =
+    bow -
+    0.31 * shock +
+    0.24 * bend +
+    emphasis +
+    0.16 * listening +
+    0.09 * sigh -
+    0.1 * laugh +
+    0.015 * breath * (1 - rest);
   const swing = 0.028 * sway * (1 - low) + stride * 0.044;
   const support = height - 0.14 * bend + 0.56 * jump;
   pivot.rotation.x += axis * (tilt + lean);
@@ -107,6 +125,9 @@ export function act(person, motion, action, time, t, talking, mood, seed) {
   pivot.position.y = hip * (step && height > 0.99 ? step.hip : support + 0.005 * breath);
   head.rotation.x += axis * (neck - 0.36 * lean + accent * 0.062);
   head.rotation.z += axis * (sleep * 0.3 + 0.042 * sway * (1 - rest));
+  head.rotation.z += axis * (0.22 * listening + 0.13 * asking - 0.09 * thinking);
+  head.rotation.x += axis * (0.32 * thinking + 0.23 * sigh - 0.21 * laugh - 0.12 * asking);
+  head.rotation.y += (seed % 2 ? 1 : -1) * (0.29 * thinking - 0.24 * listening);
   if (action === 'Shake head') head.rotation.y += 0.45 * Math.sin(4 * Math.PI * t) * pulse;
   if (action === 'Shrug') head.rotation.z += axis * 0.18 * pulse;
   if (person.lids && sleep > 0.5) for (const lid of person.lids) lid.scale.y = 1;
@@ -150,6 +171,15 @@ export function act(person, motion, action, time, t, talking, mood, seed) {
       shoulder += gesture * (0.4 + 0.21 * Math.sin(phase * 1.32));
       forearm += gesture * (0.71 + 0.22 * Math.cos(phase * 1.68));
       fan += gesture * (0.14 + 0.11 * sway);
+      const open = asking + (mood === 'Excited' ? accent * 0.64 : 0);
+      fan += open * 0.32 + laugh * 0.14;
+      forearm += open * 0.36 + laugh * 0.55 + listening * 0.33;
+      if (leading) {
+        shoulder += 0.38 * thinking;
+        forearm += 1.95 * thinking;
+        cross -= 0.65 * thinking;
+      }
+      shoulder += sigh * 0.19;
       const resting = weight('Meditate') + weight('Sit') + kneel + crouch;
       shoulder += resting * 0.36;
       forearm += resting * 0.61;

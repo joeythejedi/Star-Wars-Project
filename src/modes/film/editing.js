@@ -81,6 +81,7 @@ export function preserveCuts(previous, next) {
       const copy = { ...old, scene, actor: nameOf(old.actor) };
       for (const field of ['others', 'frame'])
         if (copy[field]) copy[field] = copy[field].map(nameOf).filter(Boolean);
+      if (copy.beatActors) copy.beatActors = copy.beatActors.map(nameOf);
       shots.push(copy);
     }
   }
@@ -125,7 +126,14 @@ export function splitShot(film, i, at) {
   if (!a || !b || shot.take) return false;
   shot.group ||= uid();
   shot.sources = sourceParts(shot);
-  const next = { ...shot, text: b, hold: shot.hold, beats: undefined, transition: undefined };
+  const next = {
+    ...shot,
+    text: b,
+    hold: shot.hold,
+    beats: undefined,
+    beatActors: undefined,
+    transition: undefined,
+  };
   shot.text = a;
   shot.hold = 0;
   delete shot.seconds;

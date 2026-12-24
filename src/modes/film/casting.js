@@ -14,7 +14,7 @@ const ordinary = new Set(
 const concepts =
   /^(?:chapter|prologue|epilogue|part|act|scene|way|story|end|beginning|title|author|copyright|legends|wars?|force|galaxy|jedi|sith|republic|empire|order|council|senate|rebellion|alliance|resistance|darkness|death|life|pain|mind|thoughts?|consciousness|fear|anger|silence|voices?|eyes?|hands?|heart|body|head|blood|wind|water|rocks?|lightning|air|earth|ground|walls?|stone|dust|shadows?|sound|fire|sun|moon|time|space|planets?|world|god|fate|power|seconds?|moments?|hours?|years?|door|sky|sudden|light|further|distant|universe|nature|reason|course|flesh|energy|knowledge|truth|vision|very|flash|memories|memory|future|past|life|side|presence|breath|breathing|strange|battle|blade|lightsaber|voice|yes|no|silently|wait|help|that’s|look|please|stop|go|come|oh|ah)$/i;
 const personVerb =
-  /^(?:sa(?:id|ys?)|ask(?:ed|s)?|replie[sd]|spoke|shout(?:ed|s)?|cried|called|whisper(?:ed|s)?|muttered|laughed|smile[ds]|snapped|answered|sighed|responded|told|thought|think[s]?|knew|knows?|wondered|remembered|realized|understood|feels?|felt|saw|sees?|look(?:ed|s)?|watched|stared|frowned|whirled|turned|heard|listened|could|would|wanted|tried|took|takes?|moved|stood|sat|waited|waits|raised|drew|pointed|stepped|fled|leapt|followed|reached|began|walked|walks?|ran|runs?|met|arrived|nodded|woke|entered|opened|closed|found|gave|left|held|lay|knelt|rose|fell|died|breathed|groaned|blinked|collapsed|stopped|lived|travelled|fought|stumbled|rode|slept|dreamed|decided|bowed|shook|faced|grinned|gasped|wore|crept|screamed|lifted|jumped|greeted|approached|vanished|fired|aimed|waved|emerged|gazed|appeared|paused|sensed|shuddered|escaped|hesitated|whispered|trembled|swung|struck|asked|ignited|attacked|demanded|lowered|expected|killed|awoke|leaves|slumped|lies|lying|laid|crouched|crouches|crouch|meditates|meditated|reclined|sits|sitting|folded|crossed|paced|paces|hurried|shook|shrugged|flinched|ducked|recoiled|backed|retreated|surrendered|straightened|yawned|sleeps|sleeping|dropped|strode|leaped|staggered|leans|leaned|bowed|squatted|rests|rested|went|rolled|curled|slipped|headed|stands|waves|raises|folds|shrugs|jumps)$/i;
+  /^(?:sa(?:id|ys?)|ask(?:ed|s)?|replie[sd]|spoke|shout(?:ed|s)?|cried|called|whisper(?:ed|s)?|muttered|laughed|smile[ds]|snapped|answered|sighed|responded|told|thought|think[s]?|knew|knows?|wondered|remembered|realized|understood|feels?|felt|saw|sees?|look(?:ed|s)?|watched|stared|frowned|whirled|turned|heard|listened|could|would|wanted|tried|took|takes?|moved|stood|sat|waited|waits|raised|drew|pointed|stepped|fled|leapt|followed|reached|began|walked|walks?|ran|runs?|met|arrived|nodded|woke|entered|opened|closed|found|gave|left|held|lay|knelt|rose|fell|died|breathed|groaned|blinked|collapsed|stopped|lived|travelled|fought|stumbled|rode|slept|dreamed|decided|bowed|shook|faced|grinned|gasped|wore|crept|screamed|lifted|jumped|greeted|approached|vanished|fired|aimed|waved|emerged|gazed|appeared|paused|sensed|shuddered|escaped|hesitated|whispered|trembled|swung|struck|asked|ignited|attacked|demanded|lowered|expected|killed|awoke|leaves|slumped|lies|lying|laid|crouched|crouches|crouch|meditates|meditated|reclined|sits|sitting|folded|crossed|paced|paces|hurried|shrugged|flinched|ducked|recoiled|backed|retreated|surrendered|straightened|yawned|sleeps|sleeping|dropped|strode|leaped|staggered|leans|leaned|squatted|rests|rested|went|rolled|curled|slipped|headed|stands|waves|raises|folds|shrugs|jumps|chuckled|giggled|exhaled|listens|sighs|laughs|nodding|nods|winced|pondered|considered|did|almost|caught|started|helped|spun|glanced|lunged|grabbed|shivered|dodged|kissed|hugged|embraced|pulled)$/i;
 const key = (s) => s.trim().replace(/’/g, "'").toLowerCase();
 const display = (s) =>
   s.toUpperCase() === s && !/\d/.test(s)
@@ -60,7 +60,12 @@ function mentions(text, kind, isBackdrop) {
       next = list[i + 1]?.raw || '';
     const before = text.slice(0, list[start].index),
       after = text.slice(list[i].end);
+    const addressee =
+      /\b(?:looked at|turned to|stared at|called to|glanced at|gazed at|pointed at)\s+$/i.test(
+        before
+      );
     if (
+      !addressee &&
       /^(?:in|at|from|toward|above|over|on|planet|system|near|beneath|beyond|orbiting|inside)$/i.test(
         prev
       ) &&
@@ -106,6 +111,7 @@ function mentions(text, kind, isBackdrop) {
         break;
     }
     const strong = !!(
+      addressee ||
       kind === 'dialogue' ||
       title ||
       type ||
@@ -266,6 +272,8 @@ export function recast(film, person, newName) {
   }
   if (target || !to) film.cast = film.cast.filter((c) => c !== person);
   for (const shot of film.shots) {
+    if (shot.beatActors?.includes(from))
+      shot.beatActors = shot.beatActors.map((n) => (n === from ? to : n));
     if (shot.actor === from) {
       shot.actor = to;
       if (!to) {

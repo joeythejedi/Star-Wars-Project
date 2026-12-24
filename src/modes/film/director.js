@@ -1,5 +1,5 @@
 import { act } from './acting.js';
-import { motionAt } from './blocking.js';
+import { motionAt, beatActor } from './blocking.js';
 import { hash } from './screenplay.js';
 import { clearView, facePartner, props } from './performance.js';
 import { gameModel } from './game-cast.js';
@@ -97,7 +97,8 @@ export function createDirector(canvas) {
       people = [];
     }
     const names = shot.members;
-    const who = names.includes(shot.actor) ? shot.actor : names[0];
+    const active = beatActor(shot, part);
+    const who = names.includes(active) ? active : names[0];
     const visible = names.slice(0, 4);
 
     const key = JSON.stringify(visible);
@@ -130,7 +131,7 @@ export function createDirector(canvas) {
         ? Math.sin(Math.PI * THREE.MathUtils.clamp((local - 0.16) * 1.39, 0, 1))
         : 0;
     for (const [i, person] of people.entries()) {
-      const main = i === index && who === shot.actor,
+      const main = i === index && who === active,
         sign = i % 2 === 0 ? 1 : -1;
       const name = visible[i],
         reacts = fight && i === opponent;
@@ -150,10 +151,20 @@ export function createDirector(canvas) {
         shot.stage &&
         shot.stage.holder !== shot.stage.from &&
         [shot.stage.from, shot.stage.holder].includes(name);
-      const reply = i === listening && !fight && (shot.dialogue || shot.reaction);
+      const reply =
+        movement.from !== 'Sleep' && i === listening && !fight && (shot.dialogue || shot.reaction);
       let response = shot.reaction || 'Automatic';
       if (response === 'Automatic')
-        response = shot.mood === 'Angry' ? 'Flinch' : shot.mood === 'Sad' ? 'Nod' : 'Glance';
+        response =
+          shot.mood === 'Angry'
+            ? 'Flinch'
+            : shot.mood === 'Sad'
+              ? 'Nod'
+              : /[?]$/.test(shot.text)
+                ? 'Think'
+                : shot.mood === 'Quiet' || /\b(?:listen|wait|hear)\b/i.test(shot.text)
+                  ? 'Listen'
+                  : 'Glance';
       let pose = main ? action : shot.held[name] || 'Stand';
       let progress = local;
       if (reacts) {
@@ -165,9 +176,9 @@ export function createDirector(canvas) {
         x -= sign * (dodge ? 0.63 : 0.14) * lunge;
         if (dodge) z -= 0.45 * lunge;
       } else if (main && fight && shot.defence === 'Counter' && local > 0.54) pose = 'Guard';
-      else if (reply && response === 'Nod') {
-        pose = 'Nod';
-        progress = THREE.MathUtils.smoothstep(t, 0.42, 0.9);
+      else if (reply && ['Nod', 'Flinch', 'Think', 'Listen', 'Sigh', 'Laugh'].includes(response)) {
+        pose = response === 'Flinch' ? 'Recoil' : response;
+        progress = THREE.MathUtils.smoothstep(t, response === 'Flinch' ? 0.08 : 0.2, 0.97);
       }
       if (motion && !fight) pose = 'Reach';
       person.root.position.set(x, 0, z);
@@ -181,21 +192,19 @@ export function createDirector(canvas) {
         playing,
         level
       );
-      const talking = main && shot.dialogue && playing && level !== 0;
+      const speaking = main && shot.dialogue && playing;
       act(
         person,
         movement,
         pose,
         seconds,
         progress,
-        talking,
+        speaking,
         main ? shot.mood : 'Calm',
-        person.seed
+        person.seed,
+        speaking && /[?]$/.test(shot.text)
       );
       person.eye = person.head.getWorldPosition(new THREE.Vector3());
-      if (reply && response === 'Flinch')
-        person.root.position.z -=
-          0.34 * Math.sin(Math.PI * THREE.MathUtils.smoothstep(t, 0.28, 0.63));
       if (reply && response === 'Glance')
         person.head.rotation.y += sign * 0.21 * Math.sin(t * Math.PI);
     }
@@ -223,7 +232,7 @@ export function createDirector(canvas) {
         focus = [0, 1.06, 0];
         break;
       case 'Two shot':
-        position = [0.5 * side * (ease - 0.5), 1.56, 3.41 - 0.24 * ease];
+        position = [0.5 * (shot.beatActors ? 1 : side) * (ease - 0.5), 1.56, 3.41 - 0.24 * ease];
         focus = [0, 1.31, 0];
         break;
     }

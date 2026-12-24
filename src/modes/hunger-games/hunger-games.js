@@ -50,7 +50,7 @@ import {
   finishHungerGamesDuel,
   finishHungerGamesSkirmish,
   recoverHungerGamesBetweenEvents,
-  parseHungerGamesCommand,
+  resolveArenaReferences,
   normalizeHungerGamesInstruction,
   applyHungerGamesAbility,
   resolveHungerGamesDuel,
@@ -653,6 +653,7 @@ function beginDraftedGame() {
     participants.splice(0, participants.length);
     undoStack.length = 0;
     lastCommandText = '';
+    recentSubjectSlots = [];
     for (const tribute of state.tributes) {
       const actor = draftActors.get(tribute.slot - 1)?.actor || createTributeActor(tribute.heroId);
       draftActors.delete(tribute.slot - 1);
@@ -2361,7 +2362,8 @@ async function runCommand(command, { narrate = true } = {}) {
   lastCommandText = command.text;
   $('undo-event').disabled = false;
   activeAction = true;
-  recentSubjectSlots = [...new Set(command.actions.flatMap((action) => action.participants || []))];
+  const latest = command.actions.findLast((a) => a.participants?.length);
+  recentSubjectSlots = [...new Set(latest?.participants || [])];
   const generation = ++actionGeneration;
   cameraDistance = 25;
   $('status-toggle').disabled = true;
@@ -2834,35 +2836,40 @@ async function runCommand(command, { narrate = true } = {}) {
   }
 }
 
-function addContextToPronouns(text) {
-  let context = recentSubjectSlots.map(tributeBySlot).filter((tribute) => tribute?.alive);
-  if (context.length < 2 && selectedStatusSlot !== null) {
-    const selected = tributeBySlot(selectedStatusSlot);
-    if (selected?.alive && !context.some((tribute) => tribute.slot === selected.slot))
-      context.unshift(selected);
-  }
-  if (context.length < 2)
-    context.push(
-      ...participants.filter(
-        (tribute) => tribute.alive && !context.some((entry) => entry.slot === tribute.slot)
-      )
-    );
-  const [first, second] = context.slice(0, 2);
-  if (!first || !second) return text;
-  return text.replace(
-    /\b(they|them|both|each other)\b/gi,
-    `${first.displayName} and ${second.displayName}`
-  );
-}
-
-function rememberSubjects(text) {
-  const slots = parseHungerGamesCommand(state, text).flatMap((action) => action.participants || []);
-  if (slots.length) recentSubjectSlots = [...new Set(slots)];
+function chooseReferences({ prompt, token, index, count, excluded }) {
+  const panel = $('clarify-tributes');
+  const options = participants.filter((t) => t.alive && !excluded.includes(t.slot));
+  if (options.length < count) return;
+  const fields = Array.from({ length: count }, (_, i) => {
+    const select = document.createElement('select');
+    select.setAttribute('aria-label', 'Tribute ' + (i + 1) + ' for ' + token);
+    select.add(new Option('Choose tribute ' + (i + 1), ''));
+    for (const t of options) select.add(new Option(t.displayName, String(t.slot)));
+    return select;
+  });
+  const apply = document.createElement('button');
+  apply.type = 'button';
+  apply.textContent = 'Review with names';
+  apply.disabled = true;
+  for (const field of fields)
+    field.onchange = () => {
+      const chosen = fields.map((f) => f.value);
+      apply.disabled = chosen.includes('') || new Set(chosen).size !== count;
+    };
+  apply.onclick = () => {
+    const names = fields.map((f) => tributeBySlot(Number(f.value)).displayName).join(' and ');
+    $('event-input').value = prompt.slice(0, index) + names + prompt.slice(index + token.length);
+    handleTypedEvent();
+  };
+  panel.replaceChildren(...fields, apply);
+  panel.hidden = false;
+  panel.scrollIntoView({ block: 'nearest' });
 }
 
 function showPromptError(error, text) {
   const message = error instanceof Error ? error.message : String(error);
   $('ai-status').textContent = message;
+  if (error.reference) chooseReferences(error.reference);
   const suggestedName = message.match(/Did you mean (.+?)\?/i)?.[1];
   const uncertainToken = message.match(/[“"]([^”"]+)[”"]/i)?.[1];
   $('apply-correction').hidden = !(suggestedName && uncertainToken);
@@ -2878,6 +2885,7 @@ function showPromptError(error, text) {
 async function handleTypedEvent() {
   if (activeAction || $('play-event').disabled) return;
   $('apply-correction').hidden = true;
+  dismissCommandPreview();
   let rawText = $('event-input').value.trim();
   if (/^(?:undo|undo that|undo the last event|revert|take that back)[.! ]*$/i.test(rawText)) {
     $('event-input').value = '';
@@ -2895,7 +2903,10 @@ async function handleTypedEvent() {
   }
   let text;
   try {
-    text = normalizeHungerGamesInstruction(state, addContextToPronouns(rawText));
+    text = normalizeHungerGamesInstruction(
+      state,
+      resolveArenaReferences(state, rawText, recentSubjectSlots, selectedStatusSlot)
+    );
   } catch (error) {
     showPromptError(error, rawText);
     return;
@@ -2905,7 +2916,11 @@ async function handleTypedEvent() {
     return;
   }
   const question = text.toLowerCase();
-  if (/\b(who|what|which|how|status|health|statistics|stats)\b/.test(question)) {
+  if (
+    /^(?:who|what|which|how|status|health|statistics|stats|show|check)\b|\b(?:health|stats|status|statistics)\s*\?$/i.test(
+      question
+    )
+  ) {
     const living = participants.filter((tribute) => tribute.alive);
     if (/\balliance|team|together\b/.test(question)) {
       const groups = new Map();
@@ -2937,6 +2952,10 @@ async function handleTypedEvent() {
   try {
     command = applyHungerGamesEvent(state, text);
   } catch (error) {
+    if (error.reference) {
+      showPromptError(error, rawText);
+      return;
+    }
     localError = error;
   }
   const needsInterpretation =
@@ -2947,15 +2966,19 @@ async function handleTypedEvent() {
     $('ai-status').textContent = 'Interpreting your instruction…';
     const interpretation = await askGemini({ text }, 'interpret');
     $('play-event').disabled = false;
+    if ($('event-input').value.trim() !== rawText || activeAction) return;
     if (interpretation?.startsWith('CLARIFY:')) {
       $('ai-status').textContent = interpretation.slice('CLARIFY:'.length).trim();
       return;
     }
     if (interpretation) {
       try {
-        command = applyHungerGamesEvent(state, interpretation);
+        text = normalizeHungerGamesInstruction(
+          state,
+          resolveArenaReferences(state, interpretation, recentSubjectSlots, selectedStatusSlot)
+        );
+        command = applyHungerGamesEvent(state, text);
         interpreted = true;
-        text = normalizeHungerGamesInstruction(state, interpretation);
         interpretedPrompt = text;
       } catch (error) {
         showPromptError(
@@ -2976,13 +2999,13 @@ async function handleTypedEvent() {
     );
     return;
   }
-  rememberSubjects(text);
   $('event-input').value = interpretedPrompt || text;
   showCommandPreview(command, $('event-input').value, interpreted, rawText);
 }
 
 function showCommandPreview(command, text, interpreted = false, original = text) {
   $('apply-correction').hidden = true;
+  $('clarify-tributes').hidden = true;
   pendingCommand = { command, text };
   const actions = $('preview-actions');
   actions.replaceChildren(
@@ -3011,6 +3034,7 @@ function showCommandPreview(command, text, interpreted = false, original = text)
 }
 
 function dismissCommandPreview() {
+  $('clarify-tributes').hidden = true;
   pendingCommand = null;
   $('event-preview').hidden = true;
   $('play-event').textContent = 'Review action';
@@ -3132,7 +3156,6 @@ async function suggestOneAction() {
   $('event-panel').hidden = false;
   $('event-log-panel').hidden = false;
   $('event-input').value = command.text;
-  recentSubjectSlots = command.actions[0]?.participants || [];
   showCommandPreview(command, command.text);
   if (localFallback)
     $('ai-status').textContent =

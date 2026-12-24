@@ -92,7 +92,7 @@ export function review(next, previous, finish) {
       warning.textContent = e.message;
       return;
     }
-    draft.edited = !!previous?.edited && keep.firstChild.checked;
+    draft.edited = rolesChanged || (!!previous?.edited && keep.firstChild.checked);
     modal().close();
     finish(draft);
   });
@@ -101,6 +101,45 @@ export function review(next, previous, finish) {
     row(node('span', next.cast.length + ' roles · ' + next.shots.length + ' shots'), go),
     warning
   );
+  let rolesChanged = false;
+  const questions = node('details');
+  list.append(questions);
+  function reviewLines() {
+    const shots = previous?.edited && keep.firstChild.checked ? copy.shots : next.shots;
+    const count = shots.filter((s) => s.inferred).length;
+    questions.hidden = !count;
+    questions.replaceChildren(
+      node('summary', 'Check ' + count + ' inferred ' + (count === 1 ? 'role' : 'roles'))
+    );
+    questions.ontoggle = () => {
+      if (!questions.open || questions.children.length > 1) return;
+      for (const [i, shot] of shots.entries()) {
+        if (!shot.inferred) continue;
+        const role = choose(
+          shot.dialogue ? 'Speaker' : 'Performer',
+          [['Auto · ' + shot.actor, ''], ...next.cast.map((c) => c.name)],
+          '',
+          (name) => {
+            shot.actor = name || shot.sourceActor;
+            shot.inferred = !name;
+            rolesChanged = true;
+          }
+        );
+        questions.append(
+          box(
+            node('small', i + 1 + ' · ' + (shot.reason || 'No name given')),
+            node('span', shot.text),
+            role
+          )
+        );
+      }
+    };
+  }
+  reviewLines();
+  keep.firstChild.onchange = () => {
+    questions.open = false;
+    reviewLines();
+  };
   for (const person of next.cast) {
     const name = person.name;
     const from = next.shots.filter((s) => s.actor === name || s.others?.includes(name));
@@ -268,7 +307,10 @@ export function batch(film, index, done, uncertain = false) {
         for (const [key, value] of Object.entries(edits)) if (value) s[key] = value;
         if (uncertain || edits.actor) s.inferred = false;
         if (edits.actor) s.scenery = false;
-        if (edits.action) delete s.beats;
+        if (edits.action) {
+          delete s.beats;
+          delete s.beatActors;
+        }
       }
       modal().close();
       done();
@@ -316,12 +358,25 @@ export function trim(film, index, done) {
     n.step = 0.1;
   }
   const beats = [...(shot.beats || [shot.action])];
+  const performers = [...(shot.beatActors || [])];
   const series = Array.from({ length: 4 }, (_, i) =>
-    choose(
-      'Action ' + (i + 1),
-      i ? [['None', ''], ...actions] : actions,
-      beats[i] || '',
-      (v) => (beats[i] = v)
+    box(
+      choose(
+        'Action ' + (i + 1),
+        i ? [['None', ''], ...actions] : actions,
+        beats[i] || '',
+        (v) => (beats[i] = v)
+      ),
+      ...(!i || shot.dialogue || film.cast.length < 2
+        ? []
+        : [
+            choose(
+              'Performer ' + (i + 1),
+              [['Lead', ''], ...film.cast.map((p) => p.name)],
+              performers[i] || '',
+              (v) => (performers[i] = v)
+            ),
+          ])
     )
   );
   popup(
@@ -337,6 +392,10 @@ export function trim(film, index, done) {
         shot.hold = Number(pause.value);
         shot.beats = beats.filter(Boolean);
         shot.action = shot.beats[0];
+        const actors = beats.flatMap((beat, i) =>
+          beat ? [(i && performers[i]) || shot.actor] : []
+        );
+        shot.beatActors = actors.some((n) => n !== shot.actor) ? actors : undefined;
         modal().close();
         done();
       }),

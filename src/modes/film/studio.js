@@ -1,3 +1,4 @@
+import { loadRelay } from './relay.js';
 import { layouts, layoutOf } from './spaces.js';
 import { uid, markSources, spokenText, download } from './editing.js';
 import {
@@ -140,6 +141,7 @@ function load(value, state) {
   updateTitle();
   count();
   if (film) prepare(film);
+  voiceInfo();
   refresh();
   stripPage = null;
   panel('script');
@@ -215,6 +217,7 @@ function build(skipCheck = false) {
     };
     review(next, film, (draft) => {
       load(draft, 'Unsaved');
+      if (draft.story === example && !draft.edited) attachRelay();
       play();
     });
   } catch (e) {
@@ -227,7 +230,18 @@ function unmatched(text) {
   return open;
 }
 function exampleFilm() {
-  install(example, 'The Last Relay', 'Example');
+  if (!install(example, 'The Last Relay', 'Example')) return;
+  attachRelay();
+}
+function attachRelay() {
+  const project = film;
+  loadRelay(project).then(() => {
+    if (film !== project) return;
+    prepare(film);
+    voiceInfo();
+    refresh();
+    if (!running) render();
+  });
 }
 $('new').onclick = () => {
   if (canLeave()) {
@@ -415,6 +429,7 @@ function edited(reset = false, preserveUndo = false) {
   film.edited = true;
   if (reset) director?.reset();
   prepare(film);
+  voiceInfo();
   stripPage = null;
   refresh();
   jump(index);
@@ -497,6 +512,7 @@ function removePerson(person) {
       (s) =>
         s.actor === person.name ||
         s.others?.includes(person.name) ||
+        s.beatActors?.includes(person.name) ||
         s.frame?.includes(person.name) ||
         [s.holder, s.listener, s.partner, s.path?.actor].includes(person.name)
     )
@@ -718,12 +734,25 @@ function castForm(container) {
     adjust('Voice pitch', 'range', profile.pitch, (value) => {
       profile.pitch = Number(value);
       changed();
+    }),
+    adjust('Voice speed', 'range', profile.rate ?? 1, (value) => {
+      profile.rate = Number(value);
+      changed();
     })
   );
+  const matches = (shot) => (person ? shot.dialogue && shot.actor === person.name : !shot.dialogue);
+  const sample = film.shots.slice(index).find(matches) || film.shots.find(matches);
+  if (film.shots.some((s) => matches(s) && s.take))
+    container.append(node('span', 'Recorded lines take priority over device voices.', 'subtle'));
   const preview = button('Preview voice', () => {
     stop();
     speech.speak(
-      { text: person ? 'My name is ' + person.name + '.' : 'This is the narrator.', mood: 'Calm' },
+      sample
+        ? { text: spokenText(sample.text, film.dictionary), mood: sample.mood }
+        : {
+            text: person ? 'My name is ' + person.name + '.' : 'This is the narrator.',
+            mood: 'Calm',
+          },
       profile,
       film.cast.indexOf(person) + 1
     );
@@ -771,7 +800,10 @@ function shotForm(container) {
     object[key] = value;
     if (object === scene) scene.custom = true;
     if (key === 'place') scene.layout = layouts[value][0];
-    if (key === 'action') delete shot.beats;
+    if (key === 'action' || key === 'dialogue') {
+      delete shot.beats;
+      delete shot.beatActors;
+    }
     if (key === 'actor' || key === 'dialogue') {
       if (key === 'actor' && shot.frame && !value) shot.frame = [];
       shot.inferred = false;
@@ -858,7 +890,7 @@ function shotForm(container) {
     const note = node('div', undefined, 'row subtle');
     const accept = button('Confirm', () => change(shot, 'actor', shot.actor));
     accept.className = 'link';
-    note.append(node('span', 'Inferred role · ' + shot.actor), accept);
+    note.append(node('span', (shot.reason || 'Inferred role') + ' · ' + shot.actor), accept);
     container.append(note);
   }
   container.append(
@@ -999,7 +1031,9 @@ function render(at = offset) {
     ? 0
     : shot.take && film.dialogue
       ? takes.level(shot.take.file, at)
-      : undefined;
+      : speech.spokenIndex !== undefined
+        ? speech.level
+        : undefined;
   const label = shot.dialogue && !holding ? shot.actor : '';
   if ($('speaker').textContent !== label) $('speaker').textContent = label;
   director?.render(
@@ -1169,11 +1203,14 @@ for (const key of ['dialogue', 'narration'])
     }
   };
 function voiceInfo() {
-  $('voiceInfo').textContent = voices().length
-    ? 'Device voices'
-    : voices(true).length
-      ? 'Choose a voice in Cast'
-      : 'No voices · subtitles only';
+  const recorded = film?.shots.filter((s) => s.dialogue && s.take?.relay).length;
+  $('voiceInfo').textContent = recorded
+    ? recorded + ' AI lines · ' + (voices().length ? 'device narration' : 'narration subtitled')
+    : voices().length
+      ? 'Device voices'
+      : voices(true).length
+        ? 'Choose a voice in Cast'
+        : 'No voices · subtitles only';
   if (tab === 'cast') panel('cast');
 }
 window.speechSynthesis?.addEventListener('voiceschanged', voiceInfo);

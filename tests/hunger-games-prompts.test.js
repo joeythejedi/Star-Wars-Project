@@ -11,6 +11,7 @@ import {
   finishHungerGamesDuel,
   hungerGamesCapabilities,
   parseHungerGamesCommand,
+  resolveArenaReferences,
   resolveHungerGamesDuel,
   resolveHungerGamesEvent,
   summarizeHungerGamesAction,
@@ -542,4 +543,44 @@ test('successive duels carry critical damage forward and account for current hea
   finishHungerGamesDuel(state, action, secondResult);
   assert.ok(state.tributes[1].hp < afterFirstFight);
   assert.ok(state.tributes[1].hp > 0);
+});
+
+test('References need a clear living subject and follow earlier clauses', () => {
+  const state = createHungerGames(roster, { count: 3, picks: ['yoda', 'maul', 'dooku'] });
+  const resolve = (text, slots) => resolveArenaReferences(state, text, slots);
+  assert.throws(
+    () => resolve('They fight each other'),
+    (e) => e.reference.count === 2
+  );
+  assert.throws(
+    () => resolve('He hides', [1, 2]),
+    (e) => e.reference.count === 1
+  );
+  assert.equal(resolve('Yoda and Maul fight each other'), 'Yoda and Maul fight each other');
+  const command = parseHungerGamesCommand(
+    state,
+    resolve('Yoda and Maul team up then they fight Dooku')
+  );
+  assert.deepEqual(
+    command.map((a) => a.kind),
+    ['alliance', 'fight']
+  );
+  assert.deepEqual(command[1].sides, [[1, 2], [3]]);
+  assert.deepEqual(
+    parseHungerGamesCommand(state, resolve('They hide', [1, 2]))[0].participants,
+    [1, 2]
+  );
+  assert.deepEqual(
+    parseHungerGamesCommand(state, resolve('Everyone hides then Yoda attacks Maul')).map(
+      (a) => a.kind
+    ),
+    ['hide', 'fight']
+  );
+  assert.throws(
+    () => parseHungerGamesCommand(state, 'Yoda attacks Zorblax'),
+    (e) => e.reference.token === 'Zorblax'
+  );
+  assert.throws(() => parseHungerGamesCommand(state, "Yoda doesn't kill Maul"), /rules out/);
+  state.tributes[0].alive = false;
+  assert.throws(() => resolve('They fight', [1, 2]), /Which two/);
 });

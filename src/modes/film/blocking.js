@@ -48,6 +48,9 @@ function destination(current, action, side, solo, ordinal) {
   return { x: clamp(nextX, -edge, edge), z: forward ? 0.1 : -0.98 };
 }
 
+export function beatActor(shot, part) {
+  return part && shot.beats && shot.beatActors ? shot.beatActors[part] : shot.actor;
+}
 export function planBlocking(shot, states, scene) {
   const steps = shot.beats?.length ? shot.beats : [shot.action];
   const result = [];
@@ -81,7 +84,8 @@ export function planBlocking(shot, states, scene) {
     };
     const runs = [];
     for (const [part, step] of steps.entries()) {
-      const action = main ? step : 'Hold pose';
+      const active = beatActor(shot, part) === name;
+      const action = active ? step : 'Hold pose';
       const start = state;
       const next = { ...start };
       if (persistent.has(action)) next.stance = action;
@@ -115,8 +119,9 @@ export function planBlocking(shot, states, scene) {
       }
       if (!start.pinned) {
         if (reclining.has(next.stance)) next.yaw = solo ? 1.16 : side * 0.61;
-        else if (next.stance === 'Turn away' || action === 'Watch') next.yaw = side * 2.76;
-        else if (main) next.yaw = solo ? side * 0.14 : side * 0.83;
+        else if (next.stance === 'Turn away' || (action === 'Watch' && !shot.listener))
+          next.yaw = side * 2.76;
+        else if (active) next.yaw = solo ? side * 0.14 : side * 0.83;
       }
       if (path) {
         const a = part / steps.length,

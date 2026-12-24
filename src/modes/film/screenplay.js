@@ -63,6 +63,10 @@ export const actions = [
   'Ignite',
   'Strike',
   'Guard',
+  'Listen',
+  'Think',
+  'Sigh',
+  'Laugh',
   'Talk',
 ];
 export const moods = ['Calm', 'Angry', 'Afraid', 'Sad', 'Excited', 'Quiet'];
@@ -144,8 +148,12 @@ const gestures = [
   ],
   ['Point', /point(?:ed|s)?|gestured/],
   ['Nod', /nods?|nodded|agreed/],
-  ['Reach', /opened|opens|reached|offered|held|grabbed|touched|waved|lifted|gave/],
-  ['Watch', /watch(?:ed|es)?|stared|gazed|look(?:ed|s)?|surveyed/],
+  ['Reach', /opened|opens|reached|offered|held|grabbed|caught|touched|waved|lifted|gave/],
+  ['Listen', /listen(?:s|ed|ing)?|strained to hear|cocked (?:his|her|their) head/],
+  ['Think', /pondered|thought|considered|wondered|hesitated|paused|hesitates|hesitating/],
+  ['Sigh', /sighed|sighs|exhaled|let out a breath/],
+  ['Laugh', /laugh(?:ed|s|ing)?|chuckled|giggled/],
+  ['Watch', /watch(?:ed|es)?|stared|gazed|glanced|look(?:ed|s)?|surveyed/],
 ];
 const emotions = [
   ['Angry', /angry|furious|yelled|roared|shouted|snapped/],
@@ -227,12 +235,67 @@ function motion(text) {
       )
   );
 }
-function actionSequence(text) {
+// Preserve the wording for narration and captions. Only stage events that happen.
+export function enacted(text) {
+  return text.split(
+    /\b(?:not|never|almost|nearly|without|might|would|could|should|if|unless|imagined|dreamed|remembered|planned to|pretended to|[a-z]+n['’]t)\b/i,
+    1
+  )[0];
+}
+function roleMap(cast) {
+  const map = new Map();
+  for (const person of cast)
+    for (const alias of [person.name, ...(person.aliases || [])]) {
+      const key = alias.toLowerCase();
+      map.set(key, map.has(key) && map.get(key) !== person.name ? null : person.name);
+    }
+  return map;
+}
+function subject(part, roles) {
+  const words = part
+    .trim()
+    .replace(/^(?:and |then |the |suddenly |slowly |quietly )+/i, '')
+    .split(/\s+/, 5);
+  while (words.length) {
+    const match = roles.get(
+      words
+        .join(' ')
+        .toLowerCase()
+        .replace(/[.!?:]+$/, '')
+    );
+    if (match) return match;
+    words.pop();
+  }
+}
+function actionSequence(text, actor, roles) {
+  const steps = [],
+    actors = [];
+  let current = actor;
+  // With a shared subject (“Mira and Orin nodded”), stagger the same
+  // motion across the two performers instead of dropping the first one.
+  const pair = text.match(/^(.{1,48}?)\s+and\s+(.+)$/i);
+  const first = pair && roles.get(pair[1].toLowerCase());
+  const second = pair && subject(pair[2], roles);
+  for (const part of text.split(/(?:[,;]\s*|\s+(?:and|then|while|before|but|as)\s+)/i)) {
+    const action = motion(enacted(part));
+    if (!action) continue;
+    current = subject(part, roles) || current;
+    if (!steps.length && first && second && second !== first && current === second) {
+      steps.push(action);
+      actors.push(first);
+    }
+    steps.push(action);
+    actors.push(current);
+    if (steps.length === 4) break;
+  }
+  return { steps, actors };
+}
+function addressed(text, roles) {
   const parts = text
-    .split(/(?:,\s*|\s+(?:and|then|before)\s+)/i)
-    .map(motion)
-    .filter(Boolean);
-  return parts.length > 1 ? parts.slice(0, 4) : undefined;
+    .toLowerCase()
+    .replace(/[!?.…]+$/, '')
+    .split(/\s*[,—]\s*/);
+  if (parts.length > 1) return roles.get(parts[0]) || roles.get(parts.at(-1));
 }
 function arrival(text) {
   if (
@@ -247,7 +310,11 @@ function arrival(text) {
   if (cue) return text.slice(cue.index + cue[0].length);
 }
 export function duration(shot) {
-  return Math.max(3, 1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72);
+  return Math.max(
+    shot.dialogue ? 1.8 : 3,
+    (shot.beats?.length || 1) * 1.58,
+    1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72
+  );
 }
 export function compile(story, previous = [], removed = []) {
   const events = readStory(story);
@@ -284,6 +351,7 @@ export function compile(story, previous = [], removed = []) {
     }
     cast.push(person);
   }
+  const roles = roleMap(cast);
   const scenes = [],
     shots = [];
   let scene,
@@ -291,6 +359,11 @@ export function compile(story, previous = [], removed = []) {
     speaker = '',
     heading = '';
   const pronouns = new Map();
+  function inferPronoun(word, candidates, exclude) {
+    const opposite = word === 'he' ? 'she' : word === 'she' ? 'he' : '';
+    const options = [pronouns.get(word), ...candidates].filter((n) => n && !exclude.includes(n));
+    return options.find((n) => n !== pronouns.get(opposite)) || options[0];
+  }
   function start(label, text, place, detail) {
     const description = label || text;
     const space = detail || namedSpace(description);
@@ -337,15 +410,17 @@ export function compile(story, previous = [], removed = []) {
   }
   function add(text, who, dialogue, context = text) {
     if (!scene || heading) {
-      start(heading, heading + ' ' + (dialogue ? '' : text));
+      start(heading, heading + ' ' + (dialogue ? '' : enacted(text)));
       heading = '';
     }
     const opening = shots.at(-1)?.scene !== scenes.length - 1;
-    const sequence = dialogue ? undefined : actionSequence(text);
+    const { steps, actors } = dialogue
+      ? { steps: [], actors: [] }
+      : actionSequence(text, who, roles);
+    if (actors[0]) who = actors[0];
+    const shared = actors.some((n) => n !== who);
     const action =
-      sequence?.[0] ||
-      motion(dialogue ? context.replace(text, '') : text) ||
-      (dialogue ? 'Talk' : 'Hold pose');
+      steps[0] || (dialogue ? motion(context.replace(text, '')) || 'Talk' : 'Hold pose');
     const mood = detect(emotions, context) || (/!$/.test(text) ? 'Excited' : 'Calm');
     for (const part of sentences(text)) {
       const camera = opening
@@ -364,15 +439,16 @@ export function compile(story, previous = [], removed = []) {
         actor: who,
         sourceActor: who,
         sourceText: part,
-        beats: sequence,
+        beats: steps.length > 1 ? steps : undefined,
+        beatActors: shared ? actors : undefined,
         dialogue,
         action,
-        camera,
+        camera: shared && !opening ? 'Two shot' : camera,
         mood,
         text: part,
       });
     }
-    if (who) last = who;
+    if (who) last = actors.at(-1) || who;
     if (dialogue) speaker = who;
   }
   for (const event of events) {
@@ -381,6 +457,7 @@ export function compile(story, previous = [], removed = []) {
     if (kind === 'heading') {
       heading = text;
       last = speaker = '';
+      pronouns.clear();
       continue;
     }
     if (omitted.has(event.names[0])) {
@@ -391,7 +468,8 @@ export function compile(story, previous = [], removed = []) {
       continue;
     }
     if (kind === 'narration') {
-      const destination = arrival(text);
+      const visible = enacted(text);
+      const destination = arrival(visible);
       const another =
         scene &&
         destination &&
@@ -415,33 +493,78 @@ export function compile(story, previous = [], removed = []) {
         start('', text, place, space);
         last = traveller;
       } else if (!heading && scene) {
-        scene.sky = detect(conditions.slice(0, 3), text) || scene.sky;
-        scene.light = detect(conditions.slice(3), text) || scene.light;
+        scene.sky = detect(conditions.slice(0, 3), visible) || scene.sky;
+        scene.light = detect(conditions.slice(3), visible) || scene.light;
       }
       const pronoun = text.match(/^(he|she|they)\b/i)?.[1].toLowerCase();
-      const actor = pronoun ? pronouns.get(pronoun) || last || names[0] : names[0] || last;
+      const recent = shots
+        .slice(-6)
+        .reverse()
+        .filter((s) => s.scene === scenes.length - 1);
+      const candidate =
+        pronoun &&
+        !heading &&
+        inferPronoun(
+          pronoun,
+          [last, ...recent.flatMap((s) => [s.actor, ...(s.others || [])])],
+          names
+        );
+      const actor = pronoun ? candidate || last || names[0] : names[0] || last;
       add(text, actor, false);
       const shot = shots.at(-1);
-      shot.others = names.filter((n) => n !== actor);
+      shot.others = names.filter((n) => n !== shot.actor);
+      if (shot.action === 'Watch' && shot.others.length === 1) shot.listener = shot.others[0];
       if (pronoun && actor) {
         shot.inferred = true;
+        shot.reason = '“' + pronoun + '” follows a recent character';
         pronouns.set(pronoun, actor);
       }
       const identity = text.match(/\b(?:his|her|their)\b/i)?.[0].toLowerCase();
-      if (identity && names.length === 1)
+      if (
+        identity &&
+        !pronoun &&
+        names.length === 1 &&
+        /\b(?:his|her|their) (?:head|hand|hands|arms|eyes|feet|face|side|back|voice|breath)\b/i.test(
+          text
+        )
+      )
         pronouns.set({ his: 'he', her: 'she', their: 'they' }[identity], actor);
       continue;
     }
     const tagged = tag?.match(/\b(he|she|they)\b/i)?.[1].toLowerCase();
-    let who = names[0] || (!heading && tagged && pronouns.get(tagged));
+    const addressedRole = addressed(text, roles);
+    const pronounTag = !event.name && tagged && /^(?:he|she|they)\b/i.test(tag);
+    const listener = addressedRole || (pronounTag ? names[0] : undefined);
+    let who = !pronounTag && names[0];
+    const previous = shots.at(-1);
+    const recent = heading
+      ? []
+      : shots
+          .slice(-8)
+          .reverse()
+          .filter((s) => s.scene === scenes.length - 1);
+    const nearby = recent.flatMap((s) => [s.actor, ...(s.others || [])]).filter(Boolean);
+    let reason = 'No speaker named';
     if (!who && event.continuing) who = speaker;
-    if (!who && (tag || last !== speaker)) who = last;
+    if (!who && tagged && !heading) {
+      who = inferPronoun(tagged, [last, ...nearby], listener ? [listener] : []);
+      reason = 'Speaker tagged “' + tagged + '”';
+    }
+    if (!who && listener) {
+      who = [last, ...nearby, ...cast.map((c) => c.name)].find((n) => n && n !== listener);
+      reason = 'Addresses ' + listener;
+    }
+    if (!who && previous?.dialogue && !tag && !heading && previous.listener) {
+      who = previous.listener;
+      reason = 'Reply to ' + previous.actor;
+    }
+    if (!who && (tag || !previous?.dialogue || last !== speaker)) {
+      who = last;
+      reason = 'Follows the last action';
+    }
     if (!who && speaker) {
-      const recent = shots
-        .slice(-8)
-        .reverse()
-        .filter((s) => s.scene === scenes.length - 1);
-      who = recent.flatMap((s) => [s.actor, ...(s.others || [])]).find((n) => n && n !== speaker);
+      who = nearby.find((n) => n !== speaker);
+      reason = 'Possible reply to ' + speaker;
     }
     if (!who && !cast.length && (omitted.size || excluded.has('speaker'))) {
       add(text, '', false);
@@ -461,8 +584,12 @@ export function compile(story, previous = [], removed = []) {
     }
     const first = shots.length;
     add(text, who, true, tag + ' ' + text);
-    if (!names.length && !event.continuing) {
-      for (let i = first; i < shots.length; i++) shots[i].inferred = true;
+    if (tagged && !event.name) pronouns.set(tagged, who);
+    const target = listener || names.find((n) => n !== who);
+    for (let i = first; i < shots.length; i++) {
+      if (target && target !== who) shots[i].listener = target;
+      if ((!names.length || pronounTag) && !event.continuing)
+        Object.assign(shots[i], { inferred: true, reason });
     }
   }
   if (!shots.length)

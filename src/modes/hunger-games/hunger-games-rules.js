@@ -584,24 +584,6 @@ function findMentionedTributes(state, text, { includeEliminated = false } = {}) 
         mentionEnd: token.index + token[0].length,
         correctedAlias: token[0],
       });
-    } else if (unique.length > 1 && mentions.length) {
-      const closest = unique
-        .map((tribute) => ({
-          tribute,
-          distance: Math.min(
-            ...mentions.map((mention) =>
-              Math.hypot((tribute.x || 0) - (mention.x || 0), (tribute.z || 0) - (mention.z || 0))
-            )
-          ),
-        }))
-        .sort((a, b) => a.distance - b.distance);
-      if (closest[0].distance < closest[1].distance)
-        mentions.push({
-          ...closest[0].tribute,
-          mentionIndex: token.index,
-          mentionEnd: token.index + token[0].length,
-          correctedAlias: token[0],
-        });
     }
   }
   return mentions.sort((a, b) => a.mentionIndex - b.mentionIndex);
@@ -873,15 +855,94 @@ function parseSpecialAbility(state, clause) {
   return null;
 }
 
+// Only use confirmed participants or names already introduced in this prompt.
+// Give the preview a precise replacement range when a reference is ambiguous.
+function clarify(prompt, token, index, count, excluded = []) {
+  const message =
+    count === 2 ? 'Which two tributes do you mean?' : 'Who do you mean by “' + token + '”?';
+  const error = new Error(message);
+  error.reference = { prompt, token, index, count, excluded };
+  throw error;
+}
+
+export function resolveArenaReferences(state, prompt, slots = [], selected = null) {
+  const living = state.tributes.filter((t) => t.alive);
+  const bySlot = (slot) => living.find((t) => t.slot === slot);
+  let recent = [...new Set(slots)].map(bySlot).filter(Boolean);
+  if (!recent.length && bySlot(selected)) recent = [bySlot(selected)];
+  const names = (group) => group.map((t) => t.displayName).join(' and ');
+  const parts = prompt.split(/(\s*,?\s+(?:and\s+)?(?:then|after that|next)\s+|[.!?;\n]+\s*)/i);
+  const original = [...parts];
+  for (let i = 0; i < parts.length; i += 2) {
+    let clause = parts[i];
+    if (!clause.trim() || /^\s*(?:what|who|how|which)\b/i.test(clause)) continue;
+    const mentions = findMentionedTributes(state, clause);
+    if (
+      i &&
+      recent.length &&
+      /^\s*(?:hides?|recovers?|retreats?|escapes?|moves?|runs?|attacks?|fights?|duels?)\b/i.test(
+        clause
+      ) &&
+      !/\b(?:they|he|she|him|her|them|both|each other)\b/i.test(clause)
+    ) {
+      clause = names(recent) + ' ' + clause;
+    }
+    // “Both Mira and Orin” and “Mira and Orin fight each other” already name the pair.
+    const ref =
+      /\b(they(?: both)?|them(?: both)?|both(?: of them)?|each other|he|she|him|her(?!\s+(?:team|alliance|opponent|friends?|health|weapon|own)))\b/gi;
+    clause = clause.replace(ref, (token, _, index) => {
+      const plural = /^(?:they|them|both|each)/i.test(token);
+      if (
+        plural &&
+        /^(?:both|each other)$/i.test(token) &&
+        (mentions.length >= 2 || /\bthey\b/i.test(clause.slice(0, index)))
+      )
+        return token;
+      if (!plural && mentions.filter((t) => t.mentionIndex < index).length >= 2) return token;
+      const choices = recent.filter((t) => !mentions.some((m) => m.slot === t.slot));
+      if (
+        plural
+          ? choices.length < 2 || (/both|each other/i.test(token) && choices.length !== 2)
+          : choices.length !== 1
+      )
+        clarify(
+          prompt,
+          token,
+          original.slice(0, i).join('').length + index,
+          plural ? 2 : 1,
+          mentions.map((t) => t.slot)
+        );
+      return names(choices);
+    });
+    parts[i] = clause;
+    recent = clause === original[i] ? mentions : findMentionedTributes(state, clause);
+  }
+  return parts.join('');
+}
+
+function checkInstruction(command) {
+  const action = command.replace(
+    /\b(?:did not|didn['’]t|never)\s+(?:lose|take)\s+(?:any\s+)?(?:health|damage)\b/gi,
+    ''
+  );
+  if (
+    /\b(?:not|never|don['’]t|doesn['’]t|didn['’]t|won['’]t|shouldn['’]t|avoid(?:s|ed)?|without|no)\s+(?:\w+\s+){0,2}(?:kill|eliminat|fight|attack|hurt|injur|betray|duel|team|ally|join|hid|mov|spawn|send|reviv|heal|shoot|defeat|die|dying)\w*\b/i.test(
+      action
+    )
+  )
+    throw new Error(
+      'That instruction rules out an action. Describe what should happen instead, such as “Yoda hides”.'
+    );
+}
+
 export function normalizeHungerGamesInstruction(state, text) {
   let command = String(text || '').trim();
-  if (
-    /\b(?:(?:the|our|previous|last)\s+)?(?:fight|battle|duel)\s+(?:continues?|resumes?)\b|\b(?:continue|resume)\s+(?:(?:the|our|previous|last)\s+)?(?:fight|battle|duel)\b/i.test(
-      command
-    )
-  ) {
+  checkInstruction(command);
+  const continuationPhrase =
+    /\b(?:(?:the|our|previous|last)\s+)?(?:fight|battle|duel)\s+(?:continues?|resumes?)\b|\b(?:continue|resume)\s+(?:(?:the|our|previous|last)\s+)?(?:fight|battle|duel)\b/i;
+  if (continuationPhrase.test(command)) {
     const continuation = latestBattlePrompt(state);
-    if (continuation) command = continuation;
+    if (continuation) command = command.replace(continuationPhrase, () => continuation);
     else throw new Error('There is no recent battle with two living fighters to continue.');
   }
 
@@ -906,7 +967,7 @@ export function normalizeHungerGamesInstruction(state, text) {
 
 function splitHungerGamesClauses(state, command) {
   const sentences = command
-    .split(/\s+\b(?:then|after that|next)\b\s+|[.!?;\n]+\s*/i)
+    .split(/,?\s+\b(?:and\s+)?(?:then|after that|next)\b\s+|[.!?;\n]+\s*/i)
     .map((sentence) => sentence.trim())
     .filter(Boolean);
   const clauses = [];
@@ -1163,14 +1224,50 @@ function arenaLocationIn(text) {
             : null;
 }
 
+function checkCombatNames(command, clause, tributes) {
+  // A named but unmatched target must never become the nearest opponent.
+  const actor = tributes[0];
+  const lead = clause.slice(0, actor.mentionIndex);
+  const stranger = lead.match(
+    /^([\p{L}\p{N}'’-]+(?:\s+[\p{L}\p{N}'’-]+)?)\s+(?:attacks|duels|fights|kills|eliminates|defeats|betrays|chases)\s+$/iu
+  )?.[1];
+  if (
+    stranger &&
+    !/^(?:anyone|someone|somebody|everyone|all|the|a|an|nobody|who|what|random)\b/i.test(stranger)
+  )
+    clarify(command, stranger, command.indexOf(clause), 1, [actor.slot]);
+  const lastMention = tributes.at(-1).mentionEnd;
+  const tail = clause.slice(lastMention);
+  const unknown = tail.match(
+    /\b(?:attacks?|duels?|fights?|kills?|eliminates?|defeats?|betrays?|teams? up with|allies with|battles?|versus|against|chases?|is killed by)\s+(?:(?:with|against)\s+)?([\p{L}\p{N}'’-]+(?:\s+[\p{L}\p{N}'’-]+)?)/iu
+  )?.[1];
+  if (
+    unknown &&
+    !/^(?:anyone|someone|somebody|nearby|each|the|a|an|whoever|in|at|to|for|on|until|again|everyone|all|random|another|back|his|her|their|nearest|closest|alone|together|by|others)\b/i.test(
+      unknown
+    )
+  ) {
+    clarify(
+      command,
+      unknown,
+      command.indexOf(clause) + lastMention + tail.indexOf(unknown),
+      1,
+      tributes.map((t) => t.slot)
+    );
+  }
+}
+
 export function parseHungerGamesCommand(state, text) {
   const command = normalizeHungerGamesInstruction(state, text);
   if (!command) return [];
-  const groupActions = parseGroupCommand(state, command);
-  if (groupActions) return groupActions;
   const clauses = splitHungerGamesClauses(state, command);
   const actions = [];
   for (const clause of clauses) {
+    const groupActions = parseGroupCommand(state, clause);
+    if (groupActions) {
+      actions.push(...groupActions);
+      continue;
+    }
     const abilityAction = parseSpecialAbility(state, clause);
     if (abilityAction) {
       actions.push(abilityAction);
@@ -1287,6 +1384,7 @@ export function parseHungerGamesCommand(state, text) {
     if (!tributes.length) continue;
 
     let participants = tributes;
+    checkCombatNames(command, clause, tributes);
     const destination = arenaLocationIn(clause);
     if (
       participants.length &&
@@ -1600,12 +1698,12 @@ export function parseHungerGamesCommand(state, text) {
       continue;
     }
     if (
-      participants.length === 1 &&
+      participants.length &&
       /\b(hide|hides|hiding|escape|escapes|run|runs|retreat|retreats|recover|recovers|move|moves|head|heads|go|goes|travel|travels)\b/.test(
         lower
       )
     ) {
-      actions.push({ kind: 'hide', participants: [participants[0].slot], source: clause });
+      actions.push({ kind: 'hide', participants: participants.map((t) => t.slot), source: clause });
     } else if (participants.length) {
       actions.push({
         kind: 'narration',
@@ -1680,7 +1778,7 @@ export function parseHungerGamesCommand(state, text) {
 
 export function unresolvedHungerGamesClauses(state, text, actions) {
   const command = normalizeHungerGamesInstruction(state, text);
-  if (!command || parseGroupCommand(state, command)) return [];
+  if (!command) return [];
   const clauses = splitHungerGamesClauses(state, command);
   return clauses.filter(
     (clause) => !actions.some((action) => action.source === clause || action.source === command)
@@ -1722,7 +1820,7 @@ export function summarizeHungerGamesAction(state, action) {
     allianceJoin: () => `Join an alliance: ${names()}`,
     refusal: () => `Refuse an alliance: ${names()}`,
     chase: () => `Chase: ${names()}`,
-    hide: () => `Move to cover: ${names()}`,
+    hide: () => `Move to cover and recover: ${names()}`,
     move: () => `Move to ${action.location}: ${names()}`,
     eliminate: () => `Eliminate: ${names()}`,
     victory: () => `Declare victor: ${names()}`,

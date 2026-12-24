@@ -119,3 +119,45 @@ test('Rooms change within one ship without changing the light or following a spo
   );
   assert.ok(film.scenes.every((s) => s.place === 'Starship' && s.light === 'Night'));
 });
+
+test('A single sentence can stage different actors without losing the pose on the next line', () => {
+  const film = compile('Mira knelt while Orin folded his arms. “Mira, are you there?” “Yes.”');
+  prepare(film);
+  const [action, question, reply] = film.shots;
+  assert.deepEqual(
+    action.blocking.Mira.map((r) => r.action),
+    ['Kneel', 'Hold pose']
+  );
+  assert.deepEqual(
+    action.blocking.Orin.map((r) => r.action),
+    ['Hold pose', 'Fold arms']
+  );
+  assert.equal(question.blocking.Mira[0].from.stance, 'Kneel');
+  assert.equal(question.actor, 'Orin');
+  assert.equal(question.listener, 'Mira');
+  assert.equal(reply.actor, 'Mira');
+  assert.equal(reply.inferred, true);
+  recast(
+    film,
+    film.cast.find((c) => c.name === 'Orin'),
+    'Renn'
+  );
+  prepare(film);
+  assert.equal(action.blocking.Renn[1].action, 'Fold arms');
+  assert.deepEqual(compile('Mira and Orin nodded.').shots[0].beatActors, ['Mira', 'Orin']);
+});
+
+test('Pronoun tags follow the conversation and hypothetical action stays off screen', () => {
+  const film = compile(
+    'INT. Temple\nMira glanced at Orin. “Wait,” she told him. “Why?” he asked. He did not shoot Mira. She almost fell. Orin never entered the forest.'
+  );
+  assert.deepEqual(
+    film.shots.filter((s) => s.dialogue).map((s) => s.actor),
+    ['Mira', 'Orin']
+  );
+  assert.deepEqual(
+    film.shots.slice(-3).map((s) => s.action),
+    ['Hold pose', 'Hold pose', 'Hold pose']
+  );
+  assert.equal(film.scenes.length, 1);
+});

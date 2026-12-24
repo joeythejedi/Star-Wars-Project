@@ -1,3 +1,4 @@
+import { enacted } from './screenplay.js';
 import { planBlocking } from './blocking.js';
 // Compute state in script order so seeking and exporting produce the same stage.
 export function prepareStage(film) {
@@ -7,7 +8,7 @@ export function prepareStage(film) {
   for (const [i, shot] of film.shots.entries()) {
     if (
       !shot.dialogue &&
-      /\b(?:entered|enters|arrived|returned|walked in|came in)\b/i.test(shot.text)
+      /\b(?:entered|enters|arrived|returned|walked in|came in)\b/i.test(enacted(shot.text))
     ) {
       const key = shot.scene + '|' + shot.actor;
       if (!firstEntrance.has(key)) firstEntrance.set(key, i);
@@ -25,14 +26,22 @@ export function prepareStage(film) {
       );
     }
     const active = s.actor;
-    if (active && !s.scenery) {
-      away.delete(active);
-      arrivals.delete(active);
-      present.add(active);
-    }
+    for (const actor of [active, ...(s.beatActors || []).slice(1)])
+      if (actor && !s.scenery) {
+        away.delete(actor);
+        arrivals.delete(actor);
+        present.add(actor);
+      }
     for (const n of s.others || []) if (!away.has(n) && !arrivals.has(n)) present.add(n);
     const ordered = film.scenes[scene].members;
-    const nearby = new Set([active, s.partner, s.listener, s.holder, ...(s.others || [])]);
+    const nearby = new Set([
+      active,
+      ...(s.beatActors || []).slice(1),
+      s.partner,
+      s.listener,
+      s.holder,
+      ...(s.others || []),
+    ]);
     for (const step of [-1, 1, -2, 2]) {
       const other = film.shots[i + step];
       if (other?.scene === scene) nearby.add(other.actor);
@@ -56,7 +65,9 @@ export function prepareStage(film) {
     if (!object) s.stage = null;
     if (
       !s.dialogue &&
-      /\b(?:left|exited|departed|vanished|fled|died|walked out|ran away)\b/i.test(s.text) &&
+      /\b(?:left|exited|departed|vanished|fled|died|walked out|ran away)\b/i.test(
+        enacted(s.text)
+      ) &&
       !/\bleft (?:hand|arm|side|eye)\b/i.test(s.text)
     ) {
       away.add(active);
