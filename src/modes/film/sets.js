@@ -9,7 +9,8 @@ export function setStage(scene, setting) {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  const night = weather === 'Night' || place === 'Orbit',
+  const cavern = place === 'Cavern';
+  const night = cavern || weather === 'Night' || place === 'Orbit',
     dusk = weather === 'Sunset' && !night;
   const haze = weather === 'Rain' || weather === 'Mist' || weather === 'Snow';
   const warm = place === 'Temple' || place === 'Desert' || place === 'Palace';
@@ -226,7 +227,69 @@ export function setStage(scene, setting) {
       block(gold, 0, 2.36, -6.9, 0.124, 2.6, 0.25);
     }
   }
-  if (!deck) {
+  if (cavern) {
+    scene.fog = new THREE.FogExp2('#172036', weather === 'Mist' ? 0.11 : 0.048);
+    scene.background = new THREE.Color('#0a0f1d');
+    dome.visible = false;
+    key.intensity = 1.45;
+    rim.color.set('#a0dfff');
+    rim.intensity = 2.3;
+    const quartz = material('#5bd4dc', { emissive: '#0a666f', roughness: 0.25 });
+    block(metal, 0, 6.2, -4, 19, 0.66, 27);
+    block(metal, 0, 2, -13, 18, 10, 1);
+    for (const side of [-1, 1]) {
+      for (let i = 0; i < 13; i++) {
+        const x = side * (6 + random() * 1.3),
+          z = 5 - i * 1.45;
+        rock(i % 2 ? metal : edge, x, 2, z, 2 + random(), 3.9 + random(), 2.1);
+        rock(i % 2 ? edge : stone, x * 0.58, 5.73, z, 2.9, 1.45, 1.88);
+        if (z > -3.35) continue;
+        rock(stone, x * 0.52, 0, z, 1.25, random() * 1.83, 1.36);
+        const spike = mesh(
+          new THREE.ConeGeometry(0.16 + random() * 0.5, 1 + random() * 2.6, 7),
+          edge,
+          scene,
+          x * 0.33,
+          4.6,
+          z
+        );
+        spike.rotation.z = Math.PI + random() * 0.21;
+      }
+      for (let i = 0; i < 14; i++) {
+        const h = 0.4 + random() * 1.32;
+        const crystal = mesh(
+          new THREE.ConeGeometry(0.064 + random() * 0.109, h, 5),
+          quartz,
+          scene,
+          side * (2.36 + random() * 0.76),
+          h / 2,
+          -2.2 - random() * 2.3
+        );
+        crystal.rotation.z = side * (random() - 0.55);
+      }
+      for (let i = 0; i < 14; i++)
+        rock(
+          i % 2 ? stone : edge,
+          side * (0.22 + random() * 2.13),
+          0,
+          -3.3 - random() * 2,
+          0.17 + random() * 0.38,
+          random() * 0.46,
+          random() * 0.51
+        );
+      // A receding line of reinforced arches behind the cast.
+      for (let j = 0; j < 3; j++) {
+        const z = -4 - j * 3.9;
+        block(metal, side * 1.87, 1.75, z, 0.37, 3.5, 0.55);
+        block(gold, side * 1.87, 2.55, z, 0.41, 0.37, 0.61);
+        block(amber, side * 1.87, 2.55, z + 0.324, 0.14, 0.18, 0.032);
+        if (side === 1) block(metal, 0, 3.36, z, 4.1, 0.45, 0.55);
+      }
+      const lamp = new THREE.PointLight(side === 1 ? '#ffa34b' : '#61e3ff', 8, 6.5);
+      lamp.position.set(side * 2.15, 1.68, -1.96);
+      scene.add(lamp);
+    }
+  } else if (!deck) {
     for (let i = 0; i < 32; i++) {
       const x = random() * 82 - 41,
         y = 3 + random() * 11,

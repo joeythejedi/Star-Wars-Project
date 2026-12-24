@@ -57,7 +57,9 @@ Vale knelt by the gate.
 ```
 
 - **Script** accepts prose or a screenplay. Scene headings, named speakers and short action sentences work best. For longer stories, work chapter by chapter. Generating again replaces shot edits and attached files while retaining matching cast settings.
-- **Cast** lets you adjust costumes, colours and voices. Automatic speech uses local device voices. Selecting an online voice can send that role’s lines to the browser’s speech provider. Subtitles also work without speech.
+- Use straight or curly double quotes for dialogue. The reader checks names and speech tags across the story. **Direction** flags inferred speakers so you can confirm or correct them. **Next inferred speaker** jumps between uncertain lines.
+- **Cast** lets you adjust species, height, costumes, colours and voices. Introduce a character with a description like `Renn, a Bith, entered the cavern.` Choose a species manually when the text gives no description. Use **Rename, merge or remove** to correct a cast list across the film. Merging keeps the destination character’s appearance and voice.
+- Automatic speech uses local device voices. Selecting an online voice can send that role’s lines to the browser’s speech provider. Subtitles also work without speech.
 - Choose a shot and open **Direction** to edit its text, delivery, performer, action, mood or camera. Location and atmosphere changes apply to the entire scene. Attach a voice file to override speech for the selected shot.
 - **Save** stores the project and its voice files in **My films** using this browser’s IndexedDB. Film projects are separate from player saves and are shared across players in the same browser profile and site.
 - **Export** records a captioned 720p WebM in real time on supported browsers. Keep the tab visible. Attached files for enabled dialogue and narration are included. Browser speech cannot be recorded by the canvas.

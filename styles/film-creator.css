@@ -466,6 +466,19 @@ dialog::backdrop {
 #body .row {
   margin: 10px 0;
 }
+#body .row label {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+#body .row {
+  align-items: end;
+}
+#cast .row {
+  flex-wrap: wrap;
+  gap: 4px;
+}
 #body .row span {
   flex: 1;
   overflow-wrap: anywhere;

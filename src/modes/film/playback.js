@@ -1,3 +1,4 @@
+import { caption } from './reading.js';
 import { duration } from './screenplay.js';
 
 export function prepare(film) {
@@ -22,11 +23,16 @@ export function prepare(film) {
     for (const name of [shot.actor, ...(shot.others || [])])
       if (name && !group.includes(name)) group.push(name);
   }
-  for (const scene of film.scenes) if (!scene.members.length) scene.members.push(film.cast[0].name);
+  for (const scene of film.scenes)
+    if (!scene.members.length && film.cast.length === 1) scene.members.push(film.cast[0].name);
   // Use nearby lines for the supporting cast, keeping blocking stable across cuts.
   film.shots.forEach((shot, i) => {
     const all = film.scenes[shot.scene].members;
-    shot.actor ||= all[0];
+    if (shot.scenery) {
+      shot.members = [];
+      return;
+    }
+    shot.actor ||= all[0] || '';
     const nearby = new Set([shot.actor, ...(shot.others || [])]);
     for (const step of [-1, 1, -2, 2]) {
       const other = film.shots[i + step];
@@ -138,7 +144,7 @@ export function recordFilm(view, title, outputAudio, complete) {
       ctx.font = '600 29px system-ui';
       const lines = [];
       let line = '';
-      for (const word of shot.text.split(/\s+/)) {
+      for (const word of caption(shot).split(/\s+/)) {
         if (line && ctx.measureText(line + ' ' + word).width > w * 0.84) {
           lines.push(line);
           line = '';

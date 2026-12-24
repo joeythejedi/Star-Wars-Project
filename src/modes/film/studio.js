@@ -1,3 +1,6 @@
+import { species, speciesOf, changeSpecies } from './species.js';
+import { recast } from './casting.js';
+import { caption } from './reading.js';
 import { node, button } from '../../ui/ship/ship-dom.js';
 import {
   example,
@@ -97,7 +100,7 @@ function load(value, state) {
   film = value;
   index = offset = 0;
   ended = false;
-  selected = film?.cast[0]?.name;
+  selected = film?.cast[0]?.name || '';
   director?.reset();
   $('title').value = film?.title || '';
   $('story').value = film?.story || '';
@@ -138,7 +141,9 @@ function build() {
   if (
     film &&
     film.edited &&
-    !confirm('Rebuild all shots and sets from the story? Cast settings will be kept.')
+    !confirm(
+      'Rebuild the film? This replaces shot edits and attached voice files. Matching cast settings will be kept.'
+    )
   )
     return;
   const source = $('story').value;
@@ -182,7 +187,7 @@ $('tips').onclick = () =>
     ),
     node(
       'p',
-      'Actions like walking, running, kneeling, aiming and striking are recognised. The script reader uses word patterns and can misread a line. Click a shot and open Direction to correct it.'
+      'Introduce a species next to a name, as in “Renn, a Bith, entered the cave.” Use Cast to choose a species or merge duplicate names. Actions like walking, running, kneeling, aiming and striking are recognised. The script reader uses word patterns and can misread a line. Click a shot and open Direction to correct it.'
     ),
     node(
       'p',
@@ -292,6 +297,70 @@ function edited(reset = false) {
   refresh();
   jump(index);
 }
+function manageCast(person) {
+  const name = node('input');
+  name.value = person.name;
+  name.maxLength = 50;
+  const others = film.cast.filter((c) => c !== person);
+  let target = others[0]?.name;
+  function apply(value) {
+    selected = recast(film, person, value) || film.cast[0]?.name || '';
+    $('modal').close();
+    edited(true);
+    panel('cast');
+  }
+  const rename = button('Rename', () => {
+    const value = name.value.trim();
+    if (!value) return;
+    if (others.some((c) => c.name.toLowerCase() === value.toLowerCase())) {
+      name.setCustomValidity('Use Merge to combine two cast members.');
+      name.reportValidity();
+      return;
+    }
+    apply(value);
+  });
+  name.oninput = () => name.setCustomValidity('');
+  const remove = button('Remove from cast', () => {
+    if (confirm('Remove this character throughout the film? Their lines become narration.'))
+      apply('');
+  });
+  const row = node('div', undefined, 'row');
+  row.append(field('Name', name), rename);
+  const info = node(
+    'p',
+    person.aliases?.length
+      ? 'Also recognised as ' + person.aliases.join(', ') + '.'
+      : 'Corrections apply to all shots. The original story stays unchanged.'
+  );
+  popup('Manage character', row, info);
+  if (others.length) {
+    const merge = node('div', undefined, 'row');
+    merge.append(
+      choose(
+        'Merge into',
+        others.map((c) => c.name),
+        target,
+        (value) => (target = value)
+      ),
+      button('Merge', () => {
+        if (
+          confirm(
+            'Give all of ' +
+              person.name +
+              '’s shots to ' +
+              target +
+              ' and keep ' +
+              target +
+              '’s appearance and voice?'
+          )
+        )
+          apply(target);
+      })
+    );
+    $('body').append(merge);
+  }
+  $('body').append(remove);
+}
 function castForm(container) {
   const list = film.cast.map((c) => c.name);
   const person = film.cast.find((c) => c.name === selected);
@@ -305,19 +374,42 @@ function castForm(container) {
     })
   );
   if (person) {
+    const type = speciesOf(person);
+    const summary = node('div', undefined, 'row subtle');
+    const lines = film.shots.filter((shot) => shot.actor === person.name && shot.dialogue).length;
+    const manage = button('Rename, merge or remove', () => manageCast(person));
+    manage.className = 'link';
+    summary.append(node('span', lines + (lines === 1 ? ' line' : ' lines')), manage);
     container.append(
-      choose('Costume', outfits, person.outfit, (value) => {
-        person.outfit = value;
+      summary,
+      choose('Species', Object.keys(species), type, (value) => {
+        changeSpecies(person, value);
         edited(true);
         panel('cast');
-      })
+      }),
+
+      choose(
+        'Costume',
+        outfits,
+        person.outfit === 'Automaton' ? 'Scout' : person.outfit,
+        (value) => {
+          person.outfit = value;
+          edited(true);
+          panel('cast');
+        }
+      )
     );
     for (const [key, name] of [
       ['color', 'Costume colour'],
       ['skin', 'Skin'],
       ['hair', 'Hair'],
     ]) {
-      if (key !== 'color' && ['Automaton', 'Sentinel'].includes(person.outfit)) continue;
+      if (
+        key !== 'color' &&
+        (type === 'Droid' || (person.outfit === 'Sentinel' && species[type].hair))
+      )
+        continue;
+      if (key === 'hair' && !species[type].hair) continue;
       container.append(
         adjust(name, 'color', person[key], (value) => {
           person[key] = value;
@@ -325,6 +417,21 @@ function castForm(container) {
         })
       );
     }
+    container.append(
+      choose(
+        'Height',
+        [
+          ['Shorter', '0.9'],
+          ['Standard', '1'],
+          ['Taller', '1.1'],
+        ],
+        String(person.stature || 1),
+        (value) => {
+          person.stature = Number(value);
+          edited(true);
+        }
+      )
+    );
   }
   const available = voices(true);
   container.append(
@@ -385,6 +492,8 @@ function castForm(container) {
     film.cast.push(character(name, name, film.cast.length));
     selected = name;
     film.shots[index].actor = name;
+    film.shots[index].scenery = false;
+    film.shots[index].inferred = false;
     edited(true);
     panel('cast');
   });
@@ -395,6 +504,21 @@ function shotForm(container) {
     scene = film.scenes[shot.scene];
   function change(object, key, value) {
     object[key] = value;
+    if (key === 'actor' || key === 'dialogue') {
+      shot.inferred = false;
+      shot.scenery = key === 'actor' && !value;
+      if (shot.dialogue && !shot.actor) {
+        shot.actor = film.cast[0]?.name || '';
+        shot.dialogue = !!shot.actor;
+        if (!shot.actor) {
+          panel('direct');
+          status('Add a character in Cast to speak this line.');
+          return;
+        }
+      }
+      if (key === 'dialogue' && ['Talk', 'Stand'].includes(shot.action))
+        shot.action = value ? 'Talk' : 'Stand';
+    }
     edited(true);
   }
   const text = node('textarea');
@@ -402,7 +526,12 @@ function shotForm(container) {
   text.maxLength = 180;
   text.setAttribute('aria-label', 'Shot text');
   text.onchange = () => {
-    if (text.value.trim()) change(shot, 'text', text.value.trim());
+    if (text.value.trim())
+      change(
+        shot,
+        'text',
+        shot.dialogue ? text.value.trim().replace(/^["“](.+)["”]$/s, '$1') : text.value.trim()
+      );
     else text.value = shot.text;
   };
   const clip = node('input');
@@ -421,8 +550,28 @@ function shotForm(container) {
       status('Choose a playable audio file, such as MP3 or WAV.');
     }
   };
+  const header = node('div', undefined, 'row');
+  header.append(node('h2', 'Shot ' + pad(index + 1)));
+  const review = film.shots.findIndex((s, i) => i > index && s.inferred && s.dialogue);
+  const pending = review >= 0 ? review : film.shots.findIndex((s) => s.inferred && s.dialogue);
+  if (pending >= 0 && pending !== index) {
+    const next = button('Next inferred speaker', () => {
+      stop();
+      jump(pending);
+      container.scrollTop = 0;
+    });
+    next.className = 'link';
+    header.append(next);
+  }
+  container.append(header);
+  if (shot.inferred && shot.dialogue) {
+    const note = node('div', undefined, 'row subtle');
+    const accept = button('Confirm', () => change(shot, 'actor', shot.actor));
+    accept.className = 'link';
+    note.append(node('span', 'Inferred speaker · ' + shot.actor), accept);
+    container.append(note);
+  }
   container.append(
-    node('h2', 'Shot ' + pad(index + 1)),
     text,
     choose(
       'Delivery',
@@ -435,8 +584,8 @@ function shotForm(container) {
     ),
     choose(
       'Character',
-      film.cast.map((c) => c.name),
-      shot.actor || scene.members[0],
+      [...(shot.dialogue ? [] : [['Scenery only', '']]), ...film.cast.map((c) => c.name)],
+      shot.actor || '',
       (v) => change(shot, 'actor', v)
     ),
     ...[
@@ -475,6 +624,7 @@ function panel(name, updating = false) {
 for (const b of $('tabs').children)
   b.onclick = () => {
     stop();
+    if (b.dataset.tab === 'cast' && film?.shots[index].actor) selected = film.shots[index].actor;
     panel(b.dataset.tab);
   };
 $('edit').onclick = () => {
@@ -496,7 +646,7 @@ function shots() {
       });
       card.append(
         node('small', pad(i + 1) + '  /  ' + (shot.dialogue ? shot.actor : shot.camera)),
-        node('span', shot.text)
+        node('span', caption(shot))
       );
       strip.append(card);
     }
@@ -523,7 +673,7 @@ function render() {
         ...shot,
         actor: selected,
         members: [selected],
-        camera: 'Two shot',
+        camera: 'Portrait',
         action: 'Stand',
         held: {},
         mood: 'Calm',
@@ -557,11 +707,12 @@ function jump(to, elapsed = 0) {
   offset = elapsed;
   const shot = film.shots[index];
   $('speaker').textContent = shot.dialogue ? shot.actor : '';
-  $('caption').textContent = shot.text;
+  $('caption').textContent = caption(shot);
   $('prev').disabled = index === 0;
   $('next').disabled = index === film.shots.length - 1;
   shots();
   if (tab === 'direct') panel('direct', true);
+  controls();
   if (running) say();
   render();
 }

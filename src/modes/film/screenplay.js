@@ -1,3 +1,6 @@
+import { readStory } from './reading.js';
+import { readCast } from './casting.js';
+import { changeSpecies } from './species.js';
 // A local, editable interpretation. Nothing in the script is evaluated as markup or code.
 export const example = `EXT. Meridian City — Sunset
 Mira and Orin watched the last transport vanish over the skyline.
@@ -14,7 +17,7 @@ Orin: That's our own distress call.
 EXT. Frozen ridge — Snow
 Mira ran across the ridge. Orin followed her.
 Mira: It's coming from tomorrow.`;
-export const outfits = ['Pilot', 'Scout', 'Sentinel', 'Traveller', 'Automaton', 'Envoy'];
+export const outfits = ['Pilot', 'Scout', 'Sentinel', 'Traveller', 'Robes', 'Envoy'];
 export const cameras = ['Wide', 'Two shot', 'Close-up', 'Shoulder', 'Tracking', 'Low angle'];
 export const actions = [
   'Stand',
@@ -36,6 +39,7 @@ export const actions = [
 export const moods = ['Calm', 'Angry', 'Afraid', 'Sad', 'Excited', 'Quiet'];
 export const weather = ['Sunset', 'Day', 'Night', 'Rain', 'Snow', 'Mist'];
 const places = [
+  ['Cavern', /cave|caverns?|caves|mine shaft|mines|tunnels?|underground|cave-in|mineshaft|grotto/],
   ['Temple', /temple|shrine|ruins?|cathedral|tomb|sanctuary/],
   ['Forest', /forest|woods|woodland|jungle|trees|grove/],
   ['Desert', /desert|dunes?|sands?|canyon|wasteland/],
@@ -105,14 +109,14 @@ export function character(name, description = '', index = 0) {
   const outfit =
     detect(
       [
-        ['Automaton', /droid|android|robot|machine/],
+        ['Robes', /robes?|robed|monk|lord|darth|scholar|apprentice/],
         ['Sentinel', /armou?red|guard|soldier|helmet|trooper|knight/],
-        ['Traveller', /robe|robed|hooded|stranger|wizard|monk/],
+        ['Traveller', /hooded|stranger|wizard/],
         ['Pilot', /pilot|captain|commander/],
         ['Envoy', /queen|princess|king|prince|senator/],
       ],
       description
-    ) || ['Pilot', 'Sentinel', 'Scout', 'Envoy'][index % 4];
+    ) || ['Pilot', 'Scout', 'Envoy', 'Traveller'][index % 4];
   const color =
     detect(
       [
@@ -124,9 +128,13 @@ export function character(name, description = '', index = 0) {
         ['#e99032', /orange|gold/],
       ],
       description
-    ) || ['#d66036', '#4d96a0', '#c9af75', '#905b98', '#455d8c'][index % 5];
+    ) ||
+    (outfit === 'Robes'
+      ? '#433b50'
+      : ['#d66036', '#4d96a0', '#c9af75', '#905b98', '#455d8c'][index % 5]);
   return {
     name,
+    species: 'Human',
     outfit,
     color,
     skin: ['#ad674b', '#754337', '#efb088', '#cb855c'][seed % 4],
@@ -137,14 +145,6 @@ export function character(name, description = '', index = 0) {
     pitch: [1.08, 0.83, 1, 1.16, 0.94][index % 5],
   };
 }
-const words = /[\p{L}\d][\p{L}\d’'_-]*/gu;
-const ignore =
-  /^(?:the|a|an|in|on|at|to|from|through|for|as|and|or|into|across|under|behind|after|before|inside|outside|when|with|while|then|but|of|once|later|meanwhile|now|it|its|they|there|their|her|his|him|she|he|we|i|you|my|our|this|that|two|one|near|suddenly|finally|above|below|beyond|no|yes|chapter|long|far|all|everyone|something|everything|dark|light|back|deep|old|new|some|another|both|high|over|just|only|without|by|sudden|until|every|out|first|next|last|together|again)$/i;
-const roles =
-  /^(?:stranger|traveller|traveler|man|woman|captain|pilot|soldier|knight|guard|warrior|girl|boy|droid|robot|android|queen|king|prince|princess|officer|hunter|monk|wizard|thief|scout|sailor|child|hero|trooper|doctor|dragon|general|commander|friend|figure|master)$/i;
-const said =
-  /\b(?:said|says|asks?|asked|replied|replies|answered|called|cried|yelled|shouted|whispered|muttered|demanded|snapped|exclaimed|screamed|remarked|warned|added|told|murmured|spoke|laughed|continued|sighed)\b/i;
-const titleCase = (name) => name.replace(/\b\w/g, (c) => c.toUpperCase());
 function motion(text) {
   // Weather and scenery can fall, and a campfire is not a gunshot.
   return detect(
@@ -154,29 +154,6 @@ function motion(text) {
       ''
     )
   );
-}
-function names(text) {
-  const list = (text.match(words) || []).map((w) => w.replace(/['’]s$/i, ''));
-  const result = [];
-  for (let i = 0; i < list.length; i++) {
-    const w = list[i];
-    if (ignore.test(w) || detect(places, w) || detect(conditions, w) || said.test(w)) continue;
-    if (roles.test(w)) {
-      if (!/^\p{Lu}/u.test(list[i + 1] || '') && !/^(?:his|her|their)$/i.test(list[i - 1]))
-        result.push(titleCase(w));
-    } else if (/^\p{Lu}/u.test(w) && !detect(gestures, w) && !detect(emotions, w)) {
-      let name = w;
-      if (
-        /^\p{Lu}/u.test(list[i + 1] || '') &&
-        !ignore.test(list[i + 1]) &&
-        !roles.test(list[i + 1]) &&
-        !detect(places, list[i + 1])
-      )
-        name += ' ' + list[++i];
-      result.push(name);
-    }
-  }
-  return result;
 }
 export function duration(shot) {
   return Math.max(3, 1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72);
@@ -194,25 +171,31 @@ function chunks(text) {
   return parts;
 }
 export function compile(story, previous = []) {
-  const cast = [],
-    scenes = [],
-    shots = [],
-    byName = new Map();
+  const events = readStory(story);
+  const profiles = readCast(
+    events,
+    previous,
+    (w) => detect(places, w) || detect(conditions, w) || detect(gestures, w) || detect(emotions, w)
+  );
+  const cast = [];
+  for (const { name, old, type, aliases, context } of profiles.values()) {
+    const person = {
+      ...(old || character(name, name + ' ' + context, cast.length)),
+      name,
+      aliases: [...aliases],
+    };
+    if (type && !old?.species) {
+      changeSpecies(person, type);
+      if (old?.outfit === 'Automaton') person.outfit = 'Scout';
+    }
+    cast.push(person);
+  }
+  const scenes = [],
+    shots = [];
   let scene,
     last = '',
     speaker = '',
     heading = '';
-  function actor(raw, context) {
-    const key = raw.toLowerCase();
-    if (byName.has(key)) return byName.get(key);
-    const name = raw === raw.toUpperCase() ? titleCase(key) : raw;
-    const person =
-      previous.find((c) => c.name.toLowerCase() === key) || character(name, context, cast.length);
-    cast.push({ ...person });
-    byName.set(key, person.name);
-    if (name.includes(' ')) byName.set(key.split(' ')[0], person.name);
-    return person.name;
-  }
   function start(label, text, place) {
     const location =
       place || detect(places, label) || detect(places, text) || scene?.place || 'City';
@@ -221,7 +204,11 @@ export function compile(story, previous = []) {
       place: location,
       weather:
         detect(conditions, text) ||
-        (location === 'Ice field' ? 'Snow' : location === 'Orbit' ? 'Night' : 'Sunset'),
+        (location === 'Ice field'
+          ? 'Snow'
+          : ['Orbit', 'Cavern'].includes(location)
+            ? 'Night'
+            : 'Sunset'),
     };
     scenes.push(scene);
     speaker = '';
@@ -261,10 +248,14 @@ export function compile(story, previous = []) {
     if (who) last = who;
     if (dialogue) speaker = who;
   }
-  function narration(line) {
-    for (const sentence of line.split(/(?<=[.!?…])\s+/)) {
-      const text = sentence.trim();
-      if (!text) continue;
+  for (const event of events) {
+    const { kind, text, names, tag } = event;
+    if (kind === 'heading') {
+      heading = text;
+      last = speaker = '';
+      continue;
+    }
+    if (kind === 'narration') {
       const place = detect(places, text),
         condition = detect(conditions, text);
       if (
@@ -280,65 +271,29 @@ export function compile(story, previous = []) {
         start('', text, place);
         last = prior;
       } else if (!heading && scene && condition) scene.weather = condition;
-      const mentions = names(text).map((n) => actor(n, text));
-      let who = mentions[0] || last;
-      if (!who && motion(text)) who = actor('Traveller', text);
-      add(text, who, false);
-      shots.at(-1).others = mentions.slice(1);
+      add(text, names[0] || last, false);
+      shots.at(-1).others = names.slice(1);
+      continue;
     }
-  }
-  function dialogue(text, tag = '', explicit = '') {
-    let who = explicit ? actor(explicit, explicit) : names(tag).map((n) => actor(n, tag))[0];
-    if (!who && tag) who = last;
-    if (!who && last && speaker !== last) who = last;
+    let who = names[0];
+    if (!who && event.continuing) who = speaker;
+    if (!who && (tag || last !== speaker)) who = last;
     if (!who && speaker) {
       const recent = shots
         .slice(-8)
         .reverse()
         .filter((s) => s.scene === scenes.length - 1);
-      who = recent
-        .flatMap((s) => [s.actor, ...(s.others || [])])
-        .find((name) => name && name !== speaker);
+      who = recent.flatMap((s) => [s.actor, ...(s.others || [])]).find((n) => n && n !== speaker);
     }
-    who ||= last || cast[0]?.name || actor('Speaker', '');
+    if (!who && !cast.length) cast.push(character('Speaker', '', 0));
+    who ||= last || cast[0].name;
+    const first = shots.length;
     add(text, who, true, tag + ' ' + text);
-  }
-  for (const raw of story.replace(/[“”«»]/g, '"').split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    if (/^(?:(?:INT|EXT|INT\/EXT)\.|SCENE\b|CHAPTER\b|#\s|\[.+\]$)/i.test(line)) {
-      heading =
-        line.replace(/^(?:(?:INT|EXT|INT\/EXT)\.|SCENE\s*\d*[:.\s-]*|#\s|\[)|\]$/gi, '').trim() ||
-        line;
-      last = speaker = '';
-      continue;
-    }
-    const script = line.match(/^([\p{L}\d][\p{L}\d .’'_-]{0,40})(?:\s*\(([^)]+)\))?\s*:\s*(.+)$/u);
-    if (script) {
-      if (/^(narrator|action|narration)$/i.test(script[1])) narration(script[3]);
-      else dialogue(script[3].replace(/^"|"$/g, ''), script[2] || '', script[1].trim());
-      continue;
-    }
-    const parts = line.split('"');
-    if (parts.length < 3) {
-      narration(line);
-      continue;
-    }
-    for (let i = 0; i < parts.length; i += 2) {
-      const pre = parts[i].trim();
-      const prefix = pre.match(/(?:^|[.!?]\s+)([^.!?]+)$/)?.[1] || '';
-      const tag = parts[i + 1] && said.test(prefix) ? prefix : '';
-      narration(pre.slice(0, pre.length - tag.length));
-      if (!parts[i + 1]?.trim()) continue;
-      const post = parts[i + 2]?.trim() || '';
-      const tail = post.match(/^[^.!?]+[.!?]?/)?.[0] || '';
-      const suffix = said.test(tail) ? tail : '';
-      if (suffix) parts[i + 2] = post.slice(suffix.length);
-      dialogue(parts[i + 1].trim(), tag || suffix);
+    if (!names.length && !event.continuing) {
+      for (let i = first; i < shots.length; i++) shots[i].inferred = true;
     }
   }
   if (!shots.length)
     throw new Error('Add a sentence or a line of dialogue after your scene heading.');
-  if (!cast.length) actor('Traveller', '');
   return { story, cast, scenes, shots };
 }

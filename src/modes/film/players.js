@@ -1,3 +1,5 @@
+import { alienFace } from './alien-faces.js';
+import { species, speciesOf } from './species.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { hash } from './screenplay.js';
 
@@ -13,7 +15,11 @@ export function performer(person) {
     body = joint(root, 0, 0.94, 0),
     head = joint(body, 0, 0.67, 0);
   const seed = hash(person.name);
-  const robot = person.outfit === 'Automaton',
+  const type = speciesOf(person),
+    shape = species[type];
+  const alien = !shape.hair && type !== 'Droid';
+  const robes = person.outfit === 'Robes';
+  const robot = type === 'Droid',
     guard = person.outfit === 'Sentinel',
     hood = person.outfit === 'Traveller',
     formal = person.outfit === 'Envoy',
@@ -42,8 +48,9 @@ export function performer(person) {
   const limbs = [],
     brows = [],
     eyes = [];
-  const height = robot ? 0.93 : guard ? 1.08 : 0.99 + (seed % 6) / 100;
-  root.scale.setScalar(height);
+  const height = (shape.height ?? (guard ? 1.08 : 0.99 + (seed % 6) / 100)) * (person.stature || 1);
+  const width = shape.width || 1;
+  root.scale.set(width, height, width);
   oval(body, dark, 0, 0, 0, 0.22, 0.15, 0.155);
   tube(body, robot ? trim : dark, 0, 0.29, 0, 0.247, 0.184, 0.54).scale.z = 0.69;
   tube(body, plate, 0, 0.41, 0, 0.278, 0.213, 0.305).scale.z = 0.68;
@@ -76,7 +83,7 @@ export function performer(person) {
     limbs.push({ side, arm, elbow, leg, knee });
   }
   const cape = joint(body, 0, 0.52, -0.134);
-  if (hood || formal || guard) {
+  if (hood || formal || guard || robes) {
     const cloth = mesh(
       new THREE.CylinderGeometry(0.274, 0.47, 1.31, 16, 1, true, Math.PI / 2, Math.PI),
       formal ? plate : dark,
@@ -88,7 +95,7 @@ export function performer(person) {
     cloth.material.side = THREE.DoubleSide;
     cloth.scale.z = 0.74;
   }
-  if (formal || hood) tube(body, plate, 0, -0.29, 0, 0.205, 0.36, 0.68).scale.z = 0.77;
+  if (formal || hood || robes) tube(body, plate, 0, -0.29, 0, 0.205, 0.36, 0.68).scale.z = 0.77;
   if (pilot || guard || robot) {
     strap(body, trim, 0, 0.38, 0.19, 0.152, 0.15, 0.045);
     for (let i = 0; i < 3; i++)
@@ -100,7 +107,22 @@ export function performer(person) {
         strap(body, i === 0 ? lamp : dark, 0, 0.44 - i * 0.07, -0.29, 0.148, 0.019, 0.018);
     }
   }
-  if (guard || robot) {
+  if (robes) {
+    const robe = material(person.color, { roughness: 0.98 });
+    tube(body, robe, 0, 0.319, 0, 0.275, 0.193, 0.49).scale.z = 0.8;
+    for (const s of [-1, 1]) {
+      strap(body, dark, s * 0.059, 0.362, 0.204, 0.085, 0.442, 0.024, -s * 0.36);
+      strap(body, gold, s * 0.084, 0.364, 0.218, 0.012, 0.421, 0.009, -s * 0.36);
+      strap(body, dark, s * 0.061, -0.289, 0.226, 0.105, 0.687, 0.025, -s * 0.036).rotation.x =
+        -0.164;
+    }
+    tube(body, dark, 0, 0.11, 0, 0.218, 0.211, 0.094).scale.z = 0.967;
+    strap(body, gold, 0, 0.113, 0.214, 0.105, 0.059, 0.013);
+  }
+  let alienMouth;
+  if (alien) {
+    alienMouth = alienFace(type, { head, skin, glass, gold, white, oval, joint, eyes, brows });
+  } else if (guard || robot) {
     oval(head, guard ? plate : trim, 0, 0.127, 0, 0.218, 0.256, 0.215);
     oval(head, glass, 0, 0.124, 0.092, 0.213, 0.14, 0.158);
     for (const side of [-1, 1]) {
@@ -145,7 +167,16 @@ export function performer(person) {
       const eye = joint(head, s * 0.078, 0.093, 0.167);
       eye.rotation.y = s * 0.37;
       oval(eye, white, 0, 0, 0, 0.036, 0.019, 0.011);
-      oval(eye, glass, 0, 0, 0.009, 0.015, 0.019, 0.007);
+      oval(
+        eye,
+        type === 'Chiss' ? new THREE.MeshBasicMaterial({ color: '#ff3e33' }) : glass,
+        0,
+        0,
+        0.009,
+        0.015,
+        0.019,
+        0.007
+      );
       oval(eye, white, -0.005, 0.006, 0.016, 0.004, 0.004, 0.003);
       eyes.push(eye);
       brows.push(strap(head, hair, s * 0.077, 0.135, 0.17, 0.083, 0.014, 0.012));
@@ -187,16 +218,18 @@ export function performer(person) {
       tube(head, gold, 0, 0.225, 0, 0.214, 0.214, 0.031);
     }
   }
-  const mouth = oval(
-    head,
-    guard || robot ? lamp : hair,
-    0,
-    guard || robot ? -0.011 : -0.025,
-    guard || robot ? 0.218 : 0.163,
-    0.041,
-    0.006,
-    0.007
-  );
+  const mouth =
+    alienMouth ||
+    oval(
+      head,
+      guard || robot ? lamp : hair,
+      0,
+      guard || robot ? -0.011 : -0.025,
+      guard || robot ? 0.218 : 0.163,
+      0.041,
+      0.006,
+      0.007
+    );
   const hand = limbs[0].elbow;
   const gun = joint(hand, 0, -0.33, 0),
     blade = joint(hand, 0, -0.325, 0);
@@ -225,7 +258,7 @@ export function performer(person) {
   );
   shadow.rotation.x = -Math.PI / 2;
   shadow.scale.y = 0.6;
-  function pose(action, mood, time, t, talking) {
+  function pose(action, mood, time, t, talking, playing) {
     const walks = action === 'Walk' || action === 'Run';
     const step = walks
       ? Math.sin(t * Math.PI * 2 * (action === 'Run' ? 4 : 3)) * Math.min(1, 10 * t, 10 * (1 - t))
@@ -246,7 +279,9 @@ export function performer(person) {
       0.065 * Math.sin(time * 1.8),
       talking ? wave * 0.06 : 0
     );
-    eyes.forEach((e) => (e.scale.y = (time + (seed % 3)) % 3.6 < 0.125 ? 0.12 : 1));
+    eyes.forEach(
+      (e) => (e.scale.y = playing && (time + 0.31 + (seed % 3)) % 3.6 < 0.125 ? 0.12 : 1)
+    );
     brows.forEach(
       (o, i) =>
         (o.rotation.z =
@@ -283,5 +318,5 @@ export function performer(person) {
       }
     }
   }
-  return { root, pose, height };
+  return { root, pose, height, crown: shape.crown || 0 };
 }

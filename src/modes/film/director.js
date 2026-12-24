@@ -48,7 +48,7 @@ export function createDirector(canvas) {
     const names = shot.members;
     const who = shot.actor || names[0];
     const visible = names.slice(0, 4);
-    if (!visible.includes(who)) visible[visible.length - 1] = who;
+    if (who && !visible.includes(who)) visible[visible.length - 1] = who;
     const key = JSON.stringify(visible);
     if (signature !== key) {
       signature = key;
@@ -89,18 +89,19 @@ export function createDirector(canvas) {
       if (main && shot.camera === 'Close-up') yaw *= 0.82;
       person.root.position.set(x, 0, z);
       person.root.rotation.y = yaw;
-      const held = shot.held[visible[i]];
+      const held = Object.hasOwn(shot.held, visible[i]) ? shot.held[visible[i]] : null;
       const reacts = !main && fight && i === (index === 0 ? 1 : 0);
       person.pose(
         reacts ? 'Guard' : held || (main ? shot.action : 'Stand'),
         main ? shot.mood : 'Calm',
         seconds + i * 0.27,
         t,
-        main && shot.dialogue && playing
+        main && shot.dialogue && playing,
+        playing
       );
       if (reacts) person.root.position.x -= sign * 0.14 * lunge;
     }
-    const lead = people[index],
+    const lead = people[index] || { root: { position: { x: 0, z: 0 } }, height: 1, crown: 0 },
       { x, z } = lead.root.position;
     const eye =
       1.72 * lead.height -
@@ -108,6 +109,10 @@ export function createDirector(canvas) {
     let focus = [0, 1.24, 0],
       position = [0.41 - 0.82 * ease, 1.48 + 0.28 * ease, 4.74 - 0.62 * ease];
     switch (shot.camera) {
+      case 'Portrait':
+        position = [0.27, eye, 2.12 + lead.crown];
+        focus = [0, eye - 0.18 + lead.crown * 0.6, 0];
+        break;
       case 'Close-up':
         position = [x + side * (alone ? 0.21 : 0.88), eye + 0.05, z + 1.49 - 0.22 * ease];
         focus = [x + side * 0.12, eye - 0.122, z];
@@ -128,6 +133,18 @@ export function createDirector(canvas) {
         position = [0.5 * side * (ease - 0.5), 1.56, 3.41 - 0.24 * ease];
         focus = [0, 1.31, 0];
         break;
+    }
+    // Leave headroom for crests, horns and tall performers.
+    const extra =
+      shot.camera === 'Close-up'
+        ? lead.crown * lead.height
+        : Math.max(0, ...people.map((p) => p.height * (2 + p.crown) - 2.11));
+    if (shot.camera === 'Close-up') {
+      position[2] += extra * 1.46;
+      focus[1] += extra * 0.49;
+    } else {
+      position[2] += extra * 1.23;
+      focus[1] += extra * 0.46;
     }
     camera.position.set(...position);
     camera.lookAt(...focus);
