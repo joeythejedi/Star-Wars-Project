@@ -1,3 +1,5 @@
+import { gameCast, gameModel } from './game-cast.js';
+import { visibleCaption } from './pacing.js';
 import { species, speciesOf, changeSpecies } from './species.js';
 import { recast } from './casting.js';
 import { caption } from './reading.js';
@@ -37,6 +39,7 @@ let revision = 0,
   activeCard,
   stripPage,
   stripEnd;
+const removals = [];
 const takes = createTakes();
 const speech = createSpeech(() => status('Voice unavailable. Continuing with subtitles.'));
 try {
@@ -98,6 +101,7 @@ function refresh() {
 function load(value, state) {
   stop();
   film = value;
+  removals.length = 0;
   index = offset = 0;
   ended = false;
   selected = film?.cast[0]?.name || '';
@@ -119,7 +123,7 @@ function load(value, state) {
 }
 function install(story, title, state, previous) {
   try {
-    const value = compile(story, previous?.cast);
+    const value = compile(story, previous?.cast, previous?.removed);
     load(
       {
         ...value,
@@ -287,7 +291,11 @@ function adjust(label, type, value, apply) {
   input.oninput = () => apply(input.value);
   return field(label, input);
 }
-function edited(reset = false) {
+function edited(reset = false, preserveUndo = false) {
+  if (!preserveUndo) {
+    removals.length = 0;
+    $('cast').querySelector('.undo-cast')?.remove();
+  }
   stop();
   changed();
   film.edited = true;
@@ -320,10 +328,6 @@ function manageCast(person) {
     apply(value);
   });
   name.oninput = () => name.setCustomValidity('');
-  const remove = button('Remove from cast', () => {
-    if (confirm('Remove this character throughout the film? Their lines become narration.'))
-      apply('');
-  });
   const row = node('div', undefined, 'row');
   row.append(field('Name', name), rename);
   const info = node(
@@ -359,7 +363,96 @@ function manageCast(person) {
     );
     $('body').append(merge);
   }
-  $('body').append(remove);
+}
+// Store only references to the affected shots. Long scripts and audio clips
+// should not be cloned for each click, even during a run of removals.
+function removePerson(person) {
+  const position = film.cast.indexOf(person);
+  const shots = film.shots
+    .filter((s) => s.actor === person.name || s.others?.includes(person.name))
+    .map((shot) => [shot, { ...shot }]);
+  removals.push({ person, position, shots, removed: film.removed });
+  film.removed = [...new Set([...(film.removed || []), person.name, ...(person.aliases || [])])];
+  recast(film, person, '');
+  selected = (film.cast[position] || film.cast.at(-1))?.name || '';
+  edited(true, true);
+  panel('cast');
+}
+function undoRemoval() {
+  if (!removals.length) return;
+  const { person, position, shots, removed } = removals.pop();
+  film.cast.splice(position, 0, person);
+  film.removed = removed;
+  for (const [shot, old] of shots) {
+    // Scenery and inferred may have been added by recast.
+    delete shot.scenery;
+    delete shot.inferred;
+    Object.assign(shot, old);
+  }
+  selected = person.name;
+  edited(true, true);
+  panel('cast');
+}
+function allowName(name) {
+  film.removed = film.removed?.filter((n) => n.toLowerCase() !== name.toLowerCase());
+}
+function pickGameModel(person) {
+  const grid = node('div', undefined, 'game-portraits');
+  const search = node('input');
+  search.type = 'search';
+  search.placeholder = 'Find a character';
+  search.setAttribute('aria-label', 'Find a game character');
+  for (const model of gameCast) {
+    const item = button('', () => {
+      let role = person;
+      if (!role) {
+        role = film.cast.find((c) => c.name.toLowerCase() === model.name.toLowerCase());
+        if (!role) {
+          role = character(model.name, '', film.cast.length);
+          film.cast.push(role);
+        }
+        allowName(model.name);
+        const shot = film.shots[index];
+        if (!shot.actor || shot.scenery) {
+          shot.actor = role.name;
+          shot.scenery = false;
+        } else if (shot.actor !== role.name) {
+          shot.others = [...new Set([role.name, ...(shot.others || [])])];
+        }
+      }
+      role.gameModel = model.id;
+      selected = role.name;
+      $('modal').close();
+      edited(true);
+      panel('cast');
+    });
+    item.dataset.model = model.id;
+    const photo = node('img');
+    photo.alt = '';
+    photo.src = model.portrait;
+    photo.loading = 'lazy';
+    item.append(photo, node('span', model.name));
+    grid.append(item);
+  }
+  const none = node('p', 'No matching characters.');
+  none.hidden = true;
+  search.oninput = () => {
+    const simplify = (s) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[^a-z0-9]/g, '');
+    for (const item of grid.children)
+      item.hidden = !simplify(item.textContent).includes(simplify(search.value));
+    none.hidden = !!grid.querySelector('button:not([hidden])');
+  };
+  popup(
+    person ? 'Choose a model for ' + person.name : 'Add to shot ' + pad(index + 1),
+    search,
+    grid,
+    none
+  );
+  search.focus();
 }
 function castForm(container) {
   const list = film.cast.map((c) => c.name);
@@ -373,49 +466,77 @@ function castForm(container) {
       panel('cast');
     })
   );
+  if (removals.length) {
+    const undo = button('Undo remove · ' + removals.at(-1).person.name, undoRemoval);
+    undo.className = 'undo-cast';
+    container.append(undo);
+  }
   if (person) {
     const type = speciesOf(person);
     const summary = node('div', undefined, 'row subtle');
     const lines = film.shots.filter((shot) => shot.actor === person.name && shot.dialogue).length;
-    const manage = button('Rename, merge or remove', () => manageCast(person));
+    const manage = button('Rename or merge', () => manageCast(person));
     manage.className = 'link';
-    summary.append(node('span', lines + (lines === 1 ? ' line' : ' lines')), manage);
-    container.append(
-      summary,
-      choose('Species', Object.keys(species), type, (value) => {
-        changeSpecies(person, value);
-        edited(true);
-        panel('cast');
-      }),
-
-      choose(
-        'Costume',
-        outfits,
-        person.outfit === 'Automaton' ? 'Scout' : person.outfit,
-        (value) => {
-          person.outfit = value;
+    const remove = button('Remove', () => removePerson(person));
+    remove.className = 'remove-cast';
+    summary.append(node('span', lines + (lines === 1 ? ' line' : ' lines')), manage, remove);
+    const model = gameModel(person.gameModel);
+    const chooseModel = button(model ? model.name : 'Choose game model', () =>
+      pickGameModel(person)
+    );
+    chooseModel.className = 'model-button';
+    if (model) {
+      const photo = node('img');
+      photo.src = model.portrait;
+      photo.alt = '';
+      chooseModel.prepend(photo);
+    }
+    container.append(summary, chooseModel);
+    if (model) {
+      container.append(
+        button('Use custom appearance', () => {
+          person.gameModel = '';
           edited(true);
           panel('cast');
-        }
-      )
-    );
-    for (const [key, name] of [
-      ['color', 'Costume colour'],
-      ['skin', 'Skin'],
-      ['hair', 'Hair'],
-    ]) {
-      if (
-        key !== 'color' &&
-        (type === 'Droid' || (person.outfit === 'Sentinel' && species[type].hair))
-      )
-        continue;
-      if (key === 'hair' && !species[type].hair) continue;
-      container.append(
-        adjust(name, 'color', person[key], (value) => {
-          person[key] = value;
-          edited(true);
         })
       );
+    } else {
+      container.append(
+        choose('Species', Object.keys(species), type, (value) => {
+          changeSpecies(person, value);
+          edited(true);
+          panel('cast');
+        }),
+
+        choose(
+          'Costume',
+          outfits,
+          person.outfit === 'Automaton' ? 'Scout' : person.outfit,
+          (value) => {
+            person.outfit = value;
+            edited(true);
+            panel('cast');
+          }
+        )
+      );
+      for (const [key, name] of [
+        ['color', 'Costume colour'],
+        ['skin', 'Skin'],
+        ['hair', 'Hair'],
+      ]) {
+        if (
+          key !== 'color' &&
+          (type === 'Droid' || (person.outfit === 'Sentinel' && species[type].hair))
+        )
+          continue;
+        if (key === 'hair' && !species[type].hair) continue;
+        container.append(
+          adjust(name, 'color', person[key], (value) => {
+            person[key] = value;
+            edited(true);
+          })
+        );
+      }
     }
     container.append(
       choose(
@@ -482,13 +603,14 @@ function castForm(container) {
         'subtle'
       )
     );
-  const add = button('+ Add character', () => {
+  const add = button('+ Custom', () => {
     const name = prompt('Character name')?.trim().slice(0, 50);
     if (!name) return;
     if (list.some((n) => n.toLowerCase() === name.toLowerCase())) {
       status('That name is already in the cast.');
       return;
     }
+    allowName(name);
     film.cast.push(character(name, name, film.cast.length));
     selected = name;
     film.shots[index].actor = name;
@@ -497,7 +619,11 @@ function castForm(container) {
     edited(true);
     panel('cast');
   });
-  container.append(preview, add);
+  const game = button('+ Game character', () => pickGameModel(null));
+  const additions = node('div', undefined, 'row add-cast');
+  additions.append(game, add);
+  container.append(preview);
+  container.insertBefore(additions, container.children[1]);
 }
 function shotForm(container) {
   const shot = film.shots[index],
@@ -523,7 +649,7 @@ function shotForm(container) {
   }
   const text = node('textarea');
   text.value = shot.text;
-  text.maxLength = 180;
+
   text.setAttribute('aria-label', 'Shot text');
   text.onchange = () => {
     if (text.value.trim())
@@ -680,7 +806,13 @@ function render() {
       }
     : shot;
   director?.render(film, take, Math.min(1, offset / shot.length), shot.start + offset, running);
-  recording?.frame(shot);
+  const captionText = visibleCaption(
+    shot,
+    offset / shot.length,
+    running ? speech.spokenIndex : undefined
+  );
+  if ($('caption').textContent !== captionText) $('caption').textContent = captionText;
+  recording?.frame(shot, captionText);
 }
 function say() {
   const shot = film.shots[index];
@@ -707,7 +839,6 @@ function jump(to, elapsed = 0) {
   offset = elapsed;
   const shot = film.shots[index];
   $('speaker').textContent = shot.dialogue ? shot.actor : '';
-  $('caption').textContent = caption(shot);
   $('prev').disabled = index === 0;
   $('next').disabled = index === film.shots.length - 1;
   shots();
@@ -733,7 +864,7 @@ function tick(time) {
   offset += Math.min(0.4, Math.max(0, (time - lastTick) / 1000));
   lastTick = time;
   const shot = film.shots[index];
-  if (offset >= shot.length && (!speech.busy || offset > shot.length + 5)) {
+  if (offset >= shot.length && (!speech.busy || offset > shot.length * 2 + 8)) {
     if (index === film.shots.length - 1) {
       offset = shot.length;
       render();

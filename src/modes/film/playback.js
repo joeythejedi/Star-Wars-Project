@@ -1,4 +1,4 @@
-import { caption } from './reading.js';
+import { subtitleCues } from './pacing.js';
 import { duration } from './screenplay.js';
 
 export function prepare(film) {
@@ -8,6 +8,7 @@ export function prepare(film) {
   for (const scene of film.scenes) scene.members = [];
   for (const shot of film.shots) {
     shot.start = end;
+    shot.cues = subtitleCues(shot.text);
     shot.length = Math.max(duration(shot), (shot.take?.seconds || 0) + 0.4);
     end += shot.length;
     if (activeScene !== shot.scene) {
@@ -38,7 +39,9 @@ export function prepare(film) {
       const other = film.shots[i + step];
       if (other?.scene === shot.scene && other.actor) nearby.add(other.actor);
     }
-    shot.members = all.filter((n) => nearby.has(n)).slice(0, 4);
+    // Reserve the four places for the lead and explicit extras before filling gaps.
+    const visible = new Set([...nearby].slice(0, 4));
+    shot.members = all.filter((name) => visible.has(name));
   });
   film.length = end;
 }
@@ -52,9 +55,11 @@ export function voices(includeOnline = false) {
 }
 // A cancelled utterance may still fire its callback, so only its own token can finish a line.
 export function createSpeech(onError) {
-  let current = null;
+  let current = null,
+    spokenIndex;
   const synth = window.speechSynthesis;
   function stop() {
+    spokenIndex = undefined;
     if (!current) return;
     current = null;
     synth.cancel();
@@ -65,33 +70,45 @@ export function createSpeech(onError) {
     if (!available.length || !window.SpeechSynthesisUtterance) return;
     const english = available.filter((v) => v.lang.startsWith('en'));
     const list = english.length ? english : available;
-    const line = new SpeechSynthesisUtterance(shot.text);
-    line.voice = available.find((v) => v.voiceURI === person.voice) || list[index % list.length];
-    line.lang = line.voice.lang;
-    line.pitch = person.pitch;
-    line.rate =
-      { Quiet: 0.88, Angry: 1.09, Excited: 1.13, Sad: 0.84, Afraid: 1.06 }[shot.mood] || 0.97;
-    line.volume = shot.mood === 'Quiet' ? 0.67 : 1;
-    current = line;
-    line.onend = () => {
-      if (current === line) current = null;
-    };
-    line.onerror = () => {
-      if (current === line) {
+    const cues = shot.cues || [{ text: shot.text }];
+    function read(part) {
+      const line = new SpeechSynthesisUtterance(cues[part].text);
+      line.voice = available.find((v) => v.voiceURI === person.voice) || list[index % list.length];
+      line.lang = line.voice.lang;
+      line.pitch = person.pitch;
+      line.rate =
+        { Quiet: 0.88, Angry: 1.09, Excited: 1.13, Sad: 0.84, Afraid: 1.06 }[shot.mood] || 0.97;
+      line.volume = shot.mood === 'Quiet' ? 0.67 : 1;
+      current = line;
+      spokenIndex = part;
+      line.onend = () => {
+        if (current !== line) return;
+        if (part + 1 < cues.length) read(part + 1);
+        else current = null; // Hold the final subtitle until the cut.
+      };
+      line.onerror = () => {
+        if (current === line) {
+          current = null;
+          spokenIndex = undefined;
+          onError();
+        }
+      };
+      try {
+        synth.speak(line);
+      } catch {
         current = null;
+        spokenIndex = undefined;
         onError();
       }
-    };
-    try {
-      synth.speak(line);
-    } catch {
-      current = null;
-      onError();
     }
+    read(0);
   }
   return {
     speak,
     stop,
+    get spokenIndex() {
+      return spokenIndex;
+    },
     get busy() {
       return !!current;
     },
@@ -136,7 +153,7 @@ export function recordFilm(view, title, outputAudio, complete) {
   recorder.start(1000);
   return {
     outputAudio,
-    frame(shot) {
+    frame(shot, caption) {
       const w = output.width,
         h = output.height;
       ctx.drawImage(view, 0, 0, w, h);
@@ -144,7 +161,7 @@ export function recordFilm(view, title, outputAudio, complete) {
       ctx.font = '600 29px system-ui';
       const lines = [];
       let line = '';
-      for (const word of caption(shot).split(/\s+/)) {
+      for (const word of caption.split(/\s+/)) {
         if (line && ctx.measureText(line + ' ' + word).width > w * 0.84) {
           lines.push(line);
           line = '';

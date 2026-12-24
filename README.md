@@ -44,7 +44,7 @@ Find **Character field assignments** at the ship’s Story briefing, or select t
 
 ## Film Creator
 
-Open **Film Creator** on either ship, from the title directory or at [film-creator.html](film-creator.html). Press Play to watch *The Last Relay*, or choose **New**, paste an English story and select **Generate film**. Films use WebGL 2. The story reader runs in the browser using word patterns. It builds stylised 3D scenes with original performers, so expect to adjust ambiguous dialogue and complex action.
+Open **Film Creator** on either ship, from the title directory or at [film-creator.html](film-creator.html). Press Play to watch *The Last Relay*, or choose **New**, paste an English story and select **Generate film**. Films use WebGL 2. The story reader runs in the browser using word patterns. It builds stylised 3D scenes with custom performers and models from the game, so expect to adjust ambiguous dialogue and complex action.
 
 ```text
 EXT. Forest — Mist
@@ -56,9 +56,11 @@ INT. Temple — Night
 Vale knelt by the gate.
 ```
 
-- **Script** accepts prose or a screenplay. Scene headings, named speakers and short action sentences work best. For longer stories, work chapter by chapter. Generating again replaces shot edits and attached files while retaining matching cast settings.
+- **Script** accepts prose or a screenplay. Scene headings, named speakers and short action sentences work best. Long sentences stay in one shot while shorter subtitle cues advance. For longer stories, work chapter by chapter. Generating again replaces shot edits and attached files while retaining matching cast settings.
 - Use straight or curly double quotes for dialogue. The reader checks names and speech tags across the story. **Direction** flags inferred speakers so you can confirm or correct them. **Next inferred speaker** jumps between uncertain lines.
-- **Cast** lets you adjust species, height, costumes, colours and voices. Introduce a character with a description like `Renn, a Bith, entered the cavern.` Choose a species manually when the text gives no description. Use **Rename, merge or remove** to correct a cast list across the film. Merging keeps the destination character’s appearance and voice.
+- **Cast** lets you adjust species, height, costumes, colours and voices. Introduce a character with a description like `Renn, a Bith, entered the cavern.` Choose a species manually when the text gives no description. Use **Rename or merge** to correct a cast list across the film. Merging keeps the destination character’s appearance and voice.
+- **Remove** immediately takes the selected role out of the film and changes its dialogue to narration. The story text stays intact. Use **Undo remove** before making other cast or shot edits. Removed names are skipped when regenerating that film.
+- In **Cast**, use **Choose game model** to keep a role’s name and voice while changing its appearance. **+ Game character** adds a performer to the current shot. The searchable picker includes 20 models. New roles with matching full names use those models automatically.
 - Automatic speech uses local device voices. Selecting an online voice can send that role’s lines to the browser’s speech provider. Subtitles also work without speech.
 - Choose a shot and open **Direction** to edit its text, delivery, performer, action, mood or camera. Location and atmosphere changes apply to the entire scene. Attach a voice file to override speech for the selected shot.
 - **Save** stores the project and its voice files in **My films** using this browser’s IndexedDB. Film projects are separate from player saves and are shared across players in the same browser profile and site.

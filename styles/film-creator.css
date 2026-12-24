@@ -561,3 +561,71 @@ dialog::backdrop {
     padding: 4% 3% 2%;
   }
 }
+
+#cast .add-cast button,
+.model-button,
+.remove-cast,
+.undo-cast {
+  border: 1px solid #414c59;
+  padding: 7px 10px;
+  font-size: 13px;
+}
+#cast .add-cast button {
+  flex: 1;
+}
+#cast .remove-cast {
+  color: #ffae9e;
+  padding: 4px 7px;
+}
+#cast .undo-cast {
+  color: var(--gold);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.model-button {
+  justify-content: flex-start;
+  gap: 12px;
+  background: #0d1219;
+}
+.model-button::after {
+  content: '›';
+  font-size: 19px;
+  margin-left: auto;
+  color: var(--gold);
+}
+.model-button img {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 5px;
+}
+#modal:has(.game-portraits) {
+  width: min(94vw, 780px);
+}
+.game-portraits {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(121px, 100%), 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+#body .game-portraits button {
+  background: #10151c;
+  display: grid;
+  justify-content: stretch;
+  align-content: start;
+  gap: 7px;
+  padding: 6px;
+  white-space: normal;
+  font-size: 13px;
+  max-width: 170px;
+}
+#body .game-portraits button:hover {
+  border-color: var(--gold);
+}
+.game-portraits img {
+  display: block;
+  aspect-ratio: 1;
+  object-fit: cover;
+  width: 100%;
+  border-radius: 5px;
+}

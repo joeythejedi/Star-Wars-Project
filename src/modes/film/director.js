@@ -1,3 +1,5 @@
+import { gameModel } from './game-cast.js';
+import { gamePerformer } from './game-performer.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { setStage } from './sets.js';
 import { performer } from './players.js';
@@ -7,6 +9,7 @@ function release(scene) {
   scene.traverse((item) => {
     if (item.isInstancedMesh) resources.add(item);
     if (item.geometry) resources.add(item.geometry);
+    if (item.material?.map?.isCanvasTexture) resources.add(item.material.map);
     if (item.material) resources.add(item.material);
   });
   resources.forEach((resource) => resource.dispose());
@@ -57,7 +60,8 @@ export function createDirector(canvas) {
         release(old.root);
       }
       people = visible.map((name) => {
-        const person = performer(film.cast.find((c) => c.name === name) || film.cast[0]);
+        const profile = film.cast.find((c) => c.name === name) || film.cast[0];
+        const person = gameModel(profile.gameModel) ? gamePerformer(profile) : performer(profile);
         scene.add(person.root);
         return person;
       });
@@ -133,6 +137,10 @@ export function createDirector(canvas) {
         position = [0.5 * side * (ease - 0.5), 1.56, 3.41 - 0.24 * ease];
         focus = [0, 1.31, 0];
         break;
+    }
+    if (lead.height < 0.75 && !['Portrait', 'Close-up', 'Shoulder'].includes(shot.camera)) {
+      focus[1] -= alone ? 0.53 : 0.24;
+      position[1] -= 0.26;
     }
     // Leave headroom for crests, horns and tall performers.
     const extra =

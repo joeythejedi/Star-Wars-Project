@@ -1,3 +1,5 @@
+import { matchingModel } from './game-cast.js';
+import { sentences } from './pacing.js';
 import { readStory } from './reading.js';
 import { readCast } from './casting.js';
 import { changeSpecies } from './species.js';
@@ -134,6 +136,7 @@ export function character(name, description = '', index = 0) {
       : ['#d66036', '#4d96a0', '#c9af75', '#905b98', '#455d8c'][index % 5]);
   return {
     name,
+    gameModel: matchingModel(name),
     species: 'Human',
     outfit,
     color,
@@ -158,27 +161,24 @@ function motion(text) {
 export function duration(shot) {
   return Math.max(3, 1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72);
 }
-function chunks(text) {
-  // Keep captions and speech utterances short, also for long sentences without punctuation.
-  const parts = [];
-  while (text.length > 142) {
-    const split = text.lastIndexOf(' ', 142);
-    const end = split > 55 ? split : 142;
-    parts.push(text.slice(0, end));
-    text = text.slice(end).trimStart();
-  }
-  if (text) parts.push(text);
-  return parts;
-}
-export function compile(story, previous = []) {
+export function compile(story, previous = [], removed = []) {
   const events = readStory(story);
   const profiles = readCast(
     events,
     previous,
     (w) => detect(places, w) || detect(conditions, w) || detect(gestures, w) || detect(emotions, w)
   );
+  const excluded = new Set(removed.map((n) => n.toLowerCase()));
+  const omitted = new Set();
   const cast = [];
   for (const { name, old, type, aliases, context } of profiles.values()) {
+    if (
+      excluded.has(name.toLowerCase()) ||
+      [...aliases].some((n) => excluded.has(n.toLowerCase()))
+    ) {
+      omitted.add(name);
+      continue;
+    }
     const person = {
       ...(old || character(name, name + ' ' + context, cast.length)),
       name,
@@ -223,7 +223,7 @@ export function compile(story, previous = []) {
     const action =
       motion(dialogue ? context.replace(text, '') : text) || (dialogue ? 'Talk' : 'Stand');
     const mood = detect(emotions, context) || (/!$/.test(text) ? 'Excited' : 'Calm');
-    for (const part of chunks(text)) {
+    for (const part of sentences(text)) {
       const camera = opening
         ? 'Wide'
         : dialogue
@@ -249,10 +249,18 @@ export function compile(story, previous = []) {
     if (dialogue) speaker = who;
   }
   for (const event of events) {
-    const { kind, text, names, tag } = event;
+    const { kind, text, tag } = event;
+    const names = event.names.filter((name) => !omitted.has(name));
     if (kind === 'heading') {
       heading = text;
       last = speaker = '';
+      continue;
+    }
+    if (omitted.has(event.names[0])) {
+      const first = shots.length;
+      add(text, '', false);
+      for (let i = first; i < shots.length; i++)
+        Object.assign(shots[i], { action: 'Stand', camera: 'Wide', scenery: true });
       continue;
     }
     if (kind === 'narration') {
@@ -285,8 +293,21 @@ export function compile(story, previous = []) {
         .filter((s) => s.scene === scenes.length - 1);
       who = recent.flatMap((s) => [s.actor, ...(s.others || [])]).find((n) => n && n !== speaker);
     }
+    if (!who && !cast.length && (omitted.size || excluded.has('speaker'))) {
+      add(text, '', false);
+      continue;
+    }
     if (!who && !cast.length) cast.push(character('Speaker', '', 0));
     who ||= last || cast[0].name;
+    // An attribution interrupting one sentence is not a new camera setup.
+    const prior = shots.at(-1);
+    if (event.continuing && prior?.dialogue && prior.actor === who && /[,—-]$/.test(prior.text)) {
+      const [rest, ...more] = sentences(text);
+      prior.text += ' ' + rest;
+      if (!more.length) continue;
+      add(more.join(' '), who, true, tag + ' ' + text);
+      continue;
+    }
     const first = shots.length;
     add(text, who, true, tag + ' ' + text);
     if (!names.length && !event.continuing) {
@@ -295,5 +316,5 @@ export function compile(story, previous = []) {
   }
   if (!shots.length)
     throw new Error('Add a sentence or a line of dialogue after your scene heading.');
-  return { story, cast, scenes, shots };
+  return { story, cast, scenes, shots, removed: [...removed] };
 }

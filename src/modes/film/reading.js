@@ -1,3 +1,4 @@
+import { endsSentence, sentences } from './pacing.js';
 // Split the source before looking for actors. Spoken words never establish a new cast member.
 const attribution =
   /\b(?:said|says?|asks?|asked|replied|replies|answered|called|cried|yelled|shouted|whispered|whispers|muttered|demanded|snapped|exclaimed|screamed|remarked|warned|added|told|murmured|spoke|laughed|continued|sighed|growled|hissed|breathed|rasped|gasped|insisted|began|responded|interrupted|repeated|admitted|declared|pleaded|ordered|suggested|countered|retorted|chuckled|called out|boomed|mused|stammered|explained|inquired)\b/i;
@@ -8,23 +9,36 @@ function* paragraphs(story) {
     pending = '';
   for (let line of story.replace(/[“”„«»]/g, '"').split(/\r?\n/)) {
     line = line.trim();
+    if (
+      !open &&
+      pending &&
+      (!line ||
+        sceneHeading.test(line) ||
+        label.test(line) ||
+        (line.startsWith('"') && !/[,—-]$/.test(pending) && !attribution.test(pending)) ||
+        (label.test(pending) && /^\p{Lu}/u.test(line) && !/[,—-]$/.test(pending)) ||
+        endsSentence(pending, line))
+    ) {
+      yield pending;
+      pending = '';
+    }
     if (!line) continue;
-    // Some books reopen the same speech at the beginning of a new paragraph.
-    if (open && line.startsWith('"')) line = line.slice(1);
+    if (open && line.startsWith('"') && line.length > 1 && !/^"[,;.!?]/.test(line))
+      line = line.slice(1);
     pending += (pending ? ' ' : '') + line;
     if ((line.match(/"/g) || []).length % 2) open = !open;
-    if (!open) {
+    if (!open && (sceneHeading.test(pending) || /^(?:written by|by)\s+[A-Z]/.test(pending))) {
       yield pending;
       pending = '';
     }
   }
-  if (pending) yield pending + '"';
+  if (pending) yield pending + (open ? '"' : '');
 }
 
 export function readStory(story) {
   const events = [];
   function narrate(prose) {
-    for (const text of prose.trim().split(/(?<=[.!?…])\s+/)) {
+    for (const text of sentences(prose.trim())) {
       if (/[\p{L}\d]/u.test(text)) events.push({ kind: 'narration', text });
     }
   }
