@@ -1,19 +1,26 @@
+import { layouts, namedSpace, roomPlace, layoutOf } from './spaces.js';
 import { matchingModel } from './game-cast.js';
 import { sentences } from './pacing.js';
 import { readStory } from './reading.js';
 import { readCast } from './casting.js';
 import { changeSpecies } from './species.js';
 // A local, editable interpretation. Nothing in the script is evaluated as markup or code.
-export const example = `EXT. Meridian City — Sunset
-Mira and Orin watched the last transport vanish over the skyline.
-Orin: The beacon stopped an hour ago.
-Mira: Then who's still answering?
-Orin pointed to the old tower.
+export const example = `INT. Relay station — Quarters — Night
+Mira lay asleep on the floor.
+Orin crouched beside Mira.
+Orin: Wake up. The beacon is back.
+Mira sat up and shook her head.
+Mira: That's impossible. I took it apart.
+Mira rose to her feet.
 
-INT. Relay station — Night
-Mira entered the station. Orin raised his blaster.
+INT. Relay station — Corridor
+Mira hurried down the corridor. Orin followed her.
+Orin: It's coming from the old power core.
+
+INT. Relay station — Reactor
+Mira knelt beside the console and reached for the switch.
+Orin folded his arms.
 Mira: Wait. Listen to the signal.
-Orin lowered his weapon.
 Orin: That's our own distress call.
 
 EXT. Frozen ridge — Snow
@@ -23,12 +30,32 @@ export const outfits = ['Pilot', 'Scout', 'Sentinel', 'Traveller', 'Robes', 'Env
 export const cameras = ['Wide', 'Two shot', 'Close-up', 'Shoulder', 'Tracking', 'Low angle'];
 export const actions = [
   'Stand',
+  'Hold pose',
   'Watch',
   'Walk',
   'Run',
   'Point',
   'Nod',
   'Kneel',
+  'Crouch',
+  'Sit',
+  'Meditate',
+  'Lie down',
+  'Lie face down',
+  'Lie on side',
+  'Sleep',
+  'Rise',
+  'Fold arms',
+  'Hands up',
+  'Wave',
+  'Shrug',
+  'Shake head',
+  'Bow',
+  'Turn away',
+  'Pace',
+  'Back away',
+  'Jump',
+  'Recoil',
   'Fall',
   'Reach',
   'Aim',
@@ -66,17 +93,54 @@ const conditions = [
   ['Day', /day|morning|noon|sunny|afternoon/],
 ];
 const gestures = [
+  [
+    'Lie on side',
+    /(?:lay|lies?|lying|rolled|rolls?|turned|curled) (?:over|(?:on|onto) (?:his |her |their |one )?(?:left |right )?side|up in a ball)/,
+  ],
+  ['Sleep', /(?:fell|falls?|falling) asleep|sleeps?|sleeping|slept|asleep|dozed off/],
+  [
+    'Lie face down',
+    /(?:lay|lies?|lying|fell|fallen|dropped) (?:flat )?(?:on (?:his|her|their) (?:stomach|belly|front)|face[- ]?down|prone)|went prone/,
+  ],
+  [
+    'Lie down',
+    /(?:lay|lies?|lying|laid|lays?) (?:herself |himself |themselves )?(?:down|back|still|flat|motionless|unconscious|dead|on|in|across|against|there|beside|beneath|under|sprawled)|lay|reclined|was unconscious|lying flat/,
+  ],
+  ['Meditate', /meditat(?:ed|es?|ing)|(?:sat|sits?) cross[- ]legged/],
+  ['Sit', /sat|sits?|sitting|seated|took a seat/],
+  [
+    'Rise',
+    /stood up|(?:rose|got|climbed|sprang|staggered) (?:back )?to (?:his|her|their) feet|rose|got up|stands? up|stood back up|straightened|awoke|woke up/,
+  ],
+  [
+    'Fold arms',
+    /(?:folded|folds?|crossed|crosses) (?:his |her |their )?arms|arms (?:folded|crossed)/,
+  ],
+  [
+    'Hands up',
+    /(?:raised|raises?|lifted|held up) (?:both )?(?:(?:of )?(?:his|her|their) )?(?:hands|arms)|surrendered/,
+  ],
+  ['Wave', /waved|waves|waving/],
+  ['Shrug', /shrugs?|shrugged/],
+  ['Shake head', /(?:shook|shakes?) (?:his |her |their )?head/],
+  ['Bow', /bowed|bows?|bowing/],
+  ['Turn away', /turn(?:ed|s)? (?:away|around|(?:his|her|their) back)|spun around/],
+  ['Pace', /paced|paces|pacing|walked back and forth/],
+  ['Back away', /back(?:ed|s)? away|retreated|stepped (?:back|away)|recoiled backwards/],
+  ['Jump', /jumps?|jumped|leapt|leaped|sprang/],
+  ['Recoil', /flinched|recoiled|staggered|winced/],
+  ['Crouch', /crouch(?:ed|es|ing)?|ducked|squatted|hunched down/],
   ['Fall', /fell|falls?|collaps(?:ed|es)|died|dies|stumbled/],
-  ['Kneel', /kneels?|knelt|crouch(?:ed|es)?|bow(?:ed|s)?/],
+  ['Kneel', /kneels?|knelt|dropped to (?:one|his|her|their) knee(?:s)?/],
   ['Shoot', /shoots?|shot|fires?|fired|blasted/],
   ['Strike', /strikes?|struck|slashed|attacks?|attacked|swung|hit|fought|lunged|punched|fights?/],
   ['Guard', /parried|blocked|blocks?|defended|guarded|dodged/],
   ['Ignite', /ignited|ignites?|drew|draws?|unsheathed/],
   ['Aim', /raised|raises|aim(?:ed|s)?/],
-  ['Run', /ran|runs?|running|fled|raced|sprinted|charged|rushed/],
+  ['Run', /ran|runs?|running|hurried|fled|raced|sprinted|charged|rushed/],
   [
     'Walk',
-    /walk(?:ed|s|ing)?|entered|enters?|stepped|approached|arrived|followed|marched|crossed|strode|wandered|moved/,
+    /walk(?:ed|s|ing)?|entered|enters?|went|stepped|approached|arrived|followed|marched|crossed|strode|wandered|moved/,
   ],
   ['Point', /point(?:ed|s)?|gestured/],
   ['Nod', /nods?|nodded|agreed/],
@@ -152,10 +216,15 @@ function motion(text) {
   // Weather and scenery can fall, and a campfire is not a gunshot.
   return detect(
     gestures,
-    text.replace(
-      /\b(?:rain|snow|night|silence|darkness|leaves)\s+(?:fell|falls?)\b|\b(?:the|a|camp) fire\b/gi,
-      ''
-    )
+    text
+      .replace(
+        /\b(?:waves (?:crashed|broke|of)|lay (?:ahead|beyond|between|before|claim)|rose (?:garden|petals))\b/gi,
+        ''
+      )
+      .replace(
+        /\b(?:rain|snow|night|silence|darkness|leaves)\s+(?:fell|falls?)\b|\b(?:the|a|camp) fire\b/gi,
+        ''
+      )
   );
 }
 function actionSequence(text) {
@@ -173,9 +242,9 @@ function arrival(text) {
   )
     return;
   const cue = text.match(
-    /(?:^(?:meanwhile[, ]*|in |inside |at |outside |on )|\b(?:entered|enters|reached|stepped into|arrived (?:at|in|on)|returned to|walked into|ran into|emerged from|crossed into|travelled to)\b)/i
+    /(?:^(?:meanwhile[, ]*|in |inside |at |outside |on )|\b(?:entered|enters|reached|(?:stepped|rushed|hurried|moved|went|walked|ran|strode|headed|slipped|followed) (?:down|through|to|into|onto|along)|arrived (?:at|in|on)|returned to|crossed into|travelled to)\b)/i
   );
-  if (cue) return detect(places, text.slice(cue.index + cue[0].length));
+  if (cue) return text.slice(cue.index + cue[0].length);
 }
 export function duration(shot) {
   return Math.max(3, 1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72);
@@ -185,7 +254,12 @@ export function compile(story, previous = [], removed = []) {
   const profiles = readCast(
     events,
     previous,
-    (w) => detect(places, w) || detect(conditions, w) || detect(gestures, w) || detect(emotions, w)
+    (w) =>
+      namedSpace(w) ||
+      detect(places, w) ||
+      detect(conditions, w) ||
+      detect(gestures, w) ||
+      detect(emotions, w)
   );
   const excluded = new Set(removed.map((n) => n.toLowerCase()));
   const omitted = new Set();
@@ -217,16 +291,37 @@ export function compile(story, previous = [], removed = []) {
     speaker = '',
     heading = '';
   const pronouns = new Map();
-  function start(label, text, place) {
+  function start(label, text, place, detail) {
+    const description = label || text;
+    const space = detail || namedSpace(description);
+    // A room name may also match a broader setting (a medbay, for
+    // example). Prefer the host in the heading or the current location.
+    const parent = description.match(
+      /\b(?:starship|spaceship|ship|cruiser|station|laboratory|temple|palace|cavern|forest|city|desert)\b/i
+    )?.[0];
+    const explicit = parent && detect(places, parent);
     const location =
-      place || detect(places, label) || detect(places, text) || scene?.place || 'City';
+      place ||
+      explicit ||
+      (space && roomPlace(space, scene?.place)) ||
+      detect(places, description) ||
+      scene?.place ||
+      'City';
+    const previous = location === scene?.place ? scene : null;
+    const variants = layouts[location];
+    const layout = variants.includes(space) ? space : variants[0];
     scene = {
-      label: label || location,
+      label: label || (space ? location + ' · ' + layout : location),
       place: location,
+      layout,
       light:
         detect(conditions.slice(3), text) ||
+        previous?.light ||
         (['Orbit', 'Cavern'].includes(location) ? 'Night' : 'Sunset'),
-      sky: detect(conditions.slice(0, 3), text) || (location === 'Ice field' ? 'Snow' : 'Clear'),
+      sky:
+        detect(conditions.slice(0, 3), text) ||
+        previous?.sky ||
+        (location === 'Ice field' ? 'Snow' : 'Clear'),
       weather:
         detect(conditions, text) ||
         (location === 'Ice field'
@@ -250,7 +345,7 @@ export function compile(story, previous = [], removed = []) {
     const action =
       sequence?.[0] ||
       motion(dialogue ? context.replace(text, '') : text) ||
-      (dialogue ? 'Talk' : 'Stand');
+      (dialogue ? 'Talk' : 'Hold pose');
     const mood = detect(emotions, context) || (/!$/.test(text) ? 'Excited' : 'Calm');
     for (const part of sentences(text)) {
       const camera = opening
@@ -259,7 +354,7 @@ export function compile(story, previous = [], removed = []) {
           ? shots.length % 2
             ? 'Close-up'
             : 'Shoulder'
-          : ['Walk', 'Run'].includes(action)
+          : ['Walk', 'Run', 'Pace', 'Back away'].includes(action)
             ? 'Tracking'
             : ['Strike', 'Shoot', 'Guard', 'Ignite'].includes(action)
               ? 'Low angle'
@@ -296,10 +391,28 @@ export function compile(story, previous = [], removed = []) {
       continue;
     }
     if (kind === 'narration') {
-      const place = arrival(text);
-      if (!heading && scene && place && place !== scene.place) {
+      const destination = arrival(text);
+      const another =
+        scene &&
+        destination &&
+        /\b(?:another|(?:the )?(?:next|adjacent|other|adjoining)) (?:room|chamber|area)\b/i.test(
+          destination
+        );
+      const options = scene && layouts[scene.place];
+      const space = another
+        ? options[(options.indexOf(layoutOf(scene)) + 1) % options.length]
+        : destination && namedSpace(destination);
+      const place = space
+        ? roomPlace(space, scene?.place)
+        : destination && detect(places, destination);
+      if (
+        !heading &&
+        scene &&
+        place &&
+        (place !== scene.place || (space && layoutOf(scene) !== space))
+      ) {
         const traveller = last;
-        start('', text, place);
+        start('', text, place, space);
         last = traveller;
       } else if (!heading && scene) {
         scene.sky = detect(conditions.slice(0, 3), text) || scene.sky;

@@ -1,3 +1,4 @@
+import { layouts, layoutOf } from './spaces.js';
 import { uid, markSources, spokenText, download } from './editing.js';
 import {
   box,
@@ -259,7 +260,7 @@ $('tips').onclick = () =>
     ),
     node(
       'p',
-      'Introduce a species next to a name, as in “Renn, a Bith, entered the cave.” Use Cast to choose a species or merge duplicate names. Actions like walking, running, kneeling, aiming and striking are recognised. The script reader uses word patterns and can misread a line. Click a shot and open Direction to correct it.'
+      'Introduce a species next to a name, as in “Renn, a Bith, entered the cave.” Use Cast to choose a species or merge duplicate names. Try “Mira lay down. She sat up and waved.” Use Rise to stand again. Write “She entered the corridor” to change rooms, or choose an Area in Direction. The script reader uses word patterns and can misread a line. Click a shot and open Direction to correct it.'
     ),
     node(
       'p',
@@ -769,6 +770,7 @@ function shotForm(container) {
   function change(object, key, value) {
     object[key] = value;
     if (object === scene) scene.custom = true;
+    if (key === 'place') scene.layout = layouts[value][0];
     if (key === 'action') delete shot.beats;
     if (key === 'actor' || key === 'dialogue') {
       if (key === 'actor' && shot.frame && !value) shot.frame = [];
@@ -783,11 +785,22 @@ function shotForm(container) {
           return;
         }
       }
-      if (key === 'dialogue' && ['Talk', 'Stand'].includes(shot.action))
+      if (key === 'dialogue' && ['Talk', 'Stand', 'Hold pose'].includes(shot.action))
         shot.action = value ? 'Talk' : 'Stand';
     }
     edited(true);
   }
+  const preview = node('input');
+  preview.type = 'range';
+  preview.min = 0;
+  preview.max = 100;
+  preview.step = 0.25;
+  preview.value = Math.min(100, (100 * offset) / shot.contentLength);
+  preview.id = 'pose-preview';
+  preview.oninput = () => {
+    stop();
+    render((shot.contentLength * Number(preview.value)) / 100);
+  };
   const text = node('textarea');
   text.value = shot.text;
 
@@ -870,6 +883,7 @@ function shotForm(container) {
       ['Action', 'action', actions],
       ['Emotion', 'mood', moods],
     ].map(([name, key, items]) => choose(name, items, shot[key], (v) => change(shot, key, v))),
+    field('Preview pose', preview),
     shot.take
       ? button('Remove voice · ' + shot.take.file.name.slice(0, 20), () =>
           change(shot, 'take', null)
@@ -877,6 +891,7 @@ function shotForm(container) {
       : field('Voice file', clip),
     node('h2', 'Scene ' + pad(shot.scene + 1) + ' · All shots'),
     choose('Location', locations, scene.place, (v) => change(scene, 'place', v)),
+    choose('Area', layouts[scene.place], layoutOf(scene), (v) => change(scene, 'layout', v)),
     choose(
       'Light',
       ['Day', 'Sunset', 'Night'],
@@ -952,10 +967,12 @@ function shots() {
   if (card.right > area.right || card.left < area.left)
     strip.scrollLeft += card.left - area.left - 3;
 }
-function render() {
+function render(at = offset) {
   if (!film) return;
   const shot = film.shots[index];
-  const now = shot.start + Math.min(offset, shot.length);
+  const slider = tab === 'direct' && $('pose-preview');
+  if (slider) slider.value = Math.min(100, (100 * at) / shot.contentLength);
+  const now = shot.start + Math.min(at, shot.length);
   $('time').textContent = clock(now) + ' / ' + clock(film.length);
   $('seek').value = now;
   // While adjusting a costume show the selected performer, even if their first shot faces away.
@@ -976,26 +993,26 @@ function render() {
         mood: 'Calm',
       }
     : shot;
-  const holding = offset >= shot.contentLength && !speech.busy;
+  const holding = at >= shot.contentLength && !speech.busy;
   if (holding) $('cue').hidden = true;
   const level = holding
     ? 0
     : shot.take && film.dialogue
-      ? takes.level(shot.take.file, offset)
+      ? takes.level(shot.take.file, at)
       : undefined;
   const label = shot.dialogue && !holding ? shot.actor : '';
   if ($('speaker').textContent !== label) $('speaker').textContent = label;
   director?.render(
     film,
     take,
-    Math.min(1, offset / shot.contentLength),
-    shot.start + offset,
+    Math.min(1, at / shot.contentLength),
+    shot.start + at,
     running,
     level
   );
   const captionText = holding
     ? ''
-    : visibleCaption(shot, offset / shot.contentLength, running ? speech.spokenIndex : undefined);
+    : visibleCaption(shot, at / shot.contentLength, running ? speech.spokenIndex : undefined);
   if ($('caption').textContent !== captionText) $('caption').textContent = captionText;
   recording?.frame(shot, captionText);
 }

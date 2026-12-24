@@ -1,3 +1,5 @@
+import { dressSpace } from './room-sets.js';
+import { layoutOf } from './spaces.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { hash } from './screenplay.js';
 
@@ -123,6 +125,10 @@ export function setStage(scene, setting) {
     ruin = place === 'Temple',
     cold = place === 'Ice field' || weather === 'Snow';
   const moving = [];
+  const space = layoutOf(setting);
+  const enclosed = ['Quarters', 'Passage', 'Reactor', 'Archive', 'Gallery', 'Infirmary'].includes(
+    space
+  );
   block(
     cold ? snow : deck ? metal : ruin ? stone : soil,
     0,
@@ -139,7 +145,7 @@ export function setStage(scene, setting) {
     }
     for (const s of [-1, 1]) block(ruin ? gold : line, 0, 0.009, s * 2.26, 22, 0.01, 0.024);
   }
-  if (city || place === 'Orbit' || interior) {
+  if (!enclosed && (city || place === 'Orbit' || interior)) {
     block(edge, 0, 0.093, -3.39, 27, 0.21, 0.24);
     block(amber, 0, 0.208, -3.37, 27, 0.025, 0.13);
     for (let i = -9; i <= 9; i++) block(metal, i * 2, 0.344, -3.39, 0.1, 0.69, 0.13);
@@ -213,10 +219,12 @@ export function setStage(scene, setting) {
       if (!ruin) {
         block(surface, s * 4.45, 2, 0, 0.18, 5, 18);
         block(line, s * 2.43, 4.12, -1, 0.075, 0.031, 11);
-        block(edge, s * 2.59, 0.48, -2.7, 1.26, 0.96, 0.65);
-        for (let j = 0; j < 7; j++)
-          block(j % 3 ? line : amber, s * 2.59 + 0.15 * j - 0.43, 0.78, -2.37, 0.07, 0.08, 0.022);
-        if (place === 'Laboratory') {
+        if (!enclosed && space !== 'Bridge' && space !== 'Cargo bay') {
+          block(edge, s * 2.59, 0.48, -2.7, 1.26, 0.96, 0.65);
+          for (let j = 0; j < 7; j++)
+            block(j % 3 ? line : amber, s * 2.59 + 0.15 * j - 0.43, 0.78, -2.37, 0.07, 0.08, 0.022);
+        }
+        if (place === 'Laboratory' && space === 'Infirmary') {
           mesh(
             new THREE.CylinderGeometry(0.49, 0.49, 2.56, 18),
             material('#5aefff', { transparent: true, opacity: 0.63, emissive: '#047491' }),
@@ -356,7 +364,8 @@ export function setStage(scene, setting) {
       else block(grass, x, 0.17, z, 0.048, r, 0.09);
     }
   }
-  if (['Rain', 'Snow'].includes(weather)) {
+  dressSpace({ scene, setting, block, moving, metal, edge, stone, gold, line, amber, random });
+  if (!enclosed && ['Rain', 'Snow'].includes(weather)) {
     const rain = weather === 'Rain',
       count = rain ? 890 : 480,
       positions = new Float32Array(count * 3);

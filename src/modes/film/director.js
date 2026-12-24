@@ -1,3 +1,6 @@
+import { act } from './acting.js';
+import { motionAt } from './blocking.js';
+import { hash } from './screenplay.js';
 import { clearView, facePartner, props } from './performance.js';
 import { gameModel } from './game-cast.js';
 import { gamePerformer } from './game-performer.js';
@@ -107,6 +110,7 @@ export function createDirector(canvas) {
       people = visible.map((name) => {
         const profile = film.cast.find((c) => c.name === name) || film.cast[0];
         const person = gameModel(profile.gameModel) ? gamePerformer(profile) : performer(profile);
+        person.seed = hash(name) % 101;
         scene.add(person.root);
         return person;
       });
@@ -130,22 +134,16 @@ export function createDirector(canvas) {
         sign = i % 2 === 0 ? 1 : -1;
       const name = visible[i],
         reacts = fight && i === opponent;
-      const path = shot.path?.actor === name ? shot.path : null;
-      const priorPosition = Object.hasOwn(shot.blocking || {}, name) ? shot.blocking[name] : null;
-      let x = alone ? 0 : -sign * (i < 2 ? 0.96 : 1.91),
-        z = i < 2 ? 0 : -0.88,
-        yaw = action === 'Watch' ? Math.PI - sign * 0.21 : alone ? 0 : sign * (fight ? 1.46 : 0.86);
-      if (priorPosition) ({ x, z, yaw } = priorPosition);
-
-      if (main && ['Walk', 'Run'].includes(action)) z -= 2.12 * (1 - local);
-
-      if (path) {
-        x = path.x + (path.endX - path.x) * ease;
-        z = path.z + (path.endZ - path.z) * ease;
-        yaw = path.yaw;
-      }
+      const run = shot.blocking?.[name]?.[part] ?? {
+        from: { x: 0, z: 0, yaw: 0, stance: 'Stand' },
+        to: { x: 0, z: 0, yaw: 0, stance: 'Stand' },
+        action: 'Stand',
+      };
+      const movement = motionAt(run, local, shot.contentLength / (shot.beats?.length || 1));
+      let { x, z, yaw } = movement;
+      if (fight && (main || reacts)) yaw = sign * 1.4;
       if (main && fight) x += sign * 0.67 * lunge;
-      if (main && shot.camera === 'Close-up') yaw *= 0.82;
+      if (main && shot.camera === 'Close-up' && !movement.walking && Math.abs(yaw) < 1) yaw *= 0.82;
       const counter = reacts && shot.defence === 'Counter' && local > 0.54;
       const dodge = reacts && shot.defence === 'Dodge';
       const motion =
@@ -183,36 +181,38 @@ export function createDirector(canvas) {
         playing,
         level
       );
+      const talking = main && shot.dialogue && playing && level !== 0;
+      act(
+        person,
+        movement,
+        pose,
+        seconds,
+        progress,
+        talking,
+        main ? shot.mood : 'Calm',
+        person.seed
+      );
+      person.eye = person.head.getWorldPosition(new THREE.Vector3());
       if (reply && response === 'Flinch')
         person.root.position.z -=
           0.34 * Math.sin(Math.PI * THREE.MathUtils.smoothstep(t, 0.28, 0.63));
       if (reply && response === 'Glance')
         person.head.rotation.y += sign * 0.21 * Math.sin(t * Math.PI);
     }
-    if (action !== 'Watch' && !alone)
+    if (!alone)
       people.forEach((p, i) =>
         facePartner(p, people[i === index ? (fight ? opponent : listening) : index])
       );
     placeProps(shot.stage, people, visible, t, room);
     const lead = people[index] || { root: { position: { x: 0, z: 0 } }, height: 1, crown: 0 },
       { x, z } = lead.root.position;
-    const eye =
-      1.72 * lead.height -
-      (shot.action === 'Kneel' ? 0.37 : shot.action === 'Fall' ? 1.39 : 0) * Math.min(1, 2 * t);
+    const eye = lead.eye?.y ?? 1.72 * lead.height;
     let focus = [0, 1.24, 0],
       position = [0.41 - 0.82 * ease, 1.48 + 0.28 * ease, 4.74 - 0.62 * ease];
     switch (shot.camera) {
       case 'Portrait':
         position = [0.27, eye, 2.12 + lead.crown];
         focus = [0, eye - 0.18 + lead.crown * 0.6, 0];
-        break;
-      case 'Close-up':
-        position = [x + side * (alone ? 0.21 : 0.88), eye + 0.05, z + 1.49 - 0.22 * ease];
-        focus = [x + side * 0.12, eye - 0.122, z];
-        break;
-      case 'Shoulder':
-        position = [x + side * (alone ? 0.74 : 2.87), eye + 0.12, z + 1.65 - 0.16 * ease];
-        focus = [x + side * 0.36, eye - 0.21, z + 0.24];
         break;
       case 'Tracking':
         position = [x + 1.1 - 1.8 * ease, 1.37, z + 3.47];
@@ -227,9 +227,46 @@ export function createDirector(canvas) {
         focus = [0, 1.31, 0];
         break;
     }
-    if (lead.height < 0.75 && !['Portrait', 'Close-up', 'Shoulder'].includes(shot.camera)) {
-      focus[1] -= alone ? 0.53 : 0.24;
-      position[1] -= 0.26;
+    // Follow the hip and the head separately. A reclining actor's face is
+    // almost a metre from the pivot, and needs a higher viewing angle.
+    if (lead.eye && shot.camera !== 'Portrait') {
+      const down = lead.down,
+        close = shot.camera === 'Close-up' || shot.camera === 'Shoulder';
+      if (close) {
+        const shoulder = shot.camera === 'Shoulder';
+        const offset = shoulder ? side * (alone ? 0.74 : 2.35) : side * (alone ? 0.21 : 0.88);
+        position = [
+          lead.eye.x + offset * (1 - 0.73 * down),
+          eye + 0.12 + down * 1.54,
+          lead.eye.z + (shoulder ? 1.65 : 1.49) - 0.16 * ease - down * 0.74,
+        ];
+        focus = [
+          lead.eye.x + side * (shoulder ? 0.2 : 0.06) * (1 - down),
+          eye - 0.063,
+          lead.eye.z + 0.05,
+        ];
+      } else {
+        const group = people.length > 1 && ['Wide', 'Two shot'].includes(shot.camera);
+        const height = group ? Math.max(...people.map((p) => p.eye.y)) : eye;
+        const drop = THREE.MathUtils.clamp(1.64 - height, -0.45, 1.31);
+        const low = group ? Math.max(...people.map((p) => p.low)) : lead.low;
+        const groupDown = group ? Math.max(...people.map((p) => p.down)) : down;
+        focus[1] = Math.max(0.24, focus[1] - 0.65 * drop - 0.27 * low);
+        position[1] = Math.max(0.39, position[1] - 0.32 * drop) + groupDown * 1.52;
+        if (shot.camera === 'Two shot' || shot.camera === 'Wide') {
+          const middle = people.reduce((n, p) => n + p.root.position.x, 0) / people.length;
+          position[0] += middle * 0.68;
+          focus[0] = middle;
+          const span = Math.max(...people.map((p) => Math.abs(p.root.position.x - middle)));
+          position[2] += Math.max(0, span - 1.21) * 1.55 + groupDown * 0.72;
+        }
+        if (action === 'Jump') {
+          focus[1] += 0.29;
+          position[2] += 0.58;
+        }
+        if (shot.camera === 'Two shot' && !group) position[2] += 0.44;
+        if (shot.camera === 'Low angle') position[1] += 0.46 * low;
+      }
     }
     // Leave headroom for crests, horns and tall performers.
     const extra =

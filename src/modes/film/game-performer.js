@@ -17,22 +17,13 @@ export function gamePerformer(person) {
   const rest = head.rotation.clone();
   const centre = rig.flipPivot.position.y;
   function pose(action, mood, time, t, talking, playing, level) {
-    const step =
-      action === 'Walk' || action === 'Run'
-        ? Math.sin(t * Math.PI * (action === 'Run' ? 8 : 6)) * Math.min(1, t * 10, (1 - t) * 10)
-        : 0;
     const wave = Math.sin(time * 3.6),
       reach = Math.sin(Math.PI * t);
-    const kneel = action === 'Kneel' ? THREE.MathUtils.smoothstep(t, 0, 0.35) : 0;
-    const fall = action === 'Fall' ? THREE.MathUtils.smoothstep(t, 0.13, 0.53) : 0;
     const strike =
       action === 'Strike' ? Math.sin(Math.PI * THREE.MathUtils.clamp((t - 0.19) * 2.6, 0, 1)) : 0;
     const armed = ['Strike', 'Guard', 'Ignite', 'Shoot', 'Aim'].includes(action);
-    // Rotate about the pelvis for falls. Leave the ground shadow on the floor.
-    rig.flipPivot.rotation.x = fall * 1.48;
-    rig.flipPivot.position.y = centre * (1 - fall * 0.76);
-    body.position.y = Math.abs(step) * 0.052 - kneel * 0.4 + wave * 0.007;
-    body.rotation.set(action === 'Run' ? -0.17 : 0, -strike * 0.71 + step * 0.12, 0);
+    rig.flipPivot.rotation.set(0, 0, 0);
+    body.rotation.set(action === 'Run' ? -0.17 : 0, -strike * 0.71, 0);
     head.rotation.copy(rest);
     head.rotation.x +=
       action === 'Nod' ? 0.17 * Math.sin(t * 12) : mood === 'Sad' ? -0.18 : 0.025 * wave;
@@ -40,10 +31,8 @@ export function gamePerformer(person) {
     head.rotation.z += talking ? wave * 0.055 : 0;
     arms.forEach((arm, i) => {
       const side = i === 0 ? -1 : 1;
-      arm.rotation.set(0.09 - side * step * 0.5, 0, side * 0.13);
+      arm.rotation.set(0.09, 0, side * 0.13);
       elbows[i].rotation.x = 0.16 + (talking ? 0.28 + wave * side * 0.18 : 0);
-      legs[i].rotation.x = step * side * 0.54 + (i === 1 ? 1.46 * kneel : 0);
-      knees[i].rotation.x = -Math.max(0, -side * step) * 0.85 - kneel * 1.41;
     });
     if (action === 'Reach' || action === 'Point') arms[0].rotation.x += reach * 1.28;
     weapon.visible = armed;
@@ -77,5 +66,24 @@ export function gamePerformer(person) {
       if (!playing) for (const lid of rig.face.lids) lid.scale.y = 0.001;
     }
   }
-  return { root, hand: elbows[0], head, pitchSign: -1, height, crown, pose };
+  const limbs = legs.map((leg, i) => ({
+    leg,
+    knee: knees[i],
+    arm: arms[i],
+    elbow: elbows[i],
+    side: i === 0 ? -1 : 1,
+  }));
+  return {
+    root,
+    hand: elbows[0],
+    head,
+    pitchSign: -1,
+    height,
+    crown,
+    pose,
+    pivot: rig.flipPivot,
+    hip: centre,
+    limbs,
+    lids: rig.face?.lids,
+  };
 }

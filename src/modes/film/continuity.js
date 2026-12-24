@@ -1,3 +1,4 @@
+import { planBlocking } from './blocking.js';
 // Compute state in script order so seeking and exporting produce the same stage.
 export function prepareStage(film) {
   const names = new Set(film.cast.map((c) => c.name));
@@ -44,11 +45,7 @@ export function prepareStage(film) {
       .filter((n) => names.has(n))
       .slice(0, 4);
     s.ordinal = i;
-    s.blocking = Object.fromEntries([...positions].filter(([name]) => s.members.includes(name)));
-    if (s.path) {
-      const { actor, endX, endZ, yaw } = s.path;
-      positions.set(actor, { x: endX, z: endZ, yaw });
-    }
+    s.blocking = planBlocking(s, positions, film.scenes[scene]);
     if (s.prop === 'None') object = null;
     else if (s.prop || object) {
       const holder = s.holder || object?.holder || active;

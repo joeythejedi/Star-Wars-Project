@@ -52,21 +52,15 @@ export function props(scene) {
 }
 
 export function facePartner(person, target) {
-  if (!target) return;
+  if (!target || !person.gaze) return;
   const delta = target.root.position.clone().sub(person.root.position);
   const angle = Math.atan2(delta.x, delta.z) - person.root.rotation.y;
-  person.head.rotation.y += THREE.MathUtils.clamp(
-    Math.atan2(Math.sin(angle), Math.cos(angle)),
-    -0.43,
-    0.43
-  );
+  person.head.rotation.y +=
+    person.gaze * THREE.MathUtils.clamp(Math.atan2(Math.sin(angle), Math.cos(angle)), -0.43, 0.43);
   person.head.rotation.x +=
     person.pitchSign *
-    THREE.MathUtils.clamp(
-      Math.atan2(1.72 * (person.height - target.height), delta.length()),
-      -0.48,
-      0.48
-    );
+    person.gaze *
+    THREE.MathUtils.clamp(Math.atan2(person.eye.y - target.eye.y, delta.length()), -0.48, 0.48);
 }
 // Try nearby angles if the line between the lens and the face hits a set piece
 // or a supporting performer. Keep the chosen side for the remainder of the shot.

@@ -259,21 +259,10 @@ export function performer(person) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.scale.y = 0.6;
   function pose(action, mood, time, t, talking, playing, level) {
-    const walks = action === 'Walk' || action === 'Run';
-    const step = walks
-      ? Math.sin(t * Math.PI * 2 * (action === 'Run' ? 4 : 3)) * Math.min(1, 10 * t, 10 * (1 - t))
-      : 0;
     const gesture = Math.sin(Math.PI * t),
       strike = Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.21) * 3)));
     const wave = Math.sin(time * 2.9 + (seed % 8));
-    const down = action === 'Kneel' ? Math.min(1, 4 * t) : 0,
-      fall = action === 'Fall' ? THREE.MathUtils.smoothstep(t, 0.15, 0.55) : 0;
-    body.position.y = 0.94 + Math.abs(step) * 0.038 + wave * 0.005 - down * 0.355 - fall * 0.697;
-    body.rotation.set(
-      (action === 'Run' ? 0.19 : 0) - fall * 1.49,
-      step * 0.1 + (action === 'Strike' ? strike * 0.7 : 0),
-      0
-    );
+    body.rotation.set(action === 'Run' ? 0.19 : 0, action === 'Strike' ? strike * 0.7 : 0, 0);
     head.rotation.set(
       (action === 'Nod' ? Math.sin(t * 12) * 0.17 : mood === 'Sad' ? 0.21 : 0) + 0.036 * wave,
       0.065 * Math.sin(time * 1.8),
@@ -292,17 +281,15 @@ export function performer(person) {
       talking && !guard && !robot
         ? 0.009 + (level ?? Math.abs(Math.sin(time * 15))) * 0.012
         : 0.005;
-    cape.rotation.x = 0.14 + wave * 0.027 + Math.abs(step) * 0.16;
+    cape.rotation.x = 0.14 + wave * 0.027;
     gun.visible = ['Shoot', 'Aim'].includes(action);
     bolt.visible = action === 'Shoot' && t > 0.39 && t < 0.61;
     bolt.position.y = -0.38 - (t - 0.39) * 17;
     blade.visible = ['Strike', 'Ignite', 'Guard'].includes(action);
     blade.scale.z = action === 'Ignite' ? Math.min(1, 0.01 + 3 * t) : 1;
     glow.intensity = blade.visible ? 1 : 0;
-    for (const { side, arm, leg, knee, elbow } of limbs) {
-      leg.rotation.x = side * step * 0.55 - (side === 1 ? 1.55 : 0) * down;
-      knee.rotation.x = Math.max(0, -side * step) * 0.87 + down * 1.53;
-      arm.rotation.set(side * step * 0.54 - 0.09, 0, side * 0.13);
+    for (const { side, arm, elbow } of limbs) {
+      arm.rotation.set(-0.09, 0, side * 0.13);
       elbow.rotation.x = -0.17 - (talking ? 0.36 + 0.26 * wave * side : 0);
       if (side !== -1) continue;
       if (action === 'Point' || action === 'Reach') {
@@ -321,5 +308,19 @@ export function performer(person) {
       }
     }
   }
-  return { root, hand, head, pitchSign: 1, pose, height, crown: shape.crown || 0 };
+  return {
+    root,
+    hand,
+    head,
+    pitchSign: 1,
+    pose,
+    height,
+    crown: shape.crown || 0,
+    pivot: body,
+    hip: 0.94,
+    limbs,
+    cape,
+    shadow,
+    eyes,
+  };
 }

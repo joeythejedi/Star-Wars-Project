@@ -95,3 +95,27 @@ test('Blocking follows exits and an off-screen speaker stays out of the frame', 
   assert.deepEqual(film.shots.at(-1).members, []);
   assert.equal(film.shots.at(-1).actor, 'Orin');
 });
+
+test('A resting actor keeps the pose through dialogue and stands up on cue', () => {
+  const film = compile(
+    'Mira lay down. Orin crouched beside Mira.\nMira: Wait.\nMira sat up and shook her head. She rose to her feet.'
+  );
+  prepare(film);
+  const [rest, other, dialogue, sit, rise] = film.shots;
+  assert.equal(rest.action, 'Lie down');
+  assert.equal(other.blocking.Mira[0].to.stance, 'Lie down');
+  assert.equal(dialogue.blocking.Mira[0].from.stance, 'Lie down');
+  assert.equal(sit.blocking.Mira[1].to.stance, 'Sit');
+  assert.equal(rise.blocking.Mira[0].to.stance, 'Stand');
+  assert.equal(rise.blocking.Orin[0].to.stance, 'Crouch');
+});
+test('Rooms change within one ship without changing the light or following a spoken reference', () => {
+  const film = compile(
+    'INT. Starship — Infirmary — Night\nMira stood up. She walked into the corridor.\nMira: Meet me on the bridge.\nShe entered the reactor room.'
+  );
+  assert.deepEqual(
+    film.scenes.map((s) => s.layout),
+    ['Infirmary', 'Passage', 'Reactor']
+  );
+  assert.ok(film.scenes.every((s) => s.place === 'Starship' && s.light === 'Night'));
+});
