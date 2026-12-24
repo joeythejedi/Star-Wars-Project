@@ -33,7 +33,7 @@ test('Arena grows from infantry to rivals to mixed multiple colossi with bounded
   assert(arenaWave(20, roster).health > arenaWave(10, roster).health);
   assert.equal(arenaMaps.length, 44);
 });
-test('six offers are unique, respect stack caps and cannot grow armour/speed/cooldowns without limit', () => {
+test('three offers are unique, respect stack caps and cannot grow armour/speed/cooldowns without limit', () => {
   const capped = Object.fromEntries(arenaPerks.map((p) => [p.id, p.cap]));
   const b = arenaBonuses(capped);
   assert(b.incoming >= 0.7);
@@ -41,8 +41,8 @@ test('six offers are unique, respect stack caps and cannot grow armour/speed/coo
   assert(b.damage <= 1.61);
   assert(b.speed <= 1.2);
   const offers = arenaOffers({}, () => 0.99999);
-  assert.equal(offers.length, 6);
-  assert.equal(new Set(offers.map((p) => p.id)).size, 6);
+  assert.equal(offers.length, 3);
+  assert.equal(new Set(offers.map((p) => p.id)).size, 3);
   assert.equal(arenaOffers(capped).length, 0);
   assert.equal(arenaBonuses().damage, 1);
   assert.equal(arenaBonuses().health, 0);
@@ -106,7 +106,7 @@ test('late Arena waves cap durability, mix special arrivals and draw different r
   assert(arenaWave(7, rich, () => 0).members.some((m) => m.id === 'clone-medic'));
 });
 
-test('Arena build offers prioritise two relevant choices and keep specialist bonuses bounded', () => {
+test('Arena build offers show rarity colours and keep specialist bonuses bounded', () => {
   for (const family of ['blade', 'ranged', 'support', 'power']) {
     const offers = arenaOffers(
       {},
@@ -114,8 +114,8 @@ test('Arena build offers prioritise two relevant choices and keep specialist bon
       () => true,
       family
     );
-    assert(offers.filter((p) => p.family === family).length >= 2, family);
-    assert.equal(new Set(offers.map((p) => p.id)).size, 6);
+    assert(offers.every((p) => p.rarity && p.color), family);
+    assert.equal(new Set(offers.map((p) => p.id)).size, 3);
   }
   const b = arenaBonuses({
     riposte: 100,

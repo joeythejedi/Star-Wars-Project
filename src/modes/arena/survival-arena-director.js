@@ -1,7 +1,9 @@
 import { modifyArenaWave, soloArenaIntroduction } from './arena-modifiers.js';
 import { createArenaReport } from './arena-report.js';
 import {
-  arenaPerks,
+  firstRewardWave,
+  rewardAfterPick,
+  extraWaveShield,
   arenaWave,
   arenaOffers,
   arenaBonuses,
@@ -19,6 +21,7 @@ export function createSurvivalArena(api) {
     plan = null,
     stacks = {},
     offered = [],
+    rewards = { regular: firstRewardWave, next: firstRewardWave },
     shield = 0,
     counterTime = 0,
     finished = false,
@@ -41,7 +44,7 @@ export function createSurvivalArena(api) {
   dialog.setAttribute('aria-labelledby', 'arena-upgrade-title');
   document.body.append(dialog);
   const style = document.createElement('style');
-  style.textContent = `.arena-run p:last-child{display:none}.arena-run{max-width:440px;padding:8px!important}.arena-run h2{font-size:16px!important}.arena-opponents{position:fixed;top:115px;right:18px;width:min(270px,30vw);background:#10202eea;border:1px solid #637c8c;padding:10px;z-index:7;pointer-events:none}.arena-opponents p{margin:5px 0;font-size:12px}.arena-opponents progress{accent-color:#aacebf;width:100%;height:8px}.game-paused .arena-opponents{display:none}.arena-run{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 36px));background:#10202eea;border:1px solid #c8a66e;padding:12px;z-index:8;pointer-events:none}.game-paused .arena-run{display:none}.arena-run h2{margin:0;font-size:18px;color:#ebc68b}.arena-run p{margin:6px 0;font-size:13px}.arena-run meter{width:100%;height:8px}.arena-rewards{width:min(1000px,94vw);max-height:90vh;overflow:auto;background:#112332;color:#edf3f8;border:1px solid #c8a66e;padding:24px;border-radius:12px}.arena-rewards::backdrop{background:#000a}.arena-rewards .perk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.arena-rewards button{font:inherit;text-align:left;background:#183344;color:#f0f5fa;border:1px solid #6e96a6;border-radius:7px;padding:18px;cursor:pointer}.arena-rewards strong,.arena-rewards span{display:block;margin-bottom:8px}.arena-rewards button:focus-visible{outline:3px solid #e9c478;outline-offset:3px}.arena-mode #hud .mission,.arena-mode .operation-progress{display:none!important}.arena-mode #boss-status,.arena-mode #encounter-health{display:none!important}.arena-mode #unstuck-hint{top:auto;bottom:120px}.arena-mode #briefing h1{font-size:64px}@media(max-width:700px){.arena-rewards .perk-grid{grid-template-columns:1fr 1fr}.arena-run{width:calc(100vw - 28px)}}`;
+  style.textContent = `.arena-run p:last-child{display:none}.arena-run{max-width:440px;padding:8px!important}.arena-run h2{font-size:16px!important}.arena-opponents{position:fixed;top:115px;right:18px;width:min(270px,30vw);background:#10202eea;border:1px solid #637c8c;padding:10px;z-index:7;pointer-events:none}.arena-opponents p{margin:5px 0;font-size:12px}.arena-opponents progress{accent-color:#aacebf;width:100%;height:8px}.game-paused .arena-opponents{display:none}.arena-run{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(620px,calc(100vw - 36px));background:#10202eea;border:1px solid #c8a66e;padding:12px;z-index:8;pointer-events:none}.game-paused .arena-run{display:none}.arena-run h2{margin:0;font-size:18px;color:#ebc68b}.arena-run p{margin:6px 0;font-size:13px}.arena-run meter{width:100%;height:8px}.arena-rewards{width:min(1000px,94vw);max-height:90vh;overflow:auto;background:#112332;color:#edf3f8;border:1px solid #c8a66e;padding:24px;border-radius:12px}.arena-rewards::backdrop{background:#000a}.arena-rewards .perk-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.arena-rewards button{font:inherit;text-align:left;background:#183344;color:#f0f5fa;border:1px solid #6e96a6;border-radius:7px;padding:18px;cursor:pointer}.arena-rewards strong,.arena-rewards span{display:block;margin-bottom:8px}.arena-rewards button:focus-visible{outline:3px solid #e9c478;outline-offset:3px}.arena-mode #hud .mission,.arena-mode .operation-progress{display:none!important}.arena-mode #boss-status,.arena-mode #encounter-health{display:none!important}.arena-mode #unstuck-hint{top:auto;bottom:120px}.arena-mode #briefing h1{font-size:64px}@media(max-width:700px){.arena-rewards .perk-grid{grid-template-columns:1fr}.arena-run{width:calc(100vw - 28px)}}`;
   document.head.append(style);
   dialog.addEventListener('cancel', (e) => e.preventDefault());
   function save() {
@@ -55,7 +58,7 @@ export function createSurvivalArena(api) {
       });
     } catch {}
   }
-  function next() {
+  function next(picked) {
     wave++;
     safeguardUsed = false;
     salvageKills = 0;
@@ -70,7 +73,7 @@ export function createSurvivalArena(api) {
     plan = soloArenaIntroduction(plan, api.difficulty?.(), api.modifier?.());
     queue = [...plan.members];
     arrivals = [];
-    shield = arenaBonuses(stacks).shield;
+    shield = arenaBonuses(stacks).shield + extraWaveShield(picked);
     api.clearRound();
     api.notice(`WAVE ${wave} · ${plan.label}`);
   }
@@ -82,33 +85,47 @@ export function createSurvivalArena(api) {
     api.apply(after, before, id);
     dialog.close();
     api.resume();
-    next();
+    rewards = rewardAfterPick(wave, rewards.regular, stacks, id);
+    next(id);
     return true;
   }
   function upgrade(restored = null) {
     cleared = wave;
-    phase = 'upgrade';
     save();
     if (!restored) api.recover(18 + arenaBonuses(stacks).between, 25);
+    if (!restored && wave < rewards.next) {
+      next();
+      return;
+    }
+    phase = 'upgrade';
     api.suspend();
-    offered = restored
-      ? restored.offered
-          .map((id) => arenaPerks.find((p) => p.id === id))
-          .filter((p) => p && (!api.allowed || api.allowed(p)) && (stacks[p.id] || 0) < p.cap)
-      : [];
-    if (!offered.length) offered = arenaOffers(stacks, Math.random, api.allowed, api.family?.());
+    const bonus = wave < rewards.regular;
+    offered = arenaOffers(
+      stacks,
+      Math.random,
+      api.allowed,
+      api.family?.(),
+      bonus,
+      restored?.offered
+    );
     dialog.replaceChildren();
     const title = document.createElement('h2');
     title.id = 'arena-upgrade-title';
     title.textContent = `Wave ${wave} cleared · ${arenaFamilyNames[api.family?.()] || 'Build your hero'}`;
     const copy = document.createElement('p');
-    copy.textContent =
-      'Choose ONE upgrade for this run. Enemies and hazards are paused. All upgrades reset when you start a new run.';
+    copy.textContent = bonus
+      ? 'Bonus pick · Legendary guaranteed. Your next regular pick is after wave ' +
+        rewards.regular +
+        '.'
+      : 'Choose one of three perks. Your build resets when the run ends.';
     const grid = document.createElement('div');
     grid.className = 'perk-grid';
     offered.forEach((perk) => {
       const b = document.createElement('button');
       b.dataset.perk = perk.id;
+      b.dataset.rarity = perk.rarity;
+      b.style.borderColor = perk.color;
+      b.style.borderTopWidth = '4px';
       const name = document.createElement('strong'),
         text = document.createElement('span'),
         count = document.createElement('small');
@@ -116,14 +133,14 @@ export function createSurvivalArena(api) {
       text.textContent = perk.text;
       count.textContent = `Taken ${stacks[perk.id] || 0}${perk.cap < 100 ? ' / ' + perk.cap : ''}`;
       const family = document.createElement('small');
-      family.textContent = arenaFamilyNames[perk.family] || 'Universal';
+      family.style.color = perk.color;
+      family.textContent = perk.rarity + ' · ' + (arenaFamilyNames[perk.family] || 'Universal');
       b.append(family, name, text, count);
       b.onclick = () => pick(perk.id);
       grid.append(b);
     });
-    const build = document.createElement('p'),
-      b = arenaBonuses(stacks);
-    build.textContent = `Your build: ${Object.entries(stacks).filter(([, n]) => n > 0).length} upgrades collected. Choose one reward to continue.`;
+    const build = document.createElement('p');
+    build.textContent = `Your build: ${Object.values(stacks).reduce((total, n) => total + n, 0)} upgrades collected. Choose one reward to continue.`;
     dialog.append(title, copy, build, grid);
     if (api.suspendRun) {
       const suspend = document.createElement('button');
@@ -137,6 +154,7 @@ export function createSurvivalArena(api) {
         try {
           api.suspendRun({
             cleared,
+            regularWave: rewards.regular,
             stacks: { ...stacks },
             offered: offered.map((p) => p.id),
             report: report.snapshot({ wave, cleared, stacks }),
@@ -162,6 +180,7 @@ export function createSurvivalArena(api) {
       dialog.close();
       wave = cleared = 0;
       stacks = {};
+      rewards = { regular: firstRewardWave, next: firstRewardWave };
       report = createArenaReport();
       counterTime = 0;
       hudClock = 1;
@@ -170,6 +189,7 @@ export function createSurvivalArena(api) {
       if (saved) {
         stacks = { ...saved.stacks };
         wave = cleared = saved.cleared;
+        rewards = { regular: saved.regularWave || wave, next: wave };
         report = createArenaReport(saved.report);
         plan = arenaWave(wave, api.rosters, Math.random, api.difficulty?.());
         queue = [];
@@ -213,7 +233,7 @@ export function createSurvivalArena(api) {
       const heading = document.createElement('h2');
       heading.textContent = `ARENA · WAVE ${wave} · ${phase === 'countdown' ? `STARTS IN ${Math.ceil(3 - clock)}` : plan.label}`;
       const detail = document.createElement('p');
-      detail.textContent = `${api.living().length} active · ${queue.length + arrivals.length} incoming · ${cleared} cleared · Esc to pause`;
+      detail.textContent = `${api.living().length} active · ${queue.length + arrivals.length} incoming · ${cleared} cleared · ${rewards.next < rewards.regular ? 'Legendary' : 'Perk'} after wave ${rewards.next}`;
       const tactics = document.createElement('p');
       tactics.textContent = `${plan.doctrine} · ${plan.advice}`;
       status.append(heading, detail, tactics);

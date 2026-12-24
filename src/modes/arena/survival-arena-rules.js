@@ -58,6 +58,42 @@ export const arenaPerks = [
 ];
 arenaPerks.push(
   {
+    id: 'fastTrack',
+    name: 'Fast track',
+    text: 'Choose a perk every 2 waves for the rest of this run.',
+    cap: 1,
+    family: 'strategy',
+  },
+  {
+    id: 'legendDrop',
+    name: 'Legendary airdrop',
+    text: 'Clear the next wave for a bonus pick with a guaranteed Legendary card. Regular picks stay on schedule.',
+    cap: 1,
+    family: 'strategy',
+  },
+  {
+    id: 'lucky',
+    name: 'Loaded dice',
+    text: 'Double the draw weight of Epic and Legendary perks for the rest of this run.',
+    cap: 1,
+    family: 'strategy',
+  },
+  {
+    id: 'barrier',
+    name: 'Reserve barrier',
+    text: 'Start the next wave with 45 extra shield points.',
+    cap: Infinity,
+    family: 'survival',
+  },
+  {
+    id: 'lifeline',
+    name: 'Phoenix protocol',
+    text: 'Fully restore health and energy, ready your ability and start the next wave with 80 extra shield points.',
+    cap: Infinity,
+    family: 'survival',
+  },
+
+  {
     id: 'laststand',
     name: 'Emergency safeguard',
     text: 'Survive one lethal hit each wave with a sliver of health',
@@ -123,6 +159,7 @@ for (const perk of arenaPerks)
         ? 'survival'
         : 'weapon';
 export const arenaFamilyNames = {
+  strategy: 'Strategy',
   blade: 'Saber duelist',
   ranged: 'Blaster specialist',
   support: 'Squad commander',
@@ -160,19 +197,96 @@ export function arenaBonuses(stacks = {}) {
     vitality: n('vitality'),
   };
 }
-export function arenaOffers(stacks = {}, random = Math.random, allowed = () => true, family) {
-  const pool = arenaPerks.filter((p) => !p.legacyOnly && (stacks[p.id] || 0) < p.cap && allowed(p)),
-    out = [];
-  for (let i = 0; i < 2; i++) {
-    const preferred = pool.filter((p) => p.family === family);
-    if (!preferred.length) break;
-    const chosen =
-      preferred[Math.min(preferred.length - 1, Math.floor(random() * preferred.length))];
-    out.push(chosen);
-    pool.splice(pool.indexOf(chosen), 1);
+export const perkTiers = [
+  {
+    name: 'Common',
+    weight: 50,
+    color: '#d4dfe8',
+    ids: [
+      'speed',
+      'reload',
+      'efficiency',
+      'recharge',
+      'supplies',
+      'guardfocus',
+      'supportTime',
+      'recovery',
+      'reserve',
+    ],
+  },
+  {
+    name: 'Uncommon',
+    weight: 27,
+    color: '#78e5a5',
+    ids: ['damage', 'armour', 'haste', 'siphon', 'steady', 'riposte', 'supportFire'],
+  },
+  {
+    name: 'Rare',
+    weight: 15,
+    color: '#72bcff',
+    ids: ['health', 'cooldown', 'secondwind', 'execution', 'supportPlating', 'opening', 'barrier'],
+  },
+  {
+    name: 'Epic',
+    weight: 6,
+    color: '#d49aff',
+    ids: ['vanguard', 'vitality', 'killreload', 'lucky', 'legendDrop'],
+  },
+  { name: 'Legendary', weight: 2, color: '#ffcd59', ids: ['fastTrack', 'laststand', 'lifeline'] },
+];
+for (const perk of arenaPerks) {
+  const tier = perkTiers.find((t) => t.ids.includes(perk.id));
+  perk.rarity = tier.name;
+  perk.color = tier.color;
+}
+
+export const firstRewardWave = 3;
+export function rewardAfterPick(wave, regularWave, stacks, id) {
+  // A bonus pick does not postpone the regular one. Fast track can only bring it closer.
+  const interval = stacks.fastTrack ? 2 : 3;
+  const regular = regularWave > wave ? Math.min(regularWave, wave + interval) : wave + interval;
+  return { regular, next: id === 'legendDrop' ? wave + 1 : regular };
+}
+export function extraWaveShield(id) {
+  return id === 'lifeline' ? 80 : id === 'barrier' ? 45 : 0;
+}
+
+function weightedDraw(items, weight, random) {
+  let roll = random() * items.reduce((sum, item) => sum + weight(item), 0);
+  return items.find((item) => (roll -= weight(item)) < 0) || items.at(-1);
+}
+export function arenaOffers(
+  stacks = {},
+  random = Math.random,
+  allowed = () => true,
+  family,
+  bonus = false,
+  saved = []
+) {
+  const pool = arenaPerks.filter((p) => !p.legacyOnly && (stacks[p.id] || 0) < p.cap && allowed(p));
+  const out = [];
+  function take(perk) {
+    out.push(perk);
+    pool.splice(pool.indexOf(perk), 1);
   }
-  while (pool.length && out.length < 6)
-    out.push(pool.splice(Math.min(pool.length - 1, Math.floor(random() * pool.length)), 1)[0]);
+  for (const id of saved) {
+    const perk = pool.find((p) => p.id === id);
+    if (perk) take(perk);
+    if (out.length === 3) break;
+  }
+  while (pool.length && out.length < 3) {
+    // Roll the tier first so a larger perk family cannot skew rarity odds.
+    const tiers = perkTiers.filter((t) => pool.some((p) => p.rarity === t.name));
+    const guaranteed =
+      bonus &&
+      !out.some((p) => p.rarity === 'Legendary') &&
+      tiers.find((t) => t.name === 'Legendary');
+    const tier =
+      guaranteed ||
+      weightedDraw(tiers, (t) => t.weight * (stacks.lucky && t.weight <= 6 ? 2 : 1), random);
+    const candidates = pool.filter((p) => p.rarity === tier.name);
+    take(weightedDraw(candidates, (p) => (p.family === family ? 4 : 1), random));
+  }
   return out;
 }
 export const arenaDoctrines = [

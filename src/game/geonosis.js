@@ -1855,7 +1855,7 @@ function boot({
     if (arenaMode) {
       $('mission-title').textContent = 'Arena · endless survival';
       $('mission-copy').textContent =
-        'Survive troops, rivals and Kaiju. Choose one of six run upgrades after each wave. Esc pauses. Story saves and credits are separate.';
+        'Survive troops, rivals and Kaiju. Pick one of three perks every three waves. Esc pauses. Story saves and credits are separate.';
       if (practiceMode) {
         $('mission-title').textContent = 'Combat practice';
         $('mission-copy').textContent =
@@ -3756,7 +3756,13 @@ function boot({
           }
           if (id === 'recovery') hp = Math.min(maxHp, hp + 35);
           if (id === 'reserve') energy = 100;
+          if (id === 'lifeline') {
+            hp = maxHp;
+            energy = 100;
+            ability = 0;
+          }
           if (id === 'supplies') {
+            reload = 0;
             ammo = profile.magazine || 24;
             hp = Math.min(maxHp, hp + 18);
             energy = Math.min(100, energy + 25);
@@ -4032,7 +4038,7 @@ function boot({
     $('pause-panel').append(setupLink);
     $('mission-title').textContent = 'Arena · endless survival';
     $('mission-copy').textContent =
-      `Survive varied waves and choose one upgrade between rounds. ${arenaEncounter.text} Your story saves and credits are separate.`;
+      `Survive varied waves and pick one of three perks every three waves. ${arenaEncounter.text} Your story saves and credits are separate.`;
     for (const id of ['planet-select', 'resume-checkpoint']) {
       const el = $(id);
       if (el) el.hidden = true;

@@ -870,14 +870,15 @@ try {
         p.hero = 'cody';
         p.support = 0;
         sim.bolts = [];
+        sim.wave = 3;
         sim.queue = [];
         sim.enemies = [];
         await until(() => a.evaluate(`onlineReview.room.match.stage==='upgrade'`));
-        await until(() => b.evaluate(`document.querySelectorAll('[data-perk]').length===6`));
+        await until(() => b.evaluate(`document.querySelectorAll('[data-perk]').length===3`));
         await a.screenshot('online-upgrades');
         await a.click('[data-perk]');
         await b.click('[data-perk]');
-        await until(() => sim.wave === 2);
+        await until(() => sim.wave === 4);
         assert(sim.players.every((p) => Object.values(p.perks).some((v) => v > 0)));
         await until(() => sim.stage === 'combat');
         p.dodge = t.dodge = 0;

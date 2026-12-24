@@ -97,7 +97,7 @@ test('every hero uses the single-player base health, primary damage, energy cost
         (perk) => arenaPerkAllowed(id, perk),
         arenaHeroFamily(id)
       );
-      assert.ok(offers.length > 3);
+      assert.equal(offers.length, 3);
     }
 });
 test('all Boss Battle maps have connected, valid human fighter arrivals', () => {

@@ -44,7 +44,7 @@ Find **Character field assignments** at the ship’s Story briefing, or select t
 
 ## Arena survival
 
-Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of thirty-two dedicated locations, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of up to six capped run upgrades between rounds. Optional encounter rules offer additional wave variety. Survival has no fixed wave ending. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
+Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of thirty-two dedicated locations, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of three perks every three waves. Optional encounter rules offer additional wave variety. Survival has no fixed wave ending. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
 
 Audio, graphics and combat-effects controls are now inside the pause menu. Talzin channels weak green lightning with right click and floats after her second jump; Plo Koon uses yellow Force Judgment, and Echo calls the Bad Batch for five seconds.
 

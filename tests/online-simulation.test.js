@@ -206,8 +206,14 @@ test('both teammates down ends run; healing cannot resurrect; wave rewards requi
   tick(s);
   assert.equal(s.stage, 'ended');
   const w = match('coop');
-  w.queue = [];
-  tick(w);
+  for (let wave = 1; wave <= 3; wave++) {
+    assert.equal(w.wave, wave);
+    w.stage = 'combat';
+    w.queue = [];
+    tick(w);
+    if (wave < 3) assert.equal(w.stage, 'countdown');
+  }
+  assert(w.players.every((p) => p.offers.length === 3));
   assert.equal(w.stage, 'upgrade');
   const ids = w.players.map((p) => p.offers[0]);
   assert.equal(chooseOnlinePerk(w, 'p1', 'bogus'), false);
@@ -217,7 +223,7 @@ test('both teammates down ends run; healing cannot resurrect; wave rewards requi
   assert.equal(w.stage, 'upgrade');
   assert(chooseOnlinePerk(w, 'p2', ids[1]));
   tick(w);
-  assert.equal(w.wave, 2);
+  assert.equal(w.wave, 4);
   assert.equal(w.stage, 'countdown');
 });
 test('every online power has actual bounded effects, respects cover, and never consumes energy without a required target', () => {
@@ -389,6 +395,7 @@ test('Bad Batch support fires real friendly bolts from clear helper positions an
 
 test('capped builds keep their bonuses and receive truthful resupply offers in long survival runs', () => {
   const s = match('coop');
+  s.wave = 3;
   s.queue = [];
   for (const p of s.players) {
     p.perks = Object.fromEntries(
@@ -400,7 +407,7 @@ test('capped builds keep their bonuses and receive truthful resupply offers in l
   tick(s);
   assert.equal(s.stage, 'upgrade');
   for (const p of s.players) {
-    assert.deepEqual(p.offers, ['supplies']);
+    assert.deepEqual([...p.offers].sort(), ['barrier', 'lifeline', 'supplies']);
     const energy = p.energy;
     assert(chooseOnlinePerk(s, p.id, 'supplies'));
     assert.equal(p.perks.damage, 12);
@@ -477,4 +484,33 @@ test('hurt events preserve actual fractional health loss and clamp overkill for 
   hurtOnline(s, p, 9999, source, true);
   events = s.events.filter((e) => e.type === 'hit' && e.owner === p.id);
   assert(Math.abs(events.reduce((sum, e) => sum + e.amount, 0) - before) < 1e-8);
+});
+
+test('Fast track and Legendary airdrop give teammates independent reward waves', () => {
+  const s = match('coop'),
+    [a, b] = s.players;
+  const clearWave = () => {
+    s.stage = 'combat';
+    s.queue = [];
+    tick(s);
+  };
+  s.wave = 3;
+  clearWave();
+  a.offers = ['fastTrack'];
+  b.offers = ['legendDrop'];
+  assert(chooseOnlinePerk(s, a.id, 'fastTrack'));
+  assert(chooseOnlinePerk(s, b.id, 'legendDrop'));
+  tick(s);
+  assert.equal(s.wave, 4);
+  clearWave();
+  assert.deepEqual(a.offers, []);
+  assert.equal(b.offers.length, 3);
+  assert(b.offers.some((id) => onlinePerks.find((p) => p.id === id).rarity === 'Legendary'));
+  assert(chooseOnlinePerk(s, b.id, b.offers[1]));
+  tick(s);
+  assert.equal(s.wave, 5);
+  clearWave();
+  assert.equal(a.offers.length, 3);
+  assert.deepEqual(b.offers, []);
+  assert.equal(b.rewards.next, 6);
 });

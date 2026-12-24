@@ -395,10 +395,11 @@ try {
     console.log('Easy wave twelve remains live after rival critical health:', name);
     for (const clearedWave of [12, 13]) {
       const cleared = await page.evaluate(
-        `(()=>{const r=terminalReview;for(let n=0;n<2500;n++){for(const e of r.enemies)if(!e.dead)r.damageEnemy(e,1000000,{guardResolved:true});r.tick();if(r.arenaRun.phase==='upgrade')return r.arenaRun.cleared}return null})()`
+        `(()=>{const r=terminalReview;for(let n=0;n<2500;n++){for(const e of r.enemies)if(!e.dead)r.damageEnemy(e,1000000,{guardResolved:true});r.tick();if(r.arenaRun.cleared===${clearedWave})return r.arenaRun.cleared}return null})()`
       );
       assert.equal(cleared, clearedWave);
-      await page.click('.arena-rewards [data-perk]');
+      if (await page.evaluate(`terminalReview.arenaRun.phase==='upgrade'`))
+        await page.click('.arena-rewards [data-perk]');
     }
     const giant = await page.evaluate(
       `(()=>{const r=terminalReview;r.prepare();for(let n=0;n<600;n++){r.tick();const e=r.enemies.find(e=>e.arenaGiant&&!e.dead);if(e)return {name:e.name,hp:e.hp}}return null})()`

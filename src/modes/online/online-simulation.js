@@ -30,7 +30,13 @@ import {
   arenaHeroFamily,
   arenaPerkAllowed,
 } from '../arena/arena-shared-content.js';
-import { arenaBonuses, arenaOffers } from '../arena/survival-arena-rules.js';
+import {
+  arenaBonuses,
+  arenaOffers,
+  firstRewardWave,
+  rewardAfterPick,
+  extraWaveShield,
+} from '../arena/survival-arena-rules.js';
 import { enemyVariants } from '../../combat/enemy-catalog.js';
 import { kaijus } from '../kaiju/kaiju-content.js';
 import { arenaKaijuHealth } from '../arena/arena-kaiju-rules.js';
@@ -91,6 +97,7 @@ export function createOnlineMatch(config, players, random = Math.random) {
       name: p.name,
       score: 0,
       perks: {},
+      rewards: { regular: firstRewardWave, next: firstRewardWave },
       ...newVitals(p.hero, i, config),
     })),
     enemies: [],
@@ -887,7 +894,9 @@ function nextWave(s) {
   s.giantSchedule.reset();
   s.waveStarted = s.time + 3;
   for (const p of s.players) {
-    p.shield = arenaBonuses(p.perks).shield;
+    p.shield = arenaBonuses(p.perks).shield + extraWaveShield(p.choice);
+    p.choice = null;
+    p.offers = [];
     p.safeguardUsed = false;
     p.waveKills = 0;
   }
@@ -1096,6 +1105,12 @@ export function chooseOnlinePerk(s, id, perk) {
     return false;
   p.choice = perk;
   p.perks[perk] = (p.perks[perk] || 0) + 1;
+  p.rewards = rewardAfterPick(s.wave, p.rewards.regular, p.perks, perk);
+  if (perk === 'lifeline') {
+    p.hp = p.maxHp;
+    p.energy = 100;
+    p.cooldown = 0;
+  }
   if (perk === 'supplies') {
     p.hp = Math.min(p.maxHp, p.hp + 18);
     p.energy = Math.min(100, p.energy + 25);
@@ -1222,7 +1237,7 @@ export function stepOnlineMatch(s, dt) {
     return;
   }
   if (s.stage === 'upgrade') {
-    if (s.players.every((p) => p.choice)) nextWave(s);
+    if (s.players.every((p) => p.choice || !p.offers.length)) nextWave(s);
     return;
   }
   if (s.duelEnvironment) {
@@ -1342,15 +1357,18 @@ export function stepOnlineMatch(s, dt) {
         );
         p.energy = Math.min(100, p.energy + 25);
         p.choice = null;
+        p.offers = [];
+        if (s.wave < p.rewards.next) continue;
         p.offers = arenaOffers(
           p.perks,
           s.random,
           (perk) => arenaPerkAllowed(p.hero, perk),
-          arenaHeroFamily(p.hero)
+          arenaHeroFamily(p.hero),
+          s.wave < p.rewards.regular
         ).map((perk) => perk.id);
-        if (!p.offers.length) p.offers = ['supplies'];
       }
       emit(s, 'wave-clear');
+      if (s.players.every((p) => !p.offers.length)) nextWave(s);
     }
   }
 }

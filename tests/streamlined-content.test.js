@@ -45,7 +45,7 @@ test('new Arena offers do not contain duplicate legacy medical consumables', () 
   for (let i = 0; i < 30; i++) {
     const offers = arenaOffers({}, () => i / 30);
     assert(offers.every((p) => !['recovery', 'reserve'].includes(p.id)));
-    assert.equal(offers.length, 6);
+    assert.equal(offers.length, 3);
   }
 });
 test('large voice pools cycle through unheard lines before repeating; paired performances stay independent', () => {

@@ -200,21 +200,21 @@ try {
     'none'
   );
   let reward = false;
-  for (let n = 0; n < 100; n++) {
+  for (let n = 0; n < 400; n++) {
     reward = await evaluate(
       `(()=>{for(const e of [...arenaReview.enemies])if(!e.dead)arenaReview.damageEnemy(e,1000000,{guardResolved:true});for(let i=0;i<12;i++)arenaReview.tick();return arenaReview.arenaRun.phase==='upgrade'})()`
     );
     if (reward) break;
   }
-  assert(reward, 'First wave reaches an upgrade break');
+  assert(reward, 'Third wave reaches an upgrade break');
   assert.equal(
     await evaluate(`document.querySelectorAll('.arena-rewards[open] [data-perk]').length`),
-    6
+    3
   );
   assert(await evaluate(`document.querySelector('.arena-rewards').textContent.includes('Choose')`));
   await click('.arena-rewards [data-perk]');
   await evaluate(`for(let i=0;i<100;i++)arenaReview.tick();true`);
-  assert.equal(await evaluate(`arenaReview.arenaRun.wave`), 2);
+  assert.equal(await evaluate(`arenaReview.arenaRun.wave`), 4);
   await key('Escape', 'Escape', 27);
   await evaluate(`arenaReview.tick();true`);
   assert.equal(await evaluate(`arenaReview.state`), 'paused');

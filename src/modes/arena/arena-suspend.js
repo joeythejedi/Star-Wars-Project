@@ -45,10 +45,11 @@ export function validateArenaSuspension(value) {
     config,
     expedition: false,
     cleared,
+    regularWave: Math.max(cleared, Math.floor(number(value.regularWave, cleared + 2))),
     stacks,
     offered: [...new Set(Array.isArray(value.offered) ? value.offered : [])]
       .filter((id) => arenaPerks.some((p) => p.id === id && !p.legacyOnly))
-      .slice(0, 6),
+      .slice(0, 3),
     report: { damage: number(value.report?.damage), defeated },
     player: {
       hp: number(value.player.hp, 100000),

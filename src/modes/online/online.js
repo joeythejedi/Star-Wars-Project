@@ -363,7 +363,7 @@ function renderRoom() {
         ? 'Destroy the enemy capital ship first. Fighters respawn after 10 seconds.'
         : room.config.mode === 'duel'
           ? 'Boss Battle · both fighters controlled by players · best of ' + room.config.rounds
-          : 'Survive together. Hold F near a downed teammate. Pick an upgrade after each wave.';
+          : 'Survive together. Hold F near a downed teammate. Choose a perk every three waves.';
     return;
   }
   const me = s.players.find((p) => p.id === localId),
@@ -420,7 +420,7 @@ function renderRoom() {
   $('wave-title').textContent =
     s.config.mode === 'duel'
       ? `BOSS BATTLE · ROUND ${s.round} · ${me.score} – ${other.score}`
-      : `CO-OP ARENA · WAVE ${s.wave || 1}`;
+      : `CO-OP ARENA · WAVE ${s.wave || 1} · Perk after wave ${me.rewards?.next ?? 3}`;
   $('network-status').textContent = client.connected
     ? `${client.latency} ms round trip · room ${room.code}`
     : 'Connection lost · reconnecting';
@@ -522,7 +522,13 @@ function renderRoom() {
         ? `Connection lost. Room reserved for ${room.reconnectSeconds}s. Reconnect to continue.`
         : 'The shared match is paused. Both players must resume.'
       : s.stage === 'upgrade'
-        ? 'Choose one upgrade each. The next wave starts when both players have chosen.'
+        ? !me.offers.length
+          ? 'Your teammate earned a perk. Your next pick is after wave ' + me.rewards.next + '.'
+          : me.choice
+            ? 'Your next pick is after wave ' + me.rewards.next + '.'
+            : me.rewards.regular > s.wave
+              ? 'Bonus pick · Legendary guaranteed.'
+              : 'Choose one of three perks for this run.'
         : s.reason;
     $('resume-online').hidden = !paused;
     $('resume-online').disabled = paused && !own.paused;
@@ -535,9 +541,11 @@ function renderRoom() {
     $('back-lobby').hidden = s.stage !== 'ended' || !host;
     $('menu-status').textContent =
       s.stage === 'upgrade'
-        ? me.choice
-          ? 'Upgrade chosen · waiting for teammate'
-          : 'Choose one upgrade · next wave waits for both players'
+        ? !me.offers.length
+          ? 'Waiting for teammate'
+          : me.choice
+            ? 'Upgrade chosen · waiting for teammate'
+            : 'Choose a perk to continue'
         : s.stage === 'ended'
           ? `Waves cleared: ${s.config.mode === 'coop' ? (s.cleared ?? Math.max(0, s.wave - 1)) : '—'} · Enemies defeated: ${me.kills}`
           : '';
@@ -552,6 +560,14 @@ function renderRoom() {
             small = document.createElement('small');
           button.dataset.perk = id;
           button.textContent = perk.name;
+          button.dataset.rarity = perk.rarity;
+          button.style.borderColor = perk.color;
+          button.style.borderTopWidth = '4px';
+          const tier = document.createElement('strong');
+          tier.style.display = 'block';
+          tier.style.color = perk.color;
+          tier.textContent = perk.rarity;
+          button.prepend(tier);
           small.textContent = perk.text;
           button.append(small);
           button.onclick = () => client.send({ type: 'perk', perk: id });

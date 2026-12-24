@@ -29,7 +29,8 @@ export const shipModes = [
   {
     id: 'arena',
     name: 'Arena · Survival',
-    summary: 'Survive increasingly difficult enemy waves and choose upgrades between rounds.',
+    summary:
+      'Survive increasingly difficult enemy waves and choose one of three perks every three waves.',
   },
   {
     id: 'frontline',
