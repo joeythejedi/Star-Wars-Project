@@ -8,7 +8,7 @@ export function bundle(film) {
       parts.push(value);
       return { name: value.name, size: value.size, type: value.type };
     }
-    if (['members', 'held', 'cues', 'stage', 'blocking', 'voiceLevels'].includes(key)) return;
+    if (['members', 'held', 'cues', 'fx', 'stage', 'blocking', 'voiceLevels'].includes(key)) return;
     return value;
   });
   const data = new TextEncoder().encode(manifest);

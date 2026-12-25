@@ -4,10 +4,53 @@ const attribution =
   /\b(?:said|says?|asks?|asked|replied|replies|answered|called|cried|yelled|shouted|whispered|whispers|muttered|demanded|snapped|exclaimed|screamed|remarked|warned|added|told|murmured|spoke|laughed|continued|sighed|growled|hissed|breathed|rasped|gasped|insisted|began|responded|interrupted|repeated|admitted|declared|pleaded|ordered|suggested|countered|retorted|chuckled|called out|boomed|mused|stammered|explained|inquired)\b/i;
 const sceneHeading = /^(?:(?:INT|EXT|INT\/EXT)\.|SCENE\b|CHAPTER\b|#\s|\[.+\]$)/i;
 const label = /^([\p{L}\d][\p{L}\d .’'_-]{0,46}?)(?:\s*\(([^)]+)\))?\s*:\s*(.+)$/u;
+// Convert standalone screenplay cues to the same representation as a
+// labelled line. Keep the original script untouched for editing and export.
+function* scriptLines(story) {
+  const lines = story
+    .replace(/[“”„«»]/g, '"')
+    .split(/\r?\n/)
+    .map((line) => line.trim());
+  const cue = /^([\p{Lu}][\p{Lu}\d'’\-]*(?: [\p{Lu}\d'’\-]+){0,3})(?:\s*\(([^()]+)\))?$/u;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^(?:CUT TO|FADE (?:IN|OUT|TO BLACK)|DISSOLVE TO)[:.]?$/i.test(line)) {
+      yield '';
+      continue;
+    }
+    const match = cue.exec(line);
+    if (
+      !match ||
+      sceneHeading.test(line) ||
+      !lines[i + 1] ||
+      sceneHeading.test(lines[i + 1]) ||
+      label.test(lines[i + 1])
+    ) {
+      yield line;
+      continue;
+    }
+    let hint = match[2] || '';
+    const aside = lines[i + 1].match(/^\(([^()]+)\)$/);
+    if (aside && lines[i + 2]) {
+      hint += ' ' + aside[1];
+      i++;
+    }
+    const words = [lines[++i]];
+    while (
+      lines[i + 1] &&
+      !cue.test(lines[i + 1]) &&
+      !sceneHeading.test(lines[i + 1]) &&
+      !label.test(lines[i + 1]) &&
+      !/^(?:CUT TO|FADE |DISSOLVE TO)/i.test(lines[i + 1])
+    )
+      words.push(lines[++i]);
+    yield match[1] + (hint ? ' (' + hint.trim() + ')' : '') + ': ' + words.join(' ');
+  }
+}
 function* paragraphs(story) {
   let open = false,
     pending = '';
-  for (let line of story.replace(/[“”„«»]/g, '"').split(/\r?\n/)) {
+  for (let line of scriptLines(story)) {
     line = line.trim();
     if (
       !open &&

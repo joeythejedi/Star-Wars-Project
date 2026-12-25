@@ -161,3 +161,41 @@ test('Pronoun tags follow the conversation and hypothetical action stays off scr
   );
   assert.equal(film.scenes.length, 1);
 });
+
+test('Screenplay blocks keep wrapped speech, performance notes and off-screen voices separate', () => {
+  const film = compile(
+    'INT. STARSHIP — NIGHT\nMIRA\n(whispering)\nWhere are you?\nCan you hear me?\n\nORIN (V.O.)\nYes.\n\nOrin entered.'
+  );
+  prepare(film);
+  assert.deepEqual(
+    film.shots.map((s) => s.actor),
+    ['Mira', 'Mira', 'Orin', 'Orin']
+  );
+  assert.equal(film.shots[1].mood, 'Quiet');
+  assert.equal(film.shots[2].text, 'Yes.');
+  assert.deepEqual(film.shots[2].members, ['Mira']);
+  assert.ok(film.shots[3].members.includes('Orin'));
+});
+
+test('Weather, set cues and object transfers start on their line and survive a seek', () => {
+  const film = compile(
+    'EXT. Forest — Day\nMira picked up a crystal. She handed it to Orin. Orin placed it on the table. Rain began. An alarm sounded.\nMira: What if the lights went out?\nA hologram appeared. The lights went out. Power returned. The rain stopped.'
+  );
+  prepare(film);
+  const shots = film.shots;
+  assert.deepEqual(shots[1].stage, { kind: 'Crystal', from: 'Mira', holder: 'Orin' });
+  assert.equal(shots[2].stage.holder, '@table');
+  assert.equal(shots[0].skyCue, undefined);
+  assert.equal(shots[3].skyCue, 'Rain');
+  assert.equal(shots[5].fx.light, 'Alarm');
+  assert.equal(shots[6].fx.projected, true);
+  assert.equal(shots[7].fx.projected, false);
+  assert.equal(shots[7].fx.light, 'Blackout');
+  assert.equal(shots[8].fx.light, 'Normal');
+  assert.equal(shots[9].skyCue, undefined);
+  shots[1].holder = 'Mira';
+  shots[4].effect = 'Normal';
+  prepare(film);
+  assert.equal(shots[1].stage.holder, 'Mira');
+  assert.equal(shots[5].fx.light, 'Normal');
+});

@@ -1,10 +1,66 @@
 import { THREE, box, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 
+// Two-link reach in shoulder space. Both hands aim at opposite edges of
+// the same prop. Clamp the distance for performers with shorter arms.
+function reach(person, target, weight) {
+  const { arm, elbow } = person.limbs[0];
+  const down = new THREE.Vector3(0, -1, 0);
+  const direction = arm.parent.worldToLocal(target.clone()).sub(arm.position);
+  const a = elbow.position.length(),
+    b = 0.34;
+  const distance = THREE.MathUtils.clamp(
+    direction.length(),
+    Math.abs(a - b) + 0.001,
+    a + b - 0.001
+  );
+  direction.normalize();
+  const bend = down.clone().addScaledVector(direction, -down.dot(direction)).normalize();
+  const along = (distance * distance + a * a - b * b) / (2 * distance);
+  const joint = direction
+    .clone()
+    .multiplyScalar(along)
+    .addScaledVector(bend, Math.sqrt(Math.max(0, a * a - along * along)));
+  const upper = new THREE.Quaternion().setFromUnitVectors(
+    elbow.position.clone().normalize(),
+    joint.clone().normalize()
+  );
+  const forearm = direction
+    .multiplyScalar(distance)
+    .sub(joint)
+    .normalize()
+    .applyQuaternion(upper.clone().invert());
+  arm.quaternion.slerp(upper, weight);
+  elbow.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(down, forearm), weight);
+}
+function meetHands(people, names, stage, t) {
+  const left = people[names.indexOf(stage.from)],
+    right = people[names.indexOf(stage.holder)];
+  if (!left || !right || left === right || left.down || right.down) return;
+  const getShoulder = (p) => p.limbs[0].arm.getWorldPosition(new THREE.Vector3());
+  const a = getShoulder(left),
+    b = getShoulder(right);
+  const middle = a.clone().lerp(b, 0.5);
+  middle.y -= 0.13;
+  middle.z += 0.055;
+  const blend =
+    THREE.MathUtils.smoothstep(t, 0.15, 0.465) * (1 - THREE.MathUtils.smoothstep(t, 0.59, 0.85));
+  for (const [person, origin] of [
+    [left, a],
+    [right, b],
+  ]) {
+    const edge = origin.clone().sub(middle).normalize().multiplyScalar(0.104);
+    reach(person, middle.clone().add(edge), blend);
+  }
+}
 export function props(scene) {
   const pad = new THREE.Group();
   scene.add(pad);
   box(pad, material('#293240'), [0.22, 0.29, 0.035], [0, 0, 0]);
   box(pad, material('#78cdf7', { emissive: '#158ace' }), [0.18, 0.23, 0.008], [0, 0, 0.02]);
+  const ink = new THREE.MeshBasicMaterial({ color: '#b1faff' });
+  for (let i = 0; i < 6; i++)
+    box(pad, ink, [0.1 + (i % 3) * 0.025, 0.006, 0.003], [-0.015, 0.083 - i * 0.028, 0.026]);
+  box(pad, ink, [0.035, 0.01, 0.003], [0.05, -0.087, 0.026]);
   const crystal = mesh(
     new THREE.OctahedronGeometry(0.09),
     material('#8edbfe', { emissive: '#246dcd' }),
@@ -35,19 +91,38 @@ export function props(scene) {
       if (name === '@table') {
         table.visible = !room?.table || room.table === 'None';
         table.position.set({ Left: -1.6, Right: 1.6 }[room?.table] || 0, 0, 0.6);
-        return table.position.clone().add(new THREE.Vector3(0, 0.92, 0));
+        return table.position
+          .clone()
+          .add(
+            new THREE.Vector3(0, object === pad ? 0.805 : object === crystal ? 0.925 : 0.895, 0)
+          );
       }
       const person = people[names.indexOf(name)];
       if (!person) return;
       return person.hand.localToWorld(new THREE.Vector3(0, -0.34, 0));
     }
+    meetHands(people, names, stage, t);
     const end = anchor(stage.holder),
       start = anchor(stage.from) || end;
     if (!end) return;
-    const pass = THREE.MathUtils.smoothstep(t, 0.25, 0.76);
+    const tableMove = stage.holder === '@table' || stage.from === '@table';
+    const pass = tableMove
+      ? THREE.MathUtils.smoothstep(t, 0.25, 0.76)
+      : THREE.MathUtils.smoothstep(t, 0.46, 0.59);
     object.visible = true;
     object.position.copy(start).lerp(end, pass);
-    if (stage.from !== stage.holder) object.position.y += Math.sin(pass * Math.PI) * 0.18;
+    if (tableMove && stage.from !== stage.holder)
+      object.position.y += Math.sin(pass * Math.PI) * 0.1;
+    const inHand =
+      (stage.from === '@table' ? 0 : 1) * (1 - pass) + (stage.holder === '@table' ? 0 : 1) * pass;
+    object.position.y += 0.081 * inHand;
+    object.position.z += 0.097 * inHand;
+    object.rotation.set(
+      object === pad ? -1.52 + 1.31 * inHand : -0.12,
+      0.28 * Math.sin(t * Math.PI),
+      0
+    );
+    return object.position;
   };
 }
 

@@ -134,6 +134,7 @@ export function stageForm(film, index, done) {
   };
   const reset = button('Automatic cast', () => {
     delete shot.frame;
+    delete shot.offscreen;
     modal().close();
     done();
   });
@@ -147,7 +148,11 @@ export function stageForm(film, index, done) {
       message.textContent = 'Include the moving actor in the frame.';
       return;
     }
-    Object.assign(shot, draft, { frame, path: move.firstChild.checked ? route : undefined });
+    Object.assign(shot, draft, {
+      offscreen: shot.dialogue && !frame.includes(shot.actor),
+      frame,
+      path: move.firstChild.checked ? route : undefined,
+    });
     if (pin.firstChild.checked)
       for (const s of film.shots.slice(index + 1)) {
         if (s.scene !== shot.scene) break;
@@ -178,15 +183,21 @@ export function stageForm(film, index, done) {
         select('Defence', 'defence', ['Block', 'Dodge', 'Counter'], 'Block')
       ),
       row(
-        select('Story prop', 'prop', [
-          ['Keep previous', ''],
-          'None',
-          'Datapad',
-          'Crystal',
-          'Canister',
-        ]),
+        select('Story prop', 'prop', [['Automatic', ''], 'None', 'Datapad', 'Crystal', 'Canister']),
         select('Give to', 'holder', [['Keep owner', ''], ['Table', '@table'], ...names])
       ),
+      ...(shot.stage
+        ? [
+            node(
+              'small',
+              shot.stage.kind +
+                ' · ' +
+                [...new Set([shot.stage.from, shot.stage.holder])]
+                  .map((s) => (s === '@table' ? 'Table' : s))
+                  .join(' → ')
+            ),
+          ]
+        : []),
       move,
       canvas,
       node('small', 'Drag A and B to set start and finish. The actor stays at B after the cut.'),

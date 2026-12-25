@@ -1,3 +1,4 @@
+import { effectIn, propIn } from './story-cues.js';
 import { layouts, namedSpace, roomPlace, layoutOf } from './spaces.js';
 import { matchingModel } from './game-cast.js';
 import { sentences } from './pacing.js';
@@ -12,22 +13,36 @@ Orin: Wake up. The beacon is back.
 Mira sat up and shook her head.
 Mira: That's impossible. I took it apart.
 Mira rose to her feet.
+Orin stood up. Orin handed the datapad to Mira.
 
 INT. Relay station — Corridor
+Red warning lights flashed along the walls.
 Mira hurried down the corridor. Orin followed her.
 Orin: It's coming from the old power core.
 
 INT. Relay station — Reactor
 Mira knelt beside the console and reached for the switch.
+A holographic map appeared over the console.
 Orin folded his arms.
 Mira: Wait. Listen to the signal.
 Orin: That's our own distress call.
+Sparks showered from the ceiling. The lights went out.
 
 EXT. Frozen ridge — Snow
 Mira ran across the ridge. Orin followed her.
 Mira: It's coming from tomorrow.`;
 export const outfits = ['Pilot', 'Scout', 'Sentinel', 'Traveller', 'Robes', 'Envoy'];
-export const cameras = ['Wide', 'Two shot', 'Close-up', 'Shoulder', 'Tracking', 'Low angle'];
+export const cameras = [
+  'Wide',
+  'Two shot',
+  'Close-up',
+  'Shoulder',
+  'Tracking',
+  'Low angle',
+  'Arc',
+  'Insert',
+  'Reaction',
+];
 export const actions = [
   'Stand',
   'Hold pose',
@@ -148,7 +163,10 @@ const gestures = [
   ],
   ['Point', /point(?:ed|s)?|gestured/],
   ['Nod', /nods?|nodded|agreed/],
-  ['Reach', /opened|opens|reached|offered|held|grabbed|caught|touched|waved|lifted|gave/],
+  [
+    'Reach',
+    /opened|opens|reached|offered|held|grabbed|handed|passed|gave|picked up|placed|retrieved|examined|activated|inspected|caught|touched|waved|lifted|gave/,
+  ],
   ['Listen', /listen(?:s|ed|ing)?|strained to hear|cocked (?:his|her|their) head/],
   ['Think', /pondered|thought|considered|wondered|hesitated|paused|hesitates|hesitating/],
   ['Sigh', /sighed|sighs|exhaled|let out a breath/],
@@ -156,10 +174,10 @@ const gestures = [
   ['Watch', /watch(?:ed|es)?|stared|gazed|glanced|look(?:ed|s)?|surveyed/],
 ];
 const emotions = [
-  ['Angry', /angry|furious|yelled|roared|shouted|snapped/],
+  ['Angry', /angry|angrily|shouting|furious|yelled|roared|shouted|snapped/],
   ['Afraid', /scared|terrified|afraid|frightened|trembled|screamed/],
-  ['Sad', /sad|cried|wept|sobbed|grief/],
-  ['Quiet', /whisper(?:ed|s)?|softly|quietly|muttered/],
+  ['Sad', /sad|sadly|tearfully|crying|cried|wept|sobbed|grief/],
+  ['Quiet', /whisper(?:ed|s)?|softly|quietly|whispering|in a whisper|muttered/],
   ['Excited', /excited|laughed|cheered|grinned/],
 ];
 const patterns = new Map();
@@ -364,6 +382,7 @@ export function compile(story, previous = [], removed = []) {
     const options = [pronouns.get(word), ...candidates].filter((n) => n && !exclude.includes(n));
     return options.find((n) => n !== pronouns.get(opposite)) || options[0];
   }
+  let currentSky, currentLight;
   function start(label, text, place, detail) {
     const description = label || text;
     const space = detail || namedSpace(description);
@@ -389,11 +408,11 @@ export function compile(story, previous = [], removed = []) {
       layout,
       light:
         detect(conditions.slice(3), text) ||
-        previous?.light ||
+        (previous && currentLight) ||
         (['Orbit', 'Cavern'].includes(location) ? 'Night' : 'Sunset'),
       sky:
         detect(conditions.slice(0, 3), text) ||
-        previous?.sky ||
+        (previous && currentSky) ||
         (location === 'Ice field' ? 'Snow' : 'Clear'),
       weather:
         detect(conditions, text) ||
@@ -403,6 +422,8 @@ export function compile(story, previous = [], removed = []) {
             ? 'Night'
             : 'Sunset'),
     };
+    currentSky = scene.sky;
+    currentLight = scene.light;
     scenes.push(scene);
     pronouns.clear();
     speaker = '';
@@ -414,13 +435,21 @@ export function compile(story, previous = [], removed = []) {
       heading = '';
     }
     const opening = shots.at(-1)?.scene !== scenes.length - 1;
-    const { steps, actors } = dialogue
-      ? { steps: [], actors: [] }
-      : actionSequence(text, who, roles);
+    const staged = dialogue ? '' : enacted(text);
+    const effect = effectIn(staged);
+    const { steps, actors } =
+      dialogue || (effect && !subject(text, roles))
+        ? { steps: [], actors: [] }
+        : actionSequence(text, who, roles);
     if (actors[0]) who = actors[0];
     const shared = actors.some((n) => n !== who);
     const action =
       steps[0] || (dialogue ? motion(context.replace(text, '')) || 'Talk' : 'Hold pose');
+    const insert =
+      effect === 'Hologram' ||
+      ((propIn(staged) || /\b(?:handed|passed|gave) it\b/i.test(staged)) &&
+        action === 'Reach' &&
+        steps.length <= 1);
     const mood = detect(emotions, context) || (/!$/.test(text) ? 'Excited' : 'Calm');
     for (const part of sentences(text)) {
       const camera = opening
@@ -437,13 +466,21 @@ export function compile(story, previous = [], removed = []) {
       shots.push({
         scene: scenes.length - 1,
         actor: who,
+        skyCue: currentSky !== scene.sky ? currentSky : undefined,
+        lightCue: currentLight !== scene.light ? currentLight : undefined,
         sourceActor: who,
         sourceText: part,
         beats: steps.length > 1 ? steps : undefined,
         beatActors: shared ? actors : undefined,
         dialogue,
         action,
-        camera: shared && !opening ? 'Two shot' : camera,
+        camera: insert
+          ? 'Insert'
+          : shared && !opening
+            ? 'Two shot'
+            : effect === 'Alarm'
+              ? 'Arc'
+              : camera,
         mood,
         text: part,
       });
@@ -493,8 +530,16 @@ export function compile(story, previous = [], removed = []) {
         start('', text, place, space);
         last = traveller;
       } else if (!heading && scene) {
-        scene.sky = detect(conditions.slice(0, 3), visible) || scene.sky;
-        scene.light = detect(conditions.slice(3), visible) || scene.light;
+        // A storm starting halfway through a scene must not change its opening.
+        if (!/\b(?:forecast|predicted|remembered|expected|talked about|dreamed)\b/i.test(text)) {
+          currentSky =
+            /\b(?:rain|snow|fog|storm|mist) (?:stopped|ended|cleared|lifted|let up)\b/i.test(
+              visible
+            )
+              ? 'Clear'
+              : detect(conditions.slice(0, 3), visible) || currentSky;
+          currentLight = detect(conditions.slice(3), visible) || currentLight;
+        }
       }
       const pronoun = text.match(/^(he|she|they)\b/i)?.[1].toLowerCase();
       const recent = shots
@@ -585,8 +630,21 @@ export function compile(story, previous = [], removed = []) {
     const first = shots.length;
     add(text, who, true, tag + ' ' + text);
     if (tagged && !event.name) pronouns.set(tagged, who);
-    const target = listener || names.find((n) => n !== who);
+    const otherActors = [...new Set(nearby.filter((n) => n !== who))];
+    const target =
+      listener ||
+      names.find((n) => n !== who) ||
+      (otherActors.length === 1 && /[?]$/.test(text) ? otherActors[0] : undefined);
     for (let i = first; i < shots.length; i++) {
+      if (
+        /\b(?:v\.?\s*o\.?|o\.?\s*s\.?|off[ -]?screen|voice[ -]?over|over (?:the )?radio)\b/i.test(
+          tag || ''
+        )
+      ) {
+        shots[i].offscreen = true;
+        shots[i].camera = 'Reaction';
+      } else if (target && target !== who && /\?$/.test(shots[i].text))
+        shots[i].camera = 'Reaction';
       if (target && target !== who) shots[i].listener = target;
       if ((!names.length || pronounTag) && !event.continuing)
         Object.assign(shots[i], { inferred: true, reason });

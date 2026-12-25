@@ -1,3 +1,4 @@
+import { effects } from './story-cues.js';
 import { loadRelay } from './relay.js';
 import { layouts, layoutOf } from './spaces.js';
 import { uid, markSources, spokenText, download } from './editing.js';
@@ -271,6 +272,14 @@ $('tips').onclick = () =>
     node(
       'p',
       'Use “I heard it,” Mira whispered. Or give each speaker a line like Mira: I heard it. Use names when the focus changes.'
+    ),
+    node(
+      'p',
+      'Screenplay format also works. Put MIRA on its own line, then (whispering) and her dialogue. Use ORIN (V.O.) or ORIN (O.S.) for a voice outside the frame.'
+    ),
+    node(
+      'p',
+      'Try “Mira handed the crystal to Orin. An alarm sounded. A hologram appeared. Sparks flew. The lights went out. Power returned.” Direction lets you change the effect, follow a prop with Insert, move around the cast with Arc or pan to a listener with Reaction.'
     ),
     node(
       'p',
@@ -799,6 +808,9 @@ function shotForm(container) {
   function change(object, key, value) {
     object[key] = value;
     if (object === scene) scene.custom = true;
+    if (object === scene && (key === 'sky' || key === 'light')) {
+      for (const s of film.shots) if (s.scene === shot.scene) delete s[key + 'Cue'];
+    }
     if (key === 'place') scene.layout = layouts[value][0];
     if (key === 'action' || key === 'dialogue') {
       delete shot.beats;
@@ -899,10 +911,17 @@ function shotForm(container) {
       'Delivery',
       [
         ['Dialogue', 'yes'],
+        ['Off-screen dialogue', 'off'],
         ['Narration', 'no'],
       ],
-      shot.dialogue ? 'yes' : 'no',
-      (v) => change(shot, 'dialogue', v === 'yes')
+      shot.dialogue ? (shot.offscreen ? 'off' : 'yes') : 'no',
+      (v) => {
+        shot.offscreen = v === 'off';
+        if (shot.frame && shot.offscreen) shot.frame = shot.frame.filter((n) => n !== shot.actor);
+        else if (shot.frame && v === 'yes' && !shot.frame.includes(shot.actor))
+          shot.frame = [shot.actor, ...shot.frame].slice(0, 4);
+        change(shot, 'dialogue', v !== 'no');
+      }
     ),
     choose(
       'Character',
@@ -915,6 +934,16 @@ function shotForm(container) {
       ['Action', 'action', actions],
       ['Emotion', 'mood', moods],
     ].map(([name, key, items]) => choose(name, items, shot[key], (v) => change(shot, key, v))),
+    choose(
+      'Set effect',
+      effects.map((v) =>
+        v === 'Automatic' && (!shot.effect || shot.effect === 'Automatic') && shot.fx?.effect
+          ? ['Automatic · ' + shot.fx.effect, v]
+          : v
+      ),
+      shot.effect || 'Automatic',
+      (v) => change(shot, 'effect', v)
+    ),
     field('Preview pose', preview),
     shot.take
       ? button('Remove voice · ' + shot.take.file.name.slice(0, 20), () =>
@@ -927,13 +956,17 @@ function shotForm(container) {
     choose(
       'Light',
       ['Day', 'Sunset', 'Night'],
-      scene.light || (['Day', 'Sunset', 'Night'].includes(scene.weather) ? scene.weather : 'Day'),
+      shot.lightCue ||
+        scene.light ||
+        (['Day', 'Sunset', 'Night'].includes(scene.weather) ? scene.weather : 'Day'),
       (v) => change(scene, 'light', v)
     ),
     choose(
       'Weather',
       ['Clear', 'Rain', 'Mist', 'Snow'],
-      scene.sky || (['Rain', 'Mist', 'Snow'].includes(scene.weather) ? scene.weather : 'Clear'),
+      shot.skyCue ||
+        scene.sky ||
+        (['Rain', 'Mist', 'Snow'].includes(scene.weather) ? scene.weather : 'Clear'),
       (v) => change(scene, 'sky', v)
     ),
     choose('Transition', ['Cut', 'Fade', 'Dissolve'], scene.transition || 'Cut', (v) =>

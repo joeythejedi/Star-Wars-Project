@@ -145,7 +145,27 @@ export function planBlocking(shot, states, scene) {
     states.set(name, state);
     result.push([name, runs]);
   }
-  return Object.fromEntries(result);
+  const paths = Object.fromEntries(result);
+  // Close the gap before exchanging an object. Preserve explicit floor marks
+  // and keep the new positions on the next cut via the shared end states.
+  if (shot.stage && shot.stage.from !== shot.stage.holder && steps.length === 1) {
+    const [a, b] = [shot.stage.from, shot.stage.holder].map(
+      (n) => Object.hasOwn(paths, n) && paths[n][0].to
+    );
+    if (a && b && !a.pinned && !b.pinned && a.stance === 'Stand' && b.stance === 'Stand') {
+      const dx = b.x - a.x,
+        dz = b.z - a.z;
+      const span = Math.hypot(dx, dz);
+      const step = Math.max(0, (span - 1.09) / 2) / Math.max(span, 0.001);
+      a.x += step * dx;
+      a.z += step * dz;
+      b.x -= step * dx;
+      b.z -= step * dz;
+      a.yaw = Math.atan2(dx, dz + 0.28);
+      b.yaw = Math.atan2(-dx, -dz + 0.28);
+    }
+  }
+  return paths;
 }
 
 export function motionAt(run, t, beatDuration) {

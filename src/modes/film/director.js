@@ -1,3 +1,4 @@
+import { practicals } from './practicals.js';
 import { act } from './acting.js';
 import { motionAt, beatActor } from './blocking.js';
 import { hash } from './screenplay.js';
@@ -47,6 +48,9 @@ export function createDirector(canvas) {
     previousCut,
     overlayAlpha = 0;
   let set,
+    lighting,
+    sky,
+    light,
     people = [],
     animate,
     signature;
@@ -88,10 +92,15 @@ export function createDirector(canvas) {
       overlayAlpha = 1 - elapsed / 0.8;
     }
     overlay.style.opacity = overlayAlpha;
-    if (set !== setting) {
+    const skyNow = shot.skyCue || setting.sky;
+    const lightNow = shot.lightCue || setting.light;
+    if (set !== setting || skyNow !== sky || lightNow !== light) {
+      sky = skyNow;
+      light = lightNow;
       release(scene);
       set = setting;
-      animate = setStage(scene, { ...set, roomLayout: room });
+      animate = setStage(scene, { ...set, sky, light, roomLayout: room });
+      lighting = practicals(scene, setting.members?.length === 1 ? 0.83 : 0);
       placeProps = props(scene);
       signature = null;
       people = [];
@@ -117,13 +126,20 @@ export function createDirector(canvas) {
       });
     }
     animate(seconds);
+    const { projected, impact } = lighting(shot, seconds, t);
     const index = visible.indexOf(who),
       side = index % 2 === 0 ? 1 : -1;
     const alone = people.length === 1;
     const partner = visible.indexOf(shot.partner);
     const opponent = partner >= 0 && partner !== index ? partner : index === 0 ? 1 : 0;
     const listener = visible.indexOf(shot.listener);
-    const listening = listener >= 0 && listener !== index ? listener : opponent;
+    const listening = shot.offscreen
+      ? listener >= 0
+        ? listener
+        : index
+      : listener >= 0 && listener !== index
+        ? listener
+        : opponent;
     const fight = ['Strike', 'Guard', 'Shoot'].includes(action);
     const ease = t * t * (3 - 2 * t);
     const lunge =
@@ -181,6 +197,16 @@ export function createDirector(canvas) {
         progress = THREE.MathUtils.smoothstep(t, response === 'Flinch' ? 0.08 : 0.2, 0.97);
       }
       if (motion && !fight) pose = 'Reach';
+      if (
+        shot.fx?.effect === 'Impact' &&
+        movement.from === 'Stand' &&
+        !fight &&
+        !shot.dialogue &&
+        !movement.walking
+      ) {
+        pose = 'Recoil';
+        progress = Math.min(1, t * 1.6);
+      }
       person.root.position.set(x, 0, z);
       person.root.rotation.y = yaw;
       person.pose(
@@ -204,15 +230,42 @@ export function createDirector(canvas) {
         person.seed,
         speaking && /[?]$/.test(shot.text)
       );
+      // Bend the carrying arm independently of the speaking gesture.
+      // Both hands extend towards the exchange, then settle at the new owner.
+      const stage = shot.stage;
+      if (stage && !fight && !person.down && (stage.holder === name || stage.from === name)) {
+        const { arm, elbow } = person.limbs[0];
+        const transfer = THREE.MathUtils.smoothstep(t, 0.32, 0.69);
+        const amount = motion ? (stage.from === name ? 1 - transfer : transfer) : 1;
+        const extend = motion ? Math.sin(Math.PI * t) ** 2 : 0;
+        const weight = Math.max(extend, amount);
+        arm.rotation.x = THREE.MathUtils.lerp(
+          arm.rotation.x,
+          -person.pitchSign * (0.52 + 0.87 * extend),
+          weight
+        );
+        elbow.rotation.x = THREE.MathUtils.lerp(
+          elbow.rotation.x,
+          -person.pitchSign * (1.24 - 0.94 * extend),
+          weight
+        );
+        arm.rotation.z *= 1 - weight;
+        elbow.rotation.z *= 1 - weight;
+      }
       person.eye = person.head.getWorldPosition(new THREE.Vector3());
       if (reply && response === 'Glance')
         person.head.rotation.y += sign * 0.21 * Math.sin(t * Math.PI);
     }
-    if (!alone)
-      people.forEach((p, i) =>
-        facePartner(p, people[i === index ? (fight ? opponent : listening) : index])
-      );
-    placeProps(shot.stage, people, visible, t, room);
+    const prop = placeProps(shot.stage, people, visible, t, room);
+    const look = projected
+      ? new THREE.Vector3(setting.members?.length === 1 ? 0.83 : 0, 1.43, 0.16)
+      : shot.camera === 'Insert'
+        ? prop
+        : null;
+    people.forEach((p, i) => {
+      if (look && !shot.dialogue && !fight) facePartner(p, { root: { position: look }, eye: look });
+      else if (!alone) facePartner(p, people[i === index ? (fight ? opponent : listening) : index]);
+    });
     const lead = people[index] || { root: { position: { x: 0, z: 0 } }, height: 1, crown: 0 },
       { x, z } = lead.root.position;
     const eye = lead.eye?.y ?? 1.72 * lead.height;
@@ -288,6 +341,34 @@ export function createDirector(canvas) {
     } else {
       position[2] += extra * 1.23;
       focus[1] += extra * 0.46;
+    }
+    if (shot.camera === 'Insert' && look) {
+      // Follow the transfer, keeping both wrists and the object in frame.
+      focus = [look.x, look.y - 0.025, look.z];
+      const distance = projected ? 2.17 : 1.54;
+      position = [look.x + 0.31 - 0.62 * ease, look.y + 0.32, look.z + distance - 0.19 * ease];
+    }
+    if (shot.camera === 'Reaction' && lead.eye) {
+      const listener = people[listening];
+      const pan = !listener ? 0 : shot.offscreen ? 1 : THREE.MathUtils.smoothstep(t, 0.32, 0.88);
+      const gaze = lead.eye.clone().lerp(listener?.eye || lead.eye, pan);
+      focus = [gaze.x, gaze.y - 0.13, gaze.z];
+      position = [
+        gaze.x + 0.34 * side * (1 - 2 * pan),
+        gaze.y + 0.13,
+        gaze.z + 2.03 + extra + 0.62 * Math.sin(Math.PI * pan),
+      ];
+    }
+    if (shot.camera === 'Arc') {
+      const angle = 0.39 * (2 * ease - 1);
+      const cx = people.reduce((n, p) => n + p.root.position.x, 0) / (people.length || 1);
+      const distance = 4.24 + extra + (people.length > 2 ? 0.8 : 0);
+      position = [cx + Math.sin(angle) * distance, 1.76 - 0.28 * ease, Math.cos(angle) * distance];
+      focus = [cx, focus[1], 0];
+    }
+    if (impact) {
+      position[0] += 0.094 * impact * Math.sin(elapsed * 47);
+      position[1] += 0.062 * impact * Math.sin(elapsed * 29);
     }
     camera.position.set(...position);
     camera.lookAt(...focus);
