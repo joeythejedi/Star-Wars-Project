@@ -3,6 +3,9 @@ import { endsSentence, sentences } from './pacing.js';
 const attribution =
   /\b(?:said|says?|asks?|asked|replied|replies|answered|called|cried|yelled|shouted|whispered|whispers|muttered|demanded|snapped|exclaimed|screamed|remarked|warned|added|told|murmured|spoke|laughed|continued|sighed|growled|hissed|breathed|rasped|gasped|insisted|began|responded|interrupted|repeated|admitted|declared|pleaded|ordered|suggested|countered|retorted|chuckled|called out|boomed|mused|stammered|explained|inquired)\b/i;
 const sceneHeading = /^(?:(?:INT|EXT|INT\/EXT)\.|SCENE\b|CHAPTER\b|#\s|\[.+\]$)/i;
+// Time cards and book headings can look like uppercase screenplay cues.
+const transition =
+  /^(?:the |a |an |several |many |one |two |three |some )?(?:(?:long |short |few )?(?:[a-z]+ )?(?:times?|days?|minutes?|moments?|years?|hours?|seconds?|weeks?|months?) (?:later|earlier|ago|before)|meanwhile|later|elsewhere|finally|suddenly|in the beginning|at last|the end|end of (?:chapter|part|scene))\b/i;
 const label = /^([\p{L}\d][\p{L}\d .’'_-]{0,46}?)(?:\s*\(([^)]+)\))?\s*:\s*(.+)$/u;
 // Convert paired English speech marks only outside double-quoted dialogue.
 // Internal apostrophes in names, contractions and possessives are left alone.
@@ -33,9 +36,12 @@ function* scriptLines(story) {
       yield '';
       continue;
     }
+    if (i === 0 && /^(?:THE|A|AN) [A-Z'-]+(?: [A-Z'-]+){1,6}$/.test(line) && !/[.!?]$/.test(line))
+      continue;
     const match = cue.exec(line);
     if (
       !match ||
+      transition.test(line) ||
       sceneHeading.test(line) ||
       !lines[i + 1] ||
       sceneHeading.test(lines[i + 1]) ||
@@ -124,6 +130,7 @@ export function readStory(story) {
       const [, prefix, hint, rest] = script;
       if (/^(narrator|action|narration)$/i.test(prefix)) body = rest;
       else if (
+        !transition.test(prefix) &&
         !attribution.test(prefix) &&
         !/^(?:he|she|they|it|the following|so|even|was|were|but|then|that|this|there|now|and|as|when|what|why|how|where|if|in|on|to|from|his|her)\b/i.test(
           prefix

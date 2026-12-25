@@ -116,16 +116,24 @@ export function review(next, previous, finish) {
       for (const [i, shot] of shots.entries()) {
         if (!shot.inferred) continue;
         const others = shot.withActors;
+        const original = { actor: shot.actor, scenery: shot.scenery, frame: shot.frame };
         const role = choose(
           shot.dialogue ? 'Speaker' : 'Performer',
           [
             ['Auto · ' + [shot.actor, ...(others || [])].join(' + '), ''],
+            ...(!shot.dialogue ? [['Scenery only', '@scenery']] : []),
             ...next.cast.map((c) => c.name),
           ],
           '',
           (name) => {
             shot.withActors = name ? undefined : others;
-            shot.actor = name || shot.sourceActor;
+            Object.assign(shot, original);
+            if (name === '@scenery') Object.assign(shot, { actor: '', scenery: true, frame: [] });
+            else if (name) {
+              shot.actor = name;
+              if (shot.frame && !shot.offscreen)
+                shot.frame = [...new Set([name, ...shot.frame])].slice(0, 4);
+            }
             shot.inferred = !name;
             rolesChanged = true;
           }

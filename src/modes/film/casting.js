@@ -1,21 +1,57 @@
+import { matchingModel, gameModel, searchKey } from './game-cast.js';
 import { mentionedSpecies } from './species.js';
 
 // A capital at a sentence boundary is weak evidence. Look for named speakers,
-// titles, actions and repeated proper nouns before resolving short forms.
+// titles, actions and roster matches before resolving short forms.
 const titles =
-  /^(?:darth|lord|lady|master|padawan|knight|captain|commander|general|admiral|senator|doctor|dr|sir|king|queen|princess|prince|chief|professor|agent|colonel|lieutenant|director|chancellor|emperor|count|mr|mrs|ms)$/i;
+  /^(?:mother|darth|lord|lady|master|padawan|knight|captain|commander|general|admiral|senator|doctor|dr|sir|king|queen|princess|prince|chief|professor|agent|colonel|lieutenant|director|chancellor|emperor|count|mr|mrs|ms)$/i;
 const roles =
   /^(?:stranger|traveller|traveler|captain|pilot|soldier|knight|guard|warrior|droid|queen|king|prince|princess|officer|hunter|monk|wizard|thief|scout|sailor|trooper|doctor|general|commander|apprentice|master|man|woman|boy|girl|figure|child|mechanic|miner|scientist)$/i;
 const ordinary = new Set(
-  `a an the as and it its him himself hers herself his he her she they them themselves their theirs i me my mine myself we our ourselves us you your yours yourself all this those these that there here whom who what where which whose when why how whatever whoever nothing no nor yes not never now neither either another any everything everyone someone anyone somebody something anything nobody only one two three four five six seven much little many more most some both every each few less other greater still always already once twice yet even so then again perhaps maybe such right just very rather quite too also indeed actually certainly clearly with into in near inside outside at on to over under behind through beyond towards toward upon until by between from below above of off around after before across while during since for down up along deep long far out back away later meanwhile without together but if than despite or instead well finally suddenly slowly soon quickly silently strangely quietly first next last earlier simply especially day ever else though although because however thus therefore unless whether beneath against within almost had has have having will must can could should would ought might may shall do did does was were are is am be been being don't can't wouldn't couldn't shouldn't hadn't wasn't isn't didn't he's she's it's he'd he'll i'll i've that's there's we're you're they'd how's i'm dying wounded injured young ancient old elder fallen dead tall short small dark light large strange powerful former new great pale silent terrified angry frozen surprised startled frightened lost desperate red blue black green white silver golden unknown distant hooded rising looming`
+  `a an the as and it its him himself hers herself his he her she they them themselves their theirs i
+  me my mine myself we our ourselves us you your yours yourself all this those these that there here
+  whom who what where which whose when why how whatever whoever nothing no nor yes not never now
+  neither either another any everything everyone someone anyone somebody something anything nobody
+  only one two three four five six seven much little many more most some both every each few less
+  other greater still always already once twice yet even so then again perhaps maybe such right just
+  very rather quite too also indeed actually certainly clearly with into in near inside outside at on
+  to over under behind through beyond towards toward upon until by between from below above of off
+  around after before across while during since for down up along deep long far out back away later
+  meanwhile without together but if than despite or instead well finally suddenly slowly soon quickly
+  silently strangely quietly first next last earlier simply especially day ever else though although
+  because however thus therefore unless whether beneath against within almost had has have having will
+  must can could should would ought might may shall do did does was were are is am be been being don't
+  can't wouldn't couldn't shouldn't hadn't wasn't isn't didn't he's she's it's he'd he'll i'll i've
+  that's there's we're you're they'd how's i'm dying wounded injured young ancient old elder fallen
+  dead tall short small dark light large strange powerful former new great pale silent terrified angry
+  frozen surprised startled frightened lost desperate red blue black green white silver golden unknown
+  distant hooded rising looming beside opposite nearby directly facing underneath amongst tomorrow
+  yesterday today tonight morning evening afternoon dawn dusk midnight whenever somewhere anywhere
+  elsewhere nowhere meantime nevertheless furthermore amidst among alongside unlike whereas minute
+  second several thousands hundred half dozen numerous single enough sometimes often afterwards ago
+  thanks okay hello hey alright believe know understand none bleeding exhausted trembling broken
+  unconscious motionless standing kneeling sitting smiling grinning approaching mysterious remaining
+  older younger severed massive enormous narrow vast hidden cloaked masked weary beloved final open
+  closed cold warm hot bright thick surrounding written loud slow soft high low familiar destiny
+  surprise history effort answer question place room ceiling floor tunnel corridor path passage
+  thunder cloud clouds storm sunlight breeze smoke metal steel glass ships engines stars star fleet
+  army noise shock thought rumble crash roar scream whisper footsteps movement eternity distance
+  reality narrator narration action camera cut fade introduction`
     .toLowerCase()
     .split(/\s+/)
 );
 const concepts =
   /^(?:hologram|sparks|lights|alarm|sirens|datapad|canister|crystal|warning|explosion|chapter|prologue|epilogue|part|act|scene|way|story|end|beginning|title|author|copyright|legends|wars?|force|galaxy|jedi|sith|republic|empire|order|council|senate|rebellion|alliance|resistance|darkness|death|life|pain|mind|thoughts?|consciousness|fear|anger|silence|voices?|eyes?|hands?|heart|body|head|blood|wind|water|rocks?|lightning|air|earth|ground|walls?|stone|dust|shadows?|sound|fire|sun|moon|time|space|planets?|world|god|fate|power|seconds?|moments?|hours?|years?|door|sky|sudden|light|further|distant|universe|nature|reason|course|flesh|energy|knowledge|truth|vision|very|flash|memories|memory|future|past|life|side|presence|breath|breathing|strange|battle|blade|lightsaber|voice|yes|no|silently|wait|help|that’s|look|please|stop|go|come|oh|ah)$/i;
 const personVerb =
-  /^(?:sa(?:id|ys?)|ask(?:ed|s)?|replie[sd]|spoke|shout(?:ed|s)?|cried|called|whisper(?:ed|s)?|muttered|laughed|smile[ds]|snapped|answered|sighed|responded|told|thought|think[s]?|knew|knows?|wondered|remembered|realized|understood|feels?|felt|saw|sees?|look(?:ed|s)?|watched|stared|frowned|whirled|turned|heard|listened|could|would|wanted|tried|took|takes?|moved|stood|sat|waited|waits|raised|drew|pointed|stepped|fled|leapt|followed|reached|began|walked|walks?|ran|runs?|met|arrived|nodded|woke|entered|opened|closed|found|gave|left|held|lay|knelt|rose|fell|died|breathed|groaned|blinked|collapsed|stopped|lived|travelled|fought|stumbled|rode|slept|dreamed|decided|bowed|shook|faced|grinned|gasped|wore|crept|screamed|lifted|jumped|greeted|approached|vanished|fired|aimed|waved|emerged|gazed|appeared|paused|sensed|shuddered|escaped|hesitated|whispered|trembled|swung|struck|asked|ignited|attacked|demanded|lowered|expected|killed|awoke|leaves|slumped|lies|lying|laid|crouched|crouches|crouch|meditates|meditated|reclined|sits|sitting|folded|crossed|paced|paces|hurried|shrugged|flinched|ducked|recoiled|backed|retreated|surrendered|straightened|yawned|sleeps|sleeping|dropped|strode|leaped|staggered|leans|leaned|squatted|rests|rested|went|rolled|curled|slipped|headed|stands|waves|raises|folds|shrugs|jumps|chuckled|giggled|exhaled|listens|sighs|laughs|nodding|nods|winced|pondered|considered|did|almost|caught|started|helped|spun|glanced|returned|returns|exited|departed|entered|enters|reentered|arrived|came|approaches|follows|faces|sprinted|dashed|handed|passed|picked|placed|activated|inspected|examined|carried|retrieved|tossed|lunged|grabbed|shivered|dodged|kissed|hugged|embraced|pulled)$/i;
-const key = (s) => s.trim().replace(/’/g, "'").toLowerCase();
+  /^(?:believed|inhaled|awakened|marched|searched|scanned|studied|noticed|realised|recalled|regarded|peered|observed|ran|flew|gripped|clenched|shut|stood|paused|narrowed|smiled|took|stopped|scowled|looked|sa(?:id|ys?)|ask(?:ed|s)?|replie[sd]|spoke|shout(?:ed|s)?|cried|called|whisper(?:ed|s)?|muttered|laughed|smile[ds]|snapped|answered|sighed|responded|told|thought|think[s]?|knew|knows?|wondered|remembered|realized|understood|feels?|felt|saw|sees?|look(?:ed|s)?|watched|stared|frowned|whirled|turned|heard|listened|could|would|wanted|tried|took|takes?|moved|stood|sat|waited|waits|raised|drew|pointed|stepped|fled|leapt|followed|reached|began|walked|walks?|ran|runs?|met|arrived|nodded|woke|entered|opened|closed|found|gave|left|held|lay|knelt|rose|fell|died|breathed|groaned|blinked|collapsed|stopped|lived|travelled|fought|stumbled|rode|slept|dreamed|decided|bowed|shook|faced|grinned|gasped|wore|crept|screamed|lifted|jumped|greeted|approached|vanished|fired|aimed|waved|emerged|gazed|appeared|paused|sensed|shuddered|escaped|hesitated|whispered|trembled|swung|struck|asked|ignited|attacked|demanded|lowered|expected|killed|awoke|leaves|slumped|lies|lying|laid|crouched|crouches|crouch|meditates|meditated|reclined|sits|sitting|folded|crossed|paced|paces|hurried|shrugged|flinched|ducked|recoiled|backed|retreated|surrendered|straightened|yawned|sleeps|sleeping|dropped|strode|leaped|staggered|leans|leaned|squatted|rests|rested|went|rolled|curled|slipped|headed|stands|waves|raises|folds|shrugs|jumps|chuckled|giggled|exhaled|listens|sighs|laughs|nodding|nods|winced|pondered|considered|did|almost|caught|started|helped|spun|glanced|returned|returns|exited|departed|entered|enters|reentered|arrived|came|approaches|follows|faces|sprinted|dashed|handed|passed|picked|placed|activated|inspected|examined|carried|retrieved|tossed|lunged|grabbed|shivered|dodged|kissed|hugged|embraced|pulled)$/i;
+const key = (s) =>
+  s
+    .trim()
+    .replace(/’/g, "'")
+    .replace(/[‐‑–]/g, '-')
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase();
 const display = (s) =>
   s.toUpperCase() === s && !/\d/.test(s)
     ? s.toLowerCase().replace(/(^|[ -])\p{L}/gu, (c) => c.toUpperCase())
@@ -34,34 +70,73 @@ function mentions(text, kind, isBackdrop) {
   const named = (w) =>
     w &&
     /^\p{Lu}/u.test(w) &&
-    !ordinary.has(key(w)) &&
+    (!ordinary.has(key(w)) || !!matchingModel(w)) &&
     !titles.test(w) &&
     !personVerb.test(w) &&
-    !roles.test(w) &&
+    (!roles.test(w) || !!matchingModel(w)) &&
     !concepts.test(w) &&
     !mentionedSpecies(w) &&
     !isBackdrop(w);
   const adjacent = (i) => list[i + 1] && /^\s+$/.test(text.slice(list[i].end, list[i + 1].index));
-  const usedSpecies = new Set();
+  const usedSpecies = new Set(),
+    describedRoles = new Set();
   for (let i = 0; i < list.length; i++) {
     const start = i;
     const current = list[i].raw;
+    // Prefer the longest exact roster name, including hyphenated names written
+    // with spaces and names containing a lowercase connector.
+    let full = '';
+    for (let end = i; end < list.length && end < i + 4; end++) {
+      if (end > i && !adjacent(end - 1)) break;
+      if (!/^\p{Lu}/u.test(list[end].raw) && list[end].raw !== 'the') break;
+      const phrase = list
+        .slice(i, end + 1)
+        .map((w) => w.raw)
+        .join(' ');
+      const model = gameModel(matchingModel(phrase));
+      if (model && end > i && searchKey(model.name) === searchKey(phrase)) full = phrase;
+    }
     let title = '';
-    if (titles.test(current) && adjacent(i) && named(list[i + 1].raw)) {
+    if (!full && titles.test(current) && adjacent(i) && named(list[i + 1].raw)) {
       title = current;
       i++;
     }
-    if (!named(list[i].raw)) continue;
-    let base = list[i].raw;
-    if (adjacent(i) && named(list[i + 1].raw) && !personVerb.test(list[i + 1].raw)) {
+    if (!full && !named(list[i].raw)) continue;
+    // Adverbs before a proper name are not part of that name.
+    if (
+      !full &&
+      !title &&
+      /ly$/i.test(current) &&
+      (named(list[i + 1]?.raw) || /^\s*,/.test(text.slice(list[i].end)))
+    )
+      continue;
+    let base = full || list[i].raw;
+    if (full) {
+      i += full.split(' ').length - 1;
+      if (titles.test(current)) {
+        title = current;
+        base = full.slice(current.length + 1);
+      }
+    }
+    if (
+      !full &&
+      !list[i].possessive &&
+      adjacent(i) &&
+      named(list[i + 1].raw) &&
+      !personVerb.test(list[i + 1].raw)
+    ) {
       base += ' ' + list[++i].raw;
     }
     const prev = list[start - 1]?.raw || '',
       next = list[i + 1]?.raw || '';
-    const before = text.slice(0, list[start].index),
-      after = text.slice(list[i].end);
+    const before = text.slice(0, list[start].index);
+    const model = matchingModel((title ? title + ' ' : '') + base);
+    const common = /^(?:hunter|echo|savage|tech|crosshair|kit|wreck(er)?|trench|fives|bane)$/i.test(
+      base
+    );
+    if (!title && common && /^(?:the|a|an|his|her|its|their|my|our)$/i.test(prev)) continue;
     const addressee =
-      /\b(?:looked at|turned to|turned to face|approached|walked over to|walked up to|stepped towards|walked towards|faced|stared at|called to|glanced at|gazed at|pointed at)\s+$/i.test(
+      /\b(?:looked at|smiled at|nodded to|spoke to|whispered to|listened to|aimed at|talked to|turned to|turned to face|approached|walked over to|walked up to|stepped towards|walked towards|faced|stared at|called to|glanced at|gazed at|pointed at)\s+$/i.test(
         before
       );
     if (
@@ -110,19 +185,54 @@ function mentions(text, kind, isBackdrop) {
       )
         break;
     }
+    // Descriptions such as “Renn, a pilot” identify the same person when
+    // “the pilot” acts later. Keep the alias only if it stays unambiguous.
+    const description = text.slice(list[i].end);
+    const occupation = description.match(/^(?:,\s*|\s+(?:was|is)\s+)(?:an?|the)\s+(\w+)\b/i)?.[1];
+    let job = '';
+    if (occupation && roles.test(occupation)) {
+      job = occupation;
+      describedRoles.add(i + 2);
+    } else if (/^(?:named|called)$/i.test(prev) && roles.test(list[start - 2]?.raw)) {
+      job = list[start - 2].raw;
+      describedRoles.add(start - 2);
+    } else if (roles.test(prev) && !titles.test(prev)) {
+      job = prev;
+      describedRoles.add(start - 1);
+    }
     const strong = !!(
+      /^(?:stood|sat|knelt|lay|appeared|waited)$/i.test(prev) ||
+      job ||
+      /^,\s*(?:who|wearing|holding|carrying|seated|standing|kneeling|dying|asleep)\b/i.test(
+        description
+      ) ||
       addressee ||
-      kind === 'dialogue' ||
+      (kind === 'dialogue' &&
+        (personVerb.test(prev) || personVerb.test(next) || list.length === 1)) ||
+      (model && !common) ||
       title ||
       type ||
       /\b(?:handed|passed|tossed|gave|offered)\b.{0,30}\bto\s+$/i.test(before) ||
-      personVerb.test(next) ||
-      list[i].possessive ||
-      /^(?:named|called|met|saw|watched|joined|greeted|told|asked|found|followed|attacked|killed|beside|and|with|facing|master|apprentice|friend)$/i.test(
+      (personVerb.test(next) && !/^(?:could|would|almost|did|began|started)$/i.test(next)) ||
+      (list[i].possessive &&
+        /^(?:eyes?|arms?|hands?|feet|face|head|body|mouth|lips|voice|gaze|heart|fingers|shoulders?|thoughts?|mind|father|mother|friend|apprentice|master)$/i.test(
+          next
+        )) ||
+      /^(?:named|called|met|saw|watched|joined|greeted|told|asked|found|followed|attacked|killed|beside|with|facing|master|apprentice|friend)$/i.test(
         prev
       ) ||
-      /^(?:and|was|is|has|had|felt|will|would|must|could|did|wasn’t|can)$/i.test(next) ||
-      (/\w/.test(before) && base.includes(' ') && after.length > 0)
+      (/^and$/i.test(next) && list.slice(i + 2, i + 6).some((w) => personVerb.test(w.raw))) ||
+      (/^(?:was|is|has|had|will|would|must|could|did|can)$/i.test(next) &&
+        list
+          .slice(i + 2, i + 6)
+          .some(
+            (w) =>
+              personVerb.test(w.raw) ||
+              /^(?:asleep|dead|dying|alive|lying|sitting|injured|afraid|wounded|unconscious)$/i.test(
+                w.raw
+              )
+          )) ||
+      (/^and$/i.test(prev) && personVerb.test(list[i - 2]?.raw))
     );
     result.push({
       name: display((title ? title + ' ' : '') + base),
@@ -131,13 +241,31 @@ function mentions(text, kind, isBackdrop) {
       type,
       strong,
       position: start,
+      job,
+      acts:
+        /^,\s*who\b/i.test(description) ||
+        personVerb.test(next) ||
+        /^(?:was|is|has|had|lay|sat|stands|stood|smiled|turned|knelt)$/i.test(next),
+      speaker:
+        kind === 'dialogue' &&
+        (/^(?:said|asked|whispered|shouted|replied|muttered|answered|told|cried|called|spoke|demanded|sighed|added|warned|snapped|exclaimed|hissed|murmured|continued|responded|says|asks)$/i.test(
+          next
+        ) ||
+          (!result.length && personVerb.test(prev))),
+      indirect:
+        /\b(?:remembered|recalled|imagined|dreamed of|thought (?:about|of)|story of|portrait of|memory of|picture of|mentioned|heard about|spoke of|name of|news of)\s+(?:the )?$/i.test(
+          before
+        ),
+      model,
     });
   }
   for (let i = 0; i < list.length; i++) {
     const w = list[i].raw,
       type = mentionedSpecies(w);
-    if ((!type && !roles.test(w)) || usedSpecies.has(i)) continue;
+    if ((!type && !roles.test(w)) || usedSpecies.has(i) || describedRoles.has(i)) continue;
     if (result.some((r) => r.position === i || r.position === i + 1)) continue;
+    if (result.some((r) => r.position === i + 2 && /^named$|^called$/i.test(list[i + 1]?.raw)))
+      continue;
     if (
       roles.test(w) &&
       result.some((r) => r.type && r.position < i) &&
@@ -152,6 +280,15 @@ function mentions(text, kind, isBackdrop) {
       continue;
     if (/^(?:his|her|their|its|my|our|your)$/i.test(list[i - 1]?.raw) && kind !== 'dialogue')
       continue;
+    if (
+      kind !== 'dialogue' &&
+      !personVerb.test(list[i + 1]?.raw) &&
+      !type &&
+      !/\b(?:beside|at|to|saw|with|towards?|watched|followed|approached|faced|met) (?:the|an?) $/i.test(
+        text.slice(0, list[i].index)
+      )
+    )
+      continue;
     const name = type || w[0].toUpperCase() + w.slice(1).toLowerCase();
     result.push({ name, base: name, role: true, type, position: i, strong: true });
   }
@@ -160,7 +297,7 @@ function mentions(text, kind, isBackdrop) {
 
 export function readCast(events, previous, isBackdrop) {
   const candidates = [],
-    counts = new Map(),
+    identities = new Map(),
     known = new Map(),
     aliases = new Map();
   // Only resolve a shortened name if it points to exactly one performer.
@@ -190,22 +327,32 @@ export function readCast(events, previous, isBackdrop) {
     } else event.refs = mentions(text, event.kind, isBackdrop);
     for (const c of event.refs) {
       candidates.push(c);
-      counts.set(key(c.base), (counts.get(key(c.base)) || 0) + 1);
+      if (c.role) continue;
+      if (event.name) c.model = matchingModel(c.name);
+      if (!c.model || !c.strong) continue;
+      const best = identities.get(c.model);
+      const score = (r) => (key(r.name) === key(gameModel(r.model).name) ? 100 : 0) + r.name.length;
+      if (!best || score(c) > score(best)) identities.set(c.model, c);
     }
   }
   for (const c of candidates) {
     if (
       !c.strong &&
-      counts.get(key(c.base)) < 2 &&
       !previous.some((p) => [p.name, ...(p.aliases || [])].some((n) => key(n) === key(c.base)))
     )
       continue;
+    if (c.model && identities.has(c.model)) {
+      known.set(key(c.base), identities.get(c.model));
+      continue;
+    }
     const existing = known.get(key(c.base));
     if (!existing || (!existing.title && c.title)) known.set(key(c.base), c);
   }
   for (const c of known.values()) {
-    if (c.base.includes(' ')) for (const piece of c.base.split(' ')) link(piece, c.base);
+    if (c.base.includes(' '))
+      for (const piece of c.base.split(' ')) if (!ordinary.has(key(piece))) link(piece, c.base);
     if (c.title) link(c.title, c.base);
+    if (c.job) link(c.job, c.base);
   }
   const profiles = new Map(),
     saved = new Map();
@@ -215,7 +362,8 @@ export function readCast(events, previous, isBackdrop) {
   const resolve = (c) => {
     const alias = aliases.get(key(c.base));
     // A surname alone cannot distinguish two family members.
-    if (alias === null && !c.title && !c.role) return null;
+    if (alias === null && !c.title) return null;
+    if (c.model && identities.has(c.model)) return identities.get(c.model);
     return known.get(key(alias || c.base));
   };
   for (const c of candidates) {
@@ -230,14 +378,15 @@ export function readCast(events, previous, isBackdrop) {
     const names = new Set();
     for (const ref of event.refs || []) {
       const main = resolve(ref);
-      if (!main) continue;
+      if (!main || (ref.indirect && event.kind !== 'dialogue')) continue;
       const old = saved.get(key(main.name)) || saved.get(key(main.base));
-      const name = old?.aliases?.length ? old.name : main.name;
+      const name = old?.aliases?.length ? old.name : main.name.replace(/\bGrevious\b/i, 'Grievous');
       if (!profiles.has(name))
         profiles.set(name, {
           name,
           old,
           type: main.type,
+          role: main.role,
           aliases: new Set(old?.aliases || []),
           context: event.tag || event.text,
           evidence: [],
@@ -249,8 +398,10 @@ export function readCast(events, previous, isBackdrop) {
             ? [event.name, event.tag, '“' + event.text + '”'].filter(Boolean).join(' ')
             : event.text
         );
-      for (const alias of [ref.name, main.name, main.base])
+      for (const alias of [ref.name, ref.base, main.name, main.base])
         if (alias !== name) profile.aliases.add(alias);
+      if (ref.speaker) event.speaker = name;
+      if (ref.acts && !event.subject) event.subject = name;
       names.add(name);
     }
     event.names = [...names];

@@ -1,3 +1,4 @@
+import { releaseCharacterArtIn } from '../../characters/models/character-assets.js';
 import { practicals } from './practicals.js';
 import { act } from './acting.js';
 import { motionAt } from './blocking.js';
@@ -12,8 +13,10 @@ import { setStage } from './sets.js';
 import { performer } from './players.js';
 
 function release(scene) {
+  releaseCharacterArtIn(scene);
   const resources = new Set();
   scene.traverse((item) => {
+    if (item.skeleton) resources.add(item.skeleton);
     if (item.isInstancedMesh) resources.add(item);
     if (item.geometry) resources.add(item.geometry);
     if (item.material?.map?.isCanvasTexture) resources.add(item.material.map);
@@ -46,6 +49,10 @@ export function createDirector(canvas) {
   overlay.width = 1280;
   overlay.height = 720;
   canvas.after(overlay);
+  let paused;
+  function refresh() {
+    if (paused) render(...paused);
+  }
   let placeProps,
     previousCut,
     overlayAlpha = 0;
@@ -105,10 +112,21 @@ export function createDirector(canvas) {
       signature = null;
       people = [];
     }
+    paused = playing || fixed ? null : [film, shot, t, seconds, playing, level];
     const names = shot.members;
     const active = beatActor(shot, part);
     const who = names.includes(active) ? active : names[0];
-    const visible = names.slice(0, 4);
+    // Cut to the active pair without moving background performers between
+    // marks. Explicit Stage framing takes priority over automatic coverage.
+    const pair =
+      shot.camera === 'Two shot' &&
+      !shot.frame &&
+      !shot.beats &&
+      !shot.withActors?.length &&
+      names.includes(shot.listener);
+    const visible = pair
+      ? names.filter((n) => n === who || n === shot.listener)
+      : names.slice(0, 4);
 
     const key = JSON.stringify(visible);
     if (signature !== key) {
@@ -119,7 +137,9 @@ export function createDirector(canvas) {
       }
       people = visible.map((name) => {
         const profile = film.cast.find((c) => c.name === name) || film.cast[0];
-        const person = gameModel(profile.gameModel) ? gamePerformer(profile) : performer(profile);
+        const person = gameModel(profile.gameModel)
+          ? gamePerformer(profile, refresh)
+          : performer(profile);
         person.seed = hash(name) % 101;
         scene.add(person.root);
         return person;
@@ -271,6 +291,12 @@ export function createDirector(canvas) {
       if (look && !shot.dialogue && !fight) facePartner(p, { root: { position: look }, eye: look });
       else if (!alone) facePartner(p, people[i === index ? (fight ? opponent : listening) : index]);
     });
+    for (const [i, person] of people.entries()) {
+      person.finishPose?.();
+      // A foreground shoulder can hide the subject even when the centre
+      // ray is clear. Reserve solo coverage for an automatic close-up.
+      person.root.visible = !!shot.frame || shot.camera !== 'Close-up' || i === index;
+    }
     const lead = people[index] || { root: { position: { x: 0, z: 0 } }, height: 1, crown: 0 },
       { x, z } = lead.root.position;
     const eye = lead.eye?.y ?? 1.72 * lead.height;
@@ -301,7 +327,9 @@ export function createDirector(canvas) {
         close = shot.camera === 'Close-up' || shot.camera === 'Shoulder';
       if (close) {
         const shoulder = shot.camera === 'Shoulder';
-        const offset = shoulder ? side * (alone ? 0.74 : 2.35) : side * (alone ? 0.21 : 0.88);
+        const offset = shoulder
+          ? side * (alone ? 0.74 : 2.35)
+          : Math.sin(lead.root.rotation.y) * 0.98;
         position = [
           lead.eye.x + offset * (1 - 0.73 * down),
           eye + 0.12 + down * 1.54,
@@ -396,6 +424,7 @@ export function createDirector(canvas) {
       }
     },
     reset() {
+      paused = null;
       previousCut = null;
       set = null;
     },

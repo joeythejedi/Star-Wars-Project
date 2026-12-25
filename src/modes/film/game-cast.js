@@ -1,47 +1,72 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
+import { portraitFor } from '../../ui/portraits.js';
 
-// Only list performers with a matching local portrait and the shared humanoid rig.
-const portraits = {
-  grievous: 'grievous.jpg',
-  sidious: 'sidious.jpg',
-  jocasta: 'archive/jocasta.jpg',
-  poggle: 'archive/poggle.jpg',
-  tambor: 'archive/tambor.jpg',
-  tarfful: 'archive/tarfful.png',
-  aayla: 'aayla.png',
-  gallia: 'gallia.jpg',
-  anakin: 'anakin.jpg',
-  barriss: 'archive/barriss.jpg',
-  bossk: 'archive/bossk.png',
-  dooku: 'dooku.jpg',
-  maul: 'maul.png',
-  vader: 'archive/vader.jpg',
-  jango: 'jango.jpg',
-  kiadi: 'kiadi.jpg',
-  kit: 'kit.jpg',
-  luminara: 'luminara.jpg',
-  mace: 'mace.jpg',
-  obiwan: 'obiwan.jpg',
-  padme: 'padme.jpg',
-  plo: 'plo.jpg',
-  quigon: 'archive/quigon.jpg',
-  saesee: 'saesee.png',
-  shaakti: 'shaakti.jpg',
-  yoda: 'yoda.jpg',
-};
-export const gameCast = Object.entries(portraits).map(([id, file]) => ({
-  id,
-  name: heroes[id].name,
-  portrait: 'assets/portraits/' + file,
-}));
-export const gameModel = (id) => gameCast.find((role) => role.id === id);
+export const gameCast = Object.entries(heroes)
+  .map(([id, hero]) => ({ id, name: hero.name, portrait: portraitFor(id) }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+const models = new Map(gameCast.map((role) => [role.id, role]));
+export const gameModel = (id) => models.get(id);
+
+export const searchKey = (text) =>
+  text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, '');
+const aliases = new Map();
+function link(name, id) {
+  const key = searchKey(name);
+  aliases.set(key, aliases.has(key) && aliases.get(key) !== id ? '' : id);
+}
+// Shared surnames and ranks alone are never enough to pick a model.
+const generic =
+  /^(?:darth|count|commander|captain|admiral|mother|general|pre|the|lesser|delta|squad|wat)$/i;
+for (const { id, name } of gameCast) {
+  link(name, id);
+  for (const word of name.split(' ')) if (!generic.test(word)) link(word, id);
+}
+for (const spelling of ['Grevious', 'General Grevious']) link(spelling, 'grievous');
+
 export function matchingModel(name) {
-  const normal = (text) =>
-    text
-      .normalize('NFD')
-      .replace(/\p{M}/gu, '')
-      .toLowerCase()
-      .replace(/[‐‑–-]/g, ' ');
-  const match = gameCast.find((role) => normal(role.name) === normal(name));
-  return match?.id || '';
+  const exact = aliases.get(searchKey(name));
+  return (
+    exact ??
+    aliases.get(
+      searchKey(
+        name.replace(
+          /^(?:master|lord|general|captain|commander|senator|padawan|knight|admiral|queen|chancellor|emperor)\s+/i,
+          ''
+        )
+      )
+    ) ??
+    ''
+  );
+}
+
+// Only use these as reading hints for an identified role, never for a
+// custom performer who happens to wear that role's costume.
+const she = new Set([
+  'aayla',
+  'luminara',
+  'shaakti',
+  'aurra',
+  'gallia',
+  'bokatan',
+  'barriss',
+  'bastila',
+  'satele',
+  'depa',
+  'yaddle',
+  'traya',
+  'jocasta',
+  'zannah',
+  'sabine',
+  'talzin',
+  'ahsoka',
+  'ventress',
+  'padme',
+]);
+export function rosterPronoun(name) {
+  const id = matchingModel(name);
+  return !id || ['commandos', 'hk47'].includes(id) ? '' : she.has(id) ? 'she' : 'he';
 }

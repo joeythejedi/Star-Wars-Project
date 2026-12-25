@@ -17,7 +17,7 @@ import {
 import { bundle, unpack } from './archive.js';
 import { stageForm, roomForm } from './staging.js';
 import { voiceTools, exportPanel, fixedExport } from './output.js';
-import { gameCast, gameModel } from './game-cast.js';
+import { gameCast, gameModel, matchingModel, searchKey } from './game-cast.js';
 import { visibleCaption } from './pacing.js';
 import { species, speciesOf, changeSpecies } from './species.js';
 import { recast } from './casting.js';
@@ -560,13 +560,15 @@ function pickGameModel(person) {
   const grid = node('div', undefined, 'game-portraits');
   const search = node('input');
   search.type = 'search';
-  search.placeholder = 'Find a character';
+  search.placeholder = 'Search ' + gameCast.length + ' game characters';
   search.setAttribute('aria-label', 'Find a game character');
   for (const model of gameCast) {
     const item = button('', () => {
       let role = person;
       if (!role) {
-        role = film.cast.find((c) => c.name.toLowerCase() === model.name.toLowerCase());
+        role =
+          film.cast.find((c) => c.name.toLowerCase() === model.name.toLowerCase()) ||
+          film.cast.find((c) => matchingModel(c.name) === model.id);
         if (!role) {
           role = { ...character(model.name, '', film.cast.length), manual: true };
           film.cast.push(role);
@@ -601,13 +603,10 @@ function pickGameModel(person) {
   const none = node('p', 'No matching characters.');
   none.hidden = true;
   search.oninput = () => {
-    const simplify = (s) =>
-      s
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[^a-z0-9]/g, '');
+    const query = searchKey(search.value);
+    const match = matchingModel(search.value);
     for (const item of grid.children)
-      item.hidden = !simplify(item.textContent).includes(simplify(search.value));
+      item.hidden = item.dataset.model !== match && !searchKey(item.textContent).includes(query);
     none.hidden = !!grid.querySelector('button:not([hidden])');
   };
   popup(
@@ -788,7 +787,7 @@ function castForm(container) {
       return;
     }
     allowName(name);
-    film.cast.push({ ...character(name, name, film.cast.length), manual: true });
+    film.cast.push({ ...character(name, name, film.cast.length), gameModel: '', manual: true });
     selected = name;
     film.shots[index].actor = name;
     if (film.shots[index].frame)
@@ -801,6 +800,19 @@ function castForm(container) {
   const game = button('+ Game character', () => pickGameModel(null));
   const additions = node('div', undefined, 'row add-cast');
   additions.append(game, add);
+  // Let existing films opt in without changing hand-picked appearances on load.
+  const matchesFound = film.cast.filter((c) => !c.gameModel && matchingModel(c.name));
+  if (matchesFound.length) {
+    const match = button('Match game models (' + matchesFound.length + ')', () => {
+      for (const c of matchesFound) c.gameModel = matchingModel(c.name);
+      edited(true);
+      panel('cast');
+    });
+    match.title = matchesFound
+      .map((c) => c.name + ' → ' + gameModel(matchingModel(c.name)).name)
+      .join('\n');
+    additions.append(match);
+  }
   container.append(
     preview,
     button('Pronunciation & takes', () => voiceTools(film, takes, () => edited(true)))

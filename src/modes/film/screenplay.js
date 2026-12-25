@@ -1,7 +1,7 @@
 import { travelCue, crossing, directed, departures, performers, stepsOf } from './movement.js';
 import { effectIn, propIn } from './story-cues.js';
 import { layouts, namedSpace, roomPlace, layoutOf } from './spaces.js';
-import { matchingModel } from './game-cast.js';
+import { matchingModel, rosterPronoun } from './game-cast.js';
 import { sentences } from './pacing.js';
 import { readStory } from './reading.js';
 import { readCast } from './casting.js';
@@ -48,6 +48,11 @@ export const actions = [
   'Stand',
   'Hold pose',
   'Watch',
+  'Look up',
+  'Look down',
+  'Search',
+  'Take a breath',
+  'Close eyes',
   'Walk',
   'Run',
   'Enter',
@@ -119,6 +124,33 @@ const conditions = [
   ['Day', /day|morning|noon|sunny|afternoon/],
 ];
 const gestures = [
+  ['Close eyes', /(?:closed|closes|shut|shuts) (?:his |her |their )?eyes/],
+  [
+    'Look up',
+    /looked up|looks up|raised (?:his|her|their) (?:eyes|gaze|head)|lifted (?:his|her|their) (?:chin|head|eyes)|glanced up|gazed up/,
+  ],
+  [
+    'Look down',
+    /looked down|looks down|lowered (?:his|her|their) (?:head|gaze|eyes)|bowed (?:his|her|their) head|glanced down|hung (?:his|her|their) head/,
+  ],
+  [
+    'Search',
+    /looked (?:all )?around|scanned|surveyed|searched|peered (?:around|into)|looked from side to side|glanced (?:around|about)/,
+  ],
+  [
+    'Take a breath',
+    /took (?:a |another )?(?:deep |shaky |slow )?breath|drew (?:a )?(?:deep |shaky )?breath|breathed (?:in|deeply|slowly|out)|breathing (?:deeply|heavily)|inhaled/,
+  ],
+  [
+    'Reach',
+    /raised (?:his |her |their )?(?:right |left )?hand(?! (?:in greeting|to wave))\b|extended (?:his|her|their) hand/,
+  ],
+  ['Wave', /raised (?:his |her |their )?hand (?:in greeting|to wave)/],
+  ['Listen', /heard|overheard|listened|caught (?:a |the )?sound/],
+  [
+    'Think',
+    /knew|understood|realized|realised|suspected|recalled|regretted|reflected|contemplated|puzzled|thought of|mind raced|crossed (?:his|her|their) mind/,
+  ],
   [
     'Lie on side',
     /(?:lay|lies?|lying|rolled|rolls?|turned|curled) (?:over|(?:on|onto) (?:his |her |their |one )?(?:left |right )?side|up in a ball)/,
@@ -178,7 +210,10 @@ const gestures = [
   ['Think', /pondered|thought|considered|wondered|hesitated|paused|hesitates|hesitating/],
   ['Sigh', /sighed|sighs|exhaled|let out a breath/],
   ['Laugh', /laugh(?:ed|s|ing)?|chuckled|giggled/],
-  ['Watch', /watch(?:ed|es)?|stared|gazed|glanced|look(?:ed|s)?|surveyed/],
+  [
+    'Watch',
+    /watch(?:ed|es)?|stared|gazed|glanced|look(?:ed|s)?|observed|noticed|studied|saw|eyes narrowed|peered|regarded|sensed|smiled|frowned|turned/,
+  ],
 ];
 const emotions = [
   ['Angry', /angry|angrily|shouting|furious|yelled|roared|shouted|snapped/],
@@ -304,8 +339,16 @@ function actionSequence(text, actor, roles) {
   const pair = text.match(/^(?:Both )?(.{1,48}?)\s+and\s+(.+)$/i);
   const first = pair && roles.get(pair[1].toLowerCase());
   const second = pair && subject(pair[2], roles);
-  for (const part of text.split(/(?:[,;]\s*|\s+(?:and|then|while|before|but|as)\s+)/i)) {
-    const action = motion(enacted(part));
+  // A parenthetical relative clause shouldn't hand the main action to the
+  // last name mentioned inside it.
+  const mainClause = text.replace(/,\s*who\b[^,]*,\s*/gi, ' ');
+  for (const part of mainClause.split(/(?:[,;]\s*|\s+(?:and|then|while|before|but|as)\s+)/i)) {
+    const actual = enacted(part);
+    const action =
+      motion(actual) ||
+      (/^\b(?:remembered|imagined|dreamed|planned to)\b/i.test(part.slice(actual.length))
+        ? 'Think'
+        : null);
     if (!action) continue;
     current = subject(part, roles) || current;
     if (!steps.length && first && second && second !== first && current === second) {
@@ -368,7 +411,7 @@ export function compile(story, previous = [], removed = []) {
   const excluded = new Set(removed.map((n) => n.toLowerCase()));
   const omitted = new Set();
   const cast = [];
-  for (const { name, old, type, aliases, context, evidence } of profiles.values()) {
+  for (const { name, old, type, aliases, context, evidence, role } of profiles.values()) {
     if (
       excluded.has(name.toLowerCase()) ||
       [...aliases].some((n) => excluded.has(n.toLowerCase()))
@@ -382,6 +425,7 @@ export function compile(story, previous = [], removed = []) {
       aliases: [...aliases],
       evidence,
     };
+    if (role && !old) person.gameModel = '';
     if (type && !old?.species) {
       changeSpecies(person, type);
       if (old?.outfit === 'Automaton') person.outfit = 'Scout';
@@ -396,6 +440,7 @@ export function compile(story, previous = [], removed = []) {
     speaker = '',
     heading = '';
   const pronouns = new Map();
+  const hints = new Map(cast.map((person) => [person.name, rosterPronoun(person.name)]));
   let pair = [];
   const departed = new Set();
   // Keep the last pair actually interacting on this set, never an arbitrary
@@ -427,8 +472,20 @@ export function compile(story, previous = [], removed = []) {
   }
   function inferPronoun(word, candidates, exclude) {
     const opposite = word === 'he' ? 'she' : word === 'she' ? 'he' : '';
-    const options = [pronouns.get(word), ...candidates].filter((n) => n && !exclude.includes(n));
-    return options.find((n) => n !== pronouns.get(opposite)) || options[0];
+    const options = [...new Set([...candidates, pronouns.get(word)])].filter(
+      (n) => n && !exclude.includes(n) && !departed.has(n)
+    );
+    if (!opposite) return options[0];
+    // Prefer the recent subject and their conversation partner to people
+    // from earlier in the scene who share a pronoun.
+    const recent = options.slice(0, 2);
+    return (
+      recent.find((n) => hints.get(n) === word) ||
+      recent.find((n) => n === pronouns.get(word)) ||
+      recent.find((n) => n !== pronouns.get(opposite) && !hints.get(n)) ||
+      options.find((n) => hints.get(n) === word) ||
+      options[0]
+    );
   }
   let currentSky, currentLight;
   function start(label, text, place, detail) {
@@ -502,17 +559,38 @@ export function compile(story, previous = [], removed = []) {
         steps.length <= 1);
     const mood = detect(emotions, context) || (/!$/.test(text) ? 'Excited' : 'Calm');
     for (const part of sentences(text)) {
-      const camera = opening
+      const reaction =
+        !dialogue &&
+        who &&
+        steps.length <= 1 &&
+        [
+          'Think',
+          'Listen',
+          'Watch',
+          'Sigh',
+          'Look up',
+          'Look down',
+          'Take a breath',
+          'Close eyes',
+          'Recoil',
+          'Shake head',
+          'Nod',
+        ].includes(action);
+      const camera = !who
         ? 'Wide'
-        : dialogue
-          ? shots.length % 2
-            ? 'Close-up'
-            : 'Shoulder'
-          : ['Walk', 'Run', 'Pace', 'Back away'].includes(action)
-            ? 'Tracking'
-            : ['Strike', 'Shoot', 'Guard', 'Ignite'].includes(action)
-              ? 'Low angle'
-              : 'Two shot';
+        : reaction && !companion
+          ? 'Close-up'
+          : opening
+            ? 'Wide'
+            : dialogue
+              ? shots.length % 2
+                ? 'Close-up'
+                : 'Shoulder'
+              : ['Walk', 'Run', 'Pace', 'Back away'].includes(action)
+                ? 'Tracking'
+                : ['Strike', 'Shoot', 'Guard', 'Ignite'].includes(action)
+                  ? 'Low angle'
+                  : 'Two shot';
       shots.push({
         scene: scenes.length - 1,
         actor: who,
@@ -598,7 +676,12 @@ export function compile(story, previous = [], removed = []) {
           currentLight = detect(conditions.slice(3), visible) || currentLight;
         }
       }
-      const pronoun = text.match(/^(?:then |together,? )?(he|she|they|both)\b/i)?.[1].toLowerCase();
+      const pronoun = text
+        .match(
+          /^(?:(?:and|but|then|as|when|together|finally|at last|suddenly|slowly|quietly|quickly|silently|carefully|instead|now|after a moment|a moment later),?\s+)*(he|she|they|both|(?:his|her|their)(?= (?:head|hands?|arms?|eyes?|gaze|mind|shoulders?|breath|face|lips|heart|voice|fingers?|thoughts?)\b))\b/i
+        )?.[1]
+        .toLowerCase();
+      const reference = { his: 'he', her: 'she', their: 'they' }[pronoun] || pronoun;
       const recent = shots
         .slice(-6)
         .reverse()
@@ -607,36 +690,38 @@ export function compile(story, previous = [], removed = []) {
         pronoun &&
         !heading &&
         inferPronoun(
-          pronoun,
+          reference,
           [last, ...recent.flatMap((s) => [s.actor, ...(s.others || [])])],
           names
         );
       const collective =
-        /^(?:they|both)$/.test(pronoun) &&
+        /^(?:they|both)$/.test(reference) &&
         pair.length === 2 &&
         !names.some((n) => pair.includes(n));
-      const actor = collective
-        ? pair[0]
-        : pronoun
-          ? candidate || last || names[0]
-          : names[0] || last;
-      // Environmental narration must not summon the last actor back onto the set.
-      const ambient =
-        !names.length &&
-        !pronoun &&
-        (!motion(visible) ||
-          effectIn(visible) ||
-          /^(?:(?:an?|the)\s+)?(?:doors?|hatch|airlock|lights?|silence|rain|snow|wind|night|sky|storm|darkness)\b/i.test(
-            visible
-          ));
-      add(text, ambient ? '' : actor, false);
+      // Fronted objects ("Beside Mira stood Orin") and incidental mentions
+      // must not displace the performer of the main action.
+      const inverted =
+        /^(?:beside|behind|near|opposite|next to|before|facing|in front of)\b.+\b(?:stood|sat|lay|knelt|appeared|waited|was)\s+[^,.!?]+[.!?]?$/i.test(
+          text
+        );
+      const subjectName =
+        inverted && names.length > 1
+          ? names.at(-1)
+          : names.includes(event.subject)
+            ? event.subject
+            : names[0];
+      const actor = collective ? pair[0] : pronoun ? candidate || last || subjectName : subjectName;
+      // Without a subject, leave the action to the set. A shadow moving
+      // across the room or a wind rising must not move the previous actor.
+      add(text, actor || '', false);
       const shot = shots.at(-1);
       shot.others = names.filter((n) => n !== shot.actor);
       if (collective && !shot.beatActors) {
         shot.withActors = [pair[1]];
         if (!stepsOf(shot).some(crossing)) shot.camera = 'Two shot';
       }
-      if (shot.others.length === 1 && shot.action === 'Watch') shot.listener = shot.others[0];
+      if (shot.others.length === 1 && ['Watch', 'Listen'].includes(shot.action))
+        shot.listener = shot.others[0];
       if (stepsOf(shot).some((a) => directed.has(a)) && !shot.withActors) {
         const target =
           shot.others.length === 1
@@ -652,25 +737,25 @@ export function compile(story, previous = [], removed = []) {
         shot.reason = collective
           ? '“' + pronoun + '” refers to the last pair'
           : '“' + pronoun + '” follows a recent character';
-        pronouns.set(pronoun, actor);
+        pronouns.set(reference, actor);
       }
-      const identity = text.match(/\b(?:his|her|their)\b/i)?.[0].toLowerCase();
-      if (
-        identity &&
-        !pronoun &&
-        names.length === 1 &&
-        /\b(?:his|her|their) (?:head|hand|hands|arms|eyes|feet|face|side|back|voice|breath)\b/i.test(
-          text
-        )
-      )
-        pronouns.set({ his: 'he', her: 'she', their: 'they' }[identity], actor);
+      const identity = text
+        .match(
+          /\b(his|her|their) (?:head|hand|hands|arms|eyes|feet|face|side|back|voice|breath|chin|gaze|lips|shoulders?)\b/i
+        )?.[1]
+        .toLowerCase();
+      if (identity && !pronoun && actor && names.at(-1) === actor && !shot.beatActors) {
+        const word = { his: 'he', her: 'she', their: 'they' }[identity];
+        pronouns.set(word, actor);
+        if (!hints.get(actor)) hints.set(actor, word);
+      }
       continue;
     }
     const tagged = tag?.match(/\b(he|she|they)\b/i)?.[1].toLowerCase();
     const addressedRole = addressed(text, roles);
     const pronounTag = !event.name && tagged && /^(?:he|she|they)\b/i.test(tag);
     const listener = addressedRole || (pronounTag ? names[0] : undefined);
-    let who = !pronounTag && names[0];
+    let who = !pronounTag && (names.includes(event.speaker) ? event.speaker : names[0]);
     const previous = shots.at(-1);
     const recent = heading
       ? []

@@ -85,7 +85,7 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
   const pulse = Math.sin(Math.PI * t) ** 2;
   const phase = (seed % 67) + time * (mood === 'Afraid' ? 3.6 : 2.05);
   const breath = Math.sin(phase);
-  const sway = Math.sin(phase * 0.59);
+  const sway = speaking ? Math.sin(phase * 0.59) : 0;
   const armed = ['Shoot', 'Aim', 'Ignite', 'Strike', 'Guard'].includes(action);
   const strideWeight = motion.walking ? 1 : 0;
   const energy = { Quiet: 0.42, Angry: 1.3, Excited: 1.28, Sad: 0.54 }[mood] || 1;
@@ -94,6 +94,20 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
   const phrase = speaking ? Math.min(ease(t * 6), ease((1 - t) * 5)) * (1 - rest) : 0;
   const accent = phrase * energy * (0.43 + 0.57 * Math.sin(time * 2.95 + seed) ** 2);
   const expression = pulse * (1 - rest);
+  // Make one deliberate movement on the narrated beat. Keep a quiet
+  // hold before returning to the previous mark, independent of frame rate.
+  const hold = ease((t - 0.08) / 0.32) * (1 - ease((t - 0.77) / 0.23)) * (1 - rest);
+  const direction = seed % 2 ? 1 : -1;
+  const scan =
+    action === 'Search'
+      ? direction *
+        (ease(t / 0.26) - 2 * ease((t - 0.32) / 0.39) + ease((t - 0.8) / 0.2)) *
+        (1 - rest)
+      : 0;
+  const vertical = action === 'Look up' ? -hold : action === 'Look down' ? hold : 0;
+  const watch = action === 'Watch' ? hold : 0;
+  const inhale =
+    action === 'Take a breath' ? (ease(t / 0.42) - ease((t - 0.5) / 0.5)) * (1 - rest) : 0;
   const listening = action === 'Listen' ? expression : 0;
   const thinking = action === 'Think' ? expression : 0;
   const laugh = action === 'Laugh' ? expression * (0.55 + 0.45 * Math.cos(t * 6 * Math.PI)) : 0;
@@ -115,23 +129,30 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
     0.16 * listening +
     0.09 * sigh -
     0.1 * laugh +
-    0.015 * breath * (1 - rest);
+    0.004 * breath * (1 - rest) +
+    0.08 * watch +
+    0.09 * vertical -
+    0.11 * inhale;
   const swing = 0.028 * sway * (1 - low) + stride * 0.044;
   const support = height - 0.14 * bend + 0.56 * jump;
   pivot.rotation.x += axis * (tilt + lean);
   // Roll towards the open side of the shot.
   pivot.rotation.y -= axis * rolled * 1.36 * (motion.yaw < 0 ? -1 : 1);
   pivot.rotation.z = axis * swing;
-  pivot.position.y = hip * (step && height > 0.99 ? step.hip : support + 0.005 * breath);
+  pivot.position.y = hip * (step && height > 0.99 ? step.hip : support + 0.0015 * breath);
   head.rotation.x += axis * (neck - 0.36 * lean + accent * 0.062);
   head.rotation.z += axis * (sleep * 0.3 + 0.042 * sway * (1 - rest));
   head.rotation.z += axis * (0.22 * listening + 0.13 * asking - 0.09 * thinking);
   head.rotation.x += axis * (0.32 * thinking + 0.23 * sigh - 0.21 * laugh - 0.12 * asking);
   head.rotation.y += (seed % 2 ? 1 : -1) * (0.29 * thinking - 0.24 * listening);
+  head.rotation.x += axis * (0.39 * vertical - 0.12 * inhale - 0.07 * watch);
+  head.rotation.y += 0.58 * scan + direction * watch * 0.12;
+  pivot.rotation.y += scan * 0.29;
   if (action === 'Shake head') head.rotation.y += 0.45 * Math.sin(4 * Math.PI * t) * pulse;
   if (action === 'Shrug') head.rotation.z += axis * 0.18 * pulse;
-  if (person.lids && sleep > 0.5) for (const lid of person.lids) lid.scale.y = 1;
-  if (person.eyes && sleep > 0.5) for (const eye of person.eyes) eye.scale.y = 0.09;
+  const closed = sleep > 0.5 || (action === 'Close eyes' && hold > 0.5);
+  if (person.lids && closed) for (const lid of person.lids) lid.scale.y = 1;
+  if (person.eyes && closed) for (const eye of person.eyes) eye.scale.y = 0.09;
   if (person.cape) person.cape.scale.y = 1 - 0.52 * (sitting + crouch + kneel) - 0.19 * rest;
   if (person.shadow)
     person.shadow.scale.set(1 + 0.25 * low, 0.68 + 2.31 * rest + 0.77 * sitting, 1);
@@ -164,9 +185,9 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
       cross = 0;
     const leading = side === (seed % 2 ? 1 : -1);
     if (action !== 'Point' && action !== 'Reach') {
-      shoulder = 0.09 - side * stride * 0.54 + 0.033 * breath;
+      shoulder = 0.09 - side * stride * 0.54 + 0.008 * breath + 0.16 * inhale;
       forearm = 0.14 + 0.34 * Math.abs(stride);
-      fan = 0.13;
+      fan = 0.13 + 0.09 * inhale;
       const gesture = accent * (leading ? 1 : 0.43);
       shoulder += gesture * (0.4 + 0.21 * Math.sin(phase * 1.32));
       forearm += gesture * (0.71 + 0.22 * Math.cos(phase * 1.68));
@@ -219,5 +240,10 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
     pivot.position.y = Math.max(pivot.position.y, floor * hip);
   person.down = rest;
   person.low = 1 - Math.min(1, pivot.position.y / hip);
-  person.gaze = (1 - rest) * (1 - weight('Turn away')) * (1 - strideWeight * motion.travelWeight);
+  person.gaze =
+    (1 - Math.abs(scan)) *
+    (1 - Math.abs(vertical)) *
+    (1 - rest) *
+    (1 - weight('Turn away')) *
+    (1 - strideWeight * motion.travelWeight);
 }

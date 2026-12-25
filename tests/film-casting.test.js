@@ -257,3 +257,56 @@ test('An entrance, a shared movement and a departure survive cuts and seeking', 
   assert.deepEqual(pair.shots.at(-1).members, []);
   assert.notEqual(compile('Mira turned left.').shots[0].action, 'Exit');
 });
+
+test('All playable names resolve to distinct game models, including similar names', async () => {
+  const { gameCast } = await import('../src/modes/film/game-cast.js');
+  const { heroes } = await import('../src/characters/definitions/hero-catalog.js');
+  const film = compile(gameCast.map((c) => c.name + ' nodded.').join(' '));
+  assert.deepEqual(film.cast.map((c) => c.gameModel).sort(), Object.keys(heroes).sort());
+  const aliases = compile(
+    'General Grevious marched. Grievous looked up. Master Kenobi watched. Obi-Wan Kenobi turned to Rex. Captain Rex nodded.'
+  );
+  assert.deepEqual(
+    aliases.cast.map((c) => c.gameModel),
+    ['grievous', 'obiwan', 'rex']
+  );
+  assert.equal(aliases.shots[0].actor, aliases.shots[1].actor);
+  assert.equal(aliases.shots[0].text, 'General Grevious marched.');
+});
+
+test('Book headings, repeated scenery and ranks do not invent extra performers', () => {
+  const film = compile(
+    'THE LAST RELAY\nThunder rolled. Thunder rolled. Tomorrow would be different. Destiny had other plans. Renn, a pilot, waited. The pilot heard a sound. A cold wind rose. A shadow moved across the floor. Orin stood up.'
+  );
+  prepare(film);
+  assert.deepEqual(
+    film.cast.map((c) => c.name),
+    ['Renn', 'Orin']
+  );
+  assert.deepEqual(film.shots[0].members, []);
+  assert.equal(film.shots[5].actor, 'Renn');
+  assert.equal(film.shots[5].action, 'Listen');
+  assert.ok(film.shots.slice(6, 8).every((s) => !s.actor && s.action === 'Hold pose'));
+  assert.deepEqual(film.shots[7].members, ['Renn']);
+});
+
+test('Narration follows the subject, distinguishes memories and uses reaction close-ups', () => {
+  const film = compile(
+    'Mira remembered Orin. Behind Mira, Orin lifted his head. She looked up. He closed his eyes. Anakin turned to Padme. She looked down. He took a deep breath.'
+  );
+  prepare(film);
+  assert.deepEqual(film.shots[0].members, ['Mira']);
+  assert.deepEqual(
+    film.shots.map((s) => [s.actor, s.action]),
+    [
+      ['Mira', 'Think'],
+      ['Orin', 'Look up'],
+      ['Mira', 'Look up'],
+      ['Orin', 'Close eyes'],
+      ['Anakin', 'Face'],
+      ['Padme', 'Look down'],
+      ['Anakin', 'Take a breath'],
+    ]
+  );
+  assert.equal(film.shots[5].camera, 'Close-up');
+});

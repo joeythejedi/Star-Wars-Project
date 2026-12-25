@@ -111,6 +111,7 @@ export function buildGrievous(scene) {
   addContactShadow(root);
   return {
     kind: 'grievous',
+    head,
     root,
     body,
     flipPivot,

@@ -56,6 +56,7 @@ export function prepareStage(film) {
       if (actor && !s.scenery) {
         away.delete(actor);
         arrivals.delete(actor);
+        present.delete(actor);
         present.add(actor);
       }
     for (const n of s.others || []) if (!away.has(n) && !arrivals.has(n)) present.add(n);
@@ -69,11 +70,9 @@ export function prepareStage(film) {
       object?.from,
       ...(s.others || []),
     ]);
-    for (const step of [-1, 1, -2, 2]) {
-      const other = film.shots[i + step];
-      if (other?.scene === scene && !other.offscreen) nearby.add(other.actor);
-    }
-    for (const actor of present) nearby.add(actor);
+    // Background actors must already have appeared in this scene. A future
+    // action or a reference to a memory is not an entrance.
+    for (const actor of [...present].reverse()) nearby.add(actor);
     const visible = [...nearby]
       .filter(
         (n) => names.has(n) && (!s.offscreen || n !== s.actor) && !away.has(n) && !arrivals.has(n)

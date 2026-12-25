@@ -264,8 +264,9 @@ export function performer(person) {
     const wave = Math.sin(time * 2.9 + (seed % 8));
     body.rotation.set(action === 'Run' ? 0.19 : 0, action === 'Strike' ? strike * 0.7 : 0, 0);
     head.rotation.set(
-      (action === 'Nod' ? Math.sin(t * 12) * 0.17 : mood === 'Sad' ? 0.21 : 0) + 0.036 * wave,
-      0.065 * Math.sin(time * 1.8),
+      (action === 'Nod' ? Math.sin(t * 12) * 0.17 : mood === 'Sad' ? 0.21 : 0) +
+        (talking ? 0.035 * wave : 0),
+      talking ? 0.04 * Math.sin(time * 1.8) : 0,
       talking ? wave * 0.06 : 0
     );
     eyes.forEach(

@@ -1,12 +1,34 @@
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
+import { buildGrievous } from '../../characters/models/frontlines-grievous.js';
+import {
+  installCharacterSkin,
+  updateCharacterSkin,
+} from '../../characters/models/character-skin.js';
+import { loadCharacterArt } from '../../characters/models/character-assets.js';
 import { buildHero } from '../../characters/models/frontlines-models.js';
 import { animateCharacterFace } from '../../characters/models/character-face.js';
 
 // The battle models face -Z. The director places all performers looking down +Z.
 // Drive the existing joints from the shot clock so scrubbing works without a combat simulation.
-export function gamePerformer(person) {
+const showcase = new Set(['maul', 'anakin', 'ahsoka', 'obiwan']);
+export function gamePerformer(person, refresh) {
   const root = new THREE.Group();
-  const rig = buildHero(person.gameModel, root);
+  const rig =
+    person.gameModel === 'grievous' ? buildGrievous(root) : buildHero(person.gameModel, root);
+  // Keep film poses in control even when the higher detail mesh arrives.
+  if (showcase.has(person.gameModel)) {
+    installCharacterSkin(rig);
+    rig.performanceActive = true;
+    loadCharacterArt(rig);
+    rig.artReady.then((ready) => {
+      if (ready && !rig.artDisposed) refresh?.();
+    });
+  }
+  // Match the shoulder order to the legs for the shared two-handed pose solver.
+  if (rig.sabers) {
+    for (const arm of [rig.arms, rig.elbows, rig.sabers]) [arm[0], arm[1]] = [arm[1], arm[0]];
+    rig.sabers.forEach((saber, i) => rig.elbows[i].attach(saber));
+  }
   const { head, body, arms, elbows, legs, knees, weapon, offhand } = rig;
   const scale = 0.78 * (person.stature || 1);
   rig.root.scale.setScalar(scale);
@@ -25,9 +47,8 @@ export function gamePerformer(person) {
     rig.flipPivot.rotation.set(0, 0, 0);
     body.rotation.set(action === 'Run' ? -0.17 : 0, -strike * 0.71, 0);
     head.rotation.copy(rest);
-    head.rotation.x +=
-      action === 'Nod' ? 0.17 * Math.sin(t * 12) : mood === 'Sad' ? -0.18 : 0.025 * wave;
-    head.rotation.y += 0.055 * Math.sin(time * 1.9);
+    head.rotation.x += action === 'Nod' ? 0.17 * Math.sin(t * 12) : mood === 'Sad' ? -0.18 : 0;
+    if (talking) head.rotation.y += 0.042 * Math.sin(time * 1.9);
     head.rotation.z += talking ? wave * 0.055 : 0;
     arms.forEach((arm, i) => {
       const side = i === 0 ? -1 : 1;
@@ -37,7 +58,23 @@ export function gamePerformer(person) {
     if (action === 'Reach' || action === 'Point') arms[0].rotation.x += reach * 1.28;
     weapon.visible = armed;
     if (offhand) offhand.visible = armed;
-    if (armed) {
+    if (rig.sabers) {
+      for (const [i, saber] of rig.sabers.entries()) {
+        const side = Math.sign(arms[i].position.x);
+        const lower = i >= 2;
+        saber.visible = armed;
+        saber.scale.z = action === 'Ignite' ? Math.max(0.02, Math.min(1, t * 3 - i * 0.18)) : 1;
+        if (armed || lower) {
+          arms[i].rotation.set(
+            armed ? (lower ? 0.5 : 1.16) + strike * 0.68 : -0.15,
+            0,
+            side * (lower ? 0.44 : 0.85)
+          );
+          elbows[i].rotation.x = armed ? 0.26 : 0.49;
+          saber.rotation.set(lower ? -0.52 : -0.48, -side * (0.57 - strike * 0.91), 0);
+        }
+      }
+    } else if (armed) {
       const blade = !!rig.blade;
       const angle = blade ? (action === 'Strike' ? 1.88 - 1.14 * strike : 0.89) : 1.35;
       arms[1].rotation.set(angle, 0, blade ? -0.32 + 0.82 * strike : 0.08);
@@ -75,6 +112,13 @@ export function gamePerformer(person) {
   }));
   return {
     root,
+    ready: rig.artReady,
+    finishPose() {
+      if (rig.skin) updateCharacterSkin(rig);
+      if (rig.sabers && !weapon.visible) {
+        for (const arm of arms.slice(0, 2)) arm.rotation.z += Math.sign(arm.position.x) * 0.33;
+      }
+    },
     hand: elbows[0],
     head,
     pitchSign: -1,
