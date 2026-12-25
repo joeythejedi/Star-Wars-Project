@@ -53,6 +53,21 @@ export function stageForm(film, index, done) {
     controls.append(tick);
   }
   controls.classList.add('cast-grid');
+  const companions = new Map();
+  const group = node('details');
+  const count = shot.withActors?.length || 0;
+  group.append(
+    node('summary', count ? 'Act together · ' + shot.withActors.join(', ') : 'Act together')
+  );
+  for (const name of names.filter((n) => n !== shot.actor)) {
+    const option = check(name, shot.withActors?.includes(name));
+    companions.set(name, option.firstChild);
+    option.firstChild.onchange = () => {
+      if (option.firstChild.checked) checks.get(name).checked = true;
+    };
+    group.append(option);
+  }
+  group.hidden = shot.dialogue || !shot.actor || !companions.size;
   const pin = check('Keep this frame through the scene'),
     message = node('p', null, 'warning');
   const draft = { ...shot };
@@ -148,7 +163,11 @@ export function stageForm(film, index, done) {
       message.textContent = 'Include the moving actor in the frame.';
       return;
     }
+    const withActors = [...companions]
+      .filter(([name, el]) => el.checked && frame.includes(name))
+      .map(([name]) => name);
     Object.assign(shot, draft, {
+      withActors: !group.hidden && withActors.length ? withActors : undefined,
       offscreen: shot.dialogue && !frame.includes(shot.actor),
       frame,
       path: move.firstChild.checked ? route : undefined,
@@ -169,8 +188,9 @@ export function stageForm(film, index, done) {
       controls,
       node('small', 'Untick a speaker for an off-screen line.'),
       pin,
+      group,
       row(
-        select('Listener', 'listener', other),
+        select(shot.dialogue ? 'Listener' : 'Face or approach', 'listener', other),
         select(
           'Reaction',
           'reaction',

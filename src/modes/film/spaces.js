@@ -51,3 +51,11 @@ export function roomPlace(space, current) {
 export function layoutOf(scene) {
   return layouts[scene.place]?.includes(scene.layout) ? scene.layout : layouts[scene.place]?.[0];
 }
+
+export function roomFor(setting, rooms) {
+  const key = setting.room || setting.label.split(/\s+[—–-]/)[0];
+  return Object.hasOwn(rooms || {}, key) ? rooms[key] : undefined;
+}
+export function usesAirlock(setting, rooms) {
+  return layoutOf(setting) === 'Passage' && roomFor(setting, rooms)?.door !== 'None';
+}

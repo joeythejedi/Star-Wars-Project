@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { compile } from '../src/modes/film/screenplay.js';
 import { recast } from '../src/modes/film/casting.js';
 import { visibleCaption } from '../src/modes/film/pacing.js';
-import { prepare } from '../src/modes/film/playback.js';
+import { prepare, voices } from '../src/modes/film/playback.js';
 
 test('Prose joins titled and short forms without casting sentence starters or spoken words', () => {
   const film = compile(
@@ -198,4 +198,62 @@ test('Weather, set cues and object transfers start on their line and survive a s
   prepare(film);
   assert.equal(shots[1].stage.holder, 'Mira');
   assert.equal(shots[5].fx.light, 'Normal');
+});
+
+test('English single quotes preserve apostrophes and the dialogue speaker', () => {
+  const film = compile(
+    "Mira waited. Orin entered. ‘Don’t touch Mira’s ship,’ he whispered. 'I won't,' Mira said."
+  );
+  assert.deepEqual(
+    film.shots.filter((s) => s.dialogue).map((s) => [s.actor, s.text]),
+    [
+      ['Orin', 'Don’t touch Mira’s ship,'],
+      ['Mira', "I won't,"],
+    ]
+  );
+});
+
+test('Only English voices are offered, with network voices opt-in', () => {
+  const previous = globalThis.window;
+  const local = { name: 'Local', lang: 'en_GB', localService: true };
+  const online = { name: 'Online', lang: 'en-US', localService: false };
+  const other = { name: 'Other', lang: 'fr-FR', localService: true, default: true };
+  const installed = [other, local, online];
+  try {
+    globalThis.window = { speechSynthesis: { getVoices: () => installed } };
+    assert.deepEqual(voices(), [local]);
+    assert.deepEqual(voices(true), [local, online]);
+    installed.splice(1);
+    assert.deepEqual(voices(true), []);
+  } finally {
+    if (previous === undefined) delete globalThis.window;
+    else globalThis.window = previous;
+  }
+});
+
+test('An entrance, a shared movement and a departure survive cuts and seeking', () => {
+  const film = compile(
+    'INT. Starship — Corridor\nMira waited. Orin entered. Orin walked up to Mira. They both knelt. They rose. Orin left. The door closed. Orin came back.'
+  );
+  prepare(film);
+  const [wait, entry, approach, kneel, rise, exit, door, back] = film.shots;
+  assert.deepEqual(wait.members, ['Mira']);
+  assert.ok(entry.blocking.Orin[0].from.z < -3);
+  const target = approach.blocking.Mira[0].to;
+  const distance = (p) => Math.hypot(p.x - target.x, p.z - target.z);
+  const walk = approach.blocking.Orin[0];
+  assert.ok(distance(walk.to) < distance(walk.from));
+  for (const actor of ['Mira', 'Orin']) {
+    assert.equal(kneel.blocking[actor][0].to.stance, 'Kneel');
+    assert.equal(rise.blocking[actor][0].to.stance, 'Stand');
+  }
+  assert.ok(exit.blocking.Orin[0].to.z < -3);
+  assert.deepEqual(door.members, ['Mira']);
+  assert.deepEqual(back.blocking.Orin[0].from, entry.blocking.Orin[0].from);
+  const pair = compile(
+    'Mira and Orin entered the corridor. They ran. They both fled. The lights went out.'
+  );
+  prepare(pair);
+  assert.deepEqual(pair.shots.at(-1).members, []);
+  assert.notEqual(compile('Mira turned left.').shots[0].action, 'Exit');
 });

@@ -1,6 +1,8 @@
 import { practicals } from './practicals.js';
 import { act } from './acting.js';
-import { motionAt, beatActor } from './blocking.js';
+import { motionAt } from './blocking.js';
+import { beatActor, crossing, stepsOf } from './movement.js';
+import { roomFor } from './spaces.js';
 import { hash } from './screenplay.js';
 import { clearView, facePartner, props } from './performance.js';
 import { gameModel } from './game-cast.js';
@@ -63,9 +65,7 @@ export function createDirector(canvas) {
       : 0;
     const action = shot.beats?.[part] || shot.action;
     const local = shot.beats?.length ? t * shot.beats.length - part : t;
-    const roomKey =
-      film.scenes[shot.scene].room || film.scenes[shot.scene].label.split(/\s+[—–-]/)[0];
-    const room = Object.hasOwn(film.rooms || {}, roomKey) ? film.rooms[roomKey] : undefined;
+    const room = roomFor(film.scenes[shot.scene], film.rooms);
     const setting = film.scenes[shot.scene];
     const elapsed = seconds - shot.start;
     const cut = shot.camera === 'Portrait' ? -1 : shot.ordinal;
@@ -125,7 +125,7 @@ export function createDirector(canvas) {
         return person;
       });
     }
-    animate(seconds);
+    animate(seconds, shot, local, part);
     const { projected, impact } = lighting(shot, seconds, t);
     const index = visible.indexOf(who),
       side = index % 2 === 0 ? 1 : -1;
@@ -181,7 +181,12 @@ export function createDirector(canvas) {
                 : shot.mood === 'Quiet' || /\b(?:listen|wait|hear)\b/i.test(shot.text)
                   ? 'Listen'
                   : 'Glance';
-      let pose = main ? action : shot.held[name] || 'Stand';
+      let pose = main
+        ? action
+        : run.action !== 'Hold pose'
+          ? run.action
+          : shot.held[name] || 'Stand';
+      if (pose === 'Run out') pose = 'Run';
       let progress = local;
       if (reacts) {
         pose = counter ? 'Strike' : dodge ? 'Stand' : 'Guard';
@@ -341,6 +346,11 @@ export function createDirector(canvas) {
     } else {
       position[2] += extra * 1.23;
       focus[1] += extra * 0.46;
+    }
+    // Hold the framing at the threshold, even when the performer is off screen.
+    if (['Wide', 'Two shot'].includes(shot.camera) && stepsOf(shot).some(crossing)) {
+      focus = [0, 1.18, -0.6];
+      position = [0.26 - 0.52 * ease, 1.54, 4.32 + extra - 0.34 * ease];
     }
     if (shot.camera === 'Insert' && look) {
       // Follow the transfer, keeping both wrists and the object in frame.

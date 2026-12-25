@@ -4,11 +4,26 @@ const attribution =
   /\b(?:said|says?|asks?|asked|replied|replies|answered|called|cried|yelled|shouted|whispered|whispers|muttered|demanded|snapped|exclaimed|screamed|remarked|warned|added|told|murmured|spoke|laughed|continued|sighed|growled|hissed|breathed|rasped|gasped|insisted|began|responded|interrupted|repeated|admitted|declared|pleaded|ordered|suggested|countered|retorted|chuckled|called out|boomed|mused|stammered|explained|inquired)\b/i;
 const sceneHeading = /^(?:(?:INT|EXT|INT\/EXT)\.|SCENE\b|CHAPTER\b|#\s|\[.+\]$)/i;
 const label = /^([\p{L}\d][\p{L}\d .’'_-]{0,46}?)(?:\s*\(([^)]+)\))?\s*:\s*(.+)$/u;
+// Convert paired English speech marks only outside double-quoted dialogue.
+// Internal apostrophes in names, contractions and possessives are left alone.
+function dialogueMarks(story) {
+  return story
+    .replace(/[“”„«»]/g, '"')
+    .split('"')
+    .map((part, i) => {
+      if (i % 2) return part;
+      // Keep plural possessives inside a line with a punctuated closing quote.
+      return part.replace(
+        /(?<![\p{L}\d])['‘](?!\s)([^‘\n]+?(?:\r?\n[^‘\n]+?)?)(?<!\s)(?<![sS](?=['’]\s+\w[^'‘’\n]*[.!?,]['’]))['’](?![\p{L}\d])/gu,
+        (_, words) => '"' + words + '"'
+      );
+    })
+    .join('"');
+}
 // Convert standalone screenplay cues to the same representation as a
 // labelled line. Keep the original script untouched for editing and export.
 function* scriptLines(story) {
-  const lines = story
-    .replace(/[“”„«»]/g, '"')
+  const lines = dialogueMarks(story)
     .split(/\r?\n/)
     .map((line) => line.trim());
   const cue = /^([\p{Lu}][\p{Lu}\d'’\-]*(?: [\p{Lu}\d'’\-]+){0,3})(?:\s*\(([^()]+)\))?$/u;

@@ -103,7 +103,7 @@ export function setStage(scene, setting) {
     return b;
   };
   if (roomLayout) {
-    if (roomLayout.door !== 'None') {
+    if (roomLayout.door !== 'None' && layoutOf(setting) !== 'Passage') {
       for (const sign of [-1, 1]) block(edge, sign * 0.99, 1.4, -3.4, 0.16, 2.8, 0.28);
       block(metal, 0, 2.8, -3.4, 2.16, 0.2, 0.28);
       if (roomLayout.door === 'Closed') block(metal, 0, 1.4, -3.4, 1.9, 2.8, 0.2);
@@ -410,5 +410,5 @@ export function setStage(scene, setting) {
     );
     scene.add(group);
   }
-  return (t) => moving.forEach((update) => update(t));
+  return (t, shot, local, part) => moving.forEach((update) => update(t, shot, local, part));
 }

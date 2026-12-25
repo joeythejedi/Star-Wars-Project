@@ -115,11 +115,16 @@ export function review(next, previous, finish) {
       if (!questions.open || questions.children.length > 1) return;
       for (const [i, shot] of shots.entries()) {
         if (!shot.inferred) continue;
+        const others = shot.withActors;
         const role = choose(
           shot.dialogue ? 'Speaker' : 'Performer',
-          [['Auto · ' + shot.actor, ''], ...next.cast.map((c) => c.name)],
+          [
+            ['Auto · ' + [shot.actor, ...(others || [])].join(' + '), ''],
+            ...next.cast.map((c) => c.name),
+          ],
           '',
           (name) => {
+            shot.withActors = name ? undefined : others;
             shot.actor = name || shot.sourceActor;
             shot.inferred = !name;
             rolesChanged = true;
@@ -306,7 +311,10 @@ export function batch(film, index, done, uncertain = false) {
       for (const s of selected()) {
         for (const [key, value] of Object.entries(edits)) if (value) s[key] = value;
         if (uncertain || edits.actor) s.inferred = false;
-        if (edits.actor) s.scenery = false;
+        if (edits.actor) {
+          s.scenery = false;
+          delete s.withActors;
+        }
         if (edits.action) {
           delete s.beats;
           delete s.beatActors;

@@ -271,7 +271,7 @@ $('tips').onclick = () =>
     ),
     node(
       'p',
-      'Use “I heard it,” Mira whispered. Or give each speaker a line like Mira: I heard it. Use names when the focus changes.'
+      'Use single or double quotation marks for English dialogue. Try “I heard it,” Mira whispered. You can also write Mira: I heard it. Use names when the focus changes.'
     ),
     node(
       'p',
@@ -284,6 +284,10 @@ $('tips').onclick = () =>
     node(
       'p',
       'Introduce a species next to a name, as in “Renn, a Bith, entered the cave.” Use Cast to choose a species or merge duplicate names. Try “Mira lay down. She sat up and waved.” Use Rise to stand again. Write “She entered the corridor” to change rooms, or choose an Area in Direction. The script reader uses word patterns and can misread a line. Click a shot and open Direction to correct it.'
+    ),
+    node(
+      'p',
+      'Try “Orin entered the corridor. He approached Mira. They both knelt. Orin stood up and left.” Use Direction to choose Enter, Approach, Follow or Exit. In Stage, choose who moves with the lead.'
     ),
     node(
       'p',
@@ -522,6 +526,7 @@ function removePerson(person) {
         s.actor === person.name ||
         s.others?.includes(person.name) ||
         s.beatActors?.includes(person.name) ||
+        s.withActors?.includes(person.name) ||
         s.frame?.includes(person.name) ||
         [s.holder, s.listener, s.partner, s.path?.actor].includes(person.name)
     )
@@ -724,7 +729,7 @@ function castForm(container) {
           v.voiceURI,
         ]),
       ],
-      profile.voice,
+      available.some((v) => v.voiceURI === profile.voice) ? profile.voice : '',
       (value) => {
         if (
           available.some((v) => v.voiceURI === value && !v.localService) &&
@@ -771,7 +776,7 @@ function castForm(container) {
     container.append(
       node(
         'span',
-        'No voices found. Install a system speech voice or try a browser with speech support.',
+        'No English voices found. Add an English speech voice on this device or attach a voice recording.',
         'subtle'
       )
     );
@@ -806,6 +811,7 @@ function shotForm(container) {
   const shot = film.shots[index],
     scene = film.scenes[shot.scene];
   function change(object, key, value) {
+    if ((key === 'actor' && value !== shot.actor) || key === 'dialogue') delete shot.withActors;
     object[key] = value;
     if (object === scene) scene.custom = true;
     if (object === scene && (key === 'sky' || key === 'light')) {
@@ -1240,10 +1246,10 @@ function voiceInfo() {
   $('voiceInfo').textContent = recorded
     ? recorded + ' AI lines · ' + (voices().length ? 'device narration' : 'narration subtitled')
     : voices().length
-      ? 'Device voices'
+      ? 'English device voices'
       : voices(true).length
         ? 'Choose a voice in Cast'
-        : 'No voices · subtitles only';
+        : 'No English voices · subtitles only';
   if (tab === 'cast') panel('cast');
 }
 window.speechSynthesis?.addEventListener('voiceschanged', voiceInfo);

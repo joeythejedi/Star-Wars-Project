@@ -79,8 +79,10 @@ export function preserveCuts(previous, next) {
       kept++;
       if (old.take) takes++;
       const copy = { ...old, scene, actor: nameOf(old.actor) };
-      for (const field of ['others', 'frame'])
+      for (const field of ['others', 'frame', 'withActors'])
         if (copy[field]) copy[field] = copy[field].map(nameOf).filter(Boolean);
+      for (const field of ['listener', 'partner', 'holder'])
+        if (copy[field] && copy[field] !== '@table') copy[field] = nameOf(copy[field]);
       if (copy.beatActors) copy.beatActors = copy.beatActors.map(nameOf);
       shots.push(copy);
     }

@@ -1,3 +1,4 @@
+import { crossing, departures, directed, stepsOf, performers } from './movement.js';
 // Plan motion in script order. Every frame can then be reproduced from its
 // shot and time alone, including a seek into the middle of a multi-action line.
 import { hash } from './screenplay.js';
@@ -17,6 +18,11 @@ const persistent = new Set([
 ]);
 const upright = new Set([
   'Stand',
+  'Enter',
+  'Exit',
+  'Run out',
+  'Approach',
+  'Follow',
   'Walk',
   'Run',
   'Pace',
@@ -29,7 +35,17 @@ const upright = new Set([
   'Bow',
 ]);
 const reclining = new Set(['Lie down', 'Lie face down', 'Lie on side', 'Sleep']);
-const travel = new Set(['Walk', 'Run', 'Pace', 'Back away']);
+const travel = new Set([
+  'Walk',
+  'Run',
+  'Pace',
+  'Back away',
+  'Enter',
+  'Exit',
+  'Run out',
+  'Approach',
+  'Follow',
+]);
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 export const ease = (t) => {
@@ -48,14 +64,12 @@ function destination(current, action, side, solo, ordinal) {
   return { x: clamp(nextX, -edge, edge), z: forward ? 0.1 : -0.98 };
 }
 
-export function beatActor(shot, part) {
-  return part && shot.beats && shot.beatActors ? shot.beatActors[part] : shot.actor;
-}
-export function planBlocking(shot, states, scene) {
-  const steps = shot.beats?.length ? shot.beats : [shot.action];
+export function planBlocking(shot, states, scene, airlock = false) {
+  const steps = stepsOf(shot);
+  const actors = steps.map((_, i) => performers(shot, i));
   const result = [];
   for (const [slot, name] of shot.members.entries()) {
-    const main = shot.actor === name;
+    const main = actors[0].includes(name);
     const path = shot.path?.actor === name ? shot.path : null;
     const seed = hash(name + '|' + scene.label);
     const index = scene.members.includes(name) ? scene.members.indexOf(name) : slot;
@@ -84,8 +98,21 @@ export function planBlocking(shot, states, scene) {
     };
     const runs = [];
     for (const [part, step] of steps.entries()) {
-      const active = beatActor(shot, part) === name;
+      const active = actors[part].includes(name);
       const action = active ? step : 'Hold pose';
+      const lane = actors[part].indexOf(name);
+      const throughDoor = airlock && actors[part].length <= 2;
+      const outside = throughDoor
+        ? { x: actors[part].length === 1 ? 0 : -side * 0.41, z: -4.93 }
+        : { x: -side * 5.8, z: 0 };
+      if (action === 'Enter' && !path)
+        state = {
+          ...state,
+          ...outside,
+          yaw: throughDoor ? 0 : (side * Math.PI) / 2,
+          stance: 'Stand',
+          pinned: false,
+        };
       const start = state;
       const next = { ...start };
       if (persistent.has(action)) next.stance = action;
@@ -96,7 +123,9 @@ export function planBlocking(shot, states, scene) {
         ['Reach', 'Point', 'Wave', 'Shoot', 'Aim', 'Watch', 'Shrug'].includes(action)
       )
         next.stance = 'Stand';
-      if (travel.has(action)) {
+      if (departures.has(action)) Object.assign(next, outside);
+      else if (action === 'Enter') Object.assign(next, { x: mark, z: index % 4 < 2 ? 0 : -0.98 });
+      else if (travel.has(action)) {
         Object.assign(
           next,
           first && part === 0
@@ -123,6 +152,7 @@ export function planBlocking(shot, states, scene) {
           next.yaw = side * 2.76;
         else if (active) next.yaw = solo ? side * 0.14 : side * 0.83;
       }
+      if (departures.has(action)) next.yaw = Math.atan2(next.x - start.x, next.z - start.z);
       if (path) {
         const a = part / steps.length,
           b = (part + 1) / steps.length;
@@ -139,13 +169,53 @@ export function planBlocking(shot, states, scene) {
           pinned: true,
         });
       }
-      runs.push({ from: state, to: next, action, path: !!path });
+      runs.push({
+        from: state,
+        to: next,
+        action,
+        path: !!path,
+        delay: lane > 0 ? lane * 0.056 : 0,
+        airlock: throughDoor && crossing(action) && !path,
+      });
       state = next;
     }
     states.set(name, state);
     result.push([name, runs]);
   }
   const paths = Object.fromEntries(result);
+  // Resolve against both actors' actual marks after their paths exist.
+  // Later holds share the corrected end position when the actor stops.
+  for (const [part, action] of steps.entries()) {
+    if (!directed.has(action)) continue;
+    for (const name of actors[part]) {
+      const runs = Object.hasOwn(paths, name) && paths[name];
+      const run = runs?.[part];
+      const target = [shot.listener, ...(shot.others || []), ...shot.members].find(
+        (n) => n && n !== name && !actors[part].includes(n) && Object.hasOwn(paths, n)
+      );
+      if (!run || !target || run.path || run.from.pinned) continue;
+      const other = paths[target][part].to;
+      const { from, to } = run;
+      const dx = from.x - other.x,
+        dz = from.z - other.z;
+      const span = Math.hypot(dx, dz) || 1;
+      if (action === 'Follow') {
+        to.x = clamp(other.x + (dx >= 0 ? 0.83 : -0.83), -2.3, 2.3);
+        to.z = clamp(other.z - 0.8, -1.9, 0.25);
+      } else if (action !== 'Face') {
+        const end = action === 'Approach' ? Math.min(span, 1.08) : span + 0.84;
+        to.x = clamp(other.x + (dx * end) / span, -2.35, 2.35);
+        to.z = clamp(other.z + (dz * end) / span, -1.9, 0.32);
+      }
+      to.yaw = Math.atan2(other.x - to.x, other.z - to.z);
+      for (const later of runs.slice(part + 1)) {
+        if (travel.has(later.action) || later.path) break;
+        later.to.x = to.x;
+        later.to.z = to.z;
+        if (later.action === 'Hold pose') later.to.yaw = to.yaw;
+      }
+    }
+  }
   // Close the gap before exchanging an object. Preserve explicit floor marks
   // and keep the new positions on the next cut via the shared end states.
   if (shot.stage && shot.stage.from !== shot.stage.holder && steps.length === 1) {
@@ -170,6 +240,9 @@ export function planBlocking(shot, states, scene) {
 
 export function motionAt(run, t, beatDuration) {
   const { from, to, action, path } = run;
+  if (run.delay) t = clamp((t - run.delay) / (1 - run.delay), 0, 1);
+  // Wait for the blades to part, or finish crossing before they close.
+  if (run.airlock) t = clamp((t - (action === 'Enter' ? 0.16 : 0)) / 0.81, 0, 1);
   const pace = action === 'Pace' && !path;
   const small = !travel.has(action) && !path;
   const transition =
@@ -184,7 +257,8 @@ export function motionAt(run, t, beatDuration) {
   const span = Math.hypot(to.x - from.x, to.z - from.z);
   let x = lerp(from.x, to.x, progress),
     z = lerp(from.z, to.z, progress);
-  let yaw = lerp(from.yaw, to.yaw, mix);
+  const turn = to.yaw - from.yaw;
+  let yaw = from.yaw + Math.atan2(Math.sin(turn), Math.cos(turn)) * mix;
   const travelWeight = Math.min(ease(phase * 6), ease((1 - phase) * 6));
   if (pace) {
     const dir = from.x > 0 ? 1 : -1;

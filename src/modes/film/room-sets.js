@@ -1,3 +1,4 @@
+import { airlock } from './airlock.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { layoutOf } from './spaces.js';
 
@@ -59,7 +60,11 @@ export function dressSpace({
   }
   if (style === 'Passage' || style === 'Tunnel') {
     const tunnel = style === 'Tunnel';
-    if (!tunnel) block(metal, 0, -0.12, -7, 7, 0.22, 8);
+    if (!tunnel) {
+      block(metal, 0, -0.12, -7, 7, 0.22, 8);
+      if (setting.roomLayout?.door !== 'None')
+        airlock({ scene, block, metal, edge, amber, line, moving });
+    }
     for (let j = 0; j < 6; j++) {
       const z = -2.97 - j * 1.53;
       for (const s of [-1, 1]) {

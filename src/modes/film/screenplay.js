@@ -1,3 +1,4 @@
+import { travelCue, crossing, directed, departures, performers, stepsOf } from './movement.js';
 import { effectIn, propIn } from './story-cues.js';
 import { layouts, namedSpace, roomPlace, layoutOf } from './spaces.js';
 import { matchingModel } from './game-cast.js';
@@ -17,7 +18,7 @@ Orin stood up. Orin handed the datapad to Mira.
 
 INT. Relay station — Corridor
 Red warning lights flashed along the walls.
-Mira hurried down the corridor. Orin followed her.
+Mira entered the corridor. Orin came in and approached Mira.
 Orin: It's coming from the old power core.
 
 INT. Relay station — Reactor
@@ -49,6 +50,12 @@ export const actions = [
   'Watch',
   'Walk',
   'Run',
+  'Enter',
+  'Exit',
+  'Run out',
+  'Approach',
+  'Follow',
+  'Face',
   'Point',
   'Nod',
   'Kneel',
@@ -239,6 +246,8 @@ export function character(name, description = '', index = 0) {
   };
 }
 function motion(text) {
+  const route = travelCue(text);
+  if (route) return route;
   // Weather and scenery can fall, and a campfire is not a gunshot.
   return detect(
     gestures,
@@ -289,9 +298,10 @@ function actionSequence(text, actor, roles) {
   const steps = [],
     actors = [];
   let current = actor;
+  let companion;
   // With a shared subject (“Mira and Orin nodded”), stagger the same
   // motion across the two performers instead of dropping the first one.
-  const pair = text.match(/^(.{1,48}?)\s+and\s+(.+)$/i);
+  const pair = text.match(/^(?:Both )?(.{1,48}?)\s+and\s+(.+)$/i);
   const first = pair && roles.get(pair[1].toLowerCase());
   const second = pair && subject(pair[2], roles);
   for (const part of text.split(/(?:[,;]\s*|\s+(?:and|then|while|before|but|as)\s+)/i)) {
@@ -299,14 +309,23 @@ function actionSequence(text, actor, roles) {
     if (!action) continue;
     current = subject(part, roles) || current;
     if (!steps.length && first && second && second !== first && current === second) {
-      steps.push(action);
-      actors.push(first);
+      if (
+        crossing(action) ||
+        ['Walk', 'Run', 'Back away'].includes(action) ||
+        /\b(?:both|together|in unison|at once)\b/i.test(text)
+      ) {
+        companion = second;
+        current = first;
+      } else {
+        steps.push(action);
+        actors.push(first);
+      }
     }
     steps.push(action);
     actors.push(current);
     if (steps.length === 4) break;
   }
-  return { steps, actors };
+  return { steps, actors, companion };
 }
 function addressed(text, roles) {
   const parts = text
@@ -330,7 +349,7 @@ function arrival(text) {
 export function duration(shot) {
   return Math.max(
     shot.dialogue ? 1.8 : 3,
-    (shot.beats?.length || 1) * 1.58,
+    (shot.beats?.length || 1) * (stepsOf(shot).some(crossing) ? 2.35 : 1.58),
     1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72
   );
 }
@@ -377,6 +396,35 @@ export function compile(story, previous = [], removed = []) {
     speaker = '',
     heading = '';
   const pronouns = new Map();
+  let pair = [];
+  const departed = new Set();
+  // Keep the last pair actually interacting on this set, never an arbitrary
+  // pair from the cast. A departure or explicit scene heading breaks the link.
+  function remember(shot, previous) {
+    if (!shot.actor || shot.offscreen || shot.scenery) return;
+    departed.delete(shot.actor);
+    const other =
+      shot.listener || shot.withActors?.[0] || (shot.others?.length === 1 && shot.others[0]);
+    if (other && !departed.has(other) && other !== shot.actor) pair = [shot.actor, other];
+    else if (
+      previous &&
+      !departed.has(previous) &&
+      previous !== shot.actor &&
+      !pair.includes(shot.actor)
+    )
+      pair = [shot.actor, previous];
+    if (
+      stepsOf(shot).some((a) => departures.has(a)) ||
+      (/\b(?:vanished|died)\b/i.test(enacted(shot.text)) && !shot.dialogue)
+    ) {
+      stepsOf(shot).forEach((action, i) => {
+        if (departures.has(action)) for (const name of performers(shot, i)) departed.add(name);
+      });
+      if (!shot.dialogue && /\b(?:vanished|died)\b/i.test(enacted(shot.text)))
+        departed.add(shot.actor);
+      pair = [];
+    }
+  }
   function inferPronoun(word, candidates, exclude) {
     const opposite = word === 'he' ? 'she' : word === 'she' ? 'he' : '';
     const options = [pronouns.get(word), ...candidates].filter((n) => n && !exclude.includes(n));
@@ -425,6 +473,8 @@ export function compile(story, previous = [], removed = []) {
     currentSky = scene.sky;
     currentLight = scene.light;
     scenes.push(scene);
+    departed.clear();
+    pair = [];
     pronouns.clear();
     speaker = '';
     last = '';
@@ -437,8 +487,8 @@ export function compile(story, previous = [], removed = []) {
     const opening = shots.at(-1)?.scene !== scenes.length - 1;
     const staged = dialogue ? '' : enacted(text);
     const effect = effectIn(staged);
-    const { steps, actors } =
-      dialogue || (effect && !subject(text, roles))
+    const { steps, actors, companion } =
+      dialogue || !who || (effect && !subject(text, roles))
         ? { steps: [], actors: [] }
         : actionSequence(text, who, roles);
     if (actors[0]) who = actors[0];
@@ -470,17 +520,22 @@ export function compile(story, previous = [], removed = []) {
         lightCue: currentLight !== scene.light ? currentLight : undefined,
         sourceActor: who,
         sourceText: part,
+        withActors: companion && !shared ? [companion] : undefined,
         beats: steps.length > 1 ? steps : undefined,
         beatActors: shared ? actors : undefined,
         dialogue,
         action,
-        camera: insert
-          ? 'Insert'
-          : shared && !opening
+        camera: steps.some(crossing)
+          ? 'Wide'
+          : companion
             ? 'Two shot'
-            : effect === 'Alarm'
-              ? 'Arc'
-              : camera,
+            : insert
+              ? 'Insert'
+              : shared && !opening
+                ? 'Two shot'
+                : effect === 'Alarm'
+                  ? 'Arc'
+                  : camera,
         mood,
         text: part,
       });
@@ -493,6 +548,7 @@ export function compile(story, previous = [], removed = []) {
     const names = event.names.filter((name) => !omitted.has(name));
     if (kind === 'heading') {
       heading = text;
+      pair = [];
       last = speaker = '';
       pronouns.clear();
       continue;
@@ -504,6 +560,7 @@ export function compile(story, previous = [], removed = []) {
         Object.assign(shots[i], { action: 'Stand', camera: 'Wide', scenery: true });
       continue;
     }
+    const previousActor = last;
     if (kind === 'narration') {
       const visible = enacted(text);
       const destination = arrival(visible);
@@ -541,7 +598,7 @@ export function compile(story, previous = [], removed = []) {
           currentLight = detect(conditions.slice(3), visible) || currentLight;
         }
       }
-      const pronoun = text.match(/^(he|she|they)\b/i)?.[1].toLowerCase();
+      const pronoun = text.match(/^(?:then |together,? )?(he|she|they|both)\b/i)?.[1].toLowerCase();
       const recent = shots
         .slice(-6)
         .reverse()
@@ -554,14 +611,47 @@ export function compile(story, previous = [], removed = []) {
           [last, ...recent.flatMap((s) => [s.actor, ...(s.others || [])])],
           names
         );
-      const actor = pronoun ? candidate || last || names[0] : names[0] || last;
-      add(text, actor, false);
+      const collective =
+        /^(?:they|both)$/.test(pronoun) &&
+        pair.length === 2 &&
+        !names.some((n) => pair.includes(n));
+      const actor = collective
+        ? pair[0]
+        : pronoun
+          ? candidate || last || names[0]
+          : names[0] || last;
+      // Environmental narration must not summon the last actor back onto the set.
+      const ambient =
+        !names.length &&
+        !pronoun &&
+        (!motion(visible) ||
+          effectIn(visible) ||
+          /^(?:(?:an?|the)\s+)?(?:doors?|hatch|airlock|lights?|silence|rain|snow|wind|night|sky|storm|darkness)\b/i.test(
+            visible
+          ));
+      add(text, ambient ? '' : actor, false);
       const shot = shots.at(-1);
       shot.others = names.filter((n) => n !== shot.actor);
-      if (shot.action === 'Watch' && shot.others.length === 1) shot.listener = shot.others[0];
+      if (collective && !shot.beatActors) {
+        shot.withActors = [pair[1]];
+        if (!stepsOf(shot).some(crossing)) shot.camera = 'Two shot';
+      }
+      if (shot.others.length === 1 && shot.action === 'Watch') shot.listener = shot.others[0];
+      if (stepsOf(shot).some((a) => directed.has(a)) && !shot.withActors) {
+        const target =
+          shot.others.length === 1
+            ? shot.others[0]
+            : !shot.others.length
+              ? [previousActor, ...pair].find((n) => n && n !== shot.actor)
+              : null;
+        if (target) shot.listener = target;
+      }
+      remember(shot, previousActor);
       if (pronoun && actor) {
         shot.inferred = true;
-        shot.reason = '“' + pronoun + '” follows a recent character';
+        shot.reason = collective
+          ? '“' + pronoun + '” refers to the last pair'
+          : '“' + pronoun + '” follows a recent character';
         pronouns.set(pronoun, actor);
       }
       const identity = text.match(/\b(?:his|her|their)\b/i)?.[0].toLowerCase();
@@ -649,6 +739,7 @@ export function compile(story, previous = [], removed = []) {
       if ((!names.length || pronounTag) && !event.continuing)
         Object.assign(shots[i], { inferred: true, reason });
     }
+    remember(shots.at(-1), previousActor);
   }
   if (!shots.length)
     throw new Error('Add a sentence or a line of dialogue after your scene heading.');

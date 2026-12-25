@@ -32,13 +32,14 @@ export function prepare(film) {
       shot.actor,
       ...(shot.beatActors || []).slice(1),
       ...(shot.others || []),
+      ...(shot.withActors || []),
       shot.listener,
     ])
       if (name && !group.includes(name)) group.push(name);
   }
   for (const scene of film.scenes)
     if (!scene.members.length && film.cast.length === 1) scene.members.push(film.cast[0].name);
-  for (const s of film.shots) if (!s.scenery) s.actor ||= film.scenes[s.scene].members[0] || '';
+
   prepareStage(film);
   film.length = end;
 }
@@ -46,8 +47,10 @@ export function voices(includeOnline = false) {
   return (
     window.speechSynthesis
       ?.getVoices()
-      .filter((v) => includeOnline || v.localService)
-      .sort((a, b) => Number(b.lang.startsWith('en')) - Number(a.lang.startsWith('en'))) || []
+      .filter((v) => /^en(?:[-_]|$)/i.test(v.lang) && (includeOnline || v.localService))
+      .sort(
+        (a, b) => Number(b.default) - Number(a.default) || a.name.localeCompare(b.name, 'en')
+      ) || []
   );
 }
 // A cancelled utterance may still fire its callback, so only its own token can finish a line.
@@ -67,13 +70,13 @@ export function createSpeech(onError) {
     stop();
     const available = voices(true).filter((v) => v.localService || v.voiceURI === person.voice);
     if (!available.length || !window.SpeechSynthesisUtterance) return;
-    const english = available.filter((v) => v.lang.startsWith('en'));
-    const list = english.length ? english : available;
+
     const cues = shot.cues || [{ text: shot.text }];
     function read(part) {
       const line = new SpeechSynthesisUtterance(cues[part].text);
-      line.voice = available.find((v) => v.voiceURI === person.voice) || list[index % list.length];
-      line.lang = line.voice.lang;
+      line.voice =
+        available.find((v) => v.voiceURI === person.voice) || available[index % available.length];
+      line.lang = line.voice.lang.replace('_', '-');
       const question = /[?]$/.test(line.text);
       const hesitant = /…|\.\.\.|—$/.test(line.text);
       const inflection =
