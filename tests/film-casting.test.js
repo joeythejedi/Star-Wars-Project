@@ -310,3 +310,70 @@ test('Narration follows the subject, distinguishes memories and uses reaction cl
   );
   assert.equal(film.shots[5].camera, 'Close-up');
 });
+
+test('Prose connectors cannot become speakers or prefixes of a hyphenated name', () => {
+  for (const prefix of ['Or worse', 'Or worse:', 'OR WORSE\n']) {
+    const story = '**' + prefix + ' “What if the palace collapsed? What if the lights went out?”**';
+    const film = compile(story);
+    prepare(film);
+    assert.equal(film.story, story);
+    assert.deepEqual(film.cast, []);
+    assert.ok(film.shots.every((s) => !s.dialogue && !s.actor && !s.fx.effect));
+    assert.match(film.shots[0].text, /Or worse/i);
+    assert.match(film.shots.at(-1).text, /lights went out/);
+  }
+  const film = compile(
+    'However-as Tenebrous lay there, he could hear nothing. Tenebrous waited. “Yes,” said Te-Var.'
+  );
+  assert.deepEqual(
+    film.cast.map((c) => c.name),
+    ['Tenebrous', 'Te-Var']
+  );
+  assert.equal(film.shots.at(-1).actor, 'Te-Var');
+});
+
+test('A later setting and an existing pose apply from the opening without inventing travel', () => {
+  const film = compile(
+    'He listened. As Orin lay in the mine he remembered the city. Or worse: “What if the reactor exploded?”'
+  );
+  prepare(film);
+  assert.equal(film.scenes.length, 1);
+  assert.equal(film.scenes[0].place, 'Cavern');
+  assert.equal(film.shots[0].actor, 'Orin');
+  assert.equal(film.shots[0].blocking.Orin[0].from.stance, 'Lie down');
+  assert.equal(film.shots.at(-1).action, 'Think');
+  assert.deepEqual(
+    film.cast.map((c) => c.name),
+    ['Orin']
+  );
+  film.scenes[0].startPoses = [{ name: 'Orin', stance: 'Lie on side' }];
+  prepare(film);
+  assert.equal(film.shots[0].blocking.Orin[0].from.stance, 'Lie on side');
+  for (const story of [
+    'Orin waited. He lay down.',
+    'Orin walked forward. As he lay there, he listened.',
+    'Orin stood still. He was lying on the floor.',
+    'Orin waited. He imagined lying in a cave.',
+  ]) {
+    const other = compile(story);
+    prepare(other);
+    assert.equal(other.shots[0].blocking.Orin[0].from.stance, 'Stand');
+    assert.notEqual(other.scenes[0].place, 'Cavern');
+  }
+});
+
+test('A cut back remembers a room and its cast without applying their poses elsewhere', () => {
+  const film = compile(
+    'Orin lay down inside a cave. Meanwhile, in a palace, Mira watched. Back in the cave, he sighed.'
+  );
+  prepare(film);
+  assert.deepEqual(
+    film.scenes.map((s) => s.place),
+    ['Cavern', 'Palace', 'Cavern']
+  );
+  const [before, away, back] = film.shots;
+  assert.deepEqual(away.members, ['Mira']);
+  assert.equal(away.blocking.Mira[0].from.stance, 'Stand');
+  assert.equal(back.actor, 'Orin');
+  assert.deepEqual(back.blocking.Orin[0].from, before.blocking.Orin[0].to);
+});

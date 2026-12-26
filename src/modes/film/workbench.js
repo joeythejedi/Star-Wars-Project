@@ -1,6 +1,8 @@
 import { node, button } from '../../ui/ship/ship-dom.js';
 import { aliasesFor, applyReview, preserveCuts, canJoin, joinShot, splitShot } from './editing.js';
-import { actions, moods, cameras } from './screenplay.js';
+import { layouts, layoutOf } from './spaces.js';
+import { openingPoses, startPoses } from './scene-plan.js';
+import { actions, moods, cameras, locations } from './screenplay.js';
 import { gameModel } from './game-cast.js';
 export const modal = () => document.getElementById('modal');
 export function row(...children) {
@@ -44,6 +46,55 @@ export function check(label, value = false) {
   const container = node('label');
   container.append(el, label);
   return container;
+}
+function sceneReview(film, changed) {
+  const opening = openingPoses(film);
+  const content = box();
+  for (const [i, scene] of film.scenes.entries()) {
+    const section = box();
+    const source = scene.settingClue;
+    section.append(node('strong', 'Scene ' + (i + 1) + ' · ' + scene.label));
+    if (scene.resume !== undefined)
+      section.append(node('small', 'Returns to scene ' + (scene.resume + 1)));
+    if (!source)
+      section.append(node('small', 'No clear setting in the text. Choose a location here.'));
+    else section.append(node('small', (scene.uncertain ? 'Possible clue · ' : '') + source));
+    function update(values) {
+      Object.assign(scene, values, { custom: true });
+      changed();
+    }
+    function areaMenu() {
+      return choose('Area', layouts[scene.place], layoutOf(scene), (layout) => update({ layout }));
+    }
+    const area = areaMenu();
+    const options = row(
+      choose('Location', locations, scene.place, (place) => {
+        const light = place === 'Cavern' || place === 'Orbit' ? 'Night' : scene.light;
+        update({ place, layout: layouts[place][0], light });
+        options.lastChild.replaceWith(areaMenu());
+      }),
+      area
+    );
+    section.append(options);
+    for (const [name, info] of opening[i]) {
+      const current = scene.startPoses?.find((p) => p.name === name);
+      const automatic = info.stance || (scene.resume !== undefined ? 'Previous pose' : 'Stand');
+      const pose = choose(
+        name + ' · starting pose',
+        [['Auto · ' + automatic, ''], ...startPoses],
+        current?.stance || '',
+        (stance) => {
+          const overrides = (scene.startPoses || []).filter((p) => p.name !== name);
+          if (stance) overrides.push({ name, stance });
+          update({ startPoses: overrides });
+        }
+      );
+      section.append(pose);
+      if (info.source) section.append(node('small', info.source));
+    }
+    content.append(section);
+  }
+  return content;
 }
 export function review(next, previous, finish) {
   if (previous?.edited)
@@ -148,9 +199,23 @@ export function review(next, previous, finish) {
       }
     };
   }
+  const plan = node('details');
+  plan.append(node('summary', 'Review scenes · locations and starting poses'));
+  plan.ontoggle = () => {
+    if (!plan.open) return;
+    const film = previous?.edited && keep.firstChild.checked ? copy : next;
+    plan.replaceChildren(
+      plan.firstChild,
+      sceneReview(film, () => {
+        rolesChanged = true;
+      })
+    );
+  };
+  list.append(plan);
   reviewLines();
   keep.firstChild.onchange = () => {
     questions.open = false;
+    plan.open = false;
     reviewLines();
   };
   for (const person of next.cast) {

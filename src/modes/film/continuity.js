@@ -1,3 +1,4 @@
+import { openingPoses } from './scene-plan.js';
 import { stepsOf, performers, departures } from './movement.js';
 import { roomFor, usesAirlock } from './spaces.js';
 import { nextProp, nextEffect } from './story-cues.js';
@@ -5,6 +6,8 @@ import { enacted } from './screenplay.js';
 import { planBlocking } from './blocking.js';
 // Compute state in script order so seeking and exporting produce the same stage.
 export function prepareStage(film) {
+  const opening = openingPoses(film);
+  const visits = new Map();
   const names = new Set(film.cast.map((c) => c.name));
   let scene, positions, away, present, object, arrivals, effect, open;
   const firstEntrance = new Map();
@@ -20,14 +23,23 @@ export function prepareStage(film) {
   }
   film.shots.forEach((s, i) => {
     if (scene !== s.scene) {
+      if (scene !== undefined) visits.set(scene, { positions, open, effect });
       scene = s.scene;
-      positions = new Map();
+      const set = film.scenes[scene];
+      const previous = film.scenes[set.resume];
+      const saved =
+        previous &&
+        previous.place === set.place &&
+        previous.layout === set.layout &&
+        visits.get(set.resume);
+      positions = new Map(saved?.positions || []);
+      for (const override of set.startPoses || []) positions.delete(override.name);
       away = new Set();
       present = new Set();
       if (object?.holder === '@table' || !film.scenes[scene].members.includes(object?.holder))
         object = null;
-      effect = null;
-      open = roomFor(film.scenes[scene], film.rooms)?.door === 'Open';
+      effect = saved?.effect || null;
+      open = saved?.open ?? roomFor(set, film.rooms)?.door === 'Open';
       arrivals = new Set(
         film.scenes[scene].members.filter((n) => firstEntrance.get(scene + '|' + n) > i)
       );
@@ -35,7 +47,7 @@ export function prepareStage(film) {
     const active = s.offscreen ? '' : s.actor;
     const castByBeat = stepsOf(s).map((_, part) => performers(s, part));
     const onStage = castByBeat.flat();
-    const cue = s.dialogue || s.scenery ? '' : enacted(s.text);
+    const cue = s.dialogue || s.reflection || s.scenery ? '' : enacted(s.text);
     const before = open;
     if (
       /\b(?:open(?:ed|s)? (?:the |a )?(?:door|hatch|airlock)|(?:doors?|hatch|airlock) (?:slid open|opened|opens|swung open))\b/i.test(
@@ -86,7 +98,8 @@ export function prepareStage(film) {
       s,
       positions,
       film.scenes[scene],
-      usesAirlock(film.scenes[scene], film.rooms)
+      usesAirlock(film.scenes[scene], film.rooms),
+      opening[scene]
     );
     function leave(name) {
       away.add(name);
@@ -104,6 +117,7 @@ export function prepareStage(film) {
     }
     if (
       !s.dialogue &&
+      !s.reflection &&
       s.fx.effect !== 'End hologram' &&
       !(s.stage?.holder === '@table' && s.stage.from === active) &&
       /\b(?:vanished|died)\b/i.test(enacted(s.text)) &&

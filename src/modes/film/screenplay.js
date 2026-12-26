@@ -1,3 +1,4 @@
+import { openingSetting, physicalText, laterSubject } from './scene-plan.js';
 import { travelCue, crossing, directed, departures, performers, stepsOf } from './movement.js';
 import { effectIn, propIn } from './story-cues.js';
 import { layouts, namedSpace, roomPlace, layoutOf } from './spaces.js';
@@ -99,7 +100,10 @@ export const actions = [
 export const moods = ['Calm', 'Angry', 'Afraid', 'Sad', 'Excited', 'Quiet'];
 export const weather = ['Sunset', 'Day', 'Night', 'Rain', 'Snow', 'Mist'];
 const places = [
-  ['Cavern', /cave|caverns?|caves|mine shaft|mines|tunnels?|underground|cave-in|mineshaft|grotto/],
+  [
+    'Cavern',
+    /cave|caverns?|caves|mine shaft|mines|tunnels?|underground|cave-in|mineshaft|grotto|subterranean|stalactites?|stalagmites?/,
+  ],
   ['Temple', /temple|shrine|ruins?|cathedral|tomb|sanctuary/],
   ['Forest', /forest|woods|woodland|jungle|trees|grove/],
   ['Desert', /desert|dunes?|sands?|canyon|wasteland/],
@@ -124,6 +128,7 @@ const conditions = [
   ['Day', /day|morning|noon|sunny|afternoon/],
 ];
 const gestures = [
+  ['Watch', /(?:opened|opens) (?:his |her |their )?eyes/],
   ['Close eyes', /(?:closed|closes|shut|shuts) (?:his |her |their )?eyes/],
   [
     'Look up',
@@ -162,7 +167,7 @@ const gestures = [
   ],
   [
     'Lie down',
-    /(?:lay|lies?|lying|laid|lays?) (?:herself |himself |themselves )?(?:down|back|still|flat|motionless|unconscious|dead|on|in|across|against|there|beside|beneath|under|sprawled)|lay|reclined|was unconscious|lying flat/,
+    /(?:lay|lies?|lying|laid|lays?) (?:herself |himself |themselves )?(?:down|back|still|flat|motionless|unconscious|dead|on|in|across|against|there|beside|beneath|under|sprawled)|lay|reclined|was unconscious|lying flat|(?:was|is|were|still|already|remained) (?:still )?(?:lying|prone)/,
   ],
   ['Meditate', /meditat(?:ed|es?|ing)|(?:sat|sits?) cross[- ]legged/],
   ['Sit', /sat|sits?|sitting|seated|took a seat/],
@@ -189,7 +194,7 @@ const gestures = [
   ['Recoil', /flinched|recoiled|staggered|winced/],
   ['Crouch', /crouch(?:ed|es|ing)?|ducked|squatted|hunched down/],
   ['Fall', /fell|falls?|collaps(?:ed|es)|died|dies|stumbled/],
-  ['Kneel', /kneels?|knelt|dropped to (?:one|his|her|their) knee(?:s)?/],
+  ['Kneel', /kneels?|kneeling|knelt|dropped to (?:one|his|her|their) knee(?:s)?/],
   ['Shoot', /shoots?|shot|fires?|fired|blasted/],
   ['Strike', /strikes?|struck|slashed|attacks?|attacked|swung|hit|fought|lunged|punched|fights?/],
   ['Guard', /parried|blocked|blocks?|defended|guarded|dodged/],
@@ -341,7 +346,7 @@ function actionSequence(text, actor, roles) {
   const second = pair && subject(pair[2], roles);
   // A parenthetical relative clause shouldn't hand the main action to the
   // last name mentioned inside it.
-  const mainClause = text.replace(/,\s*who\b[^,]*,\s*/gi, ' ');
+  const mainClause = text.replace(/(?:—|–)/g, ', ').replace(/,\s*who\b[^,]*,\s*/gi, ' ');
   for (const part of mainClause.split(/(?:[,;]\s*|\s+(?:and|then|while|before|but|as)\s+)/i)) {
     const actual = enacted(part);
     const action =
@@ -385,7 +390,7 @@ function arrival(text) {
   )
     return;
   const cue = text.match(
-    /(?:^(?:meanwhile[, ]*|in |inside |at |outside |on )|\b(?:entered|enters|reached|(?:stepped|rushed|hurried|moved|went|walked|ran|strode|headed|slipped|followed) (?:down|through|to|into|onto|along)|arrived (?:at|in|on)|returned to|crossed into|travelled to)\b)/i
+    /(?:^(?:meanwhile[, ]*|back (?:in|at|on) |in |inside |at |outside |on )|\b(?:entered|enters|reached|(?:stepped|rushed|hurried|moved|went|walked|ran|strode|headed|slipped|followed) (?:down|through|to|into|onto|along)|arrived (?:at|in|on)|returned to|crossed into|travelled to)\b)/i
   );
   if (cue) return text.slice(cue.index + cue[0].length);
 }
@@ -487,10 +492,14 @@ export function compile(story, previous = [], removed = []) {
       options[0]
     );
   }
-  let currentSky, currentLight;
+  let currentSky, currentLight, eventIndex;
+  const visits = new Map();
+  const locate = (text) => detect(places, text);
   function start(label, text, place, detail) {
-    const description = label || text;
-    const space = detail || namedSpace(description);
+    const pinned = place || locate(label) || namedSpace(label);
+    const clue = !pinned && openingSetting(events, eventIndex, locate);
+    const description = pinned ? label || text : physicalText(clue?.source || '');
+    const space = detail || clue?.space || namedSpace(description);
     // A room name may also match a broader setting (a medbay, for
     // example). Prefer the host in the heading or the current location.
     const parent = description.match(
@@ -500,23 +509,43 @@ export function compile(story, previous = [], removed = []) {
     const location =
       place ||
       explicit ||
+      (clue && space && layouts[clue.place]?.includes(space) && clue.place) ||
       (space && roomPlace(space, scene?.place)) ||
-      detect(places, description) ||
+      clue?.place ||
+      locate(description) ||
       scene?.place ||
       'City';
     const previous = location === scene?.place ? scene : null;
     const variants = layouts[location];
     const layout = variants.includes(space) ? space : variants[0];
+    const key = location + '|' + layout;
+    const prior = visits.get(key);
+    const cutBack =
+      /\b(?:back (?:in|at|on|inside)|cut back to|returned to|same (?:room|place|cave|chamber)|as before|continuous)\b/i.test(
+        label || text
+      );
+    const repeated =
+      label && prior && scenes[prior.index].label.toLowerCase() === label.toLowerCase();
+    const resume =
+      prior &&
+      (cutBack || repeated) &&
+      !/\b(?:later|earlier|years? ago|flashback|next day)\b/i.test(label || text);
+    const old = resume && scenes[prior.index];
     scene = {
+      resume: resume ? prior.index : undefined,
+      settingClue: clue?.source || (pinned ? description : undefined),
+      uncertain: !!clue?.tentative || (!pinned && !clue) || clue?.score === 0,
       label: label || (space ? location + ' · ' + layout : location),
       place: location,
       layout,
       light:
         detect(conditions.slice(3), text) ||
+        old?.light ||
         (previous && currentLight) ||
         (['Orbit', 'Cavern'].includes(location) ? 'Night' : 'Sunset'),
       sky:
         detect(conditions.slice(0, 3), text) ||
+        old?.sky ||
         (previous && currentSky) ||
         (location === 'Ice field' ? 'Snow' : 'Clear'),
       weather:
@@ -529,29 +558,32 @@ export function compile(story, previous = [], removed = []) {
     };
     currentSky = scene.sky;
     currentLight = scene.light;
+    if (old) scene.room = old.room || old.label.split(/\s+[—–-]/)[0];
     scenes.push(scene);
+    visits.set(key, { index: scenes.length - 1 });
     departed.clear();
     pair = [];
     pronouns.clear();
     speaker = '';
-    last = '';
+    last = resume ? prior.actor || '' : '';
   }
-  function add(text, who, dialogue, context = text) {
-    if (!scene || heading) {
-      start(heading, heading + ' ' + (dialogue ? '' : enacted(text)));
-      heading = '';
-    }
+  function add(text, who, dialogue, context = text, reflection = false) {
     const opening = shots.at(-1)?.scene !== scenes.length - 1;
-    const staged = dialogue ? '' : enacted(text);
+    const staged = dialogue || reflection ? '' : enacted(text);
     const effect = effectIn(staged);
     const { steps, actors, companion } =
-      dialogue || !who || (effect && !subject(text, roles))
+      reflection || dialogue || !who || (effect && !subject(text, roles))
         ? { steps: [], actors: [] }
         : actionSequence(text, who, roles);
     if (actors[0]) who = actors[0];
     const shared = actors.some((n) => n !== who);
     const action =
-      steps[0] || (dialogue ? motion(context.replace(text, '')) || 'Talk' : 'Hold pose');
+      steps[0] ||
+      (reflection && who
+        ? 'Think'
+        : dialogue
+          ? motion(context.replace(text, '')) || 'Talk'
+          : 'Hold pose');
     const insert =
       effect === 'Hologram' ||
       ((propIn(staged) || /\b(?:handed|passed|gave) it\b/i.test(staged)) &&
@@ -598,6 +630,7 @@ export function compile(story, previous = [], removed = []) {
         lightCue: currentLight !== scene.light ? currentLight : undefined,
         sourceActor: who,
         sourceText: part,
+        reflection: reflection || undefined,
         withActors: companion && !shared ? [companion] : undefined,
         beats: steps.length > 1 ? steps : undefined,
         beatActors: shared ? actors : undefined,
@@ -618,10 +651,15 @@ export function compile(story, previous = [], removed = []) {
         text: part,
       });
     }
-    if (who) last = actors.at(-1) || who;
+    if (who) {
+      last = actors.at(-1) || who;
+      const visit = visits.get(scene.place + '|' + scene.layout);
+      if (visit && !steps.some((a) => departures.has(a))) visit.actor = last;
+    }
     if (dialogue) speaker = who;
   }
-  for (const event of events) {
+  for (eventIndex = 0; eventIndex < events.length; eventIndex++) {
+    const event = events[eventIndex];
     const { kind, text, tag } = event;
     const names = event.names.filter((name) => !omitted.has(name));
     if (kind === 'heading') {
@@ -629,6 +667,14 @@ export function compile(story, previous = [], removed = []) {
       pair = [];
       last = speaker = '';
       pronouns.clear();
+      continue;
+    }
+    if (!scene || heading) {
+      start(heading, heading + ' ' + (kind === 'narration' ? enacted(text) : ''));
+      heading = '';
+    }
+    if (kind === 'reflection') {
+      add(text, departed.has(last) ? '' : last, false, text, true);
       continue;
     }
     if (omitted.has(event.names[0])) {
@@ -641,7 +687,8 @@ export function compile(story, previous = [], removed = []) {
     const previousActor = last;
     if (kind === 'narration') {
       const visible = enacted(text);
-      const destination = arrival(visible);
+      const destination =
+        shots.at(-1)?.scene === scenes.length - 1 && arrival(physicalText(visible));
       const another =
         scene &&
         destination &&
@@ -663,7 +710,7 @@ export function compile(story, previous = [], removed = []) {
       ) {
         const traveller = last;
         start('', text, place, space);
-        last = traveller;
+        if (scene.resume === undefined || /\breturned to\b/i.test(text)) last = traveller;
       } else if (!heading && scene) {
         // A storm starting halfway through a scene must not change its opening.
         if (!/\b(?:forecast|predicted|remembered|expected|talked about|dreamed)\b/i.test(text)) {
@@ -677,8 +724,9 @@ export function compile(story, previous = [], removed = []) {
         }
       }
       const pronoun = text
+        .replace(/^(?:back )?(?:in|at|on|inside|beneath) [^,.!?]{1,64},\s*/i, '')
         .match(
-          /^(?:(?:and|but|then|as|when|together|finally|at last|suddenly|slowly|quietly|quickly|silently|carefully|instead|now|after a moment|a moment later),?\s+)*(he|she|they|both|(?:his|her|their)(?= (?:head|hands?|arms?|eyes?|gaze|mind|shoulders?|breath|face|lips|heart|voice|fingers?|thoughts?)\b))\b/i
+          /^(?:(?:however|and|but|then|as|while|when|together|finally|at last|suddenly|slowly|quietly|quickly|silently|carefully|instead|now|after a moment|a moment later)\s*[,—–-]?\s+)*(he|she|they|both|(?:his|her|their)(?= (?:head|hands?|arms?|eyes?|gaze|mind|shoulders?|breath|face|lips|heart|voice|fingers?|thoughts?)\b))\b/i
         )?.[1]
         .toLowerCase();
       const reference = { his: 'he', her: 'she', their: 'they' }[pronoun] || pronoun;
@@ -710,7 +758,17 @@ export function compile(story, previous = [], removed = []) {
           : names.includes(event.subject)
             ? event.subject
             : names[0];
-      const actor = collective ? pair[0] : pronoun ? candidate || last || subjectName : subjectName;
+      const later =
+        pronoun && !last && !candidate && !subjectName && laterSubject(events, eventIndex);
+      const introduced =
+        later && !omitted.has(later) && (!hints.get(later) || hints.get(later) === reference)
+          ? later
+          : '';
+      const actor = collective
+        ? pair[0]
+        : pronoun
+          ? candidate || last || subjectName || introduced
+          : subjectName;
       // Without a subject, leave the action to the set. A shadow moving
       // across the room or a wind rising must not move the previous actor.
       add(text, actor || '', false);
@@ -736,7 +794,9 @@ export function compile(story, previous = [], removed = []) {
         shot.inferred = true;
         shot.reason = collective
           ? '“' + pronoun + '” refers to the last pair'
-          : '“' + pronoun + '” follows a recent character';
+          : introduced
+            ? '“' + pronoun + '” may refer to ' + introduced + ' named later'
+            : '“' + pronoun + '” follows a recent character';
         pronouns.set(reference, actor);
       }
       const identity = text

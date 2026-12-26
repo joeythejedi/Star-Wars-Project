@@ -36,7 +36,11 @@ const ordinary = new Set(
   surprise history effort answer question place room ceiling floor tunnel corridor path passage
   thunder cloud clouds storm sunlight breeze smoke metal steel glass ships engines stars star fleet
   army noise shock thought rumble crash roar scream whisper footsteps movement eternity distance
-  reality narrator narration action camera cut fade introduction`
+  reality narrator narration action camera cut fade introduction
+  worse worst better best moreover otherwise conversely nevertheless regardless thus hence subsequently
+  consequently eventually alternatively apparently indeed admittedly especially presumably quite naturally
+  surely merely rather hardly still simply absolutely invariably literally ultimately somehow somewhere
+  foresight revelation remains thousandth millionth self-deception rubble debris ceiling lifetime`
     .toLowerCase()
     .split(/\s+/)
 );
@@ -64,17 +68,47 @@ const tokens = (text) =>
     end: m.index + m[0].length,
     possessive: /[’']s$/i.test(m[0]),
   }));
+// A colon or an uppercase line is formatting, not proof of a speaker.
+// Apply the same word checks here as for names found in ordinary prose.
+function proseWord(value) {
+  const text = key(value);
+  if (matchingModel(value)) return false;
+  return (
+    ordinary.has(text) ||
+    concepts.test(text) ||
+    personVerb.test(text) ||
+    (text.includes('-') && text.split('-').every((piece) => ordinary.has(piece)))
+  );
+}
+export function plausibleSpeaker(label) {
+  const clean = label.trim().replace(/^(?:the )?(?:dying|wounded|young|old|injured)\s+/i, '');
+  if (matchingModel(clean)) return true;
+  const words = tokens(clean).map((w) => w.raw);
+  if (!words.length || words.length > 4 || !/\p{L}/u.test(clean)) return false;
+  if (
+    /^the$/i.test(words[0]) &&
+    (roles.test(words[1]) || titles.test(words[1]) || mentionedSpecies(words[1] || ''))
+  )
+    words.shift();
+  // Numeric designators are valid for supporting roles such as GUARD 2.
+  return words.every(
+    (w, i) =>
+      titles.test(w) ||
+      roles.test(w) ||
+      !!mentionedSpecies(w) ||
+      (/^\d+$/.test(w) ? i > 0 : !proseWord(w))
+  );
+}
+
 function mentions(text, kind, isBackdrop) {
   const list = tokens(text),
     result = [];
   const named = (w) =>
     w &&
     /^\p{Lu}/u.test(w) &&
-    (!ordinary.has(key(w)) || !!matchingModel(w)) &&
+    !proseWord(w) &&
     !titles.test(w) &&
-    !personVerb.test(w) &&
     (!roles.test(w) || !!matchingModel(w)) &&
-    !concepts.test(w) &&
     !mentionedSpecies(w) &&
     !isBackdrop(w);
   const adjacent = (i) => list[i + 1] && /^\s+$/.test(text.slice(list[i].end, list[i + 1].index));
@@ -307,9 +341,9 @@ export function readCast(events, previous, isBackdrop) {
     else aliases.set(alias, full);
   }
   for (const event of events) {
-    if (event.kind === 'heading') continue;
+    if (event.kind === 'heading' || event.kind === 'reflection') continue;
     const text = event.kind === 'dialogue' ? event.tag : event.text;
-    if (event.name) {
+    if (event.name && plausibleSpeaker(event.name)) {
       const label = event.name.replace(/^(?:dying|wounded|young|old|injured|the dying)\s+/i, '');
       const first = label.split(' ')[0],
         title = titles.test(first) && first !== label ? first : '';
@@ -379,7 +413,10 @@ export function readCast(events, previous, isBackdrop) {
     for (const ref of event.refs || []) {
       const main = resolve(ref);
       if (!main || (ref.indirect && event.kind !== 'dialogue')) continue;
-      const old = saved.get(key(main.name)) || saved.get(key(main.base));
+      const prior = saved.get(key(main.name)) || saved.get(key(main.base));
+      // A previous false positive can have the real name as an alias. Avoid
+      // reattaching it on a rebuild, while keeping explicit custom roles.
+      const old = prior && (prior.manual || plausibleSpeaker(prior.name)) ? prior : undefined;
       const name = old?.aliases?.length ? old.name : main.name.replace(/\bGrevious\b/i, 'Grievous');
       if (!profiles.has(name))
         profiles.set(name, {
@@ -423,6 +460,12 @@ export function recast(film, person, newName) {
     survivor.name = to;
   }
   if (target || !to) film.cast = film.cast.filter((c) => c !== person);
+  for (const scene of film.scenes) {
+    const pose = scene.startPoses?.find((p) => p.name === from);
+    if (!pose) continue;
+    if (to && !scene.startPoses.some((p) => p.name === to)) pose.name = to;
+    else scene.startPoses = scene.startPoses.filter((p) => p !== pose);
+  }
   for (const shot of film.shots) {
     if (shot.beatActors?.includes(from))
       shot.beatActors = shot.beatActors.map((n) => (n === from ? to : n));

@@ -1,3 +1,4 @@
+import { plausibleSpeaker } from './casting.js';
 import { endsSentence, sentences } from './pacing.js';
 // Split the source before looking for actors. Spoken words never establish a new cast member.
 const attribution =
@@ -23,10 +24,24 @@ function dialogueMarks(story) {
     })
     .join('"');
 }
-// Convert standalone screenplay cues to the same representation as a
-// labelled line. Keep the original script untouched for editing and export.
+// Work on a reading copy. Markdown emphasis and PDF line wraps often
+// surround prose pasted into the editor. Preserve real hyphenated names.
+function readingCopy(story) {
+  return story
+    .replace(/\r\n?/g, '\n')
+    .replace(/[\u00ad\u200b\ufeff]/g, '')
+    .replace(/\*\*|__/g, '')
+    .replace(
+      /\b(however|instead|then|still|yet|therefore|nevertheless|but|or|perhaps|worse|better|meanwhile)[‐‑–-]+(?=as\b|when\b|if\b|while\b|the\b|he\b|she\b|they\b|[A-Z][a-z])/gi,
+      '$1 — '
+    )
+    .replace(/\b(as|when|while|if)[‐‑–-]+(?=\p{Lu})/gu, '$1 ');
+}
+const asideLead =
+  /(?:^|[.!?…]\s+)(?:(?:or|and|but)\s+)?(?:even\s+)?(?:worse|worst of all|better|more importantly|more likely|perhaps|what if|in other words)\s*[:,—–-]?$/i;
+// Convert standalone screenplay cues to the same representation as labelled lines.
 function* scriptLines(story) {
-  const lines = dialogueMarks(story)
+  const lines = dialogueMarks(readingCopy(story))
     .split(/\r?\n/)
     .map((line) => line.trim());
   const cue = /^([\p{Lu}][\p{Lu}\d'’\-]*(?: [\p{Lu}\d'’\-]+){0,3})(?:\s*\(([^()]+)\))?$/u;
@@ -42,6 +57,7 @@ function* scriptLines(story) {
     if (
       !match ||
       transition.test(line) ||
+      (!/^(?:narrator|narration|action)$/i.test(match[1]) && !plausibleSpeaker(match[1])) ||
       sceneHeading.test(line) ||
       !lines[i + 1] ||
       sceneHeading.test(lines[i + 1]) ||
@@ -79,7 +95,10 @@ function* paragraphs(story) {
       (!line ||
         sceneHeading.test(line) ||
         label.test(line) ||
-        (line.startsWith('"') && !/[,—-]$/.test(pending) && !attribution.test(pending)) ||
+        (line.startsWith('"') &&
+          !asideLead.test(pending) &&
+          !/[,—-]$/.test(pending) &&
+          !attribution.test(pending)) ||
         (label.test(pending) && /^\p{Lu}/u.test(line) && !/[,—-]$/.test(pending)) ||
         endsSentence(pending, line))
     ) {
@@ -130,6 +149,7 @@ export function readStory(story) {
       const [, prefix, hint, rest] = script;
       if (/^(narrator|action|narration)$/i.test(prefix)) body = rest;
       else if (
+        plausibleSpeaker(prefix) &&
         !transition.test(prefix) &&
         !attribution.test(prefix) &&
         !/^(?:he|she|they|it|the following|so|even|was|were|but|then|that|this|there|now|and|as|when|what|why|how|where|if|in|on|to|from|his|her)\b/i.test(
@@ -159,10 +179,25 @@ export function readStory(story) {
       }
       const intro = before.match(/(?:^|[.!?…]\s+)([^.!?…]+)$/)?.[1] || '';
       const lead = attribution.test(intro) ? intro : '';
-      narrate(before.slice(0, before.length - lead.length));
       const after = pieces[i + 2]?.trim() || '';
       const clause = after.match(/^[^.!?…]+[.!?…]?/)?.[0] || '';
       const tail = !lead && attribution.test(clause) ? clause : '';
+      // A quoted hypothetical after a connective is part of the narration.
+      // Do not mine the quoted text for cast, motion or set changes.
+      if (!name && !lead && !tail && asideLead.test(before)) {
+        const prefix = before.match(asideLead)[0].replace(/^[.!?…]\s+/, '');
+        narrate(before.slice(0, before.length - prefix.length));
+        const lines = sentences(text);
+        lines.forEach((line, index) =>
+          events.push({
+            kind: 'reflection',
+            text:
+              (index === 0 ? prefix + ' “' : '') + line + (index === lines.length - 1 ? '”' : ''),
+          })
+        );
+        continue;
+      }
+      narrate(before.slice(0, before.length - lead.length));
       if (tail) pieces[i + 2] = after.slice(tail.length);
       events.push({
         kind: 'dialogue',

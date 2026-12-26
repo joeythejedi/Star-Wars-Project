@@ -64,7 +64,7 @@ function destination(current, action, side, solo, ordinal) {
   return { x: clamp(nextX, -edge, edge), z: forward ? 0.1 : -0.98 };
 }
 
-export function planBlocking(shot, states, scene, airlock = false) {
+export function planBlocking(shot, states, scene, airlock = false, opening) {
   const steps = stepsOf(shot);
   const actors = steps.map((_, i) => performers(shot, i));
   const result = [];
@@ -84,17 +84,16 @@ export function planBlocking(shot, states, scene, airlock = false) {
       !states.has(name) &&
       steps[0] !== 'Pace' &&
       steps[0] !== 'Back away';
-    const alreadyDown =
-      main &&
-      reclining.has(steps[0]) &&
-      /\b(?:lay (?:still|asleep|motionless|unconscious|on|in)|was (?:sleeping|asleep|lying)|slept|lies (?:on|in)|is (?:lying|asleep))\b/i.test(
-        shot.text
-      );
+    const stance =
+      scene.startPoses?.find((p) => p.name === name)?.stance ||
+      opening?.get(name)?.stance ||
+      'Stand';
+    const down = reclining.has(stance);
     let state = states.get(name) || {
       x: first ? mark * 0.78 : mark,
       z: first ? -2.08 : index % 4 < 2 ? -(seed % 6) * 0.058 : -0.92,
-      yaw: solo ? 0 : side * 0.83,
-      stance: alreadyDown ? steps[0] : 'Stand',
+      yaw: down ? (solo ? 1.16 : side * 0.61) : solo ? 0 : side * 0.83,
+      stance,
     };
     const runs = [];
     for (const [part, step] of steps.entries()) {
