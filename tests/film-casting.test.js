@@ -377,3 +377,64 @@ test('A cut back remembers a room and its cast without applying their poses else
   assert.equal(back.actor, 'Orin');
   assert.deepEqual(back.blocking.Orin[0].from, before.blocking.Orin[0].to);
 });
+
+test('Care actions and a return from a flashback preserve both actors’ poses', () => {
+  const film = compile(
+    'Mira lay on her back in the cave. Orin knelt beside her. He checked her pulse and took her hand. She closed her eyes. Years earlier, she had run across the desert. Back in the present, she opened her eyes.'
+  );
+  prepare(film);
+  assert.deepEqual(
+    film.scenes.map((s) => s.place),
+    ['Cavern', 'Desert', 'Cavern']
+  );
+  assert.equal(film.scenes[1].flashback, true);
+  assert.equal(film.scenes[2].resume, 0);
+  const [, kneel, care, sleep, , wake] = film.shots;
+  assert.equal(kneel.blocking.Orin[0].to.stance, 'Kneel');
+  assert.equal(care.actor, 'Orin');
+  assert.equal(care.listener, 'Mira');
+  assert.deepEqual(care.beats, ['Check on', 'Take hand']);
+  assert.equal(sleep.blocking.Mira[0].to.eyesClosed, true);
+  assert.equal(wake.blocking.Mira[0].from.eyesClosed, true);
+  assert.equal(wake.blocking.Mira[0].to.eyesClosed, false);
+  assert.equal(wake.blocking.Mira[0].to.stance, 'Lie down');
+  assert.deepEqual(wake.blocking.Orin[0].from, sleep.blocking.Orin[0].to);
+});
+test('Script time markers keep props, lighting and people on their own sets', () => {
+  const film = compile(
+    'Mira picked up a crystal in the cave. An alarm sounded.\nFLASHBACK\nINT. Temple\nOrin picked up a datapad.\nEND FLASHBACK\nMira sighed.'
+  );
+  prepare(film);
+  assert.deepEqual(
+    film.shots.slice(2).map((s) => [s.stage.kind, s.fx.light, s.members]),
+    [
+      ['Datapad', 'Normal', ['Orin']],
+      ['Crystal', 'Alarm', ['Mira']],
+    ]
+  );
+});
+test('Role references follow the named pair and thoughts do not stage hypothetical events', () => {
+  const film = compile(
+    'Lord Varo was dying. Renn, his apprentice, stood over him. The apprentice knelt. The old master breathed in. He remembered the day Lira entered the temple and knelt. He thought, “What if Lira fired?”'
+  );
+  assert.deepEqual(
+    film.cast.map((c) => c.name),
+    ['Lord Varo', 'Renn']
+  );
+  assert.equal(film.shots[2].actor, 'Renn');
+  assert.equal(film.shots[3].actor, 'Lord Varo');
+  assert.notEqual(film.scenes[0].place, 'Temple');
+  assert.deepEqual(
+    film.shots.slice(4).map((s) => [s.actor, s.action, s.dialogue]),
+    [
+      ['Lord Varo', 'Think', false],
+      ['Lord Varo', 'Think', false],
+    ]
+  );
+  const pair = compile(
+    'Mira stood. Orin turned to her. “Stay,” she whispered. Mira took his hand. He smiled.'
+  );
+  assert.equal(pair.shots[2].actor, 'Mira');
+  assert.equal(pair.shots[3].listener, 'Orin');
+  assert.equal(pair.shots[4].actor, 'Orin');
+});

@@ -2,7 +2,11 @@
 // drives the stage, the camera and continuity when the viewer seeks.
 export const departures = new Set(['Exit', 'Run out']);
 export const crossing = (action) => action === 'Enter' || departures.has(action);
-export const directed = new Set(['Approach', 'Follow', 'Face', 'Back away']);
+export const contact = new Set(['Check on', 'Take hand']);
+export const directed = new Set(['Approach', 'Follow', 'Face', 'Back away', ...contact]);
+export const beside = (action, text) =>
+  ['Kneel', 'Crouch'].includes(action) &&
+  /\b(?:beside|next to|alongside|at (?:his|her|their) side|over (?:him|her|them))\b/i.test(text);
 export const stepsOf = (shot) => (shot.beats?.length ? shot.beats : [shot.action]);
 export function beatActor(shot, part) {
   return part && shot.beats && shot.beatActors ? shot.beatActors[part] : shot.actor;

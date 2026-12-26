@@ -1,6 +1,11 @@
+import { timeMarker, timeHeading, timePhrase } from './story-time.js';
 import { plausibleSpeaker } from './casting.js';
 import { endsSentence, sentences } from './pacing.js';
 // Split the source before looking for actors. Spoken words never establish a new cast member.
+const thoughtLead =
+  /\b(?:thought|wondered|asked (?:himself|herself|themselves)|said to (?:himself|herself|themselves) silently|thought to (?:himself|herself|themselves))\s*[,—:]?$/i;
+const thoughtTail =
+  /^(?:(?:[\p{L}'’\-]+\s+){1,3}(?:thought|wondered|asked (?:himself|herself|themselves))|(?:thought|wondered) (?:[\p{L}'’\-]+\s*){1,3})\s*[,.!?…]?$/iu;
 const attribution =
   /\b(?:said|says?|asks?|asked|replied|replies|answered|called|cried|yelled|shouted|whispered|whispers|muttered|demanded|snapped|exclaimed|screamed|remarked|warned|added|told|murmured|spoke|laughed|continued|sighed|growled|hissed|breathed|rasped|gasped|insisted|began|responded|interrupted|repeated|admitted|declared|pleaded|ordered|suggested|countered|retorted|chuckled|called out|boomed|mused|stammered|explained|inquired)\b/i;
 const sceneHeading = /^(?:(?:INT|EXT|INT\/EXT)\.|SCENE\b|CHAPTER\b|#\s|\[.+\]$)/i;
@@ -53,6 +58,10 @@ function* scriptLines(story) {
     }
     if (i === 0 && /^(?:THE|A|AN) [A-Z'-]+(?: [A-Z'-]+){1,6}$/.test(line) && !/[.!?]$/.test(line))
       continue;
+    if (timeMarker(line)) {
+      yield line;
+      continue;
+    }
     const match = cue.exec(line);
     if (
       !match ||
@@ -61,6 +70,7 @@ function* scriptLines(story) {
       sceneHeading.test(line) ||
       !lines[i + 1] ||
       sceneHeading.test(lines[i + 1]) ||
+      timeMarker(lines[i + 1]) ||
       label.test(lines[i + 1])
     ) {
       yield line;
@@ -77,6 +87,7 @@ function* scriptLines(story) {
       lines[i + 1] &&
       !cue.test(lines[i + 1]) &&
       !sceneHeading.test(lines[i + 1]) &&
+      !timeMarker(lines[i + 1]) &&
       !label.test(lines[i + 1]) &&
       !/^(?:CUT TO|FADE |DISSOLVE TO)/i.test(lines[i + 1])
     )
@@ -94,6 +105,7 @@ function* paragraphs(story) {
       pending &&
       (!line ||
         sceneHeading.test(line) ||
+        timeMarker(line) ||
         label.test(line) ||
         (line.startsWith('"') &&
           !asideLead.test(pending) &&
@@ -110,7 +122,12 @@ function* paragraphs(story) {
       line = line.slice(1);
     pending += (pending ? ' ' : '') + line;
     if ((line.match(/"/g) || []).length % 2) open = !open;
-    if (!open && (sceneHeading.test(pending) || /^(?:written by|by)\s+[A-Z]/.test(pending))) {
+    if (
+      !open &&
+      (timeMarker(pending) ||
+        sceneHeading.test(pending) ||
+        /^(?:written by|by)\s+[A-Z]/.test(pending))
+    ) {
       yield pending;
       pending = '';
     }
@@ -121,11 +138,24 @@ function* paragraphs(story) {
 export function readStory(story) {
   const events = [];
   function narrate(prose) {
-    for (const text of sentences(prose.trim())) {
+    for (let text of sentences(prose.trim())) {
+      const mark = timeMarker(text);
+      if (mark) {
+        events.push(timeHeading(mark));
+        text = text.slice(mark[0].length).trim();
+      }
+      const timeCut = timePhrase(text);
+      if (timeCut) events.push({ kind: 'heading', text: '', timeCut });
       if (/[\p{L}\d]/u.test(text)) events.push({ kind: 'narration', text });
     }
   }
-  for (const line of paragraphs(story)) {
+  for (let line of paragraphs(story)) {
+    const mark = timeMarker(line);
+    if (mark) {
+      events.push(timeHeading(mark));
+      line = line.slice(mark[0].length).trim();
+      if (!line) continue;
+    }
     if (!line.includes('"') && sceneHeading.test(line)) {
       events.push({
         kind: 'heading',
@@ -182,6 +212,31 @@ export function readStory(story) {
       const after = pieces[i + 2]?.trim() || '';
       const clause = after.match(/^[^.!?…]+[.!?…]?/)?.[0] || '';
       const tail = !lead && attribution.test(clause) ? clause : '';
+      // Keep a character's internal words on the narrator track and only
+      // look for a name in the thought attribution.
+      const mind = thoughtLead.test(intro)
+        ? intro
+        : !lead && thoughtTail.test(clause)
+          ? clause
+          : '';
+      if (!name && mind) {
+        const prefix = mind === intro;
+        narrate(prefix ? before.slice(0, before.length - intro.length) : before);
+        if (!prefix) pieces[i + 2] = after.slice(clause.length);
+        const lines = sentences(text);
+        lines.forEach((line, j) =>
+          events.push({
+            kind: 'reflection',
+            tag: mind,
+            text:
+              (j === 0 ? (prefix ? mind + ' ' : '') + '“' : '') +
+              line +
+              (j === lines.length - 1 ? '”' + (prefix ? '' : ' ' + mind) : ''),
+          })
+        );
+        continuing = false;
+        continue;
+      }
       // A quoted hypothetical after a connective is part of the narration.
       // Do not mine the quoted text for cast, motion or set changes.
       if (!name && !lead && !tail && asideLead.test(before)) {

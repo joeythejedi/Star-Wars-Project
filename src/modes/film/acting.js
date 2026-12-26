@@ -121,7 +121,13 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
     action === 'Jump'
       ? Math.sin(Math.PI * ease(t / 0.26)) + 0.78 * Math.sin(Math.PI * ease((t - 0.79) / 0.21))
       : 0;
+  const attending = action === 'Check on' || action === 'Take hand';
+  const assist =
+    attending && !rest
+      ? ease((t - (motion.settling ? 0.48 : 0.06)) / 0.25) * (1 - ease((t - 0.84) / 0.16))
+      : 0;
   const lean =
+    assist * (action === 'Check on' ? 0.73 : 0.26) +
     bow -
     0.31 * shock +
     0.24 * bend +
@@ -134,7 +140,7 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
     0.09 * vertical -
     0.11 * inhale;
   const swing = 0.028 * sway * (1 - low) + stride * 0.044;
-  const support = height - 0.14 * bend + 0.56 * jump;
+  const support = height - 0.105 * assist * kneel - 0.14 * bend + 0.56 * jump;
   pivot.rotation.x += axis * (tilt + lean);
   // Roll towards the open side of the shot.
   pivot.rotation.y -= axis * rolled * 1.36 * (motion.yaw < 0 ? -1 : 1);
@@ -150,9 +156,19 @@ export function act(person, motion, action, time, t, speaking, mood, seed, quest
   pivot.rotation.y += scan * 0.29;
   if (action === 'Shake head') head.rotation.y += 0.45 * Math.sin(4 * Math.PI * t) * pulse;
   if (action === 'Shrug') head.rotation.z += axis * 0.18 * pulse;
-  const closed = sleep > 0.5 || (action === 'Close eyes' && hold > 0.5);
-  if (person.lids && closed) for (const lid of person.lids) lid.scale.y = 1;
-  if (person.eyes && closed) for (const eye of person.eyes) eye.scale.y = 0.09;
+  // Breathing, gaze and blinking still read when the torso is resting.
+  const awake = Math.max(0, rest - sleep);
+  const look =
+    (action === 'Open eyes' ? 0.19 : action === 'Listen' ? 0.13 : action === 'Think' ? 0.075 : 0) *
+    pulse *
+    awake;
+  head.rotation.x += axis * look;
+  head.rotation.y += direction * look * 0.78;
+  if (awake && action === 'Take a breath') pivot.position.y += 0.035 * pulse * awake;
+  const closure = motion.eyeClosure ?? sleep;
+  if (person.lids) for (const lid of person.lids) lid.scale.y = Math.max(lid.scale.y, closure);
+  if (person.eyes)
+    for (const eye of person.eyes) eye.scale.y = Math.min(eye.scale.y, 1 - closure * 0.91);
   if (person.cape) person.cape.scale.y = 1 - 0.52 * (sitting + crouch + kneel) - 0.19 * rest;
   if (person.shadow)
     person.shadow.scale.set(1 + 0.25 * low, 0.68 + 2.31 * rest + 0.77 * sitting, 1);

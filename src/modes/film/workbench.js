@@ -53,7 +53,16 @@ function sceneReview(film, changed) {
   for (const [i, scene] of film.scenes.entries()) {
     const section = box();
     const source = scene.settingClue;
-    section.append(node('strong', 'Scene ' + (i + 1) + ' · ' + scene.label));
+    section.append(
+      node(
+        'strong',
+        'Scene ' +
+          (i + 1) +
+          ' · ' +
+          (scene.flashback ? 'Flashback · ' : scene.returning ? 'Present · ' : '') +
+          scene.label
+      )
+    );
     if (scene.resume !== undefined)
       section.append(node('small', 'Returns to scene ' + (scene.resume + 1)));
     if (!source)

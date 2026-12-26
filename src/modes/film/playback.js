@@ -6,6 +6,7 @@ import { duration } from './screenplay.js';
 export function prepare(film) {
   let end = 0;
   let activeScene, held;
+  const savedHands = new Map();
 
   for (const scene of film.scenes) scene.members = [];
   for (const shot of film.shots) {
@@ -19,8 +20,10 @@ export function prepare(film) {
     shot.length = shot.contentLength + (shot.hold || 0);
     end += shot.length;
     if (activeScene !== shot.scene) {
+      if (activeScene !== undefined) savedHands.set(activeScene, held);
       activeScene = shot.scene;
-      held = new Map();
+      const scene = film.scenes[activeScene];
+      held = new Map(scene.returning ? savedHands.get(scene.resume) : undefined);
     }
     const group = film.scenes[shot.scene].members;
     if (!['Talk', 'Nod'].includes(shot.action)) held.delete(shot.actor);
@@ -36,6 +39,12 @@ export function prepare(film) {
       shot.listener,
     ])
       if (name && !group.includes(name)) group.push(name);
+  }
+  for (const scene of film.scenes) {
+    if (scene.returning && film.scenes[scene.resume]) {
+      const prior = film.scenes[scene.resume].members;
+      scene.members = [...new Set([...prior, ...scene.members])];
+    }
   }
   for (const scene of film.scenes)
     if (!scene.members.length && film.cast.length === 1) scene.members.push(film.cast[0].name);

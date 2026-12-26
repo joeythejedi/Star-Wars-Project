@@ -23,7 +23,8 @@ export function prepareStage(film) {
   }
   film.shots.forEach((s, i) => {
     if (scene !== s.scene) {
-      if (scene !== undefined) visits.set(scene, { positions, open, effect });
+      if (scene !== undefined)
+        visits.set(scene, { positions, open, effect, object, present, away });
       scene = s.scene;
       const set = film.scenes[scene];
       const previous = film.scenes[set.resume];
@@ -36,7 +37,16 @@ export function prepareStage(film) {
       for (const override of set.startPoses || []) positions.delete(override.name);
       away = new Set();
       present = new Set();
-      if (object?.holder === '@table' || !film.scenes[scene].members.includes(object?.holder))
+      if (set.returning && saved) {
+        object = saved.object;
+        present = new Set(saved.present);
+        away = new Set(saved.away);
+        for (const name of present) if (!set.members.includes(name)) set.members.push(name);
+      } else if (
+        set.flashback !== film.scenes[scene - 1]?.flashback ||
+        object?.holder === '@table' ||
+        !set.members.includes(object?.holder)
+      )
         object = null;
       effect = saved?.effect || null;
       open = saved?.open ?? roomFor(set, film.rooms)?.door === 'Open';

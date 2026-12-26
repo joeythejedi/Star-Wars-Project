@@ -1,4 +1,12 @@
-import { crossing, departures, directed, stepsOf, performers } from './movement.js';
+import {
+  beside,
+  contact,
+  crossing,
+  departures,
+  directed,
+  stepsOf,
+  performers,
+} from './movement.js';
 // Plan motion in script order. Every frame can then be reproduced from its
 // shot and time alone, including a seek into the middle of a multi-action line.
 import { hash } from './screenplay.js';
@@ -114,6 +122,11 @@ export function planBlocking(shot, states, scene, airlock = false, opening) {
         };
       const start = state;
       const next = { ...start };
+      if (action === 'Close eyes' || action === 'Sleep') next.eyesClosed = true;
+      if (['Open eyes', 'Rise', 'Enter', 'Watch', 'Search'].includes(action)) {
+        next.eyesClosed = false;
+        if (start.stance === 'Sleep') next.stance = 'Lie down';
+      }
       if (persistent.has(action)) next.stance = action;
       else if (action === 'Fall') next.stance = 'Lie down';
       else if (upright.has(action) || path) next.stance = 'Stand';
@@ -185,7 +198,8 @@ export function planBlocking(shot, states, scene, airlock = false, opening) {
   // Resolve against both actors' actual marks after their paths exist.
   // Later holds share the corrected end position when the actor stops.
   for (const [part, action] of steps.entries()) {
-    if (!directed.has(action)) continue;
+    const close = contact.has(action) || (shot.listener && beside(action, shot.text));
+    if (!directed.has(action) && !close) continue;
     for (const name of actors[part]) {
       const runs = Object.hasOwn(paths, name) && paths[name];
       const run = runs?.[part];
@@ -198,7 +212,34 @@ export function planBlocking(shot, states, scene, airlock = false, opening) {
       const dx = from.x - other.x,
         dz = from.z - other.z;
       const span = Math.hypot(dx, dz) || 1;
-      if (action === 'Follow') {
+      if (close) {
+        // Approach from the side of a reclining actor, level with the
+        // shoulders. A standing partner needs more room in front instead.
+        if (reclining.has(from.stance)) continue;
+        const down = reclining.has(other.stance);
+        const lateral = dx >= 0 ? 1 : -1;
+        const sine = Math.sin(other.yaw),
+          cosine = Math.cos(other.yaw);
+        if (down) {
+          const along = other.stance === 'Lie face down' ? 0.48 : -0.48;
+          const x = other.x + sine * along,
+            z = other.z + cosine * along;
+          to.x = clamp(x + lateral * cosine * 0.78, -2.35, 2.35);
+          to.z = clamp(z - lateral * sine * 0.78, -1.9, 0.42);
+          to.yaw = Math.atan2(x - to.x, z - to.z);
+          to.stance = action === 'Crouch' ? 'Crouch' : 'Kneel';
+        } else {
+          to.x = other.x + ((dx || (dz ? 0 : lateral)) * 0.98) / span;
+          to.z = other.z + (dz * 0.98) / span;
+          to.yaw = Math.atan2(other.x - to.x, other.z - to.z);
+        }
+        // Do not drag an already seated or kneeling performer along the floor.
+        if (from.stance !== 'Stand') {
+          to.x = from.x;
+          to.z = from.z;
+        }
+        run.settle = from.stance === 'Stand' && Math.hypot(to.x - from.x, to.z - from.z) > 0.15;
+      } else if (action === 'Follow') {
         to.x = clamp(other.x + (dx >= 0 ? 0.83 : -0.83), -2.3, 2.3);
         to.z = clamp(other.z - 0.8, -1.9, 0.25);
       } else if (action !== 'Face') {
@@ -206,12 +247,15 @@ export function planBlocking(shot, states, scene, airlock = false, opening) {
         to.x = clamp(other.x + (dx * end) / span, -2.35, 2.35);
         to.z = clamp(other.z + (dz * end) / span, -1.9, 0.32);
       }
-      to.yaw = Math.atan2(other.x - to.x, other.z - to.z);
+      if (!close) to.yaw = Math.atan2(other.x - to.x, other.z - to.z);
       for (const later of runs.slice(part + 1)) {
         if (travel.has(later.action) || later.path) break;
         later.to.x = to.x;
         later.to.z = to.z;
-        if (later.action === 'Hold pose') later.to.yaw = to.yaw;
+        if (later.action === 'Hold pose') {
+          later.to.yaw = to.yaw;
+          later.to.stance = to.stance;
+        }
       }
     }
   }
@@ -243,13 +287,15 @@ export function motionAt(run, t, beatDuration) {
   // Wait for the blades to part, or finish crossing before they close.
   if (run.airlock) t = clamp((t - (action === 'Enter' ? 0.16 : 0)) / 0.81, 0, 1);
   const pace = action === 'Pace' && !path;
-  const small = !travel.has(action) && !path;
+  const small = !travel.has(action) && !path && !run.settle;
   const transition =
     action === 'Fall' ? 0.68 : reclining.has(from.stance) || reclining.has(to.stance) ? 1.62 : 1.04;
-  const mix = ease(t / Math.min(0.92, transition / beatDuration));
+  const mix = run.settle
+    ? ease((t - 0.36) / 0.34)
+    : ease(t / Math.min(0.92, transition / beatDuration));
   const walking = travel.has(action) || path;
   const delay = walking && from.stance !== 'Stand' ? Math.min(0.56, transition / beatDuration) : 0;
-  const phase = clamp((t - delay) / (1 - delay), 0, 1);
+  const phase = run.settle ? clamp(t / 0.43, 0, 1) : clamp((t - delay) / (1 - delay), 0, 1);
   const progress = small
     ? ease((t - 0.12) / Math.min(0.75, 0.81 / beatDuration))
     : phase - Math.sin(phase * Math.PI * 2) * 0.035;
@@ -280,7 +326,13 @@ export function motionAt(run, t, beatDuration) {
     from: from.stance,
     to: to.stance,
     mix,
-    walking: distance > 0.1,
+    eyeClosure: lerp(
+      Number(from.eyesClosed ?? (from.stance === 'Sleep' || action === 'Open eyes')),
+      Number(to.eyesClosed ?? to.stance === 'Sleep'),
+      ease((t - 0.11) / 0.33)
+    ),
+    settling: run.settle,
+    walking: distance > 0.1 && (!run.settle || phase < 1),
     travelWeight,
     distance,
     fraction,

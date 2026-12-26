@@ -403,6 +403,12 @@ export function setStage(scene, setting) {
       });
     }
   }
+  // Light the remembered set in camera so the same look survives export.
+  if (setting.flashback) {
+    key.color.lerp(new THREE.Color('#ffdaaa'), 0.46);
+    rim.color.lerp(new THREE.Color('#ffbd81'), 0.65);
+    scene.fog?.color.lerp(new THREE.Color('#e5b68b'), 0.24);
+  }
   for (const [surface, items] of blocks) {
     const group = new THREE.InstancedMesh(new THREE.BoxGeometry(), surface, items.length);
     items.forEach(([x, y, z, w, h, d], i) =>

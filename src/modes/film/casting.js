@@ -1,3 +1,4 @@
+import { presentClause } from './story-time.js';
 import { matchingModel, gameModel, searchKey } from './game-cast.js';
 import { mentionedSpecies } from './species.js';
 
@@ -47,7 +48,7 @@ const ordinary = new Set(
 const concepts =
   /^(?:hologram|sparks|lights|alarm|sirens|datapad|canister|crystal|warning|explosion|chapter|prologue|epilogue|part|act|scene|way|story|end|beginning|title|author|copyright|legends|wars?|force|galaxy|jedi|sith|republic|empire|order|council|senate|rebellion|alliance|resistance|darkness|death|life|pain|mind|thoughts?|consciousness|fear|anger|silence|voices?|eyes?|hands?|heart|body|head|blood|wind|water|rocks?|lightning|air|earth|ground|walls?|stone|dust|shadows?|sound|fire|sun|moon|time|space|planets?|world|god|fate|power|seconds?|moments?|hours?|years?|door|sky|sudden|light|further|distant|universe|nature|reason|course|flesh|energy|knowledge|truth|vision|very|flash|memories|memory|future|past|life|side|presence|breath|breathing|strange|battle|blade|lightsaber|voice|yes|no|silently|wait|help|that’s|look|please|stop|go|come|oh|ah)$/i;
 const personVerb =
-  /^(?:believed|inhaled|awakened|marched|searched|scanned|studied|noticed|realised|recalled|regarded|peered|observed|ran|flew|gripped|clenched|shut|stood|paused|narrowed|smiled|took|stopped|scowled|looked|sa(?:id|ys?)|ask(?:ed|s)?|replie[sd]|spoke|shout(?:ed|s)?|cried|called|whisper(?:ed|s)?|muttered|laughed|smile[ds]|snapped|answered|sighed|responded|told|thought|think[s]?|knew|knows?|wondered|remembered|realized|understood|feels?|felt|saw|sees?|look(?:ed|s)?|watched|stared|frowned|whirled|turned|heard|listened|could|would|wanted|tried|took|takes?|moved|stood|sat|waited|waits|raised|drew|pointed|stepped|fled|leapt|followed|reached|began|walked|walks?|ran|runs?|met|arrived|nodded|woke|entered|opened|closed|found|gave|left|held|lay|knelt|rose|fell|died|breathed|groaned|blinked|collapsed|stopped|lived|travelled|fought|stumbled|rode|slept|dreamed|decided|bowed|shook|faced|grinned|gasped|wore|crept|screamed|lifted|jumped|greeted|approached|vanished|fired|aimed|waved|emerged|gazed|appeared|paused|sensed|shuddered|escaped|hesitated|whispered|trembled|swung|struck|asked|ignited|attacked|demanded|lowered|expected|killed|awoke|leaves|slumped|lies|lying|laid|crouched|crouches|crouch|meditates|meditated|reclined|sits|sitting|folded|crossed|paced|paces|hurried|shrugged|flinched|ducked|recoiled|backed|retreated|surrendered|straightened|yawned|sleeps|sleeping|dropped|strode|leaped|staggered|leans|leaned|squatted|rests|rested|went|rolled|curled|slipped|headed|stands|waves|raises|folds|shrugs|jumps|chuckled|giggled|exhaled|listens|sighs|laughs|nodding|nods|winced|pondered|considered|did|almost|caught|started|helped|spun|glanced|returned|returns|exited|departed|entered|enters|reentered|arrived|came|approaches|follows|faces|sprinted|dashed|handed|passed|picked|placed|activated|inspected|examined|carried|retrieved|tossed|lunged|grabbed|shivered|dodged|kissed|hugged|embraced|pulled)$/i;
+  /^(?:checked|leaned|stooped|bent|clasped|squeezed|grasped|believed|inhaled|awakened|marched|searched|scanned|studied|noticed|realised|recalled|regarded|peered|observed|ran|flew|gripped|clenched|shut|stood|paused|narrowed|smiled|took|stopped|scowled|looked|sa(?:id|ys?)|ask(?:ed|s)?|replie[sd]|spoke|shout(?:ed|s)?|cried|called|whisper(?:ed|s)?|muttered|laughed|smile[ds]|snapped|answered|sighed|responded|told|thought|think[s]?|knew|knows?|wondered|remembered|realized|understood|feels?|felt|saw|sees?|look(?:ed|s)?|watched|stared|frowned|whirled|turned|heard|listened|could|would|wanted|tried|took|takes?|moved|stood|sat|waited|waits|raised|drew|pointed|stepped|fled|leapt|followed|reached|began|walked|walks?|ran|runs?|met|arrived|nodded|woke|entered|opened|closed|found|gave|left|held|lay|knelt|rose|fell|died|breathed|groaned|blinked|collapsed|stopped|lived|travelled|fought|stumbled|rode|slept|dreamed|decided|bowed|shook|faced|grinned|gasped|wore|crept|screamed|lifted|jumped|greeted|approached|vanished|fired|aimed|waved|emerged|gazed|appeared|paused|sensed|shuddered|escaped|hesitated|whispered|trembled|swung|struck|asked|ignited|attacked|demanded|lowered|expected|killed|awoke|leaves|slumped|lies|lying|laid|crouched|crouches|crouch|meditates|meditated|reclined|sits|sitting|folded|crossed|paced|paces|hurried|shrugged|flinched|ducked|recoiled|backed|retreated|surrendered|straightened|yawned|sleeps|sleeping|dropped|strode|leaped|staggered|leans|leaned|squatted|rests|rested|went|rolled|curled|slipped|headed|stands|waves|raises|folds|shrugs|jumps|chuckled|giggled|exhaled|listens|sighs|laughs|nodding|nods|winced|pondered|considered|did|almost|caught|started|helped|spun|glanced|returned|returns|exited|departed|entered|enters|reentered|arrived|came|approaches|follows|faces|sprinted|dashed|handed|passed|picked|placed|activated|inspected|examined|carried|retrieved|tossed|lunged|grabbed|shivered|dodged|kissed|hugged|embraced|pulled)$/i;
 const key = (s) =>
   s
     .trim()
@@ -170,7 +171,7 @@ function mentions(text, kind, isBackdrop) {
     );
     if (!title && common && /^(?:the|a|an|his|her|its|their|my|our)$/i.test(prev)) continue;
     const addressee =
-      /\b(?:looked at|smiled at|nodded to|spoke to|whispered to|listened to|aimed at|talked to|turned to|turned to face|approached|walked over to|walked up to|stepped towards|walked towards|faced|stared at|called to|glanced at|gazed at|pointed at)\s+$/i.test(
+      /\b(?:checked on|knelt beside|leaned over|turned to|turning to|looked at|smiled at|nodded to|spoke to|whispered to|listened to|aimed at|talked to|turned to|turned to face|approached|walked over to|walked up to|stepped towards|walked towards|faced|stared at|called to|glanced at|gazed at|pointed at)\s+$/i.test(
         before
       );
     if (
@@ -222,7 +223,9 @@ function mentions(text, kind, isBackdrop) {
     // Descriptions such as “Renn, a pilot” identify the same person when
     // “the pilot” acts later. Keep the alias only if it stays unambiguous.
     const description = text.slice(list[i].end);
-    const occupation = description.match(/^(?:,\s*|\s+(?:was|is)\s+)(?:an?|the)\s+(\w+)\b/i)?.[1];
+    const occupation = description.match(
+      /^(?:,\s*|\s+(?:was|is)\s+)(?:an?|the|his|her|their)\s+(\w+)\b/i
+    )?.[1];
     let job = '';
     if (occupation && roles.test(occupation)) {
       job = occupation;
@@ -276,6 +279,10 @@ function mentions(text, kind, isBackdrop) {
       strong,
       position: start,
       job,
+      related:
+        job &&
+        (/^,\s*(?:his|her|their)\s+/i.test(description) ||
+          /\b(?:his|her|their)\s+\w+[, ]+$/i.test(before)),
       acts:
         /^,\s*who\b/i.test(description) ||
         personVerb.test(next) ||
@@ -312,8 +319,8 @@ function mentions(text, kind, isBackdrop) {
       !/^(?:the|an?|another)$/i.test(list[i - 1]?.raw)
     )
       continue;
-    if (/^(?:his|her|their|its|my|our|your)$/i.test(list[i - 1]?.raw) && kind !== 'dialogue')
-      continue;
+    const possessive = /^(?:his|her|their|its|my|our|your)$/i.test(list[i - 1]?.raw);
+    if (possessive && !personVerb.test(list[i + 1]?.raw)) continue;
     if (
       kind !== 'dialogue' &&
       !personVerb.test(list[i + 1]?.raw) &&
@@ -324,7 +331,7 @@ function mentions(text, kind, isBackdrop) {
     )
       continue;
     const name = type || w[0].toUpperCase() + w.slice(1).toLowerCase();
-    result.push({ name, base: name, role: true, type, position: i, strong: true });
+    result.push({ name, base: name, role: true, possessive, type, position: i, strong: true });
   }
   return result.sort((a, b) => a.position - b.position);
 }
@@ -341,8 +348,8 @@ export function readCast(events, previous, isBackdrop) {
     else aliases.set(alias, full);
   }
   for (const event of events) {
-    if (event.kind === 'heading' || event.kind === 'reflection') continue;
-    const text = event.kind === 'dialogue' ? event.tag : event.text;
+    if (event.kind === 'heading' || (event.kind === 'reflection' && !event.tag)) continue;
+    const text = event.kind === 'narration' ? presentClause(event.text) : event.tag;
     if (event.name && plausibleSpeaker(event.name)) {
       const label = event.name.replace(/^(?:dying|wounded|young|old|injured|the dying)\s+/i, '');
       const first = label.split(' ')[0],
@@ -358,7 +365,12 @@ export function readCast(events, previous, isBackdrop) {
             .find(Boolean),
         },
       ];
-    } else event.refs = mentions(text, event.kind, isBackdrop);
+    } else
+      event.refs = mentions(
+        text,
+        event.kind === 'reflection' ? 'dialogue' : event.kind,
+        isBackdrop
+      );
     for (const c of event.refs) {
       candidates.push(c);
       if (c.role) continue;
@@ -408,11 +420,32 @@ export function readCast(events, previous, isBackdrop) {
       link(c.type, person.base);
     }
   }
+  const relations = new Map();
+  let lastNamed;
   for (const event of events) {
+    if (event.kind === 'heading') {
+      relations.clear();
+      lastNamed = undefined;
+    }
     const names = new Set();
     for (const ref of event.refs || []) {
-      const main = resolve(ref);
+      const local = ref.role && relations.get(key(ref.base));
+      const main = local || resolve(ref);
+      if (ref.possessive && main?.role) continue;
       if (!main || (ref.indirect && event.kind !== 'dialogue')) continue;
+      if (!ref.role) {
+        const rank = key(ref.job || ref.title || '');
+        if (rank) relations.set(rank, main);
+        if (
+          ref.related &&
+          lastNamed &&
+          lastNamed !== main &&
+          ['apprentice', 'master'].includes(rank)
+        ) {
+          relations.set(rank === 'master' ? 'apprentice' : 'master', lastNamed);
+        }
+        if (ref.acts || ref.related || !names.size) lastNamed = main;
+      }
       const prior = saved.get(key(main.name)) || saved.get(key(main.base));
       // A previous false positive can have the real name as an alias. Avoid
       // reattaching it on a rebuild, while keeping explicit custom roles.

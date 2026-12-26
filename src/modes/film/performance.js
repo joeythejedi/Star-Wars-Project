@@ -2,8 +2,8 @@ import { THREE, box, material, mesh } from '../../world/geometry/frontlines-prim
 
 // Two-link reach in shoulder space. Both hands aim at opposite edges of
 // the same prop. Clamp the distance for performers with shorter arms.
-function reach(person, target, weight) {
-  const { arm, elbow } = person.limbs[0];
+function reach(person, target, weight, limb = person.limbs[0]) {
+  const { arm, elbow } = limb;
   const down = new THREE.Vector3(0, -1, 0);
   const direction = arm.parent.worldToLocal(target.clone()).sub(arm.position);
   const a = elbow.position.length(),
@@ -31,6 +31,40 @@ function reach(person, target, weight) {
     .applyQuaternion(upper.clone().invert());
   arm.quaternion.slerp(upper, weight);
   elbow.quaternion.slerp(new THREE.Quaternion().setFromUnitVectors(down, forearm), weight);
+}
+// Choose the nearer shoulder on each rig. Both performers use the same
+// world-space point, so the contact survives changes of stature and camera.
+export function attend(helper, other, action, t, settling) {
+  if (!helper || !other || helper === other || helper.down > 0.5) return;
+  const weight =
+    THREE.MathUtils.smoothstep(t, settling ? 0.57 : 0.08, settling ? 0.78 : 0.39) *
+    (1 - THREE.MathUtils.smoothstep(t, 0.83, 1));
+  if (!weight) return;
+  function shoulders(person) {
+    return person.limbs.map((limb) => ({
+      limb,
+      point: limb.arm.getWorldPosition(new THREE.Vector3()),
+    }));
+  }
+  let nearest;
+  for (const a of shoulders(helper))
+    for (const b of shoulders(other)) {
+      const distance = a.point.distanceTo(b.point);
+      if (!nearest || distance < nearest.distance) nearest = { a, b, distance };
+    }
+  if (!nearest || nearest.distance > 1.62) return;
+  const { a, b } = nearest;
+  if (action === 'Take hand') {
+    const middle = a.point.clone().lerp(b.point, 0.5);
+    middle.y -= other.down > 0.5 ? 0.03 : 0.32;
+    middle.z += 0.16;
+    reach(other, middle, weight, b.limb);
+    reach(helper, middle, weight, a.limb);
+  } else {
+    const collar = b.point.clone().lerp(other.eye, 0.29);
+    collar.y += 0.055;
+    reach(helper, collar, weight, a.limb);
+  }
 }
 function meetHands(people, names, stage, t) {
   const left = people[names.indexOf(stage.from)],

@@ -2,10 +2,10 @@ import { releaseCharacterArtIn } from '../../characters/models/character-assets.
 import { practicals } from './practicals.js';
 import { act } from './acting.js';
 import { motionAt } from './blocking.js';
-import { beatActor, crossing, stepsOf } from './movement.js';
+import { contact, beatActor, crossing, stepsOf } from './movement.js';
 import { roomFor } from './spaces.js';
 import { hash } from './screenplay.js';
-import { clearView, facePartner, props } from './performance.js';
+import { attend, clearView, facePartner, props } from './performance.js';
 import { gameModel } from './game-cast.js';
 import { gamePerformer } from './game-performer.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
@@ -281,6 +281,9 @@ export function createDirector(canvas) {
       if (reply && response === 'Glance')
         person.head.rotation.y += sign * 0.21 * Math.sin(t * Math.PI);
     }
+    if (contact.has(action) && listener >= 0) {
+      attend(people[index], people[listener], action, local, shot.blocking?.[who]?.[part]?.settle);
+    }
     const prop = placeProps(shot.stage, people, visible, t, room);
     const look = projected
       ? new THREE.Vector3(setting.members?.length === 1 ? 0.83 : 0, 1.43, 0.16)
@@ -403,6 +406,17 @@ export function createDirector(canvas) {
       const distance = 4.24 + extra + (people.length > 2 ? 0.8 : 0);
       position = [cx + Math.sin(angle) * distance, 1.76 - 0.28 * ease, Math.cos(angle) * distance];
       focus = [cx, focus[1], 0];
+    }
+    if (contact.has(action) && shot.camera === 'Two shot' && lead.eye && people[listener]?.eye) {
+      const other = people[listener];
+      const center = lead.eye.clone().lerp(other.eye, 0.5);
+      const distance = 2.18 + 0.65 * lead.eye.distanceTo(other.eye);
+      focus = [center.x, Math.max(0.38, center.y - 0.19), center.z];
+      position = [
+        center.x + 0.32 * side,
+        center.y + 0.54 + other.down * 1.06,
+        center.z + distance - 0.21 * ease,
+      ];
     }
     if (impact) {
       position[0] += 0.094 * impact * Math.sin(elapsed * 47);

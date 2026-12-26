@@ -1,5 +1,15 @@
+import { presentClause, skipTimePhrase } from './story-time.js';
 import { openingSetting, physicalText, laterSubject } from './scene-plan.js';
-import { travelCue, crossing, directed, departures, performers, stepsOf } from './movement.js';
+import {
+  contact,
+  beside,
+  travelCue,
+  crossing,
+  directed,
+  departures,
+  performers,
+  stepsOf,
+} from './movement.js';
 import { effectIn, propIn } from './story-cues.js';
 import { layouts, namedSpace, roomPlace, layoutOf } from './spaces.js';
 import { matchingModel, rosterPronoun } from './game-cast.js';
@@ -54,12 +64,15 @@ export const actions = [
   'Search',
   'Take a breath',
   'Close eyes',
+  'Open eyes',
   'Walk',
   'Run',
   'Enter',
   'Exit',
   'Run out',
   'Approach',
+  'Check on',
+  'Take hand',
   'Follow',
   'Face',
   'Point',
@@ -128,8 +141,22 @@ const conditions = [
   ['Day', /day|morning|noon|sunny|afternoon/],
 ];
 const gestures = [
-  ['Watch', /(?:opened|opens) (?:his |her |their )?eyes/],
-  ['Close eyes', /(?:closed|closes|shut|shuts) (?:his |her |their )?eyes/],
+  [
+    'Take hand',
+    /(?:takes?|took|grasped|held|squeezed|clasped|reached for) (?:his|her|their|[\w-]+['’]s) (?:right |left )?hand|(?:held|holding|joined) hands/,
+  ],
+  [
+    'Check on',
+    /(?:checked|checks|felt|searched for) (?:his|her|their|[\w-]+['’]s|a|the) (?:pulse|breathing|heartbeat)|(?:leaned|bent|stooped) over (?:him|her|them|the body)|(?:checked|checks) on|(?:rested|laid|placed|put) (?:his|her|their|a) hand on/,
+  ],
+  [
+    'Open eyes',
+    /(?:opened|opens) (?:his |her |their )?eyes|eyes (?:opened|open|fluttered open|snapped open)/,
+  ],
+  [
+    'Close eyes',
+    /(?:closed|closes|shut|shuts) (?:his |her |their )?eyes|eyes (?:closed|shut|fell shut|slid shut)/,
+  ],
   [
     'Look up',
     /looked up|looks up|raised (?:his|her|their) (?:eyes|gaze|head)|lifted (?:his|her|their) (?:chin|head|eyes)|glanced up|gazed up/,
@@ -304,7 +331,7 @@ function motion(text) {
 }
 // Preserve the wording for narration and captions. Only stage events that happen.
 export function enacted(text) {
-  return text.split(
+  return presentClause(text).split(
     /\b(?:not|never|almost|nearly|without|might|would|could|should|if|unless|imagined|dreamed|remembered|planned to|pretended to|[a-z]+n['’]t)\b/i,
     1
   )[0];
@@ -346,7 +373,9 @@ function actionSequence(text, actor, roles) {
   const second = pair && subject(pair[2], roles);
   // A parenthetical relative clause shouldn't hand the main action to the
   // last name mentioned inside it.
-  const mainClause = text.replace(/(?:—|–)/g, ', ').replace(/,\s*who\b[^,]*,\s*/gi, ' ');
+  const mainClause = presentClause(text)
+    .replace(/(?:—|–)/g, ', ')
+    .replace(/,\s*who\b[^,]*,\s*/gi, ' ');
   for (const part of mainClause.split(/(?:[,;]\s*|\s+(?:and|then|while|before|but|as)\s+)/i)) {
     const actual = enacted(part);
     const action =
@@ -356,6 +385,7 @@ function actionSequence(text, actor, roles) {
         : null);
     if (!action) continue;
     current = subject(part, roles) || current;
+    if (contact.has(action) && steps.at(-1) === action && actors.at(-1) === current) continue;
     if (!steps.length && first && second && second !== first && current === second) {
       if (
         crossing(action) ||
@@ -397,7 +427,10 @@ function arrival(text) {
 export function duration(shot) {
   return Math.max(
     shot.dialogue ? 1.8 : 3,
-    (shot.beats?.length || 1) * (stepsOf(shot).some(crossing) ? 2.35 : 1.58),
+    (shot.beats?.length || 1) *
+      (stepsOf(shot).some((a) => crossing(a) || contact.has(a) || beside(a, shot.text))
+        ? 2.35
+        : 1.58),
     1.15 + shot.text.trim().split(/\s+/).length / 2.45 + shot.text.length / 72
   );
 }
@@ -493,7 +526,62 @@ export function compile(story, previous = [], removed = []) {
     );
   }
   let currentSky, currentLight, eventIndex;
-  const visits = new Map();
+  let visits = new Map();
+  // Keep a snapshot of the present while the past is being directed.
+  // A time cue may be followed by a normal INT./EXT. heading.
+  let suspended,
+    past = false,
+    cut = '';
+  function changeTime(time) {
+    if (time === 'past' && !past) {
+      suspended = scene && {
+        scene,
+        index: scenes.length - 1,
+        last,
+        speaker,
+        pair,
+        visits,
+        currentLight,
+        currentSky,
+        pronouns: new Map(pronouns),
+        departed: new Set(departed),
+      };
+      visits = new Map();
+    }
+    past = time === 'past';
+    cut = time;
+    scene = null;
+    heading = '';
+    last = speaker = '';
+    pair = [];
+    pronouns.clear();
+    departed.clear();
+  }
+  function resumePresent() {
+    const state = suspended;
+    if (!state) return false;
+    scene = {
+      ...state.scene,
+      startPoses: undefined,
+      resume: state.index,
+      returning: true,
+      light: state.currentLight,
+      sky: state.currentSky,
+      transition: 'Dissolve',
+    };
+    scenes.push(scene);
+    currentSky = state.currentSky;
+    currentLight = state.currentLight;
+    last = state.last;
+    speaker = state.speaker;
+    pair = state.pair;
+    visits = state.visits;
+    visits.set(scene.place + '|' + scene.layout, { index: scenes.length - 1, actor: last });
+    for (const [word, name] of state.pronouns) pronouns.set(word, name);
+    for (const name of state.departed) departed.add(name);
+    suspended = undefined;
+    return true;
+  }
   const locate = (text) => detect(places, text);
   function start(label, text, place, detail) {
     const pinned = place || locate(label) || namedSpace(label);
@@ -532,6 +620,8 @@ export function compile(story, previous = [], removed = []) {
       !/\b(?:later|earlier|years? ago|flashback|next day)\b/i.test(label || text);
     const old = resume && scenes[prior.index];
     scene = {
+      flashback: past || undefined,
+      transition: cut ? 'Dissolve' : undefined,
       resume: resume ? prior.index : undefined,
       settingClue: clue?.source || (pinned ? description : undefined),
       uncertain: !!clue?.tentative || (!pinned && !clue) || clue?.score === 0,
@@ -565,7 +655,7 @@ export function compile(story, previous = [], removed = []) {
     pair = [];
     pronouns.clear();
     speaker = '';
-    last = resume ? prior.actor || '' : '';
+    last = resume ? prior.actor || '' : (cut === 'past' && suspended?.last) || '';
   }
   function add(text, who, dialogue, context = text, reflection = false) {
     const opening = shots.at(-1)?.scene !== scenes.length - 1;
@@ -590,7 +680,7 @@ export function compile(story, previous = [], removed = []) {
         action === 'Reach' &&
         steps.length <= 1);
     const mood = detect(emotions, context) || (/!$/.test(text) ? 'Excited' : 'Calm');
-    for (const part of sentences(text)) {
+    for (const part of reflection ? [text] : sentences(text)) {
       const reaction =
         !dialogue &&
         who &&
@@ -604,6 +694,7 @@ export function compile(story, previous = [], removed = []) {
           'Look down',
           'Take a breath',
           'Close eyes',
+          'Open eyes',
           'Recoil',
           'Shake head',
           'Nod',
@@ -662,6 +753,10 @@ export function compile(story, previous = [], removed = []) {
     const event = events[eventIndex];
     const { kind, text, tag } = event;
     const names = event.names.filter((name) => !omitted.has(name));
+    if (event.timeCut) {
+      changeTime(event.timeCut);
+      continue;
+    }
     if (kind === 'heading') {
       heading = text;
       pair = [];
@@ -670,11 +765,25 @@ export function compile(story, previous = [], removed = []) {
       continue;
     }
     if (!scene || heading) {
-      start(heading, heading + ' ' + (kind === 'narration' ? enacted(text) : ''));
+      const restore =
+        cut === 'present' &&
+        suspended &&
+        (!heading || heading.toLowerCase() === suspended.scene.label.toLowerCase());
+      if (!restore || !resumePresent()) {
+        if (cut === 'present') {
+          visits = suspended?.visits || new Map();
+          suspended = undefined;
+        }
+        start(heading, heading + ' ' + (kind === 'narration' ? enacted(text) : ''));
+      }
+      cut = '';
       heading = '';
     }
     if (kind === 'reflection') {
-      add(text, departed.has(last) ? '' : last, false, text, true);
+      const tagPronoun = tag?.match(/\b(he|she|they)\b/i)?.[1].toLowerCase();
+      const thinker =
+        names[0] || (tagPronoun && inferPronoun(tagPronoun, [last, ...pair], [])) || last;
+      add(text, departed.has(thinker) ? '' : thinker, false, text, true);
       continue;
     }
     if (omitted.has(event.names[0])) {
@@ -723,7 +832,7 @@ export function compile(story, previous = [], removed = []) {
           currentLight = detect(conditions.slice(3), visible) || currentLight;
         }
       }
-      const pronoun = text
+      const pronoun = skipTimePhrase(text)
         .replace(/^(?:back )?(?:in|at|on|inside|beneath) [^,.!?]{1,64},\s*/i, '')
         .match(
           /^(?:(?:however|and|but|then|as|while|when|together|finally|at last|suddenly|slowly|quietly|quickly|silently|carefully|instead|now|after a moment|a moment later)\s*[,—–-]?\s+)*(he|she|they|both|(?:his|her|their)(?= (?:head|hands?|arms?|eyes?|gaze|mind|shoulders?|breath|face|lips|heart|voice|fingers?|thoughts?)\b))\b/i
@@ -780,14 +889,42 @@ export function compile(story, previous = [], removed = []) {
       }
       if (shot.others.length === 1 && ['Watch', 'Listen'].includes(shot.action))
         shot.listener = shot.others[0];
-      if (stepsOf(shot).some((a) => directed.has(a)) && !shot.withActors) {
+      // A possessive in “Mira took his hand” describes the other actor.
+      // Keep that distinction for subsequent speech and actions.
+      const objectWord = visible.match(
+        /\b(?:to|at|beside|over|towards?|approached|followed|faced|checked on|next to)\s+(him|her|them)\b(?=\s*(?:[.,;!?]|$|and\b|but\b))|\b(?:took|takes|held|checked|felt|squeezed|grasped|clasped|reached for)\s+(his|her|their)\s+(?:hand|pulse|heartbeat|breathing)\b/i
+      );
+      const objectReference = (objectWord?.[1] || objectWord?.[2])?.toLowerCase();
+      const targetPronoun = { him: 'he', his: 'he', her: 'she', them: 'they', their: 'they' }[
+        objectReference
+      ];
+      if (
+        shot.actor &&
+        (stepsOf(shot).some((a) => directed.has(a) || beside(a, visible)) || targetPronoun) &&
+        !shot.withActors
+      ) {
+        const possible = [
+          previousActor,
+          ...pair,
+          ...recent.flatMap((s) => [s.actor, ...(s.others || [])]),
+        ].filter((n) => n && n !== shot.actor && !departed.has(n));
         const target =
           shot.others.length === 1
             ? shot.others[0]
             : !shot.others.length
-              ? [previousActor, ...pair].find((n) => n && n !== shot.actor)
+              ? targetPronoun
+                ? inferPronoun(targetPronoun, possible, [shot.actor])
+                : possible[0]
               : null;
-        if (target) shot.listener = target;
+        if (target && !departed.has(target)) {
+          shot.listener = target;
+          if (targetPronoun && !hints.get(target)) {
+            pronouns.set(targetPronoun, target);
+            hints.set(target, targetPronoun);
+          }
+          if (stepsOf(shot).some((a) => contact.has(a) || beside(a, text)))
+            shot.camera = 'Two shot';
+        }
       }
       remember(shot, previousActor);
       if (pronoun && actor) {
@@ -804,7 +941,14 @@ export function compile(story, previous = [], removed = []) {
           /\b(his|her|their) (?:head|hand|hands|arms|eyes|feet|face|side|back|voice|breath|chin|gaze|lips|shoulders?)\b/i
         )?.[1]
         .toLowerCase();
-      if (identity && !pronoun && actor && names.at(-1) === actor && !shot.beatActors) {
+      if (
+        identity &&
+        !targetPronoun &&
+        !pronoun &&
+        actor &&
+        names.at(-1) === actor &&
+        !shot.beatActors
+      ) {
         const word = { his: 'he', her: 'she', their: 'they' }[identity];
         pronouns.set(word, actor);
         if (!hints.get(actor)) hints.set(actor, word);

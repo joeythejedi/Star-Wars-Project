@@ -1,3 +1,4 @@
+import { presentClause } from './story-time.js';
 import { performers, stepsOf } from './movement.js';
 import { namedSpace, roomPlace } from './spaces.js';
 
@@ -15,7 +16,7 @@ const rubble =
   /\b(?:rubble|fallen rock|rockfall|boulders|crushed stone|collapsed rock|rocky ceiling|cave-in)\b/i;
 
 export function physicalText(text) {
-  return text
+  return presentClause(text)
     .split(imagined, 1)[0]
     .replace(
       /\b(?:is|was|are|it's|all|of|be) mine\b(?! (?:shaft|tunnel|walls?|floor|ceiling)\b)/gi,

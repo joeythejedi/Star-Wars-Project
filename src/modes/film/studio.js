@@ -291,6 +291,14 @@ $('tips').onclick = () =>
     ),
     node(
       'p',
+      'Use FLASHBACK and END FLASHBACK on separate lines, or write “Years earlier, …” and “Back in the present, …”. A thought like “Mira remembered the forest” stays in the current scene.'
+    ),
+    node(
+      'p',
+      'Try “Mira lay still. Orin knelt beside her. He checked her pulse and took her hand.” To change the other person, open Direction and choose Stage.'
+    ),
+    node(
+      'p',
       'For a long story, work a chapter at a time. Use Review cast to keep matching edits and voice files. Use My films to save a copy before rebuilding. Saves stay in this browser.'
     )
   );
