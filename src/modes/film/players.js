@@ -164,6 +164,24 @@ export function performer(person) {
     oval(head, skin, 0, 0.044, 0.173, 0.024, 0.039, 0.022);
     for (const s of [-1, 1]) {
       oval(head, skin, s * 0.188, 0.088, 0, 0.033, 0.058, 0.037);
+      if (type === 'Mirialan' || type === 'Pantoran') {
+        const markings = type === 'Mirialan' ? dark : gold;
+        for (let i = 0; i < 3; i++) {
+          const x = 0.076 + i * 0.024;
+          const mark = strap(
+            head,
+            markings,
+            s * x,
+            0.042 - i * 0.008,
+            0.163 - i * 0.016,
+            0.016,
+            type === 'Mirialan' ? 0.016 : 0.036,
+            0.007,
+            s * 0.78
+          );
+          mark.rotation.y = s * 0.5;
+        }
+      }
       const eye = joint(head, s * 0.078, 0.093, 0.167);
       eye.rotation.y = s * 0.37;
       oval(eye, white, 0, 0, 0, 0.036, 0.019, 0.011);

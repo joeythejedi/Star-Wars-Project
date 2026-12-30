@@ -1,3 +1,4 @@
+import { crowdSizes } from './crowd-cues.js';
 import { node, button } from '../../ui/ship/ship-dom.js';
 import { aliasesFor, applyReview, preserveCuts, canJoin, joinShot, splitShot } from './editing.js';
 import { layouts, layoutOf } from './spaces.js';
@@ -84,7 +85,12 @@ function sceneReview(film, changed) {
       }),
       area
     );
-    section.append(options);
+    section.append(
+      options,
+      choose('Background extras', crowdSizes, scene.extras || 'Auto', (extras) =>
+        update({ extras })
+      )
+    );
     for (const [name, info] of opening[i]) {
       const current = scene.startPoses?.find((p) => p.name === name);
       const automatic = info.stance || (scene.resume !== undefined ? 'Previous pose' : 'Stand');
@@ -106,7 +112,7 @@ function sceneReview(film, changed) {
   return content;
 }
 export function review(next, previous, finish) {
-  if (previous?.edited)
+  if (previous?.edited && !next.declared?.length)
     for (const person of previous.cast)
       if (person.manual && !next.cast.some((c) => c.name === person.name)) next.cast.push(person);
   const choices = new Map(next.cast.map((c) => [c.name, c.name]));
@@ -134,6 +140,14 @@ export function review(next, previous, finish) {
       list.append(changes);
     }
   }
+  list.append(
+    node(
+      'small',
+      next.declared?.length
+        ? 'Using the Cast line at the start of your story.'
+        : 'To limit the cast, start the story with a line like “Cast: Mira, Orin”.'
+    )
+  );
   const edits = new Map();
   const go = button('Create & play', () => {
     const draft = structuredClone(previous?.edited && keep.firstChild.checked ? copy : next);

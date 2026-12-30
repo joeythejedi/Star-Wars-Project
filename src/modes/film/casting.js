@@ -41,6 +41,18 @@ const ordinary = new Set(
   worse worst better best moreover otherwise conversely nevertheless regardless thus hence subsequently
   consequently eventually alternatively apparently indeed admittedly especially presumably quite naturally
   surely merely rather hardly still simply absolutely invariably literally ultimately somehow somewhere
+  nonetheless doubtless stillness notwithstanding truly undeterred barely scarcely momentarily
+  briefly forcibly inevitably simultaneously mostly except concerning obviously incredibly
+  tens hundreds dozens fifty sixty forty thirty twenty eleven twelve countless
+  crowd crowds passengers patrons citizens locals workers travelers travellers smugglers visitors
+  droids spectators people aliens soldiers merchants shoppers onlookers guards vendors pilots
+  strangers troopers civilians figures musicians guests customers bystanders refugees traders
+  mon calamari kel dor mos eisley espa nar shaddaa jedha outer rim republic separatist
+  crates crate cargo shuttle shuttles speeder freighter starfighters starfighter fighter beacon barrels console terminal engines thrusters vehicles hauler transport landing pad hull ramp randoms
+  music laughter chaos cries echoes screams sounds footsteps voices flames flashes dust mist ash ashes
+  waves drops rain snow panic confusion dread terror sadness despair doubt regret exhaustion horror
+  determination grief relief awareness rage guilt hatred memories thoughts words whispers events
+  dreams logic gravity machinery
   foresight revelation remains thousandth millionth self-deception rubble debris ceiling lifetime`
     .toLowerCase()
     .split(/\s+/)
@@ -61,7 +73,7 @@ const display = (s) =>
   s.toUpperCase() === s && !/\d/.test(s)
     ? s.toLowerCase().replace(/(^|[ -])\p{L}/gu, (c) => c.toUpperCase())
     : s;
-const word = /[\p{L}\d]+(?:['’‐‑-][\p{L}\d]+)*/gu;
+const word = /(?:Mon (?:Calamari|Cala)|Kel Dor)\b|[\p{L}\d]+(?:['’‐‑-][\p{L}\d]+)*/giu;
 const tokens = (text) =>
   [...text.matchAll(word)].map((m) => ({
     raw: m[0].replace(/[’']s$/i, ''),
@@ -137,6 +149,20 @@ function mentions(text, kind, isBackdrop) {
       i++;
     }
     if (!full && !named(list[i].raw)) continue;
+    // Allow "Hope said" but avoid casting the subject in "Hope returned".
+    if (
+      !title &&
+      !full &&
+      !start &&
+      kind === 'narration' &&
+      /^(?:Hope|Faith|Joy|Grace|Mercy|Glory|Chance|Fortune|Fate|Justice|Pride|Strength|Courage)$/i.test(
+        current
+      ) &&
+      /^(?:returned|left|died|rose|fell|fled|followed|came|vanished|was|had|seemed|took|appeared)$/i.test(
+        list[i + 1]?.raw
+      )
+    )
+      continue;
     // Adverbs before a proper name are not part of that name.
     if (
       !full &&
@@ -277,6 +303,21 @@ function mentions(text, kind, isBackdrop) {
       title,
       type,
       strong,
+      // A sentence opening with "Vibrations followed" or "Disbelief
+      // took hold" needs independent evidence before it gets a role.
+      ambiguousOpening:
+        !start &&
+        kind === 'narration' &&
+        !model &&
+        !title &&
+        !job &&
+        !type &&
+        !list[i].possessive &&
+        !base.includes(' ') &&
+        (/^(?:took|followed|fell|came|rose|fled|returned|appeared|vanished|left|died|moved|began|stopped|flew|stood|waited|entered|gripped|crept|filled|trembled|struck|rolled|marched|approached|gathered|ran|emerged)$/i.test(
+          next
+        ) ||
+          (!adjacent(i) && personVerb.test(next))),
       position: start,
       job,
       related:
@@ -303,6 +344,7 @@ function mentions(text, kind, isBackdrop) {
   for (let i = 0; i < list.length; i++) {
     const w = list[i].raw,
       type = mentionedSpecies(w);
+    if (type && roles.test(list[i + 1]?.raw)) continue;
     if ((!type && !roles.test(w)) || usedSpecies.has(i) || describedRoles.has(i)) continue;
     if (result.some((r) => r.position === i || r.position === i + 1)) continue;
     if (result.some((r) => r.position === i + 2 && /^named$|^called$/i.test(list[i + 1]?.raw)))
@@ -331,12 +373,87 @@ function mentions(text, kind, isBackdrop) {
     )
       continue;
     const name = type || w[0].toUpperCase() + w.slice(1).toLowerCase();
-    result.push({ name, base: name, role: true, possessive, type, position: i, strong: true });
+    result.push({
+      name,
+      base: name,
+      role: true,
+      possessive,
+      type: type || mentionedSpecies(list[i - 1]?.raw || ''),
+      position: i,
+      strong: true,
+    });
   }
   return result.sort((a, b) => a.position - b.position);
 }
 
-export function readCast(events, previous, isBackdrop) {
+// Search narration and attribution, never a character's quoted words.
+// A shared surname is not enough to identify a member of a family.
+function declaredCast(names, events, previous, isBackdrop) {
+  const profiles = new Map(),
+    lookup = new Map();
+  let longest = 1;
+  const tokenKey = (label) =>
+    tokens(label)
+      .map((w) => key(w.raw))
+      .join(' ');
+  for (const name of names) {
+    const old = previous.find((p) => key(p.name) === key(name));
+    const pieces = tokens(name)
+      .map((t) => t.raw)
+      .filter((w) => !titles.test(w));
+    const aliases = new Set([...(old?.aliases || []), ...pieces]);
+    aliases.delete(name);
+    profiles.set(name, { name, old, aliases, context: '', evidence: [] });
+    for (const alias of [name, ...aliases]) {
+      const id = tokenKey(alias);
+      if (!id) continue;
+      longest = Math.max(longest, id.split(' ').length);
+      lookup.set(id, lookup.has(id) && lookup.get(id) !== name ? null : name);
+    }
+  }
+  for (const p of profiles.values()) {
+    lookup.set(tokenKey(p.name), p.name);
+    for (const alias of p.aliases) if (!lookup.get(tokenKey(alias))) p.aliases.delete(alias);
+  }
+  for (const event of events) {
+    event.names = [];
+    if (event.kind === 'heading') continue;
+    const line =
+      event.name || (event.kind === 'narration' ? presentClause(event.text) : event.tag || '');
+    const refs = mentions(line, event.kind, isBackdrop);
+    const words = tokens(line).map((w) => key(w.raw));
+    for (let i = 0; i < words.length; i++) {
+      for (let end = Math.min(i + longest, words.length); end > i; end--) {
+        const label = words.slice(i, end).join(' ');
+        const name = lookup.get(label);
+        if (!name) continue;
+        i = end - 1;
+        const ref = refs.find((r) => key(r.name) === label || key(r.base) === label);
+        if (ref?.indirect || event.names.includes(name)) break;
+        const profile = profiles.get(name);
+        profile.type ||= ref?.type;
+        profile.context ||= line;
+        if (profile.evidence.length < 5)
+          profile.evidence.push(event.name ? line + ' · ' + event.text : event.tag || event.text);
+        event.names.push(name);
+        if (ref?.acts) event.subject ||= name;
+        if (ref?.speaker || event.name) event.speaker = name;
+        break;
+      }
+    }
+    if (
+      event.kind === 'dialogue' &&
+      !event.names.length &&
+      (event.name || refs.some((r) => r.speaker))
+    )
+      event.unlisted = true;
+  }
+  return profiles;
+}
+
+export function readCast(events, previous, isBackdrop, declared) {
+  if (declared?.length) return declaredCast(declared, events, previous, isBackdrop);
+
   const candidates = [],
     identities = new Map(),
     known = new Map(),
@@ -381,7 +498,22 @@ export function readCast(events, previous, isBackdrop) {
       if (!best || score(c) > score(best)) identities.set(c.model, c);
     }
   }
+  // Repeated lower-case uses are evidence that a capital was imposed
+  // by punctuation. Names with speech tags or independent introductions
+  // elsewhere are resolved in the usual second pass.
+  const commonNouns = new Set();
+  for (const event of events)
+    if (event.kind === 'narration')
+      for (const w of tokens(event.text)) if (/^\p{Ll}/u.test(w.raw)) commonNouns.add(key(w.raw));
   for (const c of candidates) {
+    if (
+      c.ambiguousOpening &&
+      (commonNouns.has(key(c.base)) ||
+        /(?:ness|tions?|sions?|ments?|ities|ances?|ences?|ings|ers|ists|ians|ism|hood|ships|belief)$/i.test(
+          c.base
+        ))
+    )
+      continue;
     if (
       !c.strong &&
       !previous.some((p) => [p.name, ...(p.aliases || [])].some((n) => key(n) === key(c.base)))

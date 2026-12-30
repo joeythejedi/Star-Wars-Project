@@ -438,3 +438,56 @@ test('Role references follow the named pair and thoughts do not stage hypothetic
   assert.equal(pair.shots[3].listener, 'Orin');
   assert.equal(pair.shots[4].actor, 'Orin');
 });
+
+test('Crowds, abstract nouns and stage furnishings are not named roles', async () => {
+  const { extraCount } = await import('../src/modes/film/crowd-cues.js');
+  const f = compile(
+    'Mira, a Kel Dor, entered the packed cantina. Fifty patrons watched. Laughter rose. Chaos followed. Disbelief took hold. Doubt crept in. Passengers waited. Orin, a Mon Calamari, nodded. The crowd dispersed.'
+  );
+  prepare(f);
+  assert.deepEqual(
+    f.cast.map((c) => [c.name, c.species]),
+    [
+      ['Mira', 'Kel Dor'],
+      ['Orin', 'Mon Calamari'],
+    ]
+  );
+  assert.equal(extraCount(f.scenes[0]), 50);
+  assert.equal(extraCount({ ...f.scenes[0], extras: 'None' }), 0);
+  assert.equal(f.shots.at(-1).dressing.dispersed, true);
+  const locked = compile(
+    'Cast: Captain Mira, Orin\nMira waited. Nadra entered. Orin nodded.\nNadra: Where is Mira?'
+  );
+  assert.deepEqual(
+    locked.cast.map((c) => c.name),
+    ['Captain Mira', 'Orin']
+  );
+  assert.deepEqual(
+    locked.shots.map((s) => s.actor),
+    ['Captain Mira', '', 'Orin', '']
+  );
+});
+
+test('Planets, a landing and persistent cargo survive the cut without staging imagined ships', () => {
+  const f = compile(
+    'Mira waited at the spaceport. A freighter landed. Cargo crates stood beside the ship. Mira remembered a starfighter. “A speeder!” said Mira. The ship took off. She waved. She arrived on Mustafar. She entered the swamp on Dagobah. She returned to Kamino.'
+  );
+  prepare(f);
+  assert.deepEqual(
+    f.scenes.map((s) => s.place),
+    ['Spaceport', 'Lava fields', 'Swamp', 'Ocean platform']
+  );
+  assert.deepEqual(
+    f.shots.slice(1, 7).map((s) => [s.dressing.craft, s.dressing.movement]),
+    [
+      ['Freighter', 'Land'],
+      ['Freighter', 'Parked'],
+      ['Freighter', 'Parked'],
+      ['Freighter', 'Parked'],
+      ['Freighter', 'Take off'],
+      [undefined, 'Parked'],
+    ]
+  );
+  assert.deepEqual(f.shots[6].dressing.props, ['Cargo crates']);
+  assert.deepEqual(f.shots[7].dressing.props, []);
+});

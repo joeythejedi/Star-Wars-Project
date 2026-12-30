@@ -1,3 +1,7 @@
+import { setObjects } from './vehicles.js';
+import { dressWorld, worlds } from './worlds.js';
+import { addExtras } from './extras.js';
+import { extraCount } from './crowd-cues.js';
 import { dressSpace } from './room-sets.js';
 import { layoutOf } from './spaces.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
@@ -13,11 +17,21 @@ export function setStage(scene, setting) {
     seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
+  const special = worlds.includes(place),
+    busy = extraCount(setting) > 0;
   const cavern = place === 'Cavern';
-  const night = cavern || light === 'Night' || place === 'Orbit',
+  const night =
+      ['Cantina', 'Lava fields'].includes(place) ||
+      cavern ||
+      light === 'Night' ||
+      place === 'Orbit',
     dusk = light === 'Sunset' && !night;
   const haze = weather === 'Rain' || weather === 'Mist' || weather === 'Snow';
-  const warm = place === 'Temple' || place === 'Desert' || place === 'Palace';
+  const warm =
+    ['Spaceport', 'Cantina', 'Lava fields'].includes(place) ||
+    place === 'Temple' ||
+    place === 'Desert' ||
+    place === 'Palace';
   const interior = ['Starship', 'Palace', 'Laboratory'].includes(place);
   const horizon = night
     ? '#28385c'
@@ -129,14 +143,21 @@ export function setStage(scene, setting) {
   const enclosed = ['Quarters', 'Passage', 'Reactor', 'Archive', 'Gallery', 'Infirmary'].includes(
     space
   );
+  const palette = {
+    'Lava fields': '#382c33',
+    'Ocean platform': '#788da3',
+    Spaceport: '#bd956f',
+    Swamp: '#3e4836',
+    Cantina: '#533739',
+  };
   block(
-    cold ? snow : deck ? metal : ruin ? stone : soil,
+    special ? material(palette[place]) : cold ? snow : deck ? metal : ruin ? stone : soil,
     0,
     -0.13,
-    deck ? 2 : 0,
+    special ? -1 : deck && !busy ? 2 : 0,
     93,
     0.26,
-    deck ? 11 : 95
+    special ? 17 : deck ? (busy ? 18 : 11) : 95
   );
   if (deck || ruin) {
     for (let i = -9; i <= 9; i++) {
@@ -146,14 +167,16 @@ export function setStage(scene, setting) {
     for (const s of [-1, 1]) block(ruin ? gold : line, 0, 0.009, s * 2.26, 22, 0.01, 0.024);
   }
   if (!enclosed && (city || place === 'Orbit' || interior)) {
-    block(edge, 0, 0.093, -3.39, 27, 0.21, 0.24);
-    block(amber, 0, 0.208, -3.37, 27, 0.025, 0.13);
-    for (let i = -9; i <= 9; i++) block(metal, i * 2, 0.344, -3.39, 0.1, 0.69, 0.13);
-    block(edge, 0, 0.69, -3.39, 38, 0.052, 0.09);
+    if (!busy) {
+      block(edge, 0, 0.093, -3.39, 27, 0.21, 0.24);
+      block(amber, 0, 0.208, -3.37, 27, 0.025, 0.13);
+      for (let i = -9; i <= 9; i++) block(metal, i * 2, 0.344, -3.39, 0.1, 0.69, 0.13);
+      block(edge, 0, 0.69, -3.39, 38, 0.052, 0.09);
+    }
     if (place !== 'Orbit') {
       for (let i = 0; i < 145; i++) {
         const x = (random() - 0.5) * 66,
-          z = -6 - random() * 43;
+          z = (busy ? -11 : -6) - random() * 43;
         const y = 0.25 + random() ** 3 * 7 + Math.abs(x) * 0.112,
           w = 0.63 + random() * 1.9;
         block(i % 3 ? metal : edge, x, y / 2 - 4, z, w, y + 8, w);
@@ -255,7 +278,24 @@ export function setStage(scene, setting) {
       block(gold, 0, 2.36, -6.9, 0.124, 2.6, 0.25);
     }
   }
-  if (cavern) {
+  if (special)
+    dressWorld({
+      scene,
+      place,
+      space,
+      key,
+      rim,
+      block,
+      rock,
+      line,
+      edge,
+      metal,
+      gold,
+      amber,
+      random,
+      moving,
+    });
+  else if (cavern) {
     scene.fog = new THREE.FogExp2('#172036', weather === 'Mist' ? 0.11 : 0.048);
     scene.background = new THREE.Color('#0a0f1d');
     dome.visible = false;
@@ -346,7 +386,7 @@ export function setStage(scene, setting) {
     for (let i = 0; i < 122; i++) {
       const x = random() * 35 - 17.5,
         z = 3 - random() * 25;
-      if (z > -4 && Math.abs(x) < 4.3) continue;
+      if (z > (busy ? -9 : -4) && Math.abs(x) < (busy ? 7 : 4.3)) continue;
       const r = 0.12 + random();
       if (place === 'Forest') {
         block(bark, x, 2.4, z, 0.49 * r, 4.8, 0.47 * r);
@@ -365,7 +405,10 @@ export function setStage(scene, setting) {
     }
   }
   dressSpace({ scene, setting, block, moving, metal, edge, stone, gold, line, amber, random });
-  if (!enclosed && ['Rain', 'Snow'].includes(weather)) {
+  moving.push(setObjects(scene, setting));
+  const animateExtras = addExtras(scene, setting, random);
+  if (animateExtras) moving.push(animateExtras);
+  if (place !== 'Cantina' && !enclosed && ['Rain', 'Snow'].includes(weather)) {
     const rain = weather === 'Rain',
       count = rain ? 890 : 480,
       positions = new Float32Array(count * 3);

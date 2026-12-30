@@ -1,5 +1,10 @@
 // Subsets of a location share its architecture, climate and lighting.
 export const layouts = {
+  Cantina: ['Taproom', 'Music lounge'],
+  Spaceport: ['Landing pad', 'Freight terminal'],
+  'Lava fields': ['Foundry', 'Lava bridge'],
+  Swamp: ['Wetlands', 'Hut'],
+  'Ocean platform': ['Sea deck', 'Research station'],
   Starship: ['Bridge', 'Passage', 'Quarters', 'Reactor', 'Cargo bay', 'Infirmary', 'Archive'],
   Laboratory: ['Infirmary', 'Reactor', 'Archive', 'Passage', 'Quarters'],
   Palace: ['Great hall', 'Archive', 'Quarters', 'Gallery', 'Courtyard'],
@@ -13,6 +18,11 @@ export const layouts = {
   Orbit: ['Open space', 'Bridge', 'Reactor'],
 };
 const labels = [
+  ['Music lounge', /\b(?:music lounge|dance floor)\b/i],
+  ['Freight terminal', /\b(?:freight terminal|cargo terminal)\b/i],
+  ['Lava bridge', /\blava bridge\b/i],
+  ['Hut', /\b(?:swamp hut|hut on dagobah)\b/i],
+  ['Research station', /\b(?:cloning (?:facility|lab|centre|center)|ocean research station)\b/i],
   ['Infirmary', /\b(?:medical bay|med[- ]?bay|sickbay|infirmary|medical ward|hospital ward)\b/i],
   ['Reactor', /\b(?:reactor(?: room| core)?|engineering|engine room|power core|generator room)\b/i],
   ['Quarters', /\b(?:quarters|bedroom|dormitory|bunk room|cabin|barracks|sleeping chamber)\b/i],

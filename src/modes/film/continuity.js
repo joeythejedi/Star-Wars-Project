@@ -1,3 +1,4 @@
+import { nextDressing } from './set-cues.js';
 import { openingPoses } from './scene-plan.js';
 import { stepsOf, performers, departures } from './movement.js';
 import { roomFor, usesAirlock } from './spaces.js';
@@ -9,7 +10,7 @@ export function prepareStage(film) {
   const opening = openingPoses(film);
   const visits = new Map();
   const names = new Set(film.cast.map((c) => c.name));
-  let scene, positions, away, present, object, arrivals, effect, open;
+  let dressing, scene, positions, away, present, object, arrivals, effect, open;
   const firstEntrance = new Map();
   const introduced = new Set();
   for (const [i, shot] of film.shots.entries()) {
@@ -24,7 +25,7 @@ export function prepareStage(film) {
   film.shots.forEach((s, i) => {
     if (scene !== s.scene) {
       if (scene !== undefined)
-        visits.set(scene, { positions, open, effect, object, present, away });
+        visits.set(scene, { dressing, positions, open, effect, object, present, away });
       scene = s.scene;
       const set = film.scenes[scene];
       const previous = film.scenes[set.resume];
@@ -33,6 +34,7 @@ export function prepareStage(film) {
         previous.place === set.place &&
         previous.layout === set.layout &&
         visits.get(set.resume);
+      dressing = saved?.dressing;
       positions = new Map(saved?.positions || []);
       for (const override of set.startPoses || []) positions.delete(override.name);
       away = new Set();
@@ -58,6 +60,7 @@ export function prepareStage(film) {
     const castByBeat = stepsOf(s).map((_, part) => performers(s, part));
     const onStage = castByBeat.flat();
     const cue = s.dialogue || s.reflection || s.scenery ? '' : enacted(s.text);
+    s.dressing = dressing = nextDressing(dressing, s, cue);
     const before = open;
     if (
       /\b(?:open(?:ed|s)? (?:the |a )?(?:door|hatch|airlock)|(?:doors?|hatch|airlock) (?:slid open|opened|opens|swung open))\b/i.test(

@@ -9,7 +9,12 @@ export function bundle(film) {
       return { name: value.name, size: value.size, type: value.type };
     }
     if (key === 'door' && typeof value === 'object') return;
-    if (['members', 'held', 'cues', 'fx', 'stage', 'blocking', 'voiceLevels'].includes(key)) return;
+    if (
+      ['members', 'dressing', 'held', 'cues', 'fx', 'stage', 'blocking', 'voiceLevels'].includes(
+        key
+      )
+    )
+      return;
     return value;
   });
   const data = new TextEncoder().encode(manifest);

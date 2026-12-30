@@ -1,3 +1,5 @@
+import { vehicleOptions, propOptions, movements } from './set-cues.js';
+import { crowdSizes } from './crowd-cues.js';
 import { effects } from './story-cues.js';
 import { loadRelay } from './relay.js';
 import { layouts, layoutOf } from './spaces.js';
@@ -292,6 +294,14 @@ $('tips').onclick = () =>
     node(
       'p',
       'Use FLASHBACK and END FLASHBACK on separate lines, or write “Years earlier, …” and “Back in the present, …”. A thought like “Mira remembered the forest” stays in the current scene.'
+    ),
+    node(
+      'p',
+      'Open a story with “Cast: Mira, Orin” on its own line to use only those names. Try “Mira, a Kel Dor, entered a cantina packed with fifty patrons.” Set Background extras in Direction to override the crowd.'
+    ),
+    node(
+      'p',
+      'Try “A freighter landed. Fuel drums stood beside the cargo crates. The ship took off.” In Direction, use Ships & set props to add a vehicle or object on the selected shot.'
     ),
     node(
       'p',
@@ -827,6 +837,7 @@ function castForm(container) {
   );
   container.insertBefore(additions, container.children[1]);
 }
+let dressingOpen = false;
 function shotForm(container) {
   const shot = film.shots[index],
     scene = film.scenes[shot.scene];
@@ -931,6 +942,29 @@ function shotForm(container) {
     note.append(node('span', (shot.reason || 'Inferred role') + ' · ' + shot.actor), accept);
     container.append(note);
   }
+  const dressing = node('details');
+  dressing.open = dressingOpen;
+  dressing.ontoggle = () => {
+    if (dressing.isConnected) dressingOpen = dressing.open;
+  };
+  const summary = [shot.dressing?.craft, ...(shot.dressing?.props || [])].filter(Boolean);
+  dressing.append(
+    node('summary', 'Ships & set props' + (summary.length ? ' · ' + summary.join(', ') : '')),
+    box(
+      choose('Vehicle', vehicleOptions, shot.vehicle || 'Auto', (v) => change(shot, 'vehicle', v)),
+      choose('Vehicle motion', movements, shot.movement || 'Auto', (v) =>
+        change(shot, 'movement', v)
+      ),
+      choose('Vehicle side', ['Left', 'Right'], shot.vehicleSide || shot.dressing?.side || 'Left', (v) =>
+        change(shot, 'vehicleSide', v)
+      ),
+      choose('Set prop', propOptions, shot.setProp || 'Auto', (v) => change(shot, 'setProp', v)),
+      node(
+        'small',
+        'Parked vehicles and props stay for later shots in this scene. Choose None or Clear to remove them.'
+      )
+    )
+  );
   container.append(
     text,
     choose(
@@ -970,6 +1004,7 @@ function shotForm(container) {
       shot.effect || 'Automatic',
       (v) => change(shot, 'effect', v)
     ),
+    dressing,
     field('Preview pose', preview),
     shot.take
       ? button('Remove voice · ' + shot.take.file.name.slice(0, 20), () =>
@@ -978,6 +1013,9 @@ function shotForm(container) {
       : field('Voice file', clip),
     node('h2', 'Scene ' + pad(shot.scene + 1) + ' · All shots'),
     choose('Location', locations, scene.place, (v) => change(scene, 'place', v)),
+    choose('Background extras', crowdSizes, scene.extras || 'Auto', (v) =>
+      change(scene, 'extras', v)
+    ),
     choose('Area', layouts[scene.place], layoutOf(scene), (v) => change(scene, 'layout', v)),
     choose(
       'Light',

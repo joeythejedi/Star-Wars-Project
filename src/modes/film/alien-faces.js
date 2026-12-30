@@ -40,6 +40,111 @@ export function alienFace(type, { head, skin, glass, gold, white, oval, joint, e
   function mouth(y, z, w = 0.047) {
     return oval(head, ink, 0, y, z, w, 0.006, 0.008);
   }
+  if (type === 'Mon Calamari') {
+    oval(head, skin, 0, 0.165, -0.04, 0.254, 0.255, 0.247);
+    oval(head, skin, 0, 0.018, 0.079, 0.186, 0.151, 0.179);
+    const iris = material('#edb955');
+    for (const s of sides) {
+      oval(head, ridge, s * 0.195, 0.166, 0.063, 0.099, 0.124, 0.113);
+      const pivot = joint(head, s * 0.22, 0.166, 0.139);
+      eyes.push(pivot);
+      pivot.rotation.y = s * 0.72;
+      oval(pivot, iris, 0, 0, 0, 0.075, 0.083, 0.048);
+      oval(pivot, ink, 0, 0, 0.037, 0.038, 0.047, 0.016);
+      oval(pivot, white, -0.011, 0.024, 0.053, 0.009, 0.01, 0.006);
+      for (let i = 0; i < 4; i++)
+        oval(
+          head,
+          shade,
+          s * (0.049 + 0.034 * i),
+          0.366 - i * 0.019,
+          0.114 + i * 0.006,
+          0.012,
+          0.009,
+          0.012
+        );
+      for (let i = 0; i < 3; i++)
+        oval(head, shade, s * 0.151, 0.026 - i * 0.027, 0.17, 0.033, 0.005, 0.012).rotation.y =
+          s * 0.65;
+    }
+    oval(head, ridge, 0, -0.018, 0.231, 0.102, 0.034, 0.034);
+    return mouth(-0.021, 0.264, 0.078);
+  }
+  if (type === 'Duros') {
+    oval(head, skin, 0, 0.171, -0.026, 0.226, 0.27, 0.219);
+    oval(head, skin, 0, 0.028, 0.032, 0.152, 0.166, 0.132);
+    const red = material('#c73722', { emissive: '#450600' });
+    for (const s of sides) {
+      const pivot = joint(head, s * 0.103, 0.141, 0.156);
+      eyes.push(pivot);
+      pivot.rotation.y = s * 0.43;
+      oval(pivot, shade, 0, 0, -0.012, 0.079, 0.081, 0.042);
+      oval(pivot, red, 0, 0, 0, 0.069, 0.068, 0.046);
+      oval(pivot, white, -0.016, 0.019, 0.045, 0.008, 0.011, 0.003);
+      brows.push(oval(head, ridge, s * 0.088, 0.205, 0.15, 0.097, 0.024, 0.036));
+      oval(head, shade, s * 0.018, 0.051, 0.165, 0.006, 0.011, 0.006);
+    }
+    return mouth(-0.021, 0.161, 0.075);
+  }
+  if (type === 'Trandoshan') {
+    oval(head, skin, 0, 0.114, -0.033, 0.221, 0.235, 0.223);
+    oval(head, skin, 0, 0.024, 0.123, 0.168, 0.112, 0.166);
+    oval(head, shade, 0, -0.056, 0.107, 0.154, 0.084, 0.162);
+    for (const s of sides) {
+      eye(s, 0.156, 0.115, 0.116, 0.048, 0.05, true);
+      brows.push(oval(head, ridge, s * 0.144, 0.177, 0.101, 0.099, 0.045, 0.084));
+      oval(head, shade, s * 0.067, 0.064, 0.267, 0.018, 0.013, 0.008);
+      for (let i = 0; i < 5; i++)
+        oval(head, ridge, s * 0.135, 0.285 - 0.012 * i, 0.057 - 0.057 * i, 0.04, 0.053, 0.038);
+      for (let i = 1; i <= 3; i++)
+        mesh(
+          new THREE.ConeGeometry(0.012, 0.037, 6),
+          white,
+          head,
+          s * 0.032 * i,
+          -0.038,
+          0.282 - i * i * 0.0035
+        ).rotation.z = Math.PI;
+    }
+    return mouth(-0.029, 0.277, 0.105);
+  }
+  if (type === 'Kel Dor') {
+    oval(head, skin, 0, 0.135, -0.023, 0.199, 0.27, 0.193);
+    oval(head, ink, 0, 0.004, 0.134, 0.117, 0.121, 0.109);
+    oval(head, gold, 0, 0.002, 0.23, 0.079, 0.076, 0.029);
+    for (let i = -2; i <= 2; i++)
+      oval(head, glass, 0, 0.002 + i * 0.021, 0.257, 0.052 - Math.abs(i) * 0.007, 0.006, 0.005);
+    for (const s of sides) {
+      oval(head, ink, s * 0.099, 0.123, 0.131, 0.092, 0.073, 0.058);
+      eye(s, 0.097, 0.123, 0.158, 0.071, 0.052);
+      brows.push(oval(head, ridge, s * 0.101, 0.196, 0.098, 0.117, 0.04, 0.059));
+      sweep(
+        head,
+        skin,
+        [
+          [s * 0.15, 0.203, 0.006],
+          [s * 0.227, 0.164, -0.003],
+          [s * 0.223, -0.044, 0.061],
+          [s * 0.139, -0.094, 0.175],
+        ],
+        0.057,
+        0.6
+      );
+      sweep(
+        head,
+        glass,
+        [
+          [s * 0.18, 0.105, 0.142],
+          [s * 0.194, -0.031, 0.169],
+          [s * 0.091, -0.028, 0.205],
+        ],
+        0.027,
+        0.9
+      );
+      oval(head, gold, s * 0.172, 0.008, 0.178, 0.036, 0.051, 0.025);
+    }
+    return mouth(-0.066, 0.206, 0.025);
+  }
   if (type === 'Bith') {
     oval(head, skin, 0, 0.238, -0.041, 0.277, 0.344, 0.249);
     oval(head, skin, 0, 0.067, 0.041, 0.199, 0.17, 0.184);

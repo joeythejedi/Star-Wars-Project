@@ -1,3 +1,5 @@
+import { outsideShip } from './set-cues.js';
+import { crowdCue } from './crowd-cues.js';
 import { presentClause, skipTimePhrase } from './story-time.js';
 import { openingSetting, physicalText, laterSubject } from './scene-plan.js';
 import {
@@ -113,14 +115,25 @@ export const actions = [
 export const moods = ['Calm', 'Angry', 'Afraid', 'Sad', 'Excited', 'Quiet'];
 export const weather = ['Sunset', 'Day', 'Night', 'Rain', 'Snow', 'Mist'];
 const places = [
+  ['Cantina', /cantina|tavern|taproom|nightclub|music lounge/],
+  [
+    'Spaceport',
+    /spaceport|landing (?:pad|platform)|docking (?:bay|port)|freight terminal|cargo terminal|mos eisley|mos espa/,
+  ],
+  ['Lava fields', /mustafar|lava|magma|volcanic|volcano|lava fields?|foundry/],
+  ['Swamp', /dagobah|swamps?|wetlands?|bog|marsh(?:es)?/],
+  [
+    'Ocean platform',
+    /kamino|tipoca city|ocean platform|sea deck|cloning (?:facility|lab|centre|center)|ocean research station/,
+  ],
   [
     'Cavern',
     /cave|caverns?|caves|mine shaft|mines|tunnels?|underground|cave-in|mineshaft|grotto|subterranean|stalactites?|stalagmites?/,
   ],
-  ['Temple', /temple|shrine|ruins?|cathedral|tomb|sanctuary/],
-  ['Forest', /forest|woods|woodland|jungle|trees|grove/],
-  ['Desert', /desert|dunes?|sands?|canyon|wasteland/],
-  ['Ice field', /ice|icy|frozen|glacier|tundra|snowfield|snowy/],
+  ['Temple', /korriban|moraband|temple|shrine|ruins?|cathedral|tomb|sanctuary/],
+  ['Forest', /kashyyyk|endor|yavin 4|forest|woods|woodland|jungle|trees|grove/],
+  ['Desert', /tatooine|jakku|geonosis|desert|dunes?|sands?|canyon|wasteland/],
+  ['Ice field', /hoth|ilum|ice|icy|frozen|glacier|tundra|snowfield|snowy/],
   ['Laboratory', /lab|laboratory|infirmary|hospital|medical bay/],
   ['Palace', /throne|palace|mansion|castle|great hall/],
   [
@@ -128,8 +141,11 @@ const places = [
     /spaceship|ship|starship|cockpit|hangar|corridor|bridge|station|cabin|shuttle|freighter|hallway|cruiser|bunker|room/,
   ],
   ['Orbit', /space|orbit|stars|galaxy|cosmos/],
-  ['City', /city|streets?|town|skyline|market|rooftop|village|alley/],
-  ['Highlands', /mountains?|fields?|valley|plain|cliffs?|hills?|ridge|meadow/],
+  [
+    'City',
+    /coruscant|nar shaddaa|cloud city|bespin|theed|city|streets?|town|skyline|market|rooftop|village|alley/,
+  ],
+  ['Highlands', /naboo|alderaan|mountains?|fields?|valley|plain|cliffs?|hills?|ridge|meadow/],
 ];
 export const locations = places.map(([name]) => name);
 const conditions = [
@@ -435,7 +451,12 @@ export function duration(shot) {
   );
 }
 export function compile(story, previous = [], removed = []) {
-  const events = readStory(story);
+  const credits = story.match(/^\s*cast[ \t]*:[ \t]*([^\r\n]+)\r?\n/i);
+  const declared = credits?.[1]
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  const events = readStory(declared?.length ? story.slice(credits[0].length) : story);
   const profiles = readCast(
     events,
     previous,
@@ -444,9 +465,14 @@ export function compile(story, previous = [], removed = []) {
       detect(places, w) ||
       detect(conditions, w) ||
       detect(gestures, w) ||
-      detect(emotions, w)
+      detect(emotions, w),
+    declared
   );
   const excluded = new Set(removed.map((n) => n.toLowerCase()));
+  // An explicit cast line can restore a name excluded on an earlier build.
+  if (declared?.length)
+    for (const p of profiles.values())
+      for (const alias of [p.name, ...p.aliases]) excluded.delete(alias.toLowerCase());
   const omitted = new Set();
   const cast = [];
   for (const { name, old, type, aliases, context, evidence, role } of profiles.values()) {
@@ -582,7 +608,13 @@ export function compile(story, previous = [], removed = []) {
     suspended = undefined;
     return true;
   }
-  const locate = (text) => detect(places, text);
+  const locate = (text) =>
+    detect(
+      places,
+      outsideShip(text)
+        ? text.replace(/\b(?:spaceship|ship|starship|shuttle|freighter)\b/gi, '')
+        : text
+    );
   function start(label, text, place, detail) {
     const pinned = place || locate(label) || namedSpace(label);
     const clue = !pinned && openingSetting(events, eventIndex, locate);
@@ -593,7 +625,12 @@ export function compile(story, previous = [], removed = []) {
     const parent = description.match(
       /\b(?:starship|spaceship|ship|cruiser|station|laboratory|temple|palace|cavern|forest|city|desert)\b/i
     )?.[0];
-    const explicit = parent && detect(places, parent);
+    const destination = locate(description);
+    const explicit = ['Cantina', 'Spaceport', 'Lava fields', 'Swamp', 'Ocean platform'].includes(
+      destination
+    )
+      ? destination
+      : parent && !outsideShip(description) && detect(places, parent);
     const location =
       place ||
       explicit ||
@@ -621,6 +658,7 @@ export function compile(story, previous = [], removed = []) {
     const old = resume && scenes[prior.index];
     scene = {
       flashback: past || undefined,
+      autoExtras: crowdCue(label) ?? old?.autoExtras,
       transition: cut ? 'Dissolve' : undefined,
       resume: resume ? prior.index : undefined,
       settingClue: clue?.source || (pinned ? description : undefined),
@@ -637,7 +675,13 @@ export function compile(story, previous = [], removed = []) {
         detect(conditions.slice(0, 3), text) ||
         old?.sky ||
         (previous && currentSky) ||
-        (location === 'Ice field' ? 'Snow' : 'Clear'),
+        (location === 'Ice field'
+          ? 'Snow'
+          : location === 'Ocean platform'
+            ? 'Rain'
+            : location === 'Swamp'
+              ? 'Mist'
+              : 'Clear'),
       weather:
         detect(conditions, text) ||
         (location === 'Ice field'
@@ -786,7 +830,7 @@ export function compile(story, previous = [], removed = []) {
       add(text, departed.has(thinker) ? '' : thinker, false, text, true);
       continue;
     }
-    if (omitted.has(event.names[0])) {
+    if (event.unlisted || omitted.has(event.names[0])) {
       const first = shots.length;
       add(text, '', false);
       for (let i = first; i < shots.length; i++)
@@ -808,9 +852,7 @@ export function compile(story, previous = [], removed = []) {
       const space = another
         ? options[(options.indexOf(layoutOf(scene)) + 1) % options.length]
         : destination && namedSpace(destination);
-      const place = space
-        ? roomPlace(space, scene?.place)
-        : destination && detect(places, destination);
+      const place = space ? roomPlace(space, scene?.place) : destination && locate(destination);
       if (
         !heading &&
         scene &&
@@ -832,6 +874,9 @@ export function compile(story, previous = [], removed = []) {
           currentLight = detect(conditions.slice(3), visible) || currentLight;
         }
       }
+      const cue = crowdCue(visible);
+      if (cue !== undefined && (scene.autoExtras === undefined || cue > scene.autoExtras))
+        scene.autoExtras = cue;
       const pronoun = skipTimePhrase(text)
         .replace(/^(?:back )?(?:in|at|on|inside|beneath) [^,.!?]{1,64},\s*/i, '')
         .match(
@@ -990,7 +1035,7 @@ export function compile(story, previous = [], removed = []) {
       who = nearby.find((n) => n !== speaker);
       reason = 'Possible reply to ' + speaker;
     }
-    if (!who && !cast.length && (omitted.size || excluded.has('speaker'))) {
+    if (!who && !cast.length && (declared?.length || omitted.size || excluded.has('speaker'))) {
       add(text, '', false);
       continue;
     }
@@ -1032,5 +1077,5 @@ export function compile(story, previous = [], removed = []) {
   }
   if (!shots.length)
     throw new Error('Add a sentence or a line of dialogue after your scene heading.');
-  return { story, cast, scenes, shots, removed: [...removed] };
+  return { story, declared, cast, scenes, shots, removed: [...removed] };
 }
