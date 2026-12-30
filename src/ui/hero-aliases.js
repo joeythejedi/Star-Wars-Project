@@ -1,6 +1,7 @@
 // Alternate names are search hints only. They never replace roster IDs or merge eras.
 const names = new Map(
   Object.entries({
+    grievous: 'Grevious',
     sidious: 'Palpatine Sheev Emperor',
     dooku: 'Darth Tyranus',
     obiwan: 'Ben Kenobi Obi Wan',

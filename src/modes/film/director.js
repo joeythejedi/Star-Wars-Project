@@ -1,3 +1,5 @@
+import { createNoise2D } from '../../../vendor/simplex-noise/simplex-noise.js';
+import { noiseSeed } from '../../world/environment/seeded-noise.js';
 import { practicals } from './practicals.js';
 import { act } from './acting.js';
 import { motionAt } from './blocking.js';
@@ -59,6 +61,8 @@ export function createDirector(canvas) {
   const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.045, 145);
   const scene = new THREE.Scene();
   const sight = clearView();
+  const sway = createNoise2D(noiseSeed(1123));
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const overlay = document.createElement('canvas');
   overlay.className = 'transition';
   overlay.width = 1280;
@@ -79,10 +83,10 @@ export function createDirector(canvas) {
     animate,
     signature;
   // Keep only the current set and the performers in the frame on the GPU.
-  function render(film, shot, t, seconds, playing, level, fixed = false) {
+  function render(film, shot, t, seconds, playing, level, fixed = false, preview = false) {
     if (fixed && canvas.width !== 1280) renderer.setSize(1280, 720, false);
-    if (!fixed) adapt(playing);
-    renderer.shadowMap.enabled = canvas.width > 640;
+    if (!fixed && !preview) adapt(playing);
+    renderer.shadowMap.enabled = !preview && canvas.width > 640;
     const part = shot.beats?.length
       ? Math.min(shot.beats.length - 1, Math.floor(t * shot.beats.length))
       : 0;
@@ -95,6 +99,7 @@ export function createDirector(canvas) {
     const prior = film.shots[cut - 1];
     overlayAlpha = 0;
     if (
+      !preview &&
       prior &&
       prior.scene !== shot.scene &&
       setting.transition &&
@@ -128,7 +133,7 @@ export function createDirector(canvas) {
       signature = null;
       people = [];
     }
-    paused = playing || fixed ? null : [film, shot, t, seconds, playing, level];
+    paused = playing || fixed || preview ? null : [film, shot, t, seconds, playing, level];
     const names = shot.members;
     const active = beatActor(shot, part);
     const who = names.includes(active) ? active : names[0];
@@ -331,6 +336,7 @@ export function createDirector(canvas) {
         position = [0.27, eye, 2.12 + lead.crown];
         focus = [0, eye - 0.18 + lead.crown * 0.6, 0];
         break;
+      case 'Handheld':
       case 'Tracking':
         position = [x + 1.1 - 1.8 * ease, 1.37, z + 3.47];
         focus = [x, 1.14, z];
@@ -421,6 +427,27 @@ export function createDirector(canvas) {
         gaze.z + 2.03 + extra + 0.62 * Math.sin(Math.PI * pan),
       ];
     }
+    if (shot.camera === 'Push in' && lead.eye) {
+      const distance = 3.18 - 1.48 * ease + extra;
+      position = [
+        lead.eye.x + 0.32 * side,
+        eye + 0.17 + lead.down * 1.55,
+        lead.eye.z + distance - lead.down * 0.53,
+      ];
+      focus = [lead.eye.x, eye - 0.27 + 0.19 * ease + extra * 0.3, lead.eye.z];
+    }
+    // Phase is derived from the shot clock, never from frame count.
+    if (
+      shot.camera === 'Handheld' &&
+      !reduced.matches &&
+      !document.documentElement.classList.contains('qol-reduced-motion')
+    ) {
+      const phase = elapsed * 0.87;
+      position[0] += 0.064 * sway(phase, cut);
+      position[1] += 0.045 * sway(phase, cut + 51);
+      focus[0] += 0.022 * sway(phase, cut + 104);
+      focus[1] += 0.016 * sway(phase, cut + 159);
+    }
     if (shot.camera === 'Arc') {
       const angle = 0.39 * (2 * ease - 1);
       const cx = people.reduce((n, p) => n + p.root.position.x, 0) / (people.length || 1);
@@ -450,6 +477,29 @@ export function createDirector(canvas) {
   }
   return {
     render,
+    storyboardFrame(film, shot, target) {
+      // Reuse the preview context and the current set. Only draw thumbnail pixels.
+      const { width, height } = target;
+      const fraction = shot.camera === 'Reaction' ? 0.86 : 0.56;
+      renderer.setViewport(0, 0, width, height);
+      try {
+        render(
+          film,
+          shot,
+          fraction,
+          shot.start + shot.contentLength * fraction,
+          false,
+          0,
+          false,
+          true
+        );
+        target
+          .getContext('2d')
+          .drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
+      } finally {
+        renderer.setViewport(0, 0, canvas.width, canvas.height);
+      }
+    },
     composite(ctx) {
       if (overlayAlpha) {
         ctx.save();

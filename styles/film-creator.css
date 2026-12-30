@@ -807,3 +807,61 @@ body :is(.eyebrow, #strip small, #state) {
     font-size: 17px;
   }
 }
+#modal:has(.board-grid) {
+  width: min(95vw, 975px);
+}
+#modal:has(.board-grid)::backdrop {
+  background: rgba(3, 8, 16, 0.97);
+}
+.board-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#body .board-grid button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  padding: 8px;
+  background: #0a1019;
+  border: 1px solid #364453;
+  text-transform: none;
+  letter-spacing: normal;
+}
+#body .board-grid button:is(:hover, :focus-visible, [aria-current]) {
+  border-color: var(--amber);
+}
+.board-grid canvas {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: #111b27;
+}
+.board-grid button small {
+  color: var(--amber);
+  font-size: 12px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.board-grid button span {
+  color: #bac8d8;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.35;
+  font-size: 14px;
+}
+#script > .row {
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .board-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 510px) {
+  .board-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

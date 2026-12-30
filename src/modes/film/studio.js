@@ -1,3 +1,4 @@
+import { searchRoster } from '../../ui/roster-search.js';
 import { setPortraitThumbnail } from '../../ui/portraits.js';
 import { vehicleOptions, propOptions, movements } from './set-cues.js';
 import { crowdSizes } from './crowd-cues.js';
@@ -20,7 +21,7 @@ import {
 import { bundle, unpack } from './archive.js';
 import { stageForm, roomForm } from './staging.js';
 import { voiceTools, exportPanel, fixedExport } from './output.js';
-import { gameCast, gameModel, matchingModel, searchKey } from './game-cast.js';
+import { gameCast, gameModel, matchingModel } from './game-cast.js';
 import { visibleCaption } from './pacing.js';
 import { species, speciesOf, changeSpecies } from './species.js';
 import { recast } from './casting.js';
@@ -252,6 +253,86 @@ $('new').onclick = () => {
 $('sample').onclick = () => {
   if (canLeave()) exampleFilm();
 };
+$('fountain').onclick = () => {
+  stop();
+  const source = node('textarea');
+  source.rows = 8;
+  source.placeholder = 'INT. HANGAR - NIGHT\n\nMIRA\n(quietly)\nWe have company.';
+  const file = node('input');
+  file.type = 'file';
+  file.accept = '.fountain,.txt';
+  const message = node('p');
+  message.setAttribute('role', 'status');
+  const use = button('Use script', () => {
+    $('story').value = draft.story;
+    if (draft.title) $('title').value = draft.title;
+    updateTitle();
+    count();
+    changed();
+    $('modal').close();
+    status('Script imported. Choose Generate film to review the cast.');
+    $('story').focus();
+  });
+  use.className = 'primary';
+  let draft;
+  const preview = node('textarea');
+  preview.rows = 6;
+  preview.readOnly = true;
+  const reviewPanel = box(field('Converted script', preview), use);
+  reviewPanel.hidden = true;
+  const reset = () => {
+    reviewPanel.hidden = true;
+    message.textContent = '';
+  };
+  file.onchange = async () => {
+    const next = file.files[0];
+    if (!next) return;
+    reset();
+    try {
+      if (next.size > 600000) throw new Error();
+      source.value = await next.text();
+      convert.click();
+    } catch {
+      message.textContent =
+        'Choose a smaller .fountain or plain text file, or paste one scene below.';
+    }
+  };
+  source.oninput = reset;
+  const convert = button('Preview script', async () => {
+    reset();
+    try {
+      const { importFountain } = await import('./fountain-import.js');
+      draft = importFountain(source.value);
+      message.textContent = [
+        draft.title,
+        draft.scenes + ' scene headings',
+        draft.speeches + ' dialogue blocks',
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      preview.value = draft.story;
+      reviewPanel.hidden = false;
+      use.scrollIntoView({ block: 'nearest' });
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  });
+  popup(
+    'Import a Fountain screenplay',
+    box(
+      node(
+        'small',
+        'Leave a blank line between blocks. Notes and credits are skipped. Use script replaces the editor text and keeps the film open for review.'
+      ),
+      field('Open .fountain or .txt', file),
+      field('Or paste a screenplay', source),
+      convert,
+      message,
+      reviewPanel
+    )
+  );
+  source.focus();
+};
 $('story').oninput = () => {
   count();
   changed();
@@ -274,7 +355,7 @@ $('tips').onclick = () =>
     ),
     node(
       'p',
-      'Screenplay format also works. Put MIRA on its own line, then (whispering) and her dialogue. Use ORIN (V.O.) or ORIN (O.S.) for a voice outside the frame.'
+      'Choose Import script to preview a Fountain file or paste a formatted screenplay. For simple scripts in the editor, put MIRA on its own line, then (whispering) and her dialogue. Use ORIN (V.O.) or ORIN (O.S.) for a voice outside the frame.'
     ),
     node(
       'p',
@@ -618,10 +699,9 @@ function pickGameModel(person) {
   const none = node('p', 'No matching characters.');
   none.hidden = true;
   search.oninput = () => {
-    const query = searchKey(search.value);
-    const match = matchingModel(search.value);
-    for (const item of grid.children)
-      item.hidden = item.dataset.model !== match && !searchKey(item.textContent).includes(query);
+    const matches = new Set(searchRoster(gameCast, search.value).map((m) => m.id));
+    matches.add(matchingModel(search.value));
+    for (const item of grid.children) item.hidden = !matches.has(item.dataset.model);
     none.hidden = !!grid.querySelector('button:not([hidden])');
   };
   popup(
@@ -1256,7 +1336,7 @@ function toggle() {
 $('loop').onchange = () => (loopMode = $('loop').value);
 $('find').onclick = () => {
   stop();
-  findShots(film, clock, (i) => {
+  findShots(film, clock, index, director, render, (i) => {
     jump(i);
     panel('direct');
   });

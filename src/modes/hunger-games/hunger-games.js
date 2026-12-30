@@ -1,3 +1,4 @@
+import { searchRoster } from '../../ui/roster-search.js';
 import { arenaFloor, dressArena, evergreen } from './arena-scenery.js';
 import { setPortraitThumbnail } from '../../ui/portraits.js';
 import { heroAliases } from '../../ui/hero-aliases.js';
@@ -3733,14 +3734,12 @@ $('next-character').addEventListener('click', () => {
 $('adaptive').checked = readQol().adaptive !== false;
 $('adaptive').onchange = () => writeQol({ adaptive: $('adaptive').checked });
 $('character-search').oninput = () => {
-  const clean = (text) => text.toLowerCase().replace(/[^a-z0-9]/g, '');
-  const q = clean($('character-search').value);
   const picker = $('character-choice');
-  const hits = availableRosterForSlot(activeSlot.value)
-    .filter((h) =>
-      clean([h.id, h.name, heroes[h.id]?.short, heroAliases(h.id)].join(' ')).includes(q)
-    )
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const hits = searchRoster(
+    [...availableRosterForSlot(activeSlot.value)],
+    $('character-search').value,
+    (h) => [h.id, h.name, heroes[h.id]?.short, heroAliases(h.id)].join(' ')
+  ).sort((a, b) => a.name.localeCompare(b.name));
   picker.replaceChildren(
     new Option(hits.length ? 'Choose a character…' : 'No matches', ''),
     ...hits.map((h) => new Option(h.name, h.id))

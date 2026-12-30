@@ -312,49 +312,115 @@ export function aliasEditor(person, cast, done) {
     })
   );
 }
-export function findShots(film, clock, go) {
-  const query = input('search', ''),
-    list = box(),
-    scenes = film.scenes.map((scene, id) => {
-      const shots = film.shots.filter((s) => s.scene === id),
-        first = shots[0];
-      return [
-        clock(first.start) +
-          '  ' +
-          scene.label +
-          ' · ' +
-          clock(shots.at(-1).start + shots.at(-1).length - first.start),
-        String(id),
-      ];
-    });
-  let scene = '';
-  const fieldScene = choose('Scene', [['All scenes', ''], ...scenes], scene, (v) => {
-    scene = v;
+export function findShots(film, clock, current, director, restore, go) {
+  const query = input('search', '');
+  const list = node('div', null, 'board-grid');
+  const pageSize = 6;
+  const scenes = film.scenes.map((scene, i) => [
+    String(i + 1).padStart(2, '0') + ' · ' + scene.label,
+    String(i),
+  ]);
+  let scene = '',
+    start = Math.floor(current / pageSize) * pageSize,
+    pending;
+  const sceneFilter = choose('Scene', [['All scenes', ''], ...scenes], scene, (value) => {
+    scene = value;
+    start = 0;
     show();
   });
-  function show() {
-    list.replaceChildren();
-    film.shots.forEach((s, i) => {
-      if (
-        (scene !== '' && s.scene !== Number(scene)) ||
-        !(s.actor + ' ' + s.text).toLowerCase().includes(query.value.trim().toLowerCase())
-      )
-        return;
-      list.append(
-        button(
-          clock(s.start) + '  ·  ' + (s.dialogue ? s.actor : 'Narration') + '   ' + s.text,
-          () => {
-            modal().close();
-            go(i);
-          }
-        )
-      );
-    });
-    if (!list.childElementCount) list.append(node('p', 'No matching shots.'));
+  const count = node('small');
+  count.setAttribute('aria-live', 'polite');
+  const prev = button('Previous', () => {
+    start -= pageSize;
+    show();
+  });
+  const next = button('Next', () => {
+    start += pageSize;
+    show();
+  });
+  function cancel() {
+    cancelAnimationFrame(pending);
   }
-  query.oninput = show;
+  function show() {
+    cancel();
+    const term = query.value.toLowerCase().trim();
+    const matches = film.shots.filter(
+      (s) =>
+        (!scene || s.scene === Number(scene)) &&
+        [s.actor, s.text, s.action, s.camera, film.scenes[s.scene].label]
+          .join(' ')
+          .toLowerCase()
+          .includes(term)
+    );
+    const end = Math.min(start + pageSize, matches.length);
+    prev.disabled = start === 0;
+    next.disabled = end === matches.length;
+    count.textContent = matches.length
+      ? start + 1 + '–' + end + ' of ' + matches.length
+      : 'No matching shots';
+    list.replaceChildren();
+    const frames = [];
+    for (const shot of matches.slice(start, end)) {
+      const i = shot.ordinal;
+      const card = button('', () => {
+        modal().close();
+        go(i);
+      });
+      if (i === current) card.setAttribute('aria-current', 'true');
+      if (director) {
+        const canvas = node('canvas');
+        canvas.width = 320;
+        canvas.height = 180;
+        canvas.setAttribute('aria-hidden', 'true');
+        card.append(canvas);
+        frames.push([shot, canvas]);
+      }
+      const name = shot.actor || (shot.scenery ? 'Scenery' : 'Narrator');
+      card.append(
+        node(
+          'small',
+          clock(shot.start) + ' · ' + shot.camera + ' · ' + shot.length.toFixed(1) + 's'
+        ),
+        node('strong', name + ' · ' + (shot.dialogue ? shot.mood : shot.action)),
+        node('span', shot.text)
+      );
+      card.title = film.scenes[shot.scene].label + ' — ' + shot.text;
+      list.append(card);
+    }
+    // Yield between frames so a long project never blocks searching or closing.
+    function draw() {
+      if (!modal().open || !list.isConnected) return;
+      const [shot, canvas] = frames.shift();
+      try {
+        director.storyboardFrame(film, shot, canvas);
+      } catch (error) {
+        canvas.hidden = true;
+        console.warn('Frame unavailable', error);
+      }
+      if (frames.length) pending = requestAnimationFrame(draw);
+      else restore();
+    }
+    if (frames.length) pending = requestAnimationFrame(draw);
+    else restore();
+    modal().scrollTop = 0;
+  }
+  query.oninput = () => {
+    start = 0;
+    show();
+  };
+  popup(
+    'Storyboard',
+    box(row(field('Find words, actor or camera', query), sceneFilter), row(count, prev, next), list)
+  );
+  modal().addEventListener(
+    'close',
+    () => {
+      cancel();
+      restore();
+    },
+    { once: true }
+  );
   show();
-  popup('Find a shot', box(row(field('Words or actor', query), fieldScene), list));
   query.focus();
 }
 export function batch(film, index, done, uncertain = false) {

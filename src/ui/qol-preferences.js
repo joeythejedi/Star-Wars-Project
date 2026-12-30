@@ -1,3 +1,4 @@
+import { searchRoster } from './roster-search.js';
 import { heroAliases } from './hero-aliases.js';
 export const qolKey = 'outer-rim-qol-v1';
 const bounded = (n, fallback, lo, hi) =>
@@ -46,14 +47,13 @@ export function recentChoices(previous, value, allowed, limit = 6) {
     .slice(0, limit);
 }
 export function matchingChoices(options, query = '', role = '', heroes = {}) {
-  const q = query.trim().toLocaleLowerCase();
-  return options.filter(
+  const eligible = options.filter(
     (o) =>
       !o.disabled &&
-      (!q || (o.label + ' ' + heroAliases(o.value)).toLocaleLowerCase().includes(q)) &&
       (!role ||
         (heroes[o.value] && (role === 'saber' ? heroes[o.value].saber : heroes[o.value].ranged)))
   );
+  return searchRoster(eligible, query, (o) => o.label + ' ' + heroAliases(o.value));
 }
 export const difficultyHelp = {
   training: 'Very forgiving practice. Enemies react slowly.',

@@ -52,6 +52,8 @@ export const cameras = [
   'Close-up',
   'Shoulder',
   'Tracking',
+  'Handheld',
+  'Push in',
   'Low angle',
   'Arc',
   'Insert',
@@ -451,6 +453,7 @@ export function duration(shot) {
   );
 }
 export function compile(story, previous = [], removed = []) {
+  let nextTransition;
   const credits = story.match(/^\s*cast[ \t]*:[ \t]*([^\r\n]+)\r?\n/i);
   const declared = credits?.[1]
     .split(',')
@@ -803,6 +806,7 @@ export function compile(story, previous = [], removed = []) {
     }
     if (kind === 'heading') {
       heading = text;
+      nextTransition = event.transition;
       pair = [];
       last = speaker = '';
       pronouns.clear();
@@ -820,6 +824,8 @@ export function compile(story, previous = [], removed = []) {
         }
         start(heading, heading + ' ' + (kind === 'narration' ? enacted(text) : ''));
       }
+      if (nextTransition) scene.transition = nextTransition;
+      nextTransition = undefined;
       cut = '';
       heading = '';
     }
@@ -1077,5 +1083,31 @@ export function compile(story, previous = [], removed = []) {
   }
   if (!shots.length)
     throw new Error('Add a sentence or a line of dialogue after your scene heading.');
+  planCoverage(shots);
   return { story, declared, cast, scenes, shots, removed: [...removed] };
+}
+
+// Keep a speaker's framing across consecutive lines. Let a change of
+// speaker, movement or reaction motivate the next cut.
+function planCoverage(shots) {
+  let prior;
+  for (const shot of shots) {
+    if (prior?.scene !== shot.scene) prior = undefined;
+    if (shot.dialogue && ['Close-up', 'Shoulder'].includes(shot.camera)) {
+      if (
+        prior?.dialogue &&
+        prior.actor === shot.actor &&
+        ['Shoulder', 'Close-up', 'Push in'].includes(prior.camera)
+      ) {
+        shot.camera = prior.camera === 'Push in' ? 'Close-up' : prior.camera;
+      } else if (shot.mood === 'Quiet' || shot.mood === 'Afraid') {
+        shot.camera = 'Push in';
+      } else if (prior?.dialogue && prior.actor !== shot.actor) {
+        shot.camera = prior.camera === 'Close-up' ? 'Shoulder' : 'Close-up';
+      }
+    }
+    if (shot.camera === 'Tracking' && shot.action === 'Run' && !shot.beatActors)
+      shot.camera = 'Handheld';
+    prior = shot;
+  }
 }

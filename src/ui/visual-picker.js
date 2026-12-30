@@ -1,3 +1,5 @@
+import { searchRoster } from './roster-search.js';
+import { heroAliases } from './hero-aliases.js';
 import { button, node } from './ship/ship-dom.js';
 import { portraitFor, setPortraitThumbnail } from './portraits.js';
 import { drawLayoutPreview } from './mode-previews.js';
@@ -118,12 +120,18 @@ export function installPicker(select, key, title) {
     });
     function filter() {
       const q = search.value.trim().toLowerCase();
-      tiles.forEach(
-        (tile, i) =>
-          (tile.hidden = tools
-            ? choices[i].dataset.filtered === 'true'
-            : !choices[i].textContent.toLowerCase().includes(q))
-      );
+      const visible =
+        !tools && fighters.includes(key)
+          ? new Set(searchRoster(choices, q, (o) => o.textContent + ' ' + heroAliases(o.value)))
+          : null;
+      tiles.forEach((tile, i) => {
+        const option = choices[i];
+        tile.hidden = tools
+          ? option.dataset.filtered === 'true'
+          : visible
+            ? !visible.has(option)
+            : !option.textContent.toLowerCase().includes(q);
+      });
       grid.scrollTop = 0;
     }
     const done = () => dialog.close();

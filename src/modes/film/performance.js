@@ -179,7 +179,15 @@ export function clearView() {
   return (shot, camera, scene, lead, people) => {
     if (
       !lead ||
-      !['Shoulder', 'Close-up', 'Tracking', 'Two shot', 'Low angle'].includes(shot.camera)
+      ![
+        'Shoulder',
+        'Close-up',
+        'Tracking',
+        'Handheld',
+        'Push in',
+        'Two shot',
+        'Low angle',
+      ].includes(shot.camera)
     )
       return;
     if (previous !== shot) {

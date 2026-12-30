@@ -157,8 +157,11 @@ export function readStory(story) {
       if (!line) continue;
     }
     if (!line.includes('"') && sceneHeading.test(line)) {
+      const transition = line.match(/\s+\[(Fade|Cut|Dissolve)\]$/);
+      if (transition) line = line.slice(0, transition.index);
       events.push({
         kind: 'heading',
+        transition: transition?.[1],
         text:
           line.replace(/^(?:(?:INT|EXT|INT\/EXT)\.|SCENE\s*\d*[:.\s-]*|#\s|\[)|\]$/gi, '').trim() ||
           line,

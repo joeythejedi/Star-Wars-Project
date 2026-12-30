@@ -1,3 +1,5 @@
+import { heroAliases } from '../hero-aliases.js';
+import { searchRoster } from '../roster-search.js';
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { sideFor } from '../../characters/definitions/hero-factions.js';
 import { renderHeroLoadout, heroLoadout } from './hero-loadout.js';
@@ -40,10 +42,14 @@ function render(updateURL = true, focusHero = null) {
     favourites = Array.isArray(saved.heroFavourites) ? saved.heroFavourites : [];
   root.replaceChildren();
   let count = 0;
-  for (const [id, hero] of Object.entries(heroes).sort((a, b) =>
-    a[1].name.localeCompare(b[1].name)
-  )) {
-    if (!guideMatches(id, filters, heroLoadout(id), favourites)) continue;
+  const eligible = Object.entries(heroes).filter(([id]) =>
+    guideMatches(id, { ...filters, query: '' }, [], favourites)
+  );
+  const direct = eligible.filter(([id]) => guideMatches(id, filters, heroLoadout(id), favourites));
+  const matches = direct.length
+    ? direct
+    : searchRoster(eligible, filters.query, ([id, hero]) => hero.name + ' ' + heroAliases(id));
+  for (const [id, hero] of matches.sort((a, b) => a[1].name.localeCompare(b[1].name))) {
     count++;
     const card = document.createElement('article');
     card.className = 'hero-reference';
