@@ -1,3 +1,4 @@
+import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { searchRoster } from '../../ui/roster-search.js';
 import { arenaFloor, dressArena, evergreen } from './arena-scenery.js';
 import { setPortraitThumbnail } from '../../ui/portraits.js';
@@ -5,7 +6,7 @@ import { heroAliases } from '../../ui/hero-aliases.js';
 import { hostDirector } from './director-client.js';
 import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
 import { readQol, writeQol } from '../../ui/qol-preferences.js';
-let adjustResolution;
+let adjustResolution, cinema;
 import { archive, recentMatches, seasonRecord } from './arena-archive.js';
 import { currentPlayerRegistry } from '../../story/player-saves.js';
 import { createSightlines } from './arena-camera.js';
@@ -206,6 +207,9 @@ function buildTerrain(location) {
     -0.18,
     0
   );
+  ground.material.addEventListener('surfaceReady', () => {
+    draftDirty = true;
+  });
   ground.rotation.x = -Math.PI / 2;
   const surroundingGround = mesh(
     new THREE.CircleGeometry(125, 112),
@@ -347,7 +351,7 @@ function buildTerrain(location) {
     const radius = 37 + ((i * 13) % 15);
     const x = Math.cos(angle) * radius;
     const z = Math.sin(angle) * radius;
-    const trunkHeight = 4 + (i % 3);
+    const trunkHeight = 3.1 + (i % 4) * 0.95;
     const trunkRadius = 0.4 + (i % 5) / 10;
     const trunk = mesh(
       new THREE.CylinderGeometry(trunkRadius * 0.72, trunkRadius, trunkHeight, 7),
@@ -366,8 +370,8 @@ function buildTerrain(location) {
       trunkHeight + 1.8,
       z
     );
-    const width = 2 + (i % 4) / 3;
-    crown.scale.set(width, 5 + (i % 3), width);
+    const width = 2.3 + (i % 5) / 3;
+    crown.scale.set(width, 6.6 + (i % 4) * 1.4, width);
     crown.castShadow = true;
     sightlines.register([trunk, crown]);
     arena.trees.push({ x, z, radius: trunkRadius + 1.05 });
@@ -473,17 +477,21 @@ function createArena() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
   renderer.shadowMap.enabled = true;
+  cinema = cinematicRenderer(renderer, 0.6);
   adjustResolution = adaptiveResolution(renderer);
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#a7bfca');
   scene.fog = new THREE.Fog('#a7bfca', 100, 185);
   camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 320);
   camera.position.set(0, 4.2, 31.5);
   camera.lookAt(0, 1, -4);
-  scene.add(new THREE.HemisphereLight('#e5f1ed', '#4b4632', 2.2));
-  const sun = new THREE.DirectionalLight('#fff1d2', 3.2);
-  sun.position.set(-20, 42, 18);
+  scene.add(new THREE.HemisphereLight('#c2e3ff', '#544a42', 1.46));
+  const sun = new THREE.DirectionalLight('#ffe4ba', 3.6);
+  sun.position.set(-26, 34, 21);
+  const rim = new THREE.DirectionalLight(0x9bcaff, 1.05);
+  rim.position.set(16, 12, -30);
+  scene.add(rim);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, far: 120 });
   sun.shadow.camera.updateProjectionMatrix();
@@ -519,6 +527,7 @@ function updateDraftSlots() {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `draft-slot${selectedIds[index] ? ' filled' : ''}${index === activeSlot.value ? ' current' : ''}`;
+    button.setAttribute('aria-pressed', String(index === activeSlot.value));
     button.setAttribute(
       'aria-label',
       selectedIds[index]
@@ -546,7 +555,8 @@ function updateDraftSlots() {
     cards.push(button);
   }
   container.replaceChildren(...cards);
-  $('draft-progress-label').textContent = `SLOT ${activeSlot.value + 1} OF ${count}`;
+  $('draft-progress-label').textContent =
+    `${selectedIds.filter(Boolean).length} / ${count} selected`;
   $('draft-progress').max = count;
   $('draft-progress').value = selectedIds.filter(Boolean).length;
   $('draft-category-label').textContent = `CATEGORY FOR SLOT ${activeSlot.value + 1} & AUTO-FILL`;
@@ -3362,7 +3372,7 @@ function frame(now) {
   }
   if (camera) updateCamera(dt);
   if (activeAction || !$('adaptive').checked) adjustResolution(now, $('adaptive').checked);
-  renderer.render(scene, camera);
+  cinema.render(scene, camera, renderer.shadowMap.enabled);
 }
 
 function onResize() {
@@ -3935,6 +3945,7 @@ window.addEventListener('resize', onResize);
 window.addEventListener(
   'pagehide',
   () => {
+    cinema?.dispose();
     if (renderer) renderer.dispose();
   },
   { once: true }

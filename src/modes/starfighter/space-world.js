@@ -1,3 +1,4 @@
+import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { addSpaceBackdrop } from './space-backdrop.js';
 import { buildSpaceSite, createSpacePowerArt } from './space-mission-art.js';
 import { buildExpandedFighter, buildExpandedCapital } from './space-expanded-art.js';
@@ -189,6 +190,7 @@ export function createSpaceWorld(canvas, config) {
     powerPreference: 'high-performance',
   });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const cinema = cinematicRenderer(renderer, 1.18);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
   const scene = new THREE.Scene();
@@ -538,7 +540,7 @@ export function createSpaceWorld(canvas, config) {
     };
   }
   function draw() {
-    renderer.render(scene, camera);
+    cinema.render(scene, camera, renderer.getPixelRatio() >= 1);
   }
   function dispose(root) {
     const gs = new Set(),
@@ -570,6 +572,7 @@ export function createSpaceWorld(canvas, config) {
       targetMaterial.dispose();
       markerMaterial.dispose();
       planetTexture.dispose();
+      cinema.dispose();
       renderer.dispose();
     },
   };

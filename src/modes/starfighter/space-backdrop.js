@@ -1,3 +1,5 @@
+import { createNoise3D } from '../../../vendor/simplex-noise/simplex-noise.js';
+import { noiseSeed } from '../../world/environment/seeded-noise.js';
 import { planetLimb } from '../../world/environment/surface-finish.js';
 import { addedPlanetSurface, addedPlanetPhase } from './space-content-expansion.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
@@ -27,6 +29,25 @@ export function addSpaceBackdrop(scene, operation) {
       new THREE.PointsMaterial({ color: '#c9d5e3', size: 1.7, sizeAttenuation: true, fog: false })
     )
   );
+  const planetTexture = orbitalTexture(operation);
+  const planet = new THREE.Mesh(
+    new THREE.SphereGeometry(290, 48, 32),
+    new THREE.MeshStandardMaterial({
+      map: planetTexture,
+      roughness: 1,
+      emissiveMap: operation.id.startsWith('coruscant') ? planetTexture : null,
+      emissive: operation.id.startsWith('coruscant') ? '#b99d7b' : '#000000',
+      emissiveIntensity: 0.22,
+    })
+  );
+  planet.position.set(610, -330, -770);
+  scene.add(planet);
+  planetLimb(scene, planet, operation.id === 'sullust-gauntlet' ? '#fc9c61' : '#75caff');
+  return planetTexture;
+}
+
+export function orbitalTexture(operation) {
+  const noise = createNoise3D(noiseSeed(operation.seed));
   const planetCanvas = document.createElement('canvas');
   planetCanvas.width = 512;
   planetCanvas.height = 256;
@@ -40,18 +61,23 @@ export function addSpaceBackdrop(scene, operation) {
         px = Math.cos(latitude) * Math.cos(longitude),
         py = Math.sin(latitude),
         pz = Math.cos(latitude) * Math.sin(longitude),
+        sample = (f, offset = 0) => noise(px * f + offset, py * f, pz * f + phase),
         terrain =
-          Math.sin(px * (9 + phase * 0.13) + Math.sin(pz * 5 + phase)) *
-            Math.cos(py * 7 + pz * 3 + phase * 0.21) +
-          Math.sin(px * 18 + py * 12 + pz * 10 + phase) * 0.23,
-        land = terrain > 0.3,
-        coast = terrain > 0.15,
+          sample(2) * 0.92 +
+          sample(5) * 0.46 +
+          sample(12) * 0.24 +
+          sample(33) * 0.11 +
+          sample(80) * 0.055,
+        land = terrain > 0.21,
+        coast = terrain > 0.12,
         cloud =
           Math.max(
             0,
-            Math.sin(px * 25 + Math.sin(py * 15) * 2 + pz * 10 + phase) *
-              Math.cos(py * 19 + px * 8 + pz * 6) -
-              0.35
+            sample(5, 37) +
+              sample(14, 37) * 0.5 +
+              sample(38, 37) * 0.33 +
+              sample(82, 37) * 0.19 -
+              0.12
           ) * 0.8,
         ice = Math.max(0, (Math.abs(py) - 0.87) * 6),
         mix = Math.min(0.8, cloud + ice),
@@ -83,18 +109,5 @@ export function addSpaceBackdrop(scene, operation) {
   planetContext.putImageData(image, 0, 0);
   const planetTexture = new THREE.CanvasTexture(planetCanvas);
   planetTexture.colorSpace = THREE.SRGBColorSpace;
-  const planet = new THREE.Mesh(
-    new THREE.SphereGeometry(290, 48, 32),
-    new THREE.MeshStandardMaterial({
-      map: planetTexture,
-      roughness: 1,
-      emissiveMap: operation.id.startsWith('coruscant') ? planetTexture : null,
-      emissive: operation.id.startsWith('coruscant') ? '#b99d7b' : '#000000',
-      emissiveIntensity: 0.22,
-    })
-  );
-  planet.position.set(610, -330, -770);
-  scene.add(planet);
-  planetLimb(scene, planet, operation.id === 'sullust-gauntlet' ? '#fc9c61' : '#75caff');
   return planetTexture;
 }

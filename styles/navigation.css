@@ -173,3 +173,73 @@ body.command-menu {
     padding-right: 14px;
   }
 }
+
+/* The menu sits on one continuous background. Amber marks the current choice. */
+.command-menu::before {
+  filter: none;
+  transform: none;
+  background-position: 50% 36%;
+}
+.command-menu::after {
+  background:
+    linear-gradient(105deg, #040911ec 4%, #080f1bc7 45%, #06111d58 85%),
+    linear-gradient(0deg, #020811b3, transparent 60%);
+}
+.command {
+  align-items: center;
+  border: 0;
+  background: none;
+  min-height: clamp(74px, 12vh, 125px);
+  gap: 4vw;
+}
+.command nav {
+  align-items: stretch;
+  gap: 0;
+  height: 44px;
+}
+.command nav a {
+  font-size: clamp(17px, 1.6vw, 26px);
+  padding: 0 1.45em;
+  font-weight: 400;
+  letter-spacing: 0.065em;
+}
+.command nav a[aria-current]:after,
+.command nav a:hover:after {
+  height: 2px;
+  box-shadow: none;
+}
+.command nav a[aria-current] {
+  font-weight: 600;
+}
+.command .brand {
+  font-size: 14px;
+  letter-spacing: 0.2em;
+}
+.command .wordmark {
+  font: 400 clamp(16px, 1.6vw, 28px) var(--interface);
+  letter-spacing: 0.17em;
+  padding: 2px 0;
+  border-block: 1px solid #d3e6f390;
+}
+.section-title h1 {
+  font-size: clamp(29px, 2.9vw, 52px);
+  letter-spacing: 0.075em;
+}
+@media (max-width: 780px) {
+  .command {
+    min-height: 68px;
+    gap: 3vw;
+  }
+  .command .brand {
+    font-size: 0;
+  }
+  .command nav {
+    flex: 1;
+    height: 37px;
+    justify-content: space-between;
+  }
+  .command nav a {
+    font-size: clamp(14px, 3.8vw, 18px);
+    padding: 0 0.55em;
+  }
+}

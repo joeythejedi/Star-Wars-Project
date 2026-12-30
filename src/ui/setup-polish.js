@@ -220,7 +220,7 @@ export function enhanceSetup(form, mode, side = 'light') {
         o.hidden = !ids.has(o.value) && o.value !== select.value;
       }
       count.textContent = found.length
-        ? `${found.length} matching choices · current choice stays selected`
+        ? `${found.length} match${found.length === 1 ? '' : 'es'}`
         : 'No matches. Clear the search or change the role.';
       const data = readQol(),
         favourites = (
@@ -330,7 +330,7 @@ export function enhanceSetup(form, mode, side = 'light') {
   const actions = node('div');
   actions.className = 'qol-actions';
   actions.append(
-    button('Reset setup', () => {
+    button('Reset', () => {
       fields.forEach((s, i) => {
         if ([...s.options].some((o) => o.value === defaults[i])) s.value = defaults[i];
       });
@@ -340,20 +340,21 @@ export function enhanceSetup(form, mode, side = 'light') {
       status.textContent = 'Setup reset.';
     })
   );
-  actions.append(
-    button('Shuffle hero / location', () => {
-      for (const s of fields) {
-        const opts = (randomizable.get(s)?.() || []).filter(
-          (o) => !o.disabled && !o.value.startsWith('random')
-        );
-        if (opts.length > 1 && randomizable.has(s)) {
-          s.value = opts[Math.floor(Math.random() * opts.length)].value;
-          s.dispatchEvent(new Event('change', { bubbles: true }));
+  if (mode !== 'boss' && randomizable.size)
+    actions.append(
+      button('Shuffle', () => {
+        for (const s of fields) {
+          const opts = (randomizable.get(s)?.() || []).filter(
+            (o) => !o.disabled && !o.value.startsWith('random')
+          );
+          if (opts.length > 1 && randomizable.has(s)) {
+            s.value = opts[Math.floor(Math.random() * opts.length)].value;
+            s.dispatchEvent(new Event('change', { bubbles: true }));
+          }
         }
-      }
-      save();
-    })
-  );
+        save();
+      })
+    );
   if (mode === 'boss') {
     for (const existing of form.querySelectorAll('button'))
       if (['Swap fighters', 'Randomise everything'].includes(existing.textContent))

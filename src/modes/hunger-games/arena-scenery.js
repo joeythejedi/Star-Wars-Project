@@ -47,6 +47,38 @@ export function evergreen(seed) {
   return tree;
 }
 
+// One crossed tuft repeated around the clearing. Dark roots and bent tips
+// give blades a readable silhouette without transparency or per-blade meshes.
+function grassTuft() {
+  const vertices = [],
+    colors = [];
+  for (let i = 0; i < 9; i++) {
+    const angle = i * 2.4,
+      x = Math.sin(angle),
+      z = Math.cos(angle);
+    const r = 0.06 + 0.055 * (i % 5);
+    const baseX = x * r,
+      baseZ = z * r;
+    vertices.push(
+      baseX - z * 0.034,
+      0,
+      baseZ + x * 0.034,
+      baseX + z * 0.034,
+      0,
+      baseZ - x * 0.034,
+      baseX * 2.1,
+      0.4 + 0.08 * (i % 6),
+      baseZ * 2.1
+    );
+    colors.push(0.23, 0.26, 0.19, 0.28, 0.31, 0.24, 1.6, 1.35, 0.88);
+  }
+  const shape = new THREE.BufferGeometry();
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  shape.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  shape.computeVertexNormals();
+  return shape;
+}
+
 function ridge() {
   const geometry = new THREE.DodecahedronGeometry(0.58, 1);
   const p = geometry.attributes.position;
@@ -62,7 +94,14 @@ function ridge() {
 }
 export function arenaFloor(location, base) {
   const structure = location === 'port' || location === 'forge';
-  return surfaceFinish(material(base), structure ? 'deck' : 'rock', 12, 12);
+  const surface = structure
+    ? 'deck'
+    : ['forest', 'ruins'].includes(location)
+      ? 'moss'
+      : location === 'ice'
+        ? 'gravel'
+        : 'stone';
+  return surfaceFinish(material(base), surface, 14, 14);
 }
 export function dressArena(terrain, location, sky) {
   const urban = location === 'port' || location === 'forge';
@@ -77,6 +116,7 @@ export function dressArena(terrain, location, sky) {
   const mark = new THREE.Object3D();
   function layers(shape, color, count, place) {
     const layer = new THREE.InstancedMesh(shape, material(color), count);
+    if (shape.hasAttribute('color')) layer.material.vertexColors = true;
     layer.receiveShadow = true;
     for (let i = 0; i < count; i++) {
       const a = ((i + rand()) * 2 * Math.PI) / count;
@@ -90,6 +130,7 @@ export function dressArena(terrain, location, sky) {
       layer.setColorAt(i, new THREE.Color().setScalar(0.53 + rand() * 0.64));
     }
     terrain.add(layer);
+    return layer;
   }
   layers(
     urban ? new THREE.BoxGeometry() : ridge(),
@@ -120,13 +161,16 @@ export function dressArena(terrain, location, sky) {
       m.scale.set(2.1 + rand() * 2, 8 + rand() * 8, 3);
     });
     // Low grass only, with the main lanes and all eye lines kept clear.
-    layers(new THREE.ConeGeometry(1, 1, 4), '#778542', 1600, (m, i) => {
-      const a = i * 0.31,
-        r = 12 + rand() * 42;
-      m.position.set(Math.sin(a) * r, -0.07, Math.cos(a) * r);
-      m.rotation.z = (rand() - 0.5) * 0.83;
-      m.scale.set(0.05, 0.25 + rand() * 0.41, 0.086);
+    const grass = layers(grassTuft(), '#92a955', 3900, (m, i) => {
+      const a = i * 2.4,
+        r = Math.sqrt(rand()) * 54;
+      m.position.set(Math.sin(a) * r, -0.185, Math.cos(a) * r);
+      m.rotation.y = rand() * Math.PI * 2;
+      const patch =
+        0.55 + 0.22 * Math.sin(m.position.x * 0.6) + 0.19 * Math.cos(m.position.z * 0.55);
+      m.scale.set(0.6 + rand() * 0.4, (0.19 + rand() * 0.44) * patch, 0.84);
     });
+    grass.material.side = THREE.DoubleSide;
   }
   if (!urban)
     layers(

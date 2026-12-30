@@ -1842,3 +1842,124 @@ img[src$='portraits/yoda.jpg'] {
 #squad-wheel-3d span:nth-child(4) {
   grid-area: 3/2;
 }
+
+/* Keep the central field open. Let the bars carry the information. */
+body .arena-run {
+  text-align: center;
+  background: linear-gradient(90deg, transparent, #030c16b8 25%, #030c16b8 75%, transparent);
+  border: 0;
+  color: #edf4fb;
+  text-shadow: 0 1px 5px #000;
+}
+body .arena-run h2 {
+  font: 600 18px var(--interface);
+  color: white;
+  letter-spacing: 0.105em;
+}
+body .arena-run h2:after {
+  display: block;
+  content: '';
+  width: 74px;
+  margin: 7px auto 0;
+  border-bottom: 2px solid var(--amber);
+}
+body .arena-run p {
+  font-size: 14px;
+  letter-spacing: 0.035em;
+}
+#hud .telemetry,
+#hud #action-readout {
+  color: white;
+  border: none;
+  background: linear-gradient(90deg, #030a13c9, #030a1396 74%, transparent);
+  text-shadow: 0 1px 4px #000;
+}
+#hud .telemetry div,
+#hud #action-readout :is(span, b) {
+  font-size: 14px;
+  letter-spacing: 0.055em;
+}
+#hud .telemetry meter {
+  display: block;
+  border: 0;
+  appearance: none;
+  height: 7px;
+  background: #070f1acc;
+  margin: 6px 0 9px;
+}
+#hud .telemetry meter::-webkit-meter-bar {
+  border: 0;
+  background: #8997a645;
+  border-radius: 0;
+}
+#hud .telemetry meter::-webkit-meter-optimum-value {
+  background: #f6fafc;
+}
+#hud .telemetry #resource::-webkit-meter-optimum-value {
+  background: #79cefd;
+}
+#hud .telemetry meter::-moz-meter-bar {
+  background: #f6fafc;
+}
+#hud .telemetry #resource::-moz-meter-bar {
+  background: #79cefd;
+}
+#hud #ability-readout {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 9px;
+}
+#hud #ability-state {
+  margin-top: 0;
+}
+#hud #ability-readout[data-ready='true'] #ability-state {
+  color: var(--amber);
+}
+#hud #ability-readout[data-ready='true'] progress {
+  accent-color: var(--amber);
+}
+#hud #action-readout {
+  text-align: right;
+  background: linear-gradient(270deg, #030a13c9, #030a1370 74%, transparent);
+}
+#hud #weapon-readout {
+  margin-bottom: 3px;
+}
+#hud #weapon-readout #weapon-label {
+  font-size: 18px;
+}
+#hud #action-readout progress {
+  accent-color: #fff;
+}
+body .arena-rewards {
+  background: #08121cf7;
+  border: 0;
+  border-top: 2px solid #bfdae8;
+  border-radius: 0;
+}
+body .arena-rewards .perk-grid button {
+  border-radius: 0;
+  background: #101e2c;
+}
+@media (min-width: 900px) {
+  #hud .telemetry {
+    left: 2vw;
+    bottom: 4vh;
+    width: 245px;
+    padding: 12px 18px;
+  }
+  #hud #action-readout {
+    bottom: 4vh;
+    right: 2vw;
+    width: 205px;
+  }
+  body:not(.arena-mode) #hud:has(#tactical-map:not([hidden])) #action-readout {
+    right: 230px;
+  }
+}
+@media (max-width: 760px) {
+  #hud .telemetry div,
+  #hud #action-readout :is(span, b) {
+    font-size: 10px;
+  }
+}

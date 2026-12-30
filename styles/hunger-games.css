@@ -1266,3 +1266,79 @@ body .draft-slot small {
     max-height: calc(100dvh - 118px);
   }
 }
+
+/* Keep the draft count, selected slot and primary action visible at a glance. */
+body #setup {
+  background: #040d17eb;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: clamp(17px, 2vw, 29px);
+}
+body #setup h1 {
+  margin: 0 0 19px;
+}
+#setup .draft-progress {
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  color: var(--ice);
+}
+#setup progress {
+  height: 4px;
+  accent-color: var(--amber);
+}
+#setup .draft-slot {
+  padding: 4px;
+  border: 0;
+  border-radius: 0;
+  background: #adc8fa10;
+  box-shadow: none;
+  gap: 3px;
+}
+#setup .draft-slot:is(:focus-visible, :hover) {
+  outline: 1px solid white;
+}
+#setup .draft-slot.current {
+  background: var(--amber);
+  color: #121820;
+}
+#setup .draft-slot.current small {
+  color: inherit;
+}
+#setup .draft-slot img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 0;
+}
+#setup .draft-slot span {
+  font-size: 12px;
+}
+#setup .draft-slot:not(.filled) span {
+  font-size: 17px;
+}
+#setup :is(summary, button) {
+  border-radius: 0;
+  font-size: 16px;
+}
+#setup #autofill-draft {
+  padding: 10px;
+  font-size: 17px;
+}
+#setup #start-game {
+  padding: 12px;
+  font-size: 18px;
+}
+#setup #start-game:disabled {
+  background: transparent;
+  color: #a3b2c1;
+  border: 0;
+}
+#setup #setup-status {
+  letter-spacing: 0.01em;
+  font-size: 14px;
+}
+.topbar strong {
+  text-transform: uppercase;
+}

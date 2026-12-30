@@ -1,3 +1,4 @@
+import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { createNoise2D } from '../../../vendor/simplex-noise/simplex-noise.js';
 import { noiseSeed } from '../../world/environment/seeded-noise.js';
 import { practicals } from './practicals.js';
@@ -43,6 +44,7 @@ function release(scene) {
 export function createDirector(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(1280, 720, false);
+  const cinema = cinematicRenderer(renderer, 0.86);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -127,7 +129,7 @@ export function createDirector(canvas) {
       light = lightNow;
       release(scene);
       set = setting;
-      animate = setStage(scene, { ...set, sky, light, roomLayout: room });
+      animate = setStage(scene, { ...set, sky, light, roomLayout: room }, refresh);
       lighting = practicals(scene, setting.members?.length === 1 ? 0.83 : 0);
       placeProps = props(scene);
       signature = null;
@@ -473,7 +475,8 @@ export function createDirector(canvas) {
     camera.position.set(...position);
     camera.lookAt(...focus);
     sight(shot, camera, scene, people[index], people);
-    renderer.render(scene, camera);
+    if (preview) renderer.render(scene, camera);
+    else cinema.render(scene, camera, canvas.width > 640);
   }
   return {
     render,

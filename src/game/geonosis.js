@@ -1,3 +1,4 @@
+import { cinematicRenderer } from '../world/environment/cinematic-renderer.js';
 import { heroAliases } from '../ui/hero-aliases.js';
 import { sideChallengeTypes } from '../story/field-challenge-content.js';
 import { createGroundLightning } from '../combat/ground/ground-lightning.js';
@@ -565,6 +566,7 @@ function boot({
     currentPlanet.id,
     (p) => !blocked(p.x, p.z, 5, p.y + 5)
   );
+  const cinema = cinematicRenderer(renderer, 0.86);
   const preferences = readBattlePreferences();
   const battleDirection = createBattleDirection(
     camera,
@@ -742,7 +744,7 @@ function boot({
       bladeDuelCooldown = 15;
     }
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
-    renderer.render(scene, camera);
+    cinema.render(scene, camera, preferences.quality === 'high');
   }
 
   addEventListener('pagehide', () => worldFoley.dispose(), { once: true });
@@ -7766,7 +7768,7 @@ function boot({
     if (!missionEnding.render(renderer) && !arrivalScene.render(renderer)) {
       const shown = actor.root.visible;
       if (scopedView) actor.root.visible = false;
-      renderer.render(scene, camera);
+      cinema.render(scene, camera, preferences.quality === 'high');
       actor.root.visible = shown;
     }
     requestAnimationFrame(frame);

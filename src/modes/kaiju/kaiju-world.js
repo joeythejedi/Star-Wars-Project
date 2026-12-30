@@ -1,3 +1,4 @@
+import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { surfaceFinish } from '../../world/environment/surface-finish.js';
 import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
 import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
@@ -556,6 +557,7 @@ export function createKaijuWorld(canvas, state) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const cinema = cinematicRenderer(renderer, 0.86);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
@@ -1284,7 +1286,7 @@ export function createKaijuWorld(canvas, state) {
     const scopedActor = actors[role];
     const wasVisible = scopedActor?.root.visible;
     if (scoped && scopedActor) scopedActor.root.visible = false;
-    renderer.render(scene, camera);
+    cinema.render(scene, camera, renderer.shadowMap.enabled);
     if (scopedActor) scopedActor.root.visible = wasVisible;
   }
   const initial = kaijuCameraPose(state.player, {
@@ -1368,6 +1370,7 @@ export function createKaijuWorld(canvas, state) {
       signatureVisuals.dispose();
       removeEventListener('resize', resize);
       dispose(scene);
+      cinema.dispose();
       renderer.dispose();
     },
     renderer,

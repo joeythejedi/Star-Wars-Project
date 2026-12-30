@@ -220,3 +220,124 @@ footer #help {
     font-size: 15px;
   }
 }
+
+/* The title belongs to the artwork. Show a single description for the active mode. */
+main:has(#tiles.home) .section-title {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+}
+#tiles {
+  gap: clamp(6px, 0.78vw, 15px);
+}
+#tiles.home {
+  height: clamp(385px, min(65svh, 44vw), 760px);
+}
+#tiles > :is(a, button) {
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: #101924;
+  box-shadow: none;
+}
+#tiles.home > :nth-child(n + 3),
+#tiles.more > a {
+  padding: 0;
+}
+#tiles :is(a, button):after {
+  background: linear-gradient(0deg, #030911e6, transparent 40%);
+}
+#tiles > :is(a, button) > span {
+  width: 100%;
+  display: block;
+  padding: 0.55em 0.68em;
+  font-weight: 400;
+  font-size: 0.92em;
+  letter-spacing: 0.05em;
+  transition:
+    color 0.14s,
+    background 0.14s;
+}
+#tiles > :is(a, button).highlighted {
+  outline: 2px solid var(--amber);
+  outline-offset: 0;
+  box-shadow: none;
+}
+#tiles > :is(a, button).highlighted span {
+  background: var(--amber);
+  color: #101418;
+  font-weight: 600;
+}
+#tiles > :is(a, button):focus-visible {
+  outline-offset: 2px;
+}
+#tiles > :is(a, button):is(:hover, :focus-visible) img {
+  transform: scale(1.022);
+  filter: none;
+}
+#selection-guide {
+  margin: 1.25em 0 0;
+  font-size: clamp(16px, 1.35vw, 23px);
+  letter-spacing: 0.018em;
+  color: #e5edf5;
+}
+footer {
+  border: 0;
+}
+footer #help {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+footer #help:before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px #09101c;
+  background: currentColor;
+}
+@media (max-width: 690px) {
+  #tiles.home {
+    height: auto;
+  }
+  #tiles.home > *:nth-child(n) {
+    padding: 0;
+  }
+  #tiles > :is(a, button) > span {
+    font-size: 0.87em;
+    padding: 0.55em;
+  }
+  #selection-guide {
+    min-height: 2.5em;
+  }
+}
+
+@media (min-width: 691px) {
+  main:has(#tiles.story) {
+    padding-block: 1.5vh;
+  }
+  #tiles.story {
+    height: clamp(240px, min(43vh, 32vw), 540px);
+  }
+}
+#controls .light-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.04em;
+  font-size: 19px;
+}
+#controls .light-setting input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+#controls .light-note {
+  color: #c0d0e0;
+  margin: 0.35em 0 1.3em;
+}

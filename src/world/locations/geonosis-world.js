@@ -1,3 +1,4 @@
+import { terrainScan } from '../environment/terrain-scans.js';
 import { isArenaOnlyMap } from '../catalog/battle-map-catalog.js';
 import { buildExpansionWorld, dressExpansionCover } from './expansion-world.js';
 import { hazardArenaProfiles } from '../../modes/arena/hazard-arena-content.js';
@@ -181,6 +182,25 @@ export function createWorld(canvas, options = {}) {
           ? 0.68
           : 0.92,
   });
+  const soilType = ['geonosis', 'ryloth', 'arena-hutt-coliseum', 'tatooine', 'jakku'].includes(
+    currentPlanet.id
+  )
+    ? 'gravel'
+    : [
+          'felucia',
+          'kashyyyk',
+          'dantooine-outpost',
+          'arena-naboo-court',
+          'felucia-farmstead',
+          'dathomir-sanctuary',
+        ].includes(currentPlanet.id)
+      ? 'moss'
+      : ['dathomir', 'utapau', 'saleucami', 'mustafar', 'geonosis-spire-court'].includes(
+            currentPlanet.id
+          )
+        ? 'stone'
+        : null;
+  if (soilType && !terrain.elevated) terrainScan(sand, soilType, 36, 36);
   const ground = new THREE.PlaneGeometry(260, 260, 45, 45);
   ground.rotateX(-Math.PI / 2);
   const points = ground.attributes.position;
@@ -477,6 +497,12 @@ export function createWorld(canvas, options = {}) {
       d: alongX ? wall.d : part,
     }));
   });
+  // Ribbed transport containers fit the existing collision footprints.
+  const shipping = ['arena-dawnwatch', 'arena-obsidian'].includes(currentPlanet.id);
+  const casing = material('#34445a', { roughness: 0.39, metalness: 0.46 });
+  const band = material('#a27137', { roughness: 0.45, metalness: 0.35 });
+  const beacon = new THREE.MeshBasicMaterial({ color: 0xff8c45 });
+  beacon.color.multiplyScalar(4);
   for (const wall of walls) {
     const group = new THREE.Group();
     scene.add(group);
@@ -497,6 +523,35 @@ export function createWorld(canvas, options = {}) {
           wall.z
         );
         proxy.castShadow = proxy.receiveShadow = false;
+      } else if (shipping) {
+        const { x, z, w, d, h } = wall;
+        const length = Math.max(w, d),
+          width = Math.min(w, d);
+        group.position.set(x, 0, z);
+        if (d > w) group.rotation.y = Math.PI / 2;
+        box(group, casing, [length, h, width], [0, h / 2, 0]);
+        for (const level of [0.17, h - 0.17])
+          box(group, dark, [length + 0.08, 0.34, width + 0.08], [0, level, 0]);
+        for (const side of [-1, 1]) {
+          for (let j = 0; j < 12; j++)
+            box(
+              group,
+              dark,
+              [0.23, h - 0.5, 0.14],
+              [(j / 11 - 0.5) * (length - 0.44), h / 2, (side * width) / 2]
+            );
+          box(group, band, [length, 0.24, 0.09], [0, h * 0.76, side * (width / 2 + 0.01)]);
+          box(group, dark, [0.1, h - 0.6, width * 0.84], [(side * length) / 2, h / 2, 0]);
+          for (const k of [-1, 1]) {
+            box(group, band, [0.14, h - 0.6, 0.16], [(side * length) / 2, h / 2, k * width * 0.35]);
+            box(
+              group,
+              beacon,
+              [0.16, 0.1, 0.56],
+              [(side * length) / 2, h * 0.68, k * width * 0.23]
+            );
+          }
+        }
       } else {
         box(group, metal, [wall.w, wall.h, wall.d], [wall.x, wall.h / 2, wall.z]);
         box(group, rock, [wall.w + 0.15, 0.2, wall.d + 0.15], [wall.x, wall.h, wall.z]);

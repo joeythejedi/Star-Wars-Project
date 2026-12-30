@@ -865,3 +865,67 @@ body :is(.eyebrow, #strip small, #state) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* One work surface around the monitor and shot strip. */
+body :is(aside, #monitor, #timeline) {
+  border: 0;
+  background: none;
+}
+body #tabs {
+  border-bottom: 1px solid var(--hairline);
+  background: none;
+}
+body #tabs button {
+  font-size: 16px;
+  letter-spacing: 0.09em;
+}
+body #tabs [aria-pressed='true'] {
+  color: var(--amber);
+  box-shadow: inset 0 -2px var(--amber);
+}
+body #story {
+  border: 0;
+  background: #01060bc9;
+  font-size: 17px;
+  line-height: 1.5;
+}
+body #title {
+  border: 0;
+  padding-inline: 0;
+}
+body #title:hover {
+  box-shadow: inset 0 -1px var(--hairline);
+}
+body #state {
+  border: none;
+  background: transparent;
+  color: #c2d1dc;
+}
+body #timeline {
+  padding-inline: 0;
+}
+body #strip button {
+  background: transparent;
+  border: none;
+  border-top: 2px solid #9fb1c04d;
+  padding-inline: 10px;
+}
+body #strip button:hover {
+  background: #f2f8ff10;
+}
+body #strip button[aria-current='true'] {
+  background: var(--amber);
+  color: #0d1520;
+  border-color: var(--amber);
+  box-shadow: none;
+}
+body #strip button[aria-current='true'] :is(span, small) {
+  color: inherit;
+}
+body #sound {
+  border: 0;
+  padding-inline: 0;
+}
+body aside section {
+  padding-inline: 0;
+}

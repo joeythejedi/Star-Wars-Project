@@ -20,7 +20,12 @@ export function createAtmosphere(scene, planet, obstacles = [], layout = default
     storm ? 0.94 : night ? 0.26 : 0.52,
     night || storm || planet.id === 'mustafar' ? 0 : 0.82
   );
-  scene.add(sky);
+  if (!['arena-dawnwatch', 'arena-obsidian'].includes(planet.id)) scene.add(sky);
+  else {
+    sky.material.dispose();
+    sky.geometry.dispose();
+    scene.background.set(0x020511);
+  }
   const reflectionScene = new THREE.Scene();
   reflectionScene.background = base;
   reflectionScene.add(new THREE.HemisphereLight('#f1e9dc', '#3a404b', 2));

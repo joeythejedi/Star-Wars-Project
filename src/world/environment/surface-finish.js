@@ -1,3 +1,4 @@
+import { terrainScan } from './terrain-scans.js';
 import { THREE } from '../geometry/frontlines-primitives.js';
 
 // Cache only the source pixels. Each world owns its sampler, scale and disposal.
@@ -76,8 +77,9 @@ function makeTile(style) {
 }
 export function surfaceFinish(material, style, width, depth) {
   if (typeof document === 'undefined') return material;
-  if (!tiles.has(style)) tiles.set(style, makeTile(style));
-  const tex = new THREE.CanvasTexture(tiles.get(style));
+  const tileStyle = style === 'deck' ? style : 'rock';
+  if (!tiles.has(tileStyle)) tiles.set(tileStyle, makeTile(tileStyle));
+  const tex = new THREE.CanvasTexture(tiles.get(tileStyle));
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(width, depth);
   tex.anisotropy = 4;
@@ -85,7 +87,7 @@ export function surfaceFinish(material, style, width, depth) {
   material.bumpMap = tex;
   material.bumpScale = style === 'deck' ? 0.026 : 0.082;
   material.roughness = style === 'deck' ? 0.49 : 0.91;
-  return material;
+  return terrainScan(material, style === 'rock' ? 'stone' : style, width, depth);
 }
 
 // A grazing-angle scattering layer. No extra render target or blur pass.

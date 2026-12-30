@@ -9,7 +9,7 @@ import { THREE, material, mesh, box } from '../../world/geometry/frontlines-prim
 import { hash } from './screenplay.js';
 
 // One deterministic set per location, built on demand. Keep the foreground free for the camera.
-export function setStage(scene, setting) {
+export function setStage(scene, setting, onReady) {
   const { place, roomLayout } = setting,
     weather = setting.sky || setting.weather,
     light = setting.light || setting.weather;
@@ -102,15 +102,17 @@ export function setStage(scene, setting) {
   key.shadow.normalBias = 0.022;
   const rim = new THREE.DirectionalLight(dusk ? '#ff8c3e' : '#5bcafa', 3.8);
   rim.position.set(2, 2, -5);
-  scene.add(key, rim, new THREE.HemisphereLight('#c6d7ff', '#725663', night ? 1.13 : 1.45));
-  const metal = material('#243046'),
-    edge = material('#485169'),
+  scene.add(key, rim, new THREE.HemisphereLight('#c6d7ff', '#725663', night ? 0.92 : 1.27));
+  const metal = material('#243046', { metalness: 0.35, roughness: 0.42 }),
+    edge = material('#485169', { metalness: 0.28, roughness: 0.36 }),
     soil = material(warm ? '#ac7452' : '#384b48'),
     stone = material(warm ? '#846353' : '#626578'),
     gold = material('#ac7644'),
     snow = material('#dfecfb');
   const line = new THREE.MeshBasicMaterial({ color: warm ? '#ffca74' : '#92e6ff' }),
     amber = new THREE.MeshBasicMaterial({ color: '#ff9a48' });
+  line.color.multiplyScalar(2.7);
+  amber.color.multiplyScalar(2.4);
   const blocks = new Map(),
     matrix = new THREE.Matrix4();
   function block(m, x, y, z, w, h, d) {
@@ -163,7 +165,15 @@ export function setStage(scene, setting) {
   const depth = special ? 17 : deck ? (busy ? 18 : 11) : 95;
   const plated = deck || ['Cantina', 'Spaceport', 'Ocean platform'].includes(place);
   const tileSize = plated ? 4 : 8;
-  surfaceFinish(ground, plated ? 'deck' : 'rock', 93 / tileSize, depth / tileSize);
+  const surface = plated
+    ? 'deck'
+    : ['Highlands', 'Forest', 'Swamp'].includes(place)
+      ? 'moss'
+      : ['Desert', 'Ice field'].includes(place)
+        ? 'gravel'
+        : 'stone';
+  surfaceFinish(ground, surface, 93 / tileSize, depth / tileSize);
+  if (onReady) ground.addEventListener('surfaceReady', onReady);
   block(ground, 0, -0.13, special ? -1 : deck && !busy ? 2 : 0, 93, 0.26, depth);
   if (deck || ruin) {
     for (let i = -9; i <= 9; i++) {

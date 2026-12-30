@@ -27,7 +27,18 @@ async function art(frame, key, option, small, space) {
     };
     frame.style.backgroundImage =
       'linear-gradient(105deg,#06132098,#09131ca1),url(assets/menu/' + cover[key] + '.webp)';
-    frame.textContent = id === 'all' ? '✦' : '?';
+    if (id !== 'all') {
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('viewBox', '0 0 40 30');
+      icon.setAttribute('aria-hidden', 'true');
+      const lines = document.createElementNS(icon.namespaceURI, 'path');
+      lines.setAttribute(
+        'd',
+        'M2 6h5c9 0 12 18 22 18h8m-6-6 6 6-6 5M2 24h5c4 0 6-3 9-6m8-7c2-3 4-5 7-5h6m-6-5 6 5-6 6'
+      );
+      icon.append(lines);
+      frame.append(icon);
+    }
     return;
   } else if (key === 'beast' || key === 'craft') {
     image.src = 'assets/previews/' + (key === 'beast' ? 'kaiju' : 'craft') + '-' + id + '.webp';
@@ -76,7 +87,10 @@ export function installPicker(select, key, title) {
     const frame = node('span', null, 'choice-art');
     art(frame, previewKey(), choice, false, space);
     const text = node('span', null, 'choice-title');
-    text.append(node('small', title), node('strong', choice.textContent), node('i', '›'));
+    const name = choice.textContent;
+    text.append(node('small', title), node('strong', name), node('i', '›'));
+    const hero = heroes[choice.value];
+    if (hero) text.append(node('span', hero.style, 'role-name'));
     trigger.replaceChildren(frame, text);
   }
   select.addEventListener('change', paint);
@@ -100,7 +114,38 @@ export function installPicker(select, key, title) {
       tools.hidden = false;
       tools.open = true;
     }
-    dialog.append(bar, tools || search, grid);
+    const content = node('div', null, 'choice-body');
+    content.append(grid);
+    const inspector = node('aside', null, 'choice-inspector');
+    const inspect = fighters.includes(key);
+    if (inspect) content.append(inspector);
+    dialog.append(bar, tools || search, content);
+    let highlighted;
+    function preview(option) {
+      if (!inspect || highlighted === option) return;
+      highlighted = option;
+      inspector.replaceChildren();
+      if (!option) return;
+      const hero = heroes[option.value];
+      const frame = node('div', null, 'choice-art');
+      art(frame, key, option, false, space);
+      inspector.append(frame, node('h3', option.textContent));
+      if (hero)
+        inspector.append(
+          node('small', hero.style),
+          node('strong', hero.ability),
+          node('p', hero.abilityDescription)
+        );
+      else
+        inspector.append(
+          node(
+            'p',
+            option.value === 'all'
+              ? 'Show missions for every hero.'
+              : 'Your hero will be chosen when the match starts.'
+          )
+        );
+    }
     const choices = [...select.options].filter((o) => !o.disabled);
     const tiles = choices.map((option) => {
       const tile = button('', () => {
@@ -115,6 +160,7 @@ export function installPicker(select, key, title) {
       art(frame, previewKey(), option, true, space);
       tile.append(frame, node('strong', option.textContent));
       tile.setAttribute('aria-pressed', String(option.selected));
+      tile.onpointerenter = tile.onfocus = () => preview(option);
       grid.append(tile);
       return tile;
     });
@@ -132,6 +178,8 @@ export function installPicker(select, key, title) {
             ? !visible.has(option)
             : !option.textContent.toLowerCase().includes(q);
       });
+      const index = tiles.findIndex((tile, i) => !tile.hidden && choices[i].selected);
+      preview(choices[index < 0 ? tiles.findIndex((tile) => !tile.hidden) : index]);
       grid.scrollTop = 0;
     }
     const done = () => dialog.close();
