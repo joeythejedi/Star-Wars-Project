@@ -1,3 +1,4 @@
+import { skylight } from './skylight.js';
 import { registerScenery } from '../geometry/frontlines-collision.js';
 import { layout as defaultLayout } from '../../ui/frontlines-layout.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
@@ -13,24 +14,13 @@ export function createAtmosphere(scene, planet, obstacles = [], layout = default
     upper.set('#1c0a08');
     horizon.set('#8b321a');
   }
-  const sky = mesh(
-    new THREE.SphereGeometry(180, 24, 16),
-    new THREE.ShaderMaterial({
-      side: THREE.BackSide,
-      depthWrite: false,
-      uniforms: {
-        upper: { value: upper },
-        horizon: { value: horizon },
-        cloud: { value: planet.id === 'mustafar' ? 0.018 : storm ? 0.14 : 0.045 },
-      },
-      vertexShader: `varying vec3 vDirection;void main(){vDirection=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `uniform vec3 upper;uniform vec3 horizon;uniform float cloud;varying vec3 vDirection;void main(){vec3 d=normalize(vDirection);float t=pow(max(d.y,0.),.6);vec3 c=mix(horizon,upper,t);float bands=sin(d.x*16.+sin(d.z*23.))*sin(d.z*17.+d.y*41.);c+=vec3(bands*cloud*max(0.,1.-abs(d.y-.3)*2.));gl_FragColor=vec4(c,1.);}`,
-    }),
-    scene
+  const sky = skylight(
+    upper,
+    horizon,
+    storm ? 0.94 : night ? 0.26 : 0.52,
+    night || storm || planet.id === 'mustafar' ? 0 : 0.82
   );
-  sky.castShadow = sky.receiveShadow = false;
-  sky.userData.noCombatCollision = true;
-  sky.renderOrder = -10;
+  scene.add(sky);
   const reflectionScene = new THREE.Scene();
   reflectionScene.background = base;
   reflectionScene.add(new THREE.HemisphereLight('#f1e9dc', '#3a404b', 2));

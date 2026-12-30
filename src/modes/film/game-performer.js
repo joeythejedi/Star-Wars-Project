@@ -131,3 +131,5 @@ export function gamePerformer(person, refresh) {
     lids: rig.face?.lids,
   };
 }
+
+export { releaseCharacterArtIn } from '../../characters/models/character-assets.js';

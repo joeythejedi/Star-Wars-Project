@@ -1,5 +1,5 @@
 import { storyTerminalChallenges } from './field-challenge-content.js';
-import { cloneRosterFor } from '../characters/models/frontlines-clones.js';
+import { cloneRosterFor } from '../combat/enemy-catalog.js';
 import {
   chapters,
   getMission,

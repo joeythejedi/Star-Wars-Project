@@ -116,10 +116,11 @@ export function enhanceSetup(form, mode, side = 'light') {
         return `${name ? name + ': ' : ''}${s.selectedOptions[0]?.textContent || 'Choose'}`;
       })
       .join(' · ');
-    warnings.textContent = fields
-      .map((s) => hazardHelp[s.value] || difficultyHelp[s.value] || '')
-      .filter(Boolean)
-      .join(' ');
+    warnings.textContent = [
+      ...new Set(
+        fields.map((s) => hazardHelp[s.value] || difficultyHelp[s.value] || '').filter(Boolean)
+      ),
+    ].join(' ');
   }
   function save() {
     const setups = { ...(readQol().setups || {}) };

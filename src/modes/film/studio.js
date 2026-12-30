@@ -1,3 +1,4 @@
+import { setPortraitThumbnail } from '../../ui/portraits.js';
 import { vehicleOptions, propOptions, movements } from './set-cues.js';
 import { crowdSizes } from './crowd-cues.js';
 import { effects } from './story-cues.js';
@@ -35,7 +36,7 @@ import {
   actions,
   moods,
 } from './screenplay.js';
-import { createDirector } from './director.js';
+import { createDirector, prepareRigs } from './director.js';
 import { saveFilm, removeFilm, films } from './library.js';
 import { prepare, voices, createSpeech, createTakes, recordFilm } from './playback.js';
 
@@ -62,11 +63,6 @@ let revision = 0,
 const removals = [];
 const takes = createTakes();
 const speech = createSpeech(() => status('Voice unavailable. Continuing with subtitles.'));
-try {
-  director = createDirector($('view'));
-} catch {
-  $('empty').textContent = 'Enable WebGL 2 in your browser for 3D playback.';
-}
 let imported = [],
   importedDictionary = '';
 let loopMode = '',
@@ -133,6 +129,7 @@ function load(value, state) {
   index = offset = 0;
   ended = false;
   selected = film?.cast[0]?.name || '';
+  prepareRigs(film)?.catch(() => status('Game models unavailable. Using film actors.'));
   director?.reset();
   $('title').value = film?.title || '';
   $('story').value = film?.story || '';
@@ -613,7 +610,7 @@ function pickGameModel(person) {
     item.dataset.model = model.id;
     const photo = node('img');
     photo.alt = '';
-    photo.src = model.portrait;
+    setPortraitThumbnail(photo, model.portrait);
     photo.loading = 'lazy';
     item.append(photo, node('span', model.name));
     grid.append(item);
@@ -668,7 +665,7 @@ function castForm(container) {
     chooseModel.className = 'model-button';
     if (model) {
       const photo = node('img');
-      photo.src = model.portrait;
+      setPortraitThumbnail(photo, model.portrait);
       photo.alt = '';
       chooseModel.prepend(photo);
     }
@@ -955,8 +952,11 @@ function shotForm(container) {
       choose('Vehicle motion', movements, shot.movement || 'Auto', (v) =>
         change(shot, 'movement', v)
       ),
-      choose('Vehicle side', ['Left', 'Right'], shot.vehicleSide || shot.dressing?.side || 'Left', (v) =>
-        change(shot, 'vehicleSide', v)
+      choose(
+        'Vehicle side',
+        ['Left', 'Right'],
+        shot.vehicleSide || shot.dressing?.side || 'Left',
+        (v) => change(shot, 'vehicleSide', v)
       ),
       choose('Set prop', propOptions, shot.setProp || 'Auto', (v) => change(shot, 'setProp', v)),
       node(
@@ -1330,9 +1330,17 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 addEventListener('pagehide', stop);
-$('export').onclick = () => {
+$('export').onclick = async () => {
   if (stale()) return;
   stop();
+  const project = film;
+  try {
+    await prepareRigs(project);
+  } catch {
+    status('Could not load game models for export. Please retry.');
+    return;
+  }
+  if (film !== project) return;
   const title = $('title').value || 'Film';
   const preview = () => {
     previewAudio = true;
@@ -1414,3 +1422,19 @@ $('export').onclick = () => {
 };
 exampleFilm();
 voiceInfo();
+// Let the story editor paint before opening a WebGL context and compiling shaders.
+const emptyPrompt = $('empty').textContent;
+$('empty').textContent = 'Preparing 3D preview…';
+requestAnimationFrame(() =>
+  requestAnimationFrame(() => {
+    try {
+      director = createDirector($('view'));
+      $('empty').textContent = emptyPrompt;
+    } catch {
+      $('empty').textContent = 'Enable WebGL 2 in your browser for 3D playback.';
+      return;
+    }
+    refresh();
+    render();
+  })
+);

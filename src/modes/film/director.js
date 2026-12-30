@@ -1,4 +1,3 @@
-import { releaseCharacterArtIn } from '../../characters/models/character-assets.js';
 import { practicals } from './practicals.js';
 import { act } from './acting.js';
 import { motionAt } from './blocking.js';
@@ -7,15 +6,28 @@ import { roomFor } from './spaces.js';
 import { hash } from './screenplay.js';
 import { attend, clearView, facePartner, props } from './performance.js';
 import { gameModel } from './game-cast.js';
-import { gamePerformer } from './game-performer.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 import { setStage } from './sets.js';
 import { performer } from './players.js';
 
+// Most original scripts never use a battle rig.
+let rigs, loading;
+export function prepareRigs(film) {
+  if (!film?.cast.some((c) => gameModel(c.gameModel))) return;
+  return (loading ??= import('./game-performer.js')
+    .then((module) => {
+      rigs = module;
+    })
+    .catch((error) => {
+      loading = null;
+      throw error;
+    }));
+}
 function release(scene) {
-  releaseCharacterArtIn(scene);
+  rigs?.releaseCharacterArtIn(scene);
   const resources = new Set();
   scene.traverse((item) => {
+    if (item.shadow?.dispose) resources.add(item.shadow);
     if (item.skeleton) resources.add(item.skeleton);
     if (item.isInstancedMesh) resources.add(item);
     if (item.geometry) resources.add(item.geometry);
@@ -29,6 +41,9 @@ function release(scene) {
 export function createDirector(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(1280, 720, false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   let lastFrame,
     slowFrames = 0;
   function adapt(playing) {
@@ -67,6 +82,7 @@ export function createDirector(canvas) {
   function render(film, shot, t, seconds, playing, level, fixed = false) {
     if (fixed && canvas.width !== 1280) renderer.setSize(1280, 720, false);
     if (!fixed) adapt(playing);
+    renderer.shadowMap.enabled = canvas.width > 640;
     const part = shot.beats?.length
       ? Math.min(shot.beats.length - 1, Math.floor(t * shot.beats.length))
       : 0;
@@ -128,7 +144,11 @@ export function createDirector(canvas) {
       ? names.filter((n) => n === who || n === shot.listener)
       : names.slice(0, 4);
 
-    const key = JSON.stringify(visible);
+    const key = JSON.stringify(visible) + (rigs ? 'rigged' : '');
+    if (!rigs && signature !== key)
+      prepareRigs(film)?.then(refresh, () =>
+        console.warn('Game rigs unavailable, using film actors.')
+      );
     if (signature !== key) {
       signature = key;
       for (const old of people) {
@@ -137,9 +157,10 @@ export function createDirector(canvas) {
       }
       people = visible.map((name) => {
         const profile = film.cast.find((c) => c.name === name) || film.cast[0];
-        const person = gameModel(profile.gameModel)
-          ? gamePerformer(profile, refresh)
-          : performer(profile);
+        const person =
+          rigs && gameModel(profile.gameModel)
+            ? rigs.gamePerformer(profile, refresh)
+            : performer(profile);
         person.seed = hash(name) % 101;
         scene.add(person.root);
         return person;

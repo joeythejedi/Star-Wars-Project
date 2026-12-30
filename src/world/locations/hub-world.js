@@ -1,3 +1,5 @@
+import { surfaceFinish, planetLimb } from '../environment/surface-finish.js';
+import { deckDetails } from './deck-details.js';
 import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
 import { readQol } from '../../ui/qol-preferences.js';
 import { readBattlePreferences } from '../../ui/battle-preferences.js';
@@ -118,15 +120,16 @@ function sign(parent, text, detail, x, y, z, color = '#b7e4f2') {
   c.width = 768;
   c.height = 192;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#101e2a';
+  ctx.fillStyle = '#040a10ef';
   ctx.fillRect(0, 0, 768, 192);
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 6, 192);
-  ctx.font = '600 48px system-ui';
-  ctx.fillText(text, 28, 75);
+  ctx.fillRect(0, 0, 768, 4);
+  ctx.fillRect(24, 167, 74, 3);
+  ctx.font = '600 49px "Barlow Semi Condensed", sans-serif';
+  ctx.fillText(text, 28, 75, 710);
   ctx.fillStyle = '#afbdc8';
-  ctx.font = '24px system-ui';
-  ctx.fillText(detail, 28, 127);
+  ctx.font = '29px "Barlow Semi Condensed", sans-serif';
+  ctx.fillText(detail, 28, 127, 710);
   const texture = new THREE.CanvasTexture(c);
   texture.colorSpace = THREE.SRGBColorSpace;
   const label = mesh(
@@ -171,14 +174,16 @@ export function createHubWorld(
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30 });
-  sun.shadow.bias = -0.001;
+  sun.shadow.bias = -0.00038;
+  sun.shadow.normalBias = 0.032;
+  sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun);
   const architecture = new THREE.Group();
   scene.add(architecture);
   const blockers = [];
   const metal = material(dark ? '#374844' : '#687888', { metalness: 0.5, roughness: 0.45 }),
     panel = material(dark ? '#192d2d' : '#aab4b8', { metalness: 0.35 }),
-    floor = material('#344451', { metalness: 0.6, roughness: 0.35 }),
+    floor = surfaceFinish(material('#465769', { metalness: 0.37 }), 'deck', 6, 7),
     accent = material(dark ? '#94c2a0' : '#a94e4c', {
       emissive: dark ? '#294f3c' : '#3e1416',
       emissiveIntensity: 0.4,
@@ -277,7 +282,9 @@ export function createHubWorld(
     -100
   );
   planet.rotation.z = 0.25;
-  const orbitRing = mesh(new THREE.TorusGeometry(22, 0.07, 6, 100), accent, scene, 35, 2, -100);
+  planet.position.set(9, -6, -98);
+  planetLimb(scene, planet, dark ? '#fc9f6c' : '#79d7ff');
+  const orbitRing = mesh(new THREE.TorusGeometry(22, 0.07, 6, 100), accent, scene, 9, -6, -98);
   orbitRing.rotation.x = 1;
   const craft = new THREE.Group();
   scene.add(craft);
@@ -402,6 +409,7 @@ export function createHubWorld(
     );
     marker.rotation.x = Math.PI / 2;
   }
+  deckDetails(architecture, stations, dark);
   consolidateRig(architecture);
   const actor = createActor(hero, scene);
   actor.root.position.set(0, 0, 10);
@@ -596,7 +604,9 @@ export function createHubWorld(
       route.textContent = `${trackedStation.name} · ${Math.ceil(distance)}m · ${currentNear?.id === trackedStation.id ? 'Arrived · F to open' : direction}`;
     }
     const target = p.clone().add(new THREE.Vector3(0, 1.2, 0));
-    const desired = p.clone().add(new THREE.Vector3(Math.sin(yaw) * 9, 5.6, Math.cos(yaw) * 9));
+    const desired = p
+      .clone()
+      .add(new THREE.Vector3(Math.sin(yaw) * 7.25, 4.25, Math.cos(yaw) * 7.25));
     // Keep the follow camera inside the hull, including at the aft transfer bay.
     desired.x = THREE.MathUtils.clamp(desired.x, -21.4, 21.4);
     desired.z = THREE.MathUtils.clamp(desired.z, -24.3, 25.3);
@@ -620,7 +630,7 @@ export function createHubWorld(
     adjustResolution(performance.now(), adaptive);
     renderer.render(scene, camera);
   }
-  camera.position.set(0, 5.6, 19);
+  camera.position.set(0, 4.25, 17.25);
   camera.lookAt(0, 1.2, 10);
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);

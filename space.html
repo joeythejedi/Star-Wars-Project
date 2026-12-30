@@ -7,8 +7,12 @@
       if (new URLSearchParams(location.search).get('autodeploy') === '1')
         document.documentElement.classList.add('direct-space-launch');
     </script>
+    <link rel="modulepreload" href="vendor/three/three.core.js" />
+    <link rel="modulepreload" href="vendor/three/three.module.js" />
+    <link rel="modulepreload" href="src/modes/starfighter/space.js" />
     <title>Starfighter operation · Outer Rim</title>
     <link rel="stylesheet" href="styles/space.css" />
+    <link rel="stylesheet" href="styles/interface.css" />
   </head>
   <body>
     <canvas id="space-view" aria-label="Three-dimensional space battle"></canvas>

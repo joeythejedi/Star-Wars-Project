@@ -11,21 +11,15 @@ import { renderPlayerMenu } from './ship/player-menu.js';
 import { renderShipIntroduction } from './ship/ship-first-visit.js';
 import { renderStationDirectory } from './ship/ship-station-directory.js';
 import { arrangeStationPanel } from './station-layout.js';
-import { renderArenaSetup } from '../modes/arena/arena-form.js';
 import { nextAdviserMission, missionAdvisers } from './mission-advisers.js';
-import { renderSpaceMenu } from '../modes/starfighter/space-menu.js';
 import { installGamepad } from '../input/gamepad-controls.js';
 import { updatePauseSettings } from './pause-settings.js';
 import { applyShipReturn } from './ship-return.js';
 import { createVoiceAudio } from '../audio/voice-audio.js';
-import { renderFrontlineMenu } from '../modes/frontline/frontline-menu.js';
 import { storyTrails } from '../story/story-trails.js';
-import { renderKaijuMenu } from '../modes/kaiju/kaiju-menu.js';
-import { renderBossBattleMenu } from '../modes/boss-battle/boss-battle-menu.js';
 import { playerSaves, completePlayerIntroduction } from '../story/player-saves.js';
 import { keepGameHostAwake } from '../game/game-host.js';
 import { getBattleDifficulty } from '../combat/frontlines-difficulty.js';
-import { createHubWorld } from '../world/locations/hub-world.js';
 import { crewBriefing, crewTopics } from './crew-briefings.js';
 import {
   loadFleet,
@@ -720,15 +714,33 @@ function help() {
     button('Players & saves', players)
   );
 }
+async function loadStation(title, label, load) {
+  const content = open(title, label);
+  const pending = node('p', 'Loading ' + title + '…', 'subtle');
+  content.append(pending);
+  try {
+    const render = await load();
+    if (!pending.isConnected || !shipDialog.open) return;
+    pending.remove();
+    render(content, state.side, state.hero);
+    arrangeStationPanel(content);
+  } catch (error) {
+    if (content.contains(pending) || elementById('dialog-heading').textContent === title)
+      content.replaceChildren(
+        node('p', error.message),
+        button('Retry', () => loadStation(title, label, load))
+      );
+  }
+}
 function space() {
-  renderSpaceMenu(
-    open('Starfighter Operations', 'FLIGHT DECK / RISHI BLOCKADE'),
-    state.side,
-    state.hero
+  return loadStation('Starfighter Operations', 'FLIGHT DECK / RISHI BLOCKADE', () =>
+    import('../modes/starfighter/space-menu.js').then((m) => m.renderSpaceMenu)
   );
 }
 function frontline() {
-  renderFrontlineMenu(open('Frontline Assault', 'WAR ROOM / SECTOR OPERATIONS'), state.side);
+  return loadStation('Frontline Assault', 'WAR ROOM / SECTOR OPERATIONS', () =>
+    import('../modes/frontline/frontline-menu.js').then((m) => m.renderFrontlineMenu)
+  );
 }
 function fieldAssignments() {
   const content = open('Character field assignments', 'STORY / RECOVERED ARCHIVES');
@@ -752,7 +764,9 @@ function fieldAssignments() {
 }
 
 function bossBattle() {
-  renderBossBattleMenu(open('Boss Battle', 'SIMULATOR / CHARACTER DUELS'), state.side);
+  return loadStation('Boss Battle', 'SIMULATOR / CHARACTER DUELS', () =>
+    import('../modes/boss-battle/boss-battle-menu.js').then((m) => m.renderBossBattleMenu)
+  );
 }
 function hungerGames() {
   const content = open('Hunger Games', 'SIMULATOR / STAR WARS ARENA');
@@ -771,10 +785,14 @@ function hungerGames() {
   );
 }
 function kaijuClash() {
-  renderKaijuMenu(open('Kaiju Clash', 'SIMULATOR / COLOSSAL ENCOUNTERS'), state.side);
+  return loadStation('Kaiju Clash', 'SIMULATOR / COLOSSAL ENCOUNTERS', () =>
+    import('../modes/kaiju/kaiju-menu.js').then((m) => m.renderKaijuMenu)
+  );
 }
 function arena() {
-  renderArenaSetup(open('Arena', 'SIMULATOR / ENDLESS SURVIVAL'), state.side);
+  return loadStation('Arena', 'SIMULATOR / ENDLESS SURVIVAL', () =>
+    import('../modes/arena/arena-form.js').then((m) => m.renderArenaSetup)
+  );
 }
 
 const stationActions = {
@@ -796,10 +814,12 @@ const stationActions = {
 };
 elementById('ship-help').onclick = help;
 elementById('player-saves').onclick = players;
-function initializeDeck() {
+async function initializeDeck() {
   elementById('deck-progress').textContent = 'Building the flight deck…';
   if (traveling) return;
   try {
+    const { createHubWorld } = await import('../world/locations/hub-world.js');
+    if (traveling) return;
     voices.reset(state.hero);
     voices.emit('ship');
     world = createHubWorld(
@@ -851,10 +871,21 @@ if (
     },
     { once: true }
   );
-} else if (params.has('return') || params.has('transfer') || params.has('panel')) initializeDeck();
-else {
-  // Give the browser a paint before constructing the 3D scene.
-  requestAnimationFrame(() => requestAnimationFrame(initializeDeck));
+  elementById('close-dialog').textContent = 'Modes · Esc';
+  elementById('close-dialog').setAttribute('aria-label', 'Back to modes');
+} else if (choosePlayerOnEntry) {
+  // Player selection needs neither a WebGL context nor the deck meshes.
+  shipDialog.addEventListener(
+    'close',
+    () => {
+      if (!traveling) initializeDeck();
+    },
+    { once: true }
+  );
+} else if (params.has('return') || params.has('transfer')) {
+  await initializeDeck();
+} else {
+  requestAnimationFrame(() => initializeDeck());
 }
 
 function interactWithTarget(target) {
@@ -927,7 +958,7 @@ shipView.addEventListener('pointerup', () => (isDragging = false));
 shipView.addEventListener('pointercancel', () => (isDragging = false));
 refreshStatus();
 persist();
-setTimeout(() => document.body.classList.add('settled-deck'), 7000);
+
 keepGameHostAwake();
 let homecomingInProgress = false;
 function dock(onDone) {
@@ -960,12 +991,12 @@ if (params.has('return') && state.last) {
     'Transfer complete · welcome aboard.';
   dock();
 }
-let previous = performance.now();
+let previous = performance.now(),
+  wasOpen;
 function frame(now) {
   const elapsedSeconds = Math.max(0, Math.min(0.05, (now - previous) / 1000));
   previous = now;
   const dialogOpen = shipDialog.open;
-  updatePauseSettings(shipDialog, dialogOpen, !dialogOpen);
   if (world && !document.hidden && (!dialogOpen || world.flight)) {
     world.update(
       elapsedSeconds,
@@ -973,7 +1004,11 @@ function frame(now) {
       traveling || dialogOpen || voices.settingsOpen,
       voices.speech
     );
-    elementById('deck-loading').hidden = true;
+    if (!elementById('deck-loading').hidden) {
+      document.body.classList.add('deck-ready');
+      setTimeout(() => document.body.classList.add('settled-deck'), 7000);
+      elementById('deck-loading').hidden = true;
+    }
   }
   voices.update(elapsedSeconds, {
     active: !document.hidden && !traveling,
@@ -984,6 +1019,10 @@ function frame(now) {
       ? 0.35 + 0.6 * Math.sin(Math.PI * Math.min(1, world.flight.time / 1.6))
       : 0,
   });
+  if (dialogOpen !== wasOpen) {
+    updatePauseSettings(shipDialog, dialogOpen, !dialogOpen);
+    wasOpen = dialogOpen;
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

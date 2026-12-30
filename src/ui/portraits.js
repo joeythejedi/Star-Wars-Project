@@ -155,3 +155,17 @@ export function portraitAlt(id, name) {
               : `Film portrait of ${name}`
     : `Original illustration of ${name}`;
 }
+
+// Small slots use local WebP copies. Keep the original src for crop rules
+// and non-WebP clients, and never substitute a different character.
+const thumbnails = new Set(
+  'aayla anakin aurra barriss bossk cadbane cody commandos crosshair dooku durge echo embo fives grievous hondo hunter jango jocasta kiadi kit krell luminara mace maul padme plagueis plo poggle quigon quinlan sabine saesee shaakti talzin tambor tarfful tech trench vader ventress vizsla wolffe wrecker yoda'.split(
+    ' '
+  )
+);
+export function setPortraitThumbnail(image, src) {
+  const key = src?.match(/\/([^/]+)\.(?:png|webp|jpg)$/i)?.[1];
+  if (thumbnails.has(key)) image.srcset = 'assets/portraits/small/' + key + '.webp 1x';
+  image.decoding = 'async';
+  image.src = src;
+}

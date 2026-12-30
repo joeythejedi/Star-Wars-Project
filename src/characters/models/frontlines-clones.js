@@ -5,12 +5,7 @@ import { buildHero, ellipsoid, rod, consolidateRig } from './frontlines-models.j
 export { cloneVariants } from '../../combat/enemy-catalog.js';
 import { cloneVariants } from '../../combat/enemy-catalog.js';
 
-export function cloneRosterFor(planet) {
-  const ids = Object.keys(cloneVariants),
-    offset = [...planet].reduce((n, c) => n + c.charCodeAt(0), 0) % 9;
-  const specialists = ids.slice(1);
-  return [ids[0], ...specialists.slice(offset), ...specialists.slice(0, offset)];
-}
+export { cloneRosterFor } from '../../combat/enemy-catalog.js';
 
 export function buildCloneEnemy(id, scene) {
   const config = cloneVariants[id],

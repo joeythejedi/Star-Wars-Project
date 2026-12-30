@@ -132,3 +132,23 @@ dialog::backdrop {
     grid-template-columns: 1fr 1fr;
   }
 }
+body {
+  min-height: 100svh;
+  background:
+    linear-gradient(90deg, #04080dfc 5%, #07101be0 55%, #070a0e7a),
+    url('../assets/orbit.webp') center/cover fixed;
+}
+body h1 {
+  color: var(--ice);
+  font-size: clamp(36px, 5.6vw, 86px);
+  letter-spacing: 0.025em;
+  line-height: 1.04;
+}
+body .eyebrow {
+  color: var(--amber);
+}
+body :is(select, input, textarea, button) {
+  background: #070f19d9;
+  border: 1px solid var(--hairline);
+  color: var(--ice);
+}

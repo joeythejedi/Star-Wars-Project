@@ -1,3 +1,4 @@
+import { planetLimb } from '../../world/environment/surface-finish.js';
 import { addedPlanetSurface, addedPlanetPhase } from './space-content-expansion.js';
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Shared original planet texture and seeded starfield for offline and network flight.
@@ -94,17 +95,6 @@ export function addSpaceBackdrop(scene, operation) {
   );
   planet.position.set(610, -330, -770);
   scene.add(planet);
-  const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(297, 48, 32),
-    new THREE.MeshBasicMaterial({
-      color: operation.id === 'sullust-gauntlet' ? '#cb7657' : '#75bfe5',
-      transparent: true,
-      opacity: 0.12,
-      side: THREE.BackSide,
-      depthWrite: false,
-    })
-  );
-  atmosphere.position.copy(planet.position);
-  scene.add(atmosphere);
+  planetLimb(scene, planet, operation.id === 'sullust-gauntlet' ? '#fc9c61' : '#75caff');
   return planetTexture;
 }

@@ -1202,3 +1202,67 @@ summary:focus-visible {
   outline: 2px solid #ffcf76;
   background: #354257;
 }
+body .topbar {
+  padding: 17px 3.4vw;
+  background: linear-gradient(#03070c, #03070cbe 70%, transparent);
+  text-transform: uppercase;
+}
+.topbar strong {
+  font-size: 22px;
+  letter-spacing: 0.13em;
+  font-weight: 400;
+}
+.topbar .back-link {
+  color: var(--ice);
+  letter-spacing: 0.1em;
+}
+body .panel {
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  background: linear-gradient(115deg, #050a10f7, #0c1620ec);
+  box-shadow: 0 18px 60px #0005;
+}
+body .setup-panel {
+  border-top: 2px solid var(--amber);
+  padding: clamp(16px, 1.8vw, 28px);
+}
+body .panel h1 {
+  font-size: clamp(26px, 2.5vw, 40px);
+  line-height: 1.06;
+  letter-spacing: 0.045em;
+}
+body .panel :is(.eyebrow, label, small, .subtle) {
+  font-size: 13px;
+}
+body .panel .eyebrow {
+  color: var(--amber);
+  letter-spacing: 0.15em;
+}
+body .panel :is(select, input:not([type='checkbox']), textarea) {
+  background: #060b13cd;
+  color: #eef4ff;
+}
+body .draft-slot {
+  border: 1px solid var(--hairline);
+  background: #0308108a;
+}
+body .draft-slot.current {
+  border: 1px solid var(--amber);
+  background: #ffcb681c;
+  color: var(--amber);
+}
+body .draft-slot small {
+  font-size: 11px;
+}
+#start-game {
+  font-size: 18px;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+}
+@media (min-width: 960px) {
+  body .setup-panel {
+    left: 3.4vw;
+    top: 92px;
+    max-height: calc(100dvh - 118px);
+  }
+}

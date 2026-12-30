@@ -11,7 +11,29 @@
     />
     <link rel="stylesheet" href="styles/hub.css" />
     <link rel="modulepreload" href="src/ui/hub.js" />
-    <link rel="modulepreload" href="vendor/three/three.module.js" />
+    <script>
+      // Start loading the deck in parallel only for direct arrivals.
+      const route = new URLSearchParams(location.search);
+      if (
+        !route.has('lite') &&
+        ['player', 'return', 'transfer', 'panel'].some((key) => route.has(key))
+      ) {
+        for (const href of [
+          'vendor/three/three.core.js',
+          'vendor/three/three.module.js',
+          'src/world/locations/hub-world.js',
+        ]) {
+          const preload = document.createElement('link');
+          preload.rel = 'modulepreload';
+          preload.href = href;
+          document.head.append(preload);
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="styles/interface.css" />
+    <link rel="modulepreload" href="src/characters/definitions/hero-catalog.js" />
+    <link rel="modulepreload" href="src/story/campaign.js" />
+    <link rel="modulepreload" href="src/story/fleet-state.js" />
   </head>
   <body>
     <canvas
@@ -23,16 +45,17 @@
       <a href="index.html?directory=1">Quick launch</a> · <a href="">Retry</a>
     </p>
     <header class="ship-header">
-      <a href="index.html">◭ OUTER RIM</a>
+      <a href="index.html">Home</a>
       <div>
         <small id="ship-faction"></small>
         <h1 id="ship-name"></h1>
       </div>
+      <a href="index.html?directory=1">Modes</a>
       <button id="player-saves">Players & saves</button>
-      <button id="ship-help">Controls / help</button>
+      <button id="ship-help">Controls</button>
     </header>
     <aside id="ship-status" class="ship-card">
-      <p class="eyebrow">HOME BETWEEN THE STARS</p>
+      <p class="eyebrow">Flight deck</p>
       <h2 id="welcome">Welcome aboard.</h2>
       <p id="return-copy">
         WASD · walk &nbsp; Drag · look &nbsp; F · interact<br />Next mission is at the blue table

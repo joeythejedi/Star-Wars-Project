@@ -1,3 +1,4 @@
+import { surfaceFinish } from '../../world/environment/surface-finish.js';
 import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
 import { createLightningStream, poseLightningChannel } from '../../combat/lightning-stream.js';
 import { createSniperScope } from '../../ui/sniper-scope.js';
@@ -117,7 +118,11 @@ function buildArena(beast, scene) {
       0
     );
     floor.rotation.x = -Math.PI / 2;
-  } else mesh(new THREE.CylinderGeometry(r + 1, r + 2, 1, 80), stone, group, 0, -0.6, 0);
+  } else {
+    const style = ['station', 'prison', 'arena'].includes(beast.biome) ? 'deck' : 'rock';
+    const base = surfaceFinish(stone.clone(), style, r / 5, r / 5);
+    mesh(new THREE.CylinderGeometry(r + 1, r + 2, 1, 80), base, group, 0, -0.6, 0);
+  }
   const ring = mesh(new THREE.TorusGeometry(r, 0.2, 6, 100), glow, group, 0, 0.02, 0);
   ring.rotation.x = Math.PI / 2;
   const rubble = (x, z, size = 2) => {
@@ -565,7 +570,9 @@ export function createKaijuWorld(canvas, state) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 52, bottom: -52, far: 150 });
-  sun.shadow.bias = -0.0005;
+  sun.shadow.bias = -0.00035;
+  sun.shadow.normalBias = 0.045;
+  sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun);
   const fill = new THREE.DirectionalLight(state.beast.accent, 1.5);
   fill.position.set(20, 20, -20);

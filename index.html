@@ -13,47 +13,76 @@
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230c1014'/%3E%3Cpath d='M50 12L86 80H14Z' fill='none' stroke='%23e9b872' stroke-width='7'/%3E%3C/svg%3E"
     />
+    <link rel="preload" as="image" href="assets/orbit.webp" />
     <link rel="stylesheet" href="styles/title-screen.css" />
+    <link rel="stylesheet" href="styles/interface.css" />
   </head>
   <body>
-    <div class="stars" aria-hidden="true"></div>
-    <div class="planet" aria-hidden="true"></div>
+    <header class="command">
+      <a class="brand" href="index.html" aria-label="Outer Rim home">
+        <svg viewBox="0 0 52 40" aria-hidden="true">
+          <path d="M26 1 37 35 26 28 15 35ZM1 11 15 16 18 7 10 31ZM51 11 37 16 34 7 42 31Z" />
+        </svg>
+        Outer Rim
+      </a>
+      <nav aria-label="Main menu">
+        <a href="index.html" id="home-link">Home</a>
+        <a href="?directory=1" id="modes-link">Modes</a>
+        <a href="hero-guide.html">Heroes</a>
+        <a href="film-creator.html">Film Creator</a>
+      </nav>
+      <a class="profile" href="hub.html" aria-label="Players and saves">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="7" r="4" />
+          <path d="M3 21c0-10 18-10 18 0Z" />
+        </svg>
+        <span>Players &amp; saves</span>
+      </a>
+    </header>
     <main>
-      <p class="fan-label">UNOFFICIAL FAN PROJECT · FREE TO PLAY</p>
-      <p class="aside">(whilst you wait for)</p>
-      <h1>
-        <span class="star-wars">STAR WARS</span
-        ><span class="battlefront">BATTLEFRONT <b>3</b></span>
-      </h1>
-      <p class="tagline">A galaxy of very unofficial possibilities.</p>
-      <a class="play" id="enter-ship" href="hub.html">PLAY <span aria-hidden="true">→</span></a>
-      <p id="continue" hidden><a href="hub.html">Switch player</a></p>
-      <details id="quick-modes">
-        <summary>Quick launch · skip the 3D ship</summary>
-        <p>Pin up to three modes with a star.</p>
+      <section id="home">
+        <div class="identity">
+          <h1><span>Star Wars</span>Battlefront <b aria-label="3">III</b></h1>
+          <div class="actions">
+            <a id="enter-ship" class="play" href="hub.html">Play</a>
+            <a href="?directory=1" id="quick-open">All modes</a>
+          </div>
+          <div id="continue" hidden><a href="hub.html">Switch player</a></div>
+        </div>
+        <nav id="featured" aria-label="Quick launch">
+          <a href="hub.html?panel=briefing&amp;lite=1" data-launch="briefing"
+            ><small>Campaign</small>Story</a
+          >
+          <a href="hub.html?panel=arena&amp;lite=1" data-launch="arena"
+            ><small>Survival</small>Arena</a
+          >
+          <a href="hunger-games.html" data-launch="hungerGames"
+            ><small>Simulation</small>Hunger Games</a
+          >
+        </nav>
+      </section>
+      <section id="quick-modes" hidden aria-labelledby="launch-title">
+        <h2 id="launch-title">Choose a mode</h2>
+        <p>Launch directly or pin up to three modes to Home.</p>
         <nav aria-label="Game modes"></nav>
-      </details>
-      <p class="play-note">Desktop browser · keyboard & mouse or controller</p>
-      <p class="modes">
-        STORY <span> / </span> ARENA <span> / </span> BOSS BATTLES <span> / </span> HUNGER GAMES
-        <span> / </span> KAIJU CLASH <span> / </span> STARFIGHTERS <span> / </span> ONLINE
-      </p>
-      <details>
-        <summary>Before you jump in</summary>
-        <p>
-          WASD to move · mouse to aim · F to interact · E for your ability · Escape to pause. Choose
-          a player aboard the ship, then follow the blue briefing table for Story.
-        </p>
-        <p>
-          Progress saves in this browser on this website. Export a backup from Players & saves
-          before changing browsers or devices.
-        </p>
-        <a href="hero-guide.html">Hero controls & practice →</a>
-      </details>
+      </section>
     </main>
     <footer>
-      This is a fan-made game, not an official Battlefront release. Not affiliated with Lucasfilm,
-      Disney or EA.
+      <details>
+        <summary>Controls &amp; help</summary>
+        <div>
+          <p>
+            Use WASD to move, the mouse to aim, F to interact and E for your ability. Press Escape
+            to pause. On the ship, follow the blue briefing table for Story.
+          </p>
+          <p>
+            This browser stores your progress. Export a backup from Players &amp; saves before
+            changing browsers or devices.
+          </p>
+          <a href="hero-guide.html">Hero controls &amp; practice →</a>
+        </div>
+      </details>
+      <span>Unofficial fan game · Not affiliated with Lucasfilm, Disney or EA</span>
     </footer>
     <script type="module" src="src/ui/title-screen.js"></script>
   </body>

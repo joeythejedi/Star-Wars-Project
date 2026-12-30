@@ -50,12 +50,71 @@ function paint() {
       list.querySelector('[data-mode="' + mode.id + '"]').focus();
     };
     button.dataset.mode = mode.id;
-    row.append(link(mode), button);
+    const launch = link(mode);
+    const caption = document.createElement('small');
+    caption.textContent = mode.summary;
+    launch.append(caption);
+    row.dataset.launch = mode.id;
+    button.setAttribute('aria-pressed', String(pinned(mode)));
+    row.append(launch, button);
     list.append(row);
   }
 }
-paint();
-menu.open = params.has('directory');
+const home = document.getElementById('home');
+const featured = document.getElementById('featured');
+const defaults = [...featured.children];
+function shortcuts() {
+  const custom = pins
+    .map((id) => shipModes.find((m) => m.id === id))
+    .map((mode) => {
+      const el = link(mode);
+      el.dataset.launch = mode.id;
+      const tag = document.createElement('small');
+      tag.textContent = '★ Pinned';
+      el.prepend(tag);
+      return el;
+    });
+  featured.replaceChildren(
+    ...[...custom, ...defaults.filter((a) => !pins.includes(a.dataset.launch))].slice(0, 3)
+  );
+}
+featured.addEventListener('click', (event) => {
+  const a = event.target.closest('[data-launch]');
+  if (a) writeQol({ recentMode: a.dataset.launch });
+});
+function showMenu() {
+  const open = new URLSearchParams(location.search).has('directory');
+  home.hidden = open;
+  menu.hidden = !open;
+  for (const [id, current] of [
+    ['home-link', !open],
+    ['modes-link', open],
+  ]) {
+    const tab = document.getElementById(id);
+    if (current) tab.setAttribute('aria-current', 'page');
+    else tab.removeAttribute('aria-current');
+  }
+  if (open) paint();
+  else shortcuts();
+}
+for (const id of ['home-link', 'modes-link', 'quick-open']) {
+  const tab = document.getElementById(id);
+  tab.onclick = (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    history.pushState(null, '', tab.href);
+    showMenu();
+    document.querySelector('[aria-current=page]').focus();
+  };
+}
+addEventListener('popstate', showMenu);
+addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  const help = document.querySelector('footer details');
+  if (help.open) help.open = false;
+  else if (!menu.hidden) document.getElementById('home-link').click();
+});
+showMenu();
 try {
   const registry = JSON.parse(localStorage.getItem('outer-rim-player-slots-v1'));
   const active = registry?.slots.find((s) => s.id === registry.active);
@@ -66,7 +125,8 @@ try {
     );
     const play = document.getElementById('enter-ship');
     play.href = 'hub.html?player=loaded';
-    play.textContent = 'Play as ' + active.name + ' →';
+    play.textContent = 'Play as ' + active.name;
+    document.querySelector('.profile span').textContent = active.name;
     const panel = document.getElementById('continue');
     panel.hidden = false;
     if (recent) {

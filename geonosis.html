@@ -7,8 +7,12 @@
       if (new URLSearchParams(location.search).get('autodeploy') === '1')
         document.documentElement.classList.add('ship-deployment');
     </script>
+    <link rel="modulepreload" href="vendor/three/three.core.js" />
+    <link rel="modulepreload" href="vendor/three/three.module.js" />
+    <link rel="modulepreload" href="src/game/geonosis.js" />
     <title>Frontlines · Outer Rim Operations</title>
     <link rel="stylesheet" href="styles/geonosis.css" />
+    <link rel="stylesheet" href="styles/interface.css" />
   </head>
   <body>
     <p class="deployment-loading" role="status">Arriving at the mission…</p>

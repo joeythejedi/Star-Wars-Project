@@ -456,3 +456,10 @@ export const enemyVariants = {
     tip: 'Do not trade strikes into counterguard. Parry the warned saber lunge to expose him.',
   },
 };
+
+export function cloneRosterFor(planet) {
+  const ids = Object.keys(cloneVariants),
+    offset = [...planet].reduce((n, c) => n + c.charCodeAt(0), 0) % 9;
+  const specialists = ids.slice(1);
+  return [ids[0], ...specialists.slice(offset), ...specialists.slice(0, offset)];
+}

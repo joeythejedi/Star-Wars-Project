@@ -95,7 +95,9 @@ export function createWorld(canvas, options = {}) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, far: 150 });
-  sun.shadow.bias = -0.0008;
+  sun.shadow.bias = -0.00052;
+  sun.shadow.normalBias = 0.05;
+  sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun);
   if (currentPlanet.id === 'geonosis-foundry') {
     sun.intensity = 2.4;
@@ -167,6 +169,7 @@ export function createWorld(canvas, options = {}) {
   const texture = new THREE.CanvasTexture(textureCanvas);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(65, 65);
+  texture.anisotropy = 4;
   const sand = material('#ffffff', {
     map: texture,
     bumpMap: texture,

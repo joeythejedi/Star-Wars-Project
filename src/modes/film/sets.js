@@ -1,3 +1,4 @@
+import { surfaceFinish } from '../../world/environment/surface-finish.js';
 import { setObjects } from './vehicles.js';
 import { dressWorld, worlds } from './worlds.js';
 import { addExtras } from './extras.js';
@@ -93,6 +94,12 @@ export function setStage(scene, setting) {
   );
   const key = new THREE.DirectionalLight(dusk || warm ? '#ffdbad' : '#daf2ff', night ? 1.8 : 2.32);
   key.position.set(-3, 5, 3);
+  key.castShadow = true;
+  Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 23 });
+  key.shadow.camera.updateProjectionMatrix();
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.022;
   const rim = new THREE.DirectionalLight(dusk ? '#ff8c3e' : '#5bcafa', 3.8);
   rim.position.set(2, 2, -5);
   scene.add(key, rim, new THREE.HemisphereLight('#c6d7ff', '#725663', night ? 1.13 : 1.45));
@@ -150,15 +157,14 @@ export function setStage(scene, setting) {
     Swamp: '#3e4836',
     Cantina: '#533739',
   };
-  block(
-    special ? material(palette[place]) : cold ? snow : deck ? metal : ruin ? stone : soil,
-    0,
-    -0.13,
-    special ? -1 : deck && !busy ? 2 : 0,
-    93,
-    0.26,
-    special ? 17 : deck ? (busy ? 18 : 11) : 95
-  );
+  const ground = special
+    ? material(palette[place])
+    : (cold ? snow : deck ? metal : ruin ? stone : soil).clone();
+  const depth = special ? 17 : deck ? (busy ? 18 : 11) : 95;
+  const plated = deck || ['Cantina', 'Spaceport', 'Ocean platform'].includes(place);
+  const tileSize = plated ? 4 : 8;
+  surfaceFinish(ground, plated ? 'deck' : 'rock', 93 / tileSize, depth / tileSize);
+  block(ground, 0, -0.13, special ? -1 : deck && !busy ? 2 : 0, 93, 0.26, depth);
   if (deck || ruin) {
     for (let i = -9; i <= 9; i++) {
       block(ruin ? gold : edge, i * 1.4, 0.003, 0, 0.013, 0.005, 7);
@@ -454,10 +460,15 @@ export function setStage(scene, setting) {
   }
   for (const [surface, items] of blocks) {
     const group = new THREE.InstancedMesh(new THREE.BoxGeometry(), surface, items.length);
+    group.receiveShadow = surface === ground;
     items.forEach(([x, y, z, w, h, d], i) =>
       group.setMatrixAt(i, matrix.makeScale(w, h, d).setPosition(x, y, z))
     );
     scene.add(group);
   }
+  // Only the performers added after set construction cast shadows.
+  scene.traverse((item) => {
+    if (item.isMesh) item.castShadow = false;
+  });
   return (t, shot, local, part) => moving.forEach((update) => update(t, shot, local, part));
 }

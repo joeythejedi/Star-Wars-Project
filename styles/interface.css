@@ -1,0 +1,97 @@
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('../assets/fonts/barlow-400.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Semi Condensed';
+  src: url('../assets/fonts/barlow-600.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  --interface: 'Barlow Semi Condensed', 'Arial Narrow', Arial, sans-serif;
+  --amber: #ffca65;
+  --ice: #f1f6fa;
+  --hairline: #cddeef55;
+  --glass: #060c14e8;
+  color-scheme: dark;
+}
+html body {
+  font-family: var(--interface);
+  --gold: var(--amber);
+  --muted: #b4c3cf;
+  --edge: #b5cadb50;
+  --line: #b5cadb42;
+  accent-color: var(--amber);
+}
+body :is(input, select, textarea, button) {
+  font-family: inherit;
+}
+body :is(h1, h2, h3, .eyebrow) {
+  font-family: var(--interface);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  font-weight: 400;
+}
+body :is(h1, h2) {
+  text-wrap: balance;
+}
+body
+  :is(
+    button,
+    select,
+    input:not([type='range'], [type='checkbox'], [type='radio']),
+    textarea,
+    dialog,
+    .panel,
+    .service-card,
+    .mission-card,
+    .card,
+    .modal
+  ) {
+  border-radius: 1px;
+}
+body :is(a, button, select, summary) {
+  transition:
+    background-color 0.14s,
+    border-color 0.14s,
+    color 0.14s;
+}
+body :is(a, button, select, summary, input, textarea):focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+body :is(button, select):enabled:hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+body :is(select, textarea, input:not([type='range'], [type='checkbox'], [type='radio'])) {
+  border-color: #d5e7fa52;
+}
+body option {
+  color: var(--ice);
+  background: #101923;
+}
+body button.primary:enabled,
+body .station-action-dock button[type='submit']:enabled,
+body .current-player > button:first-of-type {
+  background: var(--amber);
+  color: #0b1016;
+  border-color: var(--amber);
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+body button.primary:enabled:hover,
+body .station-action-dock button[type='submit']:enabled:hover,
+body .current-player > button:first-of-type:hover {
+  background: #ffdfa0;
+  color: #0b1016;
+}
+@media (prefers-reduced-motion: reduce) {
+  body :is(a, button, select, summary) {
+    transition: none;
+  }
+}

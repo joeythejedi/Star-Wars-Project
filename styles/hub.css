@@ -1044,3 +1044,222 @@ dialog.station-dialog[open] {
   pointer-events: auto;
   color: #a5dcff;
 }
+/* Deck navigation and station screens */
+body {
+  background: #070c12;
+}
+body:not(.deck-ready) {
+  background:
+    linear-gradient(90deg, #040911f0, #04091044),
+    url('../assets/orbit.webp') center/cover fixed;
+}
+body:not(.deck-ready) #ship-view,
+body:not(.deck-ready) #ship-status {
+  visibility: hidden;
+}
+.ship-header {
+  padding: 0 4vw;
+  gap: 2vw;
+  min-height: 74px;
+  background: linear-gradient(#010509f7, #04080ec9 74%, transparent);
+}
+.ship-header > a,
+.ship-header button {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #f1f6fa;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  padding: 16px 2px;
+  font-size: 16px;
+}
+.ship-header > a {
+  display: block;
+}
+.ship-header button:hover,
+.ship-header a:hover {
+  color: var(--amber);
+  border-color: currentColor;
+}
+.ship-header > div {
+  margin-right: auto;
+  border-left: 1px solid var(--hairline);
+  padding-left: 2vw;
+}
+.ship-header small {
+  font-size: 11px;
+}
+.ship-header h1 {
+  font-size: 21px;
+}
+#ship-status {
+  left: 4vw;
+  top: 105px;
+  background: linear-gradient(95deg, #030911eb, #050911a6 84%, transparent);
+  border-left: 2px solid var(--amber);
+  width: min(335px, 90vw);
+  padding: 16px 30px 14px 18px;
+}
+#ship-status p {
+  font-size: 15px;
+  color: #e2ebf4;
+  line-height: 1.36;
+}
+#ship-status .eyebrow,
+#ship-status #balance {
+  font-size: 13px;
+  color: var(--amber);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+#ship-status h2 {
+  font-size: 24px;
+  margin-bottom: 9px;
+}
+#ship-status .subtle {
+  margin: 4px 0;
+  color: #b7c2cd;
+  font-size: 13px;
+}
+#interact-prompt {
+  left: 50%;
+  right: auto;
+  top: auto;
+  bottom: 10vh;
+  transform: translateX(-50%);
+  background: #070b12e8;
+  color: #ffdb8a;
+  font-size: 19px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  max-width: 90vw;
+  padding: 10px 24px;
+}
+#ship-dialog {
+  width: min(1120px, 92vw);
+  max-height: 88dvh;
+  background: linear-gradient(118deg, #080e15fa, #0e1925ed 76%, #0b131bd9);
+  border: 0;
+  border-block: 1px solid #d8e7fa80;
+  box-shadow: 0 32px 110px #02050877;
+  color: var(--ice);
+}
+#ship-dialog::backdrop {
+  background: #03070c61;
+  backdrop-filter: blur(4px);
+}
+#ship-dialog > header,
+.station-action-dock {
+  background: #070d14e8;
+  border-color: var(--hairline);
+}
+#ship-dialog > header {
+  padding: 20px 30px;
+}
+#ship-dialog > header h2 {
+  font-size: clamp(26px, 3.1vw, 46px);
+  line-height: 1;
+  letter-spacing: 0.045em;
+}
+#dialog-label {
+  font-size: 13px;
+  letter-spacing: 0.17em;
+  color: var(--amber);
+}
+#close-dialog {
+  font-size: 15px;
+  border: 0;
+  background: none;
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+}
+#dialog-content .subtle,
+#dialog-content .service-card p,
+#dialog-content #arena-config > p {
+  font-size: 15px;
+  line-height: 1.45;
+}
+#dialog-content label {
+  font-size: 16px;
+}
+#dialog-content :is(input:not([type='range'], [type='checkbox']), select, textarea) {
+  background: #080f18e6;
+  color: white;
+  border: 1px solid #ccdcec61;
+}
+#dialog-content .service-card {
+  background: linear-gradient(100deg, #1c2b39a8, #20324732);
+  border: 1px solid var(--hairline);
+  padding: 19px;
+}
+#dialog-content .service-card h3 {
+  font-size: 24px;
+  margin: 5px 0;
+}
+#dialog-content .service-card.current-player {
+  background:
+    linear-gradient(90deg, #080c14f7 12%, #080e15b5 56%, #02070e30),
+    url('../assets/orbit.webp') 73% 51% / cover;
+  border-color: var(--amber);
+}
+#dialog-content .player-slots .eyebrow {
+  font-size: 12px;
+  color: var(--amber);
+}
+#ship-dialog:has(.player-slots) {
+  width: min(960px, 91vw);
+}
+#ship-dialog .station-action-dock button {
+  min-height: 44px;
+}
+#dialog-content .qol-selector {
+  border-radius: 0;
+  border-color: var(--hairline);
+}
+#dialog-content .qol-selector summary {
+  color: #cad9e4;
+}
+#deck-loading {
+  background: #060d15eb;
+  padding: 22px 34px;
+  border-top: 2px solid var(--amber);
+  line-height: 1.9;
+}
+#deck-progress {
+  display: block;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-size: 20px;
+}
+@media (max-width: 760px) {
+  .ship-header {
+    padding: 0 12px;
+    gap: 13px;
+    justify-content: space-between;
+  }
+  .ship-header > div {
+    display: none;
+  }
+  .ship-header > a,
+  .ship-header button {
+    padding: 10px 0;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+  }
+  #ship-dialog > header,
+  #ship-dialog #dialog-content {
+    padding: 14px;
+  }
+  #ship-dialog > header {
+    gap: 10px;
+  }
+  #close-dialog {
+    font-size: 13px;
+    padding: 6px;
+  }
+  .player-slots {
+    grid-template-columns: 1fr;
+  }
+}

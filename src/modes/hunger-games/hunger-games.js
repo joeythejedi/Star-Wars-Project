@@ -1,3 +1,5 @@
+import { arenaFloor, dressArena, evergreen } from './arena-scenery.js';
+import { setPortraitThumbnail } from '../../ui/portraits.js';
 import { heroAliases } from '../../ui/hero-aliases.js';
 import { hostDirector } from './director-client.js';
 import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
@@ -84,6 +86,8 @@ const slotCategories = [];
 const draftActors = new Map();
 const keys = new Set();
 const random = Math.random;
+let draftDirty = true,
+  draftInteracted = false;
 let renderer = null,
   scene = null,
   camera = null,
@@ -169,12 +173,15 @@ function allianceTag(element, t) {
 }
 
 function buildTerrain(location) {
+  draftDirty = true;
   const [floor, outskirts, sky, accent] = landscapes[location];
   scene.background = new THREE.Color(sky);
   scene.fog = new THREE.Fog(sky, 48, 115);
   terrain.traverse((object) => {
     if (object.isMesh) {
       object.geometry.dispose();
+      if (object.isInstancedMesh) object.dispose();
+      object.material.map?.dispose();
       object.material.dispose();
     }
   });
@@ -192,7 +199,7 @@ function buildTerrain(location) {
   safetyRing.visible = false;
   const ground = mesh(
     new THREE.CircleGeometry(arena.radius, 112),
-    material(floor),
+    arenaFloor(location, floor),
     terrain,
     0,
     -0.18,
@@ -217,6 +224,7 @@ function buildTerrain(location) {
     0
   );
   boundary.rotation.x = Math.PI / 2;
+  dressArena(terrain, location, sky);
   arena.trees = [];
   for (const radius of [6, 25, 54]) {
     const stripe = mesh(
@@ -350,13 +358,15 @@ function buildTerrain(location) {
     );
     trunk.castShadow = true;
     const crown = mesh(
-      new THREE.ConeGeometry(2 + (i % 4) / 3, 5 + (i % 2), 8),
-      material(i % 3 === 0 ? '#3d5a39' : '#526b40'),
+      evergreen(i),
+      material(i % 3 === 0 ? '#254b38' : '#426039', { vertexColors: true }),
       terrain,
       x,
       trunkHeight + 1.8,
       z
     );
+    const width = 2 + (i % 4) / 3;
+    crown.scale.set(width, 5 + (i % 3), width);
     crown.castShadow = true;
     sightlines.register([trunk, crown]);
     arena.trees.push({ x, z, radius: trunkRadius + 1.05 });
@@ -413,7 +423,7 @@ function makePortrait(id, className = '') {
   if (!portrait) return fallbackPortrait();
   const image = document.createElement('img');
   image.className = className;
-  image.src = portrait;
+  setPortraitThumbnail(image, portrait);
   image.alt = portraitAlt(id, hero?.name || id);
   image.loading = 'lazy';
   image.addEventListener(
@@ -429,6 +439,7 @@ function makePortrait(id, className = '') {
 }
 
 function syncDraftActors(count) {
+  draftDirty = true;
   for (const [slot, preview] of draftActors) {
     if (slot < count && selectedIds[slot] === preview.heroId) continue;
     scene.remove(preview.actor.root);
@@ -458,6 +469,8 @@ function createArena() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(innerWidth, innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
   renderer.shadowMap.enabled = true;
   adjustResolution = adaptiveResolution(renderer);
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -465,6 +478,8 @@ function createArena() {
   scene.background = new THREE.Color('#a7bfca');
   scene.fog = new THREE.Fog('#a7bfca', 100, 185);
   camera = new THREE.PerspectiveCamera(54, innerWidth / innerHeight, 0.1, 320);
+  camera.position.set(0, 4.2, 31.5);
+  camera.lookAt(0, 1, -4);
   scene.add(new THREE.HemisphereLight('#e5f1ed', '#4b4632', 2.2));
   const sun = new THREE.DirectionalLight('#fff1d2', 3.2);
   sun.position.set(-20, 42, 18);
@@ -3258,6 +3273,11 @@ async function autoplayToWinner() {
 }
 
 function updateCamera(dt) {
+  if (!state && !draftInteracted && !draftActors.size) {
+    camera.position.set(0, 4.2, 31.5);
+    camera.lookAt(0, 1, -4);
+    return;
+  }
   const pinned = state?.follow && tributeBySlot(state.follow);
   if (pinned?.alive && !activeAction && !state.finished && cameraSelect.value === 'cinematic') {
     cinematicFocus.lerp(pinned.actor.root.position, Math.min(1, dt * 5));
@@ -3306,6 +3326,11 @@ function frame(now) {
   if (!renderer || document.hidden) return;
   if (!activeAction && !victoryDance && !drag && !keys.size && previous && now - previous < 50)
     return;
+  if (!state && (drag || keys.size)) draftInteracted = true;
+  if (!state && !draftActors.size && !draftInteracted) {
+    if (!draftDirty) return;
+    draftDirty = false;
+  }
   const dt = previous ? Math.min((now - previous) / 1000, 0.05) : 0;
   previous = now;
   elapsed += dt;
@@ -3340,6 +3365,7 @@ function frame(now) {
 }
 
 function onResize() {
+  draftDirty = true;
   if (!renderer || !camera) return;
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -3901,6 +3927,7 @@ canvas.addEventListener('pointerup', () => {
 canvas.addEventListener(
   'wheel',
   (event) => {
+    if (!state) draftInteracted = true;
     cameraDistance = THREE.MathUtils.clamp(cameraDistance + event.deltaY * 0.025, 5, 90);
   },
   { passive: true }

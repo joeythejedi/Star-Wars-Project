@@ -1,3 +1,4 @@
+import { setPortraitThumbnail } from '../../ui/portraits.js';
 import { crowdSizes } from './crowd-cues.js';
 import { node, button } from '../../ui/ship/ship-dom.js';
 import { aliasesFor, applyReview, preserveCuts, canJoin, joinShot, splitShot } from './editing.js';
@@ -255,7 +256,7 @@ export function review(next, previous, finish) {
     );
     if (photo) {
       const img = node('img');
-      img.src = photo.portrait;
+      setPortraitThumbnail(img, photo.portrait);
       img.alt = '';
       header.insertBefore(img, label);
     }
