@@ -78,6 +78,6 @@ if (Math.max(...referenceEntries.map((e) => e.batch)) === 30) {
     assert.deepEqual(subjects('kaiju'), kaijus.map((k) => k.id).sort());
     assert.equal(subjects('enemies').length, 70);
     assert.equal(referenceEntries.filter((e) => e.category === 'basics').length, 4);
-    assert.equal(referenceEntries.length, 210);
+    assert.equal(referenceEntries.length, 212);
   });
 }

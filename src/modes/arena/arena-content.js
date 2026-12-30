@@ -123,6 +123,33 @@ export const arenaProfiles = {
   },
 };
 Object.assign(arenaProfiles, hazardArenaProfiles, expansionArenaProfiles);
+// Keep earlier IDs and their ordering stable for saved runs.
+Object.assign(arenaProfiles, {
+  'arena-dawnwatch': {
+    name: 'Dawnwatch · Republic launch bay',
+    rx: 38,
+    rz: 43,
+    height: 18,
+    shape: 'rectangle',
+    theme: 'hangar',
+    sky: '#0a182a',
+    ground: '#425168',
+    biome: 'industrial',
+    noResidents: true,
+  },
+  'arena-obsidian': {
+    name: 'Obsidian · Dreadnought command deck',
+    rx: 41,
+    rz: 34,
+    height: 16,
+    shape: 'rectangle',
+    theme: 'hangar',
+    sky: '#241521',
+    ground: '#3d3b47',
+    biome: 'industrial',
+    noResidents: true,
+  },
+});
 export const arenaMaps = Object.entries(arenaProfiles).map(([id, p]) => [id, p.name]);
 export const arenaWorlds = Object.entries(arenaProfiles)
   .filter(([, p]) => p.sky)

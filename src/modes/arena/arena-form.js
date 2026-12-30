@@ -10,7 +10,7 @@ import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { portraitFor } from '../../ui/portraits.js';
 import { battleDifficulties } from '../../combat/frontlines-difficulty.js';
 import { arenaMaps } from './survival-arena-rules.js';
-import { assertPlayerSession, playerSaves } from '../../story/player-saves.js';
+import { assertPlayerSession } from '../../story/player-saves.js';
 
 export function renderArenaSetup(parent, side = 'light') {
   parent.innerHTML = `
@@ -34,9 +34,6 @@ export function renderArenaSetup(parent, side = 'light') {
         Encounter rules can introduce them earlier.</p>
       <p>Esc pauses. P finds safe ground. Story progress stays separate.</p>
     </aside>`;
-  try {
-    playerSaves();
-  } catch {}
   const $ = (id) => parent.querySelector('#' + id);
   $('hero').innerHTML =
     '<option value="random">Random hero</option>' +
@@ -93,7 +90,7 @@ export function renderArenaSetup(parent, side = 'light') {
     $('arena-map-copy').textContent =
       $('map').value === 'random'
         ? 'A random arena, from compact pits to large coliseums.'
-        : `${map.rx >= 44 ? 'Large' : map.rx <= 38 ? 'Compact' : 'Medium'} · ${map.shape === 'circle' ? 'Circular' : 'Oval'} arena${map.theme === 'hutt' ? ' · Inspired by The Mandalorian & Grogu' : ''}`;
+        : `${map.rx >= 44 ? 'Large' : map.rx <= 38 ? 'Compact' : 'Medium'} · ${{ circle: 'Circular', rectangle: 'Rectangular', octagon: 'Octagonal', ellipse: 'Oval' }[map.shape] || map.shape} arena${map.theme === 'hutt' ? ' · Inspired by The Mandalorian & Grogu' : ''}`;
     $('modifier-copy').textContent = arenaModifier($('modifier').value).text;
     const best =
       records[

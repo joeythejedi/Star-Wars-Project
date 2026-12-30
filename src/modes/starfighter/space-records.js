@@ -94,7 +94,7 @@ export function claimSpaceOperation(storage, id, attempt = crypto.randomUUID()) 
     typeof attempt !== 'string' ||
     !/^[\w-]{1,64}$/.test(attempt)
   )
-    throw Error('This operation is unavailable. Return to its station.');
+    throw Error('This operation is unavailable. Return to setup.');
   d.run.attempt = attempt;
   return write(storage, d);
 }
@@ -124,7 +124,7 @@ export function saveSpaceStage(
     kills < r.kills ||
     (defeat && stage !== r.stage)
   )
-    throw Error('This space operation changed in another tab. Return to its station.');
+    throw Error('This space operation changed in another tab. Return to setup.');
   const advanced = stage > r.stage;
   r.stage = stage;
   r.seconds = seconds;

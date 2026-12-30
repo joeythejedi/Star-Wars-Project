@@ -1,3 +1,4 @@
+@import url('./visual-picker.css');
 :root {
   font-family: system-ui, sans-serif;
   color: #eaf6ff;
@@ -378,4 +379,85 @@ progress {
     0 1px 4px #000,
     0 0 6px #000;
   pointer-events: none;
+}
+
+body:has(#online-panel:not([hidden]))::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #020810c9, #0c1b2b9c),
+    url(../assets/orbit.webp) center/cover;
+  z-index: 1;
+  pointer-events: none;
+}
+body #online-panel:has(#connect-form:not([hidden])) {
+  padding: clamp(22px, 4vw, 70px);
+  width: min(90vw, 1270px);
+  margin: 8vh auto;
+  max-height: 84vh;
+  background:
+    linear-gradient(90deg, #060f1bf7 12%, #07111efc 45%, #0b13223d),
+    url(../assets/menu/pilots.webp) right center/auto 100% no-repeat;
+}
+#online-panel #connect-form,
+#online-panel #panel-copy {
+  max-width: min(610px, 100%);
+}
+#online-panel #create-room,
+#online-panel #ready {
+  background: var(--amber);
+  color: #07111b;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+#online-panel input {
+  background: #07101ce0;
+  border-color: var(--hairline);
+}
+#online-panel #back-ship {
+  border: 1px solid var(--hairline);
+  text-decoration: none;
+  background: #0a1724;
+  padding: 12px 17px;
+  display: inline-block;
+}
+@media (max-width: 760px) {
+  body #online-panel:has(#connect-form:not([hidden])) {
+    background:
+      linear-gradient(105deg, #081322f7, #08111dda),
+      url(../assets/menu/pilots.webp) center/cover;
+    margin: 4vh auto;
+    max-height: 92vh;
+  }
+}
+
+#lobby-setup .selection {
+  height: auto;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  align-items: center;
+}
+#lobby-setup label[hidden],
+#lobby-setup button[hidden] {
+  display: none !important;
+}
+#lobby-setup .selection .choice-art {
+  height: 88px;
+}
+#lobby-setup .choice-title {
+  border-top: 0;
+}
+#lobby-setup .selection .choice-title strong {
+  font-size: 18px;
+}
+#lobby-setup .selection:disabled i {
+  display: none;
+}
+#lobby-setup .settings .selection {
+  flex: 1 1 290px;
+}
+#lobby-setup #power-copy {
+  color: #c6d5e4;
 }

@@ -138,7 +138,7 @@ if (new URLSearchParams(location.search).get('mode') === 'story') show('characte
 
 if (hubSide) {
   const home = document.createElement('a');
-  home.href = `hub.html?side=${hubSide}`;
-  home.textContent = '← Return to ship';
+  home.href = 'index.html';
+  home.textContent = '← Back to menu';
   document.querySelector('header nav').append(home);
 }

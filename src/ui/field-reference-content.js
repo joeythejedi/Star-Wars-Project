@@ -1439,4 +1439,7 @@ export const referenceEntries = [
     tip: 'Story is the main campaign. Change its difficulty from the pause menu when a fight stops being enjoyable. Defeat does not reset the fleet; retry from the available checkpoint. Practice and simulator records remain separate from Story progress.',
     batch: 30,
   },
+  // Additional maps outside the original numbered releases.
+  { id: 'map-arena-dawnwatch', category: 'maps', subject: 'arena-dawnwatch', batch: 0 },
+  { id: 'map-arena-obsidian', category: 'maps', subject: 'arena-obsidian', batch: 0 },
 ];

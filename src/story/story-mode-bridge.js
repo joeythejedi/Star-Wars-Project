@@ -45,7 +45,7 @@ export function launchStoryMode(params, storage) {
   if (!assignment || !['flight', 'frontline'].includes(assignment.kind))
     throw Error('This field assignment is unavailable.');
   if (params.has('fleet') && !context)
-    throw Error('This story deployment changed. Return to the briefing table.');
+    throw Error('This story deployment changed. Return to Story.');
   const kind = assignment.kind,
     old = read(storage),
     records = kind === 'flight' ? readSpaceOperations(storage) : readFrontlines(storage);
@@ -55,9 +55,9 @@ export function launchStoryMode(params, storage) {
       : null;
   if (run?.stage === 3 && context) {
     if (completeStoryMode(kind, run, storage))
-      return `hub.html?side=${context.pending.side}&return=1&hero=${assignment.hero}`;
+      return `hub.html?panel=briefing&side=${context.pending.side}&return=1&hero=${assignment.hero}`;
     throw Error(
-      'The completed deployment could not settle. Return to the ship in the active player tab.'
+      'The completed deployment could not settle. Return to the menu in the active player tab.'
     );
   }
   if (!run || run.stage === 3) {

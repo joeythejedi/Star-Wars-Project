@@ -31,7 +31,7 @@ test('Arena grows from infantry to rivals to mixed multiple colossi with bounded
     assert(Number.isFinite(wave.damage));
   }
   assert(arenaWave(20, roster).health > arenaWave(10, roster).health);
-  assert.equal(arenaMaps.length, 44);
+  assert.equal(arenaMaps.length, 46);
 });
 test('three offers are unique, respect stack caps and cannot grow armour/speed/cooldowns without limit', () => {
   const capped = Object.fromEntries(arenaPerks.map((p) => [p.id, p.cap]));
@@ -114,7 +114,10 @@ test('Arena build offers show rarity colours and keep specialist bonuses bounded
       () => true,
       family
     );
-    assert(offers.every((p) => p.rarity && p.color), family);
+    assert(
+      offers.every((p) => p.rarity && p.color),
+      family
+    );
     assert.equal(new Set(offers.map((p) => p.id)).size, 3);
   }
   const b = arenaBonuses({

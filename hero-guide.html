@@ -3,19 +3,56 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Hero field guide · Outer Rim</title>
-    <link rel="stylesheet" href="styles/arena-menu.css" />
+    <title>Training · Outer Rim</title>
+
     <link rel="stylesheet" href="styles/hero-guide.css" />
     <link rel="stylesheet" href="styles/interface.css" />
+    <link rel="stylesheet" href="styles/navigation.css" />
+    <link rel="stylesheet" href="styles/hub.css" />
   </head>
-  <body>
-    <main>
-      <a href="hub.html">← Return to ship</a>
-      <p class="eyebrow">CHARACTERS / CONTROLS / PRACTICE</p>
-      <h1>Hero field guide</h1>
-      <p>
-        Find a character, weapon or ability. Practice and simulations leave your story unchanged.
-      </p>
+  <body class="command-menu training">
+    <header class="command">
+      <a class="brand" href="index.html"
+        ><svg viewBox="0 0 52 40" aria-hidden="true">
+          <path d="M26 1 37 35 26 28 15 35ZM1 11 15 16 18 7 10 31ZM51 11 37 16 34 7 42 31Z" /></svg
+        >Outer Rim</a
+      >
+      <nav aria-label="Main">
+        <a href="index.html" id="home-link">Home</a
+        ><a href="index.html?directory=1" id="modes-link">All modes</a
+        ><a aria-current="page" href="hero-guide.html">Training</a>
+      </nav>
+      <span class="wordmark">Battlefront III</span>
+    </header>
+
+    <main id="setup">
+      <div class="section-title">
+        <a href="index.html">‹ Back to menu</a>
+        <h1>Training</h1>
+      </div>
+      <section id="drill">
+        <form id="practice-config">
+          <label>Hero<select id="hero"></select></label>
+          <article id="hero-preview"></article>
+          <label
+            >Target<select id="target">
+              <option value="droid">Training droid</option>
+              <option value="shield">Shielded droideka</option>
+              <option value="rival">Saber rival · Maul</option>
+            </select></label
+          ><label
+            >Target behaviour<select id="behaviour">
+              <option value="passive">Passive · test attacks</option>
+              <option value="reactive">Reactive · practise defence</option>
+            </select></label
+          ><button class="primary">Start practice →</button>
+        </form>
+        <p>
+          Test attacks on a passive target or practise defending against a reactive opponent. You
+          can't be defeated. Story progress stays unchanged.
+        </p>
+      </section>
+      <h2>Hero field guide</h2>
       <nav aria-label="Guided training">
         <a
           href="geonosis.html?tutorial=0&amp;hero=rex&amp;planet=geonosis&amp;combatDifficulty=easy"
@@ -68,5 +105,6 @@
       <p id="empty" hidden>No heroes match. Try another name, weapon or ability.</p>
     </main>
     <script type="module" src="src/ui/heroes/hero-guide.js"></script>
+    <script type="module" src="src/ui/practice-menu.js"></script>
   </body>
 </html>

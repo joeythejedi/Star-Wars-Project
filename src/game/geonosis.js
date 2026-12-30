@@ -294,7 +294,7 @@ try {
     frontlineStoryContext = storyModeContext('frontline', frontlineRun, localStorage);
 } catch {}
 const frontlineBoardURL = () =>
-  `hub.html?${frontlineStoryContext ? '' : 'panel=frontline&'}side=${frontlineRun?.config.hub || 'light'}&return=1`;
+  `hub.html?${frontlineStoryContext ? 'panel=briefing&' : 'panel=frontline&'}side=${frontlineRun?.config.hub || 'light'}&return=1`;
 const frontlineMission = () => ({
   mode: 'elimination',
   title: 'Frontline Assault',
@@ -2748,14 +2748,14 @@ function boot({
       $('result-copy').textContent =
         `${reason} ${frontlineRun.stage}/3 sectors secured · ${kills} enemies defeated · ${Math.round(elapsed)}s. ${crossModeStory ? (won && crossModeSettled ? (crossModeSettled.mode === 'story' ? 'The fleet story has advanced.' : 'Freeplay assignment complete.') : 'The fleet assignment awaits completion. Secured sectors are retained.') : 'Story progress is unchanged.'}`;
       $('retry').textContent = won ? 'Choose another operation' : 'Retry this sector';
-      $('choose').textContent = crossModeStory ? 'Return to briefing' : 'Return to war room';
+      $('choose').textContent = crossModeStory ? 'Return to briefing' : 'Back to setup';
     }
     if (tutorialLesson) {
       $('result-label').textContent = won ? 'LESSON COMPLETE' : 'TRAINING RETRY';
       $('result-title').textContent = won ? tutorialLesson.title : 'Try the exercise again';
       $('result-copy').textContent = won
         ? tutorialIndex === tutorialLessons.length - 1
-          ? 'Field training complete. Return to the ship or practise this lesson again. Your story save is unchanged.'
+          ? 'Field training complete. Return to the menu or practise this lesson again. Your story save is unchanged.'
           : 'Continue to the next character and planet, or practise this lesson again. Your story save is unchanged.'
         : `${tutorialLesson.rescue ? reason + ' ' : ''}Training has unlimited retries. You can also skip a lesson from the pause menu.`;
       $('choose').textContent =
@@ -2786,33 +2786,31 @@ function boot({
           if (!result) {
             $('result-label').textContent = 'FLEET SAVE CHANGED';
             $('result-copy').textContent =
-              'This deployment was replaced or settled in another tab. No duplicate reward was applied. Return to the ship for your current fleet status.';
+              'This deployment was replaced or settled in another tab. No duplicate reward was applied. Return to the menu for your current fleet status.';
           }
           if (result?.mode === 'story') {
             const fleet = loadFleet();
             $('result-label').textContent = won
               ? 'FLEET CHAPTER COMPLETE'
               : 'MISSION FAILED · PROGRESS SAVED';
-            $('result-title').textContent = won
-              ? 'Your crew is waiting.'
-              : 'Regroup aboard your ship.';
+            $('result-title').textContent = won ? 'Chapter complete.' : 'Regroup and try again.';
             $('result-copy').textContent = won
-              ? `${reason} The fleet story has advanced. Return to the briefing table for the next character’s chapter.`
-              : `${reason} Your completed fleet chapters are saved. Retry this mission or return to your ship; you can change difficulty at any time.`;
+              ? `${reason} The fleet story has advanced. Return to Story for the next character’s chapter.`
+              : `${reason} Your completed fleet chapters are saved. Retry this mission or return to the menu; you can change difficulty at any time.`;
           }
         } else if (isStoryRequest && storyResult) recordCharacterReturn(storyChapter.id, hero, won);
       } catch {
         $('result-copy').textContent +=
           ' Fleet progress could not be saved. Keep this tab open and enable browser storage.';
       }
-      $('choose').textContent = 'Back to ship';
+      $('choose').textContent = 'Back to menu';
       if (shipParams.has('fleet')) {
         $('retry').hidden = won || !canRetryFleetMission();
       }
     }
     if (!won) {
       $('retry').textContent = 'Retry level';
-      $('choose').textContent = 'Back to ship';
+      $('choose').textContent = 'Back to menu';
     }
     if (arenaMode) {
       $('result-label').textContent = practiceMode
@@ -2916,19 +2914,16 @@ function boot({
     if (state !== 'paused') return;
     if (frontlineRun) {
       const saved = frontlineBattle.save();
-      location.href = saved ? shipReturnURL(frontlineBoardURL(), hero) : frontlineBoardURL();
+      if (saved) location.href = 'index.html';
       return;
     }
     if (!bossBattle && !tutorialLesson) {
       saveCheckpoint();
       state = 'playing';
-      finish(false, 'Returned to ship before completing the operation.');
+      finish(false, 'Returned to the menu before completing the operation.');
     }
     if (state === 'paused' && !bossBattle && !tutorialLesson) return;
-    location.href = shipReturnURL(
-      huntRun ? huntBoardURL() : `hub.html?side=${hubSide || sideFor(hero)}&return=1`,
-      hero
-    );
+    location.href = 'index.html';
   };
   $('resume').onclick = resume;
   $('pause').onclick = pause;
@@ -2947,7 +2942,7 @@ function boot({
       return;
     }
     if (practiceMode) {
-      location.href = `practice.html?hero=${hero}`;
+      location.href = `hero-guide.html?hero=${hero}`;
       return;
     }
     if (arenaMode) {
@@ -2962,7 +2957,7 @@ function boot({
       return;
     }
     if (hubSide || $('result').dataset.won === 'false') {
-      location.href = shipReturnURL(`hub.html?side=${hubSide || sideFor(hero)}&return=1`, hero);
+      location.href = 'index.html';
       return;
     }
     if (tutorialLesson) {
@@ -3687,7 +3682,7 @@ function boot({
         },
         suspendExit: () => {
           state = 'arena-suspended';
-          location.href = shipReturnURL(`hub.html?side=${hubSide || sideFor(hero)}&return=1`, hero);
+          location.href = 'index.html';
         },
         restorePlayer: (saved) => {
           hp = Math.max(1, Math.min(maxHp, saved.hp));
@@ -4028,7 +4023,7 @@ function boot({
   if (arenaMode) {
     const setupLink = document.createElement('a');
     setupLink.href = practiceMode
-      ? `practice.html?hero=${hero}`
+      ? `hero-guide.html?hero=${hero}`
       : shipReturnURL(
           arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id),
           hero
@@ -7186,7 +7181,7 @@ function boot({
     $('result').append(swap);
     const settings = document.createElement('a');
     settings.href = duelMenuURL();
-    settings.textContent = 'Change matchup / back to ship';
+    settings.textContent = 'Change matchup';
     settings.className = 'duel-settings';
     $('pause-panel').append(settings);
   }
@@ -7245,7 +7240,7 @@ function boot({
       `${reason} ${profile.name} ${result.scores[0]} — ${result.scores[1]} ${heroes[bossBattle.enemy].name}. ${result.seconds.toFixed(1)}s of combat. ${result.complete ? 'Story progress, lives and credits are unchanged.' : 'Both fighters reset for the next round.'}`;
     $('retry').hidden = false;
     $('retry').textContent = result.complete ? 'Rematch · same fighters & map' : 'Next round →';
-    $('choose').textContent = 'Change matchup / back to ship';
+    $('choose').textContent = 'Change matchup';
     $('duel-swap').hidden = !result.complete;
     renderBattleDebrief($('battle-debrief'), {
       stats: combatStats,
@@ -7810,10 +7805,10 @@ function boot({
     $('deploy').disabled = true;
     $('resume-checkpoint').hidden = true;
     $('mission-copy').textContent =
-      'This fleet deployment has already ended or was replaced. Return to your ship to launch a fresh mission.';
+      'This fleet deployment has already ended or was replaced. Return to the menu to launch a fresh mission.';
     const home = document.createElement('a');
-    home.href = shipReturnURL(`hub.html?side=${hubSide || 'light'}`, hero);
-    home.textContent = 'Return to ship →';
+    home.href = 'index.html';
+    home.textContent = 'Back to menu →';
     home.className = 'secondary';
     $('mission-copy').after(home);
   }
@@ -7846,7 +7841,7 @@ function boot({
     if (frontlineError) $('deploy').disabled = true;
     const board = document.createElement('a');
     board.href = frontlineBoardURL();
-    board.textContent = 'Return to war room';
+    board.textContent = 'Back to setup';
     board.className = 'secondary';
     $('mission-copy').after(board);
     $('restart').textContent = 'Restart current sector';
@@ -7856,8 +7851,7 @@ function boot({
     $('planet-select').disabled = true;
     $('combat-difficulty').disabled = true;
     $('roster-intro').textContent = 'HUNT / CREATURE TRAILS';
-    $('deployment-note').textContent =
-      'Follow the character field assignments from your ship’s story briefing.';
+    $('deployment-note').textContent = 'Follow the character field assignments from Story.';
     if (huntError) {
       $('deploy').disabled = true;
       $('mission-copy').textContent =

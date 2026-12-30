@@ -146,7 +146,7 @@ export function createSurvivalArena(api) {
       const suspend = document.createElement('button');
       suspend.type = 'button';
       suspend.className = 'arena-suspend';
-      suspend.textContent = 'Save run & return to ship';
+      suspend.textContent = 'Save run & back to menu';
       const detail = document.createElement('p');
       detail.textContent =
         'Resume this reward choice later. Your build, health and resources are saved. Temporary power effects end.';

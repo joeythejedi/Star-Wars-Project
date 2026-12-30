@@ -25,8 +25,6 @@ import { createVoiceAudio } from '../../audio/voice-audio.js';
 import { createKaijuAudio } from '../kaiju/kaiju-audio.js';
 import { CombatAudio } from '../../audio/combat-audio.js';
 import { installGamepad, controllerMovement } from '../../input/gamepad-controls.js';
-import { playerSaves } from '../../story/player-saves.js';
-import { shipReturnURL } from '../../ui/ship-return.js';
 import { createSoundCaptions } from '../../audio/sound-captions.js';
 import { keepGameHostAwake } from '../../game/game-host.js';
 import { updatePauseSettings } from '../../ui/pause-settings.js';
@@ -119,7 +117,7 @@ function pause() {
   save(sim.stage, () =>
     showPanel(
       'Flight paused',
-      'Secured stages are saved. Returning to the ship lets you resume this stage.',
+      'Secured stages are saved. Returning to the menu lets you resume this stage.',
       ['resume']
     )
   );
@@ -504,12 +502,8 @@ function frame(now) {
 }
 function initialize() {
   try {
-    playerSaves();
     run = spaceLaunch(localStorage, new URLSearchParams(location.search));
-    if (!run)
-      throw Error(
-        'No active sortie. Start or resume one at the Starfighter Operations station on your ship.'
-      );
+    if (!run) throw Error('No active sortie. Start or resume one at the Starfighters menu.');
     run = claimSpaceOperation(localStorage, run.id);
     storyAssignment = storyModeContext('flight', run, localStorage);
     baseSeconds = run.seconds;
@@ -521,10 +515,7 @@ function initialize() {
     document.querySelector('.pause-settings').append(document.querySelector('.voice-settings'));
     sounds = new CombatAudio();
     captions = createSoundCaptions();
-    $('space-back').href = shipReturnURL(
-      `hub.html?side=${run.config.hub}&${storyAssignment ? '' : 'panel=space&'}return=1`,
-      run.config.hero
-    );
+    $('space-back').href = 'index.html';
     $('space-location').textContent =
       'STARFIGHTER OPERATIONS / ' + sim.operation.name.split(' · ')[0].toUpperCase();
     $('fighter-name').textContent = sim.craft.name.toUpperCase();
@@ -532,7 +523,7 @@ function initialize() {
     world.draw();
     showPanel(
       sim.operation.name,
-      `${stageTitle(sim.stage)}. ${run.stage}/3 stages secured. Your last secured stage survives defeat or a ship visit.`,
+      `${stageTitle(sim.stage)}. ${run.stage}/3 stages secured. Your last secured stage survives defeat or a return to the menu.`,
       ['deploy-space']
     );
     canvas.tabIndex = 0;

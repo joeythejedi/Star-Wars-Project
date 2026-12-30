@@ -11,7 +11,7 @@ import { fleetStories, fleetKey } from '../../story/fleet-state.js';
 
 export function renderPlayerMenu({ open, notify, close, depart }) {
   const refresh = () => renderPlayerMenu({ open, notify, close, depart });
-  const content = open('Players & saves', 'LOCAL SAVE SLOTS');
+  const content = open('Manage story saves', 'STORY');
   let registry;
   try {
     registry = currentPlayerRegistry();
@@ -31,7 +31,7 @@ export function renderPlayerMenu({ open, notify, close, depart }) {
     try {
       loadPlayer(id);
       depart();
-      location.href = 'hub.html?player=loaded';
+      location.href = 'index.html?screen=story';
     } catch (error) {
       notify(error.message);
     }
@@ -62,7 +62,7 @@ export function renderPlayerMenu({ open, notify, close, depart }) {
           : `Republic: ${Math.min(light, fleetStories.light.length)}/${fleetStories.light.length} · Dark: ${Math.min(dark, fleetStories.dark.length)}/${fleetStories.dark.length} chapters complete`
       ),
       ...(current ? [] : [node('small', new Date(slot.updated).toLocaleString())]),
-      button(current ? `Continue as ${slot.name}` : `Load ${slot.name}`, () =>
+      button(current ? `Back to ${slot.name}` : `Load ${slot.name}`, () =>
         current ? close() : switchPlayer(slot.id)
       )
     );
@@ -109,12 +109,12 @@ export function renderPlayerMenu({ open, notify, close, depart }) {
     try {
       createPlayer(name.value);
       depart();
-      location.href = 'hub.html?player=new';
+      location.href = 'index.html?screen=story';
     } catch (error) {
       notify(error.message);
     }
   };
-  if (registry.slots.length < 6) content.append(node('h3', 'Someone else playing?'), create);
+  if (registry.slots.length < 6) content.append(node('h3', 'New story username'), create);
   else
     content.append(
       node('p', 'All six slots are full. Remove an unused save to create another player.')
@@ -147,7 +147,7 @@ export function renderPlayerMenu({ open, notify, close, depart }) {
             try {
               createPlayer(active.name.slice(0, 16) + ' (copy)', previous);
               depart();
-              location.href = 'hub.html?player=loaded';
+              location.href = 'index.html?screen=story';
             } catch (error) {
               notify(error.message);
             }
@@ -177,42 +177,6 @@ export function renderPlayerMenu({ open, notify, close, depart }) {
           trigger.focus();
         })
       );
-      const savedAt = Number(localStorage.getItem('outer-rim-fleet-time'));
-      if (savedAt)
-        activeCard.append(
-          node('small', 'Fleet saved in this browser · ' + new Date(savedAt).toLocaleString())
-        );
-      const history = node('details');
-      history.append(node('summary', 'Earlier fleet saves'));
-      activeCard.append(history);
-      fleetHistory(active.id)
-        .then((entries) => {
-          if (!entries.length) history.append(node('p', 'No earlier fleet saves yet.'));
-          for (const { time, previous } of entries) {
-            const step = previous.story?.step || 0;
-            history.append(
-              node(
-                'p',
-                new Date(time).toLocaleString() +
-                  ' · ' +
-                  previous.side +
-                  ' · ' +
-                  step +
-                  ' chapters complete'
-              ),
-              button('Copy fleet to a new player', () => {
-                try {
-                  createPlayer(active.name.slice(0, 16) + ' (copy)', previous);
-                  depart();
-                  location.href = 'hub.html?player=loaded';
-                } catch (error) {
-                  notify(error.message);
-                }
-              })
-            );
-          }
-        })
-        .catch(() => history.append(node('p', 'Backup history unavailable in this browser.')));
       activeCard.append(form);
       form.onsubmit = (event) => {
         event.preventDefault();

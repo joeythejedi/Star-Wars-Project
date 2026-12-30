@@ -17,7 +17,7 @@ export function renderFrontlineMenu(parent, hub = 'light') {
   parent.append(
     node(
       'p',
-      'Capture a forward post, escort supplies, then defeat the enemy commander. Completed sectors stay secured when you lose or return to the ship. Your story progress is separate.'
+      'Capture a forward post, escort supplies, then defeat the enemy commander. Completed sectors stay secured when you lose or return to the menu. Your story progress is separate.'
     )
   );
   if (pending) {

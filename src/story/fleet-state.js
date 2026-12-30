@@ -373,8 +373,8 @@ export function saveFleet(state, storage = browserStorage()) {
       throw Error('This fleet save uses an unsupported format. Your saved data has been kept.');
   }
   if (saved?.version === 1 && (saved.revision || 0) !== state.revision)
-    throw Error('The fleet changed in another tab. Reload this ship before making more changes.');
-  // Merely opening the ship must not invalidate another tab's fleet revision.
+    throw Error('The fleet changed in another tab. Reload the menu before making more changes.');
+  // Merely opening the menu must not invalidate another tab's fleet revision.
   if (raw === JSON.stringify(state)) return;
   const revision = state.revision + 1;
   storage.setItem(fleetKey, JSON.stringify({ ...state, revision }));
@@ -524,7 +524,7 @@ export function retryFleetMission(
   const state = fleetRetryState(params, storage);
   if (!state)
     throw Error(
-      'This mission cannot be retried from this result. Return to your ship for the current campaign.'
+      'This mission cannot be retried from this result. Return to the menu for the current campaign.'
     );
   const last = state.last;
   const mission = getMission(last.chapter, last.routeId);

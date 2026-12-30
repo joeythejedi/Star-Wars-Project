@@ -1,3 +1,4 @@
+import { buildFlightDeck } from './flight-deck.js';
 import {
   buildExpansionWorld,
   animateExpansionWorld,
@@ -14,6 +15,7 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
   const profile = legacy
     ? { ...arenaProfile(planet.id), rx: 66, rz: 66, height: 13 }
     : arenaProfile(planet.id);
+  if (profile.theme === 'hangar') return buildFlightDeck(scene, planet, profile);
   root.name = 'arena-stadium-' + planet.id;
   root.position.z = -5;
   root.scale.set(profile.rx / 44, profile.height / 13, profile.rz / 44);

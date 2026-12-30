@@ -5,7 +5,7 @@ import { squadOperations } from '../story/squad-operation-content.js';
 import { chapters, heroes, getMission, difficulties } from '../story/campaign.js';
 import { freeplayURL, chapterPresentation } from '../story/frontlines-campaign.js';
 import { portraitFor } from './portraits.js';
-import { assertPlayerSession, playerSaves } from '../story/player-saves.js';
+import { assertPlayerSession } from '../story/player-saves.js';
 import {
   missionFavouritesKey,
   matchesMissionSearch,
@@ -25,11 +25,6 @@ const favouriteIds = new Set([
   ...Object.keys(squadOperations).map((planet) => `squad:${planet}`),
 ]);
 let favourites = readMissionFavourites(localStorage, favouriteIds);
-try {
-  playerSaves();
-} catch {
-  /* Browsing remains available without writable storage. */
-}
 for (const hero of heroes) roster.add(new Option(hero.name, hero.id));
 const params = new URLSearchParams(location.search);
 roster.value = heroes.some((hero) => hero.id === params.get('hero')) ? params.get('hero') : '';

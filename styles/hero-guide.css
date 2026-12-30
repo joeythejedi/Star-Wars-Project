@@ -34,7 +34,7 @@
   font-size: 14px;
 }
 .hero-reference a,
-nav a {
+main nav a {
   display: inline-block;
   color: #b7e8ff;
   margin: 8px 18px 8px 0;
@@ -156,4 +156,95 @@ button:focus-visible {
 }
 #comparison select {
   max-width: 100%;
+}
+
+.training #practice-config {
+  display: grid;
+  grid-template-columns: 30% 1fr 28%;
+  gap: 14px 25px;
+  align-items: center;
+}
+.training #practice-config button.selection {
+  grid-row: span 3;
+}
+.training #hero-preview {
+  grid-row: span 3;
+  line-height: 1.55;
+}
+.training #practice-config label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 14px;
+}
+.training #practice-config select {
+  min-width: 0;
+  width: 100%;
+  font-size: 17px;
+}
+.training #drill {
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 12px;
+}
+.training #drill > p {
+  color: #ced6e7;
+}
+.training #guide-search {
+  border-block: 1px solid var(--hairline);
+  padding: 22px 0;
+  margin: 20px 0;
+}
+.training #guide-search label:not(.guide-favourite-filter) {
+  display: grid;
+  gap: 8px;
+}
+.training .hero-reference,
+#comparison article {
+  background: linear-gradient(105deg, #0d1b2bed, #0b1018ad);
+  border: 1px solid var(--hairline);
+  border-radius: 0;
+}
+.training .hero-reference h2 {
+  font-size: 25px;
+}
+.training .hero-reference p {
+  font-size: 16px;
+}
+.training .hero-reference a.guide-practice,
+.training main nav a,
+.training #guide-notice + p a {
+  color: var(--amber);
+  letter-spacing: 0.05em;
+}
+.training #comparison {
+  margin: 16px 0;
+}
+.training #guide-search button {
+  min-height: 45px;
+}
+.training .hero-reference header button {
+  margin-left: auto;
+}
+@media (max-width: 780px) {
+  .training #practice-config,
+  #guide-search {
+    grid-template-columns: 1fr;
+  }
+  .training #practice-config .selection {
+    display: grid;
+    grid-template-columns: 105px 1fr;
+    align-items: center;
+  }
+  .training .choice-title {
+    border: none;
+  }
+  .training .hero-reference header {
+    gap: 10px;
+  }
+  .training .hero-reference header button {
+    padding: 8px;
+  }
 }

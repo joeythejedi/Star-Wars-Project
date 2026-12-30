@@ -215,7 +215,10 @@ export function enhanceSetup(form, mode, side = 'light') {
     function render() {
       const found = matchingChoices(options, search.value, hero ? role.value : '', roles);
       const ids = new Set(found.map((o) => o.value));
-      for (const o of select.options) o.hidden = !ids.has(o.value) && o.value !== select.value;
+      for (const o of select.options) {
+        o.dataset.filtered = String(!ids.has(o.value));
+        o.hidden = !ids.has(o.value) && o.value !== select.value;
+      }
       count.textContent = found.length
         ? `${found.length} matching choices · current choice stays selected`
         : 'No matches. Clear the search or change the role.';

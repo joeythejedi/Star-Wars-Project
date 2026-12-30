@@ -1,3 +1,4 @@
+import { installPicker } from '../../ui/visual-picker.js';
 import { createCharacterAudio } from '../../audio/character-audio.js';
 import { hasGuardSaber, canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import { installQolDisplay } from '../../ui/qol-display.js';
@@ -6,7 +7,6 @@ import { createOnlineFlightWorld } from './online-flight-world.js';
 import { spaceCraft, spaceAbilities } from '../starfighter/space-content.js';
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { onlineScoreMood } from '../../audio/score-state.js';
-import { shipReturnURL } from '../../ui/ship-return.js';
 import {
   onlineHeroes,
   onlineMaps,
@@ -64,6 +64,9 @@ for (const id of [...onlineHeroes].sort((a, b) =>
   $('lobby-hero').append(option(id, onlineProfile(id).name));
 for (const [id, c] of Object.entries(spaceCraft)) $('lobby-craft').append(option(id, c.name));
 for (const [id, name] of onlineMaps) $('online-map').append(option(id, name));
+const pilotChoice = installPicker($('lobby-hero'), 'hero', 'Your hero');
+const fighterChoice = installPicker($('lobby-craft'), 'craft', 'Your fighter');
+const worldChoice = installPicker($('online-map'), 'map', 'Map');
 $('join-code').value = params.get('room') || '';
 let gameServer =
   params.get('server') ||
@@ -71,7 +74,7 @@ let gameServer =
     ? location.origin
     : 'https://star-wars-project-g1qf.onrender.com');
 const back = $('back-ship');
-back.href = 'hub.html?side=' + (params.get('side') === 'dark' ? 'dark' : 'light');
+back.href = 'index.html';
 function status(text, error = false) {
   $('connection').textContent = text;
   $('connection').classList.toggle('error', error);
@@ -307,6 +310,7 @@ function renderRoom() {
   $('lobby').hidden = !!s;
   $('match-menu').hidden = !s;
   $('room-code').textContent = 'ROOM ' + room.code;
+  if (s) document.querySelector('dialog.choice-browser[open]')?.close();
   if (!s) {
     const together = room.players.filter((p) => p.connected).length === 2;
     $('lobby-setup').hidden = !together;
@@ -326,7 +330,8 @@ function renderRoom() {
       })
     );
     $('lobby-hero').value = own?.hero || 'anakin';
-    $('craft-choice').hidden = room.config.mode !== 'starfighter';
+    fighterChoice.trigger.hidden = room.config.mode !== 'starfighter';
+    worldChoice.trigger.hidden = room.config.mode === 'starfighter';
     $('lobby-craft').value = own?.craft || 'interceptor';
     const p = onlineProfile(own?.hero);
     $('power-copy').textContent = p.power.name + ' · ' + (p.description || powerHelp(p.power.type));
@@ -353,6 +358,7 @@ function renderRoom() {
         !host ||
         (id !== 'online-mode' && room.config.mode === 'starfighter') ||
         (id === 'online-difficulty' && room.config.mode === 'duel');
+    for (const choice of [pilotChoice, fighterChoice, worldChoice]) choice.paint();
     $('ready').textContent = own?.ready ? 'Not ready' : 'Ready';
     $('start-match').hidden = !host;
     $('start-match').disabled =
@@ -371,7 +377,7 @@ function renderRoom() {
     paused = room.paused || menuRequested || !client.connected;
   if (!me) return;
   $('hero-name').textContent = onlineProfile(me.hero).name;
-  back.href = shipReturnURL('hub.html?return=1', me.hero);
+  back.href = 'index.html';
   $('health-label').textContent = me.down
     ? 'DOWNED · ' + Math.ceil(me.bleedout) + 's to revive'
     : me.dead

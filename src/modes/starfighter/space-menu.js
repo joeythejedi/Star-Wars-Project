@@ -15,7 +15,7 @@ export function renderSpaceMenu(parent, hub = 'light', hero = 'anakin') {
   parent.append(
     node(
       'p',
-      'Choose a theatre and ship. Secured stages stay saved after defeat or ship visits. Story progress is separate.'
+      'Choose a theatre and ship. Secured stages stay saved after defeat or returning to the menu. Story progress is separate.'
     )
   );
   if (pending) {

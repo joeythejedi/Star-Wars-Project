@@ -4,7 +4,6 @@ import {
   saveCombatSoundSettings,
   observeCombatSoundSettings,
 } from '../audio/combat-sound-settings.js';
-import { shipReturnURL } from '../ui/ship-return.js';
 import { createVoiceAudio } from '../audio/voice-audio.js';
 import { createVoiceObserver } from '../audio/voice-observer.js';
 import { assertPlayerSession } from './player-saves.js';
@@ -1564,7 +1563,7 @@ function finishBattle(state) {
     } catch {
       $('outcome-copy').textContent += ' Fleet result could not be saved.';
     }
-    $('outcome-continue').textContent = 'Back to ship';
+    $('outcome-continue').textContent = 'Back to menu';
     if (freeplayParams.has('fleet')) {
       $('retry-battle').hidden = won || !canRetryFleetMission();
       $('retry-battle').onclick = () => {
@@ -1578,7 +1577,7 @@ function finishBattle(state) {
     }
   }
   $('campaign-outcome').dataset.won = String(won);
-  if (!won) $('outcome-continue').textContent = 'Back to ship';
+  if (!won) $('outcome-continue').textContent = 'Back to menu';
   const reveal = () => {
     if (document.fullscreenElement)
       document
@@ -1621,10 +1620,7 @@ function returnToLobby() {
 }
 $('outcome-continue').onclick = () => {
   if (hubSide || $('campaign-outcome').dataset.won === 'false') {
-    location.href = shipReturnURL(
-      `hub.html?side=${hubSide || sideFor(state.heroId)}&return=1`,
-      state.heroId
-    );
+    location.href = 'index.html';
     return;
   }
   if (freeplayMode) {
@@ -2013,12 +2009,9 @@ if (freeplayMode) {
 
 if (hubSide) {
   const home = document.createElement('a');
-  home.href = shipReturnURL(`hub.html?side=${hubSide}`, state.heroId);
-  home.addEventListener('click', () => {
-    home.href = shipReturnURL(`hub.html?side=${hubSide}`, state.heroId);
-  });
+  home.href = 'index.html';
   home.className = 'text-button';
-  home.textContent = '← Return to ship';
+  home.textContent = '← Back to menu';
   document.querySelector('header nav')?.prepend(home);
 }
 

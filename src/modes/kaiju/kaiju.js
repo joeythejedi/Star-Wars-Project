@@ -25,7 +25,6 @@ import { createVoiceObserver } from '../../audio/voice-observer.js';
 import { kaijuAbility } from './kaiju-abilities.js';
 import { expansionInteractionMechanics, expansionInteractionReady } from './kaiju-expansion.js';
 import { kaijuMovement, kaijuHealthSegments } from './kaiju-camera.js';
-import { playerSaves } from '../../story/player-saves.js';
 import { keepGameHostAwake } from '../../game/game-host.js';
 import {
   createKaiju,
@@ -64,7 +63,7 @@ function syncHeroVoice() {
     voices.reset(hero);
     voiceObserver.reset();
     voices.emit('arrival');
-    for (const id of ['briefing-back', 'pause-back', 'result-back']) $(id).href = backURL();
+    $('result-back').href = backURL();
   }
 }
 const characterAudio = createCharacterAudio();
@@ -154,11 +153,6 @@ function restart() {
   location.href = `kaiju.html?${new URLSearchParams({ ...encounter.config, ...encounter.practice, autodeploy: '1', ...(performanceMode ? { quality: 'performance' } : {}) })}`;
 }
 function init() {
-  try {
-    playerSaves();
-  } catch {
-    /* Optional simulator records must not prevent offline play. */
-  }
   keepGameHostAwake();
   if (huntParams.has('hunt')) {
     $('fatal').hidden = false;
@@ -217,7 +211,7 @@ function init() {
     detail();
   };
   detail();
-  for (const id of ['briefing-back', 'pause-back', 'result-back']) $(id).href = backURL();
+  $('result-back').href = backURL();
   const beast = encounter.beast;
   if (huntRun) {
     document.title = `Hunt · ${beast.name}`;
@@ -293,7 +287,7 @@ function init() {
     beginKaiju(encounter);
     voices.reset(currentHero(encounter));
     voices.emit('arrival');
-    for (const id of ['briefing-back', 'pause-back', 'result-back']) $(id).href = backURL();
+    $('result-back').href = backURL();
     clearInput();
     capturePointer();
     audio.handoff();
@@ -816,10 +810,10 @@ try {
   $('fatal').hidden = false;
   $('fatal').textContent = huntParams.has('hunt')
     ? `Hunt could not start: ${e.message}`
-    : `Kaiju Clash could not start: ${e.message}. Return to the ship or reload with hardware acceleration enabled.`;
+    : `Kaiju Clash could not start: ${e.message}. Return to the menu or reload with hardware acceleration enabled.`;
   const back = document.createElement('a');
-  back.href = huntParams.has('hunt') ? 'hub.html?panel=hunt' : 'hub.html?panel=kaijuClash';
-  back.textContent = 'Back to ship';
+  back.href = 'index.html';
+  back.textContent = 'Back to menu';
   $('fatal').append(document.createElement('br'), back);
   console.error(e);
 }

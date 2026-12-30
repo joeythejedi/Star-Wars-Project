@@ -1,142 +1,167 @@
-// Older root links carry ship-return state or open a particular station.
-// Preserve those URLs without putting an extra screen in a return journey.
+import { applyQolDisplay } from './qol-display.js';
+applyQolDisplay();
+const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-if (
-  ['panel', 'side', 'return', 'shipHero', 'transfer', 'player', 'mode', 'fleet'].some((key) =>
-    params.has(key)
-  ) ||
-  location.hash
-) {
-  location.replace('hub.html' + location.search + location.hash);
+const screens = {
+  home: {
+    name: 'Play',
+    cards: [
+      ['Random game', 'menu/quick-play', 'random', 'Quick play'],
+      ['All modes', 'menu/skyline', '?directory=1', 'Browse'],
+      ['Story', 'menu/campaign', '?screen=story', 'Campaign'],
+      ['Free play', 'menu/free-play', 'hub.html?panel=freeplay', 'Missions'],
+    ],
+  },
+  directory: {
+    name: 'All modes',
+    back: 'index.html',
+    cards: [
+      ['Online', 'menu/pilots', 'online.html', 'Two players'],
+      ['Simulation', 'menu/simulation', '?screen=simulation', 'Direct & create'],
+      ['More modes', 'menu/ground-battles', '?screen=more', 'Solo battles'],
+    ],
+  },
+  more: {
+    name: 'More modes',
+    back: '?directory=1',
+    cards: [
+      ['Arenas', 'menu/arena', 'hub.html?panel=arena', 'Survival'],
+      ['Kaiju Clash', 'menu/beast', 'hub.html?panel=kaijuClash', 'Giant beasts'],
+      ['Boss Battle', 'menu/duel', 'hub.html?panel=bossBattle', 'Duels'],
+      ['Frontline Assault', 'menu/assault', 'hub.html?panel=frontline', 'Ground war'],
+      ['Starfighters', 'menu/interceptor', 'hub.html?panel=space', 'Space combat'],
+    ],
+  },
+  simulation: {
+    name: 'Simulation',
+    back: '?directory=1',
+    cards: [
+      ['Film Creator', 'orbit', 'film-creator.html', 'Direct a story'],
+      ['Hunger Games', 'locations/naboo', 'hunger-games.html', 'Last survivor'],
+    ],
+  },
+  story: {
+    name: 'Story',
+    back: 'index.html',
+    cards: [
+      ['Light side', 'locations/kamino', 'light', 'Republic'],
+      ['Dark side', 'locations/mustafar', 'dark', 'Separatists'],
+    ],
+  },
+};
+const requested = params.has('directory')
+  ? 'directory'
+  : params.get('screen') || params.get('mode');
+const key = Object.hasOwn(screens, requested) ? requested : 'home';
+const screen = screens[key];
+if (params.has('panel') || params.has('fleet')) location.replace('hub.html' + location.search);
+$(key === 'home' || key === 'story' ? 'home-link' : 'modes-link').setAttribute(
+  'aria-current',
+  'page'
+);
+$('heading').textContent = screen.name;
+document.title = screen.name + ' · Battlefront III';
+if (screen.back) {
+  $('parent').hidden = false;
+  $('parent').href = screen.back;
 }
-
-import { shipModes } from './ship/ship-mode-guide.js';
-import { readQol, writeQol } from './qol-preferences.js';
-const menu = document.getElementById('quick-modes');
-const list = menu.querySelector('nav');
-const prefs = readQol();
-let pins = shipModes
-  .filter((mode) => Array.isArray(prefs.pinnedModes) && prefs.pinnedModes.includes(mode.id))
-  .map((mode) => mode.id)
-  .slice(0, 3);
-function route(id) {
-  if (id === 'filmCreator') return 'film-creator.html';
-  if (id === 'hungerGames') return 'hunger-games.html';
-  if (id === 'online') return 'online.html';
-  return 'hub.html?panel=' + id + '&lite=1';
-}
-function link(mode) {
-  const item = document.createElement('a');
-  item.href = route(mode.id);
-  item.textContent = mode.name;
-  item.onclick = () => writeQol({ recentMode: mode.id });
-  return item;
-}
-function paint() {
-  list.replaceChildren();
-  const pinned = (m) => pins.includes(m.id);
-  for (const mode of [...shipModes].sort((a, b) => Number(pinned(b)) - Number(pinned(a)))) {
-    const row = document.createElement('div'),
-      button = document.createElement('button');
-    button.textContent = pinned(mode) ? '★' : '☆';
-    button.setAttribute('aria-label', (pinned(mode) ? 'Unpin ' : 'Pin ') + mode.name);
-    button.disabled = !pinned(mode) && pins.length >= 3;
-    button.onclick = () => {
-      pins = pinned(mode) ? pins.filter((id) => id !== mode.id) : [...pins, mode.id];
-      if (!writeQol({ pinnedModes: pins }))
-        menu.querySelector('p').textContent =
-          'Pins are temporary because browser storage is unavailable.';
-      paint();
-      list.querySelector('[data-mode="' + mode.id + '"]').focus();
-    };
-    button.dataset.mode = mode.id;
-    const launch = link(mode);
-    const caption = document.createElement('small');
-    caption.textContent = mode.summary;
-    launch.append(caption);
-    row.dataset.launch = mode.id;
-    button.setAttribute('aria-pressed', String(pinned(mode)));
-    row.append(launch, button);
-    list.append(row);
+$('tiles').className = key;
+for (const [name, art, to, category] of screen.cards) {
+  const action = key === 'story' || to === 'random';
+  const tile = document.createElement(action ? 'button' : 'a');
+  const image = document.createElement('img');
+  image.src = 'assets/' + art + '.webp';
+  image.alt = '';
+  const text = document.createElement('span'),
+    tag = document.createElement('small');
+  tag.textContent = category;
+  text.append(tag, name);
+  tile.append(image, text);
+  if (!action) tile.href = to;
+  else if (to === 'random') tile.onclick = () => randomPlay(tile);
+  else {
+    tile.type = 'submit';
+    tile.setAttribute('form', 'story-name');
+    tile.value = to;
   }
+  $('tiles').append(tile);
 }
-const home = document.getElementById('home');
-const featured = document.getElementById('featured');
-const defaults = [...featured.children];
-function shortcuts() {
-  const custom = pins
-    .map((id) => shipModes.find((m) => m.id === id))
-    .map((mode) => {
-      const el = link(mode);
-      el.dataset.launch = mode.id;
-      const tag = document.createElement('small');
-      tag.textContent = '★ Pinned';
-      el.prepend(tag);
-      return el;
-    });
-  featured.replaceChildren(
-    ...[...custom, ...defaults.filter((a) => !pins.includes(a.dataset.launch))].slice(0, 3)
+if (key === 'story') {
+  const input = $('username');
+  $('story-name').onsubmit = (e) => e.preventDefault();
+  const { currentPlayerRegistry, loadPlayer, createPlayer, renamePlayer } = await import(
+    '../story/player-saves.js'
   );
-}
-featured.addEventListener('click', (event) => {
-  const a = event.target.closest('[data-launch]');
-  if (a) writeQol({ recentMode: a.dataset.launch });
-});
-function showMenu() {
-  const open = new URLSearchParams(location.search).has('directory');
-  home.hidden = open;
-  menu.hidden = !open;
-  for (const [id, current] of [
-    ['home-link', !open],
-    ['modes-link', open],
-  ]) {
-    const tab = document.getElementById(id);
-    if (current) tab.setAttribute('aria-current', 'page');
-    else tab.removeAttribute('aria-current');
+  $('story-name').hidden = false;
+  const norm = (name) => name.trim().toLowerCase();
+  try {
+    const saved = currentPlayerRegistry();
+    for (const slot of saved.slots) $('saved').append(new Option(slot.name, slot.name));
+    const active = saved.slots.find((s) => s.id === saved.active);
+    if (active.name !== 'Player 1' || localStorage.getItem('outer-rim-fleet-v1'))
+      input.value = active.name;
+    input.onfocus = () => input.select();
+    input.oninput = () => input.setCustomValidity('');
+  } catch (error) {
+    $('notice').textContent = error.message;
   }
-  if (open) paint();
-  else shortcuts();
-}
-for (const id of ['home-link', 'modes-link', 'quick-open']) {
-  const tab = document.getElementById(id);
-  tab.onclick = (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    history.pushState(null, '', tab.href);
-    showMenu();
-    document.querySelector('[aria-current=page]').focus();
+  $('story-name').onsubmit = (e) => {
+    e.preventDefault();
+    const name = input.value.trim();
+    if (!name) {
+      input.setCustomValidity('Enter a story username.');
+      input.reportValidity();
+      return;
+    }
+    try {
+      const registry = currentPlayerRegistry();
+      const matches = registry.slots.filter((s) => norm(s.name) === norm(name));
+      const match = matches.find((s) => s.name === name) || matches[0];
+      if (!match) {
+        if (
+          registry.slots.length === 1 &&
+          registry.slots[0].name === 'Player 1' &&
+          !localStorage.getItem('outer-rim-fleet-v1') &&
+          !localStorage.getItem('outer-rim-campaign-v2')
+        )
+          renamePlayer(name);
+        else createPlayer(name);
+      } else if (match.id !== registry.active) loadPlayer(match.id);
+      location.href =
+        'hub.html?panel=briefing&side=' + (e.submitter?.value === 'dark' ? 'dark' : 'light');
+    } catch (error) {
+      $('notice').textContent = error.message;
+    }
   };
 }
-addEventListener('popstate', showMenu);
-addEventListener('keydown', (event) => {
-  if (event.key !== 'Escape') return;
-  const help = document.querySelector('footer details');
-  if (help.open) help.open = false;
-  else if (!menu.hidden) document.getElementById('home-link').click();
-});
-showMenu();
-try {
-  const registry = JSON.parse(localStorage.getItem('outer-rim-player-slots-v1'));
-  const active = registry?.slots.find((s) => s.id === registry.active);
-  if (active) {
-    const fleet = JSON.parse(localStorage.getItem('outer-rim-fleet-v1') || '{}');
-    const recent = shipModes.find(
-      (m) => m.id === (prefs.recentMode || prefs.lastStation?.[fleet.side])
-    );
-    const play = document.getElementById('enter-ship');
-    play.href = 'hub.html?player=loaded';
-    play.textContent = 'Play as ' + active.name;
-    document.querySelector('.profile span').textContent = active.name;
-    const panel = document.getElementById('continue');
-    panel.hidden = false;
-    if (recent) {
-      const item = link(recent);
-      item.textContent = 'Return to ' + recent.name;
-      if (recent.id === 'briefing')
-        item.textContent += ' · Chapter ' + ((fleet.story?.step || 0) + 1);
-      panel.prepend(item, ' · ');
+async function randomPlay(button) {
+  button.disabled = true;
+  $('notice').textContent = 'Preparing your match…';
+  try {
+    const { randomMatch } = await import('./random-match.js');
+    location.href = await randomMatch();
+  } catch (error) {
+    button.disabled = false;
+    $('notice').textContent = error.message;
+  }
+}
+addEventListener('pageshow', (e) => {
+  if (e.persisted) {
+    if (key === 'story') location.reload();
+    else {
+      $('tiles').querySelector('button')?.removeAttribute('disabled');
+      $('notice').textContent = '';
     }
   }
-} catch {
-  /* Keep Play available for recovery. */
-}
+});
+$('help').onclick = async () => {
+  $('controls').showModal();
+  if (!$('controls').dataset.ready) {
+    const { installQolDisplay } = await import('./qol-display.js');
+    installQolDisplay($('controls'));
+    $('controls').dataset.ready = '1';
+  }
+};
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && screen.back && !$('controls').open) location.href = screen.back;
+});

@@ -1,7 +1,7 @@
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { sideFor } from '../../characters/definitions/hero-factions.js';
 import { renderHeroLoadout, heroLoadout } from './hero-loadout.js';
-import { portraitFor, portraitAlt } from '../portraits.js';
+import { portraitFor, portraitAlt, setPortraitThumbnail } from '../portraits.js';
 import { readQol, writeQol } from '../qol-preferences.js';
 import {
   readGuideFilters,
@@ -53,7 +53,7 @@ function render(updateURL = true, focusHero = null) {
       image = document.createElement('img'),
       title = document.createElement('h2'),
       permalink = document.createElement('a');
-    image.src = portraitFor(id);
+    setPortraitThumbnail(image, portraitFor(id));
     image.alt = portraitAlt(id, hero.name);
     image.loading = 'lazy';
     permalink.href = guideHeroURL(location.href, id).href;
@@ -85,12 +85,12 @@ function render(updateURL = true, focusHero = null) {
     const controls = document.createElement('div');
     renderHeroLoadout(controls, id);
     const play = document.createElement('a');
-    play.href = `arena.html?hero=${encodeURIComponent(id)}`;
+    play.href = `hub.html?panel=arena&hero=${encodeURIComponent(id)}`;
     play.textContent = 'Try in Arena →';
     const practice = document.createElement('a');
     practice.className = 'guide-practice';
-    practice.href = `practice.html?hero=${encodeURIComponent(id)}`;
-    practice.textContent = 'Safe practice →';
+    practice.href = `hero-guide.html?hero=${encodeURIComponent(id)}`;
+    practice.textContent = 'Train with hero ↑';
     card.append(header, role, controls);
     if (tactics.has(id)) {
       const tip = document.createElement('p');
@@ -176,10 +176,28 @@ for (const [index, initial] of ['anakin', 'rex'].entries()) {
       hero.cooldown +
       ' s cooldown\n' +
       hero.abilityDescription;
-    practice.href = 'practice.html?hero=' + encodeURIComponent(pick.value);
+    practice.href = 'hero-guide.html?hero=' + encodeURIComponent(pick.value);
     practice.textContent = 'Practise with ' + hero.name + ' →';
   };
   pick.onchange();
   column.append(pick, stats, practice);
   compare.append(column);
 }
+
+// Keep the roster filters intact when switching the drill to another hero.
+document.addEventListener('click', (e) => {
+  const link = e.target.closest('.guide-practice,#comparison a');
+  if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const hero = new URL(link.href).searchParams.get('hero');
+  if (!Object.hasOwn(heroes, hero)) return;
+  e.preventDefault();
+  const select = document.getElementById('hero');
+  select.value = hero;
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  const url = new URL(location.href);
+  url.searchParams.set('hero', hero);
+  url.hash = '';
+  history.replaceState(history.state, '', url);
+  document.querySelector('#practice-config .selection')?.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+});

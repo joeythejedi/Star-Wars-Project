@@ -2,6 +2,18 @@ import { expansionLayout } from '../../world/catalog/expansion-locations.js';
 import { createHazardArenaLayout } from './hazard-arena-content.js';
 import { arenaProfile, arenaContains } from './arena-content.js';
 const layouts = {
+  'arena-dawnwatch': [
+    [-23, -20, 5, 16, 3],
+    [23, -20, 5, 16, 3],
+    [-23, 12, 5, 16, 3],
+    [23, 12, 5, 16, 3],
+  ],
+  'arena-obsidian': [
+    [-24, -19, 14, 4, 3],
+    [24, 9, 14, 4, 3],
+    [-17, 16, 4, 11, 2.3],
+    [17, -26, 4, 11, 2.3],
+  ],
   geonosis: [
     [-24, -6, 5, 12, 2.3],
     [24, -6, 5, 12, 2.3],

@@ -95,3 +95,96 @@ body .current-player > button:first-of-type:hover {
     transition: none;
   }
 }
+/* A short diagonal wipe between same-origin screens. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none;
+  }
+  ::view-transition-new(root) {
+    animation: screen-wipe 0.36s cubic-bezier(0.42, 0, 0.25, 1) both;
+  }
+  html.qol-reduced-motion::view-transition-new(root) {
+    animation: none;
+  }
+  @keyframes screen-wipe {
+    from {
+      clip-path: polygon(0 0, -22% 0, 0 100%, 0 100%);
+    }
+    to {
+      clip-path: polygon(0 0, 100% 0, 122% 100%, 0 100%);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Briefings, pause overlays and match results */
+body
+  :is(
+    #briefing.panel,
+    #pause-panel.modal,
+    #result.modal,
+    #space-panel .panel,
+    dialog .dialog-card,
+    #pause-menu .panel,
+    #campaign-outcome,
+    #online-panel
+  ) {
+  border: 1px solid #b9cee04f;
+  border-top: 2px solid #e4b964;
+  background: linear-gradient(113deg, #060d17fa, #132335f5);
+  border-radius: 0;
+  color: var(--ice);
+  box-shadow: 0 26px 95px #02070cb0;
+  font-family: var(--interface);
+}
+body
+  :is(#briefing, #pause-panel, #pause-menu, #result, #space-panel, #campaign-outcome, #online-panel)
+  :is(h1, h2) {
+  font-family: var(--interface);
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+body
+  :is(#briefing, #pause-panel, #pause-menu, #result, #space-panel, #campaign-outcome, #online-panel)
+  .eyebrow {
+  color: var(--amber);
+  letter-spacing: 0.135em;
+}
+body
+  :is(#briefing, #pause-panel, #pause-menu, #result, #space-panel, #campaign-outcome, #online-panel)
+  :is(
+    a,
+    button:not(.primary),
+    select,
+    input:not([type='checkbox'], [type='radio'], [type='range'])
+  ) {
+  border-radius: 0;
+  font-family: var(--interface);
+}
+body
+  :is(#pause-panel, #pause-menu, #result, #space-panel, #campaign-outcome, #online-panel)
+  :is(button:not(.primary), select) {
+  background: #07111ed6;
+  border: 1px solid #aabdd06b;
+}
+body
+  :is(#pause-panel, #pause-menu, #result, #space-panel, #campaign-outcome, #online-panel)
+  button:not(.primary):hover {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+body :is(#space-back, #pause-back, #briefing-back, #back-ship, #return-ship, .back-link) {
+  text-transform: uppercase;
+  letter-spacing: 0.065em;
+}

@@ -1,0 +1,197 @@
+body button.selection {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: left;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: #07121ee6;
+  border: 1px solid #b3cbe988;
+}
+body .selection:hover,
+.choice-grid button:is(:hover, [aria-pressed='true']) {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+.choice-art {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: radial-gradient(ellipse at center, #233647, #071321);
+  height: clamp(152px, min(28vh, 21vw), 410px);
+}
+.choice-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.choice-art.portrait img {
+  object-position: center 26%;
+}
+.choice-art.portrait {
+  background: linear-gradient(110deg, #304253, #0c1a28);
+}
+.choice-art.unknown,
+.choice-art.orbit {
+  display: grid;
+  place-items: center;
+  font-size: clamp(45px, 7vw, 108px);
+  color: #d8e4f4;
+  font-weight: 400;
+  background:
+    radial-gradient(ellipse, #41586eaa, #060d18ee),
+    url(../assets/orbit.webp) center/cover;
+}
+.choice-art.orbit {
+  background:
+    linear-gradient(90deg, #020b1db0, #06122849),
+    url(../assets/orbit.webp) center/cover;
+  font-size: 22px;
+  text-transform: uppercase;
+  padding: 14px;
+}
+.choice-art.layout-preview {
+  display: block !important;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 8px !important;
+}
+.choice-art.layout-preview svg {
+  display: block;
+  height: 100%;
+  max-width: 100%;
+  margin: auto;
+}
+.choice-art figcaption {
+  display: none;
+}
+.choice-title {
+  position: relative;
+  display: block;
+  padding: 14px 40px 16px 18px;
+  width: 100%;
+  border-top: 1px solid var(--hairline);
+}
+#dialog-content .choice-title small,
+.choice-title small {
+  display: block;
+  color: var(--amber);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.choice-title strong {
+  display: block;
+  font-weight: 400;
+  font-size: clamp(19px, 1.67vw, 29px);
+  line-height: 1.1;
+}
+.choice-title i {
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 36px;
+  font-style: normal;
+}
+body dialog.choice-browser {
+  width: min(1240px, 94vw);
+  max-width: none;
+  height: min(88dvh, 1160px);
+  max-height: none;
+  padding: clamp(15px, 2.8vw, 40px);
+  background: linear-gradient(115deg, #0b1421fa, #142337f7);
+  color: var(--ice);
+  overflow: auto;
+}
+dialog.choice-browser[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.choice-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.choice-bar h2 {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 40px);
+}
+.choice-browser .qol-selector {
+  border: 0;
+  padding: 0;
+}
+.choice-browser .qol-selector summary {
+  display: none;
+}
+.choice-browser .qol-tools input {
+  flex: 1;
+}
+.choice-browser .qol-shortlist {
+  max-height: 66px;
+  overflow: auto;
+}
+.choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+  gap: 14px;
+  overflow: auto;
+  min-height: 185px;
+  align-content: start;
+  padding: 7px;
+}
+.choice-grid button {
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+.choice-grid .choice-art {
+  width: 100%;
+  height: 142px;
+  font-size: 36px;
+}
+.choice-grid .orbit small {
+  font-size: 14px;
+}
+.choice-grid strong {
+  font-size: 16px;
+  font-weight: 400;
+  padding: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.qol-reduced-motion) dialog.choice-browser[open] {
+    animation: picker-in 0.23s ease-out both;
+  }
+  @keyframes picker-in {
+    from {
+      opacity: 0;
+      transform: translateX(4vw);
+    }
+  }
+}
+
+dialog.choice-browser::backdrop {
+  background: #010711be;
+  backdrop-filter: blur(5px);
+}
+.choice-grid button[hidden],
+button.selection[hidden] {
+  display: none !important;
+}
+@media (max-width: 740px) {
+  .choice-grid {
+    grid-template-columns: repeat(auto-fill, minmax(114px, 1fr));
+  }
+  .choice-grid .choice-art {
+    height: 111px;
+  }
+  .choice-browser :is(input, select, button) {
+    max-width: 100%;
+    padding: 8px;
+  }
+}

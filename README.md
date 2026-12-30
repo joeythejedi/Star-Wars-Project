@@ -10,11 +10,11 @@ A free browser action game with Clone Wars stories, 65 playable heroes, Starfigh
 
 [Contribution guide](CONTRIBUTING.md) · [Code structure](docs/project-structure.md) · [Architecture](docs/architecture.md)
 
-This repository contains the browser game, its playable trailer and developer documentation. Game modes and controls are explained at the ship's terminals.
+This repository contains the browser game, its playable trailer and developer documentation. Open [Home](index.html) and choose a mode or visit Training for controls and drills.
 
 ## Online · Two players
 
-Walk to the **Online · Two players** station on the right side of either ship, or open [online play](online.html). Create a private room and send the invite link to your friend. Both players choose Ready; the room creator starts.
+Choose **All modes → Online** or open [online play](online.html). Create a private room and send the invite link to your friend. Both players choose Ready; the room creator starts.
 
 **Co-op Arena** shares enemy waves, individual upgrades and teammate revives. Hold F beside a downed teammate; damage interrupts rescue, and both players going down ends the run. **1v1** is a best-of-three duel with rematch voting. **Starfighter 1v1** pits two current selectable craft against each other’s capital ships, with ten-second fighter respawns. Online uses all 65 current heroes and 44 Arena maps, sharing character art, traversal, guard rules and signature definitions.
 
@@ -22,11 +22,11 @@ Both laptops use the same Render server: <https://star-wars-project-g1qf.onrende
 
 ## Frontline Assault
 
-Walk to the three-flag station on either ship. Pick any hero, one of six dedicated battlefields and a difficulty. Capture a forward post, escort and repair a vulnerable hover carrier, then defeat the opposing commander and secure their position. Allies fight alongside you; bounded flanking squads contest the route. Losing keeps secured sectors, and pause lets you return to the ship and resume. Repairs use finite supplies and energy. Simulation records stay separate from story progress; the authored Theed relief assignment can also appear in the fleet story.
+Choose **All modes → More modes → Frontline Assault**. Pick any hero, one of six dedicated battlefields and a difficulty. Capture a forward post, escort and repair a vulnerable hover carrier, then defeat the opposing commander and secure their position. Allies fight alongside you; bounded flanking squads contest the route. Losing keeps secured sectors, and pause lets you return to the ship and resume. Repairs use finite supplies and energy. Simulation records stay separate from story progress; the authored Theed relief assignment can also appear in the fleet story.
 
 ## Starfighter Operations
 
-Walk to the **Starfighter Operations** terminal on the aft-left of either ship, near the transfer shuttle, or follow the ship directory. Choose from eighteen craft, including V-wing, HMP gunship, D-5 Mantis and Fury. Twenty-one three-stage operations cover existing and new theatres: dogfights, escape-pod recovery, relay strikes, convoy interception, station defence, shuttle escorts and capital-ship assaults. Fight mixed interceptors, bombers and aces, plus twelve capital classes, including Hammerhead, Thranta, Terminus and Valor. Carriers launch reinforcements until their launch systems are disabled; heavy ion guns warn before firing.
+Choose **All modes → More modes → Starfighters**. Choose from eighteen craft, including V-wing, HMP gunship, D-5 Mantis and Fury. Twenty-one three-stage operations cover existing and new theatres: dogfights, escape-pod recovery, relay strikes, convoy interception, station defence, shuttle escorts and capital-ship assaults. Fight mixed interceptors, bombers and aces, plus twelve capital classes, including Hammerhead, Thranta, Terminus and Valor. Carriers launch reinforcements until their launch systems are disabled; heavy ion guns warn before firing.
 
 Mouse or WASD steers; Space brakes and Shift boosts. Left click fires twin cannons, F cycles targets, R launches a locked torpedo, **E uses the chosen ship’s power**, and **T always releases countermeasures**. The original two craft keep their familiar E countermeasures. New powers include cannon overdrive, an ion pulse, a proton barrage, buzz droids, proximity charges and interrupted field repair. Standard controller prompts and pause settings are supported. Secured stages survive defeat, reload and ship visits; old Rishi saves and records remain valid. See [space operations](docs/space.md).
 
@@ -40,11 +40,11 @@ Durge now fights with melee tendril lashes. Crosshair has a first-person scope a
 
 The separate Hunt mode has been retired. Its tracking maps now host three character story assignments: Hunter follows a gundark trail to free a pinned scout on Vanqor; Barriss follows a Hoth sled route to stabilise a wounded medic with her own healing ability or F; Bossk tracks a poacher captain through Tatooine dragon furrows. Each finishes on its own ground map with normal extraction, rather than switching to Kaiju Clash.
 
-Find **Character field assignments** at the ship’s Story briefing, or select them in Freeplay. They also extend the completed light/dark story routes. Existing required chronicles, progress and historical Hunt records remain intact. See [field assignments](docs/hunt.md).
+Find **Character field assignments** in Story, or select them in Freeplay. They also extend the completed light/dark story routes. Existing required chronicles, progress and historical Hunt records remain intact. See [field assignments](docs/hunt.md).
 
 ## Film Creator
 
-Open **Film Creator** on either ship, from the title directory or at [film-creator.html](film-creator.html). Press Play to watch *The Last Relay*, or choose **New**, paste an English story and select **Generate film**. Films use WebGL 2. The story reader runs in the browser using word patterns. It builds stylised 3D scenes with custom performers and models from the game, so expect to adjust ambiguous dialogue and complex action.
+Open **Film Creator** under **All modes → Simulation** or at [film-creator.html](film-creator.html). Press Play to watch *The Last Relay*, or choose **New**, paste an English story and select **Generate film**. Films use WebGL 2. The story reader runs in the browser using word patterns. It builds stylised 3D scenes with custom performers and models from the game, so expect to adjust ambiguous dialogue and complex action.
 
 ```text
 EXT. Forest — Mist
@@ -74,27 +74,27 @@ Vale knelt by the gate.
 
 ## Arena survival
 
-Walk to the Arena station on the forward-left side of either ship, or press Esc and choose Arena setup. Pick any hero, one of thirty-two dedicated locations, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of three perks every three waves. Optional encounter rules offer additional wave variety. Survival has no fixed wave ending. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
+Choose **All modes → More modes → Arenas**. Pick any hero, one of 46 locations, and one of four difficulties. Survive escalating infantry, rival heroes and mixed multi-Kaiju waves; choose one of three perks every three waves. Optional encounter rules offer additional wave variety. Survival has no fixed wave ending. Best cleared-wave records are saved separately from story progress. See [Arena](docs/arena.md).
 
 Audio, graphics and combat-effects controls are now inside the pause menu. Talzin channels weak green lightning with right click and floats after her second jump; Plo Koon uses yellow Force Judgment, and Echo calls the Bad Batch for five seconds.
 
 ## Character preparations and victory dances
 
-All sixty-five characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins and successful ship returns. Enter skips battle films, and movement cancels ship performances. See [all 130 routines](docs/character-performances.md).
+All sixty-five characters have two authored routines: a battle-preparation entrance and a victory celebration. Preparations play on deployment; victories play after Boss Battle wins. Enter skips battle films, and movement cancels ship performances. See [all 130 routines](docs/character-performances.md).
 
-## Boss Battle aboard both ships
+## Boss Battle
 
 Choose your fighter, any AI-controlled player character, a named map theatre and difficulty—or randomise any choice. Play a single duel or best of three/five, with quicker character-based attacks, erratic movement, interruptible healing, weaker support troops, ten difficulty tiers, weapon-filtered random choices and optional Volatile/Chaos arenas. Portrait scores, quick rematches and separate matchup records remain available. Story progress and fleet credits are untouched. Open Boss Battle at the orange simulator station on either ship; walk up and press F. See [the mode guide](docs/boss-battle.md).
 
 ## Hunger Games
 
-The new Hunger Games terminal launches a staged 3D simulation with familiar hero models, a character spinner, a single open plain and tree-lined outskirts. Viewers can write one or multiple events, predict the winner, and inspect health and fight statistics. Characters take calculated paths, play out AI-versus-AI duels, and pause for the next command. Gemini can add narration and event suggestions when `GEMINI_HUNGER_GAMES_API_KEY` is configured on Render; game state and fight outcomes remain local. See [Hunger Games setup and hosting](docs/hunger-games.md).
+**All modes → Simulation → Hunger Games** launches a staged 3D simulation with familiar hero models, a character spinner, a single open plain and tree-lined outskirts. Viewers can write one or multiple events, predict the winner, and inspect health and fight statistics. Characters take calculated paths, play out AI-versus-AI duels, and pause for the next command. Gemini can add narration and event suggestions when `GEMINI_HUNGER_GAMES_API_KEY` is configured on Render; game state and fight outcomes remain local. See [Hunger Games setup and hosting](docs/hunger-games.md).
 
 ## Kaiju Clash
 
 Creatures have anatomy-specific weight and stride, planted-foot movement on grounded rigs, articulated Krykna knees and directional reactions to real weak-point damage. Wear accumulates during a fight; attack timing and phase rules stay the same.
 
-Walk up to the green simulator opposite Boss Battle on either ship. Pair a saber hero with a blaster hero and face twenty-seven unique giant encounters, including the AT-ST siege walker, Gorog, rancor, Zillo Beast, exogorth, Roggwart, Rathtar, Summa-verminoth, Gundark and Mythosaur. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, individual hero abilities, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
+Choose **All modes → More modes → Kaiju Clash**. Pair a saber hero with a blaster hero and face twenty-seven unique giant encounters, including the AT-ST siege walker, Gorog, rancor, Zillo Beast, exogorth, Roggwart, Rathtar, Summa-verminoth, Gundark and Mythosaur. Each has a dedicated arena, three phases, warned attacks and environmental counters; the lead hero switches with the phase. Training through Nightmare, partner assists, individual hero abilities, pause/retry and separate clear/best-time records support the mode without changing campaign saves. See [the encounter guide](docs/kaiju-clash.md).
 
 ## Forty-character story roster
 
@@ -118,17 +118,15 @@ Embo fires a slower, harder-hitting bowcaster. Aiming with the hat available red
 
 The two fleet chapters are appended as archive epilogues, preserving all existing chapter indices and rewards. Talzin’s story precedes her established death; her own finale records that fate in the original chronicle. Freeplay remains a simulation.
 
-## Fleet command
+## Menus and story progress
 
-The game opens directly aboard the 3D **Venator Dawnwatch**, with Yoda leading the first story chapter. Walk with **WASD / arrows**, run with **Shift**, drag the deck to turn the camera, and press **F** beside a station. **Escape** opens the controls/audio menu, or returns from a panel to the deck. On a fresh visit, Players & saves lets you continue your player or create another player without overwriting existing progress. There is no starting character selector.
+- **Random Game** launches Arenas, Boss Battle, Kaiju Clash, Starfighters or Frontline Assault with a ready-to-play setup. It skips unfinished sorties, ground operations and suspended Arena runs.
+- **All Modes** opens Online, Simulation and More Modes. Film Creator and Hunger Games are under Simulation.
+- **Story** accepts the name of a local save, then offers Light Side and Dark Side. A new name creates a save in this browser. Names have no password and are not online accounts. Use **Manage story saves** in the briefing for earlier saves and renaming. Progress and difficulty are separate for the two campaigns.
+- **Free Play** groups missions by character. Filter by mission type or location and select a route before launching.
+- **Training** combines the hero field guide, tutorials and combat drills. Choose a character in the guide to practise with them immediately.
 
-- **Next mission:** continue the ship’s fixed story. The Venator has twenty-three chapters and the dreadnought twenty-one, one per side’s playable character. Each route keeps its own progress and difficulty. The dark route explicitly separates Plagueis’s What If prologue and Jango’s pre-war contract from the Clone Wars. Story difficulty can be changed between deployments or from the mission pause menu; deployment goes straight into the mission introduction.
-- **Freeplay:** filter all characters and missions by character, boss/field mission, search text and difficulty. Choose a route before departure. Simulations do not advance the fixed story. Dark-side characters return to the **Separatist dreadnought Obsidian**. The transfer shuttle also changes decks.
-- **Mission advisers:** a mission-lead hologram changes to the character leading your next story assignment. Yularen and Satine remain; their briefings now follow its location and objective. The four background NPCs—Rook, Tala Venn, Commander Varo and Nima Sorel—have been removed from both ships. AI conversations and typed chat have been removed. No provider keys or crew passwords are used.
-
-Ship departures lead into the mission’s existing planet introduction. On return, the transport docks and the selected character performs a brief success celebration or disappointed shuffle; movement interrupts it. Fleet results settle before the return animation, so skipping or revisiting the hub cannot award the result twice. A pending deployment can be resumed, or explicitly withdrawn at the briefing table. Every difficulty has unlimited retries. Defeat never resets completed fleet chapters; difficulty adjusts combat rather than lives.
-
-Fleet progress uses a separate `outer-rim-fleet-v1` browser save. Existing character-story chronicles and permanent consequences remain independent. Starting a new fleet operation resets its chapters after an explicit in-game confirmation, retaining legacy saved credits and ranks. Players & saves provides up to six independent player slots, including separate checkpoints and existing character chronicles. Saves are local to this browser and site; they do not sync across devices.
+Old hub links open Home. The former ships are playable as Dawnwatch and Obsidian in Arenas and Boss Battle. Pause a match to access **Back to menu**. Story keeps completed chapters after defeat. If a deployment was interrupted, the Story briefing offers resume and withdrawal controls.
 
 **Yoda** joins the roster with four 3D chapters, a small original rig, green saber, agile movement and **Force Heal**: E restores 20% of maximum health, without damaging or stunning enemies. The new **Jedi Temple** map has a processional colonnade, twin archive galleries, bronze floor inlays, five-spire skyline and civilian archivists. Pillars, shelves and cover have matching collision bounds; objective approaches stay open.
 

@@ -2,22 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Arena · Outer Rim</title>
-    <link rel="stylesheet" href="styles/arena-menu.css" />
-    <link rel="stylesheet" href="styles/interface.css" />
+    <title>Outer Rim</title>
+    <script>
+      const url = new URL('hub.html?panel=arena', location.href);
+      for (const [key, value] of new URLSearchParams(location.search))
+        if (key !== 'panel') url.searchParams.set(key, value);
+      location.replace(url);
+    </script>
   </head>
   <body>
-    <main>
-      <a href="hub.html?panel=arena">← Return to ship</a>
-      <p class="eyebrow">ENDLESS SURVIVAL / SHIP SIMULATOR</p>
-      <h1>Arena</h1>
-      <p>
-        One hero. Endless waves. Survive troops, rival heroes and colossal creatures. Choose one of
-        three perks every three waves. Upgrades last for this run only.
-      </p>
-      <div id="arena-setup"></div>
-    </main>
-    <script type="module" src="src/modes/arena/arena-menu.js"></script>
+    <a href="hub.html?panel=arena">Continue</a>
   </body>
 </html>
