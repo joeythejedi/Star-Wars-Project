@@ -1,0 +1,14 @@
+{
+  "synth_model": "acestep-v15-turbo-Q4_K_M.gguf",
+  "caption": "An original instrumental sci-fi flight cue. A quiet pulse of muted strings and warm low analog bass gathers momentum. Shimmering electronic arpeggios rise into a broad, hopeful swell of French horns and a soft cymbal wash, resolving into a spacious reverberant tail. Clear cinematic stereo production.",
+  "lyrics": "[Instrumental]",
+  "vocal_language": "unknown",
+  "bpm": 96,
+  "duration": 20,
+  "timesignature": "4",
+  "seed": 86721,
+  "inference_steps": 8,
+  "guidance_scale": 1.0,
+  "shift": 3.0,
+  "output_format": "wav16"
+}
