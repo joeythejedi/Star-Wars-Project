@@ -48,7 +48,7 @@ body.command-menu {
 .command .brand,
 .command nav,
 .command .wordmark,
-.command nav a {
+.command nav :is(a, #help) {
   display: flex;
   align-items: center;
 }
@@ -64,17 +64,17 @@ body.command-menu {
   gap: clamp(18px, 3.6vw, 70px);
   align-items: stretch;
 }
-.command nav a {
+.command nav :is(a, #help) {
   font-size: clamp(15px, 1.3vw, 21px);
   font-weight: 600;
   position: relative;
 }
 .command a[aria-current],
-.command nav a:hover {
+.command nav :is(a, #help):hover {
   color: var(--amber);
 }
 .command nav a[aria-current]:after,
-.command nav a:hover:after {
+.command nav :is(a, #help):hover:after {
   position: absolute;
   bottom: -1px;
   left: 0;
@@ -162,7 +162,7 @@ body.command-menu {
   .command nav {
     gap: 5vw;
   }
-  .command nav a {
+  .command nav :is(a, #help) {
     font-size: 15px;
   }
   .section-title {
@@ -197,14 +197,14 @@ body.command-menu {
   gap: 0;
   height: 44px;
 }
-.command nav a {
+.command nav :is(a, #help) {
   font-size: clamp(17px, 1.6vw, 26px);
   padding: 0 1.45em;
   font-weight: 400;
   letter-spacing: 0.065em;
 }
 .command nav a[aria-current]:after,
-.command nav a:hover:after {
+.command nav :is(a, #help):hover:after {
   height: 2px;
   box-shadow: none;
 }
@@ -238,8 +238,83 @@ body.command-menu {
     height: 37px;
     justify-content: space-between;
   }
-  .command nav a {
+  .command nav :is(a, #help) {
     font-size: clamp(14px, 3.8vw, 18px);
     padding: 0 0.55em;
   }
+}
+
+.command nav #help {
+  background: none;
+  border: none;
+  text-transform: uppercase;
+  letter-spacing: inherit;
+  font-family: inherit;
+  padding-block: 0;
+}
+#controls {
+  width: min(520px, 92vw);
+  font-size: 18px;
+  line-height: 1.45;
+}
+#controls h2,
+#controls h3 {
+  text-transform: uppercase;
+  font-weight: 400;
+  letter-spacing: 0.075em;
+  margin: 0 0 12px;
+}
+#controls h3 {
+  font-size: 17px;
+  color: var(--amber);
+}
+#controls button {
+  font-size: 15px;
+  padding: 6px 12px;
+}
+#controls .qol-display {
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 1000px) {
+  .command .wordmark {
+    display: none;
+  }
+}
+@media (max-width: 780px) {
+  .command nav :is(a, #help) {
+    font-size: clamp(12px, 3.4vw, 17px);
+    padding: 0 0.2em;
+    white-space: nowrap;
+  }
+  .command {
+    padding-inline: 3.5vw;
+  }
+}
+@media (max-width: 375px) {
+  .command .brand {
+    display: none;
+  }
+}
+#controls form {
+  float: right;
+}
+#controls a {
+  color: var(--amber);
+}
+#controls .light-setting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.04em;
+  font-size: 19px;
+}
+#controls .light-setting input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+#controls .light-note {
+  color: #c0d0e0;
+  margin: 0.35em 0 1.3em;
 }

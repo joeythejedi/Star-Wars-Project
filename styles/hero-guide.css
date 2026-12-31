@@ -248,3 +248,180 @@ button:focus-visible {
     padding: 8px;
   }
 }
+.training #practice-config {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 1.18fr);
+  gap: clamp(18px, 2.8vw, 46px);
+  align-items: stretch;
+}
+.training #practice-config button.selection,
+.training #hero-preview {
+  grid-row: auto;
+}
+.training #practice-config button.selection {
+  display: grid;
+  grid-template-rows: minmax(220px, 1fr) auto;
+  max-height: 460px;
+}
+.training #practice-config .choice-art {
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+}
+.training #practice-config .choice-art img {
+  position: absolute;
+  inset: 0;
+}
+.training #hero-preview {
+  align-self: center;
+  line-height: 1.45;
+  font-size: clamp(16px, 1.3vw, 21px);
+}
+.training #setup h2 {
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+.training #hero-preview h2 {
+  font-size: clamp(25px, 2.3vw, 42px);
+  line-height: 1.1;
+  margin: 10px 0;
+}
+.training #hero-preview p {
+  margin: 0.6em 0;
+}
+.training #ability-cost {
+  color: #c2dbf0;
+}
+#training-actions {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 16px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 16px;
+}
+#training-actions dt {
+  text-transform: uppercase;
+  color: var(--amber);
+  font-weight: 600;
+  font-size: 0.85em;
+}
+#training-actions dd {
+  margin: 0;
+}
+#training-options {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-width: 0;
+}
+#training-options .target-row {
+  display: grid;
+  grid-template-columns: 1.18fr 1fr;
+  gap: 10px;
+}
+#training-options select {
+  text-overflow: ellipsis;
+  padding: 10px;
+}
+#training-options p {
+  margin: 0;
+  font-size: 16px;
+  color: #c0d7eb;
+  line-height: 1.35;
+}
+#training-options .primary {
+  background: var(--amber);
+  font-weight: 600;
+  border: 0;
+  text-transform: uppercase;
+  color: #0d1823;
+  letter-spacing: 0.08em;
+}
+#training-options .primary:hover {
+  background: #ffe3a8;
+}
+#training-options .primary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.training .lessons {
+  margin-bottom: 36px;
+}
+.training .lessons h2 small {
+  color: #acc8de;
+  font-size: 14px;
+  margin-left: 0.55em;
+}
+#lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr));
+  gap: 9px;
+}
+.training #lessons a {
+  font-size: 18px;
+  font-weight: 400;
+  margin: 0;
+  background: #0b1b2cd9;
+  border-top: 1px solid #8faec680;
+  line-height: 1.15;
+  padding: 14px;
+  letter-spacing: 0.015em;
+}
+#lessons small {
+  display: block;
+  color: #aed2ed;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 9px;
+  font-size: 14px;
+}
+#lessons .complete small {
+  color: var(--amber);
+}
+.training #lessons a:hover,
+.training #lessons a:focus-visible {
+  color: var(--amber);
+  outline: 1px solid var(--amber);
+}
+@media (max-width: 990px) {
+  .training #practice-config {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  }
+  .training #training-options {
+    grid-column: 1/-1;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+}
+@media (max-width: 780px) {
+  .training #practice-config {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .training #practice-config button.selection {
+    grid-template-rows: 115px;
+    grid-template-columns: 115px 1fr;
+  }
+  .training #hero-preview {
+    padding: 0 4px;
+  }
+  .training #training-options {
+    grid-template-columns: 1fr;
+  }
+  .training #training-actions {
+    margin: 12px 0 0;
+    gap: 6px 16px;
+  }
+  .training #practice-config .choice-title {
+    padding: 10px 28px 10px 12px;
+  }
+}
+
+.training #training-options {
+  padding: clamp(14px, 1.55vw, 25px);
+  background: linear-gradient(115deg, #091421cd, #071522ed);
+  border-top: 1px solid var(--hairline);
+}
+.training #training-options select {
+  padding-right: 4px;
+}

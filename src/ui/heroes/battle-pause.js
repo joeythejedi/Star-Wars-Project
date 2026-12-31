@@ -2,7 +2,7 @@ import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { heroActions } from './hero-loadout.js';
 
 // Ground combat uses different targeting and timing from giant encounters.
-const groundTips = {
+export const groundTips = {
   rex: 'Aim at the ground up to 22 m away. The grenade bursts after 0.85 seconds, hitting enemies within 6 m. Lead moving groups.',
   padme:
     'Throw up to 22 m ahead. The blast stuns enemies within 6 m for four seconds. Use the opening to reload.',

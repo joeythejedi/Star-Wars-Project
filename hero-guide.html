@@ -9,18 +9,19 @@
     <link rel="stylesheet" href="styles/interface.css" />
     <link rel="stylesheet" href="styles/navigation.css" />
     <link rel="stylesheet" href="styles/hub.css" />
+    <script type="module" src="src/ui/menu-settings.js"></script>
   </head>
   <body class="command-menu training">
     <header class="command">
       <a class="brand" href="index.html" aria-label="Battlefront 3 home"
         ><svg viewBox="0 0 52 40" aria-hidden="true">
           <path d="M26 1 37 35 26 28 15 35ZM1 11 15 16 18 7 10 31ZM51 11 37 16 34 7 42 31Z" /></svg
-        ></a
-      >
+      ></a>
       <nav aria-label="Main">
         <a href="index.html" id="home-link">Home</a
         ><a href="index.html?directory=1" id="modes-link">All modes</a
         ><a aria-current="page" href="hero-guide.html">Training</a>
+        <button type="button" id="help" aria-haspopup="dialog">Settings</button>
       </nav>
       <span class="wordmark">Battlefront 3</span>
     </header>
@@ -33,36 +34,40 @@
       <section id="drill">
         <form id="practice-config">
           <label>Hero<select id="hero"></select></label>
-          <article id="hero-preview"></article>
-          <label
-            >Target<select id="target">
-              <option value="droid">Training droid</option>
-              <option value="shield">Shielded droideka</option>
-              <option value="rival">Saber rival · Maul</option>
-            </select></label
-          ><label
-            >Target behaviour<select id="behaviour">
-              <option value="passive">Passive · test attacks</option>
-              <option value="reactive">Reactive · practise defence</option>
-            </select></label
-          ><button class="primary">Start practice →</button>
+          <article id="hero-preview">
+            <p class="eyebrow">Hero abilities</p>
+            <h2 id="signature"></h2>
+            <p id="ability-copy"></p>
+            <p id="ability-cost"></p>
+            <dl id="training-actions"></dl>
+          </article>
+          <div id="training-options">
+            <label>Drill<select id="exercise"></select></label>
+            <p id="exercise-tip"></p>
+            <div class="target-row">
+              <label>Target<select id="target"></select></label>
+              <label
+                >Behaviour<select id="behaviour">
+                  <option value="passive">Passive</option>
+                  <option value="reactive">Reactive</option>
+                </select></label
+              >
+            </div>
+            <label>Training ground<select id="practice-map"></select></label>
+            <p id="drill-best" aria-live="polite"></p>
+            <button class="primary" id="begin-drill">Start practice</button>
+          </div>
         </form>
         <p>
-          Test attacks on a passive target or practise defending against a reactive opponent. You
-          can't be defeated. Story progress stays unchanged.
+          Practise safely against respawning targets. Training scores stay on this browser and leave
+          story progress unchanged.
         </p>
       </section>
+      <section class="lessons">
+        <h2>Guided lessons <small id="lesson-count"></small></h2>
+        <nav id="lessons" aria-label="Guided training"></nav>
+      </section>
       <h2>Hero field guide</h2>
-      <nav aria-label="Guided training">
-        <a
-          href="geonosis.html?tutorial=0&amp;hero=rex&amp;planet=geonosis&amp;combatDifficulty=easy"
-          >Blaster basics · Rex</a
-        >
-        <a
-          href="geonosis.html?tutorial=1&amp;hero=anakin&amp;planet=kamino&amp;combatDifficulty=easy"
-          >Saber basics · Anakin</a
-        >
-      </nav>
       <form role="search" id="guide-search">
         <label
           >Search heroes<input

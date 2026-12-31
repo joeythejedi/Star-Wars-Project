@@ -1,5 +1,4 @@
 import { createMenuImage } from './menu-art.js';
-import { readQol, writeQol } from './qol-preferences.js';
 import { applyQolDisplay } from './qol-display.js';
 applyQolDisplay();
 const $ = (id) => document.getElementById(id);
@@ -9,7 +8,6 @@ const screens = {
     name: 'Play',
     cards: [
       ['Random game', 'random', 'random', 'Start a match with a random mode, character and map.'],
-      ['All modes', 'directory', '?directory=1', 'Choose a game mode and set up a match.'],
       ['Story', 'story', '?screen=story', 'Continue a campaign or start a new story.'],
       [
         'Free play',
@@ -66,11 +64,30 @@ const screens = {
     ],
   },
 };
+// Pick two distinct shortcuts per home visit. Keep their positions stable while browsing.
+function rotateModes() {
+  let pool = [...screens.more.cards, ...screens.simulation.cards, screens.directory.cards[0]];
+  const storageKey = 'battlefront-home-modes';
+  try {
+    const last = JSON.parse(sessionStorage.getItem(storageKey));
+    if (Array.isArray(last) && last.length === 2)
+      pool = pool.filter(([, mode]) => !last.includes(mode));
+  } catch {
+    // The selection still works in a browser with storage disabled.
+  }
+  const draw = () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+  const pair = [draw(), draw()];
+  screens.home.cards.splice(1, 0, ...pair);
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify(pair.map(([, mode]) => mode)));
+  } catch {}
+}
 const requested = params.has('directory')
   ? 'directory'
   : params.get('screen') || params.get('mode');
 const key = Object.hasOwn(screens, requested) ? requested : 'home';
 const screen = screens[key];
+if (key === 'home') rotateModes();
 if (params.has('panel') || params.has('fleet')) location.replace('hub.html' + location.search);
 $(key === 'home' || key === 'story' ? 'home-link' : 'modes-link').setAttribute(
   'aria-current',
@@ -96,6 +113,7 @@ for (const [name, art, to, hint] of screen.cards) {
   const text = document.createElement('span');
   text.textContent = name;
   tile.dataset.hint = hint;
+  tile.dataset.mode = art;
   tile.onpointerenter = () => {
     if (!tiles.contains(document.activeElement)) highlight(tile);
   };
@@ -116,7 +134,7 @@ addEventListener('keydown', (event) => {
   if (
     event.key === 'Enter' &&
     event.target === document.body &&
-    !$('controls').open &&
+    !document.querySelector('dialog[open]') &&
     !event.repeat
   ) {
     tiles.querySelector('.highlighted')?.click();
@@ -127,7 +145,7 @@ addEventListener('keydown', (event) => {
   ];
   if (
     !direction ||
-    $('controls').open ||
+    document.querySelector('dialog[open]') ||
     event.altKey ||
     event.ctrlKey ||
     event.metaKey ||
@@ -202,41 +220,64 @@ if (key === 'story') {
     }
   };
 }
+const preview = $('match-preview');
+const confirm = $('launch-match');
+const roll = $('roll-match');
+let selectedMatch;
+let requestId = 0;
 async function randomPlay(button) {
-  button.disabled = true;
-  $('notice').textContent = 'Preparing your match…';
+  const id = ++requestId;
+  const reroll = preview.open;
+  button.disabled = confirm.disabled = true;
+  const status = reroll ? $('match-error') : $('notice');
+  status.textContent = 'Preparing your match…';
   try {
     const { randomMatch } = await import('./random-match.js');
-    location.href = await randomMatch();
+    const next = await randomMatch(selectedMatch?.mode);
+    if (id !== requestId) return;
+    selectedMatch = next;
+    $('match-photo').src = next.character.portrait;
+    $('match-mode').textContent = next.mode;
+    $('match-hero').textContent = next.character.name;
+    $('match-map').textContent = next.map;
+    $('match-detail').textContent = next.detail;
+    status.textContent = '';
+    if (!preview.open) preview.showModal();
   } catch (error) {
+    status.textContent = error.message;
+  } finally {
     button.disabled = false;
-    $('notice').textContent = error.message;
+    confirm.disabled = !selectedMatch;
   }
 }
+$('cancel-match').onclick = () => preview.close();
+preview.onclose = () => {
+  requestId++;
+  selectedMatch = null;
+  $('match-error').textContent = '';
+};
+roll.onclick = () => randomPlay(roll);
+confirm.onclick = () => {
+  if (!selectedMatch) return;
+  confirm.disabled = true;
+  try {
+    const url = selectedMatch.launch();
+    preview.close();
+    location.href = url;
+  } catch (error) {
+    $('match-error').textContent = error.message;
+  }
+};
 addEventListener('pageshow', (e) => {
   if (e.persisted) {
-    if (key === 'story') location.reload();
+    if (key === 'story' || key === 'home') location.reload();
     else {
       $('tiles').querySelector('button')?.removeAttribute('disabled');
       $('notice').textContent = '';
     }
   }
 });
-$('help').onclick = async () => {
-  const effects = $('cinematic-light');
-  effects.checked = readQol().cinematicLight !== false;
-  effects.onchange = () => {
-    if (!writeQol({ cinematicLight: effects.checked }))
-      $('light-note').textContent =
-        'Could not save this setting. Enable browser storage and try again.';
-  };
-  $('controls').showModal();
-  if (!$('controls').dataset.ready) {
-    const { installQolDisplay } = await import('./qol-display.js');
-    installQolDisplay($('controls'));
-    $('controls').dataset.ready = '1';
-  }
-};
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && screen.back && !$('controls').open) location.href = screen.back;
+  if (e.key === 'Escape' && screen.back && !document.querySelector('dialog[open]'))
+    location.href = screen.back;
 });

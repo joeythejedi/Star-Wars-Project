@@ -8,6 +8,63 @@
   } catch {
     // CSS still respects the system setting when storage is disabled.
   }
+  // Input belongs only to the loading screen. Never wait for a key to deploy.
+  const ship = loading.querySelector('.jump-ship');
+  const held = new Set();
+  const events = new AbortController();
+  const options = { signal: events.signal };
+  let x = 0,
+    y = 0,
+    previous = performance.now();
+  const direction = (positive, negative) => Number(held.has(positive)) - Number(held.has(negative));
+  const clamp = (value, limit) => Math.min(limit, Math.max(-limit, value));
+  function move(dt) {
+    const dx = direction('KeyD', 'KeyA'),
+      dy = direction('KeyS', 'KeyW');
+    if (dx || dy) {
+      const step = (Math.min(innerWidth, innerHeight) * 0.62 * dt) / Math.hypot(dx, dy);
+      x = clamp(x + dx * step, Math.max(0, (innerWidth - ship.offsetWidth) / 2 - 8));
+      y = clamp(y + dy * step, innerHeight * 0.27);
+      ship.style.translate = `calc(-50% + ${x}px) calc(-50% + ${y}px)`;
+      ship.style.rotate =
+        loading.classList.contains('still') ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? '0deg'
+          : `${dx * 9}deg`;
+    } else ship.style.rotate = '0deg';
+  }
+  function steer(now) {
+    if (!loading.isConnected) {
+      events.abort();
+      return;
+    }
+    move(Math.min(0.06, Math.max(0, (now - previous) / 1000)));
+    previous = now;
+    requestAnimationFrame(steer);
+  }
+  addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        !loading.isConnected ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.altKey ||
+        !['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(event.code)
+      )
+        return;
+      event.preventDefault();
+      ship.style.animation = 'none';
+      held.add(event.code);
+      // Register a tap even when the renderer is busy and skips a frame.
+      if (!event.repeat) move(0.035);
+    },
+    options
+  );
+  addEventListener('keyup', (event) => held.delete(event.code), options);
+  addEventListener('blur', () => held.clear(), options);
+  requestAnimationFrame(steer);
+
   const tunnel = loading.querySelector('.jump-tunnel');
   const stars = document.createElement('canvas');
   stars.width = stars.height = 1200;

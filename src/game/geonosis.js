@@ -68,7 +68,8 @@ import {
   storeArenaSuspension,
   takeArenaSuspension,
 } from '../modes/arena/arena-suspend.js';
-import { createCombatPractice, practiceTargets } from '../combat/combat-practice.js';
+import { createCombatPractice } from '../combat/combat-practice.js';
+import { practiceTargets, drills } from '../modes/training/practice-drills.js';
 import { arenaModifier, arenaRecordKey } from '../modes/arena/arena-modifiers.js';
 import { createArenaAttackSchedule } from '../modes/arena/survival-arena-attacks.js';
 import { createOffscreenThreats } from '../combat/offscreen-threats.js';
@@ -343,7 +344,9 @@ const hubSide =
   (['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null);
 const bossBattle = readBossBattle(shipParams);
 const practiceMode = shipParams.get('practice') === '1';
-const practiceLive = shipParams.get('practiceLive') === '1';
+const drillId = shipParams.get('drill');
+const practiceDrill = Object.hasOwn(drills, drillId) ? drillId : 'free';
+const practiceLive = practiceDrill === 'guard' || shipParams.get('practiceLive') === '1';
 const practiceTarget = Object.hasOwn(practiceTargets, shipParams.get('practiceTarget'))
   ? shipParams.get('practiceTarget')
   : 'droid';
@@ -683,6 +686,7 @@ function boot({
     mouseDown = aiming = false;
   }
   function tryBladeDuel(enemy) {
+    if (practiceMode) return false;
     const opponentHero = enemy.duelHero || enemyVariants[enemy.variant || enemy.kind]?.hero;
     if (
       bladeDuel ||
@@ -2562,6 +2566,18 @@ function boot({
     });
   }
   const showBattlePause = createBattlePause($('pause-panel'));
+  function practiceSetupURL() {
+    return (
+      'hero-guide.html?' +
+      new URLSearchParams({
+        hero,
+        planet: currentPlanet.id,
+        drill: practiceDrill,
+        practiceTarget,
+        practiceLive: practiceLive ? '1' : '0',
+      })
+    );
+  }
   function pause() {
     squadWheel.hidden = true;
     if (huntRun) {
@@ -2613,7 +2629,8 @@ function boot({
   function finish(won, reason) {
     if (arenaRun && state === 'playing') {
       const cleared = arenaRun.finish();
-      reason = `Arena ended · ${cleared} waves cleared · ${kills} enemies defeated. ${reason}`;
+      if (!practiceMode)
+        reason = `Arena ended · ${cleared} waves cleared · ${kills} enemies defeated. ${reason}`;
     }
     if (state !== 'playing') return;
     if (bossBattle) {
@@ -2739,7 +2756,7 @@ function boot({
     });
     $('result').hidden = false;
     $('result').dataset.won = String(won);
-    $('result').querySelector('a').hidden = !won;
+    $('result').querySelector('a').hidden = !won || practiceMode || !!tutorialLesson;
     $('retry').textContent = !won && checkpoint ? 'Retry from checkpoint →' : 'Play again →';
     if (isFreeplayRequest) $('choose').textContent = 'Choose another mission →';
     $('result-label').textContent = won ? 'OPERATION COMPLETE' : 'OPERATION LOST';
@@ -2832,10 +2849,10 @@ function boot({
           ? 'EXPEDITION / ' + (won ? 'COMPLETE' : 'ENDED')
           : 'ARENA / RUN COMPLETE';
       $('result-title').textContent = practiceMode
-        ? 'Drill ended.'
+        ? drills[practiceDrill].name
         : `${arenaRun.cleared} waves cleared`;
       $('result-copy').textContent = practiceMode
-        ? 'Practice ended. No story or Arena records were changed.'
+        ? reason
         : `${reason} Your best run is saved. This run's upgrades reset on retry; story progress is unchanged.`;
       $('retry').textContent = practiceMode ? 'Repeat drill →' : 'New Arena run →';
       $('choose').textContent = 'Change hero / setup';
@@ -2898,6 +2915,10 @@ function boot({
       else start();
       return;
     }
+    if (practiceMode) {
+      start();
+      return;
+    }
     if (!shipParams.has('fleet')) {
       start(true);
       return;
@@ -2930,6 +2951,10 @@ function boot({
       if (saved) location.href = 'index.html';
       return;
     }
+    if (practiceMode) {
+      location.href = 'index.html';
+      return;
+    }
     if (!bossBattle && !tutorialLesson) {
       saveCheckpoint();
       state = 'playing';
@@ -2955,7 +2980,7 @@ function boot({
       return;
     }
     if (practiceMode) {
-      location.href = `hero-guide.html?hero=${hero}`;
+      location.href = practiceSetupURL();
       return;
     }
     if (arenaMode) {
@@ -3711,12 +3736,32 @@ function boot({
         },
         expedition: arenaExpedition,
         complete: () => finish(true, 'Expedition complete. Gorog and its escort defeated.'),
-        practice: { target: practiceTarget, live: practiceLive },
-        practicePoint: () =>
-          freeArrival(actor.root.position.clone().add(new THREE.Vector3(0, 0, -9))),
+        practice: {
+          hero,
+          planet: currentPlanet.id,
+          target: practiceTarget,
+          live: practiceLive,
+          drill: practiceDrill,
+        },
+        completePractice: (result) => finish(true, result),
+        practicePoint: () => {
+          const distance = practiceTarget === 'rival' || practiceTarget === 'duelist' ? 5 : 9;
+          return freeArrival(
+            actor.root.position
+              .clone()
+              .add(new THREE.Vector3(-Math.sin(yaw) * distance, 0, -Math.cos(yaw) * distance))
+          );
+        },
         stats: () => combatStats,
         resetStats: () => {
-          combatStats = { shots: 0, hits: 0, parries: 0, damageTaken: 0 };
+          combatStats = {
+            shots: 0,
+            hits: 0,
+            blasterHits: 0,
+            precisionHits: 0,
+            parries: 0,
+            damageTaken: 0,
+          };
         },
         family: () => arenaHeroFamily(hero),
         allowed: (perk) => arenaPerkAllowed(hero, perk),
@@ -4026,15 +4071,22 @@ function boot({
     addEventListener('pagehide', () => frontlineField.dispose(), { once: true });
   }
   if (practiceMode) {
-    const reset = document.createElement('button');
-    reset.textContent = 'Reset practice drill';
-    reset.onclick = () => arenaRun.reset();
-    $('pause-actions').prepend(reset);
+    document.body.classList.add('practice-mode');
+    $('restart').textContent = 'Restart drill';
+    const end = document.createElement('button');
+    end.textContent = 'View practice report';
+    end.onclick = () => {
+      if (state !== 'paused') return;
+      $('pause-panel').hidden = true;
+      state = 'playing';
+      finish(false, 'Session ended. Story and Arena records are unchanged.');
+    };
+    $('pause-actions').prepend(end);
   }
   if (arenaMode) {
     const setupLink = document.createElement('a');
     setupLink.href = practiceMode
-      ? `hero-guide.html?hero=${hero}`
+      ? practiceSetupURL()
       : shipReturnURL(
           arenaSetupURL(hero, currentPlanet.id, difficulty.id, true, arenaEncounter.id),
           hero
@@ -6107,11 +6159,12 @@ function boot({
     }
     if (arenaRun) {
       arenaRun.update(dt);
+      if (state !== 'playing') return;
       $('objective').textContent = practiceMode
         ? 'Combat practice'
         : `Arena · wave ${arenaRun.wave}`;
       $('status').textContent = practiceMode
-        ? 'Try attacks, guard and abilities. Esc resets the drill.'
+        ? 'Press Esc to restart or view your practice report.'
         : 'Defeat every hostile. Choose an upgrade between waves.';
       return;
     }
@@ -7877,7 +7930,7 @@ function boot({
     shipParams.get('autodeploy') === '1' &&
     !requestedHunt &&
     !$('deploy').disabled &&
-    (fleetDeployment || bossBattle || arenaMode || frontlineRun)
+    (fleetDeployment || bossBattle || arenaMode || frontlineRun || tutorialLesson)
   )
     start(shipParams.has('resume') && !!checkpoint);
   requestAnimationFrame(frame);

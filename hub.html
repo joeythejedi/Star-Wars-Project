@@ -13,18 +13,19 @@
     <link rel="stylesheet" href="styles/interface.css" />
     <link rel="stylesheet" href="styles/navigation.css" />
     <link rel="stylesheet" href="styles/hub.css" />
+    <script type="module" src="src/ui/menu-settings.js"></script>
   </head>
   <body class="command-menu">
     <header class="command">
       <a class="brand" href="index.html" aria-label="Battlefront 3 home"
         ><svg viewBox="0 0 52 40" aria-hidden="true">
           <path d="M26 1 37 35 26 28 15 35ZM1 11 15 16 18 7 10 31ZM51 11 37 16 34 7 42 31Z" /></svg
-        ></a
-      >
+      ></a>
       <nav aria-label="Main">
         <a href="index.html" id="home-link">Home</a
         ><a href="index.html?directory=1" id="modes-link">All modes</a
         ><a href="hero-guide.html">Training</a>
+        <button type="button" id="help" aria-haspopup="dialog">Settings</button>
       </nav>
       <span class="wordmark">Battlefront 3</span>
     </header>

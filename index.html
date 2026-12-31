@@ -9,17 +9,18 @@
     <link rel="stylesheet" href="styles/navigation.css" />
     <link rel="stylesheet" href="styles/title-screen.css" />
     <script type="module" src="src/ui/title-screen.js"></script>
+    <script type="module" src="src/ui/menu-settings.js"></script>
   </head>
   <body class="command-menu">
     <header class="command">
       <a class="brand" href="index.html" aria-label="Battlefront 3 home"
         ><svg viewBox="0 0 52 40" aria-hidden="true">
           <path d="M26 1 37 35 26 28 15 35ZM1 11 15 16 18 7 10 31ZM51 11 37 16 34 7 42 31Z" /></svg
-        ></a
-      >
+      ></a>
       <nav aria-label="Main">
         <a href="index.html" id="home-link">Home</a
         ><a href="?directory=1" id="modes-link">All modes</a><a href="hero-guide.html">Training</a>
+        <button type="button" id="help" aria-haspopup="dialog">Settings</button>
       </nav>
       <span class="wordmark">Battlefront 3</span>
     </header>
@@ -48,24 +49,24 @@
       <p id="selection-guide"></p>
       <p role="status" id="notice"></p>
     </main>
-    <footer>
-      <button id="help">Controls &amp; display</button
-      ><span>Unofficial fan game · Not affiliated with Lucasfilm, Disney or EA</span>
-    </footer>
-    <dialog id="controls">
-      <form method="dialog"><button>Close ×</button></form>
-      <h2>Controls</h2>
-      <p>
-        Move with WASD. Use the mouse to aim, F to interact and E for your ability. Press Escape to
-        pause or go back.
-      </p>
-      <label class="light-setting"
-        ><input type="checkbox" id="cinematic-light" checked /> Cinematic lighting</label
-      >
-      <p class="light-note" id="light-note">
-        Adds glow and contact shadows on supported devices. Turn off for faster rendering.
-      </p>
-      <a href="hero-guide.html">Learn a hero in Training →</a>
+    <footer>Unofficial fan game · Not affiliated with Lucasfilm, Disney or EA</footer>
+    <dialog id="match-preview" aria-labelledby="match-mode">
+      <div class="match-info">
+        <img alt="" id="match-photo" />
+        <div>
+          <small>Random game</small>
+          <h2 id="match-mode"></h2>
+          <h3 id="match-hero"></h3>
+          <p id="match-map"></p>
+          <p id="match-detail"></p>
+        </div>
+      </div>
+      <p role="alert" id="match-error"></p>
+      <div class="match-actions">
+        <button id="cancel-match">Back</button>
+        <button id="roll-match">Roll again</button>
+        <button class="primary" id="launch-match">Continue</button>
+      </div>
     </dialog>
   </body>
 </html>

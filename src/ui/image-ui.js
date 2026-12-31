@@ -144,7 +144,7 @@ export function installImageFallbacks() {
     'error',
     (event) => {
       const image = event.target;
-      if (!(image instanceof HTMLImageElement)) return;
+      if (!(image instanceof HTMLImageElement) || image.hasAttribute('srcset')) return;
       const match = (image.getAttribute('src') || '').match(
         /(?:^|\/)assets\/(portraits|locations)\/([a-z]+)\.(?:png|jpg|jpeg|webp)$/
       );

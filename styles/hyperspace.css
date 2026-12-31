@@ -112,3 +112,20 @@
     animation: none;
   }
 }
+.deployment-loading small {
+  display: block;
+  margin-top: 10px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: #bfddf7;
+}
+@media (pointer: coarse) {
+  .deployment-loading small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .deployment-loading:not(.still) .jump-ship {
+    transition: rotate 0.18s ease-out;
+  }
+}

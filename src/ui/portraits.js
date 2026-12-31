@@ -164,6 +164,9 @@ const thumbnails = new Set(
   )
 );
 function useFullPortrait(event) {
+  if (!event.currentTarget.hasAttribute('srcset')) return;
+  // Let the original load before a mode-specific placeholder replaces this image.
+  event.stopImmediatePropagation();
   event.currentTarget.removeAttribute('srcset');
 }
 export function setPortraitThumbnail(image, src) {

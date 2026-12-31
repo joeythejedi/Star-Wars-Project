@@ -1,16 +1,15 @@
 # Menu images
 
-The menu uses photographs and stills from the supplied `starwars-characters-master.zip` collection. Files below are unchanged copies from its `Assets.xcassets` folder. The menu crops them at display time.
+The current [mode cards](../../src/ui/menu-art.js) use the shared [portrait collection](../portraits/CREDITS.md) and [location library](../locations/CREDITS.md). Every character cover is a hero in the roster. The pilot is Anakin Skywalker, and Captain Rex leads Frontline Assault.
 
-| File | Original | Use |
-| --- | --- | --- |
-| astromech.jpg | 3.imageset/3.jpg | Simulation |
-| solo.jpg | 14.imageset/14.jpg | Free play |
-| bounty-hunter.jpg | 22.imageset/22.jpg | More modes |
-| pilot.jpg | 86.imageset/86.jpg | Starfighters |
-| captain.jpg | 88.imageset/88.jpg | Frontline Assault |
-| space.jpg | background.imageset/background.jpg | Menu and orbital background |
+The menu and orbital background `space.jpg` comes from `background.imageset/background.jpg` in the supplied `starwars-characters-master.zip` archive. The original menu photographs below are retained for source history and are no longer used as covers.
 
-Other cards reuse the existing [portrait collection](../portraits/CREDITS.md) and [location library](../locations/CREDITS.md). The card assignments and framing are in [menu-art.js](../../src/ui/menu-art.js).
+| File | Original in Assets.xcassets |
+| --- | --- |
+| astromech.jpg | 3.imageset/3.jpg |
+| solo.jpg | 14.imageset/14.jpg |
+| bounty-hunter.jpg | 22.imageset/22.jpg |
+| pilot.jpg | 86.imageset/86.jpg |
+| captain.jpg | 88.imageset/88.jpg |
 
 Star Wars images belong to their respective owners. The archive and this project do not grant an open licence for the images. The game is an unofficial fan project.

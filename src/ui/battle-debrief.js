@@ -18,7 +18,11 @@ export function renderBattleDebrief(root, battle) {
   for (const [name, value] of [
     ['Mission time', `${Math.floor(elapsed / 60)}m ${Math.floor(elapsed % 60)}s`],
     ['Hostiles neutralised', kills],
-    ...(battle.arena ? arenaReportRows(battle.arena) : [['Objectives secured', objectives]]),
+    ...(battle.practice
+      ? [['Health damage', battle.arena.damage]]
+      : battle.arena
+        ? arenaReportRows(battle.arena)
+        : [['Objectives secured', objectives]]),
     ...(battle.support
       ? [
           [
@@ -44,7 +48,7 @@ export function renderBattleDebrief(root, battle) {
   if (stats.parries >= 3) commendations.push('Parry specialist');
   if (stats.precisionHits >= 3) commendations.push('Precision shooter');
   root.append(title, table);
-  if (battle.arena) {
+  if (battle.arena && !battle.practice) {
     const build = document.createElement('p');
     build.className = 'arena-build-report';
     build.textContent = `Final build: ${battle.arena.build.join(' · ') || 'No upgrades collected'}`;

@@ -1,67 +1,93 @@
 import { arenaBonuses } from '../modes/arena/survival-arena-rules.js';
 import { createArenaReport } from '../modes/arena/arena-report.js';
-export const practiceTargets = {
-  droid: { name: 'Training droid', type: 'troop', id: 'droid' },
-  shield: { name: 'Shielded droideka', type: 'troop', id: 'droideka' },
-  rival: { name: 'Saber rival · Maul', type: 'hero', id: 'maul' },
-};
+import { practiceTargets, drills, recordPractice } from '../modes/training/practice-drills.js';
+
 export function createCombatPractice(api) {
-  const target = practiceTargets[api.practice.target] || practiceTargets.droid;
+  const setup = api.practice;
+  const target = practiceTargets[setup.target] || practiceTargets.droid;
+  const drill = drills[setup.drill] || drills.free;
   const status = document.createElement('section');
   status.className = 'practice-status';
-  status.style.cssText =
-    'position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#10202eec;border:1px solid #91bdce;padding:12px 18px;color:#e9f6ff;font:13px/1.6 system-ui;z-index:8;pointer-events:none;max-width:540px';
+  status.innerHTML = '<strong></strong><progress></progress><span></span><small></small>';
+  const [title, progress, statsLine, hint] = status.children;
+  title.textContent = drill.name + ' · ' + target.name;
+  progress.setAttribute('aria-label', drill.name);
+  progress.max = drill.goal || drill.duration || 1;
+  progress.hidden = !drill.goal && !drill.duration;
   document.body.append(status);
-  const style = document.createElement('style');
-  style.textContent =
-    '.game-paused .practice-status{display:none}.arena-mode #hud .mission,.arena-mode .operation-progress{display:none!important}';
-  document.head.append(style);
-  let report = createArenaReport(),
-    elapsed = 0,
-    respawn = 0;
+  const bonuses = arenaBonuses();
+  let report, elapsed, respawn, started, defeats, ended, nextPaint;
   function spawn() {
     api.spawn(target, api.practicePoint(), { wave: 1, health: 1, damage: 1 });
   }
-  const controller = {
+  const summary = () => report.snapshot({ wave: 1, cleared: 0, stacks: {} });
+  function paint() {
+    const stats = api.stats();
+    const guard = setup.drill === 'guard';
+    const count = guard ? stats.parries : defeats;
+    progress.value = drill.duration ? elapsed : count;
+    const time = drill.duration
+      ? Math.ceil(drill.duration - elapsed) + 's left'
+      : elapsed.toFixed(1) + 's';
+    const objective = drill.goal
+      ? `${count} / ${drill.goal} ${guard ? 'parries' : 'defeated'}`
+      : defeats + ' defeated';
+    statsLine.textContent = `${time} · ${objective} · ${summary().damage} damage · ${guard ? Math.round(stats.damageTaken) + ' taken' : stats.parries + ' parries'}`;
+    hint.textContent = !started
+      ? 'Hit your target to begin'
+      : respawn > 0
+        ? 'Target respawning'
+        : guard
+          ? 'Guard just before impact'
+          : (setup.live ? 'Reactive' : 'Passive') + ' · Esc for training options';
+  }
+  return {
     reset() {
       api.clearRound();
       api.resetStats();
-      api.apply(arenaBonuses(), arenaBonuses(), 'reset');
+      api.apply(bonuses, bonuses, 'reset');
       api.recover(100000, 100);
       report = createArenaReport();
-      elapsed = respawn = 0;
+      elapsed = respawn = defeats = nextPaint = 0;
+      ended = false;
+      started = !['damage', 'sprint'].includes(setup.drill);
+      status.hidden = false;
       spawn();
+      paint();
     },
     update(dt) {
-      elapsed += dt;
+      if (ended) return;
+      if (started) elapsed += dt;
+      const count = setup.drill === 'guard' ? api.stats().parries : defeats;
+      if ((drill.goal && count >= drill.goal) || (drill.duration && elapsed >= drill.duration)) {
+        ended = true;
+        const score = drill.duration
+          ? summary().damage
+          : Math.max(0.1, Math.round(elapsed * 10) / 10);
+        api.completePractice(recordPractice(setup, score));
+        return;
+      }
       if (!api.living().length) {
         respawn += dt;
-        if (respawn >= 2) {
+        if (respawn >= 1.25) {
           api.clearRound();
           spawn();
           respawn = 0;
         }
       }
-      const summary = report.snapshot({ wave: 1, cleared: 0, stacks: {} }),
-        stats = api.stats();
-      status.textContent = `PRACTICE · ${target.name} · ${api.practice.live ? 'REACTIVE' : 'PASSIVE'} · You cannot be defeated\nHealth damage ${summary.damage} · Shots ${stats.shots} · Parries ${stats.parries} · Damage received ${Math.round(stats.damageTaken)} · Esc to reset or leave`;
-      status.style.whiteSpace = 'pre-line';
+      nextPaint -= dt;
+      if (nextPaint <= 0) {
+        paint();
+        nextPaint = 0.1;
+      }
     },
     reapply() {
-      api.apply(arenaBonuses(), arenaBonuses(), 'refresh');
+      api.apply(bonuses, bonuses, 'refresh');
     },
-    get bonuses() {
-      return arenaBonuses();
-    },
-    get phase() {
-      return 'practice';
-    },
-    get wave() {
-      return 1;
-    },
-    get cleared() {
-      return 0;
-    },
+    bonuses,
+    phase: 'practice',
+    wave: 1,
+    cleared: 0,
     outgoing() {
       return 1;
     },
@@ -71,22 +97,21 @@ export function createCombatPractice(api) {
     safeguard(amount, hp) {
       return Math.min(amount, Math.max(0, hp - 1));
     },
-    defeated() {},
+    defeated() {
+      defeats++;
+    },
     parry() {},
     recordHit(enemy, amount) {
+      if (amount > 0) started = true;
       report.hit(enemy, amount);
     },
-    summary() {
-      return report.snapshot({ wave: 1, cleared: 0, stacks: {} });
-    },
+    summary,
     finish() {
       status.hidden = true;
       return 0;
     },
     dispose() {
       status.remove();
-      style.remove();
     },
   };
-  return controller;
 }

@@ -30,11 +30,11 @@ export const tutorialLessons = [
   {
     hero: 'obiwan',
     planet: 'ryloth',
-    title: 'Make room for the rescue',
-    text: 'Obi-Wan uses Force push to clear space. Approach a hostile, face it, then press E.',
+    title: 'Soresu defence',
+    text: 'Activate Soresu to return bolts for six seconds. Close the distance and follow with a saber strike.',
     checks: [
-      ['ability', 'Push an enemy back · E within 15 metres'],
-      ['kill', 'Defeat a hostile during recovery'],
+      ['ability', 'Activate Soresu · E'],
+      ['kill', 'Defeat a hostile'],
     ],
     foes: ['droid', 'heavy'],
   },

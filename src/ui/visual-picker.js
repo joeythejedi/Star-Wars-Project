@@ -1,3 +1,4 @@
+import { locationFor } from './location-art.js';
 import { menuCover } from './menu-art.js';
 import { searchRoster } from './roster-search.js';
 import { heroAliases } from './hero-aliases.js';
@@ -7,14 +8,6 @@ import { drawLayoutPreview } from './mode-previews.js';
 import { heroes } from '../characters/definitions/hero-catalog.js';
 
 const fighters = ['hero', 'enemy', 'saber', 'blaster'];
-const locationPhotos = {
-  coruscant: /\bcoruscant\b/,
-  geonosis: /\b(geonosis|petranaki)\b/,
-  naboo: /\b(naboo|theed|otoh gunga)\b/,
-  mustafar: /\b(mustafar|vader-fortress)\b/,
-  kamino: /\b(kamino|tipoca)\b/,
-};
-
 async function showMapLayout(frame, key, option, space) {
   const id = option.value;
   frame.replaceChildren();
@@ -83,8 +76,7 @@ function art(frame, key, option, small, space) {
   } else if (key === 'beast' || key === 'craft') {
     image.src = 'assets/previews/' + (key === 'beast' ? 'kaiju' : 'craft') + '-' + id + '.webp';
   } else {
-    const location = (id + ' ' + option.textContent).toLowerCase();
-    const planet = Object.keys(locationPhotos).find((name) => locationPhotos[name].test(location));
+    const planet = locationFor({ location: id + ' ' + option.textContent })?.id;
     const fallback = () => showMapLayout(frame, key, option, space);
     if (!planet) return fallback();
     image.addEventListener('error', fallback, { once: true });

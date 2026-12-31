@@ -36,14 +36,17 @@ export const locations = [
     description: 'Original in-game view of the suspended lava refinery and its service gantries.',
   },
 ];
+// Use the same place names for story chapters, setup cards and training maps.
+const placeNames = {
+  coruscant: /\b(coruscant|senate|jedi-temple|exp-temple-cloister|exp-council-arboretum)\b/,
+  geonosis: /\b(geonosis|geonosian|petranaki)\b/,
+  naboo: /\b(naboo|theed|otoh[- ]gunga|gunga-bubble|varykino)\b/,
+  mustafar: /\b(mustafar|vader-fortress)\b/,
+  kamino: /\b(kamino|tipoca)\b/,
+};
 export function locationFor(m) {
   const name = (m.location || '').toLowerCase();
-  if (name.includes('geonos')) return locations[0];
-  if (name.includes('coruscant') || name.includes('senate')) return locations[1];
-  if (name.includes('naboo')) return locations[2];
-  if (name.includes('kamino')) return locations[3];
-  if (name.includes('mustafar')) return locations.find((p) => p.id === 'mustafar');
-  return null;
+  return locations.find((place) => placeNames[place.id].test(name)) ?? null;
 }
 const loaded = new Map();
 export function drawLocationBackdrop(c, m) {
