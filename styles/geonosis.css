@@ -1463,23 +1463,6 @@ img[src$='portraits/yoda.jpg'] {
   object-position: 62% 35%;
 }
 
-.deployment-loading {
-  display: none;
-}
-.ship-deployment #briefing,
-.ship-deployment body > header {
-  visibility: hidden;
-}
-.ship-deployment .deployment-loading {
-  display: block;
-  position: fixed;
-  inset: 45% 0 auto;
-  text-align: center;
-  z-index: 30;
-  color: #e8c992;
-  letter-spacing: 0.12em;
-}
-
 #squad-panel > p {
   display: none;
 }

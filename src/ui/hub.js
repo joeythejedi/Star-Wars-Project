@@ -37,7 +37,7 @@ if (panel === 'briefing' && ['light', 'dark'].includes(side) && state.side !== s
 applyQolDisplay();
 let returnTo;
 function open(title, label = 'Campaign') {
-  document.title = title + ' · Outer Rim';
+  document.title = title + ' · Battlefront 3';
   elementById('dialog-heading').textContent = title;
   elementById('dialog-label').textContent = label;
   contentRoot.replaceChildren();

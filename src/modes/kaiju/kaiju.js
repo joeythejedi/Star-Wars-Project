@@ -22,6 +22,7 @@ import { shipReturnURL } from '../../ui/ship-return.js';
 import { kaijuAttackReadout } from './kaiju-threats.js';
 import { createVoiceAudio } from '../../audio/voice-audio.js';
 import { createVoiceObserver } from '../../audio/voice-observer.js';
+import { abilityCard } from '../../ui/heroes/battle-pause.js';
 import { kaijuAbility } from './kaiju-abilities.js';
 import { expansionInteractionMechanics, expansionInteractionReady } from './kaiju-expansion.js';
 import { kaijuMovement, kaijuHealthSegments } from './kaiju-camera.js';
@@ -135,7 +136,24 @@ function pause() {
   document.exitPointerLock?.();
   clearInput();
   $('pause-hint').textContent = currentPhase(encounter).instruction;
+  const active = currentPhase(encounter).role;
+  const reserve = active === 'saber' ? 'blaster' : 'saber';
+  const teamCard = (role) => {
+    const id = encounter.config[role];
+    const member = encounter.team[role];
+    return abilityCard(id, {
+      remaining: member.cooldown,
+      energy: member.energy,
+      description: kaijuAbility(id).description,
+    });
+  };
+  const more = document.createElement('details');
+  const label = document.createElement('summary');
+  label.textContent = 'Reserve · ' + heroes[encounter.config[reserve]].name;
+  more.append(label, teamCard(reserve));
+  $('pause-techniques').replaceChildren(teamCard(active), more);
   $('pause-menu').showModal();
+  $('pause-menu').scrollTop = 0;
 }
 function resume() {
   $('pause-menu').close();
@@ -280,7 +298,6 @@ function init() {
     )
     .join(' ');
   $('team-techniques').textContent = abilityHelp;
-  $('pause-techniques').textContent = abilityHelp;
   $('briefing').showModal();
   $('deploy').onclick = () => {
     $('briefing').close();

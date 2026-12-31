@@ -10,19 +10,26 @@
     <link rel="modulepreload" href="vendor/three/three.core.js" />
     <link rel="modulepreload" href="vendor/three/three.module.js" />
     <link rel="modulepreload" href="src/game/geonosis.js" />
-    <title>Frontlines · Outer Rim Operations</title>
+    <title>Frontlines · Battlefront 3</title>
     <link rel="stylesheet" href="styles/geonosis.css" />
     <link rel="stylesheet" href="styles/interface.css" />
+    <link rel="stylesheet" href="styles/hyperspace.css" />
+    <link rel="stylesheet" href="styles/battle-pause.css" />
   </head>
   <body>
-    <p class="deployment-loading" role="status">Arriving at the mission…</p>
+    <div class="deployment-loading" role="status">
+      <div class="jump-tunnel" aria-hidden="true"></div>
+      <div class="jump-ship" aria-hidden="true"></div>
+      <span>In hyperspace</span>
+    </div>
+    <script src="src/ui/hyperspace.js"></script>
     <canvas id="battlefield" aria-label="Third-person Clone Wars battlefield"></canvas>
     <div id="vignette"></div>
     <header>
       <nav aria-label="Game modes">
         <a href="freeplay.html">Freeplay</a><a href="index.html?screen=story">Story mode</a>
       </nav>
-      <span>OUTER RIM OPERATIONS <b>/</b> <span id="theatre-name">GEONOSIS</span></span
+      <span>Battlefront 3 <b>/</b> <span id="theatre-name">GEONOSIS</span></span
       ><label class="quality-label"
         >Graphics
         <select id="quality" aria-label="Graphics quality">
@@ -31,8 +38,8 @@
           <option value="performance">Performance</option>
         </select></label
       >
-      <button id="pause">Pause / controls · Esc</button>
     </header>
+    <button id="pause" aria-label="Pause and view abilities or settings">Settings · Esc</button>
     <section id="briefing" class="panel">
       <p class="eyebrow" id="theatre-eyebrow">CLONE WARS / 3D OPERATIONS</p>
       <h1>Front<br /><em>lines.</em></h1>
@@ -173,74 +180,91 @@
       </div>
       <div id="damage"></div>
     </section>
-    <section id="pause-panel" class="modal" hidden>
-      <p class="eyebrow">OPERATION PAUSED</p>
-      <h2>Operation paused.</h2>
-      <p id="pause-ability" class="note"></p>
-      <p id="current-controls" class="note"></p>
-      <label id="pause-difficulty-label"
-        >Difficulty
-        <select id="pause-difficulty"></select
-      ></label>
-      <p class="note" id="pause-difficulty-note">
-        Change combat difficulty without losing mission progress.
-      </p>
-      <button id="skip-lesson" hidden>Skip this lesson →</button
-      ><button id="resume" class="primary">Resume →</button>
-      <div class="look-settings">
-        <label
-          >Mouse sensitivity <output id="sensitivity-value">1.0×</output
-          ><input id="mouse-sensitivity" type="range" min="0.4" max="2" step="0.1" value="1"
-        /></label>
-        <label><input id="invert-look" type="checkbox" /> Invert vertical look</label>
+    <section id="pause-panel" class="modal" hidden aria-labelledby="pause-title">
+      <nav class="pause-menu" aria-label="Pause menu">
+        <h2 id="pause-title">Paused</h2>
+        <button id="resume" class="primary">Resume</button>
+        <button aria-controls="pause-ability" aria-pressed="true">Abilities</button>
+        <button aria-controls="pause-options" aria-pressed="false">Settings</button>
+        <button aria-controls="pause-controls" aria-pressed="false">Controls</button>
+        <div id="pause-actions">
+          <button id="skip-lesson" hidden>Skip this lesson</button>
+          <button id="restart">Restart from beginning</button>
+          <button id="return-ship">Back to menu</button>
+        </div>
+      </nav>
+      <div class="pause-content">
+        <p id="pause-error" role="alert"></p>
+        <section id="pause-ability" aria-label="Character abilities"></section>
+        <section id="pause-options" data-pause-settings hidden>
+          <h3>Settings</h3>
+          <label id="pause-difficulty-label"
+            >Difficulty
+            <select id="pause-difficulty"></select
+          ></label>
+          <p class="note" id="pause-difficulty-note">
+            Change combat difficulty without losing mission progress.
+          </p>
+          <div class="look-settings">
+            <label
+              >Mouse sensitivity <output id="sensitivity-value">1.0×</output
+              ><input id="mouse-sensitivity" type="range" min="0.4" max="2" step="0.1" value="1"
+            /></label>
+            <label><input id="invert-look" type="checkbox" /> Invert vertical look</label>
+          </div>
+          <label class="camera-comfort"
+            ><input
+              id="reduce-camera-motion"
+              type="checkbox"
+              aria-describedby="camera-comfort-help"
+            />
+            Reduce camera motion</label
+          >
+          <p id="camera-comfort-help" class="note">
+            Disable impact shake and sprint zoom. Defaults to your system’s reduced-motion
+            preference; saved for this player.
+          </p>
+        </section>
+        <section id="pause-controls" hidden>
+          <h3>Controls</h3>
+          <p id="current-controls" class="note"></p>
+          <details id="control-settings"></details>
+          <details class="play-help">
+            <summary>How to play · checkpoint rules</summary>
+            <p>
+              Lightsabers: left click chains light strikes. Finishing a three-hit light combo
+              pressures enemy guard. While guarding, move the mouse left, right or up to match the
+              staff warning, then time your right click for a directional parry. Give your stance
+              meter time to recover if your guard breaks.
+            </p>
+            <p>
+              WASD to move; hold Shift to sprint. Aiming, attacking and interacting stop sprinting.
+              Move the mouse to look. Left click to attack. Hold right click with a lightsaber to
+              deflect incoming bolts toward your reticle. Press it just before impact for a perfect
+              parry: stronger bolt returns and a stagger against nearby melee attackers. Blaster
+              heroes use right click to aim. Space jumps; Force users can press it again in mid-air
+              for a double jump. Vader, Sidious, Plagueis and Vizsla use a high boost and slow
+              descent instead of a flip.
+            </p>
+            <p>
+              Hold F at a relay to disable it or near a damaged uplink to repair it. Holding F stops
+              movement and guarding. Press R to reload your blaster.
+            </p>
+            <p>
+              V swaps camera shoulder. P resets a stuck character to nearby safe ground. Enemy
+              wind-ups signal incoming attacks; reloads leave an opening. Checkpoints are saved in
+              this browser. Reloading a story deployment still records a defeat; returning to the
+              menu ends an unfinished deployment. Completed story progress is kept on every
+              difficulty.
+            </p>
+          </details>
+          <p>
+            <a href="field-reference.html" target="_blank" rel="noopener"
+              >Field reference · opens a new tab</a
+            >
+          </p>
+        </section>
       </div>
-      <label class="camera-comfort"
-        ><input id="reduce-camera-motion" type="checkbox" aria-describedby="camera-comfort-help" />
-        Reduce camera motion</label
-      >
-      <p id="camera-comfort-help" class="note">
-        Disable impact shake and sprint zoom. Defaults to your system’s reduced-motion preference;
-        saved for this player.
-      </p>
-      <details id="control-settings"></details>
-      <details class="play-help">
-        <summary>How to play · checkpoint rules</summary>
-        <p>
-          Lightsabers: left click chains light strikes. Finishing a three-hit light combo pressures
-          enemy guard. While guarding, move the mouse left, right or up to match the staff warning,
-          then time your right click for a directional parry. Give your stance meter time to recover
-          if your guard breaks.
-        </p>
-        <p>
-          WASD to move; hold Shift to sprint. Aiming, attacking and interacting stop sprinting. Move
-          the mouse to look. Left click to attack. Hold right click with a lightsaber to deflect
-          incoming bolts toward your reticle. Press it just before impact for a perfect parry:
-          stronger bolt returns and a stagger against nearby melee attackers. Blaster heroes use
-          right click to aim. Space jumps; Force users can press it again in mid-air for a double
-          jump. Vader, Sidious, Plagueis and Vizsla use a high boost and slow descent instead of a
-          flip.
-        </p>
-        <p>
-          Anakin: E pulls enemies into saber range. Ahsoka: E makes an acrobatic crossing with a
-          close saber strike. Obi-Wan: E pushes enemies back thirteen metres; hold F at a relay to
-          disable it. Rex: E throws a grenade at the reticle; R reloads; hold F near the uplink to
-          repair it. Holding F stops movement and guarding.
-        </p>
-        <p>
-          V swaps camera shoulder. P resets a stuck character to nearby safe ground. Enemy wind-ups
-          signal incoming attacks; reloads leave an opening. Checkpoints are saved in this browser.
-          Reloading a story deployment still records a defeat; returning to the menu ends an
-          unfinished deployment. Completed story progress is kept on every difficulty.
-        </p>
-      </details>
-      <p>
-        <a href="field-reference.html" target="_blank" rel="noopener"
-          >Field reference · opens a new tab</a
-        >
-      </p>
-      <button id="return-ship">Back to menu</button
-      ><button id="restart">Restart from beginning</button
-      ><a href="index.html?screen=story">Story mode</a>
     </section>
     <section id="result" class="modal" hidden>
       <p class="eyebrow" id="result-label"></p>

@@ -1757,7 +1757,7 @@ $('import-save').onchange = async (event) => {
       : 'Imported for this session. Browser storage unavailable; keep your exported save.';
   } catch {
     $('save-status').textContent =
-      'Could not import this file. Choose a version 2 Outer Rim story save. Your progress is unchanged.';
+      'Could not import this file. Choose a version 2 Battlefront 3 story save. Your progress is unchanged.';
   }
   event.target.value = '';
 };

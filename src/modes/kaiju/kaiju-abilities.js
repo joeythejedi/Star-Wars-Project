@@ -10,7 +10,7 @@ export function kaijuAbility(hero) {
     name: p.ability,
     cost: p.cost,
     cooldown: p.cooldown,
-    description: `${p.abilityDescription || p.ability}. Giants resist displacement; damage requires an exposed weak point. Minions can be affected normally.`,
+    description: `${(p.abilityDescription || p.ability).replace(/\.$/, '')}. Giants resist displacement. Target an exposed weak point to deal damage.`,
   };
 }
 export { heroAbilitySpecs } from '../../characters/definitions/hero-powers.js';

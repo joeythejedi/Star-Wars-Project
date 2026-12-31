@@ -191,7 +191,7 @@ export function createFoundryMission(scene, enabled, terrain, obstacles, api) {
   scenePanel.className = 'cinematic-panel';
   scenePanel.hidden = true;
   scenePanel.innerHTML =
-    '<small>OUTER RIM / CINEMATIC OPERATION</small><h2>Furnace Nine</h2><p>Anakin & Rex · Geonosis</p><button type="button">Skip scene · Enter</button>';
+    '<small>Battlefront 3 / CINEMATIC OPERATION</small><h2>Furnace Nine</h2><p>Anakin & Rex · Geonosis</p><button type="button">Skip scene · Enter</button>';
   document.body.append(scenePanel);
   scenePanel.querySelector('button').onclick = skip;
   const sceneCopy = scenePanel.querySelector('p');

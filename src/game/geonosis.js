@@ -79,6 +79,7 @@ import {
 import { createSoundCaptions } from '../audio/sound-captions.js';
 import { arenaSetupURL } from '../modes/arena/arena-setup.js';
 import { renderMissionBriefing } from '../ui/mission-briefing.js';
+import { createBattlePause } from '../ui/heroes/battle-pause.js';
 import { renderHeroLoadout } from '../ui/heroes/hero-loadout.js';
 import { installGamepad, controllerMovement } from '../input/gamepad-controls.js';
 import { createCommandoSquad } from '../combat/commando-squad.js';
@@ -518,12 +519,16 @@ let world;
 try {
   world = createWorld(canvas);
 } catch (error) {
-  document.documentElement.classList.remove('ship-deployment');
   $('error').hidden = false;
   $('briefing').hidden = true;
   console.error(error);
 }
-if (world) boot(world);
+try {
+  if (world) boot(world);
+} finally {
+  document.documentElement.classList.remove('ship-deployment');
+  document.querySelector('.deployment-loading')?.remove();
+}
 
 function boot({
   renderer,
@@ -576,7 +581,6 @@ function boot({
   );
   const controls = createBattleControls($('control-settings'), () => {
     keys.clear();
-    document.documentElement.classList.remove('ship-deployment');
     controls.refreshHints(document.body);
   });
   $('mouse-sensitivity').value = preferences.sensitivity;
@@ -744,7 +748,7 @@ function boot({
       bladeDuelCooldown = 15;
     }
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
-    cinema.render(scene, camera, preferences.quality === 'high');
+    if (state !== 'paused') cinema.render(scene, camera, preferences.quality === 'high');
   }
 
   addEventListener('pagehide', () => worldFoley.dispose(), { once: true });
@@ -815,7 +819,7 @@ function boot({
       if (isStoryRequest) changeStoryDifficulty(legacy);
       if (fleetDeployment?.pending?.mode === 'story') changeFleetDifficulty(legacy);
     } catch (error) {
-      $('pause-ability').textContent = error.message;
+      $('pause-error').textContent = error.message;
       pauseDifficulty.value = difficulty.id;
       return;
     }
@@ -1752,7 +1756,6 @@ function boot({
       $('ability-detail').textContent =
         'Unleash a powerful saber whirlwind. Bosses survive the first strike.';
     renderHeroLoadout($('ability-detail'), hero, { blasterMode: actor.blasterMode });
-    renderHeroLoadout($('pause-ability'), hero, { blasterMode: actor.blasterMode });
     if (bossBattle) {
       document.title = `Boss Battle · ${mission.title}`;
       $('live-planet').textContent = `BOSS BATTLE / ${currentPlanet.name.toUpperCase()}`;
@@ -2558,6 +2561,7 @@ function boot({
       $('prompt').textContent = 'Click the battlefield to capture the mouse.';
     });
   }
+  const showBattlePause = createBattlePause($('pause-panel'));
   function pause() {
     squadWheel.hidden = true;
     if (huntRun) {
@@ -2565,7 +2569,7 @@ function boot({
       if (!notes) {
         notes = document.createElement('details');
         notes.id = 'hunt-pause-notes';
-        $('pause-panel').append(notes);
+        $('pause-controls').append(notes);
       }
       notes.replaceChildren();
       const summary = document.createElement('summary');
@@ -2588,7 +2592,14 @@ function boot({
     keys.clear();
     mouseDown = aiming = false;
     $('pause-difficulty').value = difficulty.id;
-    $('pause-panel').hidden = false;
+    updatePauseSettings($('pause-panel'), true, false);
+    showBattlePause(hero, {
+      blasterMode: actor.blasterMode,
+      cooldown: profile.cooldown * shipBonuses.cooldown,
+      remaining: ability,
+      energy,
+    });
+    controls.refreshHints($('pause-panel'));
     document.exitPointerLock?.();
   }
   function resume() {
@@ -2613,7 +2624,7 @@ function boot({
       assertPlayerSession();
     } catch (error) {
       pause();
-      $('pause-ability').textContent = error.message;
+      $('pause-error').textContent = error.message;
       $('resume').disabled = $('restart').disabled = true;
       return;
     }
@@ -2623,7 +2634,7 @@ function boot({
           crossModeSettled = completeStoryMode('frontline', frontlineRun, localStorage);
         } catch (error) {
           pause();
-          $('pause-ability').textContent = error.message;
+          $('pause-error').textContent = error.message;
           return;
         }
       }
@@ -3263,6 +3274,7 @@ function boot({
 
   addEventListener('blur', pause);
   document.addEventListener('pointerlockchange', () => {
+    $('pause').hidden = !!document.pointerLockElement;
     if (
       !document.pointerLockElement &&
       state === 'playing' &&
@@ -3766,7 +3778,6 @@ function boot({
           }
           commandos.setTraining(b.supportHealth, b.supportDamage);
           $('health').max = maxHp;
-          renderHeroLoadout($('pause-ability'), hero, { blasterMode: actor.blasterMode });
         },
         reload: () => {
           ammo = profile.magazine || 24;
@@ -3955,10 +3966,8 @@ function boot({
       );
       return true;
     } catch (error) {
-      state = 'paused';
-      keys.clear();
-      $('pause-panel').hidden = false;
-      $('pause-ability').textContent = error.message;
+      pause();
+      $('pause-error').textContent = error.message;
       $('resume').disabled = $('restart').disabled = true;
       document.exitPointerLock?.();
       return false;
@@ -4020,7 +4029,7 @@ function boot({
     const reset = document.createElement('button');
     reset.textContent = 'Reset practice drill';
     reset.onclick = () => arenaRun.reset();
-    $('pause-panel').append(reset);
+    $('pause-actions').prepend(reset);
   }
   if (arenaMode) {
     const setupLink = document.createElement('a');
@@ -4032,7 +4041,7 @@ function boot({
         );
     setupLink.textContent = practiceMode ? 'Change practice drill' : 'Change hero / Arena setup';
     setupLink.className = 'secondary';
-    $('pause-panel').append(setupLink);
+    $('pause-actions').prepend(setupLink);
     $('mission-title').textContent = 'Arena · endless survival';
     $('mission-copy').textContent =
       `Survive varied waves and pick one of three perks every three waves. ${arenaEncounter.text} Your story saves and credits are separate.`;
@@ -7185,7 +7194,7 @@ function boot({
     settings.href = duelMenuURL();
     settings.textContent = 'Change matchup';
     settings.className = 'duel-settings';
-    $('pause-panel').append(settings);
+    $('pause-actions').prepend(settings);
   }
   function duelConfig() {
     return {
@@ -7697,7 +7706,6 @@ function boot({
       state === 'playing' && keys.has('KeyF')
     );
     updatePauseSettings($('pause-panel'), state === 'paused', state === 'playing');
-    if (state === 'paused') controls.refreshHints($('pause-panel'));
     for (const unit of [
       actor,
       ...enemies,
@@ -7765,7 +7773,8 @@ function boot({
       time
     );
     arrivalScene.presentation(state !== 'paused');
-    if (!missionEnding.render(renderer) && !arrivalScene.render(renderer)) {
+    // Keep the last frame behind the menu without redrawing the entire battlefield.
+    if (state !== 'paused' && !missionEnding.render(renderer) && !arrivalScene.render(renderer)) {
       const shown = actor.root.visible;
       if (scopedView) actor.root.visible = false;
       cinema.render(scene, camera, preferences.quality === 'high');
@@ -7814,7 +7823,6 @@ function boot({
     home.className = 'secondary';
     $('mission-copy').after(home);
   }
-  document.documentElement.classList.remove('ship-deployment');
   controls.refreshHints(document.body);
   document.body.classList.toggle('rescue-training', !!tutorialLesson?.rescue);
   if (tutorialLesson) {

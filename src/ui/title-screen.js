@@ -91,7 +91,7 @@ $(key === 'home' || key === 'story' ? 'home-link' : 'modes-link').setAttribute(
   'page'
 );
 $('heading').textContent = screen.name;
-document.title = screen.name + ' · Battlefront III';
+document.title = key === 'home' ? 'Battlefront 3' : screen.name + ' · Battlefront 3';
 if (screen.back) {
   $('parent').hidden = false;
   $('parent').href = screen.back;

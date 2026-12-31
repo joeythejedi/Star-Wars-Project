@@ -1,0 +1,361 @@
+body.game-paused > header,
+body:has(#pause-panel:not([hidden])) > header,
+#pause-panel [hidden],
+#pause-error:empty {
+  display: none !important;
+}
+body #pause-panel.modal {
+  position: fixed;
+  inset: 0;
+  transform: none;
+  width: 100%;
+  max-height: none;
+  padding: 6vh 7vw;
+  overflow: auto;
+  z-index: 120;
+  grid-template-columns: minmax(225px, min(24vw, 340px)) minmax(0, 900px);
+  gap: 6vw;
+  justify-content: center;
+  align-content: safe center;
+  align-items: center;
+  border: 0;
+  background: linear-gradient(105deg, #030910f7 10%, #081727e8 54%, #03101acc);
+  backdrop-filter: blur(13px);
+}
+#pause-panel:not([hidden]) {
+  display: grid;
+}
+#pause-panel .pause-menu {
+  display: grid;
+  align-content: start;
+}
+body #pause-panel #pause-title {
+  font-size: clamp(34px, 4vw, 64px);
+  margin: 0 0 3vh;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+#pause-panel #pause-actions {
+  display: grid;
+  margin-top: 2.6vh;
+  padding-top: 1.5vh;
+  border-top: 1px solid var(--hairline);
+}
+body #pause-panel .pause-menu :is(a, button),
+body #pause-panel #resume {
+  display: flex;
+  margin: 0;
+  align-items: center;
+  padding: 0.8em 1em;
+  min-height: 44px;
+  position: static;
+  width: 100%;
+  color: var(--ice);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 0;
+  text-align: left;
+  text-transform: uppercase;
+  text-decoration: none;
+  font: 500 clamp(15px, 1.24vw, 20px) var(--interface);
+  letter-spacing: 0.085em;
+  line-height: 1.18;
+  box-shadow: none;
+}
+body #pause-panel #resume {
+  margin-bottom: 12px;
+  color: #16120b;
+  background: var(--amber);
+  font-weight: 600;
+}
+body #pause-panel #resume:hover {
+  background: #ffe3a6;
+}
+body #pause-panel .pause-menu button[aria-pressed='true'] {
+  background: linear-gradient(90deg, #9fbdde36, transparent);
+  box-shadow: inset 3px 0 #edf6ff;
+}
+body #pause-panel .pause-menu :is(a, button):is(:hover, :focus-visible) {
+  outline: 1px solid var(--amber);
+  outline-offset: -1px;
+  color: var(--amber);
+}
+#pause-panel .pause-content {
+  min-width: 0;
+  max-height: 86dvh;
+  overflow: auto;
+  scrollbar-color: #a2b8ce #0a1621;
+}
+#pause-error {
+  color: #ffcd84;
+}
+.ability-card {
+  display: grid;
+  grid-template-columns: 34% minmax(0, 1fr);
+  background: linear-gradient(115deg, #2a4156, #0b1929 85%);
+  border: 1px solid #bcdaf065;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  min-height: clamp(240px, 34vh, 420px);
+}
+.ability-card img {
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 22%;
+  mask-image: linear-gradient(90deg, #000 62%, transparent);
+  z-index: -1;
+}
+.ability-copy {
+  grid-column: 2;
+  padding: clamp(20px, 2.1vw, 40px);
+}
+.ability-card h3,
+#pause-options h3,
+#pause-controls h3 {
+  margin: 0 0 0.65em;
+  font: 400 clamp(26px, 2.8vw, 46px) / 1.05 var(--interface);
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+}
+.signature,
+.action-tile div,
+.ability-stats {
+  display: flex;
+  gap: 0.65em;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.signature {
+  color: var(--amber);
+  font-size: clamp(18px, 1.55vw, 24px);
+  flex-wrap: nowrap;
+}
+.ability-card strong,
+.action-tile strong {
+  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+}
+.ability-card kbd,
+.action-tile kbd {
+  padding: 0.12em 0.45em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  text-transform: uppercase;
+  font: 600 14px var(--interface);
+  text-align: center;
+  line-height: 1.15;
+}
+body .ability-card .ability-copy p,
+#pause-panel .action-tile p {
+  margin: 0.5em 0 0;
+  color: #d8e5f2;
+  font: 400 clamp(16px, 1.3vw, 21px) / 1.35 var(--interface);
+}
+.ability-stats {
+  margin-top: 1.25em;
+  border-top: 1px solid var(--hairline);
+  padding-top: 1em;
+  gap: 0.6em 1em;
+  color: #c9d9e9;
+  font-size: clamp(14px, 1.12vw, 18px);
+  text-transform: uppercase;
+  letter-spacing: 0.045em;
+}
+.ability-stats b {
+  color: white;
+  font-size: 1.18em;
+}
+.ability-status {
+  color: var(--amber);
+}
+.hero-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 12px;
+  gap: 12px;
+}
+.action-tile {
+  background: #081522d9;
+  border-top: 1px solid #95b8d4a1;
+  padding: clamp(14px, 1.5vw, 25px);
+}
+.action-tile div {
+  justify-content: space-between;
+}
+.action-tile svg {
+  display: block;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 16px;
+  fill: none;
+  stroke: #b4d9f8;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+#pause-options,
+#pause-controls {
+  min-height: 54vh;
+  background: #081522ed;
+  border-top: 1px solid #95b8d4a1;
+  padding: clamp(18px, 2.3vw, 38px);
+}
+#pause-panel .pause-settings h3 {
+  font-size: 22px;
+  margin: 0;
+}
+#pause-panel .pause-settings {
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+}
+#pause-panel .pause-content :is(label, summary, a),
+#pause-panel .pause-content .note {
+  font-size: 16px;
+  line-height: 1.4;
+  color: #d8e5f2;
+}
+#pause-panel summary {
+  cursor: pointer;
+  padding: 0.55em 0;
+}
+#pause-panel .pause-content :is(select, button) {
+  max-width: 100%;
+}
+@media (max-width: 980px) {
+  body #pause-panel.modal {
+    padding: 5vh 3vw;
+    gap: 3vw;
+    grid-template-columns: 205px minmax(0, 1fr);
+  }
+  #pause-panel .ability-copy {
+    padding: 18px;
+  }
+  .hero-actions {
+    gap: 6px;
+  }
+}
+@media (max-width: 740px) {
+  body #pause-panel.modal {
+    display: block;
+    padding: 18px 4vw 32px;
+  }
+  body #pause-panel.modal[hidden] {
+    display: none;
+  }
+  #pause-panel .pause-menu {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+  }
+  body #pause-panel #pause-title {
+    grid-column: span 2;
+    font-size: 29px;
+    margin: 0;
+  }
+  body #pause-panel .pause-menu :is(a, button),
+  body #pause-panel #resume {
+    font-size: 14px;
+    justify-content: center;
+    padding: 0.5em 0.25em;
+    margin: 0;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+  body #pause-panel .pause-menu button[aria-pressed='true'] {
+    box-shadow: inset 0 -2px white;
+    background: #a2c2e52e;
+  }
+  #pause-panel #pause-actions {
+    grid-column: 1/-1;
+    grid-template-columns: repeat(2, 1fr);
+    margin: 0 0 10px;
+    padding: 0;
+  }
+  #pause-panel #pause-actions :last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  #pause-panel .pause-content {
+    max-height: none;
+    overflow: visible;
+  }
+  #pause-panel .ability-card {
+    grid-template-columns: 30% minmax(0, 1fr);
+    min-height: 0;
+  }
+  #pause-panel .ability-card img {
+    height: 100%;
+    width: 36%;
+    mask-image: linear-gradient(90deg, #000 68%, transparent);
+  }
+  #pause-panel .ability-copy {
+    padding: 16px 12px;
+  }
+  .ability-card h3 {
+    font-size: 22px;
+  }
+  .signature {
+    font-size: 16px;
+  }
+  .ability-stats {
+    font-size: 13px;
+    gap: 6px 10px;
+  }
+  .hero-actions {
+    grid-template-columns: 1fr;
+  }
+  .action-tile {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    align-items: center;
+    padding: 10px 14px;
+  }
+  .action-tile svg {
+    grid-row: span 2;
+    width: 27px;
+    margin: 0;
+  }
+  #pause-panel .action-tile p {
+    margin: 0.2em 0 0;
+  }
+}
+
+body > #pause {
+  display: none;
+}
+@media (pointer: fine) {
+  body.gameplay-active:not(.camera-mode) > #pause:not([hidden]) {
+    display: block;
+    position: fixed;
+    z-index: 12;
+    top: 14px;
+    left: 14px;
+    font: 500 14px var(--interface);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    background: #05101ecd;
+    border: 1px solid var(--hairline);
+    padding: 9px 16px;
+    border-radius: 0;
+  }
+}
+#pause-menu .ability-card {
+  min-height: 215px;
+}
+#pause-menu .ability-copy {
+  padding: 18px;
+}
+#pause-menu summary {
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--amber);
+}
+#pause-menu .ability-card h3 {
+  font-size: clamp(20px, 2vw, 32px);
+}
+#pause-menu .ability-copy p {
+  font-size: 16px;
+}

@@ -27,7 +27,7 @@ export function installChronicleTools({ getProgress, getView }) {
       ctx.fillText(photoTitle, 25, 521);
       ctx.fillStyle = '#bbcbd7';
       ctx.font = '10px monospace';
-      ctx.fillText('OUTER RIM / ORIGINAL GAMEPLAY CAPTURE', 25, 544);
+      ctx.fillText('Battlefront 3 / ORIGINAL GAMEPLAY CAPTURE', 25, 544);
     }
   };
   photo.querySelectorAll('input,select').forEach((el) => (el.oninput = paint));

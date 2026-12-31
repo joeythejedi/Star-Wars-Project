@@ -2,9 +2,9 @@ import { saberRhythm } from '../../combat/saber-rhythms.js';
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { canSaberGuard } from '../../characters/runtime/hero-guard.js';
 import { hasFloatJump, jumpLimit } from '../../characters/runtime/hero-traversal.js';
-export function heroLoadout(id, { kaiju = false, blasterMode = false } = {}) {
+export function heroActions(id, { kaiju = false, blasterMode = false } = {}) {
   const h = heroes[id];
-  if (!h) return [];
+  if (!h) return null;
   const saber = canSaberGuard(id, blasterMode) && !['sidious', 'plagueis'].includes(id);
   const primary =
     id === 'durge'
@@ -51,6 +51,12 @@ export function heroLoadout(id, { kaiju = false, blasterMode = false } = {}) {
         ? 'Jump again to rise high and descend slowly'
         : 'Jump again in the air'
       : 'Single jump';
+  return { primary, secondary, movement };
+}
+export function heroLoadout(id, { kaiju = false, blasterMode = false } = {}) {
+  const h = heroes[id];
+  if (!h) return [];
+  const { primary, secondary, movement } = heroActions(id, { kaiju, blasterMode });
   return [
     `LMB · ${primary}`,
     `${kaiju && id !== 'crosshair' && !canSaberGuard(id, blasterMode) && !['talzin', 'embo'].includes(id) ? 'Aiming' : 'RMB'} · ${secondary}`,
