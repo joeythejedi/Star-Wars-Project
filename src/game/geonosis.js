@@ -1,3 +1,4 @@
+import { mapPreview } from '../ui/map-previews.js';
 import { cinematicRenderer } from '../world/environment/cinematic-renderer.js';
 import { heroAliases } from '../ui/hero-aliases.js';
 import { sideChallengeTypes } from '../story/field-challenge-content.js';
@@ -426,7 +427,7 @@ function renderMapResults(query) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'selection-result';
-    button.textContent = map.name;
+    button.append(mapPreview(arenaMode ? 'arena' : 'world', map.id, ''), map.name);
     button.onclick = () => {
       $('planet-select').value = map.id;
       $('map-search-panel').hidden = true;

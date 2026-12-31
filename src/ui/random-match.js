@@ -1,3 +1,4 @@
+import { mapPreviewURL } from './map-previews.js';
 import { heroes } from '../characters/definitions/hero-catalog.js';
 import { sideFor } from '../characters/definitions/hero-factions.js';
 
@@ -24,6 +25,7 @@ const previews = {
     return {
       mode: 'Arenas',
       map,
+      overview: mapPreviewURL('arena', planet),
       detail: modifier.name,
       ...config,
       launch() {
@@ -55,6 +57,7 @@ const previews = {
     return {
       mode: 'Boss Battle',
       hero: match.hero,
+      overview: mapPreviewURL('world', match.planet),
       map: battleMaps.find((m) => m.id === match.planet).name,
       detail: 'Against ' + heroes[match.enemy].name,
       launch: () => bossBattleURL(match, true),
@@ -70,6 +73,7 @@ const previews = {
       mode: 'Kaiju Clash',
       hero: setup[role],
       map: beast.world,
+      overview: mapPreviewURL('kaiju', beast.id),
       detail: `With ${heroes[setup[role === 'saber' ? 'blaster' : 'saber']].name} against ${beast.name}`,
       launch: () => 'kaiju.html?' + new URLSearchParams({ ...setup, autodeploy: 1 }),
     };
@@ -90,6 +94,7 @@ const previews = {
       return {
         mode: 'Frontline Assault',
         ...config,
+        overview: mapPreviewURL('world', operation.world),
         map: operation.name,
         detail: 'Capture the post and escort the carrier.',
         launch,
@@ -118,6 +123,7 @@ const previews = {
         mode: 'Starfighters',
         ...config,
         map: operation.name,
+        overview: mapPreviewURL('space', operation.id),
         detail: 'Flying the ' + spaceCraft[craft].name,
         launch,
       };

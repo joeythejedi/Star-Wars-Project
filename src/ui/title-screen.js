@@ -239,7 +239,11 @@ async function randomPlay(button) {
     $('match-photo').src = next.character.portrait;
     $('match-mode').textContent = next.mode;
     $('match-hero').textContent = next.character.name;
-    $('match-map').textContent = next.map;
+    const overview = new Image();
+    overview.alt = '';
+    overview.src = next.overview;
+    overview.onerror = () => overview.remove();
+    $('match-map').replaceChildren(overview, next.map);
     $('match-detail').textContent = next.detail;
     status.textContent = '';
     if (!preview.open) preview.showModal();

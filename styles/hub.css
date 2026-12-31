@@ -448,3 +448,76 @@
     color: var(--amber);
   }
 }
+
+.intel figure:has(.map-overview) {
+  margin: 20px 0;
+  max-width: 520px;
+}
+.intel .map-overview {
+  display: block;
+  height: auto;
+  width: 100%;
+  max-height: none;
+  margin-bottom: 8px;
+}
+#dialog-content .mission-tile:has(.map-overview) {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(76px, 20%) 1fr;
+  gap: 16px;
+}
+.mission-tile .map-overview {
+  width: 100%;
+  height: auto;
+}
+.story-lead .map-overview {
+  display: block;
+  margin: 18px 0 0;
+  width: min(100%, 345px);
+  height: auto;
+}
+.training #training-options button.map-selection {
+  grid-template-columns: 32% 1fr;
+  grid-template-rows: auto;
+  align-items: center;
+  margin-top: 12px;
+  height: auto;
+}
+.training #training-options button.map-selection .choice-art {
+  min-height: 68px;
+}
+.training #training-options .map-selection .choice-title {
+  border: 0;
+  padding: 10px 25px 10px 12px;
+}
+.training #training-options .map-selection strong {
+  font-size: 16px;
+}
+
+/* Use the same portrait window on wide cards as in the full roster. */
+@media (min-width: 741px) {
+  .match-choices .choice-art.portrait {
+    container-type: size;
+    background:
+      linear-gradient(100deg, #040d17e6, #06152940),
+      url('../assets/orbit.webp') center / cover;
+  }
+  .match-choices .choice-art.portrait img {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(100%, 104cqh);
+    object-fit: cover;
+    object-position: center 19%;
+    mask-image: linear-gradient(90deg, transparent, black 24%);
+  }
+  .match-choices .choice-art.portrait img[src$='/bokatan.svg'],
+  .match-choices .choice-art.portrait img[src$='/nihilus.svg'] {
+    width: min(100%, 83cqh);
+  }
+}
+
+@media (min-width: 741px) {
+  .match-choices .choice-art.portrait img[src*='/illustrated/'] {
+    mask-image: linear-gradient(90deg, transparent, black 22%);
+  }
+}

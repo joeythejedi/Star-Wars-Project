@@ -196,6 +196,8 @@ async function browser() {
   };
 }
 
+// Review captures must never overwrite the roster's illustration or thumbnail.
+mkdirSync('browser-review/rigs', { recursive: true });
 const server = createGameServer();
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const base = 'http://127.0.0.1:' + server.address().port;
@@ -209,7 +211,7 @@ try {
     `(async()=>{const {THREE}=await import('./src/world/geometry/frontlines-primitives.js');const {createActor}=await import('./src/characters/models/shared-character-actors.js');const scene=new THREE.Scene();const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(640,800);renderer.setClearColor('#102735');renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;scene.add(new THREE.HemisphereLight('#d7edff','#675345',2.2));const key=new THREE.DirectionalLight('#ffe0b1',3.5);key.position.set(-3,5,-5);scene.add(key);const rim=new THREE.DirectionalLight('#73b7df',2);rim.position.set(3,3,2);scene.add(rim);const a=createActor('bokatan',scene,{authored:false});scene.updateMatrixWorld(true);const camera=new THREE.PerspectiveCamera(30,640/800,.1,30);camera.position.set(-.7,2.35,-3.25);camera.lookAt(0,2.12,0);renderer.render(scene,camera);const result=renderer.domElement.toDataURL('image/webp',.91);renderer.dispose();return result;})()`
   );
   writeFileSync(
-    'assets/portraits/repainted/bokatan.webp',
+    'browser-review/rigs/bokatan.webp',
     Buffer.from(data.split(',')[1], 'base64')
   );
   console.log('Bo-Katan helmet portrait rendered');

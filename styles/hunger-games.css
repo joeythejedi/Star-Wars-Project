@@ -1342,3 +1342,18 @@ body #setup h1 {
 .topbar strong {
   text-transform: uppercase;
 }
+
+.battleground-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 29%) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+#battleground-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.battleground-choice:has(#battleground-preview:empty) {
+  display: block;
+}

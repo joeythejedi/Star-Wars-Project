@@ -1,4 +1,5 @@
 import { enhanceSetup } from '../../ui/setup-polish.js';
+import { mapFigure } from '../../ui/map-previews.js';
 import { drawLayoutPreview } from '../../ui/mode-previews.js';
 import { renderHeroLoadout } from '../../ui/heroes/hero-loadout.js';
 import { createLayout } from '../../ui/frontlines-layout.js';
@@ -125,12 +126,12 @@ export function renderBossBattleMenu(parent, side) {
     }
     const values = Object.fromEntries(Object.entries(choices).map(([k, v]) => [k, v.value]));
     mapPreview.hidden = values.planet === 'random';
-    if (!mapPreview.hidden)
-      drawLayoutPreview(
-        mapPreview,
-        createLayout(values.planet),
-        planets.find((p) => p.id === values.planet)?.name || 'Battle map'
+    if (!mapPreview.hidden) {
+      const label = planets.find((p) => p.id === values.planet)?.name || 'Battle map';
+      mapFigure(mapPreview, 'world', values.planet, label, () =>
+        drawLayoutPreview(mapPreview, createLayout(values.planet), label)
       );
+    }
     const d = values.difficulty === 'random' ? null : getBossDifficulty(values.difficulty);
     summary.textContent = `${d ? `${d.name}: ${d.description}.` : 'Difficulty will be chosen at launch.'} Both fighters reset between rounds. Opponents may heal or call weaker allies. Arena intensity controls additional themed hazards; open edges remain dangerous.`;
     if (!Object.values(values).some((value) => value.startsWith('random'))) {

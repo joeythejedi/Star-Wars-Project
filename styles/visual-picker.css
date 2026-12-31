@@ -30,7 +30,7 @@ body .selection:hover,
   object-position: center 26%;
 }
 .choice-art.portrait {
-  background: linear-gradient(110deg, #304253, #0c1a28);
+  background: #0b1926;
 }
 .choice-art.unknown,
 .choice-art.orbit {
@@ -328,4 +328,87 @@ body dialog.choice-browser .qol-tools small[role='status'] {
   body dialog.choice-browser {
     padding: 14px;
   }
+}
+
+/* Keep the whole play area visible in a landscape frame at every grid width. */
+.choice-browser.map-browser .choice-body .choice-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 16px 12px;
+}
+.choice-browser.map-browser .choice-art,
+.choice-inspector .map-overview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+}
+.choice-browser.map-browser .choice-inspector {
+  width: 39%;
+}
+.choice-browser.map-browser .choice-grid button strong {
+  line-height: 1.25;
+}
+.choice-browser.map-browser .choice-art.unknown {
+  display: grid;
+}
+.choice-art.map-art img {
+  display: block;
+  object-position: center;
+}
+.choice-browser .choice-art.map-art img {
+  object-fit: contain;
+}
+@media (max-width: 760px) {
+  .choice-browser.map-browser .choice-body .choice-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 142px), 1fr));
+    gap: 12px 8px;
+  }
+}
+
+/* The hero's silhouette stays intact, including helmets and tall headpieces. */
+.choice-art.portrait::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 34%, transparent 34%, #06152529 70%, #020d1b85);
+  box-shadow: inset 0 0 0 1px #c3dbf333;
+}
+.choice-art.portrait img {
+  display: block;
+  filter: saturate(0.92) contrast(1.04);
+}
+.choice-body .choice-grid .choice-art.portrait {
+  aspect-ratio: 4 / 5;
+}
+.choice-inspector .choice-art.portrait {
+  aspect-ratio: 4 / 5;
+  width: min(100%, 40vh);
+  height: auto;
+  max-height: 50vh;
+  margin-inline: auto;
+}
+
+.choice-art.portrait img[src*='/illustrated/'] {
+  object-position: 50% center;
+  mask-image: radial-gradient(ellipse, black 60%, #0007);
+}
+.choice-art.portrait img[src$='/bokatan.svg'] {
+  object-position: 50% 4%;
+}
+@media (max-width: 760px) {
+  .choice-browser .qol-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .choice-browser .qol-tools input {
+    grid-column: 1 / -1;
+  }
+}
+.choice-inspector .mode-model-preview {
+  display: block;
+  width: 100%;
+  max-height: 25vh;
+  object-fit: contain;
 }

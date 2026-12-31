@@ -1,10 +1,11 @@
-import { locationFor } from './location-art.js';
+import { mapPreview } from './map-previews.js';
+import { frontlineById, frontlineLayout } from '../modes/frontline/frontline-content.js';
 import { menuCover } from './menu-art.js';
 import { searchRoster } from './roster-search.js';
 import { heroAliases } from './hero-aliases.js';
 import { button, node } from './ship/ship-dom.js';
 import { portraitFor, setPortraitThumbnail } from './portraits.js';
-import { drawLayoutPreview } from './mode-previews.js';
+import { drawLayoutPreview, modelPreview } from './mode-previews.js';
 import { heroes } from '../characters/definitions/hero-catalog.js';
 
 const fighters = ['hero', 'enemy', 'saber', 'blaster'];
@@ -20,9 +21,6 @@ async function showMapLayout(frame, key, option, space) {
   }
   let layout;
   if (key === 'operation') {
-    const { frontlineById, frontlineLayout } = await import(
-      '../modes/frontline/frontline-content.js'
-    );
     layout = frontlineLayout(frontlineById(id)?.world ?? id);
   } else if (key === 'map') {
     const { createSurvivalArenaLayout } = await import('../modes/arena/survival-arena-layouts.js');
@@ -73,14 +71,20 @@ function art(frame, key, option, small, space) {
       frame.append(icon);
     }
     return;
-  } else if (key === 'beast' || key === 'craft') {
-    image.src = 'assets/previews/' + (key === 'beast' ? 'kaiju' : 'craft') + '-' + id + '.webp';
+  } else if (key === 'craft') {
+    image.src = 'assets/previews/craft-' + id + '.webp';
+  } else if (key === 'beast') {
+    frame.classList.add('map-art');
+    frame.append(mapPreview('kaiju', id, ''));
+    return;
   } else {
-    const planet = locationFor({ location: id + ' ' + option.textContent })?.id;
+    const kind = space ? 'space' : key === 'map' ? 'arena' : 'world';
+    const world = key === 'operation' && !space ? frontlineById(id)?.world : id;
     const fallback = () => showMapLayout(frame, key, option, space);
-    if (!planet) return fallback();
-    image.addEventListener('error', fallback, { once: true });
-    image.src = 'assets/locations/' + planet + '.webp';
+    if (!world) return fallback();
+    frame.classList.add('map-art');
+    frame.append(mapPreview(kind, world, '', fallback));
+    return;
   }
   frame.append(image);
 }
@@ -88,6 +92,8 @@ export function installPicker(select, key, title) {
   const label = select.closest('label');
   const trigger = button('', open);
   trigger.className = 'selection';
+  const maps = ['map', 'planet', 'operation', 'beast'].includes(key);
+  if (maps) trigger.classList.add('map-selection');
   trigger.setAttribute('aria-haspopup', 'dialog');
   const space = select.id === 'space-operation';
   const previewKey = () => (select.dataset.mode === 'duel' ? 'planet' : key);
@@ -135,7 +141,8 @@ export function installPicker(select, key, title) {
     const content = node('div', null, 'choice-body');
     content.append(grid);
     const inspector = node('aside', null, 'choice-inspector');
-    const inspect = fighters.includes(key);
+    const inspect = fighters.includes(key) || maps;
+    if (maps) dialog.classList.add('map-browser');
     if (inspect) content.append(inspector);
     dialog.append(bar, tools || search, content);
     let highlighted;
@@ -146,8 +153,17 @@ export function installPicker(select, key, title) {
       if (!option) return;
       const hero = heroes[option.value];
       const frame = node('div', null, 'choice-art');
-      art(frame, key, option, false, space);
+      art(frame, previewKey(), option, false, space);
       inspector.append(frame, node('h3', option.textContent));
+      if (maps) {
+        if (key === 'beast' && option.value !== 'atst') {
+          inspector.append(modelPreview('kaiju', option.value, option.textContent));
+        }
+        if (option.value.startsWith('random'))
+          inspector.append(node('p', 'The battlefield will be chosen at launch.'));
+        return;
+      }
+
       if (hero)
         inspector.append(
           node('small', hero.style),
@@ -178,7 +194,8 @@ export function installPicker(select, key, title) {
       art(frame, previewKey(), option, true, space);
       tile.append(frame, node('strong', option.textContent));
       tile.setAttribute('aria-pressed', String(option.selected));
-      tile.onpointerenter = tile.onfocus = () => preview(option);
+      // Scrolling to keyboard focus can move another tile under a stationary cursor.
+      tile.onpointermove = tile.onfocus = () => preview(option);
       grid.append(tile);
       return tile;
     });

@@ -429,6 +429,15 @@ header > span {
   text-align: left;
   font-size: 12px;
 }
+#map-results .selection-result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#map-results .map-overview {
+  width: min(36%, 100px);
+  height: auto;
+}
 .selection-empty {
   margin: 6px;
   color: #b4b7b7;

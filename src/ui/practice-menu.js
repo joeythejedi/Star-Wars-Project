@@ -32,6 +32,7 @@ choices('target', named(practiceTargets), 'practiceTarget', 'droid');
 choices('practice-map', arenaMaps, 'planet', 'geonosis');
 $('behaviour').value = params.get('practiceLive') === '1' ? 'reactive' : 'passive';
 installPicker($('hero'), 'hero', 'Training hero');
+installPicker($('practice-map'), 'map', 'Training ground');
 
 function setup() {
   return {

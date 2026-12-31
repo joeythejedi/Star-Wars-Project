@@ -1,4 +1,5 @@
 import { enhanceSetup } from '../../ui/setup-polish.js';
+import { mapPreview } from '../../ui/map-previews.js';
 import { modelPreview } from '../../ui/mode-previews.js';
 import { portraitFor } from '../../ui/portraits.js';
 import { firstSentence } from '../../ui/mission-briefing.js';
@@ -121,7 +122,11 @@ export function renderKaijuMenu(parent, side) {
   const update = () => {
     const beast = kaijus.find((k) => k.id === selects.beast.value);
     card.querySelector('.mode-model-preview')?.remove();
-    card.prepend(modelPreview('kaiju', beast.id, beast.name));
+    card.querySelector('figure')?.remove();
+    const location = node('figure');
+    location.append(mapPreview('kaiju', beast.id, beast.world), node('figcaption', beast.world));
+    if (beast.id !== 'atst') card.prepend(modelPreview('kaiju', beast.id, beast.name));
+    card.insertBefore(location, plan);
     heading.textContent = `${beast.name} — ${beast.epithet}`;
     const record = records.encounters[`${beast.id}:${selects.difficulty.value}`];
     description.textContent =

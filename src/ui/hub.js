@@ -17,7 +17,13 @@ import {
 } from '../story/fleet-state.js';
 import { heroes, chapters, getMission, getDifficulty } from '../story/campaign.js';
 import { portraitFor, setPortraitThumbnail } from './portraits.js';
-import { chapterPresentation, freeplayURL } from '../story/frontlines-campaign.js';
+import { mapPreview } from './map-previews.js';
+import { frontlineById } from '../modes/frontline/frontline-content.js';
+import {
+  campaignDeployment,
+  chapterPresentation,
+  freeplayURL,
+} from '../story/frontlines-campaign.js';
 
 import { installPicker } from './visual-picker.js';
 import { currentPlayerRegistry } from '../story/player-saves.js';
@@ -157,6 +163,15 @@ function deploy(chapter, difficulty, mode, week) {
     notify(error.message);
   }
 }
+function missionOverview(mission) {
+  const deployment = campaignDeployment(mission);
+  if (!deployment) return null;
+  const { field, planet } = deployment;
+  if (field?.kind === 'flight') return mapPreview('space', field.operation, mission.location);
+  const world = field?.kind === 'frontline' ? frontlineById(field.operation)?.world : planet;
+  return world ? mapPreview('world', world, mission.location) : null;
+}
+
 function briefing() {
   let storyName = '';
   try {
@@ -207,6 +222,8 @@ function briefing() {
       node('p', entry.next, 'subtle'),
       node('small', missionPace(chapter, state.history, state.story.difficulty), 'chapter-pace')
     );
+    const overview = missionOverview(chapter);
+    if (overview) copy.append(overview);
     lead.append(image, copy);
     content.append(lead);
     const route = node('div', undefined, 'story-route');
@@ -438,6 +455,8 @@ function freeplay() {
             .join(' · ')
         )
       );
+      const overview = missionOverview(mission);
+      if (overview) tile.append(overview);
       tile.append(copy);
       groups.get(chapter.hero).append(tile);
     }
@@ -478,6 +497,9 @@ function missionBriefing(chapter, selectedDifficulty) {
     const mission = getMission(chapter.id, route.value);
     routeLabel.textContent = `${chapter.location} / ${chapterPresentation(mission)}`;
     description.textContent = mission.briefing || chapter.briefing;
+    copy.querySelector('.map-overview')?.remove();
+    const overview = missionOverview(mission);
+    if (overview) copy.append(overview);
     const rules = getDifficulty(difficulty.value);
     ruleDescription.textContent = chapterPresentation(mission).startsWith('3D')
       ? getBattleDifficulty(difficulty.value).description

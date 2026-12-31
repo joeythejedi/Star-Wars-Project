@@ -1,4 +1,5 @@
 import { enhanceSetup } from '../../ui/setup-polish.js';
+import { mapFigure } from '../../ui/map-previews.js';
 import { drawLayoutPreview } from '../../ui/mode-previews.js';
 import { createSurvivalArenaLayout } from './survival-arena-layouts.js';
 import { arenaProfile } from './arena-content.js';
@@ -82,10 +83,12 @@ export function renderArenaSetup(parent, side = 'light') {
     const map = arenaProfile($('map').value);
     $('arena-map-preview').hidden = $('map').value === 'random';
     if (!$('arena-map-preview').hidden)
-      drawLayoutPreview(
-        $('arena-map-preview'),
-        createSurvivalArenaLayout($('map').value),
-        map.name
+      mapFigure($('arena-map-preview'), 'arena', $('map').value, map.name, () =>
+        drawLayoutPreview(
+          $('arena-map-preview'),
+          createSurvivalArenaLayout($('map').value),
+          map.name
+        )
       );
     $('arena-map-copy').textContent =
       $('map').value === 'random'

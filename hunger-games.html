@@ -26,15 +26,20 @@
 
     <section id="setup" class="panel setup-panel">
       <h1>Choose your tributes</h1>
-      <label for="arena-location">BATTLEGROUND</label>
-      <select id="arena-location">
-        <option value="forest">Pinefall · Forest ring</option>
-        <option value="canyon">Ember Rift · Sandstone mesas</option>
-        <option value="ice">Frost Relay · Crystal spires</option>
-        <option value="ruins">Sunken Temple · Broken arches</option>
-        <option value="port">Neon Port · Cargo stacks</option>
-        <option value="forge">Night Forge · Reactor pylons</option>
-      </select>
+      <div class="battleground-choice">
+        <div id="battleground-preview"></div>
+        <div>
+          <label for="arena-location">BATTLEGROUND</label>
+          <select id="arena-location">
+            <option value="forest">Pinefall · Forest ring</option>
+            <option value="canyon">Ember Rift · Sandstone mesas</option>
+            <option value="ice">Frost Relay · Crystal spires</option>
+            <option value="ruins">Sunken Temple · Broken arches</option>
+            <option value="port">Neon Port · Cargo stacks</option>
+            <option value="forge">Night Forge · Reactor pylons</option>
+          </select>
+        </div>
+      </div>
       <button id="resume-game" type="button" hidden>Resume saved arena</button>
       <div class="setup-options">
         <label

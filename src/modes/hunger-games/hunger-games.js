@@ -1,7 +1,7 @@
 import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { searchRoster } from '../../ui/roster-search.js';
 import { arenaFloor, dressArena, evergreen } from './arena-scenery.js';
-import { setPortraitThumbnail } from '../../ui/portraits.js';
+import { mapPreview } from '../../ui/map-previews.js';
 import { heroAliases } from '../../ui/hero-aliases.js';
 import { hostDirector } from './director-client.js';
 import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
@@ -42,7 +42,7 @@ import {
 } from './arena-tactics.js';
 import { heroes } from '../../characters/definitions/hero-catalog.js';
 import { createActor, animateActor } from '../../characters/models/shared-character-actors.js';
-import { originalPortraitFor, portraitAlt, portraitFor } from '../../ui/portraits.js';
+import { portraitAlt, portraitFor, setPortraitThumbnail } from '../../ui/portraits.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import {
   applyHungerGamesEvent,
@@ -176,6 +176,10 @@ function allianceTag(element, t) {
 
 function buildTerrain(location) {
   draftDirty = true;
+  const preview = $('battleground-preview');
+  preview.replaceChildren(
+    mapPreview('hunger', location, $('arena-location').selectedOptions[0].textContent)
+  );
   const [floor, outskirts, sky, accent] = landscapes[location];
   scene.background = new THREE.Color(sky);
   scene.fog = new THREE.Fog(sky, 48, 115);
@@ -378,10 +382,6 @@ function buildTerrain(location) {
   }
 }
 
-function portraitForMode(id) {
-  return portraitFor(id) || originalPortraitFor(id) || heroes[id]?.portrait || null;
-}
-
 function draftRoster(category = slotCategories[activeSlot.value] || 'all') {
   return heroRoster.filter((hero) => hungerGamesCategoryMatches(hero, category));
 }
@@ -415,7 +415,7 @@ function createTributeActor(id) {
 
 function makePortrait(id, className = '') {
   const hero = heroes[id];
-  const portrait = portraitForMode(id);
+  const portrait = hero ? portraitFor(id) : null;
   function fallbackPortrait() {
     const placeholder = document.createElement('span');
     placeholder.className = `tribute-portrait-placeholder ${className}`.trim();

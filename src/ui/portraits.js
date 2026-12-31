@@ -1,5 +1,5 @@
 import { paintedPortraits } from './portrait-collection.js';
-// Original SVGs remain available as local fallbacks.
+// Only live portrait sources belong here. Archived character rig exports stay out of the picker.
 const sourcedPortraits = {
   sabine: 'png',
   nihilus: 'png',
@@ -8,10 +8,6 @@ const sourcedPortraits = {
   barriss: 'png',
   hunter: 'png',
   fives: 'png',
-  crosshair: 'png',
-  commandos: 'png',
-  durge: 'png',
-  bokatan: 'png',
   quinlan: 'png',
   gallia: 'jpg',
   saesee: 'png',
@@ -118,10 +114,10 @@ export function portraitAlt(id, name) {
   if (id === 'commandos') return `Painted group portrait of ${name}`;
   if (illustratedHeadshots.has(id) || usesVectorPortrait(id))
     return `Illustrated portrait of ${name}`;
-  if (paintedPortraits.has(id) && Object.hasOwn(sourcedPortraits, id))
+  if (paintedPortraits.has(id) && (Object.hasOwn(sourcedPortraits, id) || projectPortraits.has(id)))
     return `Locally sourced character portrait of ${name}`;
   if (paintedPortraits.has(id)) return `Original generated game portrait of ${name}`;
-  if (['fives', 'hunter', 'barriss', 'tech', 'wrecker'].includes(id))
+  if (['fives', 'sabine', 'tech', 'wrecker'].includes(id))
     return `Original illustrated portrait of ${name}`;
   if (
     [
