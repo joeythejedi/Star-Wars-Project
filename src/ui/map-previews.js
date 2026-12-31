@@ -1,6 +1,8 @@
+import { customArt } from './custom-art.js';
 // World IDs can refer to both an enclosed arena and an open battlefield.
 // Keep the game mode in the key even when the two share a planet name.
 export function mapPreviewURL(kind, id) {
+  if (customArt[kind + '_' + id]) return customArt[kind + '_' + id];
   return `assets/previews/maps/${kind}_${id}.webp`;
 }
 

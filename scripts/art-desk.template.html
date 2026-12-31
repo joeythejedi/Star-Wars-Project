@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Art desk · Battlefront 3</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: radial-gradient(ellipse at 75% 0, #172d43, transparent 65%), #070e16;
+      color: #ecf5ff;
+      font: 15px/1.45 system-ui;
+      margin: auto;
+      padding: 4vw;
+      max-width: 1320px;
+      min-height: 100vh;
+    }
+    header,
+    .bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    small,
+    h1,
+    button,
+    b {
+      font-family: 'Arial Narrow', Arial, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+    }
+    small,
+    b {
+      color: #ffc475;
+      font-size: 12px;
+    }
+    h1 {
+      font-weight: 400;
+      font-size: 32px;
+      margin: 4px 0;
+    }
+    p {
+      color: #adbed0;
+      margin: 0.5em 0;
+    }
+    button,
+    select,
+    label.pick {
+      font: inherit;
+      cursor: pointer;
+      color: inherit;
+      background: #101e2c;
+      padding: 11px;
+      border: 1px solid #54708a;
+      max-width: 100%;
+    }
+    button:hover,
+    button:focus-visible,
+    .over,
+    .pick:hover {
+      border-color: #ffc475;
+      color: #ffc475;
+    }
+    #save {
+      background: #ffc475;
+      color: #130d05;
+      font-weight: 600;
+    }
+    button:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    #drop {
+      width: 100%;
+      border-style: dashed;
+      padding: 28px;
+      margin: 24px 0 12px;
+      font-size: 18px;
+      background: #0b192790;
+    }
+    #queue {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 316px), 1fr));
+    }
+    article {
+      padding: 15px;
+      background: #101d2be6;
+      border: 1px solid #34485b;
+      min-width: 0;
+    }
+    article strong {
+      overflow-wrap: anywhere;
+    }
+    select {
+      width: 100%;
+      margin: 12px 0;
+    }
+    figure {
+      margin: 0;
+      flex: 1;
+      min-width: 0;
+    }
+    img,
+    canvas {
+      width: 100%;
+      object-fit: cover;
+      background: #04080e;
+      display: block;
+      margin-top: 6px;
+    }
+    label {
+      display: flex;
+      justify-content: space-between;
+      color: #b3c6da;
+      margin: 8px 0;
+    }
+    input {
+      width: 70%;
+      accent-color: #ffc475;
+    }
+    details {
+      margin-top: 22px;
+      border-top: 1px solid #35465a;
+      padding: 16px 0;
+      line-height: 1.9;
+    }
+    summary {
+      cursor: pointer;
+      color: #ffc475;
+    }
+  </style>
+  <header>
+    <div>
+      <small>Battlefront 3 &nbsp; / &nbsp; Developer tools</small>
+      <h1>Art desk</h1>
+    </div>
+    <button disabled id="save">Export batch</button>
+  </header>
+  <p>
+    Match characters or maps by filename. Review the crop, then export one file to send back for
+    import.
+  </p>
+  <button id="drop">Drop images here or browse files<br /><small>JPEG · PNG · WebP</small></button
+  ><input id="files" type="file" multiple hidden accept="image/png,image/jpeg,image/webp" />
+  <p id="note" role="status"></p>
+  <main id="queue"></main>
+  <details open>
+    <summary id="pending"></summary>
+    <div id="names"></div>
+  </details>
+  <p>
+    Editing stays on this device. Current images load from the game. Export before closing to keep
+    your changes.
+  </p>
+  <template id="card"
+    ><article>
+      <div class="bar"><strong></strong><button>Remove</button></div>
+      <select aria-label="Assign artwork"></select>
+      <div class="bar">
+        <figure><small>Current</small><img alt="No preview" /></figure>
+        <figure><small>New crop</small><canvas></canvas></figure>
+      </div>
+      <label>Zoom<input type="range" min="100" max="300" value="100" /></label>
+      <label>Across<input type="range" value="50" /></label
+      ><label>Down<input type="range" value="50" /></label> <b></b></article
+  ></template>
+  <script>
+    if (location.protocol !== 'file:' && !['127.0.0.1', 'localhost'].includes(location.hostname)) {
+      document.body.textContent = 'Open the generated art desk locally.';
+      throw Error('Local file only');
+    }
+    const catalog = /*CATALOG*/ [];
+    const $ = (id) => document.getElementById(id),
+      rows = new Set(),
+      save = $('save'),
+      drop = $('drop');
+    const norm = (s) =>
+      s
+        .normalize('NFD')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    const options = $('card').content.querySelector('select');
+    options.add(new Option('Choose a character or location…', ''));
+    for (const a of catalog) options.add(new Option(a.name + '  /  ' + a.key.split('_')[0], a.key));
+    function refresh() {
+      const keys = [...rows].map((r) => r.select.value);
+      let ready = 0;
+      for (const r of rows) {
+        const key = r.select.value;
+        const status = !key
+          ? 'Assign a target'
+          : keys.indexOf(key) !== keys.lastIndexOf(key)
+            ? 'Duplicate target'
+            : 'Ready';
+        r.el.querySelector('b').textContent = status;
+        if (status === 'Ready') ready++;
+      }
+      save.disabled = !ready || ready !== rows.size;
+      save.textContent = 'Export batch (' + ready + ')';
+      const left = catalog.filter((a) => a.priority && !keys.includes(a.key));
+      $('pending').textContent = left.length + ' priority portraits remaining';
+      $('names').textContent = left.map((a) => a.name).join(' · ');
+    }
+    async function add(file) {
+      if (!['image/jpeg', 'image/webp', 'image/png'].includes(file.type) || file.size > 25000000)
+        throw Error();
+      const source = await createImageBitmap(file);
+      const el = $('card').content.firstElementChild.cloneNode(true),
+        select = el.querySelector('select'),
+        canvas = el.querySelector('canvas'),
+        img = el.querySelector('img'),
+        inputs = [...el.querySelectorAll('input')];
+      const row = { el, select, canvas };
+      rows.add(row);
+      el.querySelector('strong').textContent = file.name;
+      const name = norm(file.name.replace(/\.[^.]+$/, ''));
+      const matches = catalog.filter((a) =>
+        [a.key, a.name, ...(a.key.startsWith('hero_') ? [a.key.slice(5)] : [])].some(
+          (s) => norm(s) === name
+        )
+      );
+      if (matches.length === 1) select.value = matches[0].key;
+      function draw() {
+        const [zoom, x, y] = inputs.map((i) => i.value / 100);
+        const scale = zoom * Math.max(canvas.width / source.width, canvas.height / source.height);
+        const w = source.width * scale,
+          h = source.height * scale;
+        const ctx = canvas.getContext('2d', { alpha: false });
+        ctx.fillStyle = '#091321';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(source, (canvas.width - w) * x, (canvas.height - h) * y, w, h);
+      }
+      select.onchange = () => {
+        const item = catalog.find((a) => a.key === select.value);
+        const hero = !item || item.key.startsWith('hero_');
+        canvas.width = hero ? 480 : 640;
+        canvas.height = hero ? 600 : 400;
+        img.style.aspectRatio = canvas.width + '/' + canvas.height;
+        if (item) img.src = 'https://joeythejedi.github.io/Star-Wars-Project/' + item.url;
+        else img.removeAttribute('src');
+        draw();
+        refresh();
+      };
+      el.querySelector('button').onclick = () => {
+        source.close();
+        rows.delete(row);
+        el.remove();
+        refresh();
+      };
+      inputs.forEach((i) => (i.oninput = draw));
+      $('queue').append(el);
+      select.onchange();
+    }
+    async function load(files) {
+      const errors = [];
+      for (const file of files)
+        try {
+          await add(file);
+        } catch {
+          errors.push(file.name);
+        }
+      $('note').textContent = errors.length
+        ? 'Skipped unreadable, unsupported or over 25 MB — ' + errors.join(', ')
+        : '';
+      $('files').value = '';
+    }
+    drop.onclick = () => $('files').click();
+    $('files').onchange = (e) => load([...e.target.files]);
+    document.ondragover = (e) => {
+      e.preventDefault();
+      drop.classList.add('over');
+    };
+    document.ondragleave = () => drop.classList.remove('over');
+    document.ondrop = (e) => {
+      e.preventDefault();
+      drop.classList.remove('over');
+      load([...e.dataTransfer.files]);
+    };
+    save.onclick = () => {
+      const images = [...rows].map((r) => ({
+        key: r.select.value,
+        data: r.canvas.toDataURL('image/webp', 0.9),
+      }));
+      if (images.some((i) => !i.data.startsWith('data:image/webp;'))) {
+        $('note').textContent = 'Use Chrome, Edge or Firefox for WebP export.';
+        return;
+      }
+      const a = document.createElement('a');
+      a.download = 'battlefront-art.json';
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify({ format: 'art-desk-1', images })], { type: 'application/json' })
+      );
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    };
+    refresh();
+  </script>
+</html>

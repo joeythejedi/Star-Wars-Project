@@ -1,3 +1,4 @@
+import { customArt } from './custom-art.js';
 import { paintedPortraits } from './portrait-collection.js';
 // Only live portrait sources belong here. Archived character rig exports stay out of the picker.
 const sourcedPortraits = {
@@ -93,6 +94,7 @@ function usesVectorPortrait(id) {
   return projectPortraits.has(id) && !['commandos', 'crosshair', 'durge'].includes(id);
 }
 export function portraitFor(id) {
+  if (customArt['hero_' + id]) return customArt['hero_' + id];
   if (archivePortraits.has(id)) return archivePortraits.get(id);
   if (illustratedHeadshots.has(id)) return `assets/portraits/illustrated/${id}.svg`;
   if (id === 'commandos') return 'assets/portraits/repainted/commandos.webp';
@@ -110,6 +112,7 @@ export function originalPortraitFor(id) {
     : null;
 }
 export function portraitAlt(id, name) {
+  if (customArt['hero_' + id]) return 'Portrait of ' + name;
   if (archivePortraits.has(id)) return 'Archive portrait of ' + name;
   if (id === 'commandos') return `Painted group portrait of ${name}`;
   if (illustratedHeadshots.has(id) || usesVectorPortrait(id))

@@ -100,3 +100,14 @@ For the AT-ST encounter, run `npm run test:walker-browser` with `CHROME_BIN` set
 `STORY_FIELD_REVIEW_PART=polish npm run test:story-field-browser` checks the four ordered ground assignments on Hard, including the physical-console outer edge, required marker, completion symbols, F/pause, actual checkpoint reload and extraction. This focused subset skips unrelated field chapters and hero scopes. Pair it with `tests/story-interaction-polish.test.js`; inspect the factory, rescue, depot and generator screenshots. Travel, enemy defeats, protection and clocks are controlled fixtures.
 
 `QOL_REVIEW_PART=guide npm run test:qol-browser` focuses on the hero guide's actual filters, keyboard controls, bookmarks/reload, recipient-safe hero links, shared favourites, storage failure and three viewport widths. The full QoL gate also includes this guide review. Pair it with `tests/hero-guide-filters.test.js` and `tests/qol.test.js`; inspect `qol-hero-guide-*.png`. Record the focused subset separately from the full ship/menu gate.
+
+### Private art desk
+
+Run `node scripts/art-desk.mjs` and open `browser-review/art-desk.html` locally.
+Drop JPEG, WebP or PNG files. Names like `Bo-Katan Kryze.jpg` or `arena_geonosis.png`
+select a target automatically. Assign unmatched files, review crops and export before closing.
+The desk reads published previews and keeps local edits in memory. It has no server write endpoint.
+Import a trusted export with `node scripts/art-desk.mjs path/to/battlefront-art.json`.
+Review the new files in `assets/custom/` and `src/ui/custom-art.js` before committing.
+Regenerate the desk to reflect new characters or maps. Remove an override from the manifest
+to return to the original art.
