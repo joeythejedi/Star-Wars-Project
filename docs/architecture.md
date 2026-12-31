@@ -59,7 +59,6 @@ Tutorial URLs cannot settle campaign progress. Their validated lesson index cont
 | Bosses and set pieces            | `bosses.js`, `boss-arenas.js`, `showcase.js`                    | Boss patterns, interactive arenas and bespoke routes                        |
 | Ground rendering                 | `arena-view.js`, `hero-renderer.js`, `character-art.js`         | Scene composition, animated characters and silhouettes                      |
 | Presentation                     | `presentation.js`, `scenery.js`, `battle-overlay.js`            | Feedback, materials, cached surfaces and HUD overlays                       |
-| Field continuity                 | `campaign-memory.js`                                            | Previous choices, follow-up reports and local deployment support            |
 | Training                         | `training.js`, `training-content.js`                            | Safe drills, optional first steps and stage-specific instructions           |
 | Operations and resources         | `operations-content.js`, `operation-progress.js`, `strategy.js` | Stage checkpoints, logistics, survivors and irreversible choices            |
 | Assets and image UI              | `portraits.js`, `location-art.js`, `image-ui.js`                | Source selection, galleries, zoom and local fallbacks                       |
@@ -130,7 +129,7 @@ The bridge uses `recordVictory`, `recordDefeat`, `cleanProgress` and `storeChron
 
 ## Entry flow and playable layouts
 
-`index.html` and `start.js` handle mode → character → difficulty. A new chronicle is written only when Play is selected; continuing preserves its current difficulty and permanent progress. `campaign-ui.js` leads with the next main chapter and puts the older management interface behind an explicit tools toggle. Freeplay selects a mission/route first, then its own combat difficulty, without touching the chronicle.
+`hub.html` and `hub.js` handle mode → character → difficulty. A new chronicle is written only when Play is selected; continuing preserves its current difficulty and permanent progress. `campaign-ui.js` leads with the next main chapter and puts the older management interface behind an explicit tools toggle. Freeplay selects a mission/route first, then its own combat difficulty, without touching the chronicle.
 
 `frontlines-layout.js` owns each planet's spawn, extraction, objective sites, collision walls, cover and platform footprint. World geometry, terrain queries, actors, enemy arrivals and objective checks all consume these coordinates. Distant scenery stays in `frontlines-planets.js`. Freeplay URLs carry a seed; layout variation uses a local deterministic generator. Story uses seed zero. `frontlines-map.js` draws the terrain footprint and current objective sites; `frontlines-ground.js` paints biome-specific local surface tiles.
 
@@ -229,7 +228,7 @@ The battlefield’s visible collision meshes join the existing raycast set. Dest
 
 ## Fleet hubs, story branches and player saves
 
-`index.html` and `hub.html` host `hub.js`; its station panels handle deployment and player management. `hub-world.js` owns the two interiors, movement, scenery collision, non-interactive crew and transport motion. Follow-camera bounds keep the lens inside the hull at the rear transfer bay and side walls. `homecoming-poses.js` supplies return gestures. Dialogs freeze walking; movement can interrupt a return pose.
+`hub.html` hosts the mode directory, setup panels, story entry and settings. Old mode URLs redirect into these panels.
 
 `fleet-state.js` owns the fleet save separately from the original chronicle. The active `story` aliases `stories[side]`; `switchFleetSide` must be used instead of directly assigning a faction. The routes contain twenty perspectives per side, covering each hero once. The dark dossier marks pre-war and What If prologues as separate continuities. Both branches retain their own progress and difficulty; legacy lives fields normalize to null. Existing Republic progress is clamped to the revised route length without discarding earned credits or upgrades.
 
@@ -359,7 +358,7 @@ A valid `bossBattle` URL switches `geonosis.js` into a one-opponent elimination 
 
 ## Character preparations, victories and expanded duels
 
-`character-dance-content.js` authors two named, multi-beat routines for each of the forty heroes. `character-dances.js` samples eased joint transforms from captured baselines, never moving collision roots, and restores every touched joint on completion, cancellation or reset. Auxiliary Besalisk/Harch arms and Geonosian wings are tagged in their model builders. `homecoming-poses.js` delegates successful returns to the victory routine and other arrivals to preparation. Ship movement cancels a routine; open ship dialogs pause its clock.
+`character-dance-content.js` authors two named, multi-beat routines for each of the forty heroes. `character-dances.js` samples eased joint transforms from captured baselines, never moving collision roots, and restores every touched joint on completion, cancellation or reset. Auxiliary Besalisk/Harch arms and Geonosian wings are tagged in their model builders.
 
 Mission arrivals show preparation after touchdown, including a preparation-only scene before tutorials and the foundry's own introduction. Boss Battle's paused-combat countdown animates both fighters. `mission-ending.js` shows the same victory routine before ordinary extraction, or a short skippable celebration before a duel report. Outcome settlement precedes presentation and never runs again when the film finishes.
 
@@ -497,7 +496,7 @@ Alien performance profiles are opt-in in `tools/voice-script.json`. `tools/alien
 
 ## Arena survival
 
-`arena.html` / `arena-menu.js` configure the ship's endless Arena simulator. `survival-arena-rules.js` owns wave/upgrade limits and isolated best-run records. The director owns warned spawn queues and modal upgrade breaks; the layout/world modules provide thirteen dedicated flat stadium layouts without changing story theatres. The optional `arena=1` path in `geonosis.js` adapts the existing weapons, personal abilities, rival AI, collision and pause/return controls. `survival-arena-giant.js` bridges Kaiju simulation, three-stage choreography, pooled attack effects and positional audio; giants take direct HP damage instead of apparatus-gated damage. Its external-player flag prevents the Kaiju simulator from moving/clamping the main game's player a second time. Soft giant separation and a camera-facing cutaway keep mixed battles readable.
+`arena.html` redirects to the hub. `arena-form.js` configures Arena runs. `survival-arena-rules.js` owns wave/upgrade limits and isolated best-run records. The director owns warned spawn queues and modal upgrade breaks; the layout/world modules provide thirteen dedicated flat stadium layouts without changing story theatres. The optional `arena=1` path in `geonosis.js` adapts the existing weapons, personal abilities, rival AI, collision and pause/return controls. `survival-arena-giant.js` bridges Kaiju simulation, three-stage choreography, pooled attack effects and positional audio; giants take direct HP damage instead of apparatus-gated damage. Its external-player flag prevents the Kaiju simulator from moving/clamping the main game's player a second time. Soft giant separation and a camera-facing cutaway keep mixed battles readable.
 
 Arena upgrades are run-local, capped and filtered for the selected hero. Best records use `outer-rim-arena-records-v1`, included automatically in existing player-slot capture. Arena does not write story outcomes, rewards or casualties. See [Arena rules and verification](arena.md).
 
