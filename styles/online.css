@@ -387,7 +387,7 @@ body:has(#online-panel:not([hidden]))::before {
   inset: 0;
   background:
     linear-gradient(90deg, #020810c9, #0c1b2b9c),
-    url(../assets/orbit.webp) center/cover;
+    url(../assets/menu/space.jpg) center/cover;
   z-index: 1;
   pointer-events: none;
 }
@@ -398,7 +398,7 @@ body #online-panel:has(#connect-form:not([hidden])) {
   max-height: 84vh;
   background:
     linear-gradient(90deg, #060f1bf7 12%, #07111efc 45%, #0b13223d),
-    url(../assets/menu/pilots.webp) right center/auto 100% no-repeat;
+    url(../assets/portraits/obiwan.jpg) right center/auto 100% no-repeat;
 }
 #online-panel #connect-form,
 #online-panel #panel-copy {
@@ -426,7 +426,7 @@ body #online-panel:has(#connect-form:not([hidden])) {
   body #online-panel:has(#connect-form:not([hidden])) {
     background:
       linear-gradient(105deg, #081322f7, #08111dda),
-      url(../assets/menu/pilots.webp) center/cover;
+      url(../assets/portraits/obiwan.jpg) center/cover;
     margin: 4vh auto;
     max-height: 92vh;
   }

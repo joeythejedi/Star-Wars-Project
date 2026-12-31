@@ -1,3 +1,4 @@
+import { menuCover } from './menu-art.js';
 import { searchRoster } from './roster-search.js';
 import { heroAliases } from './hero-aliases.js';
 import { button, node } from './ship/ship-dom.js';
@@ -6,7 +7,42 @@ import { drawLayoutPreview } from './mode-previews.js';
 import { heroes } from '../characters/definitions/hero-catalog.js';
 
 const fighters = ['hero', 'enemy', 'saber', 'blaster'];
-async function art(frame, key, option, small, space) {
+const locationPhotos = {
+  coruscant: /\bcoruscant\b/,
+  geonosis: /\b(geonosis|petranaki)\b/,
+  naboo: /\b(naboo|theed|otoh gunga)\b/,
+  mustafar: /\b(mustafar|vader-fortress)\b/,
+  kamino: /\b(kamino|tipoca)\b/,
+};
+
+async function showMapLayout(frame, key, option, space) {
+  const id = option.value;
+  frame.replaceChildren();
+  if (space) {
+    const { spaceOperation } = await import('../modes/starfighter/space-content.js');
+    const op = spaceOperation(id);
+    frame.classList.add('orbit');
+    frame.append(node('small', op?.stages?.[0] || op?.name || option.textContent));
+    return;
+  }
+  let layout;
+  if (key === 'operation') {
+    const { frontlineById, frontlineLayout } = await import(
+      '../modes/frontline/frontline-content.js'
+    );
+    layout = frontlineLayout(frontlineById(id)?.world ?? id);
+  } else if (key === 'map') {
+    const { createSurvivalArenaLayout } = await import('../modes/arena/survival-arena-layouts.js');
+    layout = createSurvivalArenaLayout(id);
+  } else {
+    const { createLayout } = await import('../world/layouts/level-layouts.js');
+    layout = createLayout(id);
+  }
+  if (layout) drawLayoutPreview(frame, layout, option.textContent);
+  else frame.textContent = option.textContent;
+}
+
+function art(frame, key, option, small, space) {
   const id = option.value;
   const image = node('img');
   image.alt = '';
@@ -17,16 +53,20 @@ async function art(frame, key, option, small, space) {
     frame.classList.add('portrait');
   } else if (id.startsWith('random') || id === 'all') {
     frame.classList.add('unknown');
-    const cover = {
-      hero: 'quick-play',
-      saber: 'duel',
-      blaster: 'pilots',
+    const mode = {
+      hero: 'random',
+      saber: 'arena',
+      blaster: 'more',
       enemy: 'duel',
-      map: 'arena',
-      planet: 'ground-battles',
+      map: 'kaiju',
+      planet: 'directory',
+      beast: 'kaiju',
+      craft: 'space',
+      operation: space ? 'space' : 'frontline',
     };
-    frame.style.backgroundImage =
-      'linear-gradient(105deg,#06132098,#09131ca1),url(assets/menu/' + cover[key] + '.webp)';
+    const cover = menuCover(mode[key] || 'random');
+    frame.style.backgroundImage = `linear-gradient(105deg,#06132098,#09131ca1),url("${cover.src}")`;
+    frame.style.backgroundPosition = cover.position;
     if (id !== 'all') {
       const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       icon.setAttribute('viewBox', '0 0 40 30');
@@ -43,26 +83,12 @@ async function art(frame, key, option, small, space) {
   } else if (key === 'beast' || key === 'craft') {
     image.src = 'assets/previews/' + (key === 'beast' ? 'kaiju' : 'craft') + '-' + id + '.webp';
   } else {
-    const planet = ['coruscant', 'geonosis', 'naboo', 'mustafar', 'kamino'].find((name) =>
-      option.textContent.toLowerCase().includes(name)
-    );
-    if (planet) image.src = 'assets/locations/' + planet + '.webp';
-    else if (space) {
-      const { spaceOperation } = await import('../modes/starfighter/space-content.js');
-      const op = spaceOperation(id);
-      frame.classList.add('orbit');
-      frame.append(node('small', op.stages?.[0] || op.name));
-      return;
-    } else {
-      const layout =
-        key === 'map'
-          ? (await import('../modes/arena/survival-arena-layouts.js')).createSurvivalArenaLayout(id)
-          : key === 'operation'
-            ? (await import('../modes/frontline/frontline-content.js')).frontlineById(id)
-            : (await import('../world/layouts/level-layouts.js')).createLayout(id);
-      drawLayoutPreview(frame, layout, option.textContent);
-      return;
-    }
+    const location = (id + ' ' + option.textContent).toLowerCase();
+    const planet = Object.keys(locationPhotos).find((name) => locationPhotos[name].test(location));
+    const fallback = () => showMapLayout(frame, key, option, space);
+    if (!planet) return fallback();
+    image.addEventListener('error', fallback, { once: true });
+    image.src = 'assets/locations/' + planet + '.webp';
   }
   frame.append(image);
 }

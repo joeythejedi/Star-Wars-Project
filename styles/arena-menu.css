@@ -136,7 +136,7 @@ body {
   min-height: 100svh;
   background:
     linear-gradient(90deg, #04080dfc 5%, #07101be0 55%, #070a0e7a),
-    url('../assets/orbit.webp') center/cover fixed;
+    url('../assets/menu/space.jpg') center/cover fixed;
 }
 body h1 {
   color: var(--ice);

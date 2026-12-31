@@ -163,9 +163,16 @@ const thumbnails = new Set(
     ' '
   )
 );
+function useFullPortrait(event) {
+  event.currentTarget.removeAttribute('srcset');
+}
 export function setPortraitThumbnail(image, src) {
   const key = src?.match(/\/([^/]+)\.(?:png|webp|jpg)$/i)?.[1];
-  if (thumbnails.has(key)) image.srcset = 'assets/portraits/small/' + key + '.webp 1x';
+  if (thumbnails.has(key)) {
+    image.srcset = 'assets/portraits/small/' + key + '.webp 1x';
+    // A stale or missing thumbnail should still show the same character.
+    image.addEventListener('error', useFullPortrait, { once: true });
+  } else image.removeAttribute('srcset');
   image.decoding = 'async';
   image.src = src;
 }

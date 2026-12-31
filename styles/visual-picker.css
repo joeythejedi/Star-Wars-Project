@@ -41,12 +41,12 @@ body .selection:hover,
   font-weight: 400;
   background:
     radial-gradient(ellipse, #41586eaa, #060d18ee),
-    url(../assets/orbit.webp) center/cover;
+    url(../assets/menu/space.jpg) center/cover;
 }
 .choice-art.orbit {
   background:
     linear-gradient(90deg, #020b1db0, #06122849),
-    url(../assets/orbit.webp) center/cover;
+    url(../assets/menu/space.jpg) center/cover;
   font-size: 22px;
   text-transform: uppercase;
   padding: 14px;

@@ -1,3 +1,4 @@
+import { createMenuImage } from './menu-art.js';
 import { readQol, writeQol } from './qol-preferences.js';
 import { applyQolDisplay } from './qol-display.js';
 applyQolDisplay();
@@ -7,17 +8,12 @@ const screens = {
   home: {
     name: 'Play',
     cards: [
-      [
-        'Random game',
-        'menu/quick-play',
-        'random',
-        'Start a match with a random mode, character and map.',
-      ],
-      ['All modes', 'menu/skyline', '?directory=1', 'Choose a game mode and set up a match.'],
-      ['Story', 'menu/campaign', '?screen=story', 'Continue a campaign or start a new story.'],
+      ['Random game', 'random', 'random', 'Start a match with a random mode, character and map.'],
+      ['All modes', 'directory', '?directory=1', 'Choose a game mode and set up a match.'],
+      ['Story', 'story', '?screen=story', 'Continue a campaign or start a new story.'],
       [
         'Free play',
-        'menu/free-play',
+        'freeplay',
         'hub.html?panel=freeplay',
         'Replay a mission without changing your story progress.',
       ],
@@ -27,45 +23,35 @@ const screens = {
     name: 'All modes',
     back: 'index.html',
     cards: [
-      ['Online', 'menu/pilots', 'online.html', 'Play with a friend.'],
-      [
-        'Simulation',
-        'menu/simulation',
-        '?screen=simulation',
-        'Direct a film or run the Hunger Games.',
-      ],
-      [
-        'More modes',
-        'menu/ground-battles',
-        '?screen=more',
-        'Choose a battle on the ground or in space.',
-      ],
+      ['Online', 'online', 'online.html', 'Play with a friend.'],
+      ['Simulation', 'simulation', '?screen=simulation', 'Direct a film or run the Hunger Games.'],
+      ['More modes', 'more', '?screen=more', 'Choose a battle on the ground or in space.'],
     ],
   },
   more: {
     name: 'More modes',
     back: '?directory=1',
     cards: [
-      ['Arenas', 'menu/arena', 'hub.html?panel=arena', 'Survive waves of enemies and earn perks.'],
-      ['Kaiju Clash', 'menu/beast', 'hub.html?panel=kaijuClash', 'Take on a giant creature.'],
-      ['Boss Battle', 'menu/duel', 'hub.html?panel=bossBattle', 'Choose your opponent for a duel.'],
+      ['Arenas', 'arena', 'hub.html?panel=arena', 'Survive waves of enemies and earn perks.'],
+      ['Kaiju Clash', 'kaiju', 'hub.html?panel=kaijuClash', 'Take on a giant creature.'],
+      ['Boss Battle', 'duel', 'hub.html?panel=bossBattle', 'Choose your opponent for a duel.'],
       [
         'Frontline Assault',
-        'menu/assault',
+        'frontline',
         'hub.html?panel=frontline',
         'Lead a squad through a ground battle.',
       ],
-      ['Starfighters', 'menu/interceptor', 'hub.html?panel=space', 'Fly a combat mission.'],
+      ['Starfighters', 'space', 'hub.html?panel=space', 'Fly a combat mission.'],
     ],
   },
   simulation: {
     name: 'Simulation',
     back: '?directory=1',
     cards: [
-      ['Film Creator', 'orbit', 'film-creator.html', 'Turn a story or screenplay into a film.'],
+      ['Film Creator', 'film', 'film-creator.html', 'Turn a story or screenplay into a film.'],
       [
         'Hunger Games',
-        'locations/naboo',
+        'survival',
         'hunger-games.html',
         'Choose tributes and direct a survival match.',
       ],
@@ -75,8 +61,8 @@ const screens = {
     name: 'Story',
     back: 'index.html',
     cards: [
-      ['Light side', 'locations/kamino', 'light', 'Fight for the Republic.'],
-      ['Dark side', 'locations/mustafar', 'dark', 'Fight for the Separatists.'],
+      ['Light side', 'light', 'light', 'Fight for the Republic.'],
+      ['Dark side', 'dark', 'dark', 'Fight for the Separatists.'],
     ],
   },
 };
@@ -106,9 +92,7 @@ function highlight(tile) {
 for (const [name, art, to, hint] of screen.cards) {
   const action = key === 'story' || to === 'random';
   const tile = document.createElement(action ? 'button' : 'a');
-  const image = document.createElement('img');
-  image.src = 'assets/' + art + '.webp';
-  image.alt = '';
+  const image = createMenuImage(art);
   const text = document.createElement('span');
   text.textContent = name;
   tile.dataset.hint = hint;

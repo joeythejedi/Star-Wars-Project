@@ -18,7 +18,7 @@ body.command-menu {
   z-index: -1;
 }
 .command-menu::before {
-  background: url(../assets/orbit.webp) center/cover;
+  background: url(../assets/menu/space.jpg) center/cover;
   filter: blur(5px);
   transform: scale(1.04);
 }
