@@ -1997,3 +1997,17 @@ body .arena-rewards .perk-grid button {
     width: 55vw;
   }
 }
+
+#camera-label {
+  position: fixed;
+  right: 3vw;
+  top: 18%;
+  padding: 6px 12px;
+  background: #040e1ed9;
+  color: var(--amber);
+  border-right: 2px solid;
+  text-transform: uppercase;
+  font: 600 16px var(--interface);
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}

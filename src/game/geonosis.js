@@ -214,6 +214,7 @@ import { updateCharacterSkin } from '../characters/models/character-skin.js';
 import { stepAnimationFeedback } from '../characters/animation/character-motion.js';
 import { createFoundryMission } from '../story/foundry-mission.js';
 import { projectWaypoint } from '../ui/battle-waypoints.js';
+import { createGroundCamera } from '../input/ground-camera.js';
 import { createBattleControls } from '../input/battle-controls.js';
 import { readBattlePreferences, saveBattlePreferences } from '../ui/battle-preferences.js';
 import { renderBattleDebrief } from '../ui/battle-debrief.js';
@@ -1916,6 +1917,15 @@ function boot({
     saberPending = false,
     currentStrike = null,
     attackBuffer = null;
+  const groundCamera = createGroundCamera();
+  let cameraLabelTimer;
+  function showCameraLabel(text) {
+    const label = $('camera-label');
+    label.textContent = text;
+    label.hidden = false;
+    clearTimeout(cameraLabelTimer);
+    cameraLabelTimer = setTimeout(() => (label.hidden = true), 1550);
+  }
   let shoulderSide = 1;
   function checkpointContext() {
     return {
@@ -3106,9 +3116,15 @@ function boot({
 
     if (code === 'KeyT' && !keys.has('KeyF'))
       targeting.toggle(yaw, isSaberHero(hero) && !(hero === 'vizsla' && actor.blasterMode));
-    if (code === 'KeyV' && !event.repeat) {
+    if (code === 'KeyC') {
+      const name = groundCamera.cycle();
+      showCameraLabel(
+        name + ' camera' + (aiming || targeting.target ? ' · after aim or lock' : '')
+      );
+    }
+    if (code === 'KeyV') {
       shoulderSide *= -1;
-      combatNotice(shoulderSide > 0 ? 'RIGHT SHOULDER' : 'LEFT SHOULDER');
+      showCameraLabel(shoulderSide > 0 ? 'Right shoulder' : 'Left shoulder');
     }
   });
   addEventListener('keyup', (event) => {
@@ -5212,19 +5228,25 @@ function boot({
     const p = actor.root.position;
     const focus = targeting.target;
     const overShoulder = !focus && !meleeEquipped() && !hasGuardSaber(hero);
+    const view = groundCamera.current(focus || aiming);
     const distance = focus
       ? Math.min(8.5, 6.4 + focus.root.position.distanceTo(p) * 0.08)
       : overShoulder
         ? aiming
           ? 4
-          : 5.25
-        : 6.4;
+          : view.rifle
+        : view.melee;
     cameraTarget.set(p.x, p.y + (hero === 'yoda' ? 1.05 : 1.7), p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
-      shoulderSide * (overShoulder && !aiming ? 0.96 : meleeEquipped() ? 0.4 : 0.7)
+      shoulderSide *
+        (overShoulder && !aiming ? view.offset : meleeEquipped() ? view.meleeOffset : 0.7)
     );
     desiredCamera
-      .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
+      .set(
+        Math.sin(yaw) * distance,
+        view.height + Math.sin(pitch) * distance,
+        Math.cos(yaw) * distance
+      )
       .add(cameraTarget)
       .add(shoulder);
     if (scopedView)
@@ -5274,8 +5296,8 @@ function boot({
           ? 24
           : 48
         : sprinting && !preferences.reduceMotion
-          ? 68
-          : 62,
+          ? view.fov + 6
+          : view.fov,
       1 - Math.exp(-10 * dt)
     );
     camera.updateProjectionMatrix();

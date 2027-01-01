@@ -444,3 +444,23 @@ footer {
     margin-bottom: 6px;
   }
 }
+
+/* Temporary model lab entry. Keep all five links on one line. */
+@media (max-width: 1140px) {
+  .command .wordmark {
+    display: none;
+  }
+  .command nav :is(a, #help) {
+    padding-inline: 0.75em;
+  }
+}
+@media (max-width: 780px) {
+  .command .brand {
+    display: none;
+  }
+  .command nav :is(a, #help) {
+    padding-inline: 0.1em;
+    font-size: clamp(10px, 3vw, 17px);
+    letter-spacing: 0.035em;
+  }
+}
