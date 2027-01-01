@@ -1,3 +1,4 @@
+import { waterSurface } from '../environment/water-surface.js';
 import { hazardArenaProfiles, hazardFloorAt } from '../../modes/arena/hazard-arena-content.js';
 import { registerScenery } from './frontlines-collision.js';
 import { layout } from '../../ui/frontlines-layout.js';
@@ -208,14 +209,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
   if (kamino) {
     const waterGeometry = new THREE.PlaneGeometry(450, 450, 65, 65);
     waterGeometry.rotateX(-Math.PI / 2);
-    const water = mesh(
-      waterGeometry,
-      material('#294856', { metalness: 0.6, roughness: 0.26 }),
-      group,
-      0,
-      -18,
-      0
-    );
+    const water = mesh(waterGeometry, waterSurface({ storm: true }), group, 0, -18, 0);
     water.castShadow = false;
     water.userData.noCombatCollision = true;
     const rainPositions = [];
@@ -236,14 +230,6 @@ export function createTerrain(scene, planet, arrangement = layout) {
     );
     group.add(rain);
     animated.push((time) => {
-      const p = waterGeometry.attributes.position;
-      for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i),
-          z = p.getZ(i);
-        p.setY(i, Math.sin(x * 0.13 + time * 1.2) * 0.5 + Math.cos(z * 0.1 + time * 0.9) * 0.35);
-      }
-      p.needsUpdate = true;
-      waterGeometry.computeVertexNormals();
       rain.position.y = -((time * 13) % 18);
     });
   }

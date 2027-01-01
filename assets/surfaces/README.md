@@ -5,3 +5,5 @@ Local WebP encodings of 1K diffuse and OpenGL normal maps from [Poly Haven](http
 - [Rock Wall 02](https://polyhaven.com/a/rock_wall_02)
 - [Rocky Terrain 02](https://polyhaven.com/a/rocky_terrain_02)
 - [Sandy Gravel](https://polyhaven.com/a/sandy_gravel)
+- [Knotted Pine Bark](https://polyhaven.com/a/knotted_pine_bark)
+- [Snow 02](https://polyhaven.com/a/snow_02)

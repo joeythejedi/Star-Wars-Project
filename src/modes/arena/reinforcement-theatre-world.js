@@ -1,3 +1,4 @@
+import { waterSurface } from '../../world/environment/water-surface.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { rod, ellipsoid, consolidateRig } from '../../characters/models/frontlines-models.js';
 import { reinforcementArenaLayout } from './reinforcement-theatres.js';
@@ -22,8 +23,8 @@ export function buildReinforcementTheatre(scene, planet) {
   }
   // The scenery below the platforms never supplies a hidden walkable floor.
   const below = mesh(
-    new THREE.PlaneGeometry(380, 380),
-    material(tree ? '#163d29' : '#427f94', { roughness: 0.35 }),
+    new THREE.PlaneGeometry(380, 380, tree ? 1 : 56, tree ? 1 : 56),
+    tree ? material('#163d29') : waterSurface(),
     root,
     0,
     -18,

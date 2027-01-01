@@ -1,3 +1,4 @@
+import { groundLight } from '../../world/environment/ground-light.js';
 import { landscape } from '../../world/environment/landscape.js';
 import { finishScenery } from '../../world/environment/scenery-finish.js';
 import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
@@ -131,7 +132,10 @@ function buildArena(beast, scene) {
           : kind === 'basin'
             ? 'gravel'
             : 'rock';
-    const base = surfaceFinish(stone.clone(), style, r / 5, r / 5);
+    const base = groundLight(
+      surfaceFinish(stone.clone(), kind === 'glacier' ? 'snow' : style, r / 5, r / 5),
+      kind
+    );
     mesh(new THREE.CylinderGeometry(r + 1, r + 2, 1, 80), base, group, 0, -0.6, 0);
   }
   const ring = mesh(new THREE.TorusGeometry(r, 0.2, 6, 100), glow, group, 0, 0.02, 0);
@@ -575,10 +579,12 @@ export function createKaijuWorld(canvas, state) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(state.beast.sky);
   const sky = createKaijuSky(scene, state.beast);
-  scene.fog = new THREE.Fog(landscape(state.beast).haze, 49, 165);
+  const profile = landscape(state.beast);
+  scene.fog = new THREE.Fog(profile.haze, 49, 165);
   scene.add(new THREE.HemisphereLight('#e6efff', '#4f4238', 2.4));
   const sun = new THREE.DirectionalLight('#ffe3b9', 3.4);
-  sun.position.set(-25, 45, 25);
+  sun.position.copy(profile.sun).multiplyScalar(55);
+  sun.position.y = 35;
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -52, right: 52, top: 52, bottom: -52, far: 150 });
@@ -591,7 +597,7 @@ export function createKaijuWorld(canvas, state) {
   scene.add(fill);
   applyEnvironmentLighting(scene, renderer, state.beast);
   const arena = buildArena(state.beast, scene);
-  finishScenery(arena, landscape(state.beast).kind);
+  finishScenery(arena, profile.climate === 'hive' ? 'hive' : profile.kind);
   const rig = buildKaiju(state.beast, scene);
   const setpieces = createKaijuSetpieces(scene, state);
   const actors = {

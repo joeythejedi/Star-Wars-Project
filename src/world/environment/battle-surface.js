@@ -1,3 +1,5 @@
+import { groundLight } from './ground-light.js';
+import { landscape } from './landscape.js';
 import { THREE, material } from '../geometry/frontlines-primitives.js';
 import { surfaceFinish } from './surface-finish.js';
 import { cloudMap } from './skylight.js';
@@ -6,22 +8,18 @@ import { cloudMap } from './skylight.js';
 // patches of dust, worn traffic lanes and damp metal using the original UVs.
 export function battleSurface(planet, width, depth) {
   const depot = planet.theme === 'spice-depot';
-  const style = ['desert', 'badlands'].includes(planet.biome)
-    ? 'gravel'
-    : [
-          'marsh',
-          'forest',
-          'jungle',
-          'grassland',
-          'fungal',
-          'garden',
-          'tropical',
-          'darkwood',
-        ].includes(planet.biome)
-      ? 'moss'
-      : ['volcanic', 'monastery', 'cave', 'lava', 'ice', 'mesa'].includes(planet.biome)
-        ? 'rock'
-        : 'deck';
+  const style =
+    planet.biome === 'ice'
+      ? 'snow'
+      : ['desert', 'badlands', 'tropical'].includes(planet.biome)
+        ? 'gravel'
+        : ['marsh', 'forest', 'jungle', 'grassland', 'fungal', 'garden', 'darkwood'].includes(
+              planet.biome
+            )
+          ? 'moss'
+          : ['volcanic', 'monastery', 'cave', 'lava', 'mesa'].includes(planet.biome)
+            ? 'rock'
+            : 'deck';
   const deck = style === 'deck';
   const finish = material(depot ? '#6d757b' : planet.ground, { metalness: deck ? 0.42 : 0 });
   surfaceFinish(finish, style, width / (deck ? 6 : 4), depth / (deck ? 6 : 4));
@@ -63,7 +61,7 @@ export function battleSurface(planet, width, depth) {
         roughnessFactor=clamp(roughnessFactor+(patchiness-.48)*.68,.24,1.);`
         );
   };
-  return finish;
+  return groundLight(finish, landscape(planet).kind);
 }
 
 // One draw for soft grounding under stationary cover, including when shadow

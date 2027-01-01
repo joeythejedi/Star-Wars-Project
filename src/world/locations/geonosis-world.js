@@ -1,3 +1,4 @@
+import { groundLight } from '../environment/ground-light.js';
 import { addHorizon } from '../environment/landscape.js';
 import { finishScenery } from '../environment/scenery-finish.js';
 import { coverShadows } from '../environment/battle-surface.js';
@@ -98,16 +99,17 @@ export function createWorld(canvas, options = {}) {
           : '#ffdcaa',
     currentPlanet.id === 'mustafar' ? 1.8 : currentPlanet.biome === 'alien' ? 1.2 : 3.8
   );
-  sun.position.set(37, 46, -64);
+  const { kind, climate } = atmosphere.profile;
+  sun.position.copy(atmosphere.profile.sun).multiplyScalar(72);
+  sun.position.y = Math.max(sun.position.y, 32);
   if (currentPlanet.id === 'frontier-kessel-depot' || currentPlanet.biome === 'desert') {
-    sun.position.set(40, 34, -76);
     sun.color.set('#ffc184');
     sun.intensity = 4;
     const rim = new THREE.DirectionalLight('#b2ddff', 1.6);
     rim.position.set(-44, 29, 36);
     scene.add(rim);
   }
-  const { kind } = atmosphere;
+
   const hemisphere = scene.children.find((o) => o.isHemisphereLight);
   if (['skyline', 'hangar', 'mist', 'cavern', 'storm'].includes(kind)) {
     sun.color.set(kind === 'skyline' ? '#ffa177' : kind === 'mist' ? '#ffad9e' : '#b2e0ff');
@@ -120,6 +122,15 @@ export function createWorld(canvas, options = {}) {
     sun.color.set('#ff9147');
     sun.intensity = 2.8;
   }
+  if (kind === 'submerged') {
+    sun.color.set('#85edff');
+    sun.intensity = 3.6;
+    hemisphere.color.set('#7cd0ef');
+    hemisphere.groundColor.set('#1a7f83');
+    hemisphere.intensity = 2.4;
+  } else if (['frostCity', 'tempest', 'night'].includes(climate)) {
+    sun.color.set(climate === 'tempest' ? '#bf9fff' : '#9acfff');
+  } else if (climate === 'palatial' || climate === 'sanctum') sun.color.set('#ffda9b');
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, far: 150 });
@@ -244,16 +255,20 @@ export function createWorld(canvas, options = {}) {
               : ['caldera', 'glacier', 'cavern'].includes(kind)
                 ? 'stone'
                 : null;
-  if (soilType && !terrain.elevated) terrainScan(sand, soilType, 45, 45);
+  if (soilType && !terrain.elevated)
+    terrainScan(sand, climate === 'glacier' ? 'snow' : soilType, 45, 45);
   const ground = new THREE.PlaneGeometry(260, 260, 45, 45);
   ground.rotateX(-Math.PI / 2);
   const points = ground.attributes.position;
   const colors = [];
+  const surfaceHeight = (x, z) => {
+    const edge = Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - 53) / 18);
+    return -0.12 + Math.sin(x * 0.12) * Math.cos(z * 0.1) * (0.1 + Math.min(edge, 2) * 3);
+  };
   for (let i = 0; i < points.count; i++) {
     const x = points.getX(i),
       z = points.getZ(i);
-    const edge = Math.max(0, (Math.max(Math.abs(x), Math.abs(z)) - 53) / 18);
-    points.setY(i, -0.12 + Math.sin(x * 0.12) * Math.cos(z * 0.1) * (0.1 + Math.min(edge, 2) * 3));
+    points.setY(i, surfaceHeight(x, z));
     const c = new THREE.Color(currentPlanet.ground).multiplyScalar(
       0.83 + Math.sin(x * 2 + z * 3) * 0.07 + Math.sin(z * 0.16) * 0.08
     );
@@ -262,8 +277,9 @@ export function createWorld(canvas, options = {}) {
   ground.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   ground.computeVertexNormals();
   sand.vertexColors = true;
+
   if (!terrain.elevated) {
-    const floor = mesh(ground, sand, scene);
+    const floor = mesh(ground, groundLight(sand, kind), scene);
     // Let opaque walkable decks fill depth before shading the land below.
     floor.renderOrder = 1;
     floor.castShadow = false;
@@ -881,7 +897,7 @@ export function createWorld(canvas, options = {}) {
     })
   );
   const ash = kind === 'caldera',
-    snow = kind === 'glacier' || kind === 'cavern';
+    snow = kind === 'glacier' || climate === 'cavern';
   if (ash || snow || kind === 'mist') {
     dust.material.color
       .set(ash ? '#ff6e22' : snow ? '#dcf4ff' : '#83fbe9')
@@ -980,8 +996,14 @@ export function createWorld(canvas, options = {}) {
     if (arenaWorld || options.duel || new URLSearchParams(location.search).has('bossBattle'))
       ship.visible = false;
   }
-  finishScenery(scene, kind);
-  addHorizon(scene, currentPlanet);
+  finishScenery(scene, climate === 'hive' ? 'hive' : kind);
+  const surface = terrain.elevated
+    ? null
+    : {
+        radius: arenaWorld ? 37 : 47,
+        heightAt: arenaWorld || scene.userData.expansionScenery ? () => 0.012 : surfaceHeight,
+      };
+  addHorizon(scene, currentPlanet, 88, surface);
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;

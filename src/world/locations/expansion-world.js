@@ -152,19 +152,6 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
       for (let n = 0; n < 3; n++)
         ellipsoid(root, green, [8, 3, 6], [x + Math.sin(n + i) * 4, 23 + n, z + Math.cos(n) * 4]);
     } else if (p.theme === 'causeway') {
-      const trunk = cylinder(root, material('#8b8b69'), 0.45, 13, x, 6.3, z, 0.2);
-      trunk.rotation.z = Math.sin(i) * 0.14;
-      for (let n = 0; n < 6; n++) {
-        const f = (n * Math.PI) / 3;
-        rod(
-          root,
-          green,
-          [x, 12.5, z],
-          [x + Math.cos(f) * 5, 11.5, z + Math.sin(f) * 5],
-          0.32,
-          0.04
-        );
-      }
       if (i % 4 === 0) box(root, metal, [10, 8, 8], [x, 4, z]);
     } else if (p.theme === 'refinery') {
       cylinder(root, metal, 3.5, 18 + (i % 3) * 4, x, 9 + (i % 3) * 2, z, 2.4);

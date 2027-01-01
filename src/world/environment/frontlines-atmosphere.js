@@ -7,13 +7,12 @@ import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js
 import { ellipsoid, consolidateRig, rod } from '../../characters/models/frontlines-models.js';
 
 export function createAtmosphere(scene, planet, obstacles = [], layout = defaultLayout) {
-  const { kind, upper, horizon, haze: fog, cover, solar, moon } = landscape(planet);
+  const profile = landscape(planet);
+  const { kind, horizon, haze: fog } = profile;
   scene.fog.color.copy(fog);
   scene.fog.density = kind === 'storm' ? 0.009 : kind === 'mist' ? 0.0085 : 0.0066;
   const space = kind === 'orbit' || planet.biome === 'ship';
-  const sky = space
-    ? orbitalSky(planet.id.length * 73)
-    : skylight(upper, horizon, cover, solar, moon);
+  const sky = space ? orbitalSky(profile.seed >>> 0) : skylight(profile);
   scene.add(sky);
   const reflectionScene = new THREE.Scene();
   // A single, low-resolution radiance probe per map. The ground hemisphere
@@ -111,7 +110,7 @@ export function createAtmosphere(scene, planet, obstacles = [], layout = default
   });
   return {
     sky,
-    kind,
+    profile,
     reflectionScene,
     disposeReflection() {
       dome?.removeFromParent();

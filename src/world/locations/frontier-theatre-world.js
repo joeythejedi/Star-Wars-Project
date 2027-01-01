@@ -1,4 +1,6 @@
-import { evergreen, grassTuft } from '../geometry/vegetation.js';
+import { terrainScan } from '../environment/terrain-scans.js';
+import { waterSurface } from '../environment/water-surface.js';
+import { evergreen, grassTuft, swayGrass } from '../geometry/vegetation.js';
 import { noiseSeed } from '../environment/seeded-noise.js';
 import { dressRefinery } from './refinery.js';
 import { surfaceFinish } from '../environment/surface-finish.js';
@@ -15,8 +17,8 @@ export function buildFrontierTheatre(root, p, animations) {
     mesh(new THREE.CylinderGeometry(r, r * 1.2, h, 10), stone, root, x, h / 2, z);
   if (p.theme === 'lake-terrace') {
     const water = mesh(
-      new THREE.RingGeometry(1, 4, 96),
-      material('#4e94ab', { roughness: 0.25 }),
+      new THREE.RingGeometry(1, 4, 96, 18),
+      waterSurface({ lake: true }),
       root,
       0,
       0.02,
@@ -109,6 +111,7 @@ export function buildFrontierTheatre(root, p, animations) {
     const signal = box(root, amber, [1.3, 1.3, 0.2], [0, 20, -p.rz - 13]);
     animations.push({ frontierSignal: signal });
   } else {
+    terrainScan(wood, 'bark', 3, 8);
     const rand = noiseSeed(135);
     const leaves = material('#416b38', { vertexColors: true, side: THREE.DoubleSide });
     const crowns = new THREE.InstancedMesh(evergreen(9), leaves, 46);
@@ -140,6 +143,7 @@ export function buildFrontierTheatre(root, p, animations) {
       3200
     );
     tufts.receiveShadow = true;
+    swayGrass(tufts);
     for (let i = 0; i < tufts.count; i++) {
       const a = rand() * Math.PI * 2,
         r = Math.sqrt(rand()) * 43;
@@ -185,7 +189,7 @@ export function dressFrontierCover(root, p, x, z, w, d, h) {
   if (!p.frontierPack) return false;
   const dark = material('#394643');
   if (p.theme === 'forest-bunker') {
-    const bark = material('#65503c'),
+    const bark = terrainScan(material('#81654b'), 'bark', 2, 3),
       cut = material('#b3976a'),
       radius = Math.min(h / 2, Math.min(w, d) / 2);
     const log = mesh(

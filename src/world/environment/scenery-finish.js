@@ -1,3 +1,4 @@
+import { groundLight } from './ground-light.js';
 import { THREE } from '../geometry/frontlines-primitives.js';
 import { cloudMap } from './skylight.js';
 import { tileTexture } from './surface-finish.js';
@@ -77,5 +78,7 @@ export function finishScenery(root, kind) {
           roughnessFactor=clamp(roughnessFactor+(wear-.5)*.58-${metal ? '.18' : '.04'},.21,1.);`
           );
     };
+    if (kind === 'submerged' || kind === 'glacier' || kind === 'cavern')
+      groundLight(m, kind === 'cavern' ? 'glacier' : kind);
   }
 }

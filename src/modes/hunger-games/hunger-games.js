@@ -1,3 +1,4 @@
+import { terrainScan } from '../../world/environment/terrain-scans.js';
 import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { searchRoster } from '../../ui/roster-search.js';
 import { evergreen } from '../../world/geometry/vegetation.js';
@@ -360,7 +361,7 @@ function buildTerrain(location) {
     const trunkRadius = 0.4 + (i % 5) / 10;
     const trunk = mesh(
       new THREE.CylinderGeometry(trunkRadius * 0.72, trunkRadius, trunkHeight, 7),
-      material('#594833'),
+      terrainScan(material('#775940'), 'bark', 1, 2),
       terrain,
       x,
       trunkHeight / 2,

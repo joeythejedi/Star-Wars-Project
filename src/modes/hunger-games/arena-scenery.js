@@ -1,5 +1,6 @@
-import { evergreen, grassTuft } from '../../world/geometry/vegetation.js';
-import { addHorizon } from '../../world/environment/landscape.js';
+import { groundLight } from '../../world/environment/ground-light.js';
+import { evergreen, grassTuft, swayGrass } from '../../world/geometry/vegetation.js';
+import { addHorizon, landscape } from '../../world/environment/landscape.js';
 import { THREE, material } from '../../world/geometry/frontlines-primitives.js';
 import { skylight } from '../../world/environment/skylight.js';
 import { surfaceFinish } from '../../world/environment/surface-finish.js';
@@ -32,9 +33,17 @@ export function arenaFloor(location, base) {
     : ['forest', 'ruins'].includes(location)
       ? 'moss'
       : location === 'ice'
-        ? 'gravel'
+        ? 'snow'
         : 'stone';
-  return surfaceFinish(material(base), surface, 14, 14);
+  const kind = {
+    port: 'skyline',
+    forge: 'caldera',
+    forest: 'canopy',
+    ruins: 'canopy',
+    ice: 'glacier',
+    canyon: 'basin',
+  }[location];
+  return groundLight(surfaceFinish(material(base), surface, 14, 14), kind);
 }
 export function dressArena(terrain, location, sky) {
   const urban = location === 'port' || location === 'forge';
@@ -43,17 +52,22 @@ export function dressArena(terrain, location, sky) {
   const upper = new THREE.Color(zenith[location]);
   const horizon = new THREE.Color(sky);
   if (!urban) horizon.lerp(new THREE.Color('#ffdfb4'), 0.33);
-  terrain.add(
-    skylight(
-      upper,
-      horizon,
-      urban ? 0.28 : 0.74,
-      urban ? 0 : 1,
-      cold || location === 'ruins' || location === 'port'
-    )
-  );
   const biome = { port: 'city', forge: 'volcanic', ruins: 'jungle' }[location] || location;
-  addHorizon(terrain, { id: location, biome, sky }, 79);
+  const setting = { id: location, biome, sky };
+  const profile = landscape(setting);
+  profile.upper.lerp(upper, 0.5);
+  profile.horizon.lerp(horizon, 0.4);
+  profile.moon = cold || location === 'ruins' || location === 'port';
+  terrain.add(skylight(profile));
+  addHorizon(terrain, setting, 79);
+  if (terrain.parent?.isScene) {
+    const sun = terrain.parent.children.find((o) => o.isDirectionalLight && o.castShadow);
+    if (sun) {
+      sun.position.copy(profile.sun).multiplyScalar(47);
+      sun.position.y = 34;
+      sun.color.set(cold ? '#b8ddff' : urban ? '#ffa175' : '#ffe4ba');
+    }
+  }
   let seed = 831;
   const rand = () => (seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296;
   const mark = new THREE.Object3D();
@@ -114,6 +128,7 @@ export function dressArena(terrain, location, sky) {
       m.scale.set(0.6 + rand() * 0.4, (0.19 + rand() * 0.44) * patch, 0.84);
     });
     grass.material.side = THREE.DoubleSide;
+    swayGrass(grass);
   }
   if (!urban)
     layers(

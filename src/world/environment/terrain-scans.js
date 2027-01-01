@@ -25,6 +25,8 @@ function imagePair(name) {
   return scans.get(name);
 }
 const profiles = {
+  bark: ['knotted_pine_bark', 1.65, 0.9],
+  snow: ['snow_02', 1.14, 0.53],
   gravel: ['sandy_gravel', 1.09, 0.65],
   moss: ['rocky_terrain_02', 1.67, 0.76],
   stone: ['rock_wall_02', 1.45, 0.84],

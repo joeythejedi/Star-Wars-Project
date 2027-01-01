@@ -6,7 +6,7 @@ import { addedPlanetSurface, addedPlanetPhase } from './space-content-expansion.
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Shared original planet texture and seeded starfield for offline and network flight.
 export function addSpaceBackdrop(scene, operation) {
-  scene.add(orbitalSky(operation.seed));
+  scene.add(orbitalSky(operation.seed, operation.color));
   const stars = new THREE.BufferGeometry(),
     positions = [];
   let seed = operation.seed;
@@ -44,6 +44,35 @@ export function addSpaceBackdrop(scene, operation) {
   );
   planet.position.set(610, -330, -770);
   scene.add(planet);
+  if (operation.id === 'geonosis') {
+    const rings = new THREE.Mesh(
+      new THREE.RingGeometry(334, 497, 128),
+      new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        transparent: true,
+        depthWrite: false,
+        vertexShader: `varying vec2 planeCoord;
+          void main(){
+            planeCoord=position.xy;
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          }`,
+        fragmentShader: `varying vec2 planeCoord;
+          void main(){
+            float r=length(planeCoord);
+            float belt=smoothstep(334.,348.,r)*(1.-smoothstep(464.,497.,r));
+            belt*=smoothstep(.0,4.,abs(r-392.));
+            float grain=.56+.19*sin(r*.21)+.12*sin(r*.61)+.08*sin(r*1.97);
+            float light=.25+.66*smoothstep(-.34,.13,-planeCoord.x*.002+planeCoord.y*.001);
+            gl_FragColor=vec4(vec3(.82,.57,.33)*light,belt*grain);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
+          }`,
+      })
+    );
+    rings.rotation.set(1.29, 0, -0.24);
+    rings.position.copy(planet.position);
+    scene.add(rings);
+  }
   planetLimb(scene, planet, operation.id === 'sullust-gauntlet' ? '#fc9c61' : '#75caff');
   return planetTexture;
 }
