@@ -20,21 +20,21 @@ const panel = (parent, surface, points, z) => {
   );
 };
 export function refineSpecialistHelmet(kind, head) {
-  if (!['crosshair', 'bokatan', 'commandos'].includes(kind)) return;
+  if (!['crosshair', 'bokatan'].includes(kind)) return;
   for (const c of [...head.children]) {
     c.traverse((o) => o.geometry?.dispose());
     head.remove(c);
   }
   const dark = material('#111b21', { roughness: 0.38 }),
-    shell = material(
-      kind === 'bokatan' ? '#537a95' : kind === 'commandos' ? '#b3beb8' : '#303a40',
-      { metalness: 0.55, roughness: 0.48 }
-    ),
-    trim = material(kind === 'bokatan' ? '#c2c2ae' : kind === 'commandos' ? '#a56537' : '#974e49'),
-    glass = material(kind === 'commandos' ? '#78cfe5' : '#101a23', {
+    shell = material(kind === 'bokatan' ? '#537a95' : '#303a40', {
+      metalness: 0.55,
+      roughness: 0.48,
+    }),
+    trim = material(kind === 'bokatan' ? '#c2c2ae' : '#974e49'),
+    glass = material('#101a23', {
       metalness: 0.65,
       roughness: 0.18,
-      emissive: kind === 'commandos' ? '#22697c' : '#000000',
+      emissive: '#000000',
       emissiveIntensity: 0.4,
     });
   mesh(new THREE.CylinderGeometry(0.23, 0.26, 0.32, 12), shell, head, 0, 0.03, 0.01);
@@ -113,7 +113,6 @@ export function refineSpecialistHelmet(kind, head) {
         ],
         -0.29
       );
-  if (kind === 'commandos') box(head, trim, [0.065, 0.25, 0.02], [0, 0.22, -0.23]);
   if (kind === 'crosshair') {
     box(head, trim, [0.018, 0.16, 0.014], [0.135, 0.08, -0.294]);
     box(head, trim, [0.14, 0.017, 0.014], [0.135, 0.08, -0.294]);

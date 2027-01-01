@@ -1,3 +1,4 @@
+import { buildSentry } from '../characters/models/spider-sentry.js';
 import { baseEnemyHealth } from './base-enemy-rules.js';
 import { dressEraBoss } from '../characters/models/era-boss-models.js';
 import { storyBosses, prepareBoss } from './frontlines-bosses.js';
@@ -125,25 +126,7 @@ function createBaseEnemy(kind, scene) {
     wheel.visible = false;
     root.userData.wheel = wheel;
   } else if (kind === 'spider') {
-    ellipsoid(body, steel, [0.83, 0.65, 0.72], [0, 1.05, 0]);
-    const band = mesh(new THREE.TorusGeometry(0.73, 0.055, 8, 24), dark, body, 0, 1.05, 0);
-    band.rotation.x = Math.PI / 2;
-    ellipsoid(body, red, [0.18, 0.15, 0.08], [0, 1.25, -0.69]);
-    rod(body, dark, [0, 1.0, -0.6], [0, 0.95, -1.7], 0.085);
-    rod(body, steel, [0, 0.95, -1.2], [0, 0.95, -1.6], 0.12);
-    rod(body, steel, [0, 1.6, 0.15], [0, 2.5, 0.15], 0.035);
-    ellipsoid(body, dark, [0.14, 0.06, 0.14], [0, 2.5, 0.15]);
-    for (const side of [-1, 1])
-      for (const front of [-1, 1]) {
-        const leg = new THREE.Group();
-        leg.position.set(side * 0.55, 0.95, front * 0.45);
-        body.add(leg);
-        legs.push(leg);
-        rod(leg, steel, [0, 0, 0], [side * 0.65, 0.04, front * 0.25], 0.1);
-        joint(leg, side * 0.65, 0.04, front * 0.25, 0.15);
-        rod(leg, dark, [side * 0.65, 0.04, front * 0.25], [side * 0.95, -0.88, front * 0.5], 0.065);
-        box(leg, steel, [0.24, 0.1, 0.4], [side * 0.95, -0.9, front * 0.5]);
-      }
+    buildSentry(body, legs, { dark, steel, red });
     arms.push(new THREE.Group(), new THREE.Group());
   } else {
     const heavy = kind === 'heavy',

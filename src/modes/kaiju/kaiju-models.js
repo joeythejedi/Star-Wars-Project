@@ -1,3 +1,4 @@
+import { buildWarbull } from './warbull.js';
 import { buildWalkerCreature, animateWalker } from './kaiju-walker-model.js';
 import { applyKaijuReactions, clearKaijuReactionOffsets } from './kaiju-reactions.js';
 import {
@@ -500,10 +501,22 @@ export function buildKaiju(beast, scene, surfaceSize) {
         [0.22, 1.8, 0.3],
         [-0.5, 0, 0]
       );
-  } else if (['krayt', 'reek', 'nexu'].includes(beast.id)) {
+  } else if (beast.id === 'reek') {
+    ({ head, jaw } = buildWarbull({
+      body,
+      mats,
+      joint,
+      ellipsoid,
+      legs,
+      tails,
+      heads,
+      horns,
+      harness,
+    }));
+  } else if (['krayt', 'nexu'].includes(beast.id)) {
     const krayt = beast.id === 'krayt',
       nexu = beast.id === 'nexu';
-    const length = krayt ? 11 : nexu ? 5 : 6;
+    const length = krayt ? 11 : 5;
     ellipsoid(body, mats.skin, [0, 4.1, -1], [krayt ? 3.8 : 3, nexu ? 2 : 2.8, length]);
     ellipsoid(body, mats.light, [0, 2.6, 0], [2.5, 1.1, length * 0.75]);
     for (const side of [-1, 1])
@@ -521,47 +534,16 @@ export function buildKaiju(beast, scene, surfaceSize) {
       nexu ? 20 : 14
     );
     eyes(head, mats, 0.6, krayt ? 2.7 : 1.9, nexu ? 0.7 : 1.55, 0.25, nexu);
-    if (beast.id === 'reek') {
-      for (const side of [-1, 1]) {
-        const horn = joint(head, [0, 0, 0]);
-        horns.push(horn);
-        tube(
-          horn,
-          mats.bone,
-          [
-            [side * 1.9, 0.5, 0],
-            [side * 3.1, 1.2, 1],
-            [side * 3.3, 2.5, 2.1],
-          ],
-          0.5
-        );
-      }
-      spike(head, mats.bone, [0, 0.4, 2.9], [0.55, 2.9, 0.55], [Math.PI / 2 - 0.5, 0, 0]);
-      for (let i = 0; i < 3; i++) {
-        const beltGroup = joint(body, [0, 0, 0]);
-        harness.push(beltGroup);
-        const belt = mesh(
-          new THREE.TorusGeometry(2.7, 0.22, 8, 20),
-          mats.metal,
-          beltGroup,
-          0,
-          4,
-          -3 + i * 3
-        );
-        belt.scale.x = 1.12;
-      }
-    } else {
-      for (let i = 0; i < 22; i++)
-        spike(
-          body,
-          i % 2 ? mats.shade : mats.bone,
-          [Math.sin(i * 2.4) * 2, 6 + Math.sin(i) * 0.5, -length + (i * length * 2) / 22],
-          [0.3, nexu ? 1.7 : 1, 0.4],
-          [-0.5, 0, 0]
-        );
-      for (const side of [-1, 1])
-        spike(head, mats.skin, [side * 1.9, 2, -0.8], [0.8, 1.7, 0.65], [-0.4, 0, -side * 0.25]);
-    }
+    for (let i = 0; i < 22; i++)
+      spike(
+        body,
+        i % 2 ? mats.shade : mats.bone,
+        [Math.sin(i * 2.4) * 2, 6 + Math.sin(i) * 0.5, -length + (i * length * 2) / 22],
+        [0.3, nexu ? 1.7 : 1, 0.4],
+        [-0.5, 0, 0]
+      );
+    for (const side of [-1, 1])
+      spike(head, mats.skin, [side * 1.9, 2, -0.8], [0.8, 1.7, 0.65], [-0.4, 0, -side * 0.25]);
     const t = tail(
       [
         [0, 4, -length],

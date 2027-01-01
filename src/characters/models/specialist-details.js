@@ -1,6 +1,6 @@
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 export function addSpecialistDetails(kind, { body, head, weapon, arms }) {
-  if (!['crosshair', 'commandos', 'durge', 'bokatan'].includes(kind)) return;
+  if (!['crosshair', 'durge', 'bokatan'].includes(kind)) return;
   const steel = material('#343e46', { metalness: 0.65, roughness: 0.4 }),
     blue = material('#49728f'),
     white = material('#d8dedb'),
@@ -55,24 +55,6 @@ export function addSpecialistDetails(kind, { body, head, weapon, arms }) {
     box(head, red, [0.018, 0.23, 0.025], [0.14, 0.08, -0.282]);
     box(head, red, [0.14, 0.018, 0.025], [0.14, 0.08, -0.283]);
     box(body, steel, [0.37, 0.55, 0.2], [0, 1.4, 0.29]);
-  }
-  if (kind === 'commandos') {
-    const helmet = mesh(new THREE.SphereGeometry(0.28, 18, 14), white, head, 0, 0.01, -0.01);
-    helmet.scale.y = 1.12;
-    box(head, steel, [0.24, 0.13, 0.09], [0, -0.13, -0.25]);
-
-    barrel(0.55);
-    box(weapon, steel, [0.22, 0.24, 0.65], [0, 0.02, -0.23]);
-    box(body, white, [0.66, 0.52, 0.18], [0, 1.5, -0.23]);
-    box(body, steel, [0.5, 0.65, 0.3], [0, 1.4, 0.32]);
-    for (const x of [-0.17, 0.17]) box(body, steel, [0.13, 0.2, 0.16], [x, 1.03, -0.25]);
-    box(
-      head,
-      material('#79d6ec', { emissive: '#3d9bbc', emissiveIntensity: 1.5 }),
-      [0.42, 0.07, 0.035],
-      [0, 0.02, -0.263]
-    );
-    box(body, material('#e8a35e'), [0.12, 0.45, 0.025], [0.15, 1.5, -0.33]);
   }
   if (kind === 'bokatan') {
     body.userData.jetFlames = [];

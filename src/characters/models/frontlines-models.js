@@ -1,3 +1,4 @@
+import { buildCommando } from './commando-model.js';
 import { softenActorPart } from './actor-geometry.js';
 import { refineSpecialistHelmet } from './detailed-helmets.js';
 import { refineHeroSilhouette } from './character-refinement.js';
@@ -106,6 +107,35 @@ export function wornMaterial(color, metalness = 0, cloth = false) {
     roughness: cloth ? 0.95 : 0.46,
   });
 }
+function rifleEffects(weapon, silver) {
+  const muzzleFlash = mesh(
+    new THREE.SphereGeometry(0.09, 8, 6),
+    new THREE.MeshBasicMaterial({
+      color: '#bdf5ff',
+      transparent: true,
+      opacity: 0.9,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+    weapon,
+    0,
+    0.04,
+    -0.62
+  );
+  muzzleFlash.name = 'muzzle-flash';
+  muzzleFlash.scale.set(0.65, 0.65, 2.8);
+  muzzleFlash.visible = false;
+  muzzleFlash.userData.noCombat = true;
+  const powerCell = box(weapon, silver, [0.09, 0.16, 0.1], [0, -0.12, 0.01]);
+  powerCell.userData.dynamic = true;
+  box(
+    powerCell,
+    material('#73dafa', { emissive: '#3bbfff', emissiveIntensity: 1 }),
+    [0.045, 0.025, 0.105],
+    [0, -0.025, 0]
+  );
+  return { muzzleFlash, powerCell };
+}
 export function buildHero(kind, scene) {
   const root = new THREE.Group(),
     body = new THREE.Group();
@@ -118,6 +148,27 @@ export function buildHero(kind, scene) {
   flipPivot.add(modelOffset);
   modelOffset.add(body);
   scene.add(root);
+  if (kind === 'commandos') {
+    const { steel, ...rig } = buildCommando(body, { rod, wornMaterial });
+    const effects = rifleEffects(rig.weapon, steel);
+    finishActorRig(body);
+    addContactShadow(root);
+    return {
+      root,
+      flipPivot,
+      body,
+      ...rig,
+      ...effects,
+      kind,
+      weaponGripY: -0.35,
+      isForce: false,
+      phase: 0,
+      hp: 100,
+      cooldown: 0,
+      stun: 0,
+      dead: false,
+    };
+  }
   const yoda = kind === 'yoda' || kind === 'yaddle',
     rex = [
       'rex',
@@ -125,7 +176,6 @@ export function buildHero(kind, scene) {
       'wolffe',
       'echo',
       'crosshair',
-      'commandos',
       'fives',
       'hunter',
       'tech',
@@ -697,32 +747,7 @@ export function buildHero(kind, scene) {
     box(body, black, [0.12, 0.3, 0.13], [-0.31, 0.9, 0.01]);
   }
   if (!heroes[kind].force && !heroes[kind].melee) {
-    muzzleFlash = mesh(
-      new THREE.SphereGeometry(0.09, 8, 6),
-      new THREE.MeshBasicMaterial({
-        color: '#bdf5ff',
-        transparent: true,
-        opacity: 0.9,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-      weapon,
-      0,
-      0.04,
-      -0.62
-    );
-    muzzleFlash.name = 'muzzle-flash';
-    muzzleFlash.scale.set(0.65, 0.65, 2.8);
-    muzzleFlash.visible = false;
-    muzzleFlash.userData.noCombat = true;
-    powerCell = box(weapon, silver, [0.09, 0.16, 0.1], [0, -0.12, 0.01]);
-    powerCell.userData.dynamic = true;
-    box(
-      powerCell,
-      material('#73dafa', { emissive: '#3bbfff', emissiveIntensity: 1 }),
-      [0.045, 0.025, 0.105],
-      [0, -0.025, 0]
-    );
+    ({ muzzleFlash, powerCell } = rifleEffects(weapon, silver));
   }
   let offhand = null;
   if (
