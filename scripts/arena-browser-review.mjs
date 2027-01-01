@@ -179,11 +179,13 @@ try {
   await evaluate(`for(let i=0;i<100;i++)arenaReview.tick();true`);
   assert.equal(await evaluate(`arenaReview.state`), 'playing');
   const memory = await evaluate(`(async()=>{
-    const r=arenaReview,{createArenaGiant}=await import('./src/modes/arena/survival-arena-giant.js'),{kaijus}=await import('./src/modes/kaiju/kaiju-content.js');
+    const r=arenaReview,{createArenaGiant,prepareArenaGiant}=await import('./src/modes/arena/survival-arena-giant.js'),{kaijus}=await import('./src/modes/kaiju/kaiju-content.js');
     r.clearTransient();r.renderer.render(r.scene,r.camera);const baseline={...r.renderer.info.memory},samples=[];
     for(let i=0;i<4;i++){
-      const e=r.spawn(0,-12,'heavy'),beast=kaijus.find(k=>k.id===(i%2?'rancor':'gorog'));r.releaseActor(e);
-      e.arenaGiant=createArenaGiant(r.scene,beast,'crosshair',e.root.position,{camera:r.camera,player:()=>({position:r.actor.root.position,velocity:0,guard:false}),harm:()=>{}});
+      const e={},beast=kaijus.find(k=>k.id===(i%2?'rancor':'gorog'));
+      const prepared=prepareArenaGiant(beast,r.scene,r.camera,r.renderer,false);
+      r.enemies.push(e);
+      e.arenaGiant=createArenaGiant(r.scene,beast,'crosshair',{x:0,z:-12},{prepared,camera:r.camera,player:()=>({position:r.actor.root.position,velocity:0,guard:false}),harm:()=>{}});
       e.root=e.arenaGiant.rig.root;e.skin=null;e.hp=e.maxHp=1200;
       for(let n=0;n<8;n++)e.arenaGiant.update(e,.04);
       r.renderer.render(r.scene,r.camera);r.clearTransient();r.renderer.render(r.scene,r.camera);samples.push({...r.renderer.info.memory});

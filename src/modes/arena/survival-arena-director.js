@@ -76,6 +76,8 @@ export function createSurvivalArena(api) {
     arrivals = [];
     shield = bonuses.shield + extraWaveShield(picked);
     api.clearRound();
+    const giant = queue.find((member) => member.type === 'kaiju');
+    if (giant) api.prepareGiant?.(giant.id);
     api.notice(`WAVE ${wave} · ${plan.label}`);
   }
   function pick(id) {

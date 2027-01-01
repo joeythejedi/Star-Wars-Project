@@ -37,9 +37,21 @@ export function captureCharacterMotion(actor, time, moving, attack, guard, reloa
     vz = dt && !m.teleport ? dz / dt : 0;
   const angle = Math.atan2(Math.sin(yaw - m.yaw), Math.cos(yaw - m.yaw));
   m.turn = damp(m.turn, dt && !m.teleport ? clamp(angle / dt, -4, 4) : 0, 10, dt);
+  const priorForward = m.forward,
+    priorSide = m.side;
   m.speed = damp(m.speed, Math.min(18, Math.hypot(vx, vz)), 12, dt);
   m.forward = damp(m.forward, -(vx * Math.sin(yaw) + vz * Math.cos(yaw)), 12, dt);
   m.side = damp(m.side, vx * Math.cos(yaw) - vz * Math.sin(yaw), 12, dt);
+  // Weight shifts at push-off, braking and a direction change. Never infer
+  // acceleration across a teleport, a restart or a scrub through a film.
+  if (m.teleport || !dt) {
+    m.drive = m.bank = m.land = 0;
+  } else {
+    m.drive = damp(m.drive || 0, clamp((m.forward - priorForward) / dt / 54, -1, 1), 16, dt);
+    m.bank = damp(m.bank || 0, clamp((m.side - priorSide) / dt / 54, -1, 1), 16, dt);
+    const drop = m.vertical < -2.5 && Math.abs(dy / dt) < 0.65 ? Math.min(1, -m.vertical / 9) : 0;
+    m.land = Math.max(drop, (m.land || 0) * Math.exp(-13 * dt));
+  }
   const goal =
     moving && distance > 0.0001 && !m.teleport ? Math.min(1.4, Math.max(0.2, moving)) : 0;
   m.weight = damp(m.weight, goal, m.profile.response, dt);
@@ -137,6 +149,21 @@ export function finishCharacterPresentation(actor) {
     actor.body.position.y -= moving * (0.045 + run * 0.055);
     actor.body.position.y +=
       Math.sin(m.clock * 2.2 + (actor.phase || 0)) * profile.breath * (1 - moving * 0.65);
+    if (grounded && !actor.artAirborne && actor.flipElapsed == null) {
+      const stride = Math.cos(m.phase) * moving,
+        settle = m.land || 0;
+      actor.body.position.y -= 0.116 * settle + 0.026 * stride * stride;
+      actor.body.rotation.x += (m.drive || 0) * 0.093 + settle * 0.11;
+      actor.body.rotation.z -= (m.bank || 0) * 0.086 + stride * 0.024;
+      if (actor.pelvis) actor.pelvis.rotation.y -= stride * 0.072;
+      if (actor.spine) actor.spine.rotation.y += stride * (m.attack ? 0.025 : 0.065);
+      if (actor.head) actor.head.rotation.x -= (m.drive || 0) * 0.05 + settle * 0.064;
+    }
+    if (!actor.blade && m.attack > 0 && actor.weapon?.visible) {
+      const recoil = Math.exp(-9 * (1 - Math.min(1, m.attack)));
+      actor.body.rotation.x -= recoil * 0.064;
+      actor.body.rotation.y += recoil * 0.038;
+    }
     if (actor.blade && m.attack > 0) {
       const weight = Math.sin(Math.min(1, m.attack) * Math.PI),
         side = (actor.combo || 0) % 2 ? -1 : 1;

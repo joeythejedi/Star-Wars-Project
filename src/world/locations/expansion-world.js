@@ -1,3 +1,4 @@
+import { battleSurface } from '../environment/battle-surface.js';
 import { buildOrderedLocation } from './ordered-location-world.js';
 import { buildChronicleWorld, dressChronicleCover } from './chronicle-world.js';
 import { buildFrontierTheatre, dressFrontierCover } from './frontier-theatre-world.js';
@@ -80,10 +81,26 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
     return ring;
   };
   if (p.theme === 'spice-depot') {
-    const apron = mesh(new THREE.PlaneGeometry(p.rx * 2, p.rz * 2), stone, root, 0, 0.012, -5);
+    const apron = mesh(
+      new THREE.PlaneGeometry(p.rx * 2, p.rz * 2),
+      battleSurface(p, p.rx * 2, p.rz * 2),
+      root,
+      0,
+      0.012,
+      -5
+    );
+    apron.castShadow = false;
     apron.rotation.x = -Math.PI / 2;
   } else if (!['bog', 'brotherhood'].includes(p.theme)) {
-    const floor = mesh(new THREE.CircleGeometry(1, 96), stone, root, 0, 0.012, -5);
+    const floor = mesh(
+      new THREE.CircleGeometry(1, 96),
+      battleSurface(p, p.rx * 2, p.rz * 2),
+      root,
+      0,
+      0.012,
+      -5
+    );
+    floor.castShadow = false;
     floor.scale.set(p.rx + 0.5, p.rz + 0.5, 1);
     floor.rotation.x = -Math.PI / 2;
     line(11, 0.12, trim);
@@ -343,6 +360,7 @@ export function animateExpansionWorld(scene, time) {
   for (const a of scene.userData.expansionScenery?.userData.animations || []) {
     if (a.frontierSignal)
       a.frontierSignal.material.emissiveIntensity = 0.6 + Math.sin(time * 2) * 0.3;
+    else if (a.kind === 'plumes') a.root.material.uniforms.clock.value = time;
     else if (a.kind === 'banner') a.root.rotation.x = Math.sin(time * 1.8 + a.phase) * 0.09;
     else if (a.kind === 'loader') a.root.rotation.y = Math.sin(time * 0.22) * 0.6;
     else if (a.kind === 'fan') a.root.rotation.z = time * 0.8 * a.phase;

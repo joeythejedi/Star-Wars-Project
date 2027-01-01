@@ -20,6 +20,18 @@ export function createActor(kind, scene, { authored = true } = {}) {
     return actor;
   }
   const actor = heroes[kind] ? buildHero(kind, scene) : createEnemy(kind, scene);
+  // At the world shadow texel size, small fittings and transparent layers
+  // only add noise to the silhouette. Leave limbs and primary armour intact.
+  actor.root.traverse((part) => {
+    if (!part.castShadow || !part.isMesh || part.isSkinnedMesh) return;
+    const g = part.geometry;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    if (
+      part.material.transparent ||
+      g.boundingSphere.radius * Math.max(part.scale.x, part.scale.y, part.scale.z) < 0.14
+    )
+      part.castShadow = false;
+  });
   installCharacterSkin(actor);
   registerCharacterFeet(actor);
   if (authored) loadCharacterArt(actor);

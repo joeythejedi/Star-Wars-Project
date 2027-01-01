@@ -44,7 +44,7 @@ function release(scene) {
 export function createDirector(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setSize(1280, 720, false);
-  const cinema = cinematicRenderer(renderer, 0.86);
+  const cinema = cinematicRenderer(renderer, 0.86, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;

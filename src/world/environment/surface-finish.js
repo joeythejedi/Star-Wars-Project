@@ -78,8 +78,8 @@ function makeTile(style) {
 export function surfaceFinish(material, style, width, depth) {
   if (typeof document === 'undefined') return material;
   const tileStyle = style === 'deck' ? style : 'rock';
-  if (!tiles.has(tileStyle)) tiles.set(tileStyle, makeTile(tileStyle));
-  const tex = new THREE.CanvasTexture(tiles.get(tileStyle));
+  if (!tiles.has(tileStyle)) tiles.set(tileStyle, new THREE.CanvasTexture(makeTile(tileStyle)));
+  const tex = tiles.get(tileStyle).clone();
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(width, depth);
   tex.anisotropy = 4;

@@ -14,10 +14,12 @@ function imagePair(name) {
             new URL('../../../assets/surfaces/' + name + '-' + kind + '.webp', import.meta.url).href
           )
         )
-      ).catch(() => {
-        scans.delete(name);
-        return null;
-      })
+      )
+        .then((images) => images.map((image) => new THREE.Texture(image)))
+        .catch(() => {
+          scans.delete(name);
+          return null;
+        })
     );
   }
   return scans.get(name);
@@ -39,7 +41,7 @@ export function terrainScan(material, style, x, y) {
   imagePair(name).then((pair) => {
     if (!pair || disposed) return;
     const textures = pair.map((source) => {
-      const texture = new THREE.Texture(source);
+      const texture = source.clone();
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
       texture.repeat.set(x, y);
       texture.anisotropy = 4;

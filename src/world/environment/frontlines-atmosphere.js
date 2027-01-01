@@ -14,11 +14,20 @@ export function createAtmosphere(scene, planet, obstacles = [], layout = default
     upper.set('#1c0a08');
     horizon.set('#8b321a');
   }
+  const depot = planet.id === 'frontier-kessel-depot',
+    desert = planet.biome === 'desert';
+  if (depot || desert) {
+    upper.set(depot ? '#274364' : '#664348');
+    horizon.set(depot ? '#f09861' : '#f29355');
+    scene.fog.color.set(depot ? '#b4886f' : '#d07e52');
+    scene.fog.density = depot ? 0.0066 : 0.0073;
+  }
   const sky = skylight(
     upper,
     horizon,
     storm ? 0.94 : night ? 0.26 : 0.52,
-    night || storm || planet.id === 'mustafar' ? 0 : 0.82
+    night || storm || planet.id === 'mustafar' ? 0 : 0.86,
+    depot
   );
   if (!['arena-dawnwatch', 'arena-obsidian'].includes(planet.id)) scene.add(sky);
   else {
@@ -27,23 +36,20 @@ export function createAtmosphere(scene, planet, obstacles = [], layout = default
     scene.background.set(0x020511);
   }
   const reflectionScene = new THREE.Scene();
-  reflectionScene.background = base;
-  reflectionScene.add(new THREE.HemisphereLight('#f1e9dc', '#3a404b', 2));
-  const wall = material('#b8c1c4', { side: THREE.BackSide });
-  box(reflectionScene, wall, [24, 18, 24], [0, 0, 0]);
-  for (const [x, y, z] of [
-    [0, 8, 0],
-    [-10, 3, 0],
-    [8, 2, -8],
-  ]) {
-    const panel = box(
-      reflectionScene,
-      new THREE.MeshBasicMaterial({ color: '#f1eadf' }),
-      [7, 0.1, 6],
-      [x, y, z]
-    );
-    panel.rotation.z = x * 0.07;
-  }
+  // A single, low-resolution radiance probe per map. The ground hemisphere
+  // and sky match the location even where no scenery is on screen.
+  reflectionScene.background = sky.parent ? horizon : scene.background;
+  const dome = sky.parent ? sky.clone() : null;
+  if (dome) reflectionScene.add(dome);
+  const bounce = new THREE.MeshBasicMaterial({ color: planet.ground || '#574f48' });
+  bounce.color.multiplyScalar(0.46);
+  box(reflectionScene, bounce, [140, 1, 140], [0, -2, 0]);
+  const indoors = ['interior', 'factory', 'cave'].includes(planet.biome) || !dome;
+  if (indoors)
+    box(reflectionScene, new THREE.MeshBasicMaterial({ color: '#354153' }), [40, 1, 40], [0, 8, 0]);
+  const strip = new THREE.MeshBasicMaterial({ color: indoors ? '#b6e4ff' : '#ffddb2' });
+  strip.color.multiplyScalar(indoors ? 5 : 2);
+  for (const x of [-9, 9]) box(reflectionScene, strip, [0.5, 0.5, 14], [x, 5, -3]);
   const haze = new THREE.Group();
   scene.add(haze);
   if (planet.biome === 'urban') {
@@ -126,6 +132,7 @@ export function createAtmosphere(scene, planet, obstacles = [], layout = default
   return {
     reflectionScene,
     disposeReflection() {
+      dome?.removeFromParent();
       reflectionScene.traverse((o) => {
         if (o.isMesh) {
           o.geometry.dispose();

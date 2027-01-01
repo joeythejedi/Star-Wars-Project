@@ -45,7 +45,8 @@ export function panel(parent, surface, outline, depth, position) {
   });
   return mesh(geometry, surface, parent, ...position);
 }
-export function wornMaterial(color, metalness = 0, cloth = false) {
+const wear = new Map();
+function makeWear(cloth) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const context = canvas.getContext('2d');
@@ -71,6 +72,12 @@ export function wornMaterial(color, metalness = 0, cloth = false) {
   }
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+export function wornMaterial(color, metalness = 0, cloth = false) {
+  // Clones share a Three.Source and GPU upload but can be disposed per actor.
+  if (!wear.has(cloth)) wear.set(cloth, makeWear(cloth));
+  const texture = wear.get(cloth).clone();
   return material(color, {
     map: texture,
     bumpMap: texture,
@@ -886,6 +893,12 @@ export function consolidateRig(parent) {
   for (const child of parent.children)
     if (
       child.isMesh &&
+      !child.isInstancedMesh &&
+      !child.isSkinnedMesh &&
+      !child.children.length &&
+      !Array.isArray(child.material) &&
+      child.geometry.attributes.normal &&
+      child.geometry.attributes.uv &&
       !child.userData.dynamic &&
       !child.material.isShaderMaterial &&
       !child.material.vertexColors &&
@@ -897,30 +910,47 @@ export function consolidateRig(parent) {
     }
   for (const [surface, parts] of buckets) {
     if (parts.length < 2) continue;
-    const positions = [],
-      normals = [],
-      uvs = [];
+    // Keep shared vertices indexed. Expanding each triangle here used to make
+    // large temporary JS arrays and duplicate normals and UVs at every joint.
+    let vertices = 0,
+      elements = 0;
+    for (const { geometry: g } of parts) {
+      vertices += g.attributes.position.count;
+      elements += g.index?.count ?? g.attributes.position.count;
+    }
+    const geometry = new THREE.BufferGeometry();
+    const indices = vertices < 65535 ? new Uint16Array(elements) : new Uint32Array(elements);
+    for (const name of ['position', 'normal', 'uv']) {
+      const size = name === 'uv' ? 2 : 3;
+      geometry.setAttribute(
+        name,
+        new THREE.BufferAttribute(new Float32Array(vertices * size), size)
+      );
+    }
+    let offset = 0,
+      cursor = 0;
     for (const part of parts) {
       part.updateMatrix();
-      const g = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
-      g.applyMatrix4(part.matrix);
-      positions.push(...g.attributes.position.array);
-      normals.push(...g.attributes.normal.array);
-      uvs.push(...g.attributes.uv.array);
+      const g = part.geometry.clone().applyMatrix4(part.matrix);
+      for (const [name, attribute] of Object.entries(geometry.attributes))
+        attribute.array.set(g.attributes[name].array, offset * attribute.itemSize);
+      const count = g.index?.count ?? g.attributes.position.count;
+      for (let i = 0; i < count; i++) indices[cursor++] = offset + (g.index ? g.index.getX(i) : i);
+      offset += g.attributes.position.count;
       g.dispose();
       parent.remove(part);
       part.geometry.dispose();
     }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    geometry.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
-    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
     geometry.computeBoundingSphere();
-    mesh(geometry, surface, parent);
+    const batch = mesh(geometry, surface, parent);
+    batch.castShadow = parts.some((part) => part.castShadow);
+    batch.receiveShadow = parts.some((part) => part.receiveShadow);
   }
 }
 
-export function addContactShadow(root, radius = 0.55) {
+let contactMap;
+function makeContactMap() {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 64;
   const context = canvas.getContext('2d'),
@@ -929,13 +959,17 @@ export function addContactShadow(root, radius = 0.55) {
   gradient.addColorStop(1, 'rgba(0,0,0,0)');
   context.fillStyle = gradient;
   context.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(canvas);
+}
+export function addContactShadow(root, radius = 0.55) {
+  contactMap ??= makeContactMap();
   const shadow = mesh(
     new THREE.PlaneGeometry(radius * 3, radius * 3),
     new THREE.MeshBasicMaterial({
-      map: new THREE.CanvasTexture(canvas),
+      map: contactMap.clone(),
       transparent: true,
       depthWrite: false,
-      opacity: 0.7,
+      opacity: 0.85,
     }),
     root,
     0,

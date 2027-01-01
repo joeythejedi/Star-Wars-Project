@@ -1,3 +1,5 @@
+import { createImpactEffects } from '../../combat/impact-effects.js';
+import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { poseHunterGrapple } from '../../characters/models/grapple-hunter-model.js';
 import { createAmbientLife } from '../../world/life/frontlines-life.js';
 import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
@@ -74,6 +76,8 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
     layout = arena ? createSurvivalArenaLayout(map) : createLayout(map);
   const world = createWorld(canvas, { planet, layout, arena, duel: config.mode === 'duel' }),
     { renderer, scene, camera } = world;
+  const cinema = cinematicRenderer(renderer, 0.86),
+    impacts = createImpactEffects(scene);
   const ambient =
     planet.frontierPack || planet.chroniclePack
       ? createAmbientLife(scene, planet, world.terrain, world.obstacles, layout, {
@@ -174,6 +178,12 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
     if (seen.has(e.id)) return;
     seen.add(e.id);
     if (seen.size > 400) seen.delete(seen.values().next().value);
+    if (e.type === 'hit' || e.type === 'shot' || e.type === 'blast') {
+      const point = new THREE.Vector3(e.x, e.y + (e.type === 'blast' ? 0.15 : 1.35), e.z);
+      if (e.type === 'hit') impacts.hit(point, e.color || '#ffb16e');
+      else if (e.type === 'shot') impacts.muzzle(point, e.color || '#8adfff');
+      else impacts.blast(point, THREE.MathUtils.clamp((e.radius || 4) / 4, 0.45, 1.4));
+    }
     if (e.type === 'ability') {
       abilityEvents.set(e.owner, { ...e });
       const a = actors.get(e.owner);
@@ -336,6 +346,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       received = performance.now();
       const key = s.round + ':' + s.config.mode;
       if (roundKey && roundKey !== key) {
+        impacts.reset();
         ambient?.reset();
         for (const a of actors.values()) {
           if (a.onlineWindup) disposeObject(a.onlineWindup.mesh);
@@ -352,6 +363,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       const s = latest,
         p = s.players.find((p) => p.id === localId);
       if (!p) return;
+      if (!paused) impacts.update(dt);
       if (ambient && !paused && !s.bladeDuel && s.stage === 'combat') {
         const anchor = s.players[0] || p;
         ambientPosition.set(anchor.x, anchor.y || 0, anchor.z);
@@ -372,7 +384,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
         }
         for (const stream of streams.values()) stream.update(false);
         bladeDuelView.update(s.bladeDuel, (id) => actors.get(id), dt, paused);
-        if (renderEnabled) renderer.render(scene, camera);
+        if (renderEnabled) cinema.render(scene, camera, renderer.shadowMap.enabled);
         return;
       }
       bladeDuelView.reset();
@@ -929,7 +941,7 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       if (!paused) animateSurvivalArenaWorld(scene, s.time);
       const shown = a?.root.visible;
       if (scoped && a) a.root.visible = false;
-      if (renderEnabled) renderer.render(scene, camera);
+      if (renderEnabled) cinema.render(scene, camera, renderer.shadowMap.enabled);
       if (a) a.root.visible = shown;
     },
     setRenderEnabled(value) {
@@ -947,12 +959,14 @@ export function createOnlineWorld(canvas, map, config = { mode: 'coop' }) {
       signatures.clear();
       abilityEvents.clear();
       removeEventListener('resize', resize);
+      impacts.dispose();
+      cinema.dispose();
       contactShadows.dispose();
       for (const stream of streams.values()) stream.dispose();
       sniperScope.dispose();
       cleanup();
       world.stopResize();
-      scene.environment?.dispose();
+      world.disposeProbe();
       renderer.dispose();
     },
   };

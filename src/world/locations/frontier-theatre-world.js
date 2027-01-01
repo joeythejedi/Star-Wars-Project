@@ -1,5 +1,7 @@
+import { dressRefinery } from './refinery.js';
+import { surfaceFinish } from '../environment/surface-finish.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
-import { rod, ellipsoid } from '../../characters/models/frontlines-models.js';
+import { rod, ellipsoid, consolidateRig } from '../../characters/models/frontlines-models.js';
 export function buildFrontierTheatre(root, p, animations) {
   if (!p.frontierPack) return;
   const stone = material('#c5bea6'),
@@ -68,6 +70,8 @@ export function buildFrontierTheatre(root, p, animations) {
         lamps.push([x * side, 8, -48.4, 4, 0.45, 0.2]);
       }
     }
+    dressRefinery(root, steel, lamps, paint, animations);
+    surfaceFinish(metal, 'deck', 2, 2);
     for (const [parts, finish] of [
       [steel, metal],
       [paint, material('#e8b64c')],
@@ -146,8 +150,13 @@ export function dressFrontierCover(root, p, x, z, w, d, h) {
     for (let i = -1; i <= 1; i++)
       box(root, material('#526e42'), [0.35, 0.12, 0.5], [x + i * w * 0.22, radius * 2 - 0.03, z]);
   } else if (p.theme === 'spice-depot') {
-    const metal = material('#69757a', { metalness: 0.6 }),
+    const metal = surfaceFinish(material('#69757a', { metalness: 0.6 }), 'deck', 2, 1),
       stripe = material('#cdaf65');
+    for (const end of [-1, 1]) {
+      box(root, dark, [w + 0.08, 0.12, d + 0.08], [x, end === 1 ? h : 0.45, z]);
+      for (const u of [-0.45, -0.28, 0.28, 0.45])
+        box(root, dark, [0.14, h - 0.4, 0.13], [x + u * w, (h + 0.4) / 2, z + end * d * 0.5]);
+    }
     box(root, metal, [w, h - 0.4, d], [x, (h + 0.4) / 2, z]);
     for (const side of [-1, 1]) {
       box(root, stripe, [w * 0.8, 0.12, 0.05], [x, h * 0.7, z + side * (d / 2 + 0.02)]);
@@ -171,5 +180,6 @@ export function dressFrontierCover(root, p, x, z, w, d, h) {
     for (let i = -1; i <= 1; i++)
       ellipsoid(root, leaves, [w * 0.2, 0.3, d * 0.35], [x + i * w * 0.25, h + 0.12, z]);
   }
+  consolidateRig(root);
   return true;
 }

@@ -1,3 +1,4 @@
+import { createImpactEffects } from '../combat/impact-effects.js';
 import { createBactaDrop } from '../modes/arena/arena-bacta.js';
 import { mapPreview } from '../ui/map-previews.js';
 import { cinematicRenderer } from '../world/environment/cinematic-renderer.js';
@@ -92,7 +93,11 @@ import { spaceArenaGiants } from '../modes/arena/survival-arena-spacing.js';
 import { dressBadBatchMember } from '../characters/definitions/bad-batch-members.js';
 import { animateSurvivalArenaWorld } from '../modes/arena/survival-arena-world.js';
 import { createSurvivalArena } from '../modes/arena/survival-arena-director.js';
-import { createArenaGiant } from '../modes/arena/survival-arena-giant.js';
+import {
+  createArenaGiant,
+  prepareArenaGiant,
+  warmGiantGraphics,
+} from '../modes/arena/survival-arena-giant.js';
 import { kaijus } from '../modes/kaiju/kaiju-content.js';
 import { updatePauseSettings } from '../ui/pause-settings.js';
 import { animateCharacterFace } from '../characters/models/character-face.js';
@@ -140,7 +145,7 @@ import {
 import { setVizslaWeapon } from '../characters/runtime/vizsla-weapons.js';
 import { createStillnessTracker, findUnstuckPosition } from '../input/player-unstuck.js';
 import { createBossArena } from '../modes/boss-battle/boss-battle-arena.js';
-import { createCodyRocket, stepCodyRocket, createCodyExplosion } from '../combat/cody-rocket.js';
+import { createCodyRocket, stepCodyRocket } from '../combat/cody-rocket.js';
 import {
   bossDifficulties,
   getBossDifficulty,
@@ -617,6 +622,7 @@ function boot({
     );
     renderer.setSize(innerWidth, innerHeight);
     renderer.shadowMap.enabled = quality !== 'performance';
+    scene.userData.setShadowScale(quality === 'high' ? 1 : 0.8);
     scene.traverse((object) => {
       if (object.isMesh)
         for (const surface of Array.isArray(object.material) ? object.material : [object.material])
@@ -1657,7 +1663,22 @@ function boot({
     }
     for (const texture of textures) texture.dispose();
   }
+  let nextGiant, warmup;
+  function cancelWarmup() {
+    if (warmup != null) {
+      if (window.requestIdleCallback) window.cancelIdleCallback(warmup);
+      else clearTimeout(warmup);
+      warmup = null;
+    }
+    if (nextGiant) {
+      nextGiant.depth.dispose();
+      releaseActor(nextGiant.rig);
+      nextGiant = null;
+    }
+  }
+  addEventListener('pagehide', cancelWarmup);
   function clearTransient() {
+    cancelWarmup();
     cancelBladeDuel();
     bladeDuelCooldown = 0;
     tacticalScan.reset();
@@ -1673,6 +1694,7 @@ function boot({
     targeting.reset();
     combatPresentation.reset();
     coordination.reset();
+    impacts.reset();
     meleeContact.reset();
     squad.reset(hero, false);
     sortie.reset(false, mission, []);
@@ -2633,6 +2655,7 @@ function boot({
   }
   function finish(won, reason) {
     if (arenaRun && state === 'playing') {
+      cancelWarmup();
       const cleared = arenaRun.finish();
       if (!practiceMode)
         reason = `Arena ended · ${cleared} waves cleared · ${kills} enemies defeated. ${reason}`;
@@ -3512,6 +3535,8 @@ function boot({
   const soundCaptions = createSoundCaptions();
   const offscreenThreats = createOffscreenThreats();
   const arenaAttackSchedule = createArenaAttackSchedule();
+  const impacts = createImpactEffects(scene);
+  addEventListener('pagehide', () => impacts.dispose(), { once: true });
   const meleeContact = createMeleeContact(scene);
   addEventListener('pagehide', () => meleeContact.dispose(), { once: true });
   const combatPresentation = createCombatPresentation(scene, camera, staticMeshes);
@@ -3672,7 +3697,7 @@ function boot({
     },
     explosion: (point) => {
       combatSound.play('explosion', point);
-      effects.push(createCodyExplosion(scene, point));
+      impacts.blast(point, 1.1);
     },
     exert: (amount) => {
       hp = Math.max(1, hp - amount);
@@ -3783,6 +3808,26 @@ function boot({
           arenaRecordKey(hero, currentPlanet.id, difficulty.id, arenaEncounter.id, arenaExpedition),
         living: () => enemies.filter((e) => !e.dead),
         notice: combatNotice,
+        prepareGiant(id) {
+          const beast = kaijus.find((b) => b.id === id);
+          const defer = (task) =>
+            window.requestIdleCallback
+              ? window.requestIdleCallback(task, { timeout: 750 })
+              : setTimeout(task, 60);
+          warmup = defer(() => {
+            nextGiant = prepareArenaGiant(beast, scene, camera);
+            warmup = defer(() => {
+              warmup = null;
+              warmGiantGraphics(
+                nextGiant.rig,
+                scene,
+                camera,
+                renderer,
+                preferences.quality === 'high'
+              );
+            });
+          });
+        },
         clearRound: () => {
           arenaAttackSchedule.reset();
           clearTransient();
@@ -3869,19 +3914,17 @@ function boot({
           combatNotice('ARENA · HOSTILE ARRIVAL IN TWO SECONDS');
         },
         spawn: (member, p, plan) => {
-          const e = spawn(
-            p.x,
-            p.z,
-            member.type === 'hero'
-              ? 'arena-hero-' + member.id
-              : member.type === 'kaiju'
-                ? 'heavy'
-                : member.id
-          );
+          const e =
+            member.type === 'kaiju'
+              ? {}
+              : spawn(p.x, p.z, member.type === 'hero' ? 'arena-hero-' + member.id : member.id);
           if (member.type === 'kaiju') {
-            releaseActor(e);
+            const prepared = nextGiant?.rig.beast.id === member.id ? nextGiant : null;
+            if (prepared) nextGiant = null;
+            cancelWarmup();
             const beast = kaijus.find((b) => b.id === member.id);
             const giant = createArenaGiant(scene, beast, hero, p, {
+              prepared,
               camera,
               constrain: (point) => clampArenaPosition(currentPlanet.id, point, beast.bodyRadius),
               supported: (point) =>
@@ -3910,6 +3953,8 @@ function boot({
               duelGuard: false,
               dead: false,
             });
+            enemyTactics.prepare(e);
+            enemies.push(e);
           }
           e.hp *= plan.health * (member.type === 'hero' ? 0.75 : 1);
           e.maxHp = e.hp;
@@ -4243,7 +4288,10 @@ function boot({
       if (enemy.objectiveBoss) battleDirection.impact(1.5);
       enemyTactics.casualty(enemy, enemies);
       combatNotice(`${(enemyNames[enemy.variant || enemy.kind] || enemy.kind).toUpperCase()} DOWN`);
-      pulse(enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)), '#ffc777', 1.3);
+      const point = enemy.root.position.clone().add(new THREE.Vector3(0, 1.2, 0));
+      if (['droid', 'security', 'heavy', 'droideka'].includes(enemy.kind))
+        impacts.blast(point, 0.43);
+      else impacts.hit(point, '#ffc777');
       if (kills % 3 === 0) {
         energy = Math.min(100, energy + 15);
       }
@@ -4440,7 +4488,7 @@ function boot({
     ambient.gunfire(origin);
     hunterTracking.noise(origin);
     sceneVoices.alarm(origin, ambient.civilians);
-    pulse(origin, tint || (friendly ? '#8edcff' : '#ffb378'), 0.18);
+    impacts.muzzle(origin, tint || (friendly ? '#8edcff' : '#ffb378'));
     const direction = target.clone().sub(origin).normalize();
     const object = mesh(
       new THREE.CylinderGeometry(0.045, 0.045, 0.9, 6),
@@ -4448,6 +4496,8 @@ function boot({
       scene,
       ...origin.toArray()
     );
+    object.castShadow = object.receiveShadow = false;
+    object.material.color.multiplyScalar(3.4);
     object.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction);
     const bolt = {
       mesh: object,
@@ -5161,14 +5211,17 @@ function boot({
     if (foundry.frame(camera, dt)) return;
     const p = actor.root.position;
     const focus = targeting.target;
+    const overShoulder = !focus && !meleeEquipped() && !hasGuardSaber(hero);
     const distance = focus
       ? Math.min(8.5, 6.4 + focus.root.position.distanceTo(p) * 0.08)
-      : !meleeEquipped() && !hasGuardSaber(hero) && aiming
-        ? 4
+      : overShoulder
+        ? aiming
+          ? 4
+          : 5.25
         : 6.4;
     cameraTarget.set(p.x, p.y + (hero === 'yoda' ? 1.05 : 1.7), p.z);
     const shoulder = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw)).multiplyScalar(
-      shoulderSide * (!meleeEquipped() ? 0.7 : 0.4)
+      shoulderSide * (overShoulder && !aiming ? 0.96 : meleeEquipped() ? 0.4 : 0.7)
     );
     desiredCamera
       .set(Math.sin(yaw) * distance, 1 + Math.sin(pitch) * distance, Math.cos(yaw) * distance)
@@ -5642,7 +5695,7 @@ function boot({
             effects.push(createCodyRocket(scene, origin, target, life, freeze)),
           explosion: (point) => {
             combatSound.play('explosion', point);
-            effects.push(createCodyExplosion(scene, point));
+            impacts.blast(point, 1.1);
           },
           beam: (origin, target, color) => {
             const beam = new THREE.Line(
@@ -6094,7 +6147,7 @@ function boot({
             });
           if (precision) combatNotice('PRECISION HIT');
         }
-        pulse(bolt.mesh.position.clone(), bolt.friendly ? '#83d8ff' : '#ffab70', 0.4);
+        impacts.hit(bolt.mesh.position, bolt.mesh.material.color, bolt.direction);
       }
       if (impact || bolt.life <= 0) {
         scene.remove(bolt.mesh);
@@ -6767,6 +6820,11 @@ function boot({
             );
             if (bladeDuel) return;
             battleDirection.strike(currentStrike.heavy, enemy.guardBroken > 0);
+            impacts.hit(
+              contact,
+              enemy.lastGuardedStrike || enemy.shield > 0 ? '#79caff' : '#ffc066',
+              facing
+            );
             meleeContact.hit(
               contact,
               facing,
@@ -7578,18 +7636,14 @@ function boot({
       camera.lookAt(landing.x, landing.y + 1.5, landing.z - 9);
     }
     if ((state === 'playing' || state === 'menu') && !moments.active && !arrivalScene.active) {
-      dust.rotation.y += dt * 0.008;
+      impacts.update(dt);
+      if (!preferences.reduceMotion) dust.rotation.y += dt * 0.008;
       for (let i = effects.length - 1; i >= 0; i--) {
         const effect = effects[i];
         effect.life -= dt;
         if (effect.codyRocket) {
           if (effect.freezeOnInteract && keys.has('KeyF')) effect.life += dt;
           stepCodyRocket(effect);
-        } else if (effect.codyExplosion) {
-          effect.mesh.scale.setScalar(0.3 + (1 - effect.life / effect.max) * 2.2);
-          effect.mesh.traverse((o) => {
-            if (o.material) o.material.opacity = Math.max(0, effect.life / effect.max) * 0.85;
-          });
         } else if (effect.duelWindup) {
           stepDuelWindup(effect);
         } else if (effect.duelThrow) {
@@ -7643,14 +7697,15 @@ function boot({
               new THREE.Vector3(0, 1, 0),
               direction.normalize()
             );
-          if (effect.life <= 0) pulse(effect.target, '#ffb56e', 4);
+          if (effect.life <= 0) impacts.blast(effect.target);
         } else if (effect.grenade) {
           const t = 1 - effect.life / effect.max;
           effect.mesh.position.lerpVectors(effect.origin, effect.target, t);
           effect.mesh.position.y += Math.sin(t * Math.PI) * 4;
           if (effect.life <= 0) {
             combatSound.play('explosion', effect.target);
-            pulse(effect.target, '#ffb85c', 5);
+            if (effect.stunGrenade) pulse(effect.target, '#64ceff', 5);
+            else impacts.blast(effect.target, 1.28);
             for (const enemy of enemies)
               if (!enemy.dead && enemy.root.position.distanceTo(effect.target) < 6) {
                 damageEnemy(enemy, effect.stunGrenade ? 15 : 100);

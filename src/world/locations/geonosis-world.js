@@ -1,3 +1,5 @@
+import { coverShadows } from '../environment/battle-surface.js';
+import { surfaceFinish } from '../environment/surface-finish.js';
 import { terrainScan } from '../environment/terrain-scans.js';
 import { isArenaOnlyMap } from '../catalog/battle-map-catalog.js';
 import { buildExpansionWorld, dressExpansionCover } from './expansion-world.js';
@@ -46,7 +48,7 @@ export function createWorld(canvas, options = {}) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.15;
+  renderer.toneMappingExposure = 1.04;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(currentPlanet.sky);
   scene.fog = new THREE.FogExp2(
@@ -58,7 +60,9 @@ export function createWorld(canvas, options = {}) {
   const volcano = createVolcano(scene, currentPlanet, obstacles, layout);
   const atmosphere = createAtmosphere(scene, currentPlanet, obstacles, layout);
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(atmosphere.reflectionScene, 0.03).texture;
+  const probe = pmrem.fromScene(atmosphere.reflectionScene, 0.025, 0.1, 100, { size: 64 });
+  scene.environment = probe.texture;
+
   scene.environmentIntensity = 0.4;
   pmrem.dispose();
   atmosphere.disposeReflection();
@@ -71,7 +75,7 @@ export function createWorld(canvas, options = {}) {
           ? '#a1d7b4'
           : currentPlanet.biome === 'alien'
             ? '#717cbc'
-            : '#fce1ba',
+            : '#bcd6fa',
       currentPlanet.id === 'mustafar' ? '#51220f' : '#414546',
       currentPlanet.id === 'mustafar'
         ? 1.4
@@ -79,7 +83,7 @@ export function createWorld(canvas, options = {}) {
           ? 1.5
           : currentPlanet.id === 'felucia'
             ? 1.8
-            : 2.6
+            : 1.75
     )
   );
   const sun = new THREE.DirectionalLight(
@@ -92,11 +96,19 @@ export function createWorld(canvas, options = {}) {
           : '#ffdcaa',
     currentPlanet.id === 'mustafar' ? 1.8 : currentPlanet.biome === 'alien' ? 1.2 : 3.8
   );
-  sun.position.set(-35, 65, 25);
+  sun.position.set(37, 46, -64);
+  if (currentPlanet.id === 'frontier-kessel-depot' || currentPlanet.biome === 'desert') {
+    sun.position.set(40, 34, -76);
+    sun.color.set('#ffc184');
+    sun.intensity = 4;
+    const rim = new THREE.DirectionalLight('#b2ddff', 1.6);
+    rim.position.set(-44, 29, 36);
+    scene.add(rim);
+  }
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, far: 150 });
-  sun.shadow.bias = -0.00052;
+  sun.shadow.bias = -0.00032;
   sun.shadow.normalBias = 0.05;
   sun.shadow.camera.updateProjectionMatrix();
   scene.add(sun);
@@ -139,6 +151,17 @@ export function createWorld(canvas, options = {}) {
         o.groundColor.set(witch ? '#352532' : '#334a3b');
       });
   }
+  // Resize only across a full quality band. Keep the same light projection
+  // and release the old depth target before Three allocates its replacement.
+  const fullSize = sun.shadow.mapSize.x;
+  scene.userData.setShadowScale = (scale) => {
+    const shadow = sun.shadow;
+    const next = scale <= 0.8 ? fullSize / 2 : scale >= 0.95 ? fullSize : shadow.mapSize.x;
+    if (shadow.mapSize.x === next) return;
+    shadow.map?.dispose();
+    shadow.map = null;
+    shadow.mapSize.setScalar(next);
+  };
   applyEnvironmentLighting(scene, renderer, currentPlanet);
   const textureCanvas = document.createElement('canvas');
   textureCanvas.width = textureCanvas.height = 256;
@@ -182,25 +205,25 @@ export function createWorld(canvas, options = {}) {
           ? 0.68
           : 0.92,
   });
-  const soilType = ['geonosis', 'ryloth', 'arena-hutt-coliseum', 'tatooine', 'jakku'].includes(
-    currentPlanet.id
-  )
-    ? 'gravel'
-    : [
-          'felucia',
-          'kashyyyk',
-          'dantooine-outpost',
-          'arena-naboo-court',
-          'felucia-farmstead',
-          'dathomir-sanctuary',
-        ].includes(currentPlanet.id)
-      ? 'moss'
-      : ['dathomir', 'utapau', 'saleucami', 'mustafar', 'geonosis-spire-court'].includes(
-            currentPlanet.id
-          )
-        ? 'stone'
-        : null;
-  if (soilType && !terrain.elevated) terrainScan(sand, soilType, 36, 36);
+  const soilType =
+    ['desert', 'mesa'].includes(currentPlanet.biome) ||
+    ['geonosis', 'ryloth', 'arena-hutt-coliseum', 'tatooine', 'jakku'].includes(currentPlanet.id)
+      ? 'gravel'
+      : [
+            'felucia',
+            'kashyyyk',
+            'dantooine-outpost',
+            'arena-naboo-court',
+            'felucia-farmstead',
+            'dathomir-sanctuary',
+          ].includes(currentPlanet.id)
+        ? 'moss'
+        : ['dathomir', 'utapau', 'saleucami', 'mustafar', 'geonosis-spire-court'].includes(
+              currentPlanet.id
+            )
+          ? 'stone'
+          : null;
+  if (soilType && !terrain.elevated) terrainScan(sand, soilType, 45, 45);
   const ground = new THREE.PlaneGeometry(260, 260, 45, 45);
   ground.rotateX(-Math.PI / 2);
   const points = ground.attributes.position;
@@ -220,6 +243,8 @@ export function createWorld(canvas, options = {}) {
   sand.vertexColors = true;
   if (!terrain.elevated) {
     const floor = mesh(ground, sand, scene);
+    // Let opaque walkable decks fill depth before shading the land below.
+    floor.renderOrder = 1;
     floor.castShadow = false;
     partitionStaticRaycast(floor);
   } else {
@@ -237,6 +262,7 @@ export function createWorld(canvas, options = {}) {
       0.45
     ),
     dark = material('#393b38');
+  if (['desert', 'mesa'].includes(currentPlanet.biome)) terrainScan(rock, 'stone', 3, 2);
   const customIdentity =
     buildExpansionWorld(scene, currentPlanet, { arena: arenaWorld }) ||
     buildHazardArenaWorld(scene, currentPlanet) ||
@@ -292,6 +318,7 @@ export function createWorld(canvas, options = {}) {
     spire.geometry.computeVertexNormals();
     spire.rotation.z = (random() - 0.5) * 0.23;
   }
+  let panel;
   const addCover = (x, z, w = 4, d = 2, h = 1.7) => {
     const cover = new THREE.Group();
     scene.add(cover);
@@ -345,7 +372,7 @@ export function createWorld(canvas, options = {}) {
       return;
     }
     if (arenaWorld) {
-      const panel = material('#69777d', { metalness: 0.45 });
+      panel ??= surfaceFinish(material('#69777d', { metalness: 0.45 }), 'deck', 2, 1);
       box(cover, panel, [w, h, d], [x, h / 2, z]);
       box(cover, material('#b7a582'), [w + 0.15, 0.12, d + 0.15], [x, h, z]);
       consolidateRig(cover);
@@ -640,43 +667,44 @@ export function createWorld(canvas, options = {}) {
     consolidateRig(group);
     obstacles.push({ x: wall.x, z: wall.z, w: wall.w / 2, d: wall.d / 2, h: wall.h });
   }
-  for (
-    let i = 0;
-    i <
-    (terrain.elevated ||
-    arenaWorld ||
-    [
+  if (
+    !terrain.elevated &&
+    !arenaWorld &&
+    ![
       'coruscant-chancellor-office',
       'naboo-palace-hangar',
       'naboo-theed-palace',
       'naboo-otoh-gunga',
     ].includes(currentPlanet.id)
-      ? 0
-      : 65);
-    i++
   ) {
-    const x = (random() - 0.5) * 125,
-      z = (random() - 0.5) * 125;
-    const stone = mesh(
-      new THREE.DodecahedronGeometry(0.12 + random() * 0.5, 0),
-      rock,
-      scene,
-      x,
-      0.1,
-      z
-    );
-    stone.scale.y = 0.5;
+    const rubble = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), rock, 65);
+    const pose = new THREE.Matrix4();
+    for (let i = 0; i < rubble.count; i++) {
+      const x = (random() - 0.5) * 125,
+        z = (random() - 0.5) * 125,
+        r = 0.12 + random() * 0.5;
+      rubble.setMatrixAt(i, pose.makeScale(r, r * 0.5, r).setPosition(x, 0.1, z));
+    }
+    rubble.receiveShadow = true;
+    scene.add(rubble);
   }
   if (
     ['desert', 'industrial'].includes(currentPlanet.biome) &&
-    currentPlanet.id !== 'ord-mantell-train'
+    currentPlanet.id !== 'ord-mantell-train' &&
+    currentPlanet.id !== 'frontier-kessel-depot'
   ) {
-    // Distant foundry silhouettes frame the playable approach.
+    const backdrop = new THREE.Group();
+    scene.add(backdrop);
     for (const x of [-38, 38]) {
-      mesh(new THREE.CylinderGeometry(6, 9, 25, 8), dark, scene, x, 11, -62);
-      for (let i = 0; i < 4; i++) box(scene, metal, [3, 4, 3], [x + (i - 1.5) * 5, 26, -62]);
+      mesh(new THREE.CylinderGeometry(6, 9, 25, 12), dark, backdrop, x, 11, -62);
+      box(backdrop, metal, [18, 1.2, 5], [x, 23, -62]);
+      for (let i = 0; i < 4; i++) box(backdrop, metal, [3, 4, 3], [x + (i - 1.5) * 5, 25, -62]);
     }
-    box(scene, dark, [45, 5, 7], [0, 3, -65]);
+    box(backdrop, dark, [45, 5, 7], [0, 3, -65]);
+    consolidateRig(backdrop);
+    backdrop.traverse((part) => {
+      part.castShadow = false;
+    });
   }
   const relayMaterial = material('#455256');
   const glow = material('#47d4e8', { emissive: '#24b9e2', emissiveIntensity: 2 });
@@ -831,6 +859,21 @@ export function createWorld(canvas, options = {}) {
       opacity: 0.5,
     })
   );
+  dust.material.depthWrite = false;
+  dust.material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `
+      diffuseColor.a*=1.-smoothstep(.03,.49,length(gl_PointCoord-.5));
+      #include <opaque_fragment>`
+    );
+    shader.vertexShader = shader.vertexShader.replace(
+      '#include <logdepthbuf_vertex>',
+      `
+      gl_PointSize=min(gl_PointSize,4.);
+      #include <logdepthbuf_vertex>`
+    );
+  };
   dust.visible =
     currentPlanet.biome !== 'ocean' &&
     ![
@@ -842,6 +885,8 @@ export function createWorld(canvas, options = {}) {
   scene.add(dust);
   if (!identity && !expandedIdentity)
     dressPlanet(scene, currentPlanet, obstacles, terrain.floorAt, layout);
+  if (arenaWorld && !terrain.elevated && !hazardArenaProfiles[currentPlanet.id])
+    coverShadows(scene, layout.covers);
   if (arenaWorld) {
     for (let i = obstacles.length - 1; i >= 0; i--)
       if (obstacles[i].relay || obstacles[i].uplink) obstacles.splice(i, 1);
@@ -897,6 +942,7 @@ export function createWorld(canvas, options = {}) {
   return {
     renderer,
     stopResize: () => removeEventListener('resize', resize),
+    disposeProbe: () => probe.dispose(),
     scene,
     camera,
     obstacles,

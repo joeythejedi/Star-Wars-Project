@@ -1,3 +1,4 @@
+import { surfaceFinish } from '../../world/environment/surface-finish.js';
 import { buildFlightDeck } from './flight-deck.js';
 import {
   buildExpansionWorld,
@@ -35,7 +36,11 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
     }),
     dark = material('#28343e', { roughness: 0.7 }),
     accent = material(planet.id === 'geonosis' ? '#a65535' : '#508d9c', { roughness: 0.6 }),
-    light = new THREE.MeshBasicMaterial({ color: planet.id === 'felucia' ? '#b0e4ab' : '#d9bb79' });
+    light = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(planet.id === 'felucia' ? '#b0e4ab' : '#ffbe79').multiplyScalar(2.25),
+    });
+  surfaceFinish(stone, natural ? 'rock' : 'deck', 2, 3);
+  surfaceFinish(dark, natural ? 'rock' : 'deck', 3, 3);
   if (!legacy) {
     const dressing = new THREE.Group();
     root.add(dressing);
@@ -49,10 +54,23 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
     if (i % 8 !== 0) {
       const wall = box(root, stone, [9.2, 13, 3], [x, 6.5, z]);
       wall.rotation.y = a;
+      for (const height of [1.2, 10.7, 12.75]) {
+        const lip = box(
+          root,
+          accent,
+          [9.3, height === 10.7 ? 0.25 : 0.64, 1.1],
+          [Math.sin(a) * 44.7, height, Math.cos(a) * 44.7]
+        );
+        lip.rotation.y = a;
+      }
     }
+    if (i % 8 === 0) continue;
     const post = mesh(new THREE.CylinderGeometry(1.3, 2, 19, 8), dark, root, x, 9.5, z);
     post.rotation.y = a;
-    box(root, light, [0.25, 3, 0.2], [Math.sin(a) * 44.5, 7, Math.cos(a) * 44.5]);
+    box(root, light, [0.19, 2.25, 0.2], [Math.sin(a) * 44.13, 7, Math.cos(a) * 44.13]).rotation.y =
+      a;
+    for (const y of [2, 11])
+      mesh(new THREE.CylinderGeometry(2.04, 2.16, 0.56, 8), accent, root, x, y, z);
   }
   for (let i = 0; i < 4; i++) {
     const r = 47 + i * 2.5,
@@ -66,10 +84,12 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
     const a = (i * Math.PI) / 2,
       g = new THREE.Group();
     g.position.set(Math.sin(a) * 45.5, 0, Math.cos(a) * 45.5);
-    g.rotation.y = a;
+    g.rotation.y = a + Math.PI;
     root.add(g);
     for (const side of [-1, 1]) box(g, stone, [3, 15, 5], [side * 7, 7.5, 0]);
-    const arch = mesh(new THREE.TorusGeometry(6, 0.9, 8, 32, Math.PI), stone, g, 0, 9, 0);
+    mesh(new THREE.TorusGeometry(6, 0.9, 6, 24, Math.PI), stone, g, 0, 9, 0);
+    mesh(new THREE.TorusGeometry(5.15, 0.1, 4, 24, Math.PI), light, g, 0, 9, 0.14);
+    for (const side of [-1, 1]) box(g, light, [0.18, 9, 0.24], [side * 5.15, 4.5, 0.14]);
     box(g, dark, [11, 13, 0.5], [0, 6.5, -1]);
     for (let k = -4; k <= 4; k++) box(g, accent, [0.16, 11, 0.3], [k, 5.5, -0.6]);
     for (const side of [-1, 1]) box(g, accent, [2.2, 6, 0.15], [side * 7, 10, 2.6]);
@@ -249,17 +269,17 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
   }
   // A single instanced audience adds life without hundreds of independently animated actors.
   const crowd = new THREE.InstancedMesh(
-    new THREE.CapsuleGeometry(0.19, 0.38, 2, 5),
-    material('#514b49'),
+    new THREE.CylinderGeometry(0.205, 0.16, 0.75, 5, 1, true),
+    material('#a39c8d'),
     192
   );
   const heads = new THREE.InstancedMesh(
-    new THREE.SphereGeometry(0.15, 8, 6),
+    new THREE.IcosahedronGeometry(0.18, 0),
     material('#ad8e70'),
     192
   );
   const cheering = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.05, 0.05, 0.55, 5),
+    new THREE.CylinderGeometry(0.055, 0.055, 0.55, 4, 1, true),
     material('#787469'),
     96
   );
@@ -268,7 +288,7 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
   for (let i = 0; i < 192; i++) {
     const tier = i % 3,
       a = (Math.floor(i / 3) * Math.PI) / 32,
-      r = 49 + tier * 2.5;
+      r = 47.55 + tier * 2.5;
     matrix.makeScale(0.8 + (i % 3) * 0.15, 1 + (i % 4) * 0.08, 0.9);
     matrix.setPosition(Math.sin(a) * r, 14 + tier * 2, Math.cos(a) * r);
     audience.push({ x: Math.sin(a) * r, y: 14 + tier * 2, z: Math.cos(a) * r, angle: a });
@@ -295,6 +315,7 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
   consolidateRig(root);
   // Merging creates new meshes: apply collision exclusions to the final scenery too.
   root.traverse((o) => {
+    if (o.material?.isMeshBasicMaterial || o.isInstancedMesh) o.castShadow = false;
     o.userData.noMoveCollision = true;
     o.userData.noCombatCollision = true;
   });

@@ -1,3 +1,4 @@
+import { surfaceFinish } from '../../world/environment/surface-finish.js';
 import { buildLandmarkWorld } from '../../world/locations/landmark-world.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { frontlineByWorld } from './frontline-content.js';
@@ -15,6 +16,9 @@ export function buildFrontlineWorld(scene, planet, obstacles, layout) {
   const stone = material(planet.ground),
     dark = material('#35433e'),
     metal = material('#8d9d8f', { metalness: 0.5 });
+  const arid = ['desert', 'mesa'].includes(planet.biome);
+  surfaceFinish(stone, arid ? 'rock' : 'deck', 2, 2);
+  surfaceFinish(metal, 'deck', 1, 2);
   for (const side of [-1, 1])
     for (let i = 0; i < 5; i++) {
       const x = side * 42,

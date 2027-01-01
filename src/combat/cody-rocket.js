@@ -53,26 +53,3 @@ export function stepCodyRocket(effect) {
     effect.mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
   effect.mesh.position.copy(point);
 }
-export function createCodyExplosion(scene, point) {
-  const root = new THREE.Group();
-  root.name = '212th-impact-burst';
-  scene.add(root);
-  root.position.copy(point).add(new THREE.Vector3(0, 0.6, 0));
-  for (let i = 0; i < 7; i++) {
-    const flame = mesh(
-      new THREE.SphereGeometry(i ? 0.3 : 0.55, 10, 8),
-      material(i % 2 ? '#ffae45' : '#ffe2a0', {
-        emissive: '#ff7329',
-        emissiveIntensity: 1.8,
-        transparent: true,
-        opacity: 0.85,
-      }),
-      root,
-      Math.sin(i * 2.4) * 0.55,
-      (i % 3) * 0.2,
-      Math.cos(i * 2.4) * 0.55
-    );
-    flame.userData.explosion = true;
-  }
-  return { mesh: root, life: 0.5, max: 0.5, size: 1, codyExplosion: true, fixed: true };
-}

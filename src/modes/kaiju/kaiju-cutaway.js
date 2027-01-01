@@ -34,5 +34,5 @@ export function installKaijuCutaway(arena, camera, player) {
     material.customProgramCacheKey = () => 'kaiju-static-cutaway-v1';
     material.needsUpdate = true;
   }
-  return () => focus.value.set(player.x, 1.4, player.z);
+  return (target = player) => focus.value.set(target.x, 1.4, target.z);
 }

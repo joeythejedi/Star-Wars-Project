@@ -1,3 +1,4 @@
+import { battleSurface } from '../../world/environment/battle-surface.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 // Backdrop identity and ground detail stay outside navigation and projectile collision.
 export function dressArena(root, planet, theme) {
@@ -11,36 +12,15 @@ export function dressArena(root, planet, theme) {
     o.rotation.x = -Math.PI / 2;
     return o;
   };
-  const floor = new THREE.DataTexture(new Uint8Array(64 * 64 * 4), 64, 64);
-  const tint = new THREE.Color(planet.ground || '#897964').convertLinearToSRGB();
-  for (let y = 0; y < 64; y++)
-    for (let x = 0; x < 64; x++) {
-      const n = ((x * 71 + y * 117 + x * y * 3) % 31) / 31,
-        seam = x % 16 === 0 || y % 16 === 0,
-        i = (y * 64 + x) * 4;
-      const shade =
-        theme === 'training' || theme === 'royal'
-          ? seam
-            ? 0.7
-            : 0.92 + n * 0.08
-          : 0.97 + n * 0.03;
-      floor.image.data[i] = tint.r * 255 * shade;
-      floor.image.data[i + 1] = tint.g * 255 * shade;
-      floor.image.data[i + 2] = tint.b * 255 * shade;
-      floor.image.data[i + 3] = 255;
-    }
-  floor.wrapS = floor.wrapT = THREE.RepeatWrapping;
-  floor.repeat.set(4, 4);
-  floor.colorSpace = THREE.SRGBColorSpace;
-  floor.needsUpdate = true;
   const ground = mesh(
     new THREE.CircleGeometry(44, 96),
-    material('#ffffff', { map: floor, roughness: 0.92 }),
+    battleSurface(planet, 88, 88),
     root,
     0,
     0.012,
     0
   );
+  ground.castShadow = false;
   ground.rotation.x = -Math.PI / 2;
   if (['execution', 'canyon', 'hutt', 'fungal', 'outpost'].includes(theme)) {
     ring(41, 0.12, material('#7e674b'));

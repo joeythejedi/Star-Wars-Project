@@ -93,16 +93,23 @@ export function installCharacterSkin(actor) {
     ) {
       const surface = node.material;
       if (Array.isArray(surface)) return;
-      const geometry = node.geometry.index ? node.geometry.toNonIndexed() : node.geometry.clone();
+      const geometry = node.geometry.clone();
       geometry.applyMatrix4(inverseRoot.clone().multiply(node.matrixWorld));
       const bucket = buckets.get(surface) || {
         position: [],
+        faces: [],
+        casts: false,
         normal: [],
         uv: [],
         color: [],
         indices: [],
         weights: [],
       };
+      bucket.casts ||= node.castShadow;
+      const base = bucket.position.length / 3;
+      const count = geometry.index?.count ?? geometry.attributes.position.count;
+      for (let i = 0; i < count; i++)
+        bucket.faces.push(base + (geometry.index ? geometry.index.getX(i) : i));
       const local = joint.matrixWorld.clone().invert().multiply(parent.matrixWorld);
       const point = new THREE.Vector3();
       for (let i = 0; i < geometry.attributes.position.count; i++) {
@@ -177,8 +184,10 @@ export function installCharacterSkin(actor) {
     ])
       g.setAttribute(key, new THREE.Float32BufferAttribute(values, size));
     g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(data.indices, 4));
+    g.setIndex(data.faces);
     const mesh = new THREE.SkinnedMesh(g, surface);
-    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.castShadow = data.casts;
+    mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     parent.add(mesh);
     mesh.bind(skeleton);

@@ -1,11 +1,16 @@
+import { createImpactEffects } from '../src/combat/impact-effects.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { heroes } from '../src/characters/definitions/hero-catalog.js';
 import { THREE } from '../src/world/geometry/frontlines-primitives.js';
 import { createActor, animateActor } from '../src/characters/models/shared-character-actors.js';
 import { animateLocomotion, applyCombatPose } from '../src/combat/frontlines-motion.js';
-import { characterDances, poseCharacterDance, clearCharacterDance } from '../src/characters/animation/character-dances.js';
-import { createCodyRocket, stepCodyRocket, createCodyExplosion } from '../src/combat/cody-rocket.js';
+import {
+  characterDances,
+  poseCharacterDance,
+  clearCharacterDance,
+} from '../src/characters/animation/character-dances.js';
+import { createCodyRocket, stepCodyRocket } from '../src/combat/cody-rocket.js';
 
 // Geometry and joints are real; raster texture painting is irrelevant to these pose checks.
 const paint = new Proxy(
@@ -96,9 +101,19 @@ test('Cody rockets have a shaped body, fins and exhaust, follow a finite arc and
     assert(rocket.mesh.position.toArray().every(Number.isFinite));
   }
   assert(rocket.mesh.position.distanceTo(target.clone().add(new THREE.Vector3(0, 1, 0))) < 0.001);
-  const explosion = createCodyExplosion(scene, target);
-  assert.equal(explosion.life, 0.5);
-  assert(explosion.mesh.children.length >= 5);
+  const before = scene.children.length;
+  const effects = createImpactEffects(scene);
+  for (let i = 0; i < 30; i++) effects.blast(target);
+  assert.equal(scene.children.length, before + 2);
+  assert(
+    scene.children
+      .slice(before)
+      .every((layer) => layer.visible && layer.geometry.instanceCount <= 384)
+  );
+  effects.update(3);
+  assert(scene.children.slice(before).every((layer) => !layer.visible));
+  effects.dispose();
+  assert.equal(scene.children.length, before);
   assert.deepEqual(origin.toArray(), [0, 1.4, 0]);
   assert.deepEqual(target.toArray(), [0, 0, -20]);
 });

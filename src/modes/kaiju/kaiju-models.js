@@ -28,9 +28,10 @@ import { kaijuSurface } from './kaiju-surface.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
 import { consolidateRig } from '../../characters/models/frontlines-models.js';
 const sphere = new THREE.SphereGeometry(1, 16, 12);
+const detailSphere = new THREE.SphereGeometry(1, 9, 6);
 const clawGeometry = new THREE.ConeGeometry(1, 1, 8);
 function ellipsoid(parent, mat, at, scale) {
-  const m = mesh(sphere.clone(), mat, parent, ...at);
+  const m = mesh((Math.max(...scale) < 1.2 ? detailSphere : sphere).clone(), mat, parent, ...at);
   m.scale.set(...scale);
   return m;
 }
