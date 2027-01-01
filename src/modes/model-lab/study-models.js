@@ -1,3 +1,4 @@
+import { dressDroid } from './droid-studies.js';
 import { THREE, mesh, box, material } from '../../world/geometry/frontlines-primitives.js';
 import {
   buildHero,
@@ -15,7 +16,32 @@ import { surfaceStudy } from './study-finishes.js';
 
 // Each shot records aim height, forward offset and the vertical/horizontal
 // space needed for the model. Both versions share those exact measurements.
+const infantryShot = {
+  scale: 1,
+  angle: -0.48,
+  elevation: 0.09,
+  full: [1.23, 0, 3.08, 2.28],
+  detail: [1.803, 0.08, 1.39, 1.814],
+};
 export const studies = {
+  heavy: {
+    ...infantryShot,
+    title: 'Heavy droid',
+    summary:
+      'Layered breastplates, a protected sensor and twin wrist cannons. Rotate to see the cooling fins on the back.',
+  },
+  droid: {
+    ...infantryShot,
+    title: 'Battle droid',
+    summary:
+      'Look for exposed knee pistons, armoured shins and a vented power pack on the original lightweight frame.',
+  },
+  sniper: {
+    ...infantryShot,
+    title: 'Sniper droid',
+    summary:
+      'A recessed rangefinder, longer aerial and barrel collars distinguish the sniper from the standard infantry model.',
+  },
   spider: {
     scale: 0.91,
     angle: -0.57,
@@ -60,7 +86,8 @@ export const studies = {
 
 // The steel reference predates the yellow prototype (5220d2b).
 function originalSpider(root) {
-  const body = new THREE.Group();
+  const legs = [],
+    body = new THREE.Group();
   root.add(body);
   const steel = wornMaterial('#687982', 0.7),
     dark = wornMaterial('#30383d', 0.55),
@@ -78,6 +105,7 @@ function originalSpider(root) {
     for (const front of [-1, 1]) {
       const leg = new THREE.Group();
       leg.position.set(side * 0.55, 0.95, front * 0.45);
+      legs.push(leg);
       body.add(leg);
       rod(leg, steel, [0, 0, 0], [side * 0.65, 0.04, front * 0.25], 0.1);
       joint(leg, side * 0.65, 0.04, front * 0.25, 0.15);
@@ -86,6 +114,7 @@ function originalSpider(root) {
     }
   finishActorRig(body);
   addContactShadow(root, 1);
+  return { root, body, legs, kind: 'spider', arms: [], knees: [], weapon: new THREE.Group() };
 }
 
 function fieldGear({ head, arms, elbows, legs, body, weapon }) {
@@ -416,34 +445,56 @@ function surveyRig(body) {
   rod(body, dark, [0, 2.56, 0], [0, 2.616, 0], 0.036);
 }
 
-export function makeStudy(id, after) {
-  const root = new THREE.Group();
+// Use the same geometry in the turntable and the arena. Apply details
+// before the combat rig bakes its skin and binds the weapon to the wrist.
+export function studyRig(id, after, scene) {
   if (id === 'reek') {
-    const bull = buildKaiju(kaijuById(id), root);
+    const bull = buildKaiju(kaijuById(id), scene);
     bull.root.position.z = 0;
     addContactShadow(bull.root, 3.85);
     if (after) surfaceStudy(bull, true);
-    return root;
+    return bull;
   }
-  root.rotation.y = Math.PI;
   if (id === 'commandos') {
-    const hero = buildHero(id, root);
-    if (after) fieldGear(hero);
-    hero.arms[1].rotation.x = 0.31;
-    hero.elbows[1].rotation.x = 0.467;
-    hero.weapon.rotation.x = -1.08;
-    hero.arms[0].rotation.z = -0.085;
-    hero.legs[0].rotation.z = -0.096;
-    hero.legs[1].rotation.z = 0.096;
-    if (after) surfaceStudy(hero, false);
-  } else if (id === 'spider' && !after) originalSpider(root);
-  else {
-    const enemy = createEnemy(id, root);
-    if (after && id === 'probe') {
-      surveyRig(enemy.body);
-      finishActorRig(enemy.body);
-      surfaceStudy(enemy, false);
+    const hero = buildHero(id, scene);
+    if (after) {
+      fieldGear(hero);
+      surfaceStudy(hero, false);
     }
+    return hero;
+  }
+  if (id === 'spider' && !after) {
+    const root = new THREE.Group();
+    scene.add(root);
+    return originalSpider(root);
+  }
+  const enemy = createEnemy(id, scene);
+  if (after && id !== 'spider') {
+    if (id === 'probe') surveyRig(enemy.body);
+    else dressDroid(enemy);
+    finishActorRig(enemy.body);
+    surfaceStudy(enemy, false);
+  }
+  return enemy;
+}
+
+export function makeStudy(id, after) {
+  const root = new THREE.Group();
+  const rig = studyRig(id, after, root);
+  if (id !== 'reek') root.rotation.y = Math.PI;
+  if (id === 'commandos') {
+    rig.arms[1].rotation.x = 0.31;
+    rig.elbows[1].rotation.x = 0.467;
+    rig.weapon.rotation.x = -1.08;
+    rig.arms[0].rotation.z = -0.085;
+    rig.legs[0].rotation.z = -0.096;
+    rig.legs[1].rotation.z = 0.096;
+  } else if (['heavy', 'sniper', 'droid'].includes(id)) {
+    rig.arms[1].rotation.x = 0.58;
+    rig.weapon.rotation.x = -0.91;
+    rig.arms[0].rotation.z = -0.08;
+    rig.legs[0].rotation.z = -0.116;
+    rig.legs[1].rotation.z = 0.116;
   }
   return root;
 }

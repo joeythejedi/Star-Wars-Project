@@ -143,6 +143,7 @@ function choose(id) {
   if (!Object.hasOwn(studies, id)) return;
   subject = studies[id];
   mark('model', id);
+  $('watch').href = '?combat=' + id;
   $('title').textContent = subject.title;
   $('summary').textContent = subject.summary;
   $('new').textContent = id === 'spider' ? 'Upgrade · In game' : 'Upgrade · Preview';
@@ -268,9 +269,15 @@ function wire() {
 }
 try {
   studio();
-  wire();
-  const id = location.hash.slice(1);
-  choose(Object.hasOwn(studies, id) ? id : 'spider');
+  const trial = new URLSearchParams(location.search).get('combat');
+  if (trial !== null) {
+    const { openTrial } = await import('./combat-trial.js');
+    openTrial(renderer, scene.environment, Object.hasOwn(studies, trial) ? trial : 'heavy');
+  } else {
+    wire();
+    const id = location.hash.slice(1);
+    choose(Object.hasOwn(studies, id) ? id : 'heavy');
+  }
 } catch (err) {
   $('loading').textContent = 'Could not open the 3D viewer. Check WebGL and reload.';
   console.error(err);
