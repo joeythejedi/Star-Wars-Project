@@ -1,6 +1,6 @@
 import { treatmentCompatible, treatmentVisible } from '../../combat/support-care.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
-import { buildHero, ellipsoid, rod, consolidateRig } from './frontlines-models.js';
+import { buildHero, ellipsoid, rod, finishActorRig } from './frontlines-models.js';
 
 export { cloneVariants } from '../../combat/enemy-catalog.js';
 import { cloneVariants } from '../../combat/enemy-catalog.js';
@@ -129,7 +129,7 @@ export function buildCloneEnemy(id, scene) {
   shield.visible = false;
   shield.userData.noCombatCollision = true;
   enemy.cloneShield = shield;
-  consolidateRig(enemy.body);
+  finishActorRig(enemy.body);
   return enemy;
 }
 

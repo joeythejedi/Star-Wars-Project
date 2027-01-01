@@ -1,3 +1,4 @@
+import { softenActorPart } from './actor-geometry.js';
 import { refineSpecialistHelmet } from './detailed-helmets.js';
 import { refineHeroSilhouette } from './character-refinement.js';
 import { addSpecialistDetails } from './specialist-details.js';
@@ -14,7 +15,21 @@ import { heroes } from '../definitions/hero-catalog.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 
 export function ellipsoid(parent, surface, size, position, segments = 16) {
-  const part = mesh(new THREE.SphereGeometry(1, segments, 12), surface, parent, ...position);
+  // Spend the most segments on head-sized curves. Small fittings free up
+  // triangles for the silhouette without changing the animated hierarchy.
+  const radius = Math.max(...size);
+  const width =
+    segments !== 16
+      ? segments
+      : radius < 0.07
+        ? 10
+        : radius < 0.14
+          ? 12
+          : radius >= 0.2 && radius < 0.8
+            ? 22
+            : 16;
+  const rows = width >= 22 ? 16 : width <= 12 ? 8 : 12;
+  const part = mesh(new THREE.SphereGeometry(1, width, rows), surface, parent, ...position);
   part.scale.set(...size);
   return part;
 }
@@ -23,7 +38,12 @@ export function rod(parent, surface, start, end, radius = 0.04, endRadius = radi
     b = new THREE.Vector3(...end),
     delta = b.clone().sub(a);
   const part = mesh(
-    new THREE.CylinderGeometry(endRadius, radius, delta.length(), 10),
+    new THREE.CylinderGeometry(
+      endRadius,
+      radius,
+      delta.length(),
+      Math.max(radius, endRadius) >= 0.085 && Math.max(radius, endRadius) < 0.4 ? 16 : 10
+    ),
     surface,
     parent
   );
@@ -160,7 +180,7 @@ export function buildHero(kind, scene) {
   const surface = rex ? white : cloth;
   // Rounded torso with separate armour/robe layers, instead of a rectangular body.
   const chest = mesh(
-    new THREE.CylinderGeometry(0.37, 0.27, 0.68, 12),
+    new THREE.CylinderGeometry(0.37, 0.27, 0.68, 20),
     rex ? black : cloth,
     body,
     0,
@@ -856,7 +876,7 @@ export function buildHero(kind, scene) {
   tailoredHeroDetails(kind, head, body);
   const face = installCharacterFace(kind, head);
   addSpecialistDetails(kind, { root, body, head, weapon, arms });
-  consolidateRig(body);
+  finishActorRig(body);
   addContactShadow(root);
   return {
     root,
@@ -884,6 +904,13 @@ export function buildHero(kind, scene) {
     stun: 0,
     dead: false,
   };
+}
+
+// Apply the modelling pass before merging and skinning. Scenery also uses
+// consolidateRig and must retain its original edges and collision bounds.
+export function finishActorRig(root) {
+  root.traverse(softenActorPart);
+  consolidateRig(root);
 }
 
 // Merge rigid details by material within each joint, retaining the articulated hierarchy.

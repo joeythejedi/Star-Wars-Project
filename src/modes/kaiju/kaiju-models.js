@@ -26,12 +26,15 @@ import {
 } from './kaiju-expansion-models.js';
 import { kaijuSurface } from './kaiju-surface.js';
 import { THREE, material, mesh } from '../../world/geometry/frontlines-primitives.js';
-import { consolidateRig } from '../../characters/models/frontlines-models.js';
+import { finishActorRig } from '../../characters/models/frontlines-models.js';
+const mainSphere = new THREE.SphereGeometry(1, 22, 16);
 const sphere = new THREE.SphereGeometry(1, 16, 12);
 const detailSphere = new THREE.SphereGeometry(1, 9, 6);
 const clawGeometry = new THREE.ConeGeometry(1, 1, 8);
 function ellipsoid(parent, mat, at, scale) {
-  const m = mesh((Math.max(...scale) < 1.2 ? detailSphere : sphere).clone(), mat, parent, ...at);
+  const size = Math.max(...scale);
+  const shape = size < 1.2 ? detailSphere : size >= 3 ? mainSphere : sphere;
+  const m = mesh(shape.clone(), mat, parent, ...at);
   m.scale.set(...scale);
   return m;
 }
@@ -666,7 +669,7 @@ export function buildKaiju(beast, scene, surfaceSize) {
       );
   }
   // Batch rigid detail inside each animated joint; silhouettes retain articulated limbs.
-  consolidateRig(root);
+  finishActorRig(root);
   return {
     root,
     body,

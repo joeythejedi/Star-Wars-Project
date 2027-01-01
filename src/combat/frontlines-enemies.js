@@ -11,7 +11,7 @@ import {
   rod,
   panel,
   wornMaterial,
-  consolidateRig,
+  finishActorRig,
   addContactShadow,
 } from '../characters/models/frontlines-models.js';
 
@@ -151,7 +151,7 @@ function createBaseEnemy(kind, scene) {
       commando = kind === 'commando',
       human = kind === 'umbaran' || kind === 'mandalorian';
     if (thin) {
-      const torso = mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.65, 8), tan, body, 0, 1.48, 0);
+      const torso = mesh(new THREE.CylinderGeometry(0.2, 0.14, 0.65, 16), tan, body, 0, 1.48, 0);
       torso.scale.z = 0.65;
       box(body, tan, [0.36, 0.55, 0.2], [0, 1.53, 0.25]);
       for (let i = 0; i < 3; i++) box(body, dark, [0.25, 0.035, 0.02], [0, 1.4 + i * 0.1, 0.36]);
@@ -379,7 +379,7 @@ function createBaseEnemy(kind, scene) {
     }
     root.userData.flying = true;
   }
-  consolidateRig(body);
+  finishActorRig(body);
   addContactShadow(root, kind === 'droideka' || kind === 'spider' ? 1 : 0.5);
   if (kind === 'droideka')
     root.userData.deployedParts = body.children.filter(

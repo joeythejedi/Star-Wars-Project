@@ -1,5 +1,5 @@
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
-import { rod, ellipsoid, addContactShadow, consolidateRig } from './frontlines-models.js';
+import { rod, ellipsoid, addContactShadow, finishActorRig } from './frontlines-models.js';
 
 export function buildGrievous(scene) {
   const root = new THREE.Group(),
@@ -107,7 +107,7 @@ export function buildGrievous(scene) {
     );
     blades.push(blade);
   }
-  consolidateRig(body);
+  finishActorRig(body);
   addContactShadow(root);
   return {
     kind: 'grievous',

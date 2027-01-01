@@ -8,7 +8,7 @@ import { treatmentCompatible, treatmentVisible } from './support-care.js';
 import { storyBosses, stepBoss, bossAttack, bossTactics } from './frontlines-bosses.js';
 import { cloneVariants, stepClone, cloneAttack } from '../characters/models/frontlines-clones.js';
 import { THREE, material, mesh, box } from '../world/geometry/frontlines-primitives.js';
-import { rod, ellipsoid, consolidateRig } from '../characters/models/frontlines-models.js';
+import { rod, ellipsoid, finishActorRig } from '../characters/models/frontlines-models.js';
 export { enemyVariants } from './enemy-catalog.js';
 import { enemyVariants } from './enemy-catalog.js';
 export function decorateVariant(enemy, id) {
@@ -103,7 +103,7 @@ export function decorateVariant(enemy, id) {
     mesh(new THREE.TorusGeometry(0.24, 0.08, 8, 16), glow, body, 0.5, 1.2, -0.8);
     box(body, dark, [0.55, 0.65, 0.5], [0, 1.5, 0.35]);
   }
-  consolidateRig(body);
+  finishActorRig(body);
 }
 function beam(api, origin, target, colour, duration = 0.6) {
   const geometry = new THREE.BufferGeometry().setFromPoints([origin, target]);
