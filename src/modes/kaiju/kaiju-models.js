@@ -128,7 +128,7 @@ function tube(parent, mat, points, radius) {
     parent
   );
 }
-export function buildKaiju(beast, scene, surfaceSize) {
+export function buildKaiju(beast, scene, surfaceSize, { buildFace, buildTrunk } = {}) {
   const root = joint(scene, [0, 0, -7]),
     body = joint(root, [0, 0, 0]);
   const color = new THREE.Color(beast.color);
@@ -503,6 +503,8 @@ export function buildKaiju(beast, scene, surfaceSize) {
       );
   } else if (beast.id === 'reek') {
     ({ head, jaw } = buildWarbull({
+      buildFace,
+      buildTrunk,
       body,
       mats,
       joint,

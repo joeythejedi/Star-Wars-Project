@@ -3,7 +3,7 @@ import { createOnlineMatch, onlineInput, stepOnlineMatch } from '../online/onlin
 export const duration = 15;
 export const arenaId = 'arena-dawnwatch';
 
-export function startRound(kind) {
+export function startRound(kind, untimed = false) {
   let seed = 437;
   const match = createOnlineMatch(
     { mode: 'coop', map: arenaId, difficulty: 'normal' },
@@ -36,7 +36,11 @@ export function startRound(kind) {
     enemy,
     get finished() {
       return (
-        match.time >= duration || hero.down || hero.dead || enemy.dead || match.stage !== 'combat'
+        (!untimed && match.time >= duration) ||
+        hero.down ||
+        hero.dead ||
+        enemy.dead ||
+        match.stage !== 'combat'
       );
     },
     step(dt, manual) {

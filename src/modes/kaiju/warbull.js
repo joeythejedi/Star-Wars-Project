@@ -2,33 +2,7 @@ import { THREE, material, mesh, box } from '../../world/geometry/frontlines-prim
 import { sweep, shell } from '../../characters/models/sculpted-forms.js';
 import { registerArm } from './kaiju-choreography.js';
 
-function face(
-  head,
-  horns,
-  { skin, shade, light, bone, eye, dark, flesh, carapace },
-  { ellipsoid, joint }
-) {
-  ellipsoid(head, skin, [0, 0.13, -0.33], [2.2, 1.81, 2.12]);
-  ellipsoid(head, shade, [0, 0.64, 0.73], [1.58, 1.32, 1.29]);
-  ellipsoid(head, skin, [0, 0.11, 1.65], [1.21, 0.99, 1.23]);
-  ellipsoid(head, dark, [0, -0.73, 1.55], [1.36, 0.62, 1.46]);
-  const jaw = joint(head, [0, -0.76, 0.68]);
-  const chin = (jaw.lowerJaw = joint(jaw, [0, 0, 0]));
-  ellipsoid(chin, shade, [0, -0.574, 0.89], [1.48, 0.611, 1.48]);
-  ellipsoid(chin, flesh, [0, -0.27, 1.177], [1.36, 0.273, 1.192]);
-  ellipsoid(chin, carapace, [0, -0.62, 1.714], [1.18, 0.46, 0.86]);
-  ellipsoid(head, shade, [0, -0.185, 2.195], [1.341, 0.523, 1.067]);
-  ellipsoid(head, carapace, [0, 0.073, 2.659], [1.07, 0.502, 0.622]);
-  // A fan of overlapping scales follows the bridge of the nose.
-  for (let i = 0; i < 4; i++) {
-    const scale = ellipsoid(
-      head,
-      carapace,
-      [0, 0.576 + i * 0.437, 2.325 - i * 0.56],
-      [0.57 + i * 0.144, 0.289, 0.718]
-    );
-    scale.rotation.x = 0.62;
-  }
+function sideHorns(head, horns, { bone, carapace }, joint) {
   for (const s of [-1, 1]) {
     const horn = joint(head, [0, 0, 0]);
     horns.push(horn);
@@ -70,6 +44,36 @@ function face(
       1.271
     );
     collar.rotation.set(-0.403, s * 0.676, 0);
+  }
+}
+
+function face(
+  head,
+  { skin, shade, light, bone, eye, dark, flesh, carapace },
+  { ellipsoid, joint }
+) {
+  ellipsoid(head, skin, [0, 0.13, -0.33], [2.2, 1.81, 2.12]);
+  ellipsoid(head, shade, [0, 0.64, 0.73], [1.58, 1.32, 1.29]);
+  ellipsoid(head, skin, [0, 0.11, 1.65], [1.21, 0.99, 1.23]);
+  ellipsoid(head, dark, [0, -0.73, 1.55], [1.36, 0.62, 1.46]);
+  const jaw = joint(head, [0, -0.76, 0.68]);
+  const chin = (jaw.lowerJaw = joint(jaw, [0, 0, 0]));
+  ellipsoid(chin, shade, [0, -0.574, 0.89], [1.48, 0.611, 1.48]);
+  ellipsoid(chin, flesh, [0, -0.27, 1.177], [1.36, 0.273, 1.192]);
+  ellipsoid(chin, carapace, [0, -0.62, 1.714], [1.18, 0.46, 0.86]);
+  ellipsoid(head, shade, [0, -0.185, 2.195], [1.341, 0.523, 1.067]);
+  ellipsoid(head, carapace, [0, 0.073, 2.659], [1.07, 0.502, 0.622]);
+  // A fan of overlapping scales follows the bridge of the nose.
+  for (let i = 0; i < 4; i++) {
+    const scale = ellipsoid(
+      head,
+      carapace,
+      [0, 0.576 + i * 0.437, 2.325 - i * 0.56],
+      [0.57 + i * 0.144, 0.289, 0.718]
+    );
+    scale.rotation.x = 0.62;
+  }
+  for (const s of [-1, 1]) {
     // Layered jowls and a heavy orbital ridge frame the eye.
     for (let i = 0; i < 3; i++) {
       const cheek = ellipsoid(
@@ -192,23 +196,7 @@ function warHarness(body, harness, { metal, carapace, clasp }, joint) {
   }
 }
 
-export function buildWarbull({ body, mats, joint, ellipsoid, legs, tails, heads, horns, harness }) {
-  const { skin, shade, bone, eye } = mats;
-  // Use a smaller grid on repeated plates and muscle groups. Reserve the
-  // larger spherical meshes for the trunk and silhouette of the head.
-  const detail = new THREE.SphereGeometry(1, 12, 8);
-  function muscle(parent, mat, at, size) {
-    const part = mesh(detail.clone(), mat, parent, ...at);
-    part.scale.set(...size);
-    return part;
-  }
-  const carapace = shade.clone();
-  carapace.color.set('#3e3033');
-  carapace.roughness = 0.482;
-  const clasp = material('#ff4030', { emissive: '#f31709', emissiveIntensity: 1.8 });
-  skin.color.set('#933f29');
-  shade.color.set('#632e24');
-  eye.emissiveIntensity = 2.8;
+function trunk(body, { skin, shade, carapace }, { ellipsoid, muscle }) {
   ellipsoid(body, skin, [0, 4, -0.8], [2.949, 2.67, 5.865]);
   ellipsoid(body, shade, [0, 2.893, 0.309], [2.359, 1.382, 3.788]);
   ellipsoid(body, skin, [0, 4.585, 2.378], [2.744, 2.11, 2.809]);
@@ -252,6 +240,40 @@ export function buildWarbull({ body, mats, joint, ellipsoid, legs, tails, heads,
         6
       );
     }
+  }
+}
+
+export function buildWarbull({
+  buildTrunk = trunk,
+  buildFace = face,
+  body,
+  mats,
+  joint,
+  ellipsoid,
+  legs,
+  tails,
+  heads,
+  horns,
+  harness,
+}) {
+  const { skin, shade, bone, eye } = mats;
+  // Use a smaller grid on repeated plates and muscle groups. Reserve the
+  // larger spherical meshes for the trunk and silhouette of the head.
+  const detail = new THREE.SphereGeometry(1, 12, 8);
+  function muscle(parent, mat, at, size) {
+    const part = mesh(detail.clone(), mat, parent, ...at);
+    part.scale.set(...size);
+    return part;
+  }
+  const carapace = shade.clone();
+  carapace.color.set('#3e3033');
+  carapace.roughness = 0.482;
+  const clasp = material('#ff4030', { emissive: '#f31709', emissiveIntensity: 1.8 });
+  skin.color.set('#933f29');
+  shade.color.set('#632e24');
+  eye.emissiveIntensity = 2.8;
+  buildTrunk(body, { skin, shade, carapace }, { ellipsoid, muscle });
+  for (const s of [-1, 1]) {
     for (const z of [-3, 2]) {
       const leg = joint(body, [s * 2.3, 3.5, z]);
       legs.push(leg);
@@ -332,6 +354,7 @@ export function buildWarbull({ body, mats, joint, ellipsoid, legs, tails, heads,
   warHarness(body, harness, { ...mats, carapace, clasp }, joint);
   const head = joint(body, [0, 4.8, 4.8]);
   heads.push(head);
-  const jaw = face(head, horns, { ...mats, carapace }, { ellipsoid, joint });
+  sideHorns(head, horns, { bone, carapace }, joint);
+  const jaw = buildFace(head, { ...mats, carapace }, { ellipsoid, joint });
   return { head, jaw };
 }

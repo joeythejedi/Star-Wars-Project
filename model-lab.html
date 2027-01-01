@@ -12,7 +12,8 @@
     <header>
       <a href="index.html" aria-label="Back to home">‹ &nbsp; Home</a>
       <h1>Model lab</h1>
-      <a id="watch" href="?combat=heavy">Watch combat</a>
+      <a id="play" href="?play=droid">Play test</a
+      ><a id="watch" href="?combat=heavy">Watch combat</a>
       <nav aria-label="Choose subject">
         <button data-model="heavy" aria-pressed="true">Heavy</button>
         <button data-model="droid">Battle droid</button>
@@ -41,12 +42,20 @@
             ><meter id="right-health" aria-label="Opponent health"></meter>
           </div>
         </div>
+        <output id="practice-score" hidden></output>
         <div id="outcome" hidden role="status"></div>
         <div id="loading" role="status">Preparing models…</div>
       </section>
       <section id="tools" aria-label="Comparison controls">
         <div class="caption">
-          <h2 id="title"></h2>
+          <div class="caption-line">
+            <h2 id="title"></h2>
+            <select id="build" aria-label="Model build" hidden>
+              <option value="profile">01 · Profile</option>
+              <option value="detail">02 · Detailed</option>
+              <option value="weathered" selected>03 · Weathered</option>
+            </select>
+          </div>
           <p id="summary"></p>
         </div>
         <div id="fight-actions" class="actions" hidden>

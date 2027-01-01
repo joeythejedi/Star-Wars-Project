@@ -139,23 +139,38 @@ function reset(close = false) {
   $('closeup').textContent = detail ? 'Full view' : 'Close-up';
   invalidate();
 }
-function choose(id) {
+function choose(id, keepCamera = false) {
   if (!Object.hasOwn(studies, id)) return;
   subject = studies[id];
   mark('model', id);
-  $('watch').href = '?combat=' + id;
+  const build = $('build');
+  build.hidden = !['droid', 'sniper', 'reek'].includes(id);
+  const suffix = build.hidden ? '' : '&build=' + build.value;
+  $('watch').href = '?combat=' + id + suffix;
+  $('play').href = '?play=' + id + suffix;
+  history.replaceState(
+    null,
+    '',
+    (build.hidden ? 'model-lab.html' : '?build=' + build.value) + '#' + id
+  );
+  build.onchange = () => {
+    build.blur();
+    if (view === 'old') document.querySelector('button[data-view=both]').click();
+    choose(id, true);
+  };
   $('title').textContent = subject.title;
   $('summary').textContent = subject.summary;
   $('new').textContent = id === 'spider' ? 'Upgrade · In game' : 'Upgrade · Preview';
   $('loading').hidden = false;
   pair.forEach(disposeCharacterArt);
   pair = [false, true].map((after) => {
-    const model = makeStudy(id, after);
+    const model = makeStudy(id, after, build.value);
     model.scale.setScalar(subject.scale);
     scene.add(model);
     return model;
   });
-  reset();
+  if (keepCamera) invalidate();
+  else reset(!build.hidden);
 }
 function changeLighting() {
   lit = (lit + 1) % 3;
@@ -234,7 +249,13 @@ function wire() {
     dolly(Math.exp(-e.deltaY * 0.0013));
   };
   addEventListener('keydown', (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (
+      e.metaKey ||
+      e.ctrlKey ||
+      e.altKey ||
+      (e.target === $('build') && e.code.startsWith('Arrow'))
+    )
+      return;
     switch (e.code) {
       case 'Escape':
         location.href = 'index.html';
@@ -269,14 +290,22 @@ function wire() {
 }
 try {
   studio();
-  const trial = new URLSearchParams(location.search).get('combat');
+  const query = new URLSearchParams(location.search);
+  if ([...$('build').options].some((o) => o.value === query.get('build')))
+    $('build').value = query.get('build');
+  const trial = query.get('play') ?? query.get('combat');
   if (trial !== null) {
     const { openTrial } = await import('./combat-trial.js');
-    openTrial(renderer, scene.environment, Object.hasOwn(studies, trial) ? trial : 'heavy');
+    openTrial(
+      renderer,
+      scene.environment,
+      Object.hasOwn(studies, trial) ? trial : 'droid',
+      query.has('play')
+    );
   } else {
     wire();
     const id = location.hash.slice(1);
-    choose(Object.hasOwn(studies, id) ? id : 'heavy');
+    choose(Object.hasOwn(studies, id) ? id : 'droid');
   }
 } catch (err) {
   $('loading').textContent = 'Could not open the 3D viewer. Check WebGL and reload.';

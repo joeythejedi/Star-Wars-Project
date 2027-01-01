@@ -1,5 +1,4 @@
 import { THREE as T } from '../../world/geometry/frontlines-primitives.js';
-import { sweep } from '../../characters/models/sculpted-forms.js';
 
 // Generate a tileable height/roughness map once per study. Ridged low-frequency
 // noise breaks up the repeated scales, fine cuts catch light on painted parts.
@@ -13,6 +12,27 @@ function finishMap(hide) {
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const noise = Float32Array.from({ length: size * size }, random);
   const at = (x, y) => (x & 511) + ((y & 511) << 9);
+  // The distance between the two nearest pore centres falls to zero at
+  // the boundary between scales. Wrap the seed grid to keep the UV seam clean.
+  function scaleRelief(x, y) {
+    const u = x / 12.8,
+      v = y / 12.8;
+    let first = Infinity,
+      second = Infinity;
+    for (let j = Math.floor(v) - 1; j <= Math.floor(v) + 1; j++) {
+      for (let i = Math.floor(u) - 1; i <= Math.floor(u) + 1; i++) {
+        const index = ((j + 40) % 40) * 40 + ((i + 40) % 40);
+        const d =
+          (i + 0.15 + noise[index] * 0.7 - u) ** 2 +
+          (j + 0.15 + noise[index + 1600] * 0.7 - v) ** 2;
+        if (d < first) {
+          second = first;
+          first = d;
+        } else if (d < second) second = d;
+      }
+    }
+    return Math.min(1, (Math.sqrt(second) - Math.sqrt(first)) * 6);
+  }
   for (let i = 0; i < noise.length; i++) {
     let value = 0;
     const x = i % size,
@@ -27,7 +47,10 @@ function finishMap(hide) {
       value += (a * (1 - fy) + b * fy - 0.5) * Math.sqrt(n);
     }
     const shade = hide
-      ? 173 + Math.min(72, Math.abs(value) * 26) + random() * 12
+      ? 156 +
+        scaleRelief(x + value * 0.45, y - value * 0.32) * 42 +
+        Math.min(41, Math.abs(value) * 16) +
+        random() * 12
       : 219 + value * 4 + random() * 12;
     pixels.data.fill(shade, i * 4, i * 4 + 3);
     pixels.data[i * 4 + 3] = 255;
@@ -51,17 +74,8 @@ function finishMap(hide) {
   return map;
 }
 
-function refineFace({ heads: [head], horns, jaw, surfaces }) {
-  const { bone, shade, skin, eye, dark } = surfaces;
-  eye.emissiveIntensity = 1.28;
-  skin.color.set('#863c26');
-  shade.color.set('#532d23');
-  bone.color.set('#dec189');
-  head.rotation.x = 0.085;
-  jaw.lowerJaw.rotation.x = 0.129;
-  // Preserve the two detachable horns. Each ring follows the existing
-  // tube's own normals, so ribs stay perpendicular through the curve.
-  for (const pivot of horns) {
+function hornRidges({ heads: [head], horns, surfaces: { bone } }) {
+  for (const pivot of [...horns, head.getObjectByName('Nasal horn')]) {
     for (const part of pivot.children) {
       if (part.material !== bone) continue;
       const g = part.geometry;
@@ -71,92 +85,14 @@ function refineFace({ heads: [head], horns, jaw, surfaces }) {
         const t = uv.getX(i);
         const depth =
           (1 - t) *
-          (0.035 * Math.cos(t * 17 * Math.PI) + 0.018 * Math.sin(uv.getY(i) * Math.PI * 12));
+          (0.019 * Math.cos(t * 17 * Math.PI) + 0.011 * Math.sin(uv.getY(i) * Math.PI * 12));
         for (let j = 0; j < 3; j++) position.array[3 * i + j] += depth * normal.array[3 * i + j];
-        const tone = 0.32 + 0.75 * Math.sqrt(t) + depth * 2.1;
+        const tone = 0.18 + 0.91 * Math.sqrt(t) + depth * 3.5;
         colors.push(tone, tone * (0.81 + t * 0.19), tone * (0.63 + t * 0.37));
       }
       g.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
       g.computeVertexNormals();
     }
-  }
-  for (const part of head.children) {
-    if (part.material !== bone) continue;
-    const { position } = part.geometry.attributes;
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i),
-        y = position.getY(i);
-      const tip = Math.max(0, -y - 0.53);
-      position.setY(i, y + tip * (0.22 + 0.37 * Math.cos(x * 15)));
-      position.setX(i, x + tip * 0.057 * Math.sin(x * 19));
-    }
-    part.geometry.computeVertexNormals();
-  }
-  for (const s of [-1, 1]) {
-    for (let i = 0; i < 4; i++) {
-      const y = 0.267 - i * 0.103;
-      sweep(
-        head,
-        shade,
-        [
-          [s * 0.907, y, 1.964],
-          [s * 1.235, y - 0.039, 1.86],
-          [s * 1.676, y + 0.166, 1.528],
-          [s * 1.966, y + 0.284, 1.07],
-        ],
-        0.072,
-        0.016,
-        16
-      );
-    }
-    sweep(
-      head,
-      dark,
-      [
-        [s * 1.046, 0.441, 1.946],
-        [s * 1.388, 0.649, 1.911],
-        [s * 1.736, 0.867, 1.505],
-      ],
-      0.066,
-      0.08
-    );
-    for (let i = 0; i < 3; i++) {
-      sweep(
-        head,
-        shade,
-        [
-          [s * 0.249, 0.437 + i * 0.123, 2.841 - i * 0.193],
-          [s * 0.728, 0.4 + i * 0.117, 2.656 - i * 0.199],
-          [s * 0.976, 0.212 + i * 0.079, 2.39 - i * 0.212],
-        ],
-        0.086,
-        0.025
-      );
-    }
-    sweep(
-      head,
-      shade,
-      [
-        [0, -0.47, 3.156],
-        [s * 0.611, -0.427, 3.096],
-        [s * 1.072, -0.321, 2.836],
-        [s * 1.403, -0.747, 1.816],
-      ],
-      0.143,
-      0.046
-    );
-    for (let i = 0; i < 4; i++)
-      sweep(
-        jaw.lowerJaw,
-        bone,
-        [
-          [s * (0.21 + i * 0.254), -0.42, 2.296 - i * 0.086],
-          [s * (0.23 + i * 0.254), -0.199, 2.392 - i * 0.093],
-          [s * (0.236 + i * 0.254), -0.069 - (i % 2) * 0.122, 2.36 - i * 0.103],
-        ],
-        0.102,
-        0.004
-      );
   }
 }
 
@@ -273,13 +209,22 @@ function bakeOcclusion(root, size) {
 }
 
 export function surfaceStudy(rig, organic) {
-  if (organic) refineFace(rig);
+  if (organic) hornRidges(rig);
   const map = finishMap(organic);
   rig.root.traverseVisible((part) => {
     const m = part.material;
     if (!m?.isMeshStandardMaterial || m.emissive.getHex() || m.roughness < 0.2) return;
+    if (organic && m === rig.surfaces.bone) {
+      m.roughness = 0.48;
+      return;
+    }
+    if (
+      organic &&
+      (m === rig.surfaces.dark || m === rig.surfaces.flesh || m === rig.surfaces.metal)
+    )
+      return;
     m.map = m.bumpMap = m.roughnessMap = map;
-    m.bumpScale = organic ? 0.115 : 0.0027;
+    m.bumpScale = organic ? 0.088 : 0.0027;
     m.roughness = organic ? 0.85 : 0.64;
   });
   rig.root.updateMatrixWorld(true);

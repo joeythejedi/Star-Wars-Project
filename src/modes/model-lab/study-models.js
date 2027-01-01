@@ -1,3 +1,4 @@
+import { infantryHead, warbullFace, warbullTrunk } from './profile-studies.js';
 import { dressDroid } from './droid-studies.js';
 import { THREE, mesh, box, material } from '../../world/geometry/frontlines-primitives.js';
 import {
@@ -32,13 +33,17 @@ export const studies = {
   },
   droid: {
     ...infantryShot,
-    title: 'Battle droid',
+    title: 'B1 battle droid',
+    angle: -0.84,
+    detail: [2.153, 0.14, 0.705, 0.92],
     summary:
-      'Look for exposed knee pistons, armoured shins and a vented power pack on the original lightweight frame.',
+      'Inspect the sloping head, inset optics and narrow lower bill. Turn to see the neck pistons.',
   },
   sniper: {
     ...infantryShot,
     title: 'Sniper droid',
+    angle: -0.84,
+    detail: [2.153, 0.14, 0.705, 0.92],
     summary:
       'A recessed rangefinder, longer aerial and barrel collars distinguish the sniper from the standard infantry model.',
   },
@@ -74,13 +79,13 @@ export const studies = {
   },
   reek: {
     scale: 0.234,
-    angle: 0.495,
+    angle: 0.722,
     elevation: 0.132,
     full: [1.056, 0.7, 2.97, 3.94],
-    detail: [1.234, 1.534, 1.476, 1.918],
+    detail: [1.311, 1.54, 1.62, 2.27],
     title: 'Reek warbull',
     summary:
-      'Compare the folds around the eyes, rough hide, broken tooth line and growth rings along each horn.',
+      'Look along the new muzzle at the upright nasal horn. The two side horns still break independently.',
   },
 };
 
@@ -447,12 +452,21 @@ function surveyRig(body) {
 
 // Use the same geometry in the turntable and the arena. Apply details
 // before the combat rig bakes its skin and binds the weapon to the wrist.
-export function studyRig(id, after, scene) {
+export function studyRig(id, after, scene, build = 'weathered') {
+  const detailed = build !== 'profile';
+  const finish = build === 'weathered';
   if (id === 'reek') {
-    const bull = buildKaiju(kaijuById(id), scene);
+    const bull = buildKaiju(kaijuById(id), scene, undefined, {
+      buildTrunk: after ? warbullTrunk : undefined,
+      buildFace: after ? warbullFace(detailed) : undefined,
+    });
+    if (after) {
+      bull.tails[0].scale.set(0.64, 0.78, 0.573);
+      for (const leg of bull.legs) leg.scale.set(0.89, 1, 0.925);
+    }
     bull.root.position.z = 0;
     addContactShadow(bull.root, 3.85);
-    if (after) surfaceStudy(bull, true);
+    if (after && finish) surfaceStudy(bull, true);
     return bull;
   }
   if (id === 'commandos') {
@@ -468,19 +482,23 @@ export function studyRig(id, after, scene) {
     scene.add(root);
     return originalSpider(root);
   }
-  const enemy = createEnemy(id, scene);
+  const thin = id === 'droid' || id === 'sniper';
+  const enemy = createEnemy(id, scene, {
+    buildHead: after && thin ? infantryHead(id === 'sniper', detailed) : undefined,
+  });
+  if (thin && !detailed) return enemy;
   if (after && id !== 'spider') {
     if (id === 'probe') surveyRig(enemy.body);
     else dressDroid(enemy);
     finishActorRig(enemy.body);
-    surfaceStudy(enemy, false);
+    if (!thin || finish) surfaceStudy(enemy, false);
   }
   return enemy;
 }
 
-export function makeStudy(id, after) {
+export function makeStudy(id, after, build) {
   const root = new THREE.Group();
-  const rig = studyRig(id, after, root);
+  const rig = studyRig(id, after, root, build);
   if (id !== 'reek') root.rotation.y = Math.PI;
   if (id === 'commandos') {
     rig.arms[1].rotation.x = 0.31;

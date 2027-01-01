@@ -325,7 +325,7 @@ meter::-webkit-meter-optimum-value {
 #stage[data-view='fight'] canvas {
   cursor: default;
 }
-@media (max-width: 1140px) {
+@media (max-width: 1360px) {
   header {
     flex-wrap: wrap;
     height: auto;
@@ -374,4 +374,47 @@ meter::-webkit-meter-optimum-value {
 button:disabled {
   opacity: 0.56;
   cursor: default;
+}
+#play {
+  font-size: clamp(13px, 1.18vw, 19px);
+  padding: 0.52em 0.8em;
+  background: var(--amber);
+  color: #091322;
+}
+#play:hover {
+  background: white;
+}
+.caption-line {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+#build {
+  font: inherit;
+  font-size: 15px;
+  padding: 0.38em 0.54em;
+  background: #0b1826;
+  color: var(--amber);
+  border: 1px solid #99b5d067;
+  cursor: pointer;
+}
+@media (max-width: 520px) {
+  header h1 {
+    display: none;
+  }
+  header #play {
+    margin-left: auto;
+  }
+}
+#practice-score {
+  position: absolute;
+  top: 1em;
+  left: var(--pad);
+  pointer-events: none;
+  font-size: 18px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 5px #000;
 }

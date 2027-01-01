@@ -25,7 +25,7 @@ function shieldMaterial() {
     fragmentShader: `uniform vec3 tint;varying vec3 vNormal;varying vec3 vView;void main(){float edge=pow(1.-abs(dot(normalize(vNormal),normalize(vView))),2.6);gl_FragColor=vec4(tint,.035+edge*.5);}`,
   });
 }
-function createBaseEnemy(kind, scene) {
+function createBaseEnemy(kind, scene, buildHead) {
   const root = new THREE.Group(),
     body = new THREE.Group();
   root.add(body);
@@ -139,25 +139,28 @@ function createBaseEnemy(kind, scene) {
       box(body, tan, [0.36, 0.55, 0.2], [0, 1.53, 0.25]);
       for (let i = 0; i < 3; i++) box(body, dark, [0.25, 0.035, 0.02], [0, 1.4 + i * 0.1, 0.36]);
       rod(body, dark, [0, 1.78, 0], [0, 2.1, -0.035], 0.055);
-      ellipsoid(body, tan, [0.14, 0.16, 0.33], [0, 2.2, -0.12]);
-      panel(
-        body,
-        tan,
-        [
-          [-0.11, 0.05],
-          [-0.075, -0.09],
-          [0.075, -0.09],
-          [0.11, 0.05],
-        ],
-        0.32,
-        [0, 2.18, -0.47]
-      );
-      for (const side of [-1, 1])
-        box(body, dark, [0.025, 0.043, 0.03], [side * 0.075, 2.21, -0.48]);
+      if (buildHead) buildHead(body, { tan, dark, steel, red });
+      else {
+        ellipsoid(body, tan, [0.14, 0.16, 0.33], [0, 2.2, -0.12]);
+        panel(
+          body,
+          tan,
+          [
+            [-0.11, 0.05],
+            [-0.075, -0.09],
+            [0.075, -0.09],
+            [0.11, 0.05],
+          ],
+          0.32,
+          [0, 2.18, -0.47]
+        );
+        for (const side of [-1, 1])
+          box(body, dark, [0.025, 0.043, 0.03], [side * 0.075, 2.21, -0.48]);
+      }
       rod(body, tan, [0.19, 1.8, 0.27], [0.19, 2.42, 0.27], 0.018);
       if (kind === 'sniper') {
         box(body, material('#706860'), [0.36, 0.12, 0.2], [0, 1.75, -0.1]);
-        ellipsoid(body, red, [0.055, 0.045, 0.03], [0.11, 2.23, -0.43]);
+        if (!buildHead) ellipsoid(body, red, [0.055, 0.045, 0.03], [0.11, 2.23, -0.43]);
       }
     } else if (heavy) {
       ellipsoid(body, steel, [0.55, 0.56, 0.34], [0, 1.54, 0]);
@@ -389,7 +392,7 @@ function createBaseEnemy(kind, scene) {
   };
 }
 
-export function createEnemy(kind, scene) {
+export function createEnemy(kind, scene, { buildHead } = {}) {
   if (storyBosses[kind]) {
     const config = storyBosses[kind];
     const enemy =
@@ -417,7 +420,7 @@ export function createEnemy(kind, scene) {
       cooldown: 0,
     });
   } else if (variant?.eraUnit) enemy = buildHero(variant.hero, scene);
-  else enemy = createBaseEnemy(variant?.base || kind, scene);
+  else enemy = createBaseEnemy(variant?.base || kind, scene, buildHead);
   decorateVariant(enemy, kind);
   if (enemy.kind === 'droideka')
     enemy.root.userData.deployedParts = enemy.body.children.filter(

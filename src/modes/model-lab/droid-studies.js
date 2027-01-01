@@ -1,4 +1,4 @@
-import { THREE, box, mesh, material } from '../../world/geometry/frontlines-primitives.js';
+import { box, material } from '../../world/geometry/frontlines-primitives.js';
 import { rod, wornMaterial } from '../../characters/models/frontlines-models.js';
 import { plate, shell, sweep } from '../../characters/models/sculpted-forms.js';
 
@@ -188,29 +188,6 @@ function reinforce(body, { dark, chrome, trim, plateMetal, optic }) {
 
 function recon(body, weapon, { dark, chrome, trim, plateMetal, optic }, sniper) {
   for (const s of [-1, 1]) {
-    const cheek = plate(
-      body,
-      plateMetal,
-      [s * 0.117, 2.198, -0.168],
-      [
-        [-0.19, 0.017],
-        [-0.055, 0.1],
-        [0.146, 0.073],
-        [0.24, -0.026],
-        [0.17, -0.084],
-        [-0.125, -0.051],
-      ],
-      0.026
-    );
-    cheek.rotation.y = Math.PI / 2;
-    for (let i = 0; i < 3; i++)
-      box(body, dark, [0.028, 0.04, 0.014], [s * 0.133, 2.192, -0.032 - i * 0.047]).rotation.x =
-        0.32;
-    rod(body, dark, [s * 0.108, 2.191, 0.027], [s * 0.156, 2.191, 0.027], 0.061);
-    rod(body, trim, [s * 0.152, 2.191, 0.027], [s * 0.167, 2.191, 0.027], 0.043);
-    box(body, dark, [0.056, 0.048, 0.02], [s * 0.074, 2.203, -0.498]);
-    box(body, chrome, [0.032, 0.012, 0.009], [s * 0.074, 2.21, -0.511]);
-    rod(body, chrome, [s * 0.054, 1.789, -0.046], [s * 0.093, 2.086, -0.092], 0.019);
     const chest = plate(
       body,
       plateMetal,
@@ -245,17 +222,6 @@ function recon(body, weapon, { dark, chrome, trim, plateMetal, optic }, sniper) 
   for (let j = 0; j < 5; j++)
     box(body, chrome, [0.017, 0.066, 0.019], [-0.092 + 0.046 * j, 1.615, 0.382]);
   if (sniper) {
-    const visor = mesh(
-      new THREE.TorusGeometry(0.079, 0.015, 8, 24),
-      trim,
-      body,
-      0.096,
-      2.242,
-      -0.534
-    );
-    visor.scale.y = 0.956;
-    rod(body, dark, [0.096, 2.242, -0.329], [0.096, 2.242, -0.536], 0.072);
-    rod(body, optic, [0.096, 2.242, -0.534], [0.096, 2.242, -0.55], 0.049);
     rod(body, trim, [0.19, 1.805, 0.274], [0.19, 2.648, 0.274], 0.031, 0.012);
     box(body, trim, [0.338, 0.094, 0.092], [0, 1.683, -0.137]);
     for (let j = 0; j < 4; j++)

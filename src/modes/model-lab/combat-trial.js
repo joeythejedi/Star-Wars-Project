@@ -1,3 +1,4 @@
+import { deckCover, practiceFloor, frameTest, testViews } from './test-floor.js';
 import { adaptiveResolution } from '../../ui/adaptive-resolution.js';
 import { THREE as T } from '../../world/geometry/frontlines-primitives.js';
 import { arenaProfile } from '../arena/arena-content.js';
@@ -45,12 +46,12 @@ function arena(renderer, environment) {
   return scene;
 }
 
-function createPair(scene, kind) {
+function createPair(scene, kind, build) {
   return [false, true].map((after) => {
     const group = new T.Group();
     scene.add(group);
     const hero = studyRig('commandos', after, group);
-    const enemy = studyRig(kind, after, group);
+    const enemy = studyRig(kind, after, group, build);
     installCharacterSkin(hero);
     registerCharacterFeet(hero);
     if (kind !== 'reek') registerCharacterFeet(enemy);
@@ -131,13 +132,17 @@ function frameFight(camera, round, view, focusHero, giant) {
   camera.lookAt(aim);
 }
 
-export function openTrial(renderer, environment, initial) {
+export function openTrial(renderer, environment, initial, play = false) {
   const scene = arena(renderer, environment);
   const adjustResolution = adaptiveResolution(renderer);
   const stage = $('stage'),
     canvas = renderer.domElement;
   const camera = new T.PerspectiveCamera(44, 1, 0.045, 240);
   const impacts = createImpactEffects(scene);
+  const practice = play ? practiceFloor(scene, impacts) : null;
+  const buildMenu = $('build');
+  let build = buildMenu.value,
+    driving = play;
   const hazardRoot = new T.Group();
   scene.add(hazardRoot);
   const pool = createKaijuEffectPool(hazardRoot);
@@ -149,7 +154,7 @@ export function openTrial(renderer, environment, initial) {
     round,
     pair = [],
     upgraded = true,
-    manual = false,
+    manual = play,
     held = false,
     paused = false,
     ended = false;
@@ -191,14 +196,21 @@ export function openTrial(renderer, environment, initial) {
     );
     hud('freeze', paused ? 'Resume' : 'Pause');
     $('freeze').disabled = ended;
-    hud('pilot', manual ? 'Watch AI' : 'Take control');
+    $('score').hidden = driving;
+    $('practice-score').hidden = !driving;
+    hud('fire', driving && giant() ? 'Charge' : 'Hold to fire');
+    hud('pilot', play ? (driving ? 'Spar' : 'Drive model') : manual ? 'Watch AI' : 'Take control');
     $('fire').hidden = !manual;
-    hud('lens', views[view]);
+    hud('lens', (driving ? testViews : views)[view]);
     hud(
       'summary',
-      manual
-        ? 'Move with WASD or drag on the arena. Hold Space or Fire to shoot. Aim locks onto your opponent.'
-        : '15-second AI skirmish. Switch models mid-fight or take control of the commando.'
+      driving
+        ? 'WASD to move, ← → to steer or drag to drive. Hold Space to ' +
+            (giant() ? 'charge through' : 'shoot') +
+            ' the gold targets.'
+        : manual
+          ? 'Move with WASD or drag on the arena. Hold Space or Fire to shoot. Aim locks onto your opponent.'
+          : '15-second AI skirmish. Switch models mid-fight or take control of the commando.'
     );
     dirty = true;
   }
@@ -207,13 +219,27 @@ export function openTrial(renderer, environment, initial) {
     held = false;
     drag = null;
   }
+  function links() {
+    const suffix = buildMenu.hidden ? '' : '&build=' + build;
+    $('watch').href =
+      'model-lab.html' + (buildMenu.hidden ? '' : '?build=' + build) + '#' + selected;
+    $('play').href = (play ? '?combat=' : '?play=') + selected + suffix;
+    history.replaceState(null, '', (play ? '?play=' : '?combat=') + selected + suffix);
+  }
   function restart(id) {
     const change = selected !== id;
     selected = id;
     if (change) $('loading').hidden = false;
     kind = focus() ? 'heavy' : id;
     release();
-    round = startRound(kind);
+    const first = !round;
+    round = startRound(kind, play);
+    if (first) deckCover(scene, round.match.solids);
+    practice?.reset(driving);
+    if (driving) {
+      round.match.bolts = [];
+      Object.assign(round.hero, { x: 0, z: 6, yaw: 0 });
+    }
     paused = ended = false;
     last = carry = serial = aftermath = 0;
     impacts.reset();
@@ -221,22 +247,25 @@ export function openTrial(renderer, environment, initial) {
     pool.end();
     if (change) {
       for (const p of pair) disposeCharacterArt(p.group);
-      pair = createPair(scene, kind);
-      view = manual ? 1 : 0;
+      pair = createPair(scene, kind, build);
+      view = manual && !driving ? 1 : 0;
     }
     for (const p of pair)
       for (const rig of [p.hero, p.enemy]) {
+        rig.root.visible = !driving || (focus() ? rig === p.hero : rig === p.enemy);
+        rig.weightMotion = null;
         rig.lastShot = -1;
         rig.reaction = null;
         rig.presentationMotion = null;
-        rig.root.rotation.set(0, 0, 0);
+        rig.root.rotation.set(0, driving && giant() && rig === p.enemy ? Math.PI : 0, 0);
       }
+    if (driving) practice.step(round, 0, { forward: 0, side: 0 }, giant(), pair, focus());
     showVersion(upgraded);
     for (const b of document.querySelectorAll('[data-model]'))
       b.setAttribute('aria-pressed', String(b.dataset.model === id));
-    $('watch').href = 'model-lab.html#' + id;
-    history.replaceState(null, '', '?combat=' + id);
-    hud('title', 'Commando vs ' + studies[kind].title);
+    buildMenu.hidden = !['droid', 'sniper', 'reek'].includes(id);
+    links();
+    hud('title', driving ? studies[id].title : 'Commando vs ' + studies[kind].title);
     hud('opponent', studies[kind].title);
     announce();
     draw(0);
@@ -288,6 +317,16 @@ export function openTrial(renderer, environment, initial) {
   }
   function draw(dt) {
     const { hero, enemy, match } = round;
+    if (driving) {
+      for (const p of pair) {
+        if (giant()) animateKaiju(p.enemy, enemy.arenaGiant.state, dt);
+        else pose(focus() ? p.hero : p.enemy, hero, match.time, dt);
+      }
+      impacts.update(dt);
+      projectiles();
+      hud('practice-score', 'Dawnwatch  ·  Targets  ' + practice.hits);
+      return;
+    }
     for (const p of pair) {
       pose(p.hero, hero, match.time, dt);
       if (giant()) {
@@ -316,7 +355,7 @@ export function openTrial(renderer, environment, initial) {
       $(bar).value = u.hp;
       hud(id, Math.ceil(u.hp));
     }
-    hud('time', Math.max(0, duration - match.time - aftermath).toFixed(1) + 's');
+    hud('time', play ? 'Spar' : Math.max(0, duration - match.time - aftermath).toFixed(1) + 's');
   }
   function tick(now) {
     const dt = last ? Math.min(0.12, (now - last) / 1000) : 0;
@@ -326,13 +365,19 @@ export function openTrial(renderer, environment, initial) {
       carry += dt;
       const input = manual
         ? {
-            side: drag?.side ?? Number(keys.has('KeyD')) - Number(keys.has('KeyA')),
+            turn:
+              driving && drag
+                ? -drag.side
+                : Number(keys.has('ArrowLeft')) - Number(keys.has('ArrowRight')),
+            side:
+              !driving && drag ? drag.side : Number(keys.has('KeyD')) - Number(keys.has('KeyA')),
             forward: drag?.forward ?? Number(keys.has('KeyW')) - Number(keys.has('KeyS')),
             fire: held || keys.has('Space'),
           }
         : null;
       while (carry >= step) {
-        if (!round.finished) {
+        if (driving) practice.step(round, step, input, giant(), pair, focus());
+        else if (!round.finished) {
           round.step(step, input);
           feedback();
         } else aftermath += step;
@@ -340,13 +385,17 @@ export function openTrial(renderer, environment, initial) {
       }
       draw(dt);
       if (aftermath > (round.enemy.dead ? 0.73 : 0.1)) {
-        ended = true;
-        announce();
+        if (play) restart(selected);
+        else {
+          ended = true;
+          announce();
+        }
       }
       dirty = true;
     }
     if (dirty) {
-      frameFight(camera, round, view, focus(), giant());
+      if (driving) frameTest(camera, round, giant(), view);
+      else frameFight(camera, round, view, focus(), giant());
       renderer.render(scene, camera);
       $('loading').hidden = true;
       dirty = false;
@@ -373,7 +422,37 @@ export function openTrial(renderer, environment, initial) {
   const help = document.querySelectorAll('footer span');
   help[0].textContent = 'Dawnwatch · Local simulation · Boosted target health';
   help[1].textContent = 'C  Camera   ·   P  Pause   ·   R  Replay   ·   Esc  Studio';
+  if (play) {
+    hud('play', 'Watch combat');
+    hud('replay', 'Reset');
+    help[0].textContent = 'Dawnwatch · Untimed · No progress saved';
+    help[1].textContent = 'C  Camera   ·   P  Pause   ·   R  Reset   ·   Esc  Studio';
+  }
+  buildMenu.onchange = () => {
+    buildMenu.blur();
+    build = buildMenu.value;
+    // Keep the old simulation and camera alive when switching meshes.
+    const old = pair[1].enemy;
+    const enemy = studyRig(kind, true, pair[1].group, build);
+    if (!giant()) registerCharacterFeet(enemy);
+    enemy.root.visible = old.root.visible;
+    enemy.root.position.copy(old.root.position);
+    enemy.root.rotation.copy(old.root.rotation);
+    enemy.lastShot = old.lastShot;
+    disposeCharacterArt(old.root);
+    pair[1].enemy = enemy;
+    showVersion(true);
+    links();
+    draw(0);
+    last = 0;
+  };
   $('pilot').onclick = () => {
+    if (play) {
+      driving = !driving;
+      view = driving ? 0 : 1;
+      restart(selected);
+      return;
+    }
     manual = !manual;
     view = manual ? 1 : 0;
     release();
@@ -407,7 +486,14 @@ export function openTrial(renderer, environment, initial) {
     .querySelectorAll('[data-model]')
     .forEach((b) => (b.onclick = () => restart(b.dataset.model)));
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    if (
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      (e.target === buildMenu && e.code.startsWith('Arrow'))
+    )
+      return;
+    if (driving && e.code.startsWith('Arrow')) e.preventDefault();
     if (e.code === 'Space' && manual) e.preventDefault();
     if (e.repeat) return;
     if (e.code === 'Escape') location.href = $('watch').href;
