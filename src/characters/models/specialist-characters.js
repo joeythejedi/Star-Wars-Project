@@ -16,7 +16,7 @@ export const specialistCharacters = [
     weapon: 'sniper',
     magazine: 5,
     ability: 'Ricochet shot',
-    cost: 45,
+    cost: 0,
     cooldown: 14,
     abilityDescription:
       'E: Fire a guided ricochet through up to three enemies. Aim to steady your sniper rifle.',
@@ -72,7 +72,7 @@ export const specialistCharacters = [
     damage: 28,
     weapon: 'rifle',
     ability: 'Squad revival',
-    cost: 45,
+    cost: 0,
     cooldown: 16,
     abilityDescription:
       'E: Lead Boss, Fixer, Scorch and Sev. Your squad follows your aim and fire. E revives fallen squadmates.',

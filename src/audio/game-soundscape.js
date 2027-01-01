@@ -177,8 +177,9 @@ export function createSoundscape(controls) {
     if (!unlocked || !active || disposed || blocked.has(a) || pending.has(a) || !a.paused) return;
     pending.add(a);
     a.play()
-      .catch(() => {
-        if (!disposed) blocked.add(a);
+      .catch((error) => {
+        // Pausing during a pending play (tab switch or crossfade) is recoverable.
+        if (!disposed && error?.name !== 'AbortError') blocked.add(a);
       })
       .finally(() => pending.delete(a));
   }
@@ -281,7 +282,9 @@ export function createSoundscape(controls) {
       } = {}
     ) {
       if (disposed) return;
-      active = unlocked && running && !document.hidden;
+      const resume = unlocked && running && !document.hidden;
+      if (resume && !active) blocked = new WeakSet();
+      active = resume;
       if (!active) {
         pauseAll();
         return;

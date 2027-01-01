@@ -46,6 +46,46 @@ export function buildFrontierTheatre(root, p, animations) {
       );
     }
   } else if (p.theme === 'spice-depot') {
+    // Batch repeating rail hardware and warning lights into one draw per finish.
+    const steel = [],
+      lamps = [],
+      paint = [];
+    for (const side of [-1, 1]) {
+      const line = 37 * side;
+      for (let z = -43; z < 35; z += 2) steel.push([line, 0.045, z, 5.6, 0.06, 0.38]);
+      for (let z = -41; z < 35; z += 5) {
+        paint.push([side * 33, 0.035, z, 0.32, 0.04, 2.9]);
+        lamps.push([side * 41, 0.09, z, 0.38, 0.1, 0.85]);
+      }
+      for (const z of [-30, -5, 20]) {
+        // Tall loading gantries stand outside the playable sides.
+        steel.push([side * 50, 7, z, 1.8, 14, 2], [side * 43, 14, z, 17, 1.5, 2]);
+        paint.push([side * 43, 13.2, z, 17, 0.28, 2.05]);
+        lamps.push([side * 36, 12.8, z, 2, 0.5, 1.4]);
+      }
+      for (const x of [6, 14, 22, 30]) {
+        steel.push([x * side, 5, -51, 6, 10, 5]);
+        lamps.push([x * side, 8, -48.4, 4, 0.45, 0.2]);
+      }
+    }
+    for (const [parts, finish] of [
+      [steel, metal],
+      [paint, material('#e8b64c')],
+      [lamps, material('#ffd797', { emissive: '#ff780a', emissiveIntensity: 2.1 })],
+    ]) {
+      const batch = new THREE.InstancedMesh(new THREE.BoxGeometry(), finish, parts.length);
+      parts.forEach(([x, y, z, w, h, d], i) =>
+        batch.setMatrixAt(i, new THREE.Matrix4().makeScale(w, h, d).setPosition(x, y, z))
+      );
+      batch.receiveShadow = true;
+      root.add(batch);
+    }
+    const mouth = material('#130f0c'),
+      amber = material('#ffb658', { emissive: '#fa5d0a', emissiveIntensity: 1.4 });
+    box(root, mouth, [17, 12, 1], [0, 6, -p.rz - 13]);
+    for (const x of [-9, 9]) box(root, amber, [0.32, 12, 1], [x, 6, -p.rz - 13]);
+    box(root, amber, [18.3, 0.4, 1], [0, 12, -p.rz - 13]);
+
     for (const side of [-1, 1]) {
       for (let i = 0; i < 4; i++) {
         const x = side * (p.rx + 12),
@@ -60,12 +100,7 @@ export function buildFrontierTheatre(root, p, animations) {
     box(root, dark, [28, 27, 9], [0, 13.5, -p.rz - 18]);
     for (const x of [-11, 11])
       for (let i = 0; i < 6; i++) box(root, metal, [1, 3, 1], [x, 2 + i * 4, -p.rz - 23]);
-    const signal = box(
-      root,
-      material('#8dceac', { emissive: '#66ad8b', emissiveIntensity: 1 }),
-      [1.3, 1.3, 0.2],
-      [0, 20, -p.rz - 23]
-    );
+    const signal = box(root, amber, [1.3, 1.3, 0.2], [0, 20, -p.rz - 13]);
     animations.push({ frontierSignal: signal });
   } else {
     for (let i = 0; i < 22; i++) {

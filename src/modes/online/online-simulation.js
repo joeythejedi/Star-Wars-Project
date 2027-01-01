@@ -1,5 +1,6 @@
 import { passiveHealing } from '../../characters/runtime/hero-recovery.js';
 import {
+  strideScale,
   hasContinuousPrimary,
   primaryChannelActive,
   secondJumpPresentation,
@@ -709,7 +710,7 @@ function updatePlayer(s, p, dt) {
       build.speed *
       (p.signature?.speed || 1) *
       (p.guard ? 0.55 : p.aiming ? 0.7 : 1) *
-      (p.dodge > 0 ? 2 : 1);
+      (p.dodge > 0 ? 2 : strideScale(input.x, input.z, p.yaw));
     moveOnline(p, input.x * speed * dt, input.z * speed * dt, s.solids);
     if (input.fire && !p.guard && p.attack <= 0 && p.reload <= 0) {
       p.attack =

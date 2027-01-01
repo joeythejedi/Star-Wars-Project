@@ -1,5 +1,6 @@
 import { walkerAnatomy, walkerWeakPoints, walkerReady, walkerAttack } from './kaiju-walker.js';
 import {
+  strideScale,
   hasContinuousPrimary,
   secondJumpPresentation,
 } from '../../characters/runtime/hero-runtime.js';
@@ -1063,7 +1064,9 @@ export function stepKaiju(s, input, dt) {
       s.dodges++;
     }
     const speed =
-      (profile.speed || 7) * kaijuHeroSpeed(s) * (p.dodge > 0 ? 3.2 : p.guarding ? 0.5 : 1.25);
+      (profile.speed || 7) *
+      kaijuHeroSpeed(s) *
+      (p.dodge > 0 ? 3.2 : strideScale(dx, dz, p.yaw + Math.PI) * (p.guarding ? 0.5 : 1.25));
     p.x += dx * speed * dt;
     p.z += dz * speed * dt;
     if (input.jump && !p.jumpHeld && p.jumps < jumpLimit(currentHero(s), profile.force)) {

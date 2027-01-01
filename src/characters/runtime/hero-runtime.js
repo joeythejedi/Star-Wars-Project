@@ -48,3 +48,12 @@ export function secondJumpPresentation(id, { count = 2, x = 0, z = 0, yaw = 0 } 
     axis: jumpFlipAxis(x, z, yaw),
   };
 }
+
+// Camera-relative input, with negative Z facing forward. Preserve analogue magnitude.
+export function strideScale(x, z, yaw = 0) {
+  const length = Math.hypot(x, z);
+  if (!length) return 1;
+  const side = x * Math.cos(yaw) - z * Math.sin(yaw);
+  const back = x * Math.sin(yaw) + z * Math.cos(yaw);
+  return Math.hypot(side * 0.82, back * (back > 0 ? 0.68 : 1)) / length;
+}

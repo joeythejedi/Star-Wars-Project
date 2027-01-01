@@ -16,7 +16,7 @@ export default {
   force: false,
   weapon: 'heavy blaster',
   ability: 'Demolition throw',
-  cost: 40,
+  cost: 0,
   cooldown: 16,
   abilityDescription:
     'E: Heave a heavy demolition charge, then hurl it at your aim. The blast breaks marked barriers and scatters nearby troops.',

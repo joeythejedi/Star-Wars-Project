@@ -16,10 +16,10 @@ export default {
   force: false,
   weapon: 'rifle',
   ability: 'Relentless pursuit',
-  cost: 45,
+  cost: 0,
   cooldown: 18,
   abilityDescription:
-    'E: boost weapon damage by 25% for eight seconds. Passively regenerate 0.75 HP per second after 10 seconds without taking damage. Holding Interact suspends recovery. Costs 45 energy; 18-second cooldown.',
+    'E: boost weapon damage by 25% for eight seconds. Passively regenerate 0.75 HP per second after 10 seconds without taking damage. Holding Interact suspends recovery. 18-second cooldown.',
   world: 'wasskah-hunting-camp',
   planet: 'Wasskah · abandoned hunting camp',
   biome: 'jungle',

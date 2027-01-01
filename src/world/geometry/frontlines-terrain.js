@@ -277,7 +277,13 @@ export function createNavigator(floorAt, blocked) {
     z >= -52 &&
     z <= 42 &&
     floorAt(x, z, 0.38) !== null &&
-    !blocked(x, z, 0.4);
+    !blocked(x, z, 0.46);
+  function reachable(position, dx, dz) {
+    const samples = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.45));
+    for (let i = 1; i <= samples; i++)
+      if (!safe(position.x + (dx * i) / samples, position.z + (dz * i) / samples)) return false;
+    return true;
+  }
   function field(target) {
     let tx = Math.round(target.x / step) * step,
       tz = Math.round(target.z / step) * step;
@@ -336,39 +342,29 @@ export function createNavigator(floorAt, blocked) {
     direction(position, target) {
       const direct = new THREE.Vector3(target.x - position.x, 0, target.z - position.z);
       const length = direct.length();
-      if (length < 40) {
-        let clear = true;
-        const samples = Math.max(1, Math.ceil(length / 0.75));
-        for (let i = 0; i <= samples; i++)
-          if (!safe(position.x + (direct.x * i) / samples, position.z + (direct.z * i) / samples)) {
-            clear = false;
-            break;
-          }
-        if (clear) return direct.normalize();
-      }
+      if (length < 40 && reachable(position, direct.x, direct.z)) return direct.normalize();
       const distances = field(target),
         x = Math.round(position.x / step) * step,
         z = Math.round(position.z / step) * step;
       let goal = null,
         best = Infinity;
-      for (const [dx, dz] of [
-        [0, 0],
-        [step, 0],
-        [-step, 0],
-        [0, step],
-        [0, -step],
-      ]) {
-        const nx = x + dx,
-          nz = z + dz;
-        if (!safe(nx, nz)) continue;
-        const d = distances.get(key(nx, nz));
-        const score =
-          d === undefined ? Infinity : d + Math.hypot(nx - position.x, nz - position.z) * 0.05;
-        if (score < best && Math.hypot(nx - position.x, nz - position.z) > 0.3) {
-          best = score;
-          goal = new THREE.Vector3(nx - position.x, 0, nz - position.z);
+      // Only aim at cells reachable from the actual position. Rounding to the grid
+      // can place a nearer cell on the wrong side of a crate or corner.
+      for (let dx = -step; dx <= step; dx += step)
+        for (let dz = -step; dz <= step; dz += step) {
+          const nx = x + dx,
+            nz = z + dz,
+            d = distances.get(key(nx, nz));
+          if (d === undefined) continue;
+          const vx = nx - position.x,
+            vz = nz - position.z,
+            gap = Math.hypot(vx, vz);
+          const score = d + gap / step;
+          if (gap > 0.2 && score < best && reachable(position, vx, vz)) {
+            best = score;
+            goal = new THREE.Vector3(vx, 0, vz);
+          }
         }
-      }
       return goal?.normalize() || new THREE.Vector3();
     },
   };

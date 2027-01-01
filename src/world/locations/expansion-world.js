@@ -79,7 +79,10 @@ export function buildExpansionWorld(scene, planet, { arena = false } = {}) {
     ring.rotation.x = -Math.PI / 2;
     return ring;
   };
-  if (!['bog', 'brotherhood'].includes(p.theme)) {
+  if (p.theme === 'spice-depot') {
+    const apron = mesh(new THREE.PlaneGeometry(p.rx * 2, p.rz * 2), stone, root, 0, 0.012, -5);
+    apron.rotation.x = -Math.PI / 2;
+  } else if (!['bog', 'brotherhood'].includes(p.theme)) {
     const floor = mesh(new THREE.CircleGeometry(1, 96), stone, root, 0, 0.012, -5);
     floor.scale.set(p.rx + 0.5, p.rz + 0.5, 1);
     floor.rotation.x = -Math.PI / 2;

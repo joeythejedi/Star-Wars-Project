@@ -9,7 +9,7 @@ import { createKaijuSoundObserver } from '../kaiju/kaiju-sound-events.js';
 // Arena keeps creature choreography and attacks, but uses direct HP instead of apparatus gates.
 export function createArenaGiant(scene, beast, hero, point, api) {
   const state = createArenaCreature(beast, hero, point);
-  const rig = buildKaiju(beast, scene),
+  const rig = buildKaiju(beast, scene, 128),
     hazards = new THREE.Group();
   rig.root.position.set(point.x, 0, point.z);
   scene.add(hazards);
@@ -21,9 +21,24 @@ export function createArenaGiant(scene, beast, hero, point, api) {
   // A private shadow material prevents the shared renderer depth pass retaining a
   // removed creature's colour map and uploading it again after texture disposal.
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  const scale = new THREE.Vector3();
+  const casters = [];
+  const listenerDirection = new THREE.Vector3();
   rig.root.traverse((o) => {
-    if (o.isMesh) o.customDepthMaterial = depth;
+    if (!o.isMesh || !o.castShadow) return;
+    o.customDepthMaterial = depth;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    o.getWorldScale(scale);
+    casters.push({
+      mesh: o,
+      radius: o.geometry.boundingSphere.radius * Math.max(scale.x, scale.y, scale.z),
+    });
   });
+  // Use relative size across species. Keep at least two thirds of the silhouette.
+  casters.sort((a, b) => a.radius - b.radius);
+  for (const part of casters.slice(0, Math.floor(casters.length / 3))) {
+    if (part.radius < beast.height * 0.1) part.mesh.castShadow = false;
+  }
   let deadTime = 0;
   return {
     rig,
@@ -31,9 +46,10 @@ export function createArenaGiant(scene, beast, hero, point, api) {
     allowAttack: true,
     radius: beast.bodyRadius,
     update(enemy, dt) {
+      if (deadTime > 4) return;
       const player = api.player();
       cutaway();
-      audio.setListener(api.camera.position, api.camera.getWorldDirection(new THREE.Vector3()));
+      audio.setListener(api.camera.position, api.camera.getWorldDirection(listenerDirection));
       audio.setActive(!enemy.dead || deadTime < 2);
       if (enemy.dead) {
         deadTime += dt;

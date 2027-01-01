@@ -126,7 +126,7 @@ export function createVoiceAudio({
       audio.pause();
       sound.suspend();
       subtitle.hidden = true;
-    }
+    } else if (unlocked) sound.unlock();
   }
   document.addEventListener('fullscreenchange', fullscreenHost);
   document.addEventListener('visibilitychange', visibility);
@@ -271,7 +271,7 @@ export function createVoiceAudio({
         subtitle.hidden = true;
       }
       if (running && paused) {
-        ((paused = false), (voiceHero = hero));
+        paused = false;
         if (current) {
           subtitle.hidden = settings.subtitles === false;
           if (current.cue && !current.mediaDone && unlocked && settings.volume)

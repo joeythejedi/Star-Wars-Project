@@ -123,11 +123,11 @@ function tube(parent, mat, points, radius) {
     parent
   );
 }
-export function buildKaiju(beast, scene) {
+export function buildKaiju(beast, scene, surfaceSize) {
   const root = joint(scene, [0, 0, -7]),
     body = joint(root, [0, 0, 0]);
   const color = new THREE.Color(beast.color);
-  const texture = kaijuSurface(beast.id);
+  const texture = kaijuSurface(beast.id, surfaceSize);
   const mats = {
     skin: material(beast.color, { roughness: 0.91, ...texture }),
     shade: material(color.clone().multiplyScalar(0.7), texture),

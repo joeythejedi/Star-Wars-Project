@@ -17,7 +17,6 @@ export const heroes = {
   sidious: {
     name: 'Darth Sidious',
     short: 'Sidious',
-    portrait: 'assets/portraits/sidious.jpg',
     force: true,
     weapon: 'lightning',
     speed: 6.7,
@@ -35,7 +34,6 @@ export const heroes = {
   grievous: {
     name: 'General Grievous',
     short: 'Grievous',
-    portrait: 'assets/portraits/grievous.jpg',
     force: false,
     melee: true,
     speed: 7.2,
@@ -52,7 +50,6 @@ export const heroes = {
   plo: {
     name: 'Plo Koon',
     short: 'Plo',
-    portrait: 'assets/portraits/plo.jpg',
     force: true,
     speed: 6.7,
     swing: 0.43,
@@ -68,7 +65,6 @@ export const heroes = {
   anakin: {
     name: 'Anakin Skywalker',
     short: 'Anakin',
-    portrait: 'assets/portraits/anakin.jpg',
     force: true,
     speed: 7,
     swing: 0.43,
@@ -85,7 +81,6 @@ export const heroes = {
     filter: 0.5,
     name: 'Captain Rex',
     short: 'Rex',
-    portrait: 'assets/portraits/rex.jpg',
     force: false,
     speed: 6,
     swing: 0.23,
@@ -98,7 +93,6 @@ export const heroes = {
   ahsoka: {
     name: 'Ahsoka Tano',
     short: 'Ahsoka',
-    portrait: 'assets/portraits/ahsoka.jpg',
     force: true,
     speed: 7.8,
     swing: 0.3,
@@ -112,7 +106,6 @@ export const heroes = {
   obiwan: {
     name: 'Obi-Wan Kenobi',
     short: 'Obi-Wan',
-    portrait: 'assets/portraits/obiwan.jpg',
     force: true,
     speed: 6.6,
     swing: 0.48,
@@ -130,7 +123,6 @@ Object.assign(heroes, {
   maul: {
     name: 'Darth Maul',
     short: 'Maul',
-    portrait: 'assets/portraits/maul.png',
     force: true,
     speed: 7.4,
     swing: 0.38,
@@ -144,7 +136,6 @@ Object.assign(heroes, {
   dooku: {
     name: 'Count Dooku',
     short: 'Dooku',
-    portrait: 'assets/portraits/dooku.jpg',
     force: true,
     speed: 6.5,
     swing: 0.5,
@@ -162,7 +153,6 @@ Object.assign(heroes, {
   ventress: {
     name: 'Asajj Ventress',
     short: 'Ventress',
-    portrait: 'assets/portraits/ventress.png',
     force: true,
     speed: 7.6,
     swing: 0.32,
@@ -178,7 +168,6 @@ Object.assign(heroes, {
   plagueis: {
     name: 'Darth Plagueis',
     short: 'Plagueis',
-    portrait: 'assets/portraits/plagueis.png',
     force: true,
     weapon: 'lightning',
     speed: 6,
@@ -196,7 +185,6 @@ Object.assign(heroes, {
   padme: {
     name: 'Padmé Amidala',
     short: 'Padmé',
-    portrait: 'assets/portraits/padme.jpg',
     force: false,
     speed: 6.4,
     swing: 0.3,

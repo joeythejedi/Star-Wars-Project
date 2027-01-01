@@ -16,10 +16,10 @@ export default {
   force: false,
   weapon: 'rifle',
   ability: 'Wolfpack designation',
-  cost: 40,
+  cost: 0,
   cooldown: 15,
   abilityDescription:
-    'E: mark the closest visible forward enemy within 24 m for seven seconds. All friendly damage against that target increases by 45%. Bosses can be designated but are not stunned. Costs 40 energy; 15-second cooldown.',
+    'E: mark the closest visible forward enemy within 24 m for seven seconds. All friendly damage against that target increases by 45%. Bosses can be designated but are not stunned. 15-second cooldown.',
   world: 'aleen-relief',
   planet: 'Aleen · relief canyon',
   biome: 'canyon',

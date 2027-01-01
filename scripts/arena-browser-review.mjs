@@ -58,8 +58,12 @@ try {
   let serial = 0;
   socket.addEventListener('message', (event) => {
     const packet = JSON.parse(event.data);
-    if (packet.method === 'Runtime.exceptionThrown')
-      errors.push(packet.params.exceptionDetails.text);
+    if (packet.method === 'Runtime.exceptionThrown') {
+      const d = packet.params.exceptionDetails;
+      const detail = d.exception?.description || d.text;
+      console.error(detail, d.url, d.lineNumber);
+      errors.push(detail);
+    }
     if (
       packet.method === 'Log.entryAdded' &&
       packet.params.entry.level === 'error' &&
@@ -76,7 +80,7 @@ try {
       let source = readFileSync(new URL('../src/game/geonosis.js', import.meta.url), 'utf8');
       source = source
         .replaceAll(
-          'renderer.render(scene, camera);',
+          "cinema.render(scene, camera, preferences.quality === 'high');",
           'if(window.reviewRender)renderer.render(scene,camera);'
         )
         .replace(
@@ -241,7 +245,7 @@ try {
   await key('Escape', 'Escape', 27);
   await evaluate(`arenaReview.tick();true`);
   await click('#return-ship');
-  await waitFor(() => evaluate(`!!document.querySelector('#ship-name')?.textContent`), 90000);
+  await waitFor(() => evaluate(`!!document.querySelector('#home-link')?.textContent`), 90000);
   const storyAfter = await evaluate(
     `(async()=>{const{loadFleet}=await import('./src/story/fleet-state.js');return loadFleet().stories})()`
   );
@@ -253,7 +257,7 @@ try {
     'No failed assets'
   );
   console.log(
-    'Arena lifecycle passed: setup/reload, deployment, wave/reward, pause, defeat/retry, record reload, ship return and story isolation'
+    'Arena lifecycle passed: setup/reload, deployment, wave/reward, pause, defeat/retry, record reload, menu return and story isolation'
   );
 } finally {
   socket?.close();

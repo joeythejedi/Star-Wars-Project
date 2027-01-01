@@ -51,7 +51,8 @@ function updateDrill() {
   const hero = heroes[config.hero];
   $('signature').textContent = hero.ability;
   $('ability-copy').textContent = groundTips[config.hero] ?? hero.abilityDescription;
-  $('ability-cost').textContent = `E · ${hero.cost} energy · ${hero.cooldown}s cooldown`;
+  $('ability-cost').textContent =
+    `E · ${hero.cost ? hero.cost + ' energy · ' : ''}${hero.cooldown}s cooldown`;
   const actions = heroActions(config.hero);
   const list = $('training-actions');
   list.replaceChildren();

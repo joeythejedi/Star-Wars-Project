@@ -20,6 +20,7 @@ export function createSurvivalArena(api) {
     arrivals = [],
     plan = null,
     stacks = {},
+    bonuses = arenaBonuses(),
     offered = [],
     rewards = { regular: firstRewardWave, next: firstRewardWave },
     shield = 0,
@@ -73,15 +74,16 @@ export function createSurvivalArena(api) {
     plan = soloArenaIntroduction(plan, api.difficulty?.(), api.modifier?.());
     queue = [...plan.members];
     arrivals = [];
-    shield = arenaBonuses(stacks).shield + extraWaveShield(picked);
+    shield = bonuses.shield + extraWaveShield(picked);
     api.clearRound();
     api.notice(`WAVE ${wave} · ${plan.label}`);
   }
   function pick(id) {
     if (phase !== 'upgrade' || !offered.some((p) => p.id === id)) return false;
-    const before = arenaBonuses(stacks);
+    const before = bonuses;
     stacks[id] = (stacks[id] || 0) + 1;
-    const after = arenaBonuses(stacks);
+    bonuses = arenaBonuses(stacks);
+    const after = bonuses;
     api.apply(after, before, id);
     dialog.close();
     api.resume();
@@ -92,7 +94,7 @@ export function createSurvivalArena(api) {
   function upgrade(restored = null) {
     cleared = wave;
     save();
-    if (!restored) api.recover(18 + arenaBonuses(stacks).between, 25);
+    if (!restored) api.recover(18 + bonuses.between, 25);
     if (!restored && wave < rewards.next) {
       next();
       return;
@@ -180,6 +182,7 @@ export function createSurvivalArena(api) {
       dialog.close();
       wave = cleared = 0;
       stacks = {};
+      bonuses = arenaBonuses();
       rewards = { regular: firstRewardWave, next: firstRewardWave };
       report = createArenaReport();
       counterTime = 0;
@@ -188,6 +191,7 @@ export function createSurvivalArena(api) {
       api.apply(arenaBonuses(), arenaBonuses(), 'reset');
       if (saved) {
         stacks = { ...saved.stacks };
+        bonuses = arenaBonuses(stacks);
         wave = cleared = saved.cleared;
         rewards = { regular: saved.regularWave || wave, next: wave };
         report = createArenaReport(saved.report);
@@ -195,7 +199,7 @@ export function createSurvivalArena(api) {
         queue = [];
         arrivals = [];
         api.clearRound();
-        api.apply(arenaBonuses(stacks), arenaBonuses(), 'restore');
+        api.apply(bonuses, arenaBonuses(), 'restore');
         api.restorePlayer(saved.player);
         upgrade(saved);
       } else next();
@@ -258,7 +262,7 @@ export function createSurvivalArena(api) {
       opponents.hidden = !opponents.childElementCount;
     },
     safeguard(amount, hp) {
-      if (arenaBonuses(stacks).laststand && !safeguardUsed && amount >= hp && hp > 1) {
+      if (bonuses.laststand && !safeguardUsed && amount >= hp && hp > 1) {
         safeguardUsed = true;
         api.notice('EMERGENCY SAFEGUARD · FIND COVER');
         return hp - 1;
@@ -266,7 +270,7 @@ export function createSurvivalArena(api) {
       return amount;
     },
     defeated() {
-      if (arenaBonuses(stacks).killreload && ++salvageKills % 3 === 0) api.reload();
+      if (bonuses.killreload && ++salvageKills % 3 === 0) api.reload();
     },
     recordHit(enemy, amount) {
       report.hit(enemy, amount);
@@ -275,10 +279,10 @@ export function createSurvivalArena(api) {
       return report.snapshot({ wave, cleared, stacks });
     },
     reapply() {
-      api.apply(arenaBonuses(stacks), arenaBonuses(stacks), 'refresh');
+      api.apply(bonuses, bonuses, 'refresh');
     },
     get bonuses() {
-      return arenaBonuses(stacks);
+      return bonuses;
     },
     get phase() {
       return phase;
@@ -296,7 +300,7 @@ export function createSurvivalArena(api) {
       counterTime = 3;
     },
     outgoing(enemy) {
-      const b = arenaBonuses(stacks);
+      const b = bonuses;
       return (
         b.damage *
         (counterTime > 0 ? 1 + b.riposte : 1) *
@@ -307,7 +311,7 @@ export function createSurvivalArena(api) {
     incoming(amount) {
       const absorbed = Math.min(shield, amount);
       shield -= absorbed;
-      return (amount - absorbed) * arenaBonuses(stacks).incoming * (plan?.damage || 1);
+      return (amount - absorbed) * bonuses.incoming * (plan?.damage || 1);
     },
     finish() {
       if (finished) return;

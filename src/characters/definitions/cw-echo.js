@@ -16,10 +16,10 @@ export default {
   force: false,
   weapon: 'pistol',
   ability: 'Bad Batch support',
-  cost: 45,
+  cost: 0,
   cooldown: 14,
   abilityDescription:
-    'E: call Hunter, Wrecker, Tech and Crosshair for five seconds of covering fire against visible enemies within 24 m. Costs 45 energy; 14-second cooldown',
+    'E: call Hunter, Wrecker, Tech and Crosshair for five seconds of covering fire against visible enemies within 24 m. 14-second cooldown',
   world: 'skako-signal-vault',
   planet: 'Skako Minor · signal vault',
   biome: 'industrial',

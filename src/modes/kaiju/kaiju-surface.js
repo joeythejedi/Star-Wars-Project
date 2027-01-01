@@ -1,8 +1,7 @@
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Original generated pore/scale/fur surfaces, kept local and owned by the creature rig.
-export function kaijuSurface(kind) {
-  const size = 256,
-    data = new Uint8Array(size * size * 4),
+export function kaijuSurface(kind, size = 256) {
+  const data = new Uint8Array(size * size * 4),
     bump = new Uint8Array(data.length);
   let seed = [...kind].reduce((n, c) => n * 31 + c.charCodeAt(0), 1) >>> 0;
   const noise = () => {

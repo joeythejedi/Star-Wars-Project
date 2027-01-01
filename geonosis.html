@@ -3,10 +3,6 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script>
-      if (new URLSearchParams(location.search).get('autodeploy') === '1')
-        document.documentElement.classList.add('ship-deployment');
-    </script>
     <link rel="modulepreload" href="vendor/three/three.core.js" />
     <link rel="modulepreload" href="vendor/three/three.module.js" />
     <link rel="modulepreload" href="src/game/geonosis.js" />
@@ -15,6 +11,10 @@
     <link rel="stylesheet" href="styles/interface.css" />
     <link rel="stylesheet" href="styles/hyperspace.css" />
     <link rel="stylesheet" href="styles/battle-pause.css" />
+    <script>
+      if (new URLSearchParams(location.search).get('autodeploy') === '1')
+        document.documentElement.classList.add('ship-deployment');
+    </script>
   </head>
   <body>
     <div class="deployment-loading" role="status">

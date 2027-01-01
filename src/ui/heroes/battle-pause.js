@@ -51,7 +51,7 @@ export function abilityCard(id, { cooldown, remaining, energy, description } = {
       <div class="signature"><kbd>E</kbd><strong></strong></div>
       <p></p>
       <div class="ability-stats">
-        <span><b>${hero.cost}</b> energy</span>
+        ${hero.cost ? `<span><b>${hero.cost}</b> energy</span>` : ''}
         <span><b>${Number((cooldown ?? hero.cooldown).toFixed(1))}s</b> cooldown</span>
       </div>
     </div>`;

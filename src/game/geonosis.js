@@ -1,9 +1,11 @@
+import { createBactaDrop } from '../modes/arena/arena-bacta.js';
 import { mapPreview } from '../ui/map-previews.js';
 import { cinematicRenderer } from '../world/environment/cinematic-renderer.js';
 import { heroAliases } from '../ui/hero-aliases.js';
 import { sideChallengeTypes } from '../story/field-challenge-content.js';
 import { createGroundLightning } from '../combat/ground/ground-lightning.js';
 import {
+  strideScale,
   hasContinuousPrimary,
   primaryChannelActive,
   secondJumpPresentation,
@@ -39,6 +41,7 @@ import { resultScore } from '../audio/score-state.js';
 import {
   arenaContains,
   clampArenaPosition,
+  clampArenaCamera,
   arenaMaps,
   arenaWorlds,
 } from '../modes/arena/arena-content.js';
@@ -2515,6 +2518,7 @@ function boot({
             restored = takeArenaSuspension(localStorage, pending.id);
         } catch {}
       }
+      bacta?.reset();
       arenaRun.reset(restored);
     }
     specialistMissions.reset(
@@ -3691,6 +3695,8 @@ function boot({
       hunterTracking.noise(origin);
     },
   });
+  const bacta =
+    arenaMode && !practiceMode ? createBactaDrop(scene, terrain.floorAt, blocked) : null;
   const arenaArrivalHistory = [];
   const arenaRun = arenaMode
     ? (practiceMode ? createCombatPractice : createSurvivalArena)({
@@ -4230,6 +4236,7 @@ function boot({
       kills++;
       if (arenaRun) {
         arenaRun.defeated();
+        bacta?.offer(enemy.root.position);
         energy = Math.min(100, energy + arenaRun.bonuses.siphon);
         hp = Math.min(maxHp, hp + arenaRun.bonuses.vitality);
       }
@@ -5172,7 +5179,7 @@ function boot({
         .copy(cameraTarget)
         .add(new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(0.18));
     if (arenaMode || isArenaOnlyMap(currentPlanet.id))
-      clampArenaPosition(currentPlanet.id, desiredCamera, 0.5);
+      clampArenaCamera(currentPlanet.id, cameraTarget, desiredCamera);
     const cameraMeshes = [
       ...staticMeshes(),
       ...(frontlineField?.cameraMeshes || []).filter(visible),
@@ -5186,6 +5193,8 @@ function boot({
     );
     if (scopedView) camera.position.copy(desiredCamera);
     else camera.position.lerp(desiredCamera, 1 - Math.exp(-12 * dt));
+    if (arenaMode || isArenaOnlyMap(currentPlanet.id))
+      clampArenaCamera(currentPlanet.id, cameraTarget, camera.position);
     constrainCamera(
       cameraTarget,
       camera.position,
@@ -5242,6 +5251,12 @@ function boot({
     }
     last.cooldown = enemy.cooldown;
     last.idle += dt;
+    if (last.idle >= 3 && !last.rerouted && !clearShot(position, actor.root.position)) {
+      last.rerouted = true;
+      enemy.rerouteUntil = elapsed + 4;
+      enemy.tacticGoal = null;
+      enemy.unitOrder = null;
+    }
     if (last.idle < 20) return;
     enemy.coverAge = 4;
     enemy.exposedTime = 6;
@@ -5727,8 +5742,14 @@ function boot({
       }
       const common = baseEnemyCombat(enemy.kind, enemy.rolling),
         melee = common.melee;
-      const tactic =
-        coordination.directive(enemy) || enemyTactics.update(enemy, dt, target, elapsed);
+      const reroute = enemy.rerouteUntil > elapsed && !clearShot(enemy.root.position, target);
+      const tactic = reroute
+        ? {
+            direction: navigator.direction(enemy.root.position, target),
+            moving: true,
+            canFire: false,
+          }
+        : coordination.directive(enemy) || enemyTactics.update(enemy, dt, target, elapsed);
       if (tactic) delta.copy(tactic.direction);
       let moving = 0;
       if (
@@ -5746,8 +5767,9 @@ function boot({
       // Separate clustered units without letting them pass through barricades.
       for (const other of enemies)
         if (other !== enemy && !other.dead) {
-          const d = enemy.root.position.clone().sub(other.root.position);
-          if (d.lengthSq() < 1.3 && d.lengthSq() > 0.001) {
+          const distanceSq = enemy.root.position.distanceToSquared(other.root.position);
+          if (distanceSq < 1.3 && distanceSq > 0.001) {
+            const d = enemy.root.position.clone().sub(other.root.position);
             d.normalize();
             move(enemy.root, d.x * dt, d.z * dt);
           }
@@ -6159,6 +6181,10 @@ function boot({
       return;
     }
     if (arenaRun) {
+      if (bacta?.collect(dt, actor.root.position, hp < maxHp)) {
+        hp = Math.min(maxHp, hp + Math.ceil(maxHp * 0.25));
+        pulse(actor.root.position.clone().add(new THREE.Vector3(0, 1, 0)), '#75ffbc', 2);
+      }
       arenaRun.update(dt);
       if (state !== 'playing') return;
       $('objective').textContent = practiceMode
@@ -6166,7 +6192,7 @@ function boot({
         : `Arena · wave ${arenaRun.wave}`;
       $('status').textContent = practiceMode
         ? 'Press Esc to restart or view your practice report.'
-        : 'Defeat every hostile. Choose an upgrade between waves.';
+        : 'Clear the wave. Green crosses restore 25% health.';
       return;
     }
     if (bossBattle) {
@@ -6787,6 +6813,7 @@ function boot({
       profile.speed *
       cloneWarsAbilities.speedScale() *
       Math.min(1, moving) *
+      strideScale(x, z) *
       (aiming ? 0.53 : sprinting ? 1.55 : 1);
     locomotionSpeed = THREE.MathUtils.damp(
       locomotionSpeed,
@@ -7214,9 +7241,13 @@ function boot({
     ]
       .filter(Boolean)
       .join(' · ');
+    const abilityState =
+      ability > 0
+        ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s`
+        : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`;
     $('combat-state').textContent = !meleeEquipped()
-      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / ${hero === 'crosshair' ? 5 : 24} · R reload`}  /  ${ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}`
-      : `${grievousDefense > 0 ? `WHIRLING DEFENCE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : ability > 0 ? `${hero === 'vizsla' ? (actor.blasterMode ? 'BLASTER' : 'DARKSABER') : profile.ability} ${ability.toFixed(1)}s` : `E ${profile.ability} ${energy >= profile.cost ? 'ready' : 'needs energy'}`}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? (hasGuardSaber(hero) ? 'LIGHTNING READY · RIGHT CLICK SABER GUARD' : 'SABER READY') : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
+      ? `${reload > 0 ? 'RELOADING…' : `${ammo} / ${hero === 'crosshair' ? 5 : 24} · R reload`}  /  ${abilityState}`
+      : `${grievousDefense > 0 ? `WHIRLING DEFENCE ${grievousDefense.toFixed(1)}s` : ward > 0 ? `WARD ACTIVE ${ward.toFixed(1)}s` : abilityState}  /  ${working ? 'INTERACTING' : actor.blade && aiming ? (parryWindow > 0 ? 'PARRY WINDOW' : 'GUARDING / AIM RETURN') : actor.blade ? (hasGuardSaber(hero) ? 'LIGHTNING READY · RIGHT CLICK SABER GUARD' : 'SABER READY') : actor.forceBarrier?.visible ? 'FORCE BARRIER' : hero === 'plagueis' && regenDelay === 0 && hp < maxHp ? 'REGENERATING' : 'FORCE READY'}`;
     if (hero === 'vizsla')
       $('combat-state').textContent =
         `${actor.blasterMode ? 'BLASTER' : 'DARKSABER'} · ${$('combat-state').textContent}`;
@@ -7480,6 +7511,7 @@ function boot({
           }
         : null
     );
+    const giant = arenaRun && enemies.find((e) => e.arenaGiant && !e.dead);
     voices.update(realDt, {
       biome: currentPlanet.biome,
       active: !document.hidden && !['paused', 'menu', 'challenge'].includes(state),
@@ -7489,13 +7521,21 @@ function boot({
       mood:
         musicOutcome ||
         resultScore(state) ||
-        (arrivalScene.active || missionEnding.exterior || foundry.cinematic
-          ? 'cinematic'
-          : musicAlert > 0 ||
-              bossBattle ||
-              enemies.some((e) => !e.dead && e.root.position.distanceTo(actor.root.position) < 22)
-            ? 'combat'
-            : 'explore'),
+        (state === 'arena-upgrade'
+          ? 'sanctuary'
+          : giant
+            ? giant.hp < giant.maxHp * 0.35
+              ? 'clashFinale'
+              : 'clashRise'
+            : arrivalScene.active || missionEnding.exterior || foundry.cinematic
+              ? 'cinematic'
+              : musicAlert > 0 ||
+                  bossBattle ||
+                  enemies.some(
+                    (e) => !e.dead && e.root.position.distanceTo(actor.root.position) < 22
+                  )
+                ? 'combat'
+                : 'explore'),
       flight:
         arrivalScene.active && arrivalScene.clock < 3
           ? 0.35 + 0.55 * Math.sin((Math.PI * arrivalScene.clock) / 3)

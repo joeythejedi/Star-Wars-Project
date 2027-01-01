@@ -18,10 +18,10 @@ export default {
   force: false,
   weapon: 'pistol',
   ability: 'Ion command web',
-  cost: 50,
+  cost: 0,
   cooldown: 18,
   abilityDescription:
-    'E: place a 7 m ion field at your position for six seconds. Visible enemies inside take 18 base damage per second; ordinary units are repeatedly suppressed, while bosses resist control. Costs 50 energy; 18-second cooldown.',
+    'E: place a 7 m ion field at your position for six seconds. Visible enemies inside take 18 base damage per second; ordinary units are repeatedly suppressed, while bosses resist control. 18-second cooldown.',
   world: 'anaxes-command',
   planet: 'Anaxes · command ring',
   biome: 'industrial',

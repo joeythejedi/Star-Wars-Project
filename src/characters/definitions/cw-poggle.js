@@ -16,10 +16,10 @@ export default {
   force: false,
   weapon: 'sonic blaster',
   ability: 'Resonance beacon',
-  cost: 45,
+  cost: 0,
   cooldown: 16,
   abilityDescription:
-    'E: place a sonic beacon 10 m ahead for five seconds. Visible enemies within 4 m take 24 base damage per second. Cover blocks the pulses; bosses are not immobilised. Costs 45 energy; 16-second cooldown.',
+    'E: place a sonic beacon 10 m ahead for five seconds. Visible enemies within 4 m take 24 base damage per second. Cover blocks the pulses; bosses are not immobilised. 16-second cooldown.',
   world: 'geonosis-spire-court',
   planet: 'Geonosis · spire court',
   biome: 'desert',

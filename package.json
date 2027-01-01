@@ -1,6 +1,6 @@
 {
   "name": "outer-rim-operations",
-  "version": "6.96.0",
+  "version": "6.97.0",
   "private": true,
   "description": "A free browser action game with Clone Wars stories, space battles, giant monsters and two-player online modes",
   "type": "module",

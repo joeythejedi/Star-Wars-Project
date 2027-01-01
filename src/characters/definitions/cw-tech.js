@@ -16,7 +16,7 @@ export default {
   force: false,
   weapon: 'carbine',
   ability: 'Engineering probe',
-  cost: 35,
+  cost: 0,
   cooldown: 14,
   abilityDescription:
     'E: Deploy a probe that strikes foes and disrupts droids. Nearby broken power couplers can be reconnected remotely.',

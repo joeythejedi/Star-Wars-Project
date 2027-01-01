@@ -181,6 +181,27 @@ export function arenaContains(id, x, z, margin = 0) {
       ? a <= 1 && b <= 1 && a + b <= 1.42
       : a * a + b * b <= 1;
 }
+// Shorten the camera arm along its viewing ray. Projecting towards map centre
+// instead changes the viewing angle, especially in corners.
+export function clampArenaCamera(id, origin, point) {
+  if (arenaContains(id, point.x, point.z, 0.18)) return;
+  let low = 0,
+    high = 1;
+  for (let i = 0; i < 12; i++) {
+    const t = (low + high) / 2;
+    if (
+      arenaContains(
+        id,
+        origin.x + (point.x - origin.x) * t,
+        origin.z + (point.z - origin.z) * t,
+        0.18
+      )
+    )
+      low = t;
+    else high = t;
+  }
+  point.lerp(origin, 1 - low);
+}
 export function clampArenaPosition(id, point, margin = 0) {
   if (arenaContains(id, point.x, point.z, margin)) return point;
   let low = 0,

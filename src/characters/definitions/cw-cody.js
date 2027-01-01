@@ -16,10 +16,10 @@ export default {
   force: false,
   weapon: 'rifle',
   ability: '212th fire mission',
-  cost: 45,
+  cost: 0,
   cooldown: 17,
   abilityDescription:
-    'E: designate three visible enemies in front within 22 m. Orange markers warn for 1.2 seconds before 95-damage precision impacts. Targets can move out before impact. Cover blocks designation and damage. Costs 45 energy; 17-second cooldown.',
+    'E: designate three visible enemies in front within 22 m. Orange markers warn for 1.2 seconds before 95-damage precision impacts. Targets can move out before impact. Cover blocks designation and damage. 17-second cooldown.',
   world: 'utapau-basin',
   planet: 'Utapau · landing basin',
   biome: 'sinkhole',

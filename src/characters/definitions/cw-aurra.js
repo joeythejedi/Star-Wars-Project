@@ -17,10 +17,10 @@ export default {
   force: false,
   weapon: 'sniper',
   ability: 'Deadeye shot',
-  cost: 40,
+  cost: 0,
   cooldown: 12,
   abilityDescription:
-    'E: fire a precision attack at the nearest visible enemy in your forward arc within 35 m for 170 base damage. Ordinary enemies are interrupted; bosses resist control. Requires a clear shot. R reloads the long rifle. Costs 40 energy; 12-second cooldown.',
+    'E: fire a precision attack at the nearest visible enemy in your forward arc within 35 m for 170 base damage. Ordinary enemies are interrupted; bosses resist control. Requires a clear shot. R reloads the long rifle. 12-second cooldown.',
   world: 'florrum-salvage',
   planet: 'Florrum · salvage escarpment',
   biome: 'desert',

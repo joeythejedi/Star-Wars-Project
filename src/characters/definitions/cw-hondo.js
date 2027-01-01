@@ -16,10 +16,10 @@ export default {
   force: false,
   weapon: 'pistol',
   ability: 'Pirate’s broadside',
-  cost: 40,
+  cost: 0,
   cooldown: 13,
   abilityDescription:
-    'E: fire three short volleys over one second at visible enemies in a forward 16 m cone. Each volley hits up to two targets for 40 base damage. Turn between volleys to change targets. Costs 40 energy; 13-second cooldown.',
+    'E: fire three short volleys over one second at visible enemies in a forward 16 m cone. Each volley hits up to two targets for 40 base damage. Turn between volleys to change targets. 13-second cooldown.',
   world: 'florrum-pirate-haven',
   planet: 'Florrum · pirate haven',
   biome: 'desert',

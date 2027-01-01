@@ -16,7 +16,7 @@ export default {
   force: false,
   weapon: 'rifle',
   ability: 'ARC reconnaissance',
-  cost: 35,
+  cost: 0,
   cooldown: 12,
   abilityDescription:
     'E: Reveal nearby threats and records. Visible ordinary troops briefly lose their targeting.',
