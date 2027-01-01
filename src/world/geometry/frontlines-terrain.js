@@ -78,7 +78,8 @@ export function createTerrain(scene, planet, arrangement = layout) {
       killHeight: planet.id === 'arena-mustafar-river' ? -6 : -13,
       animate() {},
     };
-  const deck = wornMaterial(
+  // The shared world-space finish keeps seams aligned across adjoining pads.
+  const deck = material(
       ['coruscant', 'venator', 'ord-mantell-train'].includes(planet.id)
         ? '#687d8d'
         : planet.id === 'kashyyyk'
@@ -94,7 +95,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
                   : planet.id === 'teth'
                     ? '#a78f7d'
                     : '#7f827a',
-      planet.id === 'teth' ? 0.05 : 0.55
+      { metalness: planet.id === 'teth' ? 0.05 : 0.55, roughness: 0.69 }
     ),
     dark = material(planet.id === 'kashyyyk' ? '#463626' : '#374b59', { metalness: 0.65 }),
     white = wornMaterial('#d4dcdf', 0.35),
@@ -103,7 +104,7 @@ export function createTerrain(scene, planet, arrangement = layout) {
       emissiveIntensity: 1.7,
     });
   if (kamino) {
-    deck.roughness = 0.3;
+    deck.roughness = 0.52;
     deck.metalness = 0.45;
   }
   for (const surface of surfaces) {

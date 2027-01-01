@@ -8,7 +8,10 @@ export function installKaijuCutaway(arena, camera, player) {
     if (object.material?.isMeshStandardMaterial) materials.add(object.material);
   });
   for (const material of materials) {
-    material.onBeforeCompile = (shader) => {
+    const finish = material.onBeforeCompile,
+      key = material.customProgramCacheKey();
+    material.onBeforeCompile = (shader, renderer) => {
+      finish.call(material, shader, renderer);
       shader.uniforms.kaijuFocus = focus;
       shader.vertexShader = shader.vertexShader.replace(
         '#include <common>',
@@ -31,7 +34,7 @@ export function installKaijuCutaway(arena, camera, player) {
       `
       );
     };
-    material.customProgramCacheKey = () => 'kaiju-static-cutaway-v1';
+    material.customProgramCacheKey = () => 'kaiju-static-cutaway-v2-' + key;
     material.needsUpdate = true;
   }
   return (target = player) => focus.value.set(target.x, 1.4, target.z);

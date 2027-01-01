@@ -1,6 +1,7 @@
 import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { searchRoster } from '../../ui/roster-search.js';
-import { arenaFloor, dressArena, evergreen } from './arena-scenery.js';
+import { evergreen } from '../../world/geometry/vegetation.js';
+import { arenaFloor, dressArena } from './arena-scenery.js';
 import { mapPreview } from '../../ui/map-previews.js';
 import { heroAliases } from '../../ui/hero-aliases.js';
 import { hostDirector } from './director-client.js';

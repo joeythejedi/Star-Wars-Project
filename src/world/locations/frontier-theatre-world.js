@@ -1,3 +1,5 @@
+import { evergreen, grassTuft } from '../geometry/vegetation.js';
+import { noiseSeed } from '../environment/seeded-noise.js';
 import { dressRefinery } from './refinery.js';
 import { surfaceFinish } from '../environment/surface-finish.js';
 import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js';
@@ -107,13 +109,62 @@ export function buildFrontierTheatre(root, p, animations) {
     const signal = box(root, amber, [1.3, 1.3, 0.2], [0, 20, -p.rz - 13]);
     animations.push({ frontierSignal: signal });
   } else {
-    for (let i = 0; i < 22; i++) {
-      const a = (i * Math.PI) / 11,
-        x = Math.sin(a) * (p.rx + 14),
-        z = -5 + Math.cos(a) * (p.rz + 15);
-      mesh(new THREE.CylinderGeometry(1.8, 2.7, 35, 10), wood, root, x, 17, z);
-      for (let n = 0; n < 3; n++) ellipsoid(root, green, [8, 4, 8], [x, 24 + n * 5, z]);
+    const rand = noiseSeed(135);
+    const leaves = material('#416b38', { vertexColors: true, side: THREE.DoubleSide });
+    const crowns = new THREE.InstancedMesh(evergreen(9), leaves, 46);
+    const pose = new THREE.Object3D();
+    for (let i = 0; i < crowns.count; i++) {
+      const a = ((i + rand() * 0.72) * Math.PI * 2) / crowns.count;
+      const x = Math.sin(a) * (p.rx + 11 + rand() * 14),
+        z = -5 + Math.cos(a) * (p.rz + 11 + rand() * 14);
+      const height = 16 + rand() * 31,
+        size = 3 + rand() * 6;
+      mesh(
+        new THREE.CylinderGeometry(0.5, size * 0.28, height, 9),
+        wood,
+        root,
+        x,
+        height / 2 - 1,
+        z
+      );
+      pose.position.set(x, height * 0.74, z);
+      pose.scale.set(size, height * 0.95, size);
+      pose.rotation.y = a;
+      pose.updateMatrix();
+      crowns.setMatrixAt(i, pose.matrix);
     }
+    crowns.castShadow = crowns.receiveShadow = true;
+    const tufts = new THREE.InstancedMesh(
+      grassTuft(),
+      material('#93af55', { vertexColors: true, side: THREE.DoubleSide }),
+      3200
+    );
+    tufts.receiveShadow = true;
+    for (let i = 0; i < tufts.count; i++) {
+      const a = rand() * Math.PI * 2,
+        r = Math.sqrt(rand()) * 43;
+      const x = r * Math.sin(a),
+        z = r * Math.cos(a);
+      const patch = Math.max(0.05, 0.47 + 0.23 * Math.cos(z * 0.49) + 0.22 * Math.sin(x * 0.56));
+      pose.position.set(x, 0.016, z - 5);
+      pose.scale.set(0.84, patch * (0.44 + rand() * 0.63), 0.84);
+      pose.rotation.y = a;
+      pose.updateMatrix();
+      tufts.setMatrixAt(i, pose.matrix);
+    }
+    for (const layer of [tufts, crowns]) {
+      layer.userData.noCameraCollision = layer.userData.noCombatCollision = true;
+      layer.raycast = () => {};
+      root.add(layer);
+    }
+    const lamp = material('#ffe1ac', { emissive: '#ff9c49', emissiveIntensity: 2.5 });
+    for (const side of [-1, 1]) {
+      box(root, lamp, [0.24, 6.2, 0.18], [side * 5.25, 3.4, -p.rz - 4.81]);
+      for (let j = 0; j < 4; j++)
+        box(root, dark, [2.6, 0.28, 1.4], [side * 10, 3 + j * 1.5, -p.rz - 4.6]);
+    }
+    box(root, metal, [18, 0.9, 4], [0, 8.1, -p.rz - 4]);
+    box(root, lamp, [8, 0.17, 0.19], [0, 7.53, -p.rz - 3.62]);
     box(root, metal, [27, 12, 14], [0, 6, -p.rz - 12]);
     box(root, dark, [10, 7, 0.2], [0, 3.5, -p.rz - 4.9]);
     for (const x of [-7, 7]) box(root, stone, [2, 9, 3], [x, 4.5, -p.rz - 4]);

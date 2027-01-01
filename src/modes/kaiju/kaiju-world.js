@@ -1,3 +1,5 @@
+import { landscape } from '../../world/environment/landscape.js';
+import { finishScenery } from '../../world/environment/scenery-finish.js';
 import { cinematicRenderer } from '../../world/environment/cinematic-renderer.js';
 import { surfaceFinish } from '../../world/environment/surface-finish.js';
 import { hasContinuousPrimary } from '../../characters/runtime/hero-runtime.js';
@@ -120,7 +122,15 @@ function buildArena(beast, scene) {
     );
     floor.rotation.x = -Math.PI / 2;
   } else {
-    const style = ['station', 'prison', 'arena'].includes(beast.biome) ? 'deck' : 'rock';
+    const { kind } = landscape(beast);
+    const style =
+      ['works', 'hangar'].includes(kind) || beast.biome === 'arena'
+        ? 'deck'
+        : ['mist', 'canopy'].includes(kind)
+          ? 'moss'
+          : kind === 'basin'
+            ? 'gravel'
+            : 'rock';
     const base = surfaceFinish(stone.clone(), style, r / 5, r / 5);
     mesh(new THREE.CylinderGeometry(r + 1, r + 2, 1, 80), base, group, 0, -0.6, 0);
   }
@@ -565,7 +575,7 @@ export function createKaijuWorld(canvas, state) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(state.beast.sky);
   const sky = createKaijuSky(scene, state.beast);
-  scene.fog = new THREE.Fog(state.beast.sky, 75, 210);
+  scene.fog = new THREE.Fog(landscape(state.beast).haze, 49, 165);
   scene.add(new THREE.HemisphereLight('#e6efff', '#4f4238', 2.4));
   const sun = new THREE.DirectionalLight('#ffe3b9', 3.4);
   sun.position.set(-25, 45, 25);
@@ -581,6 +591,7 @@ export function createKaijuWorld(canvas, state) {
   scene.add(fill);
   applyEnvironmentLighting(scene, renderer, state.beast);
   const arena = buildArena(state.beast, scene);
+  finishScenery(arena, landscape(state.beast).kind);
   const rig = buildKaiju(state.beast, scene);
   const setpieces = createKaijuSetpieces(scene, state);
   const actors = {

@@ -75,14 +75,18 @@ function makeTile(style) {
   }
   return canvas;
 }
-export function surfaceFinish(material, style, width, depth) {
-  if (typeof document === 'undefined') return material;
+export function tileTexture(style, width, depth) {
   const tileStyle = style === 'deck' ? style : 'rock';
   if (!tiles.has(tileStyle)) tiles.set(tileStyle, new THREE.CanvasTexture(makeTile(tileStyle)));
   const tex = tiles.get(tileStyle).clone();
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(width, depth);
   tex.anisotropy = 4;
+  return tex;
+}
+export function surfaceFinish(material, style, width, depth) {
+  if (typeof document === 'undefined') return material;
+  const tex = tileTexture(style, width, depth);
   material.map = tex;
   material.bumpMap = tex;
   material.bumpScale = style === 'deck' ? 0.026 : 0.082;

@@ -326,6 +326,8 @@ export function buildSurvivalArenaWorld(scene, planet, { legacy = false } = {}) 
 export function animateSurvivalArenaWorld(scene, time, expansionTime = time) {
   animateExpansionWorld(scene, expansionTime);
   const molten = scene.userData.arenaScenery?.userData.lavaMaterial;
+  const flow = scene.userData.arenaScenery?.userData.lavaFlow;
+  if (flow) flow.uniforms.time.value = time;
   if (molten) molten.emissiveIntensity = 1 + Math.sin(time * 1.4) * 0.15;
   const crowd = scene.userData.arenaScenery?.userData.audience;
   if (crowd && time - crowd.last > 0.18) {

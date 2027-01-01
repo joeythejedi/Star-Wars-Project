@@ -1,3 +1,5 @@
+import { addHorizon } from '../environment/landscape.js';
+import { finishScenery } from '../environment/scenery-finish.js';
 import { coverShadows } from '../environment/battle-surface.js';
 import { surfaceFinish } from '../environment/surface-finish.js';
 import { terrainScan } from '../environment/terrain-scans.js';
@@ -105,6 +107,19 @@ export function createWorld(canvas, options = {}) {
     rim.position.set(-44, 29, 36);
     scene.add(rim);
   }
+  const { kind } = atmosphere;
+  const hemisphere = scene.children.find((o) => o.isHemisphereLight);
+  if (['skyline', 'hangar', 'mist', 'cavern', 'storm'].includes(kind)) {
+    sun.color.set(kind === 'skyline' ? '#ffa177' : kind === 'mist' ? '#ffad9e' : '#b2e0ff');
+    sun.intensity = kind === 'hangar' ? 2.6 : 3;
+    hemisphere.color.set(kind === 'mist' ? '#b4accf' : '#b5d7ff');
+    hemisphere.groundColor.set(kind === 'skyline' ? '#754b58' : '#43516b');
+    hemisphere.intensity = 2.05;
+  } else if (kind === 'caldera') {
+    hemisphere.groundColor.set('#af4319');
+    sun.color.set('#ff9147');
+    sun.intensity = 2.8;
+  }
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -65, right: 65, top: 65, bottom: -65, far: 150 });
@@ -134,7 +149,7 @@ export function createWorld(canvas, options = {}) {
     scene.children
       .filter((o) => o.isHemisphereLight)
       .forEach((o) => {
-        o.intensity = 0.85;
+        o.intensity = 1.8;
       });
     dressHangar(scene);
   }
@@ -222,7 +237,13 @@ export function createWorld(canvas, options = {}) {
               currentPlanet.id
             )
           ? 'stone'
-          : null;
+          : ['canopy', 'mist'].includes(kind)
+            ? 'moss'
+            : kind === 'basin'
+              ? 'gravel'
+              : ['caldera', 'glacier', 'cavern'].includes(kind)
+                ? 'stone'
+                : null;
   if (soilType && !terrain.elevated) terrainScan(sand, soilType, 45, 45);
   const ground = new THREE.PlaneGeometry(260, 260, 45, 45);
   ground.rotateX(-Math.PI / 2);
@@ -859,6 +880,20 @@ export function createWorld(canvas, options = {}) {
       opacity: 0.5,
     })
   );
+  const ash = kind === 'caldera',
+    snow = kind === 'glacier' || kind === 'cavern';
+  if (ash || snow || kind === 'mist') {
+    dust.material.color
+      .set(ash ? '#ff6e22' : snow ? '#dcf4ff' : '#83fbe9')
+      .multiplyScalar(ash ? 3 : 1.4);
+    dust.material.opacity = 0.84;
+    dust.material.size = 0.14;
+  }
+  const drift = { value: 0 };
+  if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+    dust.onBeforeRender = () => {
+      drift.value = performance.now() * 0.001;
+    };
   dust.material.depthWrite = false;
   dust.material.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(
@@ -867,12 +902,24 @@ export function createWorld(canvas, options = {}) {
       diffuseColor.a*=1.-smoothstep(.03,.49,length(gl_PointCoord-.5));
       #include <opaque_fragment>`
     );
-    shader.vertexShader = shader.vertexShader.replace(
-      '#include <logdepthbuf_vertex>',
-      `
+    shader.uniforms.drift = drift;
+    shader.uniforms.fall = { value: ash ? 1.9 : snow ? -1.2 : 0.18 };
+    shader.vertexShader =
+      'uniform float drift,fall;\n' +
+      shader.vertexShader
+        .replace(
+          '#include <begin_vertex>',
+          `
+      #include <begin_vertex>
+      transformed.y=mod(position.y+drift*fall,12.);
+      transformed.x+=sin(position.z+drift*.61)*1.1;`
+        )
+        .replace(
+          '#include <logdepthbuf_vertex>',
+          `
       gl_PointSize=min(gl_PointSize,4.);
       #include <logdepthbuf_vertex>`
-    );
+        );
   };
   dust.visible =
     currentPlanet.biome !== 'ocean' &&
@@ -897,6 +944,7 @@ export function createWorld(canvas, options = {}) {
   if (hazardArenaProfiles[currentPlanet.id]) {
     const keep = new Set([
       scene.userData.arenaScenery,
+      atmosphere.sky,
       dust,
       uplink,
       extraction,
@@ -932,6 +980,8 @@ export function createWorld(canvas, options = {}) {
     if (arenaWorld || options.duel || new URLSearchParams(location.search).has('bossBattle'))
       ship.visible = false;
   }
+  finishScenery(scene, kind);
+  addHorizon(scene, currentPlanet);
   const resize = () => {
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;

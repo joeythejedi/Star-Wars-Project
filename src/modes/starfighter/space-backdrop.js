@@ -1,3 +1,4 @@
+import { orbitalSky } from '../../world/environment/orbital-sky.js';
 import { createNoise3D } from '../../../vendor/simplex-noise/simplex-noise.js';
 import { noiseSeed } from '../../world/environment/seeded-noise.js';
 import { planetLimb } from '../../world/environment/surface-finish.js';
@@ -5,6 +6,7 @@ import { addedPlanetSurface, addedPlanetPhase } from './space-content-expansion.
 import { THREE } from '../../world/geometry/frontlines-primitives.js';
 // Shared original planet texture and seeded starfield for offline and network flight.
 export function addSpaceBackdrop(scene, operation) {
+  scene.add(orbitalSky(operation.seed));
   const stars = new THREE.BufferGeometry(),
     positions = [];
   let seed = operation.seed;

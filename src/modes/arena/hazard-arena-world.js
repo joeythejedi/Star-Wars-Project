@@ -1,3 +1,4 @@
+import { createLavaMaterial } from '../../world/environment/lava-material.js';
 import { buildReinforcementTheatre } from './reinforcement-theatre-world.js';
 import { THREE, material, mesh, box } from '../../world/geometry/frontlines-primitives.js';
 import { rod } from '../../characters/models/frontlines-models.js';
@@ -42,20 +43,11 @@ export function buildHazardArenaWorld(scene, planet) {
       toneMapped: false,
       roughness: 0.4,
     });
-    const river = mesh(new THREE.PlaneGeometry(280, 300), molten, root, 0, -7, -5);
+    const lavaFlow = createLavaMaterial();
+    root.userData.lavaFlow = lavaFlow;
+    const river = mesh(new THREE.PlaneGeometry(280, 300), lavaFlow, root, 0, -7, -5);
     river.rotation.x = -Math.PI / 2;
-    for (let i = 0; i < 26; i++) {
-      const ribbon = box(
-        root,
-        material(i % 2 ? '#ffaf34' : '#a3240b', {
-          emissive: i % 2 ? '#ff7f18' : '#551008',
-          emissiveIntensity: 1.5,
-        }),
-        [1 + (i % 3) * 2, 0.04, 30 + (i % 4) * 8],
-        [-12 + (i % 7) * 4, -6.95, -130 + i * 10]
-      );
-      ribbon.name = 'lava-current';
-    }
+    river.castShadow = false;
     for (const x of [-42, 42])
       for (const z of [-38, -5, 28]) {
         const post = box(root, dark, [3, 15, 3], [x, 7.5, z]);
@@ -102,12 +94,15 @@ export function buildHazardArenaWorld(scene, planet) {
       -5
     );
     abyss.rotation.x = -Math.PI / 2;
+    const shelf = mesh(new THREE.TorusGeometry(41, 10, 8, 56), stone, root, 0, 30, -5);
+    shelf.rotation.x = Math.PI / 2;
+    shelf.scale.z = 0.75;
     for (let i = 0; i < 44; i++) {
       const a = (i * Math.PI) / 22,
         x = Math.sin(a) * 55,
         z = -5 + Math.cos(a) * 55;
       const cliff = mesh(
-        new THREE.ConeGeometry(8 + (i % 3), 31 + (i % 5), 5),
+        new THREE.ConeGeometry(8 + (i % 3), 26 + 11 * Math.sin(7 * i), 7),
         stone,
         root,
         x,
@@ -115,6 +110,8 @@ export function buildHazardArenaWorld(scene, planet) {
         z
       );
       cliff.rotation.y = i * 0.71;
+      cliff.rotation.z = Math.sin(i * 2.5) * 0.34;
+      cliff.position.y = cliff.geometry.parameters.height * 0.42;
       const crystal = mesh(
         new THREE.ConeGeometry(1 + (i % 3) * 0.35, 5 + (i % 4), 5),
         i % 4 ? trim : glow,
@@ -125,12 +122,12 @@ export function buildHazardArenaWorld(scene, planet) {
       );
       crystal.rotation.z = Math.sin(i) * 0.35;
       const icicle = mesh(
-        new THREE.ConeGeometry(1.2, 8 + (i % 4), 5),
+        new THREE.ConeGeometry(0.93 + Math.sin(i) * 0.51, 9 + 6 * Math.sin(5 * i), 5),
         stone,
         root,
-        x * 0.65,
-        23,
-        -5 + (z + 5) * 0.65
+        x * 0.69,
+        24,
+        -5 + (z + 5) * 0.69
       );
       icicle.rotation.z = Math.PI;
     }

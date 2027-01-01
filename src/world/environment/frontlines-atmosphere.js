@@ -1,3 +1,5 @@
+import { orbitalSky } from './orbital-sky.js';
+import { landscape } from './landscape.js';
 import { skylight } from './skylight.js';
 import { registerScenery } from '../geometry/frontlines-collision.js';
 import { layout as defaultLayout } from '../../ui/frontlines-layout.js';
@@ -5,46 +7,24 @@ import { THREE, material, mesh, box } from '../geometry/frontlines-primitives.js
 import { ellipsoid, consolidateRig, rod } from '../../characters/models/frontlines-models.js';
 
 export function createAtmosphere(scene, planet, obstacles = [], layout = defaultLayout) {
-  const night = planet.biome === 'alien',
-    storm = planet.biome === 'ocean';
-  const base = new THREE.Color(planet.sky),
-    upper = base.clone().multiplyScalar(night ? 0.45 : storm ? 0.72 : 0.64),
-    horizon = base.clone().lerp(new THREE.Color('#ead8bb'), night ? 0.04 : 0.22);
-  if (planet.id === 'mustafar') {
-    upper.set('#1c0a08');
-    horizon.set('#8b321a');
-  }
-  const depot = planet.id === 'frontier-kessel-depot',
-    desert = planet.biome === 'desert';
-  if (depot || desert) {
-    upper.set(depot ? '#274364' : '#664348');
-    horizon.set(depot ? '#f09861' : '#f29355');
-    scene.fog.color.set(depot ? '#b4886f' : '#d07e52');
-    scene.fog.density = depot ? 0.0066 : 0.0073;
-  }
-  const sky = skylight(
-    upper,
-    horizon,
-    storm ? 0.94 : night ? 0.26 : 0.52,
-    night || storm || planet.id === 'mustafar' ? 0 : 0.86,
-    depot
-  );
-  if (!['arena-dawnwatch', 'arena-obsidian'].includes(planet.id)) scene.add(sky);
-  else {
-    sky.material.dispose();
-    sky.geometry.dispose();
-    scene.background.set(0x020511);
-  }
+  const { kind, upper, horizon, haze: fog, cover, solar, moon } = landscape(planet);
+  scene.fog.color.copy(fog);
+  scene.fog.density = kind === 'storm' ? 0.009 : kind === 'mist' ? 0.0085 : 0.0066;
+  const space = kind === 'orbit' || planet.biome === 'ship';
+  const sky = space
+    ? orbitalSky(planet.id.length * 73)
+    : skylight(upper, horizon, cover, solar, moon);
+  scene.add(sky);
   const reflectionScene = new THREE.Scene();
   // A single, low-resolution radiance probe per map. The ground hemisphere
   // and sky match the location even where no scenery is on screen.
-  reflectionScene.background = sky.parent ? horizon : scene.background;
-  const dome = sky.parent ? sky.clone() : null;
-  if (dome) reflectionScene.add(dome);
+  reflectionScene.background = horizon;
+  const dome = sky.clone();
+  reflectionScene.add(dome);
   const bounce = new THREE.MeshBasicMaterial({ color: planet.ground || '#574f48' });
   bounce.color.multiplyScalar(0.46);
   box(reflectionScene, bounce, [140, 1, 140], [0, -2, 0]);
-  const indoors = ['interior', 'factory', 'cave'].includes(planet.biome) || !dome;
+  const indoors = ['interior', 'factory', 'cave'].includes(planet.biome) || space;
   if (indoors)
     box(reflectionScene, new THREE.MeshBasicMaterial({ color: '#354153' }), [40, 1, 40], [0, 8, 0]);
   const strip = new THREE.MeshBasicMaterial({ color: indoors ? '#b6e4ff' : '#ffddb2' });
@@ -130,6 +110,8 @@ export function createAtmosphere(scene, planet, obstacles = [], layout = default
     object.userData.noCombatCollision = true;
   });
   return {
+    sky,
+    kind,
     reflectionScene,
     disposeReflection() {
       dome?.removeFromParent();
