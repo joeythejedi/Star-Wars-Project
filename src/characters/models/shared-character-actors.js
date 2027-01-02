@@ -13,7 +13,7 @@ import { heroes } from '../definitions/hero-catalog.js';
 import { buildHero } from './frontlines-models.js';
 import { createEnemy } from '../../combat/frontlines-enemies.js';
 
-export function createActor(kind, scene, { authored = true } = {}) {
+export function createActor(kind, scene, { authored = true, artManifest } = {}) {
   if (kind === 'grievous') {
     const actor = buildGrievous(scene);
     registerCharacterFeet(actor);
@@ -34,7 +34,7 @@ export function createActor(kind, scene, { authored = true } = {}) {
   });
   installCharacterSkin(actor);
   registerCharacterFeet(actor);
-  if (authored) loadCharacterArt(actor);
+  if (authored) loadCharacterArt(actor, artManifest);
   return actor;
 }
 export function animateActor(

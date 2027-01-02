@@ -1,30 +1,30 @@
-# Model Lab studies
+# Model Lab
 
-Use [Model Lab](https://joeythejedi.github.io/Star-Wars-Project/model-lab.html#droid) to evaluate the existing project rigs. Start in Compare, drag to a side view and change the build without changing the camera. Use Full view to check whether the shape still reads at combat distance. Play test opens Dawnwatch. Switch to Spar to face the selected model as a commando. These experiments leave ordinary matches and progression alone.
+From Home, select [Model lab](https://joeythejedi.github.io/Star-Wars-Project/model-lab.html).
+The shortcut launches a single combat practice duel on Dawnwatch with Anakin against
+Obi-Wan and Mace. The usual camera, attacks, abilities, movement and pause menu apply.
+Press Esc to restart the duel or return to the menu. The lab has no score or unlocks.
 
-## Which build to use
+The lab supplies three alternate GLBs to the normal actor loader for this match only.
+All three have to pass the game’s model checks before the first frame. Their skeletons
+and motion clips come from the existing Blender rig. MPFB supplies the head, neck,
+eyes, brows, facial textures and base hairstyles. The fitted garments are specific
+to this experiment. See [model credits](../assets/models/CREDITS.md).
 
-1. **Profile** is the cheapest new version. Check the droid's head slope and the three distinct horn tips on the Reek. These features need to survive distance and motion. The droids use fewer cross sections, and skip the extra limb hardware. The Reek keeps its working jaw, two detachable side horns and a separate permanent nose horn.
-2. **Detailed** adds geometry. Check the droid's neck lines, pivots and vents. On the Reek, inspect the shape of the cheeks, brow, teeth and eyelids. Switch from Side to Front while moving to catch parts that only look connected from one angle.
-3. **Weathered** uses the Detailed mesh with baked vertex shading and material textures. Change the light to check where the metal catches a highlight. The hide has a separate pattern from the horn ridges. The surface pass costs setup time and texture memory.
+## Rebuilding the three models
 
-| Visible triangles in the studio | Current | Profile | Detailed | Weathered |
-| ------------------------------- | ------: | ------: | -------: | --------: |
-| Battle droid                    |   2,638 |   3,294 |   10,726 |    10,726 |
-| Sniper                          |   2,862 |   3,498 |   11,118 |    11,118 |
-| Reek                            |  28,238 |  39,894 |   51,086 |    51,086 |
+1. Use Blender 4.3 with the MPFB extension enabled. The trial used the
+   [MPFB 2 source](https://github.com/makehumancommunity/mpfb2) with version 2.0.19
+   in the extension manifest.
+2. Extract the [CC0 MakeHuman system asset pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html)
+   outside the game. The directory passed to Blender should contain the skins, eyes,
+   eyebrows and hair directories.
+3. Run the following from the repository root.
 
-These are per-model counts from the visible geometry of the comparison viewer, including the ground contact mesh. Frame time also depends on draw calls, shadows, the map and hardware.
+```sh
+blender -b --python-exit-code 1 -P tools/art/build_mpfb_lab.py -- /path/to/extracted/pack
+```
 
-## Recommendations for a wider rollout
-
-- **Infantry**. Keep the curved shell and eye positions consistent at every distance. Use Profile for groups and Detailed or Weathered near the camera. Bake the stationary shading once for each shared mesh before testing large waves. Measure the crowded case before switching normal matches over.
-- **Creatures**. Start with side, front and three-quarter reference views of the project art. Mark the skull, shoulder, feet, jaw pivot and damage targets. Test the silhouette without textures and check the full stride. For close shots, sculpt a continuous body in Blender and bake the smaller folds to a normal map on a lower-density mesh. Keep the attack joints and detachable targets from the game rig.
-- **Hero close-ups**. For the highest fidelity, use a hand-fitted Blender mesh built from supplied source art. Extend the project's [character art workflow](character-art.md) where necessary. Export a glTF test, compare the neutral pose and moving silhouette, then check hit reactions and attachments. This path takes the most manual work. The three current studies are procedural meshes.
-
-## Research behind the choices
-
-- [Sculpting, modeling and node tools in game art](https://video.blender.org/videos/watch/3aa352e5-584d-4cbd-bc54-5232cc9ff3ff) shows multiresolution modelling, repeated forms and mesh optimization. This suggested separating broad shape from the density of close-up geometry.
-- [Continuing a Lie — Creatures!](https://video.blender.org/videos/watch/8fc5b377-4891-4f53-99b2-4f9dff378be4) shows creature studies and finished shots. Compare the untextured masses and the final material response in motion.
-- [Building KIDDO](https://video.blender.org/videos/watch/7fd24bdd-18d2-4ccb-a0ed-23f330aaca97) shows mechanical surfacing and assembly. The droid study uses a single curved housing with separately placed joints and vents.
-- [Three.js standard material](https://threejs.org/docs/pages/MeshStandardMaterial.html) documents the metalness and roughness workflow. [Khronos glTF](https://www.khronos.org/gltf/) and [Three.js GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html) describe the interchange path for a future hand-authored model.
+Only the three files matching `assets/models/lab-*.glb` are exported. The regular
+character manifest and the showcase GLBs stay unchanged. Blender and MPFB are
+offline build tools. Players need only a WebGL 2 browser.

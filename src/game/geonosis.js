@@ -354,9 +354,26 @@ const hubSide =
   (['light', 'dark'].includes(shipParams.get('hub')) ? shipParams.get('hub') : null);
 const bossBattle = readBossBattle(shipParams);
 const practiceMode = shipParams.get('practice') === '1';
-const drillId = shipParams.get('drill');
+const modelLab = practiceMode && shipParams.get('modelLab') === '1';
+const labRivals = ['obiwan', 'mace'];
+const artManifest = modelLab
+  ? {
+      version: 1,
+      characters: Object.fromEntries(
+        ['anakin', ...labRivals].map((id) => [
+          id,
+          {
+            file: 'assets/models/lab-' + id + '.glb',
+            scale: 1.22,
+          },
+        ])
+      ),
+    }
+  : undefined;
+const drillId = modelLab ? 'free' : shipParams.get('drill');
 const practiceDrill = Object.hasOwn(drills, drillId) ? drillId : 'free';
-const practiceLive = practiceDrill === 'guard' || shipParams.get('practiceLive') === '1';
+const practiceLive =
+  modelLab || practiceDrill === 'guard' || shipParams.get('practiceLive') === '1';
 const practiceTarget = Object.hasOwn(practiceTargets, shipParams.get('practiceTarget'))
   ? shipParams.get('practiceTarget')
   : 'droid';
@@ -537,7 +554,7 @@ try {
   console.error(error);
 }
 try {
-  if (world) boot(world);
+  if (world) await boot(world);
 } finally {
   document.documentElement.classList.remove('ship-deployment');
   document.querySelector('.deployment-loading')?.remove();
@@ -556,6 +573,12 @@ function boot({
   gates,
   volcano,
 }) {
+  if (modelLab) {
+    // Fill in skin and fabric detail against the bright hangar opening.
+    const key = new THREE.DirectionalLight(0xffead5, 1.55);
+    key.position.set(5, 6, 8);
+    scene.add(key, new THREE.HemisphereLight(0xfff3e7, 0xaaa4bb, 1.1));
+  }
   if (bossBattle) dressDuelArena(scene, currentPlanet, obstacles, layout, terrain);
   const tacticalMap = createTacticalMap($('map-canvas'), terrain, obstacles);
   const navigator = createNavigator(terrain.floorAt, blocked);
@@ -643,7 +666,7 @@ function boot({
       (Object.hasOwn(heroes, new URLSearchParams(location.search).get('hero'))
         ? new URLSearchParams(location.search).get('hero')
         : 'anakin'),
-    actor = createActor(hero, scene),
+    actor = createActor(hero, scene, { artManifest }),
     state = 'menu';
   let profile = heroes[hero],
     ward = 0,
@@ -1767,7 +1790,7 @@ function boot({
     });
     uplink.visible = mission.mode === 'defence';
     releaseActor(actor);
-    actor = createActor(hero, scene);
+    actor = createActor(hero, scene, { artManifest });
     placeAtSpawn();
     document.querySelectorAll('[data-hero]').forEach((button) => {
       const selected = button.dataset.hero === hero;
@@ -2893,7 +2916,12 @@ function boot({
         ? reason
         : `${reason} Your best run is saved. This run's upgrades reset on retry; story progress is unchanged.`;
       $('retry').textContent = practiceMode ? 'Repeat drill →' : 'New Arena run →';
-      $('choose').textContent = 'Change hero / setup';
+      $('choose').textContent = modelLab ? 'Back to menu' : 'Change hero / setup';
+      if (modelLab) {
+        $('result-label').textContent = 'MODEL LAB';
+        $('result-title').textContent = won ? 'Duel won' : 'Duel ended';
+        $('retry').textContent = 'Replay duel →';
+      }
     }
     if (huntRun) {
       const board = $('result').querySelector('a');
@@ -3018,7 +3046,7 @@ function boot({
       return;
     }
     if (practiceMode) {
-      location.href = practiceSetupURL();
+      location.href = modelLab ? 'index.html' : practiceSetupURL();
       return;
     }
     if (arenaMode) {
@@ -3428,7 +3456,7 @@ function boot({
     const arenaHero =
       (arenaMode || frontlineRun) && kind.startsWith('arena-hero-') ? kind.slice(11) : null;
     const enemy = arenaHero
-      ? prepareDuel(createActor(arenaHero, scene), arenaHero)
+      ? prepareDuel(createActor(arenaHero, scene, { artManifest }), arenaHero)
       : bossBattle && kind === `boss-duel-${bossBattle.enemy}`
         ? prepareDuel(createActor(bossBattle.enemy, scene), bossBattle.enemy)
         : createActor(kind, scene);
@@ -3457,7 +3485,7 @@ function boot({
           ([a, b]) => terrain.floorAt(a, b, 0.6) !== null && !arrivalBlocked(a, b, 0.7)
         ) || layout.spawn;
     }
-    if ((bossBattle || arenaMode || frontlineRun) && enemy.duelHero) {
+    if (!modelLab && (bossBattle || arenaMode || frontlineRun) && enemy.duelHero) {
       [arrivalX, arrivalZ] =
         layout.duelSpawns?.[1] ||
         findDuelSpawn(actor.root.position, layout.heading, terrain.floorAt, blocked, (point) =>
@@ -3790,14 +3818,25 @@ function boot({
           target: practiceTarget,
           live: practiceLive,
           drill: practiceDrill,
+          labRivals: modelLab ? labRivals : null,
         },
         completePractice: (result) => finish(true, result),
-        practicePoint: () => {
-          const distance = practiceTarget === 'rival' || practiceTarget === 'duelist' ? 5 : 9;
+        practicePoint: (lateral = 0) => {
+          const distance = modelLab
+            ? 6
+            : practiceTarget === 'rival' || practiceTarget === 'duelist'
+              ? 5
+              : 9;
           return freeArrival(
             actor.root.position
               .clone()
-              .add(new THREE.Vector3(-Math.sin(yaw) * distance, 0, -Math.cos(yaw) * distance))
+              .add(
+                new THREE.Vector3(
+                  -Math.sin(yaw) * distance + Math.cos(yaw) * lateral,
+                  0,
+                  -Math.cos(yaw) * distance - Math.sin(yaw) * lateral
+                )
+              )
           );
         },
         stats: () => combatStats,
@@ -4140,7 +4179,9 @@ function boot({
   }
   if (practiceMode) {
     document.body.classList.add('practice-mode');
-    $('restart').textContent = 'Restart drill';
+    $('restart').textContent = modelLab ? 'Restart duel' : 'Restart drill';
+  }
+  if (practiceMode && !modelLab) {
     const end = document.createElement('button');
     end.textContent = 'View practice report';
     end.onclick = () => {
@@ -4151,7 +4192,7 @@ function boot({
     };
     $('pause-actions').prepend(end);
   }
-  if (arenaMode) {
+  if (arenaMode && !modelLab) {
     const setupLink = document.createElement('a');
     setupLink.href = practiceMode
       ? practiceSetupURL()
@@ -6263,10 +6304,14 @@ function boot({
       arenaRun.update(dt);
       if (state !== 'playing') return;
       $('objective').textContent = practiceMode
-        ? 'Combat practice'
+        ? modelLab
+          ? 'Model Lab'
+          : 'Combat practice'
         : `Arena · wave ${arenaRun.wave}`;
       $('status').textContent = practiceMode
-        ? 'Press Esc to restart or view your practice report.'
+        ? modelLab
+          ? 'Defeat Obi-Wan and Mace Windu'
+          : 'Press Esc to restart or view your practice report.'
         : 'Clear the wave. Green crosses restore 25% health.';
       return;
     }
@@ -8051,6 +8096,26 @@ function boot({
     (fleetDeployment || bossBattle || arenaMode || frontlineRun || tutorialLesson)
   )
     start(shipParams.has('resume') && !!checkpoint);
+  if (modelLab) {
+    // Hold the existing hyperspace overlay until the skinned meshes replace their proxies.
+    const cast = [actor, ...enemies];
+    return Promise.all(cast.map((unit) => unit.artReady)).then((ready) => {
+      if (ready.length === 1 + labRivals.length && ready.every(Boolean)) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      state = 'menu';
+      $('hud').hidden = true;
+      document.exitPointerLock?.();
+      const error = $('error');
+      error.querySelector('h2').textContent = 'Model Lab could not load the full cast.';
+      error.querySelector('p').textContent = 'Reload to retry the model downloads.';
+      const back = error.querySelector('a');
+      back.href = 'index.html';
+      back.textContent = 'Back to menu';
+      error.hidden = false;
+    });
+  }
   requestAnimationFrame(frame);
 }
 

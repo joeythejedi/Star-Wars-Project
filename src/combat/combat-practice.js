@@ -4,6 +4,7 @@ import { practiceTargets, drills, recordPractice } from '../modes/training/pract
 
 export function createCombatPractice(api) {
   const setup = api.practice;
+  const rivals = setup.labRivals;
   const target = practiceTargets[setup.target] || practiceTargets.droid;
   const drill = drills[setup.drill] || drills.free;
   const status = document.createElement('section');
@@ -14,14 +15,25 @@ export function createCombatPractice(api) {
   progress.setAttribute('aria-label', drill.name);
   progress.max = drill.goal || drill.duration || 1;
   progress.hidden = !drill.goal && !drill.duration;
-  document.body.append(status);
+  if (!rivals) document.body.append(status);
   const bonuses = arenaBonuses();
   let report, elapsed, respawn, started, defeats, ended, nextPaint;
   function spawn() {
+    if (rivals) {
+      rivals.forEach((id, i) =>
+        api.spawn({ type: 'hero', id }, api.practicePoint(i ? 2.55 : -2.55), {
+          wave: 1,
+          health: 0.55,
+          damage: 1,
+        })
+      );
+      return;
+    }
     api.spawn(target, api.practicePoint(), { wave: 1, health: 1, damage: 1 });
   }
   const summary = () => report.snapshot({ wave: 1, cleared: 0, stacks: {} });
   function paint() {
+    if (rivals) return;
     const stats = api.stats();
     const guard = setup.drill === 'guard';
     const count = guard ? stats.parries : defeats;
@@ -57,6 +69,13 @@ export function createCombatPractice(api) {
     },
     update(dt) {
       if (ended) return;
+      if (rivals) {
+        if (!api.living().length) {
+          ended = true;
+          api.completePractice('Both opponents defeated. Replay to try another approach.');
+        }
+        return;
+      }
       if (started) elapsed += dt;
       const count = setup.drill === 'guard' ? api.stats().parries : defeats;
       if ((drill.goal && count >= drill.goal) || (drill.duration && elapsed >= drill.duration)) {
@@ -95,7 +114,7 @@ export function createCombatPractice(api) {
       return amount;
     },
     safeguard(amount, hp) {
-      return Math.min(amount, Math.max(0, hp - 1));
+      return rivals ? amount : Math.min(amount, Math.max(0, hp - 1));
     },
     defeated() {
       defeats++;

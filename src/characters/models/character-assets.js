@@ -46,13 +46,13 @@ function templateFor(file, revision) {
     return value;
   });
 }
-export function loadCharacterArt(actor) {
+export function loadCharacterArt(actor, artManifest) {
   if (!actor.skin) return;
   actor.root.userData.releaseArt = () => {
     actor.artDisposed = true;
     actor.authoredArt?.release();
   };
-  actor.artReady = readManifest()
+  actor.artReady = Promise.resolve(artManifest ?? readManifest())
     .then(async (data) => {
       const entry = data?.version === 1 && data.characters?.[actor.kind];
       if (!entry || actor.artDisposed) return false;

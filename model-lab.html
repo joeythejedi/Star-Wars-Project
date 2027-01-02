@@ -2,92 +2,12 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Model lab · Battlefront 3</title>
-    <link rel="stylesheet" href="styles/interface.css" />
-    <link rel="stylesheet" href="styles/model-lab.css" />
-    <script type="module" src="src/modes/model-lab/model-lab.js"></script>
+    <title>Model Lab · Battlefront 3</title>
+    <script>
+      location.replace(
+        'geonosis.html?practice=1&arena=1&modelLab=1&hero=anakin&planet=arena-dawnwatch&combatDifficulty=easy&autodeploy=1'
+      );
+    </script>
   </head>
-  <body>
-    <header>
-      <a href="index.html" aria-label="Back to home">‹ &nbsp; Home</a>
-      <h1>Model lab</h1>
-      <a id="play" href="?play=droid">Play test</a
-      ><a id="watch" href="?combat=heavy">Watch combat</a>
-      <nav aria-label="Choose subject">
-        <button data-model="heavy" aria-pressed="true">Heavy</button>
-        <button data-model="droid">Battle droid</button>
-        <button data-model="sniper">Sniper</button>
-        <button data-model="spider">Spider droid</button>
-        <button data-model="commandos">Commando</button>
-        <button data-model="probe">Probe droid</button>
-        <button data-model="reek">Reek</button>
-      </nav>
-    </header>
-    <main>
-      <section id="stage" data-view="both" aria-label="Model comparison">
-        <canvas
-          tabindex="0"
-          aria-label="Drag or use arrow keys to rotate. Scroll or use plus and minus to zoom."
-        ></canvas>
-        <div class="labels"><span id="old">Original</span><span id="new">Upgrade</span></div>
-        <div id="score" hidden>
-          <div>
-            Commando <span id="hp"></span
-            ><meter id="left-health" aria-label="Commando health"></meter>
-          </div>
-          <output id="time"></output>
-          <div>
-            <span id="opponent"></span> <span id="enemy-hp"></span
-            ><meter id="right-health" aria-label="Opponent health"></meter>
-          </div>
-        </div>
-        <output id="practice-score" hidden></output>
-        <div id="outcome" hidden role="status"></div>
-        <div id="loading" role="status">Preparing models…</div>
-      </section>
-      <section id="tools" aria-label="Comparison controls">
-        <div class="caption">
-          <div class="caption-line">
-            <h2 id="title"></h2>
-            <select id="build" aria-label="Model build" hidden>
-              <option value="profile">01 · Profile</option>
-              <option value="detail">02 · Detailed</option>
-              <option value="weathered" selected>03 · Weathered</option>
-            </select>
-          </div>
-          <p id="summary"></p>
-        </div>
-        <div id="fight-actions" class="actions" hidden>
-          <div class="group">
-            <button id="before">Before</button><button id="after" aria-pressed="true">After</button>
-          </div>
-          <div class="group">
-            <button id="lens">Camera</button><button id="freeze">Pause</button
-            ><button id="replay">Replay</button>
-          </div>
-          <div class="group">
-            <button id="pilot">Take control</button><button id="fire" hidden>Hold to fire</button>
-          </div>
-        </div>
-        <div class="actions" id="studio-actions">
-          <div class="group" aria-label="Comparison">
-            <button data-view="old">Before</button
-            ><button data-view="both" aria-pressed="true">Compare</button
-            ><button data-view="new">After</button>
-          </div>
-          <div class="group">
-            <button id="closeup">Close-up</button
-            ><button id="turn" aria-pressed="false">Rotate</button
-            ><button id="light" title="Change lighting">Studio</button
-            ><button id="reset">Reset</button>
-          </div>
-        </div>
-      </section>
-    </main>
-    <footer>
-      <span>Drag to orbit &nbsp; · &nbsp; Scroll or pinch to zoom</span
-      ><span>← → &nbsp; Orbit &nbsp; &nbsp; C &nbsp; Camera &nbsp; &nbsp; Esc &nbsp; Home</span>
-    </footer>
-  </body>
+  <body></body>
 </html>

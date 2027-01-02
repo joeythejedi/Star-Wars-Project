@@ -330,12 +330,13 @@ def animations(rig,hero):
     for bone in rig.pose.bones:bone.rotation_euler=(0,0,0);bone.location=(0,0,0);bone.scale=(1,1,1)
 
 
-def build(hero,p):
+def build(hero,p,*,model=None,output=None):
     global MESHES,MATS,RIG
     bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
     for data in list(bpy.data.actions):bpy.data.actions.remove(data)
     MESHES=[];MATS={};RIG=armature()
-    body(hero,p);head(hero,p)
+    if model: model(hero,p)
+    else: body(hero,p);head(hero,p)
     bpy.ops.object.select_all(action='DESELECT')
     for obj in MESHES:obj.select_set(True)
     bpy.context.view_layer.objects.active=MESHES[0];bpy.ops.object.join();mesh=bpy.context.object;mesh.name='Authored_'+hero
@@ -349,7 +350,7 @@ def build(hero,p):
     bpy.context.scene.render.fps=FPS;bpy.context.scene.frame_start=0;bpy.context.scene.frame_end=120
     bpy.context.scene.frame_set(0)
     bpy.ops.object.select_all(action='SELECT')
-    output=ROOT/'assets/models'/('showcase-'+hero+'.glb')
+    output=output or ROOT/'assets/models'/('showcase-'+hero+'.glb')
     options=dict(filepath=str(output),export_format='GLB',export_yup=True,export_animations=True,export_animation_mode='NLA_TRACKS',export_force_sampling=True,export_frame_range=False,export_rest_position_armature=True,export_skins=True,export_materials='EXPORT',export_cameras=False,export_lights=False,export_extras=True)
     supported=bpy.ops.export_scene.gltf.get_rna_type().properties
     bpy.ops.export_scene.gltf(**{k:v for k,v in options.items() if k in supported})
@@ -359,7 +360,12 @@ def build(hero,p):
     for i in lids:data['nodes'][i]['scale']=[1,.001,1]
     for animation in data.get('animations',[]):
         animation['channels']=[c for c in animation['channels'] if not(c['target']['node'] in lids and c['target']['path']=='scale')]
-    data['asset']['generator']='Original Outer Rim Blender showcase / Blender 4.3'
+    if model:
+        data['asset']['generator']='Blender / MPFB 2 / Battlefront 3 Model Lab'
+        for material in data['materials']:
+            if material.get('alphaMode')=='BLEND':
+                material.update(alphaMode='MASK',alphaCutoff=.38)
+    else: data['asset']['generator']='Original Outer Rim Blender showcase / Blender 4.3'
     encoded=json.dumps(data,separators=(',',':')).encode();encoded+=b' '*((-len(encoded))%4);binary=raw[20+length:]
     output.write_bytes(struct.pack('<III',0x46546c67,2,20+len(encoded)+len(binary))+struct.pack('<II',len(encoded),0x4e4f534a)+encoded+binary)
     print('SHOWCASE',hero,len(mesh.data.vertices),len(mesh.data.polygons),output.stat().st_size,flush=True)

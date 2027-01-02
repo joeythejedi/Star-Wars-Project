@@ -13,3 +13,12 @@ The shared cloth weave and tailored seams in `character-surfaces.js` are origina
 `space-world.js` builds the original faction-painted interceptor/strike craft, evacuation shuttle and articulated blockade frigate for Starfighter Operations. Its starfield, planet texture, asteroids, bolts and bursts are generated locally from project-authored geometry and functions. No external spacecraft meshes, film images or downloaded textures were used.
 
 The Starfighter expansion’s Delta-7, Eta-2, Y-wing, Vulture, Hyena and Belbullab shapes and Lucrehulk, Venator and Providence silhouettes are original stylised project geometry in `space-expanded-art.js`. Orbital relays, cargo transports, relief stations, escape pods, buzz-droid shapes and power effects are original geometry in `space-mission-art.js`. Orbital textures are generated locally. No downloaded spacecraft meshes or film images were used; Star Wars designs remain owned by their respective rights holders.
+
+## MPFB trial
+
+The three `lab-*.glb` files adapt this project's existing rig and character designs.
+They include derived head and neck geometry from the [MPFB base mesh and targets](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.ASSETS.md)
+and fitted eyes, brows, hair and textures from the [MakeHuman system assets CC0 pack](https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html).
+These core assets are [CC0](https://static.makehumancommunity.org/about/license.html).
+The MPFB add-on runs in Blender during export. Its code is not distributed with the game.
+Trial source and [build instructions](../../docs/model-lab-studies.md) are included.
